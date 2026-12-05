@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, 14: the index's `colours`, an asset's main colours.
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -61,6 +62,125 @@ test("a group's fill and opacity reach its shapes", () => {
       '<line x1="0" y1="50" x2="100" y2="50" stroke="#111111"/></g>',
   )
   assert.deepEqual(names(assetColours(faded)), ['black'])
+})
+
+test("a path's separate subpaths add up and a hole inside one takes its area away", () => {
+  // two red squares of 100 each, drawn in opposite directions, beside a blue one of 150
+  const squares = svg(
+    '<path d="M0 0 H10 V10 H0 Z M20 0 V10 H30 V0 Z" fill="#D62828"/>' +
+      '<rect x="40" width="15" height="10" fill="#2F5DA8"/>',
+  )
+  assert.deepEqual(names(assetColours(squares)), ['red', 'blue'])
+  const alone = svg('<path d="M0 0 H10 V10 H0 Z M20 0 V10 H30 V0 Z" fill="#D62828"/>')
+  assert.deepEqual(names(assetColours(alone)), ['red'])
+  // a red ring (400 − 324 = 76) around nothing loses to a blue square of 100; with the hole
+  // counted as paint the red would be 724
+  const ring = svg(
+    '<path d="M0 0 H20 V20 H0 Z M1 1 V19 H19 V1 Z" fill="#D62828"/>' +
+      '<path d="M2 2 H20 V20 H2 Z M3 3 H19 V19 H3 Z" fill-rule="evenodd" fill="#D62828"/>' +
+      '<rect x="50" width="10" height="13" fill="#2F5DA8"/>',
+  )
+  // red: 76 + (324 − 256 = 68) = 144 against blue 130: both main colours
+  assert.deepEqual(names(assetColours(ring)), ['red', 'blue'])
+  // the thin red ring (76) is under 12 % beside a blue of 700; counted whole (400) it would not be
+  const thin = svg(
+    '<path d="M0 0 H20 V20 H0 Z M1 1 V19 H19 V1 Z" fill="#D62828"/>' +
+      '<rect x="50" width="35" height="20" fill="#2F5DA8"/>',
+  )
+  assert.deepEqual(names(assetColours(thin)), ['blue'])
+})
+
+/**
+ * A library folder: one bundle holding `assets` (id → fill; none without `bundles`) and an
+ * index from before the field listing `indexed` (id → batch).
+ */
+function library(assets, indexed, { bundles = true } = {}) {
+  const out = mkdtempSync(join(tmpdir(), 'svg-lib-reindex-'))
+  tempDirs.push(out)
+  const meta = (id) =>
+    JSON.stringify({
+      id,
+      name: id,
+      tags: [],
+      category: 'objects',
+      style: 'flat-cut',
+      rig: 'none',
+      format: 'glad-svg-asset',
+      schema: 1,
+      view: 'side',
+      ground: null,
+      size: null,
+      swatches: [{ id: 'body', color: '#D62828' }],
+      bones: {},
+      poses: {},
+      author: 'test',
+    })
+  const text = (id, fill) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">` +
+    `<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${meta(id)}</gladoffice:asset></metadata>` +
+    `<rect width="100" height="100" fill="${fill}"/></svg>`
+  if (bundles) {
+    mkdirSync(join(out, 'bundles'), { recursive: true })
+    writeFileSync(
+      join(out, 'bundles', 'objects--flat-cut.json'),
+      JSON.stringify({
+        version: 1,
+        assets: Object.fromEntries(
+          Object.entries(assets).map(([id, fill]) => [id, text(id, fill)]),
+        ),
+      }),
+    )
+  }
+  writeFileSync(
+    join(out, 'index.json'),
+    JSON.stringify({
+      format: 'glad-svg-library',
+      schema: 1,
+      license: 'CC0-1.0',
+      assets: Object.entries(indexed).map(([id, batch]) => ({ id, batch })),
+    }),
+  )
+  return out
+}
+const BALL = 'objects-ball-flat-cut'
+const CUP = 'objects-cup-flat-cut'
+const IMPORT = join(import.meta.dirname, '..', 'import.mjs')
+const run = (...args) => spawnSync(process.execPath, [IMPORT, ...args], { encoding: 'utf8' })
+
+test('a reindex refuses a library whose bundles miss assets of its index, and changes nothing', async () => {
+  // no bundles at all, then bundles without the cup: the index keeps every entry and batch
+  for (const out of [
+    library({}, { [BALL]: 'P3', [CUP]: 'P4' }, { bundles: false }),
+    library({ [BALL]: '#D62828' }, { [BALL]: 'P3', [CUP]: 'P4' }),
+  ]) {
+    const before = readFileSync(join(out, 'index.json'), 'utf8')
+    await assert.rejects(reindexLibrary({ out, log: () => {} }), /not in the bundles/)
+    assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
+  }
+})
+
+test('the reindex command takes --out and --dry-run and refuses other arguments', () => {
+  const out = library({ [BALL]: '#D62828' }, { [BALL]: 'P3' })
+  const before = readFileSync(join(out, 'index.json'), 'utf8')
+  const dry = run('--reindex', '--dry-run', '--out', out)
+  assert.equal(dry.status, 0, dry.stderr)
+  assert.match(dry.stdout, /would write index\.json: 1 assets/)
+  assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
+  for (const args of [
+    ['--reindex', '--out'],
+    ['--reindex', '--batch', 'P9', '--out', out],
+  ]) {
+    const wrong = run(...args)
+    assert.equal(wrong.status, 2, args.join(' '))
+    assert.match(wrong.stderr, /usage: import\.mjs --reindex|needs a value/)
+  }
+  assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
+  const real = run('--reindex', '--out', out)
+  assert.equal(real.status, 0, real.stderr)
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')).assets.map((a) => names(a.colours)),
+    [['red']],
+  )
 })
 
 test('a reindex adds the colours and keeps every batch', async () => {

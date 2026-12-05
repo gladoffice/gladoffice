@@ -789,6 +789,18 @@ describe('the library in the SVG assets source', () => {
   })
 
   const packedIndex = join(ROOT, 'apps/svg/library/index.json')
+  // the Color filter reads `colours`: an index packed without it finds nothing for a colour
+  // (svg-asset-library.md, 14); the fetched index is the one packs.json pins
+  it.skipIf(!existsSync(packedIndex))(
+    'every entry of the pinned library index has its colours',
+    () => {
+      const { assets } = JSON.parse(readFileSync(packedIndex, 'utf8')) as {
+        assets: SvgLibraryEntry[]
+      }
+      const without = assets.filter((entry) => typeof entry.colours !== 'number')
+      expect(without.map((entry) => entry.id).slice(0, 5)).toEqual([])
+    },
+  )
   it.skipIf(!existsSync(packedIndex))(
     'search finds the forest trail snow lip by cross-country',
     async () => {
