@@ -167,6 +167,26 @@ describe('editing several layers at once', () => {
     expect(view.getByRole('spinbutton', { name: 'Width' })).toBeTruthy()
   })
 
+  it('Solid or None on a kept stroke drops the stroke parts kept with it', () => {
+    const attrs = { stroke: 'url(#dots)', 'stroke-opacity': '0', 'stroke-width': '4', id: 'x' }
+    const dotted = (id: string) => ({ ...createRect({ id }), stroke: null, attrs }) as RectNode
+    const { view, node } = setup([dotted('p')])
+    view.getByRole('button', { name: 'Edit Stroke' }).click()
+    flushSync()
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    // a solid stroke at opacity 0 would be invisible
+    expect(node('p').attrs).toEqual({ id: 'x' })
+    expect(node('p').stroke?.paint.kind).toBe('solid')
+    document.body.replaceChildren()
+
+    const removed = setup([dotted('q')])
+    removed.view.getByRole('button', { name: 'Remove stroke' }).click()
+    flushSync()
+    expect(removed.node('q').attrs).toEqual({ id: 'x' })
+    expect(removed.node('q').stroke).toBeNull()
+  })
+
   it("Solid from a shared gradient starts from its first stop's colour and alpha", async () => {
     const faint: Paint = {
       kind: 'linear-gradient',
@@ -240,8 +260,16 @@ describe('editing several layers at once', () => {
     hex.value = '#00ff00'
     fireEvent.input(hex)
     flushSync()
-    const [first] = (node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>).stops
-    expect(first).toMatchObject({ color: '#00ff00', opacity: 0.25 })
+    const stop = () => (node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>).stops[0]
+    expect(stop()).toMatchObject({ color: '#00ff00', opacity: 0.25 })
+    // a palette swatch keeps it too
+    const swatch = view
+      .getByLabelText('Color swatches')
+      .querySelector<HTMLButtonElement>('button:not([aria-label*="#00ff00" i])')!
+    swatch.click()
+    flushSync()
+    expect(stop()!.color).not.toBe('#00ff00')
+    expect(stop()!.opacity).toBe(0.25)
   })
 
   it('a gradient without stops reads and turns Solid without failing', () => {

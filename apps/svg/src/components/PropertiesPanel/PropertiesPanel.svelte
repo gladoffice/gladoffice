@@ -10,7 +10,7 @@
   } from '../../model/geometry'
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
-  import { keepsPreservedPaint } from '../../io/svg-serialization'
+  import { keepsPreservedPaint, withoutKeptStroke } from '../../io/svg-serialization'
   import { valueOnNode } from '../../store/animation-interceptor'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
@@ -274,12 +274,17 @@
     return keepsPreservedPaint(node, 'stroke')
   }
 
+  /** A kept stroke replaced whole: its paint and every `stroke-*` part kept with it go. */
+  function replaceKeptStroke(node: SceneNode, stroke: Stroke | null): NodePropsPatch {
+    return { stroke, attrs: withoutKeptStroke(node.attrs ?? {}) }
+  }
+
   /** A new stroke paint: a modelled stroke keeps its width; a kept one is replaced whole. */
   function changeStrokePaint(paint: Paint, mergeKey: string) {
     executePatches(
       eachNode(nodes, (node) =>
         keptStrokePaint(node)
-          ? { stroke: paint.kind === 'none' ? null : { ...DEFAULT_STROKE, paint } }
+          ? replaceKeptStroke(node, paint.kind === 'none' ? null : { ...DEFAULT_STROKE, paint })
           : node.stroke
             ? { stroke: { ...node.stroke, paint } }
             : undefined,
@@ -617,7 +622,9 @@
             onclick={() =>
               executePatches(
                 stroked
-                  ? forAll({ stroke: null })
+                  ? eachNode(nodes, (node) =>
+                      keptStrokePaint(node) ? replaceKeptStroke(node, null) : { stroke: null },
+                    )
                   : // a layer that has a stroke, kept ones too, keeps it
                     eachNode(nodes, (node) =>
                       node.stroke || keptStrokePaint(node) ? undefined : { stroke: DEFAULT_STROKE },

@@ -148,6 +148,16 @@ export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'):
   return paint.kind === 'none' && node.attrs?.[target] !== undefined
 }
 
+/**
+ * A layer's kept attributes without its kept stroke: the paint and every `stroke-*` part
+ * kept with it (an opacity of 0, a width, a dash), for a stroke the panel replaces whole.
+ */
+export function withoutKeptStroke(attrs: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([name]) => name !== 'stroke' && !name.startsWith('stroke-')),
+  )
+}
+
 function paintAttributes(
   node: SceneNode,
   context: SvgSerializationContext,
