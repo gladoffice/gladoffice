@@ -3,7 +3,7 @@
 # Music library
 
 A searchable, playable library of ready-made `.gladmusic` pieces: 1,270 originals
-and 232 classical imports (2026-11-20). A reader finds a piece by words or tags, listens to it in the
+and 232 classical imports (2026-11-20), 233 with Happy Birthday to You (2026-12-03). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
 composed by models; each names its author as templates do. Classical pieces restored
 from public-domain sources name their composer (Classical pieces, below).
