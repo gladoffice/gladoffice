@@ -407,6 +407,109 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(app.project().nodes[long.id]).toEqual(long)
   })
 
+  it('a resize holds the last size every shape allowed', async () => {
+    const kit = await loadShapeKit()
+    const made = kit.newShapeNode('rect', { x: 0, y: 0, width: MAX_SHAPE_SIZE, height: 1 })
+    const long = { ...made, transform: { ...made.transform, scaleY: 0.5 } }
+    const app = mountApp([long as never])
+    app.editor.selection.select([long.id])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    const at = (x: number, y: number, shiftKey: boolean) =>
+      fireEvent.pointerMove(app.viewport, {
+        pointerId: 1,
+        clientX: x,
+        clientY: y,
+        shiftKey,
+        ctrlKey: true,
+      })
+    fireEvent.pointerDown(corner, {
+      pointerId: 1,
+      button: 0,
+      clientX: MAX_SHAPE_SIZE,
+      clientY: 0.5,
+      ctrlKey: true,
+    })
+    // without Shift: half the width, twice the height (5,000,000 × 1)
+    at(MAX_SHAPE_SIZE / 2, 1, false)
+    flushSync()
+    const shown = () => {
+      const node = app.project().nodes[long.id] as ShapeNode
+      return {
+        width: node.width * Math.abs(node.transform.scaleX),
+        height: node.height * Math.abs(node.transform.scaleY),
+      }
+    }
+    expect(shown().width).toBeCloseTo(MAX_SHAPE_SIZE / 2)
+    expect(shown().height).toBeCloseTo(1)
+    // with Shift no single factor fits both sides: the gesture holds that size
+    at(MAX_SHAPE_SIZE * 1.5, 1.5, true)
+    flushSync()
+    expect(shown().width).toBeCloseTo(MAX_SHAPE_SIZE / 2)
+    expect(shown().height).toBeCloseTo(1)
+    fireEvent.pointerUp(app.viewport, { pointerId: 1, clientX: MAX_SHAPE_SIZE * 1.5, clientY: 1.5 })
+    flushSync()
+  })
+
+  it('a shape inside a selected group does not limit the resize', async () => {
+    const kit = await loadShapeKit()
+    const thin = kit.newShapeNode('rect', { x: 0, y: 0, width: 1, height: 100 })
+    const group = createGroup({
+      id: 'g',
+      children: [thin.id],
+      transform: { scaleX: 2, scaleY: 2 } as never,
+    })
+    const app = mountApp([thin as never])
+    app.editor.document.replaceProject(
+      { ...app.project(), nodes: { ...app.project().nodes, g: group }, rootIds: ['g'] },
+      true,
+    )
+    app.editor.selection.select(['g', thin.id])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    // the group alone takes the gesture: half size is its scale 1, the child untouched
+    app.drag(
+      [
+        [2, 200],
+        [1.5, 150],
+        [1, 100],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner,
+    )
+    expect(app.project().nodes.g!.transform.scaleX).toBeCloseTo(1)
+    expect(app.project().nodes.g!.transform.scaleY).toBeCloseTo(1)
+    expect(app.project().nodes[thin.id]).toEqual(thin)
+  })
+
+  it('before the gallery loads a shape does not limit the resize', async () => {
+    const kit = await loadShapeKit()
+    const thin = kit.newShapeNode('rect', { x: 0, y: 0, width: 1, height: 100 })
+    const app = mountApp([thin as never, rect('plain', { x: 20, y: 0 })])
+    app.editor.selection.select([thin.id, 'plain'])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    const loaded = shapeKit.current
+    // a file just opened: the gallery is not here yet, so a resize stretches every layer
+    shapeKit.current = null
+    try {
+      // the selection is 0 to 60 × 0 to 100; half size about its top left corner
+      app.drag(
+        [
+          [60, 100],
+          [45, 75],
+          [30, 50],
+        ],
+        { shiftKey: true, ctrlKey: true },
+        corner,
+      )
+      expect(app.project().nodes[thin.id]!.transform.scaleX).toBeCloseTo(0.5)
+      expect(app.project().nodes.plain!.transform.scaleX).toBeCloseTo(0.5)
+    } finally {
+      shapeKit.current = loaded
+    }
+  })
+
   it('a resize at the 1 px floor keeps the fixed edge', async () => {
     const kit = await loadShapeKit()
     const thin = kit.newShapeNode('rect', { x: 100, y: 100, width: 1, height: 100 })

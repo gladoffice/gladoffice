@@ -33,9 +33,14 @@ export function drawnShape(
   return kit.newShapeNode(shapeId, box)
 }
 
-/** The selected shape layers as a resize starts, to draw again at their new sizes. */
+/**
+ * The shape layers a resize draws again at their new sizes, as it starts: of the layers the
+ * gesture moves (`ids`, none inside another), the gallery shapes, once the gallery has loaded;
+ * only these limit the gesture (gestureFactors).
+ */
 export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<NodeId, ShapeNode> {
   const shapes = new Map<NodeId, ShapeNode>()
+  if (!shapeKit.current) return shapes
   for (const id of ids) {
     const node = Object.hasOwn(project.nodes, id) ? project.nodes[id] : undefined
     if (node?.type === 'shape') shapes.set(id, node)

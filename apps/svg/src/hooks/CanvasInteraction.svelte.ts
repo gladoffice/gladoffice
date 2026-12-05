@@ -517,7 +517,10 @@ export class CanvasInteraction {
           // in Animate mode a resize keys the scale, as any layer's
           shapes:
             this.#editor.mode.mode === 'design'
-              ? shapeSnapshots(displayProject, currentSelection)
+              ? shapeSnapshots(
+                  displayProject,
+                  nodes.map((snapshot) => snapshot.id),
+                )
               : new Map(),
         }
       }
