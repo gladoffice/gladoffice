@@ -1522,8 +1522,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   matches only Any color. `node tools/svg-assets/import.mjs --reindex` rebuilds
   `index.json` from the bundles alone (no approval file), keeping every batch (`--out` names
   the folder and takes no option as its value, `--dry-run` writes nothing, any other argument
-  is refused); it refuses, and writes nothing, unless both `index.json` and `bundles/` are
-  there and hold the same assets (a library not fetched, or not fully: an empty index written
+  is refused, an option value read in the order given); it refuses, and writes nothing, unless both `index.json` and `bundles/` are
+  there and hold the same assets (each bundle key its SVG's own id, each index id once; when the files are there but disagree the message names the stale index and `node tools/packs/packs.mjs fetch --replace --only svg-library`) (a library not fetched, or not fully: an empty index written
   there would survive the next fetch), so no entry and no batch is ever dropped. The local
   index is the pinned one (its digest matches `packs.json`) and every entry carries the field
   (`apps/svg/src/samples.test.ts`, `every entry of the pinned library index has its colours`). The batch is the one an asset was first imported

@@ -155,7 +155,11 @@ test('a reindex refuses a library whose index and bundles are not both there and
     library({ [BALL]: '#D62828', [CUP]: '#2F5DA8' }, { [BALL]: 'P3' }),
   ]) {
     const before = readFileSync(join(out, 'index.json'), 'utf8')
-    await assert.rejects(reindexLibrary({ out, log: () => {} }), /fetch the library first/)
+    // no bundles: fetch the library; bundles there but not the index's: restore the pin
+    await assert.rejects(
+      reindexLibrary({ out, log: () => {} }),
+      /fetch the library first|fetch --replace --only svg-library/,
+    )
     assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
   }
   // an unfetched folder (neither file), or bundles without an index: no index is written
@@ -165,6 +169,31 @@ test('a reindex refuses a library whose index and bundles are not both there and
   ]) {
     await assert.rejects(reindexLibrary({ out, log: () => {} }), /fetch the library first/)
     assert.equal(existsSync(join(out, 'index.json')), false)
+  }
+})
+
+test("a reindex refuses bundles whose keys are not their assets' ids and an index naming an asset twice", async () => {
+  // the cup's key holds a copy of the ball: the guard on keys alone would pass and the cup's
+  // batch would be lost
+  const copied = library({ [BALL]: '#D62828', [CUP]: '#2F5DA8' }, { [BALL]: 'P1', [CUP]: 'P2' })
+  const bundle = join(copied, 'bundles', 'objects--flat-cut.json')
+  const data = JSON.parse(readFileSync(bundle, 'utf8'))
+  data.assets[CUP] = data.assets[BALL]
+  writeFileSync(bundle, JSON.stringify(data))
+  // the index names the ball twice against bundles of the ball and the cup
+  const twice = library({ [BALL]: '#D62828', [CUP]: '#2F5DA8' }, {})
+  const index = JSON.parse(readFileSync(join(twice, 'index.json'), 'utf8'))
+  index.assets = [
+    { id: BALL, batch: 'P1' },
+    { id: BALL, batch: 'P1' },
+  ]
+  writeFileSync(join(twice, 'index.json'), JSON.stringify(index))
+  for (const out of [copied, twice]) {
+    const before = readFileSync(join(out, 'index.json'), 'utf8')
+    // the files are there: the message names the stale index and the fetch that restores it
+    await assert.rejects(reindexLibrary({ out, log: () => {} }), /fetch --replace/)
+    await assert.rejects(reindexLibrary({ out, dryRun: true, log: () => {} }), /index\.json/)
+    assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
   }
 })
 
@@ -180,6 +209,8 @@ test('the reindex command takes --out and --dry-run and refuses other arguments'
     ['--reindex', '--batch', 'P9', '--out', out],
     // an option where the folder should be is not a folder
     ['--reindex', '--dry-run', '--out', '--batch'],
+    // the option after --out is read in its place, before --dry-run is taken out
+    ['--reindex', '--out', '--dry-run', out],
   ]) {
     const wrong = run(...args)
     assert.equal(wrong.status, 2, args.join(' '))

@@ -559,14 +559,29 @@ export async function reindexLibrary({
   const previous = readLibraryIndex(readJson(indexPath))
   if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
   const texts = readBundles(bundlesPath)
-  const missing = previous.assets.map((entry) => entry.id).filter((id) => !texts.has(id))
-  if (missing.length)
-    refuse(
-      `${missing.length} of the index's ${previous.assets.length} assets are not in the bundles ` +
-        `(${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', …' : ''})`,
+  // the files are there but do not agree: the index is stale (an older fetch, an edit) and a
+  // plain fetch keeps it; the pinned one comes back with --replace
+  const stale = (why) => {
+    throw new Error(
+      `${indexPath} does not match ${bundlesPath}: ${why}; restore the pinned files with ` +
+        `node tools/packs/packs.mjs fetch --replace --only svg-library; nothing written`,
     )
-  if (texts.size !== previous.assets.length)
-    refuse(`the bundles hold ${texts.size} assets, the index ${previous.assets.length}`)
+  }
+  const few = (ids) => `${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ', …' : ''}`
+  // the writer takes each id from the SVG's metadata, so a key must be its asset's own id
+  const misfiled = [...texts].filter(([id, text]) => readAsset(text).meta.id !== id)
+  if (misfiled.length)
+    stale(`${misfiled.length} bundle keys hold another asset (${few(misfiled.map(([id]) => id))})`)
+  const ids = previous.assets.map((entry) => entry.id)
+  const twice = ids.filter((id, at) => ids.indexOf(id) !== at)
+  if (twice.length) stale(`the index names ${few([...new Set(twice)])} more than once`)
+  const missing = ids.filter((id) => !texts.has(id))
+  if (missing.length)
+    stale(
+      `${missing.length} of the index's ${ids.length} assets are not in the bundles (${few(missing)})`,
+    )
+  if (texts.size !== ids.length)
+    stale(`the bundles hold ${texts.size} assets, the index ${ids.length}`)
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch ?? null]))
   const index = buildIndex(texts, batches)
   if (dryRun) log(`would write index.json: ${index.assets.length} assets`)
@@ -588,11 +603,16 @@ async function main(argv) {
     }
     return values
   }
+  // option values are read in the order given, before --dry-run is taken out
   const dryRun = args.includes('--dry-run')
-  if (dryRun) args.splice(args.indexOf('--dry-run'), 1)
+  const dropDryRun = () => {
+    for (let i = args.indexOf('--dry-run'); i !== -1; i = args.indexOf('--dry-run'))
+      args.splice(i, 1)
+  }
   if (args.includes('--reindex')) {
     args.splice(args.indexOf('--reindex'), 1)
     const out = takeAll('--out').at(-1)
+    dropDryRun()
     if (args.length) {
       console.error(REINDEX_USAGE)
       return 2
@@ -607,6 +627,7 @@ async function main(argv) {
   const sources = takeAll('--sources').at(-1)
   const provenance = takeAll('--provenance')
   const waivers = takeAll('--waivers').at(-1)
+  dropDryRun()
   if (!approvedFile || !from.length || !batch || args.length) {
     console.error(
       'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
