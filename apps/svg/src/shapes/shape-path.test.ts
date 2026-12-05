@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { pathDataToCubicPaths } from '../engine/path'
 import { applyMatrix, matrixForTransform } from '../model/geometry'
 import type { ShapeNode, Vec2 } from '../model/types'
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import {
   adjustFromHandle,
   bakeShapeScale,
@@ -166,5 +167,19 @@ describe('gallery shapes', () => {
     expect(bakeShapeScale({ ...shape, transform: { ...shape.transform, scaleX: 2 } }).width).toBe(
       10,
     )
+  })
+
+  it('a shape size stays within MAX_SHAPE_SIZE and the redraw maths stays finite', () => {
+    const wide = newShapeNode('rect', { x: 0, y: 0, width: 1e9, height: 10 })
+    expect(wide.width).toBe(MAX_SHAPE_SIZE)
+    // a huge but finite layer (an older file) redraws with a finite pivot
+    const huge = { ...wide, width: 1e160, transform: { ...wide.transform, anchorX: 5e159 } }
+    const taller = redrawShape(huge, { height: 20 })
+    expect(taller.width).toBe(MAX_SHAPE_SIZE)
+    expect(Number.isFinite(taller.transform.anchorX)).toBe(true)
+    expect(taller.transform.anchorX).toBeCloseTo(MAX_SHAPE_SIZE / 2)
+    const baked = bakeShapeScale({ ...wide, transform: { ...wide.transform, scaleX: 1e9 } })
+    expect(baked.width).toBe(MAX_SHAPE_SIZE)
+    expect(Object.values(baked.transform).every(Number.isFinite)).toBe(true)
   })
 })

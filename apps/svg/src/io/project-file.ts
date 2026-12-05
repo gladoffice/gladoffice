@@ -2,6 +2,7 @@
 import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { readEffects } from '../model/effects'
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import type {
   AnimTrack,
   AssetFrames,
@@ -155,9 +156,11 @@ function numberAt(value: unknown, path: string): number {
   return value
 }
 
-function positiveAt(value: unknown, path: string): number {
+/** A gallery shape's width or height: above zero, at most MAX_SHAPE_SIZE. */
+function shapeSizeAt(value: unknown, path: string): number {
   const number = numberAt(value, path)
-  if (number <= 0) fail(`${path} must be greater than zero`)
+  if (number <= 0 || number > MAX_SHAPE_SIZE)
+    fail(`${path} must be above zero and at most ${MAX_SHAPE_SIZE}`)
   return number
 }
 
@@ -420,8 +423,8 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
       ...base,
       type,
       shapeId: stringAt(object.shapeId, `${path}.shapeId`),
-      width: positiveAt(object.width, `${path}.width`),
-      height: positiveAt(object.height, `${path}.height`),
+      width: shapeSizeAt(object.width, `${path}.width`),
+      height: shapeSizeAt(object.height, `${path}.height`),
       ...(adjust
         ? {
             adjust: Object.fromEntries(
@@ -724,7 +727,8 @@ function readAsset(value: unknown): AssetInfo | undefined {
  * Bone references that cannot be followed are dropped: unknown parents become roots, a
  * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
  * tracks of unknown bones (or of properties a bone does not have) go, and so do IK
- * constraints that name an unknown bone or reuse a bone of another constraint.
+ * constraints that name an unknown bone or reuse a bone of another constraint. A path morph
+ * track of a gallery shape goes too.
  */
 function validateBones(project: Project): Project {
   const bones = project.bones ?? {}
@@ -762,8 +766,10 @@ function validateBones(project: Project): Project {
     ...project,
     tracks: project.tracks.filter(
       (track) =>
-        track.boneId === undefined ||
-        (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property)),
+        // a gallery shape's outline follows its parameters, never a path morph (an early build wrote one)
+        !(track.property === 'pathD' && project.nodes[track.nodeId]?.type === 'shape') &&
+        (track.boneId === undefined ||
+          (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property))),
     ),
     ...(project.bones === undefined ? {} : { bones }),
     ...(project.boneOrder === undefined ? {} : { boneOrder: [...new Set(order)] }),

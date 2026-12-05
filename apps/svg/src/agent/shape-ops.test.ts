@@ -60,6 +60,17 @@ describe('svg shape ops', () => {
     )
   })
 
+  it('a shape size beyond MAX_SHAPE_SIZE is refused', () => {
+    const failure = (project: Project, op: Record<string, unknown>) => {
+      const result = applySvgOpsWith(project, [op], undefined, kit)
+      return 'failure' in result ? result.failure.error : null
+    }
+    const big = { op: 'addShape', id: 'a', shapeId: 'rect', x: 0, y: 0, width: 1e160, height: 10 }
+    expect(failure(createBlankProject(), big)).toMatch(/width.*10000000/)
+    const added = run(createBlankProject(), [{ ...big, width: 100 }])
+    expect(failure(added, { op: 'update', id: 'a', height: 1e8 })).toMatch(/height.*10000000/)
+  })
+
   it("update changes a shape's size and adjustments", () => {
     const added = run(createBlankProject(), [
       { op: 'addShape', id: 'a', shapeId: 'arrow-right', x: 10, y: 10, width: 100, height: 50 },

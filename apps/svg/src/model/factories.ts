@@ -149,6 +149,12 @@ export function createPath(partial: FactoryPartial<PathNode> = {}): PathNode {
 }
 
 /**
+ * The largest width or height of a gallery shape, in px (docs/spec/svg-editor.md, Basic
+ * shapes): the agent and the file readers refuse more, a resize stops there.
+ */
+export const MAX_SHAPE_SIZE = 1e7
+
+/**
  * A gallery shape with its outline already drawn (`shapes/shape-path.ts` draws it); its
  * pivot is the centre, as a rectangle's (docs/spec/svg-editor.md, Basic shapes).
  */

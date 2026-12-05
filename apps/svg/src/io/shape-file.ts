@@ -5,6 +5,7 @@
  * file has no model. Neither direction needs the gallery itself.
  */
 import { compensateTransformForAnchor } from '../model/geometry'
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import type { SceneNode, ShapeNode } from '../model/types'
 
 const SHAPE = 'data-gladoffice-shape'
@@ -19,7 +20,8 @@ export function shapeMarkupAttributes(node: ShapeNode): Record<string, string> {
   const adjust = Object.entries(node.adjust ?? {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   return {
     [SHAPE]: node.shapeId,
-    [SIZE]: `${n(node.width)} ${n(node.height)}`,
+    // never rounded to 0, which the reader refuses
+    [SIZE]: `${n(Math.max(0.001, node.width))} ${n(Math.max(0.001, node.height))}`,
     ...(adjust.length
       ? { [ADJUST]: adjust.map(([key, value]) => `${key}=${n(value)}`).join(';') }
       : {}),
@@ -33,8 +35,15 @@ function readAdjust(value: string | undefined): Record<string, number> | null | 
   if (value === undefined) return undefined
   const adjust: Record<string, number> = {}
   for (const pair of value.split(';')) {
-    const [key, number] = pair.split('=')
-    if (!key || !/^[A-Za-z]\w*$/.test(key) || !number || !NUMBER.test(number)) return null
+    const [key, number, extra] = pair.split('=')
+    if (
+      extra !== undefined ||
+      !key ||
+      !/^[A-Za-z]\w*$/.test(key) ||
+      !number ||
+      !NUMBER.test(number)
+    )
+      return null
     const parsed = Number(number)
     if (!Number.isFinite(parsed)) return null
     adjust[key] = parsed
@@ -54,7 +63,8 @@ export function shapeFromPath(node: SceneNode): SceneNode {
   const size = attrs[SIZE]?.trim().split(/\s+/)
   if (size?.length !== 2 || !size.every((part) => NUMBER.test(part))) return node
   const [width, height] = size.map(Number) as [number, number]
-  if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) return node
+  const fits = (size: number) => size > 0 && size <= MAX_SHAPE_SIZE
+  if (!fits(width) || !fits(height)) return node
   const adjust = readAdjust(attrs[ADJUST])
   if (adjust === null) return node
   const { [SHAPE]: _shape, [SIZE]: _size, [ADJUST]: _adjust, ...rest } = attrs

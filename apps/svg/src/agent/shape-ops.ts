@@ -5,6 +5,7 @@
  * gallery is large, so a batch loads it only when it has a shape op (`applySvgOps`).
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import type { Project, SceneNode, ShapeNode, Transform } from '../model/types'
 
 type Fields = Record<string, unknown>
@@ -13,11 +14,20 @@ export type ShapeKit = typeof import('../shapes/shape-path')
 /** The gallery: the chunk the editor's flyout loads (its own loader keeps editor state, shapes/lazy.svelte.ts). */
 export const importShapeKit = (): Promise<ShapeKit> => import('../shapes/shape-path')
 
-/** Whether a batch needs the gallery: it adds a shape, or it updates a drawing with shapes. */
+/**
+ * Whether a batch needs the gallery: it adds a shape, or it updates a shape layer (by its
+ * id); an edit of any other layer never loads it. A layer the batch makes itself (a copy of
+ * a shape) counts as a shape when the drawing has one.
+ */
 export function needsShapeKit(project: Project, ops: unknown[]): boolean {
-  const names = new Set(ops.map((raw) => (raw as { op?: unknown } | null)?.op))
-  if (names.has('addShape')) return true
-  return names.has('update') && Object.values(project.nodes).some((node) => node.type === 'shape')
+  const hasShape = () => Object.values(project.nodes).some((node) => node.type === 'shape')
+  return ops.some((raw) => {
+    const op = raw as { op?: unknown; id?: unknown } | null
+    if (op?.op === 'addShape') return true
+    if (op?.op !== 'update' || typeof op.id !== 'string') return false
+    if (!Object.hasOwn(project.nodes, op.id)) return hasShape()
+    return project.nodes[op.id]!.type === 'shape'
+  })
 }
 
 function kitOf(kit: ShapeKit | undefined): ShapeKit {
@@ -30,6 +40,15 @@ function shapeIdOf(kit: ShapeKit, name: unknown): string {
   const id = typeof name === 'string' ? kit.resolveShapeId(name) : undefined
   if (!id) throw new OpError(`unknown shape "${String(name)}"; ${kit.SHAPE_ID_NOTE}`)
   return id
+}
+
+/** A width or height the op gives: above zero, at most MAX_SHAPE_SIZE px. */
+function sizeOf(op: Fields, field: 'width' | 'height'): number | undefined {
+  const value = op[field]
+  if (value === undefined) return undefined
+  if (typeof value !== 'number' || !(value > 0 && value <= MAX_SHAPE_SIZE))
+    throw new OpError(`${field} of a shape must be above 0 and at most ${MAX_SHAPE_SIZE} px`)
+  return value
 }
 
 function adjustOf(value: unknown): Record<string, number> | undefined {
@@ -57,8 +76,8 @@ export function shapeFromOp(
     {
       x: transform?.x ?? 0,
       y: transform?.y ?? 0,
-      width: op.width as number,
-      height: op.height as number,
+      width: sizeOf(op, 'width')!,
+      height: sizeOf(op, 'height')!,
     },
     { id, ...(op.adjust !== undefined ? { adjust: adjustOf(op.adjust) } : {}) },
   )
@@ -77,8 +96,8 @@ export function updateShape(
     throw new OpError(`"${node.shapeId}" is not a shape of this gallery; give shapeId`)
   const next = kit.redrawShape(node, {
     ...(op.shapeId !== undefined ? { shapeId: shapeIdOf(kit, op.shapeId) } : {}),
-    ...(op.width !== undefined ? { width: op.width as number } : {}),
-    ...(op.height !== undefined ? { height: op.height as number } : {}),
+    ...(op.width !== undefined ? { width: sizeOf(op, 'width') } : {}),
+    ...(op.height !== undefined ? { height: sizeOf(op, 'height') } : {}),
     ...(op.adjust !== undefined ? { adjust: adjustOf(op.adjust) } : {}),
   })
   return { ...project, nodes: { ...project.nodes, [node.id]: next } }

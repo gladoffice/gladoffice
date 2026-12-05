@@ -219,9 +219,13 @@ const placement: Record<string, JsonSchema> = {
 /** a gallery shape's yellow-handle values */
 const adjust: JsonSchema = {
   type: 'object',
-  // PowerPoint's adjustment units: a share of the shape's reference length
-  additionalProperties: { type: 'number', description: '1/100000 (100000 = 100 %), any' },
-  description: 'shape: its handles by name, PowerPoint units (1/100000), e.g. {"adj":25000}',
+  // PowerPoint's adjustment units: a share of the shape's reference length, or an angle
+  additionalProperties: {
+    type: 'number',
+    description: 'a length 1/100000 (100000 = 100 %), an angle 1/60000° (5400000 = 90°), any',
+  },
+  description:
+    'shape: its handles by name, PowerPoint units (lengths 1/100000; angles, as a pie\'s adj1 and adj2, 1/60000°), e.g. {"adj":25000}',
 }
 
 // ── the catalog ────────────────────────────────────────────────────────
@@ -272,8 +276,8 @@ export const OPS = {
       shapeId: text('a gallery shape id, an everyday name or an OOXML preset (see How to)'),
       x: px(),
       y: px(),
-      width: size(),
-      height: size(),
+      width: size('at most 10000000'),
+      height: size('at most 10000000'),
       adjust: adjust,
     },
     required: ['shapeId', 'x', 'y', 'width', 'height'],
@@ -344,8 +348,8 @@ export const OPS = {
     note: 'Change a layer’s geometry or text (the fields of its type)',
     fields: {
       id: ref('layer'),
-      width: size('rectangle, image, shape'),
-      height: size('rectangle, image, shape'),
+      width: size('rectangle, image, shape (at most 10000000)'),
+      height: size('rectangle, image, shape (at most 10000000)'),
       adjust,
       shapeId: text('shape: another gallery shape'),
       rx: size('rectangle corner radius, ellipse'),

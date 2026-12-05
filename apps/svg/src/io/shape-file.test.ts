@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { Project, ShapeNode } from '../model/types'
 import { newShapeNode, redrawShape } from '../shapes/shape-path'
+import { shapeMarkupAttributes } from './shape-file'
 import { importSvg } from './svg-import'
 import { readSvgFile, serializeSvgFile } from './svg-file'
 
@@ -69,6 +70,10 @@ describe('shape layers in the file', () => {
     for (const attributes of [
       `data-gladoffice-shape="star-5" data-gladoffice-shape-size="${huge} 10"`,
       'data-gladoffice-shape="star-5" data-gladoffice-shape-size="0 10"',
+      // beyond MAX_SHAPE_SIZE
+      'data-gladoffice-shape="star-5" data-gladoffice-shape-size="20000000 10"',
+      // an adjustment with two values
+      'data-gladoffice-shape="arrow-right" data-gladoffice-shape-size="10 10" data-gladoffice-shape-adjust="adj1=25000=bad"',
       `data-gladoffice-shape="arrow-right" data-gladoffice-shape-size="10 10" data-gladoffice-shape-adjust="adj1=${huge}"`,
     ])
       expect(path(attributes).type, attributes).toBe('path')
@@ -85,6 +90,7 @@ describe('shape layers in the file', () => {
     const text = serializeSvgFile(withShape(arrow()))
     for (const broken of [
       text.replace(/"width":\s*200/, '"width": 0'),
+      text.replace(/"width":\s*200/, '"width": 1e160'),
       text.replace(/"adj1":\s*40000/, '"adj1": "wide"'),
     ]) {
       expect(broken).not.toBe(text)
@@ -100,5 +106,34 @@ describe('shape layers in the file', () => {
     const opened = readSvgFile(text, 'arrow.svg')
     expect(opened.fromMetadata).toBe(true)
     expect(opened.markupDiffers).toBe(false)
+  })
+
+  it("a path morph track on a shape is dropped on open: the outline follows the shape's parameters", () => {
+    const shape = arrow()
+    const morph = (d: string, index: number) => ({
+      id: `k${index}`,
+      time: index * 500,
+      value: d,
+      easing: { kind: 'linear' as const },
+    })
+    const project: Project = {
+      ...withShape(shape),
+      tracks: [
+        {
+          id: 'legacy-d',
+          nodeId: shape.id,
+          property: 'pathD',
+          keyframes: [shape.d, shape.d].map(morph),
+        },
+      ],
+    }
+    const opened = readSvgFile(serializeSvgFile(project), 'arrow.svg')
+    expect(opened.fromMetadata).toBe(true)
+    expect(opened.project.tracks).toEqual([])
+  })
+
+  it('a tiny size is written as a size the markup reader takes', () => {
+    const attributes = shapeMarkupAttributes({ ...arrow(), width: 0.0004 })
+    expect(attributes['data-gladoffice-shape-size']).toBe('0.001 80')
   })
 })

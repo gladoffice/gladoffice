@@ -16,7 +16,7 @@ import {
   shapeGeometry,
 } from '@gladoffice/artboard/data/shapes'
 import { scalePath } from '@gladoffice/artboard/utils/pathCommands'
-import { DEFAULT_STROKE, createShape } from '../model/factories'
+import { DEFAULT_STROKE, MAX_SHAPE_SIZE, createShape } from '../model/factories'
 import { compensateTransformForAnchor } from '../model/geometry'
 import type { Paint, ShapeNode, Stroke, Vec2 } from '../model/types'
 
@@ -24,6 +24,9 @@ export { SHAPE_ID_NOTE, isShapeId, resolveShapeId }
 
 /** What a click inserts (docs/spec/svg-editor.md, Basic shapes). */
 export const DEFAULT_SHAPE_SIZE = 100
+
+/** A width or height as a shape takes it: from 1 px to MAX_SHAPE_SIZE. */
+const sized = (value: number) => Math.min(MAX_SHAPE_SIZE, Math.max(1, value))
 
 /** The yellow handles of a gallery entry with adjustments (never an inherited property name). */
 function adjustable(shapeId: string) {
@@ -37,8 +40,8 @@ export function shapeOutline(
   height: number,
   adjust?: Record<string, number>,
 ): { d: string; fillRule?: 'evenodd' } {
-  const w = Math.max(1, width)
-  const h = Math.max(1, height)
+  const w = sized(width)
+  const h = sized(height)
   const geometry = shapeGeometry({ shapeId, width: w, height: h, ...(adjust ? { adjust } : {}) })
   // a bracket or an arc is its line; a filled shape its filled outline
   const source = shapeById(shapeId).outline
@@ -94,8 +97,8 @@ export function newShapeNode(
   } = {},
 ): ShapeNode {
   const def = shapeById(shapeId)
-  const width = Math.max(1, box.width)
-  const height = Math.max(1, box.height)
+  const width = sized(box.width)
+  const height = sized(box.height)
   const node = createShape({
     ...(options.id ? { id: options.id } : {}),
     name: def.name,
@@ -128,8 +131,8 @@ export function redrawShape(
   const shapeId = patch.shapeId ?? node.shapeId
   // a shape this version's gallery does not have keeps its outline
   if (!isShapeId(shapeId)) return node
-  const width = Math.max(1, patch.width ?? node.width)
-  const height = Math.max(1, patch.height ?? node.height)
+  const width = sized(patch.width ?? node.width)
+  const height = sized(patch.height ?? node.height)
   // another shape takes the adjustments given with it, never the old shape's
   const adjust =
     patch.adjust === null
@@ -139,8 +142,9 @@ export function redrawShape(
     ...drawn(node, shapeId, width, height, adjust),
     transform: compensateTransformForAnchor(
       node.transform,
-      (node.transform.anchorX * width) / node.width,
-      (node.transform.anchorY * height) / node.height,
+      // the ratio first: a product of two large sizes would overflow
+      (node.transform.anchorX / node.width) * width,
+      (node.transform.anchorY / node.height) * height,
     ),
   }
 }
@@ -156,10 +160,10 @@ export function bakeShapeScale(node: ShapeNode): ShapeNode {
   const sx = Math.abs(scaleX)
   const sy = Math.abs(scaleY)
   if ((sx === 1 && sy === 1) || sx === 0 || sy === 0 || !isShapeId(node.shapeId)) return node
-  const width = Math.max(1, node.width * sx)
-  const height = Math.max(1, node.height * sy)
-  const ax = (anchorX * width) / node.width
-  const ay = (anchorY * height) / node.height
+  const width = sized(node.width * sx)
+  const height = sized(node.height * sy)
+  const ax = (anchorX / node.width) * width
+  const ay = (anchorY / node.height) * height
   return {
     ...drawn(node, node.shapeId, width, height, node.adjust),
     transform: {
