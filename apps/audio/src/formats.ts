@@ -7,9 +7,7 @@
  * makes it. Every encoder loads on its Save As.
  */
 import type { SaveFormat } from '@gladoffice/platform'
-import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
-import { runWorkerTask } from '@gladoffice/platform/worker-task'
-import type { EncodeJob } from './encode/worker'
+import type * as Save from './encode/save'
 
 export type FormatId =
   'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg' | 'gladaudio' | 'gladaudio_folder'
@@ -135,87 +133,9 @@ export const WRITES: Partial<Record<FormatId, { codec: string; container: string
  * The file's bytes in a format; CPU-bound ones in a Worker where there is one, which takes
  * the channels' buffers (pass a mix made for the save, not the document's own). `progress`
  * hears the share encoded where the encoder counts it; aborting `signal` terminates the
- * Worker, or stops the page's encoders at their next chunk (docs/spec/audio.md, Save).
+ * Worker, or stops the page's encoders at their next chunk (docs/spec/audio.md, Save). The
+ * writer loads with the first Save or Export (`./encode/save`), out of the first open.
  */
-export async function encode(
-  id: FormatId,
-  channels: Channels,
-  rate: number,
-  {
-    signal,
-    progress,
-    kbps,
-  }: {
-    signal?: AbortSignal
-    progress?: (share: number) => void
-    /** MP3 and Opus: the bitrate, else the format's own default */
-    kbps?: number
-  } = {},
-): Promise<Uint8Array> {
-  signal?.throwIfAborted()
-  // on the page the encoders stop at the next chunk they report
-  const chunk = (share: number) => {
-    signal?.throwIfAborted()
-    progress?.(share)
-  }
-  if (id === 'm4a') {
-    const config = aacConfig(rate, channels.length)
-    // the bundled encoder where the browser has none: mix, resample, encode and write in the
-    // encode Worker (docs/spec/audio.md, Formats)
-    if (typeof Worker !== 'undefined' && !(await encodes(config))) {
-      const { bytes } = await inWorker<{ bytes: Uint8Array }>(
-        { id, channels, rate },
-        { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
-      )
-      return bytes
-    }
-    const { numberOfChannels, sampleRate } = config
-    const pcm = await prepare(channels, rate, numberOfChannels, sampleRate, signal)
-    return (await import('./encode/m4a')).encodeM4a(pcm, sampleRate, chunk)
-  }
-  if (id === 'ogg') {
-    const pcm = await prepare(channels, rate, 2, 48000, signal)
-    const { stereo } = await import('@gladoffice/audio-core/encoders/encode')
-    const { encodeOpus } = await import('@gladoffice/audio-core/encoders/opus')
-    return encodeOpus(stereo(pcm, 48000, [48000]), chunk, kbps && kbps * 1000)
-  }
-  if (typeof Worker === 'undefined')
-    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk, kbps)
-  const { bytes } = await inWorker<{ bytes: Uint8Array }>(
-    { id, channels, rate, kbps },
-    {
-      ...(signal ? { signal } : {}),
-      ...(progress ? { progress } : {}),
-    },
-  )
-  return bytes
-}
-
-/** a job in the encode Worker, the channels' buffers moved there (the caller's mix) */
-function inWorker<T>(
-  job: EncodeJob,
-  options: { signal?: AbortSignal; progress?: (share: number) => void },
-): Promise<T> {
-  const worker = new Worker(new URL('./encode/worker.ts', import.meta.url), { type: 'module' })
-  return runWorkerTask<T>(worker, job, { ...options, transfer: channelBuffers(job.channels) })
-}
-
-/**
- * The channels mixed to `count` and resampled to `to` Hz for WebCodecs, in the encode
- * Worker so a long sound's sinc filter never holds the page; inline without a Worker.
- */
-async function prepare(
-  channels: Channels,
-  rate: number,
-  count: number,
-  to: number,
-  signal?: AbortSignal,
-): Promise<Channels> {
-  if (channels.length === count && rate === to) return channels
-  if (typeof Worker === 'undefined') return resample(remap(channels, count), rate, to)
-  const answer = await inWorker<{ channels: Channels }>(
-    { prepare: { count, to }, channels, rate },
-    signal ? { signal } : {},
-  )
-  return answer.channels
+export async function encode(...args: Parameters<typeof Save.encode>): Promise<Uint8Array> {
+  return (await import('./encode/save')).encode(...args)
 }
