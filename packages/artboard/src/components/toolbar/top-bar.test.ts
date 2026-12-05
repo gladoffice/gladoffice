@@ -66,7 +66,12 @@ const press = async (b: HTMLElement) => {
   await fireEvent.click(b)
   flushSync()
 }
-const showMenu = () => press(command('Slide show options'))
+/** the arrow opens the present menu, which loads on first use (ShowMenu.svelte) */
+const showMenu = async () => {
+  await press(command('Slide show options'))
+  await vi.waitFor(() => expect(document.querySelector('[data-start-show]')).not.toBeNull())
+  flushSync()
+}
 
 describe('the Present split button (design-slide-tools.md, Present button and its menu)', () => {
   /** the rows of the open present menu as text, a divider as — */
@@ -93,6 +98,17 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(ui.presenting).toBe(true)
     expect(ui.presenter).toBe(false)
     expect(editor.pageIndex).toBe(1)
+  })
+
+  it('the present menu loads on use, out of the first open (Slides first-open CSS)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { fileURLToPath } = await import('node:url')
+    const read = (path: string) =>
+      readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+    expect(read('./TopBar.svelte')).not.toMatch(/import ShowMenu|from '\.\/ShowMenu\.svelte'/)
+    expect(read('../lazy-parts.ts')).toContain(
+      "showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte'))",
+    )
   })
 
   it('the present menu lists Normal, Presenter view, then custom shows', async () => {

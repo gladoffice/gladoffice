@@ -28,6 +28,9 @@ export const lazyParts = {
   sorter: lazyPart(() => import('./canvas/SlideSorter.svelte')),
   outline: lazyPart(() => import('./canvas/OutlineView.svelte')),
   chartData: lazyPart(() => import('./toolbar/ChartDataDialog.svelte')),
+  // a selected chart's controls in the context toolbar, and the Present button's menu
+  chartControls: lazyPart(() => import('./toolbar/ChartControls.svelte')),
+  showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte')),
   // the bars of a mode: Slide Master view, Find, the pen, Annotate
   masterView: lazyPart(() => import('./canvas/MasterViewBar.svelte')),
   find: lazyPart(() => import('./find/FindBar.svelte')),
