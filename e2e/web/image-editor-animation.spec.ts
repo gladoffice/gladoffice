@@ -415,6 +415,12 @@ for (const decoder of [true, false])
         await expect(frames(root)).toHaveCount(2)
         await expect(delays(root).nth(0)).toHaveValue('200')
         await expect(delays(root).nth(1)).toHaveValue('300')
+        // an 8 px picture opens in Pixel art mode (Pixel art › Turned on by itself), whose grid
+        // from 800 % crosses the canvas's centre: hidden, so the centre shows the frame's colour
+        const grid = root.locator('[data-pe-pixel-grid]')
+        await expect(grid).toHaveAttribute('aria-pressed', 'true')
+        await grid.click()
+        await expect(grid).toHaveAttribute('aria-pressed', 'false')
         // reduced motion: nothing plays until Play is pressed; the canvas shows the first frame
         await expect(command(root, 'play')).toBeVisible()
         await expect.poll(() => colourAt(root.locator('[data-pe-canvas]'))).toEqual(RED)

@@ -110,14 +110,15 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in the Image tab, with another picture ope
 
 test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ page }) => {
   await page.goto('/')
-  // a white picture, 200 × 150
+  // a white picture, 400 × 300: above 256 × 256 px, so it opens without Pixel art mode and
+  // the Brush (with its size field) stays the Brush group's tool (Pixel art › Turned on by itself)
   const src = await page.evaluate(() => {
     const c = document.createElement('canvas')
-    c.width = 200
-    c.height = 150
+    c.width = 400
+    c.height = 300
     const ctx = c.getContext('2d')!
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, 200, 150)
+    ctx.fillRect(0, 0, 400, 300)
     return c.toDataURL('image/png')
   })
   const doc = createDocument({ width: 800, height: 600 })

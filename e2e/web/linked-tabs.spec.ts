@@ -16,16 +16,20 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-/** a design with one white picture, 200 × 150, dropped on Home */
+/**
+ * a design with one white picture, 400 × 300, dropped on Home: above 256 × 256 px, so its
+ * Image tab opens without Pixel art mode and the Brush keeps its size field
+ * (docs/spec/image-editor.md, Pixel art › Turned on by itself)
+ */
 async function designWithPicture(page: Page) {
   await page.goto('/')
   const src = await page.evaluate(() => {
     const c = document.createElement('canvas')
-    c.width = 200
-    c.height = 150
+    c.width = 400
+    c.height = 300
     const ctx = c.getContext('2d')!
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, 200, 150)
+    ctx.fillRect(0, 0, 400, 300)
     return c.toDataURL('image/png')
   })
   const doc = createDocument({ width: 800, height: 600 })
