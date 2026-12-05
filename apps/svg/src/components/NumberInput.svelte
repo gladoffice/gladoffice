@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import type { Project } from '../model/types'
+  import type { BoneId, NodeId, Project } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
   import { nextMergeKey } from './PropertiesPanel/fields'
 
@@ -33,14 +33,19 @@
   let typed = $state<string | null>(null)
   const editor = getEditor()
   /**
-   * The document as it was when the typing started: the text is for it alone. Any other
-   * change since (an AI edit, an undo, an import, another file) discards it unsent.
+   * The document and the selection as they were when the typing started: the text is for
+   * them alone. Any other change since (an AI edit, an undo, an import, another file, a
+   * layer selected by a shortcut or the AI) discards it unsent.
    */
-  let draftOf: Project | null = null
+  let draftOf: { project: Project; ids: NodeId[]; bone: BoneId | null } | null = null
 
   function commit() {
     const text = typed
-    const current = draftOf === editor.document.project
+    const { document, selection } = editor
+    const current =
+      draftOf?.project === document.project &&
+      draftOf.ids === selection.selectedIds &&
+      draftOf.bone === selection.selectedBoneId
     typed = null
     draftOf = null
     const number = Number(text)
@@ -63,7 +68,12 @@
     if (event.key === 'Enter') commit()
   }}
   oninput={(event) => {
-    if (typed === null) draftOf = editor.document.project
+    if (typed === null)
+      draftOf = {
+        project: editor.document.project,
+        ids: editor.selection.selectedIds,
+        bone: editor.selection.selectedBoneId,
+      }
     typed = event.currentTarget.value
   }}
 />

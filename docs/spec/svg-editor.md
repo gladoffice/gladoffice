@@ -545,8 +545,9 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   of Properties and the colour picker is one component (`NumberInput`): typing changes
   nothing in the document; leaving the field or Enter sends the number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. What is typed is for the document
-  as it was when the typing started: any other change to it since (an AI edit, an undo, an
-  import, another file) discards the text unsent. Whatever removes a focused field or reads
+  and the selection as they were when the typing started: any other change to it since (an AI edit, an undo, an
+  import, another file, a layer selected by a shortcut or the AI
+  without leaving the field) discards the text unsent. Whatever removes a focused field or reads
   the document first leaves the field, so it sends what was typed while all is current:
   closing the colour popover (Firefox removes a focused field with no blur), Save (not a
   recovery capture, which never takes the field from the user), and closing the tab (the
@@ -577,7 +578,8 @@ older ones`, `an outline without points still counts against the budget`, `4,097
 measured twice in turn are measured once`, `moving a path does not measure it again`,
   `opening a document empties the outlines`, `Solid or None on a kept stroke drops the
 stroke parts kept with it`, `a number typed and not left is sent when a click outside
-closes the popover`, `typed text is dropped once the document has changed some other way`, `Ctrl+S with a
+closes the popover`, `typed text is dropped once another layer is selected without leaving the field`,
+  `typed text is dropped once the document has changed some other way`, `Ctrl+S with a
 typed number not yet left saves that number`, `closing a tab first sends what a focused
 field holds, so its change is asked about`, `an outline larger than the whole budget
 leaves the others kept`.

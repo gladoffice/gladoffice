@@ -45,6 +45,26 @@ const gradient = (colors: string[], width: number): Paint => ({
 })
 
 describe('editing several layers at once', () => {
+  it('typed text is dropped once another layer is selected without leaving the field', () => {
+    const { editor, view, node } = setup([
+      createRect({ id: 'a', width: 10 }),
+      createRect({ id: 'b', width: 20 }),
+    ])
+    editor.selection.select(['a'])
+    flushSync()
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    // select-next by a shortcut or the AI: the field keeps its focus
+    editor.selection.select(['b'])
+    flushSync()
+    fireEvent.blur(width)
+    flushSync()
+    expect([node('a').width, node('b').width]).toEqual([10, 20])
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
   it('typed text is dropped once the document has changed some other way', () => {
     const { editor, view, node } = setup([
       createRect({ id: 'a', width: 10 }),
