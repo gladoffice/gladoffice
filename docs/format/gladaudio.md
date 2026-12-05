@@ -307,21 +307,35 @@ read is shown as read and never taken as certain (below).
 
 **Which files take Info.** A document opened from a sound file edits its Info only when the
 file is a WAV or a FLAC whose tags read with certainty (one shared reader, `soundInfo`, in the
-editor, the CLI and MCP). Otherwise its `meta` is what was read (empty when unreadable; an
+editor, the CLI and MCP). Certainty is whole-file accounting: the tags read strictly, the
+existing decoder accepts the whole audio (`wavLayout`; every FLAC frame with its CRCs) and
+nothing trails the last chunk or frame (a WAV's RIFF size is its length; zero padding or an
+ID3v1 tag after a FLAC's frames locks it, as a rewrite would keep a title there the Info no
+longer shows). Otherwise its `meta` is what was read (empty when unreadable; an
 Ogg's, MP3's or M4A's "shown as read, not checked"), `infoLocked` says why, and
 `setDocumentInfo` is refused with it everywhere (the editor's agent, a live tab, the CLI and
 MCP), whatever the save's format; every other edit works. To give such a sound Info, export
 it as WAV or FLAC, or save it as a `.gladaudio` project, and edit the Info there.
 
 **One save rule.** Whether a save keeps the file's own bytes is decided from the **resulting
-state**, never from the names of the ops that ran: a save whose tracks and labels are still
-the ones the file on disk was read with or written from (a selection changes neither), to
-that same file in its own format with no encoding option (in the editor a plain Save, never
-Save As or an export; in the CLI no `--bits` and the source's format), writes the file's own
-bytes, through the in-place writer when Info changed. Every other save encodes (Save As in
-the same format too, with its options), and then the file written is read back: every Info
-field edited since the open must be in it as asked, or nothing is written and the fields are
-named (a FLAC holds no `keywords`, an M4A no Info at all).
+state** as a value, never from the names of the ops that ran or the identity of arrays:
+audio-core's `soundValue` serialises everything but the Info (every track with all its
+fields and clips, a clip's samples by identity, and the labels), and a save whose value is
+still the one the file on disk was read with or written from (a selection, a no-op track
+edit, a label added and removed: all the same value) in the file's own format with no
+encoding option (in the editor the format it opened in; in the CLI no `--bits` and the
+source's format) writes the file's own bytes, through the in-place writer when Info changed.
+Into the source file itself (the editor's plain Save; the CLI without `--out` or with the
+source's own path) a file that cannot take the Info refuses the save. Into another file (Save
+As, an export, another `--out`) the same bytes are a copy when the Info fits in place, else
+the sound is encoded (the source is untouched, so moving its frames in the new file is fine).
+Every other save encodes. **One writer** (`writeSoundInfo`, audio-core's `tags-file`) takes
+every sound file with Info, in place or encoded: save, Save As, every export, each part of
+Export label ranges and `audio render --labels`, and the CLI's apply and render. It reads the
+written file back and compares the **whole Info of the document written** (every non-empty
+field, not a diff against the opened file) with what it reads: any field missing or changed
+and nothing is written, the fields named (a FLAC holds no `keywords`, a WAV no `language`,
+no sound file a `source`, an M4A no Info at all).
 
 **The in-place writer** (`retagSound`). It is the only way Info reaches an existing sound
 file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:

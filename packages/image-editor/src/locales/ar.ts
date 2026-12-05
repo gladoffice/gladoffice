@@ -449,5 +449,5 @@ export default {
   editShape: 'تحرير الشكل',
   makeShape: 'إنشاء شكل',
   documentInfo: 'Document info',
-  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
+  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
 } satisfies Record<keyof typeof en, string>

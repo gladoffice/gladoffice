@@ -21,6 +21,7 @@ import {
   writableText,
 } from '@gladoffice/gladformat/metadata'
 import { oggCrc } from './encoders/ogg-mux'
+import { flacFramesEnd } from './flac-decode'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
 import {
@@ -34,8 +35,10 @@ import {
   TAG_IDS,
   tagItems,
   utf8,
+  withTags,
   type Kind,
 } from './tags'
+import { wavLayout } from './wav'
 
 /** a file's tags as read: its meta, or why they could not be read with certainty */
 export type SoundTagsRead =
@@ -401,7 +404,7 @@ interface Flac {
 
 /**
  * A FLAC's metadata blocks, strictly (RFC 9639, 8): STREAMINFO first and once, no block past
- * the file or of type 127, at most one VORBIS_COMMENT, and an audio frame after the last
+ * the file or of type 127, at most one VORBIS_COMMENT (the audio after them is checked whole: `wholeFile`)
  */
 function parseFlac(b: Uint8Array): Flac {
   const blocks: Block[] = []
@@ -418,11 +421,6 @@ function parseFlac(b: Uint8Array): Flac {
     blocks.push({ type, at, size })
     at += 4 + size
   }
-  // an audio frame follows, unless STREAMINFO says the stream has no samples
-  const info = blocks[0]!.at + 4
-  const samples = (b[info + 13]! & 0x0f) * 2 ** 32 + be(b, info + 14)
-  if ((at < b.length || samples > 0) && !(b[at] === 0xff && (b[at + 1]! & 0xfe) === 0xf8))
-    fail('no audio frame follows its metadata')
   const found = blocks.filter((block) => block.type === 4)
   if (found.length > 1) fail('it has two VORBIS_COMMENT blocks')
   const comment = found[0]
@@ -434,7 +432,7 @@ function parseFlac(b: Uint8Array): Flac {
 /**
  * The PADDING blocks' new sizes so the metadata grows by `grow` bytes in all and the audio
  * stays where it was: each gives what it has, an emptied one may go (4 bytes more), a
- * shrink goes to the first; null when they cannot take it exactly
+ * shrink is shared by the kept blocks with room; null when they cannot take it exactly
  */
 function fitPadding(pads: Block[], grow: number): Map<Block, number> | null {
   const sizes = new Map(pads.map((p) => [p, p.size]))
@@ -453,11 +451,13 @@ function fitPadding(pads: Block[], grow: number): Map<Block, number> | null {
       left -= 4
     }
   }
-  // a shrink, or a block's header freed more than needed: the first kept block with room
-  const kept = pads.find((p) => sizes.get(p)! >= 0 && sizes.get(p)! - left <= FLAC_BLOCK_MAX)
-  if (left < 0 && kept) {
-    sizes.set(kept, sizes.get(kept)! - left)
-    left = 0
+  // a shrink, or a block's header freed more than needed: the kept blocks with room take it
+  for (const p of pads) {
+    const size = sizes.get(p)!
+    if (left >= 0 || size < 0) continue
+    const give = Math.min(-left, FLAC_BLOCK_MAX - size)
+    sizes.set(p, size + give)
+    left += give
   }
   return left === 0 && [...sizes.values()].every((n) => n <= FLAC_BLOCK_MAX) ? sizes : null
 }
@@ -769,29 +769,63 @@ export interface SoundInfo {
   locked?: string
 }
 
-/** A sound file's Info as a document opens it (docs/spec/audio.md, Tags). */
-export function soundInfo(bytes: Uint8Array): SoundInfo {
-  const read = readSoundTags(bytes)
-  if (read.unreadable !== undefined)
-    return {
-      meta: {},
-      locked: `this sound file's tags could not be read with certainty (${read.unreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there`,
+/**
+ * what is known of the bytes given: null when the whole file is accounted for, else why not
+ * (soundInfo, then every retagSound of the same bytes, decode the audio once)
+ */
+const accounted = new WeakMap<Uint8Array, string | null>()
+
+/**
+ * Throws unless a WAV's or a FLAC's whole file is accounted for: the decoder accepts its
+ * audio (wavLayout, every FLAC frame with its CRCs) and nothing trails the last chunk or frame
+ * (a WAV's RIFF size is its length: parseWav). Zero padding or an ID3v1 tag after a FLAC's
+ * frames is such a trailer: a rewrite would keep a title there the Info no longer shows.
+ */
+function wholeFile(given: Uint8Array, bytes: Uint8Array, wav: boolean): void {
+  let why = accounted.get(given)
+  if (why === undefined) {
+    why = null
+    try {
+      if (wav) wavLayout(bytes)
+      else if (flacFramesEnd(bytes) < bytes.length)
+        why =
+          'bytes follow its last audio frame (an ID3v1 tag or another trailer), which this version does not read'
+    } catch (err) {
+      why = `its audio does not decode (${err instanceof Error ? err.message : String(err)})`
     }
-  // only a WAV's and a FLAC's tags are read with certainty; any other file's are shown as
-  // read, never checked, and locked (review r7)
+    accounted.set(given, why)
+  }
+  if (why !== null) fail(why)
+}
+
+const uncertain = (why: string) =>
+  `this sound file's tags could not be read with certainty (${why}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there`
+
+/** A sound file's Info as a document opens it (docs/spec/audio.md, Tags). */
+export function soundInfo(given: Uint8Array): SoundInfo {
+  const read = readSoundTags(given)
+  if (read.unreadable !== undefined) return { meta: {}, locked: uncertain(read.unreadable) }
+  // only a WAV's and a FLAC's tags are read with certainty, and only when the whole file is
+  // accounted for; any other file's are shown as read, never checked, and locked (review r7)
+  const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
-  return head === 'RIFF' || head === 'fLaC'
-    ? { meta: read.meta }
-    : { meta: read.meta, locked: `its tags are shown as read, not checked. ${RETAG_REFUSED}` }
+  if (head !== 'RIFF' && head !== 'fLaC')
+    return { meta: read.meta, locked: `its tags are shown as read, not checked. ${RETAG_REFUSED}` }
+  try {
+    wholeFile(given, bytes, head === 'RIFF')
+  } catch (err) {
+    return { meta: {}, locked: uncertain(err instanceof TagError ? err.message : 'it is damaged') }
+  }
+  return { meta: read.meta }
 }
 
 /**
  * The file with `tags` in place of its own and every other byte as it was (docs/format/
  * gladaudio.md, The project's tags): a WAV's LIST INFO items or a FLAC's comments of the
  * fields that changed, replaced; the samples never move. Refused, with the reason, for any
- * other file, for a WAV or a FLAC it cannot rewrite exactly (RF64, a damaged or ambiguous
- * chunk or block, no room in a FLAC's padding, a comment block past 16 MiB) and when a field
- * would not read back as asked.
+ * other file, for a WAV or a FLAC not accounted for to its last byte or that it cannot
+ * rewrite exactly (RF64, a damaged or ambiguous chunk or block, no room in a FLAC's padding,
+ * a comment block past 16 MiB) and when a field would not read back as asked.
  */
 export function retagSound(given: Uint8Array, tags: ProjectMeta): Retagged {
   const bytes = plainBytes(given)
@@ -799,7 +833,9 @@ export function retagSound(given: Uint8Array, tags: ProjectMeta): Retagged {
   const wav = head === 'RIFF' || head === 'RF64' || head === 'BW64'
   if (!wav && head !== 'fLaC') return { refused: RETAG_REFUSED }
   try {
-    return { bytes: wav ? retagWav(bytes, tags) : retagFlac(bytes, tags) }
+    const out = wav ? retagWav(bytes, tags) : retagFlac(bytes, tags)
+    wholeFile(given, bytes, wav)
+    return { bytes: out }
   } catch (err) {
     const why = err instanceof TagError ? err.message : 'it is damaged'
     return {
@@ -814,25 +850,31 @@ export function infoFault(bytes: Uint8Array, tags: ProjectMeta): string | undefi
   return 'refused' in out ? out.refused : undefined
 }
 
-/** the meta fields whose values differ between `before` and `after` (an Info edit's fields) */
-export const changedFields = (before: ProjectMeta, after: ProjectMeta): string[] =>
-  GROUPS.filter(([group]) => groupValue(before, group) !== groupValue(after, group)).flatMap(
-    ([group]) => group.filter((f) => before[f] !== undefined || after[f] !== undefined),
-  )
+/** an Info write refused: nothing is written; `message` says why */
+export class InfoNotWritten extends Error {}
 
 /**
- * The fields among `fields` that a file just written does not read back as `meta` says
- * (for a save that encodes: everything asked is written, or the save is refused)
+ * Every writer of a sound file with Info (docs/format/gladaudio.md, One save rule): `inPlace`,
+ * the file's own bytes through retagSound; else a new encode tagged. The result is read back
+ * and every non-empty field of `meta`, the whole Info of the document written, must be in it
+ * as asked; else InfoNotWritten names the fields, and nothing may be written.
  */
-export function missedFields(
-  bytes: Uint8Array,
-  meta: ProjectMeta,
-  fields: readonly string[],
-): string[] {
-  const read = readSoundTags(bytes)
-  return GROUPS.filter(
+export function writeSoundInfo(bytes: Uint8Array, meta: ProjectMeta, inPlace: boolean): Uint8Array {
+  let out: Uint8Array
+  if (inPlace) {
+    const done = retagSound(bytes, meta)
+    if ('refused' in done) throw new InfoNotWritten(done.refused)
+    out = done.bytes
+  } else out = Object.keys(meta).length ? withTags(bytes, meta) : bytes
+  const read = readSoundTags(out)
+  const missed = GROUPS.filter(
     ([group]) =>
-      group.some((f) => fields.includes(f)) &&
+      group.some((f) => meta[f] !== undefined) &&
       (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(meta, group)),
-  ).flatMap(([group]) => group.filter((f) => fields.includes(f)))
+  ).flatMap(([group]) => group.filter((f) => meta[f] !== undefined))
+  if (missed.length)
+    throw new InfoNotWritten(
+      `its tags cannot hold ${missed.join(', ')} as asked, so nothing was written`,
+    )
+  return out
 }

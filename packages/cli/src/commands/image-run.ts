@@ -225,7 +225,8 @@ async function apply(
                 run_in: 'live_tab_execute',
               },
             }
-          if (!first) picture = (await loadPicture(path, browser, ctx)).doc
+          // a retry opens the very bytes the run read first, never the file again
+          if (!first) picture = (await loadPicture(path, browser, ctx, source)).doc
           first = false
           ran = some
           const r = await applyImageOps(picture, some, {

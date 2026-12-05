@@ -216,14 +216,34 @@ describe('the picture Info', () => {
     expect(saved.includes(Buffer.from(software))).toBe(true)
     expect(saved.includes(Buffer.from(title))).toBe(true)
     expect(readPngInfo(saved)).toEqual({ title: 'Harbour' })
-    // a text chunk whose length runs past the file, or whose CRC is wrong: refused, named
+    // a text chunk whose length runs past the file: the structure is damaged, refused
     const iend = png.length - 12
     const short = concat([png.subarray(0, iend), title.subarray(0, title.length - 1)])
-    expect(() => withPngInfo(encoded, undefined, short)).toThrow(/tEXt chunk "Title" is damaged/)
+    expect(() => withPngInfo(encoded, undefined, short)).toThrow(/damaged PNG structure/)
+    // a whole chunk whose CRC is wrong: refused, named
     const crc = concat([png.subarray(0, 33), title, png.subarray(33)])
     const last = 33 + title.length - 1
     crc[last] = crc[last]! ^ 1
+    expect(() => withPngInfo(encoded, undefined, crc)).toThrow(/tEXt chunk "Title" is damaged/)
     expect(() => withPngInfo(encoded, undefined, crc)).toThrow(PngTextError)
+  })
+
+  it('a re-encode refuses a source whose chunks do not account for every byte up to IEND', () => {
+    // review r8: a final tEXt cut to 8-11 bytes was dropped without a word
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const title = pngChunk('tEXt', new TextEncoder().encode('Title\0Harbour'))
+    const body = png.subarray(0, png.length - 12)
+    for (const cut of [8, 9, 10, 11]) {
+      const damaged = concat([body, title.subarray(0, cut)])
+      expect(() => withPngInfo(encoded, undefined, damaged)).toThrow(/damaged PNG structure/)
+    }
+    // bytes after IEND, and no IEND at all
+    const trailing = concat([png, new Uint8Array([1, 2, 3])])
+    expect(() => withPngInfo(encoded, undefined, trailing)).toThrow(PngTextError)
+    expect(() => withPngInfo(encoded, undefined, body)).toThrow(/damaged PNG structure/)
+    // a whole file still saves
+    expect(() => withPngInfo(encoded, undefined, png)).not.toThrow()
   })
 
   it('a text that gives the Info no value is never read as none, so an edit of another field keeps it', () => {

@@ -17,7 +17,7 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { soundInfo } from '@gladoffice/audio-core/tags-file'
+import { InfoNotWritten, soundInfo, writeSoundInfo } from '@gladoffice/audio-core/tags-file'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -282,13 +282,24 @@ export async function encodeMix(
   tags?: SoundTags,
 ): Promise<Uint8Array> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, tags)
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags)
 }
 
-/** a project's meta in the file's own tags (docs/format/gladaudio.md, The project) */
-async function tagged(bytes: Uint8Array, tags: SoundTags | undefined): Promise<Uint8Array> {
-  if (!tags || !Object.keys(tags).length) return bytes
-  return (await import('@gladoffice/audio-core/tags')).withTags(bytes, tags)
+/**
+ * a project's meta in the file's own tags (docs/format/gladaudio.md, The project), through
+ * the one writer every sound file with Info goes through: read back, and every field of the
+ * Info in it as asked, or a conversion error and nothing written (One save rule)
+ */
+function tagged(bytes: Uint8Array, format: string, tags: SoundTags | undefined): Uint8Array {
+  try {
+    return writeSoundInfo(bytes, tags ?? {}, false)
+  } catch (err) {
+    if (!(err instanceof InfoNotWritten)) throw err
+    throw new CliError(EXIT.conversion, `a .${format} file: ${err.message}`, undefined, {
+      reason: 'unsupported',
+      suggestion: 'give --out x.gladaudio to keep the Info in a project',
+    })
+  }
 }
 
 /** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
@@ -303,8 +314,9 @@ export async function encodeLabelParts(
   for (const part of labelParts(doc))
     parts.push({
       name: part.name,
-      bytes: await tagged(
+      bytes: tagged(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+        format,
         tags,
       ),
     })

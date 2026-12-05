@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { writeWav } from '@gladoffice/audio-core/wav'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -256,6 +257,53 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(again.subarray(8, wav.length), wav.subarray(8))).toBe(0)
     expect(again.length).toBe(tagged.length)
     expect(again.toString('latin1')).toContain('Again')
+    // review r8: a no-op track edit and a label added and removed make new arrays of the
+    // same sound: still retagged in place, the 1.25 sample never clipped
+    const noop = await cli(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [
+          { op: 'setTrack', mute: false },
+          { op: 'addLabel', text: 'x', at: 0 },
+          { op: 'removeLabel', label: 'l1' },
+          { op: 'setDocumentInfo', title: 'Same' },
+        ]),
+      ],
+      dir,
+    )
+    expect(noop.code, noop.stdout).toBe(0)
+    const same = readFileSync(path)
+    expect(Buffer.compare(same.subarray(8, wav.length), wav.subarray(8))).toBe(0)
+    expect(same.toString('latin1')).toContain('Same')
+  })
+
+  it('a same-format --out is another file: its Info is written there even when the source has no room', async () => {
+    // review r8: a FLAC without padding and --out copy.flac was refused as if in place
+    const dir = tempDir()
+    const path = join(dir, 'plain.flac')
+    const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
+    const plain = encodeFlacFile([left], 8000, 16)
+    writeFileSync(path, plain)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Copy' }])
+    // into the source itself: no room in place, refused, the file untouched
+    const own = await cli(['audio', 'apply', path, '--ops', titled], dir)
+    expect(own.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
+    // the same path given as --out is the source too
+    const named = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', path, '--force'],
+      dir,
+    )
+    expect(named.code).not.toBe(0)
+    // into another file: written, the title read back, the source untouched
+    const copy = join(dir, 'copy.flac')
+    const r = await cli(['audio', 'apply', path, '--ops', titled, '--out', copy], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect((await cli(['audio', 'read', copy], dir)).json().detail.meta).toEqual({ title: 'Copy' })
+    expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
   })
 
   it('an apply writes all the Info asked for or nothing', async () => {

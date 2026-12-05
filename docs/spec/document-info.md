@@ -207,12 +207,16 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   a keyword left unread (the budget, a damaged chunk, a text that gives no value such as
   `Author=;`, which leaves an earlier chunk's text to be read) unless the save sets it: a
   text never shown is never taken as cleared. A save that encodes the pixels again (the
-  editor's dirty Save, `image apply` with a pixel op) takes **every** text chunk (`tEXt`,
+  editor's dirty Save, `image apply` with a pixel op, `convert` to PNG) takes **every** text chunk (`tEXt`,
   `zTXt`, `iTXt`, Info or not, such as `Software`) from the PNG the picture was opened from
-  (a PNG by its bytes, whatever its type says; the CLI reads the source once), byte for byte,
-  after `IHDR`, and then sets the Info as above. Only whole chunks are carried: one whose
-  declared length runs past the file or whose CRC is wrong refuses the save, naming it (the
-  editor says `pngTextDamaged`), so a new file is never broken by an old chunk. `image apply` rewrites only the text chunks (every
+  (a PNG by its bytes, whatever its type says; the CLI reads the source once per run, and
+  every attempt of a best-effort retry and the encoder use those same bytes; its encoder
+  requires them), byte for byte, after `IHDR`, and then sets the Info as above. The source must
+  be accounted for byte by byte: from the signature to `IEND` nothing but whole chunks (each
+  declared length inside the file, a four-letter type), and nothing after `IEND`; a short
+  chunk, a missing `IEND` or trailing bytes refuse the save as "damaged PNG structure", and a
+  whole text chunk whose CRC is wrong as "damaged PNG text", naming it (the editor says
+  `pngTextDamaged`), so a new file is never broken by, and never silently drops, an old chunk. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
   is encoded in the output's format. The other
@@ -304,7 +308,9 @@ chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chu
 with it`, `a picture's compressed text inflates to a bounded total, the last text of each
 keyword read`, `a text that gives the Info no value is never read as none, so an edit of
 another field keeps it`, `a save that encodes the pixels again carries every whole text
-chunk and refuses a damaged one` (`packages/image-editor`)
+chunk and refuses a damaged one`, `a re-encode refuses a source whose chunks do not account for
+every byte up to IEND` (`packages/image-editor`); `convert passes the source bytes to the PNG
+encoder, so a PNG’s text is kept` (`packages/cli/tests/image-info.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

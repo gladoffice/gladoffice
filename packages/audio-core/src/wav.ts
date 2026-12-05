@@ -23,7 +23,23 @@ export function isWav(bytes: Uint8Array): boolean {
   )
 }
 
-export function readWav(bytes: Uint8Array): WavAudio {
+/** where a WAV's samples are and how they are coded */
+interface WavLayout {
+  sampleRate: number
+  count: number
+  bits: number
+  align: number
+  width: number
+  float: boolean
+  body: number
+  frames: number
+}
+
+/**
+ * The WAV's format and data chunk, as readWav decodes them, without reading a sample: throws
+ * what readWav throws for a file it does not decode.
+ */
+export function wavLayout(bytes: Uint8Array): WavLayout {
   if (!isWav(bytes)) throw new Error('Not a WAV file.')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let format = 0,
@@ -52,28 +68,33 @@ export function readWav(bytes: Uint8Array): WavAudio {
       if (![1, 2, 3, 4, 8].includes(width) || align < width * count)
         throw new Error('This WAV encoding is not supported.')
       const frames = Math.floor(Math.min(size, bytes.length - body) / align)
-      const channels = Array.from({ length: count }, () => new Float32Array(frames))
-      for (let i = 0; i < frames; i++)
-        for (let c = 0; c < count; c++) {
-          const p = body + i * align + c * width
-          channels[c]![i] = float
-            ? bits === 32
-              ? view.getFloat32(p, true)
-              : view.getFloat64(p, true)
-            : width === 1
-              ? (bytes[p]! - 128) / 128
-              : width === 2
-                ? view.getInt16(p, true) / 32768
-                : width === 3
-                  ? (((bytes[p]! | (bytes[p + 1]! << 8) | (bytes[p + 2]! << 16)) << 8) >> 8) /
-                    8388608
-                  : view.getInt32(p, true) / 2147483648
-        }
-      return { sampleRate, channels, bits: float ? 32 : Math.max(16, bits) }
+      return { sampleRate, count, bits, align, width, float, body, frames }
     }
     at = body + size + (size % 2)
   }
   throw new Error('This WAV file has no audio.')
+}
+
+export function readWav(bytes: Uint8Array): WavAudio {
+  const { sampleRate, count, bits, align, width, float, body, frames } = wavLayout(bytes)
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const channels = Array.from({ length: count }, () => new Float32Array(frames))
+  for (let i = 0; i < frames; i++)
+    for (let c = 0; c < count; c++) {
+      const p = body + i * align + c * width
+      channels[c]![i] = float
+        ? bits === 32
+          ? view.getFloat32(p, true)
+          : view.getFloat64(p, true)
+        : width === 1
+          ? (bytes[p]! - 128) / 128
+          : width === 2
+            ? view.getInt16(p, true) / 32768
+            : width === 3
+              ? (((bytes[p]! | (bytes[p + 1]! << 8) | (bytes[p + 2]! << 16)) << 8) >> 8) / 8388608
+              : view.getInt32(p, true) / 2147483648
+    }
+  return { sampleRate, channels, bits: float ? 32 : Math.max(16, bits) }
 }
 
 /** 16 or 24-bit PCM; samples are clamped to ±1 and rounded */

@@ -194,6 +194,27 @@ function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
 export const READ_ONLY =
   'read-only: the project was made by a newer GladOffice; save a copy with Save As to edit it'
 
+/** a number per sample array, so a value compares the samples a clip holds by identity */
+const sampleIds = new WeakMap<Float32Array, number>()
+let nextSamples = 0
+
+/**
+ * The document's sound as a value: every track with all its fields and clips, and the labels;
+ * everything but the Info (`meta`). Two states with the same value sound and label alike, however
+ * their arrays were made (a no-op track edit, a label added and removed), so a save keeps the
+ * file's own bytes by this value, never by array identity (docs/format/gladaudio.md, One save
+ * rule). A clip's samples count by identity: the same decoded audio, never compared sample by
+ * sample.
+ */
+export function soundValue(state: Pick<Snapshot, 'tracks' | 'labels'>): string {
+  return JSON.stringify({ tracks: state.tracks, labels: state.labels }, (_key, value: unknown) => {
+    if (!(value instanceof Float32Array)) return value
+    let id = sampleIds.get(value)
+    if (id === undefined) sampleIds.set(value, (id = nextSamples++))
+    return id
+  })
+}
+
 export class AudioDoc {
   /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
   readOnly = false

@@ -84,8 +84,9 @@ export async function loadPicture(
   path: string,
   browser: PictureBrowser,
   ctx: CommandContext,
+  /** the file already read: every attempt of a run opens the same bytes */
+  bytes: Uint8Array = readInput(path),
 ): Promise<LoadedPicture> {
-  const bytes = readInput(path)
   const format = sniffPicture(bytes, path)
   if (typeof format !== 'string')
     throw new CliError(EXIT.usage, `cannot read ${format.unreadable} pictures here`, undefined, {
@@ -240,8 +241,11 @@ export async function encodePicture(
   target: Writable,
   flags: SaveFlags,
   browser: PictureBrowser,
-  /** the file the picture was opened from: a PNG's text chunks are kept, byte for byte */
-  source?: Uint8Array,
+  /**
+   * the file the picture was opened from (`loadPicture`'s bytes): a PNG's text chunks are
+   * kept, byte for byte; required, so no caller writes a PNG without them
+   */
+  source: Uint8Array,
 ): Promise<Uint8Array> {
   const flat = doc.flatten()
   switch (target) {
@@ -253,8 +257,8 @@ export async function encodePicture(
             flags.dither,
           )
         : pngBytes(flat)
-      // the picture's Info as iTXt chunks (image-editor.md, Formats › Info)
-      if (!doc.info && !source) return png
+      // the picture's Info as iTXt chunks, the source PNG's text kept (image-editor.md,
+      // Formats › Info)
       const { withPngInfo, PngTextError } =
         await import('@gladoffice/image-editor/formats/png-info')
       try {

@@ -240,6 +240,15 @@ describe('the audio project file', () => {
       expect((await reopen(saved.bytes)).tracks).toHaveLength(3)
     }
   })
+
+  it('Export label ranges reads every part back: an Info a WAV cannot hold refuses the export', async () => {
+    // review r8: the range exporter wrote a ZIP whose WAV lacked the language
+    const ctx = await open(await projectFile({ title: 'Talk', language: ['fr'] } as never))
+    await vi.waitFor(() => expect(ui.host.querySelector('.au-labels')).not.toBeNull())
+    click('toolbar.exportLabels')
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('language'))
+    expect(ctx.exportFile).not.toHaveBeenCalled()
+  })
 })
 
 describe('a project too long to mix in memory', () => {

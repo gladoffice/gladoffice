@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { describeAudio } from '../src/inspect'
 import { labelParts } from '../src/label-parts'
-import { AudioDoc } from '../src/model'
+import { AudioDoc, soundValue } from '../src/model'
 import { applyAudioOps } from '../src/ops'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
@@ -17,6 +17,30 @@ function doc() {
 }
 
 describe('labels', () => {
+  it('soundValue compares the sound by value: a no-op track edit or a label added and removed leaves it', async () => {
+    // review r8: setTrack mute false on an unmuted track made a new array, and the save encoded
+    const d = doc()
+    const opened = soundValue(d.state)
+    const tracks = d.tracks
+    expect('failure' in (await applyAudioOps(d, [{ op: 'setTrack', mute: false }]))).toBe(false)
+    expect(d.tracks).not.toBe(tracks)
+    expect(soundValue(d.state)).toBe(opened)
+    const labels = d.labels
+    await applyAudioOps(d, [{ op: 'addLabel', text: 'x', at: 1 }])
+    expect(soundValue(d.state)).not.toBe(opened)
+    await applyAudioOps(d, [{ op: 'removeLabel', label: d.labels[0]!.id }])
+    expect(d.labels).not.toBe(labels)
+    expect(soundValue(d.state)).toBe(opened)
+    // the Info is not the sound; a real track change is
+    await applyAudioOps(d, [{ op: 'setDocumentInfo', title: 'T' }])
+    expect(soundValue(d.state)).toBe(opened)
+    await applyAudioOps(d, [{ op: 'setTrack', mute: true }])
+    expect(soundValue(d.state)).not.toBe(opened)
+    // the same samples copied are another sound to a save: compared by identity, never read
+    const copy = AudioDoc.fromChannels([ramp(4 * RATE), ramp(4 * RATE)], RATE, 'Voice')
+    expect(soundValue(copy.state)).not.toBe(soundValue(doc().state))
+  })
+
   it('label ops add, move, rename and remove labels as one undo step each batch', async () => {
     const d = doc()
     const added = await applyAudioOps(d, [

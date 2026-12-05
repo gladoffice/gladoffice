@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { basename, dirname, extname, join } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
+import { soundValue } from '@gladoffice/audio-core'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -179,8 +180,10 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   const tracks = doc.tracks.map((t) => t.id)
-  // the state as opened: a save whose sound is still this one never encodes it again
-  const opened = doc.state
+  // the sound as opened, as a value: a save whose sound is still this one never encodes it
+  // again, however the ops made their arrays (soundValue)
+  const opened = soundValue(doc.state)
+  const openedInfo = JSON.stringify(doc.meta)
   const quiet = flagBool(args, 'quiet')
   // the ops of the run that applied, for the counts by name
   let ran: unknown[] = []
@@ -318,31 +321,36 @@ async function apply(
   const ext = extname(output).slice(1).toLowerCase()
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
-  // the sound as it was opened (by the resulting state, whatever ops ran), written in the
-  // file's own format with no encoding option: the file's own bytes, its tags rewritten in
-  // place when Info changed (docs/spec/audio.md, CLI and MCP); a file whose tags cannot be
-  // rewritten exactly is refused, never encoded again
+  // the sound as it was opened (by value, whatever ops ran) in the file's own format with no
+  // encoding option: written into the source file itself, its own bytes with the Info
+  // rewritten in place; into another file, a copy of those bytes when the Info fits in
+  // place, else encoded (the source is untouched there, so its frames may move) (docs/spec/
+  // audio.md, CLI and MCP). A source whose tags cannot be rewritten exactly is refused,
+  // never encoded over itself.
   const now = doc.state
-  if (
-    bytes &&
-    asked === format &&
-    !bitsFlag(args) &&
-    now.tracks === opened.tracks &&
-    now.labels === opened.labels
-  ) {
-    const result =
-      now.meta === opened.meta
-        ? { bytes }
-        : (await import('@gladoffice/audio-core/tags-file')).retagSound(bytes, now.meta)
-    if ('refused' in result)
-      throw new CliError(EXIT.conversion, `${basename(path)}: ${result.refused}`, undefined, {
-        reason: 'unsupported',
-        suggestion:
-          'give --out x.gladaudio to keep the Info in a project, or --out with .wav or .flac to convert the sound',
-      })
-    await writeChecked(output, result.bytes)
+  const sameSound = bytes && asked === format && !bitsFlag(args) && soundValue(now) === opened
+  const toSource = out === undefined || resolve(output) === resolve(path)
+  let kept: Uint8Array | undefined
+  // the Info as opened: the file's own bytes, never rewritten (a locked file's too)
+  if (sameSound && JSON.stringify(now.meta) === openedInfo) kept = bytes
+  else if (sameSound) {
+    const { InfoNotWritten, writeSoundInfo } = await import('@gladoffice/audio-core/tags-file')
+    try {
+      kept = writeSoundInfo(bytes, now.meta, true)
+    } catch (err) {
+      if (!(err instanceof InfoNotWritten)) throw err
+      if (toSource)
+        throw new CliError(EXIT.conversion, `${basename(path)}: ${err.message}`, undefined, {
+          reason: 'unsupported',
+          suggestion:
+            'give --out x.gladaudio to keep the Info in a project, or --out another file to encode the sound with it',
+        })
+    }
+  }
+  if (kept) {
+    await writeChecked(output, kept)
     return done({
-      summary: `applied ${applied} op(s) to ${basename(output)}, ${now.meta === opened.meta ? 'its bytes as they were' : 'its tags rewritten in place'}${summaryTail}`,
+      summary: `applied ${applied} op(s) to ${basename(output)}, ${kept === bytes ? 'its bytes as they were' : 'its tags rewritten in place'}${summaryTail}`,
       outputPath: output,
       detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
       ...(warnings.length ? { warnings } : {}),
@@ -361,23 +369,11 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  const encoded = await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)
-  // every Info field the run changed is in the file, or nothing is written
-  if (now.meta !== opened.meta) {
-    const { changedFields, missedFields } = await import('@gladoffice/audio-core/tags-file')
-    const missed = missedFields(encoded, now.meta, changedFields(opened.meta, now.meta))
-    if (missed.length)
-      throw new CliError(
-        EXIT.conversion,
-        `${basename(output)}: a .${target} file's tags cannot hold ${missed.join(', ')} as asked, so nothing was written`,
-        undefined,
-        {
-          reason: 'unsupported',
-          suggestion: 'give --out x.gladaudio to keep the Info in a project',
-        },
-      )
-  }
-  await writeChecked(output, encoded)
+  // the whole Info is in the file as asked, or nothing is written (encodeMix)
+  await writeChecked(
+    output,
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
+  )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,

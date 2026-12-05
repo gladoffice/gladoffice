@@ -7,7 +7,13 @@ import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
-import { readSoundTags, retagSound, soundInfo } from '../src/tags-file'
+import {
+  InfoNotWritten,
+  readSoundTags,
+  retagSound,
+  soundInfo,
+  writeSoundInfo,
+} from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { sine } from './helpers'
@@ -387,10 +393,10 @@ describe("a sound file's own tags", () => {
     expect(retag(cat(tagged, new Uint8Array(2)), { title: 'U' })).toMatch(/RIFF size/)
     const damaged = floatWav([0.5], chunk('LIST', cat(enc('INFO'), enc('ISFT'))))
     expect(retag(damaged, { title: 'U' })).toMatch(/LIST INFO/)
-    // a FLAC whose metadata is inconsistent: no audio frame after it
+    // a FLAC whose audio the decoder refuses: junk where the frames should be
     const flac = withTags(plainFlac, { title: 'T' })
     expect(retag(cat(flac.subarray(0, audioAt(flac)), enc('junk')), { title: 'U' })).toMatch(
-      /audio frame/,
+      /audio does not decode/,
     )
   })
 
@@ -555,12 +561,69 @@ describe("a sound file's own tags", () => {
     expect(meta(retagged(labelled, { title: 'T' }))).toEqual({ title: 'T' })
   })
 
-  it('a FLAC is read only when every comment is UTF-8 and its audio frames follow', () => {
+  it('a FLAC is read only when every comment is UTF-8, and edited only when its whole audio decodes', () => {
     // review r7: a comment of another program with byte FF, and a FLAC cut after its metadata
     const foreign = flacWith([4, comments('v', cat(enc('EXTRA='), Uint8Array.of(0xff)))])
     expect(meta(foreign)).toMatch(/UTF-8/)
     const cut = flacWith([4, comments('v')], [1, new Uint8Array(64)])
-    expect(meta(cut.subarray(0, audioAt(cut)))).toMatch(/audio frame/)
+    expect(soundInfo(cut.subarray(0, audioAt(cut))).locked).toMatch(/audio does not decode/)
+  })
+
+  it('a FLAC or WAV is certain only when the decoder accepts the whole file and nothing trails it', () => {
+    // review r8: TITLE=Old in the comments and Old in a trailing ID3v1 tag; a clear left the
+    // ID3v1 title in the file
+    const flac = flacWith([4, comments('v', enc('TITLE=Old'))], [1, new Uint8Array(64)])
+    expect(soundInfo(flac)).toEqual({ meta: { title: 'Old' } })
+    const v1 = cat(enc('TAG'), enc('Old'), new Uint8Array(122))
+    const trailed = cat(flac, v1)
+    expect(readFlac(trailed).channels[0]!.length).toBeGreaterThan(0)
+    expect(soundInfo(trailed)).toEqual({
+      meta: {},
+      locked: expect.stringMatching(/bytes follow its last audio frame/),
+    })
+    expect(retag(trailed, {})).toMatch(/bytes follow its last audio frame/)
+    // zero padding after the frames: the decoder skips it, the Info is locked all the same
+    expect(soundInfo(cat(flac, new Uint8Array(16))).locked).toMatch(/last audio frame/)
+    // review r8: cut two bytes into its first frame, just after FF F8
+    const at = audioAt(flac)
+    expect([flac[at], flac[at + 1]! & 0xfe]).toEqual([0xff, 0xf8])
+    const sniffed = flac.subarray(0, at + 2)
+    expect(() => readFlac(sniffed)).toThrow()
+    expect(soundInfo(sniffed).locked).toMatch(/audio does not decode/)
+    expect(retag(sniffed, { title: 'New' })).toMatch(/audio does not decode/)
+    // a WAV the decoder refuses (an 8-bit float), its chunks whole
+    const fmt = new Uint8Array(16)
+    const v = new DataView(fmt.buffer)
+    v.setUint16(0, 3, true)
+    v.setUint16(2, 1, true)
+    v.setUint32(4, 8000, true)
+    v.setUint16(12, 1, true)
+    v.setUint16(14, 8, true)
+    const odd = riff(chunk('fmt ', fmt), chunk('data', new Uint8Array(4)))
+    expect(soundInfo(odd).locked).toMatch(/audio does not decode/)
+    expect(retag(odd, { title: 'T' })).toMatch(/audio does not decode/)
+  })
+
+  it('writeSoundInfo reads back the whole Info of the document written, not the fields edited', () => {
+    // review r8: keywords edited away and back, then Save As FLAC: no field "changed", and
+    // the FLAC held no keyword
+    const wav = withTags(writeWav(tone, 8000), { title: 'Radio', keywords: ['radio'] })
+    const flac = encodeFlacFile(tone, 8000, 16)
+    expect(() => writeSoundInfo(flac, { title: 'Radio', keywords: ['radio'] }, false)).toThrow(
+      InfoNotWritten,
+    )
+    expect(() => writeSoundInfo(flac, { keywords: ['radio'] }, false)).toThrow(/keywords/)
+    // a field every format holds: written and read back
+    expect(meta(writeSoundInfo(flac, { title: 'Radio' }, false))).toEqual({ title: 'Radio' })
+    // in place: the file's own tags, rewritten, read back whole
+    expect(meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, true))).toEqual({
+      title: 'News',
+      keywords: ['radio'],
+    })
+    // a field no sound file holds is named, never dropped
+    expect(() => writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, true)).toThrow(
+      /source/,
+    )
   })
 
   it('FLAC padding takes an exact fit in any block, and every FLAC export has room for Info', async () => {
@@ -573,6 +636,15 @@ describe("a sound file's own tags", () => {
     const out = retagged(flac, { title: 'Lon' })
     expect(audioAt(out)).toBe(audioAt(flac))
     expect(meta(out)).toEqual({ title: 'Lon' })
+    // review r8 P3: two blocks one byte short of full, two bytes shorter: one byte each
+    const nearly = flacWith(
+      [4, comments('v', enc('TITLE=Long'))],
+      [1, new Uint8Array(0xfffffe)],
+      [1, new Uint8Array(0xfffffe)],
+    )
+    const lo = retagged(nearly, { title: 'Lo' })
+    expect(audioAt(lo)).toBe(audioAt(nearly))
+    expect(meta(lo)).toEqual({ title: 'Lo' })
     // review r7: an untagged export takes its first title in place
     const { encodeAudio } = await import('../src/encoders/encode')
     const exported = await encodeAudio(tone, 8000, 'flac')

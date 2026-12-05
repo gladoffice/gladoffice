@@ -58,6 +58,27 @@ function chunksOf(b: Uint8Array): Chunk[] {
   return out
 }
 
+/**
+ * Every byte from the signature to IEND is a whole chunk (its declared length inside the
+ * file, a four-letter type) and nothing follows IEND: a short chunk, a missing IEND or
+ * trailing bytes are damage the scanner would otherwise skip over.
+ */
+function wellFormed(b: Uint8Array): boolean {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  for (let at = 8; at + 12 <= b.length;) {
+    const end = at + 12 + view.getUint32(at)
+    if (end > b.length) return false
+    for (let i = 4; i < 8; i++) {
+      const c = b[at + i]! | 0x20
+      if (c < 0x61 || c > 0x7a) return false
+    }
+    if (b[at + 4] === 0x49 && b[at + 5] === 0x45 && b[at + 6] === 0x4e && b[at + 7] === 0x44)
+      return end === b.length
+    at = end
+  }
+  return false
+}
+
 const TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt'])
 
 /** the chunk is whole: its declared length inside the file and its CRC right */
@@ -68,18 +89,23 @@ function whole(b: Uint8Array, c: Chunk): boolean {
   return crc32(b.subarray(c.start + 4, c.end - 4)) === crc
 }
 
-/** a damaged text chunk of the opened PNG: a save that encodes the pixels again refuses */
+/**
+ * A damaged text chunk or chunk structure of the opened PNG: a save that encodes the pixels
+ * again refuses rather than drop or break what it cannot account for.
+ */
 export class PngTextError extends Error {
-  /** the chunk's type: tEXt, zTXt or iTXt */
+  /** the chunk's type (tEXt, zTXt or iTXt), or `structure` */
   readonly chunk: string
   constructor(
-    chunk: Chunk,
+    chunk: Chunk | undefined,
     readonly keyword: string | undefined,
   ) {
     super(
-      `the PNG's ${chunk.type} chunk${keyword ? ` "${keyword}"` : ''} is damaged, so the picture is not saved over it`,
+      chunk
+        ? `damaged PNG text: the ${chunk.type} chunk${keyword ? ` "${keyword}"` : ''} is damaged, so the picture is not saved over it`
+        : 'damaged PNG structure: its chunks do not account for every byte up to IEND, so the picture is not saved over it',
     )
-    this.chunk = chunk.type
+    this.chunk = chunk?.type ?? 'structure'
   }
 }
 
@@ -125,7 +151,8 @@ function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undef
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
  * variant included) keep their bytes and place. `source`: the PNG the picture was opened
  * from when `png` is a new encode of it, whose text chunks (tEXt, zTXt, iTXt, Info or not)
- * the new file takes, byte for byte, after IHDR; a damaged one throws PngTextError.
+ * the new file takes, byte for byte, after IHDR; a damaged one, or a source whose chunks do
+ * not account for every byte up to IEND, throws PngTextError.
  */
 export function withPngInfo(
   png: Uint8Array,
@@ -133,6 +160,7 @@ export function withPngInfo(
   source: Uint8Array = png,
 ): Uint8Array {
   if (source !== png && isPng(source)) {
+    if (!wellFormed(source)) throw new PngTextError(undefined, undefined)
     // every text chunk of the source, byte for byte, in place of the new encode's own (none,
     // from our encoders); a damaged one refuses the save rather than break the new file
     const carried = chunksOf(source).filter((c) => TEXT_CHUNKS.has(c.type))

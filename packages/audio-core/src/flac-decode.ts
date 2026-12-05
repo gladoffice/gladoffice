@@ -217,7 +217,7 @@ function decodeBlocks(
   { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
   grow: (capacity: number) => void,
   put: (sub: Int32Array[], n: number, at: number) => void,
-): { info: StreamInfo; done: number; frames: number } {
+): { info: StreamInfo; done: number; frames: number; end: number } {
   const info = streamInfo(file)
   const bySamples = maxSamples / info.channels < maxSeconds * info.sampleRate
   const maxFrames = bySamples ? maxSamples / info.channels : maxSeconds * info.sampleRate
@@ -346,7 +346,20 @@ function decodeBlocks(
     frames++
   }
   if (known && done < info.total) throw mismatch('fewer samples')
-  return { info: known ? info : { ...info, total: done }, done, frames }
+  return { info: known ? info : { ...info, total: done }, done, frames, end: r.at }
+}
+
+/**
+ * Where the last audio frame ends, every frame decoded and checked as decodeFlac does but no
+ * sample kept: less than the file's length when zero padding or an ID3v1 tag follows.
+ */
+export function flacFramesEnd(file: Uint8Array): number {
+  return decodeBlocks(
+    file,
+    {},
+    () => {},
+    () => {},
+  ).end
 }
 
 /**
