@@ -73,20 +73,17 @@ function paintHex(value) {
   return null
 }
 
-/** The signed shoelace area of a point list, its subpaths summed (a reversed hole subtracts). */
+/**
+ * A point list's painted area: each subpath's own area, whichever way it is drawn, summed. A
+ * hole counts as paint: for a `contains this colour` filter over-counting is harmless and a
+ * missed colour is not (svg-asset-library.md, 14).
+ */
 function outlineArea(points) {
   const starts = [0, ...(points.starts ?? []), points.length]
-  const rings = []
-  for (let s = 0; s + 1 < starts.length; s++) rings.push(points.slice(starts[s], starts[s + 1]))
-  // each subpath counts whole, whichever way it is drawn; one inside an odd number of others
-  // is a hole and takes its area away (the even-odd reading, which a nonzero hole drawn the
-  // other way round agrees with)
   let area = 0
-  for (const ring of rings) {
-    const depth = rings.filter((other) => other !== ring && inside(ring[0], other)).length
-    area += (depth % 2 ? -1 : 1) * ringArea(ring)
-  }
-  return Math.max(0, area)
+  for (let s = 0; s + 1 < starts.length; s++)
+    area += ringArea(points.slice(starts[s], starts[s + 1]))
+  return area
 }
 
 /** One closed ring's shoelace area, unsigned. */
@@ -98,17 +95,6 @@ function ringArea(ring) {
     twice += x1 * y2 - x2 * y1
   }
   return Math.abs(twice) / 2
-}
-
-/** Whether a point lies inside a ring (ray casting). */
-function inside([x, y], ring) {
-  let within = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i]
-    const [xj, yj] = ring[j]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) within = !within
-  }
-  return within
 }
 
 /** The length of a point list's drawn lines (no line into a subpath's start). */

@@ -546,16 +546,27 @@ export async function reindexLibrary({
   log = console.log,
 } = {}) {
   const indexPath = join(out, 'index.json')
-  const previous = readLibraryIndex(readJson(indexPath, writeLibraryIndex([], LICENSE)))
+  const bundlesPath = join(out, 'bundles')
+  // an unfetched folder would write an empty index that a later fetch keeps (packs.mjs skips a
+  // file on disk), and a half-fetched one would drop entries and their batches
+  const refuse = (why) => {
+    throw new Error(
+      `${out}: ${why}: fetch the library first (bun run assets:fetch); nothing written`,
+    )
+  }
+  if (!existsSync(indexPath)) refuse('no index.json')
+  if (!existsSync(bundlesPath)) refuse('no bundles folder')
+  const previous = readLibraryIndex(readJson(indexPath))
   if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
-  const texts = readBundles(join(out, 'bundles'))
-  // a missing or half-fetched bundles folder would drop entries and, later, their batches
+  const texts = readBundles(bundlesPath)
   const missing = previous.assets.map((entry) => entry.id).filter((id) => !texts.has(id))
   if (missing.length)
-    throw new Error(
+    refuse(
       `${missing.length} of the index's ${previous.assets.length} assets are not in the bundles ` +
-        `(${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', …' : ''}): fetch the library first; the index is unchanged`,
+        `(${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ', …' : ''})`,
     )
+  if (texts.size !== previous.assets.length)
+    refuse(`the bundles hold ${texts.size} assets, the index ${previous.assets.length}`)
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch ?? null]))
   const index = buildIndex(texts, batches)
   if (dryRun) log(`would write index.json: ${index.assets.length} assets`)
@@ -572,7 +583,7 @@ async function main(argv) {
     const values = []
     for (let i = args.indexOf(flag); i !== -1; i = args.indexOf(flag)) {
       const [, value] = args.splice(i, 2)
-      if (!value) throw new Error(`${flag} needs a value`)
+      if (!value || value.startsWith('--')) throw new Error(`${flag} needs a value`)
       values.push(value)
     }
     return values

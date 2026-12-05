@@ -2,7 +2,7 @@
 // docs/spec/svg-asset-library.md, 14: the index's `colours`, an asset's main colours.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -64,37 +64,35 @@ test("a group's fill and opacity reach its shapes", () => {
   assert.deepEqual(names(assetColours(faded)), ['black'])
 })
 
-test("a path's separate subpaths add up and a hole inside one takes its area away", () => {
+test("a path's subpaths each count their whole area, whichever way they are drawn", () => {
   // two red squares of 100 each, drawn in opposite directions, beside a blue one of 150
   const squares = svg(
     '<path d="M0 0 H10 V10 H0 Z M20 0 V10 H30 V0 Z" fill="#D62828"/>' +
       '<rect x="40" width="15" height="10" fill="#2F5DA8"/>',
   )
   assert.deepEqual(names(assetColours(squares)), ['red', 'blue'])
-  const alone = svg('<path d="M0 0 H10 V10 H0 Z M20 0 V10 H30 V0 Z" fill="#D62828"/>')
-  assert.deepEqual(names(assetColours(alone)), ['red'])
-  // a red ring (400 − 324 = 76) around nothing loses to a blue square of 100; with the hole
-  // counted as paint the red would be 724
-  const ring = svg(
-    '<path d="M0 0 H20 V20 H0 Z M1 1 V19 H19 V1 Z" fill="#D62828"/>' +
-      '<path d="M2 2 H20 V20 H2 Z M3 3 H19 V19 H3 Z" fill-rule="evenodd" fill="#D62828"/>' +
-      '<rect x="50" width="10" height="13" fill="#2F5DA8"/>',
+  // two adjacent squares sharing an edge (the review's case): one is not a hole in the other
+  const adjacent = svg('<path d="M10 0 V10 H0 V0 Z M10 0 H20 V10 H10 Z" fill="#D62828"/>')
+  assert.deepEqual(names(assetColours(adjacent)), ['red'])
+  // overlapping petals: a red one starts inside a white one and still counts whole
+  const petals = svg(
+    '<path d="M0 0 H20 V20 H0 Z M10 10 H30 V30 H10 Z" fill="#FFFFFF"/>' +
+      '<path d="M5 5 H25 V25 H5 Z M15 15 H35 V35 H15 Z" fill="#D62828"/>',
   )
-  // red: 76 + (324 − 256 = 68) = 144 against blue 130: both main colours
-  assert.deepEqual(names(assetColours(ring)), ['red', 'blue'])
-  // the thin red ring (76) is under 12 % beside a blue of 700; counted whole (400) it would not be
-  const thin = svg(
+  assert.deepEqual(names(assetColours(petals)).sort(), ['red', 'white'])
+  // a ring counts its hole as paint (400, not 76): a colour that is there is never missed
+  const ring = svg(
     '<path d="M0 0 H20 V20 H0 Z M1 1 V19 H19 V1 Z" fill="#D62828"/>' +
       '<rect x="50" width="35" height="20" fill="#2F5DA8"/>',
   )
-  assert.deepEqual(names(assetColours(thin)), ['blue'])
+  assert.deepEqual(names(assetColours(ring)), ['red', 'blue'])
 })
 
 /**
  * A library folder: one bundle holding `assets` (id → fill; none without `bundles`) and an
  * index from before the field listing `indexed` (id → batch).
  */
-function library(assets, indexed, { bundles = true } = {}) {
+function library(assets, indexed, { bundles = true, index = true } = {}) {
   const out = mkdtempSync(join(tmpdir(), 'svg-lib-reindex-'))
   tempDirs.push(out)
   const meta = (id) =>
@@ -131,15 +129,16 @@ function library(assets, indexed, { bundles = true } = {}) {
       }),
     )
   }
-  writeFileSync(
-    join(out, 'index.json'),
-    JSON.stringify({
-      format: 'glad-svg-library',
-      schema: 1,
-      license: 'CC0-1.0',
-      assets: Object.entries(indexed).map(([id, batch]) => ({ id, batch })),
-    }),
-  )
+  if (index)
+    writeFileSync(
+      join(out, 'index.json'),
+      JSON.stringify({
+        format: 'glad-svg-library',
+        schema: 1,
+        license: 'CC0-1.0',
+        assets: Object.entries(indexed).map(([id, batch]) => ({ id, batch })),
+      }),
+    )
   return out
 }
 const BALL = 'objects-ball-flat-cut'
@@ -147,15 +146,25 @@ const CUP = 'objects-cup-flat-cut'
 const IMPORT = join(import.meta.dirname, '..', 'import.mjs')
 const run = (...args) => spawnSync(process.execPath, [IMPORT, ...args], { encoding: 'utf8' })
 
-test('a reindex refuses a library whose bundles miss assets of its index, and changes nothing', async () => {
-  // no bundles at all, then bundles without the cup: the index keeps every entry and batch
+test('a reindex refuses a library whose index and bundles are not both there and the same assets, and changes nothing', async () => {
+  // no bundles at all, then bundles without the cup, then a bundle asset the index lacks: the
+  // index keeps every entry and batch
   for (const out of [
     library({}, { [BALL]: 'P3', [CUP]: 'P4' }, { bundles: false }),
     library({ [BALL]: '#D62828' }, { [BALL]: 'P3', [CUP]: 'P4' }),
+    library({ [BALL]: '#D62828', [CUP]: '#2F5DA8' }, { [BALL]: 'P3' }),
   ]) {
     const before = readFileSync(join(out, 'index.json'), 'utf8')
-    await assert.rejects(reindexLibrary({ out, log: () => {} }), /not in the bundles/)
+    await assert.rejects(reindexLibrary({ out, log: () => {} }), /fetch the library first/)
     assert.equal(readFileSync(join(out, 'index.json'), 'utf8'), before)
+  }
+  // an unfetched folder (neither file), or bundles without an index: no index is written
+  for (const out of [
+    library({}, {}, { bundles: false, index: false }),
+    library({ [BALL]: '#D62828' }, {}, { index: false }),
+  ]) {
+    await assert.rejects(reindexLibrary({ out, log: () => {} }), /fetch the library first/)
+    assert.equal(existsSync(join(out, 'index.json')), false)
   }
 })
 
@@ -169,6 +178,8 @@ test('the reindex command takes --out and --dry-run and refuses other arguments'
   for (const args of [
     ['--reindex', '--out'],
     ['--reindex', '--batch', 'P9', '--out', out],
+    // an option where the folder should be is not a folder
+    ['--reindex', '--dry-run', '--out', '--batch'],
   ]) {
     const wrong = run(...args)
     assert.equal(wrong.status, 2, args.join(' '))
@@ -219,14 +230,17 @@ test('a reindex adds the colours and keeps every batch', async () => {
       },
     }),
   )
-  // an index from before the field: the ball came in batch P3, the cup is not in it
+  // an index from before the field: the ball came in batch P3, the cup in none
   writeFileSync(
     join(out, 'index.json'),
     JSON.stringify({
       format: 'glad-svg-library',
       schema: 1,
       license: 'CC0-1.0',
-      assets: [{ id: 'objects-ball-flat-cut', batch: 'P3' }],
+      assets: [
+        { id: 'objects-ball-flat-cut', batch: 'P3' },
+        { id: 'objects-cup-flat-cut', batch: null },
+      ],
     }),
   )
   await reindexLibrary({ out, log: () => {} })

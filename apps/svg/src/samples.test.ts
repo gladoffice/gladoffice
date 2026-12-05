@@ -2,6 +2,7 @@
 // The SVG editor's samples (docs/spec/svg-editor.md, Samples): the contract every sample
 // keeps, their URLs and their gallery entries. The samples line runs this file before
 // every commit: `bunx vitest run src/samples.test.ts` in apps/svg.
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -809,13 +810,19 @@ describe('the library in the SVG assets source', () => {
 
   const packedIndex = join(ROOT, 'apps/svg/library/index.json')
   // the Color filter reads `colours`: an index packed without it finds nothing for a colour
-  // (svg-asset-library.md, 14); the fetched index is the one packs.json pins
+  // (svg-asset-library.md, 14)
   it.skipIf(!existsSync(packedIndex))(
     'every entry of the pinned library index has its colours',
     () => {
-      const { assets } = JSON.parse(readFileSync(packedIndex, 'utf8')) as {
-        assets: SvgLibraryEntry[]
+      // the local file is the pinned one: its digest is the pin's (a stale fetch or an edit fails)
+      const bytes = readFileSync(packedIndex)
+      const pins = JSON.parse(readFileSync(join(ROOT, 'packs.json'), 'utf8')) as {
+        files: Record<string, [string, number, string]>
       }
+      const [sha256] = pins.files['apps/svg/library/index.json']!
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256)
+      const { assets } = JSON.parse(bytes.toString('utf8')) as { assets: SvgLibraryEntry[] }
+      expect(assets.length).toBeGreaterThan(0)
       const without = assets.filter((entry) => typeof entry.colours !== 'number')
       expect(without.map((entry) => entry.id).slice(0, 5)).toEqual([])
     },
