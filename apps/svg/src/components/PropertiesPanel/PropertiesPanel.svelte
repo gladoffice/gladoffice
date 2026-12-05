@@ -236,7 +236,10 @@
     executePatches(
       byNode(
         Object.fromEntries(
-          nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value, editor.mode.mode === 'design')]),
+          nodes.map((node) => [
+            node.id,
+            patchForField(sampledProject, node, field, value, editor.mode.mode === 'design'),
+          ]),
         ),
       ),
       `Set ${field}`,
@@ -763,7 +766,7 @@
             value={sharedValue(nodes.map((node) => node.rx))}
             min={0}
             onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
+              executePatch({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
           />
         </div>
       </section>
@@ -779,7 +782,7 @@
             value={sharedValue(nodes.map((node) => node.rx))}
             min={0.01}
             onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
+              executePatch({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
           />
           <NumericProperty
             fieldKey="ellipse-ry"
@@ -787,7 +790,7 @@
             value={sharedValue(nodes.map((node) => node.ry))}
             min={0.01}
             onChange={(value, mergeKey) =>
-              executePatches({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
+              executePatch({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
           />
         </div>
       </section>

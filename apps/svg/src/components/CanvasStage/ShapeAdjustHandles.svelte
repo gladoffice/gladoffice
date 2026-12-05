@@ -6,7 +6,7 @@
   import { applyMatrix, getNodeWorldMatrix, invertMatrix } from '../../model/geometry'
   import type { Project, ShapeNode, Vec2 } from '../../model/types'
   import { loadShapeKit, shapeKit } from '../../shapes/lazy.svelte'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { isEditableNode } from '../../store/node-edit-actions'
 
@@ -68,7 +68,7 @@
     const adjust = kit.adjustFromHandle(drag.start, drag.name, local)
     if (!adjust) return
     const { d } = kit.shapeOutline(drag.start.shapeId, drag.start.width, drag.start.height, adjust)
-    const command = SetNodePropsCommand([drag.start.id], { adjust, d })
+    const command = SetNodePropsCommand([drag.start.id], forAll({ adjust, d }))
     command.mergeKey = drag.mergeKey
     command.label = 'Adjust shape'
     editor.document.execute(command)
