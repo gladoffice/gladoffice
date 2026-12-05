@@ -331,10 +331,13 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     the two scales so the corners stay where the resize put them. The Properties panel's W
     and H do the same through the same function (a scaled layer's scale becomes its size
     first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
-    (10,000,000 px): a resize computes the final size first, within those limits (a
-    proportional one clamps one factor for both axes, so the aspect stays), and moves the
-    pivot from that size, so the fixed edge stays; the agent and both file readers refuse
-    more; the redraw scales the pivot by the
+    (10,000,000 px), one rule for a resize gesture of one layer or several: every shape
+    layer in it allows, per axis, the factors that keep its shown side within those limits;
+    the gesture takes one factor per axis (one for both with Shift) within what every layer
+    allows, the same for all of them about the shared fixed point, so the size is final
+    before the pivot moves and the fixed edge stays; when no factor fits every layer the
+    gesture holds at its last one that did (at the start, it changes nothing). The agent and
+    both file readers refuse more; the redraw scales the pivot by the
     ratio of the sizes, so a large size never overflows. Each axis is baked on its own: a
     zero scale stays, the other axis still becomes its size. Before the gallery has loaded (a file just opened), and in Animate
     mode, where the scale is keyed, a resize stretches the layer like any other.
@@ -342,19 +345,17 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
     corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
     editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
-    Animate mode the drag changes the base shape (an outline is never keyed; a `pathD`
-    track on a shape layer, which an early build wrote, is dropped when the file opens and
-    the outline is drawn again from `shapeId` and `adjust`: the open waits for the gallery
-    and redraws before the drawing can be edited or saved, so a stale `d` is never written;
-    when the gallery cannot load, the open fails as any unreadable file does and the file
-    stays as it was. The CLI redraws the same way, `freshOutlines`).
+    Animate mode the drag changes the base shape (an outline is never keyed). A file keeps
+    the `d` it was saved with (formats need no backward compatibility before the release).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
     into a plain path with the same `d` and every other field of the layer (effects, blend,
     markers, its bone; a boolean's result keeps the bottom layer's, through the same
-    type-checked field list, and of its unmodelled attributes only the paint ones that mean
-    the same at any position (`fill-opacity`, `stroke-opacity`, `opacity`, `mix-blend-mode`,
-    the stroke's caps, joins and dashes, `paint-order`…); a clip, mask or filter reference and
-    anything in coordinates are dropped): explicit, the only way the parameters are dropped.
+    type-checked field list, its paint as the layer shows it (a `currentColor` fill or
+    stroke as the colour it resolves to), and of its unmodelled attributes only the paint
+    ones that mean the same at any position (`fill-opacity`, `stroke-opacity`, `opacity`,
+    `mix-blend-mode`, the stroke's caps, joins and dashes, `paint-order`…); a clip, mask or
+    filter reference, anything in coordinates and its kept children (an animation such as a
+    `<set>`) are dropped): explicit, the only way the parameters are dropped.
     Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
     but not their outline (`pathD` is a path's).
   - **File**: in the model, the `shape` node with its fields; in the markup, a plain
@@ -384,7 +385,8 @@ shape stores the size with scale 1, as the handles do`, `a resize looks shapes u
 id: a rectangle named constructor keeps its geometry`, `W in Properties with a zero scale
 on the other axis sets the shown width`, `a resize past MAX_SHAPE_SIZE stops there, its fixed
 edge in place`, `a proportional resize clamps one factor for both axes`, `a resize at the
-1 px floor keeps the fixed edge`, `Escape on the button closes the
+1 px floor keeps the fixed edge`, `a Shift resize of several layers takes one factor they all
+allow`, `a Shift resize no factor fits changes nothing`, `Escape on the button closes the
 flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
 covering the same box`, `a skewed shape covers the same box once its scale is baked`,
@@ -395,14 +397,13 @@ stays finite`; `io/shape-file.test.ts`: `a shape layer round-trips through
 the saved file`, `a shape path opens as the shape without the model`, `a path whose
 shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
 the newer model it is`, `a model shape with no size or a size beyond the numbers does not
-open`, `a clean save of adjustments in any order matches its markup`, `a path morph track
-on a shape is dropped on open: the outline follows the shape's parameters`, `the open waits
-for the redraw: nothing is edited or saved before it`, `a stale outline whose gallery cannot
-load fails the open`, `a tiny size is
+open`, `a clean save of adjustments in any order matches its markup`, `a tiny size is
 written as a size the markup reader takes`;
     `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
 shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's effects,
-as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`, `a boolean result paints
+the bottom layer's currentColor as the colour it shows`, `a boolean result drops the bottom
+layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
 filled even-odd`, `a nonzero square frame path round-trips as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
 refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
