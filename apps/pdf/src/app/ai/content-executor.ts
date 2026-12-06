@@ -14,7 +14,7 @@ import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand'
 import { SetColourCommand } from '@/engine/text/commands/SetColourCommand';
 import { SetFontSizeCommand } from '@/engine/text/commands/SetFontSizeCommand';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
-import { fitRect } from './image-attachment';
+import { fitRect } from './picture-checks';
 import { PICTURE_SOURCE, sourceImage } from './library-executor';
 import {
   edited,

@@ -110,6 +110,52 @@ describe('gladoffice pdf read and apply', () => {
     expect(digits[0]!.box.y0).toBeLessThan(50)
   })
 
+  it('pdf apply makes a new PDF and accepts the former decoration names', async () => {
+    const dir = tempDir()
+    const pdf = join(dir, 'new.pdf')
+    const sign = join(dir, 'sign.png')
+    const png = new PNG({ width: 4, height: 2 })
+    png.data.fill(90)
+    writeFileSync(sign, PNG.sync.write(png))
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        {
+          op: 'pdf_pages_insert_blank',
+          beforePage: 1,
+          count: 2,
+          paper: { width: 612, height: 792 },
+        },
+        { op: 'pdf_pages_add_numbers', fontSizePt: 12 },
+        {
+          op: 'pdf_signature_place',
+          file: sign,
+          page: 2,
+          rect: { left: 72, bottom: 72, right: 272, top: 172 },
+        },
+      ]),
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(result.json().detail).toMatchObject({
+      pages: 2,
+      aliased: [{ index: 1, sent: 'pdf_pages_add_numbers', op: 'pdf_page_numbers_add' }],
+    })
+    expect(await texts(pdf)).toEqual([expect.stringContaining('1'), expect.stringContaining('2')])
+    // a batch that leaves the new PDF without pages writes nothing
+    const empty = await cli([
+      'pdf',
+      'apply',
+      join(dir, 'empty.pdf'),
+      '--ops',
+      ops(dir, [{ op: 'pdf_metadata_set', title: 'Nothing' }], 'empty.json'),
+    ])
+    expect(empty.code).toBe(1)
+    expect(existsSync(join(dir, 'empty.pdf'))).toBe(false)
+  })
+
   it('pdf apply returns the actual path of a single extracted PDF', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One', 'Two'])

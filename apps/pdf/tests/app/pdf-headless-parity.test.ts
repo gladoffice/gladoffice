@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The command line's PDF ops against the in-app PDF agent's tools (docs/spec/pdf-agent.md,
-// Command line and MCP): same names, same fields, one documented substitution.
+// Command line and MCP): same names, same fields, one documented substitution (a `file` path
+// for a Send attachment).
 import { describe, expect, it } from 'vitest';
 import { PDF_DOCUMENT_TOOLS } from '@/app/ai/document-executor';
 import { PDF_OPS } from '@/app/ai/op-catalog';
@@ -18,13 +19,10 @@ const inApp = new Map<string, Schema>([
 describe('PDF headless ops', () => {
   it("the headless PDF ops have the in-app tools' names and fields", () => {
     for (const { tool } of pdfHeadlessOps()) {
-      // The file tools use the same decoration engines with smaller, batch-friendly inputs.
-      if (tool.name === 'pdf_pages_add_numbers' || tool.name === 'pdf_pages_add_watermark')
-        continue;
       const own = inApp.get(tool.name);
       expect(own, tool.name).toBeDefined();
       const headless = tool.inputSchema as Schema;
-      if (tool.name === 'pdf_pages_insert_file') {
+      if (own!.properties.attachment) {
         // a file path where the app takes a Send attachment
         const { file, ...rest } = headless.properties;
         const { attachment: _attachment, ...app } = own!.properties;
@@ -36,7 +34,24 @@ describe('PDF headless ops', () => {
       } else expect(headless, tool.name).toEqual(own);
     }
     const body = pdfOpCatalogBody();
-    expect(body.groups.map((g) => g.name)).toEqual(['forms', 'pages', 'page-files', 'document']);
+    expect(body.groups.map((g) => g.name)).toEqual([
+      'forms',
+      'pages',
+      'page-files',
+      'markup',
+      'signature',
+      'decoration',
+      'document',
+    ]);
     expect(body.ops.every((op) => op.examples?.length)).toBe(true);
+    // the former headless names stay accepted
+    expect(body.ops.find((op) => op.op === 'pdf_watermark_add')).toMatchObject({
+      aliases: ['pdf_pages_add_watermark'],
+      fieldAliases: { fontSizePt: 'size' },
+    });
+    expect(body.ops.find((op) => op.op === 'pdf_page_numbers_add')).toMatchObject({
+      aliases: ['pdf_pages_add_numbers'],
+      fieldAliases: { fontSizePt: 'size', marginPt: 'margin' },
+    });
   });
 });

@@ -3,7 +3,11 @@
  * The tools that take or make other PDFs (docs/spec/pdf-agent.md): their schemas, shared by
  * the in-app executors (page-file-executor.ts) and the headless ops (src/headless).
  */
+import type { PdfDocument } from '../../engine/pdfium/document';
+import { clearCropBox, cropPages } from '../../engine/pdfium/pages';
+import { PdfAgentFailure } from './agent-failure';
 import { opTool, schema } from './op-schema';
+import { pageIndices, type SharedPdfOp } from './ops';
 
 /** The most parts a split makes. */
 export const MAX_OUTPUTS = 20;
@@ -54,3 +58,54 @@ export const PDF_PAGES_SPLIT_TOOL = opTool(
   },
   ['every', 'ranges'],
 );
+
+type Margins = { top: number; right: number; bottom: number; left: number };
+export type CropEdit = { indices: number[] } & ({ margins: Margins } | { reset: true });
+const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+const margin = { type: 'number', minimum: 0, maximum: 14400 };
+
+export const PDF_PAGES_CROP_OP: SharedPdfOp<CropEdit> = {
+  tool: opTool(
+    'pdf_pages_crop',
+    'Crop the listed pages by margins. Margins are in points, measured on each page as displayed, like the Crop pages command; reset: true restores the full pages instead.',
+    {
+      pages: schema.pages(1000),
+      top: margin,
+      right: margin,
+      bottom: margin,
+      left: margin,
+      reset: { type: 'boolean' },
+    },
+    ['top', 'right', 'bottom', 'left', 'reset'],
+  ),
+  needs: ['modify'],
+  prepare(input, { doc, pageCount }) {
+    const indices = pageIndices(input.pages, pageCount);
+    if (input.reset === true) {
+      if (SIDES.some((side) => input[side] !== undefined))
+        throw new PdfAgentFailure('invalid', 'reset takes no margins.');
+      return { edit: { indices, reset: true }, done: 'Restored the full pages.' };
+    }
+    const margins = Object.fromEntries(
+      SIDES.map((side) => [side, (input[side] as number | undefined) ?? 0]),
+    ) as Margins;
+    if (SIDES.every((side) => !margins[side]))
+      throw new PdfAgentFailure('invalid', 'Give at least one margin, or reset: true.');
+    if (
+      indices.some((index) => {
+        const { width, height } = doc.pageInfo(index);
+        return (
+          width - margins.left - margins.right <= 10 || height - margins.top - margins.bottom <= 10
+        );
+      })
+    )
+      throw new PdfAgentFailure('invalid', 'The margins leave less than 10 points of a page.');
+    return { edit: { indices, margins }, done: `Cropped ${indices.length} pages.` };
+  },
+};
+
+/** Run a crop on `doc` as the Crop pages command does. */
+export function applyCrop(doc: PdfDocument, edit: CropEdit): void {
+  if ('reset' in edit) clearCropBox(doc, edit.indices);
+  else cropPages(doc, edit.indices, edit.margins);
+}

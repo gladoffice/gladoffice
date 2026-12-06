@@ -371,19 +371,33 @@ document's scripts.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
-The page and form ops take the in-app tools' fields, with the file input for insert.
-Numbering and watermarking use file-specific inputs and run the same decoration functions
-as the editor's tools:
+Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
+app takes a `file` path instead. The store-free part of each in-app op (its check and the
+edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
+`decoration-ops.ts`, `page-file-tools.ts` (crop) and `page-operation-catalog.ts` return the
+edit, which the app runs through the user's own command (`annotationActions`,
+`decorationActions`, `pageActions`) and the command line on its document
+(`src/headless/edit-ops.ts`):
 
-| Group        | Ops                                                             | Notes                                                                                                                                                                                                                          |
-| ------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`      | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
-| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
-| `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
-| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
-| `document`   | `pdf_metadata_set`                                              | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was                                                                                                                                           |
+| Group        | Ops                                                                                                                                                                                            | Notes                                                                                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
+| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                    |
+| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                                              | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
+| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                 |
+| `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                            |
+| `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                               |
+| `document`   | `pdf_metadata_set`                                                                                                                                                                             | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was                                                                                                                                           |
 
-- Decorations require owner access or modification permission. One batch may decorate up to
+- `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
+  in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
+  `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).
+- **A new PDF.** `pdf apply` on a `.pdf` path that does not exist yet starts from a PDF with
+  no pages (creation is ops on a not-yet-existing file, not a create tool): until it has
+  a page, every op but `pdf_pages_insert_blank` and `pdf_pages_insert_file` is refused, and a
+  batch that leaves it without pages writes nothing. It is written to the path (or `--out`).
+- Decorations require owner access or modification permission, annotations annotation
+  permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit
   selections. Watermark text must be free of control characters. Each page number must fit
   inside its visible page at the requested size and margin.
@@ -404,8 +418,8 @@ as the editor's tools:
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
-  entries of `packages/cli/tests/headless-parity.json`, each with its reason; a text
-  watermark is `pdf_pages_add_watermark` (Headless parity in agent-editors.md).
+  entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
+  parity in agent-editors.md).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.
@@ -437,6 +451,13 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply returns the actual path of a single extracted PDF`
 - `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
+- `pdf apply adds, changes and removes annotations as the PDF assistant does`,
+  `pdf apply places a signature picture from a file in proportion`,
+  `pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files`,
+  `pdf apply adds and removes decorations with the in-app ops`,
+  `pdf apply makes a new PDF from nothing, starting with blank pages`
+  (`apps/pdf/tests/engine/headless-edits.test.ts`)
+- `pdf apply makes a new PDF and accepts the former decoration names` (`packages/cli/tests/pdf-apply.test.ts`)
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (its ModDate unchanged)

@@ -5,6 +5,6 @@
  * engine's PDFium with `configurePdfium` (`@gladoffice/pdf/pdfium`) before the first call.
  */
 export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
-export { pdfHeadlessOps, pdfOpCatalogBody, PDF_WATERMARK_TOOL } from './catalog';
+export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
 export { readPdfFields, readPdfFileInfo, type PdfFieldEntry } from './read';
 export { configureFallbackFonts } from '../engine/fonts/fallback';

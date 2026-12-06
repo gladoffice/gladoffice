@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { PNG } from 'pngjs'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
+import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
 import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
@@ -130,7 +133,9 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = pdfPath(file, ctx)
+  // a path that does not exist yet is a new PDF (docs/spec/pdf-agent.md, A new PDF)
+  const fresh = file !== undefined && !existsSync(absolutePath(file, ctx))
+  const path = fresh ? newPdfPath(file, ctx) : pdfPath(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
   const password = flagString(args, 'password')
@@ -143,10 +148,8 @@ async function apply(
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
   const { applyPdfOps, configureFallbackFonts } = await import('@gladoffice/pdf/headless')
-  if (
-    !fontsConfigured &&
-    ops.some((op) => (op as { op?: unknown } | null)?.op === 'pdf_pages_add_watermark')
-  ) {
+  // the fallback fonts of decorations in any script, read from the package
+  if (!fontsConfigured) {
     configureLocalFontFiles()
     const fonts = pdfFallbackFontsDir()
     configureFallbackFonts(
@@ -155,14 +158,17 @@ async function apply(
     )
     fontsConfigured = true
   }
-  const bytes = readInput(path)
+  const bytes = fresh ? null : readInput(path)
+  const pictures = pdfPictures(ctx)
   const env = {
     ...(password !== undefined ? { password } : {}),
+    fileName: basename(out ?? path),
     readFile: (other: string) => {
       const abs = resolveInput(other, ctx)
       if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
       return readInput(abs)
     },
+    readPicture: pictures.read,
   }
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
@@ -185,7 +191,7 @@ async function apply(
       ops.length === 1 && f.code === 'unknown_op'
         ? 'No supported op with this name. See `guide pdf` for valid operations.'
         : opSuggestion(f, 'pdf'),
-  )
+  ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
@@ -225,6 +231,45 @@ async function apply(
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
+}
+
+/** A new PDF's path: a .pdf the command may write. */
+function newPdfPath(file: string, ctx: CommandContext): string {
+  const path = absolutePath(file, ctx)
+  if (extension(path) !== 'pdf')
+    throw new CliError(EXIT.usage, `not a PDF: ${path}`, undefined, { reason: 'unsupported' })
+  return path
+}
+
+/**
+ * The pictures ops name by path (a signature, a background): PNG read here, JPEG and WebP
+ * by the local browser's decoder (formats/image-browser.ts), which starts on the first one.
+ */
+function pdfPictures(ctx: CommandContext) {
+  let browser: PictureBrowser | undefined
+  return {
+    async read(other: string) {
+      const abs = resolveInput(other, ctx)
+      const kind = extension(abs)
+      if (!['png', 'jpg', 'jpeg', 'webp'].includes(kind))
+        throw new Error('not a png, jpg or webp picture')
+      const bytes = readInput(abs)
+      if (kind === 'png') {
+        const png = PNG.sync.read(Buffer.from(bytes))
+        return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
+      }
+      browser ??= pictureBrowser(ctx.env)
+      const pixels = await browser.decode(bytes, basename(abs))
+      return {
+        rgba: new Uint8Array(pixels.data.buffer, pixels.data.byteOffset, pixels.data.length),
+        width: pixels.width,
+        height: pixels.height,
+        // a JPEG goes into the PDF as it is, as the app embeds it
+        ...(kind === 'webp' ? {} : { jpeg: bytes }),
+      }
+    },
+    close: async () => browser?.close(),
+  }
 }
 
 /** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */

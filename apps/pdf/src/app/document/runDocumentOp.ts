@@ -8,6 +8,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main';
 import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { DocumentOpRefused, type DocumentOpCommit, type DocumentOpGuard } from './op-refused';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore, type Snapshot } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -42,16 +43,7 @@ export class DocumentOpCancelled extends Error {
   }
 }
 
-/**
- * Thrown by an operation to refuse it with a message for its caller (an AI tool):
- * nothing changes, no error dialog, and the error reaches the caller.
- */
-export class DocumentOpRefused extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'DocumentOpRefused';
-  }
-}
+export { DocumentOpRefused };
 
 /** A mutation committed, but its acknowledgement failed. Never retry as an unchanged edit. */
 export class DocumentOpCommittedError extends Error {
@@ -61,20 +53,7 @@ export class DocumentOpCommittedError extends Error {
   }
 }
 
-export interface DocumentOpCommit {
-  document: PdfDocument;
-  before: Uint8Array;
-  after: Uint8Array;
-}
-
-export interface DocumentOpGuard {
-  /** Recheck the captured target, cancellation and current permission before commit. */
-  assertCurrent?: () => void;
-  /** Synchronous acknowledgement after the bytes, history and dirty state are installed. */
-  onCommitted?: (commit: DocumentOpCommit) => void;
-  /** Tags the undo entry with the AI run that made this edit. */
-  run?: string;
-}
+export type { DocumentOpCommit, DocumentOpGuard };
 
 interface DocumentOpOptions extends DocumentOpGuard {
   /** Custom serialisation (e.g. dropping encryption). */

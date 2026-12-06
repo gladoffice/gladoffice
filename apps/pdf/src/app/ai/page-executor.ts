@@ -1,24 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentErrorCode, AgentToolDef } from '@gladoffice/platform';
+import type { AgentToolDef } from '@gladoffice/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { pageActions } from '@/app/document/pageActions';
-import { DocumentOpRefused, type DocumentOpGuard } from '@/app/document/runDocumentOp';
+import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
+import { PdfAgentFailure, type PdfAgentPermissions } from './agent-failure';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { documentPermissions } from './ops';
 import type { PdfPageOperation } from './page-operation-catalog';
 
-/** A refusal whose fixed, application-written message reaches the model. */
-export class PdfAgentFailure extends DocumentOpRefused {
-  constructor(
-    readonly code: AgentErrorCode,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+export { PdfAgentFailure };
 
 export const PDF_READ_TOOLS: readonly AgentToolDef[] = [
   {
@@ -48,20 +41,13 @@ export const PDF_READ_TOOLS: readonly AgentToolDef[] = [
   },
 ];
 
-export interface PdfAgentPermissions {
-  modify: boolean;
-  copy: boolean;
-  annotate: boolean;
-  fillForms: boolean;
-}
+export type { PdfAgentPermissions };
 
 export function pdfPermissions(): PdfAgentPermissions {
   const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading)
     return { modify: false, copy: false, annotate: false, fillForms: false };
-  if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
-  const { modify, copy, annotate, fillForms } = readPermissions(doc);
-  return { modify, copy, annotate, fillForms };
+  return documentPermissions(doc);
 }
 
 export async function readPdfPages(indices: number[], assertCurrent: () => void): Promise<string> {
