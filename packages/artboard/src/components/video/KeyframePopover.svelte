@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -148,10 +148,8 @@
       },
     )
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      // Escape in the Easing list closes the list first (the next one the popover)
-      const list = '[role="listbox"], [role="combobox"][aria-expanded="true"]'
-      if ((e.target as Element | null)?.closest?.(list)) return
+      // Escape in the open Easing list closes the list first (the next one the popover)
+      if (e.key !== 'Escape' || inOpenSelect(e)) return
       e.stopPropagation()
       onClose('escape')
     }

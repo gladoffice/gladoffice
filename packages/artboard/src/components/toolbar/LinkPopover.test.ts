@@ -61,4 +61,17 @@ describe('LinkPopover', () => {
     const offered = rows(document.querySelector('[role="combobox"]')!).map((o) => o.value)
     expect(offered.filter((v) => v.startsWith('show:'))).toEqual([])
   })
+
+  it('Escape in the open Go to page list closes the list, the next one the popover', async () => {
+    render(LinkPopover, { els: [a], ids: ['a'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    const select = document.querySelector<HTMLElement>('[role="combobox"]')!
+    await fireEvent.click(select)
+    const row = document.querySelector<HTMLElement>('[role="option"]')!
+    await fireEvent.keyDown(row, { key: 'Escape' })
+    expect(document.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.querySelector('.artboard-pop')).not.toBeNull()
+    await fireEvent.keyDown(select, { key: 'Escape' })
+    expect(document.querySelector('.artboard-pop')).toBeNull()
+  })
 })

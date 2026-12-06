@@ -132,7 +132,8 @@ test('a line kind picked in the outline popover draws in layers', async ({ page 
   await expect(drawn.locator('g[data-tone="body"] > path').first()).toBeVisible()
   // back to a plain outline
   await frame.getByRole('button', { name: 'Border', exact: true }).click()
-  await kind.selectOption('')
+  await kind.locator('[role="combobox"]').click()
+  await kind.locator('[role="option"][data-value=""]').click()
   await expect(frame.getByRole('button', { name: 'Dashed', exact: true })).toBeEnabled()
   await page.keyboard.press('Escape')
   await expect(shape.locator('[data-drawn]')).toHaveCount(0)

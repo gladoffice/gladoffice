@@ -4008,13 +4008,15 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
-  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
-  the range's look themselves, and every closed select, number field and range in the
-  artboard package carries its class with no rule of its own for border, padding,
-  background, outline or height; a form element drawn on the page is document content and
-  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
-select, number field and range in the editor takes the shared look`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-number` and
+  `.artboard-range` (`editor.css`) state the number field's and the range's look
+  themselves, and every number field and range in the artboard package carries its class
+  with no rule of its own for border, padding, background, outline or height. Its selects
+  are the shared Select (LazySelect in the context toolbar), which brings the closed-select
+  look itself, and the editor keeps no select look of its own; a form element drawn on the
+  page is document content and keeps its own look (`the panels' selects are the shared
+Select, with no look of the editor's own`, `every number field and range in the editor
+takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
