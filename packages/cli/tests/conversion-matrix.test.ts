@@ -206,20 +206,48 @@ function svgText(bytes: Uint8Array) {
   return doc.documentElement.textContent ?? ''
 }
 
-/** a GIF's frames: its image descriptors, counted by their graphic control extensions */
-const gifFrames = (b: Buffer) => b.toString('latin1').split('\x21\xf9\x04').length - 1
-
-/** an APNG's frames: the acTL chunk's count */
-const apngFrames = (b: Buffer) => {
-  const at = b.indexOf('acTL')
-  return b.toString('latin1', 1, 4) === 'PNG' && at > 0 ? b.readUInt32BE(at + 4) : 0
+/** where `tag` occurs in `b` */
+function places(b: Buffer, tag: string | number[]): number[] {
+  const needle = typeof tag === 'string' ? Buffer.from(tag, 'latin1') : Buffer.from(tag)
+  const at: number[] = []
+  for (let i = b.indexOf(needle); i >= 0; i = b.indexOf(needle, i + 1)) at.push(i)
+  return at
 }
 
-/** an animated WebP's frames: its ANMF chunks */
-const webpFrames = (b: Buffer) =>
-  b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'
-    ? b.toString('latin1').split('ANMF').length - 1
-    : 0
+/**
+ * An animation's frames and the ms they last, read from the file: a GIF's graphic control
+ * extensions, an APNG's fcTL chunks, an animated WebP's ANMF chunks, a WebM's Duration
+ * (frames 0: a WebM is checked by its length). Null when the file is not of that kind.
+ */
+function animation(b: Buffer, to: string): { frames: number; ms: number } | null {
+  const sum = (at: number[], ms: (i: number) => number) => ({
+    frames: at.length,
+    ms: at.reduce((total, i) => total + ms(i), 0),
+  })
+  if (to === 'gif')
+    return b.toString('latin1', 0, 6) === 'GIF89a'
+      ? sum(places(b, '\x21\xf9\x04'), (i) => b.readUInt16LE(i + 4) * 10)
+      : null
+  if (to === 'apng')
+    // fcTL data: sequence, width, height, x, y, then the delay's numerator and denominator
+    return b.toString('latin1', 1, 4) === 'PNG' && b.includes('acTL')
+      ? sum(
+          places(b, 'fcTL'),
+          (i) => (b.readUInt16BE(i + 24) * 1000) / (b.readUInt16BE(i + 26) || 100),
+        )
+      : null
+  if (to === 'webp')
+    // ANMF data: x, y, width - 1, height - 1, then the 24-bit duration
+    return b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'
+      ? sum(places(b, 'ANMF'), (i) => b.readUIntLE(i + 20, 3))
+      : null
+  if (b.readUInt32BE(0) !== 0x1a45dfa3) return null
+  // the Segment Info's Duration (0x4489), a float of TimecodeScale units (1 ms by default)
+  const [at] = places(b, [0x44, 0x89])
+  if (at === undefined) return null
+  const duration = b[at + 2] === 0x84 ? b.readFloatBE(at + 3) : b.readDoubleBE(at + 3)
+  return { frames: 0, ms: duration }
+}
 const TIF = repo('packages/image-editor/tests/fixtures/tiny-lzw.tif')
 /** a TGA has no fixture: written from pixels before the rows run */
 const MATRIX_TGA = join(tempDir(), 'matrix.tga')
@@ -725,22 +753,28 @@ const ROWS: Row[] = [
   },
   ...(['glad', 'pptx'] as const).flatMap((from): Row[] => {
     const [source, pages] = from === 'glad' ? [MATRIX_GLAD, 1] : [DECK, 5]
-    const motion = (to: string, header: (bytes: Buffer) => number): Row => ({
+    const motion = (to: string): Row => ({
       source,
       to,
       browser: true,
       args: ['--fps', '2', '--resolution', '120'],
       check: (out, detail) => {
-        // five seconds a page at 2 fps; an animated picture holds a still page as one frame
+        // five seconds a page at 2 fps; an animated picture holds a still page as one frame,
+        // so the file has a frame or more a page and lasts every page's five seconds
         expect(detail).toMatchObject({ format: to, fps: 2, frames: pages * 10 })
-        expect(header(readFileSync(out))).toBeGreaterThanOrEqual(1)
+        const made = animation(readFileSync(out), to)
+        expect(made).not.toBeNull()
+        expect(made!.ms).toBeGreaterThanOrEqual(pages * 5000 - 500)
+        expect(made!.ms).toBeLessThanOrEqual(pages * 5000 + 500)
+        if (to !== 'webm') expect(made!.frames).toBeGreaterThanOrEqual(pages)
+        expect(made!.frames).toBeLessThanOrEqual(pages * 10)
       },
     })
     return [
-      motion('webm', (b) => (b.readUInt32BE(0) === 0x1a45dfa3 ? 1 : 0)),
-      motion('gif', (b) => (b.toString('latin1', 0, 6) === 'GIF89a' ? gifFrames(b) : 0)),
-      motion('apng', apngFrames),
-      motion('webp', webpFrames),
+      motion('webm'),
+      motion('gif'),
+      motion('apng'),
+      motion('webp'),
       {
         source,
         to: 'docx',
