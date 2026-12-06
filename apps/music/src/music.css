@@ -578,9 +578,9 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
-/* a Select's host spans (one, or two in a LazySelect once Select is in) are display: contents,
-   so its .gladoffice-select is the field's box: a descendant rule holds in both states */
-.music-mix-for .gladoffice-select {
+/* descendant rules: a Select's host spans (one or two, display: contents) wrap its box */
+.music-mix-for .gladoffice-select,
+.music-track-mix .gladoffice-select {
   flex: 1;
   min-width: 0;
 }
@@ -603,9 +603,6 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 28px;
-}
-.music-track-mix .gladoffice-select {
-  min-width: 0;
 }
 .music-track-mix .gladoffice-select > button {
   font-size: var(--text-sm);

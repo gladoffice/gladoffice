@@ -454,13 +454,9 @@
   function clipboardEvent(event: ClipboardEvent): void {
     if (listening) return
     const target = event.target as HTMLElement
-    if (
-      target !== clipboardTarget &&
-      target.closest(
-        'input, textarea, select, [role="combobox"], [role="listbox"], [contenteditable], .music-panel, .music-popover',
-      )
-    )
-      return
+    // a copy in a Select's field or open list (.menu-select) is not the score's, as in a select
+    const fields = 'input, textarea, .menu-select, [contenteditable], .music-panel, .music-popover'
+    if (target !== clipboardTarget && target.closest(fields)) return
     if (!editable) return
     if (event.type === 'paste') {
       const asBars = pasteAsBars

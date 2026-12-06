@@ -489,6 +489,7 @@
       <div class="browse-field">
         <span id="browse-complexity-label">{strings.complexity}</span>
         <Select
+          class="browse-select"
           data-filter="complexity"
           labelledby="browse-complexity-label"
           value={view.complexity === undefined ? '' : String(view.complexity)}
@@ -677,6 +678,7 @@
   <div class="browse-field">
     <span id="browse-{key}-label">{label}</span>
     <Select
+      class="browse-select"
       data-filter={key}
       labelledby="browse-{key}-label"
       value={value ?? ''}
