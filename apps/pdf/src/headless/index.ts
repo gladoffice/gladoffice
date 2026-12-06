@@ -8,3 +8,12 @@ export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile 
 export { pdfHeadlessOps, pdfOpCatalogBody, PDF_WATERMARK_TOOL } from './catalog';
 export { readPdfFields, readPdfFileInfo, type PdfFieldEntry } from './read';
 export { configureFallbackFonts } from '../engine/fonts/fallback';
+export {
+  encodeRgbaAsPng,
+  imagesToPdf,
+  jpegSize,
+  pdfDocumentText,
+  pdfPagePixels,
+  type ImageInput,
+  type PagePixels,
+} from './convert';

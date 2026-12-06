@@ -24,6 +24,11 @@ the same content where they can, so one check fits several routes:
 | `matrix.dxf` (layers WALLS and NOTES: a line, a circle and the text "Conversion Matrix")                                                                                                                                                                                                                                                                                                                    | written by hand as DXF group codes, like `DXF` in `packages/cli/tests/viewers.test.ts`                                                                                                                                                        |
 | `matrix.srt` (a byte-order mark, CRLF, `<i>`, `<font>`, `&amp;`), `matrix.vtt` (a title, `NOTE`, `STYLE`, a cue identifier and settings, a voice, a class, past an hour)                                                                                                                                                                                                                                    | written by hand; `apps/code/tests/convert.test.ts` reads them too                                                                                                                                                                             |
 
+The data and PDF rows (2026-12-06) use `matrix.json`, `matrix.yaml`, `matrix.toml`,
+`matrix-data.xml` and `matrix.tsv` (the table's first two records, `items` of `Item`, `Qty`,
+`Price`, in each format) and `matrix.txt` (a few lines with `<`, `&` and two spaces), all
+written by hand.
+
 The matrix test also uses repository fixtures (`fixtures/music/morning-light.gladmusic`,
 `fixtures/docs/06-images-inline.docx`, `apps/sheets/fixtures/compatibility-macro.xlsm`,
 `packages/music-core/tests/fixtures/musicxml/…`, `packages/viewer-archive/tests/fixtures/copy.7z`)

@@ -7,13 +7,13 @@
  * HyperFrames video composition, and a deck as Slides' Project file (in Node). Loaded on
  * first use.
  */
-import { basename, dirname, extname, join } from 'node:path'
+import { basename } from 'node:path'
 import { unzipSync } from 'fflate'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
-import { flagBool, flagString, type ParsedArgs } from '../args'
-import { resolveOutput, writeChecked } from '../fs'
+import { flagBool, flagString } from '../args'
+import { resolveOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
@@ -21,11 +21,7 @@ import { designToHyperFrames, openDesign, openPresentation } from '../formats/de
 import { headlessExport } from '../formats/headless-export'
 import type { ExportCall, Produced } from './types'
 import { PICTURE_ONLY_SLIDES } from './design-routes'
-
-/** the Export dialog's Quality and JPEG quality (`@gladoffice/platform/export-settings`, images); jpg takes the shared `--quality` */
-const SCALES = [1, 2, 3]
-const DEFAULT_SCALE = 2
-const DEFAULT_JPEG_QUALITY = 92
+import { jpegQuality, scale, writePagePictures } from './page-pictures'
 
 /** which of this area's options each target reads */
 const OPTIONS: Record<string, readonly string[]> = {
@@ -108,38 +104,18 @@ async function pictures({ input, to, output, args, ctx }: ExportCall): Promise<P
   const files = Object.keys(zip)
     .sort()
     .map((name) => zip[name]!)
-  const paths = picturePaths(input, output, to, files.length)
-  // every path is checked before the first is written
-  const force = flagBool(args, 'force')
-  for (const path of paths) resolveOutput(path, ctx, { force, fresh: path !== output })
-  for (const [i, path] of paths.entries()) await writeChecked(path, files[i]!)
+  const written = await writePagePictures(input, output, to, files, args, ctx)
   return {
-    output: paths.length === 1 ? paths[0]! : dirname(paths[0]!),
+    output: written.output,
     detail: {
       format: to,
       pages: made.pages,
-      files: paths,
+      files: written.files,
       scale: scale(args),
       ...(quality !== undefined ? { quality } : {}),
       fonts,
     },
   }
-}
-
-/**
- * Where the pictures go: the output itself for one page and a picture extension, else
- * `<stem>-NN.<ext>` beside it (numbered as the dialog's ZIP numbers them); a path without
- * one is a folder (`<input stem>-NN.<ext>`).
- */
-function picturePaths(input: string, output: string, ext: string, count: number): string[] {
-  const own = /\.(png|jpe?g)$/i.test(output)
-  if (own && count === 1) return [output]
-  const [dir, stem] = own
-    ? [dirname(output), basename(output, extname(output))]
-    : [output, basename(input, extname(input))]
-  return Array.from({ length: count }, (_, i) =>
-    join(dir, `${stem}-${String(i + 1).padStart(Math.max(2, String(count).length), '0')}.${ext}`),
-  )
 }
 
 /** the dialog's PowerPoint: decks and designs only, as in the app */
@@ -273,37 +249,6 @@ async function hyperframes({ input, to, output, args, ctx }: ExportCall): Promis
 function warnFonts(ctx: CommandContext, fonts: FontReport): void {
   const warning = missingFontWarning(fonts)
   if (warning) ctx.warn(warning)
-}
-
-/** `--scale`: the dialog's Quality, 1, 2 or 3 */
-function scale(args: ParsedArgs): number {
-  const raw = flagString(args, 'scale')
-  if (raw === undefined) return DEFAULT_SCALE
-  const n = Number(raw)
-  if (!SCALES.includes(n))
-    throw new CliError(EXIT.usage, `--scale ${raw} is not 1, 2 or 3`, undefined, {
-      reason: 'invalid_argument',
-      suggestion: `try --scale ${DEFAULT_SCALE}`,
-    })
-  return n
-}
-
-/** `--quality` for jpg: 1-100, default 92 (the Export dialog's; picture conversions default to 90) */
-function jpegQuality(args: ParsedArgs): number {
-  const raw = flagString(args, 'quality')
-  if (raw === undefined) return DEFAULT_JPEG_QUALITY
-  const n = Number(raw)
-  if (!Number.isInteger(n) || n < 1 || n > 100)
-    throw new CliError(
-      EXIT.usage,
-      `--quality ${raw} is not a whole number from 1 to 100`,
-      undefined,
-      {
-        reason: 'invalid_argument',
-        suggestion: `try --quality ${DEFAULT_JPEG_QUALITY}`,
-      },
-    )
-  return n
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */

@@ -350,7 +350,7 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   which WebVTT does not allow), `&nbsp;` becomes a no-break space (it was a space), a cue
   whose end is not after its start is left out, and blank lines inside a cue go. The CLI's
   `convert` has the same two routes on the same functions (`srt→vtt`, `vtt→srt`): the same
-  file gives the same bytes.
+  file gives the same bytes. So do the data conversions (Headless exports, Data).
 - As built: the file's own format is first and stays the default (a `.yml` file keeps
   `.yml`); a file outside the table offers no Save As formats. Converted files are UTF-8
   without a BOM with LF line endings; CSV out uses commas. The status line reads "Not
@@ -1177,8 +1177,11 @@ Word write them) in its place, with its Alt Text; Word → Markdown, which has n
 counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
 2026-11-18). A route the CLI refuses names
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
-PDF → PNG pages is `render` (any dedicated command, Export front door below); other PDF
-targets point to the app. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
+Word → PNG pages is `render` (any dedicated command, Export front door below); other PDF
+targets point to the app. Since 2026-12-06 (CLI parity, P6, P7, P14, C1) the PDF editor's
+converters and Code & Text's data Save As are routes too (Headless exports, PDF editor and
+Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matrix.toml`,
+`matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
 2026-11-18 (Export front door). An encrypted PDF converted without `--password` answers
 `missing_argument` with the suggestion to pass it, and a wrong one `invalid_argument`, as
 `pdf read` does (`convert of an encrypted PDF asks for the password as pdf read does`,
@@ -1230,7 +1233,8 @@ run where the app runs them. Each area keeps its routes in
 `packages/cli/src/exports/<area>-routes.ts` (data only) and its producer in
 `exports/<area>.ts` (loaded on first use); `convert` lists them with its in-process routes
 and dispatches to them first. The areas are designs and decks (`design-routes.ts`), Word and
-Excel (`office-routes.ts`), SVG drawings (`svg-routes.ts`) and pictures (`image-routes.ts`); the sound and score
+Excel (`office-routes.ts`), SVG drawings (`svg-routes.ts`), pictures (`image-routes.ts`), the
+PDF editor's converters (`pdf-routes.ts`) and Code & Text's data conversions (`data-routes.ts`); the sound and score
 routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated commands' code
 (Export front door below):
 
@@ -1383,8 +1387,9 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   `a workbook saved without formula values goes to the editor with the engine values`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
   pages with PDFium as for a PDF (agent-editors.md, Render).
-- Other sources that reach PDF in the app (Markdown, HTML, OpenDocument, legacy Office)
-  stay refused by the CLI; the refusal names the routes that write PDF.
+- Markdown, HTML and text reach PDF by the PDF editor's layout (PDF editor below); other
+  sources that reach PDF in the app (OpenDocument, legacy Office) stay refused by the CLI;
+  the refusal names the routes that write PDF.
 
 Acceptance (`packages/cli/tests/office-export.test.ts`; each skips without a local
 browser): `convert docx→pdf writes the Docs editor's PDF with its pages and text`,
@@ -1412,6 +1417,54 @@ GIF, MP4, WebM and the frame ZIP by the editor's exporters on the design page th
 `to` list stays short. The MCP has no `svg_export` tool: `convert` is the one export door
 (decision in svg-editor.md). Acceptance: svg-editor.md, Samples, (f), and a row per route in
 `conversion-matrix.test.ts`.
+
+#### PDF editor (`exports/pdf-routes.ts`; CLI parity P6, P7, P14, 2026-12-06)
+
+The PDF editor's own converters, through its engine (`@gladoffice/pdf/headless`, with the
+PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
+
+- `.md`, `.markdown`, `.html`, `.htm`, `.txt` → `pdf`: Add files' layout (`layoutHtml`, then
+  `htmlToPdf`: sanitised HTML drawn in a sandboxed frame, cut into pages, each page a
+  picture) on A4 with a 36 pt margin, the app's start values. It runs on a page of a local
+  browser (`src/pdf-page.ts`, bundled by `office-page.mjs` as `office-page-pdf.js`; PDFium's
+  WebAssembly at `/asset/pdfium.wasm`), through `pagePdf` of `exports/office.ts`, as Word and
+  Excel to PDF run. Markdown goes through marked, as Add files does; plain text, which Add
+  files does not take, is its lines in a monospace block. The text is part of the page
+  picture, as in the app. Without a browser: `unavailable`. The page module is measured on
+  its own (`the PDF editor's layout page stays within 600 KB`, `office-page.test.ts`; about
+  570 KB: html2canvas, DOMPurify, marked and PDFium's script), outside the Docs and Sheets
+  pages' 21.5 MB (pending the owner's go on this growth of the package).
+- pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
+  → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
+  of the picture). A JPEG keeps its bytes (EXIF orientation applied), and only one PDFium
+  does not embed goes in as pixels; the other pictures are read as `convert` reads them
+  (formats/image-file.ts: WebP and BMP in a local browser). One picture makes one PDF;
+  several make one PDF each (`--out <folder>`).
+- `.pdf` → `png`, `jpg`: Convert › To Images (`renderPages`) at `--scale` × 72 dpi (1, 2 or
+  3; default 2, Batch convert's), a file per page named as the design routes name them
+  (`exports/page-pictures.ts`); `jpg` takes `--quality` (default 92) and is encoded by the
+  browser's encoder in a local browser, as the app's. `zip`: every page as a PNG at 150 dpi in
+  one zip (`<stem>-N.png`), the app's `images` export. `txt`: Convert › To Text
+  (`documentText`): every page's text, pages split by a form feed line. `--password` opens an
+  encrypted PDF; a missing or wrong one answers as `pdf read` does.
+
+Acceptance (`packages/cli/tests/conversion-matrix.test.ts`): a row per route (the laid-out
+PDF has its pages and ink on its first page; a picture's PDF has one page; the page pictures
+are PNG or JPEG files of the page's size; the text has both pages), and `a refused route
+names the command that makes it`. `apps/pdf/tests/app/html.test.ts`: `plain text is laid out
+as its lines, escaped`.
+
+#### Data (`exports/data-routes.ts`; CLI parity C1, 2026-12-06)
+
+JSON, YAML (`.yaml`, `.yml`), TOML, XML, CSV and TSV convert into each other as Code &
+Text's Save As offers (section 5; its table, `codeSaveFormats` of
+`@gladoffice/code/save-formats`), by its functions (`convertText` of `@gladoffice/code/convert`;
+XML through jsdom's DOMParser): the same file gives the same bytes. A source that does not
+parse answers `invalid_file`, data the target cannot hold `conversion_failed`, with the
+reason the app's status line gives (`convertReason`, in English), and nothing is written.
+No data converts to TSV, as in the app. Acceptance (`conversion-matrix.test.ts`): a row per
+route (the output parses with its own parser and holds the records), `data round trips
+through convert as through Code & Text's Save As`.
 
 ### Tracked changes in Word → Markdown and HTML (2026-11-18)
 

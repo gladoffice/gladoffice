@@ -2,9 +2,8 @@
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
-import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
+import { engineLoadError, loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
@@ -225,16 +224,6 @@ async function apply(
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
-}
-
-/** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */
-function engineLoadError(err: unknown): unknown {
-  const code = (err as { code?: string })?.code
-  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
-    return new PdfLoadError('password-required', 0)
-  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
-    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
-  return err
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

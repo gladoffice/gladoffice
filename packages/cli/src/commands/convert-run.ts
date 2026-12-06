@@ -174,8 +174,6 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   const dedicated = dedicatedFor(from, to)[0]
   if (dedicated)
     return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
-  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
-    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
@@ -198,7 +196,6 @@ const APP_ONLY: Record<string, readonly string[]> = {
   odp: [...DRAWN, 'jpg', 'glad'],
   // the CLI writes a .glad's MP4, JPEG and HTML itself
   glad: ['svg', 'webm', 'gif'],
-  pdf: ['jpg'],
 }
 
 /**

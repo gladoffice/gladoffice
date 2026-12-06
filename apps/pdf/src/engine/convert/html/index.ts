@@ -7,6 +7,7 @@ import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
+import { escapeMarkup } from '@gladoffice/platform/escape';
 interface HtmlOptions {
   pageSize: 'a4' | 'letter';
   margin: number;
@@ -54,6 +55,23 @@ export function pageSlices(
   }
   return output;
 }
+/**
+ * A text file as the HTML `htmlToPdf` lays out: Markdown through marked, plain text as it
+ * is (its lines kept), HTML unchanged. Add files and the CLI's `convert` call this.
+ */
+export async function layoutHtml(
+  text: string,
+  kind: 'html' | 'markdown' | 'text',
+): Promise<string> {
+  if (kind === 'markdown') {
+    const { marked } = await import('marked');
+    return marked.parse(text, { async: true });
+  }
+  if (kind === 'text')
+    return `<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace">${escapeMarkup(text)}</div>`;
+  return text;
+}
+
 export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uint8Array> {
   const size = options.pageSize === 'letter' ? LETTER : A4,
     margin = options.margin;

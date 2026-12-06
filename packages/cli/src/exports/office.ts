@@ -72,28 +72,63 @@ export async function officePdf(
     throw new CliError(EXIT.usage, `cannot lay out .${ext} as pages`, undefined, {
       reason: 'unsupported',
     })
-  const executable = find()
-  if (!executable)
-    throw unavailable(
-      `a PDF of .${ext} is laid out by the GladOffice ${kind === 'docs' ? 'Docs' : 'Sheets'} editor in Chrome, Chromium or Edge, and none was found`,
-      'browser',
-      {
-        suggestion:
-          'install Chrome or Chromium, or set CHROME_PATH to the browser; or export the PDF in the GladOffice app',
-        install_hint: BROWSER_INSTALL_HINT,
-      },
-    )
+  const editor = `the GladOffice ${kind === 'docs' ? 'Docs' : 'Sheets'} editor`
+  const executable = needBrowser(`a PDF of .${ext} is laid out by ${editor}`, find)
   // a workbook saved without formula values prints the engine's (xlsx-formulas.ts)
   const input =
     kind === 'sheets'
       ? await (await import('../formats/xlsx-formulas')).withEngineValues(path, readInput(path))
       : readInput(path)
+  const { made, bytes } = await pagePdf<{ bytes: number; notes: string[] }>(
+    executable,
+    kind,
+    input,
+    `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS })})`,
+    editor,
+    ctx,
+    { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
+  )
+  return { bytes, notes: made.notes }
+}
+
+/** a local Chrome, Chromium or Edge for `what`, else `unavailable` */
+export function needBrowser(what: string, find: () => string | null): string {
+  const executable = find()
+  if (!executable)
+    throw unavailable(`${what} in Chrome, Chromium or Edge, and none was found`, 'browser', {
+      suggestion:
+        'install Chrome or Chromium, or set CHROME_PATH to the browser; or export the PDF in the GladOffice app',
+      install_hint: BROWSER_INSTALL_HINT,
+    })
+  return executable
+}
+
+/**
+ * A PDF made on a page of the browser at `executable` by the page module
+ * `office-page-<page>.js` (office-page.mjs) from `input`, which the page reads at /input:
+ * `call` starts it on the page, `maker` names it in errors, `extra` answers more files.
+ */
+export async function pagePdf<T extends { bytes?: number }>(
+  executable: string,
+  page: string,
+  input: Uint8Array,
+  call: string,
+  maker: string,
+  ctx: PathContext,
+  opts: {
+    onProgress?: (done: number, total: number) => void
+    stallMs?: number
+    extra?: PageFiles
+  } = {},
+): Promise<{ made: T; bytes: Uint8Array }> {
   assets ??= officePageFiles().then((page) => officeAssets(page.file))
   assets.catch(() => (assets = undefined))
   const asset = await assets
   const fonts = hostedFontsDir(ctx.env)
   const files: PageFiles = (at) => {
     if (at === '/input') return { bytes: input, type: 'application/octet-stream' }
+    const more = opts.extra?.(at)
+    if (more) return more
     if (at.startsWith(OFFICE_ASSET)) {
       const name = at.slice(OFFICE_ASSET.length)
       const bytes = asset(name)
@@ -119,33 +154,29 @@ export async function officePdf(
     // the editor's page module, with its chunks, from this process
     await browser
       .evaluate(
-        `import(new URL(${JSON.stringify(`${OFFICE_ASSET}office-page-${kind}.js`)}, location.href).href).then(() => 0)`,
+        `import(new URL(${JSON.stringify(`${OFFICE_ASSET}office-page-${page}.js`)}, location.href).href).then(() => 0)`,
       )
       .catch((err: unknown) => {
         throw new CliError(
           EXIT.conversion,
-          `the ${kind === 'docs' ? 'Docs' : 'Sheets'} editor did not load (${err instanceof Error ? err.message : String(err)})`,
+          `${maker} did not load (${err instanceof Error ? err.message : String(err)})`,
           undefined,
           { reason: 'conversion_failed' },
         )
       })
-    const { made, bytes } = await runPageExport<{ bytes: number; notes: string[] }>(
-      browser,
-      `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS })})`,
-      { ...(opts.onProgress ? { onProgress: opts.onProgress } : {}), stallMs: OPEN_WAIT_MS },
-    )
-    if (String.fromCharCode(...bytes.subarray(0, 5)) !== '%PDF-')
-      throw new CliError(EXIT.conversion, 'the editor did not return a PDF', undefined, {
+    const made = await runPageExport<T>(browser, call, opts)
+    if (String.fromCharCode(...made.bytes.subarray(0, 5)) !== '%PDF-')
+      throw new CliError(EXIT.conversion, `${maker} did not return a PDF`, undefined, {
         reason: 'conversion_failed',
       })
-    return { bytes, notes: made.notes }
+    return made
   } finally {
     await browser.close()
   }
 }
 
 /** Page count and the distinct page sizes in points, rounded, in page order. */
-async function pagesOf(bytes: Uint8Array) {
+export async function pagesOf(bytes: Uint8Array) {
   const { PDFDocument } = await import('pdf-lib')
   const pages = (await PDFDocument.load(bytes)).getPages()
   const sizes: { width: number; height: number }[] = []

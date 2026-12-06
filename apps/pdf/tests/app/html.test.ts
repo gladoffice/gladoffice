@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeHtml, safeStyle } from '@/engine/convert/html/sanitize';
-import { pageSlices } from '@/engine/convert/html';
+import { layoutHtml, pageSlices } from '@/engine/convert/html';
 afterEach(() => vi.unstubAllGlobals());
 describe('offline HTML conversion', () => {
   it('PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element', () => {
@@ -63,5 +63,12 @@ describe('offline HTML conversion', () => {
       { start: 900, height: 300 },
     ]);
     expect(() => pageSlices(Infinity, 1000, [], [])).toThrow();
+  });
+  it('plain text is laid out as its lines, escaped', async () => {
+    const html = await layoutHtml('a <b> & c\n  two', 'text');
+    expect(html).toContain('a &lt;b&gt; &amp; c\n  two');
+    // the sanitiser keeps the lines' style
+    expect(sanitizeHtml(html)).toMatch(/white-space: ?pre-wrap/);
+    expect(await layoutHtml('# Title', 'markdown')).toContain('<h1>Title</h1>');
   });
 });
