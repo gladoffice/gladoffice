@@ -107,7 +107,13 @@ async function cold(props: Record<string, unknown>) {
   const trigger = () => target.querySelector<HTMLButtonElement>('[role="combobox"]')!
   /** waits until the Select is in (its host inside the drawn one) */
   const swapped = () => vi.waitFor(() => expect(drawn(target)).toBe(false))
-  return { target, trigger, swapped, flushSync: svelte.flushSync }
+  /** waits until Select itself is in (the field may still be drawn: a press is down on it) */
+  const loaded = async () => {
+    const { loadSelect } = await import('../src/svelte/lazy-select.svelte')
+    await loadSelect()
+    svelte.flushSync()
+  }
+  return { target, trigger, swapped, loaded, flushSync: svelte.flushSync }
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
@@ -163,90 +169,88 @@ describe('LazySelect before Select is in', () => {
     await vi.waitFor(() => expect(focusedOption()).toBe(early))
   })
 
-  it('opens the list of a press held until Select is in, also while another field kept the focus', async () => {
+  it('waits for a held press: its click on the drawn field opens the Select, also while another field kept the focus', async () => {
     const c = await cold({ value: 'pear' })
     // a press on a button leaves the focus where it was in WebKit
     const search = document.body.appendChild(document.createElement('input'))
     search.focus()
     const at = { pointerId: 7, clientX: 20, clientY: 20 }
     c.trigger().dispatchEvent(pointer('pointerdown', at))
-    await c.swapped()
-    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
-    // the pressed button is gone: the release over the field opens the list; another finger's
-    // release does not
-    await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    await c.loaded()
+    // the drawn field stays while the press is down; another finger's release changes nothing
+    expect(drawn(c.target)).toBe(true)
     document.dispatchEvent(pointer('pointerup', { ...at, pointerId: 8 }))
     await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-    document.dispatchEvent(pointer('pointerup', at))
+    expect(drawn(c.target)).toBe(true)
+    // the browser's click follows the release of the press over the field
+    c.trigger().dispatchEvent(pointer('pointerup', at))
+    c.trigger().click()
+    await c.swapped()
     await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
   })
 
-  it('opens nothing for a press held until Select is in and released off the field', async () => {
-    const c = await cold({ value: 'pear' })
-    const at = { pointerId: 7, clientX: 20, clientY: 20 }
-    c.trigger().dispatchEvent(pointer('pointerdown', at))
-    await c.swapped()
-    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
-    document.dispatchEvent(pointer('pointerup', { ...at, clientX: 200 }))
-    await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-    // and nothing is left waiting: a later release over it opens nothing either
-    document.dispatchEvent(pointer('pointerup', at))
-    await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-  })
+  for (const [name, end] of [
+    ['released off the field (no click)', 'pointerup'],
+    ['that became a scroll', 'pointercancel'],
+  ] as const)
+    it(`opens nothing for a held press ${name}`, async () => {
+      const c = await cold({ value: 'pear' })
+      const at = { pointerId: 7, clientX: 20, clientY: 20 }
+      c.trigger().dispatchEvent(pointer('pointerdown', at))
+      await c.loaded()
+      document.body.dispatchEvent(pointer(end, at))
+      await c.swapped()
+      await settle()
+      expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    })
 
-  it('opens nothing for a press held until Select is in that then became a scroll', async () => {
+  it('opens nothing for a held press once the focus went to another field', async () => {
     const c = await cold({ value: 'pear' })
     const at = { pointerId: 7, clientX: 20, clientY: 20 }
     c.trigger().dispatchEvent(pointer('pointerdown', at))
-    await c.swapped()
-    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
-    await settle()
-    document.dispatchEvent(pointer('pointercancel', at))
-    await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-    // the wait ended: a later release over the field opens nothing
-    document.dispatchEvent(pointer('pointerup', at))
-    await settle()
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-  })
-
-  it('opens nothing for a held press once the focus went to another field after the swap', async () => {
-    const c = await cold({ value: 'pear' })
-    const at = { pointerId: 7, clientX: 20, clientY: 20 }
-    c.trigger().dispatchEvent(pointer('pointerdown', at))
-    await c.swapped()
-    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    await c.loaded()
     const other = document.body.appendChild(document.createElement('input'))
     other.focus()
+    await c.swapped()
     document.dispatchEvent(pointer('pointerup', at))
     await settle()
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
     expect(document.activeElement).toBe(other)
   })
 
-  it('keeps a held press when another finger is lifted before Select is in', async () => {
+  it('gives arrows and Enter to the Select in order: the row they reach is picked', async () => {
     const c = await cold({ value: 'pear' })
-    const at = { pointerId: 7, clientX: 20, clientY: 20 }
-    c.trigger().dispatchEvent(pointer('pointerdown', at))
-    document.body.dispatchEvent(pointer('pointerup', { ...at, pointerId: 8, clientX: 300 }))
+    c.trigger().focus()
+    for (const key of ['ArrowDown', 'ArrowDown', 'Enter'])
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
     await c.swapped()
-    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
-    document.dispatchEvent(pointer('pointerup', at))
-    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+    await vi.waitFor(() => expect(c.trigger().getAttribute('value')).toBe('plum'))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
-  it('opens nothing for a press released off the field before Select was in', async () => {
-    const c = await cold({ value: 'pear' })
-    const at = { pointerId: 7, clientX: 20, clientY: 20 }
-    c.trigger().dispatchEvent(pointer('pointerdown', at))
-    document.body.dispatchEvent(pointer('pointerup', { ...at, clientX: 300 }))
+  it('measures a pause across the swap from the time the early letter was typed', async () => {
+    const real = Date.now.bind(Date)
+    let skipped = 0
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => real() + skipped)
+    const options = [
+      { value: 'apple', label: 'Apple' },
+      { value: 'elder', label: 'Elder' },
+      { value: 'pear', label: 'Pear' },
+      { value: 'elm', label: 'Elm' },
+    ]
+    const c = await cold({ value: 'apple', options })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }))
+    // 900 ms pass before Select is in and the letter is given to it
+    skipped += 900
     await c.swapped()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    await vi.waitFor(() => expect(focusedOption()).toBe('pear'))
+    // a live `e` 10 ms later is a new search (900 ms after the `p`), from Pear: Elm
+    skipped += 10
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }))
+    await settle()
+    expect(focusedOption()).toBe('elm')
+    now.mockRestore()
   })
 
   it('starts a new search after a pause, as the loaded list does', async () => {
@@ -306,15 +310,6 @@ describe('LazySelect before Select is in', () => {
       c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
     await c.swapped()
     await vi.waitFor(() => expect(c.trigger().getAttribute('value')).toBe('plum'))
-    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-  })
-
-  it('opens nothing for a touch that turned into a scroll', async () => {
-    const c = await cold({ value: 'pear' })
-    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
-    c.trigger().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
-    await c.swapped()
-    await new Promise((resolve) => setTimeout(resolve, 0))
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 

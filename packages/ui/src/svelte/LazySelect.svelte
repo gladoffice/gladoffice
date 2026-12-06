@@ -35,18 +35,21 @@
   }: Props = $props()
 
   /**
-   * one thing the user asked before Select was in: 'click' (a press, Enter or Space), an
-   * arrow, a typed letter with the time it was typed (the list's type-ahead measures its
-   * pauses from it), or 'pick' (Enter or Space after letters: the matched row)
+   * one key the user gave the drawn field before Select was in, given to the Select once it is
+   * in: 'click' (a press, or Enter or Space on the closed field), an arrow, a typed letter with
+   * the time it was typed (the list's type-ahead measures its pauses from it), or 'pick' (Enter
+   * or Space while the list would be open: its focused row)
    */
   type Asked = { key: string; at?: number }
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
   let host: HTMLElement | undefined = $state()
   let asked: Asked[] = []
-  /** a press on the drawn field is still down: its click waits for the release */
-  let pressing = false
-  let pressedBy = 0
+  /**
+   * a press is down on the drawn field: Select waits for its release, so the browser's own
+   * click (hit-tested, one pointer, not after a scroll) reaches the drawn field
+   */
+  let held = $state(false)
 
   $effect(loadSelectWhenIdle)
 
@@ -68,30 +71,40 @@
     const doc = button.ownerDocument
     const stop = new AbortController()
     const on = { signal: stop.signal }
-    const ask = (then: Asked[]): void => {
-      asked = then
-      needSelect()
-    }
-    const drop = (): void => {
-      asked = []
-      pressing = false
+    let pointer: number | undefined
+    const release = (): void => {
+      held = false
+      pointer = undefined
     }
     button.addEventListener(
       'pointerdown',
       (event) => {
         if (event.button !== 0) return
-        pressing = true
-        pressedBy = event.pointerId
-        ask([{ key: 'click' }])
+        pointer = event.pointerId
+        held = true
+        needSelect()
       },
       on,
+    )
+    // the press's own pointer: its click comes right after its pointerup; a cancel is no click
+    const capture = { capture: true, signal: stop.signal }
+    doc.addEventListener(
+      'pointerup',
+      (event) => event.pointerId === pointer && setTimeout(release),
+      capture,
+    )
+    doc.addEventListener(
+      'pointercancel',
+      (event) => event.pointerId === pointer && release(),
+      capture,
     )
     button.addEventListener(
       'click',
       (event) => {
         event.preventDefault()
-        pressing = false
-        ask([{ key: 'click' }])
+        asked = [{ key: 'click' }]
+        release()
+        needSelect()
       },
       on,
     )
@@ -99,60 +112,44 @@
       'keydown',
       (event) => {
         if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
-        const typing = asked.length > 0 && asked.every((a) => a.at !== undefined)
-        const enter = event.key === 'Enter' || event.key === ' '
-        if (enter && typing) ask([...asked, { key: 'pick' }])
-        else if (enter) ask([{ key: 'click' }])
-        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') ask([{ key: event.key }])
-        else if (event.key.length === 1) {
-          const letter = { key: event.key, at: Date.now() }
-          ask(typing ? [...asked, letter] : [letter])
-        } else return
+        // whether the list would be open by now (a pick closes it)
+        const open = asked.length > 0 && asked.at(-1)?.key !== 'pick'
+        if (event.key === 'Escape') asked = []
+        else if (event.key === 'Enter' || event.key === ' ')
+          asked = [...asked, { key: open ? 'pick' : 'click' }]
+        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+          asked = [...asked, { key: event.key }]
+        else if (event.key.length === 1) asked = [...asked, { key: event.key, at: Date.now() }]
+        else return
         event.preventDefault()
+        needSelect()
       },
       on,
     )
     button.addEventListener('focus', () => void loadSelect().catch(() => {}), on)
-    // the focus going to another control, or out of the frame (an editor's own document), a
-    // touch that became a scroll, a release off the field (no click, as on a button) drop it
+    // the focus going to another control, or out of the frame (an editor's own document)
+    const drop = (): void => {
+      asked = []
+      release()
+    }
     doc.addEventListener('focusin', (event) => event.target !== button && drop(), on)
     doc.defaultView?.addEventListener('blur', drop, on)
-    button.addEventListener('pointercancel', drop, on)
-    const release = (event: PointerEvent): void => {
-      if (pressing && event.pointerId === pressedBy && !event.composedPath().includes(button))
-        drop()
-    }
-    doc.addEventListener('pointerup', release, { capture: true, signal: stop.signal })
     return () => stop.abort()
   }
 
-  /** whether a release at this point hits the field (not something covering part of it) */
-  function over(event: PointerEvent): boolean {
-    const field = trigger()
-    if (!field) return false
-    const hit = field.ownerDocument.elementFromPoint?.(event.clientX, event.clientY)
-    if (hit) return field.contains(hit)
-    const box = field.getBoundingClientRect()
-    return (
-      event.clientX >= box.left &&
-      event.clientX <= box.right &&
-      event.clientY >= box.top &&
-      event.clientY <= box.bottom
-    )
-  }
-
-  // Select replaces the drawn field: the focus moves along, and what was asked is given to it,
-  // unless the user moves on to another control meanwhile
+  // Select replaces the drawn field (once no press is down on it): the focus moves along, and
+  // what was asked is given to it, unless the user moves on to another control meanwhile
   let replay: { focus: boolean; then: Asked[] } | undefined
   const Loaded = $derived(selectComponent() as unknown as typeof SelectComponent<T> | undefined)
+  const Swapped = $derived(Loaded && !held ? Loaded : undefined)
   $effect.pre(() => {
-    if (!Loaded) return
+    if (!Swapped) return
     const button = trigger()
     replay = { focus: !!button && button === button.ownerDocument.activeElement, then: asked }
     asked = []
   })
   $effect(() => {
-    if (!Loaded || !replay) return
+    if (!Swapped || !replay) return
     const { focus, then } = replay
     replay = undefined
     const stop = new AbortController()
@@ -168,35 +165,11 @@
       )
     doc.defaultView?.addEventListener('blur', () => stop.abort(), on)
     void tick().then(async () => {
-      // a press still held when Select came in opens it when the same pointer is released over
-      // the field, as a button's click; not when it became a scroll
-      if (stop.signal.aborted) return
-      if (then[0]?.key === 'click' && pressing) {
-        const released = await new Promise<boolean>((resolve) => {
-          const done = (ok: boolean): void => {
-            pressing = false
-            resolve(ok)
-          }
-          const capture = { capture: true, signal: stop.signal }
-          doc.addEventListener(
-            'pointerup',
-            (event) => event.pointerId === pressedBy && done(over(event)),
-            capture,
-          )
-          doc.addEventListener(
-            'pointercancel',
-            (event) => event.pointerId === pressedBy && done(false),
-            capture,
-          )
-          stop.signal.addEventListener('abort', () => done(false))
-        })
-        if (!released) return
-      }
       if (stop.signal.aborted) return
       if (focus || then.length) inner?.focus()
       for (const { key, at } of then) {
         const button = trigger()
-        if (stop.signal.aborted || disabled || !button) return
+        if (stop.signal.aborted || disabled || !button) break
         // no instanceof: an editor's frame has its own HTMLElement
         const row = button.ownerDocument.activeElement as HTMLElement | null
         if (key === 'click') button.click()
@@ -223,8 +196,8 @@
 </script>
 
 <span class="gladoffice-select-host" bind:this={host}>
-  {#if Loaded}
-    <Loaded
+  {#if Swapped}
+    <Swapped
       bind:this={inner}
       bind:value
       {options}
