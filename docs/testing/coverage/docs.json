@@ -4216,7 +4216,7 @@
       "defined": "apps/docs/src/web/open-password.ts",
       "tests": [
         "e2e/web/docs-encrypted.spec.ts › an encrypted docx opens after its password and saves encrypted",
-        "apps/docs/tests/docx-crypto.test.ts › rejects a wrong password and accepts the right one afterwards"
+        "packages/docs-core/tests/docx-crypto.test.ts › rejects a wrong password and accepts the right one afterwards"
       ],
       "status": "covered",
       "note": "the password asked before an encrypted .docx opens (askOpenPassword + decryptDocx); saving re-encrypts automatically (no separate command), checked by the same E2E and docx-crypto re-encrypt tests",
