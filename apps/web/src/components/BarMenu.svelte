@@ -139,6 +139,7 @@
         aria-haspopup="menu"
         aria-expanded="false"
         aria-controls="bar-menu-language"
+        data-command="language-button"
         >{@html trustedHtml(icon('language'))}<span>{labels.language}</span>{@html trustedHtml(
           chevron,
         )}</button
@@ -179,6 +180,7 @@
       type="button"
       data-bar-item
       data-theme-item
+      data-command="theme-button"
       role="menuitem"
       tabindex="-1"
       hidden={staticPage}

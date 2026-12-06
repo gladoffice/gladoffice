@@ -30,13 +30,17 @@ async function search() {
       menuRows: () => {
         const menu = document.getElementById(BAR_MENU)
         if (!menu || !isShown(menu)) return []
-        const rows = document.querySelectorAll<HTMLElement>(`#bar-menu-list > [data-command]`)
+        const rows = document.querySelectorAll<HTMLElement>('#bar-menu-list [data-command]')
         return [
           {
             opener: `#${BAR_MENU}`,
             commands: [...rows].map((row) => ({
               id: row.dataset.command!,
-              name: row.querySelector('span')?.textContent?.trim() ?? '',
+              // the label shown now (Theme has one per theme)
+              name:
+                [...row.querySelectorAll(':scope > span')]
+                  .find((span) => isShown(span))
+                  ?.textContent?.trim() ?? '',
               path: [menu.getAttribute('aria-label') ?? ''],
               place: 'menu' as const,
             })),

@@ -457,7 +457,7 @@ limit? }` answers the ranked matches of the tab's index (id, name in the interfa
   names' English forms come by key from the shell's dictionaries. The generic adapter reads
   them through its `byId` option (a selector of controls whose `id` is their command id).
   Where the bar is narrow (a phone) its buttons are hidden and their rows sit in the bar's
-  **Menu**: the AI, Download & storage and Settings rows carry their buttons' ids as
+  **Menu**: the Language, Theme, AI, Download & storage and Settings rows carry their buttons' ids as
   `data-command`, so the same id is found there, with the path **Top bar › Menu**, and
   `show_control` opens the Menu and spotlights the row (`menuRows`; `on a phone the assistant
 finds Settings in the bar Menu and shows its row`, `e2e/web/ai-assistant-where.spec.ts`).

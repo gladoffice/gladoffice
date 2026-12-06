@@ -279,7 +279,13 @@
     if (event.key !== 'Escape' || panelShown || event.defaultPrevented) return
     event.preventDefault()
     closeAgentDock()
-    document.getElementById('ai-button')?.focus()
+    focusAiEntry()
+  }
+  /** The AI button, or the bar's Menu where the button is hidden (a phone). */
+  function focusAiEntry() {
+    const button = document.getElementById('ai-button')
+    const shown = button?.checkVisibility?.() !== false
+    ;(shown ? button : document.getElementById('bar-menu-button'))?.focus()
   }
   $effect(() => {
     if (!model) panelFocus = 0
@@ -291,6 +297,8 @@
     const current = tab
     const request = current?.agentLaunch
     if (!current || !request || !current.agentSession) return
+    // while a shell run keeps the dock, the tab's launch waits for its own conversation
+    if (conversation !== current.id) return
     // A preset waits for its kind's registry, which loads with the first tab of that kind.
     if (request.presetId && !registry[current.kind]) return
     untrack(() => {
@@ -364,9 +372,11 @@
       notify(() => t('agentLaunchFailed'), true)
     }
   }
-  // the Style button and the chips belong to a tab's own conversation, not the shell's
+  // the Style button, the chips and the tool buttons belong to a tab's own conversation, not
+  // the shell's (nor while a shell run keeps the dock)
+  const own = $derived(!!tab?.agentSession && conversation === tab.id)
   const chooser = $derived(
-    tab?.agentSession && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined,
+    own && tab && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined,
   )
   const pickerKind = $derived(tab?.kind === 'slides' ? 'deck' : (tab?.docKind ?? 'design'))
   // a tab switch closes the picker
@@ -375,7 +385,7 @@
   })
 
   const presets = $derived.by(() => {
-    const kind = (tab?.agentSession && tab.kind) || ''
+    const kind = (own && tab?.kind) || ''
     const all = registry[kind] ?? []
     const chips = chipIds[kind]
     return chips
@@ -387,7 +397,7 @@
   // the composer's tool buttons for this tab: Annotate on the artboard editors (shell.md)
   const actions = $derived(
     agentDockActions(
-      tab,
+      own ? tab : undefined,
       { annotate: t('agentAnnotate'), annotateHint: t('agentAnnotateHint') },
       icon,
     ),
@@ -446,7 +456,7 @@
       title={t('agentDockClose')}
       onclick={() => {
         closeAgentDock()
-        document.getElementById('ai-button')?.focus()
+        focusAiEntry()
       }}>{@html trustedHtml(icon('close'))}</button
     >
   </div>

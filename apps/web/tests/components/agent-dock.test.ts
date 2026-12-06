@@ -478,11 +478,17 @@ it('a Home run that brings a document forward keeps running in the shell convers
   workspace.active = 'a'
   flushSync()
   expect(fakeShell.session.deactivate).not.toHaveBeenCalled()
+  // the document's own controls wait for its conversation: an editor launch is kept
+  docs.tab.agentLaunch = { requestId: 'r1', sessionId: 's-a', intent: 'compose' }
+  flushSync()
+  expect(docs.tab.agentLaunch).toBeDefined()
   // the run ended: the dock follows the active tab
   fakeShell.emit({ status: 'idle' })
   flushSync()
   await vi.waitFor(() => expect(fakeShell.session.deactivate).toHaveBeenCalled())
   expect(docs.fake.session.deactivate).not.toHaveBeenCalled()
+  // then the kept launch reaches the document's conversation
+  await vi.waitFor(() => expect(docs.tab.agentLaunch).toBeUndefined())
 })
 
 it('the key tab and the AI button show a check with a usable configuration', () => {

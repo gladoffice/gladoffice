@@ -4006,7 +4006,11 @@ button opens the key tab until a usable configuration exists, history or not`,
     chips only where that editor is open. While the shell conversation runs, the dock stays
     on it even when its own tools bring a document tab forward (`tab_activate`); when the run
     ends it follows the active tab again (`a Home run that brings a document forward keeps
-running in the shell conversation`). A copied prompt and a local agent's first prompt in
+running in the shell conversation`). Meanwhile the document's own chips, Style and tool
+    buttons stay hidden and an editor launch waits for the document's conversation. A panel
+    the dock remounts (a conversation change) never takes the focus: only an open asked for
+    after it mounted does (`a panel mounted with an earlier focus request never takes the
+focus`, `packages/ai-web/tests/agent-panel.test.ts`). A copied prompt and a local agent's first prompt in
     the shell conversation name where the user is and the live workspace tools, never a
     document (ai-copy-prompt.md, ai-acp.md).
   - If the configuration is removed (Forget) while the dock is open, the dock stays open on
@@ -4600,9 +4604,10 @@ Svelte in jsdom):
 - `an editor launch opens the dock with the captured selection`
 - `a failed editor launch leaves the dock closed and reports it`
 - `the attach button registers picked files with the tab session registry`
-- `after Forget the dock keeps the conversation under the AI settings, then shows only the settings`
-- `without a provider the dock is the AI settings, expanded, on a tab and on Home`
-- `with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand`
-- `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`
+- `after Forget the dock keeps the conversation, then shows only the key tab`
+- `without a usable configuration the dock is the key tab alone, on a tab and on Home`
+- `with a usable configuration the dock opens on the assistant tab, on Home too`
+- `a tab whose editor has no agent session shows the shell conversation, and closing a tab removes its panel`
+- `a Home run that brings a document forward keeps running in the shell conversation`
 - `New chat in the dock footer clears the transcript and keeps the draft`
 - `queue Clear asks in a shell dialog and Cancel keeps every row`
