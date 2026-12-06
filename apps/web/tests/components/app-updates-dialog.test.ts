@@ -154,8 +154,9 @@ it('Clear all data forgets the AI key through the settings first, and says when 
   expect(commands[commands.indexOf('forget')]).toBe('forget')
   // the app's own clearing never runs ahead of it, and the failure is said
   expect(commands).not.toContain('clear_app_data')
+  // in the desktop's own words: the keychain entry, not site data
   expect(document.querySelector('#install-clear-all-error')?.textContent).toContain(
-    'previously saved key may remain',
+    'Remove the GladOffice entry in your keychain app',
   )
 })
 

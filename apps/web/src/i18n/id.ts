@@ -565,6 +565,9 @@ export default {
     'Beberapa tab yang terbuka memiliki perubahan yang belum disimpan. Simpan atau tutup tab tersebut terlebih dahulu.',
   installClearAllConfirm: 'Hapus semua data',
   installClearAllFailed: 'Sebagian data tidak dapat dihapus: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Cara mencopot pemasangan',
   installUninstallIntro:
     'Aplikasi web tidak dapat menghapus dirinya sendiri; browser atau sistem Anda yang melakukannya:',

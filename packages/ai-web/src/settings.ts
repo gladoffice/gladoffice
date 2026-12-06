@@ -188,24 +188,6 @@ const heldKeyIn = (headers: Headers): boolean => {
   })
   return held
 }
-/** Whether `text` repeats `key`, as written or once a JSON answer (or SSE event) is decoded. */
-function echoes(text: string, key: string): boolean {
-  if (!key || text.includes(key)) return !!key
-  const found = (value: unknown): boolean =>
-    typeof value === 'string'
-      ? value.includes(key)
-      : !!value &&
-        typeof value === 'object' &&
-        Object.entries(value).some(([name, child]) => name.includes(key) || found(child))
-  for (const piece of [text, ...text.split('\n').map((line) => line.replace(/^data:\s*/, ''))]) {
-    try {
-      if (found(JSON.parse(piece))) return true
-    } catch {
-      /* not JSON */
-    }
-  }
-  return false
-}
 /**
  * Every keyed request goes here (docs/spec/ai.md, Keys stay in the shell). The code that
  * builds a request holds only the key-free configuration (`getConfiguration`), whose key is
@@ -222,8 +204,8 @@ export async function keyedFetch(
   init: RequestInit = {},
   /**
    * `test`: the shell's own connection test, which may try a held key that has not passed
-   * yet. `frame`: an editor frame's request, whose answer the shell reads whole and refuses
-   * if it repeats the key (a frame's own echo check knows only the placeholder).
+   * yet. `frame`: an editor frame's request, which gets the answer's body, status and
+   * Content-Type only.
    */
   mode: 'request' | 'test' | 'frame' = 'request',
 ): Promise<Response> {
@@ -265,13 +247,12 @@ export async function keyedFetch(
     referrerPolicy: 'no-referrer',
   })
   if (mode !== 'frame') return response
-  const text = await response.text()
-  if (echoes(text, configuration.apiKey))
-    throw new TypeError('Refused an answer that repeats the key.')
-  return new Response(text, {
+  // a frame gets the answer's body as it streams, its status and its Content-Type, nothing
+  // more: no other header can carry the key to it
+  const type = response.headers.get('content-type')
+  return new Response(response.body, {
     status: response.status,
-    statusText: response.statusText,
-    headers: response.headers,
+    headers: type ? { 'content-type': type } : {},
   })
 }
 /**

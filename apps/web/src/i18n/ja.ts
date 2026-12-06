@@ -563,6 +563,9 @@ export default {
   installClearAllUnsaved: '未保存の変更があるタブがあります。先に保存するか閉じてください。',
   installClearAllConfirm: 'すべてのデータを消去',
   installClearAllFailed: '一部のデータを消去できませんでした：{reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'アンインストールの方法',
   installUninstallIntro:
     'ウェブアプリは自分自身を削除できません。ブラウザーまたはシステムから削除します：',

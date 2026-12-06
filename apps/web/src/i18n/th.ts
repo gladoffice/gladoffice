@@ -554,6 +554,9 @@ export default {
     'บางแท็บที่เปิดอยู่มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกหรือปิดแท็บเหล่านั้นก่อน',
   installClearAllConfirm: 'ล้างข้อมูลทั้งหมด',
   installClearAllFailed: 'ล้างข้อมูลบางส่วนไม่ได้: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'วิธีถอนการติดตั้ง',
   installUninstallIntro: 'เว็บแอปลบตัวเองไม่ได้ ต้องให้เบราว์เซอร์หรือระบบเป็นผู้ดำเนินการ:',
   installUninstall_chromium:

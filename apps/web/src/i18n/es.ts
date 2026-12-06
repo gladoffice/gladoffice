@@ -571,6 +571,9 @@ export default {
     'Algunas pestañas abiertas tienen cambios sin guardar. Guárdalas o ciérralas primero.',
   installClearAllConfirm: 'Borrar todos los datos',
   installClearAllFailed: 'No se pudieron borrar algunos datos: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Cómo desinstalar',
   installUninstallIntro:
     'Una aplicación web no puede eliminarse a sí misma; lo hace tu navegador o tu sistema:',

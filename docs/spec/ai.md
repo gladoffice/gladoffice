@@ -184,14 +184,24 @@ them`).
 elsewhere with the same key: the old provider gets nothing`, `a key with replacement
 characters goes into the request as it is`). A memory-only key (Remember off) belongs to
     its window by design: another window's Forget does not reach it. The key form never
-    holds a saved key either: its field shows the placeholder, after its own save too, and a
-    save with the placeholder keeps the stored key for the same provider origin only (`the
-held key never moves to another provider or endpoint`, `the form that saved a typed key holds
-only its placeholder afterwards`). The echo check of a provider's answer still knows the key
-    (`secretOf`); a buffered answer (`complete`, Generate semantic code) is checked too, and
-    the shell reads an editor frame's answer whole and refuses it if it repeats the key,
-    written or JSON-escaped, before the frame gets it (`a provider's answer that repeats the
-key never reaches a frame, nor a buffered reply`). A model id that repeats the key is never
+    holds a saved key either: its field shows the placeholder, after its own save too (a
+    save that commits swaps the field to the placeholder whatever started since, unless the
+    user edited the field since the save began, whose edit stays), and a save with the
+    placeholder keeps the stored key for the same provider origin only. Typing into the
+    placeholder starts a new key: the placeholder goes and what was typed stays (`the held
+key never moves to another provider or endpoint`, `the form that saved a typed key holds only
+its placeholder afterwards`, `a save that commits while a Test started still leaves only the
+placeholder; a newer edit stays`, `typing into the held key starts a new key: the placeholder
+goes`). **Echo of the key: best effort** (owner decision via the coordinator, 2026-12-06): the
+    provider already holds the key and the user chose it, so a provider repeating it is
+    defense in depth, not a guarantee. The shell checks the assembled answer of its own
+    requests (a buffered `complete`, such as Generate semantic code, and a stream's text and
+    tool calls once complete) for the literal key in its decoded values, never in field
+    names (a local key such as `token` is in `prompt_tokens`); it does not chase keys split
+    or encoded in other ways. An editor frame's answer streams through unchanged, with only
+    its status and Content-Type: no other response header reaches the frame (`a frame gets an
+answer's body, status and Content-Type only`, `a buffered answer is checked for the key once
+assembled, never by its field names`). A model id that repeats the key is never
     offered as a suggestion. **Frames never write settings**:
     `window.__gladofficeAiShell` (frozen, neither replaceable nor removable) offers access,
     the key-free configuration and `fetch` for requests that carry the placeholder, nothing
@@ -201,7 +211,8 @@ key never reaches a frame, nor a buffered reply`). A model id that repeats the k
     (`Forget always lands after a keychain write still in flight`, `remembering a memory-only
 key and Forget in the same turn leaves nothing in the keychain`, `desktop-ai.test.ts`).
     **Clear all data** in the desktop app forgets the AI key through the same queue first and
-    says so when it could not, before the app clears the rest (`Clear all data forgets the AI
+    says so in the desktop's own words when it could not ("The AI key could not be removed from
+    the system keychain…", `appClearAllKeyRemains`), before the app clears the rest (`Clear all data forgets the AI
 key through the settings first, and says when it could not`, `app-updates-dialog.test.ts`).
     An editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through

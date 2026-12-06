@@ -17,6 +17,7 @@ import {
   INSTRUCTION_EDITORS,
   isDeepSeekEndpoint,
   isDesktopAi,
+  KEY_HELD_BY_SHELL,
   isMobileAi,
   KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
@@ -479,8 +480,14 @@ export async function mountAiPanel(
     const configuration = formFields()
     return keyMoved(configuration) ? { ...configuration, apiKey: '' } : configuration
   }
+  // an edit of the held key's placeholder starts a new key: the placeholder goes, what was
+  // typed stays (clear and retype), and nothing resolves a placeholder with extra characters
+  let keyEdits = 0
   key.addEventListener('input', () => {
+    keyEdits += 1
     keyOrigin = null
+    if (key.value !== KEY_HELD_BY_SHELL && key.value.includes(KEY_HELD_BY_SHELL))
+      key.value = key.value.replace(KEY_HELD_BY_SHELL, '')
   })
   const formFields = (): AiConfiguration =>
     provider.value === 'prompt'
@@ -562,6 +569,7 @@ export async function mountAiPanel(
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
+    const editsAtStart = keyEdits
     // The key is bound to its origin now, before the test, the configuration is installed and
     // storage awaited: a provider change while the save is pending must not carry it along. A
     // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
@@ -601,16 +609,17 @@ export async function mountAiPanel(
         { revision: stored },
       )
       showInstructionsSection()
+      // a committed save's key leaves the form, whatever started since (a test): the field
+      // holds its placeholder, which a test or save resolves through the store (keyedFetch).
+      // A key the user typed since the save began stays as typed.
+      if (!result.dropped && result.configuration.apiKey && keyEdits === editsAtStart) {
+        key.value = result.configuration.apiKey
+        keyOrigin = providerOrigin(result.configuration)
+      }
       if (revision !== settingsRevision) return
       if (result.dropped) {
         status.textContent = ''
         return
-      }
-      // the saved key leaves the form: the field holds its placeholder, which a test or save
-      // resolves through the store (keyedFetch), so a key forgotten since is never sent
-      if (result.configuration.apiKey) {
-        key.value = result.configuration.apiKey
-        keyOrigin = providerOrigin(result.configuration)
       }
       // a key that could not be cleared from storage is said whether or not the test passed
       const notStored = result.warning ? [t('sessionNotStored')] : []

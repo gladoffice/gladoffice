@@ -568,6 +568,9 @@ export default {
     'В некоторых открытых вкладках есть несохранённые изменения. Сначала сохраните или закройте их.',
   installClearAllConfirm: 'Очистить все данные',
   installClearAllFailed: 'Не удалось очистить некоторые данные: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Как удалить приложение',
   installUninstallIntro:
     'Веб-приложение не может удалить себя само; это делает браузер или система:',

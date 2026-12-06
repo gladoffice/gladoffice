@@ -232,6 +232,47 @@ it('the form that saved a typed key holds only its placeholder afterwards', asyn
   expect(get<HTMLInputElement>('key').value).toBe(KEY_HELD_BY_SHELL)
 })
 
+it('a save that commits while a Test started still leaves only the placeholder; a newer edit stays', async () => {
+  vi.stubGlobal('fetch', answer(200))
+  const get = await mount()
+  await fill(get)
+  get<HTMLInputElement>('remember').checked = true
+  // storage acknowledges the remembered key only when released
+  let release!: () => void
+  store.set.mockImplementationOnce(() => new Promise<void>((done) => (release = done)))
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(release).toBeDefined())
+  get('test').click()
+  release()
+  await vi.waitFor(() => expect(get<HTMLInputElement>('key').value).toBe(KEY_HELD_BY_SHELL))
+  // a replacement typed while a save is pending stays as typed
+  let releaseAgain!: () => void
+  store.set.mockImplementationOnce(() => new Promise<void>((done) => (releaseAgain = done)))
+  await fill(get)
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(releaseAgain).toBeDefined())
+  get<HTMLInputElement>('key').value = 'sk-newer'
+  get<HTMLInputElement>('key').dispatchEvent(new Event('input'))
+  releaseAgain()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(get<HTMLInputElement>('key').value).toBe('sk-newer')
+})
+
+it('typing into the held key starts a new key: the placeholder goes', async () => {
+  await setConfiguration({
+    provider: 'openai',
+    apiKey: 'sk-saved',
+    model: 'gpt-x',
+    remember: false,
+    verified: true,
+  })
+  const get = await mount()
+  const field = get<HTMLInputElement>('key')
+  field.value = `${KEY_HELD_BY_SHELL}x`
+  field.dispatchEvent(new Event('input'))
+  expect(field.value).toBe('x')
+})
+
 it('the key field never holds a saved key, and Forget empties it', async () => {
   await setConfiguration({
     provider: 'openai',

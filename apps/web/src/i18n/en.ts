@@ -590,6 +590,9 @@ export const en = {
   installClearAllConfirm: 'Clear all data',
   // Clear all data could not clear something; {reason} names it (the desktop app's words)
   installClearAllFailed: 'Some data could not be cleared: {reason}',
+  // desktop app (docs/spec/ai.md, Keys stay in the shell): Clear all data removes the AI key first
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'How to uninstall',
   installUninstallIntro: 'A web app cannot remove itself; your browser or system does it:',
   installUninstall_chromium:

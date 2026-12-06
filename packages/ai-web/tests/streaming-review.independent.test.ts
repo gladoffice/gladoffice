@@ -133,7 +133,8 @@ describe('independent streaming protocol and security review', () => {
       const first = base.apiKey.slice(0, 8)
       const second = base.apiKey.slice(8)
       const fragments =
-        field === 'arguments' ? [`{"nested":{"${first}`, `${second}":true}}`] : [first, second]
+        // in a value: field names are never checked (a local key `token` is in `prompt_tokens`)
+        field === 'arguments' ? [`{"nested":{"a":"${first}`, `${second}"}}`] : [first, second]
       fragments.forEach((value, i) =>
         s.write(
           event({

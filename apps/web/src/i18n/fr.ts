@@ -572,6 +572,9 @@ export default {
   installClearAllUnsaved:
     'Certains onglets ouverts contiennent des modifications non enregistrées. Enregistrez-les ou fermez-les d’abord.',
   installClearAllConfirm: 'Effacer toutes les données',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installClearAllFailed: 'Certaines données n’ont pas pu être effacées : {reason}',
   installUninstall: 'Comment désinstaller',
   installUninstallIntro:

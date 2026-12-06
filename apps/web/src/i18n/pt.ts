@@ -570,6 +570,9 @@ export default {
     'Algumas guias abertas têm alterações não salvas. Salve ou feche essas guias primeiro.',
   installClearAllConfirm: 'Limpar todos os dados',
   installClearAllFailed: 'Não foi possível limpar alguns dados: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Como desinstalar',
   installUninstallIntro:
     'Um aplicativo web não consegue se remover sozinho; o navegador ou o sistema faz isso:',

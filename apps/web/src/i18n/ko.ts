@@ -556,6 +556,9 @@ export default {
     '열려 있는 일부 탭에 저장되지 않은 변경 내용이 있습니다. 먼저 저장하거나 닫으세요.',
   installClearAllConfirm: '모든 데이터 지우기',
   installClearAllFailed: '일부 데이터를 지우지 못했습니다: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: '삭제 방법',
   installUninstallIntro: '웹 앱은 스스로 삭제할 수 없으며, 브라우저나 시스템에서 삭제해야 합니다:',
   installUninstall_chromium:

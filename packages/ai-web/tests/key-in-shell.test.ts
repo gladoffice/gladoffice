@@ -145,29 +145,60 @@ describe('the AI key stays in the shell', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it("a provider's answer that repeats the key never reaches a frame, nor a buffered reply", async () => {
+  it("a frame gets an answer's body, status and Content-Type only", async () => {
     await setConfiguration(config)
-    // the key escaped in JSON, as a provider might echo it
-    const escaped = JSON.stringify({
-      choices: [{ message: { content: `<p>${KEY}</p>` }, finish_reason: 'stop' }],
-    }).replace('sk-', 'sk\\u002d')
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(escaped, { headers: { 'content-type': 'application/json' } })),
+      vi.fn(
+        async () =>
+          new Response('{"ok":true}', {
+            status: 201,
+            statusText: KEY,
+            headers: { 'content-type': 'application/json', 'x-echo': KEY },
+          }),
+      ),
     )
-    await expect(
-      shell().fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
-      }),
-    ).rejects.toThrow(/repeats the key/)
-    // the shell's own buffered call (Generate semantic code) checks it too
-    await expect(
-      complete((await getConfiguration())!, {
-        system: '',
-        messages: [{ role: 'user', text: 'x' }],
-      }),
-    ).rejects.toThrow(/unsafe/)
+    const answer = await shell().fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
+    })
+    expect(answer.status).toBe(201)
+    expect(answer.statusText).toBe('')
+    expect([...answer.headers.keys()]).toEqual(['content-type'])
+    expect(await answer.text()).toBe('{"ok":true}')
+  })
+
+  it('a buffered answer is checked for the key once assembled, never by its field names', async () => {
+    // Anthropic text blocks that only together repeat the key (Generate semantic code)
+    await setConfiguration({ ...config, provider: 'anthropic' })
+    const blocks = (texts: string[]) =>
+      vi.fn(async () =>
+        Response.json({
+          content: texts.map((text) => ({ type: 'text', text })),
+          stop_reason: 'end_turn',
+        }),
+      )
+    vi.stubGlobal('fetch', blocks([KEY.slice(0, 8), KEY.slice(8)]))
+    const ask = async () =>
+      complete((await getConfiguration())!, { system: '', messages: [{ role: 'user', text: 'x' }] })
+    await expect(ask()).rejects.toThrow(/unsafe/)
+    // a local key such as `token` is in no answer's field names (`usage.prompt_tokens`)
+    await setConfiguration({
+      ...config,
+      provider: 'custom',
+      baseUrl: 'https://llm.example/v1',
+      apiKey: 'token',
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 1, completion_tokens: 1 },
+        }),
+      ),
+    )
+    await expect(ask()).resolves.toMatchObject({ text: 'Hi' })
   })
 
   it('the headers of a frame request are read once: a one-time iterable still carries the key', async () => {

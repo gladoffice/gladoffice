@@ -534,6 +534,9 @@ export default {
   installClearAllUnsaved: '部分打开的标签页有未保存的更改。请先保存或关闭它们。',
   installClearAllConfirm: '清除所有数据',
   installClearAllFailed: '无法清除部分数据：{reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: '如何卸载',
   installUninstallIntro: '网页App无法自行卸载，需要通过浏览器或系统来完成：',
   installUninstall_chromium: '电脑上的Chrome或Edge：在应用窗口中选择⋮ › 卸载GladOffice。',

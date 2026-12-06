@@ -548,6 +548,9 @@ export default {
     'בחלק מהלשוניות הפתוחות יש שינויים שלא נשמרו. שמרו אותן או סגרו אותן תחילה.',
   installClearAllConfirm: 'ניקוי כל הנתונים',
   installClearAllFailed: 'לא ניתן היה למחוק חלק מהנתונים: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'איך מסירים את ההתקנה',
   installUninstallIntro: 'אפליקציית אינטרנט אינה יכולה להסיר את עצמה; הדפדפן או המערכת עושים זאת:',
   installUninstall_chromium:

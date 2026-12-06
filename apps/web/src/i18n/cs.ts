@@ -563,6 +563,9 @@ export default {
     'Některé otevřené karty mají neuložené změny. Nejprve je uložte nebo zavřete.',
   installClearAllConfirm: 'Vymazat všechna data',
   installClearAllFailed: 'Některá data se nepodařilo vymazat: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Jak odinstalovat',
   installUninstallIntro: 'Webová aplikace se sama odebrat nemůže; udělá to prohlížeč nebo systém:',
   installUninstall_chromium:

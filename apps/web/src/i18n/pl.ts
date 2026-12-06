@@ -565,6 +565,9 @@ export default {
     'Niektóre otwarte karty mają niezapisane zmiany. Najpierw je zapisz lub zamknij.',
   installClearAllConfirm: 'Wyczyść wszystkie dane',
   installClearAllFailed: 'Nie udało się usunąć części danych: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Jak odinstalować',
   installUninstallIntro:
     'Aplikacja internetowa nie może sama się usunąć; robi to przeglądarka lub system:',

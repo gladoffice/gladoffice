@@ -569,6 +569,9 @@ export default {
     'Alcune schede aperte contengono modifiche non salvate. Salvale o chiudile prima.',
   installClearAllConfirm: 'Cancella tutti i dati',
   installClearAllFailed: 'Impossibile cancellare alcuni dati: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Come disinstallare',
   installUninstallIntro:
     'Un’app web non può rimuoversi da sola; se ne occupano il browser o il sistema:',

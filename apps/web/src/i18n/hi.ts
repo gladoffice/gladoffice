@@ -558,6 +558,9 @@ export default {
   installClearAllUnsaved: 'कुछ खुले टैब में बिना सहेजे बदलाव हैं। पहले उन्हें सहेजें या बंद करें।',
   installClearAllConfirm: 'सारा डेटा साफ़ करें',
   installClearAllFailed: 'कुछ डेटा हटाया नहीं जा सका: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'अनइंस्टॉल कैसे करें',
   installUninstallIntro: 'वेब ऐप खुद को नहीं हटा सकता; यह काम आपका ब्राउज़र या सिस्टम करता है:',
   installUninstall_chromium:

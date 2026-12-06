@@ -553,6 +553,9 @@ export default {
     'تحتوي بعض علامات التبويب المفتوحة على تغييرات غير محفوظة. احفظها أو أغلقها أولًا.',
   installClearAllConfirm: 'مسح كل البيانات',
   installClearAllFailed: 'تعذّر مسح بعض البيانات: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'كيفية إلغاء التثبيت',
   installUninstallIntro: 'لا يمكن لتطبيق الويب إزالة نفسه؛ يتم ذلك من المتصفح أو النظام:',
   installUninstall_chromium:

@@ -558,6 +558,9 @@ export default {
   installClearAllUnsaved: 'Một số thẻ đang mở có thay đổi chưa lưu. Hãy lưu hoặc đóng chúng trước.',
   installClearAllConfirm: 'Xóa toàn bộ dữ liệu',
   installClearAllFailed: 'Không thể xóa một số dữ liệu: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Cách gỡ cài đặt',
   installUninstallIntro:
     'Ứng dụng web không thể tự gỡ bỏ; trình duyệt hoặc hệ thống sẽ làm việc này:',

@@ -573,6 +573,9 @@ export default {
     'Sommige geopende tabbladen hebben niet-opgeslagen wijzigingen. Sla ze eerst op of sluit ze.',
   installClearAllConfirm: 'Alle gegevens wissen',
   installClearAllFailed: 'Sommige gegevens konden niet worden gewist: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Hoe deïnstalleer je de app',
   installUninstallIntro:
     'Een web-app kan zichzelf niet verwijderen; dat doet je browser of je systeem:',

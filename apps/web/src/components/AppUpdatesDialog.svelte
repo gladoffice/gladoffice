@@ -80,7 +80,8 @@
       // write it back after the app's own clearing, and a key that stays is said (ai.md)
       const { forgetConfiguration } = await import('@gladoffice/ai-web/settings')
       const forgot = await forgetConfiguration()
-      if (forgot.warning) throw new Error(forgot.warning)
+      // the desktop's own words: the key is in the system keychain, not in site data
+      if (forgot.warning) throw new Error(t('appClearAllKeyRemains'))
       await clearAllData()
       await appCommand('clear_app_data')
       location.replace(new URL(import.meta.env.BASE_URL, location.href).href)

@@ -479,9 +479,10 @@ async function readCompletion(
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
     )
   }
-  if (checkKey) assertNoKey(data, secretOf(config))
   const completion = normalizeResponse(config, data)
   assertCompletedTools(config.provider, completion)
+  // best effort: the assembled answer, never the provider's raw JSON or its field names
+  if (checkKey) assertNoKey(completion, secretOf(config))
   return completion
 }
 
