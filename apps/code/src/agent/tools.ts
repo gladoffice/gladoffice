@@ -39,7 +39,7 @@ export function textTools(): AgentToolCapability[] {
       tool: {
         name: 'text_apply',
         description:
-          'Edit the open text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. Atomic; the file keeps its line ending, encoding and byte-order mark. One undoable change.',
+          'Edit the open text file with a batch of ops: replaceLines, insert, replaceText (exact text or regex, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. Atomic; the file keeps its line ending, encoding and byte-order mark. One undoable change.',
         inputSchema: { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       },
       effect: 'edit',

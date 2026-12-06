@@ -1643,7 +1643,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
     `design_pictures`, the server's instructions say only that pictures come from the
     user's own files, the design guide's `src` line names only a local image file path,
-    and the image guide leaves out `insertPicture` (a library picture by name). With the
+    and the image guide's `insertPicture` takes only a picture file's path (with the library
+    it also takes a library picture's id). With the
     library the guides name `design pictures` (`design_pictures` over MCP) as above (test
     `the design and image guides name the image library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
@@ -1684,7 +1685,10 @@ path goes into a deck with addPicture and into a design as an image src`).
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
-  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
+  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`
+    (exact text, or with `regex: true` a JavaScript regular expression, flags `gmu` as Code
+    & Text's search panel, `$1`, `$<name>`, `$&` and `$$` in `replace`; 2026-12-06, CLI
+    parity C4; `replaceText with regex replaces matches with their groups, line by line`),
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
@@ -1795,7 +1799,8 @@ reads only the cells of formulas without a stored result`.
   into an existing deck with `slides_apply` (`lists the picture ops with a local file path
 for bytes`).
 - **Slides from another deck** (Reuse Slides; CLI parity SL4, 2026-12-06). `pasteSlide`,
-  which the app's agent cannot call (the app pastes from its clipboard), is in the CLI and
+  which the app's agent cannot call (the app pastes from its clipboard; making it callable
+  there edits the upstream pptx-ops reference, so Beta), is in the CLI and
   MCP slides guide as `{afterIndex, from, slide?, mode?}`: `from` is another `.pptx` file
   (a path inside the roots), `slide` its 0-based slide index (default 0); `slides apply`
   copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the

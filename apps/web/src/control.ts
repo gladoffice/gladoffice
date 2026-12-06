@@ -525,9 +525,9 @@ export function createWorkspaceControl(
     },
     async document_new(input, signal) {
       const kind = input.kind as NewKind
-      const design = kind === 'design' || kind === 'web'
+      const design = kind === 'design' || kind === 'web' || kind === 'video'
       if (!design && (input.template !== undefined || input.width !== undefined))
-        throw new ControlError('invalid', 'Templates and sizes are for design and web only.')
+        throw new ControlError('invalid', 'Templates and sizes are for design, web and video only.')
       if ((input.width === undefined) !== (input.height === undefined))
         throw new ControlError('invalid', 'Give both width and height, or neither.')
       if (input.name !== undefined) checkFileName(input.name as string)

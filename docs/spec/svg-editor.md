@@ -1550,18 +1550,14 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
   tools (`SAVE_THROUGH_WORKSPACE`).
 - **Trace and assets in the app** (2026-12-01, AI gaps item 12). Three more in-app tools,
   each one undo step in the editor's history like an `svg_apply` batch, undone with the run:
-  - `svg_trace {image, preset?, colors?, keepOriginal?}` traces a picture with the Trace
-    image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as Trace
-    image › Trace does (`commitTrace`: one group per colour above the picture, named as the
-    dialog names it, the picture hidden unless `keepOriginal`). `image` is an image layer of
-    the drawing. `preset` is `auto` (the default: the settings Automatic picks for the
-    picture), `flat`, `illustration`, `photo` or `lineart` (the dialog's presets); `colors`
-    fixes the colour count (2-32). The answer names the new group and its shape and colour
-    counts. `image: "attachment:<index>"` is the hook for the pictures the Send carries
-    (feat/ai-attachments-design adds attachments to this agent): the surface resolves the
-    source in one function (`traceSource`), which refuses an attachment for now, with a
-    reason that says no attachment can be read here yet; that branch fills it in by placing
-    the attached picture as an image layer and tracing it the same way.
+  - `svg_trace {image, preset?, colors?, keepOriginal?}` is `svg_apply`'s `traceImage` op
+    under its own name (one op, no second code path; 2026-12-06): it traces a picture with
+    the Trace image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as
+    Trace image › Trace does (one group per colour above the picture, named "Traced image",
+    the picture hidden unless `keepOriginal`). `image` is an image layer of the drawing.
+    `preset` is `auto` (the default: the settings Automatic picks for the picture), `flat`,
+    `illustration`, `photo` or `lineart` (the dialog's presets); `colors` fixes the colour
+    count (2-32). The answer is `svg_apply`'s, the new group in `created`.
   - `svg_asset_search {query, limit?}` and `svg_asset_insert {asset}` are the design
     agent's tools (SVG assets below): the same search (names and tags in the reader's
     language or English, the lexicon, the set styles' assets first), the same hits and the
@@ -1569,8 +1565,18 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
     (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
     button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
     artboard, selected; the answer gives the group's id for `svg_apply`.
-  - `svg_trace` is no MCP tool: the trace needs the browser's worker
-    (`packages/cli/tests/catalog-parity.ts`, in-app only). The asset tools are MCP tools
+  - Outside agents trace with the op `traceImage {image, preset?, colors?, keepOriginal?}`
+    of `svg_apply` (group `path`; 2026-12-06, SV1), not an MCP tool `svg_trace` (the tool
+    list's size budget; `packages/cli/tests/catalog-parity.ts`, AS_OP). The op has
+    `svg_trace`'s fields and result (the new group in `created`, named "Traced image").
+    Because the trace is async, `applySvgOps` traces the picture of every traceImage op
+    first, from the drawing as the batch finds it, so the image must be in the drawing
+    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker.
+    On the command line the same pipeline runs in Node (`@gladoffice/trace-wasm/headless`:
+    the default Quality's long edge, Automatic or the preset, the WASM tracer, which the
+    CLI ships as `trace.wasm`) on the picture decoded as `image read` decodes it. The
+    picture must be embedded (a `data:` URL); a JPEG or WebP needs the local browser's
+    decoder. The asset tools are MCP tools
     of the same names with their own input (2026-12-04): `svg_asset_search` reads the
     library from disk and `svg_asset_insert` takes the file, an `.svg` (this Assets
     button's insert, `withAsset`) or a `.glad` (the design agent's insert); ai.md,
@@ -1612,6 +1618,9 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `the svg agent surface loads on first use and stays out of the editor's first chunk`,
   `svg_trace traces an image layer into one group per colour as one undo step`,
   `svg_trace refuses a layer that is not an image and an attachment for now`,
+  `svg_apply traceImage inserts one group per colour above the image and hides it`,
+  `traceImage refuses a layer that is not an image before the batch and a picture it cannot read`,
+  `svg apply traceImage traces an embedded picture into one group per colour`,
   `svg_asset_search finds the same assets as the design agent`,
   `svg_asset_insert inserts an asset as one group, undone with the run`,
   `the dock is available in an SVG tab once AI is configured` (E2E).

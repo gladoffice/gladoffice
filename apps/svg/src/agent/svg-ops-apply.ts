@@ -78,11 +78,14 @@ import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp }
 import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
+import { traceImageOp, type Traced } from './trace-op'
 
 export interface Context {
   clip?: Clipper
   /** the shape gallery, when the batch has a shape op (shape-ops.ts, needsShapeKit) */
   shapes?: ShapeKit
+  /** a traceImage op's trace (trace-op.ts, traceBatch) */
+  traced?: Traced
   created: string[]
   /** what the op did that the caller may not expect (the result lists them) */
   warnings: { code: string; message: string }[]
@@ -788,6 +791,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (!context.clip) throw new OpError('offsetPath needs the async batch runner')
     return offsetPaths(project, ids(op), n(op, 'distance')!, context.clip)
   },
+  traceImage: traceImageOp,
   boolean(project, op, context) {
     nodesOf(project, ids(op))
     if (new Set(ids(op)).size !== ids(op).length) throw new OpError('ids repeat a shape')

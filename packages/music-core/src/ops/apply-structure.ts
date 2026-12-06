@@ -22,6 +22,7 @@ import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
 import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
+import { accompanimentStyleOps, fittingStyles } from '../styles'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import { findSection, findBar, findTrack, uniqueId, emptyBar, resizeDrums } from './helpers'
@@ -46,6 +47,7 @@ export function applyStructureOp(
         | 'setTrackMix'
         | 'setSectionMix'
         | 'setTrackPattern'
+        | 'setAccompanimentStyle'
         | 'setMaster'
         | 'setMeta'
         | 'addTrack'
@@ -262,6 +264,20 @@ export function applyStructureOp(
       if (Object.keys(mix).length) section.mix = mix
       else delete section.mix
       return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}${entry.cutTails ? ', tails cut at its start' : ''}`
+    }
+    case 'setAccompanimentStyle': {
+      const fitting = fittingStyles(doc).map((s) => s.id)
+      if (!fitting.includes(op.style))
+        throw rejected(
+          `${op.style} does not fit ${doc.global.timeSig.join('/')}; styles that fit: ${fitting.join(', ') || 'none'}`,
+          op.op,
+        )
+      const ops = accompanimentStyleOps(doc, op.style)
+      if (!ops.length)
+        throw rejected('the song has no auto tracks (addTrack kind "auto" adds one)', op.op)
+      for (const pattern of ops)
+        applyStructureOp(doc, pattern as Extract<MusicOp, { op: 'setTrackPattern' }>)
+      return `Accompaniment style ${op.style}: ${ops.length} pattern(s)`
     }
     case 'setTrackPattern': {
       const track = findTrack(doc, op.track, 'auto')

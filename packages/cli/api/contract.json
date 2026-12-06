@@ -12537,8 +12537,7 @@
             "type": "string"
           }
         },
-        "group": "picture",
-        "needs": "app"
+        "group": "picture"
       },
       "invertColors": {
         "fields": {
@@ -16536,6 +16535,26 @@
           }
         },
         "group": "lyrics"
+      },
+      "setAccompanimentStyle": {
+        "aliases": [
+          "set_accompaniment_style"
+        ],
+        "fields": {
+          "style": {
+            "enum": [
+              "pop",
+              "ballad",
+              "rock",
+              "disco",
+              "bossa",
+              "waltz"
+            ],
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "sound"
       },
       "setBar": {
         "aliases": [
@@ -28026,6 +28045,32 @@
         },
         "group": "path"
       },
+      "traceImage": {
+        "fields": {
+          "colors": {
+            "maximum": 32,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "image": {
+            "required": true,
+            "type": "string"
+          },
+          "keepOriginal": {
+            "type": "boolean"
+          },
+          "preset": {
+            "enum": [
+              "auto",
+              "flat",
+              "illustration",
+              "photo",
+              "lineart"
+            ]
+          }
+        },
+        "group": "path"
+      },
       "transform": {
         "fields": {
           "dx": {
@@ -28244,6 +28289,9 @@
           "find": {
             "required": true,
             "type": "string"
+          },
+          "regex": {
+            "type": "boolean"
           },
           "replace": {
             "required": true,
@@ -30758,6 +30806,9 @@
                       "replaceText"
                     ],
                     "required": true
+                  },
+                  "regex": {
+                    "type": "boolean"
                   },
                   "replace": {
                     "required": true,
