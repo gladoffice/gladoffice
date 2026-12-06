@@ -5,23 +5,16 @@
   import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import { pageActions } from '@/app/document/pageActions';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-  import { untrack } from 'svelte';
   import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
-  import type { PdfDocument } from '@/engine/pdfium/document';
 
-  let {
-    request,
-    owner: asked,
-  }: {
-    request: DialogRequest;
-    /** the document open when the dialog was asked for (Dialogs.svelte), not when it mounts */
-    owner: PdfDocument | null;
-  } = $props();
+  // Dialogs.svelte closes the request when its source is no longer the open one, so this
+  // host lives with that source; an edit of it installs a new wrapper, which the dialog then
+  // acts on (docs/spec/pdf-source-lifetime.md, Dialogs loaded on use)
+  let { request }: { request: DialogRequest } = $props();
+  const source = {};
   const document = documentStore;
   const doc = $derived(document.current.doc);
   const pages = $derived(document.current.pages);
-  // Bind each modal to the exact document and request that opened it.
-  const owner = untrack(() => asked);
   const mode = $derived(
     request.kind === 'pageSize' ? 'size' : request.kind === 'nup' ? 'nup' : 'grid',
   );
@@ -29,26 +22,28 @@
     if (uiStore.getState().dialog === request) uiStore.getState().closeDialog();
   };
   $effect(() => {
-    if (doc !== owner || !doc) close();
+    if (!doc) close();
   });
   const allowed = () => {
-    if (!owner || owner.isDisposed || documentStore.getState().doc !== owner) return false;
+    const owner = documentStore.getState().doc;
+    if (!owner || owner.isDisposed) return false;
     const permissions = readPermissions(owner);
     return isOwnerUnlocked(owner) || (mode === 'size' ? permissions.modify : permissions.copy);
   };
 </script>
 
-{#if owner && doc && doc === owner && pages[0]}
+{#if doc && pages[0]}
   <PageToolsDialog
     {mode}
     lang={lang()}
-    documentKey={doc}
+    documentKey={source}
     pageCount={pages.length}
     firstPageSize={{ width: pages[0].width, height: pages[0].height }}
     canApply={allowed()}
     onClose={close}
     onApply={async (action, signal) => {
-      if (!allowed()) return false;
+      const owner = documentStore.getState().doc;
+      if (!owner || !allowed()) return false;
       const guard = { document: owner, signal, canApply: allowed };
       const ok =
         action.type === 'size'

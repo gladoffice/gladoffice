@@ -21,7 +21,12 @@ const gates = vi.hoisted(() => {
     const wait = new Promise<void>((done) => (release = done));
     return { wait, release };
   };
-  return { pageTools: gate(), toImages: gate() };
+  return { pageTools: gate(), toImages: gate(), background: gate() };
+});
+// Background's code fails to load, once the test lets it
+vi.mock('@/app/components/dialogs/BackgroundDialog.svelte', async () => {
+  await gates.background.wait;
+  throw new Error('Background could not load');
 });
 vi.mock('@/app/components/dialogs/PageToolsHost.svelte', async (importOriginal) => {
   await gates.pageTools.wait;
@@ -128,4 +133,17 @@ it('PDF dialog whose code cannot load clears its request and reports the failure
   flushSync(() => uiStore.getState().openDialog('print'));
   await waitFor(() => expect(toasts).toHaveLength(2));
   expect(uiStore.getState().dialog).toBeNull();
+});
+
+it('PDF dialog whose code fails after another dialog opened leaves that dialog open', async () => {
+  flushSync(() => uiStore.getState().openDialog('background'));
+  // Delete pages (loaded at the opening) is asked for while Background still loads
+  flushSync(() => uiStore.getState().openDialog('deletePages'));
+  const request = uiStore.getState().dialog;
+  await waitFor(() => expect(screen.getByTestId('delete-dialog')).toBeInTheDocument());
+  gates.background.release();
+  await waitFor(() => expect(toasts).toHaveLength(1));
+  flushSync();
+  expect(uiStore.getState().dialog).toBe(request);
+  expect(screen.getByTestId('delete-dialog')).toBeInTheDocument();
 });

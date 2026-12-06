@@ -4,7 +4,6 @@
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { uiStore, type DialogKind } from '@/app/stores/uiStore';
   import { documentStore } from '@/app/stores/documentStore';
-  import type { PdfDocument } from '@/engine/pdfium/document';
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
   import DeletePagesDialog from './DeletePagesDialog.svelte';
@@ -70,7 +69,7 @@
     extractImages: ExtractImagesDialog,
   };
 
-  type Loaded<C> = Promise<{ component: C; owner: PdfDocument | null } | undefined>;
+  type Loaded<C> = Promise<{ component: C } | undefined>;
   /**
    * The open source as a dialog sees it (docs/spec/pdf-source-lifetime.md, Dialogs loaded on
    * use): opening another document (a new generation) or the end of an open that was pending
@@ -84,8 +83,10 @@
    * belongs to the source open when it was asked for.
    */
   let current: { kind: DialogKind; source: string; loaded: Loaded<unknown> } | undefined;
+  // a close, or another dialog (also one loaded at the opening), ends the opening, so a load
+  // that fails later clears nothing of what is open now
   $effect.pre(() => {
-    if (!dialog) current = undefined;
+    if (dialog?.kind !== current?.kind) current = undefined;
   });
   /**
    * Loads a dialog's code for the source open now. A load that is in after its opening was
@@ -95,14 +96,13 @@
   function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>): Loaded<C> {
     if (current?.kind === kind) return current.loaded as Loaded<C>;
     const state = documentStore.getState();
-    const owner = state.doc;
     const opening: { kind: DialogKind; source: string; loaded: Loaded<C> } = {
       kind,
       source: sourceOf(state),
       loaded: importer().then(
         (module) =>
           current === opening && sourceOf(documentStore.getState()) === opening.source
-            ? { component: module.default, owner }
+            ? { component: module.default }
             : undefined,
         (error: unknown) => {
           showToast(error instanceof Error ? error.message : String(error), 'error', error);
@@ -139,7 +139,7 @@
   {:else if host}
     {#await host then loaded}
       {#if loaded}
-        <loaded.component request={dialog} owner={loaded.owner} />
+        <loaded.component request={dialog} />
       {/if}
     {/await}
   {:else if dialog.kind === 'quickSign'}

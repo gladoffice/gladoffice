@@ -49,6 +49,21 @@ it('PDF paper change closes its captured modal after replacing the document', as
   await waitFor(() => expect(documentStore.getState().doc).not.toBe(before));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 });
+it('PDF page tool dialog stays open across an edit of its source and applies to it', async () => {
+  setup();
+  click(screen.getByTestId('layout-page-size'));
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  // an edit installs a new document wrapper for the same source
+  const state = documentStore.getState();
+  const edited = await state.replaceBytes(state.doc!.save());
+  flushSync();
+  expect(edited).toBe(documentStore.getState().doc);
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  // Apply resizes the edited document
+  click(screen.getByRole('button', { name: 'Apply' }));
+  await waitFor(() => expect(documentStore.getState().doc).not.toBe(edited));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
 it('PDF page tool dialog closes when an unrelated document replaces its source', async () => {
   setup();
   click(screen.getByTestId('layout-nup'));
