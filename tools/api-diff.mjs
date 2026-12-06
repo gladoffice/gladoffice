@@ -32,9 +32,10 @@ const NEUTRAL =
 
 /**
  * Every difference between two contracts, as `{ path, kind, value? }`: `removed`, `added`
- * or `changed` (`from` → `to`). Arrays are sets of names or values; an `anyOf` or `oneOf` is
- * compared choice by choice, so a value added to one choice's enum, or a choice appended, is an
- * addition.
+ * or `changed` (`from` → `to`). Arrays are sets of names or values. An `anyOf` is compared
+ * choice by choice, so a value added to one choice's enum, or a choice appended, is an
+ * addition; any other change of its choices reads as breaking. A `oneOf` that changes at all is
+ * one `changed`, breaking: a new choice can make an input match two and fail.
  * @param {any} a
  * @param {any} b
  * @param {string} [path]
@@ -43,8 +44,12 @@ const NEUTRAL =
 export function differences(a, b, path = '') {
   const at = (key) => (path ? `${path}.${key}` : String(key))
   if (Array.isArray(a) && Array.isArray(b)) {
+    if (/(?:^|\.)oneOf$/.test(path))
+      return JSON.stringify(a) === JSON.stringify(b)
+        ? []
+        : [{ path, kind: 'changed', from: a, to: b }]
     // choices appended at the end are additions; the others compare choice by choice
-    if (/(?:^|\.)(?:anyOf|oneOf)$/.test(path) && a.length <= b.length)
+    if (/(?:^|\.)anyOf$/.test(path) && a.length <= b.length)
       return [
         ...a.flatMap((v, i) => differences(v, b[i], at(i))),
         ...b.slice(a.length).map((value) => ({ path, kind: 'added', value })),

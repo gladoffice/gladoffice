@@ -424,6 +424,13 @@ describe('remote downloads', () => {
       // the written output itself
       const own = { ...ok, output_path: written, detail: {} } as JsonOk
       expect(attachOutputs(own, remote, new Set([written]))).toHaveLength(1)
+      // a video's .srt beside it gets its link; `files` as a count (an archive listing) is no list
+      const srt = join(work, 'deck.srt')
+      writeFileSync(srt, '1')
+      const video = { ...ok, output_path: other, detail: { srt, files: 2 } } as JsonOk
+      attachOutputs(video, remote, new Set([srt]))
+      expect(video.detail!.srt_url).toMatch(/\/deck\.srt$/)
+      expect('file_urls' in video.detail!).toBe(false)
     } finally {
       files.dispose()
       disposeContext(ctx)

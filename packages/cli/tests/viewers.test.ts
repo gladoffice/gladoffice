@@ -3,7 +3,7 @@
 // CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
 // file one of the decoder's own fixtures. Built with the Beta formats switch on, so DjVu, XPS
 // and DXF are read too (tests/beta-formats.test.ts checks the Alpha build without them).
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -488,6 +488,16 @@ describe('viewer read tools', () => {
       force: true,
     })
     expect(self.isError).toBe(true)
+    expect(readFileSync(inbox)).toEqual(before)
+    // the same file under another name (a hard link here; another case on a case-insensitive volume)
+    linkSync(inbox, join(dir, 'inbox/alias.zip'))
+    const alias = await call('archive_read', {
+      file: inbox,
+      part: 'entry:inbox.zip',
+      out: 'inbox/alias.zip',
+      force: true,
+    })
+    expect(alias.isError).toBe(true)
     expect(readFileSync(inbox)).toEqual(before)
     // an empty --out is no folder
     const empty = await run(['archive', 'read', clash, '--out=', '--force', '--json'], { cwd: dir })

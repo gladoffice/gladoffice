@@ -13,6 +13,7 @@ import { readInput, withHeldInput } from '../src/fs'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { isEncryptedFile } from '../src/sniff'
+import { findBrowser } from '../src/formats/diagrams'
 import { run, tempDir } from './helpers'
 
 vi.mock('node:fs', async (original) => {
@@ -127,6 +128,24 @@ describe('encrypted docx in the CLI', () => {
     ])
     expect(res.code, res.stdout + res.stderr).toBe(0)
     expect(readFileSync(out, 'utf8').trim().length).toBeGreaterThan(0)
+  })
+
+  it('export --to png (the render route) takes --password for an encrypted docx', async () => {
+    const out = join(tempDir(), 'pages')
+    const res = await run([
+      'export',
+      FIXTURE,
+      '--to',
+      'png',
+      '--out',
+      out,
+      '--password',
+      PASSWORD,
+      '--json',
+    ])
+    // the pages need a local Chrome; without one the answer is unavailable, never a refused option
+    if (findBrowser()) expect(res.code, res.stdout + res.stderr).toBe(0)
+    else expect(res.json().code).toBe('unavailable')
   })
 
   it('MCP docs_check takes password for an encrypted docx', async () => {

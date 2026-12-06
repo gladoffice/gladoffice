@@ -9,6 +9,7 @@ import {
   copyFileSync,
   existsSync,
   linkSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -264,6 +265,12 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * file written is recorded.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
+  // a link to nothing: writing would create its target, wherever it points
+  if (!existsSync(abs) && lstatSync(abs, { throwIfNoEntry: false })?.isSymbolicLink())
+    throw new CliError(EXIT.file, `${abs} is a link to a missing file; not written`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'remove the link, or choose another output path',
+    })
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const scope = writes.getStore()
@@ -397,6 +404,13 @@ export function readInput(abs: string): Uint8Array {
   if (held?.abs === abs) return held.bytes
   const buf = readFileSync(abs)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+}
+
+/** whether two paths name one existing file: a link, or another case on a case-insensitive volume */
+export function sameFile(a: string, b: string): boolean {
+  const x = statSync(a, { throwIfNoEntry: false })
+  const y = statSync(b, { throwIfNoEntry: false })
+  return !!x && !!y && x.dev === y.dev && x.ino === y.ino
 }
 
 /** A path's format by its extension; a `.glad` folder is `glad` whatever its name. */

@@ -119,11 +119,15 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const field = readFields(doc, index!).find((item) => item.index === input.fieldIndex);
     const problem = fieldFillProblem(field, name, value);
     if (problem) {
-      const here = readFields(doc, index!).map((item) => `${item.index} ${item.name}`);
+      // the field list is content: only where pdf_read would show it (copy allowed)
+      const listed = problem.code === 'missing' && userPermissions(doc).copy;
+      const here = listed
+        ? readFields(doc, index!).map((item) => `${item.index} ${item.name}`)
+        : [];
       throw new Rejected(
         problem.message,
         problem.code === 'missing' ? 'target_not_found' : 'op_rejected',
-        problem.code === 'missing' ? { available: here.slice(0, 50) } : {},
+        listed ? { available: here.slice(0, 50) } : {},
       );
     }
     setFieldValue(doc, index!, input.fieldIndex as number, value);

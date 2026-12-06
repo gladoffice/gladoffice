@@ -168,8 +168,19 @@ describe('image formats on the command line', () => {
     // transparency over the light checkerboard
     const seen = PNG.sync.read(readFileSync(at))
     expect([...seen.data.subarray(0, 4)]).toEqual([255, 255, 255, 255])
+    // a named preview is an output: an existing file only with --force, never the picture itself
+    const again = await cli(['image', 'read', png(dir), '--preview', at], dir)
+    expect(JSON.parse(again.stdout).code).toBe('output_exists')
+    const source = png(dir)
+    const before = readFileSync(source)
+    const over = await cli(['image', 'read', source, '--preview', source, '--force'], dir)
+    expect(over.code).not.toBe(0)
+    expect(readFileSync(source)).toEqual(before)
     // the preview section alone
-    const only = await cli(['image', 'read', png(dir), '--part', 'preview', '--preview', at], dir)
+    const only = await cli(
+      ['image', 'read', png(dir), '--part', 'preview', '--preview', at, '--force'],
+      dir,
+    )
     expect(JSON.parse(only.stdout).detail.text).toMatch(/^preview: /)
     expect(JSON.parse(only.stdout).detail.previews).toEqual([{ path: at }])
   })

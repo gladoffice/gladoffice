@@ -119,18 +119,21 @@ export function attachOutputs(
     isWritten(path) ? files.urlFor(files.expose(path), base) : undefined
   // every file a tool wrote beside its output: `{path}` entries get their `url`; a list of
   // bare paths (convert's page pictures) gets `file_urls` in the same order
-  const fileList = (ok.detail?.files as unknown[] | undefined) ?? []
+  // `files` is a count in some results (an archive's listing): only a list names files
+  const list = (value: unknown) => (Array.isArray(value) ? (value as unknown[]) : [])
+  const fileList = list(ok.detail?.files)
   if (fileList.length && fileList.every((f) => typeof f === 'string'))
     ok.detail!.file_urls = fileList.map(urlOf)
-  const listed = [
-    ...fileList,
-    ...((ok.detail?.previews as unknown[] | undefined) ?? []),
-    ...((ok.detail?.outputs as unknown[] | undefined) ?? []),
-  ].filter((f): f is { path?: string; url?: string } => !!f && typeof f === 'object')
+  const listed = [...fileList, ...list(ok.detail?.previews), ...list(ok.detail?.outputs)].filter(
+    (f): f is { path?: string; url?: string } => !!f && typeof f === 'object',
+  )
   for (const f of listed) {
     const url = urlOf(f.path)
     if (url) f.url = url
   }
+  // the captions beside a video (convert --srt)
+  const srt = urlOf(ok.detail?.srt)
+  if (srt) ok.detail!.srt_url = srt
   const out = ok.output_path
   if (!isWritten(out)) return content
   const stored = files.expose(out)

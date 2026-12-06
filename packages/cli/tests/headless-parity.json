@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 88,
+  "max": 90,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -109,6 +109,8 @@
     "convert:docs:odt": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:rtf": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:images": "Beta: Word pages as pictures (render draws them one by one)",
+    "convert:sheets:json": "Beta: workbook to JSON (SH10); the app's code is tied to the grid",
+    "convert:sheets:tsv": "Beta: workbook to TSV (SH10); the app's code is tied to the grid",
     "convert:sheets:html": "Beta: workbook to HTML (SH10)",
     "convert:sheets:xls": "Beta: legacy Office needs the office converter (SH11)",
     "convert:sheets:ods": "Beta: legacy Office needs the office converter (SH11)",

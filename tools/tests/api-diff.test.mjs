@@ -234,3 +234,15 @@ test('an anyOf choice appended, and an optional field added to a choice, are add
     ],
   )
 })
+
+test('any change to a oneOf is breaking: a new choice can make an input match two', () => {
+  const field = (choices) =>
+    contract({ ops: { design: { setX: { fields: { v: { oneOf: choices } } } } } })
+  const str = { type: 'string' }
+  const num = { type: 'number' }
+  const changes = classify(field([str, num]), field([str, num, { type: 'integer' }]))
+  assert.deepEqual(
+    changes.map((c) => [c.kind, c.class]),
+    [['changed', 'breaking']],
+  )
+})

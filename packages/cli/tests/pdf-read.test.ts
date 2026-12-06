@@ -157,6 +157,20 @@ describe('gladoffice pdf read', () => {
     })
   })
 
+  it('a fill of a missing field lists no field names when the PDF does not allow copying', async () => {
+    const pdf = await noCopyPdf(async (doc) => {
+      doc.getForm().createTextField('SecretField').addToPage(doc.getPage(0), { x: 72, y: 600 })
+    }, '')
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'pdf_fields_set', page: 1, fieldIndex: 0, name: 'Wrong', value: 'x' }]),
+    )
+    const r = await run(['pdf', 'apply', pdf, '--ops', ops, '--dry-run', '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).not.toContain('SecretField')
+  })
+
   it('convert of a PDF that does not allow copying needs its owner password', async () => {
     const pdf = await noCopyPdf()
     const dir = tempDir()

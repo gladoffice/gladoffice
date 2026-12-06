@@ -17,6 +17,7 @@ import {
   preflightWrite,
   realizedPath,
   resolveOutput,
+  sameFile,
   writeOutput,
 } from '../fs'
 import type { CommandContext } from '../registry'
@@ -63,7 +64,8 @@ function reserve(run: Run, dir: string, name: string): string {
 
 /** one file through the CLI's write: checked, created only if still missing unless --force */
 async function writeFile(run: Run, path: string, bytes: Uint8Array): Promise<void> {
-  if (existsSync(path) && realpathSync(path) === run.source) throw overSource(path)
+  // by identity, not by name: a link or another case on a case-insensitive volume is the source too
+  if (sameFile(path, run.source)) throw overSource(path)
   const file = resolveOutput(path, run.ctx, { force: run.force, fresh: true })
   await preflightWrite(file, { env: run.ctx.env })
   writeOutput(file, bytes)
@@ -118,7 +120,7 @@ export async function extractEntries(
   force: boolean,
 ): Promise<Record<string, unknown>> {
   const root = await outFolder(out, ctx, force)
-  const run: Run = { root, source: realpathSync(source), ctx, force, taken: new Set(), files: [] }
+  const run: Run = { root, source, ctx, force, taken: new Set(), files: [] }
   const { extractTo } = await import('@gladoffice/viewer-archive/extract')
   const { skipped } = await extractTo(diskFolder(run, root), entries)
   if (skipped.length)
@@ -166,7 +168,7 @@ export async function extractEntry(
   }
   const run: Run = {
     root: realizedPath(dirname(path)),
-    source: realpathSync(source),
+    source,
     ctx,
     force,
     taken: new Set(),

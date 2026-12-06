@@ -14,6 +14,7 @@ import { imageOps } from '@gladoffice/image-editor/agent'
 import { conversions } from '@gladoffice/platform/conversions'
 import { camelCase, type GuideDomain } from '@gladoffice/platform/op-catalog'
 import { allRoutes } from '../src/commands/convert'
+import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { loadCatalog } from '../src/commands/guide-run'
 import { TOOLS } from '../src/mcp/tools'
 import { imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
@@ -148,12 +149,15 @@ function conversionGaps(): string[] {
   const firsts = new Set(conversions.map(({ opens }) => opens[0]))
   const own = (opens: readonly string[]) =>
     opens.filter((from) => from === opens[0] || !firsts.has(from))
+  // and are its editor's: Code & Text's data Save As (.csv → .json) is no workbook export
+  const routed = (kind: string, from: string, to: string) =>
+    !!routes[from]?.includes(to) && (kind === 'code' || !DATA_EXPORTS.routes[from]?.includes(to))
   return conversions.flatMap(({ kind, opens, targets }) =>
     targets
       .filter(({ id, ext }) => {
         const owned = id !== ext && targets.some((t) => t.id === ext && t.ext === ext)
         const name = owned ? id : ext
-        return ext !== opens[0] && !own(opens).some((from) => routes[from]?.includes(name))
+        return ext !== opens[0] && !own(opens).some((from) => routed(kind, from, name))
       })
       .map(({ id }) => `convert:${kind}:${id}`),
   )

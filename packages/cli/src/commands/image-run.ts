@@ -13,7 +13,15 @@ import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { createsFile, extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import {
+  createsFile,
+  extension,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  sameFile,
+  writeChecked,
+} from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -80,8 +88,16 @@ async function read(
       },
     )
   const wanted = flagString(args, 'preview')
+  // a named preview is an output like any other: never the picture, an existing file only with --force
   const previewAt =
-    wanted !== undefined ? resolveOutput(wanted, ctx, { force: true }) : previewPath(path)
+    wanted !== undefined
+      ? resolveOutput(wanted, ctx, { force: flagBool(args, 'force'), fresh: true })
+      : previewPath(path)
+  if (sameFile(previewAt, path))
+    throw new CliError(EXIT.usage, 'the preview cannot be written over the picture', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'choose another --preview path',
+    })
   const { doc, format } = await loadPicture(path, browser, ctx)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
