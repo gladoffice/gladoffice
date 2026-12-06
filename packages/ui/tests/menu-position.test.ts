@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   MENU_MARGIN,
   dropdownOf,
@@ -151,5 +151,35 @@ describe('Menus stay in the window', () => {
     undo()
     node.remove()
     trigger.remove()
+  })
+
+  it('dropdownOf follows its trigger when only the pane it opens in resizes', () => {
+    // a pane resize moves a right-aligned trigger without resizing the list or the window
+    const watched: { target: Element; fire: () => void }[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe(target: Element) {
+          watched.push({ target, fire: this.callback })
+        }
+        disconnect() {}
+      },
+    )
+    const pane = document.body.appendChild(document.createElement('div'))
+    const trigger = document.createElement('button')
+    const node = document.createElement('div')
+    pane.append(trigger, node)
+    let x = 500
+    trigger.getBoundingClientRect = () => new DOMRect(x, 30, 140, 28)
+    const undo = dropdownOf(trigger)(node)
+    expect(node.style.left).toBe('500px')
+    x = 200
+    for (const { target, fire } of watched) if (target !== node) fire()
+    expect(node.style.left).toBe('200px')
+    undo()
+    expect(pane.children.length).toBe(2)
+    pane.remove()
+    vi.unstubAllGlobals()
   })
 })

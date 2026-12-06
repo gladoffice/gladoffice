@@ -18,7 +18,8 @@
   import { tick, untrack, type Snippet } from 'svelte'
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
-  import { CARET_SVG, nextEnabledIndex, type MenuOption } from './menu'
+  import { CARET_SVG } from '../caret'
+  import { nextEnabledIndex, type MenuOption } from './menu'
 
   let {
     label,
@@ -87,17 +88,24 @@
   /** the rows in runs of one group each (a group of none is the plain list) */
   type Row = { option: MenuOption; index: number; key: string }
   const runs = $derived.by(() => {
-    const out: { group: string | undefined; rows: Row[] }[] = []
+    const out: { group: string | undefined; key: string; rows: Row[] }[] = []
     // a row's key is its value and how often that value came before, so a row keeps its
     // element (and the focus) while rows before it come and go, and values may repeat
     const seen = new Map<string, number>()
+    // a run's key is its group and how often that group came before, for the same reason
+    const groups = new Map<string, number>()
     shown.forEach((option, index) => {
       const n = seen.get(option.value) ?? 0
       seen.set(option.value, n + 1)
       const row = { option, index, key: `${n}:${option.value}` }
       const last = out.at(-1)
       if (last && last.group === option.group) last.rows.push(row)
-      else out.push({ group: option.group, rows: [row] })
+      else {
+        const name = option.group === undefined ? '' : `g:${option.group}`
+        const g = groups.get(name) ?? 0
+        groups.set(name, g + 1)
+        out.push({ group: option.group, key: `${g}:${name}`, rows: [row] })
+      }
     })
     return out
   })
@@ -155,6 +163,10 @@
 
   let typed = ''
   let typedAt = 0
+  // each opening starts a new search
+  $effect(() => {
+    if (!open) typed = ''
+  })
   /** the next enabled row from `from` whose label starts with the typed letters, or -1 */
   function match(key: string, from: number): number {
     const now = Date.now()
@@ -285,7 +297,7 @@
       aria-labelledby={labelledby}
       {@attach dropdownOf(trigger)}
     >
-      {#each runs as run, r (r)}
+      {#each runs as run (run.key)}
         {#if run.group === undefined}
           {#each run.rows as { option, index, key } (key)}
             {@render row(option, index)}

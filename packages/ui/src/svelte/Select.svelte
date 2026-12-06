@@ -107,7 +107,8 @@
         : options.findIndex((option) => option.value === picked)
     if (at < 0 || options[at]!.disabled || disabled) return
     const next = options[at]!.value
-    if (next === value) return
+    // an action select runs every pick, the one it shows too
+    if (next === value && !action) return
     if (!action) value = next
     // the trigger and the form field show the pick before a listener reads them, and the events
     // leave before Svelte redraws (a pick may remove the select); they cross a shadow root
@@ -120,8 +121,16 @@
     }
     for (const type of ['input', 'change'])
       button.dispatchEvent(new Event(type, { bubbles: true, composed: true }))
-    // an action select shows its given value again
-    if (action) button.value = chosen >= 0 ? String(value) : ''
+    // the trigger and the field follow the binding as the listeners left it (one may set it
+    // back; an action select shows its given value again); Svelte redraws only what changed
+    if (!button.isConnected) return
+    const now = options.findIndex((option) => option.value === value)
+    button.value = now >= 0 ? String(value) : ''
+    if (field) {
+      const send = now >= 0 && !options[now]!.disabled && !disabled
+      field.value = send ? String(value) : ''
+      field.disabled = !send
+    }
   }
 
   let host: HTMLElement | undefined = $state()

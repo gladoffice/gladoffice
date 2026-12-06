@@ -4,7 +4,7 @@
 // files still to convert, which only shrinks.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { check, findings } from '../check-native-controls.mjs'
+import { check, findings, resolveBase } from '../check-native-controls.mjs'
 
 const kinds = (file, text) => findings(file, text).map((f) => f.kind)
 const run = (files, pending = {}, base = null) =>
@@ -40,6 +40,16 @@ test('only the type attribute counts, in any case, whatever comments look like',
   ])
   // a comment inside a Svelte script still hides what it names
   assert.deepEqual(kinds('a.svelte', '<script>\n  // no <select> here\n</script>\n<p>//</p>'), [])
+})
+
+test('text inside an attribute value is not an attribute', () => {
+  assert.deepEqual(kinds('a.svelte', '<input title="set type=color" type="text" />'), [])
+  assert.deepEqual(kinds('a.svelte', '<select title="Font size in points"></select>'), ['select'])
+  assert.deepEqual(kinds('a.svelte', "<select aria-label={t('multiple files')}></select>"), [
+    'select',
+  ])
+  assert.deepEqual(kinds('a.svelte', "<input type={'color'} />"), ['color'])
+  assert.deepEqual(kinds('a.svelte', '<select {multiple}></select>'), ['listbox'])
 })
 
 test('a multiple-choice list is a listbox, a kind of its own', () => {
@@ -87,10 +97,71 @@ test('a second control in a pending file fails', () => {
   assert.match(problems[0], /a native select \(2, the list allows 1\)/)
 })
 
-test('a select found to be a listbox moves kinds without growing the list', () => {
-  const files = { 'a.svelte': '<select multiple></select><select></select>' }
-  const base = { 'a.svelte': { select: 2 } }
-  assert.deepEqual(run(files, { 'a.svelte': { select: 1, listbox: 1 } }, base), [])
+test('each kind is compared on its own: a listbox may not become a second select', () => {
+  const files = { 'a.svelte': '<select></select><select></select>' }
+  const base = { 'a.svelte': { select: 1, listbox: 1 } }
+  const problems = run(files, { 'a.svelte': { select: 2 } }, base)
+  assert.equal(problems.length, 1)
+  assert.match(problems[0], /lists 2 native select, the base branch 1/)
+})
+
+/** a fake git: refs to commits, a merge base per ref, the list in each commit */
+function fakeGit({ head = 'h', refs = {}, bases = {}, lists = {}, parent = {} }) {
+  return (...args) => {
+    const [cmd, a, b] = args
+    if (cmd === 'rev-parse' && a === 'HEAD') return head
+    if (cmd === 'rev-parse' && a === 'HEAD^') {
+      if (!parent[head]) throw new Error('no parent')
+      return parent[head]
+    }
+    if (cmd === 'merge-base') {
+      if (!(b in refs) || !bases[b]) throw new Error('no merge base')
+      return bases[b]
+    }
+    if (cmd === 'show') {
+      const commit = a.split(':')[0]
+      if (!(commit in lists)) throw new Error('no such file')
+      return JSON.stringify({ files: lists[commit] })
+    }
+    throw new Error(`unexpected git ${args.join(' ')}`)
+  }
+}
+
+test('the base is the list at the real merge base with next', () => {
+  const git = fakeGit({
+    refs: { next: 'n' },
+    bases: { next: 'm' },
+    lists: { m: { 'a.svelte': { select: 2 } }, h: { 'a.svelte': { select: 3 } } },
+  })
+  assert.deepEqual(resolveBase(git, {}), {
+    state: 'list',
+    commit: 'm',
+    files: { 'a.svelte': { select: 2 } },
+  })
+})
+
+test('with no merge base the check fails closed, never comparing the list with itself', () => {
+  // a shallow clone, or no next: HEAD's own list must not become the base
+  const git = fakeGit({ lists: { h: { 'a.svelte': { select: 3 } } } })
+  const base = resolveBase(git, {})
+  assert.equal(base.state, 'unresolved')
+  assert.match(base.reason, /git fetch/)
+})
+
+test('a merge base without the list: this change brings it, so nothing can have grown', () => {
+  const git = fakeGit({ refs: { next: 'n' }, bases: { next: 'm' }, lists: {} })
+  assert.deepEqual(resolveBase(git, {}), { state: 'introduced', commit: 'm' })
+})
+
+test('on next itself the base is the parent commit', () => {
+  const git = fakeGit({
+    head: 'h',
+    refs: { next: 'h' },
+    bases: { next: 'h' },
+    parent: { h: 'p' },
+    lists: { p: { 'a.svelte': { select: 1 } } },
+  })
+  assert.equal(resolveBase(git, {}).commit, 'p')
 })
 
 test('without a list to compare with, the check fails rather than skip the rule', () => {
@@ -99,7 +170,7 @@ test('without a list to compare with, the check fails rather than skip the rule'
     requireBase: true,
   })
   assert.equal(problems.length, 1)
-  assert.match(problems[0], /no earlier list to compare with/)
+  assert.match(problems[0], /no list to compare with/)
 })
 
 test('the list may not grow against the base branch', () => {

@@ -20,7 +20,6 @@
   import QuickSignDialog from './QuickSignDialog.svelte';
   import ProtectDialog from './ProtectDialog.svelte';
   import RemoveSecurityDialog from './RemoveSecurityDialog.svelte';
-  import SignDialog from './SignDialog.svelte';
   import CreateIdDialog from './CreateIdDialog.svelte';
   import ApplyRedactionsDialog from './ApplyRedactionsDialog.svelte';
   import ToImagesDialog from './ToImagesDialog.svelte';
@@ -56,7 +55,6 @@
     properties: PropertiesDialog,
     protect: ProtectDialog,
     removeSecurity: RemoveSecurityDialog,
-    sign: SignDialog,
     createId: CreateIdDialog,
     applyRedactions: ApplyRedactionsDialog,
     toImages: ToImagesDialog,
@@ -78,6 +76,12 @@
          the first open (shared with the image editor's Recognize text) -->
     {#await import('./OcrDialog.svelte') then ocr}
       <ocr.default onClose={close} />
+    {/await}
+  {:else if dialog.kind === 'sign'}
+    <!-- loaded when first opened: its Select (and the shared list) stay out of the first open
+         (docs/spec/shell.md, Selects are our own) -->
+    {#await import('./SignDialog.svelte') then sign}
+      <sign.default onClose={close} payload={dialog.payload} />
     {/await}
   {:else if dialog.kind === 'quickSign'}
     <QuickSignDialog

@@ -22,7 +22,10 @@ const OPTIONS: MenuOption[] = [
 const cleanups: (() => void)[] = []
 
 /** a Select with reactive options and value (the parity harness) */
-function harness(options: { value: string | number; label: string }[], initial: unknown) {
+function harness(
+  options: { value: string | number; label: string; group?: string }[],
+  initial: unknown,
+) {
   const target = document.body.appendChild(document.createElement('div'))
   const log: Logged[] = []
   let handle!: Handle
@@ -292,6 +295,56 @@ describe('Select', () => {
     expect(seen).toEqual(['swing', 'swing'])
     expect(trigger.textContent).toContain('Choose a style')
     expect(trigger.getAttribute('value')).toBe('')
+  })
+
+  it('an action select runs a pick of the value it shows too', () => {
+    const seen: string[] = []
+    const { trigger, target } = setup({
+      action: true,
+      value: 'swing',
+      options: [
+        { value: 'swing', label: 'Swing' },
+        { value: 'waltz', label: 'Waltz' },
+      ],
+      onchange: (e: Event & { currentTarget: HTMLButtonElement }) =>
+        seen.push(e.currentTarget.value),
+    })
+    trigger.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="swing"]')!.click()
+    flushSync()
+    expect(seen).toEqual(['swing'])
+  })
+
+  it('the focused row keeps the focus when a group before it goes', () => {
+    const grouped = [
+      { value: 'a', label: 'A', group: 'One' },
+      { value: 'b', label: 'B', group: 'Two' },
+      { value: 'c', label: 'C', group: 'Two' },
+    ]
+    const { target, handle } = harness(grouped, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="b"]')!.focus()
+    handle.options = grouped.slice(1)
+    flushSync()
+    expect((document.activeElement as HTMLElement).dataset.value).toBe('b')
+  })
+
+  it('each opening starts a new type-ahead search', async () => {
+    const { key, focused, trigger } = setup({
+      value: 'swing',
+      options: [
+        { value: 'swing', label: 'Swing' },
+        { value: 'waltz', label: 'Waltz' },
+      ],
+    })
+    trigger.focus()
+    await key('s')
+    await vi.waitFor(() => expect(focused()?.dataset.value).toBe('swing'))
+    await key('Escape')
+    await key('w')
+    await vi.waitFor(() => expect(focused()?.dataset.value).toBe('waltz'))
   })
 
   it('focus() focuses the trigger, as on a select', () => {

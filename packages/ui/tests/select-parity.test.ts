@@ -30,7 +30,7 @@ function setup(
     initial?: unknown
     name?: string
     disabled?: boolean
-    reset?: boolean
+    reset?: unknown
     hideOn?: string
   } = {},
 ) {
@@ -45,7 +45,7 @@ function setup(
       initial: props.initial,
       name: props.name,
       disabled: props.disabled ?? false,
-      reset: props.reset ?? false,
+      reset: props.reset,
       hideOn: props.hideOn,
       log,
       expose: (h: Handle) => (handle = h),
@@ -226,7 +226,7 @@ const TABLE: {
     name: 'an action select set back to its first option runs the same choice again',
     props: {
       initial: '',
-      reset: true,
+      reset: '',
       options: [
         { value: '', label: 'Choose a style' },
         { value: 'swing', label: 'Swing' },
@@ -242,6 +242,17 @@ const TABLE: {
       shown: 'Choose a style',
       form: [],
       events: ['input', 'change', 'input', 'change'],
+    },
+  },
+  {
+    name: 'a change listener that sets the binding back leaves the form at that value',
+    props: { initial: 'pear', name: 'fruit', reset: 'pear' },
+    steps: (s) => s.pick(2),
+    expect: {
+      value: 'pear',
+      shown: 'Pear',
+      form: [['fruit', 'pear']],
+      events: ['input', 'change'],
     },
   },
   {

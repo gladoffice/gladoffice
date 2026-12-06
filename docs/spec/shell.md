@@ -3738,13 +3738,15 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   `bind:this` gives `focus()`. A pick sets the binding, the trigger's `value` (the chosen
   value as text) and the form field, then fires `input` and `change` on the trigger
   (`oninput`, `onchange`), bubbling and composed (they leave a shadow root), before Svelte
-  redraws, so a pick that removes the select still reaches the form. A pick-to-run select
-  (`action`: insert a style, add a piece) fires the events with the picked value and keeps
+  redraws, so a pick that removes the select still reaches the form; after the listeners the
+  trigger and the form field follow the binding as they left it (a listener that sets it back
+  sends that value, as a native select does). A pick-to-run select (`action`: insert a style,
+  add a piece) fires the events with the picked value, also for the value it shows, and keeps
   showing the value it is given, so the same choice runs again; the code never writes the
   value back on the element. A row picked after the options changed is checked by its typed
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
-  rows before it come and go (rows are keyed by value), or passes it to the row now in its
-  place when it goes. Element APIs callers used on a select (`selectedOptions`, a value written
+  rows or groups before it come and go (rows are keyed by value, groups by name), or passes it
+  to the row now in its place when it goes. Element APIs callers used on a select (`selectedOptions`, a value written
   on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
   migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
@@ -3753,12 +3755,14 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
   `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
-  letters opens it at the first match and jumps to the next match while open, arrows, Home,
+  letters opens it at the first match and jumps to the next match while open (each opening
+  starts a new search), arrows, Home,
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
   Enter or Space picks, Escape closes, Tab closes and moves on; after a pick by key or pointer
   the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
   most the window, or the `contain: strict` editor pane that holds it, less the menu margin
-  (also when either narrows while it is open), kept
+  (also when either narrows while it is open, and it follows its trigger when only the pane
+  resizes), kept
   inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
@@ -3773,7 +3777,11 @@ shadow root`, `Select › a stale row whose value changed type is no pick`, `Sel
 focused row keeps the focus while other rows come and go`, `Select › an action select runs
 each pick and keeps showing the value it is given`, `Select › every other attribute a select
 carried goes on the trigger; aria-label names it`, `Select › focus() focuses the trigger, as on
-a select`, `editable-target › the shared Select counts as a select: its trigger takes typed
+a select`, `Select › a change listener that sets the binding back leaves the form at that
+value` (parity table), `Select › the focused row keeps the focus when a group before it goes`,
+  `Select › each opening starts a new type-ahead search`, `Select › an action select runs a pick
+of the value it shows too`, `Menus stay in the window › dropdownOf follows its trigger when only
+the pane it opens in resizes`, `editable-target › the shared Select counts as a select: its trigger takes typed
 letters`, `Select › a pointer pick leaves the focus on
 the trigger, as a native select does`, `Select › brings its look into a shadow root and names
 itself by labelledby`,
@@ -3819,20 +3827,21 @@ a month's grid has every day once in any time zone`.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
   JSX or an HTML string) or `createElement('select')`, counted as a `listbox` (its own kind and
-  plan) when it has `multiple` or `size`; an `<input>` whose `type` attribute (in any case;
-  not `data-type`) is date, time, datetime-local, month, week or color, or such a
+  plan) when it has a `multiple` or `size` attribute; an `<input>` whose `type` attribute (in
+  any case; not `data-type`) is date, time, datetime-local, month, week or color, or such a
   `.type = '…'`; and `alert(…)`,
   `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
   bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
   end, past the `>` of a Svelte expression. Comments are skipped (HTML comments in markup, JS
-  comments in scripts and code), but `//` inside a string or an attribute is no comment. Files still to convert are listed in
+  comments in scripts and code), but `//` inside a string or an attribute is no comment, and
+  attributes are read as attributes: text inside a value (`title="set type=color"`) is none. Files still to convert are listed in
   `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
   with more than its count fails, a count above what the file holds fails until it is lowered,
-  and an entry added or raised against the list on `next` (at the merge base, or the parent
-  commit on `next` itself; where `next` has no list yet, the first list in the branch's own
-  history) fails, and with no list to compare with at all the check fails rather than skip
-  the rule; a select found to be a listbox moves between the two kinds without counting as
-  growth. It is empty before Alpha. Tests: `check-native-controls › a
+  and an entry or a kind added or raised against the list at the merge base with `next` (the
+  parent commit on `next` itself; `NATIVE_CONTROLS_BASE` names another branch) fails, each
+  kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
+  how to fetch it, never comparing the list with itself; a merge base without the list means
+  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
 native select, date input or colour input fails`, `check-native-controls › a Svelte
 expression with > in the tag does not hide its type`, `check-native-controls › a control
 built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
@@ -3840,8 +3849,13 @@ function does not`, `check-native-controls › a second control in a pending fil
   `check-native-controls › the list may not grow against the base branch`,
   `check-native-controls › only the type attribute counts, in any case, whatever comments look
 like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
-  `check-native-controls › a select found to be a listbox moves kinds without growing the
-list`, `check-native-controls › without a list to compare with, the check fails rather than
+  `check-native-controls › text inside an attribute value is not an attribute`,
+  `check-native-controls › each kind is compared on its own: a listbox may not become a second
+select`, `check-native-controls › the base is the list at the real merge base with next`,
+  `check-native-controls › with no merge base the check fails closed, never comparing the list
+with itself`, `check-native-controls › a merge base without the list: this change brings it,
+so nothing can have grown`, `check-native-controls › on next itself the base is the parent
+commit`, `check-native-controls › without a list to compare with, the check fails rather than
 skip the rule`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;

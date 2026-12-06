@@ -22,7 +22,7 @@
     disabled = false,
     log,
     expose,
-    reset = false,
+    reset,
     hideOn,
   }: {
     kind: 'native' | 'own'
@@ -32,8 +32,8 @@
     disabled?: boolean
     log: Logged[]
     expose: (handle: Handle) => void
-    /** an action select: the form's change listener sets the value back to '' */
-    reset?: boolean
+    /** the form's change listener sets the value back to this (an action select: '') */
+    reset?: unknown
     /** the control is removed once the value is this */
     hideOn?: string | undefined
   } = $props()
@@ -77,7 +77,7 @@
       value,
       form: [...new FormData(form)].map(([k, v]) => [k, String(v)]),
     })
-    if (reset && event.type === 'change') value = ''
+    if (reset !== undefined && event.type === 'change') value = reset as typeof value
   }
 </script>
 

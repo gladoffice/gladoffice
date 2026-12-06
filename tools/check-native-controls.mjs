@@ -79,10 +79,76 @@ function* tags(text, name) {
 }
 
 const DATE = 'date|time|datetime-local|month|week'
-// the `type` attribute itself (not `data-type`), its value in any case
-const TYPE = new RegExp(`(?:^|\\s)type\\s*=\\s*\\{?\\s*["'\`]?\\s*(${DATE}|color)\\b`, 'i')
-// a list that shows several rows or takes several choices
-const LISTBOX = /(?:^|\s)(?:multiple|size)(?=[\s=/>]|$)/i
+const TYPES = new RegExp(`^(${DATE}|color)$`, 'i')
+
+/**
+ * A tag's attributes (after its name), lower-case name to value: quoted, braced (`{…}`, quotes
+ * and braces taken off a plain literal) or bare; a Svelte shorthand `{name}` is the attribute
+ * `name`. Text inside a value is never an attribute.
+ */
+function attributes(body) {
+  const out = new Map()
+  let i = 0
+  const space = () => {
+    while (i < body.length && /[\s/>]/.test(body[i])) i++
+  }
+  /** a quoted string or a braced expression from i, to its real end */
+  const group = () => {
+    const open = body[i]
+    if (open !== '{') {
+      const end = body.indexOf(open, i + 1)
+      const stop = end < 0 ? body.length : end
+      const text = body.slice(i + 1, stop)
+      i = stop + 1
+      return text
+    }
+    let depth = 0
+    let quote = ''
+    const start = i
+    for (; i < body.length; i++) {
+      const c = body[i]
+      if (quote) {
+        if (c === '\\') i++
+        else if (c === quote) quote = ''
+      } else if (c === '"' || c === "'" || c === '`') quote = c
+      else if (c === '{') depth++
+      else if (c === '}' && --depth === 0) break
+    }
+    const text = body.slice(start + 1, i).trim()
+    i++
+    // a plain literal: `{'color'}`
+    const literal = /^(["'`])([^"'`]*)\1$/.exec(text)
+    return literal ? literal[2] : `{${text}}`
+  }
+  space()
+  while (i < body.length) {
+    if (body[i] === '{') {
+      const text = group()
+      // `{name}` is the attribute name; `{...rest}` and `{@attach …}` are none
+      if (/^\{[\w$]+\}$/.test(text)) out.set(text.slice(1, -1).toLowerCase(), text)
+    } else {
+      const start = i
+      while (i < body.length && !/[\s=/>]/.test(body[i])) i++
+      const name = body.slice(start, i).toLowerCase()
+      while (i < body.length && /\s/.test(body[i])) i++
+      let value = ''
+      if (body[i] === '=') {
+        i++
+        while (i < body.length && /\s/.test(body[i])) i++
+        if (body[i] === '"' || body[i] === "'" || body[i] === '{') value = group()
+        else {
+          const from = i
+          while (i < body.length && !/[\s>]/.test(body[i])) i++
+          value = body.slice(from, i)
+        }
+      }
+      if (name) out.set(name, value)
+      else i++
+    }
+    space()
+  }
+  return out
+}
 
 /** JS comments blanked, strings kept (`'//'` in a string is no comment) */
 function blankComments(text) {
@@ -130,12 +196,14 @@ export function findings(file, text) {
           (_, open, body, close) => open + blankComments(body) + close,
         )
     : blankComments(text)
-  for (const { index, tag } of tags(code, 'select'))
-    add(LISTBOX.test(tag.slice('<select'.length)) ? 'listbox' : 'select', index)
+  for (const { index, tag } of tags(code, 'select')) {
+    const list = attributes(tag.slice('<select'.length))
+    add(list.has('multiple') || list.has('size') ? 'listbox' : 'select', index)
+  }
   for (const m of code.matchAll(/createElement\(\s*["'`]select["'`]/g)) add('select', m.index)
   for (const { index, tag } of tags(code, 'input')) {
-    const type = TYPE.exec(tag.slice('<input'.length))?.[1]?.toLowerCase()
-    if (type) add(type === 'color' ? 'color' : 'date', index)
+    const type = attributes(tag.slice('<input'.length)).get('type')?.trim().toLowerCase()
+    if (type && TYPES.test(type)) add(type === 'color' ? 'color' : 'date', index)
   }
   for (const m of code.matchAll(new RegExp(`\\.type\\s*=\\s*["'\`](${DATE}|color)["'\`]`, 'gi')))
     add(m[1].toLowerCase() === 'color' ? 'color' : 'date', m.index)
@@ -184,11 +252,11 @@ function files() {
  * @param {Record<string, Record<string, number>> | null} [base]
  * @param {{ requireBase?: boolean }} [options] a missing base list is a problem, not a skip
  */
-export function check(list, read, pending, base = null, { requireBase = false } = {}) {
+export function check(list, read, pending, base = null, { requireBase = false, reason = '' } = {}) {
   const problems = []
   if (!base && requireBase)
     problems.push(
-      `${PENDING_FILE}: no earlier list to compare with (no \`next\` and no earlier commit of the list); the rule that it only shrinks cannot be checked`,
+      `${PENDING_FILE}: no list to compare with, so the rule that it only shrinks cannot be checked${reason ? `: ${reason}` : ''}`,
     )
   const now = counts(list, read)
   const lines = new Map()
@@ -212,13 +280,8 @@ export function check(list, read, pending, base = null, { requireBase = false } 
         problems.push(
           `${PENDING_FILE}: ${file} holds ${count} native ${kind} now, the list ${listed}; lower it`,
         )
-      // a select found to be a listbox moves between the two kinds: they count together here
-      const family = (list, k) =>
-        k === 'select' || k === 'listbox'
-          ? (list?.[file]?.select ?? 0) + (list?.[file]?.listbox ?? 0)
-          : (list?.[file]?.[k] ?? 0)
-      const before = family(base, kind)
-      if (base && family(pending, kind) > before)
+      const before = base?.[file]?.[kind] ?? 0
+      if (base && listed > before)
         problems.push(
           `${PENDING_FILE}: ${file} lists ${listed} native ${kind}, the base branch ${before}; the list may only shrink`,
         )
@@ -233,8 +296,8 @@ const git = (...args) =>
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim()
 
-/** a pending list with counts, or null (none there, or the first list, which had no counts) */
-function listAt(commit) {
+/** the counted pending list in a commit, or null (none there, or the first list, which had no counts) */
+function listAt(git, commit) {
   try {
     const files = JSON.parse(git('show', `${commit}:${PENDING_FILE}`)).files
     return Object.values(files).some(Array.isArray) ? null : files
@@ -244,32 +307,30 @@ function listAt(commit) {
 }
 
 /**
- * The list to compare with: on the merge base with `next` (the parent commit on `next`
- * itself); where `next` has no list yet, the first list with counts in this branch's history.
+ * The list to compare with: the one at the merge base with `next` (`NATIVE_CONTROLS_BASE`
+ * names another ref; on `next` itself the parent commit). Never the list in HEAD or a guess
+ * from history: with no merge base the check cannot run and says so.
+ * @param {(...args: string[]) => string} git
+ * @returns {{ state: 'list', commit: string, files: Record<string, Record<string, number>> }
+ *   | { state: 'introduced', commit: string } | { state: 'unresolved', reason: string }}
  */
-function baseList() {
-  for (const ref of [process.env.NATIVE_CONTROLS_BASE, 'origin/next', 'next'].filter(Boolean)) {
+export function resolveBase(git, env) {
+  const refs = [env.NATIVE_CONTROLS_BASE, 'origin/next', 'next'].filter(Boolean)
+  for (const ref of refs) {
+    let at
     try {
-      let at = git('merge-base', 'HEAD', ref)
+      at = git('merge-base', 'HEAD', ref)
       if (at === git('rev-parse', 'HEAD')) at = git('rev-parse', 'HEAD^')
-      const list = listAt(at)
-      if (list) return list
-      break
     } catch {
-      // no such ref
+      continue
     }
+    const files = listAt(git, at)
+    return files ? { state: 'list', commit: at, files } : { state: 'introduced', commit: at }
   }
-  try {
-    for (const commit of git('log', '--reverse', '--format=%H', 'HEAD', '--', PENDING_FILE).split(
-      '\n',
-    )) {
-      const list = commit && listAt(commit)
-      if (list) return list
-    }
-  } catch {
-    // no history
+  return {
+    state: 'unresolved',
+    reason: `no merge base with ${refs.join(' or ')} (a shallow clone, or no such branch): run \`git fetch origin next\` (and \`git fetch --unshallow\` in a shallow clone), or set NATIVE_CONTROLS_BASE to the branch this change goes into`,
   }
-  return null
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -280,7 +341,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0)
   }
   const pending = JSON.parse(read(PENDING_FILE)).files
-  const problems = check(files(), read, pending, baseList(), { requireBase: true })
+  const base = resolveBase(git, process.env)
+  if (base.state === 'introduced')
+    console.log(
+      `check-native-controls: the merge base ${base.commit.slice(0, 10)} has no ${PENDING_FILE}; this change brings it`,
+    )
+  const problems = check(files(), read, pending, base.state === 'list' ? base.files : null, {
+    requireBase: base.state === 'unresolved',
+    reason: base.state === 'unresolved' ? base.reason : '',
+  })
   for (const problem of problems) console.error(problem)
   if (problems.length) {
     console.error(

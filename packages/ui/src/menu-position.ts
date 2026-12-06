@@ -146,7 +146,10 @@ type Place = (size: MenuSize, viewport: MenuViewport, origin: MenuPoint) => Menu
  * top layer (a popover) always has the window. A fixed probe beside the menu, `inset: 0`,
  * covers exactly that containing block.
  */
-function frame(node: HTMLElement): { left: number; top: number; area: DOMRectReadOnly } {
+function frame(
+  node: HTMLElement,
+  probe: HTMLElement | null,
+): { left: number; top: number; area: DOMRectReadOnly } {
   const view = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
   let topLayer = false
   try {
@@ -154,12 +157,8 @@ function frame(node: HTMLElement): { left: number; top: number; area: DOMRectRea
   } catch {
     // a browser without popovers
   }
-  if (topLayer || !node.parentNode) return { left: 0, top: 0, area: view }
-  const probe = document.createElement('div')
-  probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
-  node.parentNode.insertBefore(probe, node)
+  if (topLayer || !probe) return { left: 0, top: 0, area: view }
   const box = probe.getBoundingClientRect()
-  probe.remove()
   const left = Math.max(0, box.left)
   const top = Math.max(0, box.top)
   const right = Math.min(view.width, box.width ? box.left + box.width : view.width)
@@ -184,10 +183,18 @@ function fit(node: HTMLElement, place: Place, follow = false): () => void {
   style.bottom = 'auto'
   style.overflowY = 'auto'
   style.overscrollBehavior = 'contain'
+  // the probe stays while the menu is open: the box the menu is placed in (an editor pane) may
+  // resize while the window does not, moving the trigger, and the probe's resizes re-place it
+  const probe = node.parentNode ? document.createElement('div') : null
+  if (probe) {
+    probe.setAttribute('aria-hidden', 'true')
+    probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
+    node.parentNode!.insertBefore(probe, node)
+  }
   let live = true
   const update = (): void => {
     if (!live) return
-    const { left, top, area } = frame(node)
+    const { left, top, area } = frame(node, probe)
     style.maxWidth = limit(ownWidth, Math.max(0, area.width - 2 * MENU_MARGIN))
     style.maxHeight = limit(ownHeight, Math.max(0, area.height - 2 * MENU_MARGIN))
     // offset sizes ignore an opening animation's transform
@@ -223,7 +230,9 @@ function fit(node: HTMLElement, place: Place, follow = false): () => void {
   if (follow) window.addEventListener('scroll', update, { capture: true, passive: true })
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
   observer?.observe(node)
+  if (probe) observer?.observe(probe)
   return () => {
+    probe?.remove()
     live = false
     node.removeEventListener('focusin', focusin)
     node.removeEventListener('wheel', wheel)

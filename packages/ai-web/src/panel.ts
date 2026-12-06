@@ -38,7 +38,6 @@ import { acpAgent } from './acp-agents'
 import { renderLocalAgentSettings } from './acp-local-settings'
 import { acpStatusFor, probeAcpAgents, renderAcpStatus, type AcpProbe } from './acp-settings'
 import { flushSync, mount, unmount } from 'svelte'
-import Select from '@gladoffice/ui/svelte/Select.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 
@@ -146,7 +145,12 @@ export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
 ): Promise<AiPanelHandle> {
-  const strings = await aiSettingsStrings(options.lang)
+  // the Provider menu's Select loads with the settings, not with an editor's opening that
+  // preloads this module (docs/spec/quality.md, Budgets)
+  const [strings, { default: Select }] = await Promise.all([
+    aiSettingsStrings(options.lang),
+    import('@gladoffice/ui/svelte/Select.svelte'),
+  ])
   const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
     const own = wording[key] ?? key
