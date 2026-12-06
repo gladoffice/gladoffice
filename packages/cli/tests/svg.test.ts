@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { applySvgOps } from '@gladoffice/svg/agent-ops'
 import { boneWorldMatrices, poseAt } from '@gladoffice/svg/bones/pose'
@@ -219,6 +220,38 @@ describe('svg command', () => {
       const saved = await cli(['svg', 'apply', file, '--ops', ops, '--out', copy], dir)
       expect(saved.code, `${what}: ${saved.stdout}`).toBe(0)
     }
+  })
+
+  it('svg apply traceImage traces an embedded picture into one group per colour', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'logo.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '200', '--height', '200'], dir)).code,
+    ).toBe(0)
+    // a 40 × 40 PNG: red left half, blue right half
+    const png = new PNG({ width: 40, height: 40 })
+    for (let i = 0; i < 40 * 40; i++)
+      png.data.set(i % 40 < 20 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)
+    const href = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 200, height: 200 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const trace = [{ op: 'traceImage', image: 'pic', preset: 'flat' }]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, trace, 'trace.json')], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const [id] = r.json().detail.created as string[]
+    const { project } = opened(file)
+    const group = project.nodes[id!]
+    expect(group).toMatchObject({ type: 'group', name: 'Traced image' })
+    const colours = (group as { children: string[] }).children.map((c) => project.nodes[c]!.name)
+    expect(colours.sort()).toEqual(['#0000ff', '#ff0000'])
+    expect(project.nodes.pic!.visible).toBe(false)
+    // a layer that is not an image is refused with the op's index
+    const bad = await cli(
+      ['svg', 'apply', file, '--ops', writeOps(dir, [{ op: 'traceImage', image: id }], 'bad.json')],
+      dir,
+    )
+    expect(bad.code).not.toBe(0)
+    expect(bad.json().message).toContain('is not an image layer')
   })
 
   it('svg create writes a blank drawing that the editor opens', async () => {

@@ -42,6 +42,7 @@ import {
 import {
   SVG_ASSET_TOOLS,
   SVG_TRACE_TOOL,
+  hrefTracer,
   svgAssetInsert,
   svgAssetSearch,
   svgTrace,
@@ -280,10 +281,12 @@ export function createSvgAgentSurface(
       return { output: ops, isError: true, summary: said('agent.rejected') }
     // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
     let base = editor.document.project
-    let result = await applySvgOps(base, ops)
+    // traceImage traces in svg_trace's worker
+    const tracer = hrefTracer(options.trace ?? workerTracer)
+    let result = await applySvgOps(base, ops, tracer)
     if (editor.document.project !== base) {
       base = editor.document.project
-      result = await applySvgOps(base, ops)
+      result = await applySvgOps(base, ops, tracer)
       if (editor.document.project !== base)
         throw new AgentSurfaceError(
           'stale',

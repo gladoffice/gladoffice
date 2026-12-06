@@ -198,6 +198,8 @@ export function assets(hosted = hostedFonts) {
       join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm'),
       'gladoffice_xlsx_wasm_bg.wasm',
     ],
+    // Trace image's curve tracer, for svg apply's traceImage (src/resources.ts)
+    [join(repo, 'packages/trace-wasm/generated/trace.wasm'), 'trace.wasm'],
     // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
     ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>
       readdirSync(join(repo, 'skills', skill)).map((name) => [
@@ -370,7 +372,7 @@ async function bundle() {
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
-        'run `bun run build:wasm` at the repository root for the spreadsheet engine',
+        'run `bun run build:wasm` at the repository root for the spreadsheet engine and the image tracer',
     )
   }
   // before the bundle: stylepick's build may write the data hash the bundle inlines
@@ -569,13 +571,17 @@ function ironcalcLicences() {
 }
 
 /**
- * Every other crate in gladoffice_xlsx_wasm_bg.wasm, and the Rust standard library, from the
- * same locked wasm32 Cargo graph the web build's notices read (tools/gen-web-notices.mjs);
- * IronCalc is listed above with its modification note. A crate without its full licence text
- * fails the build, as it fails the web build's notices.
+ * Every other crate in gladoffice_xlsx_wasm_bg.wasm and trace.wasm (the vendored curve tracer
+ * among them), and the Rust standard library, from the same locked wasm32 Cargo graphs the web
+ * build's notices read (tools/gen-web-notices.mjs); IronCalc is listed above with its
+ * modification note. A crate without its full licence text fails the build, as it fails the
+ * web build's notices.
  */
 function wasmCrateLicences() {
-  const { components } = rustComponents(repo, ['packages/xlsx-wasm/rust/Cargo.toml'])
+  const { components } = rustComponents(repo, [
+    'packages/xlsx-wasm/rust/Cargo.toml',
+    'packages/trace-wasm/rust/Cargo.toml',
+  ])
   return components
     .filter((c) => !/^Rust\/WASM: ironcalc(_base)?@/.test(c.name))
     .map((c) => {

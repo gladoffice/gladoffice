@@ -26,6 +26,8 @@ import {
 } from '../fs'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
+import { pictureBrowser } from '../formats/image-browser'
+import { svgTracer } from '../formats/svg-trace'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -174,6 +176,9 @@ async function apply(
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'svg')
+  // traceImage decodes a JPEG or WebP picture in the local browser, started on first use
+  const browser = pictureBrowser(ctx.env)
+  const tracer = svgTracer(browser, ctx)
   const {
     outcome: result,
     applied,
@@ -182,11 +187,11 @@ async function apply(
     args,
     ops,
     async (some) => {
-      const r = await applySvgOps(drawing.project, some)
+      const r = await applySvgOps(drawing.project, some, tracer)
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     (f) => opSuggestion(f, 'svg'),
-  )
+  ).finally(() => browser.close())
   const project = result.project
   const created = result.records.flatMap((record) => record.created ?? [])
   const warnings = result.records.flatMap((record) => record.warnings ?? [])

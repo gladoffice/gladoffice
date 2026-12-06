@@ -8,6 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { TRACE_PRESETS } from '@gladoffice/trace-wasm'
 import { ARC_TYPES } from '../model/arc'
 import { BLEND_MODES } from '../model/effects'
 import { MARKER_KINDS } from '../model/markers'
@@ -601,6 +602,21 @@ export const OPS = {
     required: ['ids', 'distance'],
     examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],
   },
+  traceImage: {
+    group: 'path',
+    note: 'Trace an image layer into vector shapes, as Edit › Trace image does: one group per colour just above it (created), the image hidden unless keepOriginal. The image must be in the drawing before the batch',
+    fields: {
+      image: ref('image layer'),
+      preset: {
+        enum: [...TRACE_PRESETS],
+        description: 'auto (default) picks the settings for the picture',
+      },
+      colors: int('a fixed colour count, 2 to 32', { minimum: 2, maximum: 32 }),
+      keepOriginal: bool('keep the image visible'),
+    },
+    required: ['image'],
+    examples: ['{"op":"traceImage","image":"logo","preset":"flat"}'],
+  },
   // animate
   setTiming: {
     group: 'animate',
@@ -766,7 +782,8 @@ const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
   {
     name: 'path',
-    summary: 'path data, convert to path, boolean, reverse, simplify, break, join, offset',
+    summary:
+      'path data, convert to path, boolean, reverse, simplify, break, join, offset, trace an image',
   },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
   { name: 'bones', summary: 'bones, attached parts, IK' },

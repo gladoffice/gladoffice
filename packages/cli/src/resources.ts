@@ -328,6 +328,15 @@ export function dracoDecoderFiles(): { js: string; wasm: string } | null {
   }
 }
 
+/** Trace image's curve tracer (svg_apply traceImage), beside the bundle or built in the checkout. */
+export function traceWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'trace.wasm'),
+    root ? join(root, 'packages', 'trace-wasm', 'generated', 'trace.wasm') : null,
+  ])
+}
+
 /** The music editor's MP3 encoder (rusty_mp3 WASM), beside the bundle or in the checkout. */
 export function mp3WasmPath(): string | null {
   const root = workspaceRoot()
