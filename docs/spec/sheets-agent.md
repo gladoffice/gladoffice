@@ -317,7 +317,9 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   A range is one row or one column of at most 1,000 cells (the editor's rule, checked
   before any cell is read). A formula cell without a result (set in the same batch) takes
   the engine's result from the file on disk when the batch edits no cell, and is refused
-  otherwise: it is never plotted as 0. A later `editChart` in the batch sees the series an
+  otherwise: it is never plotted as 0. A formula error (`#DIV/0!`, `#N/A`…, stored or
+  computed) is refused as well, naming the cell and the error. A later `editChart` in the
+  batch sees the series an
   earlier one left. The chart keeps at least one series.
 - Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
   is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
@@ -334,7 +336,8 @@ a chart without series`, `refuses a range that is not one row or column, or over
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
-refused as a series value, never written as 0`.
+refused as a series value, never written as 0`, `a formula error is refused as a series value,
+never written as 0`.
 
 ### A file's own tables, shapes and visuals
 
