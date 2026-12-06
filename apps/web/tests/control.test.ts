@@ -1314,16 +1314,17 @@ describe('where is X (docs/spec/command-search.md, The assistant asks where)', (
       { shown: true },
     )
     expect(host.activate).toHaveBeenCalledWith('b')
-    // an editor without command search says so, and the shell's matches still come
+    // an editor without command search says so (the shell words it), and the shell's matches
+    // still come
     vi.mocked(editors.get('b')!.findControls!).mockResolvedValueOnce({
       ok: false,
       code: 'unsupported',
-      message: 'There is no controls index in this tab.',
+      message: 'This editor cannot do that yet.',
     })
     expect(value(await bridge.call('find_control', { query: 'zoom', tabId: 'b' }))).toMatchObject({
       where: 'docs',
       controls: [],
-      note: 'There is no controls index in this tab.',
+      note: 'There is no controls index in this tab: its editor has no command search.',
       shell: [{ id: 'shell:ai-button' }],
     })
     // a tab whose editor has not started

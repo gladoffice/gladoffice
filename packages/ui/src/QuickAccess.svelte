@@ -106,6 +106,7 @@
       (group as CommandSearchHost).commandSearch = search && {
         provider: search,
         lang: () => language,
+        assistant: () => import('./command-search/assistant'),
       }
     return (
       search &&

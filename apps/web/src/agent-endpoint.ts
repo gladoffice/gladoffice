@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import type { CommandSearchHost } from '@gladoffice/ui/command-search'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -52,10 +53,20 @@ function navigateTarget(request: unknown): NavigateTarget | undefined {
 }
 
 /**
- * The assistant's entry to the command search, in its lazy chunk with the checks of the
- * requests (command-search.md): none of it in the editor's first open.
+ * `findControls` and `showControl` (command-search.md, The assistant asks where): the quick
+ * access drawn in `root` keeps the editor's search and loads the assistant's entry, with the
+ * checks of the requests, in the search's own lazy chunk; an editor without one is
+ * unsupported (the shell words that answer).
  */
-const assistant = () => import('@gladoffice/ui/command-search/assistant')
+const viaSearch =
+  (method: 'findControls' | 'showControl', root?: () => Node | undefined) =>
+  async (request: unknown) => {
+    const at = root?.()
+    const search = (at as ParentNode | undefined)?.querySelector?.<CommandSearchHost>(
+      '.gladoffice-quick-access',
+    )?.commandSearch
+    return search ? (await search.assistant())[method](at, request) : unsupported()
+  }
 
 /**
  * The workspace control's editor actions over `EditorHandle` hooks
@@ -117,8 +128,8 @@ export function editorControlFor(
         throw error
       }
     },
-    findControls: async (request) => (await assistant()).findControls(root?.(), request),
-    showControl: async (request) => (await assistant()).showControl(root?.(), request),
+    findControls: viaSearch('findControls', root) as EditorControlPort['findControls'],
+    showControl: viaSearch('showControl', root) as EditorControlPort['showControl'],
   }
 }
 
