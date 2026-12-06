@@ -36,10 +36,10 @@ async function search() {
             opener: `#${BAR_MENU}`,
             commands: [...rows].map((row) => ({
               id: row.dataset.command!,
-              // the label shown now (Theme has one per theme)
+              // the label for now (Theme has one per theme; the closed Menu shows none of them)
               name:
                 [...row.querySelectorAll(':scope > span')]
-                  .find((span) => isShown(span))
+                  .find((span) => getComputedStyle(span).display !== 'none')
                   ?.textContent?.trim() ?? '',
               path: [menu.getAttribute('aria-label') ?? ''],
               place: 'menu' as const,
