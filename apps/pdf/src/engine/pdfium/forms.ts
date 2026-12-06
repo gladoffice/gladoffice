@@ -4,7 +4,7 @@ import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
-import { ANNOT, newAnnotName } from './annots';
+import { ANNOT, DA_FONT, newAnnotName, readDefaultAppearance } from './annots';
 import type { Base14 } from './objects';
 
 export const FIELD = {
@@ -34,16 +34,6 @@ export const FIELD_FLAG = {
   COMB: 1 << 24,
 } as const;
 
-const DA_FONT: Record<Base14, number> = {
-  Courier: 0,
-  'Courier-Bold': 1,
-  Helvetica: 4,
-  'Helvetica-Bold': 5,
-  'Helvetica-Oblique': 7,
-  'Times-Roman': 8,
-  'Times-Bold': 9,
-  'Times-Italic': 11,
-};
 const MK_BORDER = 0;
 const MK_BACKGROUND = 1;
 
@@ -391,17 +381,7 @@ export function updateField(
     if (patch.flags !== undefined) m.FPDFAnnot_SetFormFieldFlags(doc.form, annot, patch.flags);
     if (patch.options) setOptions(doc, annot, patch.options);
     if (patch.fontSize !== undefined || patch.textColor !== undefined) {
-      const cur = withAlloc(m, 20, (p) =>
-        m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
-          ? {
-              font: readI32(m, p),
-              size: readF32(m, p + 4),
-              r: readI32(m, p + 8),
-              g: readI32(m, p + 12),
-              b: readI32(m, p + 16),
-            }
-          : null,
-      );
+      const cur = readDefaultAppearance(doc, annot);
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });
       setDefaultAppearance(
         doc,
@@ -500,4 +480,3 @@ export function defaultFieldRect(type: FieldType, x: number, y: number, pageWidt
           : 22;
   return { left: x, bottom: y - h, right: x + w, top: y };
 }
-
