@@ -2891,7 +2891,12 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     is. A Stop while it is read or decoded fails the batch, which rolls back
     (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
 as a layer`, `insertPicture refuses an attachment that is not a picture`, `a Stop while
-an attached picture decodes adds nothing`). Remove
+an attached picture decodes adds nothing`). On the command line (CLI and MCP, 2026-12-06,
+    IM5) `name` is a library picture's id from `design pictures` (`design_pictures`), when
+    the image library is there, or else a picture file's path (absolute, or relative to the
+    working directory, inside `GLADOFFICE_ALLOWED_ROOTS`), read as `image read` reads it (an
+    SVG is refused) and added the same way, named after the file (`image apply inserts a
+library picture and a picture file as layers`). Remove
     background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
@@ -3173,6 +3178,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
+- `image apply inserts a library picture and a picture file as layers` (`packages/cli/tests`)
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`

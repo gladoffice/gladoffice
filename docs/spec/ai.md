@@ -1643,7 +1643,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
     `design_pictures`, the server's instructions say only that pictures come from the
     user's own files, the design guide's `src` line names only a local image file path,
-    and the image guide leaves out `insertPicture` (a library picture by name). With the
+    and the image guide's `insertPicture` takes only a picture file's path (with the library
+    it also takes a library picture's id). With the
     library the guides name `design pictures` (`design_pictures` over MCP) as above (test
     `the design and image guides name the image library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and

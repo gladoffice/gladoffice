@@ -439,12 +439,6 @@ describe('picture agent ops', () => {
     ).toMatchObject({
       failure: { reason: 'target_not_found', error: /use a name from picture_search/ },
     })
-    // without the app's library (the command line) the op says why
-    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject(
-      {
-        failure: { error: /image library/ },
-      },
-    )
   })
 })
 
