@@ -188,16 +188,16 @@ function refusalSuggestion(from: string, to: string, input: string): string {
  * the dialog exports Batch convert runs in the app and the CLI cannot (conversions.md 10.7):
  * pages drawn by the artboard or PDFium, the SVG editor's player, video encoding
  */
-const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
+const DRAWN = ['svg', 'html', 'mp4', 'webm', 'gif']
 const APP_ONLY: Record<string, readonly string[]> = {
-  // a .pptx's project file is the design area's (exports/design-routes.ts); an .odp's needs
-  // the app's office converter
+  // a .pptx's pictures and project file are the design area's (exports/design-routes.ts); an
+  // .odp's needs the app's office converter
   pptx: DRAWN,
   pptm: DRAWN,
   ppsx: DRAWN,
-  odp: [...DRAWN, 'glad'],
-  // the CLI writes a .glad's MP4 itself (glad→mp4)
-  glad: DRAWN.filter((to) => to !== 'mp4'),
+  odp: [...DRAWN, 'jpg', 'glad'],
+  // the CLI writes a .glad's MP4, JPEG and HTML itself
+  glad: ['svg', 'webm', 'gif'],
   pdf: ['jpg'],
 }
 

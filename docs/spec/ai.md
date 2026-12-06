@@ -1719,8 +1719,8 @@ path goes into a deck with addPicture and into a design as an image src`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
-    and `create --render`. They answer `unsupported`. Design export (PNG, PDF, HTML)
-    needs the artboard renderer in a browser and is not in the CLI.
+    and `create --render`. They answer `unsupported`. (Design export has since come back as
+    headless routes drawn in a local browser: `packages/cli/src/exports/design-routes.ts`.)
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)). The design skill

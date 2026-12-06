@@ -1038,7 +1038,8 @@ not fit`, `setFilm sets and resets loudness`.
   `video/mp4;codecs=avc1,opus`). The Audio and Music editors' M4A is AAC only and is offered
   wherever the browser's or the bundled encoder writes it; Ogg Opus is their Opus format.
   The MP4 Opus notice (`opus-sound`, fix/linux-desktop-media) therefore shows only on those
-  rare paths. The CLI's MP4 export runs the same code in a local Chrome; the CLI writes no M4A.
+  rare paths. The CLI's MP4 export runs the same code in a local Chrome; its M4A sound files are the
+  bundled AAC encoder's (`audio render`, `music render`).
   Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC themselves; Firefox and
   Chromium builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4
   our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app (Tauri 2,

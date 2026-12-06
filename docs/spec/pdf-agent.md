@@ -403,9 +403,9 @@ as the editor's tools:
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
-- **Editor-only.** OCR, redaction, annotations, watermarks and the other in-app ops
-  require the PDF editor. `guide pdf pdf_watermark_add` documents the text watermark
-  op and marks it as editor-only.
+- **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
+  entries of `packages/cli/tests/headless-parity.json`, each with its reason; a text
+  watermark is `pdf_pages_add_watermark` (Headless parity in agent-editors.md).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.

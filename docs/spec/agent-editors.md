@@ -102,6 +102,35 @@ editor yet" state disappears for these editors because the handle now has a surf
   word times. The speech is made by the host before the batch runs (`@gladoffice/tts/client`
   in the app, `@gladoffice/tts/node` in the CLI), so the op catalogues stay synchronous.
 
+## Headless parity (owner decision, 2026-12-06)
+
+Every feature of an editor is also an op or tool an outside agent can run without the app
+(one core, thin shells: the logic sits in a package the editor and the CLI both call; the
+CLI and MCP only parse arguments). A gap closes as an op inside an existing `*_apply` tool
+or a route of an existing tool, not as a new MCP tool (the tool list is near its size
+budget, MCP coverage below).
+
+- **The guard.** Every tool and op of the Docs, Sheets, Image and Slides (`.pptx`)
+  assistants, every tool of the PDF assistant, and every target of the conversion table
+  (`packages/platform/src/conversions.json`) runs headless: an MCP tool or an available op
+  of the domain's catalogue with the same name (or its camelCase form), a CLI route for the
+  target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
+  with its reason: Alpha (closed in this release), Beta, owner decision, switched off, or
+  no op in the app. The text, design, music, SVG, audio and 3D catalogues have the stricter
+  catalog parity above.
+- **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
+  (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
+  file (the user's selection, the editor's view, the app's web search).
+- **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
+  equals the number of gaps and comes down with them. A new gap needs the owner's reason.
+
+Acceptance (`packages/cli/tests/headless-parity.test.ts`):
+`every in-app tool and op runs headless, has a headless twin or is a listed gap`,
+`every conversion-table target has a CLI route or is a listed gap`,
+`every twin is a headless tool or op, and every listed gap is still a gap`,
+`the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
+`every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
+
 ## Guides and the token budget
 
 Every dock request carries the tab's tool definitions and system prompt, and every

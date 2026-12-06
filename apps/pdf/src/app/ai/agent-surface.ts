@@ -155,6 +155,12 @@ const SELECTION_EDITS = [
   entry(PDF_TEXT_TOOLS[1]!, 'edit', 'modify', 'copy'),
   entry(PDF_REDACTION_TOOLS[1]!, 'edit', 'modify', 'copy'),
 ];
+
+/** Every tool the PDF assistant can offer, for the headless parity guard (docs/spec/pdf-agent.md). */
+export const pdfAgentToolNames = (): string[] =>
+  [...PAGE_ENTRIES, ...DOCUMENT_ENTRIES, SELECTION_READ, ...SELECTION_EDITS]
+    .map((candidate) => candidate.tool.name)
+    .concat(PDF_OPS.map((op) => op.tool.name));
 /**
  * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
  * deleting pages, redaction, flattening a form and compression.
