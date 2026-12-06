@@ -100,8 +100,7 @@ describe('op catalogs', () => {
     expect(copy.schema.required).not.toContain('sourceSheetId')
     expect(copy.schema.required).not.toContain('sheetId')
     const chart = (await run(['guide', 'sheets', 'editChart', '--json'])).json().detail
-    expect(chart.schema.properties).not.toHaveProperty('seriesData')
-    expect(chart.signature).not.toContain('seriesData')
+    expect(chart.schema.properties.seriesData.items.properties).toHaveProperty('sheet')
     const json = await run(['guide', 'sheets', '--json'])
     expect(json.json().detail.ops.length).toBe(sheetCatalog().ops.length)
     expect(json.json().detail.fingerprint).toBe(sheetCatalog().fingerprint)

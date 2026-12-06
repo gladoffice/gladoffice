@@ -17,6 +17,7 @@ import {
   parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import {
@@ -201,14 +202,14 @@ export function proposeOperations(
               return { ok: false, error: 'Only bar, line, and area charts support grouping.' }
             }
           }
+          const seriesProblem = seriesDataProblem(
+            visual.chart?.series.length ?? 0,
+            visual.chart?.chartTypes ?? [],
+            operation.seriesData ?? [],
+          )
+          if (seriesProblem)
+            return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }
           for (const entry of operation.seriesData ?? []) {
-            const seriesCount = visual.chart?.series.length ?? 0
-            if (entry.index >= seriesCount) {
-              return {
-                ok: false,
-                error: `Chart ${operation.chartPath} has no series #${entry.index} (it has ${seriesCount}).`,
-              }
-            }
             if (entry.sheetId !== undefined && !workbook?.getSheetBySheetId(entry.sheetId)) {
               return { ok: false, error: `Unknown sheet: ${entry.sheetId}` }
             }

@@ -125,7 +125,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   sortRange:
@@ -212,19 +212,12 @@ function opSchemas(): Map<string, JsonSchema> {
   return out
 }
 
-/** Fields the app's schema accepts but `sheet apply` rejects headless. */
-const CLI_UNSUPPORTED_FIELDS: Record<string, readonly string[]> = {
-  editChart: ['seriesData'],
-}
-
 /** The app addresses sheets by id; the CLI takes the name, defaulting to the active sheet. */
 function cliSurface(schema: JsonSchema, nested = false): JsonSchema {
   const engineOp = schema.properties?.op?.const
   const op = typeof engineOp === 'string' ? sheetOpName(engineOp) : undefined
-  const dropped = op ? (CLI_UNSUPPORTED_FIELDS[op] ?? []) : []
   const properties: Record<string, JsonSchema> = {}
   for (const [key, value] of Object.entries(schema.properties ?? {})) {
-    if (dropped.includes(key)) continue
     if (key === 'op' && op) {
       properties.op = { ...value, const: op }
     } else if (key === 'sheetId') {
@@ -250,7 +243,7 @@ function cliSurface(schema: JsonSchema, nested = false): JsonSchema {
     ...schema,
     properties,
     required: (schema.required ?? [])
-      .filter((k) => k !== 'sheetId' && !dropped.includes(k))
+      .filter((k) => k !== 'sheetId')
       .map((k) =>
         k === 'sourceSheetId' ? 'sourceSheet' : k === 'targetSheetId' ? 'targetSheet' : k,
       ),

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
 import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
 import {
@@ -39,11 +40,26 @@ interface SheetCsv {
  * same shape the app's Export as CSV writes. Rows are produced band by band so
  * a wide, sparse used range never needs a dense grid of the whole sheet.
  */
-/** The chart parts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
-export async function chartPathsById(path: string): Promise<Map<string, string>> {
+/** A chart that came with the file: its part, sheet, plot types and series. */
+export interface FileChart {
+  chartPath: string
+  sheetName: string
+  chartTypes: string[]
+  series: ChartSeriesVisualState[]
+}
+
+/** The charts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
+export async function chartsById(path: string): Promise<Map<string, FileChart>> {
   return withOpenWorkbook(path, async (_client, wb) => {
-    const out = new Map<string, string>()
-    for (const v of wb.visuals ?? []) if (v.chartPath) out.set(v.id, v.chartPath)
+    const out = new Map<string, FileChart>()
+    for (const v of wb.visuals ?? [])
+      if (v.chartPath)
+        out.set(v.id, {
+          chartPath: v.chartPath,
+          sheetName: wb.sheets.find((s) => s.id === v.sheetId)?.name ?? '',
+          chartTypes: v.chart?.chartTypes ?? [],
+          series: (v.chart?.series ?? []) as ChartSeriesVisualState[],
+        })
     return out
   })
 }
