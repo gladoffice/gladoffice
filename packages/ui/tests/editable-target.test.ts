@@ -45,6 +45,15 @@ it('the shared Select counts as a select: its trigger takes typed letters', () =
   expect(isEditableTarget(root.querySelector('span'))).toBe(true)
 })
 
+it("an open Select's rows count too: they take type-ahead letters, Space, arrows and Escape", () => {
+  const root = html(
+    '<div role="listbox"><button role="option">Apple</button><div role="group"><button role="option"><b>Pear</b></button></div></div>',
+  )
+  expect(isEditableTarget(root.querySelector('[role="option"]'))).toBe(true)
+  expect(isEditableTarget(root.querySelector('b'))).toBe(true)
+  expect(isEditableTarget(root.firstElementChild)).toBe(true)
+})
+
 it('a plain element, the document, the window and null do not', () => {
   const root = html('<div><span>text</span></div>')
   expect(isEditableTarget(root.firstElementChild)).toBe(false)

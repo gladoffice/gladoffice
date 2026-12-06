@@ -40,6 +40,16 @@ interface PressOutsideOptions {
 }
 
 /**
+ * Whether a key event comes from an open shared Select (or MenuSelect): its list's rows or its
+ * trigger while the list is open. Its Escape closes the list first, so a popover or dialog
+ * that listens on the window in the capture phase leaves that one to it.
+ */
+export function inOpenSelect(event: Event): boolean {
+  const wrap = (event.target as Element | null)?.closest?.('.menu-select')
+  return !!wrap?.querySelector(':scope > [aria-haspopup="listbox"][aria-expanded="true"]')
+}
+
+/**
  * A press outside the `inside` elements calls `close` (docs/spec/architecture.md, Shared
  * UI helpers). Inside is read from the event's composed path, so a target in a shadow root
  * or one an earlier handler removed still counts. Returns the teardown.
@@ -81,7 +91,8 @@ export function onPressOutside(
     const key = e as KeyboardEvent
     // while composing text too, as each caller did before (a nested font picker that closes on
     // it leaves no Caption style open behind it)
-    if (key.key !== 'Escape') return
+    // an open Select inside closes its list first
+    if (key.key !== 'Escape' || inOpenSelect(e)) return
     e.stopPropagation()
     close(e)
   }
