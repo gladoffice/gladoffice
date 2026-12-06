@@ -42,7 +42,8 @@ export interface TableAddition {
   readonly bandedRows: boolean
 }
 
-export const TABLE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/table'
+export const TABLE_REL_TYPE =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/table'
 const TABLE_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml'
 const DEFAULT_TABLE_STYLE = 'TableStyleMedium2'
 
