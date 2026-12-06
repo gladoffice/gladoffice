@@ -18,8 +18,11 @@ const colourSelect = readFileSync(
   'utf8',
 )
 // the shared Select's closed look and the control height it takes (read as files, as below)
+// (the trigger's rules are in the closed-look sheet that menu-select.css imports)
 const selectCss = readFileSync(
-  createRequire(import.meta.url).resolve('@gladoffice/ui/menu-select.css'),
+  createRequire(import.meta.url)
+    .resolve('@gladoffice/ui/menu-select.css')
+    .replace(/menu-select\.css$/, 'menu-select-closed.css'),
   'utf8',
 )
 const tokens = readFileSync(
