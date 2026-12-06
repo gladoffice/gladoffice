@@ -24,14 +24,12 @@ export function composeAffine(parent: Affine, child: Affine): Affine {
 
 /** Transform a rect by an affine and return the new AABB (4 corners, min/max). */
 export function transformRectAABB(t: Affine, r: PageRect): PageRect {
-  const cs = [
-    applyAffine(t, r.x, r.y),
-    applyAffine(t, r.x + r.width, r.y),
-    applyAffine(t, r.x, r.y + r.height),
-    applyAffine(t, r.x + r.width, r.y + r.height),
-  ];
-  const xs = cs.map((c) => c.x);
-  const ys = cs.map((c) => c.y);
+  const c0 = applyAffine(t, r.x, r.y);
+  const c1 = applyAffine(t, r.x + r.width, r.y);
+  const c2 = applyAffine(t, r.x, r.y + r.height);
+  const c3 = applyAffine(t, r.x + r.width, r.y + r.height);
+  const xs = [c0.x, c1.x, c2.x, c3.x];
+  const ys = [c0.y, c1.y, c2.y, c3.y];
   const minX = Math.min(...xs);
   const minY = Math.min(...ys);
   return {

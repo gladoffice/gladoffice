@@ -16,6 +16,8 @@ import {
   type ArrangeDirection,
 } from './structure-commands'
 
+export { topLevelIds }
+
 export function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, SceneNode> {
   const nodes: Record<NodeId, SceneNode> = {}
   const visit = (id: NodeId) => {

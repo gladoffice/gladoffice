@@ -5,10 +5,10 @@
  */
 import { clipGroupOf, clipRefusal } from '../model/clip'
 import { createGroup } from '../model/factories'
-import { topLevelIds } from '../model/geometry'
 import type { GroupNode, NodeId, Project } from '../model/types'
 import type { Command } from './commands'
 import type { Editor } from './editor.svelte'
+import { topLevelIds } from './editor-actions'
 import { GroupCommand } from './structure-commands'
 
 /** Groups the layers into a clipping group; their top-most layer is the clipping shape. */
