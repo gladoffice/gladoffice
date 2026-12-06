@@ -157,7 +157,7 @@
       if (key === 'Escape') {
         // a closed field leaves Escape to the page; an open list takes it, as Select's does
         if (!open) return false
-        queue(key)
+        queue(key, undefined, event)
         open = onRow = false
         event.stopPropagation()
       } else if ((key === 'Enter' || key === ' ') && open && onRow) {
@@ -197,7 +197,8 @@
       (event) => {
         if (event.key !== ' ' || !spaceDown) return
         spaceDown = false
-        if (event.target === button) take(event, true)
+        // on the field (also inside a shadow root) and still a plain Space: a press
+        if (event.composedPath().includes(button) && plain(event)) take(event, true)
         if (pointer === undefined) held = false
       },
       capture,
@@ -225,7 +226,8 @@
     button.addEventListener('focus', () => void loadSelect().catch(() => {}), on)
     // the focus going to another control, or out of the frame (an editor's own document)
     const drop = (): void => {
-      asked = []
+      // what the user picked stays picked; the list they left closes
+      asked = asked.slice(0, asked.map((a) => a.key).lastIndexOf('pick') + 1)
       open = onRow = expanded = false
       if (held) dropped = true
       spaceDown = false
@@ -266,6 +268,9 @@
     doc.defaultView?.addEventListener('blur', () => stop.abort(), on)
     void tick().then(async () => {
       if (stop.signal.aborted) return
+      // a pick made before the user moved on is given with the focus where they put it
+      const before = doc.activeElement as HTMLElement | null
+      const elsewhere = !!before && before !== doc.body && !host?.contains(before)
       if (focus || then.length) inner?.focus()
       for (const { key, at, mods } of then) {
         const button = trigger()
@@ -293,6 +298,7 @@
         await tick()
       }
       stop.abort()
+      if (elsewhere && !host?.querySelector('[role="listbox"]')) before!.focus()
     })
     return () => stop.abort()
   })

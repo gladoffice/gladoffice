@@ -377,6 +377,20 @@ describe('LazySelect before Select is in', () => {
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('keeps an early pick, and the focus where the user put it, when they move to another field', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    for (const key of ['ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown'])
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    const other = document.body.appendChild(document.createElement('input'))
+    other.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    other.focus()
+    await c.swapped()
+    await vi.waitFor(() => expect(c.trigger().getAttribute('value')).toBe('plum'))
+    await vi.waitFor(() => expect(document.activeElement).toBe(other))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('keeps an early pick when a press elsewhere closes the list opened after it', async () => {
     const c = await cold({ value: 'pear' })
     c.trigger().focus()
