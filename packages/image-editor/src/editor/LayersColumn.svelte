@@ -15,7 +15,6 @@
     Merge,
     Plus,
     RectangleCircle,
-    Sparkles,
     Trash2,
   } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
@@ -193,7 +192,7 @@
       onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)}
       disabled={ed.activeLayer.group || ed.activeLayer.adjustment}
       data-pe-layer-style
-      data-command="image.layers.style"><Icon icon={Sparkles} size={14} /></button
+      data-command="image.layers.style"><span class="pe-fx" aria-hidden="true">fx</span></button
     >
     <button
       type="button"
@@ -287,6 +286,23 @@
   }
   .pe-layer-actions button[aria-pressed='true'] {
     background: var(--bg-selected);
+  }
+  /* the "fx" mark of layer styles: a styled row's badge (layers/LayersPanel.svelte) and the
+     Layer style button, never a sparkle (which reads as AI; image-editor.md, Layer styles) */
+  .pe-layers :global(.pe-fx) {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+  /* on the button it fills the 14 px icon slot in its neighbours' colour (grey would read as
+     disabled), as their icons do */
+  .pe-layer-actions .pe-fx {
+    color: currentColor;
+    display: block;
+    width: 14px;
+    height: 14px;
+    line-height: 14px;
+    text-align: center;
   }
   /* the header row: the blend select takes what the opacity leaves */
   .pe-layers-head {

@@ -1698,8 +1698,10 @@ when a layer first gets a style or a file with styles opens.
   half). The shape is the layer's alpha times its mask; the styled layer is then composited
   with the layer's blend mode and opacity (the mask is already in it). A hidden layer draws
   no effects. Groups and adjustment layers have no style.
-- **Layers panel:** a **Layer style…** button (fx) in the actions row, for a pixel layer;
-  a styled layer's row shows a small "fx" button that opens the same dialog. The button opens the **Layer style** dialog
+- **Layers panel:** a **Layer style…** button in the actions row, for a pixel layer;
+  a styled layer's row shows a small "fx" button that opens the same dialog. The actions-row
+  button shows the same italic "fx" mark as the row's badge, in the 14 px icon slot, never a
+  sparkle (which reads as AI). The button opens the **Layer style** dialog
   beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
@@ -1733,6 +1735,7 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
 - `the style follows a later edit of the layer and composites with the layer's opacity and mask`
 - `the layer style dialog previews, applies as one step and cancels`
 - `the Layer style button opens the dialog and closes the Layers sheet over it`
+- `the Layer style button shows the row badge's fx mark, not a sparkle`
 - `duplicate keeps the style and merge down bakes it`
 - `PSD keeps drop shadow, stroke, outer glow and colour overlay`
 - `layerStyle sets and removes effects through the agent, and image_read lists them`
