@@ -55,10 +55,28 @@ export const motionChoice = (): MotionChoice => chosenMotion ?? storedMotion() ?
  * system's `prefers-reduced-motion`.
  */
 export function motionLevel(): MotionLevel {
+  if (chosenMotion === undefined) {
+    const shell = shellMotionLevel()
+    if (shell) return shell
+  }
   const set = motionChoice()
   if (set !== 'system') return set
   if (typeof matchMedia !== 'function') return 'full'
   return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'
+}
+
+/**
+ * In an editor's frame, the shell's marked level (same origin), which holds a Motion choice
+ * made in the shell that storage refused; none in the shell itself or a foreign frame.
+ */
+function shellMotionLevel(): MotionLevel | undefined {
+  try {
+    if (!globalThis.top || globalThis.top === globalThis.self) return undefined
+    const level = globalThis.top.document.documentElement.dataset.motion
+    return level === 'full' || level === 'reduced' || level === 'off' ? level : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** fired on the window whenever the page marks its motion level again (markMotionLevel) */

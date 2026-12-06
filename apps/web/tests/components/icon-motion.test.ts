@@ -152,6 +152,17 @@ it('a motion choice lasts for the visit when storage refuses it', () => {
   keep.mockRestore()
 })
 
+it("an editor frame plays at the shell's motion level, which holds a choice made there", () => {
+  // the shell above this frame chose No motion, which storage may have refused
+  const shell = document.implementation.createHTMLDocument('shell')
+  shell.documentElement.dataset.motion = 'off'
+  vi.stubGlobal('top', { document: shell })
+  expect(motionLevel()).toBe('off')
+  // a choice made in the frame itself comes first
+  markMotionLevel('reduced')
+  expect(motionLevel()).toBe('reduced')
+})
+
 it("another tab's or an imported motion choice applies at once", async () => {
   const root = document.documentElement
   followMotionLevel()

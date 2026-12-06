@@ -26,7 +26,8 @@ const { default: SettingsDialog } = await import('../../src/components/SettingsD
 const { ui } = await import('../../src/lib/ui.svelte')
 const { setSetting } = await import('../../src/settings/store')
 const { notices } = await import('../../src/lib/notices.svelte')
-const { markMotionLevel } = await import('@gladoffice/platform/local-pref')
+const { followMotionLevel, markMotionLevel } = await import('@gladoffice/platform/local-pref')
+const { applyOnScreen } = await import('../../src/settings/transfer-app')
 const { readHomeLayout, writeHomeLayout } = await import('../../src/home-layout')
 
 let component: ReturnType<typeof mount> | undefined
@@ -150,16 +151,39 @@ it('motion is a select with the same choices', async () => {
 
 // docs/spec/shell.md, Icon hover motion
 it('the Motion choice shown follows an import or another tab while the dialog is open', async () => {
-  localStorage.setItem('gladoffice.ui.motion', 'full')
+  followMotionLevel()
   await open()
   const motion = document.getElementById('settings-motion') as HTMLSelectElement
-  expect(motion.value).toBe('full')
-  // the stored setting changes under the page, which marks its level again
+  // chosen here first
+  motion.value = 'full'
+  fireEvent.change(motion)
+  expect(document.documentElement.dataset.motion).toBe('full')
+  // then another tab of this origin stores No motion
   localStorage.setItem('gladoffice.ui.motion', 'off')
-  markMotionLevel(null)
+  window.dispatchEvent(new StorageEvent('storage', { key: 'gladoffice.ui.motion' }))
   flushSync()
   expect(motion.value).toBe('off')
   expect(document.documentElement.dataset.motion).toBe('off')
+  // and an imported backup brings Reduced motion
+  localStorage.setItem('gladoffice.ui.motion', 'reduced')
+  await applyOnScreen(['settings'])
+  flushSync()
+  expect(motion.value).toBe('reduced')
+})
+
+it('Motion can be chosen when the browser refuses its storage altogether', async () => {
+  const refuse = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('The operation is insecure.', 'SecurityError')
+  })
+  try {
+    await open()
+    const motion = document.getElementById('settings-motion') as HTMLSelectElement
+    motion.value = 'off'
+    fireEvent.change(motion)
+    expect(document.documentElement.dataset.motion).toBe('off')
+  } finally {
+    refuse.mockRestore()
+  }
 })
 
 it('Restore default Home layout resets the layout and Undo brings it back', async () => {
