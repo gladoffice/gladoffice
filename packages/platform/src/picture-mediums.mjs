@@ -59,7 +59,6 @@ export const PICTURE_TYPES = Object.freeze(Object.keys(TYPES))
 /** the sub-types: two vision labels of one of them agree on the filter */
 const SUB_TYPES = Object.freeze(['3d', 'painted', 'drawn', 'print', 'vector', 'collage'])
 
-/** a type's rule */
 const ruleOf = (type) =>
   /** @type {Record<string, { mediums?: string[], forms?: string[], bare?: string }>} */ (TYPES)[
     type
