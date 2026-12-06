@@ -865,7 +865,13 @@ without it every element shows its final state.
   template-semantics.md), never the wrapper itself. An element placed on the page outside
   the section its parallax band or scrub window was measured against carries that section's
   id (`step.sec`, never a match by designed top, which a decoration can share), and its
-  step reads that section's live box. Acceptance: `a parallax picture in a section inside the
+  step reads that section's live box. Ids are matched by value (an id with a quote finds its
+  section and stops no other effect); the section that times a step also decides whether it
+  is `position: fixed`; a window on a pinned section starts below the section's top margin
+  in its `.al-pin` wrapper, as a pin's slice does. Acceptance: `a section id with a quote
+finds its section and stops no other effect`, `a fixed decoration times its section scrub
+by its section, not by page scroll`, `a page-placed fade on a pinned section starts below
+the section’s top margin`, `a parallax picture in a section inside the
 main landmark follows its section`, `a section scrub inside the main landmark follows its
 section’s live top`, `a parallax on an element placed on the page itself follows the section
 it was measured against` (`animation/flow-scroll.test.ts`), `a scroll step placed on the

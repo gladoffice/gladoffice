@@ -20,8 +20,13 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const fine = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
   const View = (globalThis as unknown as { ViewTimeline?: new (o: object) => AnimationTimeline })
     .ViewTimeline
-  const node = (id: string) =>
-    inner.querySelector('[data-el-id="' + id + '"]') as HTMLElement | null
+  // ids are matched by value: an id with a quote never builds a selector that throws
+  const ids = new Map<string, HTMLElement>()
+  for (const e of inner.querySelectorAll<HTMLElement>('[data-el-id]')) {
+    const id = e.getAttribute('data-el-id')!
+    if (!ids.has(id)) ids.set(id, e)
+  }
+  const node = (id: string) => ids.get(id) || null
   /** the page, or a boxless wrapper on it (the semantic export's `main.gl-main`) */
   const top = (p: HTMLElement | null) =>
     p === page || (!!p && p.parentElement === page && getComputedStyle(p).display === 'contents')
@@ -49,7 +54,6 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     if (s.stick) return null
     const n = node(s.id)
     const anims = s.kf || s.parts ? player.animations(s) : []
-    const own = band(n)
     const b = sectionOf(s, n)
     let text: Text | null = null
     if (s.count && n) {
@@ -64,7 +68,8 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       anims,
       text,
       was: text?.data ?? '',
-      fixed: !!own && getComputedStyle(own).position === 'fixed',
+      // the element that times the step: its section, when it names one
+      fixed: !!b && getComputedStyle(b).position === 'fixed',
       y: b ? +(b.getAttribute('data-al-y') || 0) : 0,
     }
   })
@@ -131,8 +136,13 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
         const z = w ? w[2] : 1
         p = z > a ? clamp((q - a) / (z - a)) : q >= a ? 1 : 0
       } else if (w) {
-        // a window over the page, as designed, moved with its section
-        const v = it.fixed ? pageScroll : -it.b.getBoundingClientRect().top + it.y
+        // a window over the page, as designed, moved with its section; a pin wrapper's
+        // section starts below its top margin, as in a pin's slice above
+        const first = it.b.classList.contains('al-pin')
+          ? (it.b.firstElementChild as HTMLElement | null)
+          : null
+        const mt = first ? parseFloat(getComputedStyle(first).marginTop) || 0 : 0
+        const v = it.fixed ? pageScroll : -it.b.getBoundingClientRect().top - mt + it.y
         const a = w[0] + w[1] * vh
         const z = w[2] + w[3] * vh
         p = z > a ? clamp((v - a) / (z - a)) : v >= a ? 1 : 0

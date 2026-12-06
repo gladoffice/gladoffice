@@ -133,6 +133,62 @@ describe('scroll motion on a CSS-laid-out page', () => {
     expect(anims.cut.currentTime).toBe(0)
   })
 
+  /** a page-placed fade `cut` measured against section `s`, its window [400, 0, 400, 1] */
+  function pagePlaced(html: string, boxes: Record<string, object>, sec = 's') {
+    document.body.innerHTML = `<div id="inner"><div class="al-page">${html}</div></div>`
+    const inner = document.getElementById('inner')!
+    for (const n of inner.querySelectorAll<HTMLElement>('[data-el-id],.al-pin'))
+      n.getBoundingClientRect = () =>
+        (boxes[n.getAttribute('data-el-id') ?? 'pin'] ?? { top: 0, height: 0 }) as DOMRect
+    const anims: Record<string, { currentTime: number | null }> = {}
+    const player = {
+      animations: (s: { id: string }) => [(anims[s.id] = { currentTime: 0 })],
+    } as unknown as Player
+    const fade = { effect: 'scroll-fade', duration: 1000, kf: [{}], w: [400, 0, 400, 1] }
+    artboardFlowScroll(inner, player, {
+      scrub: [
+        { ...fade, id: 'other' },
+        { ...fade, id: 'cut', sec },
+      ],
+    } as unknown as Timeline)
+    return anims
+  }
+
+  it('a section id with a quote finds its section and stops no other effect', () => {
+    const anims = pagePlaced(
+      '<div data-el-id="other" data-al-y="0"></div><div data-el-id="hero&quot;wide" data-al-y="400"></div>' +
+        '<div data-el-id="cut" data-al-y="900"></div>',
+      // the section 100 px above the viewport's top: 100 px into its window
+      { 'hero"wide': { top: -100, height: 600 }, other: { top: 300, height: 100 } },
+      'hero"wide',
+    )
+    expect(anims.cut!.currentTime).toBeCloseTo((100 / innerHeight) * 1000, 6)
+    expect(anims.other!.currentTime).toBe(0)
+  })
+
+  it('a fixed decoration times its section scrub by its section, not by page scroll', () => {
+    // wrapping text above moved the section from 400 to 700; the page is scrolled 500 px,
+    // past the designed start of the window but not yet past the section's live top
+    const anims = pagePlaced(
+      '<div data-el-id="s" data-al-y="400"></div><div data-el-id="cut" data-al-y="0" style="position:fixed"></div>',
+      { s: { top: 200, height: 600 } },
+    )
+    document.querySelector<HTMLElement>('.al-page')!.getBoundingClientRect = () =>
+      ({ top: -500, height: 3000 }) as DOMRect
+    window.dispatchEvent(new Event('resize'))
+    expect(anims.cut!.currentTime).toBe(0)
+  })
+
+  it('a page-placed fade on a pinned section starts below the section’s top margin', () => {
+    // the pin wrapper 100 px above the viewport's top; its section 200 px lower, at +100
+    const anims = pagePlaced(
+      '<div class="al-pin" data-pin="0" data-al-y="400"><div data-el-id="s" data-al-y="400" style="margin-top:200px"></div></div>' +
+        '<div data-el-id="cut" data-al-y="1200"></div>',
+      { pin: { top: -100, height: 2000 }, s: { top: 0, height: 600 } },
+    )
+    expect(anims.cut!.currentTime).toBe(0)
+  })
+
   it('page counts reach their final value at the end of the live CSS page', () => {
     const { page } = setup(
       [
