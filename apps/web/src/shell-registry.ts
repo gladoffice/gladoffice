@@ -885,8 +885,11 @@ export const kindBuild = {
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
       {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields shown as an image opens (a new image's start card, an animation's frame strip)",
+        // the editor imports the start card and the frame strip on open: the walk reaches
+        // Select through them (config/editor-preload.ts follows only dynamic imports a rule matches)
+        module:
+          /\/packages\/image-editor\/src\/(?:StartCard\.svelte|animation\/strip\.svelte\.ts)$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields shown as an image opens (a new image's start card, an animation's frame strip), reached through them",
       },
     ],
   },

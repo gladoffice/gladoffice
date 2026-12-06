@@ -115,6 +115,9 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
 it.each([
   ['ebook', '/repo/packages/ebook/src/open.svelte.ts'],
   ['video', '/repo/packages/viewer-video/src/viewer.svelte.ts'],
+  // the image editor imports its start card (a new image) and frame strip (an animation) on open
+  ['image', '/repo/packages/image-editor/src/StartCard.svelte'],
+  ['image', '/repo/packages/image-editor/src/animation/strip.svelte.ts'],
 ])(
   "the %s viewer's idle list and offline copy hold the Select of its LazySelect",
   async (kind, implementation) => {
