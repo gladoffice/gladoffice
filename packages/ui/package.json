@@ -37,6 +37,7 @@
     "./dialog-frame.css": "./src/dialog-frame.css",
     "./gallery-dialog.css": "./src/gallery-dialog.css",
     "./image-viewer.css": "./src/image-viewer.css",
+    "./icon-motion.css": "./src/icon-motion.css",
     "./in-view": "./src/in-view.ts",
     "./linked-picture": "./src/linked-picture.ts",
     "./menu-position": "./src/menu-position.ts",

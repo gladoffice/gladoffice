@@ -929,6 +929,50 @@ the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
 in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
     (`apps/web/tests/theme-reveal.test.ts`).
+- **Icon hover motion** (owner decision, 2026-12-05). Some icons inside links and buttons
+  move when hovered or focused from the keyboard (`:focus-visible`), the same everywhere
+  they appear: the top bar's tools on Home, the static site pages, the style site, the Help
+  site and the developer docs (they share the top bar), the top bar's New "+" and its other
+  "x" (the Agent bridge's Disconnect, the desktop window's Close), and on Home every arrow
+  (move a card left or right, a section up or down, the strips' scroll arrows and See all),
+  every "x" (hide a card or section, remove a recent file, dismiss the install hint), every
+  magnifier (the template, music and recent-file searches) and the Music cards' play
+  triangle.
+  - Per icon: GitHub, the filled mark split into body, ears and tail, moves its ears and
+    tail continuously; the language icon (a Chinese character and an A) draws its strokes by
+    hand, both glyphs at the same time, once; the sun's rays extend outward and back; the
+    moon's crescent rocks and a small star twinkles once; Download's arrow moves down and
+    back; AI flashes two small sparkles at its top right and bottom left, once; the gear
+    turns slowly and continuously; the circled i rocks clockwise then anticlockwise once; "+"
+    draws its horizontal then its vertical stroke; "x" draws its left-falling stroke (top
+    right to bottom left) then its right-falling one; every arrow pokes out in its direction
+    and back; the magnifier and the play triangle grow while hovered and shrink back on
+    leave.
+  - Continuous motions play only while hovered or focused; a one-shot motion plays again on
+    each new hover. Nothing moves the layout; colours stay theme tokens.
+  - Not animated: the editor, viewer, card and file-tab kind icons, "…" menus, the favourite
+    star, the phone menu and its items, the file tabs' "x", and every icon elsewhere.
+  - Only at full motion: the page carries its motion level as `<html data-motion>`
+    (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
+    1.5), set by the app at start and on every change of the setting or the system, and by
+    the sites' theme script. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
+    `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
+    `data-motion="full"`; the app, the static pages, the style site, the Help site and the
+    developer docs load it.
+  - Acceptance (`apps/web/tests/components/icon-motion.test.ts`): `every listed top bar icon
+carries its motion and the excluded ones none` (the phone menu's included), `the top bar's
+"+" and the window's Close carry their motion, the other window buttons none`, `the drawn
+strokes are the icons as at rest, in writing order`, `the motion level follows the setting
+and the system`, `the motions play only at full motion and use no colour of their own`;
+    `Home's arrows, x, magnifiers and play triangle carry their motion`
+    (`apps/web/tests/components/home.test.ts`), `the Home music play triangle, search and
+arrows carry their hover motion` (`home-music.test.ts`), with the template strip's arrows
+    (`packages/artboard/src/gallery/TemplateStrip.test.ts`) and search
+    (`template-shelf.test.ts`); `the static pages carry the icon motion stylesheet and mark
+the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
+    `e2e/web/icon-motion.spec.ts`) `hovering a top bar icon animates it at full motion` and
+    `hovering a top bar icon animates nothing at reduced or no motion`, in the app and on a
+    static page; the style and Help sites' builds carry the stylesheet.
 
 ## Site footer
 

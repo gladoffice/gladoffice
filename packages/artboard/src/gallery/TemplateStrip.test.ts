@@ -58,6 +58,8 @@ describe('TemplateStrip', () => {
     const button = screen.getByRole('link', { name: 'See all 9,131 templates (1,106 styles)' })
     expect(button.textContent).not.toContain('→')
     expect(button.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    // it pokes out on hover (the shell's icon-motion.css; shell.md, Icon hover motion)
+    expect(button.querySelector('svg')?.getAttribute('data-icon-motion')).toBe('arrow-right')
     await fireEvent.click(button)
     expect(onSeeAll).toHaveBeenCalledOnce()
   })
@@ -200,7 +202,8 @@ describe('TemplateStrip', () => {
     // more cards arrive in a row of the same size
     await rerender({ ...props, items })
     flushSync()
-    expect(screen.queryByRole('button', { name: 'Scroll forward' })).not.toBeNull()
+    const forward = screen.getByRole('button', { name: 'Scroll forward' })
+    expect(forward.querySelector('svg')?.getAttribute('data-icon-motion')).toBe('arrow-right')
     vi.restoreAllMocks()
   })
 })

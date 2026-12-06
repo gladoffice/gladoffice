@@ -42,7 +42,7 @@
   import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
   import { readHashRoute, templateRoute } from '../file-kind'
   import { stylePickerService } from '../style-service'
-  import { fileTile, icon } from '../icons'
+  import { fileTile, movingIcon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
@@ -397,7 +397,7 @@
         type="submit"
         class="icon-button"
         aria-label={t('searchTemplates')}
-        title={t('searchTemplates')}>{@html trustedHtml(icon('search'))}</button
+        title={t('searchTemplates')}>{@html trustedHtml(movingIcon('search'))}</button
       >
     </div>
   </form>

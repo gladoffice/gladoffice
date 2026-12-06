@@ -36,7 +36,7 @@
     SCENE_LIST_ROUTE,
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { fileTile, icon } from '../icons'
+  import { fileTile, icon, movingIcon } from '../icons'
   import { newCardRoute, newRoute } from '../new-links'
   import { libraryRoute as overlayRoute } from '../libraries'
   import { openLibrary } from '../lib/libraries.svelte'
@@ -616,7 +616,7 @@
                 aria-label={t('hideHomeItem', { name: t(`label_${id}`) })}
                 title={t('hideHomeItem', { name: t(`label_${id}`) })}
                 onclick={(event) => hideItem(id, event.detail === 0)}
-                >{@html trustedHtml(icon('close'))}</button
+                >{@html trustedHtml(movingIcon('close'))}</button
               >
               {#if index > 0}
                 <button
@@ -624,7 +624,7 @@
                   aria-label={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
                   title={t('moveHomeCardLeft', { name: t(`label_${id}`) })}
                   onclick={() => moveCard(id, -1)}
-                  >{@html trustedHtml(icon('arrowLeft', 'directional-icon'))}</button
+                  >{@html trustedHtml(movingIcon('arrowLeft', 'directional-icon'))}</button
                 >
               {/if}
               {#if index < cards.length - 1}
@@ -633,7 +633,7 @@
                   aria-label={t('moveHomeCardRight', { name: t(`label_${id}`) })}
                   title={t('moveHomeCardRight', { name: t(`label_${id}`) })}
                   onclick={() => moveCard(id, 1)}
-                  >{@html trustedHtml(icon('arrowRight', 'directional-icon'))}</button
+                  >{@html trustedHtml(movingIcon('arrowRight', 'directional-icon'))}</button
                 >
               {/if}
             </div>
@@ -705,7 +705,7 @@
                 placeholder={t('findRecent')}
                 aria-label={t('findRecent')}
                 bind:value={query}
-              />{@html trustedHtml(icon('search'))}</label
+              />{@html trustedHtml(movingIcon('search'))}</label
             >
             <select
               class="recent-sort"
@@ -792,7 +792,7 @@
                         aria-label={t('removeRecent', { name: file.name })}
                         title={t('removeRecent', { name: file.name })}
                         onclick={() => void forgetRecent(file)}
-                        >{@html trustedHtml(icon('close'))}</button
+                        >{@html trustedHtml(movingIcon('close'))}</button
                       >
                     {/if}
                   </span>
@@ -823,7 +823,7 @@
         aria-label={t('installHintDismiss')}
         title={t('installHintDismiss')}
         onclick={(event) => hideItem('install', event.detail === 0)}
-        >{@html trustedHtml(icon('close'))}</button
+        >{@html trustedHtml(movingIcon('close'))}</button
       >
     </div>
   {/if}

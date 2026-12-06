@@ -1338,6 +1338,44 @@ it('Home recent search filters as typed with a plain inset magnifier', () => {
   expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
 })
 
+// docs/spec/shell.md, Icon hover motion
+it("Home's arrows, x, magnifiers and play triangle carry their motion", () => {
+  recent.loaded = true
+  recent.files = [
+    {
+      id: 'budget.txt',
+      name: 'budget.txt',
+      mimeType: 'text/plain',
+      bytes: new TextEncoder().encode('budget'),
+      lastModified: 0,
+    },
+  ]
+  const target = showHome()
+  const motion = (selector: string) =>
+    [...target.querySelectorAll(selector)].map((control) =>
+      control.querySelector('svg')?.getAttribute('data-icon-motion'),
+    )
+  const cards = target.querySelectorAll('.create-card').length
+  expect(motion('.card-hide')).toEqual(Array(cards).fill('close'))
+  expect(motion('.card-move-left')).toEqual(Array(cards - 1).fill('arrow-left'))
+  expect(motion('.card-move-right')).toEqual(Array(cards - 1).fill('arrow-right'))
+  expect(motion('.recent-section .home-section-tools button')).toEqual([
+    'arrow-up',
+    'arrow-down',
+    'close',
+  ])
+  expect(motion('.recent-remove')).toEqual(['close'])
+  expect(motion('#install-hint-dismiss')).toEqual(['close'])
+  expect(motion('label.search-field')).toEqual(['search'])
+  // not the kind icons, the favourite star, the open button or the install hint's own icon
+  for (const selector of ['.create-card .file-tile', '.recent-file', '.recent-star', '.home-open'])
+    expect(
+      target.querySelector(`${selector} [data-icon-motion], ${selector}[data-icon-motion]`),
+      selector,
+    ).toBeNull()
+  expect(target.querySelector('#install-hint > svg')?.hasAttribute('data-icon-motion')).toBe(false)
+})
+
 it('Home cards reorder adjacent visible cards and restore hidden cards to their saved places', async () => {
   let target = showHome()
   const order = () =>

@@ -18,6 +18,7 @@ import '@gladoffice/ui/form-controls.css'
 import '@gladoffice/ui/menu-select.css'
 import '@gladoffice/ui/dialog-frame.css'
 import './topbar.css'
+import '@gladoffice/ui/icon-motion.css'
 import './site-footer.css'
 import './dialog.css'
 import './styles.css'
@@ -70,6 +71,7 @@ import {
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { followMotionLevel } from '@gladoffice/platform/local-pref'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early
@@ -126,6 +128,8 @@ const [language] = await Promise.all([
   platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
 ])
 applyDocumentLanguage(language)
+// the icons' hover motion plays only at full motion (shell.md, Icon hover motion)
+followMotionLevel()
 // the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
