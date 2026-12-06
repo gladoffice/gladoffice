@@ -142,24 +142,11 @@
     "packages/artboard/src/components/panels/DesignPanel.svelte": {
       "color": 1
     },
-    "packages/artboard/src/components/panels/IconsSection.svelte": {
-      "select": 2
-    },
-    "packages/artboard/src/components/panels/SoundPicker.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/panels/living/LivingPanel.svelte": {
-      "select": 2
-    },
     "packages/artboard/src/components/panels/motion/MotionParams.svelte": {
-      "select": 1,
       "color": 1
     },
     "packages/artboard/src/components/responsive/LayoutPanel.svelte": {
       "select": 2
-    },
-    "packages/artboard/src/components/toolbar/ChartDataDialog.svelte": {
-      "select": 1
     },
     "packages/artboard/src/components/toolbar/GeneratedControls.svelte": {
       "select": 1

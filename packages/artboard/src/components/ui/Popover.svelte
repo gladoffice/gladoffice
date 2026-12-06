@@ -76,7 +76,9 @@
       () => close(),
     )
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // Escape in a Select's open list closes the list first (the next one the popover)
+      const list = '[role="listbox"], [role="combobox"][aria-expanded="true"]'
+      if (e.key === 'Escape' && !(e.target as Element | null)?.closest?.(list)) {
         e.stopPropagation()
         // the focus goes back to the trigger, not to the page, when it was inside the panel
         // (docs/spec/accessibility.md, Keyboard › Escape)

@@ -154,9 +154,9 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     )
   })
 
-  // UI sweep 2026-11-18 (Design): Insert table's counts, the Animate panel's sound and
-  // advance time kept the browser's look
-  it("number fields and the transition sound take the suite's form look", () => {
+  // UI sweep 2026-11-18 (Design): Insert table's counts and the Animate panel's advance time
+  // kept the browser's look (the sound is the shared Select since 2026-12-06)
+  it("number fields take the suite's form look", () => {
     const css = read('./editor.css')
     const at = css.indexOf('.gladoffice-artboard .artboard-number {')
     const rule = css.slice(at, css.indexOf('}', at))
@@ -171,7 +171,6 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
         '.advance-input',
         'advance-input artboard-number',
       ],
-      ['./components/panels/SoundPicker.svelte', '.sound', 'sound artboard-select'],
     ] as const) {
       const source = read(file)
       expect(source, file).toContain(`class="${classes}"`)

@@ -30,9 +30,11 @@ test('the sound menu previews a sound and the show has a mute toggle', async ({ 
   // the page transition's Sound row: None, then all 101 sounds, the 79 SFX1 ones included
   // ("every consumer of the list (the library, the Animate panel's menu, …) has them",
   // docs/spec/sound-effects.md, SFX1); picking plays nothing
-  const menu = frame.locator('[data-sound-picker] select').first()
-  await expect(menu.locator('option')).toHaveCount(1 + 101)
-  await menu.selectOption('coin')
+  const menu = frame.locator('[data-sound-picker] [data-sound]').first()
+  await menu.click()
+  const rows = frame.locator('[data-sound-picker] [role="option"]')
+  await expect(rows).toHaveCount(1 + 101)
+  await frame.locator('[data-sound-picker] [role="option"][data-value="coin"]').click()
   const preview = frame.locator('[data-sound-picker] [data-sound-preview]').first()
   await expect(preview).toBeEnabled()
   await expect(preview).toHaveCSS('cursor', 'pointer')
