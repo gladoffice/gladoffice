@@ -20410,17 +20410,57 @@
         "aliases": [
           "add_table_column"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "column": {
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "columnName": {
+            "required": true,
+            "type": "string"
+          },
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "addTableRow": {
         "aliases": [
           "add_table_row"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "count": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "applyCellStyle": {
         "aliases": [
@@ -20670,33 +20710,82 @@
         "aliases": [
           "delete_table"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteTableColumn": {
         "aliases": [
           "delete_table_column"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "column": {
+            "maximum": 16384,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteTableRow": {
         "aliases": [
           "delete_table_row"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "count": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteVisual": {
         "aliases": [
           "delete_visual"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
       },
       "duplicateSheet": {
         "aliases": [
@@ -20870,9 +20959,22 @@
         "aliases": [
           "edit_shape"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "anchorCell": {
+            "type": "string"
+          },
+          "fillColor": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
       },
       "fillRange": {
         "aliases": [

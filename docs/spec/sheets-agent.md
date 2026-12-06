@@ -246,9 +246,9 @@ editor's Data tools (`data-tools-actions.ts`) use too.
   hide/show detail hides or shows the span and marks the next row or column collapsed or not.
   A group at level 7 or an ungroup with nothing grouped is rejected.
 - Still refused headless: **insertCells** / **deleteCells** (shifting part of a row or
-  column needs the reference updates Univer makes) and the table row/column ops (they target a
-  table created in the same editor session; a file's tables are not addressable yet). Left for
-  a later round.
+  column needs the reference updates Univer makes). Left for a later round. The table, shape
+  and visual edits run headless on the file's own objects (below, A file's own tables, shapes
+  and visuals).
 
 Acceptance (test names):
 
@@ -329,6 +329,51 @@ Acceptance (test names):
 a chart without series`.
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`.
+
+### A file's own tables, shapes and visuals
+
+Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
+and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
+name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
+chart by its id or part (`features.charts`).
+
+- **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
+  `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the
+  last data row, above a totals row), `deleteTableRow` deletes data rows and keeps at least
+  one, `addTableColumn` inserts before table column `column` (omitted, after the last) and
+  writes `columnName` into the header (`Name2`, `Name3`… for more than one), and
+  `deleteTableColumn` deletes columns and keeps at least one. Later ops in the batch address
+  the shifted grid. The save reshapes the table as Excel does for rows and columns inside
+  it; rows or columns added after its end grow the table by a table edit of the save
+  (`appendRows`, `appendColumns`). A column name already in the table is refused. A batch
+  may not shift rows or columns on the sheet after an append to one of its tables (two
+  batches).
+- **deleteTable** turns a table back into a plain range: its cells, values and formats
+  stay; the table part, its relationship, its `tablePart` and its content type go. A table
+  that a formula or defined name names (`Sales[Amount]`), or that a pivot table reads, is
+  refused, as is one with parts of its own (a query table).
+- **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
+  paragraph's and run's properties), sets its fill to a solid colour, or moves it to
+  `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,
+  chart or group. **deleteVisual** removes a chart, picture or shape from its drawing, with
+  the parts only it used (the editor's own removal).
+- Tables, shapes and visuals added in the same batch are not addressable by these ops: run
+  them in a second batch (the gateway pins a new table's range).
+- **One core.** `@gladoffice/sheets-core/table-edits` places a table row or column edit
+  (the sheet index to insert before or delete, the table's new area, whether it is an
+  append); the editor's assistant (`workbook-ops.ts`) and the CLI call it. The gateway's
+  `xlsx-table-edit.ts` (table edits) and `xlsx-drawing-edit.ts` (visual edits with `text`
+  and `fillColor`) write the file for both.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/table-edits.test.ts › places row and column edits inside and
+after a table`, `refuses edits that would leave a table without data or columns`.
+- `packages/xlsx-gateway/tests/xlsx-table-edit.test.ts › appends rows and named columns to a
+table`, `removes a table and keeps its cells`.
+- `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
+columns`, `sheet apply deletes a file's own table`, `sheet apply edits and deletes a file's
+own shape and visuals`.
 
 ### Icon sets and thresholds
 

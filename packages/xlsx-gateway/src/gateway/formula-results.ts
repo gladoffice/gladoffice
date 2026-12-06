@@ -50,6 +50,7 @@ export const SAVE_OPERATIONS = {
   'reorder-sheets': 'value',
   'defined-names': 'value',
   'add-table': 'value',
+  'edit-table': 'value',
   'add-pivot': 'value',
   'refresh-pivot': 'value',
   filter: 'value',

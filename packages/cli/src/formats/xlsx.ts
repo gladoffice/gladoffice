@@ -4,8 +4,9 @@ import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
+import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 export { readSheet } from './xlsx-read'
-export { chartsById, type FileChart, sheetToCsv } from './xlsx-csv'
+export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
@@ -59,7 +60,11 @@ export interface OpenedWorkbook {
     kind: string
     /** the chart part (xl/charts/chartN.xml) of a chart that came with the file */
     chartPath?: string
-    anchor: { fromRow: number; fromColumn: number }
+    /** where the visual's anchor sits in the file: the drawing part and its index there */
+    drawingPath?: string
+    drawingIndex?: number
+    anchor: DrawingAnchor
+    text?: string
     chart?: { chartTypes: string[]; title: string; series: unknown[] }
   }[]
   date1904?: boolean

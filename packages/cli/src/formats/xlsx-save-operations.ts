@@ -44,6 +44,8 @@ const PAYLOAD_OPERATIONS: {
   sheetProtections: (g) => some(g.sheetProtections.length, 'sheet-protection'),
   workbookProtectionState: (g) => (g.workbookProtectionState ? ['workbook-protection'] : []),
   tableAdditions: (g) => some(g.tableAdditions.length, 'add-table'),
+  tableEdits: (g) => some(g.tableEdits.length, 'edit-table'),
+  visualEdits: (g) => some(g.visualEdits.length, 'visual'),
   chartEdits: (g) => some(g.chartEdits.length, 'chart'),
   pivotAdditions: (g) => some(g.pivotAdditions.length, 'add-pivot'),
   sparklineAdditions: (g) => some(g.sparklineAdditions.length, 'sparkline'),

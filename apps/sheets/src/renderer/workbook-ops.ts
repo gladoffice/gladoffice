@@ -21,6 +21,13 @@ import type {
 import { columnLabel, parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { renameRefSheet } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
+  newColumnNames,
+  tableColumnsDelete,
+  tableColumnsInsert,
+  tableRowsDelete,
+  tableRowsInsert,
+} from '@gladoffice/sheets-core/table-edits'
+import {
   areasOverlap,
   buildPivotLayout,
   PIVOT_SOURCE_COL_LIMIT,
@@ -234,19 +241,10 @@ export function applyAiTableRowAdd(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const count = op.count ?? 1
-  const dataRows = tableEntry.area.endRow - tableEntry.area.startRow
-  // row is 1-based within data region; default = append at end
-  const insertDataRow = op.row ?? dataRows + 1
-  // Absolute sheet row: header is tableEntry.area.startRow (0-based),
-  // data starts at startRow + 1.  Insert before this row in the sheet.
-  const sheetRow = tableEntry.area.startRow + insertDataRow
+  const edit = tableRowsInsert(tableEntry.area, op.row, op.count ?? 1)
   withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertRowsBefore(sheetRow, count)
-    // Expand the journal entry's area
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: { ...tableEntry.area, endRow: tableEntry.area.endRow + count },
-    })
+    worksheet.insertRowsBefore(edit.index, edit.count)
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
   })
 }
 
@@ -262,13 +260,10 @@ export function applyAiTableRowDelete(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const count = op.count ?? 1
-  const sheetRow = tableEntry.area.startRow + op.row // 1-based data row → absolute
+  const edit = tableRowsDelete(tableEntry.area, op.row, op.count ?? 1)
   withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteRows(sheetRow, count)
-    updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: { ...tableEntry.area, endRow: tableEntry.area.endRow - count },
-    })
+    worksheet.deleteRows(edit.index, edit.count)
+    updateTableAdd(state.editJournal, op.sheetId, op.tableName, { area: edit.area })
   })
 }
 
@@ -284,14 +279,13 @@ export function applyAiTableColumnDelete(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const count = op.count ?? 1
-  const sheetCol = tableEntry.area.startColumn + op.column - 1
+  const edit = tableColumnsDelete(tableEntry.area, op.column, op.count ?? 1)
   const newCols = [...tableEntry.columnNames]
-  newCols.splice(op.column - 1, count)
+  newCols.splice(op.column - 1, edit.count)
   withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.deleteColumns(sheetCol, count)
+    worksheet.deleteColumns(edit.index, edit.count)
     updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn - count },
+      area: edit.area,
       columnNames: newCols,
     })
   })
@@ -328,22 +322,17 @@ export function applyAiTableColumnAdd(
   if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
   if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
-  const count = op.count ?? 1
-  const tableCols = tableEntry.area.endColumn - tableEntry.area.startColumn + 1
-  const insertTableCol = op.column ?? tableCols + 1
-  const sheetCol = tableEntry.area.startColumn + insertTableCol - 1
+  const edit = tableColumnsInsert(tableEntry.area, op.column, op.count ?? 1)
+  const count = edit.count
+  const insertTableCol = edit.index - tableEntry.area.startColumn + 1
   withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
-    worksheet.insertColumnsBefore(sheetCol, count)
-    // Update column names list (insert placeholder(s) before insertTableCol-1)
+    worksheet.insertColumnsBefore(edit.index, count)
     const newCols = [...tableEntry.columnNames]
-    for (let i = 0; i < count; i += 1) {
-      const colName = i === 0 ? op.columnName : `${op.columnName}${i + 1}`
-      newCols.splice(insertTableCol - 1 + i, 0, colName)
-    }
+    newCols.splice(insertTableCol - 1, 0, ...newColumnNames(op.columnName, count))
     // Write the header cell(s) so the worksheet reflects the new name(s)
     for (let i = 0; i < count; i += 1) {
       worksheet
-        .getRange(tableEntry.area.startRow, sheetCol + i)
+        .getRange(tableEntry.area.startRow, edit.index + i)
         .setValue(newCols[insertTableCol - 1 + i] ?? '')
     }
     // The live table draws its header from its own column names, which the inserted
@@ -355,7 +344,7 @@ export function applyAiTableColumnAdd(
       newCols.slice(insertTableCol - 1, insertTableCol - 1 + count),
     )
     updateTableAdd(state.editJournal, op.sheetId, op.tableName, {
-      area: { ...tableEntry.area, endColumn: tableEntry.area.endColumn + count },
+      area: edit.area,
       columnNames: newCols,
     })
   })
