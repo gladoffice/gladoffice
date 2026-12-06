@@ -86,7 +86,6 @@ function multipart(subtype: string, parts: Node[]): Node {
   }
 }
 
-/** the message as eml bytes */
 export function writeEml(message: Message): Uint8Array {
   const bodies: Node[] = []
   if (message.text !== undefined) bodies.push(textPart('text/plain', message.text))
