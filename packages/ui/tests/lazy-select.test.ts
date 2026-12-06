@@ -6,6 +6,7 @@
 // in order: the first ones before Select is in.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { inOpenSelect } from '../src/popover-dismiss'
 import Harness, { type Handle, type Logged } from './fixtures/SelectParity.svelte'
 
 const FRUIT = [
@@ -263,11 +264,33 @@ describe('LazySelect before Select is in', () => {
     ['Enter', 'Enter'],
     ['ArrowDown', 'Escape'],
     ['Escape'],
+    ['z', 'Enter'],
+    ['ArrowDown', 'End', 'Enter'],
+    ['ArrowDown', 'ArrowDown', 'Home', 'Enter'],
   ])
     it(`ends as a loaded Select does after ${keys.join(', ')}`, async () => {
       const { early, loaded } = await both(keys)
       expect(early).toEqual(loaded)
     })
+
+  it('counts as an open Select for a popover listening on the window once its keys open the list', async () => {
+    const c = await cold({ value: 'pear' })
+    const seen: boolean[] = []
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && seen.push(inOpenSelect(event))
+    window.addEventListener('keydown', onKey, true)
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    c.flushSync()
+    for (let i = 0; i < 2; i++) {
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      c.flushSync()
+    }
+    window.removeEventListener('keydown', onKey, true)
+    // the first Escape belongs to the list, the second (list closed) to the popover
+    expect(seen).toEqual([true, false])
+    // no load of this module graph may still be running in the next test
+    await c.swapped()
+  })
 
   it('gives no click for a held press whose focus went elsewhere before Select was in', async () => {
     const c = await cold({ value: 'pear' })

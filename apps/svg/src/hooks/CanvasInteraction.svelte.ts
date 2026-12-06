@@ -30,7 +30,7 @@ import {
 import { byNode, forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
-import { inOpenList, ZOOM_STEP } from './useKeyboardShortcuts.svelte'
+import { ZOOM_STEP } from './useKeyboardShortcuts.svelte'
 import type { Editor, ToolName } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
@@ -420,7 +420,7 @@ export class CanvasInteraction {
   }
 
   #onKeyDown(event: KeyboardEvent): void {
-    const editable = isEditableTarget(event.target) || inOpenList(event.target)
+    const editable = isEditableTarget(event.target)
     if (event.code === 'Space' && !editable) {
       event.preventDefault()
       this.spacePressed = true

@@ -49,6 +49,11 @@
   let open = false
   let onRow = false
   /**
+   * the drawn field shows the list it will open as open, so a popover's Escape on the window
+   * leaves Escape to it (inOpenSelect), as with the Select
+   */
+  let expanded = $state(false)
+  /**
    * a press is down on the drawn field: Select waits for its release, so the browser's own
    * click (hit-tested, one pointer, not after a scroll) reaches the drawn field
    */
@@ -105,8 +110,10 @@
       'pointerup',
       (event) => {
         if (event.pointerId !== pointer) return
+        // the next press may begin at once; this one's hold ends after its click
+        pointer = undefined
         const mine = press
-        setTimeout(() => mine === press && pointer === event.pointerId && release())
+        setTimeout(() => mine === press && pointer === undefined && release())
       },
       capture,
     )
@@ -119,11 +126,14 @@
       'click',
       (event) => {
         event.preventDefault()
-        release()
+        // another pointer's click toggles the list but leaves the held press holding
+        const by = (event as PointerEvent).pointerId
+        if (pointer === undefined || by === undefined || by === pointer) release()
         if (dropped) return void (dropped = false)
         queue('click')
         open = !open
         onRow = false
+        expanded = open
       },
       on,
     )
@@ -132,6 +142,8 @@
       (event) => {
         if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
         const key = event.key
+        // a held Space presses the button once, on its release
+        if (key === ' ' && event.repeat) return void event.preventDefault()
         if (key === 'Escape') {
           // a closed field leaves Escape to the page; an open list takes it, as Select's does
           if (!open) return
@@ -148,7 +160,11 @@
         } else if (key === 'ArrowDown' || key === 'ArrowUp' || key.length === 1) {
           queue(key, key.length === 1 ? Date.now() : undefined)
           open = onRow = true
+        } else if (open && ['Home', 'End', 'PageUp', 'PageDown'].includes(key)) {
+          queue(key)
+          onRow = true
         } else return
+        expanded = open
         event.preventDefault()
       },
       on,
@@ -157,7 +173,7 @@
     // the focus going to another control, or out of the frame (an editor's own document)
     const drop = (): void => {
       asked = []
-      open = onRow = false
+      open = onRow = expanded = false
       if (held) dropped = true
       release()
     }
@@ -176,7 +192,7 @@
     const button = trigger()
     replay = { focus: !!button && button === button.ownerDocument.activeElement, then: asked }
     asked = []
-    open = onRow = false
+    open = onRow = expanded = false
   })
   $effect(() => {
     if (!Swapped || !replay) return
@@ -202,9 +218,13 @@
         if (stop.signal.aborted || disabled || !button) break
         // no instanceof: an editor's frame has its own HTMLElement
         const row = button.ownerDocument.activeElement as HTMLElement | null
-        if (key === 'click') button.click()
-        else if (key === 'pick') {
-          if (row?.getAttribute('role') === 'option') row.click()
+        const onOption = row?.getAttribute('role') === 'option'
+        // Enter or Space with no row reached (letters that matched nothing) press the trigger
+        if (key === 'pick' && onOption) row!.click()
+        else if (key === 'click' || key === 'pick') {
+          button.click()
+          // a press there leaves the focus on the field, also when it closed the list
+          if (button.ownerDocument.activeElement === button.ownerDocument.body) button.focus()
         } else {
           const event = new KeyboardEvent('keydown', { key, bubbles: true })
           // a letter keeps the time it was typed: the list's type-ahead measures pauses from it
@@ -255,7 +275,7 @@
         aria-label={labelledBy ? undefined : named}
         aria-labelledby={labelledBy}
         aria-haspopup="listbox"
-        aria-expanded="false"
+        aria-expanded={expanded}
         {disabled}
         {...rest}
         value={chosen >= 0 ? String(value) : ''}
