@@ -433,6 +433,17 @@ it('Docs Paragraph preserves selection keyboard focus and releases listeners', a
   )
   await tick()
   expect(document.activeElement).toBe(v.button('ribbonLineSpacingOptions'))
+  // the arrow keys wrap at both ends
+  for (const [key, to] of [
+    ['ArrowDown', v.item('1.0')],
+    ['ArrowUp', v.button('ribbonLineSpacingOptions')],
+  ] as const) {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+    expect(document.activeElement).toBe(to)
+  }
   document.activeElement!.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
   )

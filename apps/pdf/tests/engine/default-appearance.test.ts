@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import {
-  ANNOT,
-  createAnnotation,
-  readDefaultAppearance,
-  updateAnnotation,
-} from '@/engine/pdfium/annots';
+import { ANNOT, readDefaultAppearance, updateAnnotation } from '@/engine/pdfium/annots';
 import { createField, FIELD, updateField } from '@/engine/pdfium/forms';
+import { writeAnnotRect } from '@/engine/pdfium/links';
 import { withUtf16 } from '@/engine/pdfium/memory';
 import { makeFixture } from './helpers/fixtures';
 
@@ -31,14 +27,11 @@ function firstDefaultAppearance(doc: PdfDocument, clear = false) {
 describe('a text colour change without a /DA', () => {
   it('gives a free-text annotation 12 pt after reopening', async () => {
     let doc = await PdfDocument.open(await makeFixture('blank'));
-    createAnnotation(doc, 0, {
-      subtype: ANNOT.FREETEXT,
-      rect: { left: 72, bottom: 500, right: 300, top: 540 },
-      fontSize: 14,
-      contents: 'Text box',
-    });
-    // PDFium reads an empty /DA on a free-text annotation as Helvetica 12 pt
-    expect(firstDefaultAppearance(doc, true)).toMatchObject({ size: 12 });
+    // a free-text annotation with no /DA key at all
+    const annot = doc.m.FPDFPage_CreateAnnot(doc.page(0), ANNOT.FREETEXT);
+    writeAnnotRect(doc, annot, { left: 72, bottom: 500, right: 300, top: 540 });
+    doc.m.FPDFPage_CloseAnnot(annot);
+    expect(firstDefaultAppearance(doc)).toBeNull();
     updateAnnotation(doc, 0, 0, { textColor: { r: 0, g: 0, b: 200 } });
     doc = await reopen(doc);
     expect(firstDefaultAppearance(doc)).toMatchObject({ size: 12, r: 0, g: 0, b: 200 });

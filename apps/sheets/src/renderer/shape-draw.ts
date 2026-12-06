@@ -12,18 +12,32 @@ import { BooleanNumber } from '@univerjs/core'
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from '@univerjs/engine-render'
 import { listenForShapeDraw, shapeClipCss, type DrawRectPx } from '@gladoffice/ui/shape-clip'
 import type { UniverRuntime } from './univer-state'
-import {
-  anchorFromMarkers,
-  gridSizes,
-  walkMarker,
-  XLSX_MAX_COLUMN,
-  XLSX_MAX_ROW,
-  type AnchorMarker,
-} from './visual-state'
+import { EMU_PER_PIXEL, walkMarker, type AnchorMarker } from './visual-state'
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 
 /** Excel's predefined single-click insert size: 1x1 inch (96 CSS px). */
 const DEFAULT_SHAPE_PX = 96
+const XLSX_MAX_COLUMN = 16383
+const XLSX_MAX_ROW = 1048575
+
+/** Marker pair → xlsx twoCellAnchor fields. */
+function anchorFromMarkers(
+  fromX: AnchorMarker,
+  fromY: AnchorMarker,
+  toX: AnchorMarker,
+  toY: AnchorMarker,
+): WorkbookVisualObject['anchor'] {
+  return {
+    fromRow: fromY.index,
+    fromColumn: fromX.index,
+    fromRowOffset: Math.round(fromY.offset * EMU_PER_PIXEL),
+    fromColumnOffset: Math.round(fromX.offset * EMU_PER_PIXEL),
+    toRow: toY.index,
+    toColumn: toX.index,
+    toRowOffset: Math.round(toY.offset * EMU_PER_PIXEL),
+    toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
+  }
+}
 
 /**
  * One axis of the screen→anchor mapping. `originPx` is the visual position of
@@ -96,7 +110,17 @@ function rectToAnchor(
   } catch {
     return null
   }
-  const { config, columnWidth, rowHeight } = gridSizes(worksheet)
+  const config = worksheet.getSheet().getConfig()
+  const gridColumns = worksheet.getMaxColumns()
+  const gridRows = worksheet.getMaxRows()
+  const columnWidth = (index: number): number =>
+    index < gridColumns
+      ? Math.max(worksheet.getColumnWidth(index), 1)
+      : Math.max(config.defaultColumnWidth, 1)
+  const rowHeight = (index: number): number =>
+    index < gridRows
+      ? Math.max(worksheet.getRowHeight(index), 1)
+      : Math.max(config.defaultRowHeight, 1)
   const rtl = config.rightToLeft === BooleanNumber.TRUE
   const originX: AnchorMarker = { index: visible.startColumn, offset: 0 }
   const originY: AnchorMarker = { index: visible.startRow, offset: 0 }
