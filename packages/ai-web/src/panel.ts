@@ -165,14 +165,14 @@ export async function mountAiPanel(
     :host {display:block; font:14px/1.5 var(--font-ui,system-ui),sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
     * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label,.field {display:block;margin:10px 0}
     .field .menu-select {display:flex;width:100%;margin-top:4px} .field .menu-select > button {flex:1}
-    :where(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--accent,Highlight);outline-offset:2px}
-    select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;margin-top:4px}
+    :where(button,input,textarea,summary):focus-visible {outline:2px solid var(--accent,Highlight);outline-offset:2px}
+    input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]) {display:block;width:100%;margin-top:4px}
     :where(button:not([role=option]):not([aria-haspopup])) {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
     .summary-status {display:block;overflow-wrap:anywhere} .summary-status:empty {display:none}
-    fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
+    fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden],.field[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
     .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
@@ -183,14 +183,14 @@ export async function mountAiPanel(
     <div class="field"><span aria-hidden="true">${h('provider')}</span><div id="provider-menu"></div></div>
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
     <p id="provider-help" class="muted"></p>
-    <label id="acp-agent-label" hidden>${h('acpAgent')}<select id="acp-agent"></select></label>
+    <div id="acp-agent-label" class="field" hidden><span id="acp-agent-name">${h('acpAgent')}</span><div id="acp-agent-menu"></div></div>
     <p id="acp-terms" class="muted" hidden>${h('acpTermsNote')}</p>
     <div id="acp-status" class="acp-status" hidden></div>
     <div id="acp-local" class="acp-local" hidden></div>
     <label id="model-label">${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
     <datalist id="models"></datalist>
     <label id="key-label">${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
-    <label id="thinking-label" hidden>${h('thinkingMode')}<select id="thinking"><option value="auto">${h('thinkingAuto')}</option><option value="on">${h('thinkingOn')}</option><option value="off">${h('thinkingOff')}</option></select><span class="muted" style="display:block">${h('thinkingModeNote')}</span></label>
+    <div id="thinking-label" class="field" hidden><span id="thinking-name">${h('thinkingMode')}</span><div id="thinking-menu"></div><span class="muted" style="display:block">${h('thinkingModeNote')}</span></div>
     <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}<span class="muted" style="display:block">${h('picturesNote')}</span></label>
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
@@ -199,7 +199,7 @@ export async function mountAiPanel(
     <label id="hosts-label" hidden>${h('hostsLabel')}<textarea id="hosts" rows="3" dir="ltr" spellcheck="false" placeholder="api.example.com"></textarea><span class="muted" style="display:block">${h('hostsNote')}</span></label>
     <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
       <p class="muted">${h('instructionsNote')}</p>
-      <label>${h('instructionsEditor')}<select id="instructions-editor"></select></label>
+      <div class="field"><span id="instructions-editor-name">${h('instructionsEditor')}</span><div id="instructions-editor-menu"></div></div>
       <label>${h('instructionsText')}<textarea id="instructions-text" rows="5" maxlength="${MAX_INSTRUCTIONS}" dir="auto" placeholder="${h('instructionsPlaceholder')}"></textarea></label>
       <div class="buttons"><button id="instructions-save" type="button">${h('saveInstructions')}</button></div>
       <p id="instructions-status" role="status"></p>
@@ -238,6 +238,22 @@ export async function mountAiPanel(
     },
   })
   const providerMenu = mount(Select, { target: get('provider-menu'), props: providerProps })
+  /** the other menus: the shared Select at `#<id>-menu`, named by `#<id>-name` */
+  const menus = [providerMenu]
+  const menuAt = (id: string, options: MenuOption[], picked: () => void = () => {}) => {
+    const props = createComponentProps({
+      id,
+      labelledby: `${id}-name`,
+      value: options[0]?.value ?? '',
+      options,
+      onchange: (event: Event & { currentTarget: HTMLButtonElement }) => {
+        props.value = event.currentTarget.value
+        picked()
+      },
+    })
+    menus.push(mount(Select, { target: get(`${id}-menu`), props }))
+    return props
+  }
   flushSync()
   const provider = {
     get value(): string {
@@ -255,9 +271,17 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
-  const thinking = get<HTMLSelectElement>('thinking')
+  const thinking = menuAt('thinking', [
+    { value: 'auto', label: t('thinkingAuto') },
+    { value: 'on', label: t('thinkingOn') },
+    { value: 'off', label: t('thinkingOff') },
+  ])
   const pictures = get<HTMLInputElement>('pictures')
-  const acpAgentSelect = get<HTMLSelectElement>('acp-agent')
+  // its options follow the host's probe (showAcp)
+  const acpAgentSelect = menuAt('acp-agent', [], () => {
+    acpChosen = acpAgentSelect.value
+    showAcp()
+  })
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
   // the hosts this page may connect to, where it is narrowed (the web; architecture.md,
@@ -288,26 +312,24 @@ export async function mountAiPanel(
   const showInstructionsSection = () => {
     get('instructions').hidden = !getAgentAccess().available
   }
-  const instructionsEditor = get<HTMLSelectElement>('instructions-editor')
+  const instructionsEditor = menuAt(
+    'instructions-editor',
+    INSTRUCTION_EDITORS.map((editor) => ({ value: editor, label: t(`editor_${editor}`) })),
+    () => showInstructions(),
+  )
   const instructionsText = get<HTMLTextAreaElement>('instructions-text')
   const instructionsStatus = get('instructions-status')
   let instructions: AiInstructions = {}
-  for (const editor of INSTRUCTION_EDITORS) {
-    const option = document.createElement('option')
-    option.value = editor
-    option.textContent = t(`editor_${editor}`)
-    instructionsEditor.append(option)
-  }
   instructionsEditor.value = (INSTRUCTION_EDITORS as readonly string[]).includes(
     options.editor ?? '',
   )
     ? options.editor!
     : 'docs'
+  flushSync()
   const showInstructions = () => {
     instructionsText.value = instructions[instructionsEditor.value as InstructionEditor] ?? ''
     instructionsStatus.textContent = ''
   }
-  instructionsEditor.addEventListener('change', showInstructions)
   let instructionsRevision = 0
   get('instructions-save').addEventListener('click', async () => {
     const revision = ++instructionsRevision
@@ -374,15 +396,15 @@ export async function mountAiPanel(
   let acpChosen = ''
   let localShown = false
   const showAcp = () => {
-    acpAgentSelect.replaceChildren(
-      ...acpProbe.found.map(({ entry }) => {
-        const option = document.createElement('option')
-        option.value = entry
-        option.textContent = entry === 'custom' ? t('acpCustomAgent') : acpAgent(entry)!.name
-        return option
-      }),
-    )
-    if (acpProbe.found.some((f) => f.entry === acpChosen)) acpAgentSelect.value = acpChosen
+    acpAgentSelect.options = acpProbe.found.map(({ entry }) => ({
+      value: entry,
+      label: entry === 'custom' ? t('acpCustomAgent') : acpAgent(entry)!.name,
+    }))
+    // as a rebuilt select: the chosen agent where it is listed, else the first
+    acpAgentSelect.value = acpProbe.found.some((f) => f.entry === acpChosen)
+      ? acpChosen
+      : (acpProbe.found[0]?.entry ?? '')
+    flushSync()
     updateHelp()
     const host = acpProbe.host
     renderAcpStatus(
@@ -510,10 +532,6 @@ export async function mountAiPanel(
     updateHelp()
     void probe()
   }
-  acpAgentSelect.addEventListener('change', () => {
-    acpChosen = acpAgentSelect.value
-    showAcp()
-  })
   endpoint.addEventListener('input', () => {
     dropMovedKey()
     updateHelp()
@@ -659,7 +677,7 @@ export async function mountAiPanel(
       stopListening()
       stopSummary()
       key.value = ''
-      void unmount(providerMenu)
+      for (const menu of menus) void unmount(menu)
       host.remove()
     },
     setOpen(open: boolean) {
@@ -675,6 +693,7 @@ export async function mountAiPanel(
       if (!editor || !(INSTRUCTION_EDITORS as readonly string[]).includes(editor)) return
       if (instructionsEditor.value === editor) return
       instructionsEditor.value = editor
+      flushSync()
       showInstructions()
     },
   }

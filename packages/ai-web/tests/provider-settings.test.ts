@@ -50,10 +50,8 @@ async function mount() {
     get: <T extends HTMLElement>(id: string) => root.getElementById(id) as T,
   }
 }
-const choose = (select: HTMLSelectElement, value: string) => {
-  select.value = value
-  select.dispatchEvent(new Event('change'))
-}
+/** picks in one of the panel's Selects (its trigger), as the user does */
+const choose = (trigger: HTMLElement, value: string) => pickProvider(trigger, value)
 
 describe('DeepSeek thinking follows the editor unless the configuration says always', () => {
   const thinking = (config: AiConfiguration, editorThinks?: boolean) =>
@@ -103,17 +101,17 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
     ] as const) {
       await setConfiguration({ ...deepseek, ...(saved === undefined ? {} : { thinking: saved }) })
       const { get } = await mount()
-      const select = get<HTMLSelectElement>('thinking')
-      expect([...select.options].map((o) => o.value)).toEqual(['auto', 'on', 'off'])
+      const select = get<HTMLButtonElement>('thinking')
+      expect(providerEntries(select).map((o) => o.value)).toEqual(['auto', 'on', 'off'])
       expect(select.value).toBe(shown)
       dispose?.()
       document.body.replaceChildren()
     }
     const { get } = await mount()
-    choose(get<HTMLSelectElement>('thinking'), 'off')
+    choose(get('thinking'), 'off')
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(async () => expect((await getConfiguration())?.thinking).toBe(false))
-    choose(get<HTMLSelectElement>('thinking'), 'auto')
+    choose(get('thinking'), 'auto')
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(async () => expect(await getConfiguration()).not.toHaveProperty('thinking'))
   })
@@ -292,7 +290,7 @@ describe('AI settings dialog', () => {
     await setConfiguration({ ...deepseek, thinking: true })
     const { get } = await mount()
     expect(get('provider').textContent?.trim()).toBe('DeepSeek')
-    expect(get<HTMLSelectElement>('thinking').value).toBe('on')
+    expect(get<HTMLButtonElement>('thinking').value).toBe('on')
   })
 
   it('changing the provider keeps the key', async () => {

@@ -4,6 +4,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
+import { pickProvider as pick, providerEntries as entries } from './provider-menu'
 import { en } from '../src/locales/en'
 import {
   forgetConfiguration,
@@ -61,13 +62,12 @@ it("the settings dialog edits the active editor's instructions", async () => {
   const panel = await mountAiPanel(container, { editor: 'pdf' })
   disposers.push(() => panel.dispose())
   const root = container.firstElementChild!.shadowRoot!
-  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const select = root.getElementById('instructions-editor') as HTMLButtonElement
   const text = root.getElementById('instructions-text') as HTMLTextAreaElement
   expect(root.getElementById('instructions')!.hidden).toBe(false)
   expect(select.value).toBe('pdf')
   expect(text.value).toBe('Never redact names.')
-  select.value = 'docs'
-  select.dispatchEvent(new Event('change'))
+  pick(select, 'docs')
   expect(text.value).toBe('')
   text.value = 'Write in British English.'
   ;(root.getElementById('instructions-save') as HTMLButtonElement).click()
@@ -87,7 +87,7 @@ it('the Instructions follow the active editor in the open dock, the rest of the 
   const panel = await mountAiPanel(container, { editor: 'docs' })
   disposers.push(() => panel.dispose())
   const root = container.firstElementChild!.shadowRoot!
-  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const select = root.getElementById('instructions-editor') as HTMLButtonElement
   const text = root.getElementById('instructions-text') as HTMLTextAreaElement
   const model = root.getElementById('model') as HTMLInputElement
   model.value = 'typed-but-unsaved'
@@ -134,11 +134,9 @@ it('the SVG editor keeps its own instructions, listed in the settings dialog', a
   const panel = await mountAiPanel(container, { editor: 'svg' })
   disposers.push(() => panel.dispose())
   const root = container.firstElementChild!.shadowRoot!
-  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const select = root.getElementById('instructions-editor') as HTMLButtonElement
   expect(select.value).toBe('svg')
-  expect([...select.options].find((option) => option.value === 'svg')?.textContent).toBe(
-    en.editor_svg,
-  )
+  expect(entries(select).find((option) => option.value === 'svg')?.label).toBe(en.editor_svg)
   expect((root.getElementById('instructions-text') as HTMLTextAreaElement).value).toBe(
     'Name every layer.',
   )
@@ -152,9 +150,9 @@ it('the 3D editor keeps its own instructions, listed in the settings dialog and 
   const panel = await mountAiPanel(container, { editor: 'scene3d' })
   disposers.push(() => panel.dispose())
   const root = container.firstElementChild!.shadowRoot!
-  const select = root.getElementById('instructions-editor') as HTMLSelectElement
+  const select = root.getElementById('instructions-editor') as HTMLButtonElement
   expect(select.value).toBe('scene3d')
-  expect([...select.options].find((option) => option.value === 'scene3d')?.textContent).toBe(
+  expect(entries(select).find((option) => option.value === 'scene3d')?.label).toBe(
     en.editor_scene3d,
   )
   expect((root.getElementById('instructions-text') as HTMLTextAreaElement).value).toBe(
