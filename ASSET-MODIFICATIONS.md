@@ -491,6 +491,19 @@ PX-E29-001 to PX-E29-006 (lion-dance heads and tail, dragon-dance head and body)
 delivery (90 of 96: Dot excluded them as performance masks and procession costume, outside the owner's
 everyday-object limits).
 
+Dot's 2026-12-05 PX-ER1 delivery redid those 13 pictures under their original ids and added 13 native-alpha
+cut-outs, generated for GladOffice with OpenAI's built-in image generator and dedicated to CC0-1.0: the six
+glass and clear-plastic pictures that were omitted for baked white haze (a cold frame with a glass lid, a
+glass display cabinet, a two-tier bar cart with glass shelves, a magnetic tile house, a baby's-breath
+bunch and a glass pitcher), three cosmos blooms with eight petals each (PX-E26-035), and the six
+PX-E29-001 to PX-E29-006 pictures re-briefed by the owner on 2026-12-05 as handcrafted festival
+decorations (a lion head on a stand, a lion head on a shelf, a lion head with an open jaw, a ribbon tail
+ornament, a dragon head on a stand and a dragon body on low stands), with no person, hand or procession.
+The import measured baked haze on every picture (largest share of pale half-transparent pixels 4.9 percent, on the baby's-breath
+bunch; the six omitted pictures had 7.8 to 20.7 percent) and looked at all 13 on a light and a dark ground at
+native size. The delivered PNGs carry no metadata chunk; the WebPs are encoded from their pixels, so
+no provenance record travels with them.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
