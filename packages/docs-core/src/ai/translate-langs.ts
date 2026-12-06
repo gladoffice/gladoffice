@@ -4,13 +4,17 @@ import type { StringKey } from '../i18n/locale'
 
 /**
  * Languages the AI backend can translate into, in the order both dropdowns
- * list them. The right-click menu and the Review → Translate dropdown share
- * this one list, so a language added here reaches both.
+ * list them.
+ *
+ * The right-click menu and the Review → Translate dropdown used to carry their
+ * own copies of this list, which is how the two drifted: adding a language meant
+ * editing two arrays, and a row added to one never reached the other. They now
+ * share this one.
  *
  * The code → i18n mapping is written out rather than derived, because the
  * existing keys are spelled out in full (`appLangSimplifiedChinese`, not
- * `appLangZh`) and a rule that "looks right" would silently miss most of
- * them. `zh-TW` is also not a bare identifier, so a join-then-capitalise
+ * `appLangZh`) and a rule that "looks right" would silently miss all seven that
+ * ship today. `zh-TW` is also not a bare identifier, so a join-then-capitalise
  * approach cannot express it.
  */
 export const TRANSLATE_LANGS = [
