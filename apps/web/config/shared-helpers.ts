@@ -75,6 +75,15 @@ export const editorHelpers =
 export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
 
 /**
+ * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)
+ * joins the export settings (`/export-settings`) as one chunk, `export-settings`: Docs, PDF
+ * and Code load both at their first open (Slides and Design load the settings already). On
+ * its own it was one file more in Code's first open (1,651 ms of 1,650, 2026-12-06).
+ */
+export const renderToolEntry =
+  /\/packages\/platform\/src\/(?:agent-render-tool|export-settings)\.ts$/
+
+/**
  * The platform's errors and text decoding (`@gladoffice/platform/errors`, `/browser-limit`,
  * `/text`, about 1.4 KB Brotli together), out of the platform's entry chunk:
  * `platform-text`. The openings that need only them of the entry no longer load its 9 KB

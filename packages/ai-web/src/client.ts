@@ -10,7 +10,7 @@ import {
   validateConfiguration,
 } from './settings'
 import {
-  assertNoKey,
+  assertNoKeyInAnswer,
   assertCompletedTools,
   cutOff,
   guardedText,
@@ -482,7 +482,7 @@ async function readCompletion(
   const completion = normalizeResponse(config, data)
   assertCompletedTools(config.provider, completion)
   // best effort: the assembled answer, never the provider's raw JSON or its field names
-  if (checkKey) assertNoKey(completion, secretOf(config))
+  if (checkKey) assertNoKeyInAnswer(completion, secretOf(config))
   return completion
 }
 
@@ -535,7 +535,7 @@ export async function streamCompletion(
       )
     : await readCompletion(config, response, options.signal, true)
   ensureActive()
-  assertNoKey(completion, secretOf(config))
+  assertNoKeyInAnswer(completion, secretOf(config))
   if (!streaming) text.append(completion.text)
   text.finish()
   ensureActive()

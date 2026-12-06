@@ -1200,9 +1200,10 @@ export function createArtboardAgentSurface(
           if (!library!.index.some((m) => m.id === id))
             return refuse(`no template "${id}": use template_search`)
           const template = await loadTemplate(id)
-          // one page of it (agent-editors.md, One template page), planned once a gesture is ended
+          // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
           if (input.templatePage !== undefined && !store.masterView) endGestures(store)
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
+          if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()
           if (step && 'error' in step)
             return rejected({ applied: false, error: step.error }, 'Rejected')
@@ -1213,8 +1214,7 @@ export function createArtboardAgentSurface(
             return edited(step.report, `Applied a page of the template ${template.name}`)
           }
           const doc = store.doc
-          // an untouched sample document holds no content of the user's; a video takes a
-          // template whole (docs/spec/video.md, 1)
+          // an untouched sample holds nothing of the user's; a video takes a template whole (video.md, 1)
           const sample =
             input.sampleContent === true ||
             doc === sampleDoc ||

@@ -292,12 +292,14 @@ describe('AI settings dialog', () => {
     expect(get<HTMLSelectElement>('thinking').value).toBe('on')
   })
 
-  it('changing the provider keeps the key', async () => {
+  it('changing the provider empties the key and the model', async () => {
     const { get } = await mount()
+    choose(get<HTMLSelectElement>('provider'), 'openai')
     get<HTMLInputElement>('key').value = 'typed-key'
+    get<HTMLInputElement>('key').dispatchEvent(new Event('input'))
     get<HTMLInputElement>('model').value = 'gpt-x'
     choose(get<HTMLSelectElement>('provider'), 'deepseek')
-    expect(get<HTMLInputElement>('key').value).toBe('typed-key')
+    expect(get<HTMLInputElement>('key').value).toBe('')
     expect(get<HTMLInputElement>('model').value).toBe('')
   })
 
@@ -347,6 +349,8 @@ describe('AI settings dialog', () => {
     await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
     const { get } = await mount()
     const key = get<HTMLInputElement>('key')
+    // the field holds the saved key's placeholder: an edit replaces it (beforeinput)
+    key.dispatchEvent(new Event('beforeinput'))
     key.value = 'saved-key '
     key.dispatchEvent(new Event('input'))
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))

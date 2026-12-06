@@ -392,19 +392,22 @@ export async function mountAiPanel(
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
-  // A saved key is bound to the origin it was saved for: no request to another origin takes
-  // it, whatever the dialog did since, and the field empties once the form points elsewhere
-  // (docs/spec/ai.md, Settings). `keyOrigin` is null while the field holds a key the user
-  // typed and has not saved; a typed key follows the provider.
-  let keyOrigin: string | null = null
-  const keyMoved = (configuration: AiConfiguration) => {
-    const origin = providerOrigin(configuration)
-    return keyOrigin !== null && origin !== null && origin !== keyOrigin
-  }
-  const dropMovedKey = () => {
-    if (!keyMoved(formConfiguration())) return
-    key.value = ''
-    keyOrigin = null
+  // The key in the field belongs to the origin it was typed, loaded or saved for: once the
+  // form points at another provider or address the field empties, so no key goes to another
+  // provider (docs/spec/ai.md, Settings). `keyEdits` counts every change of the field, so a
+  // save still pending never puts its placeholder back over a newer state.
+  let keyFor: string | null = null
+  let keyEdits = 0
+  let keyBefore = ''
+  const formOrigin = () => providerOrigin(formFields())
+  const clearMovedKey = () => {
+    const origin = formOrigin()
+    if (keyFor === null || !key.value) keyFor = origin
+    else if (origin !== keyFor) {
+      key.value = keyBefore = ''
+      keyFor = origin
+      keyEdits += 1
+    }
   }
   let settingsRevision = 0
   let testAbort: AbortController | undefined
@@ -417,8 +420,8 @@ export async function mountAiPanel(
     forgottenWhileLoading = true
     settingsRevision += 1
     testAbort?.abort()
-    key.value = ''
-    keyOrigin = null
+    key.value = keyBefore = ''
+    keyEdits += 1
     status.textContent = ''
   })
   try {
@@ -427,8 +430,8 @@ export async function mountAiPanel(
       provider.value = choiceOf(saved)
       model.value = saved.model
       if (!forgottenWhileLoading) {
-        key.value = saved.apiKey
-        if (saved.apiKey) keyOrigin = providerOrigin(saved)
+        key.value = keyBefore = saved.apiKey
+        keyFor = providerOrigin(saved)
       }
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
@@ -450,11 +453,10 @@ export async function mountAiPanel(
   updateHelp()
   showInstructionsSection()
   void probe()
-  // The key the user typed stays: only the model belongs to the provider.
   provider.addEventListener('change', () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
-    dropMovedKey()
+    clearMovedKey()
     suggest()
     updateHelp()
     void probe()
@@ -464,7 +466,7 @@ export async function mountAiPanel(
     showAcp()
   })
   endpoint.addEventListener('input', () => {
-    dropMovedKey()
+    clearMovedKey()
     updateHelp()
   })
   // a model id the app knows sets the pictures box; the user can still change it
@@ -475,19 +477,18 @@ export async function mountAiPanel(
   // a preset's address is its own (its field is hidden: a preset picked before the
   // settings finished loading left it empty)
   const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
-  // what Save and Test connection take: never a saved key for another origin
-  const formConfiguration = (): AiConfiguration => {
-    const configuration = formFields()
-    return keyMoved(configuration) ? { ...configuration, apiKey: '' } : configuration
-  }
-  // an edit of the held key's placeholder starts a new key: the placeholder goes, what was
-  // typed stays (clear and retype), and nothing resolves a placeholder with extra characters
-  let keyEdits = 0
+  // An edit of the held key's placeholder starts a new key: the placeholder goes before the
+  // edit lands, so only what was typed or pasted stays, wherever the caret was; an edit no
+  // beforeinput announced leaves the field empty. Nothing resolves a placeholder with extra
+  // characters.
+  key.addEventListener('beforeinput', () => {
+    if (key.value === KEY_HELD_BY_SHELL) key.value = keyBefore = ''
+  })
   key.addEventListener('input', () => {
     keyEdits += 1
-    keyOrigin = null
-    if (key.value !== KEY_HELD_BY_SHELL && key.value.includes(KEY_HELD_BY_SHELL))
-      key.value = key.value.replace(KEY_HELD_BY_SHELL, '')
+    if (keyBefore === KEY_HELD_BY_SHELL && key.value !== KEY_HELD_BY_SHELL) key.value = ''
+    keyBefore = key.value
+    keyFor = formOrigin()
   })
   const formFields = (): AiConfiguration =>
     provider.value === 'prompt'
@@ -570,13 +571,7 @@ export async function mountAiPanel(
     event.preventDefault()
     const revision = ++settingsRevision
     const editsAtStart = keyEdits
-    // The key is bound to its origin now, before the test, the configuration is installed and
-    // storage awaited: a provider change while the save is pending must not carry it along. A
-    // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
-    const configuration = formConfiguration()
-    const boundBefore = keyOrigin
-    const bound = configuration.apiKey.trim() ? providerOrigin(configuration) : null
-    if (bound) keyOrigin = bound
+    const configuration = formFields()
     const button = get<HTMLButtonElement>('use')
     try {
       // the form's own problems first, before any request
@@ -613,8 +608,7 @@ export async function mountAiPanel(
       // holds its placeholder, which a test or save resolves through the store (keyedFetch).
       // A key the user typed since the save began stays as typed.
       if (!result.dropped && result.configuration.apiKey && keyEdits === editsAtStart) {
-        key.value = result.configuration.apiKey
-        keyOrigin = providerOrigin(result.configuration)
+        key.value = keyBefore = result.configuration.apiKey
       }
       if (revision !== settingsRevision) return
       if (result.dropped) {
@@ -637,10 +631,7 @@ export async function mountAiPanel(
       status.textContent = [test.text, saved].filter(Boolean).join(' ')
       if (!before) options.onReady?.()
     } catch (error) {
-      // a later save or test has started: its binding stands, never this one's old one
       if (revision !== settingsRevision) return
-      // nothing was saved: the field keeps the binding it had (unless it has moved on since)
-      if (bound && keyOrigin === bound) keyOrigin = boundBefore
       status.textContent = failure(error)
     } finally {
       button.disabled = false
@@ -653,7 +644,7 @@ export async function mountAiPanel(
     status.textContent = provider.value === 'acp' ? '' : t('testing')
     button.disabled = true
     try {
-      const test = await runTest(formConfiguration(), revision)
+      const test = await runTest(formFields(), revision)
       if (test) status.textContent = test.text
       else if (revision === settingsRevision) status.textContent = ''
     } catch (error) {

@@ -199,6 +199,14 @@ describe('the AI key stays in the shell', () => {
       ),
     )
     await expect(ask()).resolves.toMatchObject({ text: 'Hi' })
+    // nor in the app's own wording: `length` becomes the stop reason `max_tokens`
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'length' }] }),
+      ),
+    )
+    await expect(ask()).resolves.toMatchObject({ text: 'Hi', stopReason: 'max_tokens' })
   })
 
   it('the headers of a frame request are read once: a one-time iterable still carries the key', async () => {

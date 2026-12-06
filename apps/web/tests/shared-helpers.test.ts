@@ -93,6 +93,13 @@ describe("the editors' shared helpers", () => {
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
       expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
+    // the render tool's catalog entry rides with the export settings: Docs, PDF and Code
+    // load both, so it is no file of its own in their first opens
+    for (const file of [
+      'packages/platform/src/agent-render-tool.ts',
+      'packages/platform/src/export-settings.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('export-settings')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule

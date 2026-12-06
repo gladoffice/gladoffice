@@ -80,6 +80,16 @@ export function assertNoKey(value: unknown, key: string): void {
   }
 }
 
+/**
+ * The key in what the model sent: the answer, its reasoning and its tool calls. The rest of
+ * a completion (stop reason, usage) is the endpoint's or the app's own wording, never
+ * scanned: a key such as `token` would match `max_tokens` (docs/spec/ai.md, Keys stay in
+ * the shell).
+ */
+export function assertNoKeyInAnswer(completion: Completion, key: string): void {
+  assertNoKey([completion.text, completion.reasoning ?? '', completion.toolCalls], key)
+}
+
 /** Delay only the suffix that could become a key when the next delta arrives. */
 export function guardedText(key: string, emit: (text: string) => void) {
   let pending = ''
@@ -487,6 +497,6 @@ export async function readProviderStream(
     ...(reasoning ? { reasoning } : {}),
   }
   assertCompletedTools(config.provider, completion)
-  assertNoKey(completion, secretOf(config))
+  assertNoKeyInAnswer(completion, secretOf(config))
   return completion
 }

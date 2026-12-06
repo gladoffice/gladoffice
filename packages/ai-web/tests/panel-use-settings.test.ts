@@ -36,8 +36,14 @@ async function fill(get: Awaited<ReturnType<typeof mount>>, model = 'gpt-x') {
   provider.value = 'openai'
   provider.dispatchEvent(new Event('change'))
   get<HTMLInputElement>('model').value = model
-  get<HTMLInputElement>('key').value = 'sk-test'
-  get<HTMLInputElement>('key').dispatchEvent(new Event('input'))
+  type(get<HTMLInputElement>('key'), 'sk-test')
+}
+/** What a browser does when the user types or pastes: beforeinput, the edit, input. */
+function type(field: HTMLInputElement, value: string, at = field.value.length) {
+  field.dispatchEvent(new Event('beforeinput'))
+  const caret = Math.min(at, field.value.length)
+  field.value = field.value.slice(0, caret) + value + field.value.slice(caret)
+  field.dispatchEvent(new Event('input'))
 }
 const answer = (status: number, body: unknown = { id: 'gpt-x' }) =>
   vi.fn(async () => new Response(JSON.stringify(body), { status }))
@@ -251,8 +257,9 @@ it('a save that commits while a Test started still leaves only the placeholder; 
   await fill(get)
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(() => expect(releaseAgain).toBeDefined())
-  get<HTMLInputElement>('key').value = 'sk-newer'
-  get<HTMLInputElement>('key').dispatchEvent(new Event('input'))
+  const key = get<HTMLInputElement>('key')
+  key.value = ''
+  type(key, 'sk-newer')
   releaseAgain()
   await new Promise((done) => setTimeout(done, 20))
   expect(get<HTMLInputElement>('key').value).toBe('sk-newer')
@@ -268,9 +275,80 @@ it('typing into the held key starts a new key: the placeholder goes', async () =
   })
   const get = await mount()
   const field = get<HTMLInputElement>('key')
-  field.value = `${KEY_HELD_BY_SHELL}x`
-  field.dispatchEvent(new Event('input'))
+  type(field, 'x')
   expect(field.value).toBe('x')
+})
+
+it('a key pasted into the middle of the held key replaces it whole', async () => {
+  await setConfiguration({
+    provider: 'openai',
+    apiKey: 'sk-saved',
+    model: 'gpt-x',
+    remember: false,
+    verified: true,
+  })
+  const get = await mount()
+  const field = get<HTMLInputElement>('key')
+  type(field, 'sk-pasted', KEY_HELD_BY_SHELL.length / 2)
+  expect(field.value).toBe('sk-pasted')
+  // an edit no beforeinput announced leaves no part of the placeholder behind
+  field.value = KEY_HELD_BY_SHELL
+  field.dispatchEvent(new Event('input'))
+  field.value = `${KEY_HELD_BY_SHELL.slice(0, 5)}sk-x${KEY_HELD_BY_SHELL.slice(5)}`
+  field.dispatchEvent(new Event('input'))
+  expect(field.value).toBe('')
+})
+
+it('another provider or address empties the key field, typed or saved', async () => {
+  vi.stubGlobal('fetch', answer(200))
+  const get = await mount()
+  await fill(get)
+  const provider = get<HTMLSelectElement>('provider')
+  provider.value = 'gemini'
+  provider.dispatchEvent(new Event('change'))
+  expect(get<HTMLInputElement>('key').value).toBe('')
+  // a custom address: typing another origin empties it too
+  provider.value = 'custom'
+  provider.dispatchEvent(new Event('change'))
+  const endpoint = get<HTMLInputElement>('endpoint')
+  endpoint.value = 'http://localhost:8080/v1'
+  endpoint.dispatchEvent(new Event('input'))
+  type(get<HTMLInputElement>('key'), 'local-key')
+  endpoint.value = 'http://localhost:8080/v1/'
+  endpoint.dispatchEvent(new Event('input'))
+  expect(get<HTMLInputElement>('key').value).toBe('local-key')
+  endpoint.value = 'http://example.test/v1'
+  endpoint.dispatchEvent(new Event('input'))
+  expect(get<HTMLInputElement>('key').value).toBe('')
+})
+
+it('a key saved and then edited during the save never reaches another provider', async () => {
+  const fetch = answer(200)
+  vi.stubGlobal('fetch', fetch)
+  const get = await mount()
+  const key = get<HTMLInputElement>('key')
+  await fill(get)
+  type(key, ' ')
+  let release!: () => void
+  store.set.mockImplementationOnce(() => new Promise<void>((done) => (release = done)))
+  get<HTMLInputElement>('remember').checked = true
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(release).toBeDefined())
+  // the trailing space removed while the save waits: the field keeps the raw key
+  key.value = 'sk-test'
+  key.dispatchEvent(new Event('input'))
+  release()
+  await vi.waitFor(async () => expect((await getConfiguration())?.verified).toBe(true))
+  const provider = get<HTMLSelectElement>('provider')
+  provider.value = 'gemini'
+  provider.dispatchEvent(new Event('change'))
+  get<HTMLInputElement>('model').value = 'gemini-x'
+  expect(key.value).toBe('')
+  const before = fetch.mock.calls.length
+  get('test').click()
+  await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(''))
+  const sent = fetch.mock.calls.slice(before).map((call) => JSON.stringify(call))
+  expect(sent.join('\n')).not.toContain('sk-test')
 })
 
 it('the key field never holds a saved key, and Forget empties it', async () => {
@@ -285,6 +363,22 @@ it('the key field never holds a saved key, and Forget empties it', async () => {
   expect(get<HTMLInputElement>('key').value).toBe(KEY_HELD_BY_SHELL)
   // forgotten (here, or in another window as onRevoked says): the field empties
   await forgetConfiguration()
+  expect(get<HTMLInputElement>('key').value).toBe('')
+})
+
+it('Forget while a remembered save waits on storage leaves the field empty', async () => {
+  vi.stubGlobal('fetch', answer(200))
+  const get = await mount()
+  await fill(get)
+  get<HTMLInputElement>('remember').checked = true
+  let release!: () => void
+  store.set.mockImplementationOnce(() => new Promise<void>((done) => (release = done)))
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(release).toBeDefined())
+  const forgetting = forgetConfiguration()
+  release()
+  await forgetting
+  await new Promise((done) => setTimeout(done, 20))
   expect(get<HTMLInputElement>('key').value).toBe('')
 })
 

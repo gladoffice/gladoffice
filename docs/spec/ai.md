@@ -89,19 +89,18 @@ results`.
     own URL whatever the hidden field holds (picked before the settings loaded, it was
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
-    Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`). A saved key is different (owner decision,
-    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
-    points to another origin, the key field is cleared and the key must be typed again before
-    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
-once the address points to another origin`). Test connection and Save never send it to
-    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
-    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
-bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
-    is pressed, before the configuration is installed or storage answers, and gets its old
-    binding back if the save fails and no later save or test has started since (`a typed key
-is bound to its origin the moment Save is pressed, before storage answers`, `an older save
-that fails never unbinds the key a later save bound`).
+    A key belongs to the origin it was typed, loaded or saved for (owner decisions,
+    2026-12-03 and 2026-12-06): once the provider or the address points to another origin, the
+    key field is cleared, with the model, and the key must be typed again before Test
+    connection or Save; another path on the same origin keeps it (`changing the provider
+empties the key and the model`, `a saved key is cleared once the address points to another
+origin`, `another provider or address empties the key field, typed or saved`, `a key saved and
+then edited during the save never reaches another provider`). So Test connection and Save
+    never send it to another origin, whatever the dialog did since (a Copy prompt saved in
+    between, a pasted key whose spaces Save trimmed, a save still pending or failed)
+    (`a saved key is bound to its origin whatever path the dialog took`, `a typed key is bound
+to its origin the moment Save is pressed, before storage answers`, `an older save that fails
+never unbinds the key a later save bound`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
@@ -187,8 +186,12 @@ characters goes into the request as it is`). A memory-only key (Remember off) be
     holds a saved key either: its field shows the placeholder, after its own save too (a
     save that commits swaps the field to the placeholder whatever started since, unless the
     user edited the field since the save began, whose edit stays), and a save with the
-    placeholder keeps the stored key for the same provider origin only. Typing into the
-    placeholder starts a new key: the placeholder goes and what was typed stays (`the held
+    placeholder keeps the stored key for the same provider origin only. Typing or pasting
+    into the placeholder starts a new key: the placeholder goes before the edit lands,
+    wherever the caret is, so only what was typed or pasted stays (an edit no `beforeinput`
+    announced leaves the field empty); Forget counts as an edit, so an older save never puts
+    the placeholder back (`a key pasted into the middle of the held key replaces it whole`,
+    `Forget while a remembered save waits on storage leaves the field empty`, `the held
 key never moves to another provider or endpoint`, `the form that saved a typed key holds only
 its placeholder afterwards`, `a save that commits while a Test started still leaves only the
 placeholder; a newer edit stays`, `typing into the held key starts a new key: the placeholder
@@ -196,8 +199,9 @@ goes`). **Echo of the key: best effort** (owner decision via the coordinator, 20
     provider already holds the key and the user chose it, so a provider repeating it is
     defense in depth, not a guarantee. The shell checks the assembled answer of its own
     requests (a buffered `complete`, such as Generate semantic code, and a stream's text and
-    tool calls once complete) for the literal key in its decoded values, never in field
-    names (a local key such as `token` is in `prompt_tokens`); it does not chase keys split
+    tool calls once complete) for the literal key in what the model sent (the answer, its
+    reasoning, its tool calls), never in field names or the app's own wording such as the
+    stop reason `max_tokens` (a local key such as `token` is in both); it does not chase keys split
     or encoded in other ways. An editor frame's answer streams through unchanged, with only
     its status and Content-Type: no other response header reaches the frame (`a frame gets an
 answer's body, status and Content-Type only`, `a buffered answer is checked for the key once
