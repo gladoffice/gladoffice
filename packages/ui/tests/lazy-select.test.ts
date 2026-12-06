@@ -110,6 +110,8 @@ async function cold(props: Record<string, unknown>) {
   return { target, trigger, swapped, flushSync: svelte.flushSync }
 }
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+
 const focusedOption = () =>
   (document.activeElement as HTMLElement | null)?.getAttribute('data-value') ?? null
 
@@ -157,7 +159,66 @@ describe('LazySelect before Select is in', () => {
     search.focus()
     c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     await c.swapped()
+    // the pressed button is gone: the release opens the list
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
     await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+  })
+
+  it('opens nothing for a press held until Select is in that then became a scroll', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    await c.swapped()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('opens nothing for a press released off the field before Select was in', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    await c.swapped()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('starts a new search after a pause, as the loaded list does', async () => {
+    const now = vi.spyOn(Date, 'now')
+    const typeWithPause = async (trigger: () => HTMLButtonElement) => {
+      trigger().focus()
+      now.mockReturnValue(10_000)
+      trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }))
+      await settle()
+      now.mockReturnValue(11_000)
+      for (const key of ['e', 'Enter']) {
+        // Enter goes to the focused row once the list is open, as a user's key would
+        const at = document.activeElement as HTMLElement
+        const into = at?.getAttribute('role') === 'option' ? at : trigger()
+        if (key === 'Enter' && into !== trigger()) into.click()
+        else into.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        await settle()
+      }
+    }
+    const options = [
+      ...FRUIT,
+      { value: 'peach', label: 'Peach' },
+      { value: 'elder', label: 'Elder' },
+    ]
+    const c = await cold({ value: 'plum', options })
+    await typeWithPause(c.trigger)
+    await c.swapped()
+    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).toBeNull())
+    const early = c.trigger().getAttribute('value')
+    cleanups.splice(0).forEach((cleanup) => cleanup())
+    const loaded = await cold({ value: 'plum', options })
+    await loaded.swapped()
+    await typeWithPause(loaded.trigger)
+    await vi.waitFor(() => expect(loaded.trigger().getAttribute('value')).toBe(early))
+    expect(early).toBe('elder')
+    now.mockRestore()
   })
 
   it('opens the list for Enter given before Select was in, as a press', async () => {

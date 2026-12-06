@@ -38,6 +38,11 @@
   let host: HTMLElement | undefined = $state()
   /** what the user asked of the field before Select was in: 'click', an arrow, typed letters */
   let asked: string[] = []
+  let typedAt = 0
+  /** MenuSelect's type-ahead window */
+  const TYPE_AHEAD_MS = 700
+  /** a press on the drawn field is still down: its click waits for the release */
+  let pressing = false
 
   $effect(loadSelectWhenIdle)
 
@@ -68,7 +73,9 @@
       needSelect()
     }
     const press = (event: PointerEvent): void => {
-      if (event.button === 0) ask(['click'])
+      if (event.button !== 0) return
+      pressing = true
+      ask(['click'])
     }
     const key = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
@@ -78,18 +85,30 @@
       if ((event.key === 'Enter' || event.key === ' ') && typing) ask([...asked, 'pick'])
       else if (event.key === 'Enter' || event.key === ' ') ask(['click'])
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') ask([event.key])
-      else if (typed) ask(typing ? [...asked, event.key] : [event.key])
-      else return
+      else if (typed) {
+        // a pause longer than the list's type-ahead window starts a new search there too
+        const now = Date.now()
+        ask(typing && now - typedAt <= TYPE_AHEAD_MS ? [...asked, event.key] : [event.key])
+        typedAt = now
+      } else return
       event.preventDefault()
     }
     const click = (event: MouseEvent): void => {
       event.preventDefault()
+      pressing = false
       ask(['click'])
     }
     const focus = (): void => void loadSelect().catch(() => {})
-    const drop = (): void => void (asked = [])
+    const drop = (): void => {
+      asked = []
+      pressing = false
+    }
     const away = (event: FocusEvent): void => {
       if (event.target !== button) drop()
+    }
+    // a press released off the field is no click, as on a button
+    const release = (event: PointerEvent): void => {
+      if (pressing && !event.composedPath().includes(button)) drop()
     }
     // a touch that became a scroll; the focus leaving the frame (an editor's own document)
     button.addEventListener('pointercancel', drop)
@@ -99,7 +118,9 @@
     button.addEventListener('keydown', key)
     button.addEventListener('focus', focus)
     doc.addEventListener('focusin', away)
+    doc.addEventListener('pointerup', release, true)
     return () => {
+      doc.removeEventListener('pointerup', release, true)
       button.removeEventListener('pointercancel', drop)
       doc.defaultView?.removeEventListener('blur', drop)
       button.removeEventListener('pointerdown', press)
@@ -124,6 +145,23 @@
     const { focus, then } = replay
     replay = undefined
     void tick().then(async () => {
+      // a press still held when Select came in opens it on release, not if it became a scroll
+      if (then[0] === 'click' && pressing) {
+        const doc = trigger()?.ownerDocument ?? document
+        const released = await new Promise<boolean>((resolve) => {
+          const up = (): void => done(true)
+          const cancel = (): void => done(false)
+          const done = (ok: boolean): void => {
+            doc.removeEventListener('pointerup', up, true)
+            doc.removeEventListener('pointercancel', cancel, true)
+            pressing = false
+            resolve(ok)
+          }
+          doc.addEventListener('pointerup', up, true)
+          doc.addEventListener('pointercancel', cancel, true)
+        })
+        if (!released) return
+      }
       if (focus || then.length) inner?.focus()
       for (const key of then) {
         const button = trigger()

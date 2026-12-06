@@ -47,7 +47,8 @@ interface PressOutsideOptions {
  * (a font picker's search box) is no Select.
  */
 export function inOpenSelect(event: Event): boolean {
-  const target = event.target as Node | null
+  // the path's first node: at the window a key from a shadow root is retargeted to its host
+  const target = (event.composedPath?.()[0] ?? event.target) as Node | null
   const root = typeof target?.getRootNode === 'function' ? target.getRootNode() : document
   return !!(root as ParentNode).querySelector?.(
     '.menu-select > [aria-haspopup="listbox"][aria-expanded="true"]',

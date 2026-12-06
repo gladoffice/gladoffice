@@ -164,19 +164,16 @@
       trigger?.focus()
     }
     const off = closeOnEscape(node, close)
-    // WebKit leaves the focus outside the trigger after a click: Escape there is the open
-    // list's too, before any listener of the page (inOpenSelect lets earlier ones pass)
-    const view = node.ownerDocument.defaultView ?? window
-    const outside = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || event.isComposing || event.composedPath().includes(node)) return
-      event.preventDefault()
-      event.stopPropagation()
-      close()
+    // as a native select's popup: the list closes when the focus goes elsewhere (a dialog
+    // opened by a shortcut takes its Escape back)
+    const doc = node.ownerDocument
+    const away = (event: FocusEvent): void => {
+      if (!event.composedPath().includes(node)) open = false
     }
-    view.addEventListener('keydown', outside, true)
+    doc.addEventListener('focusin', away)
     return () => {
       off()
-      view.removeEventListener('keydown', outside, true)
+      doc.removeEventListener('focusin', away)
     }
   })
 
@@ -184,6 +181,10 @@
     if (disabled) return
     if (!open) shown = options()
     open = !open
+    // a Select takes the focus when its list opens, as a native select does; WebKit leaves it
+    // outside a clicked button, where Escape would reach the page instead of the list. Not a
+    // ribbon menu: those keep the document's selection and focus.
+    if (open && combobox) trigger?.focus({ preventScroll: true })
   }
 
   const isChosen = (option: MenuOption, index: number) =>
