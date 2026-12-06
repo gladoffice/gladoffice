@@ -54,6 +54,8 @@ jobs:
             BASE=$(git rev-parse HEAD^1)
           fi
           echo "FORMAT_BASE_REF=$BASE" >> "$GITHUB_ENV"
+          # the native-controls check compares its pending list with the one at this base
+          echo "NATIVE_CONTROLS_BASE=$BASE" >> "$GITHUB_ENV"
 
       - name: Check dependency licenses
         run: bun run licenses

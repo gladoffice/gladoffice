@@ -23,7 +23,7 @@ const cleanups: (() => void)[] = []
 
 /** a Select with reactive options and value (the parity harness) */
 function harness(
-  options: { value: string | number; label: string; group?: string }[],
+  options: { value: string | number; label: string; group?: string; disabled?: boolean }[],
   initial: unknown,
 ) {
   const target = document.body.appendChild(document.createElement('div'))
@@ -345,6 +345,72 @@ describe('Select', () => {
     await key('Escape')
     await key('w')
     await vi.waitFor(() => expect(focused()?.dataset.value).toBe('waltz'))
+  })
+
+  it('a row keeps the focus when an equal-looking value of another type goes in another group', () => {
+    const rows = [
+      { value: 1, label: 'One (number)', group: 'A' },
+      { value: '1', label: 'One (text)', group: 'B' },
+      { value: 'c', label: 'C', group: 'B' },
+    ]
+    const { target, handle } = harness(rows, 'c')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    const text = [...target.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (row) => row.textContent?.trim() === 'One (text)',
+    )!
+    text.focus()
+    handle.options = rows.slice(1)
+    flushSync()
+    expect((document.activeElement as HTMLElement).textContent?.trim()).toBe('One (text)')
+  })
+
+  it('a removed focused row passes the focus to the next enabled row, else the previous one', async () => {
+    const rows = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C', disabled: true },
+      { value: 'd', label: 'D' },
+    ]
+    const { target, handle } = harness(rows, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="b"]')!.focus()
+    handle.options = rows.filter((row) => row.value !== 'b')
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('d'))
+    // the last enabled row removed: the previous enabled row
+    handle.options = rows.filter((row) => row.value === 'a' || row.value === 'c')
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('a'))
+  })
+
+  it("the trigger's value follows a change listener that sets the binding back", () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const app = mount(Harness, {
+      target,
+      props: {
+        kind: 'own',
+        options: [
+          { value: 'pear', label: 'Pear' },
+          { value: 'plum', label: 'Plum' },
+        ],
+        initial: 'pear',
+        name: 'fruit',
+        reset: 'pear',
+        log: [],
+        expose: () => {},
+      },
+    })
+    cleanups.push(() => void unmount(app))
+    flushSync()
+    const trigger = target.querySelector<HTMLButtonElement>('[role="combobox"]')!
+    trigger.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="plum"]')!.click()
+    flushSync()
+    expect(trigger.value).toBe('pear')
+    expect(target.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('pear')
   })
 
   it('focus() focuses the trigger, as on a select', () => {

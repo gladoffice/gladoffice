@@ -89,29 +89,32 @@
   type Row = { option: MenuOption; index: number; key: string }
   const runs = $derived.by(() => {
     const out: { group: string | undefined; key: string; rows: Row[] }[] = []
-    // a row's key is its value and how often that value came before, so a row keeps its
-    // element (and the focus) while rows before it come and go, and values may repeat
-    const seen = new Map<string, number>()
-    // a run's key is its group and how often that group came before, for the same reason
+    // a run's key is its group and how often that group came before; a row's key is its own
+    // key (or value) and how often that came before in its run: a row keeps its element (and
+    // the focus) while rows or groups before it come and go, and values may repeat
     const groups = new Map<string, number>()
+    let seen = new Map<string, number>()
     shown.forEach((option, index) => {
-      const n = seen.get(option.value) ?? 0
-      seen.set(option.value, n + 1)
-      const row = { option, index, key: `${n}:${option.value}` }
-      const last = out.at(-1)
-      if (last && last.group === option.group) last.rows.push(row)
-      else {
+      let last = out.at(-1)
+      if (!last || last.group !== option.group) {
         const name = option.group === undefined ? '' : `g:${option.group}`
         const g = groups.get(name) ?? 0
         groups.set(name, g + 1)
-        out.push({ group: option.group, key: `${g}:${name}`, rows: [row] })
+        last = { group: option.group, key: `${g}:${name}`, rows: [] }
+        out.push(last)
+        seen = new Map()
       }
+      const id = option.key ?? option.value
+      const n = seen.get(id) ?? 0
+      seen.set(id, n + 1)
+      last.rows.push({ option, index, key: `${n}:${id}` })
     })
     return out
   })
 
   // the open list follows its options (a Select's options may change while it is open); a
-  // focused row that goes passes the focus to the row now in its place
+  // focused row that goes passes the focus to the next enabled row, else the previous one,
+  // else the trigger
   $effect(() => {
     if (!open) return
     const next = options()
@@ -119,9 +122,11 @@
     shown = next
     if (at >= 0)
       void tick().then(() => {
-        const list = rows()
-        if (list.length && focusedIndex() < 0 && !wrap?.contains(document.activeElement))
-          list[Math.min(at, list.length - 1)]?.focus()
+        if (focusedIndex() >= 0 || wrap?.contains(document.activeElement)) return
+        const from = Math.min(at, next.length - 1)
+        const after = nextEnabledIndex(next, from, 1)
+        const pick = after >= 0 ? after : nextEnabledIndex(next, from, -1)
+        ;(pick >= 0 ? rows()[pick] : trigger)?.focus()
       })
   })
   $effect(() => {

@@ -90,6 +90,7 @@
     options.map((option) => {
       const row = {
         value: String(option.value),
+        key: `${typeof option.value}:${option.value}`,
         label: option.label,
         disabled: option.disabled,
         group: option.group,

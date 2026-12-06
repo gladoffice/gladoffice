@@ -146,10 +146,7 @@ type Place = (size: MenuSize, viewport: MenuViewport, origin: MenuPoint) => Menu
  * top layer (a popover) always has the window. A fixed probe beside the menu, `inset: 0`,
  * covers exactly that containing block.
  */
-function frame(
-  node: HTMLElement,
-  probe: HTMLElement | null,
-): { left: number; top: number; area: DOMRectReadOnly } {
+function frame(node: HTMLElement): { left: number; top: number; area: DOMRectReadOnly } {
   const view = new DOMRect(0, 0, window.innerWidth, window.innerHeight)
   let topLayer = false
   try {
@@ -157,8 +154,12 @@ function frame(
   } catch {
     // a browser without popovers
   }
-  if (topLayer || !probe) return { left: 0, top: 0, area: view }
+  if (topLayer || !node.parentNode) return { left: 0, top: 0, area: view }
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
+  node.parentNode.insertBefore(probe, node)
   const box = probe.getBoundingClientRect()
+  probe.remove()
   const left = Math.max(0, box.left)
   const top = Math.max(0, box.top)
   const right = Math.min(view.width, box.width ? box.left + box.width : view.width)
@@ -170,7 +171,33 @@ function frame(
   }
 }
 
-function fit(node: HTMLElement, place: Place, follow = false): () => void {
+/**
+ * The nearest ancestor that holds fixed boxes itself (`contain`, a transform, a filter…):
+ * the box a menu is placed in, which may resize while the window does not (an editor pane).
+ */
+function holder(node: Element): Element | null {
+  const set = (value: string | undefined) => !!value && value !== 'none' && value !== 'normal'
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    const style = getComputedStyle(el)
+    if (
+      set(style.transform) ||
+      set(style.perspective) ||
+      set(style.filter) ||
+      /paint|layout|strict|content/.test(style.contain ?? '') ||
+      /transform|perspective|filter/.test(style.willChange ?? '') ||
+      set(style.containerType)
+    )
+      return el
+  }
+  return null
+}
+
+function fit(
+  node: HTMLElement,
+  place: Place,
+  follow = false,
+  anchor: Element | null = null,
+): () => void {
   const style = node.style
   // a menu's own, smaller limits stay (a 260 px wide menu, a 320 px high submenu)
   const own = getComputedStyle(node)
@@ -183,18 +210,10 @@ function fit(node: HTMLElement, place: Place, follow = false): () => void {
   style.bottom = 'auto'
   style.overflowY = 'auto'
   style.overscrollBehavior = 'contain'
-  // the probe stays while the menu is open: the box the menu is placed in (an editor pane) may
-  // resize while the window does not, moving the trigger, and the probe's resizes re-place it
-  const probe = node.parentNode ? document.createElement('div') : null
-  if (probe) {
-    probe.setAttribute('aria-hidden', 'true')
-    probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none'
-    node.parentNode!.insertBefore(probe, node)
-  }
   let live = true
   const update = (): void => {
     if (!live) return
-    const { left, top, area } = frame(node, probe)
+    const { left, top, area } = frame(node)
     style.maxWidth = limit(ownWidth, Math.max(0, area.width - 2 * MENU_MARGIN))
     style.maxHeight = limit(ownHeight, Math.max(0, area.height - 2 * MENU_MARGIN))
     // offset sizes ignore an opening animation's transform
@@ -230,9 +249,11 @@ function fit(node: HTMLElement, place: Place, follow = false): () => void {
   if (follow) window.addEventListener('scroll', update, { capture: true, passive: true })
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
   observer?.observe(node)
-  if (probe) observer?.observe(probe)
+  // the pane the menu is placed in, and the row its trigger sits in, may resize while the
+  // window does not, moving the trigger: their resizes re-place it (the DOM stays as it is)
+  for (const box of [holder(node), anchor?.parentElement])
+    if (box && box !== node) observer?.observe(box)
   return () => {
-    probe?.remove()
     live = false
     node.removeEventListener('focusin', focusin)
     node.removeEventListener('wheel', wheel)
@@ -275,17 +296,20 @@ export function submenuOf(trigger: Element | null | undefined, options: { rtl?: 
 export function dropdownOf(trigger: Element | null | undefined) {
   return (node: HTMLElement): (() => void) => {
     const own = getComputedStyle(node).minWidth
-    const width = trigger?.getBoundingClientRect().width ?? 0
-    const least = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
-    // never wider than the window or the pane that holds it (a fixed box's 100% is its
-    // containing block: the window, or an editor's `contain: strict` pane), also after either
-    // narrows while the list is open
-    node.style.minWidth = `min(${least}, calc(100% - ${2 * MENU_MARGIN}px), calc(100vw - ${2 * MENU_MARGIN}px))`
+    // at least as wide as the trigger as it is now (it may widen with its pane), but never
+    // wider than the window or the pane that holds the list (a fixed box's 100% is its
+    // containing block: the window, or an editor's `contain: strict` pane)
+    const least = (width: number): void => {
+      const min = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+      node.style.minWidth = `min(${min}, calc(100% - ${2 * MENU_MARGIN}px), calc(100vw - ${2 * MENU_MARGIN}px))`
+    }
+    least(trigger?.getBoundingClientRect().width ?? 0)
     const rtl = trigger ? getComputedStyle(trigger).direction === 'rtl' : false
     return fit(
       node,
       (size, viewport, origin) => {
         const box = trigger?.getBoundingClientRect() ?? { left: 0, right: 0, top: 0, bottom: 0 }
+        least(box.right - box.left)
         const local = {
           left: box.left - origin.x,
           right: box.right - origin.x,
@@ -295,6 +319,7 @@ export function dropdownOf(trigger: Element | null | undefined) {
         return placeDropdown(local, size, viewport, { rtl })
       },
       true,
+      trigger ?? null,
     )
   }
 }

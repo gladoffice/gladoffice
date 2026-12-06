@@ -3745,8 +3745,9 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   showing the value it is given, so the same choice runs again; the code never writes the
   value back on the element. A row picked after the options changed is checked by its typed
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
-  rows or groups before it come and go (rows are keyed by value, groups by name), or passes it
-  to the row now in its place when it goes. Element APIs callers used on a select (`selectedOptions`, a value written
+  rows or groups before it come and go (rows are keyed by their value with its type within their
+  group, groups by name), or passes it to the next enabled row when it goes, else the previous
+  one, else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
   on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
   migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
@@ -3779,7 +3780,10 @@ each pick and keeps showing the value it is given`, `Select › every other attr
 carried goes on the trigger; aria-label names it`, `Select › focus() focuses the trigger, as on
 a select`, `Select › a change listener that sets the binding back leaves the form at that
 value` (parity table), `Select › the focused row keeps the focus when a group before it goes`,
-  `Select › each opening starts a new type-ahead search`, `Select › an action select runs a pick
+  `Select › each opening starts a new type-ahead search`, `Select › a row keeps the focus when an
+equal-looking value of another type goes in another group`, `Select › a removed focused row
+passes the focus to the next enabled row, else the previous one`, `Select › the trigger's value
+follows a change listener that sets the binding back`, `Select › an action select runs a pick
 of the value it shows too`, `Menus stay in the window › dropdownOf follows its trigger when only
 the pane it opens in resizes`, `editable-target › the shared Select counts as a select: its trigger takes typed
 letters`, `Select › a pointer pick leaves the focus on
@@ -3832,13 +3836,15 @@ a month's grid has every day once in any time zone`.
   `.type = '…'`; and `alert(…)`,
   `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
   bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
-  end, past the `>` of a Svelte expression. Comments are skipped (HTML comments in markup, JS
-  comments in scripts and code), but `//` inside a string or an attribute is no comment, and
-  attributes are read as attributes: text inside a value (`title="set type=color"`) is none. Files still to convert are listed in
+  end, past the `>` of a Svelte expression. Svelte markup, and each tag found in code, is read by
+  Svelte's own parser (`svelte/compiler` `parse`), so attributes are what Svelte reads (text
+  inside a value, `title="set type=color"`, is none) and HTML comments are none; JS comments in
+  scripts and code are skipped, but `//` inside a string is no comment. Files still to convert are listed in
   `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
   with more than its count fails, a count above what the file holds fails until it is lowered,
   and an entry or a kind added or raised against the list at the merge base with `next` (the
-  parent commit on `next` itself; `NATIVE_CONTROLS_BASE` names another branch) fails, each
+  parent commit on `next` itself; in CI the base the workflow computed, `NATIVE_CONTROLS_BASE`, the
+  only one then) fails, each
   kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
   how to fetch it, never comparing the list with itself; a merge base without the list means
   the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
@@ -3850,6 +3856,8 @@ function does not`, `check-native-controls › a second control in a pending fil
   `check-native-controls › only the type attribute counts, in any case, whatever comments look
 like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
   `check-native-controls › text inside an attribute value is not an attribute`,
+  `check-native-controls › markup is read as Svelte reads it`, `check-native-controls › a base
+the workflow names is the only one used`,
   `check-native-controls › each kind is compared on its own: a listbox may not become a second
 select`, `check-native-controls › the base is the list at the real merge base with next`,
   `check-native-controls › with no merge base the check fails closed, never comparing the list

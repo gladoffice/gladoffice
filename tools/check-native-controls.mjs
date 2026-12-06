@@ -28,6 +28,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parse } from 'svelte/compiler'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const PENDING_FILE = 'tools/native-controls-pending.json'
@@ -79,77 +80,6 @@ function* tags(text, name) {
 }
 
 const DATE = 'date|time|datetime-local|month|week'
-const TYPES = new RegExp(`^(${DATE}|color)$`, 'i')
-
-/**
- * A tag's attributes (after its name), lower-case name to value: quoted, braced (`{…}`, quotes
- * and braces taken off a plain literal) or bare; a Svelte shorthand `{name}` is the attribute
- * `name`. Text inside a value is never an attribute.
- */
-function attributes(body) {
-  const out = new Map()
-  let i = 0
-  const space = () => {
-    while (i < body.length && /[\s/>]/.test(body[i])) i++
-  }
-  /** a quoted string or a braced expression from i, to its real end */
-  const group = () => {
-    const open = body[i]
-    if (open !== '{') {
-      const end = body.indexOf(open, i + 1)
-      const stop = end < 0 ? body.length : end
-      const text = body.slice(i + 1, stop)
-      i = stop + 1
-      return text
-    }
-    let depth = 0
-    let quote = ''
-    const start = i
-    for (; i < body.length; i++) {
-      const c = body[i]
-      if (quote) {
-        if (c === '\\') i++
-        else if (c === quote) quote = ''
-      } else if (c === '"' || c === "'" || c === '`') quote = c
-      else if (c === '{') depth++
-      else if (c === '}' && --depth === 0) break
-    }
-    const text = body.slice(start + 1, i).trim()
-    i++
-    // a plain literal: `{'color'}`
-    const literal = /^(["'`])([^"'`]*)\1$/.exec(text)
-    return literal ? literal[2] : `{${text}}`
-  }
-  space()
-  while (i < body.length) {
-    if (body[i] === '{') {
-      const text = group()
-      // `{name}` is the attribute name; `{...rest}` and `{@attach …}` are none
-      if (/^\{[\w$]+\}$/.test(text)) out.set(text.slice(1, -1).toLowerCase(), text)
-    } else {
-      const start = i
-      while (i < body.length && !/[\s=/>]/.test(body[i])) i++
-      const name = body.slice(start, i).toLowerCase()
-      while (i < body.length && /\s/.test(body[i])) i++
-      let value = ''
-      if (body[i] === '=') {
-        i++
-        while (i < body.length && /\s/.test(body[i])) i++
-        if (body[i] === '"' || body[i] === "'" || body[i] === '{') value = group()
-        else {
-          const from = i
-          while (i < body.length && !/[\s>]/.test(body[i])) i++
-          value = body.slice(from, i)
-        }
-      }
-      if (name) out.set(name, value)
-      else i++
-    }
-    space()
-  }
-  return out
-}
-
 /** JS comments blanked, strings kept (`'//'` in a string is no comment) */
 function blankComments(text) {
   let out = ''
@@ -180,31 +110,72 @@ function blankComments(text) {
   return out
 }
 
-/** the refused native controls in one file: their kinds and lines */
-export function findings(file, text) {
-  const found = []
-  const lineAt = (index) => text.slice(0, index).split('\n').length
-  const add = (kind, index) => found.push({ kind, line: lineAt(index) })
-  const blank = (m) => m.replace(/[^\n]/g, ' ')
-  // comments name the controls they replace: in a Svelte file HTML comments in the markup and
-  // JS comments in its scripts; elsewhere JS comments
-  const code = file.endsWith('.svelte')
-    ? text
-        .replace(/<!--[\s\S]*?-->/g, blank)
-        .replace(
-          /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g,
-          (_, open, body, close) => open + blankComments(body) + close,
-        )
-    : blankComments(text)
-  for (const { index, tag } of tags(code, 'select')) {
-    const list = attributes(tag.slice('<select'.length))
-    add(list.has('multiple') || list.has('size') ? 'listbox' : 'select', index)
+const TYPES = new RegExp(`^(${DATE}|color)$`, 'i')
+
+/** an attribute's static text ('' for a bare one), or null when it is an expression */
+function staticValue(attribute) {
+  const { value } = attribute
+  if (value === true) return ''
+  const parts = Array.isArray(value) ? value : [value]
+  let out = ''
+  for (const part of parts) {
+    if (part.type === 'Text') out += part.data
+    else if (part.type === 'ExpressionTag' && part.expression.type === 'Literal')
+      out += String(part.expression.value)
+    else return null
   }
+  return out
+}
+
+/** the kind of a parsed `<select>` or `<input>` element, or null when it is no native control */
+function kindOf(element) {
+  const attributes = new Map(
+    element.attributes
+      .filter((attribute) => attribute.type === 'Attribute')
+      .map((attribute) => [attribute.name.toLowerCase(), attribute]),
+  )
+  if (element.name === 'select')
+    return attributes.has('multiple') || attributes.has('size') ? 'listbox' : 'select'
+  const type = attributes.get('type')
+  const value = type ? staticValue(type)?.trim().toLowerCase() : null
+  if (!value || !TYPES.test(value)) return null
+  return value === 'color' ? 'color' : 'date'
+}
+
+/** the `<select>` and `<input>` elements of Svelte markup, with their offsets */
+function* elements(node) {
+  if (!node || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const child of node) yield* elements(child)
+    return
+  }
+  if (node.type === 'RegularElement' && (node.name === 'select' || node.name === 'input'))
+    yield node
+  for (const [key, child] of Object.entries(node))
+    if (key !== 'parent' && key !== 'attributes' && child && typeof child === 'object')
+      yield* elements(child)
+}
+
+/** the kind of one tag found in code (JSX or an HTML string), read by Svelte's parser */
+function tagKind(name, tag) {
+  try {
+    const markup = `${tag.replace(/\/$/, '')}>${name === 'select' ? '</select>' : ''}`
+    const [element] = elements(parse(markup, { modern: true }).fragment)
+    if (element) return kindOf(element)
+  } catch {
+    // markup Svelte does not read (a template string's `${…}` around the tag)
+  }
+  return name === 'select' ? 'select' : null
+}
+
+/** the refused controls in code: tags in strings or JSX, built elements, browser dialogs */
+function codeFindings(code, add) {
+  for (const name of ['select', 'input'])
+    for (const { index, tag } of tags(code, name)) {
+      const kind = tagKind(name, tag)
+      if (kind) add(kind, index)
+    }
   for (const m of code.matchAll(/createElement\(\s*["'`]select["'`]/g)) add('select', m.index)
-  for (const { index, tag } of tags(code, 'input')) {
-    const type = attributes(tag.slice('<input'.length)).get('type')?.trim().toLowerCase()
-    if (type && TYPES.test(type)) add(type === 'color' ? 'color' : 'date', index)
-  }
   for (const m of code.matchAll(new RegExp(`\\.type\\s*=\\s*["'\`](${DATE}|color)["'\`]`, 'gi')))
     add(m[1].toLowerCase() === 'color' ? 'color' : 'date', m.index)
   for (const m of code.matchAll(
@@ -212,6 +183,28 @@ export function findings(file, text) {
     /(?<![\w$.])(?:(?:window|globalThis|self)\s*\??\.\s*(?:alert|confirm|prompt)|alert)\s*(?:\?\.\s*)?\((?!\s*[\w$]+\??\s*:)/g,
   ))
     add('dialog', m.index)
+}
+
+/**
+ * The refused native controls in one file: their kinds and lines. Svelte markup is read by
+ * Svelte's own parser (elements and attributes as Svelte reads them; comments are none); its
+ * scripts, and every other file, as code with JS comments blanked.
+ */
+export function findings(file, text) {
+  const found = []
+  const lineAt = (index) => text.slice(0, index).split('\n').length
+  const at = (offset) => (kind, index) => found.push({ kind, line: lineAt(offset + index) })
+  if (!file.endsWith('.svelte')) {
+    codeFindings(blankComments(text), at(0))
+    return found
+  }
+  const root = parse(text, { modern: true })
+  for (const element of elements(root.fragment)) {
+    const kind = kindOf(element)
+    if (kind) at(0)(kind, element.start)
+  }
+  for (const script of [root.instance, root.module])
+    if (script) codeFindings(blankComments(text.slice(script.start, script.end)), at(script.start))
   return found
 }
 
@@ -308,15 +301,17 @@ function listAt(git, commit) {
 }
 
 /**
- * The list to compare with: the one at the merge base with `next` (`NATIVE_CONTROLS_BASE`
- * names another ref; on `next` itself the parent commit). Never the list in HEAD or a guess
+ * The list to compare with: the one at the merge base with the base CI computed
+ * (`NATIVE_CONTROLS_BASE`), or by hand with `next` (on `next` itself the parent commit). Never the list in HEAD or a guess
  * from history: with no merge base the check cannot run and says so.
  * @param {(...args: string[]) => string} git
  * @returns {{ state: 'list', commit: string, files: Record<string, Record<string, number>> }
  *   | { state: 'introduced', commit: string } | { state: 'unresolved', reason: string }}
  */
 export function resolveBase(git, env) {
-  const refs = [env.NATIVE_CONTROLS_BASE, 'origin/next', 'next'].filter(Boolean)
+  // CI names the base it computed (the PR's first parent, the push's previous commit); by
+  // hand, the merge base with `next`
+  const refs = env.NATIVE_CONTROLS_BASE ? [env.NATIVE_CONTROLS_BASE] : ['origin/next', 'next']
   for (const ref of refs) {
     let at
     try {

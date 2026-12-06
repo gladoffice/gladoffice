@@ -166,19 +166,27 @@ describe('Menus stay in the window', () => {
         disconnect() {}
       },
     )
+    // an editor pane holds fixed boxes itself (`contain: strict` in the app; a transform here)
     const pane = document.body.appendChild(document.createElement('div'))
-    const trigger = document.createElement('button')
-    const node = document.createElement('div')
-    pane.append(trigger, node)
+    pane.style.transform = 'translateX(0)'
+    const row = pane.appendChild(document.createElement('div'))
+    const trigger = row.appendChild(document.createElement('button'))
+    const node = row.appendChild(document.createElement('div'))
     let x = 500
-    trigger.getBoundingClientRect = () => new DOMRect(x, 30, 140, 28)
+    let width = 140
+    trigger.getBoundingClientRect = () => new DOMRect(x, 30, width, 28)
     const undo = dropdownOf(trigger)(node)
     expect(node.style.left).toBe('500px')
+    // the DOM stays as it is: no box is added beside the list
+    expect(row.children.length).toBe(2)
+    expect(watched.map((w) => w.target)).toContain(pane)
     x = 200
-    for (const { target, fire } of watched) if (target !== node) fire()
+    width = 300
+    for (const { target, fire } of watched) if (target === pane) fire()
     expect(node.style.left).toBe('200px')
+    // and stays at least as wide as the trigger, which widened with the pane
+    expect(node.style.minWidth).toContain('300px')
     undo()
-    expect(pane.children.length).toBe(2)
     pane.remove()
     vi.unstubAllGlobals()
   })

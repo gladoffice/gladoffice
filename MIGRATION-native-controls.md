@@ -111,7 +111,8 @@ Pitfalls:
   CSS text is about 4 KB Brotli. A component an editor imports statically at its opening (the
   PDF editor's `Dialogs.svelte` imports every dialog) brings them into that first open: load
   a converted dialog on use, as `Dialogs.svelte` loads `SignDialog` and `OcrDialog`
-  (`{#await import('./XDialog.svelte') then x}<x.default … />{/await}`), and `await import`
+  (`{#await import('./XDialog.svelte') then x}<x.default … />{/await}`) and list it in the
+  editor's `onUseAfterOpen` (`apps/web/src/shell-registry.ts`) so it opens offline, and `await import`
   the Select in code that is preloaded (`packages/ai-web/src/panel.ts`). Never raise a budget
   for it.
 

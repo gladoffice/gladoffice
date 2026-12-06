@@ -769,6 +769,10 @@ export const kindBuild = {
           /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
         why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset a pdf_image_insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF), so a first offline call finds them",
       },
+      {
+        module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
+        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
+      },
     ],
   },
   design: {

@@ -52,6 +52,17 @@ test('text inside an attribute value is not an attribute', () => {
   assert.deepEqual(kinds('a.svelte', '<select {multiple}></select>'), ['listbox'])
 })
 
+test('markup is read as Svelte reads it', () => {
+  assert.deepEqual(kinds('a.svelte', '<input type=date/>'), ['date'])
+  assert.deepEqual(kinds('a.svelte', '<select aria-label="{t("Font size in points")}"></select>'), [
+    'select',
+  ])
+  assert.deepEqual(
+    kinds('a.svelte', '<script>const html = "<select></select>"</script><!-- <select> -->'),
+    ['select'],
+  )
+})
+
 test('a multiple-choice list is a listbox, a kind of its own', () => {
   assert.deepEqual(kinds('a.svelte', '<select multiple={multi} size={4}></select>'), ['listbox'])
   assert.deepEqual(kinds('a.svelte', '<select size="5"></select>'), ['listbox'])
@@ -151,6 +162,12 @@ test('with no merge base the check fails closed, never comparing the list with i
 test('a merge base without the list: this change brings it, so nothing can have grown', () => {
   const git = fakeGit({ refs: { next: 'n' }, bases: { next: 'm' }, lists: {} })
   assert.deepEqual(resolveBase(git, {}), { state: 'introduced', commit: 'm' })
+})
+
+test('a base the workflow names is the only one used', () => {
+  // CI exports the base it computed (the PR's first parent, the push's previous commit)
+  const git = fakeGit({ refs: { next: 'n' }, bases: { next: 'm' }, lists: { m: {} } })
+  assert.equal(resolveBase(git, { NATIVE_CONTROLS_BASE: 'abc' }).state, 'unresolved')
 })
 
 test('on next itself the base is the parent commit', () => {
