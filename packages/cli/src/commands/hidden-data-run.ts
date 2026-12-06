@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP; a PDF:
-// docs/spec/pdf-agent.md, Command line and MCP).
+// `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP; inspect of a PDF:
+// docs/spec/pdf-agent.md, Command line and MCP: Hidden data).
 import { readAt } from '@gladoffice/platform/file-zip'
 import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
@@ -10,6 +10,7 @@ import {
   HIDDEN_DATA_CATEGORIES,
   HIDDEN_DATA_DEFAULTS,
   inspectHiddenParts,
+  isHiddenCategory,
   removeHiddenData,
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
@@ -22,24 +23,9 @@ import { CliError, EXIT } from '../result'
 type Args = Parameters<CommandDef['run']>[0]
 type Ctx = Parameters<CommandDef['run']>[1]
 
-/** A file's hidden data by category, and how to remove the categories picked. */
-export interface HiddenSource {
-  path: string
-  found: { category: string; count: number; items: string[] }[]
-  all: readonly string[]
-  /** The categories clean removes, when fewer than inspect lists, and why (a PDF). */
-  cleanable?: { ids: readonly string[]; why: string }
-  defaults: readonly string[]
-  /** The file as read (empty for an Office file only inspected). */
-  bytes: Uint8Array
-  /**
-   * The file without the categories asked for: an Office file loses those inspect found; a
-   * PDF is always rewritten and loses its properties, whatever inspect found.
-   */
-  clean(asked: string[]): Promise<Uint8Array>
-}
+const isPdf = (path: string) => extname(path).toLowerCase() === '.pdf'
 
-function opened(args: Args, ctx: Ctx, clean: boolean) {
+function opened(args: Args, ctx: Ctx, clean = false) {
   const path = resolveInputPath(args.positionals[0], ctx)
   const kind = officeKind(path)
   if (!kind)
@@ -74,40 +60,24 @@ function opened(args: Args, ctx: Ctx, clean: boolean) {
     throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {
       reason: 'invalid_file',
     })
+  noteInput(realizedPath(path))
   return result
 }
 
-async function source(args: Args, ctx: Ctx, cleaning = false): Promise<HiddenSource> {
-  const path = resolveInputPath(args.positionals[0], ctx)
-  let found: HiddenSource
-  if (extname(path).toLowerCase() === '.pdf') {
-    const { pdfHiddenSource } = await import('./hidden-data-pdf')
-    found = await pdfHiddenSource(path, flagString(args, 'password'))
-  } else {
-    const { kind, parts, bytes } = opened(args, ctx, cleaning)
-    const office = inspectHiddenParts(parts, kind)
-    const present = new Set<string>(office.map((f) => f.category))
-    found = {
-      path,
-      found: office,
-      all: HIDDEN_DATA_CATEGORIES,
-      defaults: HIDDEN_DATA_DEFAULTS,
-      bytes,
-      clean: (asked) =>
-        removeHiddenData(
-          bytes,
-          kind,
-          asked.filter((c) => present.has(c)) as HiddenCategory[],
-          parts,
-        ),
-    }
-  }
-  noteInput(realizedPath(path))
-  return found
-}
-
 export const inspect: CommandDef['run'] = async (args, ctx) => {
-  const { path, found, defaults } = await source(args, ctx)
+  const path = resolveInputPath(args.positionals[0], ctx)
+  let found: { category: string; count: number; items: string[] }[]
+  let defaults: readonly string[] = HIDDEN_DATA_DEFAULTS
+  if (isPdf(path)) {
+    const { inspectPdf } = await import('./hidden-data-pdf')
+    found = await inspectPdf(path, flagString(args, 'password'))
+    // clean does not take a PDF yet: no category is a default to remove
+    defaults = []
+    noteInput(realizedPath(path))
+  } else {
+    const { kind, parts } = opened(args, ctx)
+    found = inspectHiddenParts(parts, kind)
+  }
   const categories = found.map((f) => ({
     id: f.category,
     count: f.count,
@@ -121,79 +91,75 @@ export const inspect: CommandDef['run'] = async (args, ctx) => {
     detail: {
       path,
       categories,
-      ...(found.length
+      ...(found.length && !isPdf(path)
         ? { next: `gladoffice clean ${basename(path)} --remove <ids> [--out <path>]` }
         : {}),
     },
   }
 }
 
-/**
- * The ids `--remove` names (`all` is `everything`); an unknown one is a usage error listing
- * the valid ones.
- */
-function chosen(
-  value: string,
-  all: readonly string[],
-  everything: readonly string[],
-  defaults: readonly string[],
-): string[] {
-  const ids = value
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean)
-  const out = new Set<string>()
-  for (const id of ids) {
-    if (id === 'all') everything.forEach((c) => out.add(c))
-    else if (id === 'defaults') defaults.forEach((c) => out.add(c))
-    else if (all.includes(id)) out.add(id)
-    else
-      throw new CliError(
-        EXIT.usage,
-        `unknown category: ${id}`,
-        { valid: [...all, 'defaults', 'all'] },
-        {
-          reason: 'invalid_argument',
-          suggestion: `use one of: ${all.join(', ')}, defaults, all`,
-        },
-      )
-  }
-  return all.filter((c) => out.has(c))
-}
-
-export const clean: CommandDef['run'] = async (args, ctx) => {
-  const remove = flagString(args, 'remove')
-  if (!remove)
+/** The ids `--remove` names; an unknown one, or none, is a usage error listing the valid ones. */
+function chosen(value: string | undefined): HiddenCategory[] {
+  if (!value)
     throw new CliError(EXIT.usage, 'missing --remove <ids|defaults|all>', undefined, {
       reason: 'missing_argument',
       suggestion: 'run `gladoffice inspect <file>` and pass the ids to remove',
     })
-  const file = await source(args, ctx, true)
-  const { path } = file
-  const { ids: cleanable, why } = file.cleanable ?? { ids: file.all, why: '' }
-  // `all` is all that clean removes; a category it only inspects is refused, saying why
-  const categories = chosen(remove, file.all, cleanable, file.defaults)
-  const refused = categories.filter((c) => !cleanable.includes(c))
-  if (refused.length)
+  const ids = value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const valid = [...HIDDEN_DATA_CATEGORIES, 'defaults', 'all']
+  if (!ids.length)
     throw new CliError(
       EXIT.usage,
-      `cannot remove ${refused.join(', ')}: ${why}`,
+      `--remove names no category: ${value}`,
+      { valid },
       {
-        removable: [...cleanable],
+        reason: 'invalid_argument',
+        suggestion: `use one of: ${HIDDEN_DATA_CATEGORIES.join(', ')}, defaults, all`,
       },
-      { reason: 'unsupported', suggestion: `pass --remove ${cleanable.join(',')}` },
     )
+  const out = new Set<HiddenCategory>()
+  for (const id of ids) {
+    if (id === 'all') HIDDEN_DATA_CATEGORIES.forEach((c) => out.add(c))
+    else if (id === 'defaults') HIDDEN_DATA_DEFAULTS.forEach((c) => out.add(c))
+    else if (isHiddenCategory(id)) out.add(id)
+    else
+      throw new CliError(
+        EXIT.usage,
+        `unknown category: ${id}`,
+        { valid },
+        {
+          reason: 'invalid_argument',
+          suggestion: `use one of: ${HIDDEN_DATA_CATEGORIES.join(', ')}, defaults, all`,
+        },
+      )
+  }
+  return HIDDEN_DATA_CATEGORIES.filter((c) => out.has(c))
+}
+
+export const clean: CommandDef['run'] = async (args, ctx) => {
+  // refused before anything is read or any folder made (docs/spec/pdf-agent.md, Hidden data)
+  if (isPdf(resolveInputPath(args.positionals[0], ctx)))
+    throw new CliError(
+      EXIT.usage,
+      'clean is not yet available for PDF: complete removal of its hidden data is not yet proven. `gladoffice inspect` lists it; remove it in the PDF editor',
+      undefined,
+      { reason: 'unsupported', suggestion: 'run `gladoffice inspect <file.pdf>`' },
+    )
+  const categories = chosen(flagString(args, 'remove'))
+  const { path, kind, bytes, parts } = opened(args, ctx, true)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
     fresh: flagString(args, 'out') !== undefined,
   })
-  const present = new Set(file.found.map((f) => f.category))
+  const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
-  // a PDF is always rewritten (and a signed one refused), even when nothing is found
-  const cleaned = await file.clean(categories)
-  if (cleaned !== file.bytes || output !== path) await writeChecked(output, cleaned)
+  const cleaned = await removeHiddenData(bytes, kind, removed, parts)
+  if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned)
   return {
     summary: removed.length
       ? `removed ${removed.join(', ')} from ${basename(output)}`

@@ -163,7 +163,7 @@ gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--
 gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice pdf read contract.pdf --with notes,bookmarks,security --find "Jane Doe" --json   # also links, images, attachments, sizes, decorations or all; matches = where the text is
-gladoffice inspect contract.pdf --json                     # a PDF: properties (Info, XMP), comments, attachments, form-data; clean removes the properties only
+gladoffice inspect contract.pdf --json                     # a PDF: properties (Info, XMP), comments, attachments, form-data; clean does not take a PDF yet
 gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files, redact text or areas, remove the metadata
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)

@@ -125,9 +125,9 @@ budget, MCP coverage below).
   equals the number of gaps and comes down with them. A new gap needs the owner's reason:
   the guard refuses a gap that the baseline list does not have, so raising `max` with it does
   not pass. The baseline is `next`'s list, or, until the list reaches `next`, the list as
-  first committed; a checkout with neither (a shallow clone) checks the count only. A family
-  the baseline does not guard yet (the part before the first `:`, such as `clean:` for the
-  PDF hidden-data categories clean does not remove) widens the guard and may bring its gaps.
+  first committed; a checkout with neither (a shallow clone) checks the count only. A gap the
+  owner added after the baseline is named in the test with its decision (`OWNER_ADDED`:
+  `clean:pdf`, 2026-12-06).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,

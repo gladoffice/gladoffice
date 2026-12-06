@@ -53,7 +53,7 @@ function aes(key: string, iv: string, input: string, decrypt = false, usePadding
 }
 
 /** Decode only a parsed PDF string token, including octal and line continuations. */
-function stringBytes(value: Value | undefined): string {
+export function stringBytes(value: Value | undefined): string {
   if (value?.kind !== 'atom') return fail();
   const raw = value.raw;
   if (raw[0] === '<') {
