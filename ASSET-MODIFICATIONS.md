@@ -518,6 +518,22 @@ twist wraps themselves, and on a dark ground the wraps read as clear plastic wit
 ids are not in Dot's delivery and are not imported. The delivered PNGs carry only the image chunks (no C2PA, EXIF, XMP or text chunk); the WebPs are
 encoded from their pixels, so no provenance record travels with them.
 
+Dot's 2026-12-06 PX-RD1 delivery (the redo package RD1 of the asset gap plan; a partial delivery of 67 of the 75 briefed
+pictures, with four SVG drawings) added 67 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in image
+generator and dedicated to CC0-1.0: the eleven pictures omitted for a baked white haze in waves 1 and 2, redone clear
+under their original ids (a light bulb, a three-wheeled taxi, a glass jar with a clip lid, a swirled glass bowl, a pair of
+wine bottles, a pump bottle, three dropper bottles, a serum bottle, a cosmetic jar, a honey jar and three sample jars),
+and 56 of the 62 PX-E17 pictures that the partial PX-E17 delivery of 2026-12-05 did not contain (creamy and cold desserts,
+chocolate and brownies, candy, pastry, yarn and knitting, embroidery and needlework, leather and fabric). Each manifest
+record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the brief are not kept). The import measured
+baked haze on every picture (largest share of pale half-transparent pixels 3.3 percent of the canvas, largest blob 18,832
+pixels, both under the limit of 5 percent and 30,000 pixels) and looked at all 67 on a light and a dark ground at native
+size; none was left out. The delivered PNGs carry only the image chunks (no C2PA, EXIF, XMP or text chunk); the WebPs are
+encoded from their pixels, so no provenance record travels with them. Eight briefed pictures are not in the delivery and
+are not imported: PX-E15-059 and PX-E15-060 (the generating tool refused them), PX-E17-017, PX-E17-022, PX-E17-053,
+PX-E17-092 and PX-E17-096 (an approval hold with no retry) and PX-E17-046 (three candidates left a milky lid or headspace
+on a dark ground).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
