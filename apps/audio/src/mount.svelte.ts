@@ -19,7 +19,6 @@ import {
   ACCEPT,
   availableFormats,
   BITRATES,
-  encode,
   FORMATS,
   formatOf,
   isProjectFormat,
@@ -397,7 +396,8 @@ export async function mountEditor(
   /**
    * The mix encoded for a save, with "Saving…" and the share encoded in the toolbar and a
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
-   * paints before the mix and the encoder hold the page.
+   * paints before the mix and the encoder hold the page. Called after loadTagParts, which
+   * brings the encoder.
    */
   async function encodeForSave(id: FormatId, kbps?: number, float?: 32) {
     let state = doc.state
@@ -405,7 +405,7 @@ export async function mountEditor(
       () => controller.t('saving'),
       (signal, progress) => {
         state = doc.state
-        return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps, float })
+        return tags().encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps, float })
       },
     )
     return { bytes, state }
@@ -447,7 +447,7 @@ export async function mountEditor(
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
     // no await once loaded: "Saving…" shows in the same turn as the Save (Long actions)
-    const { ENCODING, planSave, sameInfo } = tagParts ?? (await loadTagParts())
+    const { encode, ENCODING, planSave, sameInfo } = tagParts ?? (await loadTagParts())
     let state = doc.state
     // the opened file's bytes, when the file on disk holds this document's sound
     const source =

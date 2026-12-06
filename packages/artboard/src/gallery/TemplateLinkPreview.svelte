@@ -4,7 +4,10 @@
   import { host } from '../components/host.svelte'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale } from '../i18n'
-  import type { Template, TemplateMeta, UseNames } from '../types'
+  import type { Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import type { Page, Template, TemplateMeta, UseNames } from '../types'
+  import type { GalleryFilters } from './galleryUrl'
   import type { StylePickerService } from '../stylepicker/types'
   import { fetchTemplate, templateLang } from './templateCache'
   import { defaultTemplateLanguage } from './templateLangs'
@@ -20,6 +23,15 @@
     onOpen,
     onClose,
     stylePicker,
+    page = $bindable(0),
+    stagePage,
+    stageSize,
+    head,
+    actions,
+    pageActions,
+    onLink,
+    onTemplate,
+    initialLang,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -31,6 +43,18 @@
      * the browse data); the host starts loading it early (shell.md, Preview facts)
      */
     stylePicker?: StylePickerService
+    // in an editor (design.md, Template library in the editor): as TemplatePreview's
+    page?: number
+    stagePage?: Page
+    stageSize?: { width: number; height: number }
+    head?: Snippet
+    actions?: Snippet
+    pageActions?: Snippet<[number]>
+    onLink?: (filters: Partial<GalleryFilters>) => void
+    /** the template as the preview shows it (null until it loads), and its language */
+    onTemplate?: (template: Template | null, lang: string) => void
+    /** where the Language list starts (a template the shell's preview sent in its language) */
+    initialLang?: string
   } = $props()
 
   let template = $state.raw<Template | null>(null)
@@ -113,22 +137,33 @@
    * the language chosen in the list; until then the interface language when the template
    * has it, else its own (docs/spec/shell.md, Home › Templates › Preview language)
    */
-  let picked = $state<string>()
+  let picked = $state<string | undefined>(untrack(() => initialLang))
   const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
+  /** the language `template` was loaded in: until the chosen one's text is in, none is used */
+  let loadedIn = $state<string | undefined>()
+  /** Retry after a failed load */
+  let attempt = $state(0)
+  $effect(() => onTemplate?.(loadedIn === templateLang(meta, lang) ? template : null, lang))
 
   $effect(() => {
     // an entry another editor opens has no template: the preview shows its file
     if (meta.artwork) return
+    void attempt
     const wanted = templateLang(meta, lang)
     let alive = true
     failed = false
     void fetchTemplate(meta.id, wanted, (...args) => library.load(...args))
       .then(async (loaded) => {
         await ensureDocumentFonts(loaded).catch(() => undefined)
-        if (alive) template = loaded
+        if (!alive) return
+        template = loaded
+        loadedIn = wanted
       })
       .catch(() => {
-        if (alive) failed = true
+        if (!alive) return
+        // the page drawn before (another language) gives way to the error and its Retry
+        failed = true
+        template = null
       })
     return () => {
       alive = false
@@ -151,6 +186,7 @@
     {meta}
     {template}
     {failed}
+    onRetry={() => attempt++}
     {busy}
     {lang}
     {styles}
@@ -159,5 +195,12 @@
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}
     {onClose}
+    bind:page
+    {stagePage}
+    {stageSize}
+    {onLink}
+    {head}
+    {actions}
+    {pageActions}
   />
 </div>

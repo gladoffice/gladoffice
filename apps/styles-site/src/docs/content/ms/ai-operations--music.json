@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Tetapkan tempo, nada dasar atau tanda masa. Kandungan bar diselaraskan supaya memenuhi tempoh baharu.",
   "cb7a2b9067ab6544": "Tajuk dan penggubah (composer).",
   "010cb96d7a13ebfb": "Transposisikan keseluruhan karya: setiap not pada trek not kecuali suara dram, setiap simbol kord dan setiap nada dasar.",
-  "2183c28a08895f9b": "Gantikan skor dengan satu fail MusicXML, MXL, MIDI atau ABC (maksimum 16 MiB). Hantar operasi ini secara berasingan."
+  "2183c28a08895f9b": "Gantikan skor dengan satu fail MusicXML, MXL, MIDI atau ABC (maksimum 16 MiB). Hantar operasi ini secara berasingan.",
+  "751f131f585fb1d3": "suku kata nyanyian bagi setiap not dan rangkap, serta versi lirik (bahasa)",
+  "853c4ad4428090cb": "tempo (tanda tempo bertulis turut mengikut perubahan), nada dasar, tanda masa, tajuk, transposisi seluruh karya, serta menggandakan atau membahagi dua nilai not",
+  "d4cea21df165c175": "Tambah versi lirik: lirik lagu dalam bahasa lain atau dengan kata-kata yang lain; versi pertama menjadi lalai",
+  "d3a75a614b7a3220": "Ubah label atau bahasa versi lirik",
+  "bb5a6b428b53d377": "Padam versi lirik bersama semua suku katanya",
+  "322cb24ccf7a2437": "Jadikan versi lirik sebagai lalai: versi inilah yang dipaparkan pada skor dan disertakan semasa eksport",
+  "6acfc84591d94c38": "Tulis satu baris melodi yang didendangkan atau dinyanyikan daripada fail audio ke dalam trek not bermula dari bar ini, menggantikan kandungan sedia ada (pic dikesan pada peranti; WAV atau FLAC sehingga 16 MiB dan maksimum 3 minit; tukar MP3 dan audio termampat lain terlebih dahulu). Hantar operasi ini secara bersendirian.",
+  "171ae68a623a33c6": "Gema (reverb), pemacuan, gandaan, penghad (limiter) dengan pengklipan lembut, dan pemampatan (compression) ringan pada keluaran induk, serta pilihan untuk menyimpan bunyi alat muzik dalam fail",
+  "9305ef6f3d50fb20": "Tempo, nada dasar atau tanda masa (bar diisi semula mengikut panjang baharu; tanda tempo bertulis turut mengikut perubahan tempo)",
+  "d0a1c8f49c10886c": "Tajuk, authors dan metadata lagu yang lain",
+  "d96ee8029fc60b9a": "Gandakan atau bahagi dua semua nilai not pada trek not (tanda rehat, kord, not hiasan dan tuplet) dalam seluruh lagu atau julat bar. Tanda masa dan tempo kekal; sempadan bar disusun semula dan bar seterusnya beralih."
 }

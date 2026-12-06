@@ -214,11 +214,8 @@ test('the width switch previews a website at tablet and phone', async ({ page })
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
   }
   await frame.locator('[data-el-id="hero-title"]').first().waitFor()
-  // the Templates panel beside it loads its website templates
-  await expect(frame.getByText('Website (', { exact: false }).first()).toBeVisible()
-  await expect(frame.getByRole('alert').filter({ hasText: 'Could not load template' })).toHaveCount(
-    0,
-  )
+  // the website opens with no side panel beside it (the template library opens on demand)
+  await expect(frame.locator('[data-side-panel]')).toHaveCount(0)
   await shot('desktop-1440')
 
   // tablet: the page is 768 wide; the cards still sit side by side
@@ -307,6 +304,9 @@ test('the height handle sets and restores the viewport height', async ({ page })
   const frame = await openSite(page)
   await frame.locator('[data-el-id="hero-title"]').first().waitFor()
   await frame.locator('[data-width-switch] [data-width="phone"]').click()
+  // the whole screen in view, with room below it to drag: with no side panel open the
+  // canvas is wide enough to show the phone near 100 %, its bottom edge under the pages bar
+  await frame.locator('[data-zoom-group] button[aria-label="Fit viewport"]').click()
   const handle = frame.getByRole('slider', { name: 'Preview height' })
   const widthHandle = frame.getByRole('slider', { name: 'Preview width' })
   await expect(handle).toHaveAttribute('aria-valuenow', '844')

@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'การใช้งานออฟไลน์และเครื่องมือที่ใช้เปิดไฟล์แต่ละรูปแบบ',
   settingsCategory_updates: 'การอัปเดต',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'ส่งออกวิดีโอ',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'ทำให้ GladOffice ส่งออก MP4 (H.264) บนเครื่องนี้ได้เมื่อระบบไม่มีตัวเข้ารหัส H.264 การเปิดใช้งานจะดาวน์โหลดตัวแปลงสัญญาณจาก Cisco (ประมาณ 0.6 MB) และการปิดใช้งานจะลบออก สิทธิ์การใช้งานของ Cisco ครอบคลุมการใช้ส่วนตัวและการใช้ที่ไม่ก่อรายได้',
+  settingsOpenH264Licence: 'สิทธิ์การใช้งาน',
+  settingsOpenH264Downloading: 'กำลังดาวน์โหลดจาก Cisco…',
+  settingsOpenH264Ready: 'พร้อมใช้งาน · เวอร์ชัน {version}',
+  settingsOpenH264Failed: 'ดาวน์โหลดหรือโหลดไม่ได้: {reason}',
+  settingsOpenH264Retry: 'ลองอีกครั้ง',
+  settingsOpenH264ConfirmTitle: 'ดาวน์โหลด OpenH264 จาก Cisco หรือไม่',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice จะเชื่อมต่อกับ ciscobinary.openh264.org และดาวน์โหลดตัวเข้ารหัส H.264 ของ Cisco (ประมาณ 0.6 MB) เพื่อส่งออก MP4 โดยส่งเฉพาะชื่อและเวอร์ชันของแอป',
+  settingsOpenH264Download: 'ดาวน์โหลด',
 } satisfies Record<keyof typeof en, string>

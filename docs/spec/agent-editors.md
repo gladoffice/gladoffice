@@ -1338,11 +1338,47 @@ readable`), and
   those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
   `fillFields`.
-- With a template library (the app passes the one the Templates panel uses):
+- With a template library (the app passes the one the editor's template library uses):
   `template_search`, `apply_template` and, for decks, `write_content`
   ([ai.md](ai.md), Content first and template tools). Keeping content runs as in the
-  Templates panel: the template's fonts and Pretext load first, the result is one
-  `mapDocument`, and the canvas checks the shrinking boxes once.
+  template library's choices: the template's fonts and Pretext load first, the result is
+  one `mapDocument`, and the canvas checks the shrinking boxes once.
+- **One template page** (owner decision, 2026-12-05; the preview page's Add this page and
+  Use this layout on the current page, template-semantics.md, One template page):
+  `apply_template {id, templatePage, page?, layout?}` takes one page of the template.
+  `templatePage` counts from 1; `page` is a page index (default the current page).
+  Without `layout` the template page goes in with its sample content after `page`, laid
+  out for the document's size; an empty page (a slide with only empty placeholders, any
+  other page with no elements, never one with speaker notes or comments) is replaced
+  instead; that page's pictures are inlined as the editor's Add this page inlines them
+  (`inlineTemplatePage`), so a saved file keeps them; one that did not load is named in
+  the answer (`missingPictures`). A text editing, crop or Edit Points left open in the
+  editor is ended before the call is planned, as the editor's Add this page ends it
+  (`endGestures`), so the page is its own undo step; the answer and the page shown follow
+  what was done (a slide the ended edit left empty is replaced). With `layout: true` the page `page`
+  takes that template page's layout and keeps its own content, as Use this layout on the
+  current page does (only with a template of the document's kind, never in a video). Each
+  is one undo step and becomes the current page. It is never a destructive call: it does
+  not ask first. Errors name the problem: `templatePage: the template has pages 1 to N`,
+  `layout needs a template of the document's kind (…)`; `page` or `layout` without
+  `templatePage` is refused (`page and layout need templatePage`), never a whole-template
+  apply. The CLI is `gladoffice design
+apply-template <file> --template <id> --template-page n [--page n] [--layout]` (`--page`
+  0-based, default the last page; `--layout` needs `--page`; `--page` or `--layout` without
+  `--template-page` is refused); MCP `design_apply_template` takes `template_page` and
+  `page` (integers) and `layout`. One function does it everywhere
+  (`templatePageStep`, `packages/artboard/src/keep/template-page.ts`). Acceptance:
+  `apply_template with templatePage adds that page after a page or lays one out, one undo
+step each`, `an empty slide is replaced by the template page, and one template page never
+asks first`, `a template page from the agent has its pictures inlined, as the editor's Add
+this page`, `a template picture that did not load is named in the answer, never a silent
+success`, `a crop left open never swallows the agent's template page undo step`, `the agent ends a
+text edit before it plans, and answers with the page it really made`
+  (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
+without templatePage is refused, never a whole-template apply`
+  (`packages/artboard/src/keep/template-page.test.ts`), `apply-template
+--template-page adds one page of a template, or lays a page out with --layout`
+  (`packages/cli/tests/design-content.test.ts`).
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,
   `set_slide_notes {page, text}` writes speaker notes.
 - `measure_text {text | id, width?, fontFamily?, fontSize?, fontWeight?, lineHeight?,
@@ -1778,8 +1814,12 @@ pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-resul
 The name matches the MCP server's `render` (which renders a file on disk, below); the
 helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
 `renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
-`svgCanvas`). Each editor's renderer is the one its exports use; every executor is
-its own file.
+`svgCanvas`); the catalog entry alone (`renderTool`) is also
+`@gladoffice/platform/agent-render-tool`, for an editor that lists the tool in its first
+open (Docs) and leaves the rulers and the picture encoding to the first render
+(`packages/platform/tests/agent-render.test.ts`: `the render catalog entry comes without the
+drawing helpers, for a first open`). Each editor's renderer is the one its exports use;
+every executor is its own file.
 
 | Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

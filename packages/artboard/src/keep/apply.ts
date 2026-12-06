@@ -5,6 +5,7 @@
 import type { ArtboardDocument, Page, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
+import { today } from '../site/standard'
 import { clonePageWithNewIds, copyPages } from '../utils/resize'
 import { remapPageLinks, forEachElement } from '../utils/pages'
 import { pageContent, type ContentItem, type PageContent } from './content'
@@ -20,6 +21,8 @@ interface KeepOptions {
   measurer?: LineMeasurer
   /** redesign this page only (an index into the deck's pages) */
   only?: number
+  /** take this template page (an index), not the best fit (One template page) */
+  layout?: number
   /**
    * designs, websites and apps, which show no notes: text with no slot goes to a new
    * page after its page instead of the notes, and an unused text's backing shape (a
@@ -123,7 +126,8 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     const same = content.ownRole
       ? candidates.filter((c) => c.ownRole && c.role === content.role)
       : []
-    const pool = same.length ? same : candidates
+    const chosen = opts.layout !== undefined ? candidates[opts.layout] : undefined
+    const pool = chosen ? [chosen] : same.length ? same : candidates
     let best = pool[0]!
     let bestScore = -Infinity
     for (const cand of pool) {
@@ -167,7 +171,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
-      result.pages.push(more.page)
+      result.pages.push({ ...more.page, ...identity(source, true) })
       if (more.fit) result.fit.push(more.fit)
       result.added++
     }
@@ -283,13 +287,36 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
     ...(backgroundImage ? { backgroundImage } : {}),
     ...(design.height !== undefined ? { height: design.height } : {}),
     ...(design.layout ? { layout: design.layout } : {}),
+    // the template page's own responsive layout (auto-layout.md): its elements are laid in it
+    ...(design.autoLayout ? { autoLayout: design.autoLayout } : {}),
+    ...(design.responsive ? { responsive: design.responsive } : {}),
     ...(role ? { role } : {}),
     ...(source.name ? { name: source.name } : {}),
     ...(transition ? { transition } : {}),
     ...(source.custom?.length ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
     ...(source.comments ? { comments: source.comments } : {}),
-    ...(source.hidden ? { hidden: true } : {}),
     ...(notes ? { notes } : {}),
+    ...identity(source),
+  }
+}
+
+/**
+ * what a page made from `source` keeps of it: the redesigned page stays a website post (its
+ * role and `post`, the draft flag too; website-app.md, Posts) and a hidden page stays
+ * hidden. The page its left-out text spills onto (`spill`) is kept out of the export as a
+ * draft when the source is a draft or hidden (`hidden` is a slide's, skipped only in a
+ * deck's show and export; design-slides-more.md, Schema 3); a published post's spill page is
+ * a plain page, so blog lists never show the post twice
+ */
+function identity(source: Page, spill = false): Partial<Page> {
+  const hidden = source.hidden ? { hidden: true } : {}
+  if (!spill)
+    return { ...(source.post ? { role: source.role, post: { ...source.post } } : {}), ...hidden }
+  if (!source.post?.draft && !source.hidden) return {}
+  return {
+    role: 'article',
+    post: { ...(source.post ?? { date: today() }), draft: true },
+    ...hidden,
   }
 }

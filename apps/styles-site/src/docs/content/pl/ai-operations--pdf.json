@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Pomiń `pages`, aby ponumerować wszystkie strony (number). Pierwsza wybrana strona otrzymuje wartość `start`, domyślnie 1. Położenie określa się względem każdej strony tak, jak jest ona wyświetlana.",
   "9b1cc160a525949b": "Pomiń `pages`, aby umieścić znak wodny na wszystkich stronach (pages). Znak wodny mieści się w widocznym obszarze każdej strony. Jeśli nie da się narysować tekstu, operacja wskaże nieobsługiwane znaki.",
   "3d65b6d59f9334db": "Skopiuj wymienione pages w podanej kolejności. W partiach zawierających wyłącznie wyodrębnianie `--out out/last.pdf` określa katalog i nazwę bazową. Rzeczywisty plik to `out/last-pages.pdf`; jego ścieżkę odczytasz z `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Dodaj tekstowy znak wodny do jawnie wskazanych stron (pages), numerowanych od jednego."
+  "b0aacedb36e00745": "Dodaj tekstowy znak wodny do jawnie wskazanych stron (pages), numerowanych od jednego.",
+  "b44935a8b7051681": "Informacje o dokumencie: tytuł, autorzy, opis, słowa kluczowe, język, program tworzący",
+  "13f9e54ed59396bf": "Informacje; \"\" lub [] usuwa pole. authors {name}=Author, description=Subject, language=BCP 47 (pierwszy: /Lang)."
 }

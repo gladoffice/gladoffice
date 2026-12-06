@@ -1058,13 +1058,15 @@ says why there and the next try loads it again. The editor fetches that chunk wh
 after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
 and in the installed app's offline copy (`Audio's first open holds no effect Worker`,
 tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`).
-A sound file's tag reader and the one Info writer (one chunk, `sound-tags`: `tags-file.ts`,
-`sound-write.ts` and the editor's `sound-info.ts`) stay out of the first open too, and the
-op check takes the Info op's check alone (`@gladoffice/gladformat/metadata-op-check`, no
-catalog text): an opened sound file loads them beside its
-decoding, a save or export of a sound before it writes, and the editor fetches them while
-idle after its opening (`likelyAfterOpen`; `apps/web/tests/shared-helpers.test.ts`: `the
-Audio editor loads it with an opened sound file, out of its first open, preloaded after it`).
+A sound file's tag reader, the one Info writer and the save encoder (one chunk, `sound-tags`:
+`tags-file.ts`, `sound-write.ts`, the editor's `sound-info.ts` and `encode/save.ts`) stay
+out of the first open too, and the op check takes the Info op's check alone
+(`@gladoffice/gladformat/metadata-op-check`, no catalog text): an opened sound file loads
+them beside its decoding, a save or export of a sound before it writes, and the editor
+fetches them while idle after its opening (`likelyAfterOpen`;
+`apps/web/tests/shared-helpers.test.ts`: `the Audio editor loads it with an opened sound
+file, out of its first open, preloaded after it`, `the tag reader, the one Info writer and
+the save encoder are one chunk, and nothing else joins it`).
 
 ## Acceptance
 

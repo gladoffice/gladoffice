@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keeping content when a template is applied (docs/spec/template-semantics.md): a deck's
-// titles, bullets and picture survive a presentation template from the Templates panel,
+// titles, bullets and picture survive a presentation template from the template library,
 // text that does not fit its new box shrinks (Pretext, in the browser), and one undo
 // brings the deck back.
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import {
+  chooseEditorTemplate,
+  editor,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 import { gladDocument } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -53,18 +61,10 @@ test("applying a presentation template keeps a deck's content", async ({ page },
   await expect(thumbs.nth(0)).toContainText('Annual report')
   await expect(thumbs.nth(1)).toContainText('Point 20')
 
-  // the Templates panel: a presentation template, applied to every slide
-  await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(search).toBeVisible()
-  await search.fill('Ledger Freight')
-  const tile = frame
-    .locator('button')
-    .filter({ hasText: 'Ledger Freight Green Lane Review' })
-    .first()
-  await expect(tile).toBeVisible({ timeout: 15_000 })
-  await tile.click()
-  await frame.getByRole('button', { name: /Apply to every slide/ }).click()
+  // the template library: a presentation template, applied to every slide
+  const library = await openEditorTemplateLibrary(frame)
+  await previewEditorTemplate(library, 'Ledger Freight Green Lane Review')
+  await chooseEditorTemplate(library, 'keep')
   await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 15_000 })
 
   // every text and the picture survive, in the template's design

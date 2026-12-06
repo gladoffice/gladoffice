@@ -2,21 +2,27 @@
 // @vitest-environment jsdom
 // My templates (docs/spec/editors.md, My templates (Slides)).
 import type { Platform } from '@gladoffice/platform'
-import { flushSync, tick } from 'svelte'
+import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import type { ArtboardDocument, CanvasElement, ImageElement, MediaElement } from '../../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ImageElement,
+  MediaElement,
+  Template,
+} from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { docFromTemplate } from '../../utils/factory'
 import { readGlad, writeGlad } from '../../export/glad-package'
-import { finishDialog } from '../overlays.svelte'
-import { TILE_PICTURE_WIDTH } from './TemplateTile.svelte'
+import { ui } from '../uiState.svelte'
 import {
   deleteMyTemplate,
   loadMyTemplates,
   MAX_MY_TEMPLATES,
   myTemplates,
+  saveAsTemplate,
   saveMyTemplate,
   templateFromDeck,
 } from './myTemplates.svelte'
@@ -202,31 +208,28 @@ describe('my templates', () => {
     expect(stored.get('artboard.my-templates')).toEqual(newer)
   })
 
-  /** the editor on a deck with the Templates panel open; `exported` hears its exports */
-  async function panel(app?: 'desktop') {
+  /** the editor on a deck; `exported` hears its exports */
+  async function opened() {
     const host = document.body.appendChild(document.createElement('div'))
-    const exported: { name: string; bytes: Uint8Array }[] = []
     const handle = await mountEditor(host, {
-      platform: { settings: storage, ...(app ? { app } : {}) },
+      platform: { settings: storage },
       lang: 'en',
       onDirty: vi.fn(),
       onTitle: vi.fn(),
       request: vi.fn(),
-      exportFile: async (file: { name: string; bytes: Uint8Array }) => {
-        exported.push(file)
-        return true
-      },
     } as unknown as ArtboardEditorContext & { platform: Platform })
     dispose = () => handle.dispose()
     editor.loadDoc(sampleDeck())
-    editor.activePanel = 'templates'
     flushSync()
-    await vi.waitFor(() => expect(host.querySelector('[data-my-templates]')).not.toBeNull())
-    const button = (label: string) =>
-      [...host.querySelectorAll<HTMLButtonElement>('button')].find(
-        (b) => b.getAttribute('aria-label') === label || b.textContent?.trim() === label,
-      )
-    return { host, button, exported }
+    return { host }
+  }
+  const exported: { name: string; blob: Blob }[] = []
+  const config = {
+    storage,
+    saveExport: async (blob: Blob, name: string) => {
+      exported.push({ name, blob })
+      return true
+    },
   }
 
   /** a deck's template as the file Save as template writes */
@@ -236,14 +239,15 @@ describe('my templates', () => {
   }
 
   it('save as template writes a template file and keeps a cached copy', async () => {
-    const { button, exported } = await panel()
-    button('Save as template')!.click()
-    await vi.waitFor(() => expect(exported).toHaveLength(1))
+    exported.length = 0
+    await opened()
+    await saveAsTemplate(config, editor.documentNow, '')
+    expect(exported).toHaveLength(1)
     expect(storedFiles()).toHaveLength(1)
     const [cached] = myTemplates.list
     expect(cached!.name).toBe('Quarterly review')
     expect(exported[0]!.name).toBe('Quarterly review template.glad')
-    const doc = await readGlad(exported[0]!.bytes)
+    const doc = await readGlad(new Uint8Array(await exported[0]!.blob.arrayBuffer()))
     expect(doc).toMatchObject({ kind: 'deck', name: 'Quarterly review', template: cached!.id })
     // the visible slides, a picture as an empty frame, no media or notes
     expect(doc.pages).toHaveLength(2)
@@ -255,89 +259,46 @@ describe('my templates', () => {
     )
   })
 
-  it('open template file applies it like a library template and adds it to My templates', async () => {
+  it('open template file adds it to My templates and opens it on the library preview', async () => {
     const { applyTemplateFile } = await import('./myTemplates.svelte')
-    await panel()
+    await opened()
     const file = await templateFile('Brand')
     const pages = editor.doc.pages.length
-    const applying = applyTemplateFile(storage, file)
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
-    finishDialog('add')
-    await applying
-    expect(editor.doc.pages.length).toBe(pages + 2)
+    await applyTemplateFile(storage, file)
+    // nothing is applied until a choice on the preview page
+    expect(editor.doc.pages.length).toBe(pages)
     expect(myTemplates.list.map((tpl) => tpl.name)).toEqual(['Brand'])
+    expect(ui.templateLibrary).toEqual({ id: myTemplates.list[0]!.id })
     expect(storedFiles()).toHaveLength(1)
     // the same file again replaces its browser copy
-    const again = applyTemplateFile(storage, file)
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
-    finishDialog(null)
-    await again
+    await applyTemplateFile(storage, file)
     expect(myTemplates.list).toHaveLength(1)
+  })
+
+  it('a template file opened again after an edit previews and applies the new version', async () => {
+    const { applyTemplateFile } = await import('./myTemplates.svelte')
+    const { fetchTemplate } = await import('../../gallery/templateCache')
+    await opened()
+    const first = templateFromDeck(sampleDeck(), 'Brand')
+    const fileOf = async (template: Template) =>
+      new File([(await writeGlad(docFromTemplate(template))) as BlobPart], 'Brand template.glad')
+    await applyTemplateFile(storage, await fileOf(first))
+    const id = myTemplates.list[0]!.id
+    const load = async () => myTemplates.list.find((tpl) => tpl.id === id)!
+    expect((await fetchTemplate(id, '', load)).name).toBe('Brand')
+    // edited outside, its id kept
+    await applyTemplateFile(storage, await fileOf({ ...first, name: 'Brand 2' }))
+    expect((await fetchTemplate(id, '', load)).name).toBe('Brand 2')
   })
 
   it('a file that is not a deck is refused', async () => {
     const { applyTemplateFile } = await import('./myTemplates.svelte')
-    await panel()
+    await opened()
     const pages = editor.doc.pages.length
     await applyTemplateFile(storage, await templateFile('Poster', 'design'))
     await applyTemplateFile(storage, new File(['not a zip'], 'broken.glad'))
     await vi.waitFor(() => expect(document.body.textContent).toContain('Could not load template'))
     expect(editor.doc.pages.length).toBe(pages)
     expect(myTemplates.list).toEqual([])
-  })
-
-  it('the browser note is hidden in the desktop app', async () => {
-    const web = await panel()
-    expect(web.host.querySelector('[data-my-templates-note]')).not.toBeNull()
-    expect(web.button('Open template file…')).toBeDefined()
-    dispose?.()
-    document.body.replaceChildren()
-    const desktop = await panel('desktop')
-    expect(desktop.button('Open template file…')).toBeDefined()
-    expect(desktop.host.querySelector('[data-my-templates-note]')).toBeNull()
-  })
-
-  it('my templates head the Slides Templates panel and apply like library templates', async () => {
-    const { host, button } = await panel()
-    button('Save as template')!.click()
-    await vi.waitFor(() => expect(storedFiles()).toHaveLength(1))
-    flushSync()
-    await tick()
-    const tile = host.querySelector<HTMLButtonElement>('[data-my-template] > button')!
-    expect(tile.textContent).toContain('Quarterly review')
-    // it applies through the library's choices: add its pages
-    const pages = editor.doc.pages.length
-    tile.click()
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Add as new pages'))
-    finishDialog('add')
-    await vi.waitFor(() => expect(editor.doc.pages.length).toBe(pages + 2))
-    button('Delete template')!.click()
-    await vi.waitFor(() => expect(storedFiles()).toEqual([]))
-  })
-
-  it('the delete button sits at the corner of the preview picture', async () => {
-    const { host, button } = await panel()
-    button('Save as template')!.click()
-    await vi.waitFor(() => expect(storedFiles()).toHaveLength(1))
-    flushSync()
-    await tick()
-    const remove = button('Delete template')!
-    // its box is the picture's: as wide as the tile's thumbnail, centred in a box shaped
-    // like the tile's frame (jsdom lays nothing out, so the boxes' styles are compared)
-    const style = (element: HTMLElement, property: string) =>
-      element.style.getPropertyValue(property) || undefined
-    const picture = remove.parentElement!
-    expect(picture.hasAttribute('data-tile-picture')).toBe(true)
-    // its width is min(this, 100%) in the stylesheet
-    expect(style(picture, '--picture-width')).toBe(`${TILE_PICTURE_WIDTH}px`)
-    const frame = host.querySelector<HTMLElement>('[data-my-template] .frame')!
-    const ratio = style(frame, 'aspect-ratio')
-    expect(ratio).toMatch(/^\d+ \/ \d+$/)
-    const box = picture.parentElement!
-    expect(style(box, 'aspect-ratio')).toBe(ratio)
-    expect(style(box, 'max-height')).toBe(style(frame, 'max-height'))
-    expect(style(picture, 'aspect-ratio')).toBe(ratio)
-    // and not inside the tile's own button (a button in a button is not allowed)
-    expect(remove.closest('[data-my-template] > button')).toBeNull()
   })
 })

@@ -10,9 +10,9 @@ export default {
   redo: 'Повторить',
   tools: 'Инструменты',
   brush: 'Кисть',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: 'Карандаш',
+  setPixels: 'Задать пиксели',
+  pixelArt: 'Пиксель-арт',
   eraser: 'Ластик',
   smudge: 'Палец',
   text: 'Текст',
@@ -451,6 +451,7 @@ export default {
   rasterizeLayer: 'Растрировать слой',
   editShape: 'Редактировать фигуру',
   makeShape: 'Создать фигуру',
-  documentInfo: 'Document info',
-  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
+  documentInfo: 'Сведения о документе',
+  pngTextDamaged:
+    'Изображение не сохранено: текстовые данные или структура PNG повреждены ({chunk}).',
 } satisfies Record<keyof typeof en, string>

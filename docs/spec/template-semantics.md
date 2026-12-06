@@ -904,9 +904,9 @@ computed in the browser from bundled data; nothing is sent anywhere.
   (`templateLibrary.index`, ranked once when the library loads; `TEMPLATE_INDEX` keeps the
   catalogue order). "My language first" and a query's relevance sit on it as they sat on
   the catalogue order. Home's strip pools (by file name) and the CLI's lists (no browser,
-  no today) keep the catalogue order. The Design editor's Templates panel, in its "All"
-  categories view without a query, takes the categories in turn, each in this ranked order
-  (owner decision, 2026-12-05; editors/design.md, Templates panel).
+  no today) keep the catalogue order. The Design editor's template library, in its "All"
+  view without a query, takes the categories in turn, each in this ranked order (owner
+  decision, 2026-12-05; editors/design.md, Template library in the editor).
 - **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
   `d` be the whole days from the user's local today to the occasion's next start date:
   - `d > L`: 0;
@@ -1838,11 +1838,16 @@ deck, and (2026-10-15) a design template on a design, a website template on a we
 an app template on an app. The code is `packages/artboard/src/keep/`; Slides, Design and
 Website & App share it.
 
-- **The choice:** an empty document, or a deck of empty placeholders, takes the template
-  whole, as before. A template of another kind than the document (a website template on
-  a design, an app template on a website) keeps today's three choices ("Replace the
-  current page", "Add as new pages", "Replace the whole design"). A deck with content
-  asks how to use a presentation template (Templates panel, "Use this template"):
+- **The choice** (owner decision, 2026-12-05: on the preview page, no dialog): the template
+  library's preview page, opened from an editor (design.md, Template library in the
+  editor), shows the choices directly in place of its "Use this template" button
+  (`templateChoices`, `packages/artboard/src/components/library/choices.ts`; each button
+  carries `data-template-choice="<id>"`, its hint under its label; Enter takes the default).
+  An empty document, or a deck of empty placeholders, keeps the one "Use this template",
+  which takes the template whole (all its pages), as from Home. A template of another kind
+  than the document (a website template on a design, an app template on a website) offers
+  "Replace the current page", "Add as new pages", "Replace the whole design" and "New
+  file". A deck with content offers, for a presentation template:
   - "Apply to every slide" (the default), hint "Keeps your content": every slide is
     redesigned with its own content.
   - "Apply to this slide", hint "Keeps your content": the current slide only.
@@ -1852,10 +1857,12 @@ Website & App share it.
     changes to): the old "Replace the whole design". It is marked as destructive the same
     way (owner decision, 2026-11-10): its label and border take the danger colour, not a
     filled red button, in both themes; "Apply to every slide" keeps its look
-    (`a destructive choice that is not the default shows the danger colour without a fill`).
+    (`the destructive choice is never the default, in every kind`, `choices.test.ts`; the
+    choice dialog's own rule, used elsewhere: `a destructive choice that is not the default
+shows the danger colour without a fill`, `OverlayHost.test.ts`).
   - "New file" (owner request, 2026-11-21), right below it: see below.
-- **The choice in Design and Website & App:** a design, website or app with content asks
-  the same about a template of its kind:
+- **The choice in Design and Website & App:** a design, website or app with content is
+  offered the same for a template of its kind:
   - "Apply to every page", hint "Keeps your content" (the default; only when the
     document has more than one page): every page is redesigned with its own content.
   - "Apply to this page", hint "Keeps your content" (the default with one page).
@@ -1872,49 +1879,119 @@ Website & App share it.
   pages" does (a website's long pages keep their proportion to the window height).
 
 - **New file** (owner request, 2026-11-21): in all four editors (Design, Slides, Website &
-  App, Video) the dialog's last choice, directly below the one that replaces the whole
+  App, Video) the last choice, directly below the one that replaces the whole
   document, opens the template as a new document in a new tab, as New from template makes
-  it (`docFromTemplate`, through the host's `openNew`), in the language chosen in the
-  dialog; the open document is left as it is. The new tab is "Untitled …" of its kind,
+  it (`docFromTemplate`, through the host's `openNew`), in the language the preview
+  shows; the open document is left as it is. The new tab is "Untitled …" of its kind,
   never the template's name, and its first save suggests its first page's title
   (shell.md, Names never come from a template; owner decision, 2026-11-25). Applying a
   template in any of these ways never renames the document. A video template's library music is
   rendered into the new file first. Without a host that opens new documents the choice
   is not offered. Tests: `New file opens the template as a new document and leaves this
 one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
-- **From the template library** (owner decision, 2026-11-21): a template chosen in the
-  library that the Templates panel's Open template library opens (libraries.md, 5) is used
-  exactly as the panel's tile is: the same dialog with the same choices for the same
-  editor and document, and the same code (`useLibraryTemplate`), its Language list
-  starting at the language the library's preview chose. (The shell asks no question of its
-  own: libraries.md, 3.) Tests: `a template from the library offers the
-Templates panel's choices: a deck with content and a video`
+- **Entry points** (owner decisions, 2026-11-21 and 2026-12-05): every way into a
+  template from an editor ends on the same preview page with the same choices and the same
+  code (`useTemplate`, `packages/artboard/src/components/panels/templates.ts`): the rail's
+  Templates button, the Design panel's Change layout, an empty state's Choose a template,
+  Open template file… (File menu), and a template the shell sends in insert mode
+  (libraries.md, 5), which opens the editor's library on that template's preview in the
+  language the shell's preview chose. It is refused (the shell opens the template apart)
+  when the template is not in the editor's library, and in Slide Master view. Tests: `a
+deck with content sees the five choices on the preview page`, `a design with content sees
+its choices and a video its two`, `the destructive choice is never the default, in every
+kind`, `an empty document keeps Use this template, which takes the template whole`
+  (`packages/artboard/src/components/library/choices.test.ts`), `the preview page shows the
+choices instead of Use this template`
+  (`packages/artboard/src/components/library/TemplateLibrary.test.ts`), `a template from the
+shell's library opens on the editor's preview page`
   (`packages/artboard/src/components/panels/libraries.test.ts`).
 - **A video** (owner decision, 2026-11-21) never keeps content: another video template's
-  scenes, timing and music do not fit the user's. Its dialog has only "Replace the whole
-  design" (the default) and "New file" (video.md, 1).
-- **The template's language** (owner request, 2026-11-02): the choices that bring the
-  template's own text in ("Replace the current page", "Add as new pages", "Replace the
-  whole design", "New file", and in a deck "Add as new pages" and "Use the template's sample
-  content") come with a Language list right above them, grouped with them under a
-  divider. It is the preview's list (shell.md, Preview language; `templateLanguages`):
-  the template's own language marked "(original)" (both Chinese scripts for a Chinese
-  template), then its translations; it starts where the preview does
-  (`defaultTemplateLanguage`: the interface language when the template has it, else
-  its own; from the template library, the language its preview chose). The chosen
-  language decides the text those choices bring in: the template is loaded in it
-  (`fetchTemplate`, cached like the tiles') before it is applied. The choices that keep the user's content ("Apply to every page/slide", "Apply to this
-  page/slide") take only the design, so no language control sits with them, and none
-  is drawn above them: nobody should think it changes their own text. A template in one
-  language shows that language as plain text in the same place; a template whose
-  language is unknown (`und`) with no translations shows nothing. An empty document,
-  which takes the template whole without asking, takes it in the panel's language, as
-  the tile shows it. Tests: `the Use this template dialog offers the template's
-languages above the choices that bring its text in`, `a template in one language
-names it without a list`, `applies the template in the chosen language`
-  (`packages/artboard/src/components/panels/templates.test.ts`), `Replace the whole
-design brings the template's text in the chosen language` (E2E,
+  scenes, timing and music do not fit the user's. Its preview page offers only "Replace
+  the whole design" (in the danger colour, not the default) and "New file" (video.md, 1).
+- **The template's language** (owner request, 2026-11-02; on the preview page,
+  2026-12-05): the preview's Language list (shell.md, Preview language;
+  `templateLanguages`: the template's own language marked "(original)", then its
+  translations; it starts at `defaultTemplateLanguage`, the interface language when the
+  template has it, else its own) decides the text that the choices bringing the
+  template's own text in bring ("Replace the current page", "Add as new pages", "Replace
+  the whole design", "New file", in a deck "Add as new pages" and "Use the template's sample
+  content", and Add this page): the template as the preview shows it, in that language. The
+  choices that keep the user's content ("Apply to every page/slide", "Apply to this
+  page/slide", Use this layout on the current page) take only the design. Tests: `applies
+the template in the language the preview shows`
+  (`packages/artboard/src/components/library/TemplateLibrary.test.ts`),
+  `Replace the whole design brings the template's text in the chosen language` (E2E,
   `e2e/web/apply-template-language.spec.ts`).
+- **One template page** (owner decision, 2026-12-05): on the preview page opened from an
+  editor, every page of the template (its thumbnail in the page strip, shown for a
+  one-page template too) has two buttons:
+  - **Add this page** (`data-template-page-add`): that page with its sample content, in the
+    preview's language, laid out for the document's size with fresh ids, goes after the
+    current page; when the current page is empty (a slide with only empty placeholders;
+    any other page with no elements; never a page with speaker notes, comments, a
+    background picture, a print texture (grain) or a background the user set, which would be
+    lost, nor a generated
+    standard page) it replaces it, and takes its id, so links to that page still arrive. It
+    becomes the current page. The page it goes after is
+    the one shown when the button was pressed, whichever page is shown when its pictures
+    have loaded; only that template page's pictures are fetched and kept in the document
+    as data (`inlineTemplatePage`, the agent's path too). Its links to the template's other
+    pages go to the document's page of the same name, else they are dropped (never a link
+    to nowhere). A text editing, crop or Edit Points left open is ended first, so the
+    page is its own undo step (`endGestures`, `packages/artboard/src/store/end-gestures.ts`,
+    which the agent's one-page call runs too). After the preview's language changes, the
+    buttons wait for that language's text; a translation that did not load is never taken
+    for that language (the loader marks a translation with its `lang`; a template that says
+    none is in English), not even over the page drawn before the switch (the preview says "Could not load template" with Retry, as any
+    template that did not load).
+  - **Use this layout on the current page** (`data-template-page-layout`; only where the
+    template keeps content: a template of the document's kind, never in a video): the
+    current page is redesigned in that template page, keeping its content (Filling,
+    Nothing is lost; the page choice is that page instead of the best fit), as "Apply to
+    this page" does; it keeps the document's record. The redesigned page keeps the
+    source page's identity (`identity`, `keep/apply.ts`): a website post stays a post (its
+    role and `post`, a draft too), a hidden page stays hidden. The page its left-out text
+    spills onto is a draft, kept out of the export, when the source is a draft or hidden
+    (`hidden` is a slide's, skipped only in a deck's show and export: design-slides-more.md,
+    Schema 3; a deck never spills); a published post's spill page is a plain page, so blog
+    lists never show the post twice. The template page's own
+    responsive layout (`autoLayout`, `responsive`) comes with it. A generated standard page
+    is never redesigned (convert it first): one guard, `layoutRefused`
+    (`keep/template-page.ts`), for the editor's Use this layout and Apply to this page and the
+    agent's and CLI's call.
+    Each is one undo step and closes the library; Add this page says "Page added" with Undo
+    on the toast. The code is `packages/artboard/src/keep/template-page.ts`
+    (`addTemplatePage`, `layoutPage`, `templatePageStep`; the keep option `layout`) and
+    `packages/artboard/src/utils/empty-page.ts` (`isEmptyPage`, `isEmptyDeck`), shared with
+    the agent's `apply_template` `templatePage` and the CLI's `design apply-template
+--template-page` (agent-editors.md, One template page). Tests: `Add this page inserts after
+the current page or replaces an empty one`, `Use this layout on the current page keeps its
+content in the chosen template page`, `an empty deck is one slide of empty placeholders`,
+    `a slide with speaker notes or comments is not empty: the page goes after it`, `Use
+this layout keeps a website article as a post, so a draft stays out of the export`, `a
+link to another template page goes to the document's page of that name, else it is
+dropped`, `a background the user set is content: that slide is kept and the page goes after
+it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
+is never replaced nor redesigned`, `every page Use this layout makes of a draft stays a
+draft, so the HTML export holds none of its text`, `a published post's spill page is a plain
+page, so blog lists never show the post twice`, `a hidden page's spill page stays out of
+the HTML export, as a draft's does`, `Use this layout keeps the template
+page's responsive layout`, `names the template page range`
+    (`packages/artboard/src/keep/template-page.test.ts`), `each template page offers Add
+this page and Use this layout, one undo step each`, `Add this page fetches only that
+page's pictures and goes after the page it was asked on`, `a crop left open never
+swallows the template page's undo step`, `the editor's Use this layout refuses a generated
+page, as the agent's call does`
+    (`packages/artboard/src/components/panels/templates.test.ts`), `Add this page puts that
+template page after the current one, in one undo step`, `after a language switch the page
+buttons wait for that language, never the one before`, `My content shows the page at the
+document's size, not the template's`
+    (`packages/artboard/src/components/library/TemplateLibrary.test.ts`), `a translation that
+did not load is never taken for that language, and Retry loads it`, `a language switch that
+fails shows Retry, even over the page drawn before`
+    (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`), `a French request answered in
+English fails and is never cached, so a later try loads French`
+    (`packages/artboard/src/gallery/templateCache.test.ts`).
 
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or
   slide) keeping content makes the template the document's design, the same way as the
@@ -2050,22 +2127,20 @@ template; a little overflow is reported, not a page`). The new page: the templat
   fit above); inside it, content fills the slots in reading order, so the first
   heading and body go to the template's first band. Matching `section` bands by their
   kind waits for templates that carry them (none does yet).
-- **Preview:** the Templates panel's tiles show each template as it is, its first page
-  with its own sample content ("Replace the whole design" gives the same), unless the
-  user switches them to their content (owner decision, 2026-10-31). A two-part switch at
-  the top of the panel, "Preview: Template | My content", chooses; it shows only when
-  the current page has something to keep for a template in the panel's scope (the page
-  holds content and the panel lists templates of the document's kind, not in Slide
-  Master view), that is, exactly when the two previews would differ. The choice is
-  remembered in this browser (`localStorage['gladoffice.artboard.templatePreview']`, `content`
-  or `template`, read and written in try/catch). With "My content", where applying a
-  tile's template would keep content (the document holds content and the template is of
-  its kind) the tile draws the current page's own content laid out in the template (the
-  first redesigned page, at the document's size), in Slides, Design and Website & App
-  alike. Text keeps its full size in the thumbnail (no Pretext); a change to the page
-  redraws the tiles after a short pause. Other tiles show the template's first page.
-  With "Template" no keep-content preview is computed at all. Clicking a tile opens the
-  same "Use this template" choice either way.
+- **Preview:** the library's cards show each template as it is, its first page with its
+  own sample content (owner decision, 2026-10-31). The preview page opened from an editor
+  (owner decision, 2026-12-05: the switch moved there from the Templates panel) has a
+  two-part switch, "Preview: Template | My content" (`data-template-preview`), above its
+  facts; it shows only when the current page has something to keep for this template
+  (the page holds content and the template is of the document's kind, not in Slide Master
+  view, never in a video), that is, exactly when the two previews would differ. The choice
+  is remembered in this browser (`localStorage['gladoffice.artboard.templatePreview']`,
+  `content` or `template`, read and written in try/catch). With "My content" the large
+  page shows the current page's own content laid out in the template page chosen in the
+  page strip (what Use this layout on the current page gives, at the document's size), in
+  Slides, Design and Website & App alike; the strip's thumbnails stay the template's
+  pages. Text keeps its full size (no Pretext). With "Template" no keep-content preview is
+  computed at all. The choices are the same either way.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
   `packages/templates/src/keep-copies.integration.test.ts`,
@@ -2079,12 +2154,12 @@ roles is kept`, `a text copy is matched to the original with the same words near
   `a copy on the user's page is not content`, `a copy takes its original's new text and
 keeps its own style and offset`, `a copy shrinks and grows with its original`, `a copy
 goes with its unused original`, `a template's title shadows follow the user's title`
-  (real templates), `every text copy in the templates has an original`, `a design with content is asked whether to keep it`, `applying a
+  (real templates), `every text copy in the templates has an original`, `a design with
+content sees its choices and a video its two`
+  (`packages/artboard/src/components/library/choices.test.ts`), `applying a
 template to one page of a design is one undo step`, `a button keeps its backing when
-its text is filled`, `a tile draws the template with the
-page's own content`, `tiles show the template as it is until the user switches to their content`,
-  `the preview switch shows only when the page has something to keep`, `the preview
-switch remembers the last choice` (`TemplatesPanel.test.ts`), `applying a design template keeps a design's content` (E2E),
+its text is filled`, `the preview page draws a template page with the page's own content`
+  (`packages/artboard/src/components/panels/templates.test.ts`), `applying a design template keeps a design's content` (E2E),
   `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
 and pictures`, `a picture keeps its zoom, and the filters and recolour set by hand, in
 its new frame`, `a picture shown smaller than its box covers the new frame`, `content
@@ -2094,11 +2169,11 @@ transition set by hand; otherwise the template page's wins`, `a page keeps the
 background set by hand; otherwise the template page's wins`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content
-is asked whether to keep it`, `applying to every slide keeping content takes the
+sees the five choices on the preview page`, `an empty document keeps Use this template,
+which takes the template whole` (`choices.test.ts`), `applying to every slide keeping content takes the
 template's style, not the old design items`, `applying to this slide keeping content
 keeps the design items`, `keeping content in a template on every page takes its style
-and drops the old design items`, `a deck with only empty placeholders takes the template
-whole`, `applying a presentation template keeps a deck's content`
+and drops the old design items`, `applying a presentation template keeps a deck's content`
   (E2E).
 
 ## Reading order of right-to-left templates
@@ -2509,7 +2584,7 @@ its letters`, `a Chinese translation draws pixel faces in Fusion Pixel 12px`.
   Contact details are links), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed, except for
   stacked vertical boxes (below). The gallery,
-  the Templates panel and their previews draw thumbnails the same way, and draw them
+  the editor's template library and their previews draw thumbnails the same way, and draw them
   again in the new language when the UI language changes. The shell's template preview
   can choose another of the template's languages; its Use this template then opens
   the design in that one (shell.md, Home › Templates › Preview language).

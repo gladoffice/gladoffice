@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Ajoute une contrainte de cinématique inverse, nommée par id, à un os (bone) et à son parent, qui forment un membre. Un nouvel os cible (bone, paramètre target) apparaît à l’extrémité du membre. Animez la cible par images clés, pas la contrainte. Les clés de rotation de la chaîne sont ignorées tant que la contrainte est active ; le résultat le signale.",
   "a614bc0f99e37fa6": "Supprime une contrainte de cinématique inverse. Son os cible est conservé.",
   "ffa22c1b4ca4a04d": "Inverse le sens de flexion d’un membre à deux os en cinématique inverse.",
-  "45a71185f1586007": "Définit les dimensions du plan de travail et sa couleur de fond (background)."
+  "45a71185f1586007": "Définit les dimensions du plan de travail et sa couleur de fond (background).",
+  "a017948e6e0d9297": "Dimensions et arrière-plan du plan de travail, informations",
+  "5e5adbc518be0341": "Ajouter une ellipse ou un cercle de centre (cx, cy) ; si les deux angles sont précisés, ajouter un arc",
+  "f9dfa384ec540b90": "Informations sur le dessin : métadonnées communes à tous les formats GladOffice, enregistrées dans le modèle et en Dublin Core. svg_read les renvoie dans info. Les champs fournis sont définis ; \"\" ou [] efface un champ et les autres restent inchangés. Chaque entrée du champ authors prend la forme {name, role?}. Les rôles possibles sont auteur (par défaut), compositeur, parolier, arrangeur, artiste, éditeur, traducteur ou illustrateur. license est une expression SPDX (licenseText pour d’autres conditions ou une URL). language est une liste de balises BCP 47, la langue principale en premier",
+  "e4fb2512eb027115": "Ajouter une forme de la galerie (étoile, cœur, flèche, bulle, organigramme…), qui reste paramétrique ; x, y désignent son coin supérieur gauche"
 }

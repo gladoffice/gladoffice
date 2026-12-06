@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Buka Paparan Penyampai',
+  'Click or press F for full screen': 'Klik atau tekan F untuk skrin penuh',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
   'End of slides': 'Hujung slaid',
@@ -441,20 +441,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} imej tidak dapat dimuat turun. Semak sambungan dan buka semula templat.',
   '{count} pages': '{count} halaman',
-  'No templates available.': 'Tiada templat tersedia.',
-  'Search templates': 'Cari templat',
   Styles: 'Gaya',
   'Loading styles…': 'Memuatkan gaya…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Saiz ini ({count})',
   'All sizes': 'Semua saiz',
   Category: 'Kategori',
-  'All categories': 'Semua kategori',
   'Language of the design': 'Bahasa reka bentuk',
   Orientation: 'Orientasi',
   'My language first': 'Bahasa saya dahulu',
   'All languages': 'Semua bahasa',
-  'No templates match “{query}”.': 'Tiada templat yang sepadan dengan “{query}”.',
   'Add a heading': 'Tambahkan tajuk',
   'Add a supporting line of body text': 'Tambahkan satu baris teks isi sokongan',
   'Font combinations': 'Gabungan fon',
@@ -465,7 +459,6 @@ export default {
   'Remove upload': 'Alih keluar muat naik',
   'Laid out to fit your current size': 'Susun atur disesuaikan dengan saiz semasa anda',
   'Use this template': 'Gunakan templat ini',
-  'This template has {count} pages.': 'Templat ini mempunyai {count} halaman.',
   'Replace the current page': 'Gantikan halaman semasa',
   'Add as new pages': 'Tambah sebagai halaman baharu',
   'Replace the whole design': 'Gantikan keseluruhan reka bentuk',
@@ -544,9 +537,9 @@ export default {
   'Landscape Video': 'Video Landskap',
   'Mobile Video': 'Video Mudah Alih',
   'Photo Collage': 'Kolaj Foto',
-  'Printable page': 'Dokumen',
+  'Printable page': 'Halaman untuk cetakan',
   Whiteboard: 'Papan Putih',
-  Worksheet: 'Helaian Kerja & Helaian',
+  Worksheet: 'Helaian kerja',
   'Mobile App': 'Aplikasi Mudah Alih',
   'Quote|template category': 'Petikan',
   // ── toolbar
@@ -1186,8 +1179,8 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zum',
   'Slide show options': 'Pilihan tayangan slaid',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Biasa',
+  'Loop until Esc': 'Ulang sehingga Esc ditekan',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slaid semasa',
   'Next placeholder': 'Ruang letak seterusnya',
@@ -1612,18 +1605,20 @@ export default {
     'Slaid telah diterjemahkan. Perenggan diubah: {count}.',
   // ── My templates
   'My templates': 'Templat saya',
-  'Template name': 'Nama templat',
   'Save as template': 'Simpan sebagai templat',
   Save: 'Simpan',
-  'Save this presentation’s design as one of your templates':
-    'Simpan reka bentuk pembentangan ini dalam templat anda',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Simpan reka bentuk pembentangan ini untuk digunakan semula dalam pembentangan lain.',
   'Delete template': 'Padam templat',
   'Saved as a template: {name}': 'Disimpan sebagai templat: {name}',
   'Open template file…': 'Buka fail templat…',
-  'Kept in this browser. Save also writes a template file.':
-    'Disimpan dalam pelayar ini. “Simpan” turut menghasilkan fail templat.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Saiz ini',
+  'Add this page': 'Tambah halaman ini',
+  'Use this layout on the current page': 'Gunakan reka letak ini pada halaman semasa',
+  'Page added': 'Halaman ditambah',
+  'Choose a template': 'Pilih templat',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Atau {button}',
+  'From this template': 'Daripada templat ini',
   'Search 1,500+ icons (English)': 'Cari 1,500+ ikon (bahasa Inggeris)',
   'Icon set': 'Set ikon',
   Lucide: 'Lucide',
@@ -2202,11 +2197,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Dikodkan dengan {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Atau aktifkan “{credit}” dalam Tetapan › Eksport video untuk menyimpan sebagai MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'OpenH264 daripada Cisco tidak dapat dimuat turun atau dimuatkan, jadi ia tidak digunakan. Lihat Tetapan › Eksport video.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2901,11 +2896,10 @@ export default {
   Prefix: 'Awalan',
   Suffix: 'Akhiran',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Buka pustaka templat',
   Libraries: 'Pustaka',
   'Image library': 'Pustaka imej',
-  'SVG asset library': 'Pustaka aset vektor SVG',
-  'Sound library': 'Pustaka kesan bunyi',
+  'SVG asset library': 'Pustaka aset SVG',
+  'Sound library': 'Pustaka bunyi',
   'Choose from image library': 'Pilih daripada pustaka imej',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Perlahankan bunyi latar ketika ada suara',

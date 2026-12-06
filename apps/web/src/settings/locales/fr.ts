@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Utilisation hors ligne et éditeur associé à chaque format',
   settingsCategory_updates: 'Mises à jour',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Export vidéo',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
+    'Permet à GladOffice d’exporter en MP4 (H.264) sur cet ordinateur quand le système n’a pas d’encodeur H.264. Activer cette option télécharge le codec de Cisco (environ 0.6 MB) ; la désactiver le supprime. La licence de Cisco couvre les usages personnels et les usages sans revenus.',
   settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+  settingsOpenH264Downloading: 'Téléchargement depuis Cisco…',
+  settingsOpenH264Ready: 'Prêt · version {version}',
+  settingsOpenH264Failed: 'Échec du téléchargement ou du chargement : {reason}',
+  settingsOpenH264Retry: 'Réessayer',
+  settingsOpenH264ConfirmTitle: 'Télécharger OpenH264 depuis Cisco ?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice se connectera à ciscobinary.openh264.org pour télécharger l’encodeur H.264 de Cisco (environ 0.6 MB) et permettre l’export MP4. Seuls le nom et la version de l’application seront envoyés.',
+  settingsOpenH264Download: 'Télécharger',
 } satisfies Record<keyof typeof en, string>

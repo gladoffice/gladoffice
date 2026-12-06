@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Lassen Sie `pages` weg, um alle Seiten zu nummerieren (number). Die erste ausgewählte Seite erhält `start`, standardmäßig 1. Die Position bezieht sich auf die jeweilige Seite, wie sie angezeigt wird.",
   "9b1cc160a525949b": "Lassen Sie `pages` weg, um alle Seiten (pages) mit dem Wasserzeichen zu versehen. Das Wasserzeichen bleibt auf jeder Seite im sichtbaren Bereich. Lässt sich der Text nicht darstellen, meldet die Operation die nicht unterstützten Zeichen.",
   "3d65b6d59f9334db": "Kopiert die in pages aufgeführten Seiten in der angegebenen Reihenfolge. Bei Stapeln, die nur Seiten extrahieren, gibt `--out out/last.pdf` Verzeichnis und Basisname vor. Die tatsächliche Datei ist `out/last-pages.pdf`; ihren Pfad finden Sie in `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Fügt den explizit in pages angegebenen Seiten ein Textwasserzeichen hinzu. Die Zählung beginnt bei eins."
+  "b0aacedb36e00745": "Fügt den explizit in pages angegebenen Seiten ein Textwasserzeichen hinzu. Die Zählung beginnt bei eins.",
+  "b44935a8b7051681": "Dokumentinformationen: Titel, Autoren, Beschreibung, Schlagwörter, Sprache, Ersteller",
+  "13f9e54ed59396bf": "Dokumentinformationen; \"\" oder [] löscht das Feld. authors {name}=Author, description=Subject, language=BCP 47 (erste Angabe: /Lang)."
 }

@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Thư viện hiệu ứng âm thanh',
+  title: 'Thư viện âm thanh',
   categories: 'Danh mục',
   all: 'Tất cả',
   search: 'Tìm âm thanh',

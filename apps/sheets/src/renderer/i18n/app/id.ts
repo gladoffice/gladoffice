@@ -283,7 +283,7 @@ export const id = {
   appPivotCellNoEdit: 'Sel ini bagian dari PivotTable — pengeditannya belum didukung.',
   appChartSheetNoEdit: 'Ini adalah lembar bagan — selnya tidak dapat diedit.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Lembar “{sheet}” adalah lembar dialog atau makro — selnya tidak dapat disunting atau diduplikasi.',
   appChartSheetNoDuplicate:
     'Lembar bagan tidak dapat diduplikasi. Duplikasi lembar kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Area itu masih dimuat secara streaming — coba lagi sebentar lagi.',
@@ -1270,4 +1270,10 @@ export const id = {
   appClipboardAccess: 'Harap izinkan GladOffice mengakses papan klip Anda.',
   appAdvancedOptions: 'Opsi lanjutan',
   appKeyboardShortcuts: 'Pintasan keyboard',
+  appSaveOverFileLimit:
+    'Jika disimpan, buku kerja akan melampaui batas masukan peramban sebesar 128 MiB sehingga tidak dapat dibuka kembali.',
+  appSaveOverExpandedLimit:
+    'Jika disimpan, buku kerja akan melampaui batas peramban sebesar 256 MiB setelah diekstrak sehingga tidak dapat dibuka kembali.',
+  appSaveOverPartLimit:
+    'Jika disimpan, buku kerja akan melampaui batas 10.000 bagian di peramban sehingga tidak dapat dibuka kembali.',
 } satisfies Record<keyof typeof zh, string>

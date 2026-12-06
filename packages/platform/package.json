@@ -24,6 +24,7 @@
     "./agent-attachment": "./src/agent-attachment.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
+    "./agent-render-tool": "./src/agent-render-tool.ts",
     "./library-search-tools": "./src/library-search-tools.ts",
     "./browser-limit": "./src/browser-limit.ts",
     "./errors": "./src/errors.ts",

@@ -263,8 +263,8 @@ export const zh = {
   ribbonPictureTip: '插入图片',
   ribbonPictureLabel: '图片({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: '上传图片…',
+  ribbonPictureImageLibrary: '图片库…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: '图表',
   ribbonChartTip: '插入图表（柱形图、折线图或饼图）',

@@ -8,13 +8,11 @@
  */
 import { isAttachmentReference } from '@gladoffice/platform/agent-attachment'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
-import type { OpContext, ResolvedAudio, ResolvedSpeech } from './op-common'
+import { message, type OpContext, type ResolvedAudio, type ResolvedSpeech } from './op-common'
 import { audioRequests } from './video-ops'
 import { speechRequests } from './video-speech'
 import type { ArtboardDocument } from '../types'
 import { storedScore } from '../video/clips'
-
-const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 /** a library piece rendered as the background music picker renders it, loaded on use */
 const renderPiece = (id: string, score?: string) =>

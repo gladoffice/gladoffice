@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// The built copies of the packed files against their pins in packs.json
+// (docs/spec/architecture.md, Large files outside git).
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import { packedCopyErrors } from '../check-web-build/packs.mjs'
+
+const sha = (text) => createHash('sha256').update(text).digest('hex')
+/** a pin for `text`, as packs.json writes it */
+const pin = (text) => [sha(text), Buffer.byteLength(text), 'pack-01.tar']
+
+/** a temporary folder holding `files` (path → text), removed after the test */
+function folder(t, files) {
+  const root = mkdtempSync(join(tmpdir(), 'packed-copies-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  return root
+}
+
+const INDEX = '{"version":2,"assets":[1,2,3]}'
+const BUNDLE = '{"bundle":"animals"}'
+const FONTS = '{"families":{}}'
+const FACE = 'woff2 bytes'
+const PICTURE = 'webp bytes'
+const pins = {
+  'apps/svg/library/index.json': pin(INDEX),
+  'apps/svg/library/bundles/animals.json': pin(BUNDLE),
+  'packages/fonts/hosted/manifest.json': pin(FONTS),
+  'packages/fonts/hosted/inter/inter-400.woff2': pin(FACE),
+  'packages/templates/assets/img/a.webp': pin(PICTURE),
+}
+const builtFiles = {
+  'dist/templates/svg/library/index.json': INDEX,
+  'dist/templates/svg/library/bundles/animals.json': BUNDLE,
+  'dist/fonts/manifest.json': FONTS,
+  'dist/fonts/inter/inter-400.woff2': FACE,
+  'dist/templates/img/a.webp': PICTURE,
+}
+
+test('a build whose copies match their pins passes', (t) => {
+  const root = folder(t, builtFiles)
+  const result = packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins })
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.checked, 5)
+})
+
+test('a built copy of a pinned file that differs from its pin fails the build check', (t) => {
+  // same size, other bytes: caught by the hash of a JSON file
+  const stale = INDEX.replace('3', '4')
+  const root = folder(t, {
+    ...builtFiles,
+    'dist/templates/svg/library/index.json': stale,
+    'dist/templates/svg/library/bundles/animals.json': '{"bundle":"old"}',
+  })
+  const { errors } = packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins })
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /templates\/svg\/library\/index\.json/)
+  assert.match(errors[0], /templates\/svg\/library\/bundles\/animals\.json/)
+  assert.match(errors[0], /differ from their pin in packs\.json/)
+  assert.match(errors[0], /node tools\/packs\/packs\.mjs fetch --replace/)
+  assert.match(errors[0], /rebuild/)
+})
+
+test('a pinned file missing from the build fails the build check', (t) => {
+  const files = { ...builtFiles }
+  delete files['dist/fonts/inter/inter-400.woff2']
+  delete files['dist/templates/svg/library/bundles/animals.json']
+  const root = folder(t, files)
+  const { errors } = packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins })
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /missing/)
+  assert.match(errors[0], /fonts\/inter\/inter-400\.woff2/)
+  assert.match(errors[0], /templates\/svg\/library\/bundles\/animals\.json/)
+  assert.match(errors[0], /node tools\/packs\/packs\.mjs fetch --replace/)
+})
+
+test('a large file is compared by size only, a size change still fails', (t) => {
+  const root = folder(t, { ...builtFiles, 'dist/templates/img/a.webp': 'webp BYTES' })
+  assert.deepEqual(
+    packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins }).errors,
+    [],
+    'a picture of the same size is not hashed',
+  )
+  const grown = folder(t, { ...builtFiles, 'dist/templates/img/a.webp': 'webp bytes, more' })
+  assert.match(
+    packedCopyErrors({ dist: join(grown, 'dist'), report: {}, pins }).errors.join('\n'),
+    /templates\/img\/a\.webp/,
+  )
+})
+
+test('an optional packed folder the build left out is not checked', (t) => {
+  const files = { ...builtFiles }
+  delete files['dist/templates/svg/library/index.json']
+  delete files['dist/templates/svg/library/bundles/animals.json']
+  const root = folder(t, files)
+  assert.deepEqual(packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins }).errors, [])
+  // a required folder left out fails
+  delete files['dist/fonts/manifest.json']
+  delete files['dist/fonts/inter/inter-400.woff2']
+  const noFonts = folder(t, files)
+  assert.match(
+    packedCopyErrors({ dist: join(noFonts, 'dist'), report: {}, pins }).errors.join('\n'),
+    /fonts\/manifest\.json/,
+  )
+})
+
+test('a sparse build skips the pinned pictures', (t) => {
+  const files = { ...builtFiles }
+  delete files['dist/templates/img/a.webp']
+  const root = folder(t, files)
+  const dist = join(root, 'dist')
+  assert.deepEqual(packedCopyErrors({ dist, report: { sparse: true }, pins }).errors, [])
+  assert.match(packedCopyErrors({ dist, report: {}, pins }).errors.join('\n'), /a\.webp/)
+})
+
+test('pinned files are found on the font and picture sites', (t) => {
+  const root = folder(t, {
+    'dist-tmpl/svg/library/index.json': INDEX,
+    'dist-tmpl/svg/library/bundles/animals.json': BUNDLE,
+    'dist-font/manifest.json': FONTS,
+    'dist-font1/inter/inter-400.woff2': FACE,
+    'dist-img1/a.webp': PICTURE,
+    'dist/index.html': '',
+  })
+  const report = {
+    templateSite: 'https://tmpl.example/',
+    fontSites: ['https://font0.example/', 'https://font1.example/'],
+    pictureSites: ['https://img0.example/', 'https://img1.example/'],
+  }
+  const result = packedCopyErrors({ dist: join(root, 'dist'), report, pins })
+  assert.deepEqual(result.errors, [])
+  assert.equal(result.checked, 5)
+})

@@ -307,7 +307,7 @@ video --blank 9:16` still names a turned ratio.
   Acceptance (`components/canvas/SizeChooser.test.ts`): `a new video offers 16:9, 9:16 and
 1:1 with 16:9 chosen`, `choosing 9:16 makes the video vertical in one undo step`.
 - **Templates.** A template of the gallery categories `video`, `mobile-video` and
-  `social-story` opens as a video document. The Templates panel of a video document lists
+  `social-story` opens as a video document. The template library of a video document lists
   only those three categories (Landscape Video, Mobile Video, Story), and a design's lists
   none of them: they belong to Video alone (owner decision, 2026-11-14). Home's template
   shelf and the gallery open a template of these categories as a video, and show them only
@@ -318,9 +318,9 @@ video --blank 9:16` still names a turned ratio.
   finds the video categories only; for kind `design` it finds none of them.
 - **Every template of these categories moves** (owner decision, 2026-11-14): a Story
   without animation gets its `motion` from Auto-animate (the family choreographer,
-  AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `the Video
-panel lists only the video categories and the Design panel none of them`
-  (`components/panels/panelTemplates.test.ts`), `the video categories belong to kind video
+  AUTHORING.md, Auto-animate), never from timings written by hand. Acceptance: `each editor
+offers its own kinds of template` (`components/library/scope.test.ts`), `a video lists
+only the video templates, a design none of them` (`video/model.test.ts`), `the video categories belong to kind video
 alone` (`utils/pages.test.ts`), `kind design finds none of the video categories and kind
 video finds only them` (`agent/templates.test.ts`), `every video template has motion`
   (`packages/templates/src/catalog.test.ts`).
@@ -336,7 +336,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     after the first draw) replaced it meanwhile, as long as no step was made or undone since
     (`joins after a sync without an undo step replaced the applied state`,
     `components/video/template-music.test.ts`).
-  - **New from template**, and taking a template whole (Templates panel, Design) into a
+  - **New from template**, and taking a template whole (the template library, Design) into a
     video document: every audio track (music, sound effects, voice) and the captions are
     cleared, whatever the video had (owner request, 2026-11-21), and the template's clips and cues come
     with fresh ids (`utils/template-sound.ts`, `templateSound`: light, in every design's
@@ -414,18 +414,18 @@ library piece only as far as the clip plays` (`agent/video-audio.test.ts`), `ren
 piece only as far as it is asked` (`packages/music-library/tests/preview.test.ts`).
   - **Keeping content**: a video does not keep its content in a template (owner
     decision, 2026-11-21): another template's scenes, timing and music do not fit it. A
-    video with content asks "Use this template" with two choices only: "Replace the whole
-    design" and "New file" (the template in a new tab, template-semantics.md, New file);
-    an empty video takes the template at once. The dialog stacks, top to bottom and with no
-    divider, the template's Language list, "Replace the whole design" outlined in the danger
-    colour (destructive, so not the filled default: Enter never replaces the video, Escape
-    cancels) and "New file", as the other design-based kinds' stacked dialog does
-    (`choiceDialog`'s `stacked` option, owner 2026-11-23). Tests: `a video's template
-dialog stacks Language, Replace and New file` (`components/OverlayHost.test.ts`). The in-app agent's
+    video with content is offered two choices only on the template library's preview page
+    (owner decision, 2026-12-05: no dialog): "Replace the whole design" and "New file"
+    (the template in a new tab, template-semantics.md, New file); an empty video keeps the
+    one "Use this template", which takes the template whole. "Replace the whole design" is
+    outlined in the danger colour (destructive, so never the default: Enter never replaces
+    the video); the language is the one the preview shows. Use this layout on the current
+    page is not offered in a video. Tests: `a design with content sees its choices and a
+video its two`, `the destructive choice is never the default, in every kind`
+    (`components/library/choices.test.ts`). The in-app agent's
     `apply_template` and the CLI's `design apply-template` take a template whole into a
     video (`keepsContent` is false for a video; the agent asks before replacing the user's
-    video, as for `sampleContent: true`). Tests: `a video's Use this template dialog offers
-only Replace the whole design and New file` (`components/panels/templates.test.ts`),
+    video, as for `sampleContent: true`). Tests:
     `apply_template takes a template whole into a video with content`
     (`agent/surface-templates.test.ts`), `apply-template takes a template whole into a
 video with content` (`packages/cli/tests/design-video.test.ts`).
@@ -722,7 +722,7 @@ dimmed`.
   there with sound (Web Audio, clips scheduled from the playhead) through every following
   scene to the end of the video and stops there, the audio lanes and captions running on
   across the scene changes; there is no Play for one scene alone (owner request,
-  2026-11-18). A template that replaces the whole video (the Templates panel or the agent's
+  2026-11-18). A template that replaces the whole video (the template library or the agent's
   `apply_template`) puts the playhead back at the start and shows the editing canvas
   (owner request, 2026-11-21). Esc, a click on the stage or any edit returns to the editing canvas, which
   always shows the scene's whole layout. An edit is a change the user makes (it stamps

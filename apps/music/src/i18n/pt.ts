@@ -619,5 +619,19 @@ export default {
     'Esta versão não inclui o instrumento “{preset}”. A faixa usa {fallback} no lugar dele.',
   issueUnusedParam: 'A configuração “{parameter}” de {preset} não é mais usada.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'A partitura não foi salva porque não poderia ser aberta novamente. Desfaça a última alteração e salve outra vez.',
+  lyricsVersions: 'Versão da letra',
+  lyricsNewVersion: 'Nova versão…',
+  lyricsRenameVersion: 'Renomear…',
+  lyricsDeleteVersion: 'Excluir versão',
+  lyricsVersionLanguage: 'Idioma',
+  lyricsVersionName: 'Nome (opcional)',
+  keepSounds: 'Manter os sons dos instrumentos no arquivo',
+  issueVoiceSampled:
+    'Este arquivo usa instrumentos baseados em amostras que esta versão ainda não consegue reproduzir. A faixa usa {fallback} no lugar deles.',
+  issueVoiceUnplayable:
+    'O som salvo para esta faixa requer uma versão mais recente do GladOffice. A faixa usa {fallback} no lugar dele.',
+  sampledFile:
+    'Esta música usa instrumentos baseados em amostras que esta versão ainda não consegue reproduzir. Aqui o arquivo é somente leitura. Use “Salvar como” para manter uma cópia sem as amostras.',
+  infoDropped: 'Este formato não aceita {fields}, por isso o arquivo foi gravado sem esses campos.',
 } satisfies MusicStrings

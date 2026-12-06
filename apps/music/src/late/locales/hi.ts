@@ -31,11 +31,11 @@ export default {
   humNothing:
     'कोई धुन सुनाई नहीं दी। थोड़ी ऊँची आवाज़ में गाएँ या गुनगुनाएँ, एक बार में एक ही स्वर।',
   humFailed: 'धुन रिकॉर्ड नहीं हो सकी: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'स्वरों की अवधि',
+  noteValuesDouble: 'दोगुनी करें',
+  noteValuesHalve: 'आधी करें',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'कुछ स्वरों की अवधि पहले से ही न्यूनतम (1/64) है। इसलिए स्वरों की अवधि आधी नहीं की जा सकती।',
+  noteValuesTuplet: 'एक टपलेट तालखंड की सीमा पार कर जाएगा। पहले टपलेट बदलें।',
+  noteValuesRefused: 'यहाँ स्वरों की अवधि नहीं बदली जा सकती।',
 } satisfies Record<keyof typeof en, string>

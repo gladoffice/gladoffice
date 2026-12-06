@@ -189,10 +189,10 @@ export default {
     'نرحب بالاقتراحات والأسئلة في صورة مسائل ومناقشات على GitHub ({github}) أو عبر البريد الإلكتروني إلى {email}.',
   updated: 'آخر تحديث: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264 (تطبيق سطح المكتب على Linux)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'يمكن لتطبيق سطح المكتب على Linux استخدام «{credit}» لتصدير MP4 إذا لم يتوفر في النظام مُرمِّز H.264. لا يأتي المُرمِّز ضمن تنزيلات GladOffice. لا ينزّله التطبيق إلا بعد تفعيله في الإعدادات › تصدير الفيديو، وعندها ينزّله مباشرة من Cisco. توفره Cisco بموجب ترخيصها الخاص، الذي يشمل ترخيص براءات الاختراع لـ AVC/H.264 للاستخدام الشخصي والاستخدامات التي لا تدرّ دخلًا: {license}.',
+  openH264LicenseLink: 'ترخيص الملف الثنائي لـ OpenH264',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'على Linux، إذا فعّلت OpenH264 في الإعدادات › تصدير الفيديو، ينزّل تطبيق سطح المكتب برنامج ترميز الفيديو هذا من Cisco (ciscobinary.openh264.org) ولا يرسل سوى رقم الإصدار. لا يُنزَّل شيء ما دام معطّلًا، ويؤدي تعطيله إلى حذف برنامج الترميز.',
 } satisfies SiteStrings

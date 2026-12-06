@@ -29,6 +29,7 @@
   import { errorToast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { restoreDesign } from './templates'
+  import { openTemplateLibrary } from './tabs'
   import { setShapeFill } from '../../utils/fills'
   import { styleWhole } from '../../text/runs'
   import { noTokens } from '../../restyle/designmd'
@@ -466,7 +467,7 @@
         type="button"
         class="change-layout"
         disabled={!!editor.masterView}
-        onclick={() => (editor.activePanel = 'templates')}
+        onclick={openTemplateLibrary}
         data-change-layout
         data-command="panel.design.Change layout"
       >

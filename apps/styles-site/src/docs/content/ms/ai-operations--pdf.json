@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Abaikan `pages` untuk menggunakan number pada semua halaman. Halaman terpilih pertama mendapat nombor `start`, dengan nilai lalai 1. Kedudukan dikira berdasarkan paparan setiap halaman.",
   "9b1cc160a525949b": "Abaikan `pages` untuk mengecap tera air pada semua pages. Tera air kekal dalam bahagian yang kelihatan pada setiap halaman. Jika teks tidak dapat dipaparkan, operasi melaporkan aksara yang tidak disokong.",
   "3d65b6d59f9334db": "Salin pages yang disenaraikan mengikut turutan yang diberikan. Untuk kelompok yang hanya mengekstrak halaman, `--out out/last.pdf` menetapkan direktori dan nama asas. Fail yang terhasil ialah `out/last-pages.pdf`; baca laluannya daripada `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Tambah tera air teks pada pages yang dinyatakan secara jelas dengan nombor halaman bermula dari satu."
+  "b0aacedb36e00745": "Tambah tera air teks pada pages yang dinyatakan secara jelas dengan nombor halaman bermula dari satu.",
+  "b44935a8b7051681": "Maklumat dokumen: tajuk, pengarang, perihalan, kata kunci, bahasa dan pencipta",
+  "13f9e54ed59396bf": "Maklumat; \"\" atau [] mengosongkan medan. authors {name}=Author, description=Subject, language=BCP 47 (tag pertama: /Lang)."
 }

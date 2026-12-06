@@ -11,5 +11,14 @@
   "0b8846d83150c3a3": "首个正式发布的版本（Alpha）：包括`workbook.json`、`.gst`工作表文件、样式、名称、布局标记，以及已声明的规范化规则，详见 [gladsheet.md](gladsheet.md)。",
   "33787e416f2edc18": "## .gladmusic",
   "8fae139a731ec176": "### 2.0",
-  "dd3bf7bd45bce657": "首个正式发布的版本（Alpha）：包括外层结构、音轨、段落、小节，以及小节字符串、事件字符串和伴奏型字符串，详见 [gladmusic.md](gladmusic.md)。模式版本1是2.0之前的预览版，从未正式发布，GladOffice不读取该版本。"
+  "dd3bf7bd45bce657": "首个正式发布的版本（Alpha）：包括外层结构、音轨、段落、小节，以及小节字符串、事件字符串和伴奏型字符串，详见 [gladmusic.md](gladmusic.md)。模式版本1是2.0之前的预览版，从未正式发布，GladOffice不读取该版本。",
+  "bb149674ec635a28": "首个发布版本（Alpha）：包含文件包及其文件夹形式、页面、元素、动画与时间、媒体、文档`info`（公共元数据以及Office的`subject`、`category`和`company`）和`extensions`对象，详见[glad.md](glad.md)。更早的架构未曾发布，读取器不提供转换。图片的可选`pixelated`（2026-12-04，兼容）：值为`true`时按最邻近像素绘制任意尺寸的图片；不支持该字段的读取器进行平滑绘制。",
+  "5b4ac7be8dde05e8": "首个发布版本（Alpha）：包含`document.json`及其`info`（公共元数据）、`.gdt`文本、ID与符号、命名空间和规定的规范化处理，详见[gladdoc.md](gladdoc.md)。",
+  "ad6cb6a6b75bdc2d": "首个发布版本（Alpha）：包含`workbook.json`及其`info`（公共元数据）、`.gst`工作表文件、样式、名称、布局标记和规定的规范化处理，详见[gladsheet.md](gladsheet.md)。",
+  "fcc2be0287253512": "## .gladaudio",
+  "8d2642dc5f33bdc9": "首个发布版本（Alpha）：提供文件包及其文件夹形式。`project.json`包含音源、音轨（增益、声像、颜色、自动压低音量）、片段（增益、带曲线的淡入淡出）、标签及项目元数据（`meta`：即[README.md](README.md)中的公共元数据，另含`album`和`date`）；声音的原始字节保存在`media/`下。详见[gladaudio.md](gladaudio.md)。2026-11-19的JSON草案从未发布，没有读取器提供转换。",
+  "a9dd2610280754da": "### 2.1",
+  "72af47df099bdc71": "新增音轨保留的乐器音色（`instrument.engine`、`instrument.voice`）、乐曲的歌词版本（`lyrics`及`lyric[id]`标记），以及`meta`中的公共元数据（见[README.md](README.md)的“公共元数据”：`description`、`keywords`、`authors`、`license`、`licenseText`、`source`、`language`）和音乐专用的`transcription`（作品转录记录），详见[gladmusic.md](gladmusic.md)。移除了`meta.composer`及`meta.source`对象。若乐曲既不保留音色也没有歌词，写入时省略`minor`。",
+  "7de4e8dc3e33290a": "## glad-svg（SVG编辑器的模型）",
+  "8511fd5d1575f985": "首个发布版本（Alpha）：项目模型位于`<metadata><gladoffice:svg>`中，布局便于使用git管理。模型的`info`保存公共元数据（见[README.md](README.md)的“公共元数据”），标记中另以Dublin Core RDF保存这些信息。详见[docs/spec/svg-editor.md](../spec/svg-editor.md)的“文件格式”。"
 }

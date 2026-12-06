@@ -99,21 +99,3 @@ test('Ctrl+Enter on a selected placeholder enters the next one and never starts 
   )
   await expect(show).toHaveCount(0)
 })
-
-test('the Slides Templates panel has no category, language or single-size filter', async ({
-  page,
-}) => {
-  const frame = await editor(page, 'slides')
-  await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-  await expect(frame.getByPlaceholder('Search templates')).toBeVisible()
-  await expect(frame.getByRole('combobox', { name: 'Category' })).toHaveCount(0)
-  await expect(frame.getByRole('combobox', { name: 'Language of the design' })).toHaveCount(0)
-  // a size filter shows only when presentations come in more than one size (editors.md,
-  // Templates panel): never a single choice beside All sizes
-  const all = frame.getByRole('button', { name: 'All sizes', exact: true })
-  if (await all.count()) {
-    const sizes = all.locator('xpath=..').getByRole('button')
-    expect(await sizes.count()).toBeGreaterThanOrEqual(3)
-    await expect(sizes.filter({ hasText: '1920×1080' })).toHaveCount(1)
-  }
-})

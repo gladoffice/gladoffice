@@ -7,7 +7,7 @@ import type { Reply, ToolExecution } from '@gladoffice/platform'
 import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
-import { createDocument, createText } from '../utils/factory'
+import { createDocument, createImage, createText } from '../utils/factory'
 import { takeTemplate } from '../utils/take-template'
 import { createArtboardAgentSurface, type Decider } from './surface'
 import { H, W, posterTemplate, rolesTemplate, siteTemplate, textsOf } from './test-deck'
@@ -633,5 +633,154 @@ describe('the sample content a template leaves', () => {
     expect(left.templatePictures!.pictures).toEqual([
       { picture: 'coat.webp', ids: ['coat'], pages: [0] },
     ])
+  })
+})
+
+// docs/spec/agent-editors.md, One template page
+describe('one template page', () => {
+  const words = (i: number) => textsOf(editor.doc.pages[i]!).map((t) => t.text)
+
+  it('apply_template with templatePage adds that page after a page or lays one out, one undo step each', async () => {
+    const { begin, undo } = open(deckWithContent())
+    const before = editor.doc
+    const run = await begin('one-page')
+    // page 2 of the template, with its sample content, after slide 0
+    const added = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 2 }))
+    expect(added).toMatchObject({ applied: true, added: 'after', page: 1 })
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[0]).toBe(before.pages[0])
+    expect(words(1)).toContain('Sample content title')
+    // page 1's layout on slide 0, keeping its words
+    const laid = out(
+      await run.call('apply_template', {
+        id: 'forest-pitch',
+        templatePage: 1,
+        page: 0,
+        layout: true,
+      }),
+    )
+    expect(laid).toMatchObject({ applied: true, layout: true, page: 0 })
+    expect(words(0)).toEqual(expect.arrayContaining(['Quarterly review', 'Spring 2026']))
+    expect(words(0)).not.toContain('Sample deck title')
+    // a page the template has not: refused with the range
+    const wrong = await run.call('apply_template', { id: 'forest-pitch', templatePage: 9 })
+    expect(out(wrong).error).toBe('templatePage: the template has pages 1 to 4')
+    await run.end()
+    await undo('one-page')
+    expect(editor.doc).toBe(before)
+  })
+
+  it("a template page from the agent has its pictures inlined, as the editor's Add this page", async () => {
+    // a hosted picture on the template's first page (loaded templates are cached by id)
+    const { cachedTemplate } = await import('../gallery/templateCache')
+    const photo = createImage({ src: '/hosted/photo.webp' })
+    const withPhoto = (t: Template) => void t.pages[0]!.elements.push(structuredClone(photo))
+    const cached = cachedTemplate('forest-pitch')
+    if (cached) withPhoto(cached)
+    const load = library.load
+    library.load = async (id) => {
+      const t = await load(id)
+      withPhoto(t)
+      return t
+    }
+    const fetched: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      fetched.push(url)
+      return new Response(new Uint8Array([1, 2, 3]))
+    })
+    try {
+      const { begin } = open(deckWithContent())
+      const run = await begin('page-pictures')
+      out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+      await run.end()
+    } finally {
+      library.load = load
+      if (cached) cached.pages[0]!.elements.pop()
+      vi.unstubAllGlobals()
+    }
+    // only that page's pictures, kept in the document as data (a saved file keeps them)
+    expect(fetched).toEqual(['/hosted/photo.webp'])
+    const picture = editor.doc.pages[1]!.elements.find((e) => e.type === 'image')
+    expect(picture?.type === 'image' ? picture.src : '').toMatch(/^data:/)
+  })
+
+  it('a template picture that did not load is named in the answer, never a silent success', async () => {
+    const { cachedTemplate } = await import('../gallery/templateCache')
+    const photo = createImage({ src: '/hosted/missing.webp' })
+    const withPhoto = (t: Template) => void t.pages[0]!.elements.push(structuredClone(photo))
+    const cached = cachedTemplate('forest-pitch')
+    if (cached) withPhoto(cached)
+    const load = library.load
+    library.load = async (id) => {
+      const t = await load(id)
+      withPhoto(t)
+      return t
+    }
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
+    let answer: unknown
+    try {
+      const { begin } = open(deckWithContent())
+      const run = await begin('page-missing')
+      answer = await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 })
+      await run.end()
+    } finally {
+      library.load = load
+      if (cached) cached.pages[0]!.elements.pop()
+      vi.unstubAllGlobals()
+    }
+    expect(JSON.stringify(answer)).toContain('/hosted/missing.webp')
+    expect(JSON.stringify(answer)).toMatch(/missingPictures/)
+  })
+
+  it('the agent ends a text edit before it plans, and answers with the page it really made', async () => {
+    // slide one's only text box emptied, its caret still in it; slide two has content
+    const doc = deckWithContent()
+    const box = createText({ text: '' })
+    const second = { ...doc.pages[0]!, id: 'second' }
+    doc.pages = [{ ...doc.pages[0]!, id: 'first', elements: [box] }, second]
+    const { begin } = open(doc)
+    editor.setPageIndex(0)
+    editor.startTextEdit(box.id)
+    const run = await begin('page-caret')
+    const answer = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    await run.end()
+    // ending the edit removed the empty box: slide one was empty, so it was replaced
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[1]!.id).toBe('second')
+    expect(answer).toMatchObject({ added: 'replaced', page: 0 })
+    expect(editor.pageIndex).toBe(0)
+  })
+
+  it("a crop left open never swallows the agent's template page undo step", async () => {
+    const doc = deckWithContent()
+    const photo = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' })
+    doc.pages[0]!.elements.push(photo)
+    const { begin } = open(doc)
+    editor.startCrop(photo.id)
+    const before = editor.doc.pages.length
+    const run = await begin('page-crop')
+    out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    await run.end()
+    expect(editor.croppingId).toBeNull()
+    expect(editor.doc.pages).toHaveLength(before + 1)
+    editor.undo()
+    expect(editor.doc.pages).toHaveLength(before)
+  })
+
+  it('an empty slide is replaced by the template page, and one template page never asks first', async () => {
+    expect(
+      destructiveDesignCall(
+        'apply_template',
+        { id: 'forest-pitch', templatePage: 1, sampleContent: true },
+        deckWithContent(),
+      ),
+    ).toBeNull()
+    const { begin } = open(blankDeck())
+    const run = await begin('empty-page')
+    const result = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    expect(result).toMatchObject({ added: 'replaced', page: 0 })
+    expect(editor.doc.pages).toHaveLength(1)
+    expect(words(0)).toContain('Sample deck title')
+    await run.end()
   })
 })

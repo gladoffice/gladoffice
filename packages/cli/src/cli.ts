@@ -215,6 +215,17 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       ),
     )
   }
+  // a value option given without its value is refused before the command does anything (a
+  // render would write its pictures first); an option whose value may be left out says so
+  const bare = (def.options ?? []).find(
+    (o) => o.value && !o.optional && args.flags[o.name] === true,
+  )
+  if (bare)
+    return fail(
+      new CliError(EXIT.usage, `--${bare.name} needs a value`, undefined, {
+        reason: 'missing_argument',
+      }),
+    )
 
   tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []

@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: '効果音ライブラリ',
+  title: 'サウンドライブラリ',
   categories: 'カテゴリ',
   all: 'すべて',
   search: '効果音を検索',

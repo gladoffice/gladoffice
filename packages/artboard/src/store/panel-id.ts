@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-/** the side panels: the rail's tabs, and Living Photo's in the Animate panel's place */
+/**
+ * the side panels: the rail's tabs (but Templates, which opens the template library), and
+ * Living Photo's in the Animate panel's place
+ */
 export type PanelId =
-  | 'templates'
   | 'design'
   | 'elements'
   | 'text'

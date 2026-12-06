@@ -82,8 +82,8 @@ export const id = {
   aiSumApplyCommands: 'Terapkan perintah pemformatan',
   aiSumFindText: 'Dokumen ditelusuri',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'Menelusuri pustaka gambar untuk “{query}”',
+  aiSumSvgAssetSearch: 'Menelusuri pustaka aset SVG untuk “{query}”',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',
   aiSumRenderedPage: 'Halaman {pages} dirender',
   aiSumRenderedPages: 'Halaman {pages} dirender',

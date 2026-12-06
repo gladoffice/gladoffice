@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Chỉnh sửa trang chiếu cái và bố cục của bài trình chiếu như trong chế độ Trang chiếu cái; các trang chiếu cập nhật theo (hình khối từ trang chiếu cái xuất hiện trên mỗi trang, chỗ dành sẵn đổi vị trí và kiểu, nền được kế thừa)",
   "becacc265d2d58a6": "Thêm bố cục trang chiếu; trả về mã bố cục vừa tạo (created) để dùng với setSlideLayout",
   "4ea6ff72ae3647c7": "Đổi tên bố cục trang chiếu (layout)",
-  "784c30ddab6dbd12": "Xóa bố cục trang chiếu (layout) không có trang chiếu nào sử dụng (bài trình chiếu phải giữ lại ít nhất một bố cục)"
+  "784c30ddab6dbd12": "Xóa bố cục trang chiếu (layout) không có trang chiếu nào sử dụng (bài trình chiếu phải giữ lại ít nhất một bố cục)",
+  "5b56fe2f485cbc93": "tên, chủ đề, tìm và thay thế, đầu trang và chân trang, các phần, thiết lập trình chiếu",
+  "d55da72fb3b753a2": "Các tùy chọn Thiết lập trình chiếu của bản trình bày; trường không được chỉ định giữ nguyên thiết lập hiện có",
+  "13607d192e91f28d": "thông tin của tài liệu (Tệp › Thuộc tính tài liệu): siêu dữ liệu chung và các trường Office subject, category, company (được ghi vào tệp PowerPoint của bản trình bày). design_read trả về thông tin trong info. Chỉ cập nhật trường được cung cấp; \"\" hoặc [] xóa trường đó, các trường khác giữ nguyên. Mỗi mục trong authors là {name, role?} với vai trò author (tác giả, mặc định), composer (người soạn nhạc), lyricist (người viết lời), arranger (người chuyển soạn), artist (nghệ sĩ), editor (biên tập viên), translator (dịch giả) hoặc illustrator (họa sĩ minh họa). license là biểu thức SPDX (điều khoản khác hay URL thì dùng licenseText); language là danh sách thẻ BCP 47, ngôn ngữ chính đứng đầu"
 }

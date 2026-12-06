@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Verwijdert een markering.",
   "22b461e5fb60b4ef": "Voegt een leeg spoor toe of een spoor met een geluidsbestand op `at` seconden (standaard 0). Het nieuwe spoor wordt geselecteerd, zonder geselecteerd bereik; latere bewerkingen zonder from en to werken op dit hele spoor.",
   "ba00859d20d328c2": "Verwijdert een spoor.",
-  "b34da2acb8738a67": "Wijzigt een spoor (track): naam, volume (volume, lineair van 0 tot 2; 1 behoudt het opnameniveau), dempen (mute), solostand (solo) en automatisch verlagen van het achtergrondvolume (ducking)."
+  "b34da2acb8738a67": "Wijzigt een spoor (track): naam, volume (volume, lineair van 0 tot 2; 1 behoudt het opnameniveau), dempen (mute), solostand (solo) en automatisch verlagen van het achtergrondvolume (ducking).",
+  "d9ed5f3a10fa9d68": "Projecttags: titel, auteurs, licentie, album, datum en meer",
+  "4b0c76f18299e8f8": "Wijzig een track (track): naam, volume (lineair, 0 tot 2, 1 is het opgenomen niveau), pan (-1 links tot 1 rechts), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Stel de projecttags in (de projectinformatie): de metagegevens van elk GladOffice-formaat plus album en date, geschreven naar de tags van het opgeslagen of gerenderde bestand. Opgegeven velden worden ingesteld, \"\" of [] wist een veld; andere velden blijven behouden. De items in authors hebben vorm {name, role?} en als rol auteur (standaard), componist, tekstschrijver, arrangeur, artiest, redacteur, vertaler of illustrator. license is een SPDX-expressie (gebruik licenseText voor andere voorwaarden of een URL); language is een lijst van BCP 47-tags met de hoofdtaal eerst. audio_read geeft ze terug als meta."
 }

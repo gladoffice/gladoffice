@@ -257,8 +257,8 @@ export const hi = {
   ribbonPictureTip: 'इमेज सम्मिलित करें',
   ribbonPictureLabel: 'इमेज ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'इमेज अपलोड करें…',
+  ribbonPictureImageLibrary: 'इमेज लाइब्रेरी…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'चार्ट',
   ribbonChartTip: 'चार्ट सम्मिलित करें (स्तंभ, रेखा या पाई)',
