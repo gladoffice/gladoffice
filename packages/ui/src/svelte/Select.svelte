@@ -173,6 +173,7 @@
       bind:this={field}
       type="hidden"
       {name}
+      form={rest.form}
       value={sent ? String(value) : ''}
       disabled={!sent}
     />{/if}

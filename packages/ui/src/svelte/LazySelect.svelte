@@ -52,8 +52,8 @@
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
   let host: HTMLElement | undefined = $state()
-  /** a click or an opening key came before Select was in */
-  let openOnLoad = false
+  /** a press ('click') or a key that came before Select was in, '' for none */
+  let openOnLoad = ''
 
   $effect(whenIdle)
 
@@ -70,42 +70,61 @@
   const trigger = (): HTMLButtonElement | null | undefined =>
     host?.querySelector<HTMLButtonElement>('[role="combobox"]')
 
-  /** the drawn field until Select is in: its focus, click and opening keys load it */
+  /**
+   * the drawn field until Select is in: its focus, press and keys load it; the last press or
+   * opening or typed key is kept, and given to the Select once it is in (a press held until
+   * then would lose its click: the pressed button is gone)
+   */
   function early(button: HTMLButtonElement): () => void {
-    const ask = (event: Event): void => {
+    const ask = (event: Event, then: string): void => {
       event.preventDefault()
-      openOnLoad = true
+      openOnLoad = then
       select.need()
     }
-    const key = (event: KeyboardEvent): void => {
-      if (OPENING_KEYS.has(event.key) || (event.altKey && event.key === 'ArrowDown')) ask(event)
+    const press = (event: PointerEvent): void => {
+      if (event.button === 0) ask(event, 'click')
     }
+    const key = (event: KeyboardEvent): void => {
+      const typed = event.key.length === 1 && event.key !== ' '
+      if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
+      if (OPENING_KEYS.has(event.key) || typed) ask(event, event.key)
+    }
+    const click = (event: MouseEvent): void => ask(event, 'click')
     const focus = (): void => void select.need()
-    button.addEventListener('click', ask)
+    button.addEventListener('pointerdown', press)
+    button.addEventListener('click', click)
     button.addEventListener('keydown', key)
     button.addEventListener('focus', focus)
     return () => {
-      button.removeEventListener('click', ask)
+      button.removeEventListener('pointerdown', press)
+      button.removeEventListener('click', click)
       button.removeEventListener('keydown', key)
       button.removeEventListener('focus', focus)
     }
   }
 
-  // Select replaces the drawn field: focus moves along, and an early click opens the list
-  let hadFocus = false
+  // Select replaces the drawn field: the focus moves along, and an early press or key is given
+  // to it, unless the user has gone on to another control meanwhile
+  let replay: { focus: boolean; then: string } | undefined
   $effect.pre(() => {
     if (!select.component) return
     const button = trigger()
-    hadFocus = !!button && button === button.ownerDocument.activeElement
+    const active = button?.ownerDocument.activeElement
+    const here = !!button && active === button
+    const elsewhere = !here && !!active && active !== button?.ownerDocument.body
+    replay = { focus: here, then: elsewhere ? '' : openOnLoad }
+    openOnLoad = ''
   })
   $effect(() => {
-    if (!select.component) return
-    const open = openOnLoad
-    openOnLoad = false
-    const focus = hadFocus
+    if (!select.component || !replay) return
+    const { focus, then } = replay
+    replay = undefined
     void tick().then(() => {
-      if (focus || open) inner?.focus()
-      if (open && !disabled) trigger()?.click()
+      if (focus || then) inner?.focus()
+      const button = trigger()
+      if (!then || disabled || !button) return
+      if (then === 'click') button.click()
+      else button.dispatchEvent(new KeyboardEvent('keydown', { key: then, bubbles: true }))
     })
   })
 
@@ -157,7 +176,13 @@
         {@html trustedHtml(CARET_SVG)}
       </button>
     </div>
-    {#if name}<input type="hidden" {name} value={sent ? String(value) : ''} disabled={!sent} />{/if}
+    {#if name}<input
+        type="hidden"
+        {name}
+        form={rest.form}
+        value={sent ? String(value) : ''}
+        disabled={!sent}
+      />{/if}
   {/if}
 </span>
 

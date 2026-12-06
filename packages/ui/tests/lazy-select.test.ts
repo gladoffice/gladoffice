@@ -91,3 +91,91 @@ describe('LazySelect', () => {
     expect(s.target.querySelector('[role="listbox"]')).not.toBeNull()
   })
 })
+
+/** a LazySelect whose Select is not in yet: a fresh module graph each time */
+async function cold(props: Record<string, unknown>) {
+  vi.resetModules()
+  const svelte = await import('svelte')
+  const { default: LazySelect } = await import('../src/svelte/LazySelect.svelte')
+  const target = document.body.appendChild(document.createElement('div'))
+  const app = svelte.mount(LazySelect, {
+    target,
+    props: { options: FRUIT, label: 'Fruit', ...props } as never,
+  })
+  svelte.flushSync()
+  cleanups.push(() => void svelte.unmount(app))
+  const trigger = () => target.querySelector<HTMLButtonElement>('[role="combobox"]')!
+  /** waits until the Select is in (its host inside the drawn one) */
+  const swapped = () => vi.waitFor(() => expect(drawn(target)).toBe(false))
+  return { target, trigger, swapped, flushSync: svelte.flushSync }
+}
+
+const focusedOption = () =>
+  (document.activeElement as HTMLElement | null)?.getAttribute('data-value') ?? null
+
+describe('LazySelect before Select is in', () => {
+  it('carries every attribute of the field, data-command among them', async () => {
+    const c = await cold({ value: 'pear', 'data-command': 'fruit.pick', title: 'Fruit' })
+    expect(drawn(c.target)).toBe(true)
+    expect(c.trigger().dataset.command).toBe('fruit.pick')
+    expect(c.trigger().title).toBe('Fruit')
+    await c.swapped()
+    expect(c.trigger().dataset.command).toBe('fruit.pick')
+  })
+
+  it('gives an opening key to the Select as a loaded field takes it', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(focusedOption()).toBe('pear'))
+    expect(c.target.querySelector('[role="listbox"]')).not.toBeNull()
+  })
+
+  it('gives a typed letter to the Select: the list opens at the match', async () => {
+    const type = async (trigger: HTMLButtonElement) => {
+      trigger.focus()
+      trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }))
+    }
+    const c = await cold({ value: 'plum' })
+    await type(c.trigger())
+    await c.swapped()
+    await vi.waitFor(() => expect(focusedOption()).not.toBeNull())
+    const early = focusedOption()
+    // the same key on a field whose Select was in already
+    cleanups.splice(0).forEach((cleanup) => cleanup())
+    const loaded = await cold({ value: 'plum' })
+    await loaded.swapped()
+    await type(loaded.trigger())
+    await vi.waitFor(() => expect(focusedOption()).toBe(early))
+  })
+
+  it('opens the list of a press held until Select is in', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    await c.swapped()
+    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+  })
+
+  it('opens nothing and takes no focus once the user has gone on to another field', async () => {
+    const c = await cold({ value: 'pear' })
+    const other = document.body.appendChild(document.createElement('button'))
+    c.trigger().focus()
+    c.trigger().click()
+    other.focus()
+    await c.swapped()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    c.flushSync()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.activeElement).toBe(other)
+  })
+
+  it('sends its value with the form its `form` attribute names', async () => {
+    const form = document.body.appendChild(document.createElement('form'))
+    form.id = 'order'
+    const c = await cold({ value: 'plum', name: 'fruit', form: 'order' })
+    expect(new FormData(form).get('fruit')).toBe('plum')
+    await c.swapped()
+    expect(new FormData(form).get('fruit')).toBe('plum')
+  })
+})
