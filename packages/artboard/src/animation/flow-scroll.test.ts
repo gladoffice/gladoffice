@@ -27,20 +27,30 @@ function setup(steps: object[], text = '', fixed = false) {
 
 describe('scroll motion on a CSS-laid-out page', () => {
   it('a parallax on an element placed on the page itself follows the section it was measured against', () => {
+    // a decoration shares the section's top: the step names its section
     document.body.innerHTML =
-      '<div id="inner"><div class="al-page"><section data-al-y="0"></section><section data-al-y="900"></section>' +
+      '<div id="inner"><div class="al-page"><section data-al-y="0"></section>' +
+      '<div data-el-id="deco" data-al-y="900"></div><section data-el-id="s" data-al-y="900"></section>' +
       '<div data-el-id="cut" data-al-y="1000"></div></div></div>'
     const inner = document.getElementById('inner')!
     const anim = { currentTime: 0 as number | null }
     const player = { animations: () => [anim] } as unknown as Player
-    const [, sec] = inner.querySelectorAll('section')
+    const box = (id: string, r: object) =>
+      (inner.querySelector<HTMLElement>(`[data-el-id="${id}"]`)!.getBoundingClientRect = () =>
+        r as DOMRect)
     // the section: 600 px tall, its top 300 px into the 768 px viewport (jsdom's)
-    sec!.getBoundingClientRect = () => ({ top: 300, height: 600 }) as DOMRect
-    inner.querySelector<HTMLElement>('[data-el-id="cut"]')!.getBoundingClientRect = () =>
-      ({ top: 400, height: 100 }) as DOMRect
+    box('s', { top: 300, height: 600 })
+    box('deco', { top: 300, height: 80 })
+    box('cut', { top: 400, height: 100 })
     artboardFlowScroll(inner, player, {
       scroll: [
-        { id: 'cut', effect: 'scroll-parallax', duration: 1000, range: { top: 900, height: 600 } },
+        {
+          id: 'cut',
+          effect: 'scroll-parallax',
+          duration: 1000,
+          range: { top: 900, height: 600 },
+          sec: 's',
+        },
       ],
     } as unknown as Timeline)
     // progress over the section's passage, not the element's own: (768 − 300) / (768 + 600),
@@ -72,12 +82,55 @@ describe('scroll motion on a CSS-laid-out page', () => {
       scroll: [
         { id: 'pic', effect: 'scroll-parallax', duration: 1000, range: { top: 1000, height: 800 } },
         // placed on the page, measured against the section
-        { id: 'cut', effect: 'scroll-parallax', duration: 1000, range: { top: 1000, height: 800 } },
+        {
+          id: 'cut',
+          effect: 'scroll-parallax',
+          duration: 1000,
+          range: { top: 1000, height: 800 },
+          sec: 'sec',
+        },
       ],
     } as unknown as Timeline)
     // progress 0, halved about the middle (no fine pointer here): 0.25 of the run
     expect(anims.pic.currentTime).toBe(250)
     expect(anims.cut.currentTime).toBe(250)
+  })
+
+  it('a section scrub inside the main landmark follows its section’s live top', () => {
+    document.body.innerHTML =
+      '<div id="inner"><div class="al-page"><main class="gl-main" style="display:contents">' +
+      '<div data-el-id="sec" data-al-y="1000"><div class="al-in"><div data-el-id="pic"></div></div></div>' +
+      '<div data-el-id="cut" data-al-y="1100"></div></main></div></div>'
+    const inner = document.getElementById('inner')!
+    const anims = {
+      pic: { currentTime: 0 as number | null },
+      cut: { currentTime: 0 as number | null },
+    }
+    const player = {
+      animations: (s: { id: 'pic' | 'cut' }) => [anims[s.id]],
+    } as unknown as Player
+    const at = (id: string) => inner.querySelector<HTMLElement>(`[data-el-id="${id}"]`)!
+    let top = innerHeight / 2
+    at('sec').getBoundingClientRect = () => ({ top, height: 800 }) as DOMRect
+    inner.querySelector('main')!.getBoundingClientRect = () => ({ top: 0, height: 0 }) as DOMRect
+    // wrapping text above pushed the section 400 px down; the page-placed picture stayed
+    at('cut').getBoundingClientRect = () => ({ top: top - 300, height: 300 }) as DOMRect
+    // the window: from the section's top at the viewport's bottom to its top at the viewport's top
+    const w = [1000, -1, 1000, 0]
+    artboardFlowScroll(inner, player, {
+      scrub: [
+        { id: 'pic', effect: 'scroll-scrub', duration: 1000, kf: [{}], w },
+        { id: 'cut', effect: 'scroll-scrub', duration: 1000, kf: [{}], w, sec: 'sec' },
+      ],
+    } as unknown as Timeline)
+    // the section's top half way up the viewport: half way through the window
+    expect(anims.pic.currentTime).toBe(500)
+    expect(anims.cut.currentTime).toBe(500)
+    // scrolled back: the section's top at the viewport's bottom
+    top = innerHeight
+    window.dispatchEvent(new Event('resize'))
+    expect(anims.pic.currentTime).toBe(0)
+    expect(anims.cut.currentTime).toBe(0)
   })
 
   it('page counts reach their final value at the end of the live CSS page', () => {

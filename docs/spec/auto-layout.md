@@ -862,8 +862,14 @@ without it every element shows its final state.
   (`e2e/web/flow-export.spec.ts`).
 - A step's band is its top-level section: the page's child, or the child of a boxless
   wrapper on the page (`display: contents`, the semantic export's `main.gl-main`,
-  template-semantics.md), never the wrapper itself. Acceptance: `a parallax picture in a
-section inside the main landmark follows its section` (`animation/flow-scroll.test.ts`).
+  template-semantics.md), never the wrapper itself. An element placed on the page outside
+  the section its parallax band or scrub window was measured against carries that section's
+  id (`step.sec`, never a match by designed top, which a decoration can share), and its
+  step reads that section's live box. Acceptance: `a parallax picture in a section inside the
+main landmark follows its section`, `a section scrub inside the main landmark follows its
+section’s live top`, `a parallax on an element placed on the page itself follows the section
+it was measured against` (`animation/flow-scroll.test.ts`), `a scroll step placed on the
+page names the section it is measured against` (`animation/web4.test.ts`).
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
   page scroll value, without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page

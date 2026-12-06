@@ -31,6 +31,11 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     while (b && !top(b.parentElement)) b = b.parentElement
     return b
   }
+  /**
+   * the band a step is measured against: an element placed on the page itself moves over the
+   * section the timeline measured it against (`s.sec`), as designed, not over its own box
+   */
+  const sectionOf = (s: Step, n: HTMLElement | null) => band((s.sec && node(s.sec)) || n)
   const clamp = (n: number) => (n > 0 ? (n < 1 ? n : 1) : 0)
   const pins = timeline.pins || []
   const wraps = pins.map(
@@ -44,7 +49,8 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     if (s.stick) return null
     const n = node(s.id)
     const anims = s.kf || s.parts ? player.animations(s) : []
-    const b = band(n)
+    const own = band(n)
+    const b = sectionOf(s, n)
     let text: Text | null = null
     if (s.count && n) {
       const walker = document.createTreeWalker(n, 4)
@@ -58,7 +64,7 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
       anims,
       text,
       was: text?.data ?? '',
-      fixed: !!b && getComputedStyle(b).position === 'fixed',
+      fixed: !!own && getComputedStyle(own).position === 'fixed',
       y: b ? +(b.getAttribute('data-al-y') || 0) : 0,
     }
   })
@@ -78,16 +84,7 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const parallax = below(639.98)
     ? []
     : (timeline.scroll || []).map((s: Step) => {
-        const n = node(s.id)
-        // an element placed on the page itself moves over the section the timeline measured
-        // it against (its `range`), as designed, not over its own box
-        let b = band(n)
-        if (b && b === n && s.range)
-          b =
-            (Array.prototype.find.call(
-              page.querySelectorAll('[data-al-y="' + Math.round(s.range.top) + '"]'),
-              (c: HTMLElement) => c !== n && band(c) === c,
-            ) as HTMLElement | undefined) || b
+        const b = sectionOf(s, node(s.id))
         const anims = player.animations(s)
         // where scroll-driven animations exist, the band's own view timeline drives them
         if (fine && View && b) {
