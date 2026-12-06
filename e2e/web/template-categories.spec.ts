@@ -6,7 +6,13 @@ import { expect, test } from '@playwright/test'
 import { TEMPLATE_CATEGORIES } from '../../packages/templates/src/categories'
 import { SHELF_CATEGORIES } from '../../packages/templates/scripts/shelf-core.mjs'
 import { EDITOR_ENTRY, galleryEntries, homeChips } from '../../apps/web/src/template-counts'
-import { editor, fallbackFileApis, featureVideo, repoRoot } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  featureVideo,
+  openEditorTemplateLibrary,
+  repoRoot,
+} from './helpers'
 
 const summary = decodeSummary(
   JSON.parse(readFileSync(join(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
@@ -85,40 +91,30 @@ test('category lists follow catalogue counts on Home, in the gallery, in Design 
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.locator('.create-card.design').click()
   const frame = await editor(page, 'design')
-  const category = frame.getByRole('combobox', { name: 'Category', exact: true })
-  if (!(await category.isVisible()))
-    await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+  // the template library over the editor lists its own categories, by count
+  const library = await openEditorTemplateLibrary(frame)
+  const categories = library.locator('[data-gallery-frame] aside nav .category-name')
   // the video categories belong to Video alone (docs/spec/video.md, 1)
   const video = ['video', 'mobile-video', 'social-story']
   const design = [...new Set(summary.map((meta) => meta.category))].filter(
     (id) => !['presentation', 'website', 'mobile-app', ...video].includes(id),
   )
-  await expect(category.locator('option')).toHaveText([
-    'All categories',
-    ...labels(ordered(design)),
-  ])
+  await expect(categories).toHaveText(['All', ...labels(ordered(design))])
   if (!featureVideo) return
 
   await page.goto('/new/video')
   const movie = await editor(page, 'design')
-  const videoCategory = movie.getByRole('combobox', { name: 'Category', exact: true })
-  if (!(await videoCategory.isVisible()))
-    await movie.getByRole('button', { name: 'Templates', exact: true }).click()
-  await expect(videoCategory.locator('option')).toHaveText([
-    'All categories',
-    ...labels(ordered(video)),
-  ])
-  await videoCategory.selectOption('social-story')
-  await expect(movie.getByPlaceholder('Search templates')).toBeVisible()
-  await expect(videoCategory).toHaveValue('social-story')
-  await expect(movie.getByText('Searching…', { exact: true })).toHaveCount(0)
-  const stories = JSON.parse(
-    readFileSync(join(repoRoot, 'packages/templates/src/catalog/social-story.json'), 'utf8'),
-  ) as {
-    name: string
-    description?: string
-  }[]
-  await expect(
-    movie.getByTitle(stories[0].description ?? stories[0].name, { exact: true }),
-  ).toBeVisible()
+  const videoLibrary = await openEditorTemplateLibrary(movie)
+  const nav = videoLibrary.locator('[data-gallery-frame] aside nav')
+  await expect(nav.locator('.category-name')).toHaveText(['All', ...labels(ordered(video))])
+  const stories = nav.locator('.category-link').filter({ hasText: /^Story/ })
+  await stories.click()
+  await expect(stories).toHaveAttribute('aria-current', 'page')
+  await expect(videoLibrary.getByTestId('template-count')).toHaveText(
+    `${counts.get('social-story')} templates`,
+  )
+  await expect(videoLibrary.getByTestId('template-card').first()).toHaveAttribute(
+    'title',
+    / — Story$/,
+  )
 })

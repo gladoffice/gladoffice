@@ -84,7 +84,7 @@ test('Slides phone custom shows keep ordered slides and actions reachable', asyn
   await expectMobileShell(page, frame)
 })
 
-test('Slides phone layouts and my templates apply and remove saved designs', async ({ page }) => {
+test('Slides phone layouts apply and my templates save and delete', async ({ page }) => {
   const frame = await openSlides(page)
   await clickReachable(frame.locator('[data-add-slide-layout]'))
   const layouts = frame.locator('[data-layout-grid]')
@@ -95,16 +95,31 @@ test('Slides phone layouts and my templates apply and remove saved designs', asy
   await clickReachable(frame.locator('[data-change-layout]'))
   await inspectControls(layouts)
   await clickReachable(layouts.locator('[data-layout="title-only"]'))
-  await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())
-  const mine = frame.locator('[data-my-templates]')
-  await inspectPhoneDialog(mine)
-  await mine.getByLabel('Template name').fill('Phone style')
-  await clickReachable(mine.getByRole('button', { name: 'Save as template' }))
-  await expect(mine.locator('[data-my-template]')).toHaveCount(1)
-  const remove = mine.getByRole('button', { name: 'Delete template' })
-  await expect(remove).toHaveCSS('opacity', '1')
-  await clickReachable(remove)
-  await expect(mine.locator('[data-my-template]')).toHaveCount(0)
+  // File › Save as template; the template library lists it under My templates, first
+  await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
+  await clickReachable(frame.getByRole('menuitem', { name: 'Save as template' }))
+  await expect(frame.getByText(/^Saved as a template/)).toBeVisible()
+  await clickReachable(frame.locator('[data-command="panel.tab.templates"]:visible').first())
+  const library = frame.locator('[data-template-library]')
+  await expectChromeRegion(library)
+  const mine = library
+    .locator('[data-category-chips] .category-chip')
+    .filter({ hasText: /^My templates/ })
+  await expect(library.locator('[data-category-chips] .category-chip').nth(1)).toHaveText(
+    /^My templates/,
+  )
+  await clickReachable(mine)
+  await expect(library.getByTestId('template-card')).toHaveCount(1)
+  await clickReachable(library.getByTestId('template-card').first())
+  const preview = library.locator('.template-preview')
+  await expect(preview).toBeVisible()
+  await inspectPhoneDialog(preview)
+  // Delete template removes it, and My templates goes with its last template
+  await clickReachable(library.locator('[data-command="library.Delete template"]'))
+  await expect(preview).toBeHidden()
+  await expect(mine).toHaveCount(0)
+  await clickReachable(library.locator('[data-command="library.Close"]'))
+  await expect(library).toBeHidden()
   await expectMobileShell(page, frame)
 })
 

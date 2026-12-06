@@ -1785,7 +1785,7 @@ outside the fixed shards fail the build check`.
   - Category loading acceptance: `Home loads shelf candidates without category catalogues`,
     `a category gallery searches and opens a template without other categories`,
     `a search in All fetches each category's own index file and no combined file`,
-    `editor template panels load only their category scope`,
+    `editor template libraries load only their category scope`,
     `a loaded category can be searched again offline`,
     `a failed category load can be retried`, and
     `CLI category search reads only its category files`.

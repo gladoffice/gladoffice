@@ -3,7 +3,14 @@
 // the HTML export full screen, in a sandboxed frame that loads nothing.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import { fallbackFileApis, isReportOnlyNotice, repoRoot } from './helpers'
+import {
+  chooseEditorTemplate,
+  fallbackFileApis,
+  isReportOnlyNotice,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+  repoRoot,
+} from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -14,22 +21,25 @@ async function designReady(page: Page) {
 }
 
 /**
- * a new website, made from the first template the editor's Templates panel finds; `ready`:
- * what shows once it is the template (default: its second page)
+ * a new website, made from the first template the editor's template library finds (in
+ * `category`, named as the library lists it); `ready`: what shows once it is the template
+ * (default: its second page)
  */
-async function fromTemplate(page: Page, query: string, category?: RegExp, ready?: string) {
+async function fromTemplate(page: Page, query: string, category?: string, ready?: string) {
   await page.locator('.create-card.web').click()
   const frame = await designReady(page)
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(async () => {
-    if (!(await search.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-    await expect(search).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  if (category) await frame.getByRole('button', { name: category }).click()
-  await search.fill(query)
-  await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-  await frame.locator('button.template-tile[title]').first().click()
+  const library = await openEditorTemplateLibrary(frame)
+  if (category)
+    await library
+      .locator('.category-link:visible, .category-chip:visible')
+      .filter({ hasText: new RegExp(`^${category}`) })
+      .first()
+      .click()
+  await library.locator('[data-gallery-search]').fill(query)
+  await expect(library.getByTestId('template-count')).not.toHaveText('Searching…')
+  await previewEditorTemplate(library)
+  // an empty website takes the template whole
+  await chooseEditorTemplate(library, 'use')
   await expect(frame.locator(ready ?? '[data-page-thumb][data-page-index="1"]')).toBeVisible()
   return frame
 }
@@ -602,7 +612,7 @@ test('a 3D model that turns on the web turns in Present too', async ({ page }) =
 })
 
 test('presenting an app shows its clickable prototype phone-sized', async ({ page }, testInfo) => {
-  const frame = await fromTemplate(page, 'Han River Night Runners', /^Mobile App \(\d+\)$/)
+  const frame = await fromTemplate(page, 'Han River Night Runners', 'Mobile App')
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const present = frame.locator('[data-web-present="app"]')
   await expect(present).toBeVisible()

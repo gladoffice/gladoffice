@@ -280,7 +280,7 @@ search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotli
   Transform): its opener is the command, made findable by what it holds through its aliases
   ("align left" finds Position), so its contents are not typed into the adapter.
 - **Artboard side panels** (owner, 2026-11-26): the actions and settings of every side panel
-  of the left rail (Templates, Design, Elements, Text, Uploads, Draw, Animate, Comments) are
+  of the left rail (Design, Elements, Text, Uploads, Draw, Animate, Comments) are
   commands of their own, by their `data-command`, whether their panel is open or not. The
   open panel is read as drawn; a closed one's commands come from a small static list beside
   the panels (`panels/commands.ts`: command id, name key, panel, when it is drawn: the
@@ -293,9 +293,12 @@ search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotli
   items are not commands: each template, picture, icon, shape, line preset, font pairing,
   upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
   a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
-  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment and
-  Delete template (owner, 2026-11-27) are each row's own button: the search shows the first
-  row's, and as they delete without asking they have no Run. The Draw panel's pen widths are
+  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment
+  (owner, 2026-11-27) is each row's own button: the search shows the first row's, and as it
+  deletes without asking it has no Run. The rail's Templates button is a command
+  (`panel.tab.templates`) that opens the template library over the editor (editors/design.md,
+  Template library in the editor; owner decision, 2026-12-05); the library's own controls
+  (`data-command="library.*"`: Close and Delete template) are not listed. The Draw panel's pen widths are
   named "Thickness 4 px" (Thickness and {width} px, `penWidthName`).
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom

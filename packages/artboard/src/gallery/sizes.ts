@@ -3,6 +3,7 @@
 // sizes, then by orientation, then named formats grouped by use and aspect, not by exact
 // pixels; a size no format names is one of the Other sizes.
 import type { TemplateMeta } from '../types'
+import { sameAspect } from '../utils/lang'
 import { orientationOf, type Orientation } from './facets'
 
 interface SizeFormat {
@@ -68,12 +69,23 @@ export function formatOf(meta: Pick<TemplateMeta, 'width' | 'height'>): string {
 }
 
 /**
- * a size choice: `all`, an orientation (`o:portrait`), a format (`f:poster`, `f:other`) or,
- * from an address, one exact size (`s:525x300`)
+ * a size choice: `all`, an orientation (`o:portrait`), a format (`f:poster`, `f:other`),
+ * from an address one exact size (`s:525x300`), or in an editor the open document's shape
+ * (`a:1080x1350`, This size: every template of that aspect)
  */
 export type SizeChoice = string
 
 export const ALL_SIZES = 'all'
+
+/** This size: the shape of a document of `size` (docs/spec/editors/design.md) */
+export const thisSize = (size: { width: number; height: number }): SizeChoice =>
+  `a:${size.width}x${size.height}`
+
+const ASPECT = /^a:(\d+)x(\d+)$/
+
+/** the size choice shown: This size with no template of that shape shows every size */
+export const shownSize = (list: TemplateMeta[], choice: SizeChoice): SizeChoice =>
+  ASPECT.test(choice) && !withSize(list, choice).length ? ALL_SIZES : choice
 
 /** the templates of a size choice; every template for All sizes */
 export function withSize(list: TemplateMeta[], choice: SizeChoice): TemplateMeta[] {
@@ -81,6 +93,11 @@ export function withSize(list: TemplateMeta[], choice: SizeChoice): TemplateMeta
   if (choice.startsWith('f:')) return list.filter((meta) => `f:${formatOf(meta)}` === choice)
   if (choice.startsWith('s:'))
     return list.filter((meta) => `s:${meta.width}x${meta.height}` === choice)
+  const aspect = ASPECT.exec(choice)
+  if (aspect) {
+    const size = { width: Number(aspect[1]), height: Number(aspect[2]) }
+    return list.filter((meta) => sameAspect(meta, size))
+  }
   return list
 }
 
@@ -102,9 +119,14 @@ const ORIENTATIONS: [Orientation, string][] = [
 /**
  * The size filter's options over `list` (the templates every other filter keeps): All
  * sizes, the orientations and the formats with templates, Other sizes last; the chosen
- * option stays listed at 0. A chosen exact size follows All sizes.
+ * option stays listed at 0. A chosen exact size follows All sizes, and so does This size
+ * (`here`, in an editor: the open document's shape).
  */
-export function sizeOptions(list: TemplateMeta[], chosen: SizeChoice = ALL_SIZES): SizeOption[] {
+export function sizeOptions(
+  list: TemplateMeta[],
+  chosen: SizeChoice = ALL_SIZES,
+  here?: { width: number; height: number },
+): SizeOption[] {
   const counts = new Map<string, number>()
   for (const meta of list)
     for (const key of [`o:${orientationOf(meta)}`, `f:${formatOf(meta)}`])
@@ -118,6 +140,16 @@ export function sizeOptions(list: TemplateMeta[], chosen: SizeChoice = ALL_SIZES
   const exact = /^s:(\d+)x(\d+)$/.exec(chosen)
   return [
     { value: ALL_SIZES, label: 'All sizes', count: list.length, tier: 'all' as const },
+    ...(here
+      ? [
+          {
+            value: thisSize(here),
+            label: 'This size',
+            count: withSize(list, thisSize(here)).length,
+            tier: 'all' as const,
+          },
+        ]
+      : []),
     ...(exact
       ? [
           {

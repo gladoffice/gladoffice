@@ -801,15 +801,15 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
     Website & App and Video a template gives a document its content, never its name:
     - a new document from a template (Home's gallery and its "Use this template", a
       `#/templates/<id>` link, the workspace control's `document_new` with a template,
-      the Templates panel's New file) is "Untitled …" of the template's kind, in the
+      the editor template library's New file) is "Untitled …" of the template's kind, in the
       interface language, as a blank document of that kind is: "Untitled presentation",
       "Untitled design", "Untitled website" (sites and apps) or "Untitled video"
       (`untitled_slides`, `untitled_design`, `untitled_web`, `untitled_movie`, chosen by
       `templateEditor`; there is no numbering);
-    - a template taken in place by an empty document (a Templates panel tile, the template
-      library the panel opens) and every apply to a document with content (Apply to every
-      slide or page, Apply to this slide or page, Replace the whole design) leaves the
-      name as it was.
+    - a template taken in place by an empty document (Use this template on the editor
+      template library's preview page) and every apply to a document with content (Apply
+      to every slide or page, Apply to this slide or page, Replace the whole design, Add
+      this page, Use this layout on the current page) leaves the name as it was.
 
     Tests: `a document made from a template keeps the untitled name`, `a template from
 Home is named as a blank of its kind in the interface language`, `the Templates panel's
@@ -1471,8 +1471,7 @@ on Home and in the library in LTR and RTL` (`e2e/web/template-card-caption.spec.
     is fitted and cropped like page 1. The template JSON already holds every page, so
     nothing more is fetched: the other pages (and their fonts) are drawn on the card's
     first hover or focus only. With `prefers-reduced-motion: reduce` the card does not
-    cycle and stays on page 1. The editor's Templates
-    panel tiles (`TemplateTile`) are not these cards and keep their own shapes.
+    cycle and stays on page 1. An editor's template library uses these same cards.
     Acceptance: `mobile app cards are 9:16 on Home and in the gallery`, `website cards
 stay 16:10 and scroll through the page on hover`, `mobile app cards cycle through their
 screens on hover and focus`, `mobile app cards draw their other screens on first hover
@@ -1797,8 +1796,10 @@ pressed while its thumbnail arrives still opens its preview` (`e2e/web/shell.spe
 template's address`, `a plain click previews; a modified click is left to the browser`
     (`packages/artboard/src/gallery/TemplateCard.test.ts`), `See all and the category chips
 are links to the gallery's addresses` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
-    The editor's own Templates panel is not this card: its tiles
-    apply a layout to the open design (`docs/spec/template-semantics.md`).
+    An editor's own template library shows these same cards (editors/design.md, Template
+    library in the editor); there a click opens the template's preview page over the
+    editor, whose choices apply it to the open design (`docs/spec/template-semantics.md`,
+    The choice), and the category rail's entries are not links (`links=false`).
     Tests: `a card asks the host to preview the template when clicked`, `previews from
 the keyboard` (`packages/artboard/src/gallery/TemplateCard.test.ts`), `Use this template
 opens once on a double click, and again after the host is done`, `a template that fails

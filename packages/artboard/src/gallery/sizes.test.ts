@@ -2,7 +2,15 @@
 // The gallery's size filter (docs/spec/shell.md, Home › Templates › Gallery filters).
 import { describe, expect, it } from 'vitest'
 import type { TemplateMeta } from '../types'
-import { SIZE_FORMATS, formatOf, sizeOptions, withSize } from './sizes'
+import {
+  ALL_SIZES,
+  SIZE_FORMATS,
+  formatOf,
+  shownSize,
+  sizeOptions,
+  thisSize,
+  withSize,
+} from './sizes'
 
 const meta = (id: string, width: number, height: number) =>
   ({ id, name: id, category: 'poster', tags: [], width, height, palette: [] }) as TemplateMeta
@@ -97,5 +105,21 @@ describe('the size filter', () => {
     // not chosen, an exact size is not an option
     expect(sizeOptions(list).some((o) => o.value.startsWith('s:'))).toBe(false)
     expect(sizeOptions([], 's:9x9').find((o) => o.value === 's:9x9')?.count).toBe(0)
+  })
+
+  it("This size keeps the open design's shape, and every size when there is none", () => {
+    // A4 at another resolution has the A4 shape; Letter's width on A4's height has not
+    expect(ids(withSize(list, thisSize({ width: 1588, height: 2246 })))).toEqual(['a4'])
+    const options = sizeOptions(list, ALL_SIZES, { width: 794, height: 1123 })
+    expect(options.slice(0, 2).map((o) => `${o.value} ${o.label} ${o.count}`)).toEqual([
+      'all All sizes 5',
+      'a:794x1123 This size 1',
+    ])
+    // without an editor's document there is no This size
+    expect(sizeOptions(list).some((o) => o.value.startsWith('a:'))).toBe(false)
+    // a shape no template has shows every size
+    expect(shownSize(list, thisSize({ width: 100, height: 900 }))).toBe(ALL_SIZES)
+    expect(shownSize(list, thisSize({ width: 794, height: 1123 }))).toBe('a:794x1123')
+    expect(shownSize(list, 'f:poster')).toBe('f:poster')
   })
 })
