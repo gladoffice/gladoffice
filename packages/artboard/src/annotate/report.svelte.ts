@@ -10,7 +10,7 @@ import { editor } from '../store/editorStore.svelte'
 import { annotate } from './state.svelte'
 
 /** An AI is reachable and the view takes marks (Slide Master view does not: an AI is sent the slides). */
-const annotateOffered =(): boolean => annotate.available && !editor.masterView
+const annotateOffered = (): boolean => annotate.available && !editor.masterView
 
 /** The dock's Annotate: turns the mode off, or on where it is offered. */
 export function toggleAnnotate(): void {
