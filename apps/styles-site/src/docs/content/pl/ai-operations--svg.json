@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Dodaje więzy kinematyki odwrotnej (IK; id nazywa więzy) dla kości (bone) i jej rodzica, tworzących kończynę. Na końcówce umieszcza nową kość docelową (bone, target). Animuj klatkami kluczowymi cel, nie więzy. Gdy IK jest włączona, klatki kluczowe obrotu łańcucha są ignorowane; wynik zawiera ostrzeżenie.",
   "a614bc0f99e37fa6": "Usuwa więzy IK; kość docelowa pozostaje.",
   "ffa22c1b4ca4a04d": "Odwraca kierunek zgięcia dwukościowej kończyny sterowanej przez IK.",
-  "45a71185f1586007": "Ustawia rozmiar i kolor tła (background) obszaru roboczego."
+  "45a71185f1586007": "Ustawia rozmiar i kolor tła (background) obszaru roboczego.",
+  "a017948e6e0d9297": "Rozmiar i tło obszaru roboczego, informacje",
+  "5e5adbc518be0341": "Dodaj elipsę lub okrąg o środku (cx, cy); podanie obu kątów daje łuk",
+  "f9dfa384ec540b90": "Informacje o rysunku: wspólne metadane wszystkich formatów GladOffice zapisywane w modelu i jako Dublin Core. svg_read zwraca je jako info. Podane pola są ustawiane; \"\" lub [] usuwa pole, pozostałe nie zmieniają się. authors to {name, role?} z jedną z ról: author (autor, domyślnie), composer (kompozytor), lyricist (autor tekstu), arranger (aranżer), artist (artysta), editor (redaktor), translator (tłumacz) lub illustrator (ilustrator). license to wyrażenie SPDX (licenseText dla innych warunków lub URL). language jest listą znaczników BCP 47 z językiem głównym na początku",
+  "e4fb2512eb027115": "Dodaj kształt z galerii (gwiazda, serce, strzałka, dymek, schemat blokowy…). Kształt pozostaje parametryczny, a x i y wskazują jego lewy górny róg"
 }

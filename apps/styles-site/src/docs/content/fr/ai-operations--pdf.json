@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Omettez `pages` pour numéroter toutes les pages (number). La première page sélectionnée reçoit la valeur `start`, égale à 1 par défaut. La position est relative à chaque page telle qu’elle est affichée.",
   "9b1cc160a525949b": "Omettez `pages` pour apposer le filigrane sur toutes les pages (pages). Le filigrane reste dans les limites de chaque page visible. Si le texte ne peut pas être affiché, l’opération indique les caractères non pris en charge.",
   "3d65b6d59f9334db": "Copie les pages répertoriées dans pages, dans l’ordre indiqué. Dans un lot ne contenant que des extractions, `--out out/last.pdf` fournit le dossier et le nom de base. Le fichier produit est `out/last-pages.pdf` ; retrouvez son chemin dans `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Ajoute un filigrane de texte aux pages indiquées explicitement dans pages. La numérotation commence à un."
+  "b0aacedb36e00745": "Ajoute un filigrane de texte aux pages indiquées explicitement dans pages. La numérotation commence à un.",
+  "b44935a8b7051681": "Informations sur le document : titre, auteurs, description, mots-clés, langue, créateur",
+  "13f9e54ed59396bf": "Informations ; \"\" ou [] efface la valeur. authors {name}=Author, description=Subject, language=BCP 47 (première langue : /Lang)."
 }

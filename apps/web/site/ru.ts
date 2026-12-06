@@ -193,10 +193,10 @@ export default {
     'Будем рады вашим предложениям и вопросам в виде обращений и обсуждений на GitHub ({github}) или по электронной почте {email}.',
   updated: 'Последнее обновление: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264 (приложение для Linux)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'Настольное приложение для Linux может экспортировать MP4 с помощью «{credit}», если в системе нет кодировщика H.264. Он не входит в дистрибутив GladOffice. Приложение скачивает его напрямую с сайта Cisco только после включения в меню «Настройки › Экспорт видео». Cisco предоставляет кодировщик по собственной лицензии, включающей патентную лицензию AVC/H.264 для личного использования и использования без получения дохода: {license}.',
+  openH264LicenseLink: 'Лицензия на двоичный файл OpenH264',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'В Linux, если включить OpenH264 в меню «Настройки › Экспорт видео», настольное приложение скачает видеокодек с сайта Cisco (ciscobinary.openh264.org), передав только номер своей версии. Пока настройка выключена, ничего не скачивается. При отключении кодек удаляется.',
 } satisfies SiteStrings

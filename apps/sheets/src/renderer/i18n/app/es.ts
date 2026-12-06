@@ -298,7 +298,7 @@ export const es = {
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
   appChartSheetNoEdit: 'Esta es una hoja de gráfico — sus celdas no se pueden editar.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    '«{sheet}» es una hoja de diálogo o de macros. No se pueden editar ni duplicar sus celdas.',
   appChartSheetNoDuplicate:
     'No se pueden duplicar las hojas de gráfico. Duplica la hoja de cálculo de origen en su lugar.',
   appAreaStreaming:
@@ -1308,4 +1308,10 @@ export const es = {
   appClipboardAccess: 'Permite que GladOffice acceda a tu portapapeles.',
   appAdvancedOptions: 'Opciones avanzadas',
   appKeyboardShortcuts: 'Métodos abreviados de teclado',
+  appSaveOverFileLimit:
+    'El libro guardado superaría el límite de entrada del navegador (128 MiB) y no se podría volver a abrir.',
+  appSaveOverExpandedLimit:
+    'El libro guardado superaría el límite del navegador para datos descomprimidos (256 MiB) y no se podría volver a abrir.',
+  appSaveOverPartLimit:
+    'El libro guardado superaría el límite del navegador de 10 000 partes y no se podría volver a abrir.',
 } satisfies Record<keyof typeof zh, string>

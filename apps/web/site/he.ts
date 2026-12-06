@@ -187,10 +187,10 @@ export default {
     'נשמח לקבל הצעות ושאלות כפניות וכדיונים באתר GitHub ({github}) או בדואר אלקטרוני לכתובת {email}.',
   updated: 'עדכון אחרון: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264 (יישום שולחן העבודה ב-Linux)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'ב-Linux, יישום שולחן העבודה יכול להשתמש ב״{credit}״ לייצוא MP4 אם למערכת אין מקודד H.264. המקודד אינו נכלל בהורדה של GladOffice. היישום מוריד אותו ישירות מ-Cisco רק לאחר הפעלתו בהגדרות › ייצוא וידאו. Cisco מספקת אותו ברישיון משלה, הכולל רישיון לפטנטים של AVC/H.264 לשימוש אישי ולשימושים שאינם מניבים הכנסות: {license}.',
+  openH264LicenseLink: 'רישיון הקובץ הבינארי של OpenH264',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'ב-Linux, לאחר הפעלת OpenH264 בהגדרות › ייצוא וידאו, יישום שולחן העבודה מוריד את מקודד הווידאו מ-Cisco (ciscobinary.openh264.org) ושולח רק את מספר הגרסה שלו. כשהאפשרות כבויה דבר לא יורד; כיבויה מוחק את המקודד.',
 } satisfies SiteStrings

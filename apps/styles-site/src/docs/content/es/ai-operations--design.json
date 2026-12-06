@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Edita el patrón de diapositivas y los diseños como en la vista Patrón de diapositivas. Las diapositivas reflejan los cambios (formas del patrón en cada diapositiva, marcadores de posición recolocados y con el estilo actualizado, fondos heredados)",
   "becacc265d2d58a6": "Añade un diseño de diapositiva y devuelve su identificador (created) para setSlideLayout",
   "4ea6ff72ae3647c7": "Cambia el nombre de un diseño de diapositiva (layout)",
-  "784c30ddab6dbd12": "Elimina un diseño de diapositiva (layout) que ninguna diapositiva use (la presentación conserva al menos un diseño)"
+  "784c30ddab6dbd12": "Elimina un diseño de diapositiva (layout) que ninguna diapositiva use (la presentación conserva al menos un diseño)",
+  "5b56fe2f485cbc93": "nombre, tema, búsqueda y reemplazo, encabezado y pie de página, secciones y configuración de la presentación con diapositivas",
+  "d55da72fb3b753a2": "configuración de la presentación con diapositivas; los campos que no se indiquen mantienen su valor",
+  "13607d192e91f28d": "información del documento (Archivo › Propiedades del documento): metadatos comunes más subject, category y company de Office (guardados en el archivo PowerPoint de la presentación); design_read la devuelve como info. Se actualizan los campos indicados; \"\" o [] eliminan un campo y los demás no cambian. Las entradas de authors tienen la forma {name, role?} con la función de autor (predeterminada), compositor, letrista, arreglista, artista, editor, traductor o ilustrador. license es una expresión SPDX (licenseText para otras condiciones o una URL). language es una lista de etiquetas BCP 47 con la principal primero"
 }

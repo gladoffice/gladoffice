@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Uso offline ed editor per ciascun formato',
   settingsCategory_updates: 'Aggiornamenti',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Esportazione video',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Consente a GladOffice di esportare in MP4 (H.264) su questo computer se il sistema non ha un codificatore H.264. Attivando l’opzione scarichi il codec da Cisco (circa 0.6 MB); disattivandola lo elimini. La licenza di Cisco copre l’uso personale e gli usi che non generano ricavi.',
+  settingsOpenH264Licence: 'Licenza',
+  settingsOpenH264Downloading: 'Download da Cisco in corso…',
+  settingsOpenH264Ready: 'Pronto · versione {version}',
+  settingsOpenH264Failed: 'Impossibile scaricare o caricare il codec: {reason}',
+  settingsOpenH264Retry: 'Riprova',
+  settingsOpenH264ConfirmTitle: 'Scaricare OpenH264 da Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice si connetterà a ciscobinary.openh264.org e scaricherà il codificatore H.264 di Cisco (circa 0.6 MB) per esportare in MP4. Verranno inviati solo il nome e la versione dell’app.',
+  settingsOpenH264Download: 'Scarica',
 } satisfies Record<keyof typeof en, string>

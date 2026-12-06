@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Mở chế độ xem người thuyết trình',
+  'Click or press F for full screen': 'Nhấp hoặc nhấn F để chuyển sang chế độ toàn màn hình',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',
@@ -543,9 +543,9 @@ export default {
   'Landscape Video': 'Video ngang',
   'Mobile Video': 'Video di động',
   'Photo Collage': 'Ảnh ghép',
-  'Printable page': 'Tài liệu',
+  'Printable page': 'Trang để in',
   Whiteboard: 'Bảng trắng',
-  Worksheet: 'Phiếu bài tập & trang tính',
+  Worksheet: 'Phiếu bài tập',
   'Mobile App': 'Ứng dụng di động',
   'Quote|template category': 'Trích dẫn',
   // ── toolbar
@@ -1180,8 +1180,8 @@ export default {
   Summary: 'Tóm tắt',
   'Return to zoom': 'Quay lại thu phóng',
   'Slide show options': 'Tùy chọn trình chiếu',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Bình thường',
+  'Loop until Esc': 'Lặp đến khi nhấn Esc',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
   'Next placeholder': 'Chỗ dành sẵn tiếp theo',
@@ -2172,11 +2172,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Được mã hóa bằng {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Hoặc bật “{credit}” trong Cài đặt › Xuất video để lưu dưới dạng MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Không tải xuống hoặc nạp được OpenH264 của Cisco nên bộ mã hóa này không được dùng. Xem Cài đặt › Xuất video.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2861,8 +2861,8 @@ export default {
   'Open template library': 'Mở thư viện mẫu',
   Libraries: 'Thư viện',
   'Image library': 'Thư viện ảnh',
-  'SVG asset library': 'Thư viện tài nguyên vector SVG',
-  'Sound library': 'Thư viện hiệu ứng âm thanh',
+  'SVG asset library': 'Thư viện tài nguyên SVG',
+  'Sound library': 'Thư viện âm thanh',
   'Choose from image library': 'Chọn từ thư viện ảnh',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Giảm âm lượng nền khi có giọng nói',

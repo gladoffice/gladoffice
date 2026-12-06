@@ -23,7 +23,7 @@ export default {
   importAudio: 'Importa audio',
   soundEffects: 'Effetti sonori',
   playSound: 'Riproduci {name}',
-  soundLibrary: 'Libreria di effetti sonori…',
+  soundLibrary: 'Libreria di suoni…',
   zoomIn: 'Ingrandisci',
   zoomOut: 'Riduci',
   play: 'Riproduci',
@@ -95,7 +95,7 @@ export default {
   emptyTrack: 'Apri un file audio, importa audio in una traccia o registra.',
   totalLength: 'Lunghezza {time}',
   selectionRange: 'Selezione {from} – {to} ({length})',
-  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  selectionTip: 'Inizio selezione: {from}; fine: {to}; durata: {length}',
   seconds: '{n} s',
   zoomFit: 'Adatta alla larghezza',
   crossfade: 'Dissolvenza incrociata',
@@ -159,6 +159,7 @@ export default {
   projectUnplayable:
     '{count, plural, one {Questa versione non può riprodurre # suono del progetto; qui le clip che lo usano restano mute.} many {Questa versione non può riprodurre # di suoni del progetto; qui le clip che li usano restano mute.} other {Questa versione non può riprodurre # suoni del progetto; qui le clip che li usano restano mute.}}',
   mixTooLong: 'Il progetto è troppo lungo per eseguire il mixaggio in memoria.',
-  infoNotWritten: 'The Info could not be written into this file: {reason}',
-  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
+  infoNotWritten: 'Impossibile scrivere le informazioni nel file: {reason}',
+  infoDropped:
+    'Questo formato non può contenere {fields}. Il file è stato salvato senza questi dati.',
 } satisfies Record<keyof typeof en, string>

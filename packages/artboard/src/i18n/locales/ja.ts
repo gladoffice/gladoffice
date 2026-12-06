@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': '発表者ツールを開く',
+  'Click or press F for full screen': 'クリックまたはFキーで全画面表示',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',
@@ -544,9 +544,9 @@ export default {
   'Landscape Video': '横向き動画',
   'Mobile Video': '縦向き動画',
   'Photo Collage': 'フォトコラージュ',
-  'Printable page': 'ドキュメント',
+  'Printable page': '印刷用ページ',
   Whiteboard: 'ホワイトボード',
-  Worksheet: 'ワークシート',
+  Worksheet: '記入用ワークシート',
   'Mobile App': 'モバイルアプリ',
   'Quote|template category': '名言',
   // ── toolbar
@@ -1181,8 +1181,8 @@ export default {
   Summary: 'サマリー',
   'Return to zoom': 'ズームに戻る',
   'Slide show options': 'スライドショーのオプション',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': '通常',
+  'Loop until Esc': 'Escキーを押すまで繰り返す',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
   'Next placeholder': '次のプレースホルダー',
@@ -2166,11 +2166,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': '{credit}でエンコード',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'または「設定」›「動画の書き出し」で「{credit}」を有効にすると、MP4で書き出せます。',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'CiscoのOpenH264をダウンロードまたは読み込みできなかったため、使用しませんでした。「設定」›「動画の書き出し」を確認してください。',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -2858,8 +2858,8 @@ export default {
   'Open template library': 'テンプレートライブラリを開く',
   Libraries: 'ライブラリ',
   'Image library': '画像ライブラリ',
-  'SVG asset library': 'SVGベクター素材ライブラリ',
-  'Sound library': '効果音ライブラリ',
+  'SVG asset library': 'SVG素材ライブラリ',
+  'Sound library': 'サウンドライブラリ',
   'Choose from image library': '画像ライブラリから選択',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '声に合わせて音量を下げる',

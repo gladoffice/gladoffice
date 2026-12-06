@@ -60,5 +60,6 @@
   "3ad29c2528ccfd85": "文件信息（“文件 › 文档属性”）：只设置指定的字段，空字符串（string）删除相应字段，其他字段不变。`read`通过detail.info返回这些信息",
   "6d942496eacb7f06": "重新计算编辑器支持的行内域：按文档顺序计算SEQ编号，按书签更新REF结果，将DATE/TIME更新为当前时间。使用scope \"all\"时，将其他所有域（PAGE、NUMPAGES、AUTHOR等）标记为待更新，供Word打开时重新计算。要更新现有目录，请使用编辑器工具update_toc",
   "624244fcf723874d": "替换原生表格中一个单元格的文本。`row`和`col`从0开始，指本批次前面的操作完成后的表格位置。其他单元格的内容和格式保持不变。",
-  "461fa5aef7a37db8": "paper（A3/A4/A5/B5/Letter/Legal/Tabloid）或宽度／高度、orientation、margins {top,right,bottom,left,header,footer,gutter}、columns {count,spacing}、titlePg、pageNumberStart/pageNumberFormat；长度可写成\"2.54cm\" / \"1in\" / \"72pt\"或用twip表示。section或blockIndex选择一节，两者均未指定（neither）时应用到所有节；使用`gladoffice docs read --sections`列出各节。一个分隔符占用一个块索引。"
+  "461fa5aef7a37db8": "paper（A3/A4/A5/B5/Letter/Legal/Tabloid）或宽度／高度、orientation、margins {top,right,bottom,left,header,footer,gutter}、columns {count,spacing}、titlePg、pageNumberStart/pageNumberFormat；长度可写成\"2.54cm\" / \"1in\" / \"72pt\"或用twip表示。section或blockIndex选择一节，两者均未指定（neither）时应用到所有节；使用`gladoffice docs read --sections`列出各节。一个分隔符占用一个块索引。",
+  "6c255c41fb8ce039": "文件的文档信息（“文件›文档属性”）：包括各GladOffice格式共有的元数据，以及Office的subject、category和company。`read`在detail.info中返回这些信息。仅设置给出的字段；空字符串或[]可移除字段，其余字段保持不变。authors是由{name, role?}组成的列表，角色可为作者（默认）、作曲者、作词者、编曲者、艺术家、编辑、译者或插画师。license为SPDX表达式（其他条款或URL可填入licenseText）。language是BCP 47标签列表，主要语言排在首位"
 }

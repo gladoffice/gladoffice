@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "preenchimento, gradiente, forma e texto; traços de pincel, borracha e esfuminho ao longo de pontos; eles pintam os pixels da camada, nunca a máscara. editText altera uma camada de texto; shapeLayer adiciona uma camada de forma editável",
   "07a5a5a78069e4d5": "pages: gira, exclui, reordena, numera e aplica marcas d’água às páginas",
   "c7c665413ae846f8": "marcas d’água nas páginas",
-  "6923bcfbfd8b2ee5": "slide mestre e layouts"
+  "6923bcfbfd8b2ee5": "slide mestre e layouts",
+  "d9ed5f3a10fa9d68": "etiquetas do projeto: título, autores, licença, álbum, data e outros dados",
+  "5b56fe2f485cbc93": "nome, tema, localizar e substituir, cabeçalho e rodapé, seções e configurações da apresentação de slides",
+  "09868e621faa9da3": "arte em pixels, com pixels exatos e sem suavização de bordas: modo de arte em pixels, traços de lápis, definição de pixels por lista ou linhas com paleta e balde de tinta",
+  "9bd350d4683202a4": "remover fundo, ampliar ou aprimorar e inserir uma imagem da biblioteca (picture)",
+  "9ef5fcb1f230fb22": "informações da imagem (título, autores, descrição, licença e fonte), gravadas em um PNG",
+  "751f131f585fb1d3": "sílabas cantadas por nota e estrofe, e versões da letra (idiomas)",
+  "853c4ad4428090cb": "andamento (as indicações escritas acompanham a mudança), tonalidade, fórmula de compasso, título, transposição da peça inteira e duplicação ou redução à metade dos valores rítmicos",
+  "b44935a8b7051681": "informações do documento: título, autores, descrição, palavras-chave, idioma e criador",
+  "a017948e6e0d9297": "tamanho e fundo da prancheta e informações"
 }

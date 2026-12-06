@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Slajd {n} z {count}',
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Otwórz widok prezentera',
+  'Click or press F for full screen': 'Kliknij lub naciśnij F, aby włączyć pełny ekran',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
   'End of slides': 'Koniec slajdów',
@@ -547,9 +547,9 @@ export default {
   'Landscape Video': 'Wideo poziome',
   'Mobile Video': 'Wideo mobilne',
   'Photo Collage': 'Kolaż zdjęć',
-  'Printable page': 'Dokument',
+  'Printable page': 'Strona do druku',
   Whiteboard: 'Tablica',
-  Worksheet: 'Karty pracy i arkusze',
+  Worksheet: 'Karta pracy',
   'Mobile App': 'Aplikacja mobilna',
   'Quote|template category': 'Cytat',
   // ── toolbar
@@ -1186,8 +1186,8 @@ export default {
   Summary: 'Podsumowanie',
   'Return to zoom': 'Wróć do powiększenia',
   'Slide show options': 'Opcje pokazu slajdów',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Zwykły',
+  'Loop until Esc': 'Zapętlaj aż do naciśnięcia Esc',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
   'Next placeholder': 'Następny symbol zastępczy',
@@ -2199,11 +2199,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Zakodowano za pomocą {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Możesz też włączyć „{credit}” w sekcji Ustawienia › Eksport wideo, aby zapisać film w formacie MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Nie udało się pobrać lub wczytać OpenH264 od Cisco, więc nie użyto tego kodeka. Sprawdź sekcję Ustawienia › Eksport wideo.',
   'Some sounds could not be read and are left out: {names}':
     'Nie udało się odczytać niektórych dźwięków i pominięto je: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2900,8 +2900,8 @@ export default {
   'Open template library': 'Otwórz bibliotekę szablonów',
   Libraries: 'Biblioteki',
   'Image library': 'Biblioteka obrazów',
-  'SVG asset library': 'Biblioteka wektorowych zasobów SVG',
-  'Sound library': 'Biblioteka efektów dźwiękowych',
+  'SVG asset library': 'Biblioteka zasobów SVG',
+  'Sound library': 'Biblioteka dźwięków',
   'Choose from image library': 'Wybierz z biblioteki obrazów',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ściszaj tło podczas mowy',

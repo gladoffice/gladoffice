@@ -82,8 +82,8 @@ export const ko = {
   aiSumApplyCommands: '서식 명령 실행',
   aiSumFindText: '문서 검색',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: '이미지 라이브러리에서 “{query}” 검색',
+  aiSumSvgAssetSearch: 'SVG 에셋 라이브러리에서 “{query}” 검색',
   aiSumReadGuide: '편집 가이드 읽기',
   aiSumRenderedPage: '페이지 {pages} 렌더링',
   aiSumRenderedPages: '페이지 {pages} 렌더링',

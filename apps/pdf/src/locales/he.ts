@@ -486,8 +486,8 @@ export default {
   'edit.case.sentence': 'אות רישית בתחילת משפט',
   'edit.image.insert': 'תמונה',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'העלאת תמונה…',
+  'edit.image.imageLibrary': 'ספריית תמונות…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'החלפה',
   'edit.image.extract': 'חילוץ',

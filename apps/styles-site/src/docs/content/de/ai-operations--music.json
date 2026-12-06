@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Ändert Tempo, Tonart oder Taktart. Die Takte werden an ihre neue Länge angepasst und vollständig gefüllt.",
   "cb7a2b9067ab6544": "Titel und Komponist (composer).",
   "010cb96d7a13ebfb": "Transponiert das gesamte Stück: jede Note der Notenspuren außer Schlagzeugstimmen, jedes Akkordsymbol und jede Tonart.",
-  "2183c28a08895f9b": "Ersetzt die Partitur durch eine MusicXML-, MXL-, MIDI- oder ABC-Datei (höchstens 16 MiB). Senden Sie diese Operation einzeln."
+  "2183c28a08895f9b": "Ersetzt die Partitur durch eine MusicXML-, MXL-, MIDI- oder ABC-Datei (höchstens 16 MiB). Senden Sie diese Operation einzeln.",
+  "751f131f585fb1d3": "gesungene Silben pro Note und Strophe sowie Liedtextversionen (Sprachen)",
+  "853c4ad4428090cb": "Tempo (notierte Tempoangaben folgen der Änderung), Tonart, Taktart, Titel, Transposition des gesamten Stücks, Verdoppeln oder Halbieren der Notenwerte",
+  "d4cea21df165c175": "Liedtextversion hinzufügen: der Liedtext in einer anderen Sprache oder eine alternative Textfassung. Die erste Version wird zur Standardversion",
+  "d3a75a614b7a3220": "Bezeichnung oder Sprache einer Liedtextversion ändern",
+  "bb5a6b428b53d377": "Eine Liedtextversion mit allen ihren Silben löschen",
+  "322cb24ccf7a2437": "Eine Liedtextversion zur Standardversion machen, die in der Partitur angezeigt und beim Export geschrieben wird",
+  "6acfc84591d94c38": "Eine gesummte oder gesungene Melodielinie aus einer Audiodatei ab diesem Takt in eine Notenspur schreiben und vorhandene Noten überschreiben. Die Tonhöhe wird auf dem Gerät bestimmt. WAV oder FLAC mit höchstens 16 MiB und maximal 3 Minuten; MP3 und andere komprimierte Formate zuerst konvertieren. Diese Operation einzeln senden.",
+  "171ae68a623a33c6": "Master-reverb, Drive, Verstärkung, Softclip-limiter, sanfte compression und die Einstellung, ob die Datei ihre Instrumentenklänge speichert",
+  "9305ef6f3d50fb20": "Tempo, Tonart oder Taktart (Takte werden auf die neue Länge aufgefüllt; notierte Tempoangaben folgen der Tempoänderung)",
+  "d0a1c8f49c10886c": "Titel, authors und weitere Metadaten des Lieds",
+  "d96ee8029fc60b9a": "Alle Notenwerte der Notenspuren (Pausen, Akkorde, Vorschlagsnoten, N-Tolen) im gesamten Lied oder in einem Taktbereich verdoppeln oder halbieren. Taktart und Tempo bleiben erhalten. Die Musik wird neu in Takte eingeteilt, nachfolgende Takte verschieben sich"
 }

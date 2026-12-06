@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "riempimento, sfumatura, forma e testo; tratti di pennello, gomma e sfumino lungo i punti; agiscono sui pixel del livello, mai sulla sua maschera. editText modifica un livello di testo; shapeLayer aggiunge un livello forma modificabile",
   "07a5a5a78069e4d5": "pages: ruota, elimina, riordina e numera le pagine e vi applica filigrane",
   "c7c665413ae846f8": "filigrane delle pagine",
-  "6923bcfbfd8b2ee5": "schema diapositiva e layout"
+  "6923bcfbfd8b2ee5": "schema diapositiva e layout",
+  "d9ed5f3a10fa9d68": "tag del progetto: titolo, autori, licenza, album, data e altro",
+  "5b56fe2f485cbc93": "nome, tema, cerca e sostituisci, intestazione e piè di pagina, sezioni, impostazioni di proiezione della presentazione",
+  "09868e621faa9da3": "pixel art, pixel esatti senza antialiasing: modalità pixel art, tratti a matita, impostazione dei pixel da un elenco o da righe con una tavolozza, secchiello",
+  "9bd350d4683202a4": "rimozione dello sfondo, ingrandimento o miglioramento, inserimento di un’immagine della libreria (picture)",
+  "9ef5fcb1f230fb22": "informazioni sull’immagine (titolo, autori, descrizione, licenza, origine), salvate in un PNG",
+  "751f131f585fb1d3": "sillabe cantate per nota e strofa e versioni del testo (lingue)",
+  "853c4ad4428090cb": "tempo (le indicazioni scritte si adeguano), tonalità, indicazione metrica, titolo, trasposizione dell’intero brano, raddoppio o dimezzamento dei valori delle note",
+  "b44935a8b7051681": "informazioni sul documento: titolo, autori, descrizione, parole chiave, lingua, creatore",
+  "a017948e6e0d9297": "dimensioni e sfondo della tavola da disegno, informazioni"
 }

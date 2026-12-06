@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Slide {n} de {count}',
   'Elapsed time': 'Tempo decorrido',
   'Restart timer': 'Reiniciar temporizador',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Abrir o modo de exibição do apresentador',
+  'Click or press F for full screen': 'Clique ou pressione F para entrar em tela cheia',
   'End show': 'Terminar apresentação',
   'Next slide': 'Próximo slide',
   'End of slides': 'Fim dos slides',
@@ -547,9 +547,9 @@ export default {
   'Landscape Video': 'Vídeo horizontal',
   'Mobile Video': 'Vídeo para celular',
   'Photo Collage': 'Colagem de fotos',
-  'Printable page': 'Documento',
+  'Printable page': 'Página para impressão',
   Whiteboard: 'Quadro branco',
-  Worksheet: 'Planilha de atividades',
+  Worksheet: 'Ficha de atividades',
   'Mobile App': 'App para celular',
   'Quote|template category': 'Citação',
   // ── toolbar
@@ -1190,7 +1190,7 @@ export default {
   'Return to zoom': 'Voltar ao zoom',
   'Slide show options': 'Opções da apresentação de slides',
   'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Loop until Esc': 'Repetir até pressionar Esc',
   'From beginning': 'Do começo',
   'From current slide': 'Do slide atual',
   'Next placeholder': 'Próximo espaço reservado',
@@ -2203,11 +2203,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Uma imagem animada de outro aplicativo aparece estática no vídeo.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Codificado com {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Ou ative “{credit}” em Configurações › Exportação de vídeo para salvar em MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Não foi possível baixar ou carregar o OpenH264 da Cisco, por isso ele não foi usado. Consulte Configurações › Exportação de vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Alguns sons não puderam ser lidos e foram omitidos: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2903,8 +2903,8 @@ export default {
   'Open template library': 'Abrir a biblioteca de modelos',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imagens',
-  'SVG asset library': 'Biblioteca de recursos vetoriais SVG',
-  'Sound library': 'Biblioteca de efeitos sonoros',
+  'SVG asset library': 'Biblioteca de recursos SVG',
+  'Sound library': 'Biblioteca de sons',
   'Choose from image library': 'Escolher da biblioteca de imagens',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Reduzir o volume durante a fala',

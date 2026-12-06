@@ -190,10 +190,10 @@ export default {
     '제안과 질문은 GitHub({github})의 이슈와 토론 또는 {email}로 보내는 이메일로 남겨 주세요.',
   updated: '마지막 업데이트: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264(Linux 데스크톱 앱)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'Linux 데스크톱 앱은 시스템에 H.264 인코더가 없을 때 “{credit}”을 사용해 MP4를 내보낼 수 있습니다. 이 인코더는 GladOffice 다운로드에 포함되지 않습니다. 설정 › 비디오 내보내기에서 켜야만 앱이 Cisco에서 직접 다운로드합니다. Cisco는 개인 용도와 수익이 발생하지 않는 용도에 대한 AVC/H.264 특허 라이선스를 포함한 자체 라이선스에 따라 인코더를 제공합니다: {license}.',
+  openH264LicenseLink: 'OpenH264 바이너리 라이선스',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'Linux 데스크톱 앱의 설정 › 비디오 내보내기에서 OpenH264를 켜면 앱이 버전 번호만 보내고 Cisco(ciscobinary.openh264.org)에서 비디오 코덱을 다운로드합니다. 꺼져 있으면 아무것도 다운로드하지 않으며, 기능을 끄면 코덱이 삭제됩니다.',
 } satisfies SiteStrings

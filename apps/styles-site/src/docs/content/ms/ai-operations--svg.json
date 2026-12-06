@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Tambah kekangan kinematik songsang pada tulang (bone) dan induknya yang bersama-sama membentuk anggota. id menamakan kekangan itu. Tulang sasaran baharu (bone, parameter target) diletakkan di hujung anggota. Tetapkan bingkai utama pada sasaran, bukan pada kekangan. Bingkai utama putaran rantai diabaikan semasa kinematik songsang aktif; hasil operasi memberikan amaran.",
   "a614bc0f99e37fa6": "Buang kekangan kinematik songsang dan kekalkan tulang sasarannya.",
   "ffa22c1b4ca4a04d": "Balikkan arah bengkok anggota dua tulang yang menggunakan kinematik songsang.",
-  "45a71185f1586007": "Tetapkan saiz papan lukisan dan warna latar belakangnya (background)."
+  "45a71185f1586007": "Tetapkan saiz papan lukisan dan warna latar belakangnya (background).",
+  "a017948e6e0d9297": "saiz dan latar belakang papan seni, serta Maklumat",
+  "5e5adbc518be0341": "Tambah elips atau bulatan dengan pusat pada cx, cy; jika kedua-dua sudut diberikan, hasilnya ialah lengkok",
+  "f9dfa384ec540b90": "Maklumat lukisan: metadata umum bagi setiap format GladOffice, disimpan dalam model dan sebagai Dublin Core. svg_read memulangkannya sebagai info. Medan yang diberikan akan ditetapkan, manakala \"\" atau [] mengosongkan medan; medan lain kekal. authors ialah {name, role?}, dengan peranan pengarang (lalai), penggubah, penulis lirik, penggubah susunan, artis, penyunting, penterjemah atau pelukis ilustrasi. license ialah ungkapan SPDX (licenseText untuk syarat lain atau URL); language ialah senarai tag BCP 47, dengan bahasa utama didahulukan",
+  "e4fb2512eb027115": "Tambah bentuk daripada galeri (bintang, hati, anak panah, kotak penerangan, carta alir…) yang kekal boleh dilaraskan melalui parameternya; x, y ialah koordinat sudut kiri atasnya"
 }

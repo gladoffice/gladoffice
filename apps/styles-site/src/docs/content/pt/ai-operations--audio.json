@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Remove um marcador.",
   "22b461e5fb60b4ef": "Adiciona uma faixa vazia ou com um arquivo de áudio posicionado em `at` segundos (padrão: 0). A nova faixa fica selecionada sem intervalo selecionado; as operações seguintes sem from e to atuam na faixa inteira.",
   "ba00859d20d328c2": "Remove uma faixa.",
-  "b34da2acb8738a67": "Altera uma faixa (track): nome, volume (escala linear de 0 a 2; 1 mantém o nível gravado), mudo (mute), modo solo e atenuação automática do som de fundo (ducking)."
+  "b34da2acb8738a67": "Altera uma faixa (track): nome, volume (escala linear de 0 a 2; 1 mantém o nível gravado), mudo (mute), modo solo e atenuação automática do som de fundo (ducking).",
+  "d9ed5f3a10fa9d68": "etiquetas do projeto: título, autores, licença, álbum, data e outros dados",
+  "4b0c76f18299e8f8": "Altere uma faixa (track): nome, volume (volume; linear, de 0 a 2, 1 para o nível da gravação), panorama (pan; de -1 à esquerda até 1 à direita), silenciar (mute), solo (solo), atenuação automática (ducking) e cor (colour).",
+  "f5daa553112b6fe4": "Defina as etiquetas do projeto (suas informações): metadados comuns a todos os formatos do GladOffice, além de album e date, gravados nas etiquetas de um arquivo salvo ou renderizado. Os campos informados são atualizados; uma cadeia vazia ou [] remove um campo; os demais permanecem. authors contém entradas {name, role?} com função autor (padrão), compositor, letrista, arranjador, artista, editor, tradutor ou ilustrador. license é uma expressão SPDX (use licenseText para outros termos ou um URL). language é uma lista de etiquetas BCP 47, com o idioma principal em primeiro lugar. audio_read retorna os dados em meta."
 }

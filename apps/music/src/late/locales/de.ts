@@ -31,11 +31,12 @@ export default {
   humUnsupported: 'Dieser Browser kann nicht über ein Mikrofon aufnehmen.',
   humNothing: 'Keine Melodie erkannt. Singe oder summe etwas lauter, einen Ton nach dem anderen.',
   humFailed: 'Melodie konnte nicht aufgenommen werden: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Notenwerte',
+  noteValuesDouble: 'Verdoppeln',
+  noteValuesHalve: 'Halbieren',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Einige Noten haben bereits den kürzesten darstellbaren Wert (64stel). Die Notenwerte lassen sich daher nicht halbieren.',
+  noteValuesTuplet:
+    'Eine N-Tole würde über einen Taktstrich hinausreichen. Ändern Sie zuerst die N-Tole.',
+  noteValuesRefused: 'Die Notenwerte lassen sich hier nicht ändern.',
 } satisfies Record<keyof typeof en, string>

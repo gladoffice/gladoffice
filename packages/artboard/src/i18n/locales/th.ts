@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': 'สไลด์ {n} จาก {count}',
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'เปิดมุมมองผู้นำเสนอ',
+  'Click or press F for full screen': 'คลิกหรือกด F เพื่อแสดงเต็มจอ',
   'End show': 'สิ้นสุดการนำเสนอ',
   'Next slide': 'สไลด์ถัดไป',
   'End of slides': 'สิ้นสุดสไลด์',
@@ -542,9 +542,9 @@ export default {
   'Landscape Video': 'วิดีโอแนวนอน',
   'Mobile Video': 'วิดีโอบนมือถือ',
   'Photo Collage': 'คอลลาจรูปภาพ',
-  'Printable page': 'เอกสาร',
+  'Printable page': 'หน้าสำหรับพิมพ์',
   Whiteboard: 'ไวต์บอร์ด',
-  Worksheet: 'ใบงานและชีต',
+  Worksheet: 'ใบงาน',
   'Mobile App': 'แอปมือถือ',
   'Quote|template category': 'คำคม',
   // ── toolbar
@@ -1178,8 +1178,8 @@ export default {
   Summary: 'สรุป',
   'Return to zoom': 'กลับไปยังซูม',
   'Slide show options': 'ตัวเลือกการนำเสนอสไลด์',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'ปกติ',
+  'Loop until Esc': 'เล่นวนจนกด Esc',
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',
@@ -2155,11 +2155,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'เข้ารหัสด้วย {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'หรือเปิด “{credit}” ใน การตั้งค่า › ส่งออกวิดีโอ เพื่อบันทึกเป็น MP4',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'ไม่ได้ใช้ OpenH264 จาก Cisco เพราะดาวน์โหลดหรือโหลดไม่ได้ ดูที่ การตั้งค่า › ส่งออกวิดีโอ',
   'Some sounds could not be read and are left out: {names}':
     'อ่านเสียงบางรายการไม่ได้และข้ามไป: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2827,8 +2827,8 @@ export default {
   'Open template library': 'เปิดคลังเทมเพลต',
   Libraries: 'คลัง',
   'Image library': 'คลังรูปภาพ',
-  'SVG asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
-  'Sound library': 'คลังเอฟเฟกต์เสียง',
+  'SVG asset library': 'คลังแอสเซ็ต SVG',
+  'Sound library': 'คลังเสียง',
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'ลดเสียงพื้นหลังเมื่อมีเสียงพูด',

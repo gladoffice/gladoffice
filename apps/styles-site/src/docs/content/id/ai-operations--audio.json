@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Hapus satu label.",
   "22b461e5fb60b4ef": "Tambahkan trek kosong atau trek berisi berkas audio pada detik `at` (bawaan 0). Trek baru menjadi trek terpilih tanpa rentang terpilih, sehingga operasi berikutnya tanpa from dan to berlaku pada seluruh trek.",
   "ba00859d20d328c2": "Hapus satu trek.",
-  "b34da2acb8738a67": "Ubah trek (track): nama, volume (skala linear dari 0 hingga 2; 1 sama dengan level rekaman), bisukan (mute), putar trek ini saja (solo), dan turunkan volume otomatis saat trek lain berbunyi (ducking)."
+  "b34da2acb8738a67": "Ubah trek (track): nama, volume (skala linear dari 0 hingga 2; 1 sama dengan level rekaman), bisukan (mute), putar trek ini saja (solo), dan turunkan volume otomatis saat trek lain berbunyi (ducking).",
+  "d9ed5f3a10fa9d68": "tag proyek: judul, penulis, lisensi, album, tanggal, dan lainnya",
+  "4b0c76f18299e8f8": "Ubah properti track: nama, volume (linear, 0 hingga 2, 1 sesuai rekaman), pan (-1 kiri hingga 1 kanan), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Atur tag proyek (Info): metadata umum setiap format GladOffice ditambah album dan date, ditulis ke tag file yang disimpan atau dirender. Bidang yang diberikan diterapkan. Nilai \"\" atau [] menghapus bidang, sedangkan bidang lain tidak berubah. authors berisi entri {name, role?} dengan peran author (penulis, bawaan), composer (komponis), lyricist (penulis lirik), arranger (pengaransemen), artist (artis), editor (penyunting), translator (penerjemah), atau illustrator (ilustrator). license adalah ekspresi SPDX (licenseText untuk ketentuan lain atau URL). language adalah daftar tag BCP 47, dengan bahasa utama di awal. audio_read mengembalikannya sebagai meta."
 }

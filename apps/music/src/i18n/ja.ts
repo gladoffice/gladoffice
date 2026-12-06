@@ -609,5 +609,19 @@ export default {
     'このバージョンには楽器「{preset}」がないため、このトラックは{fallback}で再生されます。',
   issueUnusedParam: '{preset}の設定「{parameter}」は使われなくなりました。',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'このままでは開き直せないため、楽譜を保存しませんでした。直前の変更を元に戻して、もう一度保存してください。',
+  lyricsVersions: '歌詞バージョン',
+  lyricsNewVersion: '新規バージョン…',
+  lyricsRenameVersion: '名前を変更…',
+  lyricsDeleteVersion: 'バージョンを削除',
+  lyricsVersionLanguage: '言語',
+  lyricsVersionName: '名前（任意）',
+  keepSounds: '楽器の音色をファイルに保存',
+  issueVoiceSampled:
+    'このファイルはサンプリング音源を使用していますが、このバージョンではまだ再生できません。代わりに{fallback}の音色でトラックを再生します。',
+  issueVoiceUnplayable:
+    'このトラックに保存された音色には新しいバージョンのGladOfficeが必要です。代わりに{fallback}の音色で再生します。',
+  sampledFile:
+    'この曲はサンプリング音源を使用していますが、このバージョンではまだ再生できません。ここでは読み取り専用です。「名前を付けて保存」でサンプルを除いたコピーを保存できます。',
+  infoDropped: 'この形式では{fields}を保持できないため、それらを除いてファイルに書き込みました。',
 } satisfies MusicStrings

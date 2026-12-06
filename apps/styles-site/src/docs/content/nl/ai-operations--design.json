@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Bewerk het diamodel en de dia-indelingen van een presentatie zoals in de weergave Diamodel; de dia’s volgen de wijzigingen (modelvormen op elke dia, verplaatste en opnieuw opgemaakte tijdelijke aanduidingen en overgenomen achtergronden)",
   "becacc265d2d58a6": "Voeg een dia-indeling toe; geeft de ID van de gemaakte indeling (created) terug voor setSlideLayout",
   "4ea6ff72ae3647c7": "Wijzig de naam van een dia-indeling (layout)",
-  "784c30ddab6dbd12": "Verwijder een dia-indeling (layout) die op geen enkele dia wordt gebruikt (een presentatie behoudt minstens één indeling)"
+  "784c30ddab6dbd12": "Verwijder een dia-indeling (layout) die op geen enkele dia wordt gebruikt (een presentatie behoudt minstens één indeling)",
+  "5b56fe2f485cbc93": "Naam, thema, zoeken en vervangen, kop- en voettekst, secties en instellingen voor diavoorstellingen",
+  "d55da72fb3b753a2": "Instellingen voor de diavoorstelling van een presentatie; niet-opgegeven velden behouden hun waarde",
+  "13607d192e91f28d": "Documentinformatie (Bestand › Documenteigenschappen): gemeenschappelijke metagegevens plus de Office-velden subject, category, company (geschreven naar het PowerPoint-bestand van een presentatie). design_read geeft dit terug als info. Opgegeven velden worden ingesteld, \"\" of [] wist een veld; andere velden blijven behouden. De items in authors hebben vorm {name, role?} en als rol auteur (standaard), componist, tekstschrijver, arrangeur, artiest, redacteur, vertaler of illustrator. license is een SPDX-expressie (gebruik licenseText voor andere voorwaarden of een URL); language is een lijst van BCP 47-tags met de hoofdtaal eerst."
 }

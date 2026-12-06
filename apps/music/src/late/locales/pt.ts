@@ -31,11 +31,11 @@ export default {
   humNothing:
     'Nenhuma melodia foi detectada. Cante ou cantarole um pouco mais alto, uma nota de cada vez.',
   humFailed: 'Não foi possível gravar a melodia: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Valores rítmicos',
+  noteValuesDouble: 'Dobrar',
+  noteValuesHalve: 'Reduzir à metade',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Algumas notas já têm a menor duração que pode ser escrita (semifusas, 1/64). Não é possível reduzir os valores rítmicos à metade.',
+  noteValuesTuplet: 'Uma quiáltera cruzaria uma barra de compasso. Altere primeiro a quiáltera.',
+  noteValuesRefused: 'Não é possível alterar os valores rítmicos aqui.',
 } satisfies Record<keyof typeof en, string>

@@ -595,6 +595,17 @@ export default {
   clef_tenor: '次中音谱号',
   issueUnknownPreset: '此版本没有乐器“{preset}”，此音轨将改用{fallback}播放。',
   issueUnusedParam: '乐器{preset}的“{parameter}”设置已不再使用。',
-  scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+  scoreNotSaved: '乐谱未保存：保存后将无法重新打开。请撤销上次更改，然后重新保存。',
+  lyricsVersions: '歌词版本',
+  lyricsNewVersion: '新建版本…',
+  lyricsRenameVersion: '重命名…',
+  lyricsDeleteVersion: '删除版本',
+  lyricsVersionLanguage: '语言',
+  lyricsVersionName: '名称（可选）',
+  keepSounds: '在文件中保留乐器音色',
+  issueVoiceSampled: '此文件使用了当前版本尚无法播放的采样乐器。此音轨将改用{fallback}播放。',
+  issueVoiceUnplayable: '此音轨保存的音色需要更新版本的GladOffice。此音轨将改用{fallback}播放。',
+  sampledFile:
+    '这首乐曲使用了当前版本尚无法播放的采样乐器，因此只能以只读方式打开。可用“另存为”保存一份不含采样的副本。',
+  infoDropped: '此格式不支持{fields}，文件已保存，但未写入这些字段。',
 } satisfies MusicStrings

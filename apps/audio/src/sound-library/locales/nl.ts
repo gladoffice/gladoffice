@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Geluidseffectenbibliotheek',
+  title: 'Geluidsbibliotheek',
   categories: 'Categorieën',
   all: 'Alles',
   search: 'Geluiden zoeken',

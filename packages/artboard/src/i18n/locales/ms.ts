@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Buka Paparan Penyampai',
+  'Click or press F for full screen': 'Klik atau tekan F untuk skrin penuh',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
   'End of slides': 'Hujung slaid',
@@ -544,9 +544,9 @@ export default {
   'Landscape Video': 'Video Landskap',
   'Mobile Video': 'Video Mudah Alih',
   'Photo Collage': 'Kolaj Foto',
-  'Printable page': 'Dokumen',
+  'Printable page': 'Halaman untuk cetakan',
   Whiteboard: 'Papan Putih',
-  Worksheet: 'Helaian Kerja & Helaian',
+  Worksheet: 'Helaian kerja',
   'Mobile App': 'Aplikasi Mudah Alih',
   'Quote|template category': 'Petikan',
   // ── toolbar
@@ -1186,8 +1186,8 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zum',
   'Slide show options': 'Pilihan tayangan slaid',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Biasa',
+  'Loop until Esc': 'Ulang sehingga Esc ditekan',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slaid semasa',
   'Next placeholder': 'Ruang letak seterusnya',
@@ -2202,11 +2202,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Dikodkan dengan {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Atau aktifkan “{credit}” dalam Tetapan › Eksport video untuk menyimpan sebagai MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'OpenH264 daripada Cisco tidak dapat dimuat turun atau dimuatkan, jadi ia tidak digunakan. Lihat Tetapan › Eksport video.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2904,8 +2904,8 @@ export default {
   'Open template library': 'Buka pustaka templat',
   Libraries: 'Pustaka',
   'Image library': 'Pustaka imej',
-  'SVG asset library': 'Pustaka aset vektor SVG',
-  'Sound library': 'Pustaka kesan bunyi',
+  'SVG asset library': 'Pustaka aset SVG',
+  'Sound library': 'Pustaka bunyi',
   'Choose from image library': 'Pilih daripada pustaka imej',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Perlahankan bunyi latar ketika ada suara',

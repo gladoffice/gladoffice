@@ -609,5 +609,20 @@ export default {
     'Alat muzik “{preset}” tidak tersedia dalam versi ini. Trek ini dimainkan menggunakan {fallback} sebagai ganti.',
   issueUnusedParam: 'Tetapan “{parameter}” bagi {preset} tidak lagi digunakan.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Skor tidak disimpan kerana ia tidak akan dapat dibuka semula. Buat asal perubahan terakhir, kemudian simpan sekali lagi.',
+  lyricsVersions: 'Versi lirik',
+  lyricsNewVersion: 'Versi baharu…',
+  lyricsRenameVersion: 'Namakan semula…',
+  lyricsDeleteVersion: 'Padam versi',
+  lyricsVersionLanguage: 'Bahasa',
+  lyricsVersionName: 'Nama (pilihan)',
+  keepSounds: 'Kekalkan bunyi alat muzik dalam fail',
+  issueVoiceSampled:
+    'Fail ini menggunakan alat muzik bersampel yang belum dapat dimainkan oleh versi ini. Trek dimainkan menggunakan {fallback} sebagai ganti.',
+  issueVoiceUnplayable:
+    'Bunyi yang disimpan untuk trek ini memerlukan versi GladOffice yang lebih baharu. Trek dimainkan menggunakan {fallback} sebagai ganti.',
+  sampledFile:
+    'Lagu ini menggunakan alat muzik bersampel yang belum dapat dimainkan oleh versi ini. Lagu dibuka dalam mod baca sahaja di sini. Gunakan “Simpan Sebagai” untuk menyimpan salinan tanpa sampel.',
+  infoDropped:
+    'Format ini tidak dapat menyimpan {fields}, jadi fail disimpan tanpa medan tersebut.',
 } satisfies MusicStrings

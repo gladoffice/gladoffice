@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Fügt inverse Kinematik für einen Knochen (bone) und seinen übergeordneten Knochen hinzu, die zusammen ein Glied bilden. id benennt die Bedingung. An der Spitze entsteht ein neuer Zielknochen (bone, Parameter target). Setzen Sie Schlüsselbilder für das Ziel, nicht für die Bedingung. Solange die inverse Kinematik aktiv ist, werden Drehschlüsselbilder der Kette ignoriert; das Ergebnis weist darauf hin.",
   "a614bc0f99e37fa6": "Entfernt eine IK-Bedingung. Der Zielknochen bleibt erhalten.",
   "ffa22c1b4ca4a04d": "Kehrt die Beugerichtung eines IK-Glieds aus zwei Knochen um.",
-  "45a71185f1586007": "Legt Größe und Hintergrundfarbe (background) der Zeichenfläche fest."
+  "45a71185f1586007": "Legt Größe und Hintergrundfarbe (background) der Zeichenfläche fest.",
+  "a017948e6e0d9297": "Größe und Hintergrund der Zeichenfläche, Dokumentinformationen",
+  "5e5adbc518be0341": "Ellipse oder Kreis um den Mittelpunkt cx, cy hinzufügen; sind beide Winkel angegeben, entsteht ein Bogen",
+  "f9dfa384ec540b90": "Zeichnungsinformationen: gemeinsame Metadaten aller GladOffice-Formate, im Modell und als Dublin Core gespeichert. svg_read gibt sie als info zurück. Angegebene Felder werden gesetzt, \"\" oder [] entfernt ein Feld, andere bleiben erhalten. authors enthält Einträge im Format {name, role?} mit der Rolle author (Standard), composer, lyricist, arranger, artist, editor, translator oder illustrator. license ist ein SPDX-Ausdruck (licenseText für andere Bedingungen oder eine URL). language ist eine Liste von Sprachkennungen nach BCP 47, die Hauptsprache zuerst",
+  "e4fb2512eb027115": "Eine Form aus der Galerie hinzufügen (Stern, Herz, Pfeil, Sprechblase, Flussdiagramm …). Die Form bleibt über ihre Parameter einstellbar; x und y bezeichnen ihre linke obere Ecke"
 }

@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'שימוש לא מקוון והעורך שבו נפתח כל פורמט קובץ',
   settingsCategory_updates: 'עדכונים',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'ייצוא וידאו',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'מאפשר ל-GladOffice לייצא MP4 (H.264) במחשב זה אם למערכת אין מקודד H.264. הפעלת האפשרות מורידה את המקודד מ-Cisco (כ-0.6 MB), וכיבויה מוחק אותו. הרישיון של Cisco מכסה שימוש אישי ושימושים שאינם מניבים הכנסות.',
+  settingsOpenH264Licence: 'רישיון',
+  settingsOpenH264Downloading: 'מתבצעת הורדה מ-Cisco…',
+  settingsOpenH264Ready: 'מוכן · גרסה {version}',
+  settingsOpenH264Failed: 'לא ניתן היה להוריד או לטעון את המקודד: {reason}',
+  settingsOpenH264Retry: 'לנסות שוב',
+  settingsOpenH264ConfirmTitle: 'להוריד את OpenH264 מ-Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice יתחבר לאתר ciscobinary.openh264.org ויוריד את מקודד H.264 של Cisco (כ-0.6 MB) כדי לייצא MP4. רק שם היישום ומספר הגרסה שלו יישלחו.',
+  settingsOpenH264Download: 'הורדה',
 } satisfies Record<keyof typeof en, string>

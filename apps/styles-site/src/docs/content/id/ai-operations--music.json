@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Atur tempo, tonalitas, atau tanda birama; isi birama disesuaikan agar memenuhi panjang yang baru.",
   "cb7a2b9067ab6544": "Atur judul dan nama komponis (composer).",
   "010cb96d7a13ebfb": "Transposisi seluruh karya: semua not pada trek not (kecuali suara drum), setiap simbol akor, dan semua tonalitas.",
-  "2183c28a08895f9b": "Ganti partitur dengan satu file MusicXML, MXL, MIDI, atau ABC (maksimum 16 MiB). Kirim operasi ini secara terpisah."
+  "2183c28a08895f9b": "Ganti partitur dengan satu file MusicXML, MXL, MIDI, atau ABC (maksimum 16 MiB). Kirim operasi ini secara terpisah.",
+  "751f131f585fb1d3": "suku kata yang dinyanyikan per not dan bait, serta versi lirik (bahasa)",
+  "853c4ad4428090cb": "tempo (penanda tempo pada partitur ikut berubah), nada dasar, tanda birama, judul, transposisi seluruh karya, penggandaan atau pembagian dua nilai not",
+  "d4cea21df165c175": "Tambahkan versi lirik: lirik dalam bahasa lain atau pilihan lirik yang berbeda; versi pertama menjadi bawaan",
+  "d3a75a614b7a3220": "Ubah label atau bahasa versi lirik",
+  "bb5a6b428b53d377": "Hapus versi lirik beserta semua suku katanya",
+  "322cb24ccf7a2437": "Jadikan versi lirik sebagai bawaan, yaitu versi yang ditampilkan partitur dan ditulis saat ekspor",
+  "6acfc84591d94c38": "Tulis satu jalur melodi yang disenandungkan atau dinyanyikan dalam file audio ke trek not mulai dari birama ini, menimpa isi sebelumnya. Tinggi nada dikenali di perangkat. Gunakan WAV atau FLAC hingga 16 MiB dan maksimal 3 menit; konversi dahulu MP3 dan audio terkompresi lainnya. Kirim operasi ini secara terpisah.",
+  "171ae68a623a33c6": "gema (reverb), saturasi, penguatan, pembatas (limiter) dengan clipping lunak, dan kompresi (compression) ringan pada keluaran utama, serta pilihan untuk menyimpan bunyi instrumen dalam file",
+  "9305ef6f3d50fb20": "Tempo, nada dasar, atau tanda birama (birama diisi ulang sesuai panjang baru; penanda tempo pada partitur mengikuti tempo)",
+  "d0a1c8f49c10886c": "Judul, authors, dan metadata lagu lainnya",
+  "d96ee8029fc60b9a": "Gandakan atau bagi dua semua nilai not pada trek not (termasuk tanda diam, akor, not hias, dan tuplet) di seluruh lagu atau dalam rentang birama. Tanda birama dan tempo tetap; partitur dibagi kembali menjadi birama dan birama berikutnya bergeser"
 }
