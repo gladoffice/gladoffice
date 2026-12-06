@@ -147,24 +147,6 @@
     "apps/scene3d/src/Properties.svelte": {
       "select": 1
     },
-    "apps/scene3d/src/editmode/EditMode.svelte": {
-      "select": 2
-    },
-    "apps/scene3d/src/library/LibraryBrowser.svelte": {
-      "select": 2
-    },
-    "apps/scene3d/src/library/ScenesBrowser.svelte": {
-      "select": 1
-    },
-    "apps/scene3d/src/render/RenderDialog.svelte": {
-      "select": 2
-    },
-    "apps/scene3d/src/timeline/Transport.svelte": {
-      "select": 1
-    },
-    "apps/scene3d/src/video/VideoDialog.svelte": {
-      "select": 4
-    },
     "apps/sheets/src/chrome/panels/FindReplacePanel.svelte": {
       "select": 3
     },

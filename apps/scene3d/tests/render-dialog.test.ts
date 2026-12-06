@@ -31,10 +31,15 @@ function setup(
   flushSync()
   const el = <T extends HTMLElement>(id: string) =>
     target.querySelector<T>(`[data-testid="${id}"]`)!
+  // the shared Select: open its list, pick the row, as the user does
   const choose = (id: string, value: string) => {
-    const select = el<HTMLSelectElement>(id)
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    const trigger = el<HTMLButtonElement>(id)
+    trigger.click()
+    flushSync()
+    trigger
+      .closest('.menu-select')!
+      .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!
+      .click()
     flushSync()
   }
   const type = (id: string, value: number) => {
@@ -93,7 +98,7 @@ describe('Render image dialog', () => {
     const { el, type, settle } = setup(render)
     type('render-width', 800)
     type('render-height', 600)
-    expect(el<HTMLSelectElement>('render-preset').value).toBe('custom')
+    expect(el<HTMLButtonElement>('render-preset').value).toBe('custom')
     el<HTMLButtonElement>('render-start').click()
     await settle()
     expect(render.mock.calls[0]![1]).toMatchObject({ width: 800, height: 600, format: 'png' })
@@ -185,9 +190,9 @@ describe('Render image dialog', () => {
     flushSync()
     expect(document.activeElement).toBe(opener)
     const again = setup(async (_s, o) => picture(o), settings)
-    expect(again.el<HTMLSelectElement>('render-preset').value).toBe('portrait')
+    expect(again.el<HTMLButtonElement>('render-preset').value).toBe('portrait')
     expect(again.el<HTMLInputElement>('render-height').value).toBe('1920')
-    expect(again.el<HTMLSelectElement>('render-format').value).toBe('webp')
+    expect(again.el<HTMLButtonElement>('render-format').value).toBe('webp')
     expect(again.el<HTMLInputElement>('render-ground').checked).toBe(true)
   })
 })

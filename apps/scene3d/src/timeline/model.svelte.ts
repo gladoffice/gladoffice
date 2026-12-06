@@ -436,7 +436,9 @@ export class TimelineState {
    */
   keydown(event: KeyboardEvent): boolean {
     const target = event.target as HTMLElement | null
-    if (target?.closest?.('input, select, textarea')) return false
+    // a Select's trigger and its open list keep their keys
+    if (target?.closest?.('input, select, textarea, [role="combobox"], [role="listbox"]'))
+      return false
     const mod = event.ctrlKey || event.metaKey
     const key = event.key
     let handled = true
