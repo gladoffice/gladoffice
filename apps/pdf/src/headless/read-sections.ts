@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The parts of a PDF `pdf read --with` adds (docs/spec/pdf-agent.md, Command line and MCP):
- * the in-app list tools' items (app/ai/read-lists.ts) and the engine's own readers, under
- * the in-app tools' permission (copy) and their 1,000-item bound.
+ * the in-app list tools' items (app/ai/read-lists.ts) and the engine's own readers, each list
+ * at most 1,000 items as the in-app tools give. The copy permission is checked where the
+ * command assembles its answer (`pdfCopyAllowed`).
  */
-import { PdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
 import { listAttachments } from '../engine/pdfium/attachments';
 import { readLinks } from '../engine/pdfium/links';
@@ -32,12 +32,22 @@ export const PDF_READ_SECTIONS = [
 ] as const;
 export type PdfReadSection = (typeof PDF_READ_SECTIONS)[number];
 
-/** The parts any user may read; the others extract content and need the copy permission. */
-const UNGUARDED = new Set<string>(['sizes', 'security']);
+/** The parts that give no content of the document: they need no copy permission. */
+export const PDF_UNGUARDED_SECTIONS: readonly PdfReadSection[] = ['sizes', 'security'];
+
+/** Whether the user may copy the document's content (the editor's decision). */
+export async function pdfCopyAllowed(bytes: Uint8Array, password?: string): Promise<boolean> {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    return userPermissions(doc).copy;
+  } finally {
+    doc.dispose();
+  }
+}
 
 const READERS: Record<
-  PdfReadSection,
-  (doc: PdfDocument, indices: number[], bytes: Uint8Array) => unknown
+  Exclude<PdfReadSection, 'security'>,
+  (doc: PdfDocument, indices: number[]) => unknown[]
 > = {
   // pdf_pages_list's items: the displayed size, rotation and label of each page read
   sizes: listPages,
@@ -57,22 +67,12 @@ const READERS: Record<
   bookmarks: (doc) => listBookmarks(doc),
   attachments: (doc) => listAttachments(doc).map(({ index: _index, ...file }) => file),
   decorations: (doc) => listDecorations(doc),
-  security: (doc, _indices, bytes) => {
-    const { raw: _raw, ...permissions } = readPermissions(doc);
-    return {
-      encrypted: isEncrypted(doc),
-      permissions,
-      signatures: verifySignatures(doc, bytes).map((report) => ({
-        ...report,
-        signingTime: report.signingTime?.toISOString(),
-      })),
-    };
-  },
 };
 
 /**
  * The `sections` of the PDF, per-page ones for one-based `pages`; `find` searches those
- * pages (`matches`). A list longer than 1,000 items is cut, and `truncated` names it.
+ * pages (`matches`). A list longer than 1,000 items is cut, and `truncated_lists` names it
+ * (`security.signatures` as `signatures`).
  */
 export async function readPdfSections(
   bytes: Uint8Array,
@@ -84,25 +84,41 @@ export async function readPdfSections(
   },
 ): Promise<Record<string, unknown>> {
   const doc = await PdfDocument.open(bytes, options.password);
+  const truncated: string[] = [];
+  const bounded = <T>(name: string, items: T[]) => {
+    if (items.length <= MAX_LIST_ITEMS) return items;
+    truncated.push(name);
+    return items.slice(0, MAX_LIST_ITEMS);
+  };
   try {
-    const guarded = options.sections.filter((section) => !UNGUARDED.has(section));
-    if ((guarded.length || options.find) && !userPermissions(doc).copy)
-      throw new PdfError(
-        'UNSUPPORTED',
-        `The PDF's permissions do not allow copying its content (${[...guarded, ...(options.find ? ['find'] : [])].join(', ')}): the owner password is required`,
-      );
     const indices = options.pages.map((page) => page - 1);
     const out: Record<string, unknown> = {};
-    const lists: [string, unknown][] = options.sections.map((section) => [
-      section,
-      READERS[section](doc, indices, bytes),
-    ]);
-    if (options.find) lists.push(['matches', searchText(doc, indices, options.find)]);
-    const truncated: string[] = [];
-    for (const [name, value] of lists) {
-      const cut = Array.isArray(value) && value.length > MAX_LIST_ITEMS;
-      if (cut) truncated.push(name);
-      out[name] = cut ? value.slice(0, MAX_LIST_ITEMS) : value;
+    for (const section of options.sections) {
+      if (section !== 'security') {
+        out[section] = bounded(section, READERS[section](doc, indices));
+        continue;
+      }
+      const { raw: _raw, ...permissions } = readPermissions(doc);
+      out.security = {
+        encrypted: isEncrypted(doc),
+        permissions,
+        signatures: bounded(
+          'signatures',
+          verifySignatures(doc, bytes).map((report) => ({
+            ...report,
+            signingTime: report.signingTime?.toISOString(),
+          })),
+        ),
+      };
+    }
+    if (options.find) {
+      // page by page, stopping once past the bound
+      const matches: unknown[] = [];
+      for (const index of indices) {
+        matches.push(...searchText(doc, [index], options.find));
+        if (matches.length > MAX_LIST_ITEMS) break;
+      }
+      out.matches = bounded('matches', matches);
     }
     if (truncated.length) out.truncated_lists = truncated;
     return out;

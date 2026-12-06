@@ -30,8 +30,11 @@ export interface HiddenSource {
   defaults: readonly string[]
   /** The file as read (empty for an Office file only inspected). */
   bytes: Uint8Array
-  /** The file without the `removed` categories (found ones; maybe none). */
-  clean(removed: string[]): Promise<Uint8Array>
+  /**
+   * The file without the categories asked for: an Office file loses those inspect found; a
+   * PDF is always rewritten and loses all of them, whatever inspect found.
+   */
+  clean(asked: string[]): Promise<Uint8Array>
 }
 
 function opened(args: Args, ctx: Ctx, clean: boolean) {
@@ -80,13 +83,21 @@ async function source(args: Args, ctx: Ctx, cleaning = false): Promise<HiddenSou
     found = await pdfHiddenSource(path, flagString(args, 'password'))
   } else {
     const { kind, parts, bytes } = opened(args, ctx, cleaning)
+    const office = inspectHiddenParts(parts, kind)
+    const present = new Set<string>(office.map((f) => f.category))
     found = {
       path,
-      found: inspectHiddenParts(parts, kind),
+      found: office,
       all: HIDDEN_DATA_CATEGORIES,
       defaults: HIDDEN_DATA_DEFAULTS,
       bytes,
-      clean: (removed) => removeHiddenData(bytes, kind, removed as HiddenCategory[], parts),
+      clean: (asked) =>
+        removeHiddenData(
+          bytes,
+          kind,
+          asked.filter((c) => present.has(c)) as HiddenCategory[],
+          parts,
+        ),
     }
   }
   noteInput(realizedPath(path))
@@ -158,8 +169,8 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   const present = new Set(file.found.map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
-  // always: a PDF is rewritten (and a signed one refused) even when nothing is found
-  const cleaned = await file.clean(removed)
+  // a PDF is always rewritten (and a signed one refused), even when nothing is found
+  const cleaned = await file.clean(categories)
   if (cleaned !== file.bytes || output !== path) await writeChecked(output, cleaned)
   return {
     summary: removed.length

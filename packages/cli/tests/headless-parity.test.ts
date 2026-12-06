@@ -123,19 +123,27 @@ describe('headless parity', () => {
   it('the gap list only shrinks', () => {
     expect(Object.values(parity.gaps).every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
-    // no gap that `next` does not have: a new gap needs the owner's reason, not a higher max
+    // no gap the baseline does not have: a new gap needs the owner's reason, not a higher max.
+    // The baseline is `next`'s list, or before the list reaches `next` the list as first
+    // committed; a checkout with neither (a shallow CI clone) has the count only.
+    const git = (...args: string[]) =>
+      execFileSync('git', args, {
+        cwd: import.meta.dirname,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+    const file = 'packages/cli/tests/headless-parity.json'
     let before: Parity | undefined
-    try {
-      before = JSON.parse(
-        execFileSync('git', ['show', 'next:packages/cli/tests/headless-parity.json'], {
-          cwd: import.meta.dirname,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'],
-        }),
-      ) as Parity
-    } catch {
-      // a checkout without `next` (a shallow CI clone) has only the count
-    }
+    for (const at of [
+      () => `next:${file}`,
+      () =>
+        `${git('log', '--diff-filter=A', '--format=%H', '--', 'headless-parity.json').trim().split('\n').at(-1)}:${file}`,
+    ])
+      try {
+        before ??= JSON.parse(git('show', at())) as Parity
+      } catch {
+        // not in this checkout: the next baseline
+      }
     if (before) expect(Object.keys(parity.gaps).filter((key) => !(key in before!.gaps))).toEqual([])
   })
 })

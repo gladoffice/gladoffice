@@ -386,9 +386,14 @@ document's scripts.
   unknown part is `invalid_argument` naming the valid ones.
 - `--find <text>` (MCP `find`) adds `matches`: pdf_text_search's hits on the pages read
   (`page`, `start`, `count`, `rects`), case-insensitive, any part of a word.
-- As the in-app list tools: a list stops at 1,000 items and `truncated_lists` names the cut
-  ones; every part but `sizes` and `security`, and `--find`, need the copy permission
-  (`userPermissions`, the decision `pdfPermissions` makes in the app), else `unsupported`.
+- As the in-app list tools: a list (and `security.signatures`, `matches`) stops at 1,000
+  items and `truncated_lists` names the cut ones.
+- **Copy permission.** Where `pdf read` assembles its answer, the copy permission
+  (`userPermissions`, the decision `pdfPermissions` makes in the app; the owner password gives
+  every permission) gates every part that gives the document's content: without it the page
+  text and the form fields are withheld (`text: ""`, `empty_reason: "withheld"`, no `fields`,
+  `detail.withheld` says why), and `--find` or a part other than `sizes` and `security` is
+  refused (`unsupported`); the page count, sizes, Info and `security` are still given.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
@@ -441,18 +446,28 @@ as the editor's tools:
 - **Hidden data** (P8). `inspect` and `clean` (MCP tools of the same names) take a `.pdf`
   (`--password` for an encrypted one), with the categories:
   - `properties` (the default): the Info but Producer, cleared by `clearMetadata` as Remove
-    metadata does, and the XMP streams (`/Metadata`);
+    metadata does, and every XMP stream (an object of `/Type /Metadata`, wherever it is
+    referred to);
   - `comments`: the comment threads of the editor's margin (`buildCommentThreads`: notes, and
-    markup with text or replies), removed with their replies and popups; Redact marks,
-    attached files and textless stamps or drawings are not comments and stay;
-  - `attachments`: the embedded files of the name tree, attached-file annotations and
-    associated files (`/AF`);
-  - `form-data`: fields holding a value (a check box or radio button when on; any text,
-    `Off` too, in a text or choice field) and `/DV` defaults, cleared as Reset form does.
+    markup with text or replies), with their replies and popups (a popup goes when its
+    `/Parent` goes); Redact marks, attached files and textless stamps or drawings are not
+    comments and stay;
+  - `attachments`: the embedded files (objects of `/Type /EmbeddedFile`, and the file
+    specifications that hold them), the catalog's `/AF` and the `/EmbeddedFiles` name tree,
+    and attached-file annotations;
+  - `form-data`: every field of the AcroForm tree, widgetless ones too, holding a value
+    (`/V`, `/DV` or `/RV`; a button's `/Off` and an empty string are none, a text `Off` is
+    one); clean resets the form (new appearances) and drops `/V`, `/DV` and `/RV` of every
+    field.
 
-  `clean` always rewrites the whole file, even when no category asked for is found, and
-  writes only the objects the trailer still reaches (`rewriteCanonicalPdf`), so nothing
-  removed, replaced in an earlier revision or orphaned stays in the bytes; it refuses a
+  Clean removes only at those places, never a key by its name elsewhere (a picture named
+  `/AF` in a page's resources stays). Whole objects (annotations, popups, file
+  specifications, embedded files, XMP streams) are left out by object number when the file
+  is written, with the serializer redaction uses (`rewriteCanonicalPdf`), so no other
+  reference (a `/Parent`, the structure tree) keeps them. `clean` always rewrites the whole
+  file and removes every category asked for, whatever inspect found; only the objects the
+  trailer still reaches are written, so nothing removed, replaced in an earlier revision or
+  orphaned stays, and the cross-reference table is completed (`closeXrefGaps`). It refuses a
   signed PDF, whose signatures a rewrite breaks, whatever it removes. Document scripts and
   optional content are not read. `@gladoffice/pdf/headless`: `inspectPdfHiddenData`,
   `cleanPdfHiddenData`.
@@ -499,16 +514,21 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply redacts exact text and the text is gone after reopening`,
   `pdf apply redacts areas and applies the Redact marks saved in the file`,
   `pdf apply refuses every redaction on a signed source`,
-  `pdf apply and pdf read refuse redaction and search without the copy permission`,
+  `pdf apply refuses area and text redaction without the copy permission`,
   `pdf apply redacts text in a PDF with a blank signature field` and
   `pdf apply removes the metadata as Remove metadata does`
   (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
-- `pdf read lists the images the image tools take, nested=…` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
-- `inspect lists the hidden data and clean leaves none of it in the bytes`,
-  `clean keeps Redact marks, textless drawings and the page text`,
-  `clean rewrites earlier revisions away, even when nothing is removed` and
-  `clean refuses a signed PDF, whatever it removes` (`apps/pdf/tests/app/pdf-headless-clean.test.ts`;
-  the bytes are read back whole, strings decoded and streams inflated)
+- `pdf read lists the images the image tools take, nested=false` and
+  `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
+- Through the commands, the written bytes read back whole (strings decoded, streams
+  inflated; `packages/cli/tests/pdf-clean.test.ts`):
+  `inspect lists every hidden datum and clean leaves none of it in the file`,
+  `clean --remove properties takes XMP the Info does not point to`,
+  `clean rewrites earlier revisions away, even when the category asked for is absent`,
+  `pdf read withholds text and form values and refuses content parts without copy`,
+  `pdf apply refuses redaction without copy and redacts with the owner password` and
+  `pdf read gives a rotated picture inside a rotated form its displayed box`
+- `clean refuses a signed PDF, whatever it removes` (`apps/pdf/tests/app/pdf-headless-clean.test.ts`)
 - `inspect lists a PDF hidden data and clean removes the categories picked` and
   `clean rewrites a PDF whole even when the categories asked for are not in it`
   (`packages/cli/tests/pdf-hidden-data.test.ts`)
