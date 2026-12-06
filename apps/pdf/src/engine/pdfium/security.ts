@@ -61,6 +61,13 @@ export function readPermissions(doc: PdfDocument): Permissions {
   };
 }
 
+/** What the user may do: everything with the owner password, else the document's flags. */
+export function userPermissions(doc: PdfDocument) {
+  if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
+  const { modify, copy, annotate, fillForms } = readPermissions(doc);
+  return { modify, copy, annotate, fillForms };
+}
+
 export function canModifyDocument(doc: PdfDocument): boolean {
   return isOwnerUnlocked(doc) || readPermissions(doc).modify;
 }

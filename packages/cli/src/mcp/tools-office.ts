@@ -294,7 +294,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'with',
         description:
-          'also: sizes,notes,links,bookmarks,attachments,decorations,security (signatures) or all',
+          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures) or all',
       },
       { key: 'find', description: 'text to locate on the pages read' },
     ],

@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 157,
+  "max": 156,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -40,6 +40,7 @@
     "pdf:pdf_notes_list": "pdf_read",
     "pdf:pdf_bookmarks_list": "pdf_read",
     "pdf:pdf_decorations_list": "pdf_read",
+    "pdf:pdf_images_list": "pdf_read",
     "pdf:render": "render",
     "pdf:pdf_page_numbers_add": "pdf_pages_add_numbers",
     "pdf:picture_search": "design_pictures",
@@ -92,7 +93,6 @@
     "image:setLoop": "owner decision: no animation on the command line (IM4)",
     "image:flattenFrames": "owner decision: no animation on the command line (IM4)",
     "slides:measure_text": "Beta: measured with the browser's fonts; slides_audit checks the geometry",
-    "pdf:pdf_images_list": "Beta: the image list opens the editor's text session, whose modules use the app's @/ import alias the command line does not resolve; image edits are Beta too (P1, P4)",
     "pdf:pdf_markup_add": "Alpha: annotation writes (P2)",
     "pdf:pdf_shape_add": "Alpha: annotation writes (P2)",
     "pdf:pdf_textbox_add": "Alpha: annotation writes (P2)",

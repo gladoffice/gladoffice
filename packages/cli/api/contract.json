@@ -141,9 +141,10 @@
       "options": {
         "force": "switch",
         "out": "value",
+        "password": "value",
         "remove": "value"
       },
-      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+      "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
     "convert": {
       "options": {
@@ -360,8 +361,10 @@
       "usage": "info <file> [--password <pw>]"
     },
     "inspect": {
-      "options": {},
-      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
+      "options": {
+        "password": "value"
+      },
+      "usage": "inspect <file.docx|xlsx|pptx|pdf> [--password <pw>] [--json]"
     },
     "live": {
       "options": {
@@ -449,6 +452,7 @@
     "pdf": {
       "options": {
         "dry-run": "switch",
+        "find": "value",
         "force": "switch",
         "full": "switch",
         "max-chars": "value",
@@ -457,9 +461,10 @@
         "out": "value",
         "page": "value",
         "password": "value",
-        "range": "value"
+        "range": "value",
+        "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]"
     },
     "render": {
       "options": {
@@ -18114,6 +18119,10 @@
         },
         "group": "forms"
       },
+      "pdf_metadata_remove": {
+        "fields": {},
+        "group": "document"
+      },
       "pdf_metadata_set": {
         "fields": {
           "authors": {
@@ -18353,6 +18362,96 @@
           }
         },
         "group": "page-files"
+      },
+      "pdf_redact_area": {
+        "fields": {
+          "areas": {
+            "items": {
+              "properties": {
+                "page": {
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "rect": {
+                  "properties": {
+                    "bottom": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "left": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "right": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "top": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": true,
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "redaction"
+      },
+      "pdf_redact_text": {
+        "fields": {
+          "find": {
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "properties": {
+                "find": {
+                  "required": true,
+                  "type": "string"
+                },
+                "page": {
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "group": "redaction"
+      },
+      "pdf_redactions_apply": {
+        "fields": {
+          "rasterizePages": {
+            "type": "boolean"
+          }
+        },
+        "group": "redaction"
       },
       "pdf_watermark_add": {
         "fields": {
@@ -27346,6 +27445,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "remove": {
           "required": true,
           "type": "string"
@@ -28417,6 +28519,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "password": {
+          "type": "string"
         }
       }
     },
@@ -28889,6 +28994,9 @@
           "required": true,
           "type": "string"
         },
+        "find": {
+          "type": "string"
+        },
         "full": {
           "type": "boolean"
         },
@@ -28906,6 +29014,9 @@
           "type": "string"
         },
         "range": {
+          "type": "string"
+        },
+        "with": {
           "type": "string"
         }
       }

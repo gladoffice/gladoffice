@@ -7,7 +7,7 @@ import { DocumentOpRefused, type DocumentOpGuard } from '@/app/document/runDocum
 import { extractPageText } from '@/engine/pdfium/text';
 import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { userPermissions } from '@/engine/pdfium/security';
 import type { PdfPageOperation } from './page-operation-catalog';
 
 /** A refusal whose fixed, application-written message reaches the model. */
@@ -59,9 +59,7 @@ export function pdfPermissions(): PdfAgentPermissions {
   const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading)
     return { modify: false, copy: false, annotate: false, fillForms: false };
-  if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
-  const { modify, copy, annotate, fillForms } = readPermissions(doc);
-  return { modify, copy, annotate, fillForms };
+  return userPermissions(doc);
 }
 
 export async function readPdfPages(indices: number[], assertCurrent: () => void): Promise<string> {

@@ -373,8 +373,11 @@ document's scripts.
   `@gladoffice/pdf/headless` `readPdfSections`): for the pages read, `sizes` (pdf_pages_list:
   `page`, displayed `width` and `height` in points, `rotation` in quarter turns, `label`),
   `notes` (pdf_notes_list: `page`, `name`, `subtype`, `contents`, `author`, `rect`; a reply
-  names the note it answers in `inReplyTo`, so the items are the comment threads) and `links`
-  (`page`, `rect`, and `uri` or the one-based `target` page); for the document, `bookmarks`
+  names the note it answers in `inReplyTo`, so the items are the comment threads), `links`
+  (`page`, `rect`, and `uri` or the one-based `target` page) and `images` (pdf_images_list's
+  places: `page`, `imageIndex` as the image tools take it, `rect` in page points, `pixels`,
+  `nested` inside a Form XObject; read by `readPageImages`, `engine/pdfium/page-images.ts`,
+  the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
   (pdf_bookmarks_list: `title`, one-based `level`, `page` or `uri`), `attachments` (`name`,
   `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
   watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
@@ -383,8 +386,9 @@ document's scripts.
   unknown part is `invalid_argument` naming the valid ones.
 - `--find <text>` (MCP `find`) adds `matches`: pdf_text_search's hits on the pages read
   (`page`, `start`, `count`, `rects`), case-insensitive, any part of a word.
-- The page images (pdf_images_list) are not read yet: the list opens the editor's text
-  session, which the command line does not load (a gap in headless-parity.json).
+- As the in-app list tools: a list stops at 1,000 items and `truncated_lists` names the cut
+  ones; every part but `sizes` and `security`, and `--find`, need the copy permission
+  (`userPermissions`, the decision `pdfPermissions` makes in the app), else `unsupported`.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
@@ -428,18 +432,31 @@ as the editor's tools:
   (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
   Redact marks already saved in the file (drawn in the editor and saved, or by another
   program) and refuses when there are none. Text and area redaction refuse a file with saved
-  marks (apply them first), as the app refuses pending marks. All three need modification
-  permission and refuse a signed source: removing content rewrites the file and breaks the
-  signatures. The batch stays atomic: a refused redaction writes nothing.
+  marks (apply them first), as the app refuses pending marks. All three need the modify and
+  copy permissions, as the in-app tools do, and refuse a signed source (a signature with
+  contents: `countSignatures`; a blank signature field signs nothing): removing content
+  rewrites the file and breaks the signatures. The batch stays atomic: a refused redaction
+  writes nothing. The ops' guide text says that the edited file is written over the input
+  unless `--out` names a copy (the app's text speaks of its confirmation instead).
 - **Hidden data** (P8). `inspect` and `clean` (MCP tools of the same names) take a `.pdf`
-  (`--password` for an encrypted one), with the categories `properties` (the Info but
-  Producer, cleared by `clearMetadata` as Remove metadata does; the default), `comments`
-  (review annotations with their replies; widgets, links and popups are not comments),
-  `attachments` (embedded files, by name and size) and `form-data` (form fields holding a
-  value, cleared as Reset form does). The engine reads no XMP stream, document scripts or
-  optional content, so those are not listed. `clean` rewrites the whole file, so nothing
-  removed stays in an earlier revision; it refuses a signed PDF, whose signatures a rewrite
-  breaks. `@gladoffice/pdf/headless`: `inspectPdfHiddenData`, `cleanPdfHiddenData`.
+  (`--password` for an encrypted one), with the categories:
+  - `properties` (the default): the Info but Producer, cleared by `clearMetadata` as Remove
+    metadata does, and the XMP streams (`/Metadata`);
+  - `comments`: the comment threads of the editor's margin (`buildCommentThreads`: notes, and
+    markup with text or replies), removed with their replies and popups; Redact marks,
+    attached files and textless stamps or drawings are not comments and stay;
+  - `attachments`: the embedded files of the name tree, attached-file annotations and
+    associated files (`/AF`);
+  - `form-data`: fields holding a value (a check box or radio button when on; any text,
+    `Off` too, in a text or choice field) and `/DV` defaults, cleared as Reset form does.
+
+  `clean` always rewrites the whole file, even when no category asked for is found, and
+  writes only the objects the trailer still reaches (`rewriteCanonicalPdf`), so nothing
+  removed, replaced in an earlier revision or orphaned stays in the bytes; it refuses a
+  signed PDF, whose signatures a rewrite breaks, whatever it removes. Document scripts and
+  optional content are not read. `@gladoffice/pdf/headless`: `inspectPdfHiddenData`,
+  `cleanPdfHiddenData`.
+
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason; a text
   watermark is `pdf_pages_add_watermark` (Headless parity in agent-editors.md).
@@ -482,10 +499,18 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply redacts exact text and the text is gone after reopening`,
   `pdf apply redacts areas and applies the Redact marks saved in the file`,
   `pdf apply refuses every redaction on a signed source`,
-  `pdf apply removes the metadata as Remove metadata does`,
-  `inspect lists the Info, comments, attachments and form data, and clean removes those picked`
-  and `clean refuses a signed PDF` (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
-- `inspect lists a PDF hidden data and clean removes the categories picked`
+  `pdf apply and pdf read refuse redaction and search without the copy permission`,
+  `pdf apply redacts text in a PDF with a blank signature field` and
+  `pdf apply removes the metadata as Remove metadata does`
+  (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
+- `pdf read lists the images the image tools take, nested=…` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
+- `inspect lists the hidden data and clean leaves none of it in the bytes`,
+  `clean keeps Redact marks, textless drawings and the page text`,
+  `clean rewrites earlier revisions away, even when nothing is removed` and
+  `clean refuses a signed PDF, whatever it removes` (`apps/pdf/tests/app/pdf-headless-clean.test.ts`;
+  the bytes are read back whole, strings decoded and streams inflated)
+- `inspect lists a PDF hidden data and clean removes the categories picked` and
+  `clean rewrites a PDF whole even when the categories asked for are not in it`
   (`packages/cli/tests/pdf-hidden-data.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (its ModDate unchanged)

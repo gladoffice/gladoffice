@@ -45,7 +45,7 @@ export function pdfOpCatalog(): OpCatalog {
 const INTRO = [
   'PDF ops (`gladoffice pdf apply <file.pdf> --ops`): a JSON array; every entry has "op". The ops and their fields are the PDF editor AI\'s. A batch runs in order on one document and is strict by default (one rejected op writes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Pages are one-based. Read the form first (`gladoffice pdf read <file.pdf> --json`, detail.fields): pdf_fields_set names a field by its page, fieldIndex and name as listed there. Rectangles are PDF points, origin bottom-left.',
-  '`pdf read --with all` adds the page sizes, notes and replies, links, bookmarks, attachments, decorations and security (permissions, signatures); `--find <text>` gives where a phrase is before pdf_redact_text removes it. Redaction is permanent: ask the user first, and keep the original (`--out`).',
+  '`pdf read --with all` adds the page sizes, notes and replies, links, images, bookmarks, attachments, decorations and security (permissions, signatures); `--find <text>` gives where a phrase is before pdf_redact_text removes it. Redaction is permanent: ask the user first, and keep the original (`--out`).',
   FIELD_NOTATION,
 ]
 

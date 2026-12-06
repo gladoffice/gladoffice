@@ -236,7 +236,11 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: ['{"op":"pdf_metadata_remove"}'],
     },
     {
-      tool: PDF_REDACTION_TOOLS[0]!,
+      // the app's text speaks of its confirmation and of not saving; a batch writes the file
+      tool: written(
+        PDF_REDACTION_TOOLS[0]!,
+        'Permanently remove exact text: one unique occurrence on a one-based page (page and find), or several (targets). The result is reopened to check that no other text moved. Refuses a file with saved Redact marks (pdf_redactions_apply first) and a signed one. The edited PDF is written over the input unless --out names a copy.',
+      ),
       group: 'redaction',
       examples: [
         '{"op":"pdf_redact_text","page":1,"find":"Jane Doe"}',
@@ -244,7 +248,10 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       ],
     },
     {
-      tool: PDF_REDACT_AREA_TOOL,
+      tool: written(
+        PDF_REDACT_AREA_TOOL,
+        'Permanently remove everything inside rectangles of pages: text, images and drawings, as Redact area and Apply redactions do. Refuses a file with saved Redact marks (pdf_redactions_apply first) and a signed one. The edited PDF is written over the input unless --out names a copy.',
+      ),
       group: 'redaction',
       examples: [
         '{"op":"pdf_redact_area","areas":[{"page":2,"rect":{"left":72,"bottom":600,"right":300,"top":640}}]}',

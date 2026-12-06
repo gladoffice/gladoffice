@@ -122,7 +122,9 @@ budget, MCP coverage below).
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search).
 - **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
-  equals the number of gaps and comes down with them. A new gap needs the owner's reason.
+  equals the number of gaps and comes down with them. A new gap needs the owner's reason:
+  the guard refuses a gap that `next`'s list does not have (`git show next:…`; a checkout
+  without `next` checks the count only), so raising `max` with it does not pass.
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,

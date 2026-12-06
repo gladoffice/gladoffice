@@ -12,7 +12,7 @@ import { PdfDocument } from '../engine/pdfium/document';
 import type { Rect } from '../engine/pdfium/links';
 import { clearMetadata } from '../engine/pdfium/metadata';
 import { applyRedactions, listRedactions, markAreaRedaction } from '../engine/pdfium/redact';
-import { canModifyDocument } from '../engine/pdfium/security';
+import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
 import { PENDING_MARKS, SIGNED_REDACTION } from '../app/ai/redaction-tools';
@@ -40,7 +40,10 @@ function pageIndex(page: number, doc: PdfDocument): number {
 
 /** The checks every redaction makes first: owner access, an unsigned source. */
 function redactable(doc: PdfDocument): void {
-  if (!canModifyDocument(doc)) refuse('The owner password is required to modify this PDF');
+  // the in-app tools need modify and copy (agent-surface.ts), as here
+  const { modify, copy } = userPermissions(doc);
+  if (!modify || !copy)
+    refuse("The PDF's permissions do not allow redaction: the owner password is required");
   if (isSigned(doc)) refuse(SIGNED_REDACTION);
 }
 
