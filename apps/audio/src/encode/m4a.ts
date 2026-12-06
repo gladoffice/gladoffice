@@ -5,7 +5,7 @@
  * writer.
  */
 import { remap, resample, type Channels } from '@gladoffice/audio-core'
-import { aacConfig, encodes } from '../formats'
+import { aacConfig, encodes } from './save'
 
 /** `progress` hears the share encoded as the frames go in */
 export async function encodeM4a(
