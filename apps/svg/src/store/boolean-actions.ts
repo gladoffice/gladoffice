@@ -5,23 +5,12 @@
 import type { Clipper } from '../agent/boolean'
 import { msg } from '../i18n'
 import { isCombinable, type BooleanMode } from '../model/boolean'
+import { paintOrder } from '../model/geometry'
 import type { NodeId, Project } from '../model/types'
 import { AgentBatchCommand } from './agent-commands'
 import type { Editor } from './editor.svelte'
 
 export { BOOLEAN_MODES, type BooleanMode } from '../model/boolean'
-
-/** Every node id in paint order, the bottom-most first. */
-function paintOrder(project: Project): NodeId[] {
-  const order: NodeId[] = []
-  const visit = (id: NodeId) => {
-    order.push(id)
-    const node = project.nodes[id]
-    if (node?.type === 'group') node.children.forEach(visit)
-  }
-  project.rootIds.forEach(visit)
-  return order
-}
 
 /** The ids that take part in a boolean op, in layer order, the bottom-most first. */
 export function booleanShapeIds(project: Project, ids: readonly NodeId[]): NodeId[] {

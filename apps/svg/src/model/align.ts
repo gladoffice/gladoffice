@@ -1,30 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   applyMatrix,
-  findParentId,
   getNodeParentWorldMatrix,
   getNodeWorldBBox,
   invertMatrix,
+  topLevelIds,
   unionBBoxes,
 } from './geometry'
 import type { NodeId, Project, Transform, Vec2 } from './types'
 
 export type AlignMode = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom'
 export type DistributionAxis = 'horizontal' | 'vertical' | 'x' | 'y'
-
-function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
-  const selected = new Set(ids.filter((id) => project.nodes[id]))
-  return [...selected].filter((id) => {
-    let parentId = findParentId(project, id)
-    const seen = new Set<NodeId>()
-    while (parentId && !seen.has(parentId)) {
-      if (selected.has(parentId)) return false
-      seen.add(parentId)
-      parentId = findParentId(project, parentId)
-    }
-    return true
-  })
-}
 
 function localDelta(project: Project, id: NodeId, delta: Vec2): Vec2 {
   const inverse = invertMatrix(getNodeParentWorldMatrix(project, id))

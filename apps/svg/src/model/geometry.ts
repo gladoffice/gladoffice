@@ -200,6 +200,33 @@ export function findParentId(project: Project, id: NodeId): NodeId | null {
   return null
 }
 
+/** Every node id in paint order, the bottom-most first. */
+export function paintOrder(project: Project): NodeId[] {
+  const order: NodeId[] = []
+  const visit = (id: NodeId) => {
+    order.push(id)
+    const node = project.nodes[id]
+    if (node?.type === 'group') node.children.forEach(visit)
+  }
+  project.rootIds.forEach(visit)
+  return order
+}
+
+/** The existing ids without those inside another of them, each once, in their order. */
+export function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
+  const selected = new Set(ids.filter((id) => project.nodes[id]))
+  return [...selected].filter((id) => {
+    let parentId = findParentId(project, id)
+    const seen = new Set<NodeId>()
+    while (parentId && !seen.has(parentId)) {
+      if (selected.has(parentId)) return false
+      seen.add(parentId)
+      parentId = findParentId(project, parentId)
+    }
+    return true
+  })
+}
+
 /** Each grouped node's group, for many lookups in one document (`findParentId` searches). */
 export function parentIndex(project: Project): Map<NodeId, NodeId> {
   const parents = new Map<NodeId, NodeId>()

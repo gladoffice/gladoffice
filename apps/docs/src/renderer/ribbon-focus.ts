@@ -26,6 +26,26 @@ export function focusDocumentNow(editor: Editor): void {
   if (!editor.isDestroyed && !editor.view.hasFocus()) editor.view.focus()
 }
 
+/**
+ * ArrowDown, ArrowUp, Home or End (`key`) moves the focus through an open ribbon menu's
+ * items: the first, the last, the previous (from none or the first, the last) or the next
+ * (wrapping; from none, the first).
+ */
+export function focusMenuItem(items: readonly HTMLButtonElement[], key: string): void {
+  const index = items.indexOf(document.activeElement as HTMLButtonElement)
+  const next =
+    key === 'Home'
+      ? 0
+      : key === 'End'
+        ? items.length - 1
+        : key === 'ArrowUp'
+          ? index <= 0
+            ? items.length - 1
+            : index - 1
+          : (index + 1) % items.length
+  items[next]?.focus()
+}
+
 /** Escape closes an open ribbon menu and returns focus to its opener; true when it did. */
 export function closeMenuOnEscape(
   event: KeyboardEvent,
