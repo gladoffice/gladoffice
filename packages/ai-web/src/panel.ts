@@ -167,7 +167,7 @@ export async function mountAiPanel(
     .field .menu-select {display:flex;width:100%;margin-top:4px} .field .menu-select > button {flex:1}
     :where(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--accent,Highlight);outline-offset:2px}
     select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;margin-top:4px}
-    button:not([role=option]):not([aria-haspopup]) {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
+    :where(button:not([role=option]):not([aria-haspopup])) {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}

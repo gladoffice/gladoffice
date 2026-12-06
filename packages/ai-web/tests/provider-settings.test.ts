@@ -168,6 +168,14 @@ describe('a pasted chat/completions suffix is stripped', () => {
 
 describe('AI settings dialog', () => {
   // a label is too long for a native list (docs/spec/shell.md, Selects are our own)
+  it('the submit button keeps its accent fill over the generic button rule (both themes)', async () => {
+    const { root } = await mount()
+    const css = [...root.querySelectorAll('style')].map((s) => s.textContent).join('\n')
+    // the generic rule has zero specificity, so button[type=submit] decides the fill and the text colour
+    expect(css).toContain(':where(button:not([role=option]):not([aria-haspopup])) {')
+    expect(css).not.toMatch(/(^|[\s}])button:not\(\[role=option\]\)/)
+    expect(css).toMatch(/button\[type=submit\] \{[^}]*background:var\(--accent/)
+  })
   it('the provider menu is the shared Select', async () => {
     const { root, get } = await mount()
     expect(root.querySelector('select#provider')).toBeNull()
