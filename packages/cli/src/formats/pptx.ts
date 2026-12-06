@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { existsSync, readFileSync } from 'node:fs'
-import { extname } from 'node:path'
+import { basename, extname } from 'node:path'
 import { isAllowed, type PathContext } from '../fs'
 import { isAbsolute, resolve } from 'node:path'
 import {
   builtinTableStyleName,
+  copySlide,
   createBlankPptx,
   getSlideAdvanceTime,
   getSlideComments,
@@ -106,27 +107,54 @@ function designMdOp(op: Op, index: number): Op {
   }
 }
 
-/** Resolves `bytes`-style fields that name a local file into the bytes the ops expect. */
-export function inlineLocalFiles(ops: Op[], ctx: PathContext): Op[] {
-  return ops.map((op, index) => {
-    // a DESIGN.md is the theme it names (docs/spec/stylepick.md 8.1)
-    if (op.op === 'importDesignMd') return designMdOp(op, index)
-    const fields = Object.hasOwn(BYTES_FIELDS, op.op) ? BYTES_FIELDS[op.op] : undefined
-    if (!fields) return op
-    const next = structuredClone(op) as Op
-    for (const field of fields) {
-      const value = getPath(next, field)
-      if (typeof value !== 'string' || value.startsWith('data:')) continue
-      const path = isAbsolute(value) ? value : resolve(ctx.cwd, value)
-      // outside the roots it is left as it is, like a missing file: nothing there is probed
-      if (!isAllowed(path, ctx.env) || !existsSync(path)) continue
-      setPath(next, field, new Uint8Array(readFileSync(path)))
-      // the op's sibling "ext" is implied by the file name
-      const extField = field.replace(/bytes$/, 'ext')
-      if (!getPath(next, extField)) setPath(next, extField, extname(path).slice(1).toLowerCase())
-    }
-    return next
-  })
+/**
+ * `pasteSlide { from, slide? }` as the op with the copied slide's bundle: Reuse Slides, the
+ * slide of another deck (docs/spec/ai.md, Slides from another deck).
+ */
+async function reusedSlideOp(op: Op, index: number, ctx: PathContext): Promise<Op> {
+  const { from, slide = 0, ...rest } = op as Op & { from: unknown; slide?: unknown }
+  const reject = (error: string) =>
+    new CliError(
+      EXIT.usage,
+      `op ${index} (pasteSlide) rejected: ${error}`,
+      { failures: [{ index, op: 'pasteSlide', code: 'op_rejected', message: error }] },
+      { reason: 'op_rejected' },
+    )
+  const path = typeof from === 'string' ? (isAbsolute(from) ? from : resolve(ctx.cwd, from)) : ''
+  if (!path || !isAllowed(path, ctx.env) || !existsSync(path))
+    throw reject(`from must be a .pptx file you can read, got ${JSON.stringify(from)}`)
+  const source = await openDeck(new Uint8Array(readFileSync(path)))
+  const count = source.deck.slides.length
+  const bundle = Number.isInteger(slide) ? copySlide(source, slide as number) : null
+  if (!bundle) throw reject(`slide must be 0-${count - 1}: ${basename(path)} has ${count} slides`)
+  return { ...rest, bundle } as Op
+}
+
+/** Resolves fields that name a local file into what the ops expect: bytes, a theme, a slide. */
+export async function inlineLocalFiles(ops: Op[], ctx: PathContext): Promise<Op[]> {
+  return Promise.all(ops.map((op, index) => inlineLocalFile(op, index, ctx)))
+}
+
+async function inlineLocalFile(op: Op, index: number, ctx: PathContext): Promise<Op> {
+  // a DESIGN.md is the theme it names (docs/spec/stylepick.md 8.1)
+  if (op.op === 'importDesignMd') return designMdOp(op, index)
+  if (op.op === 'pasteSlide' && (op as { from?: unknown }).from !== undefined)
+    return reusedSlideOp(op, index, ctx)
+  const fields = Object.hasOwn(BYTES_FIELDS, op.op) ? BYTES_FIELDS[op.op] : undefined
+  if (!fields) return op
+  const next = structuredClone(op) as Op
+  for (const field of fields) {
+    const value = getPath(next, field)
+    if (typeof value !== 'string' || value.startsWith('data:')) continue
+    const path = isAbsolute(value) ? value : resolve(ctx.cwd, value)
+    // outside the roots it is left as it is, like a missing file: nothing there is probed
+    if (!isAllowed(path, ctx.env) || !existsSync(path)) continue
+    setPath(next, field, new Uint8Array(readFileSync(path)))
+    // the op's sibling "ext" is implied by the file name
+    const extField = field.replace(/bytes$/, 'ext')
+    if (!getPath(next, extField)) setPath(next, extField, extname(path).slice(1).toLowerCase())
+  }
+  return next
 }
 
 function getPath(obj: Record<string, unknown>, dotted: string): unknown {

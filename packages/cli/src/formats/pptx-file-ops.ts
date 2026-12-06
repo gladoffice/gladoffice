@@ -3,6 +3,7 @@
 // the app inserts web images through its own tools; here the bytes field takes a local file
 // path, which the CLI reads (docs/spec/ai.md, Slide pictures). The guide shows these
 // entries instead of the app's. setChart is a documented pptx-ops op (table group).
+// pasteSlide: the app pastes from its clipboard; here `from` names the other deck's file.
 
 interface FileOpDoc {
   sig: string
@@ -35,6 +36,16 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
       '',
       '```json',
       '{ "op": "addMedia", "target": { "slide": 1 }, "kind": "video", "bytes": "clips/demo.mp4", "poster": { "bytes": "clips/demo.png" }, "offset": { "x": "1in", "y": "1in", "cx": "6in", "cy": "3.375in" } }',
+      '```',
+    ].join('\n'),
+  },
+  pasteSlide: {
+    sig: '{afterIndex,from:path,slide?:n,mode?:"source"}',
+    body: [
+      'Reuse Slides: inserts a slide of another deck after `afterIndex` (-1 = first). `from` is the other .pptx file, `slide` its 0-based slide index (default 0). The slide takes this deck\'s theme and the layout of the same name (else the neighbour\'s); `mode` "source" keeps its source formatting, bringing its layout, master and theme. One op per slide: count the slides the earlier ops added when you give the next `afterIndex`.',
+      '',
+      '```json',
+      '{ "op": "pasteSlide", "afterIndex": 2, "from": "other.pptx", "slide": 4, "mode": "source" }',
       '```',
     ].join('\n'),
   },

@@ -14,7 +14,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import References from '../src/web-svelte/References.svelte'
 import type { ReferencesProps } from '../src/web-svelte/references-props'
-import { nextCaptionNumber } from '../src/renderer/references-actions'
+import { nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {

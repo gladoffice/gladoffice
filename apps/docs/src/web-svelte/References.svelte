@@ -13,7 +13,7 @@
     insertReferenceCaption,
     insertReferenceIndexMark,
     insertReferencesIndex,
-  } from '../renderer/references-actions'
+  } from '@gladoffice/docs-core/editor/references'
   import { closeMenuOnEscape, keepDocumentFocus } from '../renderer/ribbon-focus'
   import type { ReferencesProps } from './references-props'
   import Icon from './ReferencesIcon.svelte'

@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { imageOps } from '@gladoffice/image-editor/agent'
 import { conversions } from '@gladoffice/platform/conversions'
 import { camelCase, type GuideDomain } from '@gladoffice/platform/op-catalog'
@@ -53,7 +54,7 @@ const covers = (names: Set<string>, name: string) => names.has(name) || names.ha
 async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
   const sheets = await loadCatalog('sheets')
   return {
-    docs: DOCS_APP_TOOLS.map((tool) => tool.name),
+    docs: [...DOCS_APP_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name),
     // the workbook tools and every op of propose_operations (refused ones included)
     sheets: [...sheetsAppTools(), ...sheets.ops.map((entry) => entry.op)],
     image: imageOps().map((def) => def.op),

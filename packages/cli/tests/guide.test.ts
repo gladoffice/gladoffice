@@ -161,7 +161,11 @@ describe('op catalogs', () => {
     const json = await run(['guide', 'docs', '--json'])
     expect(json.code).toBe(0)
     const detail = json.json().detail
-    expect(detail.groups.map((g: { name: string }) => g.name)).toEqual(['block', 'content'])
+    expect(detail.groups.map((g: { name: string }) => g.name)).toEqual([
+      'block',
+      'content',
+      'references',
+    ])
     const byName = new Map(detail.ops.map((e: { op: string }) => [e.op, e]))
     expect(byName.get('findReplace')).toMatchObject({ group: 'block', target: 'optional' })
     expect((byName.get('findReplace') as { keys: string[] }).keys).toContain('replace')

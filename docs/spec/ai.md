@@ -1794,6 +1794,15 @@ reads only the cells of formulas without a stored result`.
   URL or base64 (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture or a clip goes
   into an existing deck with `slides_apply` (`lists the picture ops with a local file path
 for bytes`).
+- **Slides from another deck** (Reuse Slides; CLI parity SL4, 2026-12-06). `pasteSlide`,
+  which the app's agent cannot call (the app pastes from its clipboard), is in the CLI and
+  MCP slides guide as `{afterIndex, from, slide?, mode?}`: `from` is another `.pptx` file
+  (a path inside the roots), `slide` its 0-based slide index (default 0); `slides apply`
+  copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the
+  destination theme, or with `mode: "source"` its own layout, master and theme
+  (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
+theme, or with mode source its own`). One op per slide. A `.glad` deck has no op that
+  takes pages from another file (design ops add, copy and move pages within one document).
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
   or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the

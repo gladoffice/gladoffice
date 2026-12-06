@@ -11,10 +11,26 @@ import {
   type SourceInfo,
   type TocEntry,
 } from '@gladoffice/docx-engine'
-import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
 import { htmlLang } from '@gladoffice/i18n'
-import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
 import type { Lang } from '@gladoffice/i18n'
+import type { TFunc } from '../i18n/locale'
+import { collectHeadings } from './headings'
+
+// The References tab's commands (the ribbon, the in-app agent's reference tools and the CLI's
+// docs apply ops share them). An insertion goes at the selection, or at `at` when given.
+
+export const SOURCE_TYPES = [
+  { key: 'Book', nameKey: 'ribbonSourceBook' },
+  { key: 'JournalArticle', nameKey: 'ribbonSourceJournal' },
+  { key: 'InternetSite', nameKey: 'ribbonSourceWebsite' },
+  { key: 'Report', nameKey: 'ribbonSourceReport' },
+  { key: 'Misc', nameKey: 'ribbonSourceMisc' },
+] as const
+
+function insertAt(editor: Editor, content: JSONContent | JSONContent[], at?: number) {
+  const chain = editor.chain().focus()
+  ;(at === undefined ? chain.insertContent(content) : chain.insertContentAt(at, content)).run()
+}
 
 function collectTocEntries(editor: Editor, headingPages?: () => number[] | null): TocEntry[] {
   const entries = collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles).map(
@@ -103,19 +119,19 @@ export function updateReferencesToc(
     })
   editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, nodes).run()
 }
-export function insertReferenceCitation(editor: Editor, source: SourceInfo) {
-  editor
-    .chain()
-    .focus()
-    .insertContent({ type: 'text', text: citationText(source) })
-    .run()
+export function insertReferenceCitation(editor: Editor, source: SourceInfo, at?: number) {
+  insertAt(editor, { type: 'text', text: citationText(source) }, at)
 }
-export function insertReferencesBibliography(editor: Editor, sources: SourceInfo[], t: TFunc) {
+export function insertReferencesBibliography(
+  editor: Editor,
+  sources: SourceInfo[],
+  t: TFunc,
+  at?: number,
+) {
   if (!sources.length) return 'ribbonNoSources' as const
-  editor
-    .chain()
-    .focus()
-    .insertContent([
+  insertAt(
+    editor,
+    [
       {
         type: 'docHeading',
         attrs: { docxIndex: null, styleId: null, aiChanged: false, level: 1 },
@@ -126,8 +142,9 @@ export function insertReferencesBibliography(editor: Editor, sources: SourceInfo
         attrs: { docxIndex: null, styleId: null, aiChanged: false },
         content: [{ type: 'text', text: bibliographyLine(source) }],
       })),
-    ])
-    .run()
+    ],
+    at,
+  )
 }
 export function nextCaptionNumber(editor: Editor, blocks: Block[], label: string): number {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -176,7 +193,7 @@ export function insertReferenceIndexMark(editor: Editor, term: string, at: numbe
     })
     .run()
 }
-export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang) {
+export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang, at?: number) {
   const terms: string[] = []
   editor.state.doc.descendants((node) => {
     if (node.type.name === 'docXeMark') terms.push(String(node.attrs.term))
@@ -185,22 +202,20 @@ export function insertReferencesIndex(editor: Editor, t: TFunc, lang: Lang) {
     a.localeCompare(b, htmlLang(lang)),
   )
   if (!unique.length) return 'ribbonNoIndexEntries' as const
-  editor
-    .chain()
-    .focus()
-    .insertContent(
-      generateIndexFieldXml(unique).map((xml, i) => ({
-        type: 'docProtected',
-        attrs: {
-          docxIndex: null,
-          blockType: 'passthrough',
-          label: t('ribbonIndexFieldLabel'),
-          genXml: xml,
-          fieldDisplay: { kind: 'tocLine', left: unique[i], right: '', level: 1 },
-        },
-      })),
-    )
-    .run()
+  insertAt(
+    editor,
+    generateIndexFieldXml(unique).map((xml, i) => ({
+      type: 'docProtected',
+      attrs: {
+        docxIndex: null,
+        blockType: 'passthrough',
+        label: t('ribbonIndexFieldLabel'),
+        genXml: xml,
+        fieldDisplay: { kind: 'tocLine', left: unique[i], right: '', level: 1 },
+      },
+    })),
+    at,
+  )
 }
 export function addReferenceSource(
   store: {
