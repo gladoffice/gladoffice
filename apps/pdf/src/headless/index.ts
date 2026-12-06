@@ -14,7 +14,6 @@ export {
   readPdfSections,
   type PdfReadSection,
 } from './read-sections';
-export { inspectPdfHiddenData } from './hidden-data';
 export { configureFallbackFonts } from '../engine/fonts/fallback';
 export {
   encodeRgbaAsPng,

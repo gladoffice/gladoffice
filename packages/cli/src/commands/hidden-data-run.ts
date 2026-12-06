@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP; inspect of a PDF:
-// docs/spec/pdf-agent.md, Command line and MCP: Hidden data).
+// `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
 import { readAt } from '@gladoffice/platform/file-zip'
 import { PACKAGE_LIMITS } from '../limits'
 import { noteInput } from '../open-files'
@@ -31,11 +30,11 @@ function opened(args: Args, ctx: Ctx, clean = false) {
   if (!kind)
     throw new CliError(
       EXIT.usage,
-      `not a Word, Excel, PowerPoint or PDF file: ${basename(path)}`,
+      `not a Word, Excel or PowerPoint file: ${basename(path)}`,
       undefined,
       {
         reason: 'unsupported',
-        suggestion: 'pass a .docx, .xlsx, .pptx (or a macro or template variant) or .pdf file',
+        suggestion: 'pass a .docx, .xlsx or .pptx file (or a macro or template variant)',
       },
     )
   const parts: Record<string, Buffer> = Object.create(null)
@@ -64,25 +63,28 @@ function opened(args: Args, ctx: Ctx, clean = false) {
   return result
 }
 
+/**
+ * A PDF is refused before anything is read (owner decision, 2026-12-06): four categories
+ * could pass for a complete check (docs/spec/pdf-agent.md, Hidden data).
+ */
+function refusePdf(args: Args, ctx: Ctx): void {
+  if (isPdf(resolveInputPath(args.positionals[0], ctx)))
+    throw new CliError(EXIT.usage, 'PDF inspect and clean come in Beta', undefined, {
+      reason: 'unsupported',
+      suggestion:
+        'review the PDF in the PDF editor; `gladoffice pdf read` shows its text and fields',
+    })
+}
+
 export const inspect: CommandDef['run'] = async (args, ctx) => {
-  const path = resolveInputPath(args.positionals[0], ctx)
-  let found: { category: string; count: number; items: string[] }[]
-  let defaults: readonly string[] = HIDDEN_DATA_DEFAULTS
-  if (isPdf(path)) {
-    const { inspectPdf } = await import('./hidden-data-pdf')
-    found = await inspectPdf(path, flagString(args, 'password'))
-    // clean does not take a PDF yet: no category is a default to remove
-    defaults = []
-    noteInput(realizedPath(path))
-  } else {
-    const { kind, parts } = opened(args, ctx)
-    found = inspectHiddenParts(parts, kind)
-  }
+  refusePdf(args, ctx)
+  const { path, kind, parts } = opened(args, ctx)
+  const found = inspectHiddenParts(parts, kind)
   const categories = found.map((f) => ({
     id: f.category,
     count: f.count,
     items: f.items,
-    default: defaults.includes(f.category),
+    default: HIDDEN_DATA_DEFAULTS.includes(f.category),
   }))
   return {
     summary: found.length
@@ -91,7 +93,7 @@ export const inspect: CommandDef['run'] = async (args, ctx) => {
     detail: {
       path,
       categories,
-      ...(found.length && !isPdf(path)
+      ...(found.length
         ? { next: `gladoffice clean ${basename(path)} --remove <ids> [--out <path>]` }
         : {}),
     },
@@ -140,14 +142,7 @@ function chosen(value: string | undefined): HiddenCategory[] {
 }
 
 export const clean: CommandDef['run'] = async (args, ctx) => {
-  // refused before anything is read or any folder made (docs/spec/pdf-agent.md, Hidden data)
-  if (isPdf(resolveInputPath(args.positionals[0], ctx)))
-    throw new CliError(
-      EXIT.usage,
-      'clean is not yet available for PDF: complete removal of its hidden data is not yet proven. `gladoffice inspect` lists it; remove it in the PDF editor',
-      undefined,
-      { reason: 'unsupported', suggestion: 'run `gladoffice inspect <file.pdf>`' },
-    )
+  refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
   const output = resolveOutput(flagString(args, 'out'), ctx, {

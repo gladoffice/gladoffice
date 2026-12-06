@@ -38,12 +38,12 @@ const parity = JSON.parse(
 ) as Parity
 
 /**
- * Gaps added after the baseline, each with its decision: clean of a PDF moved to Beta
- * (coordinator decision 2026-12-06, owner informed; review rounds 1-4; pdf-clean.test.ts checks
- * it refuses), and the Slides assistant's restyle_design, which the guard lists since it reads
- * the assistant's own catalogue (Codex review cli-parity-all r1; owner informed).
+ * Gaps added after the baseline, each with its decision: inspect and clean of a PDF moved to
+ * Beta (owner decision 2026-12-06; pdf-clean.test.ts checks both refuse), and the Slides
+ * assistant's restyle_design, which the guard lists since it reads the assistant's own
+ * catalogue (Codex review cli-parity-all r1; owner informed).
  */
-const OWNER_ADDED = ['clean:pdf', 'slides:restyle_design']
+const OWNER_ADDED = ['inspect:pdf', 'clean:pdf', 'slides:restyle_design']
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]

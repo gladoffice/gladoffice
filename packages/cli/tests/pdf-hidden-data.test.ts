@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// `pdf read --with/--find` (docs/spec/pdf-agent.md, Command line and MCP); inspect and clean
-// of a PDF are in pdf-clean.test.ts.
+// `pdf read --with/--find` (docs/spec/pdf-agent.md, Command line and MCP); the refusal of
+// inspect and clean for a PDF is in pdf-clean.test.ts.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PDFDocument } from 'pdf-lib'

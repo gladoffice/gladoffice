@@ -464,28 +464,13 @@ edit, which the app runs through the user's own command (`annotationActions`,
   rewrites the file and breaks the signatures. The batch stays atomic: a refused redaction
   writes nothing. The ops' guide text says that the edited file is written over the input
   unless `--out` names a copy (the app's text speaks of its confirmation instead).
-- **Hidden data** (P8). `inspect` (MCP `inspect`) takes a `.pdf` (`--password` for an
-  encrypted one), read-only, with four categories:
-  - `properties`: the Info but Producer, and the XMP streams (the catalog's `/Metadata`,
-    and every stream whose `/Type`, direct or through references, is `/Metadata`);
-  - `comments`: the comment threads of the editor's margin (`buildCommentThreads`: notes, and
-    markup with text or replies); Redact marks, attached files and textless stamps or
-    drawings are not comments;
-  - `attachments`: the embedded files of the name tree, the attached-file annotations, and
-    one row for each other embedded-file stream (reached through the catalog's `/AF`, say);
-  - `form-data`: the fields of the AcroForm tree, widgetless ones too, holding a value
-    (`/V`, `/DV` or `/RV`; a button's `/Off` and an empty string are none), one per field
-    however many widgets show it, by full name (`a field` when the name is not ASCII or
-    UTF-16 text, or the file is encrypted; in an encrypted file an empty value may count).
-
-  Without the copy permission inspect gives each category's count and no items (names and
-  text are the document's content). No category is a default: clean does not take a PDF.
-
-  **`clean` refuses a PDF** (owner decision, 2026-12-06: Beta; complete removal is not yet
-  proven, review rounds 1-4): `unsupported`, "not yet available for PDF", before anything is
-  read or any folder made; the gap `clean:pdf` of headless-parity.json. The editor's Remove
-  metadata (`pdf_metadata_remove`) is the way to drop the Info for now.
-  `@gladoffice/pdf/headless`: `inspectPdfHiddenData`.
+- **Hidden data** (P8; owner decision, 2026-12-06): **`inspect` and `clean` refuse a PDF**
+  for Alpha with `unsupported`, "PDF inspect and clean come in Beta", before anything is read
+  or any folder made: four categories (properties, comments, attachments, form data) could
+  pass for a complete check, and complete removal is not yet proven (review rounds 1-4). The
+  gaps `inspect:pdf` and `clean:pdf` of headless-parity.json; the Alpha detection code is in
+  the branch history (feat/cli-parity) for Beta. `pdf_metadata_remove` (the editor's Remove
+  metadata) drops the Info meanwhile.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
@@ -543,10 +528,8 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf read lists the images the image tools take, nested=false` and
   `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
 - Through the commands (`packages/cli/tests/pdf-clean.test.ts`):
-  `inspect lists XMP without a type, /AF attachments and each filled field once`,
-  `clean refuses a PDF before writing anything or making a folder`,
+  `inspect and clean refuse a PDF (Beta) before writing anything or making a folder`,
   `pdf read withholds text and form values and refuses content parts without copy`,
-  `inspect gives counts without items when copying is not allowed`,
   `pdf apply refuses redaction without copy and redacts with the owner password` and
   `pdf read gives a rotated picture inside a rotated form its displayed box`
 - `clean refuses a --remove list that names no category` (`packages/cli/tests/hidden-data.test.ts`)

@@ -269,9 +269,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. A .pdf: properties, comments, attachments, form-data (clean does not take a PDF yet).',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
     positionals: [{ key: 'file', description: 'path of the document' }],
-    options: ['password'],
   },
   {
     name: 'clean',

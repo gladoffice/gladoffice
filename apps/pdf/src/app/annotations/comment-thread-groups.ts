@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * What a comment thread is, without the editor: the margin (comment-threads.ts) and the
- * command line's hidden-data check (src/headless/hidden-data.ts) group annotations alike.
+ * What a comment thread is, without the editor (the margin's grouping, comment-threads.ts).
  */
 import { ANNOT, type AnnotationInfo } from '../../engine/pdfium/annots';
 

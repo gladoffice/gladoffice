@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` of a PDF, the refusal of `clean`, and the copy permission of `pdf read`,
-// `inspect` and `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and
-// MCP: Hidden data).
+// The refusal of `inspect` and `clean` for a PDF (Beta), and the copy permission of `pdf read`
+// and `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and MCP).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { degrees, PDFDocument, PDFName, PDFString } from 'pdf-lib'
@@ -71,63 +70,17 @@ async function hiddenDataPdf(): Promise<string> {
 }
 
 describe('gladoffice inspect and clean on a PDF', () => {
-  it('inspect lists XMP without a type, /AF attachments and each filled field once', async () => {
-    const pdf = await hiddenDataPdf()
-    const r = await run(['inspect', pdf, '--json'])
-    expect(r.code).toBe(0)
-    const found = Object.fromEntries(
-      r.json().detail.categories.map((c: { id: string }) => [c.id, c]),
-    )
-    expect(found.properties.items).toEqual(expect.arrayContaining(['author: Ada', 'XMP metadata']))
-    expect(found.attachments).toMatchObject({ count: 1, items: ['embedded file'] })
-    expect(found['form-data']).toMatchObject({ count: 2, items: ['Claim', 'Workflow'] })
-    expect(r.json().detail.next).toBeUndefined()
-    expect(found.properties.default).toBe(false)
-  })
-
-  it('inspect counts each attachment entry by its stream and only fields that hold a value', async () => {
-    const pdf = await PDFDocument.create()
-    const page = pdf.addPage([612, 792])
-    const ctx = pdf.context
-    const file = (body: string) => ctx.register(ctx.stream(body, { Type: 'EmbeddedFile' }))
-    const shared = ctx.register(
-      ctx.obj({ Type: 'Filespec', F: text('a.csv'), EF: ctx.obj({ F: file('a') }) }),
-    )
-    // a named attachment and a page attachment sharing one stream, and one more through /AF
-    pdf.catalog.set(
-      PDFName.of('Names'),
-      ctx.obj({ EmbeddedFiles: ctx.obj({ Names: ctx.obj([text('a.csv'), shared]) }) }),
-    )
-    page.node.addAnnot(
-      ctx.register(
-        ctx.obj({ Type: 'Annot', Subtype: 'FileAttachment', Rect: [0, 0, 20, 20], FS: shared }),
-      ),
-    )
-    const other = ctx.obj({ Type: 'Filespec', F: text('b.xml'), EF: ctx.obj({ F: file('b') }) })
-    pdf.catalog.set(PDFName.of('AF'), ctx.obj([ctx.register(other)]))
-    // empty values, one through a reference, are not filled; an unnamed field with a value is
-    const form = pdf.getForm().acroForm
-    form.addField(ctx.register(ctx.obj({ FT: 'Tx', T: text('Empty'), V: ctx.register(text('')) })))
-    form.addField(ctx.register(ctx.obj({ FT: 'Ch', T: text('Pick'), V: ctx.obj([]) })))
-    form.addField(ctx.register(ctx.obj({ FT: 'Tx', V: text('Filled') })))
-    const path = join(tempDir(), 'shared.pdf')
-    writeFileSync(path, await pdf.save({ updateFieldAppearances: false }))
-    const r = await run(['inspect', path, '--json'])
-    const found = Object.fromEntries(
-      r.json().detail.categories.map((c: { id: string }) => [c.id, c]),
-    )
-    expect(found.attachments.count).toBe(3)
-    expect(found['form-data']).toMatchObject({ count: 1, items: ['a field'] })
-  })
-
-  it('clean refuses a PDF before writing anything or making a folder', async () => {
+  it('inspect and clean refuse a PDF (Beta) before writing anything or making a folder', async () => {
     const pdf = await hiddenDataPdf()
     const before = readFileSync(pdf)
     const dir = join(tempDir(), 'new')
+    const inspect = await run(['inspect', pdf, '--json'])
+    expect(inspect.json()).toMatchObject({ code: 'unsupported' })
+    expect(inspect.json().message).toBe('PDF inspect and clean come in Beta')
     for (const remove of ['properties', 'all', 'comments']) {
       const r = await run(['clean', pdf, '--remove', remove, '--out', join(dir, 'x.pdf'), '--json'])
       expect(r.json(), remove).toMatchObject({ code: 'unsupported' })
-      expect(r.json().message).toContain('not yet available for PDF')
+      expect(r.json().message).toBe('PDF inspect and clean come in Beta')
     }
     expect((await run(['clean', pdf, '--remove', 'properties', '--json'])).code).toBe(1)
     expect(existsSync(dir)).toBe(false)
@@ -166,23 +119,6 @@ describe('the copy permission through the commands', () => {
     const owner = await run(['pdf', 'read', pdf, '--password', 'owner', '--find', 'pay', '--json'])
     expect(owner.json().detail.pages_read[0].text).toContain('Private pay')
     expect(owner.json().detail.matches).toHaveLength(1)
-  })
-
-  it('inspect gives counts without items when copying is not allowed', async () => {
-    const pdf = await noCopyPdf((pdf) => addContent(pdf, 'SECRET'))
-    const user = await run(['inspect', pdf, '--password', 'user', '--json'])
-    expect(user.code).toBe(0)
-    const categories = user.json().detail.categories
-    expect(categories.map((c: { id: string }) => c.id)).toEqual(
-      expect.arrayContaining(['comments', 'attachments', 'form-data']),
-    )
-    for (const category of categories) {
-      expect(category.count).toBeGreaterThan(0)
-      expect(category.items).toEqual([])
-    }
-    expect(JSON.stringify(user.json())).not.toContain('SECRET')
-    const owner = await run(['inspect', pdf, '--password', 'owner', '--json'])
-    expect(JSON.stringify(owner.json())).toContain('SECRET-NOTE')
   })
 
   it('pdf apply refuses redaction without copy and redacts with the owner password', async () => {

@@ -1,21 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean`: hidden data in Word, Excel and PowerPoint files, and inspect of a PDF
-// (docs/spec/office-hidden-data.md, CLI and MCP; docs/spec/pdf-agent.md, Command line and MCP).
+// `inspect` and `clean`: hidden data in Word, Excel and PowerPoint files
+// (docs/spec/office-hidden-data.md, CLI and MCP).
 import type { CommandDef } from '../registry'
 
 const FILES = '.docx, .xlsx or .pptx (and their macro and template variants)'
 
 export const inspectCommand: CommandDef = {
   name: 'inspect',
-  summary: `List the hidden data and personal information in a ${FILES} or .pdf: document properties, comments, tracked changes, hidden text, sheets, rows and slides, speaker notes, custom XML, picture metadata, external links, macros; in a PDF the Info and XMP, comments, attachments and form data (counts only without the copy permission). Read-only.`,
-  usage: 'inspect <file.docx|xlsx|pptx|pdf> [--password <pw>] [--json]',
-  options: [{ name: 'password', value: 'pw', description: 'password for an encrypted PDF' }],
+  summary: `List the hidden data and personal information in a ${FILES}: document properties, comments, tracked changes, hidden text, sheets, rows and slides, speaker notes, custom XML, picture metadata, external links, macros. Read-only.`,
+  usage: 'inspect <file.docx|xlsx|pptx> [--json]',
   run: (args, ctx) => import('./hidden-data-run').then((m) => m.inspect(args, ctx)),
 }
 
 export const cleanCommand: CommandDef = {
   name: 'clean',
-  summary: `Remove categories of hidden data from a ${FILES}: tracked changes are accepted, hidden sheets, slides and text deleted; every other part stays as it was. Not a PDF yet.`,
+  summary: `Remove categories of hidden data from a ${FILES}: tracked changes are accepted, hidden sheets, slides and text deleted; every other part stays as it was.`,
   usage: 'clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]',
   options: [
     {

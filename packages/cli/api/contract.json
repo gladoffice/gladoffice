@@ -371,10 +371,8 @@
       "usage": "info <file> [--password <pw>]"
     },
     "inspect": {
-      "options": {
-        "password": "value"
-      },
-      "usage": "inspect <file.docx|xlsx|pptx|pdf> [--password <pw>] [--json]"
+      "options": {},
+      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
     },
     "live": {
       "options": {
@@ -29721,9 +29719,6 @@
       "params": {
         "file": {
           "required": true,
-          "type": "string"
-        },
-        "password": {
           "type": "string"
         }
       }
