@@ -108,6 +108,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/sha256',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
+  // the format a file's first bytes name, and the encrypted-Office test: byte code only
+  '@gladoffice/platform/magic',
   // the .gladaudio package's limits and ZIP reader, one for every reader (gladaudio.md, Limits)
   '@gladoffice/platform/audio-package',
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
