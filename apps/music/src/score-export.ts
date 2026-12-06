@@ -11,7 +11,7 @@ import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
-import { paperFor, scorePdf } from './score-pdf'
+import { inherited, paperFor, scorePdf } from './score-pdf'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
@@ -434,16 +434,6 @@ async function loadBravura(bytes: () => Promise<Uint8Array> = fetchBravura): Pro
   })()
   bravura.catch(() => (bravura = undefined))
   return bravura
-}
-
-/** The attribute an element has or inherits from its groups. */
-function inherited(element: Element, name: string): string | null {
-  for (let at: Element | null = element; at; at = at.parentElement) {
-    const value = at.getAttribute(name)
-    if (value) return value
-    if (at.localName === 'svg') break
-  }
-  return null
 }
 
 /** A CSS font size in pixels: points are 4/3 px, numbers and px are pixels. */
