@@ -214,13 +214,14 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   and the Regular subset; it never drew the bold subset, even with its names fixed. Which of
   the remaining differences Word refuses is checked by the owner (Verification in Office).
 
-- **Office cloud fonts** (proposal for the owner, 2026-12-06). Word and PowerPoint (Microsoft
-  365, Office 2024) take a family in Office's cloud font catalogue (Lora is one) from the cloud
+- **Office cloud fonts** (owner decision, 2026-12-06). Word and PowerPoint (Microsoft 365,
+  Office 2024) take a family in Office's cloud font catalogue (Lora is one) from the cloud
   service and ignore the embedded copy; with the download blocked they draw a substitute
   (Calibri). Office's copy is the same family, so the document normally looks as intended.
-  GladOffice never renames a font to get around this. Proposal: nothing in the list, the
-  dialogs or the CLI (a save never warns, section 1, and a notice would need a catalogue list
-  kept up to date); the help page on embedded fonts says it. Waiting on the owner.
+  GladOffice never renames a font to get around this, and nothing in the list, the dialogs or
+  the CLI mentions it (a save never warns, section 1, and a notice would need a catalogue list
+  kept up to date). One sentence on the Help page Office files (Embedding fonts when you save)
+  says it.
 
 ## 5. Writers and readers
 

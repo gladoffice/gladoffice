@@ -58,6 +58,10 @@
           ]
         },
         {
+          "text": "Word and PowerPoint download some fonts, such as Lora, from Microsoft's cloud fonts and use that copy instead of the embedded one; it is usually the same font, and without that download they draw a substitute.",
+          "src": ["docs/spec/font-embedding.md › 4. Faces and bytes (Office cloud fonts)"]
+        },
+        {
           "text": "**How much of each font** offers **Whole font**, **Used slices** and **Used characters**. Used characters, the default, makes the smallest file.",
           "src": [
             "docs/spec/font-embedding.md › 3. The list (How much of each font)",
