@@ -32,7 +32,7 @@ import { CliError, EXIT, type ErrorHints } from '../result'
 const INVALID: ErrorHints = { reason: 'invalid_argument' }
 import { imageSize } from './image-size'
 import { readImageSource } from './image-source'
-import { loadPdfium } from './pdf'
+import { assertPdfExportable, loadPdfium } from './pdf'
 
 /**
  * The app measures text with the system fonts it indexes at startup; the CLI
@@ -459,6 +459,8 @@ export async function rasterizePdf(
   only?: number,
   range: { flag: string; oneBased: boolean } = { flag: 'slide', oneBased: false },
 ): Promise<RasterizedPage[]> {
+  // a picture of a page copies its content
+  await assertPdfExportable(bytes)
   const m = await loadPdfium()
   return extract.withPdfDocument(m, bytes, (doc) => {
     const count = m._FPDF_GetPageCount(doc)

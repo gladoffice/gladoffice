@@ -21,19 +21,28 @@ export interface PagePixels {
   rgba: Uint8Array;
 }
 
-/** The PDF opened for an export of its content, refused as Convert refuses it without the copy permission. */
+/**
+ * A PDF opened for an export of its content (pictures, text, other formats, its pages in
+ * another PDF), refused as the editor refuses it without the copy permission. Every headless
+ * path that copies a PDF's content out opens it here.
+ */
+export async function openPdfForExport(bytes: Uint8Array, password?: string): Promise<PdfDocument> {
+  const doc = await PdfDocument.open(bytes, password);
+  if (userPermissions(doc).copy) return doc;
+  doc.dispose();
+  throw new PdfError(
+    'UNSUPPORTED',
+    "The PDF's permissions do not allow copying its content: the owner password is required",
+  );
+}
+
 async function withDocument<T>(
   bytes: Uint8Array,
   password: string | undefined,
   fn: (doc: PdfDocument) => Promise<T> | T,
 ): Promise<T> {
-  const doc = await PdfDocument.open(bytes, password);
+  const doc = await openPdfForExport(bytes, password);
   try {
-    if (!userPermissions(doc).copy)
-      throw new PdfError(
-        'UNSUPPORTED',
-        "The PDF's permissions do not allow copying its content: the owner password is required",
-      );
     return await fn(doc);
   } finally {
     doc.dispose();

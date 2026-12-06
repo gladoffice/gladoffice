@@ -237,27 +237,27 @@ interface PdfConvertOutcome {
   warnings: string[]
 }
 
+/**
+ * Refuses a PDF whose content may not be copied out (converted, drawn as pictures), as the
+ * editor does: the PDF editor's own check (openPdfForExport), its refusal a usage error.
+ */
+export async function assertPdfExportable(bytes: Uint8Array, password?: string): Promise<void> {
+  await loadPdfium()
+  const { openPdfForExport } = await import('@gladoffice/pdf/headless')
+  try {
+    ;(await openPdfForExport(bytes, password)).dispose()
+  } catch (err) {
+    throw engineLoadError(err)
+  }
+}
+
 export async function convertPdf(
   bytes: Uint8Array,
   target: PdfTarget,
   opts: { password?: string; onProgress?: (page: number, total: number) => void },
 ): Promise<PdfConvertOutcome> {
   const pdfium = await loadPdfium()
-  // a conversion copies the content: refused without the copy permission, as the editor does
-  const { pdfCopyAllowed } = await import('@gladoffice/pdf/headless')
-  let copy: boolean
-  try {
-    copy = await pdfCopyAllowed(bytes, opts.password)
-  } catch (err) {
-    throw engineLoadError(err)
-  }
-  if (!copy)
-    throw new CliError(
-      EXIT.usage,
-      "the PDF's permissions do not allow copying its content: the owner password is required",
-      undefined,
-      { reason: 'unsupported', suggestion: 'pass the owner password with --password' },
-    )
+  await assertPdfExportable(bytes, opts.password)
   const engine = ocr()
   const convertOpts = {
     pdfium,

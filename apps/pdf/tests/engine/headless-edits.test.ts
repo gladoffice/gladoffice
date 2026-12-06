@@ -247,6 +247,25 @@ describe('headless PDF edits', () => {
         { ...env, password: 'owner' },
       ),
     ).toMatchObject({ ok: true });
+    // pages of another PDF that opens without a password but does not allow copying
+    const doc = await PdfDocument.open(await makeFixture('two-pages'));
+    encryptDocument(doc, {
+      userPassword: '',
+      ownerPassword: 'owner',
+      permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+    });
+    const source = doc.save();
+    doc.dispose();
+    expect(
+      await applyPdfOps(
+        await makeFixture('text'),
+        [{ op: 'pdf_pages_insert_file', file: 'locked.pdf', after: 1 }],
+        { ...env, readFile: () => source },
+      ),
+    ).toMatchObject({
+      ok: false,
+      failure: { error: expect.stringMatching(/locked\.pdf: .*do not allow copying/) },
+    });
   });
 
   it('pdf apply numbers a page listed twice once', async () => {

@@ -40,6 +40,7 @@ import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
 import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
 import { REDACTION_EXECUTORS } from './redact';
+import { openPdfForExport } from './convert';
 import { Rejected, plural } from './rejected';
 
 export interface PdfApplyEnv {
@@ -177,13 +178,18 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     } catch (err) {
       throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
     }
+    // its pages are copied out of it: the source must allow copying
     let count: number;
     try {
-      const other = await PdfDocument.open(bytes);
+      const other = await openPdfForExport(bytes);
       count = other.pageCount;
       other.dispose();
-    } catch {
-      throw new Rejected(`${path} is not a PDF that opens without a password`);
+    } catch (err) {
+      throw new Rejected(
+        (err as { code?: string }).code === 'UNSUPPORTED'
+          ? `${path}: ${(err as Error).message}`
+          : `${path} is not a PDF that opens without a password`,
+      );
     }
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
     const inserted = await importPages(doc, bytes, after, picked);

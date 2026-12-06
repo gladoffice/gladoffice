@@ -11,7 +11,11 @@ import { tempDir } from './helpers'
  * A PDF encrypted with a user password that may modify but not copy (PDFium, raw): a page of
  * text, and what `content` adds.
  */
-export async function noCopyPdf(content?: (pdf: PDFDocument) => Promise<void>): Promise<string> {
+export async function noCopyPdf(
+  content?: (pdf: PDFDocument) => Promise<void>,
+  /** '': it opens without a password */
+  userPassword = 'user',
+): Promise<string> {
   const pdf = await PDFDocument.create()
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const page = pdf.addPage([612, 792])
@@ -31,7 +35,7 @@ export async function noCopyPdf(content?: (pdf: PDFDocument) => Promise<void>): 
   const doc = m.FPDF_LoadMemDocument64!(input, plain.length, '')
   // every permission but copy (bit 5) and accessibility extraction (bit 10)
   const permissions = (0xfffff0fc & ~(1 << 4) & ~(1 << 9)) | 0
-  expect(m.EPDF_SetEncryption!(doc, 'user', 'owner', permissions)).toBeTruthy()
+  expect(m.EPDF_SetEncryption!(doc, userPassword, 'owner', permissions)).toBeTruthy()
   const writer = m.PDFiumExt_OpenFileWriter!()
   expect(m.FPDF_SaveAsCopy!(doc, writer, 2)).toBeTruthy()
   const size = m.PDFiumExt_GetFileWriterSize!(writer)
