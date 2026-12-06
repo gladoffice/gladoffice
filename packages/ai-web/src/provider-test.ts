@@ -95,7 +95,9 @@ export async function testConnection(
   }
   let entries: Record<string, unknown>[]
   try {
-    entries = array(object(await response.json()).data).map(object)
+    const list = object(await response.json()).data
+    if (!Array.isArray(list)) throw new TypeError('no model list')
+    entries = array(list).map(object)
   } catch {
     // not a model list (an ordinary web page answers 200 too): one tiny completion decides
     return completionTest(config, signal)

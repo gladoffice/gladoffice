@@ -21,10 +21,12 @@ import {
   KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
   modelReadsPictures,
+  onAgentAccessChange,
   onConfigurationChange,
   providerOrigin,
   setConfiguration,
   setInstructions,
+  storedRevision,
   usableConfiguration,
   validateConfiguration,
   type AiInstructions,
@@ -340,16 +342,18 @@ export async function mountAiPanel(
   }
   /** Probe the host and show the answer (the agent menu and the Status line). */
   let probeRevision = 0
-  const probe = async () => {
+  /** The fresh answer, or null when a later probe or a provider change took over. */
+  const probe = async (): Promise<AcpProbe | null> => {
     const revision = ++probeRevision
     const box = get('acp-status')
-    if (provider.value !== 'acp') return
+    if (provider.value !== 'acp') return null
     renderAcpStatus(box, 'checking', t)
     const result = await probeAcpAgents(options.agentHost, !isDesktopAi())
-    if (revision !== probeRevision || provider.value !== 'acp') return
+    if (revision !== probeRevision || provider.value !== 'acp') return null
     acpProbe = result
     showAcp()
     await showLocal(result.host)
+    return result
   }
   /** The model suggestions: the preset's, then any the provider listed in a test. */
   const suggest = (listed: string[] = []) => {
@@ -495,23 +499,28 @@ export async function mountAiPanel(
    * agent's test only looks the command up (docs/spec/ai-acp.md, Settings); Copy prompt has
    * nothing to test. Throws what the configuration's validation throws.
    */
+  let testAbort: AbortController | undefined
+  const stopAccess = onAgentAccessChange(() => testAbort?.abort())
   const runTest = async (
     configuration: AiConfiguration,
     revision: number,
   ): Promise<{ ok: boolean; text: string; pictures?: boolean } | null> => {
     if (configuration.provider === 'prompt') return { ok: true, text: '' }
     if (configuration.provider === 'acp') {
-      await probe()
-      if (revision !== settingsRevision) return null
-      // the agent being saved, never the one the menu falls back to (the Status line under
-      // the agent menu says what was found)
-      const agent = acpProbe.found.find((found) => found.entry === configuration.agent)
-      return { ok: !acpProbe.problem && !!agent?.path, text: '' }
+      // this probe's own answer, never an earlier one (the Status line says what was found)
+      const found = await probe()
+      if (!found || revision !== settingsRevision) return null
+      // the agent being saved, never the one the menu falls back to
+      const agent = found.found.find((entry) => entry.entry === configuration.agent)
+      return { ok: !found.problem && !!agent?.path, text: '' }
     }
     const warning = blocked(configuration)
     if (warning) return { ok: false, text: warning }
-    const result = await testConnection(configuration)
-    if (revision !== settingsRevision) return null
+    // Forget, another save or a closed form aborts the test: no further step sends the key
+    testAbort?.abort()
+    const controller = (testAbort = new AbortController())
+    const result = await testConnection(configuration, controller.signal)
+    if (revision !== settingsRevision || controller.signal.aborted) return null
     if (!result.ok) return { ok: false, text: t(providerProblemKey(result.problem)) }
     if (result.models) suggest(result.models)
     if (result.pictures !== undefined) pictures.checked = result.pictures
@@ -552,12 +561,18 @@ export async function mountAiPanel(
       if (revision !== settingsRevision) return
       // Any settings change anywhere while the test runs (Forget in a newer form, another
       // save) wins: this save is dropped, so a forgotten key never comes back.
+      // Another window's change moves the shared stored revision.
       const generation = getAgentAccess().generation
+      const stored = storedRevision()
       status.textContent = t('testing')
       button.disabled = true
       const test = await runTest(configuration, revision)
       if (!test || revision !== settingsRevision) return
-      if (getAgentAccess().generation !== generation) {
+      if (
+        getAgentAccess().generation !== generation ||
+        storedRevision() !== stored ||
+        revision !== settingsRevision
+      ) {
         status.textContent = ''
         return
       }
@@ -614,6 +629,7 @@ export async function mountAiPanel(
   })
   get('forget').addEventListener('click', async () => {
     const revision = ++settingsRevision
+    testAbort?.abort()
     key.value = ''
     try {
       const result = await forgetConfiguration()
@@ -628,6 +644,8 @@ export async function mountAiPanel(
     dispose() {
       // a save or test still pending in this form never lands
       settingsRevision += 1
+      testAbort?.abort()
+      stopAccess()
       stopListening()
       key.value = ''
       host.remove()

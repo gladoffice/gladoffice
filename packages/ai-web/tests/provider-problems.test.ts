@@ -144,6 +144,15 @@ describe('Test connection reports key, address and model problems in plain words
       ok: false,
     })
     expect(fetch).toHaveBeenCalledTimes(2)
+    // a JSON status page is no model list either
+    fetch.mockReset()
+    fetch
+      .mockResolvedValueOnce(json({ status: 'ok' }))
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toMatchObject({
+      ok: false,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
   it('falls back to one tiny completion where /models does not exist', async () => {
     const fetch = vi

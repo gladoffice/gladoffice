@@ -140,23 +140,37 @@ async function fromPptx(
  * the UI language with the AI panel's own messages; the provider's text never shows.
  */
 export async function askAi(request: SemanticRequest): Promise<string> {
-  const { complete, getConfiguration, ProviderError } = await import('@gladoffice/ai-web')
-  const config = await getConfiguration()
-  if (!config) throw await aiFailure('providerUnavailable')
+  const { complete, withUsableConfiguration, ProviderError } = await import('@gladoffice/ai-web')
+  let reply: string | null
   try {
-    const reply = await complete(config, {
-      system: request.system,
-      messages: [
-        { role: 'user', text: request.text, images: request.image ? [request.image] : undefined },
-      ],
-      // a reasoning model spends much of it thinking before the HTML file
-      maxTokens: 32_000,
-    })
-    return reply.text
+    // only a usable configuration, read now; a settings change aborts the request
+    reply = await withUsableConfiguration(
+      async (config, signal) =>
+        (
+          await complete(
+            config,
+            {
+              system: request.system,
+              messages: [
+                {
+                  role: 'user',
+                  text: request.text,
+                  images: request.image ? [request.image] : undefined,
+                },
+              ],
+              // a reasoning model spends much of it thinking before the HTML file
+              maxTokens: 32_000,
+            },
+            { signal },
+          )
+        ).text,
+    )
   } catch (error) {
     const { agentPanelErrorKey } = await import('@gladoffice/ai-web/agent-panel')
     throw await aiFailure(agentPanelErrorKey(error instanceof ProviderError ? error.kind : null))
   }
+  if (reply === null) throw await aiFailure('providerUnavailable')
+  return reply
 }
 
 async function aiFailure(key: 'providerUnavailable' | ReturnType<typeof agentPanelErrorKey>) {

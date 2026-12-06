@@ -10,7 +10,13 @@ const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
 
 const KEY = 'sk-test-key-in-the-shell-only'
-const config = { provider: 'openai' as const, apiKey: KEY, model: 'm', remember: false }
+const config = {
+  provider: 'openai' as const,
+  apiKey: KEY,
+  model: 'm',
+  remember: false,
+  verified: true,
+}
 
 interface Shell {
   configuration(): Promise<{ apiKey: string } | null>
@@ -111,6 +117,19 @@ describe('the AI key stays in the shell', () => {
       apiKey: KEY_HELD_BY_SHELL,
     })
     expect(saved.configuration.apiKey).toBe(KEY_HELD_BY_SHELL)
+  })
+
+  it("a frame's request is refused while the saved configuration is not usable", async () => {
+    const fetch = vi.fn(async () => new Response('{}'))
+    vi.stubGlobal('fetch', fetch)
+    // a replacement key that failed its connection test
+    await setConfiguration({ ...config, verified: false })
+    await expect(
+      shell().fetch('https://api.openai.com/v1/chat/completions', {
+        headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
+      }),
+    ).rejects.toThrow(/Refused/)
+    expect(fetch).not.toHaveBeenCalled()
   })
 
   it("a frame's request goes through the shell, which adds the key for the provider only", async () => {

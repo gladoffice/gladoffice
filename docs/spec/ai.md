@@ -198,7 +198,13 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     shell's `ai.available` follows usability, not a saved configuration). The agent access
     every session, composer and transport checks (`getAgentAccess().available`) is usability
     too: a key that failed its test sends nothing, not even from a conversation kept from an
-    earlier key, and the Instructions show only with a usable configuration. The top bar's AI
+    earlier key, and the Instructions show only with a usable configuration. Every keyed
+    request outside a conversation goes through one gate, `withUsableConfiguration`: it reads
+    the usable configuration at request time, and its signal aborts when the settings change
+    (Design's template choice, Generate semantic code); an editor frame's request through the
+    shell (`shellFetch`) is refused without a usable configuration (`a keyed request runs only
+with a usable configuration, and a settings change aborts it`; `a frame's request is refused
+while the saved configuration is not usable`, `key-in-shell.test.ts`). The top bar's AI
     button is the exception: it is always shown (shell.md, Agent dock). Document content is
     never hidden with them: a Docs block an outside AI edited carries the AI highlight class
     `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
@@ -218,20 +224,27 @@ configuration`.
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
     says it is not listed); a custom endpoint whose `/models` answer is no model list (an
-    ordinary web page) is checked with one tiny completion instead. A local agent passes only
-    when the agent being saved was found, never the one the menu falls back to. The picture
+    ordinary web page, a JSON status page: no `data` array) is checked with one tiny
+    completion instead. A local agent passes only on this test's own probe, and only when
+    the agent being saved was found, never the one the menu falls back to. The picture
     support the test found is saved with the configuration. Any settings change while the
-    test runs (Forget, another save, in this form or a newer one) drops the save, and a
-    closed form's pending save never lands, so a forgotten key never comes back. A key that
+    test runs (Forget, another save, in this form, a newer one or another window) drops the
+    save: Forget, another save and a closed form abort the test's requests, so no later step
+    sends the key, and every window shares a stored settings revision (`gladoffice.ai.revision`
+    in local storage) that each save and Forget moves and the save checks just before it
+    writes. A forgotten key never comes back. A key that
     could not be cleared from storage is said whether or not the test passed. Acceptance
     (`packages/ai-web/tests/panel-use-settings.test.ts`): `Use these settings tests first
 and saves a passing key as verified`, `a failing test saves the configuration unverified
 and names the problem`, `onReady fires only when no usable configuration existed before`,
     `a connection test still pending in an old form never saves after Forget`, `a failing test
 still says when the key could not be cleared from storage`, `the picture support the test
-found is saved with the configuration`; (`provider-problems.test.ts`) `a /models answer
-that is not a model list is checked with one tiny completion`; (`acp-settings.test.ts`)
-    `Use these settings verifies the agent it saves, not the one the menu falls back to`.
+found is saved with the configuration`, `Forget during a pending test aborts it: no
+further request carries the key`, `a save from a test that ran while another window changed
+the settings is dropped`; (`provider-problems.test.ts`) `a /models answer that is not a model
+list is checked with one tiny completion`; (`acp-settings.test.ts`) `Use these settings
+verifies the agent it saves, not the one the menu falls back to`, `Use these settings never
+verifies an agent from an earlier probe`.
   - **The check mark** (owner decisions, 2026-12-05 and 2026-12-06): with a usable
     configuration the top-bar AI icon, its row in the narrow bar's Menu on a phone, and the
     dock's key tab show the same small check on their star or key. Acceptance

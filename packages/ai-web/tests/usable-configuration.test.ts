@@ -10,6 +10,7 @@ import {
   setConfiguration,
   usableConfiguration,
   validateConfiguration,
+  withUsableConfiguration,
 } from '../src/settings'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
@@ -54,6 +55,28 @@ it('agent access is available only with a usable configuration', async () => {
   stop()
   expect(getAgentAccess().available).toBe(false)
   expect(seen.at(-1)).toBe(false)
+})
+
+it('a keyed request runs only with a usable configuration, and a settings change aborts it', async () => {
+  const key = { provider: 'openai' as const, apiKey: 'k', model: 'gpt-x', remember: false }
+  const request = vi.fn(async (_c: unknown, signal: AbortSignal) => signal)
+  // not usable: nothing runs
+  await setConfiguration(key)
+  expect(await withUsableConfiguration(request)).toBeNull()
+  expect(request).not.toHaveBeenCalled()
+  await setConfiguration({ ...key, verified: true })
+  let seen: AbortSignal | undefined
+  let finish!: () => void
+  const pending = withUsableConfiguration(async (configuration, signal) => {
+    expect(configuration.apiKey).toBe('k')
+    seen = signal
+    await new Promise<void>((done) => (finish = done))
+    return signal.aborted
+  })
+  await vi.waitFor(() => expect(seen).toBeDefined())
+  await forgetConfiguration()
+  finish()
+  expect(await pending).toBe(true)
 })
 
 it('a local agent and Copy prompt are usable', () => {

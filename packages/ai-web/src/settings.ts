@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform } from '@gladoffice/platform'
 import type { AgentDomain } from '@gladoffice/platform'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { AiConfiguration, Provider } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -13,6 +14,8 @@ import {
 } from './settings-session'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration'
+/** The settings revision all windows share (storedRevision). */
+const REVISION_KEY = 'gladoffice.ai.revision'
 /** The desktop app's keychain entry for the remembered configuration, keys included. */
 const KEYCHAIN_ENTRY = 'ai-configuration'
 /** Where the shell offers its AI to its editor frames: key-free calls, never the key. */
@@ -208,6 +211,9 @@ async function shellFetch(url: string, init: RequestInit = {}): Promise<Response
   }
   if (!configuration || !origin || target.origin !== origin)
     throw new TypeError('Refused a request to another address than the AI provider.')
+  // a key that failed its connection test sends nothing (docs/spec/ai.md, Usable configuration)
+  if (!usableConfiguration(configuration))
+    throw new TypeError('Refused a request: the AI settings have not passed their test.')
   const headers: Record<string, string> = {}
   new Headers(init.headers).forEach((value, name) => {
     headers[name] = value.replaceAll(KEY_HELD_BY_SHELL, configuration.apiKey)
@@ -398,6 +404,35 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
+/**
+ * The settings revision every window shares (stored with the settings): each save and Forget
+ * moves it, so a save prepared in one window before another window's change is dropped
+ * (docs/spec/ai.md, Use these settings runs the connection test).
+ */
+export function storedRevision(): number {
+  return Number(readLocalPref(REVISION_KEY)) || 0
+}
+function moveStoredRevision(): void {
+  writeLocalPref(REVISION_KEY, String(storedRevision() + 1))
+}
+/**
+ * The one gate of a keyed request outside a conversation (a template choice, a semantic
+ * export): `request` runs only with a usable configuration, read now, and its signal aborts
+ * when the settings change. Null without a usable configuration.
+ */
+export async function withUsableConfiguration<T>(
+  request: (configuration: AiConfiguration, signal: AbortSignal) => Promise<T>,
+): Promise<T | null> {
+  const configuration = await getConfiguration()
+  if (!usableConfiguration(configuration)) return null
+  const controller = new AbortController()
+  const stop = onAgentAccessChange(() => controller.abort())
+  try {
+    return await request(configuration!, controller.signal)
+  } finally {
+    stop()
+  }
+}
 export async function getConfiguration(): Promise<AiConfiguration | null> {
   const host = shellHost()
   if (host) return (await shellAi(host))?.configuration() ?? null
@@ -435,6 +470,7 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
   session.configuration = config.remember ? null : config
   notifyAccess()
   try {
+    moveStoredRevision()
     await writeRemembered(config.remember ? config : null)
   } catch (error) {
     if (config.remember) {
@@ -476,6 +512,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyAccess()
   notifyChange()
   try {
+    moveStoredRevision()
     await writeRemembered(null)
     return {}
   } catch {

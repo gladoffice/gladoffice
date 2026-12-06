@@ -115,6 +115,57 @@ it('a connection test still pending in an old form never saves after Forget', as
   expect(await getConfiguration()).toBeNull()
 })
 
+it('Forget during a pending test aborts it: no further request carries the key', async () => {
+  // a custom endpoint whose /models answers late with 404: the test would go on to a completion
+  let release!: () => void
+  const fetch = vi.fn(
+    (_url: string, init?: RequestInit) =>
+      new Promise<Response>((done, fail) => {
+        init?.signal?.addEventListener('abort', () => fail(new DOMException('', 'AbortError')))
+        release = () => done(new Response('', { status: 404 }))
+      }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const get = await mount()
+  const provider = get<HTMLSelectElement>('provider')
+  provider.value = 'custom'
+  provider.dispatchEvent(new Event('change'))
+  get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
+  get<HTMLInputElement>('model').value = 'm'
+  get<HTMLInputElement>('key').value = 'sk-test'
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  get('forget').click()
+  await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.forgotten))
+  release()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(await getConfiguration()).toBeNull()
+})
+
+it('a save from a test that ran while another window changed the settings is dropped', async () => {
+  // the settings revision is shared storage: another window's Forget moves it
+  let release!: () => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      () =>
+        new Promise<Response>((done) => {
+          release = () => done(new Response(JSON.stringify({ id: 'gpt-x' }), { status: 200 }))
+        }),
+    ),
+  )
+  const get = await mount()
+  await fill(get)
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.testing))
+  const key = 'gladoffice.ai.revision'
+  localStorage.setItem(key, String(Number(localStorage.getItem(key)) + 1))
+  release()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(await getConfiguration()).toBeNull()
+})
+
 it('a failing test still says when the key could not be cleared from storage', async () => {
   vi.stubGlobal('fetch', answer(401))
   const get = await mount()

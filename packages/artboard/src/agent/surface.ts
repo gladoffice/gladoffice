@@ -119,14 +119,17 @@ export type Decider = (
 
 /** `decide()` with the user's provider; null without one or without an endpoint (ACP, copy prompt). */
 const userDecider: Decider = async (state, questions, signal) => {
-  const [{ getConfiguration, noEndpoint }, { decide }] = await Promise.all([
+  const [{ withUsableConfiguration, noEndpoint }, { decide }] = await Promise.all([
     import('@gladoffice/ai-web/settings'),
     import('@gladoffice/ai-web/decide'),
   ])
-  const configuration = await getConfiguration()
-  if (!configuration || noEndpoint(configuration.provider)) return null
-  const result = await decide(state, questions, { configuration, ...(signal ? { signal } : {}) })
-  return result.answers as Record<string, unknown>
+  // only a usable configuration, read now; a settings change or the run's end aborts it
+  return withUsableConfiguration(async (configuration, changed) => {
+    if (noEndpoint(configuration.provider)) return null
+    const both = signal ? AbortSignal.any([signal, changed]) : changed
+    const result = await decide(state, questions, { configuration, signal: both })
+    return result.answers as Record<string, unknown>
+  })
 }
 
 export interface ArtboardSurfaceOptions {

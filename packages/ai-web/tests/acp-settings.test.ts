@@ -115,6 +115,23 @@ describe('local agent settings', () => {
     expect(saved?.verified).toBeUndefined()
   })
 
+  it('Use these settings never verifies an agent from an earlier probe', async () => {
+    const host = hostFinding({ codex: '/usr/local/bin/codex-acp' })
+    const { get, choose } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').textContent).toContain('Found'))
+    // the command is gone now; the refreshed probe answers late
+    let answer!: (value: Found) => void
+    host.probe.mockImplementation(() => new Promise<Found>((done) => (answer = done)))
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(answer).toBeDefined())
+    // the provider menu moves before that answer: the earlier probe must not decide
+    choose('provider', 'prompt')
+    answer({ enabled: true, found: [{ entry: 'codex', path: null }], mcp: true })
+    await new Promise((done) => setTimeout(done, 20))
+    expect((await getConfiguration())?.verified).toBeUndefined()
+  })
+
   it('the agent menu lists only the ticked agents', async () => {
     const { get, choose } = await mount(hostFinding({ opencode: '/opt/oc', custom: '/bin/q' }))
     choose('provider', 'acp')

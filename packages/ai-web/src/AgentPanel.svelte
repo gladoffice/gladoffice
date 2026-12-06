@@ -66,7 +66,9 @@
   let copiedTimer: ReturnType<typeof setTimeout> | undefined
   let alive = true
   let previousFocus: Element | null = null
-  let seenFocusRequest = 0
+  // a request from before this panel mounted (the dock remounts it on a conversation change)
+  // is no explicit open: only a later one takes the focus
+  let seenFocusRequest = untrack(() => focusRequest)
   const id = $props.id()
   const busy = $derived(agentPanelBusy(snapshot.session.status))
   const available = $derived(
