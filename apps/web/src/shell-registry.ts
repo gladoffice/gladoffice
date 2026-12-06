@@ -16,6 +16,7 @@ import {
   artboardOnUse,
   artboardWorkers,
   docsWorkers,
+  lazySelect,
   pdfOutput,
   svgLikely,
   svgOnUse,
@@ -658,10 +659,7 @@ export const kindBuild = {
         module: /\/packages\/i18n\/src\/search-rank\.ts$/,
         why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
       },
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (Find's Go To)",
-      },
+      lazySelect("Find's Go To, the Markdown block style"),
     ],
     onUseAfterOpen: [
       {
@@ -748,15 +746,8 @@ export const kindBuild = {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
       },
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (the context toolbar's line kind, icon weight, shape outline and link targets)",
-      },
+      lazySelect("the context toolbar's fields, the font picker's script filter"),
       ...pdfOutput,
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (the font picker's script filter)",
-      },
     ],
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
@@ -774,10 +765,7 @@ export const kindBuild = {
         module: /\/apps\/pdf\/src\/engine\/pdfium\/worker-client\.ts$/,
         why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
       },
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (the ribbon font size, line width and opacity)',
-      },
+      lazySelect('the ribbon font size, line width and opacity'),
     ],
     onUseAfterOpen: [
       {
@@ -805,15 +793,8 @@ export const kindBuild = {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
       },
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (the context toolbar's line kind, icon weight, shape outline and link targets)",
-      },
+      lazySelect("the context toolbar's fields, the font picker's script filter"),
       ...pdfOutput,
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (the font picker's script filter)",
-      },
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
@@ -834,10 +815,7 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/score-export\.ts$/,
         why: 'Export the score as PDF or PNG (File menu)',
       },
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields of the opening (the toolbar's Count-in, the panel's Tracks, Song and Marks fields)",
-      },
+      lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,
     ],
     onUseAfterOpen: [
@@ -997,12 +975,7 @@ export const kindBuild = {
   scene3d: {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (Properties: camera kind)',
-      },
-    ],
+    likelyAfterOpen: [lazySelect('Properties: camera kind')],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     firstOpenBrotli: 200 * 1024,
