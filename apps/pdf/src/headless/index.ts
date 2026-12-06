@@ -15,10 +15,10 @@ export {
   type PdfReadSection,
 } from './read-sections';
 export {
-  cleanPdfHiddenData,
+  cleanPdfProperties,
   inspectPdfHiddenData,
+  PDF_CLEANABLE,
   PDF_HIDDEN_CATEGORIES,
   PDF_HIDDEN_DEFAULTS,
-  type PdfHiddenCategory,
 } from './hidden-data';
 export { configureFallbackFonts } from '../engine/fonts/fallback';

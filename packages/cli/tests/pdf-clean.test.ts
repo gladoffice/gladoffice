@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean` of a PDF and the copy permission of `pdf read` and `pdf apply`,
-// through the commands (docs/spec/pdf-agent.md, Command line and MCP: Hidden data): what
-// clean removes is gone from the written bytes, read back whole.
+// `inspect` and `clean` of a PDF and the copy permission of `pdf read`, `inspect` and
+// `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and MCP: Hidden
+// data): what clean removes is gone from the written bytes, read back whole.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -63,89 +63,69 @@ function pngBytes(): Uint8Array {
 
 const text = (s: string) => PDFString.of(s)
 
-/** One page with every kind of hidden data, written by another program (pdf-lib). */
-async function hiddenDataPdf(extra?: (pdf: PDFDocument) => void): Promise<string> {
+/** A note, an attachment and a filled field on the page (what clean leaves). */
+async function addContent(pdf: PDFDocument, secret: string): Promise<void> {
+  const page = pdf.getPage(0)
+  const ctx = pdf.context
+  page.node.addAnnot(
+    ctx.register(
+      ctx.obj({
+        Type: 'Annot',
+        Subtype: 'Text',
+        Rect: [40, 300, 60, 320],
+        Contents: text(`${secret}-NOTE`),
+        T: text('Ada'),
+      }),
+    ),
+  )
+  await pdf.attach(Buffer.from(`${secret}-PAYLOAD`), `${secret}-FILE.csv`, {
+    mimeType: 'text/csv',
+  })
+  const salary = pdf.getForm().createTextField('Salary')
+  salary.setText(`${secret}-VALUE`)
+  salary.addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+}
+
+/**
+ * A page with properties (an Info author, a catalog XMP stream whose /Type is a reference,
+ * an XMP stream in the page's resources) and with what clean leaves: a picture drawn under
+ * the name /Metadata, a note, an attachment and a filled field (pdf-lib, as another program
+ * writes them).
+ */
+async function hiddenDataPdf(options: { xmp?: boolean } = { xmp: true }): Promise<string> {
   const pdf = await PDFDocument.create()
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const page = pdf.addPage([612, 792])
   page.drawText('Private pay', { x: 72, y: 700, font, size: 12 })
   pdf.setAuthor('SECRET-AUTHOR')
   const ctx = pdf.context
-  const xmp = ctx.stream('<x:xmpmeta>SECRET-XMP</x:xmpmeta>', { Type: 'Metadata', Subtype: 'XML' })
-  pdf.catalog.set(PDFName.of('Metadata'), ctx.register(xmp))
-  await pdf.attach(Buffer.from('SECRET-PAYLOAD'), 'data.csv', { mimeType: 'text/csv' })
-  // a note whose popup points back only through /Parent, and a structure tree that refers
-  // to the note: neither may keep it in the file
-  const noteRef = ctx.register(
-    ctx.obj({
-      Type: 'Annot',
-      Subtype: 'Text',
-      Rect: [40, 300, 60, 320],
-      Contents: text('SECRET-NOTE'),
-      T: text('Ada'),
-    }),
-  )
-  const popupRef = ctx.register(
-    ctx.obj({ Type: 'Annot', Subtype: 'Popup', Rect: [60, 300, 200, 400], Parent: noteRef }),
-  )
-  page.node.addAnnot(noteRef)
-  page.node.addAnnot(popupRef)
-  const objr = ctx.obj({ Type: 'OBJR', Obj: noteRef, Pg: page.ref })
-  pdf.catalog.set(
-    PDFName.of('StructTreeRoot'),
-    ctx.register(ctx.obj({ Type: 'StructTreeRoot', K: ctx.obj({ S: 'Annot', K: objr }) })),
-  )
-  // a Redact mark over the text and a textless square: no comments
-  page.node.addAnnot(
-    ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Redact', Rect: [70, 695, 140, 715] })),
-  )
-  page.node.addAnnot(
-    ctx.register(ctx.obj({ Type: 'Annot', Subtype: 'Square', Rect: [300, 300, 400, 400] })),
-  )
-  // a picture drawn under the resource names AF, Metadata and DV
-  const image = await pdf.embedPng(pngBytes())
-  const xobjects = ctx.obj({ AF: image.ref, Metadata: image.ref, DV: image.ref })
   const resources = page.node.Resources()!
-  resources.set(PDFName.of('XObject'), xobjects)
-  for (const [name, y] of [
-    ['AF', 100],
-    ['Metadata', 200],
-    ['DV', 300],
-  ] as const)
-    page.pushOperators(
-      pushGraphicsState(),
-      concatTransformationMatrix(50, 0, 0, 50, 400, y),
-      drawObject(name),
-      popGraphicsState(),
-    )
-  // a field value with a default, a text field holding "Off", and a field with no widget
-  const form = pdf.getForm()
-  const salary = form.createTextField('Salary')
-  salary.setText('SECRET-VALUE')
-  salary.addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
-  salary.acroField.dict.set(PDFName.of('DV'), PDFHexString.fromText('SECRET-DEFAULT'))
-  const code = form.createTextField('Code')
-  code.setText('Off')
-  code.addToPage(page, { x: 72, y: 560, width: 200, height: 20 })
-  const workflow = ctx.register(ctx.obj({ FT: 'Tx', T: text('Workflow'), V: text('SECRET-DRAFT') }))
-  form.acroForm.addField(workflow)
-  extra?.(pdf)
+  if (options.xmp) {
+    const type = ctx.register(PDFName.of('Metadata'))
+    const xmp = ctx.stream('<x:xmpmeta>SECRET-XMP</x:xmpmeta>', { Type: type, Subtype: 'XML' })
+    pdf.catalog.set(PDFName.of('Metadata'), ctx.register(xmp))
+    const pageXmp = ctx.stream('<x:xmpmeta>SECRET-PAGE-XMP</x:xmpmeta>', {
+      Type: 'Metadata',
+      Subtype: 'XML',
+    })
+    resources.set(PDFName.of('Metadata'), ctx.register(pageXmp))
+  }
+  const image = await pdf.embedPng(pngBytes())
+  resources.set(PDFName.of('XObject'), ctx.obj({ Metadata: image.ref }))
+  page.pushOperators(
+    pushGraphicsState(),
+    concatTransformationMatrix(50, 0, 0, 50, 400, 100),
+    drawObject('Metadata'),
+    popGraphicsState(),
+  )
+  await addContent(pdf, 'KEPT')
   const path = join(tempDir(), 'hidden.pdf')
   // no object streams: a replaced object stays readable in the raw bytes of its revision
-  // (and no appearances by pdf-lib, which takes the widgetless field for a widget)
-  writeFileSync(path, await pdf.save({ useObjectStreams: false, updateFieldAppearances: false }))
+  writeFileSync(path, await pdf.save({ useObjectStreams: false }))
   return path
 }
 
-const SECRETS = [
-  'SECRET-AUTHOR',
-  'SECRET-XMP',
-  'SECRET-NOTE',
-  'SECRET-PAYLOAD',
-  'SECRET-VALUE',
-  'SECRET-DEFAULT',
-  'SECRET-DRAFT',
-]
+const PROPERTIES = ['SECRET-AUTHOR', 'SECRET-XMP', 'SECRET-PAGE-XMP']
 
 /** Every object number below /Size has an entry in the only cross-reference table. */
 function xrefComplete(bytes: Uint8Array): boolean {
@@ -158,10 +138,10 @@ function xrefComplete(bytes: Uint8Array): boolean {
 }
 
 describe('gladoffice inspect and clean on a PDF, read back from the bytes', () => {
-  it('inspect lists every hidden datum and clean leaves none of it in the file', async () => {
+  it('inspect lists four categories and clean --remove all takes the properties only', async () => {
     const pdf = await hiddenDataPdf()
     const before = await recoverable(readFileSync(pdf))
-    for (const secret of SECRETS) expect(before, secret).toContain(secret)
+    for (const secret of PROPERTIES) expect(before, secret).toContain(secret)
     const found = (await run(['inspect', pdf, '--json'])).json().detail.categories
     expect(found.map((c: { id: string }) => c.id)).toEqual([
       'properties',
@@ -169,44 +149,38 @@ describe('gladoffice inspect and clean on a PDF, read back from the bytes', () =
       'attachments',
       'form-data',
     ])
-    expect(found[3].items).toEqual(['Salary', 'Code', 'Workflow'])
+    expect(found[0].items).toContain('author: SECRET-AUTHOR')
+    expect(found[0].items.filter((i: string) => i === 'XMP metadata')).toHaveLength(2)
     const out = join(tempDir(), 'clean.pdf')
     const r = await run(['clean', pdf, '--remove', 'all', '--out', out, '--json'])
     expect(r.code).toBe(0)
+    expect(r.json().detail).toEqual({ removed: ['properties'], not_found: [] })
     const after = readFileSync(out)
     const left = await recoverable(after)
-    for (const secret of SECRETS) expect(left, secret).not.toContain(secret)
+    for (const secret of PROPERTIES) expect(left, secret).not.toContain(secret)
     expect(xrefComplete(after)).toBe(true)
-    expect((await run(['inspect', out, '--json'])).json().detail.categories).toEqual([])
-    // the page keeps its text, its three pictures, the Redact mark and the square
+    // the rest stays, and the picture named /Metadata is still drawn
+    for (const kept of ['KEPT-NOTE', 'KEPT-PAYLOAD', 'KEPT-VALUE']) expect(left).toContain(kept)
     const read = (await run(['pdf', 'read', out, '--with', 'images', '--json'])).json().detail
     expect(read.pages_read[0].text).toContain('Private pay')
-    expect(read.images).toHaveLength(3)
-    expect(left).toContain('/Redact')
-    expect(left).toContain('/Square')
+    expect(read.images).toHaveLength(1)
+    const again = (await run(['inspect', out, '--json'])).json().detail.categories
+    expect(again.map((c: { id: string }) => c.id)).toEqual(['comments', 'attachments', 'form-data'])
   })
 
-  it('clean --remove properties takes XMP the Info does not point to', async () => {
-    const pdf = await hiddenDataPdf((doc) => {
-      const xmp = doc.context.register(
-        doc.context.stream('<x:xmpmeta>SECRET-PAGE-XMP</x:xmpmeta>', {
-          Type: 'Metadata',
-          Subtype: 'XML',
-        }),
-      )
-      doc.getPage(0).node.Resources()!.set(PDFName.of('Metadata'), xmp)
-    })
-    const out = join(tempDir(), 'clean.pdf')
-    expect((await run(['clean', pdf, '--remove', 'properties', '--out', out, '--json'])).code).toBe(
-      0,
-    )
-    const left = await recoverable(readFileSync(out))
-    expect(left).not.toContain('SECRET-PAGE-XMP')
-    expect(left).not.toContain('SECRET-XMP')
-  })
-
-  it('clean rewrites earlier revisions away, even when the category asked for is absent', async () => {
+  it('clean refuses comments, attachments and form data of a PDF and writes nothing', async () => {
     const pdf = await hiddenDataPdf()
+    for (const id of ['comments', 'attachments', 'form-data', 'properties,comments']) {
+      const out = join(tempDir(), 'clean.pdf')
+      const r = await run(['clean', pdf, '--remove', id, '--out', out, '--json'])
+      expect(r.json(), id).toMatchObject({ code: 'unsupported' })
+      expect(r.json().message).toContain('not yet proven')
+      expect(() => readFileSync(out)).toThrow()
+    }
+  })
+
+  it('clean rewrites earlier revisions away, even when the PDF has no properties left', async () => {
+    const pdf = await hiddenDataPdf({ xmp: false })
     // an incremental update that replaces the Info: the old author stays in the first revision
     const bytes = readFileSync(pdf)
     const raw = bytes.toString('latin1')
@@ -221,12 +195,11 @@ describe('gladoffice inspect and clean on a PDF, read back from the bytes', () =
     const update = `\n${object}xref\n0 1\n0000000000 65535 f \n${info.objectNumber} 1\n${String(at).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${size} /Root ${root.objectNumber} 0 R /Info ${info.objectNumber} 0 R /Prev ${prev} >>\nstartxref\n${xref}\n%%EOF\n`
     writeFileSync(pdf, Buffer.concat([bytes, Buffer.from(update, 'latin1')]))
     expect(await recoverable(readFileSync(pdf))).toContain('SECRET-AUTHOR')
+    const found = (await run(['inspect', pdf, '--json'])).json().detail.categories
+    expect(found.map((c: { id: string }) => c.id)).not.toContain('properties')
     const out = join(tempDir(), 'share.pdf')
-    const r = await run(['clean', pdf, '--remove', 'personal-info', '--out', out, '--json'])
-    expect(r.json()).toMatchObject({ code: 'invalid_argument' })
-    expect((await run(['clean', pdf, '--remove', 'properties', '--out', out, '--json'])).code).toBe(
-      0,
-    )
+    const r = await run(['clean', pdf, '--remove', 'properties', '--out', out, '--json'])
+    expect(r.json().detail).toEqual({ removed: [], not_found: ['properties'] })
     expect(await recoverable(readFileSync(out))).not.toContain('SECRET-AUTHOR')
   })
 })
@@ -237,9 +210,7 @@ async function noCopyPdf(): Promise<string> {
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const page = pdf.addPage([612, 792])
   page.drawText('Private pay', { x: 72, y: 700, font, size: 12 })
-  const field = pdf.getForm().createTextField('Salary')
-  field.setText('SECRET-VALUE')
-  field.addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+  await addContent(pdf, 'SECRET')
   const plain = await pdf.save()
   await loadPdfium()
   const { getPdfium } = await import('@gladoffice/pdf/pdfium')
@@ -301,6 +272,23 @@ describe('the copy permission through the commands', () => {
     const owner = await run(['pdf', 'read', pdf, '--password', 'owner', '--find', 'pay', '--json'])
     expect(owner.json().detail.pages_read[0].text).toContain('Private pay')
     expect(owner.json().detail.matches).toHaveLength(1)
+  })
+
+  it('inspect gives counts without items when copying is not allowed', async () => {
+    const pdf = await noCopyPdf()
+    const user = await run(['inspect', pdf, '--password', 'user', '--json'])
+    expect(user.code).toBe(0)
+    const categories = user.json().detail.categories
+    expect(categories.map((c: { id: string }) => c.id)).toEqual(
+      expect.arrayContaining(['comments', 'attachments', 'form-data']),
+    )
+    for (const category of categories) {
+      expect(category.count).toBeGreaterThan(0)
+      expect(category.items).toEqual([])
+    }
+    expect(JSON.stringify(user.json())).not.toContain('SECRET')
+    const owner = await run(['inspect', pdf, '--password', 'owner', '--json'])
+    expect(JSON.stringify(owner.json())).toContain('SECRET-NOTE')
   })
 
   it('pdf apply refuses redaction without copy and redacts with the owner password', async () => {

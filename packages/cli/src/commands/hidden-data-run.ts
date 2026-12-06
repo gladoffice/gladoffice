@@ -27,12 +27,14 @@ export interface HiddenSource {
   path: string
   found: { category: string; count: number; items: string[] }[]
   all: readonly string[]
+  /** The categories clean removes, when fewer than inspect lists, and why (a PDF). */
+  cleanable?: { ids: readonly string[]; why: string }
   defaults: readonly string[]
   /** The file as read (empty for an Office file only inspected). */
   bytes: Uint8Array
   /**
    * The file without the categories asked for: an Office file loses those inspect found; a
-   * PDF is always rewritten and loses all of them, whatever inspect found.
+   * PDF is always rewritten and loses its properties, whatever inspect found.
    */
   clean(asked: string[]): Promise<Uint8Array>
 }
@@ -126,15 +128,23 @@ export const inspect: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
-/** The ids `--remove` names; an unknown one is a usage error listing the valid ones. */
-function chosen(value: string, all: readonly string[], defaults: readonly string[]): string[] {
+/**
+ * The ids `--remove` names (`all` is `everything`); an unknown one is a usage error listing
+ * the valid ones.
+ */
+function chosen(
+  value: string,
+  all: readonly string[],
+  everything: readonly string[],
+  defaults: readonly string[],
+): string[] {
   const ids = value
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
   const out = new Set<string>()
   for (const id of ids) {
-    if (id === 'all') all.forEach((c) => out.add(c))
+    if (id === 'all') everything.forEach((c) => out.add(c))
     else if (id === 'defaults') defaults.forEach((c) => out.add(c))
     else if (all.includes(id)) out.add(id)
     else
@@ -160,7 +170,19 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
     })
   const file = await source(args, ctx, true)
   const { path } = file
-  const categories = chosen(remove, file.all, file.defaults)
+  const { ids: cleanable, why } = file.cleanable ?? { ids: file.all, why: '' }
+  // `all` is all that clean removes; a category it only inspects is refused, saying why
+  const categories = chosen(remove, file.all, cleanable, file.defaults)
+  const refused = categories.filter((c) => !cleanable.includes(c))
+  if (refused.length)
+    throw new CliError(
+      EXIT.usage,
+      `cannot remove ${refused.join(', ')}: ${why}`,
+      {
+        removable: [...cleanable],
+      },
+      { reason: 'unsupported', suggestion: `pass --remove ${cleanable.join(',')}` },
+    )
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     fallback: path,
     force: flagBool(args, 'force'),

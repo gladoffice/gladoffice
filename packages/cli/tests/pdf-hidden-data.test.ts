@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// `pdf read --with/--find` and `inspect`/`clean` of a PDF (docs/spec/pdf-agent.md, Command
-// line and MCP).
+// `pdf read --with/--find` (docs/spec/pdf-agent.md, Command line and MCP); inspect and clean
+// of a PDF are in pdf-clean.test.ts.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PDFDocument, PDFString } from 'pdf-lib'
+import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
@@ -53,49 +53,5 @@ describe('gladoffice pdf read --with', () => {
     expect(r.code).toBe(1)
     expect(r.json()).toMatchObject({ code: 'invalid_argument' })
     expect(r.json().detail.valid).toContain('bookmarks')
-  })
-})
-
-describe('gladoffice inspect and clean on a PDF', () => {
-  it('inspect lists a PDF hidden data and clean removes the categories picked', async () => {
-    const pdf = await pdfWithHiddenData()
-    const found = await run(['inspect', pdf, '--json'])
-    expect(found.code).toBe(0)
-    const categories = found.json().detail.categories
-    expect(categories.map((c: { id: string }) => c.id)).toEqual(['properties', 'attachments'])
-    expect(categories[0]).toMatchObject({ default: true })
-    expect(categories[0].items).toEqual(expect.arrayContaining(['title: Secret plan']))
-
-    const out = join(tempDir(), 'clean.pdf')
-    const cleaned = await run([
-      'clean',
-      pdf,
-      '--remove',
-      'defaults,attachments',
-      '--out',
-      out,
-      '--json',
-    ])
-    expect(cleaned.code).toBe(0)
-    expect(cleaned.json().detail).toEqual({ removed: ['properties', 'attachments'], not_found: [] })
-    const after = await run(['inspect', out, '--json'])
-    expect(after.json().detail.categories).toEqual([])
-    const unknown = await run(['clean', pdf, '--remove', 'macros', '--json'])
-    expect(unknown.json()).toMatchObject({ code: 'invalid_argument' })
-  })
-
-  it('clean rewrites a PDF whole even when the categories asked for are not in it', async () => {
-    const doc = await PDFDocument.create()
-    doc.addPage([612, 792])
-    // an object nothing refers to, as an earlier save or another program leaves one
-    doc.context.register(doc.context.obj({ Leftover: PDFString.of('SECRET-ORPHAN') }))
-    const pdf = join(tempDir(), 'orphan.pdf')
-    writeFileSync(pdf, await doc.save({ useObjectStreams: false }))
-    expect(readFileSync(pdf, 'latin1')).toContain('SECRET-ORPHAN')
-    const out = join(tempDir(), 'share.pdf')
-    const r = await run(['clean', pdf, '--remove', 'comments', '--out', out, '--json'])
-    expect(r.code).toBe(0)
-    expect(r.json().detail).toEqual({ removed: [], not_found: ['comments'] })
-    expect(readFileSync(out, 'latin1')).not.toContain('SECRET-ORPHAN')
   })
 })

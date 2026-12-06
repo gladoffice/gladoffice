@@ -16,7 +16,7 @@ export const inspectCommand: CommandDef = {
 
 export const cleanCommand: CommandDef = {
   name: 'clean',
-  summary: `Remove categories of hidden data from a ${FILES}: tracked changes are accepted, hidden sheets, slides and text deleted; every other part stays as it was. A PDF is rewritten whole; a signed PDF is refused.`,
+  summary: `Remove categories of hidden data from a ${FILES}: tracked changes are accepted, hidden sheets, slides and text deleted; every other part stays as it was. From a PDF only the properties (Info and XMP), in a whole rewrite; a signed PDF is refused.`,
   usage:
     'clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]',
   options: [
@@ -24,7 +24,7 @@ export const cleanCommand: CommandDef = {
       name: 'remove',
       value: 'ids',
       description:
-        'comma-separated category ids from `inspect` (properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros; a PDF: properties, comments, attachments, form-data), `defaults` (properties, personal-info, picture-metadata; a PDF: properties) or `all`',
+        'comma-separated category ids from `inspect` (properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros; a PDF: properties only), `defaults` (properties, personal-info, picture-metadata; a PDF: properties) or `all`',
     },
     { name: 'out', value: 'path', description: 'write here instead of over the file' },
     {
