@@ -140,8 +140,15 @@
   export function focus(options?: FocusOptions): void {
     host?.querySelector<HTMLElement>('[role="combobox"]')?.focus(options)
   }
+  /** the closed-select look, once per document, or first in a shadow root (AI settings) */
   function styles(node: Element): void {
-    stylesOnce(node, 'data-gladoffice-menu-select', css)
+    const root = node.getRootNode()
+    if (!(root instanceof ShadowRoot)) return stylesOnce(node, 'data-gladoffice-menu-select', css)
+    if (root.querySelector('style[data-gladoffice-menu-select]')) return
+    const style = document.createElement('style')
+    style.setAttribute('data-gladoffice-menu-select', '')
+    style.textContent = css
+    root.prepend(style)
   }
 </script>
 

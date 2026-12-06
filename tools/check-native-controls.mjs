@@ -250,7 +250,8 @@ function files() {
  * @param {(file: string) => string} read
  * @param {Record<string, Record<string, number>>} pending
  * @param {Record<string, Record<string, number>> | null} [base]
- * @param {{ requireBase?: boolean }} [options] a missing base list is a problem, not a skip
+ * @param {{ requireBase?: boolean, reason?: string }} [options] a missing base list is a problem,
+ *   not a skip; `reason` says why there is none
  */
 export function check(list, read, pending, base = null, { requireBase = false, reason = '' } = {}) {
   const problems = []

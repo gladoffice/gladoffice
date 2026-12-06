@@ -30,10 +30,7 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // 1.5 KiB over 947.5 is batch37's merges and the OMML → MathML reader's growth (0.8 KB).
 // coordinator 2026-11-27: batch38 loads the HTML export on use, out of Docs' first open
 // (949 → 946 KiB: measured 968,323 B, rounded up).
-// owner 2026-12-05: every select is our own (946 → 947 KiB: the shared MenuSelect, which the
-// Docs ribbon's dropdowns show at open, gained the select pattern's type-ahead, Page keys,
-// disabled rows and groups; measured 969,044 B, rounded up; the list itself has no lazy part).
-export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
+export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
