@@ -3800,8 +3800,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   value back on the element. A row picked after the options changed is checked by its typed
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
-  type), or passes it to the nearest row that stays and is enabled, by the old order (next,
-  then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
+  type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
+  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
   on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
   migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
@@ -3837,7 +3837,8 @@ value` (parity table), `Select › the focused row keeps the focus when a group 
   `Select › each opening starts a new type-ahead search`, `Select › a row keeps the focus when an
 equal-looking value of another type goes in another group`, `Select › a removed focused row
 passes the focus to the next enabled row, else the previous one`, `Select › a removed focused row
-passes the focus to the nearest row that stays, in the old order`, `Select › a focused row stays
+passes the focus to the nearest row that stays, in the old order`, `Select › a focused row that
+becomes disabled passes the focus on, as a removed one does`, `Select › a focused row stays
 focused when the plain runs around a removed group join`, `Menus stay in the window › dropdownOf
 finds its pane across a shadow root (the AI settings)`, `Select › the trigger's value
 follows a change listener that sets the binding back`, `Select › an action select runs a pick

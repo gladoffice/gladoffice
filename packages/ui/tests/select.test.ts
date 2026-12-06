@@ -413,6 +413,27 @@ describe('Select', () => {
     expect(target.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('pear')
   })
 
+  it('a focused row that becomes disabled passes the focus on, as a removed one does', async () => {
+    const rows = ['a', 'b', 'c'].map((value) => ({ value, label: value.toUpperCase() }))
+    const { target, handle } = harness(rows, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="b"]')!.focus()
+    handle.options = rows.map((row) => ({ ...row, disabled: row.value === 'b' }))
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('c'))
+    // the last one disabled too: the previous one
+    handle.options = rows.map((row) => ({ ...row, disabled: row.value !== 'a' }))
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('a'))
+    // none left: the trigger
+    handle.options = rows.map((row) => ({ ...row, disabled: true }))
+    flushSync()
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(target.querySelector('[role="combobox"]')),
+    )
+  })
+
   it('a removed focused row passes the focus to the nearest row that stays, in the old order', async () => {
     const rows = ['a', 'b', 'c', 'd', 'e'].map((value) => ({ value, label: value.toUpperCase() }))
     const { target, handle } = harness(rows, 'a')

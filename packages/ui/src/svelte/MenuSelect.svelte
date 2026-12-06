@@ -122,8 +122,9 @@
   })
 
   // the open list follows its options (a Select's options may change while it is open); the
-  // focused row keeps the focus while it stays (its run may be redrawn), else the nearest row
-  // that stays and is enabled, next in the old order, then previous, else the trigger
+  // focused row keeps the focus while it stays enabled (its run may be redrawn), else the
+  // nearest row that stays and is enabled, next in the old order, then previous, else the
+  // trigger: a disabled button cannot hold the focus, and the list's keys would stop
   $effect(() => {
     if (!open) return
     const next = options()
@@ -135,7 +136,7 @@
     const newKeys = keysOf(next)
     const usable = (j: number): number => {
       const i = newKeys.indexOf(oldKeys[j]!)
-      return i >= 0 && (j === at || !next[i]!.disabled) ? i : -1
+      return i >= 0 && !next[i]!.disabled ? i : -1
     }
     let pick = usable(at)
     for (let j = at + 1; pick < 0 && j < old.length; j++) pick = usable(j)
