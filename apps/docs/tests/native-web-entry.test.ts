@@ -636,6 +636,41 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   await expect(view.handle.save()).rejects.toThrow(/closed/i)
 })
 
+it('Docs browser entry runs every cleanup when some throw and reports them in order', async () => {
+  const view = await open(undefined, 'docs-cleanup-agent')
+  const editor = await editorReady()
+  // the agent's dispose throws first, then a later cleanup (the AI attribute observer)
+  const agentFailure = new Error('agent dispose failed')
+  const cleanupFailure = new Error('cleanup failed')
+  const queue = view.handle.agentQueue as unknown as { dispose(): void }
+  queue.dispose = () => {
+    throw agentFailure
+  }
+  const disconnect = vi
+    .spyOn(MutationObserver.prototype, 'disconnect')
+    .mockImplementationOnce(() => {
+      throw cleanupFailure
+    })
+  let thrown: unknown
+  try {
+    view.handle.dispose()
+  } catch (error) {
+    thrown = error
+  } finally {
+    disconnect.mockRestore()
+  }
+  expect(thrown).toBeInstanceOf(AggregateError)
+  expect((thrown as AggregateError).message).toBe('Failed to release the Docs editor')
+  expect((thrown as AggregateError).errors).toEqual([agentFailure, cleanupFailure])
+  // the cleanups after the failing ones still ran: the editor is unmounted
+  await Promise.resolve()
+  flushSync()
+  expect(view.target.children).toHaveLength(0)
+  await vi.waitFor(() => expect(editor.isDestroyed).toBe(true))
+  // a second dispose is a no-op
+  expect(() => view.handle.dispose()).not.toThrow()
+})
+
 it('Docs browser entry preserves Markdown source and saves semantic edits as Markdown', async () => {
   const source = '\uFEFF# Source heading\r\n\r\nOriginal Markdown.\r\n'
   const file = {

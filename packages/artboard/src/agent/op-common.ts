@@ -10,6 +10,9 @@ import { relaidOut } from '../store/relaid-out'
  * value schemas and finding pages and elements. DOM-free and Node-free.
  */
 
+/** a thrown value's message: an Error's own, anything else as text */
+export const message = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
 export const pageRef = z
   .union([z.number().int().min(0), z.string()])
   .describe('0-based page index or page id')

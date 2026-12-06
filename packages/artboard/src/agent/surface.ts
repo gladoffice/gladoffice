@@ -65,7 +65,7 @@ import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
-import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
+import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
@@ -398,8 +398,6 @@ function elementText(el: CanvasElement): string {
   return el.type
 }
 
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
-
 /**
  * The artboard agent surface (Design, Website & App and Slides;
  * docs/spec/agent-editors.md) around the editor store. Every edit is one
@@ -414,6 +412,7 @@ export function createArtboardAgentSurface(
   const library = options.templates
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
+  const piece = options.piece
   const runs = new Map<string, RunSteps>()
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, ArtboardDocument>()
@@ -709,7 +708,7 @@ export function createArtboardAgentSurface(
                 error: near.length
                   ? `There is no style "${input.style}". Style ids that match it: ${near.join(', ')}. Call style_prompt with one of them.`
                   : `Could not read the style prompt of "${input.style}". Check the style id (such as woodcut, bauhaus or risograph) and try again.`,
-                detail: messageOf(error),
+                detail: message(error),
               },
               'Style prompt unavailable',
             )
@@ -956,7 +955,7 @@ export function createArtboardAgentSurface(
               return failure(
                 noTokens(error)
                   ? 'the DESIGN.md names no colour tokens (CSS variables, YAML tokens or a table)'
-                  : messageOf(error),
+                  : message(error),
               )
             }
             if (store.doc !== before || store.masterView)
@@ -981,7 +980,7 @@ export function createArtboardAgentSurface(
           let context: OpContext = {}
           if (video()) {
             const { videoContext } = await import('./video-host')
-            const read = await videoContext(ops, run, options.piece, store.documentNow, (file) =>
+            const read = await videoContext(ops, run, piece, store.documentNow, (file) =>
               attachedSound(files, file),
             )
             if (read === 'stopped') return stopped()
@@ -1132,10 +1131,10 @@ export function createArtboardAgentSurface(
               styled = applied.doc
               refit = applied.refit
             } catch (error) {
-              const message = messageOf(error)
-              const options = await optionHints(message)
+              const text = message(error)
+              const options = await optionHints(text)
               return rejected(
-                { applied: false, error: message, ...(options ? { options } : {}) },
+                { applied: false, error: text, ...(options ? { options } : {}) },
                 'Restyle rejected',
               )
             }
@@ -1362,7 +1361,7 @@ export function createArtboardAgentSurface(
               return rejected(
                 {
                   applied: false,
-                  error: `the content could not take the document's design items: ${messageOf(error)}`,
+                  error: `the content could not take the document's design items: ${message(error)}`,
                 },
                 'Content rejected',
               )

@@ -502,7 +502,8 @@ export async function mountEditor(
         })
       },
       async exportFile(file) {
-        return context.exportFile({ ...file, id: crypto.randomUUID(), lastModified: Date.now() })
+        const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
+        return context.exportFile(exported)
       },
       pickComparisonFile: comparison.pick,
       pickImage: common.pickImageData,
