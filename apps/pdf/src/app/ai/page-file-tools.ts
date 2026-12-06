@@ -60,7 +60,7 @@ export const PDF_PAGES_SPLIT_TOOL = opTool(
 );
 
 type Margins = { top: number; right: number; bottom: number; left: number };
-export type CropEdit = { indices: number[] } & ({ margins: Margins } | { reset: true });
+type CropEdit = { indices: number[] } & ({ margins: Margins } | { reset: true });
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 const margin = { type: 'number', minimum: 0, maximum: 14400 };
 

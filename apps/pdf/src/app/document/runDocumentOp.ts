@@ -8,7 +8,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main';
 import { sameBytes } from '@gladoffice/platform/same-bytes';
 import { t } from '@/app/i18n.svelte';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { DocumentOpRefused, type DocumentOpCommit, type DocumentOpGuard } from './op-refused';
+import { DocumentOpRefused, type DocumentOpGuard } from './op-refused';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore, type Snapshot } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -43,8 +43,6 @@ export class DocumentOpCancelled extends Error {
   }
 }
 
-export { DocumentOpRefused };
-
 /** A mutation committed, but its acknowledgement failed. Never retry as an unchanged edit. */
 export class DocumentOpCommittedError extends Error {
   constructor() {
@@ -53,7 +51,7 @@ export class DocumentOpCommittedError extends Error {
   }
 }
 
-export type { DocumentOpCommit, DocumentOpGuard };
+export type { DocumentOpGuard };
 
 interface DocumentOpOptions extends DocumentOpGuard {
   /** Custom serialisation (e.g. dropping encryption). */

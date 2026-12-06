@@ -2,14 +2,12 @@
 import type { AgentToolDef } from '@gladoffice/platform';
 import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { boundedList, listDecorations, listNotes, searchText } from './read-lists';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import { preparePdfPageOperation } from './page-operation-catalog';
 import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';

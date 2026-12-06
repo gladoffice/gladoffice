@@ -5021,6 +5021,42 @@
         "apps/pdf/tests/app/pdf-status-outline-buttons.test.ts › PDF heading outline Subheadings hides and shows the headings under a heading"
       ],
       "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redact_text",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts exact text and the text is gone after reopening"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redact_area",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts areas and applies the Redact marks saved in the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redactions_apply",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts areas and applies the Redact marks saved in the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_metadata_remove",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply removes the metadata as Remove metadata does"
+      ],
+      "status": "covered"
     }
   ]
 }
