@@ -779,7 +779,7 @@ Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E30, PX-CR
 Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
 it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
 step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
-grey cloud on a dark ground and as a solid white fill on a light one. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
+grey cloud on a dark ground and as a solid white fill on a light one. The haze gate (pale half-transparent pixels over 5 percent of the canvas or in a blob of 30,000 pixels) sends a picture to the dark-ground look; the owner may reinstate a picture over the limit after looking at it: PX-E17-042 (caramels in clear twist wraps, 8.049 percent, blob 8,864 pixels, the pale pixels are the cellophane itself) is in by the owner's decision of 2026-12-06, in its own pack `img-20261206pxe17b-01`. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
 carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
 `square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
 the record, not in the sidecar. A PX-E record keeps the sidecar's tags instead (minus the meta tags): its brief asks Dot to keep the
