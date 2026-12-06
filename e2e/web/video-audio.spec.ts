@@ -145,7 +145,7 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
   await page.keyboard.press('ControlOrMeta+z')
   await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
   await page.keyboard.press('ControlOrMeta+z')
-  await expect(speed).toHaveValue('1')
+  await expect(speed).toHaveAttribute('value', '1')
 })
 
 test.describe('Record', () => {
