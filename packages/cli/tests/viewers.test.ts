@@ -3,7 +3,7 @@
 // CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
 // file one of the decoder's own fixtures. Built with the Beta formats switch on, so DjVu, XPS
 // and DXF are read too (tests/beta-formats.test.ts checks the Alpha build without them).
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -14,7 +14,7 @@ import { writeEpub, xhtmlDocument, type Book } from '@gladoffice/ebook/epub-writ
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { run, tempDir } from './helpers'
+import { fontCollection, run, tempDir } from './helpers'
 
 vi.mock(import('@gladoffice/platform/features'), async (original) => ({
   ...(await original()),
@@ -432,6 +432,40 @@ describe('viewer read tools', () => {
     )
   })
 
+  it('archive_read with out extracts every file, or one binary entry to a file', async () => {
+    const zip = file(
+      'pack.zip',
+      zipSync({ 'notes.txt': strToU8('zip text'), 'pics/dot.png': new Uint8Array(PNG) }),
+    )
+    const all = await ok('archive_read', { file: zip, out: 'unpacked' })
+    expect(all.detail).toMatchObject({ written: 2 })
+    expect(readFileSync(join(dir, 'unpacked/pics/dot.png'))).toEqual(PNG)
+    expect(readFileSync(join(dir, 'unpacked/notes.txt'), 'utf8')).toBe('zip text')
+    // a folder that is not empty needs force
+    expect((await call('archive_read', { file: zip, out: 'unpacked' })).isError).toBe(true)
+    expect(
+      (await ok('archive_read', { file: zip, out: 'unpacked', force: true })).detail.written,
+    ).toBe(2)
+    const one = await ok('archive_read', { file: zip, part: 'entry:pics/dot.png', out: 'dot.png' })
+    expect(one.detail).toMatchObject({ written: 1, size: PNG.length })
+    expect(readFileSync(join(dir, 'dot.png'))).toEqual(PNG)
+    // the archive itself is untouched, and nothing lands outside the folder
+    const evil = file('evil.tar', tar({ '../escape.txt': 'no', 'ok.txt': 'yes' }))
+    await ok('archive_read', { file: evil, out: 'evil' })
+    expect(existsSync(join(dir, 'escape.txt'))).toBe(false)
+    expect(readFileSync(join(dir, 'evil/escape.txt'), 'utf8')).toBe('no')
+  })
+
+  it('email_read with out saves the attachments', async () => {
+    const path = file('mail.eml', EML)
+    const saved = await ok('email_read', { file: path, out: 'attachments' })
+    expect(saved.detail).toMatchObject({ written: 1 })
+    expect(readFileSync(join(dir, 'attachments/figures.pdf'), 'latin1')).toBe('%PDF-1.4 not really')
+    const cli = await run(['email', 'read', path, '--out', 'again', '--json'], { cwd: dir })
+    expect(cli.code, cli.stdout).toBe(0)
+    expect(existsSync(join(dir, 'again/figures.pdf'))).toBe(true)
+  })
+
   it('font_read gives the names and the glyph count', async () => {
     const detail = (await ok('font_read', { file: FONT })).detail
     expect(detail).toMatchObject({ family: 'Carlito GO', style: 'Regular', format: 'sfnt' })
@@ -441,19 +475,8 @@ describe('viewer read tools', () => {
     expect(coverage.data[0]).toMatchObject({ block: 'Basic Latin' })
   })
 
-  it("font_info reads a collection as its first face and lists the faces", async () => {
-    // a .ttc of the font twice: a 20-byte collection header, both faces at the same directory
-    const sfnt = new Uint8Array(readFileSync(FONT))
-    const ttc = new Uint8Array(20 + sfnt.length)
-    const view = new DataView(ttc.buffer)
-    ttc.set(strToU8('ttcf'))
-    view.setUint32(4, 0x00010000)
-    view.setUint32(8, 2)
-    view.setUint32(12, 20)
-    view.setUint32(16, 20)
-    ttc.set(sfnt, 20)
-    const tables = view.getUint16(24)
-    for (let i = 0; i < tables; i++) view.setUint32(32 + 16 * i + 8, view.getUint32(32 + 16 * i + 8) + 20)
+  it('font_info reads a collection as its first face and lists the faces', async () => {
+    const ttc = fontCollection(new Uint8Array(readFileSync(FONT)))
     const detail = (await ok('font_read', { file: file('Pair.ttc', ttc) })).detail
     expect(detail).toMatchObject({
       family: 'Carlito GO',
@@ -553,6 +576,39 @@ describe('viewer conversions', () => {
       readFileSync((await ok('convert', { file: tgz, to: 'zip' })).output_path),
     )
     expect(new TextDecoder().decode(zipped['a.txt'])).toBe('alpha')
+  })
+
+  it('convert makes a PDF of an email and a notebook and a workbook of a calendar', async () => {
+    const pdfText = (path: string) => readFileSync(path).subarray(0, 5).toString('latin1')
+    const mail = await ok('convert', { file: file('memo.eml', EML), to: 'pdf' })
+    expect(pdfText(mail.output_path)).toBe('%PDF-')
+    expect(mail.detail).toMatchObject({ attachments: 1 })
+    const nb = await ok('convert', { file: file('nb.ipynb', NOTEBOOK), to: 'pdf' })
+    expect(pdfText(nb.output_path)).toBe('%PDF-')
+    for (const [name, body, sheet, cell] of [
+      ['events.ics', ICS, 'Events', 'Team meeting'],
+      ['people.vcf', VCF, 'Contacts', 'Ada Writer'],
+    ] as const) {
+      const book = unzipSync(
+        readFileSync((await ok('convert', { file: file(name, body), to: 'xlsx' })).output_path),
+      )
+      expect(new TextDecoder().decode(book['xl/workbook.xml'])).toContain(`name="${sheet}"`)
+      expect(new TextDecoder().decode(book['xl/worksheets/sheet1.xml'])).toContain(cell)
+    }
+  })
+
+  it('convert saves a font as TTF, OTF and WOFF2 as the Font viewer does', async () => {
+    const ttf = file('Carlito.ttf', readFileSync(FONT))
+    const woff2 = await ok('convert', { file: ttf, to: 'woff2' })
+    expect(readFileSync(woff2.output_path).subarray(0, 4).toString('latin1')).toBe('wOF2')
+    expect(woff2.detail).toMatchObject({ outlines: 'truetype', faces: 1 })
+    // and back: the same font, read again
+    const back = await ok('convert', { file: woff2.output_path, to: 'ttf', out: 'back.ttf' })
+    expect((await ok('font_read', { file: back.output_path })).detail).toMatchObject({
+      family: 'Carlito GO',
+    })
+    const otf = await ok('convert', { file: ttf, to: 'otf' })
+    expect(readFileSync(otf.output_path)).toEqual(readFileSync(FONT))
   })
 
   it('convert makes an SVG from a DXF', async () => {

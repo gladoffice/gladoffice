@@ -12,6 +12,7 @@ import { unzipSync } from 'fflate'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import { flagBool, flagString } from '../args'
 import { resolveOutput } from '../fs'
 import type { CommandContext } from '../registry'
@@ -54,6 +55,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
   if (to === 'zip' && from !== 'glad') return picturesZip(call)
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
+  if (to === 'srt' || to === 'vtt') return subtitles(call, to)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
     reason: 'unsupported',
   })
@@ -312,6 +314,18 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
     bytes: await writeGlad(doc),
     detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
+}
+
+/** a video's captions as Captions › Export subtitles writes them (docs/spec/video.md, 10) */
+async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Produced> {
+  const doc = await openDesign(input)
+  const cues = (doc.captions?.cues ?? []).filter((cue) => cue.text.trim()).length
+  if (!cues)
+    throw new CliError(EXIT.usage, `${basename(input)} has no captions`, undefined, {
+      reason: 'target_not_found',
+      suggestion: 'add captions with design apply setCaptions first',
+    })
+  return { bytes: new TextEncoder().encode(captionsFile(doc, to)), detail: { format: to, cues } }
 }
 
 /** the HyperFrames video composition (docs/spec/video.md, 5 and 6) */

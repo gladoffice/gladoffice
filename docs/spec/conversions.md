@@ -1132,12 +1132,17 @@ new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
   `docm` with them and to `docx` (and the docx targets) without them. A `.gladsheet`
   converts to `xlsm` and `xlsx` in the same way. A `.gladdoc` or `.gladsheet`
   without macros is refused as `docm` or `xlsm`. Slides does not open `.potm` or `.ppsm`,
-  and neither has CLI convert routes.
+  and neither has CLI convert routes. A `.dotx`, `.xltx` or `.potx` converts in the same way
+  (CLI parity SX3, 2026-12-06): to its family's `docx`, `xlsx` or `pptx`, the new document
+  Office makes from the template (as the app opens a `.potx` or `.xltx`, architecture.md,
+  File formats), and to that file's targets; `dropMacros` with `asDocument` gives a plain
+  template its document, workbook or deck content type too.
 
 Acceptance: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
 package without macros as it is`, `dropMacros gives a macro-enabled package without a VBA
 project its plain content type`, `dropMacros with asDocument gives a template its document
-content type and leaves the default alone` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
+content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
+or potx the document Office makes from it` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
 add the macros caution to the converter and text types of a document with macros`
 (`apps/docs/tests/docs-save-as.test.ts`); `a workbook with macros adds the macros caution to
@@ -1155,7 +1160,8 @@ with macros converts to docm with them and to docx without them`, `convert xlsm 
 csv drops the macros with a warning`, `convert dotm to docx, md and html drops the macros
 with a warning and writes a document, gladdoc keeps them`, `convert xltm to xlsx and csv
 drops the macros with a warning and writes a workbook, gladsheet keeps them`,
-`convert pptm to pptx and glad drops the macros with a warning`,
+`convert pptm to pptx and glad drops the macros with a warning`, `convert dotx, xltx and potx
+to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
 ## CLI matrix
@@ -1178,7 +1184,12 @@ Word → PNG pages is `render` (any dedicated command, Export front door below);
 targets point to the app. Since 2026-12-06 (CLI parity, P6, P7, P14, C1) the PDF editor's
 converters and Code & Text's data Save As are routes too (Headless exports, PDF editor and
 Data below); their rows run on `matrix.txt`, `matrix.json`, `matrix.yaml`, `matrix.toml`,
-`matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
+`matrix-data.xml`, `matrix.tsv`, the viewers' pictures and a TGA written by the test. The
+viewers' other Save As (V3 to V5, 2026-12-06: EML and MSG → PDF, ICS and VCF → XLSX, IPYNB →
+PDF, fonts → TTF, OTF, WOFF2) run on `viewers/mail.eml`, `matrix.msg`, `matrix.ics`,
+`matrix.vcf`, `matrix.ipynb`, `viewers/matrix.otf`, the repository's Carlito and the WOFF,
+WOFF2, TTC and OTC the test writes from it; `.gladmusic` → `.midi` (M3) is the MIDI
+writer's under the other spelling. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
 2026-11-18 (Export front door). An encrypted PDF converted without `--password` answers
 `missing_argument` with the suggestion to pass it, and a wrong one `invalid_argument`, as
 `pdf read` does (`convert of an encrypted PDF asks for the password as pdf read does`,
@@ -1338,6 +1349,14 @@ A deck's `zip` (2026-12-06, parity audit SL1): a `.pptx` → `zip` is the slide 
 Slides' Export › ZIP; a `.glad` → `zip` stays the HyperFrames alias above. The `.pptm`,
 `.ppsx` and `.potx` forms export only their project file; a deck's other targets start from
 its `.pptx`.
+
+A video's captions (2026-12-06, parity audit AB16): `.glad` → `srt` and `vtt` write the
+captions as Captions › Export subtitles does (`captionsFile` of
+`@gladoffice/artboard/video/subtitles`, cues without text left out), in Node with no
+browser; `detail.cues` counts them. A design without captions is refused
+(`target_not_found`) and nothing is written; `--srt` beside an MP4 stays. Acceptance (CLI
+matrix): the rows `glad→srt` and `glad→vtt`, and `a refused route names the command that
+makes it` (a design without captions).
 
 #### Word and Excel to PDF (`exports/office-routes.ts`; agent Alpha pack, 2026-11-18)
 
@@ -1545,8 +1564,8 @@ MCP tool and the options it passes through).
   `flac`, `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
   `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
   sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
-  in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in
-  the local browser (`formats/audio-decode.ts`; without one, `unavailable` with `detail.needs: "browser"`, naming WAV and
+  in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus, and the sound of an MP4 or WebM
+  video (CLI parity A2, 2026-12-06), by the Audio editor's decoder in the local browser (`formats/audio-decode.ts`; without one, `unavailable` with `detail.needs: "browser"`, naming WAV and
   FLAC); a new decoder adds its extension there and the routes follow.
 - **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
   source extension (empty when none), and its suggestion names the dedicated command when
@@ -1567,6 +1586,7 @@ Acceptance (`packages/cli/tests/export-front.test.ts`): `export lists a file's f
 the command that makes each`, `the listing reflects an export area added later`, `export
 --to runs convert or the dedicated command`, `convert writes MP3 from WAV through audio
 render`, `convert writes WAV from an MP3 the CLI renders, decoded in the browser` (skipped
+without a browser), `convert and export write a video's sound as a sound file` (skipped
 without a browser), `convert writes a PDF score from gladmusic through music render`, `convert refuses
 an option of the other area`, `a refusal lists the source's targets as an array and names
 the dedicated command`, `a batch with skipped files is partial`, `guide export lists every

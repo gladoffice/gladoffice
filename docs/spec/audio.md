@@ -852,7 +852,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   Chrome, Chromium or Edge (the `render` path, `formats/audio-decode.ts`): the file goes in
   and the samples come back (float32 per channel, the sample rate) in base64 chunks of
   4 MB, under the DevTools message limit, with the headless export's chunk reader. The
-  same holds for `join` and `addTrack` files. Without a browser the command fails with
+  same holds for `join` and `addTrack` files, and for `convert` and `export`, which offer an
+  MP4's or WebM's sound as WAV, FLAC, MP3 and M4A (CLI parity A2, 2026-12-06). Without a browser the command fails with
   `unavailable` (`detail.needs: "browser"`, exit 4), names the formats that open without one (WAV, FLAC) and the next step
   (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
   file the browser cannot decode fails with `conversion_failed` and the codec the

@@ -118,6 +118,27 @@ describe('dropMacros', () => {
     }
   })
 
+  it('dropMacros with asDocument makes a dotx, xltx or potx the document Office makes from it', async () => {
+    const OOXML = 'application/vnd.openxmlformats-officedocument'
+    for (const [family, template, document, part] of [
+      ['wordprocessingml', 'template', 'document', 'word/document.xml'],
+      ['spreadsheetml', 'template', 'sheet', 'xl/workbook.xml'],
+      ['presentationml', 'template', 'presentation', 'ppt/presentation.xml'],
+    ] as const) {
+      const bytes = zipSync({
+        '[Content_Types].xml': strToU8(types(`${OOXML}.${family}.${template}.main+xml`, part)),
+        [part]: strToU8('<x/>'),
+      })
+      // a plain template stays a template by default
+      expect(await dropMacros(bytes)).toBe(bytes)
+      const ct = strFromU8(
+        unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!,
+      )
+      expect(ct).toContain(`${OOXML}.${family}.${document}.main+xml`)
+      expect(ct).not.toContain('template')
+    }
+  })
+
   it('dropMacros gives a macro-enabled package without a VBA project its plain content type', async () => {
     // a .pptm saved by a tool that wrote no macros: the .pptx made of it is still a .pptx
     const pptm = zipSync({

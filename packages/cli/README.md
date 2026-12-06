@@ -171,9 +171,11 @@ gladoffice email read message.eml --part body               # .eml or .msg: head
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
 gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice archive read bundle.zip --out unpacked/ [--part entry:pics/a.png --out a.png]   # extract every file, or one entry of any type
+gladoffice email read message.eml --out attachments/        # save the attachments
 gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, srt↔vtt
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, eml/msg→pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, fonts→ttf/otf/woff2, 7z/tar/tgz/gz→zip, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome

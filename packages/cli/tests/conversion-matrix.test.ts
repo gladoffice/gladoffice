@@ -17,7 +17,16 @@ import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { PDF_EXPORTS } from '../src/exports/pdf-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
-import { deckAs, readGladFile, run, tempDir, writeGladFile } from './helpers'
+import { sfntToWoff2 } from '@gladoffice/viewer-font/woff2-write'
+import {
+  deckAs,
+  fontCollection,
+  readGladFile,
+  run,
+  storedWoff,
+  tempDir,
+  writeGladFile,
+} from './helpers'
 
 // every route, the Beta formats' too (docs/spec/architecture.md, Feature switches)
 vi.mock(import('@gladoffice/platform/features'), async (original) => ({
@@ -249,6 +258,30 @@ function dataParses(source: string, format: string) {
 }
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
 
+/** a font of each form the Font viewer opens; the WOFF, WOFF2 and collections written in beforeAll */
+const CARLITO = repo('packages/ui/src/fonts/Carlito-Regular.ttf')
+const FONT_DIR = tempDir()
+const FONTS: Record<string, string> = {
+  ttf: CARLITO,
+  otf: fx('viewers/matrix.otf'),
+  ...Object.fromEntries(
+    ['woff', 'woff2', 'ttc', 'otc'].map((ext) => [ext, join(FONT_DIR, `matrix.${ext}`)]),
+  ),
+}
+
+/** a font route's output: the format asked, and the font read again with its outlines */
+async function fontOut(path: string, to: string, from: string) {
+  const bytes = new Uint8Array(readFileSync(path))
+  const { fontFile } = await import('@gladoffice/viewer-font/load')
+  const { readFont } = await import('@gladoffice/viewer-font/sfnt')
+  const font = await fontFile(bytes)
+  expect(font.format).toBe(to === 'woff2' ? 'woff2' : 'sfnt')
+  expect(readFont(font.sfnt).cff).toBe(from === 'otf')
+}
+
+/** the matrix design as a video with a caption (video.md, 10) */
+const CAPTIONED_GLAD = join(tempDir(), 'captioned.glad')
+
 const ROWS: Row[] = [
   {
     source: fx('matrix.pdf'),
@@ -422,16 +455,16 @@ const ROWS: Row[] = [
       await musicRoundTrip(out)
     },
   },
-  {
+  ...['mid', 'midi'].map((to) => ({
     source: MORNING,
-    to: 'mid',
-    check: async (out) => {
+    to,
+    check: async (out: string) => {
       const b = readFileSync(out)
       expect(b.toString('latin1', 0, 4)).toBe('MThd')
       expect(b.readUInt16BE(8)).toBe(1)
       await musicRoundTrip(out)
     },
-  },
+  })),
   {
     source: MORNING,
     to: 'abc',
@@ -539,6 +572,43 @@ const ROWS: Row[] = [
       expect(html).toContain("default-src 'none'")
     },
   },
+  {
+    source: fx('matrix.ipynb'),
+    to: 'pdf',
+    check: async (out) => expect((await pdfText(out)).text).toContain('Matrix Notebook'),
+  },
+  ...[
+    [fx('viewers/mail.eml'), 'revenue rose 12 percent'],
+    [fx('matrix.msg'), 'Matrix body line.'],
+  ].map(([source, body]) => ({
+    source: source!,
+    to: 'pdf',
+    check: async (out: string) => expect((await pdfText(out)).text).toContain(body),
+  })),
+  {
+    source: fx('matrix.ics'),
+    to: 'xlsx',
+    check: (out) => {
+      const x = xlsx(out)
+      expect(x.sheets).toEqual(['Events'])
+      expect(x.cells).toMatchObject({ A1: 'Title', A2: 'Matrix Review' })
+    },
+  },
+  {
+    source: fx('matrix.vcf'),
+    to: 'xlsx',
+    check: (out) => {
+      const x = xlsx(out)
+      expect(x.sheets).toEqual(['Contacts'])
+      expect(x.cells).toMatchObject({ A2: 'Ada Matrix', B2: 'Example Org' })
+    },
+  },
+  // every font file to TrueType, OpenType and WOFF2, as the Font viewer saves it
+  ...Object.entries(FONTS).flatMap(([from, source]) =>
+    ['ttf', 'otf', 'woff2']
+      .filter((to) => to !== from)
+      .map((to) => ({ source, to, check: (out: string) => fontOut(out, to, from) })),
+  ),
   {
     source: repo('packages/viewer-archive/tests/fixtures/copy.7z'),
     to: 'zip',
@@ -710,6 +780,21 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'svg', pages: 1 })
       expect(svgText(readFileSync(out))).toContain('Conversion Matrix')
     },
+  },
+  // a video's captions as Export subtitles writes them (no browser)
+  {
+    source: CAPTIONED_GLAD,
+    to: 'srt',
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'srt', cues: 1 })
+      expect(text(out)).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
+    },
+  },
+  {
+    source: CAPTIONED_GLAD,
+    to: 'vtt',
+    check: (out) =>
+      expect(text(out)).toMatch(/^WEBVTT[\s\S]*00:00:00\.200 --> 00:00:01\.500\s+A caption/),
   },
   {
     source: DECK,
@@ -915,6 +1000,15 @@ let dir: string
 beforeAll(async () => {
   dir = tempDir()
   await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
+  await writeGladFile(CAPTIONED_GLAD, {
+    ...JSON.parse(text(fx('matrix.glad.json'))),
+    captions: { cues: [{ id: 'c1', start: 200, end: 1500, text: 'A caption' }] },
+  })
+  const sfnt = new Uint8Array(readFileSync(CARLITO))
+  writeFileSync(FONTS.woff!, storedWoff(sfnt))
+  writeFileSync(FONTS.woff2!, sfntToWoff2(sfnt))
+  writeFileSync(FONTS.ttc!, fontCollection(sfnt))
+  writeFileSync(FONTS.otc!, fontCollection(sfnt))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
   writeFileSync(
@@ -970,6 +1064,10 @@ describe('conversion matrix (gladoffice convert)', () => {
     // docx and xlsx write PDF headless (exports/office.ts); other sources point to the app
     expect(await refused(fx('matrix.ods'), 'pdf')).toContain('GladOffice app')
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
+    // a design without captions has no subtitle file
+    const r = await run(['convert', MATRIX_GLAD, '--to', 'srt', '--json'], { cwd: dir })
+    expect(r.json().code).toBe('target_not_found')
+    expect(existsSync(MATRIX_GLAD.replace(/\.glad$/, '.srt'))).toBe(false)
   })
 
   it("data round trips through convert as through Code & Text's Save As", async () => {

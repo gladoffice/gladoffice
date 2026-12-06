@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The viewers' Save As conversions that run in Node (docs/spec/viewers.md, AI › CLI and
- * MCP), on the viewers' own writers: EPUB → AZW3, MSG → EML, ICS and VCF → CSV, IPYNB → PY
- * and HTML, archives → ZIP, Markdown and DOCX → EPUB, DXF → SVG, and Code & Text's SRT ↔
- * WebVTT. Each loads only on its route.
+ * MCP), on the viewers' own writers: EPUB → AZW3, MSG → EML, EML and MSG → PDF, ICS and VCF →
+ * CSV and XLSX, IPYNB → PY, HTML and PDF, fonts → TTF, OTF and WOFF2, archives → ZIP,
+ * Markdown and DOCX → EPUB, DXF → SVG, and Code & Text's SRT ↔ WebVTT. Each loads only on
+ * its route.
  */
 import { basename, extname } from 'node:path'
+import { FONT_FILES } from '../commands/convert'
 import { ensureDom } from '../dom'
 import { readInput } from '../fs'
 import type { CommandContext } from '../registry'
+import { configureLocalFontFiles } from '../resources'
 import { CliError, EXIT } from '../result'
 
 const VIEWER_SOURCES = new Set([
+  ...FONT_FILES,
   'epub',
+  'eml',
   'msg',
   'ics',
   'vcf',
@@ -79,10 +84,25 @@ async function produce(
     const { writeKf8 } = await import('@gladoffice/ebook/kf8-write')
     return { bytes: writeKf8(book), detail: { chapters: book.chapters.length, dropped } }
   }
-  if (from === 'msg') {
-    const message = await (await import('@gladoffice/viewer-email/msg')).parseMsg(bytes)
-    const { writeEml } = await import('@gladoffice/viewer-email/eml-write')
-    return { bytes: writeEml(message), detail: { attachments: message.attachments.length } }
+  if (from === 'eml' || from === 'msg') {
+    const message =
+      from === 'msg'
+        ? await (await import('@gladoffice/viewer-email/msg')).parseMsg(bytes)
+        : (await import('@gladoffice/viewer-email/mime')).parseEml(bytes)
+    const detail = { attachments: message.attachments.length }
+    if (to === 'eml') {
+      const { writeEml } = await import('@gladoffice/viewer-email/eml-write')
+      return { bytes: writeEml(message), detail }
+    }
+    // the viewer's Save As PDF in English, an HTML body read as text under the CLI's jsdom
+    await ensureDom()
+    configureLocalFontFiles()
+    const [{ emailPdf }, { en }, { formatDate }] = await Promise.all([
+      import('@gladoffice/viewer-email/email-pdf'),
+      import('@gladoffice/viewer-email/locales/en'),
+      import('@gladoffice/viewer-email/message'),
+    ])
+    return { bytes: await emailPdf(message, en, formatDate(message, 'en')), detail }
   }
   if (from === 'ics' || from === 'vcf') {
     const [{ fileText }, table, { en }] = await Promise.all([
@@ -99,8 +119,12 @@ async function produce(
             'en',
           )
         : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
-    return { bytes: table.writeCsv(rows), detail: { rows: rows.length - 1 } }
+    const detail = { rows: rows.length - 1 }
+    if (to === 'csv') return { bytes: table.writeCsv(rows), detail }
+    const { writeXlsx } = await import('@gladoffice/viewer-calendar/xlsx')
+    return { bytes: writeXlsx(rows, from === 'ics' ? en.events : en.contacts), detail }
   }
+  if (FONT_FILES.includes(from)) return saveFont(bytes, to, ctx)
   if (from === 'srt' || from === 'vtt') {
     // the same writer as Code & Text's Save As, so both give the same file
     const { readSubtitles, srtToVtt, vttToSrt } = await import('@gladoffice/platform/subtitles')
@@ -132,7 +156,10 @@ async function produce(
     await ensureDom()
     const { loadTools, notebookPage } = await import('@gladoffice/viewer-notebook/render')
     const tools = await loadTools(notebook.language)
-    return { bytes: utf8(await notebookPage(notebook, title, tools)), detail }
+    if (to === 'html') return { bytes: utf8(await notebookPage(notebook, title, tools)), detail }
+    configureLocalFontFiles()
+    const { notebookPdf } = await import('@gladoffice/viewer-notebook/pdf')
+    return { bytes: await notebookPdf(notebook, title, tools), detail }
   }
   // archives
   const { readArchive } = await import('@gladoffice/viewer-archive/archive')
@@ -154,6 +181,30 @@ async function produce(
       ...(skipped.length ? { skipped } : {}),
     },
   }
+}
+
+/**
+ * The Font viewer's Save As: the font as TrueType or OpenType (the sfnt as it is, a
+ * collection's first face; the viewer names it .ttf or .otf by its outlines, here the name
+ * is the caller's and `outlines` says which) or as WOFF2.
+ */
+async function saveFont(bytes: Uint8Array, to: string, ctx: CommandContext): Promise<Converted> {
+  const [{ fontFile }, { readFont }] = await Promise.all([
+    import('@gladoffice/viewer-font/load'),
+    import('@gladoffice/viewer-font/sfnt'),
+  ])
+  const font = await fontFile(bytes)
+  const faces = font.faces?.length ?? 1
+  if (faces > 1)
+    ctx.warn({
+      code: 'faces_dropped',
+      message: `the collection holds ${faces} faces: only the first is written, as the Font viewer saves it`,
+    })
+  const detail = { outlines: readFont(font.sfnt).cff ? 'cff' : 'truetype', faces }
+  if (to !== 'woff2') return { bytes: font.sfnt, detail }
+  if (font.format === 'woff2') return { bytes, detail }
+  const { sfntToWoff2 } = await import('@gladoffice/viewer-font/woff2-write')
+  return { bytes: sfntToWoff2(font.sfnt), detail }
 }
 
 /**
@@ -215,4 +266,8 @@ async function toEpub(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const VIEWER_CONVERT_WARNING_CODES = ['entries_skipped', 'pictures_dropped'] as const
+export const VIEWER_CONVERT_WARNING_CODES = [
+  'entries_skipped',
+  'faces_dropped',
+  'pictures_dropped',
+] as const

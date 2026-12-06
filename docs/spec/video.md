@@ -2117,7 +2117,8 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
     has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
-    app's SRT writer `captionsFile`; a warning when there are none). A design or deck that is
+    app's SRT writer `captionsFile`; a warning when there are none; the captions alone are
+    `convert clip.glad --to srt|vtt`, conversions.md, Headless exports). A design or deck that is
     not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with

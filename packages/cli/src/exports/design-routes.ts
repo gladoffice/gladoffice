@@ -29,7 +29,8 @@ const DRAWN = [
 export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {
-    glad: [...DRAWN, 'pptx'],
+    // a video's captions as a subtitle file (Captions › Export subtitles; video.md, 10)
+    glad: [...DRAWN, 'pptx', 'srt', 'vtt'],
     // a deck: the design exports of the deck its import opens, and Slides' project file
     pptx: [...DRAWN, 'glad'],
     pptm: ['glad'],
@@ -40,6 +41,7 @@ export const DESIGN_EXPORTS: ExportArea = {
     "glad,pptx → pdf, png, jpg (the app's export, local Chrome; png/jpg: a file per page)",
     'glad,pptx → svg (one page: the file; several: <stem>-svg.zip), docx (Design → Word)',
     'glad,pptx → mp4, webm (video), gif, apng, webp (animated pictures): --fps, --resolution',
+    "glad → srt, vtt (a video's captions, as Export subtitles writes them; no browser)",
     'glad → pptx (decks and designs); glad,pptx → html (the website: a folder zip for a site or app, else one file)',
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx → zip the slide pictures (PNG) in one zip',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",

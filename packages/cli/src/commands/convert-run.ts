@@ -35,7 +35,7 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { allRoutes, MACRO_FAMILY } from './convert'
+import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
@@ -112,7 +112,7 @@ async function convertFile(
   // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
-  const plain = MACRO_FAMILY[from]
+  const plain = OFFICE_FAMILY[from]
   const make = () =>
     to === 'gladdoc'
       ? toGladdoc(input, output, form(), (docx) =>
@@ -238,8 +238,9 @@ async function fromGladdoc(
 }
 
 /**
- * A macro-enabled file (docs/spec/conversions.md, 11) as its family's file: that file is the
- * package without its macros, and the other targets are its own, made from a temporary copy.
+ * A macro-enabled file or a template (docs/spec/conversions.md, 11) as its family's file: that
+ * file is the package without its macros, a template as the document it makes, and the other
+ * targets are its own, made from a temporary copy.
  */
 async function fromMacroFile(
   input: string,

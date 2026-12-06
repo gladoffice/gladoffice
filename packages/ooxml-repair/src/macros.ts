@@ -20,9 +20,12 @@ const PLAIN = {
   'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml': `${OOXML}presentationml.presentation.main+xml`,
 }
 
-/** `PLAIN`, with a macro-enabled template mapped to the document or workbook it makes */
+/** `PLAIN`, with every template mapped to the document, workbook or deck it makes */
 const AS_DOCUMENT = {
   ...PLAIN,
+  [`${OOXML}wordprocessingml.template.main+xml`]: `${OOXML}wordprocessingml.document.main+xml`,
+  [`${OOXML}spreadsheetml.template.main+xml`]: `${OOXML}spreadsheetml.sheet.main+xml`,
+  [`${OOXML}presentationml.template.main+xml`]: `${OOXML}presentationml.presentation.main+xml`,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
     PLAIN['application/vnd.ms-word.document.macroEnabled.main+xml'],
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
@@ -43,9 +46,10 @@ function cut(el: El): void {
  * The package without its VBA project: the project, the parts only it refers to (its
  * signature, its data) and their relationships and content types go, and the main part
  * takes its family's plain content type (also when the package had no project). A package
- * without macros comes back as the same bytes. With `asDocument` a macro-enabled template
- * takes the document's (or workbook's) content type instead of the template's, as Office
- * makes a new document from a template (the CLI's `convert`, docs/spec/conversions.md, 11).
+ * without macros comes back as the same bytes. With `asDocument` a template (a .dotx, .xltx
+ * or .potx too) takes the document's (workbook's, deck's) content type instead of the
+ * template's, as Office makes a new document from a template (the CLI's `convert`,
+ * docs/spec/conversions.md, 11).
  */
 export async function dropMacros(
   bytes: Uint8Array,
