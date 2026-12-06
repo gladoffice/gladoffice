@@ -4,7 +4,7 @@
  * svg marked `data-icon-motion` moves while its link, button or label is hovered or focused
  * from the keyboard, its moving parts marked `data-icon-part`. One stylesheet for the app, the
  * static pages, the style site, the Help site and the developer docs. It plays only at full
- * motion: `<html data-motion="full">` (markMotionLevel, @gladoffice/platform/local-pref).
+ * motion: `<html data-motion="full">` (markMotionLevel, @gladoffice/platform/motion-level).
  * Continuous motions loop while the control is hovered; the others play once per hover.
  * Moves only by transforms, so nothing around the icon moves.
  */

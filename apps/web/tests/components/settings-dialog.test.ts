@@ -26,7 +26,7 @@ const { default: SettingsDialog } = await import('../../src/components/SettingsD
 const { ui } = await import('../../src/lib/ui.svelte')
 const { setSetting } = await import('../../src/settings/store')
 const { notices } = await import('../../src/lib/notices.svelte')
-const { followMotionLevel, markMotionLevel } = await import('@gladoffice/platform/local-pref')
+const { followMotionLevel, markMotionLevel } = await import('@gladoffice/platform/motion-level')
 const { applyOnScreen } = await import('../../src/settings/transfer-app')
 const { readHomeLayout, writeHomeLayout } = await import('../../src/home-layout')
 

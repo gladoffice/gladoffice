@@ -5,7 +5,8 @@
  * once on the screen. Loaded with the Settings dialog only.
  */
 import { platform, type OfficeFile } from '@gladoffice/platform'
-import { markMotionLevel, readLocalPref } from '@gladoffice/platform/local-pref'
+import { readLocalPref } from '@gladoffice/platform/local-pref'
+import { markMotionLevel } from '@gladoffice/platform/motion-level'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'

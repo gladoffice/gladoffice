@@ -58,6 +58,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
+    "./motion-level": "./src/motion-level.ts",
     "./playback": "./src/playback.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
