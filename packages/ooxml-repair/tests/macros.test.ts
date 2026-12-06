@@ -147,13 +147,17 @@ describe('dropMacros', () => {
       ),
       'word/document.xml': strToU8('<x/>'),
     })
-    const ct = strFromU8(unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!)
+    const ct = strFromU8(
+      unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!,
+    )
     expect(ct).toContain(`${OOXML}.wordprocessingml.document.main+xml`)
   })
 
   it('templateAsDocument makes a dotm a docm, its VBA project kept', async () => {
     const converted = unzipSync(
-      await templateAsDocument(docm('application/vnd.ms-word.template.macroEnabledTemplate.main+xml')),
+      await templateAsDocument(
+        docm('application/vnd.ms-word.template.macroEnabledTemplate.main+xml'),
+      ),
     )
     expect(strFromU8(converted['[Content_Types].xml']!)).toContain(
       'application/vnd.ms-word.document.macroEnabled.main+xml',

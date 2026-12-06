@@ -462,7 +462,9 @@ describe('viewer read tools', () => {
     mkdirSync(join(dir, 'elsewhere'))
     symlinkSync(join(dir, 'elsewhere'), join(dir, 'linked/sub'), 'junction')
     const linked = file('linked.tar', tar({ 'sub/x.txt': 'x' }))
-    expect((await call('archive_read', { file: linked, out: 'linked', force: true })).isError).toBe(true)
+    expect((await call('archive_read', { file: linked, out: 'linked', force: true })).isError).toBe(
+      true,
+    )
     expect(existsSync(join(dir, 'elsewhere/x.txt'))).toBe(false)
     // names that sanitize to one name each get their own file
     const clash = file('clash.tar', tar({ 'a?.txt': 'one', 'a*.txt': 'two' }))
@@ -476,7 +478,9 @@ describe('viewer read tools', () => {
     const inbox = join(dir, 'inbox/inbox.zip')
     writeFileSync(inbox, zipSync({ 'inbox.zip': strToU8('not the archive') }))
     const before = readFileSync(inbox)
-    expect((await call('archive_read', { file: inbox, out: 'inbox', force: true })).isError).toBe(true)
+    expect((await call('archive_read', { file: inbox, out: 'inbox', force: true })).isError).toBe(
+      true,
+    )
     const self = await call('archive_read', {
       file: inbox,
       part: 'entry:inbox.zip',

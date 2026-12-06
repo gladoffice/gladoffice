@@ -155,9 +155,14 @@ export async function extractEntry(
   try {
     bytes = await entry.read()
   } catch {
-    throw new CliError(EXIT.file, `${entry.path} cannot be unpacked: it is damaged or uses an unknown method`, undefined, {
-      reason: 'invalid_file',
-    })
+    throw new CliError(
+      EXIT.file,
+      `${entry.path} cannot be unpacked: it is damaged or uses an unknown method`,
+      undefined,
+      {
+        reason: 'invalid_file',
+      },
+    )
   }
   const run: Run = {
     root: realizedPath(dirname(path)),

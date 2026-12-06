@@ -263,9 +263,14 @@ describe('convert: audio and music routes', () => {
     'export of a potx with --page runs render, as before the template routes',
     async () => {
       const potx = deckAs('potx', dir, 'pitch')
-      const r = await cli(['export', potx, '--to', 'png', '--page', '0', '--out', 'pitch-pages'], dir)
+      const r = await cli(
+        ['export', potx, '--to', 'png', '--page', '0', '--out', 'pitch-pages'],
+        dir,
+      )
       expect(r.code, r.stdout).toBe(0)
-      expect(readdirSync(join(dir, 'pitch-pages')).filter((n) => n.endsWith('.png'))).toHaveLength(1)
+      expect(readdirSync(join(dir, 'pitch-pages')).filter((n) => n.endsWith('.png'))).toHaveLength(
+        1,
+      )
     },
     120_000,
   )

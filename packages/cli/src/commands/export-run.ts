@@ -37,7 +37,8 @@ function conversionNote(from: string, to: string): string | undefined {
   if (from === 'pptx' && to === 'pdf') return SLIDES_PDF_NOTE
   if (from === 'glad' && to === 'png') return SINGLE_PNG_NOTE
   // a macro-enabled deck or a template holds what its .pptx does
-  if (to === 'zip') return ZIP_NOTE[OFFICE_FAMILY[from] ?? from] ?? 'The files of the archive in one ZIP.'
+  if (to === 'zip')
+    return ZIP_NOTE[OFFICE_FAMILY[from] ?? from] ?? 'The files of the archive in one ZIP.'
 }
 
 /** what a ZIP holds, by source: the same target name means different exports */

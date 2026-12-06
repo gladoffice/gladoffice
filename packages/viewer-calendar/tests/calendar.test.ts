@@ -294,7 +294,11 @@ test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named 
   const saved = await handle.save({ format: 'xlsx' })
   expect(saved.name).toBe('people.xlsx')
   expect(readXlsx(saved.bytes)).toEqual(contactRows(parseVcf(vcf), en))
-  expect(readXlsx(saved.bytes).slice(1).map((row) => row[0])).toEqual(['Ann', 'Bo'])
+  expect(
+    readXlsx(saved.bytes)
+      .slice(1)
+      .map((row) => row[0]),
+  ).toEqual(['Ann', 'Bo'])
   const workbook = new TextDecoder().decode(unzipSync(saved.bytes)['xl/workbook.xml'])
   expect(workbook).toContain('name="Contacts"')
   handle.dispose()
