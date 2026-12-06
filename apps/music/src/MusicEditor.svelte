@@ -456,7 +456,9 @@
     const target = event.target as HTMLElement
     if (
       target !== clipboardTarget &&
-      target.closest('input, textarea, select, [contenteditable], .music-panel, .music-popover')
+      target.closest(
+        'input, textarea, select, [role="combobox"], [role="listbox"], [contenteditable], .music-panel, .music-popover',
+      )
     )
       return
     if (!editable) return
@@ -596,7 +598,7 @@
     const target = event.target as HTMLElement
     if (
       target.closest(
-        'button, input, select, textarea, summary, [contenteditable], [role="button"], [role="menu"], .music-panel, .music-popover',
+        'button, input, select, textarea, summary, [contenteditable], [role="button"], [role="menu"], [role="combobox"], [role="listbox"], .music-panel, .music-popover',
       )
     )
       return

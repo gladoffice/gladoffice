@@ -98,11 +98,21 @@ async function open(doc: MusicDoc, extra: Partial<EditorContext> = {}) {
       (b) => b.textContent?.trim() === label,
     )!
   const click = (label: string) => flushSync(() => button(label).click())
-  const choose = (select: HTMLSelectElement, value: string) =>
+  /** a native select's value set, or the shared Select's list opened and its row picked */
+  const choose = (select: HTMLSelectElement | HTMLButtonElement, value: string) => {
+    if (select instanceof HTMLButtonElement) {
+      flushSync(() => select.click())
+      const row = select
+        .closest('.menu-select')!
+        .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!
+      flushSync(() => row.click())
+      return
+    }
     flushSync(() => {
       select.value = value
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
+  }
   /** the bar-number strip, once the systems are drawn */
   const barNumbers = async () => {
     // VexFlow and the notation font load cold on first use
@@ -486,7 +496,7 @@ describe('music transpose, piano and song settings', () => {
   it('music transpose: the whole song by an interval, or the selection', async () => {
     const ui = await open(twinkle())
     const dialog = await transposeDialog(ui)
-    ui.choose(dialog.querySelector('select')!, '-3')
+    ui.choose(dialog.querySelector<HTMLButtonElement>('[role="combobox"]')!, '-3')
     flushSync(() => dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const doc = await ui.saved()
     expect(doc.global.key).toBe('A major')

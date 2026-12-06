@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Params } from '@gladoffice/i18n'
   import { loadStretchRhythm } from '@gladoffice/music-core'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { lateText } from './late/strings.svelte'
   import { fitOverlay, showPopover } from './overlay'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -99,17 +100,17 @@
       <span>{t('transposeSelection')}</span>
     </label>
   </fieldset>
-  <label class="music-field wide">
-    <span>{t('transposeInterval')}</span>
-    <select bind:value={semitones}>
-      {#each intervals as n (n)}
-        <option value={n}>{t('transposeUp', { interval: name(n) })}</option>
-      {/each}
-      {#each intervals as n (n)}
-        <option value={-n}>{t('transposeDown', { interval: name(n) })}</option>
-      {/each}
-    </select>
-  </label>
+  <div class="music-field wide">
+    <span id="{titleId}-interval">{t('transposeInterval')}</span>
+    <Select
+      bind:value={semitones}
+      labelledby="{titleId}-interval"
+      options={[
+        ...intervals.map((n) => ({ value: n, label: t('transposeUp', { interval: name(n) }) })),
+        ...intervals.map((n) => ({ value: -n, label: t('transposeDown', { interval: name(n) }) })),
+      ]}
+    />
+  </div>
   <div class="music-note-values" role="group" aria-labelledby={valuesId}>
     <span id={valuesId}>{l('noteValues')}</span>
     <button type="button" data-stretch="2" disabled={stale || !ready} onclick={() => stretch(2)}

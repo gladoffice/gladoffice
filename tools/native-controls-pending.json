@@ -68,12 +68,6 @@
     "apps/music/src/Panel.svelte": {
       "select": 14
     },
-    "apps/music/src/Transpose.svelte": {
-      "select": 1
-    },
-    "apps/music/src/hum/HumRecord.svelte": {
-      "select": 1
-    },
     "apps/pdf/src/app/add-files/AddFilesDialog.svelte": {
       "select": 3
     },

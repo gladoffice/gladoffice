@@ -699,6 +699,7 @@
   white-space: nowrap;
 }
 .music-field select,
+.music-field > .gladoffice-select,
 .music-field input[type='number'],
 .music-field input[type='text'] {
   grid-column: span 2;
@@ -1138,6 +1139,7 @@
   .music-menu button,
   .music-panel select,
   .music-popover select,
+  .music-popover .gladoffice-select > button,
   .music-popover .gladoffice-dialog-actions button,
   .music-count-in,
   .gladoffice-music input[type='number'],
