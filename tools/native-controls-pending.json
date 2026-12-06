@@ -40,49 +40,16 @@
     "apps/music/src/Panel.svelte": {
       "select": 14
     },
-    "apps/pdf/src/app/add-files/AddFilesDialog.svelte": {
-      "select": 3
-    },
     "apps/pdf/src/app/components/dialogs/BackgroundDialog.svelte": {
-      "color": 1,
-      "select": 1
-    },
-    "apps/pdf/src/app/components/dialogs/BatchDialog.svelte": {
-      "select": 2
-    },
-    "apps/pdf/src/app/components/dialogs/BatesDialog.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/app/components/dialogs/CompareDialog.svelte": {
-      "select": 2
-    },
-    "apps/pdf/src/app/components/dialogs/CropDialog.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/app/components/dialogs/DecorationStyleFields.svelte": {
-      "select": 1,
       "color": 1
     },
-    "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte": {
-      "select": 3
-    },
-    "apps/pdf/src/app/components/dialogs/OcrDialog.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/app/components/dialogs/PageNumbersDialog.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/app/components/dialogs/PrintDialog.svelte": {
-      "select": 1
+    "apps/pdf/src/app/components/dialogs/DecorationStyleFields.svelte": {
+      "color": 1
     },
     "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte": {
       "color": 2
     },
-    "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte": {
-      "select": 1
-    },
     "apps/pdf/src/app/components/dialogs/WatermarkDialog.svelte": {
-      "select": 2,
       "color": 1
     },
     "apps/pdf/src/app/components/panels/AnnotationProperties.svelte": {
@@ -103,12 +70,6 @@
     "apps/pdf/src/app/components/stage/FormFillControl.svelte": {
       "select": 1,
       "listbox": 1
-    },
-    "apps/pdf/src/web-svelte/CjkRegionMenu.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/web-svelte/PageToolsDialog.svelte": {
-      "select": 4
     },
     "apps/scene3d/src/Properties.svelte": {
       "select": 1

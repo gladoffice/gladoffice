@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { input, field, defaultScope, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { input, field, selectField, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import NumberInput from './NumberInput.svelte';
   import Button from './Button.svelte';
@@ -10,6 +11,7 @@
   import type { PageNumberPosition } from '@/engine/pdfium/decorations';
   import { decorationActions } from '@/app/document/decoration-actions';
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   let start = $state(1);
   let digits = $state(6);
   let prefix = $state('');
@@ -71,16 +73,23 @@
       </label>
     </div>
     <div class="pdf-pair">
-      <label class={field}>
-        <span class="caption">{t('dialogs.pageNumbers.position')}</span>
-        <select class={input} bind:value={position}>
-          {#each ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] as option}
-            <option value={option}>
-              {t(`dialogs.pageNumbers.${option}`)}
-            </option>
-          {/each}
-        </select>
-      </label>
+      <div class={selectField}>
+        <span class="caption" id="{id}-position">{t('dialogs.pageNumbers.position')}</span>
+        <Select
+          bind:value={position}
+          labelledby="{id}-position"
+          options={(
+            [
+              'top-left',
+              'top-center',
+              'top-right',
+              'bottom-left',
+              'bottom-center',
+              'bottom-right',
+            ] as const
+          ).map((option) => ({ value: option, label: t(`dialogs.pageNumbers.${option}`) }))}
+        />
+      </div>
       <label class={field}>
         <span class="caption">{t('dialogs.headerFooter.margin')}</span>
         <NumberInput min={0} max={200} bind:value={margin} />

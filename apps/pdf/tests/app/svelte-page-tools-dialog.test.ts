@@ -47,6 +47,17 @@ function change(input: HTMLElement, value: string) {
   fireEvent.change(input, { target: { value } });
   flushSync();
 }
+/** picks a value in the shared Select, as the user does: open the list, click the option */
+function choose(trigger: HTMLElement, value: string) {
+  fireEvent.click(trigger);
+  flushSync();
+  const option = trigger
+    .closest('.menu-select')!
+    .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`);
+  if (!option) throw new Error(`no option ${value}`);
+  fireEvent.click(option);
+  flushSync();
+}
 
 it('PDF paper dialog submits every preset in portrait or landscape', async () => {
   for (const [preset, width, height] of [
@@ -58,8 +69,8 @@ it('PDF paper dialog submits every preset in portrait or landscape', async () =>
   ] as const) {
     for (const orientation of ['portrait', 'landscape']) {
       const { ui, props, component } = setup('size');
-      change(ui.getByTestId('page-tools-paper'), preset);
-      change(ui.getByLabelText('Orientation'), orientation);
+      choose(ui.getByTestId('page-tools-paper'), preset);
+      choose(ui.getByLabelText('Orientation'), orientation);
       fireEvent.click(ui.getByRole('button', { name: 'Apply' }));
       await settle();
       expect(props.onApply).toHaveBeenCalledWith(
@@ -86,7 +97,7 @@ it('PDF N-up dialog validates counts and previews the selected traversal', async
   }
   expect(props.onApply).not.toHaveBeenCalled();
   change(count, '5');
-  change(ui.getByLabelText('Page sequence'), 'vertical');
+  choose(ui.getByLabelText('Page sequence'), 'vertical');
   const preview = ui.getByLabelText('Layout preview');
   expect(
     [...preview.querySelectorAll('[data-page]')].map((el) => [
@@ -101,7 +112,7 @@ it('PDF N-up dialog validates counts and previews the selected traversal', async
     ['4', '2', '2'],
     ['5', '3', '1'],
   ]);
-  change(ui.getByLabelText('Page sequence'), 'horizontal');
+  choose(ui.getByLabelText('Page sequence'), 'horizontal');
   fireEvent.click(ui.getByLabelText('Show separator lines'));
   flushSync();
   fireEvent.click(ui.getByRole('button', { name: 'Open result' }));
@@ -121,7 +132,7 @@ it.each([2, 4, 9])(
         'Form fields become page content in the result. The source keeps its editable fields.',
       ),
     ).toBeVisible();
-    change(ui.getByLabelText('Pages per source page'), String(count));
+    choose(ui.getByLabelText('Pages per source page'), String(count));
     expect(ui.getByLabelText('Layout preview').querySelectorAll('[data-page]')).toHaveLength(count);
     fireEvent.click(ui.getByRole('button', { name: 'Open result' }));
     await settle();

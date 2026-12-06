@@ -13,7 +13,8 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import NumberInput from './NumberInput.svelte';
-  import { field, input } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, input, selectField } from './form';
 
   const ORDER = ['rotate', 'watermark', 'bates', 'flatten', 'compress'] as const;
   let { onClose }: { onClose: () => void } = $props();
@@ -200,11 +201,17 @@
             {t(`batch.${kind}`)}
           </label>
           {#if enabled.includes(kind) && kind === 'rotate'}
-            <select class={input} bind:value={turns}>
-              <option value="1">90°</option>
-              <option value="2">180°</option>
-              <option value="3">270°</option>
-            </select>
+            <div class={selectField}>
+              <Select
+                bind:value={turns}
+                label={t('batch.rotate')}
+                options={[
+                  { value: '1', label: '90°' },
+                  { value: '2', label: '180°' },
+                  { value: '3', label: '270°' },
+                ]}
+              />
+            </div>
           {/if}
           {#if enabled.includes(kind) && kind === 'watermark'}
             <input class={input} aria-label={t('batch.watermark')} bind:value={watermark} />{/if}
@@ -225,11 +232,13 @@
             </label>
           {/if}
           {#if enabled.includes(kind) && kind === 'compress'}
-            <select class={input} bind:value={maxDpi}>
-              {#each ['96', '150', '300'] as v}
-                <option value={v}>{v} DPI</option>
-              {/each}
-            </select>
+            <div class={selectField}>
+              <Select
+                bind:value={maxDpi}
+                label={t('batch.compress')}
+                options={['96', '150', '300'].map((v) => ({ value: v, label: `${v} DPI` }))}
+              />
+            </div>
           {/if}
         </div>
       {/each}

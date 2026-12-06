@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { input, field, defaultScope, hexToRgba, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { input, field, selectField, defaultScope, hexToRgba, resolveScope } from './form';
   import DecorationStyleFields from './DecorationStyleFields.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -10,6 +11,7 @@
   import { decorationActions } from '@/app/document/decoration-actions';
   import { decorationOperation } from './decoration-operation.svelte';
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   const operation = decorationOperation(() => onClose());
   const FORMATS = [
     '{page}',
@@ -43,7 +45,7 @@
       ),
     );
   };
-  const positions = [
+  const positions: readonly PageNumberPosition[] = [
     'top-left',
     'top-center',
     'top-right',
@@ -56,16 +58,17 @@
 <Modal title={t('dialogs.pageNumbers.title')} width="md" onClose={operation.close}>
   <div class="pdf-fields">
     <div class="pdf-pair">
-      <label class={field}>
-        <span class="pdf-label">{t('dialogs.pageNumbers.position')}</span>
-        <select class={input} bind:value={position}>
-          {#each positions as option}
-            <option value={option}>
-              {t(`dialogs.pageNumbers.${option}`)}
-            </option>
-          {/each}
-        </select>
-      </label>
+      <div class={selectField}>
+        <span class="pdf-label" id="{id}-position">{t('dialogs.pageNumbers.position')}</span>
+        <Select
+          bind:value={position}
+          labelledby="{id}-position"
+          options={positions.map((option) => ({
+            value: option,
+            label: t(`dialogs.pageNumbers.${option}`),
+          }))}
+        />
+      </div>
       <label class={field}>
         <span class="pdf-label">{t('dialogs.pageNumbers.format')}</span>
         <input list="page-number-formats" class={input} bind:value={format} />

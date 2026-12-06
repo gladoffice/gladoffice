@@ -773,6 +773,11 @@ export const kindBuild = {
         module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
       },
+      {
+        module:
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
+        why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
+      },
     ],
   },
   design: {

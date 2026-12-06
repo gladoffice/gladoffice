@@ -3,7 +3,6 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte';
   import { t } from '@/app/i18n.svelte';
   import type { CjkPreference } from '@/app/preferences/cjk-region';
-  import CjkRegionMenu from './CjkRegionMenu.svelte';
 
   let {
     lang,
@@ -75,5 +74,9 @@
 </div>
 
 {#if cjkOpen}
-  <CjkRegionMenu {preference} {onPreference} onClose={closeCjk} />
+  <!-- loaded when first opened: its Select (and the shared list) stay out of the first open
+       (docs/spec/shell.md, Selects are our own) -->
+  {#await import('./CjkRegionMenu.svelte') then cjk}
+    <cjk.default {preference} {onPreference} onClose={closeCjk} />
+  {/await}
 {/if}
