@@ -1684,7 +1684,10 @@ path goes into a deck with addPicture and into a design as an image src`).
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
-  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
+  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`
+    (exact text, or with `regex: true` a JavaScript regular expression, flags `gmu` as Code
+    & Text's search panel, `$1`, `$<name>`, `$&` and `$$` in `replace`; 2026-12-06, CLI
+    parity C4; `replaceText with regex replaces matches with their groups, line by line`),
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
