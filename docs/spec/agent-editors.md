@@ -1738,8 +1738,12 @@ pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-resul
 The name matches the MCP server's `render` (which renders a file on disk, below); the
 helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
 `renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
-`svgCanvas`). Each editor's renderer is the one its exports use; every executor is
-its own file.
+`svgCanvas`); the catalog entry alone (`renderTool`) is also
+`@gladoffice/platform/agent-render-tool`, for an editor that lists the tool in its first
+open (Docs) and leaves the rulers and the picture encoding to the first render
+(`packages/platform/tests/agent-render.test.ts`: `the render catalog entry comes without the
+drawing helpers, for a first open`). Each editor's renderer is the one its exports use;
+every executor is its own file.
 
 | Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
