@@ -240,7 +240,9 @@ export const ARRANGE_OP_SCHEMAS = {
       id: elementId,
       link: z
         .union([
+          // the first two choices as they were, the later ones added (an additive contract change)
           z.object({ url: z.string().min(1) }).strict(),
+          z.object({ page: pageRef }).strict(),
           z
             .object({
               page: pageRef,
