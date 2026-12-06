@@ -17,8 +17,7 @@ import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
-import { readInput, resolveInput } from '../fs'
-import { inPlaceOutput } from '../in-place-output'
+import { readInput, resolveInput, resolveOutput } from '../fs'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -333,7 +332,12 @@ async function applyOps(
       true,
     )
   }
-  const output = inPlaceOutput(args, ctx, path)
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    // in-place edits overwrite by design; --out onto another existing file needs --force
+    fresh: flagString(args, 'out') !== undefined,
+  })
   const { written: w, gladsheet } = await writeSheet(
     input,
     output,
@@ -508,7 +512,12 @@ async function applyCells(
   const inputs = (readJsonList(spec, '--cells', ctx) as CellInput[]).map(formatStyle)
   // addresses are checked before the workbook engine is even started
   cellEditsFromInputs(inputs, '')
-  const output = inPlaceOutput(args, ctx, path)
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    // in-place edits overwrite by design; --out onto another existing file needs --force
+    fresh: flagString(args, 'out') !== undefined,
+  })
   const summary = await workbookSummary(input.xlsx)
   const defaultSheet = flagString(args, 'sheet') ?? summary.activeSheet ?? summary.sheets[0]?.name
   if (!defaultSheet) throw new CliError(EXIT.conversion, 'workbook has no sheets')

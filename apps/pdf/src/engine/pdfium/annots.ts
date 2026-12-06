@@ -48,7 +48,7 @@ const FLAG_PRINT = 4;
 const FLAG_HIDDEN = 2;
 export const FLAG_LOCKED = 128;
 /** EPDF standard font ids for /DA. */
-export const DA_FONT: Record<Base14, number> = {
+const DA_FONT: Record<Base14, number> = {
   Courier: 0,
   'Courier-Bold': 1,
   Helvetica: 4,
@@ -204,22 +204,6 @@ function setColor(doc: PdfDocument, annot: number, slot: number, c: RGB | null |
     return;
   }
   doc.m.EPDFAnnot_SetColor(annot, slot, c.r & 255, c.g & 255, c.b & 255);
-}
-
-/** The /DA font id, size and text colour, or null when the annotation has none. */
-export function readDefaultAppearance(doc: PdfDocument, annot: number) {
-  const m = doc.m;
-  return withAlloc(m, 20, (p) =>
-    m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
-      ? {
-          font: readI32(m, p),
-          size: readF32(m, p + 4),
-          r: readI32(m, p + 8),
-          g: readI32(m, p + 12),
-          b: readI32(m, p + 16),
-        }
-      : null,
-  );
 }
 
 function readOpacity(doc: PdfDocument, annot: number): number {
@@ -691,7 +675,17 @@ export function updateAnnotation(
       subtype === ANNOT.FREETEXT &&
       (patch.fontSize !== undefined || patch.textColor !== undefined)
     ) {
-      const cur = readDefaultAppearance(doc, annot);
+      const cur = withAlloc(m, 20, (p) =>
+        m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
+          ? {
+              font: readI32(m, p),
+              size: readF32(m, p + 4),
+              r: readI32(m, p + 8),
+              g: readI32(m, p + 12),
+              b: readI32(m, p + 16),
+            }
+          : null,
+      );
       const font = cur?.font ?? DA_FONT.Helvetica;
       const size = patch.fontSize ?? cur?.size ?? 12;
       const c = patch.textColor ?? (cur ? { r: cur.r, g: cur.g, b: cur.b } : { r: 0, g: 0, b: 0 });

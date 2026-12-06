@@ -13,8 +13,7 @@ import {
 } from '../formats/pptx'
 import { previewChars } from '../preview'
 import { reviewDetail } from '../review'
-import { readInput, resolveInput, writeChecked } from '../fs'
-import { inPlaceOutput } from '../in-place-output'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import {
   auditDeckBytes,
   checkPageSpec,
@@ -203,7 +202,12 @@ async function apply(
     r.plan = plan
     return finish({ summary: `dry run: ${applied} of ${ops.length} ops validated` })
   }
-  const output = inPlaceOutput(args, ctx, path)
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    // in-place edits overwrite by design; --out onto another existing file needs --force
+    fresh: flagString(args, 'out') !== undefined,
+  })
   // --embed-fonts: the chosen fonts go into the saved deck (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const saved = await saveDeck(opened)
@@ -404,7 +408,11 @@ async function replace(
     ctx,
     stage,
   )
-  const output = inPlaceOutput(args, ctx, path)
+  const output = resolveOutput(flagString(args, 'out'), ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: flagString(args, 'out') !== undefined,
+  })
   const dry = flagBool(args, 'dry-run')
   if (!dry) await writeChecked(output, await saveDeck(opened))
   return {

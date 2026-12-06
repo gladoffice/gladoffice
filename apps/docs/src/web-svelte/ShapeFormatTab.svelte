@@ -2,7 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
-  import { closeMenuOnEscape, focusMenuItem } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onDestroy, onMount, tick } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -102,7 +102,18 @@
     const items = [
       ...root.querySelectorAll<HTMLButtonElement>('.gcp-palette button:not(:disabled)'),
     ]
-    focusMenuItem(items, event.key)
+    const index = items.indexOf(document.activeElement as HTMLButtonElement)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : event.key === 'ArrowUp'
+            ? index <= 0
+              ? items.length - 1
+              : index - 1
+            : (index + 1) % items.length
+    items[next]?.focus()
   }
 </script>
 

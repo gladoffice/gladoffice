@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { ANNOT, readDefaultAppearance, updateAnnotation } from '@/engine/pdfium/annots';
+import { ANNOT, updateAnnotation } from '@/engine/pdfium/annots';
 import { createField, FIELD, updateField } from '@/engine/pdfium/forms';
 import { writeAnnotRect } from '@/engine/pdfium/links';
-import { withUtf16 } from '@/engine/pdfium/memory';
+import { readF32, readI32, withAlloc, withUtf16 } from '@/engine/pdfium/memory';
 import { makeFixture } from './helpers/fixtures';
 
 async function reopen(doc: PdfDocument): Promise<PdfDocument> {
@@ -17,8 +17,18 @@ async function reopen(doc: PdfDocument): Promise<PdfDocument> {
 function firstDefaultAppearance(doc: PdfDocument, clear = false) {
   const annot = doc.m.FPDFPage_GetAnnot(doc.page(0), 0);
   try {
-    if (clear) withUtf16(doc.m, '', (ptr) => doc.m.FPDFAnnot_SetStringValue(annot, 'DA', ptr));
-    return readDefaultAppearance(doc, annot);
+    const m = doc.m;
+    if (clear) withUtf16(m, '', (ptr) => m.FPDFAnnot_SetStringValue(annot, 'DA', ptr));
+    return withAlloc(m, 20, (p) =>
+      m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
+        ? {
+            size: readF32(m, p + 4),
+            r: readI32(m, p + 8),
+            g: readI32(m, p + 12),
+            b: readI32(m, p + 16),
+          }
+        : null,
+    );
   } finally {
     doc.m.FPDFPage_CloseAnnot(annot);
   }

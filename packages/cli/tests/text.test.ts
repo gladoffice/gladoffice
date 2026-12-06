@@ -44,6 +44,14 @@ describe('gladoffice text', () => {
     expect((await run(['text', 'read', binary, '--json'])).json().code).toBe('unsupported')
   })
 
+  it('refuses an empty --out= and leaves the input as it was', async () => {
+    const path = file('one\n', 'notes.txt')
+    const r = await apply(path, [{ op: 'replaceText', find: 'one', replace: 'two' }], ['--out='])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout + r.stderr).toContain('missing --out <path>')
+    expect(readFileSync(path, 'utf8')).toBe('one\n')
+  })
+
   it('refuses a file that is not UTF-8 and leaves its bytes alone', async () => {
     // "café" in Windows-1252: a lenient decoder would write U+FFFD back in place
     const bytes = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a])

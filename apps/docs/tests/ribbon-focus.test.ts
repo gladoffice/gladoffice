@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { installFocusGuard } from '@gladoffice/web/src/focus-guard'
-import { focusMenuItem, keepDocumentFocus } from '../src/renderer/ribbon-focus'
+import { keepDocumentFocus } from '../src/renderer/ribbon-focus'
 
 vi.mock('react', () => {
   throw new Error('Ribbon focus handling must not load React')
@@ -72,13 +72,4 @@ it('Docs ribbon text inputs retain their own focus and selection', () => {
   expect(document.activeElement).toBe(input)
   expect(input.selectionStart).toBe(0)
   expect(input.selectionEnd).toBe(2)
-})
-
-it('Ribbon menu arrow keys wrap: ArrowUp from the first item, ArrowDown from the last', () => {
-  const items = [1, 2, 3].map(() => document.body.appendChild(document.createElement('button')))
-  items[0]!.focus()
-  focusMenuItem(items, 'ArrowUp')
-  expect(document.activeElement).toBe(items[2])
-  focusMenuItem(items, 'ArrowDown')
-  expect(document.activeElement).toBe(items[0])
 })
