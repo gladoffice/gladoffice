@@ -137,14 +137,17 @@ async function fromPptx(
 
 /**
  * One request to the user's own provider, loaded only when asked. A failure is told in
- * the UI language with the AI panel's own messages; the provider's text never shows.
+ * the UI language with the AI panel's own messages; the provider's text never shows. `at`:
+ * the settings' generation at the click (`aiGenerationNow`); a change since sends nothing.
  */
-export async function askAi(ask: SemanticAsk): Promise<string> {
-  const { complete, withUsableConfiguration, ProviderError } = await import('@gladoffice/ai-web')
+export async function askAi(ask: SemanticAsk, at?: number): Promise<string> {
+  const { complete, getAgentAccess, withUsableConfiguration, ProviderError } =
+    await import('@gladoffice/ai-web')
   let reply: string | null
   try {
-    // only a usable configuration, read at the click; a settings change aborts the request
+    // only a usable configuration, the one of the click; a settings change aborts the request
     reply = await withUsableConfiguration(async (config, signal) => {
+      if (at !== undefined && getAgentAccess().generation !== at) return null
       const request = typeof ask === 'function' ? await ask() : ask
       const messages = [
         { role: 'user' as const, text: request.text, images: request.image && [request.image] },

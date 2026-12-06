@@ -46,8 +46,6 @@ interface AiShell {
   onAccessChange(listener: AccessListener): () => void
   onChange(listener: () => void): () => void
   configuration(): Promise<AiConfiguration | null>
-  set(input: AiConfiguration): Promise<ConfigurationUpdateResult>
-  forget(): Promise<ForgetConfigurationResult>
   fetch(url: string, init?: RequestInit): Promise<Response>
 }
 type ShellHost = Window & { [SHELL_KEY]?: AiShell }
@@ -135,6 +133,23 @@ function notifyAccess(reason: AgentAccessChangeReason = 'configuration'): void {
     }
   }
 }
+/**
+ * Told when the key is forgotten, here or in another window (the shell's key form empties its
+ * key field and drops a save or test still pending).
+ */
+export function onRevoked(listener: () => void): () => void {
+  session.revokedListeners.add(listener)
+  return () => session.revokedListeners.delete(listener)
+}
+function notifyRevoked(): void {
+  for (const listener of [...session.revokedListeners]) {
+    try {
+      listener()
+    } catch {
+      /* one listener cannot keep the others from hearing it */
+    }
+  }
+}
 /** Called after a key is saved or forgotten in the shell or any of its editor frames. */
 export function onConfigurationChange(listener: () => void): () => void {
   return subscribe(session.listeners, listener, (shell) => shell.onChange(listener))
@@ -161,20 +176,100 @@ export function isMobileAi(): boolean {
   return platform.app === 'mobile'
 }
 
-/**
- * The `fetch` for provider requests: the desktop app's own (no browser CORS),
- * else the browser's. Read at each request, so a test's stub applies.
- */
+/** The `fetch` for provider requests: `keyedFetch` (docs/spec/ai.md, Keys stay in the shell). */
 export function providerFetch(): typeof fetch {
-  // an editor frame holds no key: the shell sends its requests (Keys stay in the shell)
+  return keyedFetch as typeof fetch
+}
+/** Whether a request's headers carry the held key's placeholder. */
+const heldKeyIn = (init?: RequestInit): boolean => {
+  let held = false
+  new Headers(init?.headers).forEach((value) => {
+    if (value.includes(KEY_HELD_BY_SHELL)) held = true
+  })
+  return held
+}
+/**
+ * Every keyed request goes here (docs/spec/ai.md, Keys stay in the shell). The code that
+ * builds a request holds only the key-free configuration (`getConfiguration`), whose key is
+ * `KEY_HELD_BY_SHELL`; this puts the key in right before the request is sent: a remembered
+ * key read from its store now (one forgotten or replaced in another window is not sent), a
+ * memory-only key from this window (per window by design). Only to that key's provider
+ * origin, and only while its configuration is usable. A request without the placeholder
+ * carries a key the user typed and has not saved (a connection test) and goes as it is. An
+ * editor frame sends through the shell. The desktop app's own `fetch` (no browser CORS),
+ * else the browser's, read at each request so a test's stub applies.
+ */
+export async function keyedFetch(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  /** the shell's own connection test: it may try a held key that has not passed yet */
+  test = false,
+): Promise<Response> {
+  const url = String(input instanceof Request ? input.url : input)
   const host = shellHost()
-  if (host)
-    return (async (input: RequestInfo | URL, init?: RequestInit) => {
-      const shell = await shellAi(host)
-      if (!shell) throw new TypeError('The AI is not available.')
-      return shell.fetch(String(input instanceof Request ? input.url : input), init)
-    }) as typeof fetch
-  return platform.network?.fetch ?? fetch
+  if (host) {
+    const shell = await shellAi(host)
+    if (!shell) throw new TypeError('The AI is not available.')
+    return shell.fetch(url, init)
+  }
+  const send = platform.network?.fetch ?? fetch
+  if (!heldKeyIn(init)) return send(url, init)
+  let target: URL
+  try {
+    target = new URL(url)
+  } catch {
+    throw new TypeError('Refused a request to an invalid address.')
+  }
+  const configuration = await currentKey()
+  const origin = configuration && providerOrigin(configuration)
+  if (!configuration || !origin || target.origin !== origin)
+    throw new TypeError('Refused a request to another address than the AI provider.')
+  // a key that failed its connection test sends nothing but a new test (docs/spec/ai.md,
+  // Usable configuration)
+  if (!test && !usableConfiguration(configuration))
+    throw new TypeError('Refused a request: the AI settings have not passed their test.')
+  const headers: Record<string, string> = {}
+  new Headers(init.headers).forEach((value, name) => {
+    headers[name] = value.replaceAll(KEY_HELD_BY_SHELL, configuration.apiKey)
+  })
+  return send(target.href, {
+    ...init,
+    headers,
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+  })
+}
+/**
+ * The configuration whose key a request may carry now: a memory-only one as this window holds
+ * it; a remembered one as its store holds it. A store that cannot be read, or that holds
+ * another key than this window, sends nothing; this window then takes what is stored.
+ */
+async function currentKey(): Promise<AiConfiguration | null> {
+  if (session.configuration === undefined) await vaultConfiguration()
+  const held = session.configuration
+  if (!held?.remember) return held ?? null
+  let stored: AiConfiguration | null
+  try {
+    const read = await readRemembered()
+    stored = read && validateConfiguration(read)
+  } catch {
+    stored = null
+  }
+  if (session.configuration !== held) return null
+  if (stored?.remember && stored.apiKey === held.apiKey && stored.verified === held.verified)
+    return held
+  takeStored(stored?.remember ? stored : null)
+  return null
+}
+/**
+ * The key for a key-free configuration's echo check (a provider's answer must not repeat
+ * it): the key this window holds for that configuration's provider; else what it carries.
+ */
+export function secretOf(configuration: AiConfiguration): string {
+  const held = session.configuration
+  if (configuration.apiKey !== KEY_HELD_BY_SHELL || !held) return configuration.apiKey
+  return providerOrigin(held) === providerOrigin(configuration) ? held.apiKey : configuration.apiKey
 }
 
 /** The origin a configuration's requests go to; null without an endpoint. */
@@ -197,37 +292,8 @@ export function providerOrigin(configuration: AiConfiguration): string | null {
   }
 }
 
-/**
- * A request from an editor frame, sent by the shell: only to the configured provider's
- * origin, with the key put into the headers here. The frame gets the response, never the key.
- */
-async function shellFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  const configuration = session.configuration
-  const origin = configuration && providerOrigin(configuration)
-  let target: URL
-  try {
-    target = new URL(url)
-  } catch {
-    throw new TypeError('Refused a request to an invalid address.')
-  }
-  if (!configuration || !origin || target.origin !== origin)
-    throw new TypeError('Refused a request to another address than the AI provider.')
-  // a key that failed its connection test sends nothing (docs/spec/ai.md, Usable configuration)
-  if (!usableConfiguration(configuration))
-    throw new TypeError('Refused a request: the AI settings have not passed their test.')
-  const headers: Record<string, string> = {}
-  new Headers(init.headers).forEach((value, name) => {
-    headers[name] = value.replaceAll(KEY_HELD_BY_SHELL, configuration.apiKey)
-  })
-  return providerFetch()(target.href, {
-    ...init,
-    headers,
-    credentials: 'omit',
-    redirect: 'error',
-    referrerPolicy: 'no-referrer',
-  })
-}
-
+/** The keychain writes in flight, one after another (writeRemembered). */
+let keychainWrites: Promise<unknown> = Promise.resolve()
 /** A remembered configuration: in the system keychain on the desktop, else IndexedDB. */
 async function readRemembered(): Promise<AiConfiguration | null> {
   const keychain = platform.keychain
@@ -244,8 +310,15 @@ async function readRemembered(): Promise<AiConfiguration | null> {
 async function writeRemembered(configuration: AiConfiguration | null): Promise<void> {
   const keychain = platform.keychain
   if (!keychain) return platform.settings.set(STORAGE_KEY, configuration)
-  if (configuration) return keychain.set(KEYCHAIN_ENTRY, JSON.stringify(configuration))
-  return keychain.delete(KEYCHAIN_ENTRY)
+  // the keychain's writes run one after another, in the order they were asked for: a Forget
+  // always lands after a save still in flight (the app runs each on its own thread)
+  const write = () =>
+    configuration
+      ? keychain.set(KEYCHAIN_ENTRY, JSON.stringify(configuration))
+      : keychain.delete(KEYCHAIN_ENTRY)
+  const done = keychainWrites.then(write, write)
+  keychainWrites = done.catch(() => undefined)
+  return done
 }
 
 /**
@@ -435,7 +508,8 @@ const channel = (() => {
   ;(opened as { unref?: () => void }).unref?.()
   return opened
 })()
-if (channel && typeof window !== 'undefined')
+// a window coming back to the front reads the settings again, with or without a channel
+if (typeof window !== 'undefined' && !shellHost())
   window.addEventListener('focus', () => void syncWithOtherWindows())
 /**
  * Stores `value` (null forgets) and moves the revision in one transaction; false when
@@ -462,22 +536,27 @@ async function commitStored(value: AiConfiguration | null, expected?: number): P
   throw new Error('AI settings could not be stored.')
 }
 /**
- * Before a keyed request, and when another window says so: a stored revision this window has
- * not seen means another window saved or forgot. The key held here is dropped at once (its
- * requests abort), then the stored configuration is read again.
+ * When another window says so, or this one comes to the front: a stored revision this window
+ * has not seen means another window saved or forgot. A remembered key held here is dropped
+ * (its requests abort, the key form empties), then the stored configuration is taken. A
+ * memory-only key is this window's own and stays. `keyedFetch` reads the store anyway.
  */
-export async function syncWithOtherWindows(): Promise<void> {
+async function syncWithOtherWindows(): Promise<void> {
   if (!sharedRevision()) return
-  // storage blocked: no other window can have stored anything this window could read
-  const current = Number(await readStoredRevision().catch(() => seenRevision)) || 0
+  let current: number
+  try {
+    current = Number(await readStoredRevision()) || 0
+  } catch {
+    return
+  }
   if (seenRevision === undefined || current === seenRevision) {
     seenRevision ??= current
     return
   }
   seenRevision = current
-  const revision = nextRevision()
-  session.configuration = null
-  notifyAccess()
+  if (session.configuration && !session.configuration.remember) return
+  takeStored(null)
+  const revision = session.revision
   let saved: AiConfiguration | null
   try {
     const read = await readRemembered()
@@ -485,27 +564,31 @@ export async function syncWithOtherWindows(): Promise<void> {
   } catch {
     saved = null
   }
-  if (session.revision !== revision) return
-  if (saved?.remember) {
-    nextRevision()
-    session.configuration = saved
-    notifyAccess()
-  }
+  if (session.revision === revision && saved?.remember) takeStored(saved)
+}
+/** This window takes `stored` (null drops its key): requests abort, the key form empties. */
+function takeStored(stored: AiConfiguration | null): void {
+  nextRevision()
+  session.configuration = stored
+  notifyAccess()
+  notifyRevoked()
   notifyChange()
 }
 /**
  * The one gate of a keyed request outside a conversation (a template choice, a semantic
- * export): `request` runs only with a usable configuration, read fresh now, and its signal
- * aborts when the settings change, in this window or another. It listens before it reads,
- * so a change during the read stops it before it starts. Null without a usable configuration.
+ * export): `request` runs only with a usable configuration, and its signal aborts when the
+ * settings change, in this window or another. It listens before it reads, so a change during
+ * the read stops it before it starts (loading the remembered settings is no change). The
+ * configuration is key-free: `keyedFetch` puts the key in. Null without a usable one.
  */
 export async function withUsableConfiguration<T>(
   request: (configuration: AiConfiguration, signal: AbortSignal) => Promise<T>,
 ): Promise<T | null> {
   const controller = new AbortController()
-  const stop = onAgentAccessChange(() => controller.abort())
+  const stop = onAgentAccessChange((_access, reason) => {
+    if (reason !== 'hydration') controller.abort()
+  })
   try {
-    await syncWithOtherWindows()
     const configuration = await getConfiguration()
     if (controller.signal.aborted || !usableConfiguration(configuration)) return null
     return await request(configuration!, controller.signal)
@@ -513,9 +596,19 @@ export async function withUsableConfiguration<T>(
     stop()
   }
 }
+/**
+ * The configuration, key-free everywhere (docs/spec/ai.md, Keys stay in the shell): a held
+ * key reads `KEY_HELD_BY_SHELL`, which `keyedFetch` replaces when a request is sent, so no
+ * code keeps a key across an await.
+ */
 export async function getConfiguration(): Promise<AiConfiguration | null> {
   const host = shellHost()
   if (host) return (await shellAi(host))?.configuration() ?? null
+  const configuration = await vaultConfiguration()
+  return configuration && keyFree(configuration)
+}
+/** The configuration this window holds, the key included; read from storage the first time. */
+async function vaultConfiguration(): Promise<AiConfiguration | null> {
   if (session.configuration !== undefined) return copyVault()
   const revision = session.revision
   // the revision first: a change after it is one this window has not seen
@@ -546,13 +639,18 @@ export async function setConfiguration(
   input: AiConfiguration,
   options: { revision?: number } = {},
 ): Promise<ConfigurationUpdateResult> {
-  const host = shellHost()
-  if (host) {
-    const shell = await shellAi(host)
-    if (!shell) throw new Error('AI settings could not be stored.')
-    return shell.set(input)
+  // an editor frame never writes settings: they are saved in the shell's key tab
+  if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
+  // the form's held key (`KEY_HELD_BY_SHELL`) is the key stored now, for the same provider
+  // origin only: a key never moves to another provider or endpoint, nor comes back once gone
+  let apiKey = input.apiKey
+  if (apiKey === KEY_HELD_BY_SHELL) {
+    const held = await currentKey()
+    const origin = held && providerOrigin(held)
+    if (!held || !origin || providerOrigin(input) !== origin) throw new AiConfigurationError('key')
+    apiKey = held.apiKey
   }
-  const config = validateConfiguration(input)
+  const config = validateConfiguration({ ...input, apiKey })
   const previous = copyVault()
   const revision = nextRevision()
   // A remembered replacement is unavailable until storage acknowledges it. The
@@ -565,7 +663,7 @@ export async function setConfiguration(
       // this window takes whatever the winning change stored
       seenRevision = -1
       await syncWithOtherWindows()
-      return { configuration: { ...config }, dropped: true }
+      return { configuration: keyFree(config), dropped: true }
     }
   } catch (error) {
     if (config.remember) {
@@ -585,7 +683,7 @@ export async function setConfiguration(
     }
     notifyChange()
     return {
-      configuration: { ...config },
+      configuration: keyFree(config),
       warning: en.sessionNotStored,
     }
   }
@@ -595,16 +693,16 @@ export async function setConfiguration(
     if (config.remember) notifyAccess()
   }
   notifyChange()
-  return { configuration: { ...config } }
+  return { configuration: keyFree(config) }
 }
 export async function forgetConfiguration(): Promise<ForgetConfigurationResult> {
-  const host = shellHost()
-  if (host) return (await shellAi(host))?.forget() ?? {}
+  if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
   nextRevision()
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   session.configuration = null
   notifyAccess()
+  notifyRevoked()
   notifyChange()
   try {
     await commitStored(null)
@@ -627,42 +725,12 @@ function offerToFrames(): void {
     access: getAgentAccess,
     onAccessChange: onAgentAccessChange,
     onChange: onConfigurationChange,
-    configuration: async () => {
-      const configuration = await getConfiguration()
-      return configuration && keyFree(configuration)
+    configuration: getConfiguration,
+    // a frame never writes settings: it only asks the shell to send a keyed request
+    fetch: async (url: string, init?: RequestInit) => {
+      if (!heldKeyIn(init)) throw new TypeError('Refused a request that carries no held key.')
+      return keyedFetch(url, init)
     },
-    set: async (given: AiConfiguration) => {
-      // one plain copy, read once: the check and the save see the same values
-      const input = JSON.parse(JSON.stringify(given)) as AiConfiguration
-      // a frame re-saving what it was given keeps the key the shell holds, for the same
-      // provider origin only: a key never moves to another provider or endpoint
-      let apiKey = input.apiKey
-      const held = session.configuration
-      if (apiKey === KEY_HELD_BY_SHELL) {
-        const origin = held && providerOrigin(held)
-        if (!held || !origin || providerOrigin(input) !== origin)
-          throw new AiConfigurationError('key')
-        apiKey = held.apiKey
-      }
-      // only the shell's own test verifies: a frame's `verified` stands only for exactly the
-      // provider, address, model and key the shell holds verified now
-      const target = (c: AiConfiguration) =>
-        JSON.stringify([c.provider, c.baseUrl, c.model, c.agent, c.apiKey])
-      const verified =
-        input.verified === true &&
-        !!held &&
-        usableConfiguration(held) &&
-        target(held) === target({ ...input, apiKey })
-      const { verified: _given, ...rest } = input
-      const result = await setConfiguration({
-        ...rest,
-        apiKey,
-        ...(verified ? { verified: true } : {}),
-      })
-      return { ...result, configuration: keyFree(result.configuration) }
-    },
-    forget: forgetConfiguration,
-    fetch: shellFetch,
   })
   Object.defineProperty(window, SHELL_KEY, { value: shell })
 }

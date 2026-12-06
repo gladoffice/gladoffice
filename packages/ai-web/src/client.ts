@@ -6,6 +6,7 @@ import {
   modelReadsPictures,
   noEndpoint,
   providerFetch,
+  secretOf,
   validateConfiguration,
 } from './settings'
 import {
@@ -478,7 +479,7 @@ async function readCompletion(
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
     )
   }
-  if (checkKey) assertNoKey(data, config.apiKey)
+  if (checkKey) assertNoKey(data, secretOf(config))
   const completion = normalizeResponse(config, data)
   assertCompletedTools(config.provider, completion)
   return completion
@@ -512,7 +513,7 @@ export async function streamCompletion(
     if (options.signal?.aborted) throw new Error('Request canceled.')
   }
   ensureActive()
-  const text = guardedText(config.apiKey, (delta) => {
+  const text = guardedText(secretOf(config), (delta) => {
     ensureActive()
     options.onDelta(delta)
     ensureActive()
@@ -531,7 +532,7 @@ export async function streamCompletion(
       )
     : await readCompletion(config, response, options.signal, true)
   ensureActive()
-  assertNoKey(completion, config.apiKey)
+  assertNoKey(completion, secretOf(config))
   if (!streaming) text.append(completion.text)
   text.finish()
   ensureActive()

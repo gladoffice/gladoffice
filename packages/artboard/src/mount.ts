@@ -169,7 +169,7 @@ export interface ArtboardEditorContext extends EditorContext {
     options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
   ) => Promise<Uint8Array>
   /** the user's AI provider, for "Generate semantic code" (the island provides it) */
-  askAi?: (request: SemanticAsk) => Promise<string>
+  askAi?: (request: SemanticAsk, at?: number) => Promise<string>
   /** template catalog for the Templates panel and for `template` below */
   templates?: TemplateLibrary
   /**

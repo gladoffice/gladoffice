@@ -6,6 +6,7 @@ import {
   forgetConfiguration,
   getAgentAccess,
   getConfiguration,
+  KEY_HELD_BY_SHELL,
   onAgentAccessChange,
   setConfiguration,
   usableConfiguration,
@@ -68,7 +69,8 @@ it('a keyed request runs only with a usable configuration, and a settings change
   let seen: AbortSignal | undefined
   let finish!: () => void
   const pending = withUsableConfiguration(async (configuration, signal) => {
-    expect(configuration.apiKey).toBe('k')
+    // key-free: keyedFetch puts the key in when a request is sent
+    expect(configuration.apiKey).toBe(KEY_HELD_BY_SHELL)
     seen = signal
     await new Promise<void>((done) => (finish = done))
     return signal.aborted
@@ -77,6 +79,20 @@ it('a keyed request runs only with a usable configuration, and a settings change
   await forgetConfiguration()
   finish()
   expect(await pending).toBe(true)
+})
+
+it('the first gated request after loading the remembered settings runs', async () => {
+  // a fresh window: the remembered verified key loads during the gate's own read
+  store.get.mockResolvedValueOnce({
+    provider: 'openai',
+    apiKey: 'k',
+    model: 'gpt-x',
+    remember: true,
+    verified: true,
+  })
+  const { session } = await import('../src/settings-session')
+  session.configuration = undefined
+  expect(await withUsableConfiguration(async () => 'ran')).toBe('ran')
 })
 
 it('a local agent and Copy prompt are usable', () => {

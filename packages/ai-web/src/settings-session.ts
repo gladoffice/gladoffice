@@ -18,9 +18,12 @@ export const session: {
   revision: number
   listeners: Set<() => void>
   accessListeners: Set<AccessListener>
+  /** told when a key is forgotten here or in another window (the key form empties) */
+  revokedListeners: Set<() => void>
 } = {
   configuration: undefined,
   revision: 0,
   listeners: new Set(),
   accessListeners: new Set(),
+  revokedListeners: new Set(),
 }

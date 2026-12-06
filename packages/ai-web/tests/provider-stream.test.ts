@@ -2,7 +2,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildRequest, complete, streamCompletion } from '../src/client'
 import { createAgentTransport } from '../src/agent-transport'
-import { forgetConfiguration, getAgentAccess, setConfiguration } from '../src/settings'
+import {
+  forgetConfiguration,
+  getAgentAccess,
+  KEY_HELD_BY_SHELL,
+  setConfiguration,
+} from '../src/settings'
 import type { AiConfiguration } from '../src/types'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
@@ -197,7 +202,8 @@ describe('incremental direct-provider streaming', () => {
     const url = new URL(s.fetch.mock.calls[0]![0])
     expect(url.pathname).toContain('test%3Fmodel%3D1:streamGenerateContent')
     expect(url.search).toBe('?alt=sse')
-    expect(s.fetch.mock.calls[0]![1].headers['x-goog-api-key']).toBe(config.apiKey)
+    // the request carries the held key's placeholder: keyedFetch puts the key in at sending
+    expect(s.fetch.mock.calls[0]![1].headers['x-goog-api-key']).toBe(KEY_HELD_BY_SHELL)
     s.write(
       event({
         candidates: [

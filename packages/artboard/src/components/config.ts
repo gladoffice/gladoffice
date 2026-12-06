@@ -60,7 +60,7 @@ export interface EditorConfig {
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured
    */
-  askAi?: (request: SemanticAsk) => Promise<string>
+  askAi?: (request: SemanticAsk, at?: number) => Promise<string>
   /**
    * save an export through the host (picker, download or desktop dialog); false when
    * the user closed the dialog

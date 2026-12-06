@@ -5,7 +5,12 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
-import { forgetConfiguration, getConfiguration, setConfiguration } from '../src/settings'
+import {
+  forgetConfiguration,
+  getConfiguration,
+  KEY_HELD_BY_SHELL,
+  setConfiguration,
+} from '../src/settings'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -191,9 +196,18 @@ it('a failing test still says when the key could not be cleared from storage', a
 })
 
 it('the picture support the test found is saved with the configuration', async () => {
+  // the model list on GET, the test's tiny completion on POST
+  const list = { data: [{ id: 'vision-1', input_modalities: ['text', 'image'] }] }
+  const reply = { choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }
   vi.stubGlobal(
     'fetch',
-    answer(200, { data: [{ id: 'vision-1', input_modalities: ['text', 'image'] }] }),
+    vi.fn(
+      async (_url: string, init?: RequestInit) =>
+        new Response(JSON.stringify(init?.method === 'POST' ? reply : list), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+    ),
   )
   const get = await mount()
   const provider = get<HTMLSelectElement>('provider')
@@ -206,4 +220,47 @@ it('the picture support the test found is saved with the configuration', async (
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(async () => expect((await getConfiguration())?.verified).toBe(true))
   expect((await getConfiguration())?.pictures).toBe(true)
+})
+
+it('the key field never holds a saved key, and Forget empties it', async () => {
+  await setConfiguration({
+    provider: 'openai',
+    apiKey: 'sk-saved',
+    model: 'gpt-x',
+    remember: false,
+    verified: true,
+  })
+  const get = await mount()
+  expect(get<HTMLInputElement>('key').value).toBe(KEY_HELD_BY_SHELL)
+  // forgotten (here, or in another window as onRevoked says): the field empties
+  await forgetConfiguration()
+  expect(get<HTMLInputElement>('key').value).toBe('')
+})
+
+it('Forget while a save reads the settings revision stops it before any request', async () => {
+  const fetch = answer(200)
+  vi.stubGlobal('fetch', fetch)
+  const get = await mount()
+  // a transactional store whose revision read the test releases
+  const stored = new Map<string, unknown>()
+  let releaseRead!: () => void
+  store.get.mockImplementation(async (name: string, fallback: unknown) => {
+    if (name === 'gladoffice.ai.revision') await new Promise<void>((done) => (releaseRead = done))
+    return stored.has(name) ? stored.get(name) : fallback
+  })
+  Object.assign(store, {
+    swap: vi.fn(async (name: string, expected: unknown, writes: Record<string, unknown>) => {
+      if (!Object.is(stored.get(name), expected)) return false
+      for (const [entry, value] of Object.entries(writes)) stored.set(entry, value)
+      return true
+    }),
+  })
+  await fill(get)
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(releaseRead).toBeDefined())
+  get('forget').click()
+  releaseRead()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(fetch).not.toHaveBeenCalled()
+  delete (store as { swap?: unknown }).swap
 })

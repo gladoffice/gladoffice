@@ -40,7 +40,7 @@ it("Forget in another window revokes this window's key at once", async () => {
   await a.setConfiguration(key)
   expect(a.getAgentAccess().available).toBe(true)
   const b = await openWindow()
-  expect((await b.getConfiguration())?.apiKey).toBe('sk-shared')
+  expect((await b.getConfiguration())?.model).toBe('gpt-x')
   await b.forgetConfiguration()
   await vi.waitFor(() => expect(a.getAgentAccess().available).toBe(false))
   expect(await a.getConfiguration()).toBeNull()
@@ -57,15 +57,52 @@ it("a save prepared before another window's Forget never writes the key back", a
   expect(stored.get('gladoffice.ai.configuration')).toBeNull()
 })
 
-it('a keyed request reads the stored settings first: a key forgotten elsewhere is not used', async () => {
+/** a keyed request as every caller builds it: the held key's placeholder in its header */
+const keyed = (settings: Settings) =>
+  settings.keyedFetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${settings.KEY_HELD_BY_SHELL}` },
+  })
+
+it('a keyed request reads the remembered key from its store: a key forgotten elsewhere is not sent', async () => {
+  const fetch = vi.fn(async () => new Response('{}'))
+  vi.stubGlobal('fetch', fetch)
   const a = await openWindow()
   await a.setConfiguration(key)
-  // another window forgot it, and no message arrived (the storage-less fallback)
+  await keyed(a)
+  expect(JSON.stringify(fetch.mock.calls[0])).toContain('sk-shared')
+  // another window forgot it, and no message arrived
   stored.set('gladoffice.ai.configuration', null)
   stored.set('gladoffice.ai.revision', Number(stored.get('gladoffice.ai.revision')) + 1)
-  const request = vi.fn(async () => 'sent')
-  expect(await a.withUsableConfiguration(request)).toBeNull()
-  expect(request).not.toHaveBeenCalled()
+  await expect(keyed(a)).rejects.toThrow(/Refused/)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  // and this window has dropped it
+  expect(a.getAgentAccess().available).toBe(false)
+  vi.unstubAllGlobals()
+})
+
+it('a store that cannot be read sends no remembered key', async () => {
+  const fetch = vi.fn(async () => new Response('{}'))
+  vi.stubGlobal('fetch', fetch)
+  const a = await openWindow()
+  await a.setConfiguration(key)
+  const get = stored.get.bind(stored)
+  stored.get = () => {
+    throw new Error('storage blocked')
+  }
+  await expect(keyed(a)).rejects.toThrow(/Refused/)
+  stored.get = get
+  expect(fetch).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
+})
+
+it("a memory-only key is this window's own: another window's Forget leaves it", async () => {
+  const a = await openWindow()
+  await a.setConfiguration({ ...key, remember: false })
+  const b = await openWindow()
+  await b.forgetConfiguration()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(a.getAgentAccess().available).toBe(true)
 })
 
 it('Forget in the same turn as a keyed request stops it before it starts', async () => {

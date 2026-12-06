@@ -67,7 +67,8 @@ test('same-origin editor frames share a memory-only key with unavailable Indexed
   // the shell)
   const configured = await page.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
   expect(configured.warning).toContain('previously saved key may remain')
-  expect(configured.configuration).toEqual(fakeConfig)
+  // key-free everywhere, the shell's own view included
+  expect(configured.configuration).toEqual(frameConfig)
   expect(await b.evaluate(() => window.aiVaultHarness.get())).toEqual(frameConfig)
   // only the shell touches the remembered store
   expect(await b.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(0)
@@ -91,8 +92,8 @@ test('an actual opaque HTML preview cannot access the parent memory vault or bro
   page,
 }) => {
   const network = await interceptProviders(page)
-  const [a] = await frames(page)
-  await a.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
+  await frames(page)
+  await page.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
   await page.evaluate(() => window.aiVaultHarness.addOpaquePreview())
   const selector = 'iframe[name="opaque-preview"]'
   await expect(page.frameLocator(selector).locator('h1')).toHaveText('Untrusted preview')
@@ -127,13 +128,17 @@ test('Forget revokes both editor frames even when a remembered key cannot be del
 }) => {
   const network = await interceptProviders(page)
   const [a, b] = await frames(page)
-  await a.evaluate((config) => window.aiVaultHarness.set({ ...config, remember: true }), fakeConfig)
+  // the shell saves and forgets (its key tab): frames never write settings
+  await page.evaluate(
+    (config) => window.aiVaultHarness.set({ ...config, remember: true }),
+    fakeConfig,
+  )
   expect((await b.evaluate(() => window.aiVaultHarness.get()))?.apiKey).toBe(frameConfig.apiKey)
   await page.evaluate(() => window.aiVaultHarness.denyStorage())
   await Promise.all(
     [a, b].map((frame) => frame.evaluate(() => window.aiVaultHarness.denyStorage())),
   )
-  const forgotten = await b.evaluate(() => window.aiVaultHarness.forget())
+  const forgotten = await page.evaluate(() => window.aiVaultHarness.forget())
   expect(forgotten.warning).toContain('previously saved key may remain')
   for (const frame of [a, b]) {
     expect(await frame.evaluate(() => window.aiVaultHarness.get())).toBeNull()

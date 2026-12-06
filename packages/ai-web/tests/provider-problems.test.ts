@@ -106,14 +106,17 @@ describe('provider failures are classified by status and body', () => {
 
 describe('Test connection reports key, address and model problems in plain words', () => {
   it('lists a custom endpoint’s models and says whether the model reads pictures', async () => {
-    const fetch = vi.fn().mockImplementation(() =>
+    // the list on GET; the tiny completion on POST shows the key itself works
+    const fetch = vi.fn().mockImplementation((_url: string, init?: RequestInit) =>
       Promise.resolve(
-        json({
-          data: [
-            { id: 'deepseek-flash', input_modalities: ['text', 'image'] },
-            { id: 'deepseek-v4-pro', input_modalities: ['text'] },
-          ],
-        }),
+        init?.method === 'POST'
+          ? json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] })
+          : json({
+              data: [
+                { id: 'deepseek-flash', input_modalities: ['text', 'image'] },
+                { id: 'deepseek-v4-pro', input_modalities: ['text'] },
+              ],
+            }),
       ),
     )
     vi.stubGlobal('fetch', fetch)
@@ -132,6 +135,17 @@ describe('Test connection reports key, address and model problems in plain words
       ok: true,
       listed: false,
     })
+  })
+  it('a public model list with a key the completion refuses does not pass', async () => {
+    const fetch = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? new Response('', { status: 401 })
+          : json({ data: [{ id: 'deepseek-flash' }] }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection(custom)).toEqual({ ok: false, problem: 'key' })
   })
   it('a /models answer that is not a model list is checked with one tiny completion', async () => {
     // an ordinary web page answering 200 is not a provider (Use these settings verifies it)
@@ -242,7 +256,13 @@ describe('Test connection reports key, address and model problems in plain words
   })
   it('Test connection ticks the pictures box when the provider says the model reads pictures', async () => {
     const list = { data: [{ id: 'vision-x', input_modalities: ['text', 'image'] }] }
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(list)))
+    const reply = { choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        Response.json(init?.method === 'POST' ? reply : list),
+      ),
+    )
     store.get.mockResolvedValue(null)
     const container = document.createElement('div')
     document.body.append(container)

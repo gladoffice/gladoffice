@@ -4,7 +4,13 @@
 // get a key-free configuration and send their requests through the shell, which adds the
 // key only for the configured provider.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { KEY_HELD_BY_SHELL, forgetConfiguration, setConfiguration } from '../src/settings'
+import { streamCompletion } from '../src/client'
+import {
+  KEY_HELD_BY_SHELL,
+  forgetConfiguration,
+  getConfiguration,
+  setConfiguration,
+} from '../src/settings'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -20,7 +26,6 @@ const config = {
 
 interface Shell {
   configuration(): Promise<{ apiKey: string } | null>
-  set(input: unknown): Promise<{ configuration: { apiKey: string } }>
   fetch(url: string, init?: RequestInit): Promise<Response>
 }
 const shell = () => (window as unknown as { __gladofficeAiShell: Shell }).__gladofficeAiShell
@@ -61,9 +66,14 @@ describe('the AI key stays in the shell', () => {
       model: 'm',
       apiKey: KEY_HELD_BY_SHELL,
     })
-    // what a frame saves back keeps the shell's key, and it gets no key back
-    const saved = await shell().set({ ...config, model: 'n', apiKey: KEY_HELD_BY_SHELL })
-    expect(saved.configuration.apiKey).toBe(KEY_HELD_BY_SHELL)
+    // a frame never writes settings: the offer has no way to save or forget
+    expect(Object.keys(shell()).sort()).toEqual([
+      'access',
+      'configuration',
+      'fetch',
+      'onAccessChange',
+      'onChange',
+    ])
     // the offer can be neither replaced nor removed by a frame
     expect(() => {
       ;(window as unknown as Record<string, unknown>).__gladofficeAiShell = {}
@@ -71,32 +81,18 @@ describe('the AI key stays in the shell', () => {
     expect(Object.isFrozen(shell())).toBe(true)
   })
 
-  it("a frame cannot move the shell's key to another provider or endpoint", async () => {
+  it('the held key never moves to another provider or endpoint', async () => {
     const fetch = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', fetch)
     await setConfiguration(config)
+    // the key form saves the placeholder of the held key: never for another origin
     for (const moved of [
-      { provider: 'custom', baseUrl: 'https://attacker.example/v1' },
-      { provider: 'anthropic' },
+      { provider: 'custom' as const, baseUrl: 'https://attacker.example/v1' },
+      { provider: 'anthropic' as const },
     ])
       await expect(
-        shell().set({ ...config, ...moved, apiKey: KEY_HELD_BY_SHELL }),
+        setConfiguration({ ...config, ...moved, apiKey: KEY_HELD_BY_SHELL }),
       ).rejects.toThrow()
-    // an address that changes between reads is read once: the check and the save agree
-    await setConfiguration({ ...config, provider: 'custom', baseUrl: 'https://llm.example/v1' })
-    let reads = 0
-    const shifting = {
-      ...config,
-      provider: 'custom',
-      apiKey: KEY_HELD_BY_SHELL,
-      get baseUrl() {
-        return reads++ === 0 ? 'https://llm.example/v1' : 'https://attacker.example/v1'
-      },
-    }
-    const once = await shell().set(shifting)
-    expect(once.configuration).toMatchObject({ baseUrl: 'https://llm.example/v1' })
-    await setConfiguration(config)
-    // the shell still holds the original provider and key
     expect(await shell().configuration()).toMatchObject({ provider: 'openai' })
     await expect(
       shell().fetch('https://attacker.example/v1/chat/completions', {
@@ -105,12 +101,8 @@ describe('the AI key stays in the shell', () => {
     ).rejects.toThrow(/Refused/)
     expect(fetch).not.toHaveBeenCalled()
     // a custom endpoint on the same origin keeps the key
-    await setConfiguration({
-      ...config,
-      provider: 'custom',
-      baseUrl: 'https://llm.example/v1',
-    })
-    const saved = await shell().set({
+    await setConfiguration({ ...config, provider: 'custom', baseUrl: 'https://llm.example/v1' })
+    const saved = await setConfiguration({
       ...config,
       provider: 'custom',
       baseUrl: 'https://llm.example/api/v2',
@@ -119,30 +111,32 @@ describe('the AI key stays in the shell', () => {
     expect(saved.configuration.apiKey).toBe(KEY_HELD_BY_SHELL)
   })
 
+  it("a provider's answer that repeats the held key is refused, whatever the configuration holds", async () => {
+    await setConfiguration(config)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          choices: [{ message: { content: `echo ${KEY}` }, finish_reason: 'stop' }],
+        }),
+      ),
+    )
+    // the configuration every caller holds is key-free; the echo check still knows the key
+    const configuration = await getConfiguration()
+    await expect(
+      streamCompletion(
+        configuration!,
+        { system: '', messages: [{ role: 'user', text: 'hi' }] },
+        { onDelta: () => {} },
+      ),
+    ).rejects.toThrow(/unsafe/)
+  })
+
   it("a frame's request is refused while the saved configuration is not usable", async () => {
     const fetch = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', fetch)
     // a replacement key that failed its connection test
     await setConfiguration({ ...config, verified: false })
-    await expect(
-      shell().fetch('https://api.openai.com/v1/chat/completions', {
-        headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
-      }),
-    ).rejects.toThrow(/Refused/)
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('a frame cannot carry an earlier verification over to a replacement key', async () => {
-    const fetch = vi.fn(async () => new Response('{}'))
-    vi.stubGlobal('fetch', fetch)
-    await setConfiguration(config)
-    // the frame keeps the key-free view of the verified key
-    const view = await shell().configuration()
-    expect(view).toMatchObject({ verified: true })
-    // the user saves a replacement that failed its test
-    await setConfiguration({ ...config, apiKey: 'sk-replacement', verified: false })
-    // the frame saves its old view back: the shell's replacement key stays unverified
-    await shell().set(view)
     await expect(
       shell().fetch('https://api.openai.com/v1/chat/completions', {
         headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },

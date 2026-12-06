@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AiConfiguration, Completion, CompletionUsage, Provider, ToolCall } from './types'
+// the held key, for the echo checks of a key-free configuration
+import { secretOf } from './settings'
 import {
   KIND_PROBLEM,
   PROVIDER_PROBLEMS,
@@ -339,7 +341,7 @@ export async function readProviderStream(
       } catch {
         throw invalid()
       }
-      assertNoKey(json, config.apiKey)
+      assertNoKey(json, secretOf(config))
       if (json.error || json.type === 'error') throw invalid()
       if (config.provider === 'anthropic') {
         const type = string(json.type)
@@ -484,6 +486,6 @@ export async function readProviderStream(
     ...(reasoning ? { reasoning } : {}),
   }
   assertCompletedTools(config.provider, completion)
-  assertNoKey(completion, config.apiKey)
+  assertNoKey(completion, secretOf(config))
   return completion
 }

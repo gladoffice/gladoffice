@@ -8,6 +8,7 @@ import { setLang } from './i18n'
 const ai = vi.hoisted(() => ({
   config: null as object | null,
   complete: vi.fn(),
+  generation: 1,
 }))
 vi.mock('@gladoffice/ai-web', async (original) => {
   const real = await original<typeof import('@gladoffice/ai-web')>()
@@ -21,6 +22,7 @@ vi.mock('@gladoffice/ai-web', async (original) => {
         ? request(ai.config!, new AbortController().signal)
         : null,
     complete: ai.complete,
+    getAgentAccess: () => ({ generation: ai.generation, available: true }),
   }
 })
 
@@ -45,6 +47,14 @@ const request = { system: 'system', text: 'text' }
 beforeEach(() => {
   ai.config = { provider: 'anthropic', verified: true }
   ai.complete.mockReset()
+})
+
+it('Generate semantic code sends nothing when the settings changed after the click', async () => {
+  // clicked at generation 1; another provider was chosen while the code loaded
+  ai.generation = 2
+  await expect(askAi(request, 1)).rejects.toThrow()
+  expect(ai.complete).not.toHaveBeenCalled()
+  ai.generation = 1
 })
 
 it('Generate semantic code sends nothing through a key that failed its connection test', async () => {

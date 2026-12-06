@@ -23,6 +23,7 @@ import {
   modelReadsPictures,
   onAgentAccessChange,
   onConfigurationChange,
+  onRevoked,
   providerOrigin,
   setConfiguration,
   setInstructions,
@@ -501,6 +502,15 @@ export async function mountAiPanel(
    */
   let testAbort: AbortController | undefined
   const stopAccess = onAgentAccessChange(() => testAbort?.abort())
+  // the key forgotten here or in another window: the field empties and a save or test still
+  // pending is dropped, so nothing sends or stores that key again
+  const stopRevoked = onRevoked(() => {
+    settingsRevision += 1
+    testAbort?.abort()
+    key.value = ''
+    keyOrigin = null
+    status.textContent = ''
+  })
   const runTest = async (
     configuration: AiConfiguration,
     revision: number,
@@ -565,6 +575,7 @@ export async function mountAiPanel(
       // Another window's change moves the stored revision the save compares in its write.
       const generation = getAgentAccess().generation
       const stored = await storedRevision()
+      if (revision !== settingsRevision) return
       status.textContent = t('testing')
       button.disabled = true
       const test = await runTest(configuration, revision)
@@ -624,6 +635,7 @@ export async function mountAiPanel(
     try {
       const test = await runTest(formConfiguration(), revision)
       if (test) status.textContent = test.text
+      else if (revision === settingsRevision) status.textContent = ''
     } catch (error) {
       if (revision !== settingsRevision) return
       status.textContent = failure(error)
@@ -632,11 +644,11 @@ export async function mountAiPanel(
     }
   })
   get('forget').addEventListener('click', async () => {
+    // Forget empties the field and drops what is pending (onRevoked, above), then says so
+    const forgetting = forgetConfiguration()
     const revision = ++settingsRevision
-    testAbort?.abort()
-    key.value = ''
     try {
-      const result = await forgetConfiguration()
+      const result = await forgetting
       if (revision !== settingsRevision) return
       status.textContent = t(result.warning ? 'forgetPartial' : 'forgotten')
     } catch {
@@ -650,6 +662,7 @@ export async function mountAiPanel(
       settingsRevision += 1
       testAbort?.abort()
       stopAccess()
+      stopRevoked()
       stopListening()
       key.value = ''
       host.remove()

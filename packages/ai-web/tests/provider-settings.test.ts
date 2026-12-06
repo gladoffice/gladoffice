@@ -9,6 +9,7 @@ import {
   EDITOR_THINKS,
   forgetConfiguration,
   getConfiguration,
+  KEY_HELD_BY_SHELL,
   modelReadsPictures,
   setConfiguration,
   visionSibling,
@@ -311,11 +312,12 @@ describe('AI settings dialog', () => {
     const { get } = await mount()
     const key = get<HTMLInputElement>('key')
     const endpoint = get<HTMLInputElement>('endpoint')
-    expect(key.value).toBe('saved-key')
+    // the field holds the held key's placeholder, never the key
+    expect(key.value).toBe(KEY_HELD_BY_SHELL)
     // another path on the same origin keeps it
     endpoint.value = 'https://llm.example/api/v2'
     endpoint.dispatchEvent(new Event('input'))
-    expect(key.value).toBe('saved-key')
+    expect(key.value).toBe(KEY_HELD_BY_SHELL)
     // another host clears it, and coming back does not restore it
     endpoint.value = 'https://other.example/v1'
     endpoint.dispatchEvent(new Event('input'))

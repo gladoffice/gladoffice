@@ -168,16 +168,27 @@ them`).
   - **Keys stay in the shell** (owner decision, 2026-11-23; security audit of opened
     files). The key lives only in the top page (the shell), in a module-scoped object
     (`packages/ai-web/src/settings-session.ts`), never on a window global; only the shell
-    reads or writes the remembered configuration. An editor frame (same origin) gets the
-    configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
-    requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
-    nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. A frame that saves the
-    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
-    provider's origin stays the same; another provider or endpoint needs the key typed
-    again (`a frame cannot move the shell's key to another provider or endpoint`); the
-    shell checks and saves one plain copy of what the frame sent, read once. On the
-    desktop an editor frame's platform has no keychain. Limits, stated plainly:
+    reads or writes the remembered configuration. **No code holds a key across an await**
+    (Codex r4, 2026-12-06): `getConfiguration` gives every caller, the shell's own included,
+    the configuration without the key (`KEY_HELD_BY_SHELL` in its place), and one function,
+    `keyedFetch`, sends every keyed request (a conversation's, a connection test's step and
+    its follow-up, Design's template choice, Generate semantic code, a vision sibling's
+    review): right before the request it reads a remembered key from its store (IndexedDB,
+    or the desktop keychain) and a memory-only key from this window, checks the provider's
+    origin and that the configuration is usable (a connection test may try a held key that
+    has not passed yet), and puts the key into the headers. A store that cannot be read, or
+    that holds another key than this window, sends nothing. A memory-only key (Remember off)
+    belongs to its window by design: another window's Forget does not reach it. The key
+    form never holds a saved key either: its field shows the placeholder, and a save with
+    the placeholder keeps the stored key for the same provider origin only (`the held key
+never moves to another provider or endpoint`). The echo check of a provider's answer
+    still knows the key (`secretOf`). **Frames never write settings**:
+    `window.__gladofficeAiShell` (frozen, neither replaceable nor removable) offers access,
+    the key-free configuration and `fetch` for requests that carry the placeholder, nothing
+    that saves or forgets. On the desktop the keychain's writes run one after another in the
+    order asked, so a Forget always lands after a save still in flight (`Forget always lands
+after a keychain write still in flight`, `desktop-ai.test.ts`); an editor frame's platform
+    has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
@@ -200,29 +211,38 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     too: a key that failed its test sends nothing, not even from a conversation kept from an
     earlier key, and the Instructions show only with a usable configuration. Every keyed
     request outside a conversation goes through one gate, `withUsableConfiguration`: it
-    listens for settings changes first, then reads the stored settings fresh and the usable
-    configuration, so a change during that read stops it before it starts, and its signal
-    aborts when the settings change later (Design's template choice; Generate semantic code,
-    which enters the gate at the click, before it renders the page, so the provider chosen
-    then gets the design). A conversation's transport reads the stored settings fresh before
-    each request too. An editor frame's request through the shell (`shellFetch`) is refused
-    without a usable configuration, and the shell never takes a frame's `verified`: a frame's
-    save keeps it only for exactly the provider, address, model and key the shell holds
-    verified (`a keyed request runs only with a usable configuration, and a settings change
-aborts it`; `a frame's request is refused while the saved configuration is not usable`, `a
-frame cannot carry an earlier verification over to a replacement key`, `key-in-shell.test.ts`;
-    `enters the provider at the click, before the page renders`, artboard `semantic.test.ts`).
-    **Other windows** (`settings-windows.test.ts`): the remembered configuration and a settings
-    revision (`gladoffice.ai.revision`) live together in the settings store (IndexedDB); a
-    save and a Forget move the revision in the same read-write transaction that writes the
-    key (`settings.swap`), and a save prepared at an earlier revision is dropped there. A
-    window that sees a revision it did not write (a message on the `gladoffice-ai`
-    BroadcastChannel, focus, or the read before a keyed request) drops its key at once, which
-    aborts its requests, and reads the stored settings again (`Forget in another window
-revokes this window's key at once`, `a save prepared before another window's Forget never
-writes the key back`, `a keyed request reads the stored settings first: a key forgotten
-elsewhere is not used`, `Forget in the same turn as a keyed request stops it before it
-starts`). The desktop and mobile apps keep the key in the keychain and have one window. The top bar's AI
+    listens for settings changes first (loading the remembered settings is none), then reads
+    the usable configuration, so a change during that read stops it before it starts, and
+    its signal aborts when the settings change later (Design's template choice; Generate
+    semantic code, whose click takes the settings' generation (`aiGenerationNow`) and sends
+    nothing if it moved before the request, and which renders the page only once in the
+    gate). An editor frame's request through the shell is refused without a usable
+    configuration (`a keyed request runs only with a usable configuration, and a settings
+change aborts it`, `the first gated request after loading the remembered settings runs`; `a
+frame's request is refused while the saved configuration is not usable`,
+    `key-in-shell.test.ts`; `enters the provider at the click, before the page renders`,
+    artboard `semantic.test.ts`; `Generate semantic code sends nothing when the settings
+changed after the click`, artboard `island.test.ts`).
+    **Other windows** (`settings-windows.test.ts`, `settings-focus.test.ts`): the remembered
+    configuration and a settings revision (`gladoffice.ai.revision`) live together in the
+    settings store (IndexedDB); a save and a Forget move the revision in the same read-write
+    transaction that writes the key (`settings.swap`; `two windows swapping the same expected
+setting at once: exactly one writes`, platform `storage.test.ts`), and a save prepared at
+    an earlier revision is dropped there. A window that sees a revision it did not write (a
+    message on the `gladoffice-ai` BroadcastChannel, or focus, with or without a channel)
+    drops its remembered key at once, which aborts its requests and empties the key form,
+    and reads the stored settings again; `keyedFetch` reads the store before every keyed
+    request anyway (`Forget in another window revokes this window's key at once`, `a save
+prepared before another window's Forget never writes the key back`, `a keyed request reads
+the remembered key from its store: a key forgotten elsewhere is not sent`, `a store that
+cannot be read sends no remembered key`, `a memory-only key is this window's own: another
+window's Forget leaves it`, `Forget in the same turn as a keyed request stops it before it
+starts`, `focus drops a key another window forgot, without a BroadcastChannel`). The key
+    form drops a save or test still pending when the key is forgotten, here or in another
+    window, and re-checks after every await before it sends (`the key field never holds a
+saved key, and Forget empties it`, `Forget while a save reads the settings revision stops it
+before any request`). The desktop and mobile apps keep the key in the keychain and have one
+    window. The top bar's AI
     button is the exception: it is always shown (shell.md, Agent dock). Document content is
     never hidden with them: a Docs block an outside AI edited carries the AI highlight class
     `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
@@ -243,7 +263,9 @@ configuration`.
     provider that does not list the model passes (the model may still answer; the line
     says it is not listed); a custom endpoint whose `/models` route is missing (404 or 405,
     whatever its text) or whose answer is no model list (an ordinary web page, a JSON status
-    page, a list naming no model id) is checked with one tiny completion instead. A local
+    page, a list naming no model id) is checked with one tiny completion instead, and a
+    custom endpoint's model list is followed by that completion too: a list can be public,
+    and only a completion shows the key itself works. A local
     agent passes only on this test's own probe, and only when the agent being saved was
     found, never the one the menu falls back to. The picture support the test found is saved
     with the configuration. Any settings change while the test runs (Forget, another save,
@@ -261,7 +283,9 @@ still says when the key could not be cleared from storage`, `the picture support
 found is saved with the configuration`, `Forget during a pending test aborts it: no
 further request carries the key`, `a save from a test that ran while another window changed
 the settings is dropped`; (`provider-problems.test.ts`) `a /models answer that is not a model
-list is checked with one tiny completion`, `the completion decides after …`;
+list is checked with one tiny completion`, `the completion decides after a list of entries
+with no model id`, `the completion decides after a 404 that names the route`, `the completion
+decides after a 405`, `a public model list with a key the completion refuses does not pass`;
     (`acp-settings.test.ts`) `Use these settings verifies the agent it saves, not the one the menu
 falls back to`, `Use these settings never verifies an agent from an earlier probe`, `a local
 agent's test ends a key test still running before it`.
