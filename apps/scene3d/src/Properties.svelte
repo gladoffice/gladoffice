@@ -447,9 +447,10 @@
   .s3-vec :global(.s3-scrub) {
     min-width: 0;
   }
-  /* the camera kind's Select fills the row, as the name input does (its host span is
-     display: contents, so its .gladoffice-select is the row's item) */
-  .s3-field > :global(.gladoffice-select-host > .gladoffice-select) {
+  /* the camera kind's Select fills the row, as the name input does (its host spans are
+     display: contents, one before the LazySelect swap and two after, so its
+     .gladoffice-select is the row's item: a descendant rule holds in both states) */
+  .s3-field :global(.gladoffice-select) {
     flex: 1;
   }
   .s3-text-input {
