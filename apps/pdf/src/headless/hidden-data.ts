@@ -65,15 +65,14 @@ function nameText(value: Value | undefined): string | undefined {
   return /^[\x20-\x7e]*$/.test(bytes) ? bytes : undefined;
 }
 
-/** A value a field holds itself: not empty, and not a button's /Off. */
-function holds(field: Value): boolean {
+/** A value a field holds itself, direct or through a reference: not empty, not a button's /Off. */
+function holds(pdf: CanonicalPdf, field: Value): boolean {
   return ['V', 'DV', 'RV'].some((key) => {
-    const value = get(field, key);
-    return (
-      !!value &&
-      !['()', '<>', '<FEFF>', '<feff>', '/Off', 'null'].includes(
-        value.kind === 'atom' ? value.raw : '',
-      )
+    const value = resolve(pdf, get(field, key));
+    if (!value) return false;
+    if (value.kind === 'array') return value.items.length > 0;
+    return !['()', '<>', '<FEFF>', '<feff>', '/Off', 'null'].includes(
+      value.kind === 'atom' ? value.raw : '',
     );
   });
 }
@@ -99,7 +98,8 @@ function filledFields(pdf: CanonicalPdf, encrypted: boolean): string[] {
     if (partial)
       name =
         own === undefined || parent === undefined ? undefined : parent ? `${parent}.${own}` : own;
-    if (partial && holds(field)) out.push(name ?? 'a field');
+    // a field names itself (/T), or is a top-level one without a name; widgets hold no value
+    if ((partial || parent === '') && holds(pdf, field)) out.push(name || 'a field');
     const kids = resolve(pdf, get(field, 'Kids'));
     if (kids?.kind === 'array') for (const kid of kids.items) visit(kid, name, depth + 1);
   };
@@ -108,6 +108,41 @@ function filledFields(pdf: CanonicalPdf, encrypted: boolean): string[] {
   const fields = form && resolve(pdf, get(form, 'Fields'));
   if (fields?.kind === 'array') for (const field of fields.items) visit(field, '', 0);
   return out;
+}
+
+/** The file streams of a file specification (/EF). */
+function fileStreams(pdf: CanonicalPdf, spec: Value | undefined): number[] {
+  const dict = resolve(pdf, spec);
+  const files = dict && resolve(pdf, get(dict, 'EF'));
+  return files?.kind === 'dict'
+    ? files.pairs.flatMap(({ value }) => (value.kind === 'ref' ? [value.num] : []))
+    : [];
+}
+
+/** The embedded file streams the named attachments and the page attachments show. */
+function shownFiles(pdf: CanonicalPdf): Set<number> {
+  const shown = new Set<number>();
+  const tree = (node: Value | undefined, depth: number): void => {
+    const dict = resolve(pdf, node);
+    if (dict?.kind !== 'dict' || depth > 32) return;
+    const names = resolve(pdf, get(dict, 'Names'));
+    if (names?.kind === 'array')
+      names.items.forEach((item, i) => {
+        if (i % 2) for (const num of fileStreams(pdf, item)) shown.add(num);
+      });
+    const kids = resolve(pdf, get(dict, 'Kids'));
+    if (kids?.kind === 'array') for (const kid of kids.items) tree(kid, depth + 1);
+  };
+  const root = resolve(pdf, get(pdf.trailer, 'Root'));
+  const names = root && resolve(pdf, get(root, 'Names'));
+  tree(names && get(names, 'EmbeddedFiles'), 0);
+  for (const num of pdf.numbers) {
+    const value = pdf.object(num).value;
+    const subtype = get(value, 'Subtype');
+    if (subtype?.kind === 'atom' && subtype.raw === '/FileAttachment')
+      for (const file of fileStreams(pdf, get(value, 'FS'))) shown.add(file);
+  }
+  return shown;
 }
 
 /** The Info entries Remove metadata clears: all but Producer. */
@@ -129,11 +164,9 @@ function find(doc: PdfDocument): PdfHiddenFinding[] {
       .filter((a) => a.subtype === ANNOT.FILEATTACHMENT)
       .map(() => `page ${index + 1}: attached file`),
   );
-  // embedded files reached elsewhere (the catalog's /AF): one row each
-  const others = Math.max(
-    0,
-    streamsOfType(pdf, 'EmbeddedFile').length - named.length - attached.length,
-  );
+  // embedded files no named or page attachment shows (the catalog's /AF): one row each
+  const shown = shownFiles(pdf);
+  const others = streamsOfType(pdf, 'EmbeddedFile').filter((num) => !shown.has(num)).length;
   const lists: Record<PdfHiddenCategory, string[]> = {
     properties: [
       ...infoEntries(doc),

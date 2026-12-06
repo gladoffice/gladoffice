@@ -85,6 +85,41 @@ describe('gladoffice inspect and clean on a PDF', () => {
     expect(found.properties.default).toBe(false)
   })
 
+  it('inspect counts each attachment entry by its stream and only fields that hold a value', async () => {
+    const pdf = await PDFDocument.create()
+    const page = pdf.addPage([612, 792])
+    const ctx = pdf.context
+    const file = (body: string) => ctx.register(ctx.stream(body, { Type: 'EmbeddedFile' }))
+    const shared = ctx.register(
+      ctx.obj({ Type: 'Filespec', F: text('a.csv'), EF: ctx.obj({ F: file('a') }) }),
+    )
+    // a named attachment and a page attachment sharing one stream, and one more through /AF
+    pdf.catalog.set(
+      PDFName.of('Names'),
+      ctx.obj({ EmbeddedFiles: ctx.obj({ Names: ctx.obj([text('a.csv'), shared]) }) }),
+    )
+    page.node.addAnnot(
+      ctx.register(
+        ctx.obj({ Type: 'Annot', Subtype: 'FileAttachment', Rect: [0, 0, 20, 20], FS: shared }),
+      ),
+    )
+    const other = ctx.obj({ Type: 'Filespec', F: text('b.xml'), EF: ctx.obj({ F: file('b') }) })
+    pdf.catalog.set(PDFName.of('AF'), ctx.obj([ctx.register(other)]))
+    // empty values, one through a reference, are not filled; an unnamed field with a value is
+    const form = pdf.getForm().acroForm
+    form.addField(ctx.register(ctx.obj({ FT: 'Tx', T: text('Empty'), V: ctx.register(text('')) })))
+    form.addField(ctx.register(ctx.obj({ FT: 'Ch', T: text('Pick'), V: ctx.obj([]) })))
+    form.addField(ctx.register(ctx.obj({ FT: 'Tx', V: text('Filled') })))
+    const path = join(tempDir(), 'shared.pdf')
+    writeFileSync(path, await pdf.save({ updateFieldAppearances: false }))
+    const r = await run(['inspect', path, '--json'])
+    const found = Object.fromEntries(
+      r.json().detail.categories.map((c: { id: string }) => [c.id, c]),
+    )
+    expect(found.attachments.count).toBe(3)
+    expect(found['form-data']).toMatchObject({ count: 1, items: ['a field'] })
+  })
+
   it('clean refuses a PDF before writing anything or making a folder', async () => {
     const pdf = await hiddenDataPdf()
     const before = readFileSync(pdf)
