@@ -144,7 +144,7 @@ describe('gladoffice pdf read and apply', () => {
       aliased: [{ index: 1, sent: 'pdf_pages_add_numbers', op: 'pdf_page_numbers_add' }],
     })
     expect(await texts(pdf)).toEqual([expect.stringContaining('1'), expect.stringContaining('2')])
-    // a batch that leaves the new PDF without pages writes nothing
+    // a missing path is a new PDF only when the batch starts by adding pages
     const empty = await cli([
       'pdf',
       'apply',
@@ -152,7 +152,7 @@ describe('gladoffice pdf read and apply', () => {
       '--ops',
       ops(dir, [{ op: 'pdf_metadata_set', title: 'Nothing' }], 'empty.json'),
     ])
-    expect(empty.code).toBe(1)
+    expect(empty.json()).toMatchObject({ code: 'file_not_found' })
     expect(existsSync(join(dir, 'empty.pdf'))).toBe(false)
   })
 

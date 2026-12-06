@@ -32,7 +32,7 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { chartPathsById, computedValues } from './xlsx'
+import { chartsById, computedValues, type FileChart } from './xlsx'
 import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
@@ -74,25 +74,31 @@ export const OP_REJECTED: ErrorHints = {
 }
 /**
  * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
- * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked.
+ * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
+ * charts by part come back too when an editChart changes series (seriesData reads them).
  */
 async function resolveChartIds(
   rawOps: unknown[],
   sourcePath: string | undefined,
-): Promise<unknown[]> {
-  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
+): Promise<{ ops: unknown[]; charts: Map<string, FileChart> }> {
+  const editChart = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
     !!op &&
     typeof op === 'object' &&
     (op as { op?: unknown }).op === 'editChart' &&
-    typeof (op as { chartPath?: unknown }).chartPath === 'string' &&
-    /^visual-\d+$/.test((op as { chartPath: string }).chartPath)
-  if (!rawOps.some(byId)) return rawOps
-  const paths = sourcePath ? await chartPathsById(sourcePath) : new Map<string, string>()
-  return rawOps.map((op, index) => {
+    typeof (op as { chartPath?: unknown }).chartPath === 'string'
+  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
+    editChart(op) && /^visual-\d+$/.test(op.chartPath)
+  const needed = rawOps.some(
+    (op) => byId(op) || (editChart(op) && (op as { seriesData?: unknown }).seriesData),
+  )
+  const byVisual =
+    needed && sourcePath ? await chartsById(sourcePath) : new Map<string, FileChart>()
+  const charts = new Map([...byVisual.values()].map((chart) => [chart.chartPath, chart]))
+  const ops = rawOps.map((op, index) => {
     if (!byId(op)) return op
-    const path = paths.get(op.chartPath)
+    const path = byVisual.get(op.chartPath)?.chartPath
     if (path) return { ...op, chartPath: path }
-    const known = [...paths.keys()]
+    const known = [...byVisual.keys()]
     const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
     throw new CliError(
       EXIT.usage,
@@ -104,6 +110,7 @@ async function resolveChartIds(
       },
     )
   })
+  return { ops, charts }
 }
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
@@ -240,7 +247,8 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
-  rawOps = await resolveChartIds(rawOps, opts.sourcePath)
+  const resolved = await resolveChartIds(rawOps, opts.sourcePath)
+  rawOps = resolved.ops
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
   const entries = await createBufferEntrySource(source, { checkCRC32: false })
@@ -581,6 +589,7 @@ export async function runWorkbookDsl(
     before: snapshot,
     after,
     file: { ...meta, sheets: payloadFileSheets(meta.sheets, ops, namesById, beforeNames) },
+    charts: resolved.charts,
     ctx,
     ...(opts.sourcePath === undefined
       ? {}

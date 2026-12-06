@@ -2900,7 +2900,12 @@ an attached picture decodes adds nothing`). Remove
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
-    **content-aware fill** of the selection (Strokes and outlines, below).
+    **content-aware fill** of the selection (Strokes and outlines, below);
+  - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
+white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
+    only as the first op of a batch and on a picture without history (a new image);
+    otherwise it is rejected. `image apply` on a file that does not exist yet makes it
+    with this op (agent-editors.md, New files); and setDocumentInfo, the picture's Info.
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the

@@ -12,7 +12,7 @@ export const pdfCommand: CommandDef = {
   summary:
     "Read the text layer and form fields of a PDF page by page, or edit it with the PDF editor's ops: fill and flatten form fields, insert pages of another PDF, rotate, delete and reorder pages, extract and split into files.",
   usage:
-    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]',
+    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]',
   options: [
     ...BATCH_OPTIONS,
     { name: 'page', value: 'n', description: 'read: only this 1-based page' },
@@ -22,6 +22,18 @@ export const pdfCommand: CommandDef = {
       description: `read: 1-based page range (default: the first ${PDF_DEFAULT_PAGES} pages)`,
     },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
+    {
+      name: 'with',
+      value: 'list',
+      description:
+        'read: also these parts, comma-separated or all: sizes (size, rotation, label of the pages read), notes (annotations and replies), links (of the pages read), bookmarks, attachments, decorations, security (permissions, signatures)',
+    },
+    {
+      name: 'find',
+      value: 'text',
+      description:
+        'read: where this text is on the pages read (case-insensitive), in detail.matches',
+    },
     {
       name: 'full',
       description: 'read: every page with its whole text instead of a clipped preview',

@@ -39,6 +39,7 @@ import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
 import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
+import { REDACTION_EXECUTORS } from './redact';
 import { Rejected, plural } from './rejected';
 
 export interface PdfApplyEnv {
@@ -108,6 +109,7 @@ type Executor = (
 ) => Promise<string>;
 
 const EXECUTORS: Partial<Record<string, Executor>> = {
+  ...REDACTION_EXECUTORS,
   async pdf_fields_set(input, state) {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);

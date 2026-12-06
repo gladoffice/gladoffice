@@ -3,10 +3,10 @@ import type { AgentToolDef } from '@gladoffice/platform';
 import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
+import { boundedList, listDecorations, listNotes, searchText } from './read-lists';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
-import { searchPage } from '@/engine/pdfium/textsel';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { readAnnotations } from '@/engine/pdfium/annots';
@@ -204,8 +204,7 @@ export async function executePdfDocumentOperation(
   guard.assertCurrent();
   const doc = documentStore.getState().doc;
   if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
-  const list = (items: unknown[]) =>
-    JSON.stringify({ items: items.slice(0, 1000), truncated: items.length > 1000 });
+  const list = (items: unknown[]) => JSON.stringify(boundedList(items));
   switch (operation.kind) {
     case 'navigate':
       viewStore.getState().goToPage(operation.index);
@@ -219,24 +218,9 @@ export async function executePdfDocumentOperation(
       return { output: JSON.stringify({ ...readPdfInfo(doc), ...Object.fromEntries(facts) }) };
     }
     case 'decorations':
-      return {
-        output: JSON.stringify(
-          readDecorationGroups(doc)
-            .slice(0, 1000)
-            .map((group) => ({ ...group, pages: group.pages.map((index) => index + 1) })),
-        ),
-      };
+      return { output: JSON.stringify(listDecorations(doc)) };
     case 'search':
-      return {
-        output: list(
-          operation.indices.flatMap((index) =>
-            searchPage(doc, index, operation.query, operation).map(({ pageIndex, ...hit }) => ({
-              page: pageIndex + 1,
-              ...hit,
-            })),
-          ),
-        ),
-      };
+      return { output: list(searchText(doc, operation.indices, operation.query, operation)) };
     case 'fields':
       return {
         output: list(
@@ -256,21 +240,7 @@ export async function executePdfDocumentOperation(
         ),
       };
     case 'notes':
-      return {
-        output: list(
-          operation.indices.flatMap((index) =>
-            readAnnotations(doc, index).map((note) => ({
-              page: index + 1,
-              name: note.name,
-              subtype: note.subtype,
-              contents: note.contents.slice(0, 4096),
-              author: note.author,
-              inReplyTo: note.inReplyTo,
-              rect: note.rect,
-            })),
-          ),
-        ),
-      };
+      return { output: list(listNotes(doc, operation.indices)) };
     case 'metadata':
       return edited(
         await runDocumentOp(

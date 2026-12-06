@@ -22,6 +22,7 @@ import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
+import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
@@ -93,7 +94,8 @@ const GROUP_SUMMARY: Record<Group, string> = {
   picture: 'remove background, upscale or enhance, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
-  document: "the picture's Info (title, authors, description, license, source), saved into a PNG",
+  document:
+    "a new blank picture (newImage); the picture's Info (title, authors, description, license, source), saved into a PNG",
 }
 
 // ── fields ──────────────────────────────────────────────────────────
@@ -785,6 +787,7 @@ export function imageOps(): OpDef[] {
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
     INFO_OP_DEF,
+    NEW_IMAGE_OP_DEF,
     ...PIXEL_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops

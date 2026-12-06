@@ -368,6 +368,23 @@ document's scripts.
 - `empty_reason` on a page whose text is empty: `form` (it has form fields; their
   values are in `fields`), `scan` (only pictures: a scanned page) or `blank`. The
   summary says how many pages are forms or scans.
+- `--with <parts|all>` (MCP `with`, comma-separated) adds parts under their own names, from
+  the store-free readers the in-app list tools call (`app/ai/read-lists.ts`;
+  `@gladoffice/pdf/headless` `readPdfSections`): for the pages read, `sizes` (pdf_pages_list:
+  `page`, displayed `width` and `height` in points, `rotation` in quarter turns, `label`),
+  `notes` (pdf_notes_list: `page`, `name`, `subtype`, `contents`, `author`, `rect`; a reply
+  names the note it answers in `inReplyTo`, so the items are the comment threads) and `links`
+  (`page`, `rect`, and `uri` or the one-based `target` page); for the document, `bookmarks`
+  (pdf_bookmarks_list: `title`, one-based `level`, `page` or `uri`), `attachments` (`name`,
+  `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
+  watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
+  `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
+  `certificateValid`, `coversWholeDocument`, as Signatures shows them, no trust list). An
+  unknown part is `invalid_argument` naming the valid ones.
+- `--find <text>` (MCP `find`) adds `matches`: pdf_text_search's hits on the pages read
+  (`page`, `start`, `count`, `rects`), case-insensitive, any part of a word.
+- The page images (pdf_images_list) are not read yet: the list opens the editor's text
+  session, which the command line does not load (a gap in headless-parity.json).
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
@@ -387,15 +404,17 @@ edit, which the app runs through the user's own command (`annotationActions`,
 | `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                 |
 | `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                            |
 | `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                               |
-| `document`   | `pdf_metadata_set`                                                                                                                                                                             | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was                                                                                                                                           |
+| `document`   | `pdf_metadata_set`, `pdf_metadata_remove`                                                                                                                                                      | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`)                                                           |
+| `redaction`  | `pdf_redact_text`, `pdf_redact_area`, `pdf_redactions_apply`                                                                                                                                   | the in-app tools' fields; see Redaction below                                                                                                                                                                                  |
 
 - `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
   in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
   `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).
-- **A new PDF.** `pdf apply` on a `.pdf` path that does not exist yet starts from a PDF with
-  no pages (creation is ops on a not-yet-existing file, not a create tool): until it has
-  a page, every op but `pdf_pages_insert_blank` and `pdf_pages_insert_file` is refused, and a
-  batch that leaves it without pages writes nothing. It is written to the path (or `--out`).
+- **A new PDF.** `pdf apply` on a `.pdf` path that does not exist yet makes it when the
+  batch starts with `pdf_pages_insert_blank` or `pdf_pages_insert_file` (`createsFile`, as
+  every `*_apply` creates a file: agent-editors.md, New files; otherwise the file is not
+  found). The batch starts from a PDF with no pages; a batch that leaves it without pages
+  writes nothing. It is written to the path (or `--out`).
 - Decorations require owner access or modification permission, annotations annotation
   permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit
@@ -417,6 +436,25 @@ edit, which the app runs through the user's own command (`annotationActions`,
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
+- **Redaction** (P3). A file has no pending marks of the user's, so each op is one step:
+  `pdf_redact_text {page, find} | {targets}` runs `redactExactText` (mark and apply) per
+  target in order, which reopens its result and refuses when any character outside the phrase
+  moved or went; `pdf_redact_area {areas}` marks the areas and applies them
+  (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
+  Redact marks already saved in the file (drawn in the editor and saved, or by another
+  program) and refuses when there are none. Text and area redaction refuse a file with saved
+  marks (apply them first), as the app refuses pending marks. All three need modification
+  permission and refuse a signed source: removing content rewrites the file and breaks the
+  signatures. The batch stays atomic: a refused redaction writes nothing.
+- **Hidden data** (P8). `inspect` and `clean` (MCP tools of the same names) take a `.pdf`
+  (`--password` for an encrypted one), with the categories `properties` (the Info but
+  Producer, cleared by `clearMetadata` as Remove metadata does; the default), `comments`
+  (review annotations with their replies; widgets, links and popups are not comments),
+  `attachments` (embedded files, by name and size) and `form-data` (form fields holding a
+  value, cleared as Reset form does). The engine reads no XMP stream, document scripts or
+  optional content, so those are not listed. `clean` rewrites the whole file, so nothing
+  removed stays in an earlier revision; it refuses a signed PDF, whose signatures a rewrite
+  breaks. `@gladoffice/pdf/headless`: `inspectPdfHiddenData`, `cleanPdfHiddenData`.
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
   parity in agent-editors.md).
@@ -459,6 +497,18 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   (`apps/pdf/tests/engine/headless-edits.test.ts`)
 - `pdf apply makes a new PDF and accepts the former decoration names` (`packages/cli/tests/pdf-apply.test.ts`)
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
+- `pdf read lists notes with their replies, links, bookmarks, attachments, sizes and security`
+  and `pdf read finds text on the pages read` (`apps/pdf/tests/app/pdf-headless-read.test.ts`)
+- `pdf read adds attachments, sizes and security, and finds text on the pages read` and
+  `pdf read refuses an unknown part, naming the valid ones` (`packages/cli/tests/pdf-hidden-data.test.ts`)
+- `pdf apply redacts exact text and the text is gone after reopening`,
+  `pdf apply redacts areas and applies the Redact marks saved in the file`,
+  `pdf apply refuses every redaction on a signed source`,
+  `pdf apply removes the metadata as Remove metadata does`,
+  `inspect lists the Info, comments, attachments and form data, and clean removes those picked`
+  and `clean refuses a signed PDF` (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
+- `inspect lists a PDF hidden data and clean removes the categories picked`
+  (`packages/cli/tests/pdf-hidden-data.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (its ModDate unchanged)
 - `PDF properties dialog writes edited metadata and supports undo` (`apps/pdf/tests/app/svelte-dialogs.test.ts`;

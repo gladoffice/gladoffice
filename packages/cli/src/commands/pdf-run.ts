@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
-import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
 import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
-import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
+import { engineLoadError, loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
+  createsFile,
   extension,
   readInput,
   resolveInput,
@@ -72,6 +71,8 @@ async function read(
   }
   const full = flagBool(args, 'full')
   const password = flagString(args, 'password')
+  const sections = await readSections(flagString(args, 'with'))
+  const find = flagString(args, 'find')
   let windowed = false
   const select = (count: number): [number, number] => {
     if (page !== undefined) return parseSpan(page, count, '--page must be a 1-based page number')
@@ -105,6 +106,11 @@ async function read(
   const { readPdfFileInfo } = await import('@gladoffice/pdf/headless')
   const info = await readPdfFileInfo(bytes, password)
   if (Object.keys(info).length) detail.info = info
+  if (sections.length || find) {
+    const { readPdfSections } = await import('@gladoffice/pdf/headless')
+    const pages = doc.pages_read.map((p) => p.page)
+    Object.assign(detail, await readPdfSections(bytes, { pages, sections, find, password }))
+  }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
     const next = `${last + 1}-${Math.min(last + PDF_DEFAULT_PAGES, doc.pages)}`
@@ -127,17 +133,38 @@ async function read(
   }
 }
 
+/** The parts `--with` names, in their order; `all` is every part. */
+async function readSections(value: string | undefined) {
+  if (value === undefined) return []
+  const { PDF_READ_SECTIONS } = await import('@gladoffice/pdf/headless')
+  const ids = value.split(',').map((s) => s.trim())
+  const unknown = ids.filter(
+    (id) => id !== 'all' && !(PDF_READ_SECTIONS as readonly string[]).includes(id),
+  )
+  if (unknown.length)
+    throw new CliError(
+      EXIT.usage,
+      `unknown --with part: ${unknown.join(', ')}`,
+      { valid: [...PDF_READ_SECTIONS, 'all'] },
+      { reason: 'invalid_argument', suggestion: `use ${PDF_READ_SECTIONS.join(', ')} or all` },
+    )
+  return PDF_READ_SECTIONS.filter((s) => ids.includes('all') || ids.includes(s))
+}
+
 /** Every op of the batch on one document, then the edited PDF and the parts written. */
 async function apply(
   file: string | undefined,
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  // a path that does not exist yet is a new PDF (docs/spec/pdf-agent.md, A new PDF)
-  const fresh = file !== undefined && !existsSync(absolutePath(file, ctx))
-  const path = fresh ? newPdfPath(file, ctx) : pdfPath(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
+  // a path that does not exist yet is a new PDF when the batch starts by adding pages
+  // (docs/spec/pdf-agent.md, A new PDF; the headless FIRST_PAGE_OPS)
+  const fresh = ['pdf_pages_insert_blank', 'pdf_pages_insert_file'].some((first) =>
+    createsFile(file, ctx, ops, first),
+  )
+  const path = fresh ? newPdfPath(file!, ctx) : pdfPath(file, ctx)
   const password = flagString(args, 'password')
   const out = flagString(args, 'out')
   const force = flagBool(args, 'force')
@@ -270,16 +297,6 @@ function pdfPictures(ctx: CommandContext) {
     },
     close: async () => browser?.close(),
   }
-}
-
-/** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */
-function engineLoadError(err: unknown): unknown {
-  const code = (err as { code?: string })?.code
-  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
-    return new PdfLoadError('password-required', 0)
-  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
-    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
-  return err
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

@@ -669,7 +669,8 @@ read` and every conversion out of it work, and every write over it (`docs apply`
   `info`; a conversion from a `.gladdoc` to another `.gladdoc` keeps it as well.
 - `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue with its file and
   line; any issue exits non-zero. `docs check` (the MCP `docs_check`) on a `.gladdoc` reports
-  those issues first, as errors, and the docx checks once there are none.
+  those issues first, as errors, and the docx checks once there are none; it runs the same
+  check, a folder's stray files included, so the MCP needs no `gladdoc` tool.
 - `convert <in> <out>` (two paths, no `--to`) takes the target from the output's extension;
   `--to gladdoc --out <path>` says the same. A `.gladdoc` input converts to every target of a
   docx, through its decoded docx. An existing `.gladdoc` output (with `--force`) gives its ids to

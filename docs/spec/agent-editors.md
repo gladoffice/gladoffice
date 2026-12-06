@@ -131,6 +131,24 @@ Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
 `every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
 
+### New files
+
+A blank document is an op, not a create tool: `*_apply` on a path that does not exist yet
+makes the file when the batch's first op creates the document; with any other first op a
+missing file is `file not found`, as before. The rest of the batch edits the new document,
+and the file is written as the apply writes any file (its format from its extension, or
+`--out`).
+
+- Image: `newImage {width, height, background?, transparent?}`, the start card's Start
+  drawing (image-editor.md, AI › document).
+- Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
+  New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
+  (audio.md, Blank sounds).
+
+Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
+edits it in one batch`, `a missing file without a creating first op is not found, and newImage
+comes first`, `audio apply makes a blank sound and places sounds on it in one batch`.
+
 ## Guides and the token budget
 
 Every dock request carries the tab's tool definitions and system prompt, and every

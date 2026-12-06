@@ -304,6 +304,32 @@ bounds`, `editChart sets the major unit, a secondary-axis series and a linear tr
 null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
 trendline goes before the series data and none removes it`.
 
+### Chart series
+
+Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
+
+- **editChart.seriesData** renames, repoints, adds and removes series, as the editor's Select
+  Data dialog does. Each entry names a series `index` of the chart as it is: with `name`,
+  `valuesRange` or `categoriesRange` it renames or repoints that series; with `remove: true`
+  it drops it. An `index` at or past the chart's series count adds a series (in index order,
+  after the kept ones) and needs `valuesRange`. Ranges are on the chart's sheet unless the
+  entry gives `sheetId`; their values are read from the cells as the batch leaves them.
+  The chart keeps at least one series.
+- Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
+  is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
+  only), every kept series carrying its data, refs and colour.
+- **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
+  series and a range reader: the Select Data dialog, the editor's assistant
+  (`visual-actions.ts`) and the CLI (`xlsx-gateway-ops.ts`) call it.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
+  `adds and removes series as a full replacement`, `refuses a new series without values and
+a chart without series`.
+- `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
+headless`.
+
 ### Icon sets and thresholds
 
 Ships in Alpha (owner decision, 2026-11-19); no feature switch, it extends an existing op.

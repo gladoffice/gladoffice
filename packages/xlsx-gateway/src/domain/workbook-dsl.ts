@@ -331,7 +331,8 @@ const editChartSchema = z.object({
     .optional(),
   /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
   trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
-  /** rename a series and/or repoint its data at new single-row/column ranges */
+  /** rename a series and/or repoint its data at new single-row/column ranges; an index at or
+   * past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z
     .array(
       z.object({
@@ -341,6 +342,7 @@ const editChartSchema = z.object({
         categoriesRange: cellRangeSchema.optional(),
         /** sheet the ranges live on; default: the chart's own sheet */
         sheetId: z.string().min(1).optional(),
+        remove: z.literal(true).optional(),
       }),
     )
     .min(1)
@@ -2426,6 +2428,7 @@ export function expandToPrimitiveOps(
       }
       for (const entry of operation.seriesData ?? []) {
         if (
+          !entry.remove &&
           entry.name === undefined &&
           entry.valuesRange === undefined &&
           entry.categoriesRange === undefined
@@ -2644,7 +2647,9 @@ export function layoutOpLabel(op: LayoutOperation): string {
         ]
           .filter(Boolean)
           .join(' ')
-        parts.push(`series #${entry.index} ${detail}`)
+        parts.push(
+          entry.remove ? `remove series #${entry.index}` : `series #${entry.index} ${detail}`,
+        )
       }
       return `Edit chart ${op.chartPath}: ${parts.join(', ')}`
     }

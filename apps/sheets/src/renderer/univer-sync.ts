@@ -81,13 +81,13 @@ export {
   disposeVisuals,
   columnLetter,
   measureImage,
-  absRangeRef,
   a1RangeRef,
   a1RowRangeRef,
   resolveRenderedSheetId,
   queueVisualInstall,
   queueSparklineInstall,
 } from './univer-sync/visuals'
+export { absRangeRef } from '@gladoffice/sheets-core/chart-series'
 export {
   RECALC_MAX_FAILURES,
   RECALC_MAX_FILE_BYTES,

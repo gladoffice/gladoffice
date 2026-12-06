@@ -1404,13 +1404,12 @@ savings, not another raise).
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
 
-Each `.svg` route is the same code as `gladoffice svg export` with its defaults
-(svg-editor.md, Samples, (f), where the formats, sizes, fallbacks and refusals are
-specified): the vector PDF and dotLottie in Node, the PNG frame in the local browser, and
-GIF, MP4, WebM and the frame ZIP by the editor's exporters on the design page through
-`runPageExport`. WebP and Lottie JSON stay `svg export` formats, so the MCP `convert` tool's
-`to` list stays short. The MCP has no `svg_export` tool: `convert` is the one export door
-(decision in svg-editor.md). Acceptance: svg-editor.md, Samples, (f), and a row per route in
+Each `.svg` route runs `gladoffice svg export` with the same options (svg-editor.md,
+Samples, (f), where the formats, sizes, fallbacks and refusals are specified): the vector PDF,
+Lottie JSON and dotLottie in Node, the PNG and WebP frame in the local browser, and GIF, MP4,
+WebM and the frame ZIP by the editor's exporters on the design page through
+`runPageExport`. The MCP has no `svg_export` tool: `convert` is the one export door and
+takes `svg export`'s options (decision in svg-editor.md). Acceptance: svg-editor.md, Samples, (f), and a row per route in
 `conversion-matrix.test.ts`.
 
 ### Tracked changes in Word → Markdown and HTML (2026-11-18)
@@ -1490,7 +1489,7 @@ MCP tool and the options it passes through).
   FLAC); a new decoder adds its extension there and the routes follow.
 - **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
   source extension (empty when none), and its suggestion names the dedicated command when
-  one makes the target (`pdf` → `png`: `render`; `svg` → `webp`: `svg export`).
+  one makes the target (`pdf` → `png`: `render`).
 - **Batch status.** A batch `convert` that skipped some files and converted others answers
   `status: "partial"` (exit 0), as a best-effort apply does.
 - **Guide.** `gladoffice guide export` (MCP `guide("export")` and the resource

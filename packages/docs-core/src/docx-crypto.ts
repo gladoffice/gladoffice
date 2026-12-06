@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Password-encrypted Word files (MS-OFFCRYPTO ECMA-376 agile and standard
-// encryption) in the browser: WebCrypto for AES, @noble/hashes for the iterated
-// password hash and the HMAC (docs/spec/docs-encrypted-files.md).
+// encryption) for the Docs app and the CLI: WebCrypto for AES, @noble/hashes for the
+// iterated password hash and the HMAC (docs/spec/docs-encrypted-files.md).
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { ENCRYPTED_PACKAGE } from './encrypted-package'
+export { isEncryptedPackage } from './encrypted-package'
 import * as CFB from 'cfb'
 import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'
@@ -27,8 +29,6 @@ export interface DecryptedDocx {
   encrypt(plain: Uint8Array): Promise<Uint8Array>
 }
 
-const CFB_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
-const ENCRYPTED_PACKAGE = 'EncryptedPackage'
 const SEGMENT = 4096
 const NS_ENCRYPTION = 'http://schemas.microsoft.com/office/2006/encryption'
 const NS_PASSWORD = 'http://schemas.microsoft.com/office/2006/keyEncryptor/password'
@@ -42,20 +42,6 @@ const BLOCK = {
 }
 const HASHES = { SHA1: sha1, SHA256: sha256, SHA384: sha384, SHA512: sha512 }
 type HashName = keyof typeof HASHES
-
-const isCompoundFile = (bytes: Uint8Array) =>
-  bytes.length >= 8 && CFB_MAGIC.every((value, index) => bytes[index] === value)
-
-/** A compound file with an EncryptedPackage stream: an encrypted Office package. */
-export function isEncryptedPackage(bytes: Uint8Array): boolean {
-  if (!isCompoundFile(bytes)) return false
-  const name = [...ENCRYPTED_PACKAGE].flatMap((char) => [char.charCodeAt(0), 0])
-  outer: for (let i = 0; i <= bytes.length - name.length; i++) {
-    for (let j = 0; j < name.length; j++) if (bytes[i + j] !== name[j]) continue outer
-    return true
-  }
-  return false
-}
 
 const concat = (...parts: ArrayLike<number>[]) => {
   const out = new Uint8Array(parts.reduce((size, part) => size + part.length, 0))

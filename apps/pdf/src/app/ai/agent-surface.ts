@@ -49,7 +49,6 @@ import {
 } from './page-executor';
 import {
   PDF_TEXT_TOOLS,
-  PDF_REDACTION_TOOLS,
   preparePdfRedaction,
   executePdfRedaction,
   executePdfTextOperation,
@@ -71,6 +70,8 @@ import {
 import { PDF_OP_TOPICS, PDF_OPS } from './op-catalog';
 import { checkOpInput, pdfOpContext, type PdfOpDefinition } from './ops';
 import { PDF_RENDER, renderPdfPages } from './render-executor';
+import { PDF_REDACTION_TOOLS } from './redaction-tools';
+import { listPages } from './read-lists';
 import { pageList, pdfToolSummary, redactionAreas, redactionTargets } from './summaries';
 
 /** A captured text selection and the document state it was read from. */
@@ -476,12 +477,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       const indices = prepared.operation.indices;
       if (call.name === 'pdf_pages_list')
         return {
-          output: JSON.stringify(
-            indices.map((index) => ({
-              ...documentStore.getState().pages[index],
-              page: index + 1,
-            })),
-          ),
+          output: JSON.stringify(listPages(documentStore.getState().doc!, indices)),
           summary,
         };
       const output = await readPdfPages(indices, assertCurrent);

@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as CFB from 'cfb'
-import JSZip from 'jszip'
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { decryptDocx, DocxCryptoError, isEncryptedPackage } from '../src/web/docx-crypto'
+import { decryptDocx, DocxCryptoError, isEncryptedPackage } from '../src/docx-crypto'
 
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) =>
   new Uint8Array(readFileSync(join(here, 'fixtures', 'encrypted', name)))
 const firstText = async (docx: Uint8Array) => {
-  const xml = await (await JSZip.loadAsync(docx)).file('word/document.xml')!.async('string')
+  const xml = strFromU8(unzipSync(docx)['word/document.xml']!)
   return /<w:t[^>]*>([^<]*)<\/w:t>/.exec(xml)?.[1]
 }
 const stream = (bytes: Uint8Array, name: string) =>

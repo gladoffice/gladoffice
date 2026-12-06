@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
@@ -250,6 +251,11 @@ describe('gladoffice and .gladsheet', () => {
     const folder = join(dir, 'book.gladsheet')
     expect((await run(['convert', XLSX, `${folder}/`])).code).toBe(0)
     expect((await run(['gladsheet', 'check', folder])).code).toBe(0)
+    // a note put in the folder: sheet check (sheet_check over MCP) warns as gladsheet check does
+    writeFileSync(join(folder, 'notes.txt'), 'to do')
+    const noted = await run(['sheet', 'check', folder, '--json'])
+    expect(JSON.stringify(noted.json().detail)).toContain('gladsheet_unknown-entry')
+    rmSync(join(folder, 'notes.txt'))
     const [name, text] = [...gstFiles(folder)][0]!
     const lines = text.split('\n')
     lines.splice(1, 0, '<<<<<<< ours', lines[1]!, '=======', '>>>>>>> theirs')
