@@ -1203,8 +1203,7 @@ export function createArtboardAgentSurface(
           // one page of it (agent-editors.md, One template page), planned once a gesture is ended
           if (input.templatePage !== undefined && !store.masterView) endGestures(store)
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
-          if (store.masterView || step === null)
-            throw masterViewOpen()
+          if (store.masterView || step === null) throw masterViewOpen()
           if (step && 'error' in step)
             return rejected({ applied: false, error: step.error }, 'Rejected')
           if (step) {
