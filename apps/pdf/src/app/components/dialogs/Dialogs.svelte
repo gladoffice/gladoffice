@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Component } from 'svelte';
   import { showToast } from '@gladoffice/ui/toast-bus';
-  import { uiStore, type DialogKind } from '@/app/stores/uiStore';
+  import { uiStore, type DialogKind, type DialogRequest } from '@/app/stores/uiStore';
   import { documentStore } from '@/app/stores/documentStore';
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
@@ -82,7 +82,14 @@
    * (they update the open dialog), a new one after a close or for another kind. The opening
    * belongs to the source open when it was asked for.
    */
-  let current: { kind: DialogKind; source: string; loaded: Loaded<unknown> } | undefined;
+  type Opening = {
+    kind: DialogKind;
+    source: string;
+    /** the requests it served, so a failed load clears one of them and nothing else */
+    requests: Set<DialogRequest>;
+    loaded: Loaded<unknown>;
+  };
+  let current: Opening | undefined;
   // a close, or another dialog (also one loaded at the opening), ends the opening, so a load
   // that fails later clears nothing of what is open now
   $effect.pre(() => {
@@ -94,11 +101,15 @@
    * request, never a newer one, so the editor's keys are free, and says so.
    */
   function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>): Loaded<C> {
-    if (current?.kind === kind) return current.loaded as Loaded<C>;
-    const state = documentStore.getState();
-    const opening: { kind: DialogKind; source: string; loaded: Loaded<C> } = {
+    const request = uiStore.getState().dialog;
+    if (current?.kind === kind) {
+      if (request) current.requests.add(request);
+      return current.loaded as Loaded<C>;
+    }
+    const opening: Opening = {
       kind,
-      source: sourceOf(state),
+      source: sourceOf(documentStore.getState()),
+      requests: new Set(request ? [request] : []),
       loaded: importer().then(
         (module) =>
           current === opening && sourceOf(documentStore.getState()) === opening.source
@@ -106,13 +117,17 @@
             : undefined,
         (error: unknown) => {
           showToast(error instanceof Error ? error.message : String(error), 'error', error);
-          if (current === opening) close();
+          // a request made since, not yet drawn, loads again when it is
+          if (current === opening) current = undefined;
+          // the store's request now, which may be newer than this component has drawn
+          const live = uiStore.getState().dialog;
+          if (live && opening.requests.has(live)) close();
           return undefined;
         },
       ),
     };
     current = opening;
-    return opening.loaded;
+    return opening.loaded as Loaded<C>;
   }
   // a dialog loaded on use closes when the source it was asked for is no longer the open one,
   // also after it opened, so it never acts on another document

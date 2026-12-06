@@ -21,7 +21,12 @@ const gates = vi.hoisted(() => {
     const wait = new Promise<void>((done) => (release = done));
     return { wait, release };
   };
-  return { pageTools: gate(), toImages: gate(), background: gate() };
+  return { pageTools: gate(), toImages: gate(), background: gate(), watermark: gate() };
+});
+// Watermark's code fails to load too, once the test lets it
+vi.mock('@/app/components/dialogs/WatermarkDialog.svelte', async () => {
+  await gates.watermark.wait;
+  throw new Error('Watermark could not load');
 });
 // Background's code fails to load, once the test lets it
 vi.mock('@/app/components/dialogs/BackgroundDialog.svelte', async () => {
@@ -146,4 +151,19 @@ it('PDF dialog whose code fails after another dialog opened leaves that dialog o
   flushSync();
   expect(uiStore.getState().dialog).toBe(request);
   expect(screen.getByTestId('delete-dialog')).toBeInTheDocument();
+});
+
+it('PDF dialog asked for just before an older load fails stays open', async () => {
+  flushSync(() => uiStore.getState().openDialog('watermark'));
+  // Delete pages is asked for in the same turn as the failure, before the page redraws
+  let request: unknown;
+  setToastEmitter((toast) => {
+    toasts.push(toast);
+    uiStore.getState().openDialog('deletePages');
+    request = uiStore.getState().dialog;
+  });
+  gates.watermark.release();
+  await waitFor(() => expect(toasts).toHaveLength(1));
+  expect(uiStore.getState().dialog).toBe(request);
+  await waitFor(() => expect(screen.getByTestId('delete-dialog')).toBeInTheDocument());
 });

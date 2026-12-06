@@ -8,6 +8,9 @@ import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { encryptDocument, PERMISSION } from '@/engine/pdfium/security';
+import { pageActions } from '@/app/document/pageActions';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 const mounted: ReturnType<typeof mount>[] = [];
 function setup() {
@@ -53,16 +56,39 @@ it('PDF page tool dialog stays open across an edit of its source and applies to 
   setup();
   click(screen.getByTestId('layout-page-size'));
   await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
-  // an edit installs a new document wrapper for the same source
-  const state = documentStore.getState();
-  const edited = await state.replaceBytes(state.doc!.save());
+  // an edit (a page more) installs a new document wrapper for the same source
+  expect(documentStore.getState().pages).toHaveLength(1);
+  expect(await pageActions.duplicate([0])).toBe(true);
   flushSync();
-  expect(edited).toBe(documentStore.getState().doc);
+  expect(documentStore.getState().pages).toHaveLength(2);
   expect(screen.getByRole('dialog')).toBeInTheDocument();
-  // Apply resizes the edited document
+  // Apply resizes the edited document: both pages, at the chosen paper
+  click(screen.getByTestId('page-tools-paper'));
+  click(document.querySelector<HTMLElement>('[role="option"][data-value="A5"]')!);
   click(screen.getByRole('button', { name: 'Apply' }));
-  await waitFor(() => expect(documentStore.getState().doc).not.toBe(edited));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  const pages = documentStore.getState().pages;
+  expect(pages).toHaveLength(2);
+  for (const page of pages) expect(page).toMatchObject({ width: 420, height: 595 });
+});
+it('PDF page tool dialog follows the permissions of the version open now', async () => {
+  setup();
+  click(screen.getByTestId('layout-page-size'));
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled();
+  // an Undo restores a version of the same source that forbids changes
+  const locked = await PdfDocument.open(documentStore.getState().doc!.save());
+  encryptDocument(locked, {
+    userPassword: 'reader',
+    ownerPassword: 'owner',
+    permissions: PERMISSION.COPY,
+  });
+  const bytes = locked.save();
+  locked.dispose();
+  expect(await documentStore.getState().replaceBytes(bytes, 'reader')).not.toBeNull();
+  flushSync();
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
 });
 it('PDF page tool dialog closes when an unrelated document replaces its source', async () => {
   setup();

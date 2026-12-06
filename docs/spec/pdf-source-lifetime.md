@@ -95,17 +95,21 @@ insertion captures its source and aborts pending pageNumbers on cancel`, and the
   whether an open was still pending): when another document opens, or a pending open ends,
   the request is closed, before or after the dialog's code is in, so no such dialog acts
   on another document; edits do not close it, and the page tools then act on the edited
-  document. When their code cannot load (offline before it was cached), the request is
-  cleared, so the editor's keys are free again, an error toast says so, and asking again
-  loads again; an older request, or a load for a dialog no longer open, never closes a
-  newer request or another dialog. Acceptance (`apps/pdf/tests/app/dialog-on-use.test.ts`):
-  `PDF page tools opened on one document never apply to another opened while they load`,
-  `PDF dialog opened while another document loads closes when that document opens`, `PDF
-dialog asked for again on a new document is not closed by the older request`, `PDF dialog
-whose code cannot load clears its request and reports the failure`, `PDF dialog whose
-code fails after another dialog opened leaves that dialog open`;
-  (`apps/pdf/tests/app/page-tools-host.test.ts`): `PDF page tool dialog stays open across
-an edit of its source and applies to it`.
+  document, with the permissions of the version open now (an Undo may restore one that
+  forbids changes). When their code cannot load (offline before it was cached), the
+  request is cleared, so the editor's keys are free again, an error toast says so, and
+  asking again loads again; a failed load clears only a request it served, checked
+  against the request open at that moment, so it never closes a newer request or another
+  dialog, even one asked for before the page redraws. Acceptance
+  (`apps/pdf/tests/app/dialog-on-use.test.ts`): `PDF page tools opened on one document
+never apply to another opened while they load`, `PDF dialog opened while another
+document loads closes when that document opens`, `PDF dialog asked for again on a new
+document is not closed by the older request`, `PDF dialog whose code cannot load clears
+its request and reports the failure`, `PDF dialog whose code fails after another dialog
+opened leaves that dialog open`, `PDF dialog asked for just before an older load fails
+stays open`; (`apps/pdf/tests/app/page-tools-host.test.ts`): `PDF page tool dialog stays
+open across an edit of its source and applies to it`, `PDF page tool dialog follows the
+permissions of the version open now`.
 - Text and image edits in edit mode (typing, formatting, moving, image tools,
   inserting text and images) are the editor's commands. They are not a document
   step until a document operation runs: the operation then records them as their

@@ -24,8 +24,9 @@
   $effect(() => {
     if (!doc) close();
   });
+  // reads the reactive document, so a version an Undo restores sets Apply too
   const allowed = () => {
-    const owner = documentStore.getState().doc;
+    const owner = doc;
     if (!owner || owner.isDisposed) return false;
     const permissions = readPermissions(owner);
     return isOwnerUnlocked(owner) || (mode === 'size' ? permissions.modify : permissions.copy);
