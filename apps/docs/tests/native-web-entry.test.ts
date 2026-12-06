@@ -788,16 +788,13 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   }
   const view = await open(file)
   const editor = await editorReady('Semantic heading.')
-  // The Markdown tools are a lazy panel (docs-panels.ts): the row appears when its chunk has
-  // loaded, which can be after the text is in the editor. Its style field is LazySelect, which
-  // Select itself replaces once loaded.
+  // a lazy panel (docs-panels.ts), maybe in after the text; its style field is a LazySelect
   await loadSelect()
   const style = await vi.waitFor(
     () => {
       flushSync()
       const select = view.target.querySelector<HTMLButtonElement>('[data-md-style]')
-      expect(select).not.toBeNull()
-      return select!
+      return select ?? expect.unreachable('no Markdown style field yet')
     },
     { timeout: 15_000 },
   )

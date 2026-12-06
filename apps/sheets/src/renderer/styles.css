@@ -1865,8 +1865,7 @@ textarea:focus {
 }
 
 .chart-editor input[type='text'],
-.chart-editor .chart-editor-title,
-.chart-editor select {
+.chart-editor .chart-editor-title {
   min-width: 120px;
   height: 24px;
   border: 1px solid var(--border-strong);
@@ -2511,8 +2510,7 @@ textarea:focus {
 }
 
 .chart-format-pane input[type='number'],
-.chart-format-pane input[type='text'],
-.chart-format-pane select {
+.chart-format-pane input[type='text'] {
   width: 120px;
   padding: 3px 6px;
   border: 1px solid var(--border-strong);
@@ -4334,10 +4332,12 @@ textarea:focus {
   font-size: 12px;
 }
 
-.find-replace-panel .fr-grid input:not([type='checkbox']) {
+.find-replace-panel .fr-grid input:not([type='checkbox']),
+.find-replace-panel .fr-options .gladoffice-select > button {
   width: 100%;
   min-width: 0;
   height: 26px;
+  min-height: 26px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-small);
   padding: 0 6px;
@@ -4354,23 +4354,10 @@ textarea:focus {
 
 .find-replace-panel .fr-options .select-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   color: var(--text-muted);
   font-size: 11px;
-}
-
-/* the shared Select (@gladoffice/ui/svelte/Select.svelte) at the fields' size */
-.find-replace-panel .fr-options .gladoffice-select {
-  width: 100%;
-  min-width: 0;
-}
-
-.find-replace-panel .fr-options .gladoffice-select > button {
-  height: 26px;
-  min-height: 26px;
-  border-radius: var(--radius-small);
-  padding: 0 6px;
-  font-size: 12px;
 }
 
 .find-replace-panel .fr-checks {
