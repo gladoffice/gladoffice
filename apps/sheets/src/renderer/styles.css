@@ -4334,8 +4334,7 @@ textarea:focus {
   font-size: 12px;
 }
 
-.find-replace-panel .fr-grid input:not([type='checkbox']),
-.find-replace-panel .fr-options select {
+.find-replace-panel .fr-grid input:not([type='checkbox']) {
   width: 100%;
   min-width: 0;
   height: 26px;
@@ -4353,11 +4352,25 @@ textarea:focus {
   gap: 8px;
 }
 
-.find-replace-panel .fr-options label {
+.find-replace-panel .fr-options .select-field {
   display: grid;
   gap: 4px;
   color: var(--text-muted);
   font-size: 11px;
+}
+
+/* the shared Select (@gladoffice/ui/svelte/Select.svelte) at the fields' size */
+.find-replace-panel .fr-options .gladoffice-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.find-replace-panel .fr-options .gladoffice-select > button {
+  height: 26px;
+  min-height: 26px;
+  border-radius: var(--radius-small);
+  padding: 0 6px;
+  font-size: 12px;
 }
 
 .find-replace-panel .fr-checks {

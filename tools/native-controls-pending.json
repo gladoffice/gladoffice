@@ -47,8 +47,8 @@
       "select": 3
     },
     "apps/pdf/src/app/components/dialogs/BackgroundDialog.svelte": {
-      "select": 1,
-      "color": 1
+      "color": 1,
+      "select": 1
     },
     "apps/pdf/src/app/components/dialogs/BatchDialog.svelte": {
       "select": 2
@@ -116,9 +116,6 @@
     "apps/scene3d/src/Properties.svelte": {
       "select": 1
     },
-    "apps/sheets/src/chrome/panels/FindReplacePanel.svelte": {
-      "select": 3
-    },
     "apps/styles-site/src/components/Browse.svelte": {
       "select": 2
     },
@@ -178,8 +175,8 @@
       "color": 1
     },
     "packages/artboard/src/components/fly-through/layers/Panel.svelte": {
-      "select": 2,
-      "color": 2
+      "color": 2,
+      "select": 2
     },
     "packages/artboard/src/components/fly-through/road/Panel.svelte": {
       "select": 1
@@ -294,8 +291,8 @@
       "select": 2
     },
     "packages/image-editor/src/layers/LayerStyle.svelte": {
-      "select": 1,
-      "color": 1
+      "color": 1,
+      "select": 1
     },
     "packages/image-editor/src/ocr/OcrDialog.svelte": {
       "select": 1

@@ -205,6 +205,32 @@ describe('Find and Replace', () => {
     expect(closeFindReplace).toHaveBeenCalledTimes(1)
   })
 
+  it('Find and Replace options are the shared Select and change the search', () => {
+    const service = fakeFindService()
+    mounted = mountChromePart(
+      FindReplacePanel,
+      { service: service as never },
+      { actions: { registerFindContainer: () => () => {} } },
+    )
+    service.reveal()
+    flushSync()
+    const panel = mounted.target.querySelector<HTMLElement>('.find-replace-panel')!
+    const pick = (name: StringKey, value: string) => {
+      const trigger = panel.querySelector<HTMLButtonElement>(
+        `[role="combobox"][aria-label="${en(name)}"]`,
+      )!
+      click(trigger)
+      click(panel.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!)
+      return trigger
+    }
+    expect(pick('dlgFrScope', 'unit').value).toBe('unit')
+    expect(service.changeFindScope).toHaveBeenLastCalledWith('unit')
+    pick('dlgFrOrder', 'column')
+    expect(service.changeFindDirection).toHaveBeenLastCalledWith('column')
+    pick('dlgFrLookIn', 'formula')
+    expect(service.changeFindBy).toHaveBeenLastCalledWith('formula')
+  })
+
   it('Find and Replace registers its panel with Univer only while revealed', () => {
     const service = fakeFindService()
     const unregister = vi.fn()
