@@ -860,6 +860,10 @@ without it every element shows its final state.
   `never motion emits no flow pin or sticky-stack structure` (`flow.test.ts`),
   `reduced motion removes desktop pin gaps and sticking while readers scroll Four Weathers`
   (`e2e/web/flow-export.spec.ts`).
+- A step's band is its top-level section: the page's child, or the child of a boxless
+  wrapper on the page (`display: contents`, the semantic export's `main.gl-main`,
+  template-semantics.md), never the wrapper itself. Acceptance: `a parallax picture in a
+section inside the main landmark follows its section` (`animation/flow-scroll.test.ts`).
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
   page scroll value, without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page

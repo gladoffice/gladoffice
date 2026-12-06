@@ -22,11 +22,14 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
     .ViewTimeline
   const node = (id: string) =>
     inner.querySelector('[data-el-id="' + id + '"]') as HTMLElement | null
+  /** the page, or a boxless wrapper on it (the semantic export's `main.gl-main`) */
+  const top = (p: HTMLElement | null) =>
+    p === page || (!!p && p.parentElement === page && getComputedStyle(p).display === 'contents')
   /** the top-level section (or pin wrapper) an element is in */
   const band = (n: HTMLElement | null): HTMLElement | null => {
     let b = n
-    while (b && b.parentElement && b.parentElement !== page) b = b.parentElement
-    return b && b.parentElement === page ? b : null
+    while (b && !top(b.parentElement)) b = b.parentElement
+    return b
   }
   const clamp = (n: number) => (n > 0 ? (n < 1 ? n : 1) : 0)
   const pins = timeline.pins || []
@@ -82,9 +85,8 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
         if (b && b === n && s.range)
           b =
             (Array.prototype.find.call(
-              page.children,
-              (c: Element) =>
-                c !== n && c.getAttribute('data-al-y') === String(Math.round(s.range!.top)),
+              page.querySelectorAll('[data-al-y="' + Math.round(s.range.top) + '"]'),
+              (c: HTMLElement) => c !== n && band(c) === c,
             ) as HTMLElement | undefined) || b
         const anims = player.animations(s)
         // where scroll-driven animations exist, the band's own view timeline drives them

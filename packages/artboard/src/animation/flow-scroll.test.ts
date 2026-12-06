@@ -49,6 +49,37 @@ describe('scroll motion on a CSS-laid-out page', () => {
     expect(anim.currentTime).toBeCloseTo((0.5 + (p - 0.5) * 0.5) * 1000, 6)
   })
 
+  it('a parallax picture in a section inside the main landmark follows its section', () => {
+    // the semantic export wraps the bands in <main class="gl-main">, which has no box
+    document.body.innerHTML =
+      '<div id="inner"><div class="al-page"><main class="gl-main" style="display:contents">' +
+      '<div data-el-id="sec" data-al-y="1000"><div class="al-in"><div data-el-id="pic"></div></div></div>' +
+      '<div data-el-id="cut" data-al-y="1800"></div></main></div></div>'
+    const inner = document.getElementById('inner')!
+    const anims = {
+      pic: { currentTime: 0 as number | null },
+      cut: { currentTime: 0 as number | null },
+    }
+    const player = {
+      animations: (s: { id: 'pic' | 'cut' }) => [anims[s.id]],
+    } as unknown as Player
+    const sec = inner.querySelector<HTMLElement>('[data-el-id="sec"]')!
+    // the section's top at the viewport's bottom: its passage has not started
+    sec.getBoundingClientRect = () => ({ top: innerHeight, height: 800 }) as DOMRect
+    inner.querySelector<HTMLElement>('main')!.getBoundingClientRect = () =>
+      ({ top: 0, height: 0 }) as DOMRect
+    artboardFlowScroll(inner, player, {
+      scroll: [
+        { id: 'pic', effect: 'scroll-parallax', duration: 1000, range: { top: 1000, height: 800 } },
+        // placed on the page, measured against the section
+        { id: 'cut', effect: 'scroll-parallax', duration: 1000, range: { top: 1000, height: 800 } },
+      ],
+    } as unknown as Timeline)
+    // progress 0, halved about the middle (no fine pointer here): 0.25 of the run
+    expect(anims.pic.currentTime).toBe(250)
+    expect(anims.cut.currentTime).toBe(250)
+  })
+
   it('page counts reach their final value at the end of the live CSS page', () => {
     const { page } = setup(
       [
