@@ -528,8 +528,7 @@ export const DocCellBoxes = Node.create({
 
 /**
  * Nested table inside a cell: an atom of the outer cell, so editing the outer cell's text
- * leaves it alone. Its own cells are edited in place by the node view below; an untouched
- * one saves byte-faithful through the outer table's originalXml.
+ * leaves it alone. Its own cells are edited in place by the node view below.
  */
 export const DocNestedTable = Node.create({
   name: 'docNestedTable',

@@ -121,8 +121,8 @@ export function lookupFrom(map: Map<string, Fragment>): FragmentLookup {
 }
 
 /**
- * Length of a fragment's text outside its image prompt section: CJK characters for
- * Chinese, words otherwise.
+ * Length of a fragment's section bodies, the image prompt section aside: CJK characters
+ * for Chinese, words otherwise.
  */
 export function fragmentLength(f: Fragment): number {
   const text = f.sections

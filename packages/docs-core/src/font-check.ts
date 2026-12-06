@@ -90,9 +90,8 @@ export interface FontSubstitution {
 }
 
 /**
- * Declared fonts that don't resolve on this system, with the first installed,
- * non-bundled family of the fallback chain that renders instead (null when only
- * a bundled fallback does).
+ * Declared fonts that don't resolve on this system, each with the first installed,
+ * non-bundled family of its fallback chain (null when there is none).
  */
 export function checkMissingFonts(names: string[]): FontSubstitution[] {
   if (typeof document === 'undefined') return []
