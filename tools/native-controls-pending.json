@@ -98,18 +98,6 @@
     "packages/artboard/src/components/panels/motion/MotionParams.svelte": {
       "color": 1
     },
-    "packages/artboard/src/components/toolbar/GeneratedControls.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/toolbar/LineControls.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/toolbar/LinkPopover.svelte": {
-      "select": 2
-    },
-    "packages/artboard/src/components/toolbar/ShapeControls.svelte": {
-      "select": 2
-    },
     "packages/artboard/src/components/video/CaptionStyle.svelte": {
       "color": 2
     },

@@ -5,7 +5,7 @@
 // the element becomes.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { playsWithSlide } from '../../animation/effects'
 import { embedUi } from '../../embed/preview.svelte'
 import { createMedia } from '../../media/media'
@@ -25,6 +25,11 @@ import { createDocument, createFormControl, createImage, createLine } from '../.
 import { createIconImage, createQrImage } from '../../utils/generated'
 import { createTable } from '../../utils/table'
 import ContextToolbar from './ContextToolbar.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { pick } from '../../../tests/select'
+
+// the toolbar's LazySelect fields, as after the idle load
+beforeAll(async () => void (await loadSelect()))
 
 // jsdom plays no video: the frame on screen is this picture
 vi.mock('../../media/playing.svelte', async (original) => ({
@@ -407,30 +412,22 @@ describe('line', () => {
       strokeParams: { wobble: 1, pressure: 1, grain: 1, taper: 1, segment: 1 },
     })
     const id = show(line)
-    const select = command<HTMLSelectElement>('line.Line kind', 'select')
-    select.value = 'crayon'
-    await fireEvent.change(select)
-    flushSync()
+    const select = command('line.Line kind', '[role="combobox"]')
+    pick(select, 'crayon')
     expect(get<LineElement>(id).strokeKind).toBe('crayon')
     expect(get<LineElement>(id).strokeParams).toBeUndefined()
-    select.value = ''
-    await fireEvent.change(select)
-    flushSync()
+    pick(select, '')
     expect('strokeKind' in get<LineElement>(id)).toBe(false)
   })
 
   it('the Line kind list sets two passes', async () => {
     const id = show(createLine())
-    const select = command<HTMLSelectElement>('line.Line kind', 'select')
-    select.value = 'hand-drawn:2'
-    await fireEvent.change(select)
-    flushSync()
+    const select = command('line.Line kind', '[role="combobox"]')
+    pick(select, 'hand-drawn:2')
     expect(get<LineElement>(id)).toMatchObject({ strokeKind: 'hand-drawn', strokePasses: 2 })
     expect(select.value).toBe('hand-drawn:2')
     // any other choice draws once
-    select.value = 'hand-drawn'
-    await fireEvent.change(select)
-    flushSync()
+    pick(select, 'hand-drawn')
     expect(get<LineElement>(id).strokeKind).toBe('hand-drawn')
     expect('strokePasses' in get<LineElement>(id)).toBe(false)
   })

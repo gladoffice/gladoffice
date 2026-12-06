@@ -2,10 +2,15 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { fireEvent, render } from '@testing-library/svelte'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createText } from '../../utils/factory'
 import LinkPopover from './LinkPopover.svelte'
+import { pick, rows } from '../../../tests/select'
+
+// the popover's LazySelect fields, as after the idle load
+beforeAll(async () => void (await loadSelect()))
 
 const a = createText({ id: 'a', link: { url: 'https://a.example' } })
 const b = createText({ id: 'b', link: { url: 'https://b.example' } })
@@ -41,18 +46,19 @@ describe('LinkPopover', () => {
     editor.loadDoc(doc)
     render(LinkPopover, { els: [c], ids: ['c'] })
     await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
-    const steps = [...document.querySelectorAll('[data-link-step]')].map((o) =>
-      o.getAttribute('data-link-step'),
-    )
-    expect(steps).toEqual(['first', 'last', 'next', 'previous'])
-    const select = document.querySelector('select') as HTMLSelectElement
-    await fireEvent.change(select, { target: { value: 'show:next' } })
+    const select = document.querySelector('[role="combobox"]')!
+    const steps = rows(select)
+      .map((o) => o.value)
+      .filter((v) => v.startsWith('show:'))
+    expect(steps).toEqual(['show:first', 'show:last', 'show:next', 'show:previous'])
+    pick(select, 'show:next')
     expect(editor.doc.pages[0].elements[0]!.link).toEqual({ show: 'next' })
   })
 
   it('a design offers no slide steps', async () => {
     render(LinkPopover, { els: [a], ids: ['a'] })
     await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
-    expect(document.querySelector('[data-link-step]')).toBeNull()
+    const offered = rows(document.querySelector('[role="combobox"]')!).map((o) => o.value)
+    expect(offered.filter((v) => v.startsWith('show:'))).toEqual([])
   })
 })

@@ -99,7 +99,8 @@ test('shadow presets, outline types and fills on a shape', async ({ page }) => {
   )
   // Border: a compound line
   await frame.getByRole('button', { name: 'Border', exact: true }).click()
-  await frame.locator('[data-outline="strokeCompound"] select').selectOption('dbl')
+  await frame.locator('[data-outline="strokeCompound"] [role="combobox"]').click()
+  await frame.locator('[data-outline="strokeCompound"] [role="option"][data-value="dbl"]').click()
   await page.keyboard.press('Escape')
   await expect(shape.locator('path[data-compound="dbl"]')).toHaveCount(1)
   // a texture fill (the Fill color popover's Texture tab, docs/spec/editors.md)
@@ -114,14 +115,15 @@ test('a line kind picked in the outline popover draws in layers', async ({ page 
   const frame = await editor(page, 'slides')
   const shape = await addShape(frame)
   await frame.getByRole('button', { name: 'Border', exact: true }).click()
-  const kind = frame.locator('[data-outline="strokeKind"] select')
+  const kind = frame.locator('[data-outline="strokeKind"]')
   // a visible outline first
   const width = frame.locator('[data-outline-width] input')
   await width.fill('4')
   await width.press('Enter')
-  await kind.selectOption('machine-stitch')
+  await kind.locator('[role="combobox"]').click()
+  await kind.locator('[role="option"][data-value="machine-stitch"]').click()
   // a realistic kind is its own pattern: no dash style, no compound type
-  await expect(frame.locator('[data-outline="strokeCompound"] select')).toBeDisabled()
+  await expect(frame.locator('[data-outline="strokeCompound"] [role="combobox"]')).toBeDisabled()
   await expect(frame.getByRole('button', { name: 'Dashed', exact: true })).toBeDisabled()
   await page.keyboard.press('Escape')
   const drawn = shape.locator('[data-drawn="machine-stitch"] g[data-layers]')

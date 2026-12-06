@@ -748,6 +748,10 @@ export const kindBuild = {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
       },
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (the context toolbar's line kind, icon weight, shape outline and link targets)",
+      },
       ...pdfOutput,
       {
         module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
@@ -796,6 +800,10 @@ export const kindBuild = {
       {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
+      },
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (the context toolbar's line kind, icon weight, shape outline and link targets)",
       },
       ...pdfOutput,
       {
