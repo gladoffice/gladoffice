@@ -861,8 +861,12 @@ export const kindBuild = {
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
-    // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
-    firstOpenMs: 810,
+    // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28).
+    // 810 -> 815 ms (2026-12-06, every select our own): next itself models exactly 810 ms;
+    // the shared chunks gained about 90 B Brotli (a menu follows its trigger when only its
+    // pane resizes; the Select's combobox counts as a typing target), and chunk-hash noise in
+    // Audio's index is about ±150 B; modelled 812 ms
+    firstOpenMs: 815,
     likelyAfterOpen: [
       {
         module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
