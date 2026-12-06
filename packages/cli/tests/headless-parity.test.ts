@@ -68,7 +68,7 @@ const git = (...args: string[]) =>
 
 /**
  * The list a change starts from. GLADOFFICE_PARITY_BASE names the change's base revision (CI:
- * the pull request's base, or the push's previous tip); it must be readable, and a base
+ * a pull request's merge-commit first parent, the push's previous tip, else HEAD^1); it must be readable, and a base
  * without the list means this change adds it. Without it: `next`'s list, else the list as
  * first committed (not in a shallow clone, whose first commit is this one). Undefined when
  * the checkout has none.

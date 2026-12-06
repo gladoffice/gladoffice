@@ -133,11 +133,11 @@ budget, MCP coverage below).
   equals the number of gaps and comes down with them. A new gap needs the owner's reason:
   the guard refuses a gap that the baseline list does not have, so raising `max` with it
   does not pass. The baseline is the list at `GLADOFFICE_PARITY_BASE`, the change's base
-  revision (CI's test job fetches the pull request's base or the push's previous tip and
-  sets it; an unreadable revision fails, and a base without the list means the change adds
+  revision (CI's test job sets it to a pull request's merge-commit first parent, the push's
+  previous tip, or else `HEAD^1`; an unreadable revision fails, and a base without the list means the change adds
   it). Without it: `next`'s list, or, before the list reaches `next`, the list as first
   committed (never in a shallow clone). A checkout with no baseline fails the guard unless
-  `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it on a run with no base revision). A gap added after the baseline is named in the test with its decision
+  `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it only for a root commit). A gap added after the baseline is named in the test with its decision
   (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
