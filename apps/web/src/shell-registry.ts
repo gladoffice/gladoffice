@@ -745,6 +745,10 @@ export const kindBuild = {
         why: 'Export as PDF or PNG, page thumbnails',
       },
       ...pdfOutput,
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (the font picker's script filter)",
+      },
     ],
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
@@ -790,6 +794,10 @@ export const kindBuild = {
         why: 'Export as PDF or PNG, page thumbnails',
       },
       ...pdfOutput,
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (the font picker's script filter)",
+      },
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,

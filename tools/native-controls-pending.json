@@ -122,9 +122,6 @@
     "packages/ebook/src/EbookViewer.svelte": {
       "select": 1
     },
-    "packages/fonts/src/FontPicker.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/adjust/BlackWhite.svelte": {
       "color": 1
     },
