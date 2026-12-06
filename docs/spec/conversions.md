@@ -1446,9 +1446,10 @@ hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CL
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker), `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
-within 21.5 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
+within 22.1 MB` (21 MB until 2026-11-25; owner decision: +13 KB from Document properties
 Info (doc-info read/write), which the page may need for PDF metadata; stubbing risks
-silently dropping Info; npm download size impact negligible. Further growth must first find
+silently dropping Info; npm download size impact negligible. 22.1 MB since 2026-12-06, owner
+decision: the md/html/txt → pdf layout page, about 570 KB. Further growth must first find
 savings, not another raise).
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
@@ -1475,8 +1476,8 @@ PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
   files does not take, is its lines in a monospace block. The text is part of the page
   picture, as in the app. Without a browser: `unavailable`. The page module (about
   570 KB: html2canvas, DOMPurify, marked and PDFium's script) counts in the office pages'
-  21.5 MB (`office pages stay within 21.5 MB`, `office-page.test.ts`); a raise waits for the
-  owner's go.
+  budget, raised for it from 21.5 to 22.1 MB (owner decision, 2026-12-06; `office pages stay
+within 22.1 MB`, `office-page.test.ts`).
 - pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
   → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
   of the picture). A JPEG keeps its bytes (EXIF orientation applied), and only one PDFium
