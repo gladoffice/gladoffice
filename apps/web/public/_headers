@@ -8,7 +8,7 @@
   Referrer-Policy: no-referrer
   Vary: Accept-Encoding
   Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oCHOgaP6E9M7ZHePOyzNPc29jSAlg+9+xN/hh+vg0zE=' 'sha256-zldkNXGTEuM4g3rwTfE4I6kJ/Ic2xUJFfZflxOJO78s=' 'sha256-uiEb2fJQNAadk/hKYKhDGcsEOsJbMlLCrklneNamTUQ='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-oCHOgaP6E9M7ZHePOyzNPc29jSAlg+9+xN/hh+vg0zE=' 'sha256-+H5siKxfLDX5hno2HV4gCz/TNlctL6xOMw5rnkxzbG4=' 'sha256-uiEb2fJQNAadk/hKYKhDGcsEOsJbMlLCrklneNamTUQ='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
   Content-Security-Policy-Report-Only: require-trusted-types-for 'script'; trusted-types svelte-html svelte-trusted-html dompurify ProseMirrorClipboard default
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp

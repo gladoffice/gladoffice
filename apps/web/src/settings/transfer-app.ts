@@ -5,7 +5,7 @@
  * once on the screen. Loaded with the Settings dialog only.
  */
 import { platform, type OfficeFile } from '@gladoffice/platform'
-import { markMotionLevel, readLocalPref, storedMotion } from '@gladoffice/platform/local-pref'
+import { markMotionLevel, readLocalPref } from '@gladoffice/platform/local-pref'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -22,7 +22,10 @@ import { THEME_KEY } from './stored-keys'
 
 /** this browser (or the desktop app) as the export reads it and the import writes it */
 export const appHost = (): TransferHost => ({
-  local: localStorage,
+  // read on use: where the browser refuses storage itself, Settings still opens
+  get local() {
+    return localStorage
+  },
   settings: platform.settings,
   updates:
     platform.app === 'desktop'
@@ -54,7 +57,7 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
     ui.homeHeading = !hiddenHome('heading')
     ui.homeDescriptions = !hiddenHome('descriptions')
     // the icons' hover motion follows an imported Motion choice (shell.md, Icon hover motion)
-    markMotionLevel(storedMotion())
+    markMotionLevel(null)
   }
   if (categories.includes('home')) {
     ui.homeLayout++

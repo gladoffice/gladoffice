@@ -5,7 +5,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { followMotionLevel, markMotionLevel, MOTION_KEY } from '@gladoffice/platform/local-pref'
+import {
+  followMotionLevel,
+  markMotionLevel,
+  MOTION_KEY,
+  motionLevel,
+} from '@gladoffice/platform/local-pref'
 import { topBarLabels } from '../../src/topbar'
 
 vi.mock('../../src/lib/new-link.svelte', () => ({ createNew: vi.fn() }))
@@ -131,9 +136,20 @@ it('a motion choice lasts for the visit when storage refuses it', () => {
   })
   writeMotion('off')
   expect(document.documentElement.dataset.motion).toBe('off')
+  // the players (video previews, Present) read the same choice
+  expect(motionLevel()).toBe('off')
   writeMotion('reduced')
   expect(document.documentElement.dataset.motion).toBe('reduced')
   refuse.mockRestore()
+  // Follow the system holds where storage keeps an old choice it refuses to remove
+  localStorage.setItem(MOTION_KEY, 'off')
+  const keep = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+  writeMotion('system')
+  expect(document.documentElement.dataset.motion).toBe('full')
+  expect(motionLevel()).toBe('full')
+  keep.mockRestore()
 })
 
 it("another tab's or an imported motion choice applies at once", async () => {

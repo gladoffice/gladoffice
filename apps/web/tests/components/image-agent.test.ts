@@ -26,7 +26,12 @@ it('the assistant offers the image tools only for an Image tab and only with a p
   const send = vi.fn()
   const gate = vi.fn()
   const picture = pictureHandle()
-  const endpoint = createEditorAgentEndpoint({ sessionId: 'pic', handle: () => picture, send, setAvailability: gate })
+  const endpoint = createEditorAgentEndpoint({
+    sessionId: 'pic',
+    handle: () => picture,
+    send,
+    setAvailability: gate,
+  })
   // no provider yet: the dock stays closed (the gate) and the editor is told so
   endpoint.setAi(false)
   endpoint.ready()
@@ -57,6 +62,10 @@ it('the assistant offers the image tools only for an Image tab and only with a p
   })
   other.setAi(true)
   other.ready()
-  expect(send).toHaveBeenLastCalledWith({ type: 'agent-ready', sessionId: 'other', available: false })
+  expect(send).toHaveBeenLastCalledWith({
+    type: 'agent-ready',
+    sessionId: 'other',
+    available: false,
+  })
   other.dispose()
 }, 60_000)

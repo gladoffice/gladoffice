@@ -956,8 +956,9 @@ in a circle`, `with reduced motion the theme switches without a transition`
     (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
     1.5), set by the app at start and on every change of the setting or the system, and by
     the sites' theme script; a Motion choice changed in another page of the origin (the
-    `storage` event) or by a settings import applies at once, and a choice lasts for the
-    visit where storage refuses it. The recent files' magnifier also grows while its field
+    `storage` event) or by a settings import applies at once, the Settings dialog's Motion
+    choice included, and a choice made in the page lasts for the visit where storage refuses
+    it, for the players too (`motionLevel()` returns it; Follow the system included). The recent files' magnifier also grows while its field
     has keyboard focus. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
     `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
     `data-motion="full"`; the static pages, the style site, the Help site and the developer
@@ -979,7 +980,8 @@ the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
     static page (each GitHub part with its own motion), `the recent files' magnifier grows
 while its field has keyboard focus`; `a motion choice lasts for the visit when storage
 refuses it`, `another tab's or an imported motion choice applies at once`
-    (`icon-motion.test.ts`); the style and Help sites' builds carry the stylesheet.
+    (`icon-motion.test.ts`), `the Motion choice shown follows an import or another tab while
+the dialog is open` (`settings-dialog.test.ts`); the style and Help sites' builds carry the stylesheet.
 
 ## Site footer
 

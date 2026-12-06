@@ -26,6 +26,7 @@ const { default: SettingsDialog } = await import('../../src/components/SettingsD
 const { ui } = await import('../../src/lib/ui.svelte')
 const { setSetting } = await import('../../src/settings/store')
 const { notices } = await import('../../src/lib/notices.svelte')
+const { markMotionLevel } = await import('@gladoffice/platform/local-pref')
 const { readHomeLayout, writeHomeLayout } = await import('../../src/home-layout')
 
 let component: ReturnType<typeof mount> | undefined
@@ -40,6 +41,8 @@ beforeAll(() => {
 })
 beforeEach(() => {
   localStorage.clear()
+  // no Motion choice made in this page yet
+  markMotionLevel(null)
   app.value = undefined
   notices.splice(0)
 })
@@ -143,6 +146,20 @@ it('motion is a select with the same choices', async () => {
   ])
   // the stored choice is the selected one
   expect(motion.value).toBe('off')
+})
+
+// docs/spec/shell.md, Icon hover motion
+it('the Motion choice shown follows an import or another tab while the dialog is open', async () => {
+  localStorage.setItem('gladoffice.ui.motion', 'full')
+  await open()
+  const motion = document.getElementById('settings-motion') as HTMLSelectElement
+  expect(motion.value).toBe('full')
+  // the stored setting changes under the page, which marks its level again
+  localStorage.setItem('gladoffice.ui.motion', 'off')
+  markMotionLevel(null)
+  flushSync()
+  expect(motion.value).toBe('off')
+  expect(document.documentElement.dataset.motion).toBe('off')
 })
 
 it('Restore default Home layout resets the layout and Undo brings it back', async () => {

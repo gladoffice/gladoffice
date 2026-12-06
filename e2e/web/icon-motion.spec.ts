@@ -37,7 +37,12 @@ const githubParts = (page: Page) =>
       Object.fromEntries(
         [...svg.querySelectorAll('[data-icon-part]')].map((part) => [
           part.getAttribute('data-icon-part'),
-          part.getAnimations().map((animation) => (animation as CSSAnimation).animationName),
+          part
+            .getAnimations()
+            .map(
+              (animation) =>
+                `${(animation as CSSAnimation).animationName} after ${animation.effect!.getTiming().delay} ms`,
+            ),
         ]),
       ),
     )
@@ -63,9 +68,10 @@ for (const { place, path, controls } of [
         .poll(() => githubParts(page))
         .toEqual({
           body: [],
-          'ear-left': ['icon-motion-ear'],
-          'ear-right': ['icon-motion-ear'],
-          tail: ['icon-motion-wag'],
+          'ear-left': ['icon-motion-ear after 0 ms'],
+          // the right ear follows the left a moment later
+          'ear-right': ['icon-motion-ear after 120 ms'],
+          tail: ['icon-motion-wag after 0 ms'],
         })
       await page.mouse.move(0, 400)
       // a continuous motion stops when the pointer leaves
