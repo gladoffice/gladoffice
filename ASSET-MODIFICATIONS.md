@@ -581,9 +581,13 @@ asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 3,116 more; four wer
 padding rule, and SVG-J51 symbols-great-sphinx-mono-line and symbols-easter-island-stone-heads-flat-cut are
 missing from the delivery). The SVG-J71 through SVG-J103 deliveries (wave 3 of the
 asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 1,450 more, none rejected. The
-library includes 315 drawings from the G series, 3,401 from the H series and 4,566 from the J
-series (3,116 of waves 1 and 2, 1,450 of wave 3) and preserves the accepted SVGs byte for byte,
-except for the changes named above.
+SVG-STYLEPILOT1 delivery (the pilot of the `isometric` and `hand-drawn` styles, 2026-12-04; Dot,
+GPT-6.2 Astra xhigh, original artwork dedicated to CC0-1.0) added 16 more, none rejected: eight
+isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The library
+includes 315 drawings from the G series, 3,401 from the H series, 4,566 from the J series
+(3,116 of waves 1 and 2, 1,450 of wave 3) and 16 from the style pilot, and preserves the
+accepted SVGs byte for byte, except for the changes named above (the pilot's 16 went in
+unchanged).
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
 GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
