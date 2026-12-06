@@ -615,7 +615,7 @@ export const OPS = {
       keepOriginal: bool('keep the image visible'),
     },
     required: ['image'],
-    examples: ['{"op":"traceImage","image":"logo","preset":"flat"}'],
+    examples: ['{"op":"traceImage","image":"photo","preset":"flat"}'],
   },
   // animate
   setTiming: {

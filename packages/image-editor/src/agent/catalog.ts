@@ -713,6 +713,7 @@ const OTHER: OpDef[] = [
     name: 'libraryInsert',
     note: 'a library picture (a name from picture_search), on the command line also a picture file (its path), in the app also a picture the user attached (name "attachment:<index>"), as a new layer, scaled down to fit and centred',
     fields: { name: req({ type: 'string', maxLength: 255 }) },
+    examples: ['{"op":"insertPicture","name":"logo.png"}'],
   },
   {
     op: 'makeAnimation',
