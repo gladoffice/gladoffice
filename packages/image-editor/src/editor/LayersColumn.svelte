@@ -298,6 +298,8 @@
   .pe-layers-head {
     display: flex;
     flex-wrap: wrap;
+    /* the rows from the top: the blend row stays put while the Opacity row arrives */
+    align-content: flex-start;
     align-items: center;
     gap: 6px;
     min-height: calc(2 * 28px + 6px);
