@@ -5,7 +5,8 @@
 const CFB_MAGIC = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
 export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
 
-const isCompoundFile = (bytes: Uint8Array) =>
+/** An OLE compound file by its first 8 bytes: what an encrypted package is, never a ZIP. */
+export const isCompoundFile = (bytes: Uint8Array) =>
   bytes.length >= 8 && CFB_MAGIC.every((value, index) => bytes[index] === value)
 
 /** A compound file with an EncryptedPackage stream: an encrypted Office package. */

@@ -29141,6 +29141,9 @@
         "file": {
           "required": true,
           "type": "string"
+        },
+        "password": {
+          "type": "string"
         }
       }
     },

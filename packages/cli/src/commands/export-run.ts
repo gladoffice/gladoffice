@@ -80,7 +80,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
         'convert several files with `gladoffice convert <files>... --to <format> --out <folder>`',
     })
   const shown = args.positionals[0]
-  const input = resolveInput(shown, ctx, 'any')
+  const input = resolveInput(shown, ctx, 'any', flagString(args, 'password'))
   const from = extension(input)
   const formats = exportFormats(from, shown!)
   const to = flagString(args, 'to')?.toLowerCase().replace(/^\./, '')
