@@ -200,3 +200,22 @@ test('a value added to the enum of one anyOf choice is an addition, not a remova
     [['added', 'additive', 'fill']],
   )
 })
+
+test('an anyOf choice appended, and an optional field added to a choice, are additions', () => {
+  const url = { properties: { url: { required: true, type: 'string' } } }
+  const page = (extra) => ({ properties: { page: { required: true, type: 'integer' }, ...extra } })
+  const show = { properties: { show: { required: true, enum: ['next'] } } }
+  const field = (choices) =>
+    contract({ ops: { design: { setLink: { fields: { link: { anyOf: choices } } } } } })
+  const changes = classify(
+    field([url, page({})]),
+    field([url, page({ element: { type: 'string' } }), show]),
+  )
+  assert.deepEqual(
+    changes.map((c) => [c.kind, c.class]),
+    [
+      ['added', 'additive'],
+      ['added', 'additive'],
+    ],
+  )
+})
