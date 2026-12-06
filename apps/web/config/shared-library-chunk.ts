@@ -137,7 +137,5 @@ const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
-// with the quick access's command search registry (command-search/registry.ts, read by the
-// assistant's find_control), which otherwise split into a chunk of its own: one request more
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/(?:button|registry)\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

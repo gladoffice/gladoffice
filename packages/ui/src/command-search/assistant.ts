@@ -5,10 +5,9 @@
 // what holds it opens and it is spotlit. Nothing runs. In the lazy `command-search` chunk.
 import { search } from './build'
 import { loadIndex, locateIn, placeNote, showCommand } from './open'
-import { commandSearchIn } from './registry'
 import { searchStrings } from './strings'
 import type { AgentErrorCode, FoundControl, Reply, ShownControl } from '@gladoffice/platform'
-import type { CommandSearchSource, SearchCommand } from './types'
+import type { CommandSearchHost, CommandSearchSource, SearchCommand } from './types'
 
 /** Where to search: an adapter, the quick-access group beside it and the interface language. */
 export interface SearchTarget {
@@ -77,11 +76,15 @@ export async function showControlIn(
   }
 }
 
-/** The search of the editor drawn in `root` (its registered quick access), if it has one. */
+/** The search of the editor drawn in `root` (the quick access that keeps one), if it has one. */
 async function editorIn(root: Node): Promise<SearchTarget | undefined> {
-  const entry = commandSearchIn(root)
-  if (!entry) return undefined
-  return { source: await entry.provider(), group: entry.group, lang: entry.lang() }
+  for (const group of (root as ParentNode).querySelectorAll?.<CommandSearchHost>(
+    '.gladoffice-quick-access',
+  ) ?? []) {
+    const entry = group.commandSearch
+    if (entry) return { source: await entry.provider(), group, lang: entry.lang() }
+  }
+  return undefined
 }
 
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })

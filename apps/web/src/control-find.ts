@@ -13,6 +13,8 @@ import { ControlError } from './control-catalog'
 const SHELL = 'shell:'
 /** Shell matches added beside a tab's. */
 const SHELL_BESIDE_TAB = 5
+/** An editor without a command search (a viewer): its answer, worded here. */
+const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
 
 interface FinderContext {
   host: WorkspaceControlHost
@@ -28,7 +30,8 @@ const shellIds = <T extends FoundControl>(controls: T[]): T[] =>
   controls.map((control) => ({ ...control, id: `${SHELL}${control.id}` }))
 
 function value<T>(reply: Reply<T>): T {
-  if (!reply.ok) throw new ControlError(reply.code, reply.message)
+  if (!reply.ok)
+    throw new ControlError(reply.code, reply.code === 'unsupported' ? NO_INDEX : reply.message)
   return reply.value
 }
 
@@ -48,10 +51,10 @@ export function controlFinders(context: FinderContext) {
       const shell = await shellFind(query, Math.min(limit, SHELL_BESIDE_TAB))
       const reply = port.findControls
         ? await port.findControls({ query, limit })
-        : ({ ok: false, code: 'unsupported', message: 'There is no controls index here.' } as const)
+        : ({ ok: false, code: 'unsupported', message: NO_INDEX } as const)
       const where = { where: target.kind, tabId: target.id }
       if (!reply.ok && reply.code === 'unsupported')
-        return { ...where, controls: [], note: reply.message, shell }
+        return { ...where, controls: [], note: NO_INDEX, shell }
       return { ...where, controls: value(reply), shell }
     },
     async show_control(input: Record<string, unknown>) {
@@ -68,8 +71,7 @@ export function controlFinders(context: FinderContext) {
       const target = context.target(input.tabId)
       if (!target) throw new ControlError('stale', 'No tab is open; give a tabId, or a shell: id.')
       const port = context.editor(target)
-      if (!port.showControl)
-        throw new ControlError('unsupported', 'There is no controls index here.')
+      if (!port.showControl) throw new ControlError('unsupported', NO_INDEX)
       if (host.activeTab() !== target.id) {
         // the tab-bound dock follows the tab in front: bringing another forward ends its run
         if (context.bound)

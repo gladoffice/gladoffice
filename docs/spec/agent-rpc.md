@@ -439,7 +439,7 @@ from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
 (`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
 (`{ format }` → `Reply<OfficeFile>`, with progress, Long calls). A missing hook is
 `unsupported`. `findControls` (`{ query, limit? }`) and `showControl` (`{ id }`) answer
-from the editor's command search (its quick access registered in the editor's root; the
+from the editor's command search (its quick access drawn in the editor's root; the
 chunk loads on the first call); an editor without one answers `unsupported`. An export hook's own refusal (`AgentSurfaceError`: busy, not ready, no
 copying allowed) answers its code and message; any other throw the generic message.
 Hooks:

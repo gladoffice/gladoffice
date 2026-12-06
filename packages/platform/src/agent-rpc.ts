@@ -236,33 +236,17 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       }
     })
   }
-  const call =
-    <M extends (typeof SURFACE_METHODS)[number]>(method: M) =>
-    (args: Parameters<NonNullable<AgentSurface[M]>>[0], callOptions?: AgentCallOptions) =>
-      request(method, args, callOptions) as ReturnType<NonNullable<AgentSurface[M]>>
-  const control =
-    <M extends ControlMethod>(method: M) =>
-    (args: Parameters<NonNullable<EditorControlPort[M]>>[0], callOptions?: AgentCallOptions) =>
-      request(method, args, callOptions) as ReturnType<NonNullable<EditorControlPort[M]>>
+  // every method of the surface and the control port: a request of the same name
+  const methods = (names: readonly AgentRpcMethod[]) =>
+    Object.fromEntries(
+      names.map((method) => [
+        method,
+        (args: unknown, callOptions?: AgentCallOptions) => request(method, args, callOptions),
+      ]),
+    )
   return {
-    surface: {
-      inspect: call('inspect'),
-      beginRun: call('beginRun'),
-      execute: call('execute'),
-      endRun: call('endRun'),
-      undoRun: call('undoRun'),
-      verifyResponse: call('verifyResponse'),
-      assess: call('assess'),
-    },
-    control: {
-      undo: control('undo'),
-      redo: control('redo'),
-      navigate: control('navigate'),
-      exportFormats: control('exportFormats'),
-      exportAs: control('exportAs'),
-      findControls: control('findControls'),
-      showControl: control('showControl'),
-    },
+    surface: methods(SURFACE_METHODS) as unknown as AgentSurface,
+    control: methods(CONTROL_METHODS) as unknown as EditorControlPort,
     receive(message) {
       if (!record(message)) return false
       if (message.type === 'agent-progress') {
