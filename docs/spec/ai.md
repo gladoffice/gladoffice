@@ -808,7 +808,9 @@ choice`).
     `ProviderError`: decisions run inside an editor tool call, which the dock waits 30
     seconds for, and every caller falls back to its rules on an error, so a slow model
     never ends the run (`a decision never thinks and gives up after its own deadline`).
-- **Network.** The only outgoing requests are the user's provider, after Send. The CLI
+- **Network.** The only outgoing requests are the user's own AI provider, and only after
+  they configure it and press Use these settings, Test connection or Send (owner decision,
+  2026-12-06). The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check
   (`e2e/web/ai-live-deepseek.spec.ts` drives every editor against DeepSeek; it runs only
