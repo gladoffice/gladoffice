@@ -478,7 +478,8 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         if (resolveKind(doc) !== 'deck') throw new OpError('a slide step link is for a deck')
         el.link = { show: op.link.show }
       } else {
-        const { element: anchor, transition } = op.link
+        const anchor = 'element' in op.link ? op.link.element : undefined
+        const transition = 'transition' in op.link ? op.link.transition : undefined
         const page = doc.pages[pageIndex(doc, op.link.page)]!
         if (anchor !== undefined && locate(doc, anchor)?.page !== page)
           throw new OpError(`no element "${anchor}" on page ${op.link.page}`)
