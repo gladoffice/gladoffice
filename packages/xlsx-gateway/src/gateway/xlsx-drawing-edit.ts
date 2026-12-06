@@ -448,6 +448,7 @@ function applyOneEdit(
   return xml.slice(0, match.index) + patched + xml.slice(match.index + anchorXml.length)
 }
 
+const DRAWINGML = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 const FILLS = new Set(['noFill', 'solidFill', 'gradFill', 'blipFill', 'pattFill', 'grpFill'])
 
 /// A shape's text (one paragraph per line, keeping the first paragraph's and run's
@@ -469,8 +470,13 @@ function applyShapeContent(xml: string, edit: WorkbookVisualEdit): string {
     )
   }
   let shape = sp[0]
+  // the drawing's own DrawingML prefix, or `a` declared on each new element
+  const bound = new RegExp(`\\bxmlns:([\\w.-]+)="${escapeRegExp(DRAWINGML)}"`).exec(xml)
+  const a = bound ? `${bound[1]}:` : 'a:'
+  const ns = bound ? '' : ` xmlns:a="${DRAWINGML}"`
+  const dml = escapeRegExp(a)
   if (edit.fillColor !== undefined) {
-    const fill = `<a:solidFill><a:srgbClr val="${edit.fillColor.slice(1).toUpperCase()}"/></a:solidFill>`
+    const fill = `<${a}solidFill${ns}><${a}srgbClr val="${edit.fillColor.slice(1).toUpperCase()}"/></${a}solidFill>`
     const spPr = new RegExp(`<${pre}spPr\\b[^>]*?(?:/>|>([\\s\\S]*?)</${pre}spPr>)`).exec(shape)
     if (!spPr)
       throw new VisualEditError('The shape has no shape properties — its fill cannot be set.')
@@ -487,17 +493,21 @@ function applyShapeContent(xml: string, edit: WorkbookVisualEdit): string {
     const children = topLevelChildren(body?.[1] ?? '')
     const head = children.filter((child) => child.local === 'bodyPr' || child.local === 'lstStyle')
     const first = children.find((child) => child.local === 'p')?.xml ?? ''
-    const pPr = /<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/.exec(first)?.[0] ?? ''
-    const rPr = /<a:rPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:rPr>)/.exec(first)?.[0] ?? ''
+    const properties = (name: string) =>
+      new RegExp(`<${dml}${name}\\b[^>]*?(?:/>|>[\\s\\S]*?</${dml}${name}>)`).exec(first)?.[0] ?? ''
+    const pPr = properties('pPr')
+    const rPr = properties('rPr')
     const paragraphs = edit.text
       .split('\n')
-      .map((line) => `<a:p>${pPr}<a:r>${rPr}<a:t>${escapeXmlText(line)}</a:t></a:r></a:p>`)
+      .map(
+        (line) => `<${a}p>${pPr}<${a}r>${rPr}<${a}t>${escapeXmlText(line)}</${a}t></${a}r></${a}p>`,
+      )
       .join('')
     const txBody =
-      `<${p}txBody>` +
+      `<${p}txBody${ns}>` +
       (head.length
         ? head.map((child) => child.xml).join('')
-        : '<a:bodyPr wrap="square" rtlCol="0"/><a:lstStyle/>') +
+        : `<${a}bodyPr wrap="square" rtlCol="0"/><${a}lstStyle/>`) +
       `${paragraphs}</${p}txBody>`
     shape = body
       ? shape.replace(body[0], () => txBody)
