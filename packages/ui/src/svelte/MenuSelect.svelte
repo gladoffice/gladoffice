@@ -211,8 +211,7 @@
     if (!open) typed = ''
   })
   /** the next enabled row from `from` whose label starts with the typed letters, or -1 */
-  function match(key: string, from: number): number {
-    const now = Date.now()
+  function match(key: string, from: number, now = Date.now()): number {
     typed = now - typedAt > 700 ? key : typed + key
     typedAt = now
     const text = typed.toLocaleLowerCase()
@@ -250,7 +249,9 @@
         await tick()
       }
       const at = focusedIndex()
-      const next = match(event.key, at >= 0 ? at : Math.max(0, chosenIndex()))
+      // a letter LazySelect kept from before Select was in carries the time it was typed
+      const typedAt = (event as KeyboardEvent & { typedAt?: number }).typedAt
+      const next = match(event.key, at >= 0 ? at : Math.max(0, chosenIndex()), typedAt)
       if (next >= 0) rows()[next]?.focus()
       return
     }

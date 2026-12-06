@@ -200,18 +200,50 @@ describe('LazySelect before Select is in', () => {
 
   it('opens nothing for a press held until Select is in that then became a scroll', async () => {
     const c = await cold({ value: 'pear' })
-    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
     await c.swapped()
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    await settle()
+    document.dispatchEvent(pointer('pointercancel', at))
+    await settle()
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    // the wait ended: a later release over the field opens nothing
+    document.dispatchEvent(pointer('pointerup', at))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('opens nothing for a held press once the focus went to another field after the swap', async () => {
+    const c = await cold({ value: 'pear' })
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    await c.swapped()
+    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    const other = document.body.appendChild(document.createElement('input'))
+    other.focus()
+    document.dispatchEvent(pointer('pointerup', at))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.activeElement).toBe(other)
+  })
+
+  it('keeps a held press when another finger is lifted before Select is in', async () => {
+    const c = await cold({ value: 'pear' })
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    document.body.dispatchEvent(pointer('pointerup', { ...at, pointerId: 8, clientX: 300 }))
+    await c.swapped()
+    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    document.dispatchEvent(pointer('pointerup', at))
+    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
   })
 
   it('opens nothing for a press released off the field before Select was in', async () => {
     const c = await cold({ value: 'pear' })
-    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
-    document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    document.body.dispatchEvent(pointer('pointerup', { ...at, clientX: 300 }))
     await c.swapped()
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
@@ -236,22 +268,25 @@ describe('LazySelect before Select is in', () => {
         await settle()
       }
     }
+    // from Apple, `p` reaches Pear; after the pause `e` searches on from Pear and reaches Elm
+    // (dropping `p` would reach Elder, `pe` nothing)
     const options = [
-      ...FRUIT,
-      { value: 'peach', label: 'Peach' },
+      { value: 'apple', label: 'Apple' },
       { value: 'elder', label: 'Elder' },
+      { value: 'pear', label: 'Pear' },
+      { value: 'elm', label: 'Elm' },
     ]
-    const c = await cold({ value: 'plum', options })
+    const c = await cold({ value: 'apple', options })
     await typeWithPause(c.trigger)
     await c.swapped()
     await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).toBeNull())
     const early = c.trigger().getAttribute('value')
     cleanups.splice(0).forEach((cleanup) => cleanup())
-    const loaded = await cold({ value: 'plum', options })
+    const loaded = await cold({ value: 'apple', options })
     await loaded.swapped()
     await typeWithPause(loaded.trigger)
     await vi.waitFor(() => expect(loaded.trigger().getAttribute('value')).toBe(early))
-    expect(early).toBe('elder')
+    expect(early).toBe('elm')
     now.mockRestore()
   })
 
