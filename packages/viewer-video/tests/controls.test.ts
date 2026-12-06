@@ -185,14 +185,10 @@ test('Clear part forgets the marked part, so Save As writes the whole video agai
 
 test('Speed, Mute and Volume set the video', async () => {
   const { control } = await open()
-  // the shared Select (a LazySelect): a click before Select is in opens its list once it is
+  // the shared Select: open its list, click the row
   control('Speed').click()
-  const row = await vi.waitFor(() => {
-    const found = container.querySelector<HTMLElement>('[role="option"][data-value="1.5"]')
-    if (!found) throw new Error('no 1.5× row')
-    return found
-  })
-  row.click()
+  flushSync()
+  container.querySelector<HTMLElement>('[role="option"][data-value="1.5"]')!.click()
   flushSync()
   expect(video.playbackRate).toBe(1.5)
   control('Mute').click()

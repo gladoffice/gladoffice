@@ -9,7 +9,7 @@
    */
   import { onMount, untrack } from 'svelte'
   import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { FoliateBook, FoliateTocItem } from './foliate'
   import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
   import { en, text, uiLang, type Key, type Strings } from './i18n'
@@ -391,9 +391,7 @@
       </div>
       <div class="eb-row">
         <span id="eb-line-spacing">{t('lineSpacing')}</span>
-        <!-- the shared Select, drawn at once and loaded while idle (MIGRATION-native-controls.md,
-             Fields of an opening) -->
-        <LazySelect
+        <Select
           labelledby="eb-line-spacing"
           value={appearance.lineHeight}
           options={SPACINGS.map((spacing) => ({ value: spacing, label: String(spacing) }))}

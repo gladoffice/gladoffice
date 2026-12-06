@@ -884,13 +884,6 @@ export const kindBuild = {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
-      {
-        // the editor imports the start card and the frame strip on open: the walk reaches
-        // Select through them (config/editor-preload.ts follows only dynamic imports a rule matches)
-        module:
-          /\/packages\/image-editor\/src\/(?:StartCard\.svelte|animation\/strip\.svelte\.ts)$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: "the shared Select behind the LazySelect fields shown as an image opens (a new image's start card, an animation's frame strip), reached through them",
-      },
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
@@ -934,15 +927,6 @@ export const kindBuild = {
     firstOpenMs: 630,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
-    likelyAfterOpen: [
-      {
-        // the entry imports the reader (open.svelte.ts) with the book: the walk reaches Select
-        // through it (config/editor-preload.ts follows only dynamic imports a rule matches)
-        module:
-          /\/packages\/ebook\/src\/open\.svelte\.ts$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (Appearance › Line spacing), reached through the reader the opened book loads',
-      },
-    ],
   },
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
@@ -985,15 +969,6 @@ export const kindBuild = {
     firstOpenMs: 630,
     ownCode: /packages\/viewer-video\/src\//,
     firstOpenBrotli: 60 * 1024,
-    likelyAfterOpen: [
-      {
-        // the entry imports the viewer (viewer.svelte.ts) with the video: the walk reaches Select
-        // through it (config/editor-preload.ts follows only dynamic imports a rule matches)
-        module:
-          /\/packages\/viewer-video\/src\/viewer\.svelte\.ts$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (Speed), reached through the viewer the opened video loads',
-      },
-    ],
   },
   // three.js and foliate-js count with the model viewer and the e-book viewer
   model: {

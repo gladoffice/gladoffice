@@ -6,7 +6,7 @@
    * volume, full screen and the frame grab.
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import {
     Camera,
     ImagePlus,
@@ -227,9 +227,7 @@
           <Icon icon={ImagePlus} size={16} />
         </button>
       {/if}
-      <!-- the shared Select, drawn at once and loaded while idle (MIGRATION-native-controls.md,
-           Fields of an opening) -->
-      <LazySelect
+      <Select
         class="vv-speed"
         aria-label={t('speed')}
         title={t('speed')}

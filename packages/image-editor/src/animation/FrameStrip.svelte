@@ -3,8 +3,7 @@
      transport at its left, a thumbnail a frame in play order with its number, eye (skip) and
      delay, and the actions. Loaded with src/animation/ (Budgets). -->
 <script lang="ts">
-  // shown as an animated image opens: the closed field at once, the list code while idle
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Icon from '../Icon.svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { drawThumb } from '../thumb'
@@ -140,7 +139,7 @@
           /></label
         >
       {/if}
-      <LazySelect
+      <Select
         aria-label={ed.t('previewSpeed')}
         title={ed.t('previewSpeed')}
         value={anim.speed}

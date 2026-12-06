@@ -257,16 +257,10 @@ test('the appearance sets the font size, line spacing, page colours and layout, 
   named('Smaller text').click()
   flushSync()
   expect(css()).toContain('font-size:90%')
-  // the shared Select (a LazySelect): a click before Select is in opens its list once it is
+  // the shared Select: open its list, click the row
   target.querySelector<HTMLElement>('.eb-appearance [role="combobox"]')!.click()
-  const row = await vi.waitFor(() => {
-    const found = target.querySelector<HTMLElement>(
-      '.eb-appearance [role="option"][data-value="1.8"]',
-    )
-    if (!found) throw new Error('no 1.8 row')
-    return found
-  })
-  row.click()
+  flushSync()
+  target.querySelector<HTMLElement>('.eb-appearance [role="option"][data-value="1.8"]')!.click()
   flushSync()
   expect(css()).toContain('line-height:1.8')
   button('Sepia').click()

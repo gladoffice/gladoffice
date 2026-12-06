@@ -3,11 +3,6 @@
 // its trigger opens the list, a click on a row picks it. `trigger` is the Select's combobox,
 // which carries the data-* attributes the native select had; its `value` is the chosen value.
 import { flushSync } from 'svelte'
-import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
-
-// a LazySelect (a field of an opening) draws Select itself once it is loaded: load it now, so
-// every field these tests drive is the full Select at once
-await loadSelect()
 
 /** the open list's rows (the list opens first) */
 function rows(trigger: Element): HTMLElement[] {
