@@ -489,8 +489,20 @@ describe('mcp server', () => {
     // measured with every library present, as in a full checkout, so a sparse tree or the
     // npm package (which list fewer tools) cannot hide an overrun; with the 3D switch off
     // (Alpha) and on (Beta)
-    const listFull = async (with3d: boolean) => {
-      const full = await createMcpServer(ctx, {
+    // the UTF-8 bytes a client receives, over stdio and over HTTP (whose instructions and
+    // remote tools differ)
+    const listFull = async (with3d: boolean, mode: 'stdio' | 'http' = 'stdio') => {
+      const on =
+        mode === 'http'
+          ? createContext({
+              cwd: tempDir(),
+              env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+              log: () => {},
+              mode,
+              baseUrl: 'http://127.0.0.1:1',
+            })
+          : ctx
+      const full = await createMcpServer(on, {
         registry: defaultRegistry(with3d),
         with3d,
         libraries: { templates: true, music: true, pictures: true },
@@ -499,7 +511,10 @@ describe('mcp server', () => {
       await full.connect(a)
       const fullClient = new Client({ name: 'test', version: '0' })
       await fullClient.connect(b)
-      const list = await fullClient.listTools().finally(() => fullClient.close())
+      const list = await fullClient.listTools().finally(async () => {
+        await fullClient.close()
+        if (on !== ctx) disposeContext(on)
+      })
       expect(list.tools.map((t) => t.name)).toEqual(
         expect.arrayContaining(['design_templates', 'design_pictures', 'music_library_search']),
       )
@@ -507,10 +522,11 @@ describe('mcp server', () => {
         const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
         expect(forbiddenConstructs(schema), tool.name).toEqual([])
       }
-      return JSON.stringify(list).length
+      return Buffer.byteLength(JSON.stringify(list))
     }
     const bytes = await listFull(false)
     const with3d = await listFull(true)
+    const http = await listFull(true, 'http')
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
@@ -566,6 +582,9 @@ describe('mcp server', () => {
     // translated docs pages (the build-24 merges put the list at 81,975 on, 82,151 with .gladaudio)
     expect(bytes).toBeLessThanOrEqual(96 * 1024)
     expect(with3d).toBeLessThanOrEqual(96 * 1024)
+    // UTF-8 bytes since 2026-12-06 (Codex review cli-parity-all r2); HTTP's list is the larger
+    expect(http).toBeLessThanOrEqual(96 * 1024)
+    expect(with3d).toBeLessThan(http)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

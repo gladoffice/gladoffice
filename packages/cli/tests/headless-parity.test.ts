@@ -58,6 +58,71 @@ async function headless(domain: Domain): Promise<Set<string>> {
 }
 const covers = (names: Set<string>, name: string) => names.has(name) || names.has(camelCase(name))
 
+const PARITY_FILE = 'packages/cli/tests/headless-parity.json'
+const git = (...args: string[]) =>
+  execFileSync('git', args, {
+    cwd: import.meta.dirname,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  })
+
+/**
+ * The list a change starts from. GLADOFFICE_PARITY_BASE names the change's base revision (CI:
+ * the pull request's base, or the push's previous tip); it must be readable, and a base
+ * without the list means this change adds it. Without it: `next`'s list, else the list as
+ * first committed (not in a shallow clone, whose first commit is this one). Undefined when
+ * the checkout has none.
+ */
+function baseline(env: NodeJS.ProcessEnv = process.env): Parity | undefined {
+  const base = env.GLADOFFICE_PARITY_BASE
+  if (base) {
+    git('cat-file', '-e', `${base}^{commit}`)
+    const listed = git('ls-tree', '--full-tree', '--name-only', base, '--', PARITY_FILE).trim()
+    return listed ? (JSON.parse(git('show', `${base}:${PARITY_FILE}`)) as Parity) : parity
+  }
+  for (const at of [
+    () => 'next',
+    () => {
+      if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error()
+      const first = git('log', '--diff-filter=A', '--format=%H', '--', 'headless-parity.json')
+      return first.trim().split('\n').at(-1)!
+    },
+  ])
+    try {
+      return JSON.parse(git('show', `${at()}:${PARITY_FILE}`)) as Parity
+    } catch {
+      // not in this checkout: the next baseline
+    }
+  return undefined
+}
+
+/** the MCP tools that open a domain's files (Slides edits a deck as a design: convert --to glad) */
+const DOMAIN_TOOLS: Record<Domain, RegExp> = {
+  docs: /^(docs_|create_docx$)/,
+  sheets: /^(sheet_|create_xlsx$)/,
+  image: /^image_/,
+  slides: /^(slides_|deck_|design_|create_pptx$)/,
+  pdf: /^pdf_/,
+}
+/** tools for any domain's file, or for none (a library search, the guide) */
+const SHARED_TOOLS =
+  /^(render|convert|export|inspect|clean|info|guide|design_pictures|svg_asset_search)$/
+
+/** `same` entries whose twin is an MCP tool of another domain: it cannot open this one's files */
+function wrongTwins(same: Record<string, string>): string[] {
+  return Object.entries(same)
+    .filter(([key, twin]) => {
+      const domain = key.split(':')[0] as Domain
+      return (
+        DOMAIN_TOOLS[domain] &&
+        mcpTools.has(twin) &&
+        !DOMAIN_TOOLS[domain].test(twin) &&
+        !SHARED_TOOLS.test(twin)
+      )
+    })
+    .map(([key, twin]) => `${key} → ${twin}`)
+}
+
 /** the in-app names per domain; the PDF assistant's are checked in apps/pdf */
 async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
   const sheets = await loadCatalog('sheets')
@@ -142,38 +207,39 @@ describe('headless parity', () => {
     expect(closed).toEqual([])
   })
 
+  it("a twin is one of the domain's own tools or a shared one", () => {
+    expect(wrongTwins({ 'slides:read_notes': 'docs_read' })).toEqual([
+      'slides:read_notes → docs_read',
+    ])
+    expect(wrongTwins({ 'slides:add_slide': 'design_apply', 'image:x': 'render' })).toEqual([])
+    expect(wrongTwins(parity.same)).toEqual([])
+  })
+
+  it('the baseline is the list at GLADOFFICE_PARITY_BASE, and an unreadable base fails', () => {
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: import.meta.dirname,
+      encoding: 'utf8',
+    }).trim()
+    const atHead = JSON.parse(
+      execFileSync('git', ['show', `HEAD:${PARITY_FILE}`], {
+        cwd: import.meta.dirname,
+        encoding: 'utf8',
+      }),
+    ) as Parity
+    expect(baseline({ GLADOFFICE_PARITY_BASE: head })?.gaps).toEqual(atHead.gaps)
+    expect(() => baseline({ GLADOFFICE_PARITY_BASE: '0'.repeat(40) })).toThrow()
+  })
+
   it('the gap list only shrinks', () => {
     expect(Object.values(parity.gaps).every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
-    // no gap the baseline does not have: a new gap needs the owner's reason, not a higher max.
-    // The baseline is `next`'s list (`origin/next` in CI, which fetches it), or before the
-    // list reaches `next` the list as first committed (not in a shallow clone, whose first
-    // commit is this one). Without a baseline the test fails, unless
-    // GLADOFFICE_PARITY_NO_BASE=1 says the checkout has none.
-    const git = (...args: string[]) =>
-      execFileSync('git', args, {
-        cwd: import.meta.dirname,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      })
-    const file = 'packages/cli/tests/headless-parity.json'
-    let before: Parity | undefined
-    for (const at of [
-      () => `next:${file}`,
-      () => `origin/next:${file}`,
-      () => {
-        if (git('rev-parse', '--is-shallow-repository').trim() === 'true') throw new Error()
-        const first = git('log', '--diff-filter=A', '--format=%H', '--', 'headless-parity.json')
-        return `${first.trim().split('\n').at(-1)}:${file}`
-      },
-    ])
-      try {
-        before ??= JSON.parse(git('show', at())) as Parity
-      } catch {
-        // not in this checkout: the next baseline
-      }
+    // no gap the baseline does not have: a new gap needs the owner's reason, not a higher max
+    const before = baseline()
     if (!before && process.env.GLADOFFICE_PARITY_NO_BASE === '1') return
-    expect(before, 'no baseline list: fetch next, or set GLADOFFICE_PARITY_NO_BASE=1').toBeDefined()
+    expect(
+      before,
+      'no baseline list: set GLADOFFICE_PARITY_BASE, fetch next, or set GLADOFFICE_PARITY_NO_BASE=1',
+    ).toBeDefined()
     expect(
       Object.keys(parity.gaps).filter(
         (key) => !(key in before!.gaps) && !OWNER_ADDED.includes(key),

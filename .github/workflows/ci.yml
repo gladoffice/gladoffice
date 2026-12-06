@@ -191,9 +191,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # the headless-parity guard compares its gap list with next's (origin/next)
-      - name: Fetch next
-        run: git fetch --no-tags --depth=1 origin +refs/heads/next:refs/remotes/origin/next
+      # the headless-parity guard compares its gap list with the change's base revision: the
+      # pull request's base or the push's previous tip; a run without one (a new branch, a
+      # manual run) opts out
+      - name: Fetch the base revision
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && [ "$BASE" != 0000000000000000000000000000000000000000 ]; then
+            git fetch --no-tags --depth=1 origin "$BASE"
+            echo "GLADOFFICE_PARITY_BASE=$BASE" >> "$GITHUB_ENV"
+          else
+            echo "GLADOFFICE_PARITY_NO_BASE=1" >> "$GITHUB_ENV"
+          fi
       # the shard that compiles the most Rust keeps the shared cargo cache
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
