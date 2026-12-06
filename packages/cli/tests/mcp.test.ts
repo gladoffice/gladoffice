@@ -772,9 +772,16 @@ describe('mcp server', () => {
       svg,
       '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><circle cx="50" cy="50" r="40" fill="#ff8800"/></svg>',
     )
-    const r = await call('convert', { file: svg, to: 'pdf', out: join(dir, 'mcp-drawing.pdf') })
+    const r = await call('convert', {
+      file: svg,
+      to: 'pdf',
+      out: join(dir, 'mcp-drawing.pdf'),
+      time: 250,
+    })
     expect(r.isError, r.text).toBe(false)
     expect(readFileSync(join(dir, 'mcp-drawing.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
+    // svg export's options are convert's parameters (MCP has no svg export tool)
+    expect(r.text).toContain('"time":250')
   }, 120_000)
 
   it('the convert tool converts a batch', async () => {

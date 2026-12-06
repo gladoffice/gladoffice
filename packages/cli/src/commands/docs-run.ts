@@ -32,7 +32,7 @@ import {
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
-import { outputForm } from '../package-folder'
+import { outputForm, withUnreadNames } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult, type IssueDraft } from '../check'
@@ -136,7 +136,9 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
   const gladdoc = await readGladdoc(path)
-  const own: IssueDraft[] = (gladdoc ? checkGladdoc(gladdoc.files) : []).map((i) => ({
+  // the same check as `gladdoc check`, a folder's stray files included (MCP has no gladdoc tool)
+  const files = gladdoc?.form === 'folder' ? withUnreadNames(path, gladdoc.files) : gladdoc?.files
+  const own: IssueDraft[] = (files ? checkGladdoc(files) : []).map((i) => ({
     code: `gladdoc_${i.code}`,
     level: i.severity,
     path: `${i.path}${i.line ? `:${i.line}` : ''}`,

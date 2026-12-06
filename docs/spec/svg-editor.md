@@ -2089,16 +2089,19 @@ dotLottie as the app's headless export`.
   - `gladoffice svg read <file.svg>` already prints the size, layers, bones, tracks,
     duration and fps.
   - **`convert` routes** (`packages/cli/src/exports/svg-routes.ts`, the CLI's
-    headless export routes): `.svg` → `pdf`, `png`, `gif`, `mp4`, `webm`, `lottie` (dotLottie)
-    and `zip` (the frame sequence as the dialog's ZIP); WebP and Lottie JSON stay `svg
-export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
-    code as `svg export` with its defaults (`--time` for a frame, `--fps`, and
-    `--resolution` for the output height in px of a video or GIF, `page` the artboard's).
+    headless export routes): `.svg` → `pdf`, `png`, `webp`, `gif`, `mp4`, `webm`, `json`
+    (Lottie), `lottie` (dotLottie), `svg` (Optimized SVG) and `zip` (the frame sequence as the
+    dialog's ZIP). Each route runs `svg export` itself with the same options (`--time`,
+    `--width`, `--height`, `--scale`, `--fps`, `--background`, `--max-bytes`, `--svgo`;
+    `--resolution` sets the output height in px, `page` the artboard's; CLI/MCP parity,
+    2026-12-06).
   - **MCP** (decision, agent Alpha pack 2026-11-18): no `svg_export` tool; the `convert`
-    tool takes these routes (with its `fps` and `resolution` fields; a PDF or PNG is
-    the frame at 0 ms: the CLI's `svg export --time` draws another), so the tool count stays
-    as it is and agents learn one export door. `guide("svg")` names it. Acceptance
-    (`packages/cli/tests/mcp.test.ts`): `the MCP convert tool exports an SVG to PDF`.
+    tool takes these routes with `svg export`'s options as its `time`, `width`, `height`,
+    `scale`, `fps`, `background`, `max_bytes` and `svgo` fields (2026-12-06), so the tool
+    count stays as it is and agents learn one export door. `guide("svg")` names it.
+    Acceptance (`packages/cli/tests/mcp.test.ts`): `the MCP convert tool exports an SVG to
+PDF`; (`packages/cli/tests/svg-export.test.ts`): `convert runs svg export with its
+options: Lottie JSON, a PDF's time, a frame's size`.
   - Acceptance (`packages/cli/tests/svg-export-media.test.ts`): `svg export writes a
 vector PDF without a browser`, `svg export --format gif|mp4 runs the editor's exporter
 in the browser` (skipped without a browser), `svg export --format frames writes a folder

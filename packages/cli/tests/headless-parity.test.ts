@@ -64,9 +64,16 @@ async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
 /** `convert:<kind>:<target>` of every conversion-table target no CLI route writes */
 function conversionGaps(): string[] {
   const routes = allRoutes(true)
+  // a kind's routes start from its own files, not another kind's it also opens (Code & Text
+  // opens an .svg as text; the svg's routes are the SVG editor's)
+  const firsts = new Set(conversions.map(({ opens }) => opens[0]))
+  const own = (opens: readonly string[]) =>
+    opens.filter((from) => from === opens[0] || !firsts.has(from))
   return conversions.flatMap(({ kind, opens, targets }) =>
     targets
-      .filter(({ ext }) => ext !== opens[0] && !opens.some((from) => routes[from]?.includes(ext)))
+      .filter(
+        ({ ext }) => ext !== opens[0] && !own(opens).some((from) => routes[from]?.includes(ext)),
+      )
       .map(({ id }) => `convert:${kind}:${id}`),
   )
 }

@@ -44,8 +44,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
-      // svg→svg: the Optimized SVG's options (docs/spec/svg-editor.md, Optimized SVG)
+      { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
+      // an svg's export options (`svg export`; docs/spec/svg-editor.md, Samples, (f))
       { key: 'svgo', description: 'svg→svg: options JSON' },
+      { key: 'time', kind: 'number', description: 'svg: ms drawn' },
+      { key: 'width', kind: 'number', description: 'svg: px' },
+      { key: 'height', kind: 'number', description: 'svg: px' },
+      { key: 'background', description: 'svg: #rrggbb|none' },
+      { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
       { key: 'resolution', description: 'mp4: short side or page' },

@@ -105,7 +105,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -158,8 +158,12 @@ export const convertCommand: CommandDef = {
       description:
         "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
     },
-    // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
-    { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
+    // svg: `svg export`'s options (docs/spec/svg-editor.md, Samples, (f))
+    { name: 'time', value: 'ms', description: 'svg→pdf/png/webp: the moment drawn (default 0)' },
+    { name: 'width', value: 'px', description: 'svg: output width (or --height, or --scale)' },
+    { name: 'height', value: 'px', description: 'svg: output height' },
+    { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
+    { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },
     // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
     {
       name: 'svgo',

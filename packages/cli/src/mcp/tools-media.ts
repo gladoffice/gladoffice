@@ -109,6 +109,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
       { key: 'lossless', kind: 'boolean', description: 'webp' },
       { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
+      { key: 'dither', kind: 'boolean', description: 'with colors' },
       'force',
     ],
   },
