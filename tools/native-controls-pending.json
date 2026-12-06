@@ -151,9 +151,6 @@
     },
     "packages/ui/src/svelte/ColorPicker.svelte": {
       "color": 1
-    },
-    "packages/viewer-video/src/VideoView.svelte": {
-      "select": 1
     }
   }
 }
