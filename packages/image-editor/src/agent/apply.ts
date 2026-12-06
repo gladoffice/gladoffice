@@ -83,6 +83,7 @@ import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
 import { INFO_OP, setPictureInfo } from './info'
+import { NEW_IMAGE_OP, newImage } from './new-image'
 import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
@@ -312,6 +313,7 @@ async function run(
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
+  if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (LAYER_EXTRA_OP_NAMES.has(def.op))
     return layerExtraOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),
@@ -967,6 +969,7 @@ export async function applyImageOps(
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
+      if (def.op === NEW_IMAGE_OP && index) throw fail('newImage comes first in a batch', def)
       if (def.needs && !hasNeed(env, def))
         throw fail(`${def.op} ${env.unavailable?.(def.needs) ?? needText(def.needs)}`, def)
       defs.push(def)

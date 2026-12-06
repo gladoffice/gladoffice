@@ -117,6 +117,23 @@ export function absolutePath(path: string, ctx: PathContext): string {
   return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
 }
 
+/**
+ * Whether an apply makes its file: the path does not exist yet and the batch's first op
+ * creates the document (`creator`; docs/spec/agent-editors.md, New files).
+ */
+export function createsFile(
+  path: string | undefined,
+  ctx: PathContext,
+  ops: readonly unknown[],
+  creator: string,
+): boolean {
+  return (
+    !!path &&
+    (ops[0] as { op?: unknown } | null)?.op === creator &&
+    !existsSync(absolutePath(path, ctx))
+  )
+}
+
 export function resolveInputPath(path: string | undefined, ctx: PathContext): string {
   if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
   const abs = absolutePath(path, ctx)

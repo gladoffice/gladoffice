@@ -12,12 +12,13 @@ import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import { createsFile, extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
+import { NEW_IMAGE_OP } from '@gladoffice/image-editor/agent/new-image'
 import {
   encodePicture,
   formatName,
@@ -131,14 +132,23 @@ async function apply(
   ctx: CommandContext,
   browser: Browser,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
   const out = flagString(args, 'out')
+  // no ops with --out: the picture converted as it is (an empty batch says the same)
+  const { ops, aliased } =
+    flagString(args, 'ops') === undefined && out !== undefined
+      ? { ops: [], aliased: [] }
+      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
+  // a file that does not exist yet is made by the batch's first op, newImage
+  // (docs/spec/agent-editors.md, New files)
+  const creating = createsFile(file, ctx, ops, NEW_IMAGE_OP)
+  const path = creating ? resolveOutput(file, ctx, { fresh: 'required' }) : resolveInput(file, ctx)
   // the output's format and save options, checked before anything runs
-  const wanted = out === undefined ? undefined : WRITES[extension(out)]
-  if (out !== undefined && !wanted)
+  const named = out ?? (creating ? path : undefined)
+  const wanted = named === undefined ? undefined : WRITES[extension(named)]
+  if (named !== undefined && !wanted)
     throw new CliError(
       EXIT.usage,
-      `--out must end in ${Object.keys(WRITES)
+      `${out === undefined ? 'the new file' : '--out'} must end in ${Object.keys(WRITES)
         .map((e) => `.${e}`)
         .join(', ')}`,
       undefined,
@@ -146,12 +156,17 @@ async function apply(
         reason: 'invalid_argument',
       },
     )
-  // no ops with --out: the picture converted as it is (an empty batch says the same)
-  const { ops, aliased } =
-    flagString(args, 'ops') === undefined && out !== undefined
-      ? { ops: [], aliased: [] }
-      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
-  const { doc, format, bytes: source } = await loadPicture(path, browser, ctx)
+  // the new picture's batch starts on an empty one, which newImage replaces
+  const load = async (): Promise<Awaited<ReturnType<typeof loadPicture>>> => {
+    if (!creating) return loadPicture(path, browser, ctx, source)
+    const [{ PictureDoc }, { blank }] = await Promise.all([
+      import('@gladoffice/image-editor/doc'),
+      import('@gladoffice/image-editor/pixels'),
+    ])
+    return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
+  }
+  const source = creating ? new Uint8Array() : readInput(path)
+  const { doc, format } = await load()
   if (!wanted && format === 'avif')
     throw new CliError(
       EXIT.usage,
@@ -226,7 +241,7 @@ async function apply(
               },
             }
           // a retry opens the very bytes the run read first, never the file again
-          if (!first) picture = (await loadPicture(path, browser, ctx, source)).doc
+          if (!first) picture = (await load()).doc
           first = false
           ran = some
           const r = await applyImageOps(picture, some, {
