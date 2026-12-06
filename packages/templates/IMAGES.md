@@ -714,7 +714,7 @@ count in) is written as a token index in hashed shards, `keywords-0.json` …
 its tokens (`lexiconBucket(token, n)`, the lexicon's FNV-1a hash) to the positions of the
 keywords they stand for (one number, or the positions in rising order, each after the first
 as its distance from the one before). n is the fewest shards that keep each within **24 KB
-gzip**, half the file budget, so a search reads little. A search reads only the shards of
+gzip** as the file is written (with its closing newline), half the file budget, so a search reads little. A search reads only the shards of
 its tokens: the folded concepts of its positions after the lexicon expansion, and their
 singulars (`textures` → `texture`); a picture has a keyword token when one of its keyword
 positions is listed under it. Never for a ranking, a restyle or a browse without a query.
@@ -775,7 +775,7 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E16, PX-E18 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E16, PX-E18 through PX-E30 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
 Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
 it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
 step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
