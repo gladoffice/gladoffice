@@ -13,6 +13,7 @@
 import { CustomCommandExecutionError, ICommandService } from '@univerjs/core'
 import { TriggerCalculationController } from '@univerjs/sheets-formula'
 
+import { unstackVetoedCommand } from './calc-options'
 import type { UniverRuntime } from './univer-state'
 
 const START_MUTATION = 'formula.mutation.set-formula-calculation-start'
@@ -124,11 +125,7 @@ export function installFormulaStreamHold(runtime: UniverRuntime): void {
     if (command.id !== START_MUTATION || !holding()) return
     const params = command.params as { forceCalculation?: boolean } | undefined
     if (params?.forceCalculation) return
-    // Same stack hygiene as the manual-calculation veto in calc-options.ts.
-    const stack = (commandService as unknown as { _commandExecutionStack?: unknown[] })
-      ._commandExecutionStack
-    const index = stack?.indexOf(command) ?? -1
-    if (index >= 0) stack?.splice(index, 1)
+    unstackVetoedCommand(commandService, command)
     state.vetoed = true
     schedule()
     throw new CustomCommandExecutionError('formula calculation held while file data streams in')

@@ -6,6 +6,7 @@
 // WorkbookVisuals.tsx, which draws and edits the visuals, loads when a workbook has any.
 import type { WorkbookVisualObject } from '../shared/desktop-api'
 import type { ChartDialogKind, ChartElementRef } from './panel-models'
+import type { UniverWorksheet } from './univer-state'
 
 /// The frame each installed visual was given, in unzoomed sheet px: what the
 /// print layout positions its snapshot by (`data-print-visual` marks the node).
@@ -174,6 +175,48 @@ export function walkMarker(
   }
   if (index >= maxIndex) offset = Math.min(offset, sizeOf(maxIndex))
   return { index, offset }
+}
+
+/// xlsx sheet limits: drags may leave the data-sized lazy grid (install
+/// grows it to the anchor), but never the real spreadsheet bounds.
+export const XLSX_MAX_COLUMN = 16383
+export const XLSX_MAX_ROW = 1048575
+
+/// The sheet config, and column widths and row heights for walkMarker. The lazy
+/// grid is data-sized; past its edge they are the sheet defaults, which Univer
+/// gives new rows/columns.
+export function gridSizes(worksheet: UniverWorksheet) {
+  const config = worksheet.getSheet().getConfig()
+  const gridColumns = worksheet.getMaxColumns()
+  const gridRows = worksheet.getMaxRows()
+  const columnWidth = (index: number): number =>
+    index < gridColumns
+      ? Math.max(worksheet.getColumnWidth(index), 1)
+      : Math.max(config.defaultColumnWidth, 1)
+  const rowHeight = (index: number): number =>
+    index < gridRows
+      ? Math.max(worksheet.getRowHeight(index), 1)
+      : Math.max(config.defaultRowHeight, 1)
+  return { config, columnWidth, rowHeight }
+}
+
+/// Marker pair → xlsx twoCellAnchor fields.
+export function anchorFromMarkers(
+  fromX: AnchorMarker,
+  fromY: AnchorMarker,
+  toX: AnchorMarker,
+  toY: AnchorMarker,
+): WorkbookVisualObject['anchor'] {
+  return {
+    fromRow: fromY.index,
+    fromColumn: fromX.index,
+    fromRowOffset: Math.round(fromY.offset * EMU_PER_PIXEL),
+    fromColumnOffset: Math.round(fromX.offset * EMU_PER_PIXEL),
+    toRow: toY.index,
+    toColumn: toX.index,
+    toRowOffset: Math.round(toY.offset * EMU_PER_PIXEL),
+    toColumnOffset: Math.round(toX.offset * EMU_PER_PIXEL),
+  }
 }
 
 type ChartMetadata = NonNullable<WorkbookVisualObject['chart']>

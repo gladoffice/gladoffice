@@ -221,6 +221,21 @@ export async function applyAiTableDelete(
   )
 }
 
+/// The session-added table an AI table op names, and its sheet; throws when either is missing.
+function tableTarget(
+  runtime: UniverRuntime,
+  state: LazyWorkbookState,
+  op: { sheetId: string; tableName: string },
+) {
+  const tableEntry = state.editJournal.tableAdds.find(
+    (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
+  )
+  if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
+  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
+  if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  return { tableEntry, worksheet }
+}
+
 /// AI add_table_row: inserts one or more rows into a session-added table.
 /// The row index is 1-based within the data region (header = row 0).
 export function applyAiTableRowAdd(
@@ -228,12 +243,7 @@ export function applyAiTableRowAdd(
   state: LazyWorkbookState,
   op: AddTableRowOperation,
 ): void {
-  const tableEntry = state.editJournal.tableAdds.find(
-    (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
-  )
-  if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
-  if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  const { tableEntry, worksheet } = tableTarget(runtime, state, op)
   const count = op.count ?? 1
   const dataRows = tableEntry.area.endRow - tableEntry.area.startRow
   // row is 1-based within data region; default = append at end
@@ -256,12 +266,7 @@ export function applyAiTableRowDelete(
   state: LazyWorkbookState,
   op: DeleteTableRowOperation,
 ): void {
-  const tableEntry = state.editJournal.tableAdds.find(
-    (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
-  )
-  if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
-  if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  const { tableEntry, worksheet } = tableTarget(runtime, state, op)
   const count = op.count ?? 1
   const sheetRow = tableEntry.area.startRow + op.row // 1-based data row → absolute
   withTableEntryUndo(runtime, state, op.sheetId, op.tableName, () => {
@@ -278,12 +283,7 @@ export function applyAiTableColumnDelete(
   state: LazyWorkbookState,
   op: DeleteTableColumnOperation,
 ): void {
-  const tableEntry = state.editJournal.tableAdds.find(
-    (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
-  )
-  if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
-  if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  const { tableEntry, worksheet } = tableTarget(runtime, state, op)
   const count = op.count ?? 1
   const sheetCol = tableEntry.area.startColumn + op.column - 1
   const newCols = [...tableEntry.columnNames]
@@ -322,12 +322,7 @@ export function applyAiTableColumnAdd(
   state: LazyWorkbookState,
   op: AddTableColumnOperation,
 ): void {
-  const tableEntry = state.editJournal.tableAdds.find(
-    (t) => t.sheetId === op.sheetId && t.name.toLowerCase() === op.tableName.toLowerCase(),
-  )
-  if (!tableEntry) throw new Error(`Table "${op.tableName}" not found in session journal.`)
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getSheetBySheetId(op.sheetId)
-  if (!worksheet) throw new Error(`Unknown sheet: ${op.sheetId}`)
+  const { tableEntry, worksheet } = tableTarget(runtime, state, op)
   const count = op.count ?? 1
   const tableCols = tableEntry.area.endColumn - tableEntry.area.startColumn + 1
   const insertTableCol = op.column ?? tableCols + 1
