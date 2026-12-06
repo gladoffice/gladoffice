@@ -8648,6 +8648,24 @@
                   },
                   {
                     "properties": {
+                      "page": {
+                        "anyOf": [
+                          {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
                       "element": {
                         "type": "string"
                       },

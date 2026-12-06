@@ -110,8 +110,11 @@ CLI and MCP only parse arguments). A gap closes as an op inside an existing `*_a
 or a route of an existing tool, not as a new MCP tool (the tool list is near its size
 budget, MCP coverage below).
 
-- **The guard.** Every tool and op of the Docs, Sheets, Image and Slides (`.pptx`)
-  assistants, every tool of the PDF assistant, and every target of the conversion table
+- **The guard.** Every tool and op of the Docs, Sheets and Image assistants (Image:
+  `image_read`, `image_apply` with its ops, `picture_search`, `guide`, read from its
+  surface), every tool of the Slides assistant (the artboard surface's tools for an open
+  deck; its design ops are `design_apply`'s, under the catalog parity above), every tool of
+  the PDF assistant, and every target of the conversion table
   (`packages/platform/src/conversions.json`) runs headless: an MCP tool or an available op
   of the domain's catalogue with the same name (or its camelCase form), a CLI route for the
   target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
@@ -123,11 +126,12 @@ budget, MCP coverage below).
   file (the user's selection, the editor's view, the app's web search).
 - **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
   equals the number of gaps and comes down with them. A new gap needs the owner's reason:
-  the guard refuses a gap that the baseline list does not have, so raising `max` with it does
-  not pass. The baseline is `next`'s list, or, until the list reaches `next`, the list as
-  first committed; a checkout with neither (a shallow clone) checks the count only. A gap the
-  owner added after the baseline is named in the test with its decision (`OWNER_ADDED`:
-  `clean:pdf`, 2026-12-06).
+  the guard refuses a gap that the baseline list does not have, so raising `max` with it
+  does not pass. The baseline is `next`'s list (`origin/next` in CI, whose test job fetches
+  it), or, before the list reaches `next`, the list as first committed (never in a shallow
+  clone). A checkout with no baseline fails the guard unless `GLADOFFICE_PARITY_NO_BASE=1`
+  is set. A gap added after the baseline is named in the test with its decision
+  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,

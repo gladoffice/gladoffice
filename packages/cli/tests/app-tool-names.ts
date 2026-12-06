@@ -8,6 +8,9 @@ import { textTools } from '@gladoffice/code/agent/tools'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
+import { ARTBOARD_RENDER } from '@gladoffice/artboard/agent/render'
+import { pictureSearchTool } from '@gladoffice/platform/library-search-tools'
+import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
 
 /** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
@@ -20,6 +23,38 @@ export function sheetsAppTools(): string[] {
   const names = [...list.matchAll(/^ {4}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
   if (!names.includes('get_workbook_context')) throw new Error('the Sheets tool list moved')
   return names
+}
+
+/**
+ * The Image assistant's tool names, read from its surface's `pictureTools` (the module needs
+ * the editor's Svelte strings): each `name: '…'`, and the shared picture_search and guide.
+ */
+export function imageAppTools(): string[] {
+  const source = readFileSync(join(__dirname, '../../image-editor/src/agent/surface.ts'), 'utf8')
+  const start = source.indexOf('function pictureTools')
+  const list = source.slice(start, source.indexOf('\n}\n', start))
+  const names = [...list.matchAll(/^ {8}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
+  if (list.includes('pictureSearchTool(')) names.push(pictureSearchTool('').tool.name)
+  if (list.includes('guideTool(')) names.push(GUIDE_TOOL)
+  if (!names.includes('image_apply')) throw new Error('the Image tool list moved')
+  return names
+}
+
+/**
+ * The Slides assistant's tool names: the artboard surface's tools for an open deck (Slides
+ * edits a .pptx as a design; artboard agent/surface.ts `tools`), its video tools left out.
+ */
+export function slidesAppTools(): string[] {
+  const { common, pictures, svgAssets, slides, templates, styles } = artboardTools()
+  return [
+    ARTBOARD_RENDER,
+    ...common,
+    ...pictures,
+    ...svgAssets,
+    ...slides,
+    ...templates,
+    ...styles,
+  ].map((t) => t.tool.name)
 }
 
 /** every app assistant's tool names, once each */
