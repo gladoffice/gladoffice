@@ -1496,7 +1496,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
     decodes; workspace-agent-host.md, Run attachments; `addImage embeds an attached
 picture as its data URL`, `addImage refuses an attachment that is not a picture`,
     `addImage takes an attachment under any accepted spelling of the op`, `a Stop while
-an attached picture decodes adds nothing`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
+an attached picture decodes adds nothing`; on the CLI and MCP also a picture file, absolute
+    or relative to the working directory, read into its data URL as `design apply` reads an
+    image's `src`, for `addImage` and `update`'s `href`; test `svg apply reads a picture file
+into an image's href`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
     group, ungroup, move into a group. A rectangle takes `ry` beside `rx` (absent: equal
     to `rx`); an ellipse takes `startAngle` and `endAngle` (degrees, clockwise from the
     right) and `arcType` (`slice`, `arc`, `chord`; default `slice`) for an arc; `addEllipse`

@@ -175,6 +175,8 @@ interface Row {
   browser?: true
   /** `alias` is a PowerPoint form: the source is that real form of the deck (helpers deckAs) */
   deckForm?: true
+  /** more `convert` options */
+  args?: string[]
   check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
 }
 
@@ -191,6 +193,29 @@ async function pdfText(path: string) {
 
 const isJpeg = (path: string) =>
   expect([...readFileSync(path).subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+/** an SVG file parses as SVG; its text */
+function svgText(bytes: Uint8Array) {
+  const doc = new DOMParser().parseFromString(strFromU8(bytes), 'image/svg+xml')
+  expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+  expect(doc.documentElement.localName).toBe('svg')
+  return doc.documentElement.textContent ?? ''
+}
+
+/** a GIF's frames: its image descriptors, counted by their graphic control extensions */
+const gifFrames = (b: Buffer) => b.toString('latin1').split('\x21\xf9\x04').length - 1
+
+/** an APNG's frames: the acTL chunk's count */
+const apngFrames = (b: Buffer) => {
+  const at = b.indexOf('acTL')
+  return b.toString('latin1', 1, 4) === 'PNG' && at > 0 ? b.readUInt32BE(at + 4) : 0
+}
+
+/** an animated WebP's frames: its ANMF chunks */
+const webpFrames = (b: Buffer) =>
+  b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'
+    ? b.toString('latin1').split('ANMF').length - 1
+    : 0
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
 
 const ROWS: Row[] = [
@@ -644,6 +669,101 @@ const ROWS: Row[] = [
     browser: true,
     check: (out) => isJpeg(out.replace(/\.jpg$/, '-01.jpg')),
   },
+  // a design's and a deck's other dialog exports (AB1-AB3, SL1); video and animated pictures
+  // at 2 fps, 120 px, so a five-slide deck stays quick
+  {
+    source: MATRIX_GLAD,
+    to: 'svg',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'svg', pages: 1 })
+      expect(svgText(readFileSync(out))).toContain('Conversion Matrix')
+    },
+  },
+  {
+    source: DECK,
+    to: 'svg',
+    browser: true,
+    check: (out, detail) => {
+      // several pages: one SVG each in <stem>-svg.zip
+      expect(detail).toMatchObject({ format: 'svg pages (zip)', pages: 5 })
+      const files = Object.values(zip(out.replace(/\.svg$/, '-svg.zip')))
+      expect(files).toHaveLength(5)
+      for (const file of files) svgText(file)
+    },
+  },
+  ...(['glad', 'pptx'] as const).flatMap((from): Row[] => {
+    const [source, pages] = from === 'glad' ? [MATRIX_GLAD, 1] : [DECK, 5]
+    const motion = (to: string, header: (bytes: Buffer) => number): Row => ({
+      source,
+      to,
+      browser: true,
+      args: ['--fps', '2', '--resolution', '120'],
+      check: (out, detail) => {
+        // five seconds a page at 2 fps; an animated picture holds a still page as one frame
+        expect(detail).toMatchObject({ format: to, fps: 2, frames: pages * 10 })
+        expect(header(readFileSync(out))).toBeGreaterThanOrEqual(1)
+      },
+    })
+    return [
+      motion('webm', (b) => (b.readUInt32BE(0) === 0x1a45dfa3 ? 1 : 0)),
+      motion('gif', (b) => (b.toString('latin1', 0, 6) === 'GIF89a' ? gifFrames(b) : 0)),
+      motion('apng', apngFrames),
+      motion('webp', webpFrames),
+      {
+        source,
+        to: 'docx',
+        browser: true,
+        check: (out, detail) => {
+          expect(detail).toMatchObject({ format: 'docx', pages })
+          const d = docx(out)
+          if (from === 'glad') expect(d.text).toContain('Conversion Matrix')
+          else expect(d.text.trim().length).toBeGreaterThan(20)
+        },
+      },
+    ]
+  }),
+  {
+    source: DECK,
+    to: 'mp4',
+    browser: true,
+    args: ['--fps', '2', '--resolution', '120'],
+    check: (out, detail) => {
+      expect(text(out).slice(4, 8)).toBe('ftyp')
+      expect(detail).toMatchObject({ format: 'mp4', frames: 50 })
+    },
+  },
+  {
+    source: DECK,
+    to: 'html',
+    browser: true,
+    check: (out, detail) => {
+      // a deck is one self-contained file
+      expect(detail.format).toBe('html')
+      expect(text(out).slice(0, 15).toLowerCase()).toBe('<!doctype html>')
+    },
+  },
+  {
+    source: DECK,
+    to: 'hyperframes',
+    browser: true,
+    check: (out) => {
+      const html = strFromU8(zip(out.replace(/\.hyperframes$/, '-hyperframes.zip'))['index.html']!)
+      expect(html).toContain('data-composition-id')
+    },
+  },
+  {
+    source: DECK,
+    to: 'zip',
+    browser: true,
+    check: (out, detail) => {
+      // a deck's zip is its slides as pictures, as Slides exports it
+      expect(detail.pages).toBe(5)
+      const files = Object.entries(zip(out))
+      expect(files).toHaveLength(5)
+      for (const [, png] of files) expect(strFromU8(png.subarray(1, 4))).toBe('PNG')
+    },
+  },
   // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
   ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
     source: DECK,
@@ -689,7 +809,10 @@ describe('conversion matrix (gladoffice convert)', () => {
         copyFileSync(row.source, source)
       }
       const out = join(dir, `${route.replace('→', '-to-')}-out.${row.to}`)
-      const r = await run(['convert', source, '--to', row.to, '--out', out, '--json'], { cwd: dir })
+      const r = await run(
+        ['convert', source, '--to', row.to, '--out', out, ...(row.args ?? []), '--json'],
+        { cwd: dir },
+      )
       expect(r.code, r.stdout).toBe(0)
       const json = r.json()
       await row.check(out, json.detail ?? {}, json.warnings ?? [])
@@ -720,21 +843,9 @@ describe('conversion matrix (gladoffice convert)', () => {
   it("the CLI's design PDF is the app's own export", () => {
     // editors/design.md, PDF and print page size: the app's export is the one page-size rule,
     // so a design's or deck's PDF is never an in-process route of the CLI's own
-    expect(ROUTES.glad).not.toContain('pdf')
+    expect(ROUTES.glad ?? []).not.toContain('pdf')
     expect(ROUTES.pptx ?? []).not.toContain('pdf')
     expect(DESIGN_EXPORTS.routes.glad).toContain('pdf')
     expect(DESIGN_EXPORTS.routes.pptx).toContain('pdf')
-  })
-
-  it("an app-only dialog export points to the app's Batch convert", async () => {
-    // conversions.md 10.7: drawn pages and video are app-only
-    for (const [source, to] of [
-      [MATRIX_GLAD, 'webm'],
-      [fx('matrix.pdf'), 'jpg'],
-    ] as const) {
-      const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
-      expect(r.code).toBe(1)
-      expect(r.json().suggestion).toContain(`#/convert?to=${to}`)
-    }
   })
 })

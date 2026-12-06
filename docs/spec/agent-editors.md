@@ -1140,7 +1140,11 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `setGrain {id | page, grain}` (film grain or halftone dots over a picture or a page;
     editors/design-styles.md › Grain and halftone), `setImageFill {id, picture}` and
     `setLink {id, link}` (a URL is normalized as the Link box does; `{page}` links a page
-    by index or id).
+    by index or id, with `element` an element of that page to scroll to and `transition`
+    `{effect, duration?, params?}` the arrival an app screen plays (motion.md, 9.20);
+    `{show: first|last|next|previous}` a deck's slide step; the full `ElementLink` model,
+    test `setLink takes the whole link model: an in-page anchor, a link transition and a
+slide step`).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›

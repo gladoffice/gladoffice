@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * `convert clip.glad --to mp4` (docs/spec/video.md, 6, MP4 from the CLI and MCP): the app's
- * own video export (`exportVideo`: frame capture, WebCodecs encoder and MP4 writer, sound
- * mix, caption burn-in) run on the design page by the headless export (headless-export.ts,
- * design-page-video.ts). No encoder of our own and no ffmpeg. The captions can also go beside it as an .srt (the app's SRT writer).
+ * `convert clip.glad --to mp4` (docs/spec/video.md, 6, MP4 from the CLI and MCP) and the other
+ * motion targets, webm, gif, apng and webp (docs/spec/conversions.md, Headless exports): the
+ * app's own video export (`exportVideo`: frame capture, WebCodecs encoder and MP4 or WebM
+ * writer, the animated picture writers, sound mix, caption burn-in) run on the design page by
+ * the headless export (headless-export.ts, design-page-video.ts). No encoder of our own and
+ * no ffmpeg. The captions can also go beside it as an .srt (the app's SRT writer).
  */
 import { basename, dirname, extname, join } from 'node:path'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
-import type { VideoQuality } from '@gladoffice/platform/export-settings'
+import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { assertAllowed, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
@@ -18,9 +20,15 @@ import { headlessExport } from './headless-export'
 
 const QUALITIES: readonly VideoQuality[] = ['medium', 'high', 'very-high']
 
-interface Mp4Options {
+/** the video and animated picture targets */
+export const MOTION_FORMATS = ['mp4', 'webm', 'gif', 'apng', 'webp'] as const
+export type MotionFormat = (typeof MOTION_FORMATS)[number]
+const isVideo = (format: MotionFormat) => format === 'mp4' || format === 'webm'
+
+interface MotionOptions {
+  format: MotionFormat
   fps: number
-  resolution: number | 'page'
+  resolution?: number | 'page'
   quality?: VideoQuality
   sound: boolean
   captions: boolean
@@ -45,17 +53,23 @@ interface Made {
 const usage = (message: string, suggestion: string) =>
   new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument', suggestion })
 
-/** the MP4 options of `convert` (convert.ts), the Export dialog's start values by default */
-function mp4Options(args: ParsedArgs): Mp4Options {
-  const fps = Number(flagString(args, 'fps') ?? 30)
+/**
+ * the motion options of `convert` (convert.ts), the Export dialog's start values by default:
+ * a video's 30 fps at 1080, an animated picture's 15 fps at the dialog's width
+ */
+function motionOptions(format: MotionFormat, args: ParsedArgs): MotionOptions {
+  const video = isVideo(format)
+  const start = exportSettingsFor(video ? 'video' : 'gif').fps!
+  const fps = Number(flagString(args, 'fps') ?? start)
   if (!Number.isInteger(fps) || fps < 1 || fps > 60)
     throw usage(
       `--fps ${flagString(args, 'fps')} is not a whole number from 1 to 60`,
-      'try --fps 30',
+      `try --fps ${start}`,
     )
-  const res = flagString(args, 'resolution') ?? '1080'
-  const resolution = res === 'page' ? ('page' as const) : Number(res)
+  const res = flagString(args, 'resolution') ?? (video ? '1080' : undefined)
+  const resolution = res === undefined || res === 'page' ? res : Number(res)
   if (
+    resolution !== undefined &&
     resolution !== 'page' &&
     (!Number.isInteger(resolution) || resolution < 16 || resolution > 4320)
   )
@@ -63,45 +77,48 @@ function mp4Options(args: ParsedArgs): Mp4Options {
       `--resolution ${res} is not a short side in px (16-4320) or page`,
       'try --resolution 1080, 720 or page',
     )
-  const quality = flagString(args, 'quality') as VideoQuality | undefined
+  const quality = video ? (flagString(args, 'quality') as VideoQuality | undefined) : undefined
   if (quality !== undefined && !QUALITIES.includes(quality))
     throw usage(`--quality ${quality} is not one of ${QUALITIES.join(', ')}`, 'try --quality high')
   return {
+    format,
     fps,
-    resolution,
+    ...(resolution !== undefined ? { resolution } : {}),
     ...(quality ? { quality } : {}),
     sound: !flagBool(args, 'no-sound'),
     captions: !flagBool(args, 'no-captions'),
   }
 }
 
-/** `convert <file.glad> --to mp4`: the video, an .srt beside it on request, and what was written */
-export async function convertGladToMp4(
+/** `convert <file.glad|file.pptx> --to mp4|webm|gif|apng|webp`: the file, an .srt beside it on request, and what was written */
+export async function convertMotion(
   input: string,
   output: string,
+  format: MotionFormat,
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
-  const opts = mp4Options(args)
+  const opts = motionOptions(format, args)
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
     ctx,
-    'gladofficeExportMp4',
+    'gladofficeExportMotion',
     opts,
     {
       onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
     },
   )
   const stem = join(dirname(output), basename(output, extname(output)))
-  // the export's fallback container (no MP4 encoder in this browser) keeps its own extension
-  const written =
-    made.ext === 'mp4' ? output : assertAllowed(`${stem}.${made.ext}`, ctx.env, 'write')
-  if (made.ext !== 'mp4')
+  // the export's fallback container (no encoder for this one in this browser) keeps its own
+  // extension; an APNG is a .png to the writer, an .apng where asked
+  const same = made.ext === format || (format === 'apng' && made.ext === 'png')
+  const written = same ? output : assertAllowed(`${stem}.${made.ext}`, ctx.env, 'write')
+  if (!same)
     ctx.warn({
       code: 'video_fallback',
-      message: `this browser cannot write MP4; the video was written as ${basename(written)}`,
+      message: `this browser cannot write ${format.toUpperCase()}; the video was written as ${basename(written)}`,
     })
-  if (made.audio === 'opus')
+  if (made.audio === 'opus' && format === 'mp4')
     ctx.warn({
       code: 'audio_opus',
       message:
@@ -127,14 +144,13 @@ export async function convertGladToMp4(
     bytes,
     output: written,
     detail: {
-      format: made.ext,
+      format: same ? format : made.ext,
       width: made.width,
       height: made.height,
       fps: opts.fps,
       frames: made.frames,
       duration_ms: made.duration,
-      video_codec: made.video,
-      audio_codec: made.audio,
+      ...(isVideo(format) ? { video_codec: made.video, audio_codec: made.audio } : {}),
       captions: made.captions,
       notes: made.notes,
       ...(made.skipped.length ? { skipped: made.skipped } : {}),

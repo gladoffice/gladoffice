@@ -16,6 +16,7 @@ import {
   type SvgProject,
 } from '../formats/svg'
 import { isDocInfoOp } from '../formats/doc-info'
+import { inlinePictureSources, PictureSourceError } from '../formats/pictures'
 import {
   extension,
   isGladFolder,
@@ -182,7 +183,15 @@ async function apply(
     args,
     ops,
     async (some) => {
-      const r = await applySvgOps(drawing.project, some)
+      let r
+      try {
+        // an image href may name a picture file: embedded here, as design apply's src
+        r = await applySvgOps(drawing.project, inlinePictureSources(some, ctx, null, 'href'))
+      } catch (err) {
+        if (!(err instanceof PictureSourceError)) throw err
+        const { index, op, message } = err
+        return { failure: { index, op, code: 'file_not_found' as const, message } }
+      }
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     (f) => opSuggestion(f, 'svg'),
