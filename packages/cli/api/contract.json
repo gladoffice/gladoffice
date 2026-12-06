@@ -148,6 +148,7 @@
     },
     "convert": {
       "options": {
+        "background": "value",
         "bitrate": "value",
         "bits": "value",
         "colors": "value",
@@ -158,8 +159,10 @@
         "folder": "switch",
         "force": "switch",
         "fps": "value",
+        "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
@@ -173,9 +176,10 @@
         "start": "value",
         "svgo": "value",
         "time": "value",
-        "to": "value"
+        "to": "value",
+        "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -241,6 +245,7 @@
         "notes": "switch",
         "ops": "value",
         "out": "value",
+        "password": "value",
         "range": "value",
         "revisions": "switch",
         "sections": "switch",
@@ -474,6 +479,7 @@
         "grid": "switch",
         "out": "value",
         "page": "value",
+        "password": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
         "scale": "value",
@@ -483,7 +489,7 @@
         "time": "value",
         "transitions": "switch"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>]"
     },
     "setup": {
       "options": {
@@ -990,6 +996,9 @@
         "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
+      },
+      "password": {
+        "type": "string"
       },
       "ruler_grid": {
         "type": "boolean"
@@ -8640,6 +8649,9 @@
                   },
                   {
                     "properties": {
+                      "element": {
+                        "type": "string"
+                      },
                       "page": {
                         "anyOf": [
                           {
@@ -8652,6 +8664,79 @@
                           }
                         ],
                         "required": true
+                      },
+                      "transition": {
+                        "properties": {
+                          "duration": {
+                            "maximum": 3000,
+                            "minimum": 100,
+                            "type": "number"
+                          },
+                          "effect": {
+                            "enum": [
+                              "fade",
+                              "push",
+                              "zoom",
+                              "wipe",
+                              "split",
+                              "circle",
+                              "cover",
+                              "uncover",
+                              "dissolve",
+                              "random",
+                              "morph",
+                              "parallax-push",
+                              "brush-wipe",
+                              "plate-slide",
+                              "eraser-wipe",
+                              "grid-push",
+                              "checkerboard",
+                              "blinds-tr",
+                              "newsflash",
+                              "zoom-through",
+                              "page-curl",
+                              "curtains",
+                              "ripple",
+                              "gallery",
+                              "conveyor",
+                              "cube",
+                              "press",
+                              "pop-up-page",
+                              "ink-wipe",
+                              "torn-paper",
+                              "seam",
+                              "shutter",
+                              "pixel-dissolve",
+                              "scroll-roll",
+                              "whip-pan",
+                              "shared-axis",
+                              "container-transform",
+                              "fade-through",
+                              "film-burn"
+                            ],
+                            "required": true,
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "show": {
+                        "enum": [
+                          "first",
+                          "last",
+                          "next",
+                          "previous"
+                        ],
+                        "required": true,
+                        "type": "string"
                       }
                     },
                     "type": "object"
@@ -12611,6 +12696,31 @@
           }
         },
         "group": "layer"
+      },
+      "newImage": {
+        "fields": {
+          "background": {
+            "type": "string"
+          },
+          "height": {
+            "maximum": 4096,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "px"
+          },
+          "transparent": {
+            "type": "boolean"
+          },
+          "width": {
+            "maximum": 4096,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "px"
+          }
+        },
+        "group": "document"
       },
       "pencil": {
         "fields": {
@@ -18074,6 +18184,152 @@
       }
     },
     "pdf": {
+      "pdf_annotation_remove": {
+        "fields": {
+          "name": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_annotation_update": {
+        "fields": {
+          "clearFill": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "fill": {
+            "type": "string"
+          },
+          "fontSize": {
+            "maximum": 120,
+            "minimum": 4,
+            "type": "number"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          },
+          "opacity": {
+            "maximum": 100,
+            "minimum": 5,
+            "type": "number"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "width": {
+            "maximum": 40,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_background_add": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "fit": {
+            "enum": [
+              "fit",
+              "fill"
+            ],
+            "type": "string"
+          },
+          "opacity": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number",
+            "unit": "fraction"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "decoration"
+      },
+      "pdf_bates_add": {
+        "fields": {
+          "digits": {
+            "maximum": 15,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "margin": {
+            "maximum": 720,
+            "minimum": 0,
+            "type": "number"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "position": {
+            "enum": [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right"
+            ],
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "size": {
+            "maximum": 144,
+            "minimum": 4,
+            "type": "number"
+          },
+          "start": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "suffix": {
+            "type": "string"
+          }
+        },
+        "group": "decoration"
+      },
+      "pdf_decoration_remove": {
+        "fields": {
+          "groupId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "decoration"
+      },
       "pdf_fields_flatten": {
         "fields": {},
         "group": "forms"
@@ -18118,6 +18374,134 @@
           }
         },
         "group": "forms"
+      },
+      "pdf_header_footer_add": {
+        "fields": {
+          "footer": {
+            "required": true,
+            "type": "string"
+          },
+          "header": {
+            "required": true,
+            "type": "string"
+          },
+          "margin": {
+            "maximum": 720,
+            "minimum": 0,
+            "required": true,
+            "type": "number"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 144,
+            "minimum": 1,
+            "required": true,
+            "type": "number"
+          }
+        },
+        "group": "decoration"
+      },
+      "pdf_link_add": {
+        "fields": {
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          },
+          "targetPage": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_markup_add": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "matchCase": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "occurrence": {
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "query": {
+            "required": true,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "highlight",
+              "underline",
+              "strikeout",
+              "squiggly"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "wholeWord": {
+            "type": "boolean"
+          }
+        },
+        "group": "markup"
       },
       "pdf_metadata_remove": {
         "fields": {},
@@ -18164,14 +18548,76 @@
         },
         "group": "document"
       },
-      "pdf_pages_add_numbers": {
+      "pdf_notes_add": {
         "fields": {
-          "fontSizePt": {
-            "maximum": 144,
-            "minimum": 4,
-            "type": "number"
+          "contents": {
+            "required": true,
+            "type": "string"
           },
-          "marginPt": {
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_notes_reply": {
+        "fields": {
+          "contents": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_page_numbers_add": {
+        "aliases": [
+          "pdf_pages_add_numbers"
+        ],
+        "field_aliases": {
+          "fontSizePt": "size",
+          "marginPt": "margin"
+        },
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "margin": {
             "maximum": 720,
             "minimum": 0,
             "type": "number"
@@ -18187,11 +18633,19 @@
           },
           "position": {
             "enum": [
-              "bottom-center",
+              "top-left",
+              "top-center",
+              "top-right",
               "bottom-left",
+              "bottom-center",
               "bottom-right"
             ],
             "type": "string"
+          },
+          "size": {
+            "maximum": 144,
+            "minimum": 4,
+            "type": "number"
           },
           "start": {
             "maximum": 1000000,
@@ -18199,23 +18653,19 @@
             "type": "integer"
           }
         },
-        "group": "pages"
+        "group": "decoration"
       },
-      "pdf_pages_add_watermark": {
+      "pdf_pages_crop": {
         "fields": {
-          "color": {
-            "type": "string"
-          },
-          "fontSizePt": {
-            "maximum": 144,
-            "minimum": 4,
+          "bottom": {
+            "maximum": 14400,
+            "minimum": 0,
             "type": "number"
           },
-          "opacity": {
-            "maximum": 1,
+          "left": {
+            "maximum": 14400,
             "minimum": 0,
-            "type": "number",
-            "unit": "fraction"
+            "type": "number"
           },
           "pages": {
             "items": {
@@ -18224,21 +18674,41 @@
             },
             "maxItems": 1000,
             "minItems": 1,
+            "required": true,
             "type": "array"
           },
-          "rotation": {
-            "maximum": 360,
-            "minimum": -360,
+          "reset": {
+            "type": "boolean"
+          },
+          "right": {
+            "maximum": 14400,
+            "minimum": 0,
             "type": "number"
           },
-          "text": {
+          "top": {
+            "maximum": 14400,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "page-files"
+      },
+      "pdf_pages_delete": {
+        "fields": {
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
             "required": true,
-            "type": "string"
+            "type": "array"
           }
         },
         "group": "pages"
       },
-      "pdf_pages_delete": {
+      "pdf_pages_duplicate": {
         "fields": {
           "pages": {
             "items": {
@@ -18268,6 +18738,39 @@
         },
         "group": "page-files"
       },
+      "pdf_pages_insert_blank": {
+        "fields": {
+          "beforePage": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "paper": {
+            "properties": {
+              "height": {
+                "maximum": 14400,
+                "required": true,
+                "type": "number"
+              },
+              "width": {
+                "maximum": 14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "pages"
+      },
       "pdf_pages_insert_file": {
         "fields": {
           "after": {
@@ -18291,6 +18794,29 @@
         },
         "group": "page-files"
       },
+      "pdf_pages_nup": {
+        "fields": {
+          "direction": {
+            "enum": [
+              "horizontal",
+              "vertical"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "perSheet": {
+            "maximum": 16,
+            "minimum": 2,
+            "required": true,
+            "type": "integer"
+          },
+          "separator": {
+            "required": true,
+            "type": "boolean"
+          }
+        },
+        "group": "pages"
+      },
       "pdf_pages_reorder": {
         "fields": {
           "order": {
@@ -18304,6 +18830,31 @@
             "type": "array"
           }
         },
+        "group": "pages"
+      },
+      "pdf_pages_resize": {
+        "fields": {
+          "paper": {
+            "properties": {
+              "height": {
+                "maximum": 14400,
+                "required": true,
+                "type": "number"
+              },
+              "width": {
+                "maximum": 14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          }
+        },
+        "group": "pages"
+      },
+      "pdf_pages_reverse": {
+        "fields": {},
         "group": "pages"
       },
       "pdf_pages_rotate": {
@@ -18362,6 +18913,20 @@
           }
         },
         "group": "page-files"
+      },
+      "pdf_pages_split_grid": {
+        "fields": {
+          "count": {
+            "enum": [
+              2,
+              4,
+              9
+            ],
+            "required": true,
+            "type": "integer"
+          }
+        },
+        "group": "pages"
       },
       "pdf_redact_area": {
         "fields": {
@@ -18453,12 +19018,266 @@
         },
         "group": "redaction"
       },
-      "pdf_watermark_add": {
+      "pdf_shape_add": {
         "fields": {
+          "color": {
+            "type": "string"
+          },
+          "end": {
+            "properties": {
+              "x": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "y": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "fill": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "shape": {
+            "enum": [
+              "rectangle",
+              "ellipse",
+              "line",
+              "arrow"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "start": {
+            "properties": {
+              "x": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "y": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "width": {
+            "maximum": 72,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_signature_place": {
+        "fields": {
+          "fieldIndex": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "group": "signature"
+      },
+      "pdf_stamp_add": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_textbox_add": {
+        "fields": {
+          "fontSize": {
+            "maximum": 144,
+            "minimum": 4,
+            "type": "number"
+          },
+          "page": {
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "rect": {
+            "properties": {
+              "bottom": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "left": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "right": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              },
+              "top": {
+                "maximum": 14400,
+                "minimum": -14400,
+                "required": true,
+                "type": "number"
+              }
+            },
+            "required": true,
+            "type": "object"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          },
+          "textColor": {
+            "type": "string"
+          }
+        },
+        "group": "markup"
+      },
+      "pdf_watermark_add": {
+        "aliases": [
+          "pdf_pages_add_watermark"
+        ],
+        "field_aliases": {
+          "fontSizePt": "size"
+        },
+        "fields": {
+          "color": {
+            "type": "string"
+          },
           "opacity": {
             "maximum": 1,
             "minimum": 0,
-            "required": true,
             "type": "number",
             "unit": "fraction"
           },
@@ -18467,15 +19286,18 @@
               "minimum": 1,
               "type": "integer"
             },
-            "maxItems": 100,
+            "maxItems": 1000,
             "minItems": 1,
-            "required": true,
             "type": "array"
           },
           "rotation": {
             "maximum": 360,
             "minimum": -360,
-            "required": true,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 144,
+            "minimum": 4,
             "type": "number"
           },
           "text": {
@@ -18483,8 +19305,7 @@
             "type": "string"
           }
         },
-        "group": "decoration",
-        "needs": "app"
+        "group": "decoration"
       }
     },
     "sheets": {
@@ -19867,6 +20688,38 @@
           },
           "seriesColors": {
             "type": "object"
+          },
+          "seriesData": {
+            "items": {
+              "properties": {
+                "categoriesRange": {
+                  "type": "string"
+                },
+                "index": {
+                  "maximum": 255,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "remove": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "sheet": {
+                  "type": "string"
+                },
+                "valuesRange": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "type": "array"
           },
           "title": {
             "type": "string"
@@ -21665,6 +22518,18 @@
           "offset": {},
           "paragraphs": {},
           "stroke": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "addMedia": {
+        "fields": {
+          "bytes": {},
+          "ext": {},
+          "kind": {},
+          "name": {},
+          "offset": {},
+          "poster": {},
           "target": {}
         },
         "group": "insert"
@@ -27460,8 +28325,14 @@
         "readOnlyHint": false
       },
       "params": {
+        "background": {
+          "type": "string"
+        },
         "embed_fonts": {
           "type": "string"
+        },
+        "exact": {
+          "type": "boolean"
         },
         "file": {
           "type": "string"
@@ -27481,12 +28352,18 @@
         "fps": {
           "type": "number"
         },
+        "height": {
+          "type": "number"
+        },
         "html_format": {
           "enum": [
             "folder",
             "single"
           ],
           "type": "string"
+        },
+        "max_bytes": {
+          "type": "number"
         },
         "no_captions": {
           "type": "boolean"
@@ -27520,6 +28397,9 @@
         "svgo": {
           "type": "string"
         },
+        "time": {
+          "type": "number"
+        },
         "to": {
           "type": "string"
         },
@@ -27530,6 +28410,9 @@
             "very-high"
           ],
           "type": "string"
+        },
+        "width": {
+          "type": "number"
         }
       }
     },
@@ -28241,6 +29124,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "track": {
           "type": "boolean"
         }
@@ -28290,6 +29176,9 @@
         },
         "notes": {
           "type": "boolean"
+        },
+        "password": {
+          "type": "string"
         },
         "range": {
           "type": "string"
@@ -28429,6 +29318,9 @@
       "params": {
         "colors": {
           "type": "number"
+        },
+        "dither": {
+          "type": "boolean"
         },
         "dry_run": {
           "type": "boolean"
@@ -29057,6 +29949,9 @@
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
+        },
+        "password": {
+          "type": "string"
         },
         "ruler_grid": {
           "type": "boolean"
@@ -29824,6 +30719,7 @@
     "stale_kept_value",
     "stored_value_kept",
     "svg_import",
+    "svg_pages_zip",
     "temporary_install",
     "theme_colors_flattened",
     "unknown_entry",
