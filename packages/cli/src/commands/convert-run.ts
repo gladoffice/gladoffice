@@ -44,6 +44,7 @@ import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
 import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
+import { withDocxPassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontTarget } from '../formats/font-embed'
 
@@ -63,7 +64,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
   if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
-  const input = resolveInput(args.positionals[0], ctx, 'any')
+  const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
@@ -112,16 +113,21 @@ async function convertFile(
   const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
   const plain = MACRO_FAMILY[from]
-  const result =
+  const make = () =>
     to === 'gladdoc'
-      ? await toGladdoc(input, output, form(), (docx) =>
+      ? toGladdoc(input, output, form(), (docx) =>
           fonts ? embedFontsInto(docx, 'docx', fonts, ctx) : undefined,
         )
       : to === 'gladsheet'
-        ? await toGladsheet(input, output, form())
+        ? toGladsheet(input, output, form())
         : plain
-          ? await fromMacroFile(input, plain, to, output, args, ctx)
-          : await produce(input, from, to, output, args, ctx)
+          ? fromMacroFile(input, plain, to, output, args, ctx)
+          : produce(input, from, to, output, args, ctx)
+  // an encrypted .docx is converted from its package decrypted in memory
+  const result =
+    from === 'docx'
+      ? await withDocxPassword(input, flagString(args, 'password'), make)
+      : await make()
   // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
   if (result.detail.macros_removed)
     ctx.warn({

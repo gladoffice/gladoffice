@@ -3,12 +3,9 @@
 import { IUndoRedoService, ICommandService, CommandType } from '@univerjs/core'
 import { IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
-import {
-  parseRange,
-  rangeCellCount,
-  columnLabel,
-} from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { parseRange, rangeCellCount } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { type CellBounds, splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { absRangeRef } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import type { WorkbookVisualObject, WorkbookChartEdit } from '../../shared/desktop-api'
 import {
@@ -453,16 +450,6 @@ export function measureImage(dataUrl: string): Promise<{ width: number; height: 
     image.onerror = () => resolve({ width: 480, height: 320 })
     image.src = dataUrl
   })
-}
-
-/// Absolute A1 ref for a rectangular range string, quoted-sheet prefixed.
-export function absRangeRef(sheetName: string, range: string): string {
-  const bounds = parseRange(range)
-  const name = sheetName.replace(/'/g, "''")
-  return (
-    `'${name}'!$${columnLabel(bounds.startColumn)}$${bounds.startRow + 1}` +
-    `:$${columnLabel(bounds.endColumn)}$${bounds.endRow + 1}`
-  )
 }
 
 /// Absolute A1 ref over one column, rows in 0-based coordinates.

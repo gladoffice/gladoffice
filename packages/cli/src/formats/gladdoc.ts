@@ -18,6 +18,7 @@ import {
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { readInput } from '../fs'
+import { docxPackage, type DocxPackage } from './docx-password'
 import {
   isPackagePath,
   packageError,
@@ -82,12 +83,18 @@ export function gladdocDocx(source: GladdocSource, abs: string): Uint8Array {
   }
 }
 
-/** The docx bytes of a docs input: decoded when it is a `.gladdoc`, else the file itself. */
+/**
+ * The docx bytes of a docs input: decoded when it is a `.gladdoc`, decrypted with `password`
+ * when it is an encrypted .docx, else the file itself.
+ */
 export async function docsInput(
   abs: string,
-): Promise<{ docx: Uint8Array; gladdoc?: GladdocSource }> {
+  password?: string,
+): Promise<DocxPackage & { gladdoc?: GladdocSource }> {
   const gladdoc = await readGladdoc(abs)
-  return gladdoc ? { docx: gladdocDocx(gladdoc, abs), gladdoc } : { docx: readInput(abs) }
+  return gladdoc
+    ? { docx: gladdocDocx(gladdoc, abs), gladdoc }
+    : docxPackage(readInput(abs), password)
 }
 
 /**

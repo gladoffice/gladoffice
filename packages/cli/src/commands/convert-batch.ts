@@ -181,7 +181,7 @@ export async function runBatch(
     taken.add(name.toLowerCase())
     ctx.log(`${index + 1} of ${inputs.length}: ${basename(input)}`)
     try {
-      const file = resolveInput(input, ctx, 'any')
+      const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
       const { output } = await convertFile(file, to, join(outDir, name), args, ctx)
       converted.push({ input, output })
     } catch (error) {

@@ -5,7 +5,7 @@ import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
 export { readSheet } from './xlsx-read'
-export { chartPathsById, sheetToCsv } from './xlsx-csv'
+export { chartsById, type FileChart, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,

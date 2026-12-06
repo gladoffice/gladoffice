@@ -11,6 +11,7 @@ export const docsCommand: CommandDef = {
   usage: 'docs <read|apply|check> <file.docx> [options]',
   options: [
     FAIL_ON_OPTION,
+    { name: 'password', value: 'pw', description: 'password of an encrypted .docx (kept on save)' },
     { name: 'range', value: 'a-b', description: 'read: block index range (default: all)' },
     { name: 'html', description: 'read: also return the range as restricted HTML' },
     { name: 'full', description: 'read: whole block text instead of a 200-character preview' },

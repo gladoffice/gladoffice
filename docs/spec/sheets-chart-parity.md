@@ -42,6 +42,10 @@ the current tree without production changes. The original Codex branch left
 this spec uncommitted and without tests; the tests were written when the spec
 was ported.
 
+Select Data (rename, repoint, add and remove series) builds its full series set with
+`@gladoffice/sheets-core/chart-series`, which the assistant's and the CLI's
+`editChart.seriesData` share (sheets-agent.md, Chart series).
+
 Fixture 20 rendering is covered by native import and SVG unit tests in
 `visuals/tests.rs` and `chart-blank-points.test.ts`. Other trendline types,
 trendline legend entries and scatter-series smoothing are outside this correction.

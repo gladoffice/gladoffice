@@ -16,6 +16,7 @@
     "./doc": "./src/doc.ts",
     "./size/fit-editor": "./src/size/fit-editor.ts",
     "./agent": "./src/agent/index.ts",
+    "./agent/new-image": "./src/agent/new-image.ts",
     "./pixels": "./src/pixels.ts",
     "./formats/tiff": "./src/formats/tiff.ts",
     "./formats/tga": "./src/formats/tga.ts",

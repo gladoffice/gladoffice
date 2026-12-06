@@ -14,6 +14,7 @@ import {
 import { buildChartVisual, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
+import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
 import type {
   AddChartOperation,
   AddImageOperation,
@@ -499,42 +500,28 @@ export async function buildAiChartEdit(
   }
   if (!op.seriesData || op.seriesData.length === 0) return edit
   const runtime = ctx.univerRef.current
-  const chartSheetId = [...state.file.visuals, ...state.editJournal.visualAdds].find(
+  const chart = [...state.file.visuals, ...state.editJournal.visualAdds].find(
     (candidate) => candidate.chartPath === op.chartPath || candidate.id === op.chartPath,
-  )?.sheetId
-  const series = []
-  for (const entry of op.seriesData) {
-    const sheetId = entry.sheetId ?? chartSheetId
-    const target = sheetId === undefined ? null : workbook?.getSheetBySheetId(sheetId)
-    if (!target || !sheetId || !runtime) {
-      throw new Error(`Unknown sheet for the chart data: ${sheetId ?? '(none)'}`)
-    }
-    // Sidecar-backed read: streamed-out cells read as empty from the grid.
-    const vector = async (
-      range: string,
-    ): Promise<(string | number | boolean | null | undefined)[]> =>
-      (await readChartGridValues(state, runtime, sheetId, range)).flat()
-    series.push({
-      index: entry.index,
-      ...(entry.name === undefined ? {} : { name: entry.name }),
-      ...(entry.valuesRange === undefined
-        ? {}
-        : {
-            values: (await vector(entry.valuesRange)).map((value) => {
-              const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
-              return Number.isFinite(numeric) ? numeric : 0
-            }),
-            valuesRef: absRangeRef(target.getSheetName(), entry.valuesRange),
-          }),
-      ...(entry.categoriesRange === undefined
-        ? {}
-        : {
-            categories: (await vector(entry.categoriesRange)).map((value) => String(value ?? '')),
-            categoriesRef: absRangeRef(target.getSheetName(), entry.categoriesRange),
-          }),
-    })
-  }
-  return { ...edit, series }
+  )
+  // renames and repoints, or the whole set when a series is added or removed (sheets-core)
+  const seriesEdit = await seriesDataEdit(
+    chart?.chart?.series ?? [],
+    op.seriesData,
+    async (range, entrySheet) => {
+      const sheetId = entrySheet ?? chart?.sheetId
+      const target = sheetId === undefined ? null : workbook?.getSheetBySheetId(sheetId)
+      if (!target || !sheetId || !runtime) {
+        throw new Error(`Unknown sheet for the chart data: ${sheetId ?? '(none)'}`)
+      }
+      // Sidecar-backed read: streamed-out cells read as empty from the grid.
+      return {
+        vector: (await readChartGridValues(state, runtime, sheetId, range)).flat(),
+        ref: absRangeRef(target.getSheetName(), range),
+      }
+    },
+    (n) => t('appSeriesN', { n }),
+  )
+  return { ...edit, ...seriesEdit }
 }
 
 /// AI add_image: same visual pipeline as the picker-based insert, sized

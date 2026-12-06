@@ -32,6 +32,7 @@ import {
   readGladdoc,
   writeGladdoc,
 } from '../formats/gladdoc'
+import { docxPackage } from '../formats/docx-password'
 import { outputForm, withUnreadNames } from '../package-folder'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -52,7 +53,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
-      return check(file, ctx)
+      return check(file, flagString(args, 'password'), ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -94,8 +95,9 @@ async function read(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'docx')
-  const input = await docsInput(path)
+  const password = flagString(args, 'password')
+  const path = resolveInput(file, ctx, 'docx', password)
+  const input = await docsInput(path, password)
   const { docx } = input
   const doc = await openDocument(docx)
   try {
@@ -131,8 +133,12 @@ async function read(
   }
 }
 
-async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'docx')
+async function check(
+  file: string | undefined,
+  password: string | undefined,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const path = resolveInput(file, ctx, 'docx', password)
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
   const gladdoc = await readGladdoc(path)
@@ -145,7 +151,9 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
     message: i.message,
   }))
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, DOCS_CHECKS)
-  const doc = await openDocument(gladdoc ? gladdocDocx(gladdoc, path) : readInput(path))
+  const doc = await openDocument(
+    gladdoc ? gladdocDocx(gladdoc, path) : (await docxPackage(readInput(path), password)).docx,
+  )
   try {
     return checkResult(path, [...own, ...checkDocument(doc)], DOCS_CHECKS)
   } finally {
@@ -163,13 +171,14 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx, 'docx')
+  const password = flagString(args, 'password')
+  const path = resolveInput(file, ctx, 'docx', password)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)
-  const input = await docsInput(path)
+  const input = await docsInput(path, password)
   const doc = await openDocument(input.docx)
   try {
     let outcome: DocOpsOutcome
@@ -245,7 +254,8 @@ async function apply(
               previous: input.gladdoc?.files,
               info: rich,
             })
-          : (await writeChecked(output, saved), undefined)
+          : // an encrypted source keeps its password (docs/spec/docs-encrypted-files.md)
+            (await writeChecked(output, saved, { encrypt: input.encrypt }), undefined)
     // a docx reports the Info it holds, and what of the op it does not keep
     const held = info && !gladdoc ? readDocInfo(saved) : rich
     if (info && rich && held && !gladdoc) warnInfoNotKept(ctx.warn, 'docx', info, rich, held)

@@ -9,6 +9,11 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
+import {
+  absRangeRef,
+  seriesDataEdit,
+  seriesDataProblem,
+} from '@gladoffice/sheets-core/chart-series'
 import type {
   WorkbookSnapshot,
   WorksheetState,
@@ -36,6 +41,7 @@ import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { PathContext } from '../fs'
+import type { FileChart } from './xlsx-csv'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
@@ -83,6 +89,8 @@ interface GatewayBuildInput {
   /** the workbook after the adapter applied what it could */
   after: WorkbookSnapshot
   file: WorkbookFileState
+  /** the file's charts by part, when an editChart changes series (xlsx-dsl.ts) */
+  charts: Map<string, FileChart>
   ctx: PathContext | undefined
   /** formula results the workbook engine computes from the file on disk; absent when the batch runs on a buffer */
   computed?: (
@@ -419,10 +427,31 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
           )
         }
-        if (op.seriesData !== undefined) {
-          reject(i, op.op, 'seriesData (repointing a series at new cells) needs the GladOffice app')
-        }
         const edit: Record<string, unknown> = { chartPath: op.chartPath }
+        // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)
+        if (op.seriesData !== undefined) {
+          const chart = input.charts.get(op.chartPath)
+          if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
+          const problem = seriesDataProblem(chart!.series.length, chart!.chartTypes, op.seriesData)
+          if (problem) reject(i, op.op, problem)
+          const read = async (range: string, sheetId?: string) => {
+            const sheet =
+              sheetId === undefined
+                ? after.sheets.find((s) => s.name === chart!.sheetName)
+                : sheetAfter(sheetId)
+            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
+            const bounds = parseRange(range)
+            const vector = []
+            for (let r = bounds.startRow; r <= bounds.endRow; r++)
+              for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
+                vector.push(sheet.cells[`${columnLabel(c)}${r + 1}`]?.value ?? null)
+            return { vector, ref: absRangeRef(sheet.name, range) }
+          }
+          Object.assign(
+            edit,
+            await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`),
+          )
+        }
         for (const k of [
           'title',
           'chartType',
