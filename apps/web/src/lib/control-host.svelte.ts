@@ -119,7 +119,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       await closeTab(tabOf(tabId), { discard })
       return !findTab(tabId)
     },
-    async create({ kind, template, width, height, name, activate }) {
+    async create({ kind: newKind, template, width, height, name, activate }) {
+      // Home's Video card is `movie` (shell-registry.ts)
+      const kind = newKind === 'video' ? 'movie' : newKind
       const title = name === undefined ? undefined : newDocumentTitle(kind, name)
       if (name !== undefined && title === undefined)
         throw new ControlError(

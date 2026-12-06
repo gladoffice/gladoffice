@@ -479,6 +479,23 @@ describe('workspace control', () => {
     ).toMatchObject({ ok: false, code: 'invalid' })
   })
 
+  it('document_new sizes a new video and refuses a size for a picture or a sound', async () => {
+    const { host } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    await bridge.call('document_new', { kind: 'video', width: 1080, height: 1920 })
+    expect(host.create).toHaveBeenLastCalledWith({
+      kind: 'video',
+      width: 1080,
+      height: 1920,
+      activate: true,
+    })
+    for (const kind of ['image', 'audio'])
+      expect(await bridge.call('document_new', { kind, width: 800, height: 600 })).toMatchObject({
+        ok: false,
+        code: 'invalid',
+      })
+  })
+
   it("control passes a new document's name and refuses one with folders", async () => {
     const { host } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
@@ -1225,8 +1242,20 @@ describe('workspace control', () => {
 })
 
 it('document_new makes an SVG only with SVG on (svg-editor.md, Feature switch)', () => {
-  expect(newKinds(false)).not.toContain('svg')
-  expect(newKinds(true)).toContain('svg')
+  expect(newKinds({ svg: false, video: true, '3d': false })).not.toContain('svg')
+  expect(newKinds({ svg: true, video: true, '3d': false })).toContain('svg')
   // on by default
-  expect(newKinds()).toEqual(newKinds(true))
+  expect(newKinds()).toContain('svg')
+})
+
+it("document_new makes every kind of Home's create cards, each behind its switch", () => {
+  const all = newKinds({ svg: true, video: true, '3d': true })
+  expect(all).toEqual(expect.arrayContaining(['video', 'image', 'audio', 'scene3d']))
+  const off = newKinds({ svg: true, video: false, '3d': false })
+  expect(off).toEqual(expect.arrayContaining(['image', 'audio']))
+  expect(off).not.toContain('video')
+  expect(off).not.toContain('scene3d')
+  // 3D is off and Video on by default (scene3d.md, video.md: Feature switch)
+  expect(newKinds()).toContain('video')
+  expect(newKinds()).not.toContain('scene3d')
 })
