@@ -321,7 +321,7 @@ it('PDF Save image as shows an error toast when the save fails', async () => {
   saveAs.mockRejectedValueOnce(new UserFacingError('The disk is full.'));
   expect(await convertActions.saveImage(0, objectIndex!)).toBe(false);
   expect(errors().map((toast) => toast.text)).toEqual(['The disk is full.']);
-  // so does an object that is no image
+  // so does a stale selection: its object index no longer resolves to an image
   expect(await convertActions.saveImage(0, objectIndex! + 99)).toBe(false);
   expect(errors()).toHaveLength(2);
 });
