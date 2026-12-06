@@ -78,6 +78,15 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
       body: JSON.stringify({ data: [{ id: 'phone-model' }] }),
     }),
   )
+  // then one tiny completion shows the key itself works (a model list can be public)
+  await page.route('https://api.deepseek.com/v1/chat/completions', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+    }),
+  )
   await clickReachable(dialog.locator('button[type="submit"]'))
   const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
   await clickReachable(ready.getByRole('button', { name: 'Cancel' }))
