@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Añade una restricción de cinemática inversa, identificada por id, al hueso (bone) y a su padre, que forman una extremidad. En la punta se crea un hueso objetivo (bone, parámetro target). Asignen los fotogramas clave al objetivo, no a la restricción. Mientras esté activa, se ignoran los fotogramas clave de rotación de la cadena; el resultado incluye un aviso.",
   "a614bc0f99e37fa6": "Quita una restricción de cinemática inversa y conserva su hueso objetivo.",
   "ffa22c1b4ca4a04d": "Invierte el sentido de flexión de una extremidad de dos huesos con cinemática inversa.",
-  "45a71185f1586007": "Define las dimensiones de la mesa de trabajo y su color de fondo (background)."
+  "45a71185f1586007": "Define las dimensiones de la mesa de trabajo y su color de fondo (background).",
+  "a017948e6e0d9297": "tamaño y fondo de la mesa de trabajo e información",
+  "5e5adbc518be0341": "Añade una elipse o un círculo con centro en cx, cy; si se indican ambos ángulos, añade un arco",
+  "f9dfa384ec540b90": "información del dibujo: metadatos comunes de todos los formatos de GladOffice, guardados en el modelo y como Dublin Core. svg_read la devuelve como info. Se actualizan los campos indicados; \"\" o [] eliminan un campo y los demás no cambian. Las entradas de authors tienen la forma {name, role?} con la función de autor (predeterminada), compositor, letrista, arreglista, artista, editor, traductor o ilustrador. license es una expresión SPDX (licenseText para otras condiciones o una URL). language es una lista de etiquetas BCP 47 con la principal primero",
+  "e4fb2512eb027115": "Añade una forma de la galería (estrella, corazón, flecha, llamada de texto, diagrama de flujo…), que conserva sus parámetros; x, y son las coordenadas de su esquina superior izquierda"
 }

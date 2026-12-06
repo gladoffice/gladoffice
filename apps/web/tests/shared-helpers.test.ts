@@ -168,12 +168,17 @@ describe("Audio's effect chunk", () => {
 })
 
 describe('the sound-tags chunk', () => {
-  it('the tag reader and the one Info writer are one chunk, and nothing else joins it', () => {
+  it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
     for (const file of ['tags-file.ts', 'sound-write.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     // the Audio editor's use of them joins it: no request of its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.ts')).toBe('sound-tags')
+    // every save of a sound loads the chunk before it encodes (build 27: Audio's first open
+    // was 812 ms of its 810 ms budget with the encoder in it)
+    expect(sharedLibraryChunk('/repo/apps/audio/src/encode/save.ts')).toBe('sound-tags')
+    expect(sharedLibraryChunk('/repo/apps/audio/src/formats.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/encode/m4a.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/tags.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.test.ts')).toBeUndefined()
   })
@@ -185,9 +190,14 @@ describe('the sound-tags chunk', () => {
       /^import \{[^}]*\} from '(?:@gladoffice\/audio-core\/(?:tags-file|sound-write)|\.\/sound-info)'$/m,
     )
     expect(mount).toMatch(/import\(\s*'\.\/sound-info'\s*\)/)
+    // nor the save encoder: it comes with the chunk (soundInfoParts)
+    expect(mount).not.toMatch(/^\s*encode,$/m)
+    expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
+      /export async function encode\(/,
+    )
     const registry = readFileSync(resolve(repo, 'apps/web/src/shell-registry.ts'), 'utf8')
     expect(registry).toContain(
-      String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/sound-info)\.ts$/`,
+      String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/`,
     )
   })
 })

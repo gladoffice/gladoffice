@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Přidá vazbu inverzní kinematiky (IK, id pojmenovává vazbu) ke kosti (bone) a její nadřazené kosti, které tvoří končetinu. Na špičce vytvoří novou cílovou kost (bone, target). Klíčové snímky nastavujte cíli, nikoli vazbě. Po dobu zapnutí IK se ignorují klíčové snímky otočení řetězce; výsledek na to upozorní.",
   "a614bc0f99e37fa6": "Odstraní vazbu IK; její cílová kost zůstane.",
   "ffa22c1b4ca4a04d": "Obrátí směr ohybu dvoukostní končetiny řízené pomocí IK.",
-  "45a71185f1586007": "Nastaví velikost kreslicí plochy a barvu jejího pozadí (background)."
+  "45a71185f1586007": "Nastaví velikost kreslicí plochy a barvu jejího pozadí (background).",
+  "a017948e6e0d9297": "velikost a pozadí kreslicí plochy, informace o kresbě",
+  "5e5adbc518be0341": "Přidá elipsu nebo kružnici se středem v bodě cx, cy; jsou-li zadány oba úhly, přidá oblouk",
+  "f9dfa384ec540b90": "informace o kresbě: společná metadata všech formátů GladOffice, uložená v modelu i jako Dublin Core. svg_read je vrací v poli info. Zadaná pole se nastaví, \"\" nebo [] pole odstraní a ostatní zůstanou beze změny. Položky authors mají tvar {name, role?} a roli author (autor, výchozí), composer (skladatel), lyricist (textař), arranger (aranžér), artist (umělec), editor (redaktor), translator (překladatel) nebo illustrator (ilustrátor). license je výraz SPDX (pro jiné podmínky nebo URL slouží licenseText); language je seznam jazykových značek BCP 47, hlavní jazyk první",
+  "e4fb2512eb027115": "Přidá parametrický tvar z galerie (hvězdu, srdce, šipku, popisek, tvar vývojového diagramu…). Souřadnice x, y určují jeho levý horní roh"
 }

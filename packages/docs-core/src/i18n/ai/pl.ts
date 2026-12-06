@@ -83,8 +83,8 @@ export const pl = {
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
   aiSumFindText: 'Przeszukano dokument',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'Wyszukano „{query}” w bibliotece obrazów',
+  aiSumSvgAssetSearch: 'Wyszukano „{query}” w bibliotece zasobów SVG',
   aiSumReadGuide: 'Przeczytano przewodnik edycji',
   aiSumRenderedPage: 'Wyrenderowano stronę {pages}',
   aiSumRenderedPages: 'Wyrenderowano strony {pages}',

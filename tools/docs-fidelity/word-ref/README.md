@@ -6,6 +6,8 @@ Real Microsoft Word, run on a Windows machine, turns corpus `.docx` files into P
 are the layout reference of the Docs fidelity harness (`tools/docs-fidelity/README.md`): where
 the editor and LibreOffice disagree, Word's own page is the answer. The PDFs cannot be
 re-made on Linux and are not re-fetchable, so they are kept (`fixtures/corpus/README.md`).
+For Word's and Excel's PDFs of the whole corpus at once (6 parallel Office instances, no print
+fallback), see `tools/office-ref/README.md`; the harness prefers that set and falls back to this one.
 
 - `make-kit.mjs`: builds a kit folder from `fixtures/corpus` (`build`) and brings a finished
   kit back into the corpus (`import`).

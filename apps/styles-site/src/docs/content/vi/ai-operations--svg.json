@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Thêm IK (id đặt tên cho ràng buộc) vào xương (bone) và xương cha để tạo một chi, với xương đích (bone, target) mới ở đầu mút. Đặt khung hình chính trên đích chứ không phải ràng buộc. Khi IK bật, các khóa góc xoay của chuỗi xương bị bỏ qua (kết quả có cảnh báo).",
   "a614bc0f99e37fa6": "Xóa ràng buộc IK nhưng giữ xương đích.",
   "ffa22c1b4ca4a04d": "Đảo hướng gập của chi IK hai xương.",
-  "45a71185f1586007": "Đặt kích thước bảng vẽ và màu nền (background)."
+  "45a71185f1586007": "Đặt kích thước bảng vẽ và màu nền (background).",
+  "a017948e6e0d9297": "kích thước và nền bảng vẽ, thông tin của hình vẽ",
+  "5e5adbc518be0341": "Thêm hình elip hoặc hình tròn có tâm tại cx, cy; nếu chỉ định cả hai góc thì tạo cung",
+  "f9dfa384ec540b90": "thông tin của hình vẽ: siêu dữ liệu chung của mọi định dạng GladOffice, lưu trong mô hình và dưới dạng Dublin Core. svg_read trả về thông tin trong info. Chỉ cập nhật trường được cung cấp; \"\" hoặc [] xóa trường đó, các trường khác giữ nguyên. Mỗi mục trong authors là {name, role?} với vai trò author (tác giả, mặc định), composer (người soạn nhạc), lyricist (người viết lời), arranger (người chuyển soạn), artist (nghệ sĩ), editor (biên tập viên), translator (dịch giả) hoặc illustrator (họa sĩ minh họa). license là biểu thức SPDX (điều khoản khác hay URL thì dùng licenseText); language là danh sách thẻ BCP 47, ngôn ngữ chính đứng đầu",
+  "e4fb2512eb027115": "Thêm một hình từ bộ sưu tập (ngôi sao, trái tim, mũi tên, ô chú thích, hình lưu đồ…), giữ các tham số để có thể chỉnh tiếp. x, y là tọa độ góc trên bên trái"
 }

@@ -295,7 +295,7 @@ export const nl = {
     'Deze cel maakt deel uit van een draaitabel — bewerken wordt nog niet ondersteund.',
   appChartSheetNoEdit: 'Dit is een grafiekblad — de cellen ervan kunnen niet worden bewerkt.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Het blad ‘{sheet}’ is een dialoog- of macroblad — de cellen kunnen niet worden bewerkt of gedupliceerd.',
   appChartSheetNoDuplicate:
     'Grafiekbladen kunnen niet worden gedupliceerd. Dupliceer in plaats daarvan het bronwerkblad.',
   appAreaStreaming: 'Dat gebied wordt nog streamend geladen — probeer het zo opnieuw te bewerken.',
@@ -1303,4 +1303,10 @@ export const nl = {
   appClipboardAccess: 'Geef GladOffice toegang tot je klembord.',
   appAdvancedOptions: 'Geavanceerde opties',
   appKeyboardShortcuts: 'Sneltoetsen',
+  appSaveOverFileLimit:
+    'Na het opslaan zou de werkmap de invoerlimiet van 128 MiB van de browser overschrijden en niet meer kunnen worden geopend.',
+  appSaveOverExpandedLimit:
+    'Na het opslaan zou de uitgepakte werkmap de browserlimiet van 256 MiB overschrijden en niet meer kunnen worden geopend.',
+  appSaveOverPartLimit:
+    'Na het opslaan zou de werkmap de browserlimiet van 10.000 onderdelen overschrijden en niet meer kunnen worden geopend.',
 } satisfies Record<keyof typeof zh, string>

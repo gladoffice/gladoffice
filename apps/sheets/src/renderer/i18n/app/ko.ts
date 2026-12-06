@@ -285,7 +285,7 @@ export const ko = {
   appPivotCellNoEdit: '이 셀은 피벗 테이블에 속해 있어 아직 편집할 수 없습니다.',
   appChartSheetNoEdit: '이 시트는 차트 시트이므로 셀을 편집할 수 없습니다.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    '“{sheet}” 시트는 대화 상자 시트이거나 매크로 시트이므로 셀을 편집하거나 복제할 수 없습니다.',
   appChartSheetNoDuplicate: '차트 시트는 복제할 수 없습니다. 대신 원본 워크시트를 복제하십시오.',
   appAreaStreaming: '이 영역은 아직 스트리밍 로드 중입니다 — 잠시 후 다시 시도하십시오.',
   appFormulaRecordedPartial:
@@ -1287,4 +1287,10 @@ export const ko = {
   appClipboardAccess: 'GladOffice가 클립보드에 액세스하도록 허용해 주세요.',
   appAdvancedOptions: '고급 옵션',
   appKeyboardShortcuts: '바로 가기 키',
+  appSaveOverFileLimit:
+    '저장한 통합 문서가 브라우저의 입력 한도인 128 MiB를 초과해 다시 열 수 없게 됩니다.',
+  appSaveOverExpandedLimit:
+    '저장한 통합 문서가 압축 해제 후 브라우저 한도인 256 MiB를 초과해 다시 열 수 없게 됩니다.',
+  appSaveOverPartLimit:
+    '저장한 통합 문서의 구성 요소가 브라우저 한도인 10,000개를 초과해 다시 열 수 없게 됩니다.',
 } satisfies Record<keyof typeof zh, string>

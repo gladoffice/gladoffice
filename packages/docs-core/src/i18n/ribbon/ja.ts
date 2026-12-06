@@ -267,8 +267,8 @@ export const ja = {
   ribbonPictureTip: '画像を挿入',
   ribbonPictureLabel: '画像({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: '画像をアップロード…',
+  ribbonPictureImageLibrary: '画像ライブラリ…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'グラフ',
   ribbonChartTip: 'グラフを挿入（縦棒、折れ線、円）',

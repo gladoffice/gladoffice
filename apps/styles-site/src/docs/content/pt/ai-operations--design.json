@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Edita o slide mestre e os layouts de uma apresentação, como no modo de exibição Slide Mestre. Os slides acompanham as alterações (formas do mestre em todos os slides, espaços reservados reposicionados e reestilizados, planos de fundo herdados)",
   "becacc265d2d58a6": "Adiciona um layout de slide e retorna seu ID (created) para setSlideLayout",
   "4ea6ff72ae3647c7": "Renomeia um layout de slide (layout)",
-  "784c30ddab6dbd12": "Exclui um layout de slide (layout) que nenhum slide usa (cada apresentação mantém pelo menos um)"
+  "784c30ddab6dbd12": "Exclui um layout de slide (layout) que nenhum slide usa (cada apresentação mantém pelo menos um)",
+  "5b56fe2f485cbc93": "nome, tema, localizar e substituir, cabeçalho e rodapé, seções e configurações da apresentação de slides",
+  "d55da72fb3b753a2": "Configurações de exibição de slides da apresentação. Campos não informados mantêm seu valor",
+  "13607d192e91f28d": "Informações do documento (Arquivo › Propriedades do documento): metadados comuns e subject, category e company do Office, gravados no arquivo PowerPoint da apresentação. design_read retorna os dados em info. Os campos informados são atualizados; uma cadeia vazia ou [] remove um campo; os demais permanecem. authors contém entradas {name, role?} com função autor (padrão), compositor, letrista, arranjador, artista, editor, tradutor ou ilustrador. license é uma expressão SPDX (use licenseText para outros termos ou um URL). language é uma lista de etiquetas BCP 47, com o idioma principal em primeiro lugar"
 }

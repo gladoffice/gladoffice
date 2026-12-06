@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: '효과음 라이브러리',
+  title: '사운드 라이브러리',
   categories: '카테고리',
   all: '전체',
   search: '효과음 검색',

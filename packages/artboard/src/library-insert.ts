@@ -5,8 +5,8 @@
  * page's background picture as Format Background's Insert image sets it; an SVG asset as
  * native elements (a sample without the library metadata as a picture); a sound as an audio
  * element from its WAV file, or in a video as a clip on the sound effects lane at the
- * playhead; a template as the Templates panel's tiles use one (its Use this template
- * dialog). Loaded on the first insert (the handle's `insertLibraryItem`).
+ * playhead; a template opens the editor's own library on its preview page. Loaded on the
+ * first insert (the handle's `insertLibraryItem`).
  *
  * All or nothing (libraries.md, 3, One write gate): everything slow (reading, decoding,
  * loading code or the template) comes first and changes nothing; the answer is the one
@@ -24,6 +24,7 @@ import { insertElements } from './components/actions'
 import { placePicture, placePixelPicture } from './components/canvas/placeholders'
 import { libraryAssetText } from './media/artwork'
 import { backgroundPictureStep } from './components/picture'
+import { ui } from './components/uiState.svelte'
 
 /** a step that reports success (a step is never partial: it changes all or nothing) */
 const done =
@@ -35,7 +36,7 @@ const done =
 
 export async function insertLibraryItem(
   item: LibraryInsertItem,
-  config: Pick<EditorConfig, 'templates' | 'onCreateDocument'> = {},
+  config: Pick<EditorConfig, 'templates'> = {},
 ): Promise<LibraryApply | false> {
   if (item.library === 'templates') return templateStep(item, config)
   if (item.library === 'sounds') return isSfxId(item.sound) && soundStep(item.sound, item.name)
@@ -77,21 +78,20 @@ async function soundStep(id: Parameters<typeof sfxWav>[0], name: string) {
 }
 
 /**
- * a template of this editor's kind, chosen in the template library the Templates panel
- * opened: the panel's own path (docs/spec/libraries.md, 5), in the preview's language; the
- * step asks as the panel does (the user's answer in that dialog is the edit)
+ * a template of this editor's kind, chosen in the shell's template library in insert mode:
+ * the editor's own library opens on its preview page, in the shell preview's language, with
+ * this document's choices (docs/spec/template-semantics.md, Entry points; the user's choice
+ * there is the edit). Its catalogue entry loads first: a catalogue that cannot load is
+ * refused, so the shell opens the template apart.
  */
 async function templateStep(
   { id, lang }: { id: string; lang: string },
-  { templates, onCreateDocument }: Pick<EditorConfig, 'templates' | 'onCreateDocument'>,
+  { templates }: Pick<EditorConfig, 'templates'>,
 ): Promise<LibraryApply | false> {
   const category = templates?.index.find((summary) => summary.id === id)?.category
-  const metas = category ? await templates!.loadCategory(category).catch(() => []) : []
-  const meta = metas.find((m) => m.id === id)
+  if (!templates || !category) return false
+  const { loadCatalog } = await import('./gallery/catalogSearch')
+  const meta = (await loadCatalog(templates, [category]).catch(() => [])).find((m) => m.id === id)
   if (!meta) return false
-  const { prepareLibraryTemplate } = await import('./components/panels/templates')
-  const use = await prepareLibraryTemplate(meta, templates!.load, onCreateDocument, lang).catch(
-    () => null,
-  )
-  return !!use && (() => !editor.masterView && (void use(), true))
+  return () => !editor.masterView && ((ui.templateLibrary = { id, lang, meta }), true)
 }

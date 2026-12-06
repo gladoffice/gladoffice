@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Otevřít zobrazení předvádějícího',
+  'Click or press F for full screen': 'Na celou obrazovku přejdete kliknutím nebo klávesou F',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',
@@ -441,20 +441,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nepodařilo se stáhnout obrázky: {count}. Zkontrolujte připojení a znovu otevřete šablonu.',
   '{count} pages': 'Stránek: {count}',
-  'No templates available.': 'Nejsou k dispozici žádné šablony.',
-  'Search templates': 'Hledat šablony',
   Styles: 'Styly',
   'Loading styles…': 'Načítají se styly…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Tato velikost ({count})',
   'All sizes': 'Všechny velikosti',
   Category: 'Kategorie',
-  'All categories': 'Všechny kategorie',
   'Language of the design': 'Jazyk návrhu',
   Orientation: 'Orientace',
   'My language first': 'Nejdřív můj jazyk',
   'All languages': 'Všechny jazyky',
-  'No templates match “{query}”.': 'Dotazu „{query}“ neodpovídají žádné šablony.',
   'Add a heading': 'Přidat nadpis',
   'Add a supporting line of body text': 'Přidat doprovodný řádek textu',
   'Font combinations': 'Kombinace písem',
@@ -466,7 +460,6 @@ export default {
   'Remove upload': 'Odebrat nahraný soubor',
   'Laid out to fit your current size': 'Rozvržení upraveno na vaši aktuální velikost',
   'Use this template': 'Použít tuto šablonu',
-  'This template has {count} pages.': 'Počet stránek v této šabloně: {count}.',
   'Replace the current page': 'Nahradit aktuální stránku',
   'Add as new pages': 'Přidat jako nové stránky',
   'Replace the whole design': 'Nahradit celý návrh',
@@ -544,9 +537,9 @@ export default {
   'Landscape Video': 'Video na šířku',
   'Mobile Video': 'Video pro mobil',
   'Photo Collage': 'Fotokoláž',
-  'Printable page': 'Dokument',
+  'Printable page': 'Stránka k tisku',
   Whiteboard: 'Bílá tabule',
-  Worksheet: 'Pracovní list a tabulka',
+  Worksheet: 'Pracovní list',
   'Mobile App': 'Mobilní aplikace',
   'Quote|template category': 'Citát',
   // ── toolbar
@@ -1183,8 +1176,8 @@ export default {
   Summary: 'Souhrn',
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Normální',
+  'Loop until Esc': 'Opakovat do stisknutí Esc',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',
@@ -1605,18 +1598,20 @@ export default {
   'Slide translated. Paragraphs changed: {count}.': 'Snímek přeložen. Změněné odstavce: {count}.',
   // ── My templates
   'My templates': 'Moje šablony',
-  'Template name': 'Název šablony',
   'Save as template': 'Uložit jako šablonu',
   Save: 'Uložit',
-  'Save this presentation’s design as one of your templates':
-    'Uložit návrh této prezentace jako jednu z vašich šablon',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Uložte návrh této prezentace pro použití v dalších prezentacích.',
   'Delete template': 'Odstranit šablonu',
   'Saved as a template: {name}': 'Uloženo jako šablona: {name}',
   'Open template file…': 'Otevřít soubor šablony…',
-  'Kept in this browser. Save also writes a template file.':
-    'Uloženo v tomto prohlížeči. „Uložit“ vytvoří i soubor šablony.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Tato velikost',
+  'Add this page': 'Přidat tuto stránku',
+  'Use this layout on the current page': 'Použít toto rozložení na aktuální stránku',
+  'Page added': 'Stránka přidána',
+  'Choose a template': 'Vybrat šablonu',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Nebo {button}',
+  'From this template': 'Z této šablony',
   'Search 1,500+ icons (English)': 'Hledat mezi 1 500+ ikonami (anglicky)',
   'Icon set': 'Sada ikon',
   Lucide: 'Lucide',
@@ -2183,11 +2178,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Zakódováno pomocí {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Nebo v části Nastavení › Export videa zapněte „{credit}“ pro zápis MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'OpenH264 od společnosti Cisco se nepodařilo stáhnout nebo načíst, a proto nebyl použit. Viz Nastavení › Export videa.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2869,11 +2864,10 @@ export default {
   Prefix: 'Předpona',
   Suffix: 'Přípona',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Otevřít knihovnu šablon',
   Libraries: 'Knihovny',
   'Image library': 'Knihovna obrázků',
-  'SVG asset library': 'Knihovna vektorových SVG grafik',
-  'Sound library': 'Knihovna zvukových efektů',
+  'SVG asset library': 'Knihovna grafiky SVG',
+  'Sound library': 'Knihovna zvuků',
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',

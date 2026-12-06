@@ -102,6 +102,26 @@ ranked by files with a root-cause mismatch; the number formats that show differe
 LibreOffice; the load errors; groups by feature flag, writing application and source; the worst
 files for formulas and for text; the slowest files.
 
+## Excel's own PDFs
+
+The harness compares values, not layout, and does not use them yet. Excel itself has made a PDF
+of 4,170 of the corpus's 4,242 `.xlsx` files (2026-12-06, Office 2024 16.0.17932): the set
+`office-pdf/office-2024-16.0.17932` (`fixtures/corpus/office-pdf/` after `bun run corpus:fetch --from
+../fixtures-local/office-corpus --no-download`; `tools/office-ref/README.md`, and the failures by
+kind in `tools/docs-fidelity/README.md`, Office's own PDFs of the whole corpus). They are what
+Excel prints: the page setup, page breaks, print areas, headers and footers, charts and pictures as
+Excel lays them out, the whole workbook. `manifest.tsv` of the set maps a corpus path
+(`xlsx/…`, `other/xlsx/…`) to its PDF, its `status` (`ok`, `failed`, `timeout`, `manual`), `pages`
+(the sum of `PageSetup.Pages.Count`, which can differ from the PDF) and `pdfPages` (the PDF's own
+count; 0 for a workbook with nothing to print, whose PDF has no page). `readWordReference` of
+`tools/docs-fidelity/word-ref.mjs` reads it by path (`pdfFor('xlsx/…')`); only `ok` rows count.
+No harness change is needed to use them: a page-count or print-layout comparison would read the
+manifest and `pdftotext` / `pdftoppm` the PDFs. Limits: 72 workbooks have no script PDF (52 that
+Excel refuses to open with alerts off, 14 timeouts of huge data workbooks, 3 not valid files, 1
+invalid print title and 2 blocking dialogs); 8 of the 14 timeouts have a PDF exported by hand that
+may hold only the active sheet (`manual`, not `ok`); and Excel may have repaired a file silently
+before printing it.
+
 ## Run
 
 Needs the editor's dependencies installed (`bun install`: `--engine univer` bundles `apps/sheets` modules and

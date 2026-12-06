@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Slajd {n} z {count}',
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Otwórz widok prezentera',
+  'Click or press F for full screen': 'Kliknij lub naciśnij F, aby włączyć pełny ekran',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
   'End of slides': 'Koniec slajdów',
@@ -443,20 +443,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Nie udało się pobrać obrazów: {count}. Sprawdź połączenie i otwórz szablon ponownie.',
   '{count} pages': 'Strony: {count}',
-  'No templates available.': 'Brak dostępnych szablonów.',
-  'Search templates': 'Szukaj szablonów',
   Styles: 'Style',
   'Loading styles…': 'Wczytywanie stylów…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Ten rozmiar ({count})',
   'All sizes': 'Wszystkie rozmiary',
   Category: 'Kategoria',
-  'All categories': 'Wszystkie kategorie',
   'Language of the design': 'Język projektu',
   Orientation: 'Orientacja',
   'My language first': 'Najpierw mój język',
   'All languages': 'Wszystkie języki',
-  'No templates match “{query}”.': 'Żaden szablon nie pasuje do zapytania „{query}”.',
   'Add a heading': 'Dodaj nagłówek',
   'Add a supporting line of body text': 'Dodaj wiersz tekstu podstawowego',
   'Font combinations': 'Zestawienia czcionek',
@@ -468,7 +462,6 @@ export default {
   'Remove upload': 'Usuń przesłany plik',
   'Laid out to fit your current size': 'Układ dopasowany do bieżącego rozmiaru',
   'Use this template': 'Użyj tego szablonu',
-  'This template has {count} pages.': 'Liczba stron w tym szablonie: {count}.',
   'Replace the current page': 'Zastąp bieżącą stronę',
   'Add as new pages': 'Dodaj jako nowe strony',
   'Replace the whole design': 'Zastąp cały projekt',
@@ -547,9 +540,9 @@ export default {
   'Landscape Video': 'Wideo poziome',
   'Mobile Video': 'Wideo mobilne',
   'Photo Collage': 'Kolaż zdjęć',
-  'Printable page': 'Dokument',
+  'Printable page': 'Strona do druku',
   Whiteboard: 'Tablica',
-  Worksheet: 'Karty pracy i arkusze',
+  Worksheet: 'Karta pracy',
   'Mobile App': 'Aplikacja mobilna',
   'Quote|template category': 'Cytat',
   // ── toolbar
@@ -1186,8 +1179,8 @@ export default {
   Summary: 'Podsumowanie',
   'Return to zoom': 'Wróć do powiększenia',
   'Slide show options': 'Opcje pokazu slajdów',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Zwykły',
+  'Loop until Esc': 'Zapętlaj aż do naciśnięcia Esc',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
   'Next placeholder': 'Następny symbol zastępczy',
@@ -1612,18 +1605,20 @@ export default {
     'Przetłumaczono slajd. Zmienione akapity: {count}.',
   // ── My templates
   'My templates': 'Moje szablony',
-  'Template name': 'Nazwa szablonu',
   'Save as template': 'Zapisz jako szablon',
   Save: 'Zapisz',
-  'Save this presentation’s design as one of your templates':
-    'Zapisz projekt tej prezentacji jako jeden ze swoich szablonów',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Zapisz projekt tej prezentacji, aby użyć go ponownie w innych prezentacjach.',
   'Delete template': 'Usuń szablon',
   'Saved as a template: {name}': 'Zapisano jako szablon: {name}',
   'Open template file…': 'Otwórz plik szablonu…',
-  'Kept in this browser. Save also writes a template file.':
-    'Zapisane w tej przeglądarce. „Zapisz” tworzy też plik szablonu.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Ten rozmiar',
+  'Add this page': 'Dodaj tę stronę',
+  'Use this layout on the current page': 'Zastosuj ten układ na bieżącej stronie',
+  'Page added': 'Dodano stronę',
+  'Choose a template': 'Wybierz szablon',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Lub {button}',
+  'From this template': 'Z tego szablonu',
   'Search 1,500+ icons (English)': 'Przeszukaj ponad 1500 ikon (po angielsku)',
   'Icon set': 'Zestaw ikon',
   Lucide: 'Lucide',
@@ -2199,11 +2194,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Zakodowano za pomocą {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Możesz też włączyć „{credit}” w sekcji Ustawienia › Eksport wideo, aby zapisać film w formacie MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Nie udało się pobrać lub wczytać OpenH264 od Cisco, więc nie użyto tego kodeka. Sprawdź sekcję Ustawienia › Eksport wideo.',
   'Some sounds could not be read and are left out: {names}':
     'Nie udało się odczytać niektórych dźwięków i pominięto je: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2897,11 +2892,10 @@ export default {
   Prefix: 'Prefiks',
   Suffix: 'Sufiks',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Otwórz bibliotekę szablonów',
   Libraries: 'Biblioteki',
   'Image library': 'Biblioteka obrazów',
-  'SVG asset library': 'Biblioteka wektorowych zasobów SVG',
-  'Sound library': 'Biblioteka efektów dźwiękowych',
+  'SVG asset library': 'Biblioteka zasobów SVG',
+  'Sound library': 'Biblioteka dźwięków',
   'Choose from image library': 'Wybierz z biblioteki obrazów',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ściszaj tło podczas mowy',

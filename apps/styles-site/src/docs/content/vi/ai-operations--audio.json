@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Xóa một nhãn.",
   "22b461e5fb60b4ef": "Thêm rãnh trống hoặc rãnh có tệp âm thanh đặt tại giây `at` (mặc định 0). Rãnh mới được chọn nhưng không có khoảng nào được chọn, nên thao tác sau không nêu from và to sẽ áp dụng cho toàn bộ rãnh.",
   "ba00859d20d328c2": "Xóa một rãnh.",
-  "b34da2acb8738a67": "Sửa rãnh (track): tên, volume (tuyến tính từ 0 đến 2, 1 là mức khi thu), tắt tiếng (mute), chỉ phát rãnh này (solo) và tự động hạ âm lượng khi rãnh khác phát (ducking)."
+  "b34da2acb8738a67": "Sửa rãnh (track): tên, volume (tuyến tính từ 0 đến 2, 1 là mức khi thu), tắt tiếng (mute), chỉ phát rãnh này (solo) và tự động hạ âm lượng khi rãnh khác phát (ducking).",
+  "d9ed5f3a10fa9d68": "các thẻ của dự án: tiêu đề, tác giả, giấy phép, album, ngày và các trường khác",
+  "4b0c76f18299e8f8": "Thay đổi rãnh (track): tên, volume (tuyến tính, từ 0 đến 2, 1 là mức gốc của bản thu), pan (từ -1 bên trái đến 1 bên phải), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Đặt các thẻ của dự án (phần Thông tin): siêu dữ liệu chung của mọi định dạng GladOffice cùng album và date. Các giá trị này được ghi vào thẻ của tệp đã lưu hoặc kết xuất. Chỉ cập nhật trường được cung cấp; \"\" hoặc [] xóa trường đó, các trường khác giữ nguyên. Mỗi mục trong authors là {name, role?} với vai trò author (tác giả, mặc định), composer (người soạn nhạc), lyricist (người viết lời), arranger (người chuyển soạn), artist (nghệ sĩ), editor (biên tập viên), translator (dịch giả) hoặc illustrator (họa sĩ minh họa). license là biểu thức SPDX (điều khoản khác hay URL thì dùng licenseText); language là danh sách thẻ BCP 47, ngôn ngữ chính đứng đầu. audio_read trả các giá trị này trong meta."
 }

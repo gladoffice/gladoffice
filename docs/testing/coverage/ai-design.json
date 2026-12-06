@@ -1738,7 +1738,9 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/surface-templates.test.ts › the agent searches templates and applies one keeping the content",
-        "packages/artboard/src/agent/surface-templates.test.ts › apply_template on an empty document lists the sample text it brought in"
+        "packages/artboard/src/agent/surface-templates.test.ts › apply_template on an empty document lists the sample text it brought in",
+        "packages/artboard/src/agent/surface-templates.test.ts › apply_template with templatePage adds that page after a page or lays one out, one undo step each",
+        "packages/artboard/src/agent/surface-templates.test.ts › an empty slide is replaced by the template page, and one template page never asks first"
       ],
       "status": "covered"
     },

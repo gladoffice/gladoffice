@@ -340,7 +340,7 @@ export const es = {
   dlgFnDescSum: 'Suma todos los números de un rango.',
   dlgFnDescSumif: 'Suma las celdas que cumplen una condición.',
   dlgFnDescSumifs: 'Suma las celdas que cumplen varias condiciones.',
-  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
+  dlgFnDescRegextest: 'Comprueba si alguna parte del texto coincide con una expresión regular.',
   dlgFnDescSumproduct:
     'Devuelve la suma de los productos de los elementos de matriz correspondientes.',
   dlgFnDescSubtotal: 'Resume una lista sin incluir otros subtotales (9 = SUM).',

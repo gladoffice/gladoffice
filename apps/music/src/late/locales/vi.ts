@@ -30,11 +30,12 @@ export default {
   humUnsupported: 'Trình duyệt này không thu được âm thanh từ micrô.',
   humNothing: 'Không nghe thấy giai điệu. Hãy hát hoặc ngân nga to hơn một chút, từng nốt một.',
   humFailed: 'Không thu được giai điệu: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Trường độ nốt',
+  noteValuesDouble: 'Gấp đôi',
+  noteValuesHalve: 'Giảm một nửa',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Một số nốt đã có trường độ ngắn nhất có thể ghi (nốt móc tư, 1/64 nốt tròn), nên không thể giảm trường độ còn một nửa.',
+  noteValuesTuplet:
+    'Một nhóm chia nốt bất quy tắc sẽ vượt qua vạch nhịp. Hãy chỉnh nhóm nốt đó trước.',
+  noteValuesRefused: 'Không thể thay đổi trường độ nốt tại đây.',
 } satisfies Record<keyof typeof en, string>

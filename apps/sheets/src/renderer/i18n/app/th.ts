@@ -271,8 +271,7 @@ export const th = {
   appReadyInitial: 'พร้อมสำหรับคำสั่ง AI แบบระบุแน่นอนที่ทำงานในเครื่อง',
   appPivotCellNoEdit: 'เซลล์นี้เป็นส่วนหนึ่งของ PivotTable — ยังไม่รองรับการแก้ไข',
   appChartSheetNoEdit: 'นี่คือชีตแผนภูมิ — ไม่สามารถแก้ไขเซลล์ได้',
-  appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+  appMacroSheetNoEdit: 'ชีต “{sheet}” เป็นชีตกล่องโต้ตอบหรือชีตแมโคร — แก้ไขหรือทำซ้ำเซลล์ไม่ได้',
   appChartSheetNoDuplicate: 'ไม่สามารถทำสำเนาชีตแผนภูมิได้ ให้ทำสำเนาแผ่นงานต้นฉบับแทน',
   appAreaStreaming: 'พื้นที่นั้นกำลังโหลดแบบสตรีมอยู่ — ลองใหม่อีกสักครู่',
   appFormulaRecordedPartial:
@@ -1230,4 +1229,10 @@ export const th = {
   appClipboardAccess: 'โปรดอนุญาตให้ GladOffice เข้าถึงคลิปบอร์ดของคุณ',
   appAdvancedOptions: 'ตัวเลือกขั้นสูง',
   appKeyboardShortcuts: 'แป้นพิมพ์ลัด',
+  appSaveOverFileLimit:
+    'หากบันทึก สมุดงานจะเกินขีดจำกัดขนาดไฟล์นำเข้าของเบราว์เซอร์ที่ 128 MiB จึงจะเปิดอีกครั้งไม่ได้',
+  appSaveOverExpandedLimit:
+    'หากบันทึก สมุดงานจะเกินขีดจำกัดหลังคลายการบีบอัดของเบราว์เซอร์ที่ 256 MiB จึงจะเปิดอีกครั้งไม่ได้',
+  appSaveOverPartLimit:
+    'หากบันทึก สมุดงานจะมีส่วนประกอบเกินขีดจำกัดของเบราว์เซอร์ที่ 10,000 ส่วน จึงจะเปิดอีกครั้งไม่ได้',
 } satisfies Record<keyof typeof zh, string>

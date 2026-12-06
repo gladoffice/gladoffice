@@ -83,8 +83,8 @@ export const ja = {
   aiSumApplyCommands: '書式コマンドを実行',
   aiSumFindText: '文書内を検索',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: '画像ライブラリで「{query}」を検索しました',
+  aiSumSvgAssetSearch: 'SVG素材ライブラリで「{query}」を検索しました',
   aiSumReadGuide: '編集ガイドを参照',
   aiSumRenderedPage: 'ページ{pages}をレンダリング',
   aiSumRenderedPages: 'ページ{pages}をレンダリング',

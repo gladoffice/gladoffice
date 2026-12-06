@@ -52,8 +52,12 @@ it('the shared smile rule plays on hover and keyboard focus and stops for reduce
   const css = readFileSync(join(REPO, 'apps/web/src/topbar.css'), 'utf8')
   const hook = '.gladoffice-logo-link:is(:hover, :focus-visible) .gladoffice-logo-smile'
   expect(css.split(hook).length - 1).toBe(2)
-  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
-  expect(reduced.slice(0, reduced.indexOf('}\n}'))).toContain(hook)
+  // topbar.css has several reduced-motion blocks; one of them stops the smile
+  const reducedBlocks = css
+    .split('@media (prefers-reduced-motion: reduce)')
+    .slice(1)
+    .map((block) => block.slice(0, block.indexOf('}\n}')))
+  expect(reducedBlocks.some((block) => block.includes(hook))).toBe(true)
   // the intro adds no copy of the animation (AGENTS.md, Search before you write a helper)
   const intro = readFileSync(join(REPO, 'apps/styles-site/src/help/styles/intro.css'), 'utf8')
   expect(intro).not.toContain('gladoffice-smile-draw')

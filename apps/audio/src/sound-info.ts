@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * A sound file's Info in the Audio editor (docs/format/gladaudio.md, One save rule): the tag
- * reader, the one writer and the editor's encoding of each save format, one chunk with them
+ * reader, the one writer, the editor's encoding of each save format and its encoder
+ * (`encode/save.ts`), one chunk with them
  * (`sound-tags`) out of the first open. mount.svelte.ts loads it beside an opened sound
  * file's decoding and before a save or export of a sound (loadTagParts).
  */
@@ -17,6 +18,7 @@ import {
   type EncodingId,
 } from '@gladoffice/audio-core/sound-write'
 import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
+import { encode } from './encode/save'
 import type { FormatId } from './formats'
 
 /** the encoding each format's encoder writes (sound-write.ts, ENCODINGS) */
@@ -65,6 +67,7 @@ function sourceTarget(
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */
 export const soundInfoParts = {
   ENCODING,
+  encode,
   infoFault,
   InfoNotWritten,
   planSave,

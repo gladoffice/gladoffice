@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Upraví předlohu snímků a rozložení prezentace jako v zobrazení Předloha snímků; snímky změny převezmou (tvary předlohy na všech snímcích, posunuté a přeformátované zástupné symboly, zděděná pozadí)",
   "becacc265d2d58a6": "Přidá rozložení snímku; vrátí identifikátor rozložení (created) pro setSlideLayout",
   "4ea6ff72ae3647c7": "Přejmenuje rozložení snímku (layout)",
-  "784c30ddab6dbd12": "Odstraní rozložení snímku (layout), které nepoužívá žádný snímek (v prezentaci musí jedno rozložení zůstat)"
+  "784c30ddab6dbd12": "Odstraní rozložení snímku (layout), které nepoužívá žádný snímek (v prezentaci musí jedno rozložení zůstat)",
+  "5b56fe2f485cbc93": "název, motiv, hledání a nahrazování, záhlaví a zápatí, oddíly a nastavení předvádění prezentace",
+  "d55da72fb3b753a2": "Nastavení předvádění prezentace; u neuvedených polí zůstane zachována současná hodnota",
+  "13607d192e91f28d": "informace o dokumentu (Soubor › Vlastnosti dokumentu): společná metadata a pole Office subject, category a company, která se u prezentace zapíší i do souboru pro PowerPoint. design_read vrací údaje v poli info. Zadaná pole se nastaví, \"\" nebo [] pole odstraní a ostatní zůstanou beze změny. Položky authors mají tvar {name, role?} a roli author (autor, výchozí), composer (skladatel), lyricist (textař), arranger (aranžér), artist (umělec), editor (redaktor), translator (překladatel) nebo illustrator (ilustrátor). license je výraz SPDX (pro jiné podmínky nebo URL slouží licenseText); language je seznam jazykových značek BCP 47, hlavní jazyk první"
 }

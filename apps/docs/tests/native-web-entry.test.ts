@@ -563,6 +563,19 @@ it('Docs browser entry exports through the shell and preserves cancellation', as
   expect(await view.handle.save()).toEqual(original)
 })
 
+it('Docs browser entry stamps an export before it reads the shell writer', async () => {
+  const view = await open()
+  await editorReady()
+  let clock = 1000
+  const writer = vi.fn<(file: OfficeFile) => Promise<boolean>>(async () => false)
+  // a host whose writer is a getter that advances the clock when it is read
+  Object.defineProperty(view.ctx, 'exportFile', { get: () => ((clock = 2000), writer) })
+  const now = vi.spyOn(Date, 'now').mockImplementation(() => clock)
+  expect(await bridge()!.exportHtml()).toBe(false)
+  now.mockRestore()
+  expect(writer.mock.calls).toEqual([[expect.objectContaining({ lastModified: 1000 })]])
+})
+
 it('Docs browser entry changes language and AI availability without replacing the document', async () => {
   const view = await open()
   const editor = await editorReady()
@@ -634,6 +647,34 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   view.handle.saved?.(captured)
   expect(vi.mocked(view.ctx.onTitle).mock.calls.length).toBe(titleCalls)
   await expect(view.handle.save()).rejects.toThrow(/closed/i)
+})
+
+it('Docs browser entry runs every cleanup when some throw and reports them in order', async () => {
+  const view = await open(undefined, 'docs-cleanup-agent')
+  await editorReady()
+  // the agent's dispose throws first, then a later cleanup (the AI attribute observer)
+  const agentFailure = new Error('agent dispose failed')
+  const cleanupFailure = new Error('cleanup failed')
+  const queue = view.handle.agentQueue as unknown as { dispose(): void }
+  queue.dispose = () => {
+    throw agentFailure
+  }
+  const realDisconnect = MutationObserver.prototype.disconnect
+  const disconnect = vi
+    .spyOn(MutationObserver.prototype, 'disconnect')
+    .mockImplementationOnce(function (this: MutationObserver) {
+      // the observer is released before the failure, so no later test reaches it
+      realDisconnect.call(this)
+      throw cleanupFailure
+    })
+  expect(() => view.handle.dispose()).toThrow(
+    new AggregateError([agentFailure, cleanupFailure], 'Failed to release the Docs editor'),
+  )
+  disconnect.mockRestore()
+  // the cleanups after the failing ones still ran: the editor is unmounted
+  await Promise.resolve()
+  flushSync()
+  expect(view.target.children).toHaveLength(0)
 })
 
 it('Docs browser entry preserves Markdown source and saves semantic edits as Markdown', async () => {

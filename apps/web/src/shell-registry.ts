@@ -874,8 +874,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/sound-info)\.ts$/,
-        why: "a sound file's tag reader and the one Info writer (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
+          /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/,
+        why: "a sound file's tag reader, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
       },
     ],
     workersOnUse: [

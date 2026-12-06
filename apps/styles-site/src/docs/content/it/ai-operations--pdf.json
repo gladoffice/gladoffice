@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Ometti `pages` per numerare tutte le pagine (number). La prima pagina selezionata riceve `start`, che per impostazione predefinita vale 1. La posizione è relativa a ogni pagina come appare nella vista.",
   "9b1cc160a525949b": "Ometti `pages` per apporre il contrassegno su tutte le pagine (pages). La filigrana resta all’interno di ogni pagina visibile. Se il testo non può essere renderizzato, l’operazione segnala i caratteri non supportati.",
   "3d65b6d59f9334db": "Copia le pagine elencate (pages) nell’ordine indicato. Per i lotti di sola estrazione, `--out out/last.pdf` specifica la cartella e il nome di base. Il file effettivo è `out/last-pages.pdf`: leggi il percorso in `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Aggiunge una filigrana di testo alle pagine indicate in modo esplicito (pages), numerate a partire da uno."
+  "b0aacedb36e00745": "Aggiunge una filigrana di testo alle pagine indicate in modo esplicito (pages), numerate a partire da uno.",
+  "b44935a8b7051681": "informazioni sul documento: titolo, autori, descrizione, parole chiave, lingua, creatore",
+  "13f9e54ed59396bf": "Informazioni; \"\" o [] cancellano. authors {name}=Author, description=Subject, language=BCP 47 (prima voce: /Lang)."
 }

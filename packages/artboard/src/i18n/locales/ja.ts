@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': '発表者ツールを開く',
+  'Click or press F for full screen': 'クリックまたはFキーで全画面表示',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',
@@ -441,20 +441,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count}枚の画像をダウンロードできませんでした。接続を確認し、テンプレートを開き直してください。',
   '{count} pages': '{count}ページ',
-  'No templates available.': '利用できるテンプレートがありません。',
-  'Search templates': 'テンプレートを検索',
   Styles: 'スタイル',
   'Loading styles…': 'スタイルを読み込み中…',
-  '{category} ({count})': '{category}（{count}）',
-  'This size ({count})': 'このサイズ（{count}）',
   'All sizes': 'すべてのサイズ',
   Category: 'カテゴリ',
-  'All categories': 'すべてのカテゴリ',
   'Language of the design': 'デザインの言語',
   Orientation: '向き',
   'My language first': '自分の言語を優先',
   'All languages': 'すべての言語',
-  'No templates match “{query}”.': '「{query}」に一致するテンプレートはありません。',
   'Add a heading': '見出しを追加',
   'Add a supporting line of body text': '補足の本文を1行追加',
   'Font combinations': 'フォントの組み合わせ',
@@ -465,7 +459,6 @@ export default {
   'Remove upload': 'アップロードを削除',
   'Laid out to fit your current size': '現在のサイズに合わせてレイアウトを調整します',
   'Use this template': 'このテンプレートを使う',
-  'This template has {count} pages.': 'このテンプレートは{count}ページあります。',
   'Replace the current page': '現在のページを置き換える',
   'Add as new pages': '新しいページとして追加',
   'Replace the whole design': 'デザイン全体を置き換える',
@@ -544,9 +537,9 @@ export default {
   'Landscape Video': '横向き動画',
   'Mobile Video': '縦向き動画',
   'Photo Collage': 'フォトコラージュ',
-  'Printable page': 'ドキュメント',
+  'Printable page': '印刷用ページ',
   Whiteboard: 'ホワイトボード',
-  Worksheet: 'ワークシート',
+  Worksheet: '記入用ワークシート',
   'Mobile App': 'モバイルアプリ',
   'Quote|template category': '名言',
   // ── toolbar
@@ -1181,8 +1174,8 @@ export default {
   Summary: 'サマリー',
   'Return to zoom': 'ズームに戻る',
   'Slide show options': 'スライドショーのオプション',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': '通常',
+  'Loop until Esc': 'Escキーを押すまで繰り返す',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
   'Next placeholder': '次のプレースホルダー',
@@ -1603,18 +1596,20 @@ export default {
     'スライドを翻訳しました。変更した段落：{count}。',
   // ── My templates
   'My templates': 'マイテンプレート',
-  'Template name': 'テンプレート名',
   'Save as template': 'テンプレートとして保存',
   Save: '保存',
-  'Save this presentation’s design as one of your templates':
-    'このプレゼンテーションのデザインをマイテンプレートに保存',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'このプレゼンテーションのデザインを保存して、他のプレゼンテーションで再利用できます。',
   'Delete template': 'テンプレートを削除',
   'Saved as a template: {name}': 'テンプレートとして保存しました：{name}',
   'Open template file…': 'テンプレートファイルを開く…',
-  'Kept in this browser. Save also writes a template file.':
-    'このブラウザーに保存されます。「保存」でテンプレートファイルも作成します。',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'このサイズ',
+  'Add this page': 'このページを追加',
+  'Use this layout on the current page': '現在のページにこのレイアウトを適用',
+  'Page added': 'ページを追加しました',
+  'Choose a template': 'テンプレートを選択',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'または{button}',
+  'From this template': 'このテンプレートから',
   'Search 1,500+ icons (English)': '1,500以上のアイコンを検索（英語）',
   'Icon set': 'アイコンセット',
   Lucide: 'Lucide',
@@ -2166,11 +2161,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': '{credit}でエンコード',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'または「設定」›「動画の書き出し」で「{credit}」を有効にすると、MP4で書き出せます。',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'CiscoのOpenH264をダウンロードまたは読み込みできなかったため、使用しませんでした。「設定」›「動画の書き出し」を確認してください。',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -2855,11 +2850,10 @@ export default {
   Prefix: '接頭辞',
   Suffix: '接尾辞',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'テンプレートライブラリを開く',
   Libraries: 'ライブラリ',
   'Image library': '画像ライブラリ',
-  'SVG asset library': 'SVGベクター素材ライブラリ',
-  'Sound library': '効果音ライブラリ',
+  'SVG asset library': 'SVG素材ライブラリ',
+  'Sound library': 'サウンドライブラリ',
   'Choose from image library': '画像ライブラリから選択',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '声に合わせて音量を下げる',

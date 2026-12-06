@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Pustaka efek suara',
+  title: 'Pustaka suara',
   categories: 'Kategori',
   all: 'Semua',
   search: 'Cari suara',

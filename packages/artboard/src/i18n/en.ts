@@ -769,8 +769,6 @@ export const en = {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Images that could not be downloaded: {count}. Check your connection and open the template again.',
   '{count} pages': '{count} pages',
-  'No templates available.': 'No templates available.',
-  'Search templates': 'Search templates',
   Styles: 'Styles',
   'Loading styles…': 'Loading styles…',
   Looks: 'Looks',
@@ -797,8 +795,6 @@ export const en = {
   'No models found': 'No models found',
   'Split by effort': 'Split by effort',
   'Remove {name}': 'Remove {name}',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'This size ({count})',
   'All sizes': 'All sizes',
   Formats: 'Formats',
   'Other sizes': 'Other sizes',
@@ -812,12 +808,10 @@ export const en = {
   'Card 5×7': 'Card 5×7',
   'Mobile screen': 'Mobile screen',
   Category: 'Category',
-  'All categories': 'All categories',
   'Language of the design': 'Language of the design',
   Orientation: 'Orientation',
   'My language first': 'My language first',
   'All languages': 'All languages',
-  'No templates match “{query}”.': 'No templates match “{query}”.',
   'Add a heading': 'Add a heading',
   'Add a supporting line of body text': 'Add a supporting line of body text',
   'Font combinations': 'Font combinations',
@@ -828,7 +822,6 @@ export const en = {
   'Remove upload': 'Remove upload',
   'Laid out to fit your current size': 'Laid out to fit your current size',
   'Use this template': 'Use this template',
-  'This template has {count} pages.': 'This template has {count} pages.',
   'Replace the current page': 'Replace the current page',
   'Add as new pages': 'Add as new pages',
   'Replace the whole design': 'Replace the whole design',
@@ -1725,18 +1718,20 @@ export const en = {
     'Slide translated. Paragraphs changed: {count}.',
   // ── My templates
   'My templates': 'My templates',
-  'Template name': 'Template name',
   'Save as template': 'Save as template',
   Save: 'Save',
-  'Save this presentation’s design as one of your templates':
-    'Save this presentation’s design as one of your templates',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Save this presentation’s design to reuse it in other presentations.',
   'Delete template': 'Delete template',
   'Saved as a template: {name}': 'Saved as a template: {name}',
   'Open template file…': 'Open template file…',
-  'Kept in this browser. Save also writes a template file.':
-    'Kept in this browser. Save also writes a template file.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'This size',
+  'Add this page': 'Add this page',
+  'Use this layout on the current page': 'Use this layout on the current page',
+  'Page added': 'Page added',
+  'Choose a template': 'Choose a template',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Or {button}',
+  'From this template': 'From this template',
   // ── Design panel (one design item at a time)
   'Back to the template’s design': 'Back to the template’s design',
   'Another template’s layout; your content stays.':
@@ -2741,7 +2736,7 @@ export const en = {
     'Exported websites and apps switch between light and dark with the visitor’s setting.',
   'The colors could not be worked out.': 'The colors could not be worked out.',
   'Switch between light and dark': 'Switch between light and dark',
-  // ── Templates panel: preview switch (template-semantics.md, Preview)
+  // ── Template library preview: preview switch (template-semantics.md, Preview)
   Template: 'Template',
   'My content': 'My content',
   'Each template with its own sample content': 'Each template with its own sample content',
@@ -2962,7 +2957,6 @@ export const en = {
   'Drop your screenshot here': 'Drop your screenshot here',
   'Upload video': 'Upload video',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
   Libraries: 'Libraries',
   'Image library': 'Image library',
   'SVG asset library': 'SVG asset library',

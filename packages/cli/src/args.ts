@@ -73,9 +73,18 @@ export function parseArgs(
   return { positionals, flags, lists }
 }
 
+/**
+ * A value flag's value; undefined when it is not given. Given without a value (`--page`
+ * last, or before another flag) it is refused: read as "not given" it could turn a one-page
+ * call into a whole-document one.
+ */
 export function flagString(args: ParsedArgs, name: string): string | undefined {
   const v = args.flags[name]
-  return typeof v === 'string' ? v : undefined
+  if (v === true)
+    throw new CliError(EXIT.usage, `--${name} needs a value`, undefined, {
+      reason: 'missing_argument',
+    })
+  return v
 }
 
 /** every value of a flag given once or more, in order */

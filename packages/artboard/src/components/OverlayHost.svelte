@@ -9,13 +9,12 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { t, locale } from '../i18n'
-  import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
+  import { closeContextMenu, finishDialog, overlays } from './overlays.svelte'
   import IconBtn from './ui/IconBtn.svelte'
   // the shared toast, loaded with the first toast (shell.md, One editor toast)
   const toastHost = lazyToastHost()
 
   let menuNode = $state<HTMLElement>()
-  const pickerId = $props.id()
 
   const stacked = $derived(
     !!overlays.dialog &&
@@ -117,32 +116,7 @@
       </p>
     {/if}
     <div class="choices" class:stacked>
-      {#each choices as c, i (c.id)}
-        {#if dialog.picker && dialog.picker.before === c.id}
-          {@const picker = dialog.picker}
-          {#if i > 0}
-            <div class="separator" role="separator"></div>
-          {/if}
-          <div class="dialog-picker" data-dialog-picker>
-            {#if picker.options.length > 1}
-              <label for={pickerId} class="picker-label">{picker.label}</label>
-              <!-- its keys are the list's own: Escape still closes the dialog -->
-              <select
-                id={pickerId}
-                value={picker.value}
-                onchange={(e) => pickInDialog(e.currentTarget.value)}
-                class="picker-select artboard-select"
-              >
-                {#each picker.options as option (option.value)}
-                  <option value={option.value}>{option.label}</option>
-                {/each}
-              </select>
-            {:else}
-              <span class="picker-label">{picker.label}</span>
-              <span class="picker-value">{picker.options[0]?.label}</span>
-            {/if}
-          </div>
-        {/if}
+      {#each choices as c (c.id)}
         <button
           type="button"
           data-primary={c.primary || undefined}
@@ -271,32 +245,6 @@
     margin-block: 0.25rem;
     height: 1px;
     background-color: var(--color-ink-100);
-  }
-
-  .dialog-picker {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-  }
-
-  .picker-label {
-    color: var(--color-ink-500);
-  }
-
-  /* the suite's closed select and focus ring (.artboard-select, editor.css) */
-  .picker-select {
-    max-width: 60%;
-    cursor: pointer;
-    font-weight: 500;
-    color: var(--color-ink-800);
-  }
-
-  .picker-value {
-    font-weight: 500;
-    color: var(--color-ink-800);
   }
 
   /* a choice: the frame's buttons; the primary filled with the kind colour; danger red */

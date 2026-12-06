@@ -496,8 +496,8 @@ export default {
   'edit.case.sentence': 'Как в предложениях',
   'edit.image.insert': 'Изображение',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Загрузить изображение…',
+  'edit.image.imageLibrary': 'Библиотека изображений…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Заменить',
   'edit.image.extract': 'Извлечь',

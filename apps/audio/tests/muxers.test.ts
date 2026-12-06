@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { aacConfigBytes, muxM4a } from '@gladoffice/audio-core/encoders/mp4-mux'
 import { runEncoder } from '../src/encode/webcodecs'
-import { encode } from '../src/formats'
+import { encode } from '../src/encode/save'
 
 vi.mock('../src/encode/webcodecs', () => ({ runEncoder: vi.fn() }))
 

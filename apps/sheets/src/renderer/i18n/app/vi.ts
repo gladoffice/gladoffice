@@ -281,7 +281,7 @@ export const vi = {
   appPivotCellNoEdit: 'Ô này là một phần của PivotTable — chưa hỗ trợ chỉnh sửa.',
   appChartSheetNoEdit: 'Đây là trang tính biểu đồ — không thể chỉnh sửa các ô của nó.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    '“{sheet}” là trang tính hộp thoại hoặc trang tính macro nên không thể chỉnh sửa hay nhân đôi các ô trên đó.',
   appChartSheetNoDuplicate: 'Không thể nhân bản trang tính biểu đồ. Hãy nhân bản trang tính nguồn.',
   appAreaStreaming: 'Khu vực đó vẫn đang tải theo luồng — vui lòng thử chỉnh sửa lại sau giây lát.',
   appFormulaRecordedPartial:
@@ -1258,4 +1258,10 @@ export const vi = {
   appClipboardAccess: 'Vui lòng cho phép GladOffice truy cập bảng nhớ tạm của bạn.',
   appAdvancedOptions: 'Tùy chọn nâng cao',
   appKeyboardShortcuts: 'Phím tắt',
+  appSaveOverFileLimit:
+    'Nếu lưu, sổ tính sẽ vượt giới hạn tệp đầu vào 128 MiB của trình duyệt và không thể mở lại.',
+  appSaveOverExpandedLimit:
+    'Nếu lưu, sổ tính sau khi giải nén sẽ vượt giới hạn 256 MiB của trình duyệt và không thể mở lại.',
+  appSaveOverPartLimit:
+    'Nếu lưu, sổ tính sẽ vượt giới hạn 10.000 thành phần của trình duyệt và không thể mở lại.',
 } satisfies Record<keyof typeof zh, string>

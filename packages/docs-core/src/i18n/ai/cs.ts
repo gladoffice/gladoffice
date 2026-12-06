@@ -83,8 +83,8 @@ export const cs = {
   aiSumApplyCommands: 'Použít příkazy formátování',
   aiSumFindText: 'Dokument prohledán',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'V knihovně obrázků vyhledáno „{query}“',
+  aiSumSvgAssetSearch: 'V knihovně grafiky SVG vyhledáno „{query}“',
   aiSumReadGuide: 'Průvodce úpravami přečten',
   aiSumRenderedPage: 'Vykreslena stránka {pages}',
   aiSumRenderedPages: 'Vykresleny stránky {pages}',

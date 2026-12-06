@@ -9,7 +9,7 @@ import { createDocument, createImage, createPage, createShape, createText } from
 import { createMedia } from '../media/media'
 import { autoSteps } from '../video/retime'
 import { applyDesignOps, describeDesign, designOpCatalogBody } from './design-ops'
-import { createArtboardAgentSurface } from './surface'
+import { createArtboardAgentSurface, type ArtboardSurfaceOptions } from './surface'
 import { artboardGuideTopics } from './tools'
 import { checkDesign } from './validate'
 import { registerVideoOps } from './video-ops'
@@ -134,6 +134,30 @@ describe('video ops', () => {
     // one batch is one undo step
     expect(value(await agent.undoRun({ runId: 'r' }))).toBe('undone')
     expect(editor.doc).toBe(before)
+    agent.dispose()
+  })
+
+  it('a library piece is rendered by the renderer the surface was made with', async () => {
+    editor.loadDoc(video())
+    const options: ArtboardSurfaceOptions = {
+      piece: async (id) => ({ src: MP3, name: `Piece ${id}`, duration: 20_000 }),
+    }
+    const agent = createArtboardAgentSurface(options)
+    // a renderer swapped in after construction is not used
+    options.piece = async () => {
+      throw new Error('renderer B')
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const ops = [{ op: 'addAudioClip', piece: 'calm-sea', start: 0, id: 'm2' }]
+    const result = value(
+      await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input: { ops } } }),
+    )
+    expect(result.isError).toBeFalsy()
+    expect(editor.doc.audio!.find((c) => c.id === 'm2')).toMatchObject({
+      name: 'Piece calm-sea',
+      piece: 'calm-sea',
+    })
+    value(await agent.endRun({ runId: 'r' }))
     agent.dispose()
   })
 

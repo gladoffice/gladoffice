@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Elimina una etiqueta.",
   "22b461e5fb60b4ef": "Añade una pista vacía o con un archivo de audio situado en `at` segundos (0 por defecto). La nueva pista queda seleccionada, sin ningún intervalo seleccionado: las operaciones posteriores sin from ni to actúan sobre la pista entera.",
   "ba00859d20d328c2": "Elimina una pista.",
-  "b34da2acb8738a67": "Modifica una pista (track): nombre, volumen (volume, escala lineal de 0 a 2; 1 conserva el nivel grabado), silenciamiento (mute), modo solo y atenuación automática (ducking)."
+  "b34da2acb8738a67": "Modifica una pista (track): nombre, volumen (volume, escala lineal de 0 a 2; 1 conserva el nivel grabado), silenciamiento (mute), modo solo y atenuación automática (ducking).",
+  "d9ed5f3a10fa9d68": "etiquetas del proyecto: título, autores, licencia, álbum, fecha y más",
+  "4b0c76f18299e8f8": "Modifica una pista (track): nombre, volumen (volume) (lineal, entre 0 y 2; 1 reproduce el nivel grabado), panorama (pan; desde -1 a la izquierda hasta 1 a la derecha), silencio (mute), solo (solo), atenuación automática (ducking) y color (colour).",
+  "f5daa553112b6fe4": "Define las etiquetas del proyecto (su información): los metadatos comunes de todos los formatos de GladOffice, más album y date. Se escriben en las etiquetas de los archivos guardados o renderizados. Se actualizan los campos indicados; \"\" o [] eliminan un campo y los demás no cambian. Las entradas de authors tienen la forma {name, role?} con la función de autor (predeterminada), compositor, letrista, arreglista, artista, editor, traductor o ilustrador. license es una expresión SPDX (licenseText para otras condiciones o una URL). language es una lista de etiquetas BCP 47 con la principal primero. audio_read devuelve estos datos como meta."
 }

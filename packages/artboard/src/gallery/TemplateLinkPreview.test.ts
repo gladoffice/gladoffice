@@ -499,4 +499,65 @@ describe('TemplateLinkPreview of an entry another editor opens', () => {
     expect(onOpen).toHaveBeenCalledWith(sample, 'und')
     expect(load).not.toHaveBeenCalled()
   })
+
+  it('a translation that did not load is never taken for that language, and Retry loads it', async () => {
+    const translated: Template = { ...template, id: 'poster-tr', lang: 'en', tr: ['fr'] }
+    const french = { ...translated, name: 'Affiche', lang: 'fr' }
+    // the loader leaves a template in its own language when the translation fails
+    const load = vi
+      .fn<(id: string, lang?: string) => Promise<Template>>()
+      .mockResolvedValueOnce(translated)
+      .mockResolvedValue(french)
+    const onTemplate = vi.fn()
+    render(TemplateLinkPreview, {
+      meta: translated as TemplateMeta,
+      library: { index: [translated], loadCategory: async () => [translated], load },
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+      onTemplate,
+      initialLang: 'fr',
+      actions: undefined,
+    })
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    expect(screen.getByRole('alert').textContent).toContain('Could not load template')
+    expect(onTemplate).not.toHaveBeenCalledWith(expect.objectContaining({ lang: 'en' }), 'fr')
+    await fireEvent.click(retry)
+    await waitFor(() =>
+      expect(onTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'fr' }), 'fr'),
+    )
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it('a language switch that fails shows Retry, even over the page drawn before', async () => {
+    // jsdom lays nothing out: the stage has a size, so the page is drawn
+    const sized = (name: 'clientWidth' | 'clientHeight') =>
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 400 })
+    sized('clientWidth')
+    sized('clientHeight')
+    try {
+      const own: Template = { ...template, id: 'poster-switch', lang: 'en', tr: ['fr'] }
+      const load = vi.fn(async (_id: string, lang?: string) => {
+        if (lang === 'fr') throw new Error('offline')
+        return own
+      })
+      const onTemplate = vi.fn()
+      const { container } = render(TemplateLinkPreview, {
+        meta: own as TemplateMeta,
+        library: { index: [own], loadCategory: async () => [own], load },
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+        onTemplate,
+      })
+      await waitFor(() => expect(container.querySelector('.page-frame')).not.toBeNull())
+      const select = container.querySelector('select')!
+      select.value = 'fr'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      await screen.findByRole('button', { name: 'Retry' })
+      expect(container.querySelector('.page-frame')).toBeNull()
+      expect(onTemplate).toHaveBeenLastCalledWith(null, 'fr')
+    } finally {
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+      delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+    }
+  })
 })

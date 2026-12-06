@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'ספריית אפקטים קוליים',
+  title: 'ספריית צלילים',
   categories: 'קטגוריות',
   all: 'הכול',
   search: 'חיפוש צלילים',

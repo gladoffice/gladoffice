@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide Master view in Slides (docs/spec/editors.md, Slide Master view).
 import { expect, test, type Locator } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import {
+  chooseEditorTemplate,
+  editor,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+} from './helpers'
 
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
@@ -60,15 +66,10 @@ test("slide master view of a template deck shows the template's own design", asy
   const frame = await editor(page, 'slides')
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
   // a template deck: Nderuva Judo, whose titles are set in Bangers
-  await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(search).toBeVisible()
-  await search.fill('Nderuva Judo')
-  const tile = frame.locator('button').filter({ hasText: 'Nderuva Judo' }).first()
-  await expect(tile).toBeVisible({ timeout: 15_000 })
-  await tile.click()
-  const apply = frame.getByRole('button', { name: /Apply to every slide/ })
-  if (await apply.isVisible().catch(() => false)) await apply.click()
+  // a new deck of empty placeholders takes it whole (Use this template)
+  const library = await openEditorTemplateLibrary(frame)
+  await previewEditorTemplate(library, 'Nderuva Judo')
+  await chooseEditorTemplate(library, 'use')
   await expect(thumbs).toHaveCount(7, { timeout: 15_000 })
   // thumbnails draw lazily: compare the drawn one, not its placeholder
   const first = await drawnThumb(thumbs.nth(0))

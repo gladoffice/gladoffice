@@ -494,8 +494,8 @@ export default {
   'edit.case.sentence': 'वाक्य केस',
   'edit.image.insert': 'छवि',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'इमेज अपलोड करें…',
+  'edit.image.imageLibrary': 'इमेज लाइब्रेरी…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'बदलें',
   'edit.image.extract': 'निकालें',

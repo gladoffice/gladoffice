@@ -294,7 +294,7 @@ export const pl = {
     'Ta komórka jest częścią tabeli przestawnej — edycja nie jest jeszcze obsługiwana.',
   appChartSheetNoEdit: 'To jest arkusz wykresu — jego komórek nie można edytować.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Arkusz „{sheet}” to arkusz dialogowy lub arkusz makr — nie można edytować ani powielać jego komórek.',
   appChartSheetNoDuplicate:
     'Nie można duplikować arkuszy wykresów. Zamiast tego zduplikuj arkusz źródłowy.',
   appAreaStreaming:
@@ -1297,4 +1297,10 @@ export const pl = {
   appClipboardAccess: 'Zezwól aplikacji GladOffice na dostęp do schowka.',
   appAdvancedOptions: 'Opcje zaawansowane',
   appKeyboardShortcuts: 'Skróty klawiaturowe',
+  appSaveOverFileLimit:
+    'Zapisany skoroszyt przekroczyłby limit wejściowy przeglądarki (128 MiB), więc nie można byłoby go ponownie otworzyć.',
+  appSaveOverExpandedLimit:
+    'Po rozpakowaniu zapisany skoroszyt przekroczyłby limit przeglądarki (256 MiB), więc nie można byłoby go ponownie otworzyć.',
+  appSaveOverPartLimit:
+    'Zapisany skoroszyt przekroczyłby limit przeglądarki wynoszący 10 000 części, więc nie można byłoby go ponownie otworzyć.',
 } satisfies Record<keyof typeof zh, string>

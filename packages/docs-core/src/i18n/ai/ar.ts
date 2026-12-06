@@ -82,8 +82,8 @@ export const ar = {
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
   aiSumFindText: 'تم البحث في المستند',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'تم البحث عن «{query}» في مكتبة الصور',
+  aiSumSvgAssetSearch: 'تم البحث عن «{query}» في مكتبة موارد SVG',
   aiSumReadGuide: 'تمت قراءة دليل التحرير',
   aiSumRenderedPage: 'تم تصيير الصفحة {pages}',
   aiSumRenderedPages: 'تم تصيير الصفحات {pages}',

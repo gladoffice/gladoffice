@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Mở chế độ xem người thuyết trình',
+  'Click or press F for full screen': 'Nhấp hoặc nhấn F để chuyển sang chế độ toàn màn hình',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',
@@ -441,20 +441,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Không tải được {count} ảnh. Kiểm tra kết nối và mở lại mẫu.',
   '{count} pages': '{count} trang',
-  'No templates available.': 'Không có mẫu nào.',
-  'Search templates': 'Tìm mẫu',
   Styles: 'Phong cách',
   'Loading styles…': 'Đang tải phong cách…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Kích thước này ({count})',
   'All sizes': 'Tất cả kích thước',
   Category: 'Danh mục',
-  'All categories': 'Tất cả danh mục',
   'Language of the design': 'Ngôn ngữ của thiết kế',
   Orientation: 'Hướng',
   'My language first': 'Ưu tiên ngôn ngữ của tôi',
   'All languages': 'Tất cả ngôn ngữ',
-  'No templates match “{query}”.': 'Không có mẫu nào khớp với “{query}”.',
   'Add a heading': 'Thêm tiêu đề',
   'Add a supporting line of body text': 'Thêm một dòng văn bản nội dung bổ trợ',
   'Font combinations': 'Kết hợp phông chữ',
@@ -465,7 +459,6 @@ export default {
   'Remove upload': 'Xóa tệp đã tải lên',
   'Laid out to fit your current size': 'Được bố trí cho vừa kích thước hiện tại',
   'Use this template': 'Dùng mẫu này',
-  'This template has {count} pages.': 'Mẫu này có {count} trang.',
   'Replace the current page': 'Thay thế trang hiện tại',
   'Add as new pages': 'Thêm dưới dạng trang mới',
   'Replace the whole design': 'Thay thế toàn bộ thiết kế',
@@ -543,9 +536,9 @@ export default {
   'Landscape Video': 'Video ngang',
   'Mobile Video': 'Video di động',
   'Photo Collage': 'Ảnh ghép',
-  'Printable page': 'Tài liệu',
+  'Printable page': 'Trang để in',
   Whiteboard: 'Bảng trắng',
-  Worksheet: 'Phiếu bài tập & trang tính',
+  Worksheet: 'Phiếu bài tập',
   'Mobile App': 'Ứng dụng di động',
   'Quote|template category': 'Trích dẫn',
   // ── toolbar
@@ -1180,8 +1173,8 @@ export default {
   Summary: 'Tóm tắt',
   'Return to zoom': 'Quay lại thu phóng',
   'Slide show options': 'Tùy chọn trình chiếu',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Bình thường',
+  'Loop until Esc': 'Lặp đến khi nhấn Esc',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
   'Next placeholder': 'Chỗ dành sẵn tiếp theo',
@@ -1604,18 +1597,20 @@ export default {
     'Đã dịch trang chiếu. Số đoạn đã thay đổi: {count}.',
   // ── My templates
   'My templates': 'Mẫu của tôi',
-  'Template name': 'Tên mẫu',
   'Save as template': 'Lưu làm mẫu',
   Save: 'Lưu',
-  'Save this presentation’s design as one of your templates':
-    'Lưu thiết kế bản trình bày này vào mẫu của bạn',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Lưu thiết kế bản trình bày này để dùng lại trong các bản trình bày khác.',
   'Delete template': 'Xóa mẫu',
   'Saved as a template: {name}': 'Đã lưu làm mẫu: {name}',
   'Open template file…': 'Mở tệp mẫu…',
-  'Kept in this browser. Save also writes a template file.':
-    'Được lưu trong trình duyệt này. Nút “Lưu” cũng tạo tệp mẫu.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Kích thước này',
+  'Add this page': 'Thêm trang này',
+  'Use this layout on the current page': 'Áp dụng bố cục này cho trang hiện tại',
+  'Page added': 'Đã thêm trang',
+  'Choose a template': 'Chọn mẫu',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Hoặc {button}',
+  'From this template': 'Từ mẫu này',
   'Search 1,500+ icons (English)': 'Tìm trong hơn 1.500 biểu tượng (tiếng Anh)',
   'Icon set': 'Bộ biểu tượng',
   Lucide: 'Lucide',
@@ -2172,11 +2167,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Được mã hóa bằng {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Hoặc bật “{credit}” trong Cài đặt › Xuất video để lưu dưới dạng MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Không tải xuống hoặc nạp được OpenH264 của Cisco nên bộ mã hóa này không được dùng. Xem Cài đặt › Xuất video.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2858,11 +2853,10 @@ export default {
   Prefix: 'Tiền tố',
   Suffix: 'Hậu tố',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Mở thư viện mẫu',
   Libraries: 'Thư viện',
   'Image library': 'Thư viện ảnh',
-  'SVG asset library': 'Thư viện tài nguyên vector SVG',
-  'Sound library': 'Thư viện hiệu ứng âm thanh',
+  'SVG asset library': 'Thư viện tài nguyên SVG',
+  'Sound library': 'Thư viện âm thanh',
   'Choose from image library': 'Chọn từ thư viện ảnh',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Giảm âm lượng nền khi có giọng nói',

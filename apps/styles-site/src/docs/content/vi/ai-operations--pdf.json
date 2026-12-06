@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Bỏ qua `pages` để áp dụng number cho mọi trang. Trang đầu tiên được chọn nhận số `start`, mặc định là 1. Vị trí được tính theo từng trang như khi hiển thị.",
   "9b1cc160a525949b": "Bỏ qua `pages` để đóng dấu trên tất cả pages. Hình mờ nằm trong phần hiển thị của mỗi trang. Nếu không thể kết xuất văn bản, thao tác báo các ký tự không được hỗ trợ.",
   "3d65b6d59f9334db": "Sao chép các pages được liệt kê theo thứ tự đã cho. Với lô chỉ trích xuất, `--out out/last.pdf` cung cấp thư mục và tên cơ sở. Tệp thực tế là `out/last-pages.pdf`; đọc đường dẫn tại `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Thêm hình mờ dạng văn bản vào các pages được chỉ định rõ bằng số trang bắt đầu từ một."
+  "b0aacedb36e00745": "Thêm hình mờ dạng văn bản vào các pages được chỉ định rõ bằng số trang bắt đầu từ một.",
+  "b44935a8b7051681": "thông tin của tài liệu: tiêu đề, tác giả, mô tả, từ khóa, ngôn ngữ, công cụ tạo",
+  "13f9e54ed59396bf": "Thông tin; \"\" hoặc [] xóa trường. authors {name}=Author, description=Subject, language=BCP 47 (ghi thẻ đầu tiên vào /Lang)."
 }

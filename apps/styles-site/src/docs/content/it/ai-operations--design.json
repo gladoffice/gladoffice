@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Modifica lo schema diapositiva e i layout di una presentazione come nella vista Schema diapositiva. Le modifiche si riflettono nelle diapositive (forme dello schema su ogni diapositiva, posizione e stile dei segnaposto aggiornati, sfondi ereditati)",
   "becacc265d2d58a6": "Aggiunge un layout diapositiva e ne restituisce l’ID (created) per setSlideLayout",
   "4ea6ff72ae3647c7": "Rinomina un layout diapositiva (layout)",
-  "784c30ddab6dbd12": "Elimina un layout diapositiva (layout) non utilizzato da alcuna diapositiva (la presentazione ne conserva almeno uno)"
+  "784c30ddab6dbd12": "Elimina un layout diapositiva (layout) non utilizzato da alcuna diapositiva (la presentazione ne conserva almeno uno)",
+  "5b56fe2f485cbc93": "nome, tema, cerca e sostituisci, intestazione e piè di pagina, sezioni, impostazioni di proiezione della presentazione",
+  "d55da72fb3b753a2": "Impostazioni di proiezione della presentazione; i campi non specificati mantengono il valore corrente",
+  "13607d192e91f28d": "informazioni sul documento (File › Proprietà del documento): metadati comuni più subject, category e company di Office (scritti nel file PowerPoint della presentazione). design_read li restituisce in info. Si impostano solo i campi forniti; \"\" o [] rimuovono un campo e gli altri restano. Le voci di authors hanno la forma {name, role?} con ruolo di autore (predefinito), compositore, paroliere, arrangiatore, artista, curatore, traduttore o illustratore. license è un’espressione SPDX (licenseText per altre condizioni o un URL). language è un elenco di tag BCP 47 con la lingua principale all’inizio"
 }
