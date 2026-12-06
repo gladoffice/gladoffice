@@ -177,28 +177,9 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (to === 'pdf' && (from === 'md' || from === 'markdown'))
     return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
-  if (APP_ONLY[from]?.includes(to))
-    return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
     return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'
   return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
-}
-
-/**
- * the dialog exports Batch convert runs in the app and the CLI cannot (conversions.md 10.7):
- * pages drawn by the artboard or PDFium, the SVG editor's player, video encoding
- */
-const DRAWN = ['svg', 'html', 'mp4', 'webm', 'gif']
-const APP_ONLY: Record<string, readonly string[]> = {
-  // a .pptx's pictures and project file are the design area's (exports/design-routes.ts); an
-  // .odp's needs the app's office converter
-  pptx: DRAWN,
-  pptm: DRAWN,
-  ppsx: DRAWN,
-  odp: [...DRAWN, 'jpg', 'glad'],
-  // the CLI writes a .glad's MP4, JPEG and HTML itself
-  glad: ['svg', 'webm', 'gif'],
-  pdf: ['jpg'],
 }
 
 /**
@@ -376,10 +357,6 @@ async function produce(
   if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
-  if (from === 'glad' && to === 'mp4') {
-    const { convertGladToMp4 } = await import('../formats/design-export')
-    return convertGladToMp4(input, output, args, ctx)
-  }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {

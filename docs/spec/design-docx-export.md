@@ -5,7 +5,10 @@
 Status: phase 2. A design's Export dialog offers Word (`.docx`), with Pages (current or
 all, all by default) and the export's progress per page; it loads the document's fonts
 (`ensureDocumentFonts`, then the browser's pending fonts) before the converter, which
-loads on the export. The editor control's `exportAs('docx')` does the same for agents.
+loads on the export. The editor control's `exportAs('docx')` does the same for agents, and
+`gladoffice convert <file.glad|file.pptx> --to docx` (MCP `convert`) runs the same
+`exportDocx` on the CLI's design page in a local Chrome, after the page has loaded the
+document's fonts (conversions.md, Headless exports; a design or a deck).
 The web app's build has `pdfResolve` among its plugins. Acceptance: `Design exports Word
 from the Export dialog after loading its fonts` (`panels.test.ts`).
 

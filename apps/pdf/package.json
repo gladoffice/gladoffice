@@ -13,7 +13,8 @@
       "default": "./src/picture-pdf.ts"
     },
     "./headless": "./src/headless/index.ts",
-    "./pdfium": "./src/engine/pdfium/module.ts"
+    "./pdfium": "./src/engine/pdfium/module.ts",
+    "./convert-browser/*": "./src/engine/convert/browser/*.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && node ../../tools/tsgo.mjs --noEmit -p tsconfig.json",

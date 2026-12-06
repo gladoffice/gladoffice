@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's file exports on the CLI's design page (docs/spec/conversions.md,
-// Headless exports): PDF, page pictures, PowerPoint and HTML, each the app's own function
-// (packages/artboard/src/export/), run by exports/design.ts through the headless export
-// (design-page-export.ts, formats/headless-export.ts).
+// Headless exports): PDF, page pictures, PowerPoint, HTML, SVG and Word, each the app's own
+// function (packages/artboard/src/export/), run by exports/design.ts through the headless
+// export (design-page-export.ts, formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { exportPdf } from '@gladoffice/artboard/export/pdf'
-import { htmlExport, pagesZip } from '@gladoffice/artboard/export/dialog-exports'
+import { exportDocx } from '@gladoffice/artboard/export/docx'
+import { htmlExport, pagesZip, svgExport } from '@gladoffice/artboard/export/dialog-exports'
 import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -77,9 +78,33 @@ async function exportHtmlFile(
   return { bytes: await keep(out.blob), missingFonts: missing }
 }
 
+/** The dialog's SVG: one page as one file, several as a ZIP of a file per page; the fonts it does not carry. */
+async function exportSvgFile(doc: ArtboardDocument) {
+  begin()
+  exportProgress(0, 1)
+  let missing: string[] = []
+  const pages = doc.pages.map((_, i) => i)
+  const out = await svgExport(doc, 'page', pages, { onMissingFonts: (f) => (missing = f) })
+  exportProgress(1, 1)
+  return { bytes: await keep(out.blob), pages: pages.length, missingFonts: missing }
+}
+
+/** The dialog's Word export (docs/spec/design-docx-export.md); what the conversion noticed. */
+async function exportDocxFile(doc: ArtboardDocument) {
+  begin()
+  let warnings: string[] = []
+  const blob = await exportDocx(doc, {
+    onProgress: exportProgress,
+    onReport: (report) => (warnings = report.warnings),
+  })
+  return { bytes: await keep(blob), pages: doc.pages.length, warnings }
+}
+
 Object.assign(globalThis, {
   gladofficeExportPdf: exportPdfFile,
   gladofficeExportPictures: exportPictures,
   gladofficeExportPptx: exportPptxFile,
   gladofficeExportHtml: exportHtmlFile,
+  gladofficeExportSvg: exportSvgFile,
+  gladofficeExportDocx: exportDocxFile,
 })

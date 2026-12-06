@@ -32,6 +32,10 @@
 
 ### Added
 
+- `convert` writes a `.glad` as Word (`--to docx`, the Export dialog's Design → Word, pixel art pre-scaled; AB1).
+- `convert` writes a `.glad` as SVG (`--to svg`: one page as the file, several as `<stem>-svg.zip`; AB2).
+- `convert` writes a `.glad` as WebM, GIF, APNG or animated WebP (`--to webm|gif|apng|webp`, the app's video export; `--fps`, `--resolution`; animated pictures default to the dialog's 15 fps and 720 px wide; AB3).
+- `convert` exports a `.pptx` deck as the design area does: `--to svg`, `html`, `mp4`, `webm`, `gif`, `apng`, `webp`, `hyperframes`, `docx`, and `zip` (the slide pictures as PNG in one zip) (SL1).
 - `guide slides insert` documents `addMedia` (a video or a sound from a local file, with an optional poster picture), which `slides apply` already ran (SL6).
 - `svg apply` (MCP `svg_apply`) reads a picture file (png, jpg, gif, webp, svg; absolute or relative to the working directory) into `addImage`'s and `update`'s `href`, as `design apply` reads an image's `src` (SV2).
 - The design op `setLink` takes the whole link model (AB9): `{page, element}` scrolls to an element of that page, `{page, transition: {effect, duration?, params?}}` is the arrival an app screen plays, `{show: first|last|next|previous}` is a deck's slide step.
@@ -138,6 +142,7 @@
 
 ### Changed
 
+- A `convert` route that does not exist no longer points to the app's Batch convert: its suggestion names `detail.supported` and `guide export`.
 - The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.
 - `design create`, `apply-template` and `write` with a template file outside the library read its `asset:<file>` pictures from beside the file, else from the checkout's image library; every command that reads a `.glad` (`convert`, `render`, `design *`, `info`) embeds the library's picture for a source that still names `asset:<file>` (the file reader keeps only data URLs, so they came out as empty frames). The file on disk is not changed by reading it.
 - Music and Sheets ops have camelCase canonical names. Their snake_case names remain accepted as aliases (`detail.aliased`). The API version stays at 1.

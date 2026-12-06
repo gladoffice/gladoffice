@@ -76,13 +76,36 @@ export const bodyMaps = {
   },
 }
 
-/** Node built-ins some shared modules name for their Node paths: never reached in the page. */
+/**
+ * The Word export's converter (pdf2docx) in the page: its deflate and its system font
+ * metrics become the browser stand-ins the app's build gives it (apps/pdf/vite.gladoffice.ts,
+ * `pdfResolve`). Before `noNode`, which would take `node:zlib`.
+ */
+const pdf2docxInBrowser = {
+  name: 'pdf2docx-in-browser',
+  setup(b) {
+    b.onResolve({ filter: /^node:zlib$|[\\/]font-metrics[\\/]src[\\/]index$/ }, (args) =>
+      /[\\/]pdf2docx[\\/]src[\\/]/.test(args.importer)
+        ? b.resolve(
+            `@gladoffice/pdf/convert-browser/${args.path === 'node:zlib' ? 'zlib' : 'font-metrics'}`,
+            { kind: args.kind, resolveDir: here },
+          )
+        : undefined,
+    )
+  },
+}
+
+/**
+ * Node built-ins some shared modules name for their Node paths: never reached in the page. An
+ * empty CommonJS module, so a named import (the Word export's font metrics read `node:fs`'s
+ * `openSync`) bundles as an absent property.
+ */
 export const noNode = {
   name: 'no-node',
   setup(b) {
     b.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: 'no-node' }))
     b.onLoad({ filter: /.*/, namespace: 'no-node' }, () => ({
-      contents: 'export default {}',
+      contents: 'module.exports = {}',
       loader: 'js',
     }))
   },
@@ -187,7 +210,7 @@ export async function bundleDesignPage() {
       '.webp': 'empty',
       '.svg': 'text',
     },
-    plugins: [rawText, bodyMaps, svelte, noNode, siteRuntimes(runtimes)],
+    plugins: [rawText, bodyMaps, svelte, pdf2docxInBrowser, noNode, siteRuntimes(runtimes)],
   })
   return { code: outputFiles[0].text, metafile, runtimes }
 }

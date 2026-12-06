@@ -1126,7 +1126,7 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `{effect, duration?, params?}` the arrival an app screen plays (motion.md, 9.20);
     `{show: first|last|next|previous}` a deck's slide step; the full `ElementLink` model,
     test `setLink takes the whole link model: an in-page anchor, a link transition and a
-    slide step`).
+slide step`).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›

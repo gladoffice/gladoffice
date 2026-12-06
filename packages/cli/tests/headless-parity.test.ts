@@ -61,12 +61,19 @@ async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
   }
 }
 
-/** `convert:<kind>:<target>` of every conversion-table target no CLI route writes */
+/**
+ * `convert:<kind>:<target>` of every conversion-table target no CLI route writes; a target
+ * whose extension another target of its kind owns (handouts, a docx) needs a route by its id
+ */
 function conversionGaps(): string[] {
   const routes = allRoutes(true)
   return conversions.flatMap(({ kind, opens, targets }) =>
     targets
-      .filter(({ ext }) => ext !== opens[0] && !opens.some((from) => routes[from]?.includes(ext)))
+      .filter(({ id, ext }) => {
+        const owned = id !== ext && targets.some((t) => t.id === ext && t.ext === ext)
+        const name = owned ? id : ext
+        return ext !== opens[0] && !opens.some((from) => routes[from]?.includes(name))
+      })
       .map(({ id }) => `convert:${kind}:${id}`),
   )
 }

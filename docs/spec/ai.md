@@ -1793,7 +1793,7 @@ reads only the cells of formulas without a stored result`.
   picker), are in the CLI and MCP slides guide with `bytes` as a local file path, a data
   URL or base64 (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture or a clip goes
   into an existing deck with `slides_apply` (`lists the picture ops with a local file path
-  for bytes`).
+for bytes`).
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
   or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the

@@ -2,10 +2,10 @@
 /**
  * The design area's headless exports (exports/types.ts; docs/spec/conversions.md, Headless
  * exports): a .glad design or a .pptx deck through the Export dialog's own exports (PDF,
- * page pictures, PowerPoint, HTML) run on the CLI's design page in a local browser by the
- * shared headless export (formats/headless-export.ts, src/design-page-files.ts), the
- * HyperFrames video composition, and a deck as Slides' Project file (in Node). Loaded on
- * first use.
+ * page pictures, PowerPoint, HTML, SVG, Word, video and animated pictures) run on the CLI's
+ * design page in a local browser by the shared headless export (formats/headless-export.ts,
+ * src/design-page-files.ts, src/design-page-video.ts), the HyperFrames video composition,
+ * and a deck as Slides' Project file (in Node). Loaded on first use.
  */
 import { basename, dirname, extname, join } from 'node:path'
 import { unzipSync } from 'fflate'
@@ -19,6 +19,7 @@ import { CliError, EXIT } from '../result'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
 import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
+import { convertMotion, MOTION_FORMATS, type MotionFormat } from '../formats/design-export'
 import type { ExportCall, Produced } from './types'
 import { PICTURE_ONLY_SLIDES } from './design-routes'
 
@@ -29,14 +30,16 @@ const DEFAULT_JPEG_QUALITY = 92
 
 /** which of this area's options each target reads */
 const OPTIONS: Record<string, readonly string[]> = {
-  scale: ['pdf', 'png', 'jpg'],
-  quality: ['jpg'],
+  scale: ['pdf', 'png', 'jpg', 'zip'],
+  quality: ['jpg', 'mp4', 'webm'],
   'html-format': ['html'],
   exact: ['html'],
+  fps: MOTION_FORMATS,
+  resolution: MOTION_FORMATS,
 }
 
 export async function produce(call: ExportCall): Promise<Produced> {
-  const { to, args, ctx } = call
+  const { input, from, to, output, args, ctx } = call
   for (const [option, targets] of Object.entries(OPTIONS))
     if (args.flags[option] !== undefined && !targets.includes(to))
       ctx.warn({
@@ -47,6 +50,12 @@ export async function produce(call: ExportCall): Promise<Produced> {
   if (to === 'png' || to === 'jpg') return pictures(call)
   if (to === 'pptx') return pptx(call)
   if (to === 'html') return html(call)
+  if (to === 'svg') return svg(call)
+  if (to === 'docx') return docx(call)
+  if ((MOTION_FORMATS as readonly string[]).includes(to))
+    return convertMotion(input, output, to as MotionFormat, args, ctx)
+  // a deck's zip is the slide pictures, as Slides exports it; a design's the composition
+  if (to === 'zip' && from !== 'glad') return picturesZip(call)
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
@@ -223,6 +232,85 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
   }
 }
 
+/** the dialog's SVG: one page as the file, several as `<stem>-svg.zip` with a file per page */
+async function svg({ input, output, args, ctx }: ExportCall): Promise<Produced> {
+  const { bytes, made, fonts } = await headlessExport<{
+    bytes: number
+    pages: number
+    missingFonts: string[]
+  }>(input, ctx, 'gladofficeExportSvg', {})
+  warnFonts(ctx, fonts)
+  if (made.missingFonts.length)
+    ctx.warn({
+      code: 'fonts_not_embedded',
+      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
+    })
+  let written = output
+  if (made.pages > 1 && /\.svg$/i.test(output)) {
+    written = output.replace(/\.svg$/i, '-svg.zip')
+    if (/\.svg$/i.test(flagString(args, 'out') ?? ''))
+      ctx.warn({
+        code: 'svg_pages_zip',
+        message: `${made.pages} pages export as one SVG each: written as the zip ${basename(written)}`,
+      })
+    resolveOutput(written, ctx, { force: flagBool(args, 'force'), fresh: true })
+  }
+  return {
+    bytes,
+    ...(written !== output ? { output: written } : {}),
+    detail: { format: made.pages > 1 ? 'svg pages (zip)' : 'svg', pages: made.pages, fonts },
+  }
+}
+
+/** the dialog's Word export (docs/spec/design-docx-export.md): designs and decks */
+async function docx({ input, ctx }: ExportCall): Promise<Produced> {
+  const kind = resolveKind(await openDesign(input))
+  if (kind !== 'design' && kind !== 'deck')
+    throw new CliError(
+      EXIT.usage,
+      `a ${kind} cannot be exported to Word: designs and decks can`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'export its pages with --to pdf' },
+    )
+  const { bytes, made, fonts } = await headlessExport<{
+    bytes: number
+    pages: number
+    warnings: string[]
+  }>(
+    input,
+    ctx,
+    'gladofficeExportDocx',
+    {},
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+  )
+  warnFonts(ctx, fonts)
+  return {
+    bytes,
+    detail: {
+      format: 'docx',
+      pages: made.pages,
+      fonts,
+      ...(made.warnings.length ? { notes: made.warnings } : {}),
+    },
+  }
+}
+
+/** a deck's slides as PNG pictures in one zip (`pagesZip`), as Slides' Export › ZIP */
+async function picturesZip({ input, args, ctx }: ExportCall): Promise<Produced> {
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; pages: number }>(
+    input,
+    ctx,
+    'gladofficeExportPictures',
+    { format: 'png', scale: scale(args), quality: 100 },
+    { onProgress: (done, total) => ctx.log(`page ${done}/${total}`) },
+  )
+  warnFonts(ctx, fonts)
+  return {
+    bytes,
+    detail: { format: 'zip (a PNG per slide)', pages: made.pages, scale: scale(args), fonts },
+  }
+}
+
 /** the import report's pictures the app turns into PNGs in the browser (pptx-artboard RASTERIZE) */
 const NOT_RASTERIZED = new Set(['picture.metafile', 'fill.picture'])
 
@@ -315,4 +403,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'option_ignored',
   'pictures_not_converted',
   'fly_through_not_in_pptx',
+  'svg_pages_zip',
 ] as const

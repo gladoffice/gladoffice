@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert files (app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
+      'Convert files (app exports run in local Chrome; hyperframes, glad→zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
       { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -47,8 +47,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       // svg→svg: the Optimized SVG's options (docs/spec/svg-editor.md, Optimized SVG)
       { key: 'svgo', description: 'svg→svg: options JSON' },
       // glad→mp4 (docs/spec/video.md, 6)
-      { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
-      { key: 'resolution', description: 'mp4: short side or page' },
+      { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15' },
+      { key: 'resolution', description: 'video, gif: short side or page' },
       {
         key: 'quality',
         kind: 'integer',
@@ -60,10 +60,10 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         key: 'video_quality',
         option: 'quality',
         choices: ['medium', 'high', 'very-high'],
-        description: 'mp4',
+        description: 'mp4/webm',
       },
-      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
-      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
+      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
+      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
     ],
   },

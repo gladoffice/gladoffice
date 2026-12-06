@@ -35,9 +35,6 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
-  // a design or video as an MP4 by the app's video export (docs/spec/video.md, 6), in a
-  // local browser; its other exports are the design area's (exports/design-routes.ts)
-  glad: ['mp4'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
   msg: ['eml'],
@@ -103,7 +100,7 @@ function describeRoutes(): string {
 export const convertCommand: CommandDef = {
   name: 'convert',
   summary:
-    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, SVG, Word, video, animated pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, for a .glad alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
     'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
@@ -137,7 +134,7 @@ export const convertCommand: CommandDef = {
       name: 'scale',
       value: '1|2|3',
       description:
-        'pdf, png, jpg of a .glad or .pptx: picture density, the Export dialog Quality (default 2)',
+        'pdf, png, jpg of a .glad or .pptx (and a .pptx zip): picture density, the Export dialog Quality (default 2)',
     },
     {
       name: 'html-format',
@@ -150,13 +147,14 @@ export const convertCommand: CommandDef = {
     {
       name: 'fps',
       value: 'n',
-      description: "mp4: frames a second, 1-60 (default 30; svg: 1-120, the drawing's)",
+      description:
+        "mp4, webm: frames a second, 1-60 (default 30; gif, apng, webp 15; svg: 1-120, the drawing's)",
     },
     {
       name: 'resolution',
       value: 'px|page',
       description:
-        "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
+        "mp4, webm, gif, apng, webp: the frame's short side in px (default 1080; animated pictures 720 wide), or page (svg: the height, default page)",
     },
     // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
     { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
@@ -170,11 +168,11 @@ export const convertCommand: CommandDef = {
       name: 'quality',
       value: 'n|medium|high|very-high',
       description:
-        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4: medium, high or very-high (default high)',
+        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4, webm: medium, high or very-high (default high)',
     },
-    { name: 'no-sound', description: 'mp4: leave the sound out' },
-    { name: 'no-captions', description: 'mp4: do not burn the captions in' },
-    { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
+    { name: 'no-sound', description: 'mp4, webm: leave the sound out' },
+    { name: 'no-captions', description: 'video, gif: do not burn the captions in' },
+    { name: 'srt', description: 'video: also write the captions as <name>.srt beside it' },
     // the picture routes' other save options (exports/image-routes.ts)
     ...IMAGE_SAVE_OPTIONS.filter((o) => o.name !== 'quality'),
     ...AUDIO_OPTIONS,
