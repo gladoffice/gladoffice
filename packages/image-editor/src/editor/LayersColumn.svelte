@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import SliderField from './SliderFieldLazy.svelte'
   import {
     ArrowDown,
@@ -50,26 +51,29 @@
 
 <aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
   <h3>{ed.t('layers')}</h3>
-  <!-- the header row, as in Photoshop: the blend mode (named, not labelled) and the opacity -->
+  <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>
-    <select
+    <!-- the shared Select, drawn at once and loaded while idle (LazySelect) -->
+    <LazySelect
       aria-label={ed.t('blendMode')}
       title={ed.t('blendMode')}
       value={ed.activeLayer.blend ?? (ed.activeLayer.group ? 'passThrough' : 'normal')}
       disabled={ed.activeLayer.locked}
+      options={[
+        ...(ed.activeLayer.group
+          ? [{ value: 'passThrough', label: ed.t('blendPassThrough') }]
+          : []),
+        ...BLEND_MODES.map((blendMode) => ({
+          value: blendMode,
+          label: ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key),
+        })),
+      ]}
       onchange={async (e) => {
-        const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
+        const value = e.currentTarget.value as BlendMode | 'passThrough'
         await enqueueLayer(ed.ctx, async (i) => (await layersModel(ed)).setBlend(ed.doc, i, value))
       }}
-      data-pe-blend
-    >
-      {#if ed.activeLayer.group}<option value="passThrough">{ed.t('blendPassThrough')}</option>{/if}
-      {#each BLEND_MODES as blendMode (blendMode)}
-        <option value={blendMode}
-          >{ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option
-        >
-      {/each}
-    </select>
+      data-pe-blend=""
+    />
     <!-- one undo step a typed value or a drag (onchange), none a pixel of the drag -->
     <SliderField
       class="pe-layer-opacity"
@@ -233,7 +237,7 @@
 <style>
   .pe-layers {
     flex: none;
-    /* room for the header row: the blend mode's name, Opacity and its field side by side */
+    /* the header: the blend mode on its own row, Opacity and its field on the next */
     width: 224px;
     display: flex;
     flex-direction: column;
@@ -288,15 +292,19 @@
   .pe-layer-actions button[aria-pressed='true'] {
     background: var(--bg-selected);
   }
-  /* the header row: the blend select takes what the opacity leaves */
+  /* the header (owner decision, 2026-12-06): the blend mode takes its own full row, so every
+     mode's name shows in full in every language; Opacity and its field are on the row below,
+     whose room is kept while the slider field loads (Budgets), so nothing moves */
   .pe-layers-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+    min-height: calc(2 * 28px + 6px);
   }
-  .pe-layers-head select {
-    flex: 1;
-    min-width: 5.5em;
+  .pe-layers-head :global(.gladoffice-select) {
+    flex: 1 0 100%;
+    min-width: 0;
   }
   .pe-layers-head :global(.gladoffice-slider-input) {
     box-sizing: border-box;

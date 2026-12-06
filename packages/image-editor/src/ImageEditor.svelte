@@ -531,19 +531,13 @@
     gap: 6px;
     white-space: nowrap;
   }
-  /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
-     and number fields as high as the buttons (a Select's trigger is that high itself), sliders
-     24 px */
+  /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, number
+     fields as high as the buttons (a Select's trigger is that high itself), sliders 24 px */
   .pe-root
     :global(
       :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
     ) {
     min-height: 28px;
-    cursor: pointer;
-  }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) select) {
-    box-sizing: border-box;
-    height: 28px;
     cursor: pointer;
   }
   .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel) input[type='range']) {
@@ -750,9 +744,6 @@
           button:not(:where(.gladoffice-tool-button, .gladoffice-select [role='option']))
       ) {
       min-width: 44px;
-      height: 44px;
-    }
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) select) {
       height: 44px;
     }
     .pe-root :global(.pe-number) {

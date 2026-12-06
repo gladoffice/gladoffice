@@ -16,7 +16,9 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
   return canvas.evaluate(
     (node, [x, y]) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -38,7 +40,9 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.up()
 }
 
-test('a masked layer in a group with a blend mode saves as PSD and opens again the same', async ({ page }, testInfo) => {
+test('a masked layer in a group with a blend mode saves as PSD and opens again the same', async ({
+  page,
+}, testInfo) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -57,7 +61,11 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await root.locator('[data-pe-add-mask]').click()
   await expect(root.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await page.keyboard.press('Control+d')
-  await root.locator('[data-pe-blend]').selectOption('multiply')
+  // the shared Select: its trigger opens the list, a row picks; the focus then leaves the
+  // field, which keeps its keys as a select did, so Ctrl+G reaches the editor
+  await root.locator('[data-pe-blend]').click()
+  await root.locator('[role="option"][data-value="multiply"]').click()
+  await root.locator('[data-pe-blend]').blur()
   await page.keyboard.press('Control+g')
   await expect(root.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   // inside the mask the red multiplies the white; outside it the layer is hidden
@@ -80,13 +88,15 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await expect(opened.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   await expect(opened.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await opened.locator('[data-pe-layer-kind="pixels"]').first().locator('.pe-layer-name').click()
-  await expect(opened.locator('[data-pe-blend]')).toHaveValue('multiply')
+  await expect(opened.locator('[data-pe-blend]')).toHaveAttribute('value', 'multiply')
   await expect.poll(() => colourAt(again, 0.38, 0.5)).toEqual(inside)
   await expect.poll(() => colourAt(again, 0.62, 0.5)).toEqual(outside)
 })
 
 // Layer styles (Beta; docs/spec/image-editor.md, Layer styles)
-test('a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step', async ({ page }) => {
+test('a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -104,7 +114,9 @@ test('a stroke and a drop shadow from the layer style dialog show on the canvas 
   const above = () =>
     canvas.evaluate((node) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.4) - 4, 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.4) - 4, 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     })
   await expect.poll(above).toEqual([255, 255, 255])

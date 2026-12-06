@@ -107,9 +107,6 @@
     "packages/image-editor/src/adjust/Sliders.svelte": {
       "color": 1
     },
-    "packages/image-editor/src/editor/LayersColumn.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/editor/ToolRail.svelte": {
       "color": 2
     },

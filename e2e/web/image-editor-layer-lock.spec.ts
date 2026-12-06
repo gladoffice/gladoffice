@@ -15,7 +15,8 @@ test.beforeEach(async ({ page }) => {
 async function centre(canvas: Locator): Promise<number> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[0]!
+    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1)
+      .data[0]!
   })
 }
 
@@ -37,8 +38,9 @@ async function blackLayer(page: Page) {
 test('the layers header row sets the opacity in one undo step', async ({ page }) => {
   const { root, canvas, history } = await blackLayer(page)
   const head = root.locator('[data-pe-layers-head]')
-  // the blend select has a name but no label; the opacity field follows it on the same row
-  const blend = head.locator('select[data-pe-blend]')
+  // the blend select has a name but no label and its own row; the opacity field is below it
+  // (the shared Select's trigger)
+  const blend = head.locator('[role="combobox"][data-pe-blend]')
   await expect(blend).toHaveAttribute('aria-label', 'Blend mode')
   await expect(head.locator('label')).toHaveText(['Opacity'])
   const field = head.locator('[data-pe-opacity-field]')
@@ -52,6 +54,11 @@ test('the layers header row sets the opacity in one undo step', async ({ page })
   const unitBox = (await unit.boundingBox())!
   expect(unitBox.x).toBeGreaterThan(fieldBox.x)
   expect(unitBox.x + unitBox.width).toBeLessThanOrEqual(fieldBox.x + fieldBox.width)
+  // the blend field takes the header's whole width; the opacity row is under it
+  const headBox = (await head.boundingBox())!
+  const blendBox = (await blend.boundingBox())!
+  expect(Math.abs(blendBox.width - headBox.width)).toBeLessThanOrEqual(1)
+  expect(fieldBox.y).toBeGreaterThanOrEqual(blendBox.y + blendBox.height)
   // the slider shows while the field has the focus, and the focus stays in the number
   const slider = root.locator('[data-pe-opacity-slider]')
   await expect(slider).toHaveCount(0)

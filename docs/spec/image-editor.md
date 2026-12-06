@@ -3390,11 +3390,16 @@ slider moves, as before. The format
 Quality dialog and Batch convert keep their own slider. Acceptance
 (`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
 **Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
-title and above the list, one header row holds the blend-mode select (no visible label;
-its name is Blend mode) and the layer opacity: the Opacity label and a slider field
+title and above the list, the header holds the blend-mode select (the shared Select, drawn at
+the opening as a LazySelect; no visible label; its name is Blend mode) on its own full-width
+row, and under it the layer opacity: the Opacity label and a slider field
 (0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
 active layer's opacity as one undo step (one step a drag, not one a pixel). The column is
-224 px wide, so the blend mode's name, Opacity and its field fit on the row. Under the list
+224 px wide; the blend row takes all of it, so every mode's name shows in full in all 21 UI
+languages, with no smaller font and no wrap (owner decision, 2026-12-06; an ellipsis with the
+name as a tooltip only as a fallback). The opacity row keeps its room while its slider field
+loads, so nothing moves. E2E (`e2e/web/image-editor-blend-labels.spec.ts`, Chromium):
+`every blend mode's name fits the Layers header's blend field in every language`. Under the list
 stay the layer buttons. Each row (in the light list and in the full Layers panel) is
 about 38 px high with a 32 px thumbnail of the layer (the full panel's thumbnail, also in
 the light list) framed by a 1 px `--layer-thumb-border` line, black in the light theme;
