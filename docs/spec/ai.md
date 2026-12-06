@@ -199,12 +199,30 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     every session, composer and transport checks (`getAgentAccess().available`) is usability
     too: a key that failed its test sends nothing, not even from a conversation kept from an
     earlier key, and the Instructions show only with a usable configuration. Every keyed
-    request outside a conversation goes through one gate, `withUsableConfiguration`: it reads
-    the usable configuration at request time, and its signal aborts when the settings change
-    (Design's template choice, Generate semantic code); an editor frame's request through the
-    shell (`shellFetch`) is refused without a usable configuration (`a keyed request runs only
-with a usable configuration, and a settings change aborts it`; `a frame's request is refused
-while the saved configuration is not usable`, `key-in-shell.test.ts`). The top bar's AI
+    request outside a conversation goes through one gate, `withUsableConfiguration`: it
+    listens for settings changes first, then reads the stored settings fresh and the usable
+    configuration, so a change during that read stops it before it starts, and its signal
+    aborts when the settings change later (Design's template choice; Generate semantic code,
+    which enters the gate at the click, before it renders the page, so the provider chosen
+    then gets the design). A conversation's transport reads the stored settings fresh before
+    each request too. An editor frame's request through the shell (`shellFetch`) is refused
+    without a usable configuration, and the shell never takes a frame's `verified`: a frame's
+    save keeps it only for exactly the provider, address, model and key the shell holds
+    verified (`a keyed request runs only with a usable configuration, and a settings change
+aborts it`; `a frame's request is refused while the saved configuration is not usable`, `a
+frame cannot carry an earlier verification over to a replacement key`, `key-in-shell.test.ts`;
+    `enters the provider at the click, before the page renders`, artboard `semantic.test.ts`).
+    **Other windows** (`settings-windows.test.ts`): the remembered configuration and a settings
+    revision (`gladoffice.ai.revision`) live together in the settings store (IndexedDB); a
+    save and a Forget move the revision in the same read-write transaction that writes the
+    key (`settings.swap`), and a save prepared at an earlier revision is dropped there. A
+    window that sees a revision it did not write (a message on the `gladoffice-ai`
+    BroadcastChannel, focus, or the read before a keyed request) drops its key at once, which
+    aborts its requests, and reads the stored settings again (`Forget in another window
+revokes this window's key at once`, `a save prepared before another window's Forget never
+writes the key back`, `a keyed request reads the stored settings first: a key forgotten
+elsewhere is not used`, `Forget in the same turn as a keyed request stops it before it
+starts`). The desktop and mobile apps keep the key in the keychain and have one window. The top bar's AI
     button is the exception: it is always shown (shell.md, Agent dock). Document content is
     never hidden with them: a Docs block an outside AI edited carries the AI highlight class
     `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
@@ -223,16 +241,17 @@ configuration`.
     words under the buttons, and the configuration is saved but not usable, so no check
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
-    says it is not listed); a custom endpoint whose `/models` answer is no model list (an
-    ordinary web page, a JSON status page: no `data` array) is checked with one tiny
-    completion instead. A local agent passes only on this test's own probe, and only when
-    the agent being saved was found, never the one the menu falls back to. The picture
-    support the test found is saved with the configuration. Any settings change while the
-    test runs (Forget, another save, in this form, a newer one or another window) drops the
-    save: Forget, another save and a closed form abort the test's requests, so no later step
-    sends the key, and every window shares a stored settings revision (`gladoffice.ai.revision`
-    in local storage) that each save and Forget moves and the save checks just before it
-    writes. A forgotten key never comes back. A key that
+    says it is not listed); a custom endpoint whose `/models` route is missing (404 or 405,
+    whatever its text) or whose answer is no model list (an ordinary web page, a JSON status
+    page, a list naming no model id) is checked with one tiny completion instead. A local
+    agent passes only on this test's own probe, and only when the agent being saved was
+    found, never the one the menu falls back to. The picture support the test found is saved
+    with the configuration. Any settings change while the test runs (Forget, another save,
+    in this form, a newer one or another window) drops the save: Forget, another save, a
+    newer test of any kind (a local agent's too) and a closed form abort the test's requests,
+    so no later step sends the key; another window's change moved the stored revision, so the
+    save is dropped in its own transaction (Other windows, above) and the line under the
+    buttons is cleared. A forgotten key never comes back. A key that
     could not be cleared from storage is said whether or not the test passed. Acceptance
     (`packages/ai-web/tests/panel-use-settings.test.ts`): `Use these settings tests first
 and saves a passing key as verified`, `a failing test saves the configuration unverified
@@ -242,9 +261,10 @@ still says when the key could not be cleared from storage`, `the picture support
 found is saved with the configuration`, `Forget during a pending test aborts it: no
 further request carries the key`, `a save from a test that ran while another window changed
 the settings is dropped`; (`provider-problems.test.ts`) `a /models answer that is not a model
-list is checked with one tiny completion`; (`acp-settings.test.ts`) `Use these settings
-verifies the agent it saves, not the one the menu falls back to`, `Use these settings never
-verifies an agent from an earlier probe`.
+list is checked with one tiny completion`, `the completion decides after …`;
+    (`acp-settings.test.ts`) `Use these settings verifies the agent it saves, not the one the menu
+falls back to`, `Use these settings never verifies an agent from an earlier probe`, `a local
+agent's test ends a key test still running before it`.
   - **The check mark** (owner decisions, 2026-12-05 and 2026-12-06): with a usable
     configuration the top-bar AI icon, its row in the narrow bar's Menu on a phone, and the
     dock's key tab show the same small check on their star or key. Acceptance

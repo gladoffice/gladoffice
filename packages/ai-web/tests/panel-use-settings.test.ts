@@ -156,14 +156,27 @@ it('a save from a test that ran while another window changed the settings is dro
     ),
   )
   const get = await mount()
+  // a transactional store, shared with the other window
+  const stored = new Map<string, unknown>()
+  store.get.mockImplementation(async (key: string, fallback: unknown) =>
+    stored.has(key) ? stored.get(key) : fallback,
+  )
+  const swap = vi.fn(async (key: string, expected: unknown, writes: Record<string, unknown>) => {
+    if (!Object.is(stored.get(key), expected)) return false
+    for (const [name, value] of Object.entries(writes)) stored.set(name, value)
+    return true
+  })
+  Object.assign(store, { swap })
   await fill(get)
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.testing))
-  const key = 'gladoffice.ai.revision'
-  localStorage.setItem(key, String(Number(localStorage.getItem(key)) + 1))
+  // the other window forgets
+  stored.set('gladoffice.ai.revision', 7)
   release()
   await new Promise((done) => setTimeout(done, 20))
   expect(await getConfiguration()).toBeNull()
+  expect(stored.get('gladoffice.ai.configuration')).toBeUndefined()
+  delete (store as { swap?: unknown }).swap
 })
 
 it('a failing test still says when the key could not be cleared from storage', async () => {

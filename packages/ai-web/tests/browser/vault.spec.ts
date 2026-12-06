@@ -7,6 +7,8 @@ const fakeConfig = {
   apiKey: 'gladoffice-test-not-a-real-key',
   model: 'fake-browser-model',
   remember: false,
+  // passed its connection test: only a usable configuration sends (ai.md)
+  verified: true,
 }
 /** what an editor frame holds instead of the key (docs/spec/ai.md, Keys stay in the shell) */
 const frameConfig = { ...fakeConfig, apiKey: 'gladoffice-key-held-by-the-shell' }
@@ -61,9 +63,11 @@ test('same-origin editor frames share a memory-only key with unavailable Indexed
   await Promise.all(
     [a, b].map((frame) => frame.evaluate(() => window.aiVaultHarness.denyStorage())),
   )
-  const configured = await a.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
+  // the shell saves (its key tab); only the shell's own test verifies (ai.md, Keys stay in
+  // the shell)
+  const configured = await page.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
   expect(configured.warning).toContain('previously saved key may remain')
-  expect(configured.configuration).toEqual(frameConfig)
+  expect(configured.configuration).toEqual(fakeConfig)
   expect(await b.evaluate(() => window.aiVaultHarness.get())).toEqual(frameConfig)
   // only the shell touches the remembered store
   expect(await b.evaluate(() => window.aiVaultHarness.storageAttempts())).toBe(0)
@@ -173,7 +177,7 @@ test('an editor frame cannot read the key: it is on no global and requests go th
 }) => {
   const network = await interceptProviders(page)
   const [a, b] = await frames(page)
-  await a.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
+  await page.evaluate((config) => window.aiVaultHarness.set(config), fakeConfig)
   for (const frame of [a, b]) {
     const found = await frame.evaluate(async (key) => {
       const top = window.top as unknown as Record<string, unknown>

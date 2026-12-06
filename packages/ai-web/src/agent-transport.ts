@@ -2,7 +2,13 @@
 import type { AgentTransport } from '@gladoffice/agent-core'
 import { ProviderError, streamCompletion, type ProviderErrorKind } from './client'
 import type { AgentDomain } from '@gladoffice/platform'
-import { EDITOR_THINKS, getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
+import {
+  EDITOR_THINKS,
+  getAgentAccess,
+  getConfiguration,
+  onAgentAccessChange,
+  syncWithOtherWindows,
+} from './settings'
 import { withRunBudget } from './run-budget'
 import {
   KIND_PROBLEM,
@@ -82,6 +88,8 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
             fail('AI access changed. Send again with the current settings.')
             return
           }
+          // a key another window forgot is dropped here, before the request (ai.md)
+          await syncWithOtherWindows()
           const configuration = await getConfiguration()
           if (finished) return
           if (!configuration || !current()) {

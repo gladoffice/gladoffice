@@ -505,6 +505,8 @@ export async function mountAiPanel(
     configuration: AiConfiguration,
     revision: number,
   ): Promise<{ ok: boolean; text: string; pictures?: boolean } | null> => {
+    // a newer test of any kind ends the one before: no late step of it sends a key
+    testAbort?.abort()
     if (configuration.provider === 'prompt') return { ok: true, text: '' }
     if (configuration.provider === 'acp') {
       // this probe's own answer, never an earlier one (the Status line says what was found)
@@ -517,7 +519,6 @@ export async function mountAiPanel(
     const warning = blocked(configuration)
     if (warning) return { ok: false, text: warning }
     // Forget, another save or a closed form aborts the test: no further step sends the key
-    testAbort?.abort()
     const controller = (testAbort = new AbortController())
     const result = await testConnection(configuration, controller.signal)
     if (revision !== settingsRevision || controller.signal.aborted) return null
@@ -561,31 +562,34 @@ export async function mountAiPanel(
       if (revision !== settingsRevision) return
       // Any settings change anywhere while the test runs (Forget in a newer form, another
       // save) wins: this save is dropped, so a forgotten key never comes back.
-      // Another window's change moves the shared stored revision.
+      // Another window's change moves the stored revision the save compares in its write.
       const generation = getAgentAccess().generation
-      const stored = storedRevision()
+      const stored = await storedRevision()
       status.textContent = t('testing')
       button.disabled = true
       const test = await runTest(configuration, revision)
-      if (!test || revision !== settingsRevision) return
-      if (
-        getAgentAccess().generation !== generation ||
-        storedRevision() !== stored ||
-        revision !== settingsRevision
-      ) {
+      if (revision !== settingsRevision) return
+      if (!test || getAgentAccess().generation !== generation) {
         status.textContent = ''
         return
       }
-      const result = await setConfiguration({
-        ...configuration,
-        // the picture support the test found (a custom endpoint's model list)
-        ...(configuration.provider === 'custom' && test.pictures !== undefined
-          ? { pictures: test.pictures }
-          : {}),
-        verified: test.ok,
-      })
+      const result = await setConfiguration(
+        {
+          ...configuration,
+          // the picture support the test found (a custom endpoint's model list)
+          ...(configuration.provider === 'custom' && test.pictures !== undefined
+            ? { pictures: test.pictures }
+            : {}),
+          verified: test.ok,
+        },
+        { revision: stored },
+      )
       showInstructionsSection()
       if (revision !== settingsRevision) return
+      if (result.dropped) {
+        status.textContent = ''
+        return
+      }
       // a key that could not be cleared from storage is said whether or not the test passed
       const notStored = result.warning ? [t('sessionNotStored')] : []
       if (!test.ok) {

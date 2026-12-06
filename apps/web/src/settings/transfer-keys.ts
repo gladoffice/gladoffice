@@ -94,6 +94,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   // AI provider keys and endpoints, in the browser and the desktop keychain
   'gladoffice.ai.configuration',
   'ai-configuration',
+  // the windows' shared AI settings revision (ai.md, Use these settings): this browser's own
+  'gladoffice.ai.revision',
   // grants the app was given
   'gladoffice.ai.connectHosts',
   'gladoffice-bridge-allowed',

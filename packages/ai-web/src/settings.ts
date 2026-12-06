@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform } from '@gladoffice/platform'
 import type { AgentDomain } from '@gladoffice/platform'
-import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { AiConfiguration, Provider } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -30,6 +29,8 @@ export type { AgentAccess, AgentAccessChangeReason } from './settings-session'
 export interface ConfigurationUpdateResult {
   configuration: AiConfiguration
   warning?: string
+  /** another window's save or Forget overtook this save: nothing was stored */
+  dropped?: true
 }
 export interface ForgetConfigurationResult {
   warning?: string
@@ -404,30 +405,109 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
+// ---- the windows of one browser (docs/spec/ai.md, Use these settings runs the connection test)
+// The remembered configuration and its revision live together in the settings store: a save
+// and a Forget move the revision in the same transaction that writes the key, a save prepared
+// before another window's change is dropped, and every other window drops its key at once.
+
 /**
- * The settings revision every window shares (stored with the settings): each save and Forget
- * moves it, so a save prepared in one window before another window's change is dropped
- * (docs/spec/ai.md, Use these settings runs the connection test).
+ * Whether this page keeps the shared revision: the shell, with a transactional settings
+ * store (the browser's IndexedDB). The desktop and mobile apps keep the key in the keychain
+ * and have one window; an editor frame asks the shell.
  */
-export function storedRevision(): number {
-  return Number(readLocalPref(REVISION_KEY)) || 0
+const sharedRevision = (): boolean =>
+  !shellHost() && !platform.keychain && typeof platform.settings.swap === 'function'
+/** What this window last saw of the stored revision; undefined until first read. */
+let seenRevision: number | undefined
+/** The stored revision as stored (undefined before the first save); throws when storage does. */
+const readStoredRevision = (): Promise<unknown> =>
+  platform.settings.get<unknown>(REVISION_KEY, undefined)
+/** The stored settings revision, for a save prepared now (`setConfiguration`'s `revision`). */
+export async function storedRevision(): Promise<number> {
+  if (!sharedRevision()) return 0
+  return Number(await readStoredRevision().catch(() => 0)) || 0
 }
-function moveStoredRevision(): void {
-  writeLocalPref(REVISION_KEY, String(storedRevision() + 1))
+/** Tells the other windows a save or Forget happened; null where there is no channel. */
+const channel = (() => {
+  if (typeof BroadcastChannel !== 'function' || shellHost()) return null
+  const opened = new BroadcastChannel('gladoffice-ai')
+  opened.addEventListener('message', () => void syncWithOtherWindows())
+  ;(opened as { unref?: () => void }).unref?.()
+  return opened
+})()
+if (channel && typeof window !== 'undefined')
+  window.addEventListener('focus', () => void syncWithOtherWindows())
+/**
+ * Stores `value` (null forgets) and moves the revision in one transaction; false when
+ * `expected` is given and the stored revision moved since (another window's change won).
+ * The desktop and mobile apps keep the key in the keychain and have one window.
+ */
+async function commitStored(value: AiConfiguration | null, expected?: number): Promise<boolean> {
+  if (!sharedRevision()) {
+    await writeRemembered(value)
+    return true
+  }
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const raw = await readStoredRevision()
+    const current = Number(raw) || 0
+    if (expected !== undefined && current !== expected) return false
+    const writes = { [REVISION_KEY]: current + 1, [STORAGE_KEY]: value }
+    if (await platform.settings.swap!(REVISION_KEY, raw, writes)) {
+      seenRevision = current + 1
+      channel?.postMessage('changed')
+      return true
+    }
+    if (expected !== undefined) return false
+  }
+  throw new Error('AI settings could not be stored.')
+}
+/**
+ * Before a keyed request, and when another window says so: a stored revision this window has
+ * not seen means another window saved or forgot. The key held here is dropped at once (its
+ * requests abort), then the stored configuration is read again.
+ */
+export async function syncWithOtherWindows(): Promise<void> {
+  if (!sharedRevision()) return
+  // storage blocked: no other window can have stored anything this window could read
+  const current = Number(await readStoredRevision().catch(() => seenRevision)) || 0
+  if (seenRevision === undefined || current === seenRevision) {
+    seenRevision ??= current
+    return
+  }
+  seenRevision = current
+  const revision = nextRevision()
+  session.configuration = null
+  notifyAccess()
+  let saved: AiConfiguration | null
+  try {
+    const read = await readRemembered()
+    saved = read && validateConfiguration(read)
+  } catch {
+    saved = null
+  }
+  if (session.revision !== revision) return
+  if (saved?.remember) {
+    nextRevision()
+    session.configuration = saved
+    notifyAccess()
+  }
+  notifyChange()
 }
 /**
  * The one gate of a keyed request outside a conversation (a template choice, a semantic
- * export): `request` runs only with a usable configuration, read now, and its signal aborts
- * when the settings change. Null without a usable configuration.
+ * export): `request` runs only with a usable configuration, read fresh now, and its signal
+ * aborts when the settings change, in this window or another. It listens before it reads,
+ * so a change during the read stops it before it starts. Null without a usable configuration.
  */
 export async function withUsableConfiguration<T>(
   request: (configuration: AiConfiguration, signal: AbortSignal) => Promise<T>,
 ): Promise<T | null> {
-  const configuration = await getConfiguration()
-  if (!usableConfiguration(configuration)) return null
   const controller = new AbortController()
   const stop = onAgentAccessChange(() => controller.abort())
   try {
+    await syncWithOtherWindows()
+    const configuration = await getConfiguration()
+    if (controller.signal.aborted || !usableConfiguration(configuration)) return null
     return await request(configuration!, controller.signal)
   } finally {
     stop()
@@ -438,7 +518,10 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
   if (host) return (await shellAi(host))?.configuration() ?? null
   if (session.configuration !== undefined) return copyVault()
   const revision = session.revision
+  // the revision first: a change after it is one this window has not seen
+  const stored = sharedRevision() ? await storedRevision() : 0
   const saved = await readRemembered()
+  seenRevision ??= stored
   // A slow persisted read must not resurrect a key the user has just forgotten
   // or replace a newly chosen memory-only key.
   if (session.revision !== revision || session.configuration !== undefined) return copyVault()
@@ -454,8 +537,15 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
     return null
   }
 }
-/** Persistence is never implicit; failed removal of an older key is disclosed. */
-export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
+/**
+ * Persistence is never implicit; failed removal of an older key is disclosed. With
+ * `revision` (`storedRevision()` read when the save was prepared), a save another window's
+ * change overtook is dropped: `dropped`, and this window takes the stored settings.
+ */
+export async function setConfiguration(
+  input: AiConfiguration,
+  options: { revision?: number } = {},
+): Promise<ConfigurationUpdateResult> {
   const host = shellHost()
   if (host) {
     const shell = await shellAi(host)
@@ -470,8 +560,13 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
   session.configuration = config.remember ? null : config
   notifyAccess()
   try {
-    moveStoredRevision()
-    await writeRemembered(config.remember ? config : null)
+    if (!(await commitStored(config.remember ? config : null, options.revision))) {
+      if (session.revision === revision) session.configuration = null
+      // this window takes whatever the winning change stored
+      seenRevision = -1
+      await syncWithOtherWindows()
+      return { configuration: { ...config }, dropped: true }
+    }
   } catch (error) {
     if (config.remember) {
       if (session.revision === revision) {
@@ -512,8 +607,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyAccess()
   notifyChange()
   try {
-    moveStoredRevision()
-    await writeRemembered(null)
+    await commitStored(null)
     return {}
   } catch {
     return {
@@ -543,14 +637,28 @@ function offerToFrames(): void {
       // a frame re-saving what it was given keeps the key the shell holds, for the same
       // provider origin only: a key never moves to another provider or endpoint
       let apiKey = input.apiKey
+      const held = session.configuration
       if (apiKey === KEY_HELD_BY_SHELL) {
-        const held = session.configuration
         const origin = held && providerOrigin(held)
         if (!held || !origin || providerOrigin(input) !== origin)
           throw new AiConfigurationError('key')
         apiKey = held.apiKey
       }
-      const result = await setConfiguration({ ...input, apiKey })
+      // only the shell's own test verifies: a frame's `verified` stands only for exactly the
+      // provider, address, model and key the shell holds verified now
+      const target = (c: AiConfiguration) =>
+        JSON.stringify([c.provider, c.baseUrl, c.model, c.agent, c.apiKey])
+      const verified =
+        input.verified === true &&
+        !!held &&
+        usableConfiguration(held) &&
+        target(held) === target({ ...input, apiKey })
+      const { verified: _given, ...rest } = input
+      const result = await setConfiguration({
+        ...rest,
+        apiKey,
+        ...(verified ? { verified: true } : {}),
+      })
       return { ...result, configuration: keyFree(result.configuration) }
     },
     forget: forgetConfiguration,

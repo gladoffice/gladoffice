@@ -132,6 +132,25 @@ describe('the AI key stays in the shell', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
+  it('a frame cannot carry an earlier verification over to a replacement key', async () => {
+    const fetch = vi.fn(async () => new Response('{}'))
+    vi.stubGlobal('fetch', fetch)
+    await setConfiguration(config)
+    // the frame keeps the key-free view of the verified key
+    const view = await shell().configuration()
+    expect(view).toMatchObject({ verified: true })
+    // the user saves a replacement that failed its test
+    await setConfiguration({ ...config, apiKey: 'sk-replacement', verified: false })
+    // the frame saves its old view back: the shell's replacement key stays unverified
+    await shell().set(view)
+    await expect(
+      shell().fetch('https://api.openai.com/v1/chat/completions', {
+        headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
+      }),
+    ).rejects.toThrow(/Refused/)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it("a frame's request goes through the shell, which adds the key for the provider only", async () => {
     const fetch = vi.fn(async () => new Response('{}'))
     vi.stubGlobal('fetch', fetch)
