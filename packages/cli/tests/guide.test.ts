@@ -44,8 +44,9 @@ describe('op catalogs', () => {
     expect(group.stdout).toContain('### addPicture\n')
     expect(group.stdout).not.toContain('insert_web_image')
     expect(group.stdout).not.toContain('replace_image')
-    // media stays the app's
-    expect(group.stdout).toContain('### addMedia (not-ai-callable)')
+    // a video or sound takes a local file too (SL6); a 3D model stays the app's
+    expect(group.stdout).toContain('### addMedia\n')
+    expect(group.stdout).toContain('### addModel3d (not-ai-callable)')
   })
 
   it('renders signatures from a schema', () => {

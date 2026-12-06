@@ -27,6 +27,17 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
     sig: '{bytes:path|dataURL|base64,ext?}',
     body: 'Swaps the bytes of the target picture (`target.el`), keeping its frame, crop and effects. `bytes` as for addPicture.',
   },
+  addMedia: {
+    sig: '{kind:"video"|"audio",bytes:path|dataURL|base64,ext?,offset:{x,y,cx,cy},poster?:{bytes,ext?}}',
+    body: [
+      'Embeds a video (mp4, m4v, mov, webm) or a sound (mp3, m4a, wav) that plays on the slide.',
+      '`bytes` as for addPicture; `poster.bytes` is the picture shown before it plays.',
+      '',
+      '```json',
+      '{ "op": "addMedia", "target": { "slide": 1 }, "kind": "video", "bytes": "clips/demo.mp4", "poster": { "bytes": "clips/demo.png" }, "offset": { "x": "1in", "y": "1in", "cx": "6in", "cy": "3.375in" } }',
+      '```',
+    ].join('\n'),
+  },
   setImageFill: {
     sig: '{source:{bytes:path|dataURL|base64,ext?}|{mediaPath},tile?}',
     body: 'Fills the target shape with a picture (stretched, or tiled with `tile`). `source.bytes` as for addPicture.',

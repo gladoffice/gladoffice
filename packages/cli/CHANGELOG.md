@@ -32,6 +32,7 @@
 
 ### Added
 
+- `guide slides insert` documents `addMedia` (a video or a sound from a local file, with an optional poster picture), which `slides apply` already ran (SL6).
 - `svg apply` (MCP `svg_apply`) reads a picture file (png, jpg, gif, webp, svg; absolute or relative to the working directory) into `addImage`'s and `update`'s `href`, as `design apply` reads an image's `src` (SV2).
 - The design op `setLink` takes the whole link model (AB9): `{page, element}` scrolls to an element of that page, `{page, transition: {effect, duration?, params?}}` is the arrival an app screen plays, `{show: first|last|next|previous}` is a deck's slide step.
 - `live_tab_playback` (`tabId`, `action`: `play`, `pause`, `stop` or `seek`, `position` in seconds) plays, pauses, stops or seeks what an open tab plays, as the tab's speaker does; `live_tabs_list` shows each sounding or paused tab's `playback` (`playing`, `paused`, `position`, `length`, `seekable`, `controls`).
