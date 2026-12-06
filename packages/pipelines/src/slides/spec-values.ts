@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-/** Value readers the page spec's element parsers share. */
+/** Value readers the page spec's element parsers share (moved out of page-spec.ts). */
 
 /** An element's frame on the spec canvas, px. */
 export interface SpecBase {

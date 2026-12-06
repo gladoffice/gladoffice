@@ -6,11 +6,12 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { touchedTopLevelBlocks } from './touched-blocks'
 
 /**
- * Rebuilding a block-attribute decoration set on every view update walks every
- * top-level node — five plugins, per keystroke, on a 10k-block document. A local
- * edit (block count unchanged, a few blocks touched) with an unchanged display
- * signature keeps the old set, mapped
- * through the transaction, unless `touchedNeedsRecompute` asks for a rebuild.
+ * Block-attribute decoration plugins used to rebuild their whole set on every
+ * view update by walking every top-level node — five of them, per keystroke,
+ * on a 10k-block document. A local edit (block count unchanged, a few blocks
+ * touched) can only change decorations on the blocks it touched: when none of
+ * those carries the attribute now and none carried a decoration before, the
+ * old set maps through the transaction unchanged.
  */
 
 /** offsets (in tr.doc) of the top-level blocks a local edit touched; null when the edit is not local */

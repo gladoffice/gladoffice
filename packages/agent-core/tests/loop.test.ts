@@ -158,6 +158,7 @@ describe('AgentLoop', () => {
     // first mutation carries the pre-tool snapshot
     expect(onToolExecuted).toHaveBeenCalledWith(expect.objectContaining({ snapshotBefore: 'SNAP' }))
     expect(onDone).toHaveBeenCalledWith({ text: 'All done', cancelled: false, turnLimit: false })
+    // history: user / assistant+tools / tool results / assistant
     expect(loop.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant'])
     const toolMsg = loop.messages[2] as Extract<AgentMessage, { role: 'tool' }>
     expect(toolMsg.results[0]).toEqual({
@@ -2221,7 +2222,7 @@ describe('composeSkills', () => {
       tools: [tool],
       executeTool: () => ({ output: '', summary: '' }),
     })
-    // the check runs in the lazy tools getter (tools can vary per request)
+    // the check moved into the lazy tools getter (tools can vary per request)
     expect(() => composeSkills('x', '', [make('a'), make('b')]).tools).toThrow(/duplicate/)
   })
 
