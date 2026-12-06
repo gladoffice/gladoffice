@@ -51,6 +51,8 @@ gladoffice convert deck.pptx --to glad                       # Slides' project f
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
+gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
@@ -464,7 +466,8 @@ rules. No command sends a decision request.
 ### Text files
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
-`replaceText { find, replace, all? }` (exact; unique unless `all`) and
+`replaceText { find, replace, all?, regex? }` (exact, or a regular expression
+with `regex`; unique unless `all`) and
 `applyDiff { diff }` (a unified diff; a hunk that moved is placed at the
 nearest exact match of its context). Line numbers are 1-based and live within
 a batch. A file keeps its line ending, byte-order mark and final newline;

@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 105,
+  "max": 102,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -125,9 +125,6 @@
     "convert:slides:odp": "Beta: legacy Office needs the office converter (SL9)",
     "convert:slides:pptm": "Beta: deck to macro-enabled deck (DO8's sibling)",
     "convert:slides:ppsx": "Beta: deck to slide show (DO8's sibling)",
-    "convert:slides:handouts": "Alpha: handouts DOCX (SL2)",
-    "convert:design:handouts": "Alpha: handouts DOCX (SL2)",
-    "convert:design:astro": "Alpha: Astro project export (AB13)",
     "convert:design:remotion": "Beta: Remotion export (AB14)",
     "convert:image:avif": "Beta: AVIF output (IM9)",
     "convert:image:ico": "Beta: ICO output (IM9)",

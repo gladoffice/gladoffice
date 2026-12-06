@@ -54,6 +54,8 @@ export async function produce(call: ExportCall): Promise<Produced> {
   if (to === 'zip' && from !== 'glad') return picturesZip(call)
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
   if (to === 'glad') return projectFile(call)
+  if (to === 'handouts') return handouts(call)
+  if (to === 'astro') return astro(call)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
     reason: 'unsupported',
   })
@@ -314,13 +316,77 @@ async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
   }
 }
 
-/** the HyperFrames video composition (docs/spec/video.md, 5 and 6) */
-async function hyperframes({ input, to, output, args, ctx }: ExportCall): Promise<Produced> {
-  let written = output
-  if (to === 'hyperframes' && output.endsWith('.hyperframes')) {
-    written = output.replace(/\.hyperframes$/, '-hyperframes.zip')
-    resolveOutput(written, ctx, { force: flagBool(args, 'force'), fresh: true })
+/**
+ * The output under the dialog's name for a target named by its id (`--to hyperframes` →
+ * `<name>-hyperframes.zip`); an output the caller named keeps its name.
+ */
+function dialogName({ to, output, args, ctx }: ExportCall, ext: string): string {
+  if (!output.endsWith(`.${to}`)) return output
+  const written = output.slice(0, -to.length - 1) + `-${to}.${ext}`
+  resolveOutput(written, ctx, { force: flagBool(args, 'force'), fresh: true })
+  return written
+}
+
+/** Slides' handouts (docs/spec/conversions.md, Handouts): a deck's slides and notes in Word */
+async function handouts(call: ExportCall): Promise<Produced> {
+  const { input, from, ctx } = call
+  const kind = from === 'glad' ? resolveKind(await openDesign(input)) : 'deck'
+  if (kind !== 'deck')
+    throw new CliError(EXIT.usage, `a ${kind} has no handouts: decks do`, undefined, {
+      reason: 'unsupported',
+      suggestion: 'export it to Word with --to docx',
+    })
+  const written = dialogName(call, 'docx')
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; pages: number }>(
+    input,
+    ctx,
+    'gladofficeExportHandouts',
+    {},
+    { onProgress: (done, total) => ctx.log(`slide ${done}/${total}`) },
+  )
+  warnFonts(ctx, fonts)
+  return {
+    bytes,
+    ...(written !== call.output ? { output: written } : {}),
+    detail: { format: 'handouts (docx)', slides: made.pages, fonts },
   }
+}
+
+/** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
+async function astro(call: ExportCall): Promise<Produced> {
+  const { input, ctx } = call
+  const kind = resolveKind(await openDesign(input))
+  if (kind !== 'site' && kind !== 'app')
+    throw new CliError(
+      EXIT.usage,
+      `a ${kind} cannot be exported as an Astro project: websites and apps can`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'export it with --to html' },
+    )
+  const written = dialogName(call, 'zip')
+  const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
+    input,
+    ctx,
+    'gladofficeExportAstro',
+    { name: basename(input).replace(/\.[^.]+$/, '') },
+  )
+  warnFonts(ctx, fonts)
+  if (made.missingFonts.length)
+    ctx.warn({
+      code: 'fonts_not_embedded',
+      message: `not embedded, so other devices may show another font: ${made.missingFonts.join(', ')}`,
+    })
+  return {
+    bytes,
+    ...(written !== call.output ? { output: written } : {}),
+    detail: { format: 'Astro project (zip)', kind, fonts },
+  }
+}
+
+/** the HyperFrames video composition (docs/spec/video.md, 5 and 6) */
+async function hyperframes(call: ExportCall): Promise<Produced> {
+  const { input, to, output, ctx } = call
+  const written = to === 'hyperframes' ? dialogName(call, 'zip') : output
   const made = await designToHyperFrames(input, ctx)
   return {
     bytes: made.bytes,

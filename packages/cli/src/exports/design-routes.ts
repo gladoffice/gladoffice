@@ -29,9 +29,9 @@ const DRAWN = [
 export const DESIGN_EXPORTS: ExportArea = {
   name: 'design',
   routes: {
-    glad: [...DRAWN, 'pptx'],
+    glad: [...DRAWN, 'pptx', 'handouts', 'astro'],
     // a deck: the design exports of the deck its import opens, and Slides' project file
-    pptx: [...DRAWN, 'glad'],
+    pptx: [...DRAWN, 'handouts', 'glad'],
     pptm: ['glad'],
     ppsx: ['glad'],
     potx: ['glad'],
@@ -42,6 +42,8 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad,pptx → mp4, webm (video), gif, apng, webp (animated pictures): --fps, --resolution',
     'glad → pptx (decks and designs); glad,pptx → html (the website: a folder zip for a site or app, else one file)',
     'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx → zip the slide pictures (PNG) in one zip',
+    "glad,pptx → handouts: a deck's handouts, a Word table of slide pictures and speaker notes (<name>-handouts.docx)",
+    'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",
   ],
   load: () => import('./design'),

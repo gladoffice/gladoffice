@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Export dialog's file exports on the CLI's design page (docs/spec/conversions.md,
-// Headless exports): PDF, page pictures, PowerPoint, HTML, SVG and Word, each the app's own
+// Headless exports): PDF, page pictures, PowerPoint, HTML, SVG, Word, Slides' handouts and
+// the Astro project, each the app's own
 // function (packages/artboard/src/export/), run by exports/design.ts through the headless
 // export (design-page-export.ts, formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { exportPdf } from '@gladoffice/artboard/export/pdf'
 import { exportDocx } from '@gladoffice/artboard/export/docx'
-import { htmlExport, pagesZip, svgExport } from '@gladoffice/artboard/export/dialog-exports'
+import { exportHandouts } from '@gladoffice/artboard/export/handouts'
+import {
+  astroExport,
+  htmlExport,
+  pagesZip,
+  svgExport,
+} from '@gladoffice/artboard/export/dialog-exports'
 import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
 import { toPptx } from '@gladoffice/artboard/export/pptx-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -100,7 +107,33 @@ async function exportDocxFile(doc: ArtboardDocument) {
   return { bytes: await keep(blob), pages: doc.pages.length, warnings }
 }
 
+/** Slides' Handouts (Word): a row per slide, its thumbnail and its notes. */
+async function exportHandoutsFile(doc: ArtboardDocument) {
+  begin()
+  const blob = await exportHandouts(doc, {
+    label: (n) => `Slide ${n}`,
+    onProgress: exportProgress,
+  })
+  return { bytes: await keep(blob), pages: doc.pages.length }
+}
+
+/** A website or app as an Astro project (a ZIP); the fonts it does not carry. */
+async function exportAstroFile(doc: ArtboardDocument, o: { name: string }) {
+  begin()
+  exportProgress(0, 1)
+  let missing: string[] = []
+  const kind = resolveKind(doc)
+  const out = await astroExport(doc, o.name, kind, {
+    uiLang: 'en',
+    onMissingFonts: (families) => (missing = families),
+  })
+  exportProgress(1, 1)
+  return { bytes: await keep(out.blob), missingFonts: missing }
+}
+
 Object.assign(globalThis, {
+  gladofficeExportHandouts: exportHandoutsFile,
+  gladofficeExportAstro: exportAstroFile,
   gladofficeExportPdf: exportPdfFile,
   gladofficeExportPictures: exportPictures,
   gladofficeExportPptx: exportPptxFile,
