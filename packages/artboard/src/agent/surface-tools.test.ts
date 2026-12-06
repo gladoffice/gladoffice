@@ -210,10 +210,9 @@ describe('artboard agent helpers for outside harnesses', () => {
       await ended
       expect(result.isError).toBe(true)
       expect(result.summary).toBe('Stopped')
-      expect(out(result)).toEqual({
-        applied: false,
-        error: 'the run was stopped: nothing changed',
-      })
+      expect(result.output).toBe(
+        JSON.stringify({ applied: false, error: 'the run was stopped: nothing changed' }),
+      )
       expect(editor.doc).toBe(before)
     } finally {
       spy.mockRestore()

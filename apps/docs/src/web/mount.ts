@@ -133,8 +133,12 @@ export async function mountEditor(
     if (disposed) return
     disposed = true
     const failures: unknown[] = []
-    // the agent first, then the cleanups in reverse order
-    for (const cleanup of [() => agent?.dispose(), ...cleanups.splice(0).reverse()]) {
+    try {
+      agent?.dispose()
+    } catch (error) {
+      failures.push(error)
+    }
+    for (const cleanup of cleanups.splice(0).reverse()) {
       try {
         cleanup()
       } catch (error) {
