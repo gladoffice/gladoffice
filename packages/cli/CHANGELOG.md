@@ -169,7 +169,7 @@
 
 ### Changed
 
-- JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers.
+- JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers. CSV ↔ TSV changes only the delimiter: every cell stays as its text (duplicate headers, big integers, a header-only file).
 - `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.
 - The SVG assistant's `svg_trace` is `svg_apply`'s `traceImage` under its own name: one code path, and its answer is `svg_apply`'s (the new group in `created`).
 - `convert … --srt` (MCP `srt`) keeps an existing captions file beside the video unless `--force` is passed (`output_exists`), as for the output itself; it is checked before the export starts.

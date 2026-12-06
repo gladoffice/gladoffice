@@ -14,6 +14,11 @@ export function csvToValue(text: string, delimiter: ',' | '\t'): Record<string, 
   )
 }
 
+/** CSV as TSV or back: the same rows of text cells, only the delimiter changes. */
+export function swapDelimiter(text: string, from: ',' | '\t', to: ',' | '\t'): string {
+  return rowsToCsv(parseRows(text.replace(/^\ufeff/, ''), from), to)
+}
+
 function typedCell(cell: string): unknown {
   if (cell === '') return null
   if (cell === 'true') return true
@@ -98,6 +103,10 @@ export function valueToCsv(value: unknown, delimiter: ',' | '\t' = ','): string 
     for (const record of records as Record<string, unknown>[])
       rows.push(header.map((key) => record[key]))
   }
+  return rowsToCsv(rows, delimiter)
+}
+
+function rowsToCsv(rows: unknown[][], delimiter: string): string {
   return (
     rows.map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter)).join('\n') + '\n'
   )

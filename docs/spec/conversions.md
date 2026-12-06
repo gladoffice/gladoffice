@@ -334,7 +334,10 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   (an array of objects, or of arrays, or an object whose only list is one): the header
   is the union of the keys in first-seen order; nested values are written as JSON text.
   CSV in gives an array of objects keyed by the header row, with numbers, `true`, `false`
-  and empty cells typed. TOML out needs an object at the top; `null` is left out.
+  and empty cells typed. CSV ↔ TSV skips the value: the same rows of text cells with the
+  other delimiter, so duplicate headers, big integers and a header-only file stay as they
+  are (`CSV and TSV swap delimiters cell by cell, as text`). TOML out needs an object at
+  the top; `null` is left out.
 - **XML mapping.** An element becomes an object: attributes as `@name`, text as `#text`,
   child elements by name, repeated names as arrays; an element with only text is its
   string. The document is `{ rootName: … }`. To XML: an object with one key is the root

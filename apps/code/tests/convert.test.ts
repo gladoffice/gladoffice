@@ -127,6 +127,16 @@ describe('data conversions', () => {
     expect(await convertText('a,b\n1,x\n', 'csv', 'tsv')).toBe('a\tb\n1\tx\n')
   })
 
+  it('CSV and TSV swap delimiters cell by cell, as text', async () => {
+    // duplicate headers, a big integer and empty cells stay as they are
+    expect(await convertText('Cost,Cost,id\n1,2,9007199254740993\n,"x\ty",\n', 'csv', 'tsv')).toBe(
+      'Cost\tCost\tid\n1\t2\t9007199254740993\n\t"x\ty"\t\n',
+    )
+    // a header-only file keeps its header
+    expect(await convertText('a\tb\n', 'tsv', 'csv')).toBe('a,b\n')
+    expect(await convertText('"a,b"\tc\n', 'tsv', 'csv')).toBe('"a,b",c\n')
+  })
+
   it('SRT becomes WebVTT and back', async () => {
     const srt =
       '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +
