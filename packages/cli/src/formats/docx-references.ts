@@ -44,6 +44,9 @@ const NOTES: Record<string, string> = {
 /** the References ops, in guide order */
 export const REFERENCE_OPS = Object.keys(NOTES)
 
+/** the ops that only read: a batch of these writes no file back */
+export const READING_OPS: ReadonlySet<string> = new Set(['listSources'])
+
 /** each op's input schema: the in-app tool's with the position fields, or the index ops' own */
 export function referenceSchemas(
   tools: readonly { name: string; inputSchema: unknown }[],

@@ -2908,8 +2908,8 @@ library picture and a picture file as layers`). Remove
     **content-aware fill** of the selection (Strokes and outlines, below);
   - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
 white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
-    only as the first op of a batch and on a picture without history (a new image);
-    otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps
+    only as the first op of a batch and on a picture without history that was not opened
+    from a file (a new image); otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps
     the picture. `image apply` on a file that does not exist yet makes it with this op,
     and refuses it on one that exists (agent-editors.md, New files); and setDocumentInfo, the picture's Info.
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)

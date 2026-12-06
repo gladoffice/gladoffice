@@ -60,7 +60,7 @@ describe('paths outside the allowed roots are refused before they are probed', (
   it('a slide picture: a file there is left as it is, like a missing one', async () => {
     const { present, missing, ctx } = setup()
     for (const bytes of [present, missing]) {
-      const [op] = await inlineLocalFiles([{ op: 'addPicture', bytes } as never], ctx)
+      const [op] = (await inlineLocalFiles([{ op: 'addPicture', bytes } as never], ctx)).ops
       expect((op as unknown as { bytes: unknown }).bytes).toBe(bytes)
     }
   })
@@ -70,8 +70,7 @@ describe('paths outside the allowed roots are refused before they are probed', (
     const refusals = await Promise.all(
       [present, missing].map((from) =>
         inlineLocalFiles([{ op: 'pasteSlide', afterIndex: 0, from } as never], ctx).then(
-          () => '',
-          (err: Error) => err.message.replace(from, '<from>'),
+          ({ errors }) => errors[0]!.replace(from, '<from>'),
         ),
       ),
     )
