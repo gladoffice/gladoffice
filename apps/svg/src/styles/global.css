@@ -503,6 +503,7 @@
 }
 
 .gladoffice-svg .wide-property-field input,
+.gladoffice-svg .wide-property-field select,
 .gladoffice-svg .wide-property-field textarea,
 .gladoffice-svg .gradient-vector-grid input,
 .gladoffice-svg .gradient-stop-controls input {
@@ -1237,6 +1238,7 @@
    -------------------------------------------------------------------------- */
 
 .gladoffice-svg input,
+.gladoffice-svg select,
 .gladoffice-svg textarea {
   font: inherit;
 }
@@ -1586,6 +1588,7 @@
 
 .gladoffice-svg .property-field input,
 .gladoffice-svg .wide-property-field input,
+.gladoffice-svg .wide-property-field select,
 .gladoffice-svg .wide-property-field textarea,
 .gladoffice-svg .gradient-vector-grid input,
 .gladoffice-svg .gradient-stop-controls input {
@@ -3127,6 +3130,7 @@
   :is(
     .property-field input,
     .wide-property-field input,
+    .wide-property-field select,
     .wide-property-field .gladoffice-select > button,
     .wide-property-field textarea,
     .gradient-vector-grid input,
@@ -3149,6 +3153,7 @@
   :is(
     .property-field input,
     .wide-property-field input,
+    .wide-property-field select,
     .wide-property-field .gladoffice-select > button,
     .gradient-vector-grid input,
     .gradient-stop-controls input,
@@ -3166,7 +3171,7 @@
 .gladoffice-svg
   :is(
     .property-field input,
-    .wide-property-field :is(input, .gladoffice-select > button, textarea),
+    .wide-property-field :is(input, select, .gladoffice-select > button, textarea),
     .gradient-vector-grid input,
     .gradient-stop-controls input,
     .color-hex-row input,
@@ -3180,7 +3185,7 @@
 .gladoffice-svg
   :is(
     .property-field input,
-    .wide-property-field :is(input, .gladoffice-select > button, textarea),
+    .wide-property-field :is(input, select, .gladoffice-select > button, textarea),
     .gradient-vector-grid input,
     .gradient-stop-controls input,
     .color-hex-row input,

@@ -8,7 +8,6 @@
     MAX_BLUR,
     normalizeShadow,
   } from '../../model/effects'
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import type { BlendMode, DropShadow, SceneNode } from '../../model/types'
   import { forAll, SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
@@ -59,15 +58,10 @@
   {#if keptFilter}
     <p class="effects-kept">{t('props.keptFilter')}</p>
   {/if}
-  <div class="wide-property-field">
-    <span id="{uid}-blend">{t('props.blend')}</span>
-    <LazySelect
+  <label class="wide-property-field">
+    <span>{t('props.blend')}</span>
+    <select
       value={first?.blend ?? 'normal'}
-      labelledby="{uid}-blend"
-      options={[
-        { value: 'normal', label: t('props.blend.normal') },
-        ...BLEND_MODES.map((mode) => ({ value: mode, label: t(blendKey(mode)) })),
-      ]}
       onchange={(event) => {
         const value = event.currentTarget.value
         execute(
@@ -75,8 +69,13 @@
           'Set blend mode',
         )
       }}
-    />
-  </div>
+    >
+      <option value="normal">{t('props.blend.normal')}</option>
+      {#each BLEND_MODES as mode (mode)}
+        <option value={mode}>{t(blendKey(mode))}</option>
+      {/each}
+    </select>
+  </label>
   <div class="property-grid property-grid-single">
     <NumericProperty
       fieldKey="blur"

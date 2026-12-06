@@ -9,7 +9,6 @@ import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
-import { optionLabels, pickOption } from './select-testing'
 
 // the bone's section loads on first use (lazy-parts.ts): here at once
 beforeAll(loadLazyParts)
@@ -164,20 +163,28 @@ describe('bone properties', () => {
 })
 
 describe('the Bone dropdown of parts', () => {
-  it('lists None and every bone indented, attaches, detaches and shows a mixed state', async () => {
+  it('lists None and every bone indented, attaches, detaches and shows a mixed state', () => {
     const { editor, view } = setup(rig())
     editor.selection.select(['sleeve'])
     flushSync()
-    const select = () => view.getByRole('combobox', { name: 'Bone' }) as HTMLButtonElement
-    expect(select().value).toBe('arm')
-    expect(await optionLabels(select)).toEqual(['None', 'arm', '   hand'])
+    const select = view.getByRole('combobox', { name: 'Bone' }) as HTMLSelectElement
+    expect(select.value).toBe('arm')
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'None',
+      'arm',
+      '   hand',
+    ])
     editor.selection.select(['sleeve', 'glove'])
     flushSync()
-    expect(select().textContent!.trim()).toBe('Mixed')
-    await pickOption(select, 'hand')
+    expect(select.selectedOptions[0].textContent).toBe('Mixed')
+    select.value = 'hand'
+    fireEvent.change(select)
+    flushSync()
     const nodes = editor.document.project.nodes
     expect([nodes.sleeve.boneId, nodes.glove.boneId]).toEqual(['hand', 'hand'])
-    await pickOption(select, '')
+    select.value = ''
+    fireEvent.change(select)
+    flushSync()
     expect(editor.document.project.nodes.sleeve.boneId).toBeUndefined()
   })
 

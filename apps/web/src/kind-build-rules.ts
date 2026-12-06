@@ -119,10 +119,6 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
     why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
   },
-  {
-    module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-    why: "the shared Select behind the LazySelect fields of the opening (Properties: stroke cap and join, bone, font weight; Effects' blend mode)",
-  },
 ]
 
 /** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
