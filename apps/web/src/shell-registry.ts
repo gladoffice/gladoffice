@@ -658,6 +658,10 @@ export const kindBuild = {
         module: /\/packages\/i18n\/src\/search-rank\.ts$/,
         why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
       },
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (Find's Go To)",
+      },
     ],
     onUseAfterOpen: [
       {

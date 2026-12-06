@@ -7,9 +7,6 @@
     "apps/docs/src/renderer/document-lifecycle.svelte.ts": {
       "dialog": 1
     },
-    "apps/docs/src/web-svelte/Find.svelte": {
-      "select": 2
-    },
     "apps/docs/src/web-svelte/FontDialog.svelte": {
       "color": 1
     },
