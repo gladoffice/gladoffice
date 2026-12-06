@@ -911,6 +911,12 @@ export const kindBuild = {
     firstOpenMs: 630,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: 'the shared Select behind the LazySelect fields of the opening (Appearance › Line spacing)',
+      },
+    ],
   },
   archive: {
     source: '/packages/viewer-archive/src/index.ts',

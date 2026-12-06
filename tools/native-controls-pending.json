@@ -119,9 +119,6 @@
     "packages/artboard/src/lightfield/LightFieldControls.svelte": {
       "color": 1
     },
-    "packages/ebook/src/EbookViewer.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/adjust/BlackWhite.svelte": {
       "color": 1
     },
