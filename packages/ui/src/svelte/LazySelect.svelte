@@ -8,15 +8,12 @@
      opening key given before it was in opens its list. Props, binding, events and `focus()`
      are Select's; list `packages/ui/src/svelte/Select.svelte` in the kind's `likelyAfterOpen`
      (apps/web/src/shell-registry.ts) so it loads while idle and works offline. -->
-<script module lang="ts">
-  /** keys that open a closed Select's list */
-  const OPENING_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End'])
-</script>
-
 <script lang="ts" generics="T extends string | number">
   import { tick, type ComponentProps } from 'svelte'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { CARET_SVG } from '../caret'
+  // the drawn field's look, also in an editor's own frame, which lacks the shell's sheets
+  import '../menu-select-closed.css'
   import type SelectComponent from './Select.svelte'
   import { loadSelect, loadSelectWhenIdle, needSelect, selectComponent } from './lazy-select.svelte'
 
@@ -39,8 +36,8 @@
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
   let host: HTMLElement | undefined = $state()
-  /** a press ('click') or a key that came before Select was in, '' for none */
-  let openOnLoad = ''
+  /** what the user asked of the field before Select was in: 'click', an arrow, typed letters */
+  let asked: string[] = []
 
   $effect(loadSelectWhenIdle)
 
@@ -58,61 +55,74 @@
     host?.querySelector<HTMLButtonElement>('[role="combobox"]')
 
   /**
-   * the drawn field until Select is in: its focus, press and keys load it; the last press or
-   * opening or typed key is kept, and given to the Select once it is in (a press held until
-   * then would lose its click: the pressed button is gone)
+   * the drawn field until Select is in: its focus, press and keys load it. What the user asked
+   * of it is kept and given to the Select once it is in: a press (or Enter or Space, which
+   * press a button) as a click, an arrow as that key, typed letters in order (a press held
+   * until then would lose its click: the pressed button is gone). Focus moving to another
+   * control meanwhile drops it.
    */
   function early(button: HTMLButtonElement): () => void {
-    const ask = (event: Event, then: string): void => {
-      event.preventDefault()
-      openOnLoad = then
+    const doc = button.ownerDocument
+    const ask = (then: string[]): void => {
+      asked = then
       needSelect()
     }
     const press = (event: PointerEvent): void => {
-      if (event.button === 0) ask(event, 'click')
+      if (event.button === 0) ask(['click'])
     }
     const key = (event: KeyboardEvent): void => {
-      const typed = event.key.length === 1 && event.key !== ' '
       if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
-      if (OPENING_KEYS.has(event.key) || typed) ask(event, event.key)
+      const typed = event.key.length === 1 && event.key !== ' '
+      if (event.key === 'Enter' || event.key === ' ') ask(['click'])
+      else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') ask([event.key])
+      else if (typed) ask(asked.every((k) => k.length === 1) ? [...asked, event.key] : [event.key])
+      else return
+      event.preventDefault()
     }
-    const click = (event: MouseEvent): void => ask(event, 'click')
+    const click = (event: MouseEvent): void => {
+      event.preventDefault()
+      ask(['click'])
+    }
     const focus = (): void => void loadSelect().catch(() => {})
+    const away = (event: FocusEvent): void => {
+      if (event.target !== button) asked = []
+    }
     button.addEventListener('pointerdown', press)
     button.addEventListener('click', click)
     button.addEventListener('keydown', key)
     button.addEventListener('focus', focus)
+    doc.addEventListener('focusin', away)
     return () => {
       button.removeEventListener('pointerdown', press)
       button.removeEventListener('click', click)
       button.removeEventListener('keydown', key)
       button.removeEventListener('focus', focus)
+      doc.removeEventListener('focusin', away)
     }
   }
 
-  // Select replaces the drawn field: the focus moves along, and an early press or key is given
-  // to it, unless the user has gone on to another control meanwhile
-  let replay: { focus: boolean; then: string } | undefined
+  // Select replaces the drawn field: the focus moves along, and what was asked is given to it
+  let replay: { focus: boolean; then: string[] } | undefined
   const Loaded = $derived(selectComponent() as unknown as typeof SelectComponent<T> | undefined)
   $effect.pre(() => {
     if (!Loaded) return
     const button = trigger()
-    const active = button?.ownerDocument.activeElement
-    const here = !!button && active === button
-    const elsewhere = !here && !!active && active !== button?.ownerDocument.body
-    replay = { focus: here, then: elsewhere ? '' : openOnLoad }
-    openOnLoad = ''
+    replay = { focus: !!button && button === button.ownerDocument.activeElement, then: asked }
+    asked = []
   })
   $effect(() => {
     if (!Loaded || !replay) return
     const { focus, then } = replay
     replay = undefined
-    void tick().then(() => {
-      if (focus || then) inner?.focus()
-      const button = trigger()
-      if (!then || disabled || !button) return
-      if (then === 'click') button.click()
-      else button.dispatchEvent(new KeyboardEvent('keydown', { key: then, bubbles: true }))
+    void tick().then(async () => {
+      if (focus || then.length) inner?.focus()
+      for (const key of then) {
+        const button = trigger()
+        if (disabled || !button) return
+        if (key === 'click') button.click()
+        else button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        await tick()
+      }
     })
   })
 

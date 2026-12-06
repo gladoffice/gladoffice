@@ -4,10 +4,11 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
-const css = readFileSync(new URL('../src/menu-select.css', import.meta.url), 'utf8').replace(
-  /\/\*[\s\S]*?\*\//g,
-  '',
-)
+// menu-select.css imports the closed look (menu-select-closed.css, LazySelect's drawn field)
+const read = (name: string) => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8')
+const css = (read('menu-select-closed.css') + read('menu-select.css'))
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace("@import './menu-select-closed.css';", '')
 
 it('the shared menu carries zero specificity inside a gladoffice-form container or a Select', () => {
   const selectors = [...css.matchAll(/([^{}]+)\{/g)]

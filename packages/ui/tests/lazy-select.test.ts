@@ -150,11 +150,32 @@ describe('LazySelect before Select is in', () => {
     await vi.waitFor(() => expect(focusedOption()).toBe(early))
   })
 
-  it('opens the list of a press held until Select is in', async () => {
+  it('opens the list of a press held until Select is in, also while another field kept the focus', async () => {
     const c = await cold({ value: 'pear' })
+    // a press on a button leaves the focus where it was in WebKit
+    const search = document.body.appendChild(document.createElement('input'))
+    search.focus()
     c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
     await c.swapped()
     await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+  })
+
+  it('opens the list for Enter given before Select was in, as a press', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+    expect(document.activeElement).toBe(c.trigger())
+  })
+
+  it('gives every typed letter to the Select, in order', async () => {
+    const c = await cold({ value: 'pear', options: [...FRUIT, { value: 'peach', label: 'Peach' }] })
+    c.trigger().focus()
+    for (const key of ['p', 'e', 'a', 'c'])
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(focusedOption()).toBe('peach'))
   })
 
   it('opens nothing and takes no focus once the user has gone on to another field', async () => {
