@@ -25,6 +25,7 @@ import Design from '../src/web-svelte/Design.svelte'
 import Layout from '../src/web-svelte/Layout.svelte'
 import Palette from '../src/web-svelte/RibbonColorPalette.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { pickOption } from './helpers/select'
 vi.mock('react', () => {
   throw new Error('Svelte Design and Layout must not load React')
 })
@@ -330,7 +331,7 @@ it('Svelte Layout retains all page setup presets, captions and section scopes', 
   menu(view.target, 'paper')
   choose(view.target, translate('en', 'ribbonMorePaperSizes'))
   const dialog = view.target.querySelector<HTMLElement>('[role="dialog"]')!
-  expect(dialog.querySelector('select')!.value).toBe('section')
+  expect(dialog.querySelector<HTMLButtonElement>('[role="combobox"]')!.value).toBe('section')
   type(input(dialog, 'Width'), '10 in')
   type(input(dialog, 'Height'), '7 in')
   click(dialog.querySelector('.gladoffice-dialog-primary')!)
@@ -342,11 +343,10 @@ it('Svelte Layout retains all page setup presets, captions and section scopes', 
   })
   menu(view.target, 'paper')
   choose(view.target, translate('en', 'ribbonMorePaperSizes'))
-  const select = view.target.querySelector('select')!
-  flushSync(() => {
-    select.value = 'document'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  pickOption(
+    view.target.querySelector<HTMLElement>('[role="dialog"] [role="combobox"]')!,
+    'document',
+  )
   type(input(view.target, 'Width'), '10 in')
   type(input(view.target, 'Height'), '7 in')
   click(view.target.querySelector('.gladoffice-dialog-primary')!)

@@ -1987,19 +1987,22 @@ th.cell-rev-del {
   color: var(--text-dim);
 }
 
-.styles-pane-foot label {
+.styles-pane-foot .select-field {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.styles-pane-foot select {
+.styles-pane-foot .gladoffice-select {
   flex: 1;
   min-width: 0;
-  /* the shared look's chevron sits 9-17 px from the end; tighter padding keeps
-     "Recommended" whole in the 264 px pane */
-  padding-inline: 4px 22px;
+}
+
+/* tighter padding keeps "Recommended" whole in the 264 px pane */
+.styles-pane-foot .gladoffice-select > button {
+  gap: 4px;
+  padding-inline: 4px;
   font-size: 12px;
 }
 
@@ -6429,7 +6432,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 /* Custom page margins dialog: two labeled inputs per row */
-.margin-row label {
+.margin-row label,
+.margin-row .select-field {
   flex: 1 1 140px;
   min-width: 0;
   margin-bottom: 4px;
@@ -7079,7 +7083,8 @@ body.docs-crop-active
   width: 440px;
 }
 
-.modal label {
+.modal label,
+.modal .select-field {
   display: block;
   font-size: 12px;
   color: var(--text-dim);
@@ -7236,6 +7241,21 @@ body.docs-crop-active
 }
 
 .modal .gs-dd-btn {
+  height: 34px;
+  border-radius: 4px;
+  padding: 0 6px 0 8px;
+  font-size: 13px;
+}
+
+/* the shared Select (@gladoffice/ui/svelte/Select.svelte) keeps the same footprint; a
+   `.select-field` div holds it and its label text, as a <label> held the native select */
+.modal .gladoffice-select {
+  display: flex;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.modal .gladoffice-select > button {
   height: 34px;
   border-radius: 4px;
   padding: 0 6px 0 8px;
@@ -8644,7 +8664,8 @@ ruby.doc-ruby rt {
   align-items: flex-end;
 }
 
-.font-dialog-row > label {
+.font-dialog-row > label,
+.font-dialog-row > .select-field {
   flex: 1;
   min-width: 0;
 }
@@ -8801,7 +8822,7 @@ ruby.doc-ruby rt {
   margin: 12px 0 4px;
 }
 
-.prefs-field select {
+.prefs-field .gladoffice-select {
   align-self: flex-start;
   min-width: 180px;
 }

@@ -12,6 +12,7 @@
     isMeasurementUnit,
     type MeasurementUnit,
   } from '../renderer/units'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   let { lang, onClose }: { lang: Lang; onClose(): void } = $props()
   let unit = $state(measurementUnit())
@@ -27,19 +28,18 @@
 </script>
 
 <Dialog {lang} label={t('appPrefsTitle')} class="protect-dialog" {onClose}>
-  <label class="fld prefs-field"
-    ><span>{t('appPrefsUnitsLabel')}</span>
-    <select
+  <div class="fld prefs-field select-field">
+    <span>{t('appPrefsUnitsLabel')}</span>
+    <Select
       value={unit}
-      aria-label={t('appPrefsUnitsLabel')}
+      label={t('appPrefsUnitsLabel')}
+      options={MEASUREMENT_UNITS.map((value) => ({ value, label: t(names[value]) }))}
       onchange={(event) => {
         if (isMeasurementUnit(event.currentTarget.value))
           setMeasurementUnit(event.currentTarget.value)
       }}
-    >
-      {#each MEASUREMENT_UNITS as value (value)}<option {value}>{t(names[value])}</option>{/each}
-    </select>
-  </label>
+    />
+  </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" class="gladoffice-dialog-primary" onclick={onClose}
       >{t('appClose')}</button

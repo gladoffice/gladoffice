@@ -12,6 +12,7 @@ import type { DocumentController } from '../src/renderer/document-controller.sve
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createMarkdownSession } from '../src/web/markdown-session'
 import { testHost } from './helpers/docs-host'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Native Markdown root must not import React')
@@ -182,11 +183,12 @@ it('Docs native root shows Markdown tools only for an explicitly marked document
 
 it('Docs native Markdown styles tasks and slash commands change serialized Markdown', async () => {
   const v = await ui(true, 'First\n')
-  const style = v.target.querySelector<HTMLSelectElement>('[data-md-style]')!
+  const style = v.target.querySelector<HTMLButtonElement>('[data-md-style]')!
   style.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-  style.value = 'heading-2'
-  style.dispatchEvent(new Event('change', { bubbles: true }))
+  pickOption(style, 'heading-2')
   await settle()
+  // a pick-to-run select: it shows the block's style again
+  expect(style.value).toBe('heading-2')
   expect(await v.save()).toContain('## First')
   v.controller.editor.commands.undo()
   await settle()

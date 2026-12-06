@@ -19,26 +19,8 @@
     "apps/docs/src/web-svelte/ListMarkerFontFields.svelte": {
       "color": 1
     },
-    "apps/docs/src/web-svelte/MarginDialog.svelte": {
-      "select": 1
-    },
-    "apps/docs/src/web-svelte/MarkdownTools.svelte": {
-      "select": 1
-    },
-    "apps/docs/src/web-svelte/PaperSizeDialog.svelte": {
-      "select": 1
-    },
-    "apps/docs/src/web-svelte/Preferences.svelte": {
-      "select": 1
-    },
     "apps/docs/src/web-svelte/References.svelte": {
       "dialog": 1
-    },
-    "apps/docs/src/web-svelte/ReferencesCaptionDialog.svelte": {
-      "select": 1
-    },
-    "apps/docs/src/web-svelte/ReferencesSourceDialog.svelte": {
-      "select": 1
     },
     "apps/docs/src/web-svelte/Review.svelte": {
       "dialog": 1
@@ -47,14 +29,7 @@
       "color": 1
     },
     "apps/docs/src/web-svelte/StyleDialog.svelte": {
-      "select": 4,
       "color": 1
-    },
-    "apps/docs/src/web-svelte/StylesPane.svelte": {
-      "select": 1
-    },
-    "apps/docs/src/web-svelte/TablePropertiesDialog.svelte": {
-      "select": 1
     },
     "apps/music/src/LyricVersions.svelte": {
       "select": 2

@@ -114,7 +114,8 @@
   margin-bottom: 10px;
 }
 
-.table-properties-inline > label {
+.table-properties-inline > label,
+.table-properties-inline > .select-field {
   display: flex;
   flex-direction: column;
   gap: 4px;

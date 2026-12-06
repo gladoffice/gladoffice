@@ -28,6 +28,7 @@ import { fr as appFr } from '@gladoffice/docs-core/i18n/app/fr'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { pickOption } from './helpers/select'
 import { validateDocsFamily } from '../src/web/docs-formats'
 import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
 import { openedGitFileInfo } from '../src/web/git-file-info'
@@ -790,7 +791,7 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   // loaded, which can be after the text is in the editor.
   const style = await vi.waitFor(
     () => {
-      const select = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
+      const select = view.target.querySelector<HTMLButtonElement>('[data-md-style]')
       expect(select).not.toBeNull()
       return select!
     },
@@ -799,9 +800,8 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   flushSync(() => {
     editor.commands.setTextSelection(1)
     style.focus()
-    style.value = 'heading-2'
-    style.dispatchEvent(new Event('change', { bubbles: true }))
   })
+  pickOption(style, 'heading-2')
   const captured = await view.handle.save()
   expect(captured.name).toBe('Tools.md')
   expect(new TextDecoder().decode(captured.bytes)).toBe('## Semantic heading.\n')

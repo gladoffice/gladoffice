@@ -25,6 +25,7 @@
     type MarkdownToolId,
     type MarkdownSlashMatch,
   } from '../renderer/markdown-tools'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   let props: MarkdownToolsProps = $props()
   const id = $props.id()
@@ -52,6 +53,10 @@
   let gutter = $state({ left: 8, top: 8 })
   let blockAnchor: DOMRect | null = null
   const rtl = $derived(isRtlUiLang(props.lang))
+  /** the block style the style select shows: the current block's kind, else Text */
+  const shownStyle = $derived<string>(
+    selected && markdownStyles.some((item) => item.id === selected?.kind) ? selected.kind : 'text',
+  )
   const results = $derived(slash ? filterMarkdownTools(props.lang, slash.query) : [])
   const activeResults = $derived(results.filter((item) => permitted[item.id]))
   const ownDragType = 'application/x-gladoffice-markdown-block'
@@ -423,11 +428,17 @@
 
 <div class="markdown-tools" dir={rtl ? 'rtl' : 'ltr'} bind:this={wrap}>
   <div class="markdown-toolbar" data-md-toolbar role="group" aria-label={t('appMdBlockStyle')}>
-    <select
-      data-md-style
-      aria-label={t('appMdBlockStyle')}
+    <Select
+      action
+      data-md-style=""
+      label={t('appMdBlockStyle')}
       disabled={!permitted['text']}
-      value={markdownStyles.some((item) => item.id === selected?.kind) ? selected?.kind : 'text'}
+      value={shownStyle}
+      options={markdownStyles.map((item) => ({
+        value: item.id,
+        label: markdownLabel(props.lang, item),
+        disabled: !permitted[item.id],
+      }))}
       onfocus={() => {
         styleTarget = capture()
       }}
@@ -435,15 +446,12 @@
         styleTarget = capture()
       }}
       onchange={(event) => {
+        // as the native select did, picking the style shown runs nothing
+        if (event.currentTarget.value === shownStyle) return
         run(event.currentTarget.value as MarkdownToolId, styleTarget ?? capture())
         styleTarget = null
-        event.currentTarget.value = selected?.kind ?? 'text'
       }}
-    >
-      {#each markdownStyles as item (item.id)}<option value={item.id} disabled={!permitted[item.id]}
-          >{markdownLabel(props.lang, item)}</option
-        >{/each}
-    </select>
+    />
     {#each markdownInline as item (item.id)}
       <button
         type="button"
@@ -574,8 +582,7 @@
     background: var(--surface-subtle);
     border-bottom: 1px solid var(--border);
   }
-  button,
-  select {
+  button {
     font: inherit;
     color: inherit;
     background: var(--surface);
@@ -590,8 +597,7 @@
   button[aria-selected='true'] {
     background: var(--active-bg);
   }
-  button:disabled,
-  select:disabled {
+  button:disabled {
     color: var(--text-muted);
   }
   .markdown-gutter {

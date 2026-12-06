@@ -7,6 +7,7 @@
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { nextCaptionNumber } from '../renderer/references-actions'
   import { CAPTION_LABEL_KEYS } from './references-props'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   let {
     editor,
@@ -41,12 +42,15 @@
 </script>
 
 <Dialog {lang} label={t('ribbonCaptionInsertTitle')} {onClose} {returnFocus}>
-  <label
-    >{t('ribbonCaptionLabel')}
-    <select aria-label={t('ribbonCaptionLabel')} bind:value={labelKey} {disabled}>
-      {#each CAPTION_LABEL_KEYS as key (key)}<option value={key}>{t(key)}</option>{/each}
-    </select>
-  </label>
+  <div class="select-field">
+    {t('ribbonCaptionLabel')}
+    <Select
+      label={t('ribbonCaptionLabel')}
+      bind:value={labelKey}
+      {disabled}
+      options={CAPTION_LABEL_KEYS.map((key) => ({ value: key, label: t(key) }))}
+    />
+  </div>
   <label
     >{t('ribbonCaption')}
     <input

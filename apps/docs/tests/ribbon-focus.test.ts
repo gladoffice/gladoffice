@@ -58,6 +58,21 @@ it('Docs ribbon buttons keep an already-focused editor without refocusing it', (
   expect(focus).not.toHaveBeenCalled()
 })
 
+it("Docs ribbon presses leave the shared Select's trigger and list rows alone", () => {
+  const { editor } = setup()
+  const trigger = document.body.appendChild(document.createElement('button'))
+  trigger.setAttribute('role', 'combobox')
+  const list = document.body.appendChild(document.createElement('div'))
+  list.setAttribute('role', 'listbox')
+  const row = list.appendChild(document.createElement('button'))
+  for (const target of [trigger, row]) {
+    target.addEventListener('mousedown', (event) => keepDocumentFocus(editor, event))
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    target.dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(false)
+  }
+})
+
 it('Docs ribbon text inputs retain their own focus and selection', () => {
   const { editor } = setup()
   const input = document.body.appendChild(document.createElement('input'))
