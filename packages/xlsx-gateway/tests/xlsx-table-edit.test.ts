@@ -121,7 +121,7 @@ describe('table edits', () => {
   })
 
   it('refuses to remove a table that any formula or defined name names', async () => {
-    const remove = [{ worksheetPath: SHEET, name: 'Sales', remove: true }]
+    const remove = [{ worksheetPath: SHEET, name: 'Sales', remove: true as const }]
     for (const formula of ['ROWS(Sales)', 'COUNTA(sales[#All])', 'SUM(SALES[Q1])', 'Sales']) {
       await expect(
         applyTableEdits(fakePackage(workbook(formula)), remove, new Set()),
