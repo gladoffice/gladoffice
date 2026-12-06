@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
 import { at, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -117,7 +118,7 @@ describe('crop buttons', () => {
     const { $ } = mountEditor({ doc, packs: [select] })
     await press('c')
     await waitFor(() => expect($('[data-pe-crop-aspect]')).not.toBeNull())
-    await fireEvent.change($('[data-pe-crop-aspect]')!, { target: { value: '4:3' } })
+    pick($('[data-pe-crop-aspect]'), '4:3')
     await fireEvent.click($('.pe-options [aria-label="Swap width and height"]')!)
     await waitFor(() => expect($<HTMLButtonElement>('[data-pe-crop-apply]')!.disabled).toBe(false))
     await fireEvent.click($('[data-pe-crop-apply]')!)

@@ -13,6 +13,7 @@ import { lineSpec, linesOf, textOf, unturn } from '../src/ocr/lines'
 import OcrDialog from '../src/ocr/OcrDialog.svelte'
 import type { ToolContext } from '../src/tools/context'
 import { boxMask, clickMenu, found, mountEditor, solid, stubBrowser } from './harness'
+import { entries, pick } from './pick'
 
 const word = (text: string, line: number, [x0, y0, x1, y1]: number[], block = 0): OcrWord => ({
   text,
@@ -176,13 +177,13 @@ describe('Recognize text', () => {
 
   it('a language chosen in the dialog is remembered for both OCR dialogs', async () => {
     const first = dialog('en')
-    await fireEvent.change(first.$('[data-pe-ocr-language]')!, { target: { value: 'deu' } })
+    pick(first.$('[data-pe-ocr-language]'), 'deu')
     expect(localStorage.getItem(OCR_LANGUAGE_KEY)).toBe('deu')
     first.unmount()
     const next = dialog('en')
-    expect(next.$<HTMLSelectElement>('[data-pe-ocr-language]')!.value).toBe('deu')
+    expect(next.$<HTMLButtonElement>('[data-pe-ocr-language]')!.value).toBe('deu')
     // 21 languages, by their own names
-    expect(next.$<HTMLSelectElement>('[data-pe-ocr-language]')!.options).toHaveLength(21)
+    expect(entries(next.$('[data-pe-ocr-language]'))).toHaveLength(21)
   })
 
   it("recognize text reads the selection's box with the outside whitened, else the whole picture", () => {

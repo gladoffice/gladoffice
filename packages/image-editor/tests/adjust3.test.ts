@@ -15,6 +15,7 @@ import { adjust } from '../src/packs/adjust'
 import { blank } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
 import { clickMenu, mountEditor, openSubmenu, press, solid, stubBrowser } from './harness'
+import { entries, pick } from './pick'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -28,7 +29,8 @@ function run(id: string, rgba: number[], change: Values = {}): number[] {
   const def = adjustmentDef(id)!
   const values: Values = { ...def.defaults() }
   for (const [k, v] of Object.entries(change))
-    values[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...(values[k] as object), ...v } : v
+    values[k] =
+      v && typeof v === 'object' && !Array.isArray(v) ? { ...(values[k] as object), ...v } : v
   const out = blank(1, 1)
   renderOf(def, values)(solid(1, 1, rgba), out)
   return [...out.data]
@@ -53,7 +55,10 @@ describe('further adjustments', () => {
     const c = [200, 100, 50, 120]
     expect(run('channelMixer', c)).toEqual(c)
     // red out of the blue channel, blue out of the red
-    const swapped = run('channelMixer', c, { red: { red: 0, blue: 100 }, blue: { red: 100, blue: 0 } })
+    const swapped = run('channelMixer', c, {
+      red: { red: 0, blue: 100 },
+      blue: { red: 100, blue: 0 },
+    })
     expect(swapped).toEqual([50, 100, 200, 120])
     // a constant adds white; 200 % doubles
     expect(run('channelMixer', c, { green: { green: 200, constant: 10 } })[1]).toBe(226)
@@ -78,8 +83,12 @@ describe('further adjustments', () => {
     expect(relative[2]).toBeLessThan(40)
     expect(absolute[2]).toBeLessThan(relative[2]!)
     // the neutrals range: black ink darkens a grey, not a pure red
-    expect(run('selectiveColor', grey, { neutrals: { black: 50 }, absolute: true })[0]).toBeLessThan(100)
-    expect(run('selectiveColor', [255, 0, 0, 255], { neutrals: { black: 50 }, absolute: true })).toEqual([255, 0, 0, 255])
+    expect(
+      run('selectiveColor', grey, { neutrals: { black: 50 }, absolute: true })[0],
+    ).toBeLessThan(100)
+    expect(
+      run('selectiveColor', [255, 0, 0, 255], { neutrals: { black: 50 }, absolute: true }),
+    ).toEqual([255, 0, 0, 255])
   })
 
   it('temperature warms or cools and tint shifts green and magenta', () => {
@@ -127,8 +136,15 @@ describe('further adjustments', () => {
       const def = adjustmentDef(id)!
       const { default: Dialog } = await def.dialog!()
       const shown: Values[] = []
-      const session = { preview: true, show: (v: Values) => shown.push(v), ok: vi.fn(), cancel: vi.fn() }
-      const result = render(Dialog, { props: { ctx, close: () => {}, def, values: def.defaults(), session } })
+      const session = {
+        preview: true,
+        show: (v: Values) => shown.push(v),
+        ok: vi.fn(),
+        cancel: vi.fn(),
+      }
+      const result = render(Dialog, {
+        props: { ctx, close: () => {}, def, values: def.defaults(), session },
+      })
       await waitFor(() => expect(shown.length, id).toBeGreaterThan(0))
       expect(shown.at(-1), id).toEqual(def.defaults())
       result.unmount()
@@ -137,23 +153,46 @@ describe('further adjustments', () => {
     const def = adjustmentDef('channelMixer')!
     const { default: Dialog } = await def.dialog!()
     const shown: Values[] = []
-    const session = { preview: true, show: (v: Values) => shown.push(v), ok: vi.fn(), cancel: vi.fn() }
-    const { container } = render(Dialog, { props: { ctx, close: () => {}, def, values: def.defaults(), session } })
-    const part = container.querySelector<HTMLSelectElement>('[data-pe-part]')!
-    expect([...part.options].map((o) => o.value)).toEqual(['red', 'green', 'blue'])
-    await fireEvent.change(part, { target: { value: 'green' } })
-    await fireEvent.input(container.querySelector('[data-pe-slider="blue"]')!, { target: { value: '40' } })
+    const session = {
+      preview: true,
+      show: (v: Values) => shown.push(v),
+      ok: vi.fn(),
+      cancel: vi.fn(),
+    }
+    const { container } = render(Dialog, {
+      props: { ctx, close: () => {}, def, values: def.defaults(), session },
+    })
+    const part = container.querySelector<HTMLElement>('[data-pe-part]')!
+    expect(entries(part).map((o) => o.value)).toEqual(['red', 'green', 'blue'])
+    pick(part, 'green')
+    await fireEvent.input(container.querySelector('[data-pe-slider="blue"]')!, {
+      target: { value: '40' },
+    })
     await fireEvent.click(container.querySelector('[data-pe-toggle="monochrome"]')!)
-    await waitFor(() => expect(shown.at(-1)).toMatchObject({ green: { red: 0, green: 100, blue: 40 }, monochrome: true }))
+    await waitFor(() =>
+      expect(shown.at(-1)).toMatchObject({
+        green: { red: 0, green: 100, blue: 40 },
+        monochrome: true,
+      }),
+    )
     // photo filter: a colour picker
     const photo = adjustmentDef('photoFilter')!
     const P = (await photo.dialog!()).default
-    const other = render(P, { props: { ctx, close: () => {}, def: photo, values: photo.defaults(), session } })
-    expect(other.container.querySelector<HTMLInputElement>('[data-pe-color="color"]')!.value).toBe('#ec8a00')
+    const other = render(P, {
+      props: { ctx, close: () => {}, def: photo, values: photo.defaults(), session },
+    })
+    expect(other.container.querySelector<HTMLInputElement>('[data-pe-color="color"]')!.value).toBe(
+      '#ec8a00',
+    )
   })
 
   it('PSD keeps photo filter, channel mixer and selective colour layers', () => {
-    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, [200, 100, 50, 255]) }
+    const base = {
+      name: 'Base',
+      visible: true,
+      opacity: 1,
+      pixels: solid(2, 1, [200, 100, 50, 255]),
+    }
     const layer = (id: string, values: Values) => ({
       name: id,
       visible: true,
@@ -163,13 +202,36 @@ describe('further adjustments', () => {
       psd: adjustmentDef(id)!.psd!.write(values),
     })
     const photo = { color: '#3366ff', density: 60, preserveLuminosity: false }
-    const mixer = { ...adjustmentDef('channelMixer')!.defaults(), red: { red: 50, green: 25, blue: 25, constant: 5 }, monochrome: true }
-    const selective = { ...adjustmentDef('selectiveColor')!.defaults(), blues: { cyan: 10, magenta: -20, yellow: 30, black: -40 }, absolute: true }
+    const mixer = {
+      ...adjustmentDef('channelMixer')!.defaults(),
+      red: { red: 50, green: 25, blue: 25, constant: 5 },
+      monochrome: true,
+    }
+    const selective = {
+      ...adjustmentDef('selectiveColor')!.defaults(),
+      blues: { cyan: 10, magenta: -20, yellow: 30, black: -40 },
+      absolute: true,
+    }
     const back = decodePsd(
-      encodePsd([base, layer('photoFilter', photo), layer('channelMixer', mixer), layer('selectiveColor', selective)], 2, 1, solid(2, 1, [1, 2, 3, 255])),
+      encodePsd(
+        [
+          base,
+          layer('photoFilter', photo),
+          layer('channelMixer', mixer),
+          layer('selectiveColor', selective),
+        ],
+        2,
+        1,
+        solid(2, 1, [1, 2, 3, 255]),
+      ),
     )
     const ours = fromPsd(back.layers)
-    expect(ours.map((l) => l.adjustment?.id)).toEqual([undefined, 'photoFilter', 'channelMixer', 'selectiveColor'])
+    expect(ours.map((l) => l.adjustment?.id)).toEqual([
+      undefined,
+      'photoFilter',
+      'channelMixer',
+      'selectiveColor',
+    ])
     expect(ours[1]!.adjustment!.values).toEqual(photo)
     expect(ours[2]!.adjustment!.values).toEqual(mixer)
     expect(ours[3]!.adjustment!.values).toEqual(selective)

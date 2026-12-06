@@ -3,6 +3,7 @@
      the output range, and the same as numbers (docs/spec/image-editor.md, More
      adjustments). The grey point sits where the input that turns mid grey is. -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
   import type { Level } from './levels.adjustment'
@@ -12,6 +13,7 @@
   import type { AdjustDialogProps } from './registry'
 
   let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
+  const uid = $props.id()
 
   const CHANNELS: Key[] = ['channelRgb', 'red', 'green', 'blue']
   const initial = (values: Record<string, unknown>) => structuredClone(values.channels as Level[])
@@ -64,26 +66,80 @@
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >
-  <label
-    >{ctx.t('channel')}
-    <select bind:value={channel} data-pe-levels-channel>
-      {#each CHANNELS as key, i (key)}<option value={i}>{ctx.t(key)}</option>{/each}
-    </select></label
-  >
+  <div class="pe-field">
+    <span id="{uid}-channel">{ctx.t('channel')}</span>
+    <Select
+      bind:value={channel}
+      labelledby="{uid}-channel"
+      options={CHANNELS.map((key, i) => ({ value: i, label: ctx.t(key) }))}
+      data-pe-levels-channel=""
+    />
+  </div>
   <div class="pe-levels">
     <span>{ctx.t('inputLevels')}</span>
     <Histogram bins={channel ? counts[channel - 1]! : rgb} />
-    <Markers name="input" values={[level.black, greyPoint(level), level.white]} kinds={['black', 'grey', 'white']} move={moveInput} />
+    <Markers
+      name="input"
+      values={[level.black, greyPoint(level), level.white]}
+      kinds={['black', 'grey', 'white']}
+      move={moveInput}
+    />
     <span class="pe-levels-numbers">
-      <input type="number" class="pe-number" min="0" max="253" bind:value={level.black} aria-label={ctx.t('colorBlack')} data-pe-levels-input="black" />
-      <input type="number" class="pe-number" min="0.1" max="9.99" step="0.01" bind:value={level.gamma} aria-label={ctx.t('colorGray')} data-pe-levels-input="gamma" />
-      <input type="number" class="pe-number" min="2" max="255" bind:value={level.white} aria-label={ctx.t('colorWhite')} data-pe-levels-input="white" />
+      <input
+        type="number"
+        class="pe-number"
+        min="0"
+        max="253"
+        bind:value={level.black}
+        aria-label={ctx.t('colorBlack')}
+        data-pe-levels-input="black"
+      />
+      <input
+        type="number"
+        class="pe-number"
+        min="0.1"
+        max="9.99"
+        step="0.01"
+        bind:value={level.gamma}
+        aria-label={ctx.t('colorGray')}
+        data-pe-levels-input="gamma"
+      />
+      <input
+        type="number"
+        class="pe-number"
+        min="2"
+        max="255"
+        bind:value={level.white}
+        aria-label={ctx.t('colorWhite')}
+        data-pe-levels-input="white"
+      />
     </span>
     <span>{ctx.t('outputLevels')}</span>
-    <Markers name="output" values={[level.low, level.high]} kinds={['black', 'white']} move={moveOutput} />
+    <Markers
+      name="output"
+      values={[level.low, level.high]}
+      kinds={['black', 'white']}
+      move={moveOutput}
+    />
     <span class="pe-levels-numbers">
-      <input type="number" class="pe-number" min="0" max="255" bind:value={level.low} aria-label={ctx.t('colorBlack')} data-pe-levels-output="low" />
-      <input type="number" class="pe-number" min="0" max="255" bind:value={level.high} aria-label={ctx.t('colorWhite')} data-pe-levels-output="high" />
+      <input
+        type="number"
+        class="pe-number"
+        min="0"
+        max="255"
+        bind:value={level.low}
+        aria-label={ctx.t('colorBlack')}
+        data-pe-levels-output="low"
+      />
+      <input
+        type="number"
+        class="pe-number"
+        min="0"
+        max="255"
+        bind:value={level.high}
+        aria-label={ctx.t('colorWhite')}
+        data-pe-levels-output="high"
+      />
     </span>
   </div>
 </Buttons>

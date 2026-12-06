@@ -19,6 +19,7 @@
 
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { MAX_SIDE } from './doc'
   import type { Key } from './i18n'
 
@@ -86,22 +87,25 @@
       >{/if}
   </div>
   <div class="pe-start-size">
-    <label
-      >{t('size')}
-      <select
+    <div class="pe-field">
+      <span id="{headingId}-size">{t('size')}</span>
+      <Select
         value={preset}
+        labelledby="{headingId}-size"
+        options={[
+          ...(preset ? [] : [{ value: '', label: t('pictureSize', { width, height }) }]),
+          ...PRESETS.map(([w, h]) => ({
+            value: `${w}x${h}`,
+            label: t('pictureSize', { width: w, height: h }),
+          })),
+        ]}
         onchange={(e) => {
           const [w, h] = e.currentTarget.value.split('x').map(Number)
           if (w && h) [width, height] = [w, h]
         }}
-        data-pe-start-preset
-      >
-        {#if !preset}<option value="">{t('pictureSize', { width, height })}</option>{/if}
-        {#each PRESETS as [w, h] (`${w}x${h}`)}
-          <option value={`${w}x${h}`}>{t('pictureSize', { width: w, height: h })}</option>
-        {/each}
-      </select></label
-    >
+        data-pe-start-preset=""
+      />
+    </div>
     <label
       >{t('width')}
       <input
@@ -126,13 +130,18 @@
         data-pe-start-height
       /></label
     >
-    <label
-      >{t('background')}
-      <select bind:value={background} data-pe-start-background>
-        <option value="white">{t('colorWhite')}</option>
-        <option value="transparent">{t('transparent')}</option>
-      </select></label
-    >
+    <div class="pe-field">
+      <span id="{headingId}-background">{t('background')}</span>
+      <Select
+        bind:value={background}
+        labelledby="{headingId}-background"
+        options={[
+          { value: 'white', label: t('colorWhite') },
+          { value: 'transparent', label: t('transparent') },
+        ]}
+        data-pe-start-background=""
+      />
+    </div>
   </div>
   <button
     type="button"
@@ -188,14 +197,11 @@
     grid-template-columns: repeat(2, auto);
     gap: 8px 12px;
   }
-  .pe-start-size label {
+  .pe-start-size :is(label, .pe-field) {
     display: flex;
     flex-direction: column;
     gap: 4px;
     font-size: 12px;
     color: var(--color-text-secondary);
-  }
-  select {
-    cursor: pointer;
   }
 </style>

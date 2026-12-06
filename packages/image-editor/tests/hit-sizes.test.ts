@@ -55,7 +55,9 @@ describe('hit sizes', () => {
     // the library's Color filter is the shared dropdown: a 1rem line and 0.5rem above and below
     expect(library).toMatch(/<GalleryColorSelect\b/)
     expect(colourSelect).toMatch(/:global\(\.menu-select > button\) \{[^}]*padding-block: 0\.5rem;/)
-    expect(px(rule(batch, '\n  select {'), 'height')).toBe(28)
+    // the batch dialog's choices are the shared Select, whose trigger is 28 px (--control-height)
+    expect(batch).toMatch(/<Select\b/)
+    expect(batch).not.toMatch(/<select\b/)
   })
 
   it('on a touch screen the buttons, rows and fields are 44 px', () => {
@@ -66,7 +68,7 @@ describe('hit sizes', () => {
       return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
-      [editor, 'button:not(:where(.gladoffice-tool-button)))'],
+      [editor, "button:not(:where(.gladoffice-tool-button, .gladoffice-select [role='option'])))"],
       [rail, '.pe-rail [data-pe-group]'],
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too

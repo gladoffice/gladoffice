@@ -201,31 +201,14 @@
     "packages/fonts/src/FontPicker.svelte": {
       "select": 1
     },
-    "packages/image-editor/src/StartCard.svelte": {
-      "select": 2
-    },
     "packages/image-editor/src/adjust/BlackWhite.svelte": {
       "color": 1
     },
-    "packages/image-editor/src/adjust/Curves.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/adjust/GradientMap.svelte": {
-      "select": 1,
       "color": 2
     },
-    "packages/image-editor/src/adjust/Levels.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/adjust/Sliders.svelte": {
-      "select": 1,
       "color": 1
-    },
-    "packages/image-editor/src/animation/FrameStrip.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/batch/BatchDialog.svelte": {
-      "select": 2
     },
     "packages/image-editor/src/editor/LayersColumn.svelte": {
       "select": 1
@@ -233,46 +216,17 @@
     "packages/image-editor/src/editor/ToolRail.svelte": {
       "color": 2
     },
-    "packages/image-editor/src/filters/FilterDialog.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/formats/Quality.svelte": {
-      "select": 2
-    },
     "packages/image-editor/src/layers/LayerStyle.svelte": {
-      "color": 1,
-      "select": 1
-    },
-    "packages/image-editor/src/ocr/OcrDialog.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/size/ImageSize.svelte": {
-      "select": 1
+      "color": 1
     },
     "packages/image-editor/src/text/TextOptions.svelte": {
-      "select": 1,
       "color": 2
     },
     "packages/image-editor/src/text/TextToolOptions.svelte": {
       "color": 1
     },
-    "packages/image-editor/src/tools/paint/DabOptions.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/tools/paint/GradientOptions.svelte": {
-      "select": 2
-    },
     "packages/image-editor/src/tools/paint/ShapeOptions.svelte": {
       "color": 2
-    },
-    "packages/image-editor/src/tools/retouch/RetouchOptions.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/tools/select/CropOptions.svelte": {
-      "select": 1
-    },
-    "packages/image-editor/src/warp/MeshOptions.svelte": {
-      "select": 1
     },
     "packages/platform/src/platform.ts": {
       "dialog": 2
