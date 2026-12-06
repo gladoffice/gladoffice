@@ -3,8 +3,8 @@
 // encryption) for the Docs app and the CLI: WebCrypto for AES, @noble/hashes for the
 // iterated password hash and the HMAC (docs/spec/docs-encrypted-files.md).
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { ENCRYPTED_PACKAGE } from './encrypted-package'
-export { isEncryptedPackage } from './encrypted-package'
+import { ENCRYPTED_PACKAGE } from '@gladoffice/platform/magic'
+export { isEncryptedPackage } from '@gladoffice/platform/magic'
 import * as CFB from 'cfb'
 import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'

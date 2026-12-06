@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A password-encrypted .docx in the CLI, read and saved with the Docs app's code
 // (docs/spec/docs-encrypted-files.md, CLI and MCP).
-import { isEncryptedPackage } from '@gladoffice/docs-core/encrypted-package'
+import { isEncryptedPackage } from '@gladoffice/platform/magic'
 import { ensureDom } from '../dom'
 import { readInput, withHeldInput } from '../fs'
 import { assertPackageWithinLimits } from '../limits'
