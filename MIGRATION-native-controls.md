@@ -116,13 +116,16 @@ Pitfalls:
   the Select in code that is preloaded (`packages/ai-web/src/panel.ts`). Never raise a budget
   for it.
 - **Fields of an opening.** A select that is always on screen when an editor opens (a ribbon
-  or toolbar field, an always-open side panel, the Home sort) cannot load on use: it becomes
+  or toolbar field, an always-open side panel) cannot load on use: it becomes
   `LazySelect` (`@gladoffice/ui/svelte/LazySelect.svelte`), with exactly `Select`'s props.
   It draws the closed field at once and loads `Select` while idle or on the first focus,
   click or key. Add `{ module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/, why: … }` to
   the kind's `likelyAfterOpen` in `apps/web/src/shell-registry.ts` so it loads while idle
-  and works offline. Its drawn field relies on the shell's global `menu-select.css`, so it is
-  for app pages only (not the styles site). Write no lazy wrapper of your own. A unit test
+  and works offline (when the field sits behind a dynamic import of the opening, the rule
+  must also match that module, or the preload walk never reaches Select). It costs about
+  2.3 KB Brotli (some 11 ms) in that opening; where that breaks a budget, leave the field
+  native and in the pending list for the owner (the Home sort, the image Layers blend mode,
+  the SVG Properties and Effects fields). Write no lazy wrapper of your own. A unit test
   that picks in a LazySelect field first awaits `loadSelect()` from
   `@gladoffice/ui/svelte/lazy-select` (in `beforeAll(async () => { await loadSelect() })`).
 

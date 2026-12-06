@@ -169,6 +169,35 @@ describe('LazySelect before Select is in', () => {
     expect(document.activeElement).toBe(c.trigger())
   })
 
+  it('picks the row typed letters reach when Enter follows them before Select was in', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    for (const key of ['p', 'l', 'Enter'])
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(c.trigger().getAttribute('value')).toBe('plum'))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('opens nothing for a touch that turned into a scroll', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    c.trigger().dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
+    await c.swapped()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('opens nothing once the focus left its document (an editor frame)', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    window.dispatchEvent(new FocusEvent('blur'))
+    await c.swapped()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('gives every typed letter to the Select, in order', async () => {
     const c = await cold({ value: 'pear', options: [...FRUIT, { value: 'peach', label: 'Peach' }] })
     c.trigger().focus()

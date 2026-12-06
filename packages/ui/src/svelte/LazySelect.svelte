@@ -72,10 +72,13 @@
     }
     const key = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
+      const typing = asked.length > 0 && asked.every((k) => k.length === 1)
       const typed = event.key.length === 1 && event.key !== ' '
-      if (event.key === 'Enter' || event.key === ' ') ask(['click'])
+      // Enter or Space after type-ahead picks the matched row, as in the open list
+      if ((event.key === 'Enter' || event.key === ' ') && typing) ask([...asked, 'pick'])
+      else if (event.key === 'Enter' || event.key === ' ') ask(['click'])
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') ask([event.key])
-      else if (typed) ask(asked.every((k) => k.length === 1) ? [...asked, event.key] : [event.key])
+      else if (typed) ask(typing ? [...asked, event.key] : [event.key])
       else return
       event.preventDefault()
     }
@@ -84,15 +87,21 @@
       ask(['click'])
     }
     const focus = (): void => void loadSelect().catch(() => {})
+    const drop = (): void => void (asked = [])
     const away = (event: FocusEvent): void => {
-      if (event.target !== button) asked = []
+      if (event.target !== button) drop()
     }
+    // a touch that became a scroll; the focus leaving the frame (an editor's own document)
+    button.addEventListener('pointercancel', drop)
+    doc.defaultView?.addEventListener('blur', drop)
     button.addEventListener('pointerdown', press)
     button.addEventListener('click', click)
     button.addEventListener('keydown', key)
     button.addEventListener('focus', focus)
     doc.addEventListener('focusin', away)
     return () => {
+      button.removeEventListener('pointercancel', drop)
+      doc.defaultView?.removeEventListener('blur', drop)
       button.removeEventListener('pointerdown', press)
       button.removeEventListener('click', click)
       button.removeEventListener('keydown', key)
@@ -119,8 +128,12 @@
       for (const key of then) {
         const button = trigger()
         if (disabled || !button) return
+        // no instanceof: an editor's frame has its own HTMLElement
+        const row = button.ownerDocument.activeElement as HTMLElement | null
         if (key === 'click') button.click()
-        else button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        else if (key === 'pick') {
+          if (row?.getAttribute('role') === 'option') row.click()
+        } else button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
         await tick()
       }
     })
