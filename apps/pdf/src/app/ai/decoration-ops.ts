@@ -44,7 +44,9 @@ const margin = {
   description: 'Distance from the page edge in points.',
 };
 const size = { type: 'number', minimum: 4, maximum: 144, description: 'Font size in points.' };
-const pages = schema.pages(1000);
+// a page listed twice is decorated once, as the former pdf_pages_add_watermark and
+// pdf_pages_add_numbers took it
+const { uniqueItems: _unique, ...pages } = schema.pages(1000);
 const color = (input: Record<string, unknown>, fallback: string) => ({
   ...hexColor((input.color as string | undefined) ?? fallback),
   a: 255,
@@ -54,7 +56,7 @@ const color = (input: Record<string, unknown>, fallback: string) => ({
 const listed = (input: Record<string, unknown>, pageCount: number) =>
   input.pages === undefined
     ? Array.from({ length: pageCount }, (_, index) => index)
-    : pageIndices(input.pages, pageCount);
+    : [...new Set(pageIndices(input.pages, pageCount))];
 const plural = (n: number) => `${n} page${n === 1 ? '' : 's'}`;
 
 export const PDF_DECORATION_EDIT_OPS: readonly DecorationOp[] = [

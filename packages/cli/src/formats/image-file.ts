@@ -86,6 +86,8 @@ export async function loadPicture(
   ctx: CommandContext,
   /** the file already read: every attempt of a run opens the same bytes */
   bytes: Uint8Array = readInput(path),
+  /** scaled down to the editor's largest side, as the app opens it; false keeps every pixel */
+  fit = true,
 ): Promise<LoadedPicture> {
   const format = sniffPicture(bytes, path)
   if (typeof format !== 'string')
@@ -149,11 +151,11 @@ export async function loadPicture(
     }
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
-  if (layers) {
+  if (fit && layers) {
     const fitted = fitLayersToEditor(width, height, layers)
     layers = fitted.layers
     pixels = blank(fitted.width, fitted.height)
-  } else pixels = fitToEditor(pixels)
+  } else if (fit) pixels = fitToEditor(pixels)
   if (pixels.width !== width || pixels.height !== height)
     ctx.warn({
       code: 'scaled_down',

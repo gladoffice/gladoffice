@@ -134,7 +134,8 @@ async function picture({ input, ctx }: ExportCall): Promise<Produced> {
     }
   const browser = pictureBrowser(ctx.env)
   try {
-    const flat = (await loadPicture(input, browser, ctx, bytes)).doc.flatten()
+    // every pixel: the page is the picture's size (the app's Images → PDF does not fit it)
+    const flat = (await loadPicture(input, browser, ctx, bytes, false)).doc.flatten()
     const pdf = await imagesToPdf([
       { name, width: flat.width, height: flat.height, rgba: flat.data, dpi: jpeg?.dpi },
     ])
