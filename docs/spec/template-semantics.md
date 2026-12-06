@@ -1972,7 +1972,9 @@ this layout keeps a website article as a post, so a draft stays out of the expor
 link to another template page goes to the document's page of that name, else it is
 dropped`, `a background the user set is content: that slide is kept and the page goes after
 it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
-is never replaced nor redesigned`, `every page Use this layout makes of a draft stays a
+is never replaced nor redesigned`, `an empty draft article is not replaced: the page goes after
+it and the export still skips the draft` (a website article is never empty: its post holds
+    the date, tags and draft mark), `every page Use this layout makes of a draft stays a
 draft, so the HTML export holds none of its text`, `a published post's spill page is a plain
 page, so blog lists never show the post twice`, `a hidden page's spill page stays out of
 the HTML export, as a draft's does`, `Use this layout keeps the template

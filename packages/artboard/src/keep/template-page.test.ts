@@ -195,6 +195,22 @@ describe('one template page', () => {
     )
   })
 
+  it('an empty draft article is not replaced: the page goes after it and the export still skips the draft', async () => {
+    const { standardExportDoc } = await import('../site/standard-export')
+    const draft: Page = {
+      ...page('draft', []),
+      role: 'article',
+      post: { date: '2026-12-06', draft: true },
+    }
+    const site = doc([{ ...page('home', [createShape({})]), role: 'home' }, draft], 'site')
+    expect(isEmptyPage(site, draft)).toBe(false)
+    expect(addTemplatePage(site, template, 1, 1)).toEqual({ index: 2, replaced: false })
+    expect(site.pages[1]).toBe(draft)
+    const exported = await standardExportDoc(site, 'en')
+    expect(exported.pages.map((p) => p.id)).not.toContain('draft')
+    expect(exported.pages.some((p) => p.post?.draft)).toBe(false)
+  })
+
   it('Use this layout keeps a website article as a post, so a draft stays out of the export', () => {
     const article: Page = {
       ...page('a', [
