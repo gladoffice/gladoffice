@@ -124,11 +124,13 @@ test('no agent dock loads until a provider is configured or the AI button opens 
   // Escape while idle closes the dock.
   await composer(page).press('Escape')
   await expect(dock(page)).toBeHidden()
-  // On Home the AI button opens the AI settings: there is no editor to assist.
+  // On Home the AI button opens the assistant too: the shell conversation (shell.md, Agent
+  // dock › Everywhere); nothing is sent until Send
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('#ai-button').click()
-  await expect(page.locator('#ai-panel #provider')).toBeVisible()
-  await expect(composer(page)).toHaveCount(0)
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveAttribute('aria-selected', 'true')
+  await expect(composer(page)).toBeVisible()
+  await expect(page.locator('#ai-panel #provider')).toBeHidden()
   expect(requests).toHaveLength(0)
 })
 
@@ -188,7 +190,9 @@ test('Stop cancels a slow agent stream', async ({ page }) => {
   const requests = await mockProvider(page, [slow])
   const aborted: string[] = []
   page.on('requestfailed', (request) => {
-    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+    // the message stream only, not the connection test of Use these settings
+    if (request.url().startsWith('https://api.anthropic.com/v1/messages'))
+      aborted.push(request.url())
   })
   await configureProvider(page)
   const frame = await newDoc(page)
@@ -215,7 +219,9 @@ test('each tab keeps its own agent conversation and closing a tab disposes it', 
   const requests = await mockProvider(page, [text('Reply for the first document.'), pending])
   const aborted: string[] = []
   page.on('requestfailed', (request) => {
-    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+    // the message stream only, not the connection test of Use these settings
+    if (request.url().startsWith('https://api.anthropic.com/v1/messages'))
+      aborted.push(request.url())
   })
   await configureProvider(page)
   await newDoc(page)

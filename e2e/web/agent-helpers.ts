@@ -65,7 +65,8 @@ export async function configureProvider(page: Page): Promise<void> {
  * offer when it comes (only when no usable configuration existed before).
  */
 export async function dismissReadyOffer(page: Page): Promise<void> {
-  await expect(page.locator('#ai-button .ai-ready-check')).toBeVisible()
+  // attached, not visible: on a phone the AI button is a row of the bar's Menu
+  await expect(page.locator('#ai-button .ai-ready-check')).toBeAttached()
   const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
   const offered = await ready.waitFor({ timeout: 2_000 }).then(
     () => true,

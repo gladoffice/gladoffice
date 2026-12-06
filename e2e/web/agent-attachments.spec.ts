@@ -70,7 +70,13 @@ function watchRequests(page: Page): { outside: string[]; local: string[] } {
   const seen = { outside: [] as string[], local: [] as string[] }
   page.context().on('request', (request) => {
     const url = request.url()
-    if (/^(data|blob):/.test(url) || url.startsWith(provider)) return
+    // the mocked provider, its mocked connection test (Use these settings), page-local data
+    if (
+      /^(data|blob):/.test(url) ||
+      url.startsWith(provider) ||
+      url.startsWith('https://api.anthropic.com/v1/models/')
+    )
+      return
     ;(new URL(url).origin === origin ? seen.local : seen.outside).push(url)
   })
   return seen
