@@ -15,7 +15,7 @@
   "apps/styles-site/src/styles/site.css": 3515,
   "apps/svg/src/styles/global.css": 3841,
   "packages/agent-core/tests/loop.test.ts": 2246,
-  "packages/artboard/src/agent/surface.ts": 1509,
+  "packages/artboard/src/agent/surface.ts": 1481,
   "packages/artboard/src/animation/catalogue.ts": 1444,
   "packages/artboard/src/animation/choreograph.ts": 1986,
   "packages/artboard/src/animation/showcase/index.ts": 1426,
