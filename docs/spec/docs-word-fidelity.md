@@ -912,6 +912,21 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
   there but two, where the editor changed the control's text (a crafted check box whose text is
   not its glyph, `text-bind-parity`; a control split around a tracked change, `34b-tracked`).
 
+## 17. New documents are Word 2013 documents
+
+Word opens a docx without `w:compatSetting compatibilityMode` in Compatibility Mode (the
+owner's check, 2026-12-05: every docx the CLI and Docs made had no `word/settings.xml`). A
+new docx (`buildBlankDocx`: Docs' New, a Markdown or HTML file opened in Docs, the CLI's
+`create` and `convert` from Markdown, PDF to Word and the Slides handouts) carries
+`word/settings.xml` with `w:compat` and `compatibilityMode` 15, as Word's own new documents
+do, so Word opens it as a current document and GladOffice lays it out with Word 2013's rules
+(the `>= 15` checks above). A file opened from elsewhere keeps its own setting.
+
+Tests:
+
+- `packages/docx-engine/tests/blank-template.test.ts`:
+  `a blank docx is a Word 2013 document (compatibilityMode 15)`
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

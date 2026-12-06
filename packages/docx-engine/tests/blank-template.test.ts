@@ -161,3 +161,21 @@ describe('blank document template (new-document / AI generation base)', () => {
     expect(visible[3].list?.kind).toBe('ordered')
   })
 })
+
+describe('blank document settings (docs/spec/docs-word-fidelity.md, section 17)', () => {
+  it('a blank docx is a Word 2013 document (compatibilityMode 15)', async () => {
+    const bytes = await buildBlankDocx()
+    const zip = await JSZip.loadAsync(bytes)
+    const settings = await zip.file('word/settings.xml')?.async('string')
+    expect(settings).toContain(
+      '<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>',
+    )
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    expect(rels).toContain('relationships/settings" Target="settings.xml"')
+    const types = await zip.file('[Content_Types].xml')!.async('string')
+    expect(types).toContain(
+      '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>',
+    )
+    expect((await parseDocx(bytes)).compatibilityMode).toBe(15)
+  })
+})

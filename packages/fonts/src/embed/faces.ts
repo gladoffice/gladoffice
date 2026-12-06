@@ -23,6 +23,7 @@ import {
 } from '../sfnt'
 import { hostedFile, pinnedAxes, sliceText, subset } from '../sfnt-bytes'
 import { mergeSlices } from './merge'
+import { officeFace } from './office-face'
 import { chosenFamilies, fontEmbedRows, sourceStatus } from './status'
 
 /**
@@ -192,6 +193,14 @@ async function familyEmbed(
         break
       }
   }
+  // Word reads a family's characters from its Regular face: every face holds the family's
+  // whole text, and the Regular face is written with the others (section 4)
+  if (target.size && !target.has('regular') && !storedOf('regular') && (await cutOf('regular')))
+    target.set('regular', '')
+  const all = [...new Set([...target.values()].join(''))].join('')
+  for (const style of target.keys()) target.set(style, all)
+  const finish = async (cut: Cut, chars: string, style: FaceStyle) =>
+    officeFace(await cut(chars, scope), family, style)
   const out: EmbedFace[] = []
   for (const style of FACE_STYLES) {
     const own = storedOf(style)
@@ -199,7 +208,7 @@ async function familyEmbed(
     if (own) {
       const needs = chars !== undefined && missingCharacters(own.bytes, chars) !== ''
       const cut = needs ? await cutOf(style).catch(() => null) : null
-      const bytes = cut && (await cut(chars!, scope).catch(() => null))
+      const bytes = cut && (await finish(cut, chars!, style).catch(() => null))
       out.push(
         bytes
           ? { family, style, bytes, stored: false }
@@ -209,7 +218,7 @@ async function familyEmbed(
     }
     if (chars === undefined) continue
     const cut = await cutOf(style)
-    if (cut) out.push({ family, style, bytes: await cut(chars, scope), stored: false })
+    if (cut) out.push({ family, style, bytes: await finish(cut, chars, style), stored: false })
   }
   return out
 }

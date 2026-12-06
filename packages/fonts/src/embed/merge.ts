@@ -10,8 +10,11 @@ import { characterMap, table } from '../sfnt'
  * whose glyph ids do not move.
  */
 
-/** Tables that count glyphs or vary them: they cannot follow the appended glyphs. */
-const DROPPED = new Set([
+/**
+ * Tables that count glyphs or vary them: they cannot follow the appended glyphs, and a
+ * static face for Word and PowerPoint carries none of them (office-face.ts).
+ */
+export const DROPPED: ReadonlySet<string> = new Set([
   'hdmx',
   'LTSH',
   'VDMX',
@@ -176,8 +179,11 @@ const checksum = (data: Uint8Array): number => {
   return sum
 }
 
-/** A single-face sfnt of these tables, with its directory and checksums. */
-function writeSfnt(version: number, tables: Map<string, Uint8Array>): Uint8Array {
+/**
+ * A single-face sfnt of these tables, with its directory and checksums; `head` comes with a
+ * zero checkSumAdjustment.
+ */
+export function writeSfnt(version: number, tables: Map<string, Uint8Array>): Uint8Array {
   const tags = [...tables.keys()].sort()
   const n = tags.length
   let size = 12 + n * 16
@@ -325,12 +331,23 @@ export function mergeSlices(slices: readonly Uint8Array[]): Uint8Array {
 
   if (first.has('OS/2')) {
     const os2 = copy('OS/2')
+    const ov = new DataView(os2.buffer)
     if (os2.length >= 68 && cmap.size) {
       let [low, high] = [0x10ffff, 0]
       for (const code of cmap.keys()) [low, high] = [Math.min(low, code), Math.max(high, code)]
-      const ov = new DataView(os2.buffer)
       ov.setUint16(64, Math.min(0xffff, low))
       ov.setUint16(66, Math.min(0xffff, high))
+    }
+    // the Unicode ranges (offset 42) and, from version 1, code page ranges (78) of every slice
+    for (const font of fonts.slice(1)) {
+      if (!font.has('OS/2')) continue
+      const t = font.at('OS/2')
+      const fields = [
+        ...(os2.length >= 58 && t.length >= 58 ? [42, 46, 50, 54] : []),
+        ...(os2.length >= 86 && t.length >= 86 ? [78, 82] : []),
+      ]
+      for (const field of fields)
+        ov.setUint32(field, (ov.getUint32(field) | font.v.getUint32(t.at + field)) >>> 0)
     }
     out.set('OS/2', os2)
   }
