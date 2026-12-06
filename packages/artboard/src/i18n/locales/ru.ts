@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Слайд {n} из {count}',
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Открыть режим докладчика',
+  'Click or press F for full screen': 'Щёлкните или нажмите F, чтобы открыть на весь экран',
   'End show': 'Завершить показ',
   'Next slide': 'Следующий слайд',
   'End of slides': 'Слайды закончились',
@@ -538,9 +538,9 @@ export default {
   'Landscape Video': 'Горизонтальное видео',
   'Mobile Video': 'Вертикальное видео',
   'Photo Collage': 'Фотоколлаж',
-  'Printable page': 'Документ',
+  'Printable page': 'Страница для печати',
   Whiteboard: 'Доска',
-  Worksheet: 'Рабочий лист и таблица',
+  Worksheet: 'Рабочий лист',
   'Mobile App': 'Мобильное приложение',
   'Quote|template category': 'Цитата',
   // ── toolbar
@@ -1178,8 +1178,8 @@ export default {
   Summary: 'Сводка',
   'Return to zoom': 'Вернуться к масштабу',
   'Slide show options': 'Параметры показа слайдов',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Обычный',
+  'Loop until Esc': 'Повторять до нажатия Esc',
   'From beginning': 'С начала',
   'From current slide': 'С текущего слайда',
   'Next placeholder': 'Следующий заполнитель',
@@ -2183,11 +2183,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Анимированное изображение из другого приложения показано в видео как неподвижное.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Закодировано с помощью {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Или включите «{credit}» в меню «Настройки › Экспорт видео» для сохранения в MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Не удалось скачать или загрузить OpenH264 от Cisco, поэтому он не использовался. См. «Настройки › Экспорт видео».',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
@@ -2882,8 +2882,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: 'Библиотеки',
   'Image library': 'Библиотека изображений',
-  'SVG asset library': 'Библиотека векторных ресурсов SVG',
-  'Sound library': 'Библиотека звуковых эффектов',
+  'SVG asset library': 'Библиотека ресурсов SVG',
+  'Sound library': 'Библиотека звуков',
   'Choose from image library': 'Выбрать из библиотеки изображений',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Приглушать фон во время речи',

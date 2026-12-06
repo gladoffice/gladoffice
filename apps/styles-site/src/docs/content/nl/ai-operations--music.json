@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Tempo, toonsoort of maatsoort. De maten worden opnieuw gevuld tot hun nieuwe duur.",
   "cb7a2b9067ab6544": "Titel en componist (composer).",
   "010cb96d7a13ebfb": "Transponeert het hele stuk: elke noot van de nootsporen (behalve drumstemmen), elk akkoordsymbool en elke toonsoort.",
-  "2183c28a08895f9b": "Vervangt de partituur door één MusicXML-, MXL-, MIDI- of ABC-bestand (maximaal 16 MiB). Verzend deze bewerking afzonderlijk."
+  "2183c28a08895f9b": "Vervangt de partituur door één MusicXML-, MXL-, MIDI- of ABC-bestand (maximaal 16 MiB). Verzend deze bewerking afzonderlijk.",
+  "751f131f585fb1d3": "Gezongen lettergrepen per noot en couplet en songtekstversies (talen)",
+  "853c4ad4428090cb": "Tempo (genoteerde tempi volgen mee), toonsoort, maatsoort, titel, het hele stuk transponeren en nootwaarden verdubbelen of halveren",
+  "d4cea21df165c175": "Voeg een songtekstversie toe met de tekst van het stuk in een andere taal of met andere woorden. De eerste versie wordt standaard.",
+  "d3a75a614b7a3220": "Wijzig het label of de taal van een songtekstversie",
+  "bb5a6b428b53d377": "Verwijder een songtekstversie en alle bijbehorende lettergrepen",
+  "322cb24ccf7a2437": "Maak een songtekstversie standaard: die versie staat in de partituur en wordt geëxporteerd",
+  "6acfc84591d94c38": "Schrijf vanaf deze maat één geneuriede of gezongen melodielijn uit een audiobestand naar een notentrack, over de bestaande inhoud heen. De toonhoogte wordt op het apparaat bepaald. WAV of FLAC, maximaal 16 MiB en maximaal 3 minuten; converteer MP3 en andere gecomprimeerde audio eerst. Verzend deze operatie afzonderlijk.",
+  "171ae68a623a33c6": "Mastergalm (reverb), drive, gain, limiter met zachte begrenzing, lichte compressie (compression) en of de instrumentklanken in het bestand worden bewaard",
+  "9305ef6f3d50fb20": "Tempo, toonsoort of maatsoort (maten worden opnieuw ingedeeld volgens de nieuwe lengte; genoteerde tempi volgen het tempo)",
+  "d0a1c8f49c10886c": "Titel, auteurs (authors) en overige metagegevens van het stuk",
+  "d96ee8029fc60b9a": "Verdubbel of halveer elke nootwaarde van de notentracks (rusten, akkoorden, voorslagen en antimetrische figuren) in het hele stuk of in een reeks maten. Maatsoort en tempo blijven gelijk. De muziek wordt opnieuw in maten ingedeeld en latere maten schuiven op."
 }

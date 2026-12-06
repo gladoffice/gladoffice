@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'คลังเอฟเฟกต์เสียง',
+  title: 'คลังเสียง',
   categories: 'หมวดหมู่',
   all: 'ทั้งหมด',
   search: 'ค้นหาเสียง',

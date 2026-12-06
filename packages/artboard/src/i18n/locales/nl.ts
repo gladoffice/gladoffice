@@ -283,8 +283,8 @@ export default {
   'Slide {n} of {count}': 'Dia {n} van {count}',
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Presentatorweergave openen',
+  'Click or press F for full screen': 'Klik of druk op F voor volledig scherm',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',
@@ -541,9 +541,9 @@ export default {
   'Landscape Video': 'Liggende video',
   'Mobile Video': 'Mobiele video',
   'Photo Collage': 'Fotocollage',
-  'Printable page': 'Document',
+  'Printable page': 'Afdrukbare pagina',
   Whiteboard: 'Whiteboard',
-  Worksheet: 'Werkblad & spreadsheet',
+  Worksheet: 'Werkblad',
   'Mobile App': 'Mobiele app',
   'Quote|template category': 'Citaat',
   // ── toolbar
@@ -1181,8 +1181,8 @@ export default {
   Summary: 'Overzicht',
   'Return to zoom': 'Terug naar zoom',
   'Slide show options': 'Opties voor diavoorstelling',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Normaal',
+  'Loop until Esc': 'Herhalen tot Esc',
   'From beginning': 'Vanaf begin',
   'From current slide': 'Vanaf huidige dia',
   'Next placeholder': 'Volgende tijdelijke aanduiding',
@@ -2194,11 +2194,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Een geanimeerde afbeelding uit een andere toepassing wordt in de video stilstaand weergegeven.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Gecodeerd met {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Of schakel ‘{credit}’ in via Instellingen › Video-export om een MP4-bestand te schrijven.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'OpenH264 van Cisco kon niet worden gedownload of geladen en is daarom niet gebruikt. Zie Instellingen › Video-export.',
   'Some sounds could not be read and are left out: {names}':
     'Sommige geluiden konden niet worden gelezen en zijn weggelaten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2891,8 +2891,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: 'Bibliotheken',
   'Image library': 'Afbeeldingenbibliotheek',
-  'SVG asset library': 'SVG-vectorassetbibliotheek',
-  'Sound library': 'Geluidseffectenbibliotheek',
+  'SVG asset library': 'SVG-materiaalbibliotheek',
+  'Sound library': 'Geluidsbibliotheek',
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Volume verlagen bij spraak',

@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'प्रस्तुतकर्ता दृश्य खोलें',
+  'Click or press F for full screen': 'फ़ुल स्क्रीन के लिए क्लिक करें या F दबाएँ',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',
@@ -537,9 +537,9 @@ export default {
   'Landscape Video': 'लैंडस्केप वीडियो',
   'Mobile Video': 'मोबाइल वीडियो',
   'Photo Collage': 'फ़ोटो कोलाज',
-  'Printable page': 'दस्तावेज़',
+  'Printable page': 'प्रिंट करने योग्य पेज',
   Whiteboard: 'व्हाइटबोर्ड',
-  Worksheet: 'वर्कशीट और शीट',
+  Worksheet: 'कार्यपत्रक',
   'Mobile App': 'मोबाइल ऐप',
   'Quote|template category': 'उद्धरण',
   // ── toolbar
@@ -1178,8 +1178,8 @@ export default {
   Summary: 'सारांश',
   'Return to zoom': 'ज़ूम पर लौटें',
   'Slide show options': 'स्लाइड शो विकल्प',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'सामान्य',
+  'Loop until Esc': 'Esc दबाने तक दोहराएँ',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',
@@ -2172,11 +2172,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': '{credit} से एनकोड किया गया',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'या MP4 सहेजने के लिए सेटिंग्स › वीडियो एक्सपोर्ट में “{credit}” चालू करें।',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Cisco का OpenH264 डाउनलोड या लोड नहीं हो सका, इसलिए इसका उपयोग नहीं किया गया। सेटिंग्स › वीडियो एक्सपोर्ट देखें।',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -2862,8 +2862,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: 'लाइब्रेरी',
   'Image library': 'इमेज लाइब्रेरी',
-  'SVG asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
-  'Sound library': 'ध्वनि प्रभाव लाइब्रेरी',
+  'SVG asset library': 'SVG एसेट लाइब्रेरी',
+  'Sound library': 'ध्वनि लाइब्रेरी',
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'बोलते समय पृष्ठभूमि की आवाज़ घटाएँ',

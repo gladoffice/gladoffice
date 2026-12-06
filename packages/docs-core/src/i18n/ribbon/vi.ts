@@ -257,8 +257,8 @@ export const vi = {
   ribbonPictureTip: 'Chèn hình ảnh',
   ribbonPictureLabel: 'Hình ảnh ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Tải ảnh lên…',
+  ribbonPictureImageLibrary: 'Thư viện ảnh…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Biểu đồ',
   ribbonChartTip: 'Chèn biểu đồ (cột, đường hoặc tròn)',

@@ -281,8 +281,8 @@ export default {
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Otevřít zobrazení předvádějícího',
+  'Click or press F for full screen': 'Na celou obrazovku přejdete kliknutím nebo klávesou F',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',
@@ -537,9 +537,9 @@ export default {
   'Landscape Video': 'Video na šířku',
   'Mobile Video': 'Video pro mobil',
   'Photo Collage': 'Fotokoláž',
-  'Printable page': 'Dokument',
+  'Printable page': 'Stránka k tisku',
   Whiteboard: 'Bílá tabule',
-  Worksheet: 'Pracovní list a tabulka',
+  Worksheet: 'Pracovní list',
   'Mobile App': 'Mobilní aplikace',
   'Quote|template category': 'Citát',
   // ── toolbar
@@ -1176,8 +1176,8 @@ export default {
   Summary: 'Souhrn',
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Normální',
+  'Loop until Esc': 'Opakovat do stisknutí Esc',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',
@@ -2178,11 +2178,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Zakódováno pomocí {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Nebo v části Nastavení › Export videa zapněte „{credit}“ pro zápis MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'OpenH264 od společnosti Cisco se nepodařilo stáhnout nebo načíst, a proto nebyl použit. Viz Nastavení › Export videa.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2866,8 +2866,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: 'Knihovny',
   'Image library': 'Knihovna obrázků',
-  'SVG asset library': 'Knihovna vektorových SVG grafik',
-  'Sound library': 'Knihovna zvukových efektů',
+  'SVG asset library': 'Knihovna grafiky SVG',
+  'Sound library': 'Knihovna zvuků',
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',

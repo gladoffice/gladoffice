@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Biblioteka efektów dźwiękowych',
+  title: 'Biblioteka dźwięków',
   categories: 'Kategorie',
   all: 'Wszystkie',
   search: 'Szukaj dźwięków',

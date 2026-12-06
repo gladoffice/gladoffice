@@ -29,11 +29,10 @@ export default {
   humUnsupported: '此浏览器不支持麦克风录音。',
   humNothing: '未识别到旋律。请稍微唱响一些，一次只唱或哼一个音。',
   humFailed: '无法录制旋律：{reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
-  noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+  noteValues: '音符时值',
+  noteValuesDouble: '加倍',
+  noteValuesHalve: '减半',
+  noteValuesTooShort: '部分音符已是能记写的最短时值（64分音符），无法再将音符时值减半。',
+  noteValuesTuplet: '连音组会跨过小节线。请先调整连音组。',
+  noteValuesRefused: '此处无法更改音符时值。',
 } satisfies Record<keyof typeof en, string>

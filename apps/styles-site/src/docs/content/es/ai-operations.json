@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "relleno, degradado, forma, texto; trazos de pincel, borrador y dedo a lo largo de puntos. Modifican los píxeles de la capa, nunca los de su máscara. editText modifica una capa de texto; shapeLayer añade una capa de forma editable",
   "07a5a5a78069e4d5": "girar, eliminar, reordenar y numerar páginas (pages), o aplicarles marcas de agua",
   "c7c665413ae846f8": "marcas de agua de página",
-  "6923bcfbfd8b2ee5": "patrón de diapositivas y diseños"
+  "6923bcfbfd8b2ee5": "patrón de diapositivas y diseños",
+  "d9ed5f3a10fa9d68": "etiquetas del proyecto: título, autores, licencia, álbum, fecha y más",
+  "5b56fe2f485cbc93": "nombre, tema, búsqueda y reemplazo, encabezado y pie de página, secciones y configuración de la presentación con diapositivas",
+  "09868e621faa9da3": "arte de píxeles, con píxeles exactos sin suavizado: modo de arte de píxeles, trazos de lápiz, definición de píxeles mediante una lista o filas con una paleta y bote de pintura",
+  "9bd350d4683202a4": "eliminar el fondo, ampliar o mejorar e insertar una imagen de la biblioteca (picture)",
+  "9ef5fcb1f230fb22": "información de la imagen (título, autores, descripción, licencia y fuente), que se guarda en un PNG",
+  "751f131f585fb1d3": "sílabas cantadas por nota y estrofa, y versiones de la letra (idiomas)",
+  "853c4ad4428090cb": "tempo (las indicaciones escritas se ajustan a él), tonalidad, indicación de compás, título, transposición de toda la pieza y duplicación o reducción a la mitad de la duración de las notas",
+  "b44935a8b7051681": "información del documento: título, autores, descripción, palabras clave, idioma y creador",
+  "a017948e6e0d9297": "tamaño y fondo de la mesa de trabajo e información"
 }

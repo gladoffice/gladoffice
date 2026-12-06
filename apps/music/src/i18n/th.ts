@@ -601,5 +601,19 @@ export default {
   issueUnknownPreset: 'เวอร์ชันนี้ไม่มีเครื่องดนตรี “{preset}” แทร็กจึงใช้เสียง {fallback} แทน',
   issueUnusedParam: 'เลิกใช้การตั้งค่า “{parameter}” ของ {preset} แล้ว',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'ไม่ได้บันทึกโน้ตเพลง เพราะจะเปิดอีกครั้งไม่ได้ ให้เลิกทำการเปลี่ยนแปลงล่าสุดแล้วบันทึกใหม่',
+  lyricsVersions: 'เวอร์ชันเนื้อเพลง',
+  lyricsNewVersion: 'เวอร์ชันใหม่…',
+  lyricsRenameVersion: 'เปลี่ยนชื่อ…',
+  lyricsDeleteVersion: 'ลบเวอร์ชัน',
+  lyricsVersionLanguage: 'ภาษา',
+  lyricsVersionName: 'ชื่อ (ไม่จำเป็น)',
+  keepSounds: 'เก็บเสียงเครื่องดนตรีไว้ในไฟล์',
+  issueVoiceSampled:
+    'ไฟล์นี้ใช้เครื่องดนตรีจากตัวอย่างเสียงที่เวอร์ชันนี้ยังเล่นไม่ได้; แทร็กจึงใช้เสียง “{fallback}” แทน',
+  issueVoiceUnplayable:
+    'เสียงที่เก็บไว้สำหรับแทร็กนี้ต้องใช้ GladOffice รุ่นใหม่กว่า; แทร็กจึงเล่นด้วยเสียง “{fallback}” แทน',
+  sampledFile:
+    'เพลงนี้ใช้เครื่องดนตรีจากตัวอย่างเสียงที่เวอร์ชันนี้ยังเล่นไม่ได้ จึงเปิดได้แบบอ่านอย่างเดียว ใช้คำสั่ง “บันทึกเป็น” เพื่อเก็บสำเนาที่ไม่มีตัวอย่างเสียง',
+  infoDropped: 'รูปแบบนี้เก็บฟิลด์ {fields} ไม่ได้ จึงเขียนไฟล์โดยไม่รวมฟิลด์เหล่านี้',
 } satisfies MusicStrings

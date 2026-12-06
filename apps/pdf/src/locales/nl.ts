@@ -499,8 +499,8 @@ export default {
   'edit.case.sentence': 'Zin met hoofdletter',
   'edit.image.insert': 'Afbeelding',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Afbeelding uploaden…',
+  'edit.image.imageLibrary': 'Afbeeldingenbibliotheek…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Vervangen',
   'edit.image.extract': 'Extraheren',

@@ -30,11 +30,11 @@ export default {
   humUnsupported: 'เบราว์เซอร์นี้บันทึกเสียงจากไมโครโฟนไม่ได้',
   humNothing: 'ไม่ได้ยินทำนอง ลองร้องหรือฮัมให้ดังขึ้นเล็กน้อยทีละโน้ต',
   humFailed: 'บันทึกทำนองไม่ได้: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'ค่าตัวโน้ต',
+  noteValuesDouble: 'เพิ่มเป็นสองเท่า',
+  noteValuesHalve: 'ลดเหลือครึ่งหนึ่ง',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'โน้ตบางตัวมีค่าที่สั้นที่สุดแล้ว (1/64) จึงลดค่าตัวโน้ตเหลือครึ่งหนึ่งไม่ได้',
+  noteValuesTuplet: 'กลุ่มโน้ตแบ่งจังหวะพิเศษจะคาบเส้นกั้นห้องเพลง ให้แก้กลุ่มโน้ตนั้นก่อน',
+  noteValuesRefused: 'เปลี่ยนค่าตัวโน้ตตรงนี้ไม่ได้',
 } satisfies Record<keyof typeof en, string>

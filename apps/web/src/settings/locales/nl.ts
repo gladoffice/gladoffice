@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Offlinegebruik en de editor waarin elk formaat wordt geopend',
   settingsCategory_updates: 'Updates',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Video-export',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Hiermee kan GladOffice op deze computer naar MP4 (H.264) exporteren als het systeem geen H.264-encoder heeft. Bij inschakelen wordt de codec bij Cisco gedownload (ongeveer 0.6 MB); bij uitschakelen wordt hij verwijderd. De licentie van Cisco geldt voor persoonlijk gebruik en gebruik waarmee je geen geld verdient.',
+  settingsOpenH264Licence: 'Licentie',
+  settingsOpenH264Downloading: 'Bezig met downloaden bij Cisco…',
+  settingsOpenH264Ready: 'Gereed · versie {version}',
+  settingsOpenH264Failed: 'Downloaden of laden is mislukt: {reason}',
+  settingsOpenH264Retry: 'Opnieuw proberen',
+  settingsOpenH264ConfirmTitle: 'OpenH264 downloaden bij Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice maakt verbinding met ciscobinary.openh264.org en downloadt de H.264-encoder van Cisco (ongeveer 0.6 MB) om naar MP4 te exporteren. Alleen de naam en versie van de app worden verzonden.',
+  settingsOpenH264Download: 'Downloaden',
 } satisfies Record<keyof typeof en, string>

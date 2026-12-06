@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Bearbeitet den Folienmaster und die Layouts einer Präsentation wie in der Folienmasteransicht. Die Folien übernehmen die Änderungen (Masterformen auf jeder Folie, neue Positionen und Formatierungen für Platzhalter, vererbte Hintergründe)",
   "becacc265d2d58a6": "Fügt ein Folienlayout hinzu und gibt dessen Layout-ID (created) für setSlideLayout zurück",
   "4ea6ff72ae3647c7": "Benennt ein Folienlayout (layout) um",
-  "784c30ddab6dbd12": "Löscht ein Folienlayout (layout), dem keine Folie zugeordnet ist (in jeder Präsentation bleibt mindestens ein Layout erhalten)"
+  "784c30ddab6dbd12": "Löscht ein Folienlayout (layout), dem keine Folie zugeordnet ist (in jeder Präsentation bleibt mindestens ein Layout erhalten)",
+  "5b56fe2f485cbc93": "Name, Design, Suchen und Ersetzen, Kopf- und Fußzeile, Abschnitte, Einstellungen der Bildschirmpräsentation",
+  "d55da72fb3b753a2": "Einstellungen unter „Bildschirmpräsentation einrichten“; nicht angegebene Einstellungen bleiben unverändert",
+  "13607d192e91f28d": "Dokumentinformationen (Datei › Dokumenteigenschaften): gemeinsame Metadaten sowie die Office-Felder subject, category und company (bei Präsentationen in PowerPoint gespeichert). design_read gibt sie als info zurück. Angegebene Felder werden gesetzt, \"\" oder [] entfernt ein Feld, andere bleiben erhalten. authors enthält Einträge im Format {name, role?} mit der Rolle author (Standard), composer, lyricist, arranger, artist, editor, translator oder illustrator. license ist ein SPDX-Ausdruck (licenseText für andere Bedingungen oder eine URL). language ist eine Liste von Sprachkennungen nach BCP 47, die Hauptsprache zuerst"
 }

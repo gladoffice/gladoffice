@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "省略`pages`可用number为所有页面添加页码。第一个选中的页面使用`start`的值，默认为1。位置以查看时的各页面为准。",
   "9b1cc160a525949b": "省略`pages`可在所有pages加水印。水印保持在各页的可见范围内。如果无法渲染文字，操作会报告不支持的字符。",
   "3d65b6d59f9334db": "按给定顺序复制列出的pages。如果批次只包含提取操作，`--out out/last.pdf`提供目录和基本文件名。实际文件为`out/last-pages.pdf`；从`detail.outputs[0].path`读取路径。",
-  "b0aacedb36e00745": "向按从1开始的编号明确指定的pages添加文字水印。"
+  "b0aacedb36e00745": "向按从1开始的编号明确指定的pages添加文字水印。",
+  "b44935a8b7051681": "文档信息：标题、作者、描述、关键词、语言和创建者",
+  "13f9e54ed59396bf": "文档信息；空字符串或[]可清空字段。authors中各项的{name}对应Author，description=Subject，language=BCP 47（第一项写入/Lang）。"
 }

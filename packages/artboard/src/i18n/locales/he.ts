@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': 'שקופית {n} מתוך {count}',
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'פתיחת תצוגת מציג',
+  'Click or press F for full screen': 'לחיצה או הקשה על F למעבר למסך מלא',
   'End show': 'סיום המצגת',
   'Next slide': 'השקופית הבאה',
   'End of slides': 'סוף השקופיות',
@@ -535,9 +535,9 @@ export default {
   'Landscape Video': 'סרטון לרוחב',
   'Mobile Video': 'סרטון לנייד',
   'Photo Collage': 'קולאז׳ תמונות',
-  'Printable page': 'מסמך',
+  'Printable page': 'עמוד להדפסה',
   Whiteboard: 'לוח מחיק',
-  Worksheet: 'דף עבודה וגיליון',
+  Worksheet: 'דף עבודה',
   'Mobile App': 'אפליקציית נייד',
   'Quote|template category': 'ציטוט',
   // ── toolbar
@@ -1170,8 +1170,8 @@ export default {
   Summary: 'סיכום',
   'Return to zoom': 'חזרה לזום',
   'Slide show options': 'אפשרויות מצגת',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'רגיל',
+  'Loop until Esc': 'חזרה עד להקשה על Esc',
   'From beginning': 'מההתחלה',
   'From current slide': 'מהשקופית הנוכחית',
   'Next placeholder': 'מציין המיקום הבא',
@@ -2130,11 +2130,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'קודד באמצעות {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'אפשר גם להפעיל את ״{credit}״ בהגדרות › ייצוא וידאו כדי לשמור בפורמט MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'לא ניתן היה להוריד או לטעון את OpenH264 של Cisco, ולכן לא נעשה בו שימוש. ראו הגדרות › ייצוא וידאו.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',
@@ -2796,8 +2796,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: 'ספריות',
   'Image library': 'ספריית תמונות',
-  'SVG asset library': 'ספריית משאבי SVG וקטוריים',
-  'Sound library': 'ספריית אפקטים קוליים',
+  'SVG asset library': 'ספריית משאבי SVG',
+  'Sound library': 'ספריית צלילים',
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',

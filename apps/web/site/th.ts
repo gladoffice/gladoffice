@@ -193,10 +193,10 @@ export default {
     'ยินดีรับข้อเสนอแนะและคำถามผ่านประเด็นปัญหาและการสนทนาบน GitHub ({github}) หรือทางอีเมลที่ {email}',
   updated: 'อัปเดตล่าสุด: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264 (แอปเดสก์ท็อปบน Linux)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'บน Linux แอปเดสก์ท็อปใช้ “{credit}” ส่งออก MP4 ได้เมื่อระบบไม่มีตัวเข้ารหัส H.264 โปรแกรม GladOffice ที่ดาวน์โหลดมาไม่มีตัวเข้ารหัสนี้ แอปจะดาวน์โหลดจาก Cisco โดยตรงเมื่อคุณเปิดใช้งานใน การตั้งค่า › ส่งออกวิดีโอ เท่านั้น Cisco ให้ใช้ภายใต้สิทธิ์การใช้งานของตน ซึ่งรวมสิทธิ์ตามสิทธิบัตร AVC/H.264 สำหรับการใช้ส่วนตัวและการใช้ที่ไม่ก่อรายได้: {license}',
+  openH264LicenseLink: 'สิทธิ์การใช้งานไบนารี OpenH264',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'บน Linux หากคุณเปิด OpenH264 ใน การตั้งค่า › ส่งออกวิดีโอ แอปเดสก์ท็อปจะดาวน์โหลดตัวแปลงสัญญาณวิดีโอจาก Cisco (ciscobinary.openh264.org) โดยส่งเฉพาะหมายเลขเวอร์ชันของแอป เมื่อยังไม่เปิดใช้ แอปจะไม่ดาวน์โหลดอะไร และเมื่อปิดใช้ แอปจะลบตัวแปลงสัญญาณนี้',
 } satisfies SiteStrings

@@ -496,8 +496,8 @@ export default {
   'edit.case.sentence': 'Maiuscolo come nelle frasi',
   'edit.image.insert': 'Immagine',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Carica immagine…',
+  'edit.image.imageLibrary': 'Libreria di immagini…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Sostituisci',
   'edit.image.extract': 'Estrai',

@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Offline-Nutzung und zuständiger Editor je Dateiformat',
   settingsCategory_updates: 'Updates',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Videoexport',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Ermöglicht GladOffice auf diesem Computer den MP4-Export (H.264), wenn das System keinen H.264-Encoder hat. Beim Aktivieren wird der Codec von Cisco heruntergeladen (ca. 0.6 MB), beim Deaktivieren wird er gelöscht. Die Cisco-Lizenz gilt für den persönlichen Gebrauch und für Nutzungen ohne Einnahmen.',
+  settingsOpenH264Licence: 'Lizenz',
+  settingsOpenH264Downloading: 'Wird von Cisco heruntergeladen…',
+  settingsOpenH264Ready: 'Bereit · Version {version}',
+  settingsOpenH264Failed: 'Herunterladen oder Laden fehlgeschlagen: {reason}',
+  settingsOpenH264Retry: 'Erneut versuchen',
+  settingsOpenH264ConfirmTitle: 'OpenH264 von Cisco herunterladen?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice verbindet sich mit ciscobinary.openh264.org und lädt Ciscos H.264-Encoder (ca. 0.6 MB) für den MP4-Export herunter. Dabei werden nur Name und Version der App übermittelt.',
+  settingsOpenH264Download: 'Herunterladen',
 } satisfies Record<keyof typeof en, string>

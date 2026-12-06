@@ -492,8 +492,8 @@ export default {
   'edit.case.sentence': 'Viết hoa chữ đầu câu',
   'edit.image.insert': 'Hình ảnh',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Tải ảnh lên…',
+  'edit.image.imageLibrary': 'Thư viện ảnh…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Thay thế',
   'edit.image.extract': 'Trích xuất',

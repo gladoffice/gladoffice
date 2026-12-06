@@ -301,7 +301,7 @@ export const it = {
     'Questa cella fa parte di una tabella pivot — la modifica non è ancora supportata.',
   appChartSheetNoEdit: 'Questo è un foglio grafico — le sue celle non possono essere modificate.',
   appMacroSheetNoEdit:
-    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    '«{sheet}» è un foglio di dialogo o un foglio macro. Non è possibile modificare o duplicare le sue celle.',
   appChartSheetNoDuplicate:
     'Non è possibile duplicare i fogli grafico. Duplica invece il foglio di lavoro di origine.',
   appAreaStreaming:
@@ -1310,4 +1310,10 @@ export const it = {
   appClipboardAccess: 'Consenti a GladOffice di accedere agli appunti.',
   appAdvancedOptions: 'Opzioni avanzate',
   appKeyboardShortcuts: 'Scelte rapide da tastiera',
+  appSaveOverFileLimit:
+    'La cartella di lavoro salvata supererebbe il limite di 128 MiB del browser per i dati in ingresso e non si potrebbe riaprire.',
+  appSaveOverExpandedLimit:
+    'La cartella di lavoro salvata supererebbe il limite di 256 MiB del browser per i dati decompressi e non si potrebbe riaprire.',
+  appSaveOverPartLimit:
+    'La cartella di lavoro salvata supererebbe il limite di 10.000 componenti del browser e non si potrebbe riaprire.',
 } satisfies Record<keyof typeof zh, string>

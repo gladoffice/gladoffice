@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Změní tempo, tóninu nebo taktové označení. Takty se znovu vyplní podle nové délky.",
   "cb7a2b9067ab6544": "Nastaví název a skladatele (composer).",
   "010cb96d7a13ebfb": "Transponuje celou skladbu: všechny noty notových stop kromě hlasů bicích, všechny akordové značky a všechny tóniny.",
-  "2183c28a08895f9b": "Nahraďte partituru jedním souborem MusicXML, MXL, MIDI nebo ABC (nejvýše 16 MiB). Odešlete tuto operaci samostatně."
+  "2183c28a08895f9b": "Nahraďte partituru jedním souborem MusicXML, MXL, MIDI nebo ABC (nejvýše 16 MiB). Odešlete tuto operaci samostatně.",
+  "751f131f585fb1d3": "zpívané slabiky přiřazené notám a slokám a verze textu písně (jazyky)",
+  "853c4ad4428090cb": "tempo (podle něj se upraví i zapsaná tempa), tónina, taktové označení, název, transpozice celé skladby, zdvojnásobení či zkrácení notových hodnot na polovinu",
+  "d4cea21df165c175": "Přidá verzi textu písně: slova v jiném jazyce nebo jiný text. První verze se stane výchozí",
+  "d3a75a614b7a3220": "Změní označení nebo jazyk verze textu písně",
+  "bb5a6b428b53d377": "Odstraní verzi textu písně i všechny její slabiky",
+  "322cb24ccf7a2437": "Nastaví výchozí verzi textu písně, která se zobrazí v partituře a zapíše při exportu",
+  "6acfc84591d94c38": "Od tohoto taktu zapíše na notovou stopu jednu melodickou linku pobrukovanou či zpívanou ve zvukovém souboru. Nahradí stávající noty. Výška tónu se rozpoznává přímo v zařízení; WAV či FLAC může mít nejvýše 16 MiB a 3 minuty. MP3 a jiné komprimované formáty nejprve převeďte. Tuto operaci posílejte samostatně.",
+  "171ae68a623a33c6": "Celkový dozvuk (reverb), míra vybuzení, zesílení, omezovač s měkkým ořezem (limiter), jemná komprese (compression) a volba, zda soubor uchová zvuky svých nástrojů",
+  "9305ef6f3d50fb20": "Tempo, tónina nebo taktové označení (takty se znovu naplní podle nové délky, zapsaná tempa se přizpůsobí tempu skladby)",
+  "d0a1c8f49c10886c": "Název, autoři (authors) a další metadata skladby",
+  "d96ee8029fc60b9a": "Zdvojnásobí notové hodnoty nebo je zkrátí na polovinu na všech notových stopách (včetně pomlk, akordů, přírazů a nepravidelných skupin), v celé skladbě či ve vybraných taktech. Taktové označení a tempo se nemění, hudba se znovu rozdělí do taktů a následující takty se posunou"
 }

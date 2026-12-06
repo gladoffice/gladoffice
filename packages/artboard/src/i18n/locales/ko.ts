@@ -280,8 +280,8 @@ export default {
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': '발표자 보기 열기',
+  'Click or press F for full screen': '클릭하거나 F 키를 눌러 전체 화면으로 보기',
   'End show': '슬라이드 쇼 끝내기',
   'Next slide': '다음 슬라이드',
   'End of slides': '슬라이드 끝',
@@ -537,9 +537,9 @@ export default {
   'Landscape Video': '가로 동영상',
   'Mobile Video': '모바일 동영상',
   'Photo Collage': '사진 콜라주',
-  'Printable page': '문서',
+  'Printable page': '인쇄용 페이지',
   Whiteboard: '화이트보드',
-  Worksheet: '워크시트 및 시트',
+  Worksheet: '워크시트',
   'Mobile App': '모바일 앱',
   'Quote|template category': '명언',
   // ── toolbar
@@ -1174,8 +1174,8 @@ export default {
   Summary: '요약',
   'Return to zoom': '확대/축소로 돌아가기',
   'Slide show options': '슬라이드 쇼 옵션',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': '표준',
+  'Loop until Esc': 'Esc 키를 누를 때까지 반복',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
   'Next placeholder': '다음 자리 표시자',
@@ -2165,11 +2165,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': '{credit}(으)로 인코딩',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    '또는 설정 › 비디오 내보내기에서 “{credit}”을 켜서 MP4로 저장할 수 있습니다.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Cisco의 OpenH264를 다운로드하거나 불러올 수 없어 사용하지 않았습니다. 설정 › 비디오 내보내기를 확인하세요.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
@@ -2852,8 +2852,8 @@ export default {
   // ── libraries (docs/spec/libraries.md, 5)
   Libraries: '라이브러리',
   'Image library': '이미지 라이브러리',
-  'SVG asset library': 'SVG 벡터 에셋 라이브러리',
-  'Sound library': '효과음 라이브러리',
+  'SVG asset library': 'SVG 에셋 라이브러리',
+  'Sound library': '사운드 라이브러리',
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',

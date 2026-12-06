@@ -31,11 +31,12 @@ export default {
   humUnsupported: 'Deze browser kan geen geluid opnemen via een microfoon.',
   humNothing: 'Geen melodie herkend. Zing of neurie iets harder, één noot tegelijk.',
   humFailed: 'Opnemen van de melodie mislukt: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Nootwaarden',
+  noteValuesDouble: 'Verdubbelen',
+  noteValuesHalve: 'Halveren',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Sommige noten hebben al de kortste nootwaarde die kan worden genoteerd (64ste noten). De nootwaarden kunnen daarom niet worden gehalveerd.',
+  noteValuesTuplet:
+    'Een antimetrische figuur zou over een maatstreep lopen. Pas eerst die figuur aan.',
+  noteValuesRefused: 'De nootwaarden kunnen hier niet worden gewijzigd.',
 } satisfies Record<keyof typeof en, string>

@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "remplissage, dégradé, forme, texte ; traits de pinceau, de gomme et de doigt le long de points : ils agissent sur les pixels du calque, jamais sur son masque. editText modifie un calque de texte ; shapeLayer ajoute un calque de forme modifiable",
   "07a5a5a78069e4d5": "faire pivoter, supprimer, réordonner et numéroter les pages (pages), ou leur ajouter un filigrane",
   "c7c665413ae846f8": "filigranes de page",
-  "6923bcfbfd8b2ee5": "masque des diapositives et dispositions"
+  "6923bcfbfd8b2ee5": "masque des diapositives et dispositions",
+  "d9ed5f3a10fa9d68": "Balises du projet : titre, auteurs, licence, album, date, etc.",
+  "5b56fe2f485cbc93": "Nom, thème, recherche et remplacement, en-tête et pied de page, sections, réglages du diaporama",
+  "09868e621faa9da3": "Pixel art : travailler au pixel près sans anticrénelage ; activer le mode pixel art, tracer au crayon, définir des pixels à partir d’une liste ou de lignes associées à une palette, utiliser le pot de peinture",
+  "9bd350d4683202a4": "Supprimer l’arrière-plan, agrandir ou améliorer l’image, insérer une image de la bibliothèque (picture)",
+  "9ef5fcb1f230fb22": "Informations sur l’image (titre, auteurs, description, licence, source), enregistrées dans un PNG",
+  "751f131f585fb1d3": "Syllabes chantées par note et par couplet, versions des paroles (langues)",
+  "853c4ad4428090cb": "Tempo (les indications de tempo de la partition suivent), tonalité, chiffrage de mesure, titre, transposition du morceau entier, doublement ou division par deux des valeurs de notes",
+  "b44935a8b7051681": "Informations sur le document : titre, auteurs, description, mots-clés, langue, créateur",
+  "a017948e6e0d9297": "Dimensions et arrière-plan du plan de travail, informations"
 }

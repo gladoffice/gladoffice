@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Rimuove un marcatore.",
   "22b461e5fb60b4ef": "Aggiunge una traccia vuota o con un file audio posizionato a `at` secondi (valore predefinito: 0). La nuova traccia viene selezionata senza alcun intervallo: le operazioni successive senza from né to agiscono sull’intera traccia.",
   "ba00859d20d328c2": "Rimuove una traccia.",
-  "b34da2acb8738a67": "Modifica una traccia (track): nome, volume (volume, scala lineare da 0 a 2; 1 mantiene il livello registrato), muto (mute), modalità solo e attenuazione automatica del volume di sottofondo (ducking)."
+  "b34da2acb8738a67": "Modifica una traccia (track): nome, volume (volume, scala lineare da 0 a 2; 1 mantiene il livello registrato), muto (mute), modalità solo e attenuazione automatica del volume di sottofondo (ducking).",
+  "d9ed5f3a10fa9d68": "tag del progetto: titolo, autori, licenza, album, data e altro",
+  "4b0c76f18299e8f8": "Modifica una traccia (track): nome, volume (volume) (lineare, da 0 a 2, 1 mantiene il livello di registrazione), panorama (pan; da -1 a sinistra a 1 a destra), silenziamento (mute), ascolto in solo (solo), attenuazione automatica (ducking) e colore (colour).",
+  "f5daa553112b6fe4": "Imposta i tag del progetto (le sue informazioni): metadati comuni di ogni formato GladOffice, più album e date, scritti nei tag del file salvato o renderizzato. Si impostano solo i campi forniti; \"\" o [] rimuovono un campo e gli altri restano. Le voci di authors hanno la forma {name, role?} con ruolo di autore (predefinito), compositore, paroliere, arrangiatore, artista, curatore, traduttore o illustratore. license è un’espressione SPDX (licenseText per altre condizioni o un URL). language è un elenco di tag BCP 47 con la lingua principale all’inizio. audio_read restituisce queste informazioni in meta."
 }

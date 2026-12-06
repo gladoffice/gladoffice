@@ -32,11 +32,12 @@ export default {
   humNothing:
     'No se detectó ninguna melodía. Canta o tararea un poco más fuerte, una nota a la vez.',
   humFailed: 'No se pudo grabar la melodía: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Duración de las notas',
+  noteValuesDouble: 'Doblar duración',
+  noteValuesHalve: 'Reducir a la mitad',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Algunas notas ya tienen la duración mínima que se puede escribir (semifusas, 1/64), así que no se puede reducir la duración a la mitad.',
+  noteValuesTuplet:
+    'Un grupo de valoración especial cruzaría una barra de compás. Modifica primero el grupo.',
+  noteValuesRefused: 'Aquí no se puede cambiar la duración de las notas.',
 } satisfies Record<keyof typeof en, string>

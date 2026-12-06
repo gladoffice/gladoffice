@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Edit master slide dan tata letak presentasi seperti pada tampilan Master Slide; slide akan mengikuti (bentuk master muncul di setiap slide, posisi dan gaya tempat isian ikut diubah, latar diwariskan)",
   "becacc265d2d58a6": "Tambahkan tata letak slide; operasi mengembalikan ID tata letak yang dibuat (created) untuk setSlideLayout",
   "4ea6ff72ae3647c7": "Ganti nama tata letak slide (layout)",
-  "784c30ddab6dbd12": "Hapus tata letak slide (layout) yang tidak digunakan oleh slide mana pun (presentasi harus menyisakan setidaknya satu tata letak)"
+  "784c30ddab6dbd12": "Hapus tata letak slide (layout) yang tidak digunakan oleh slide mana pun (presentasi harus menyisakan setidaknya satu tata letak)",
+  "5b56fe2f485cbc93": "nama, tema, cari dan ganti, kepala dan kaki halaman, bagian, serta pengaturan tayangan slide",
+  "d55da72fb3b753a2": "Pengaturan Siapkan Tayangan Slide pada presentasi; bidang yang tidak disetel mempertahankan nilai sebelumnya",
+  "13607d192e91f28d": "info dokumen (File › Properti dokumen): metadata umum ditambah subject, category, dan company dari Office (ditulis ke file PowerPoint milik presentasi). design_read mengembalikannya sebagai info. Bidang yang diberikan diterapkan. Nilai \"\" atau [] menghapus bidang, sedangkan bidang lain tidak berubah. authors berisi entri {name, role?} dengan peran author (penulis, bawaan), composer (komponis), lyricist (penulis lirik), arranger (pengaransemen), artist (artis), editor (penyunting), translator (penerjemah), atau illustrator (ilustrator). license adalah ekspresi SPDX (licenseText untuk ketentuan lain atau URL). language adalah daftar tag BCP 47, dengan bahasa utama di awal"
 }

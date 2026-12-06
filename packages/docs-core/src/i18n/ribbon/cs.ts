@@ -257,8 +257,8 @@ export const cs = {
   ribbonPictureTip: 'Vložit obrázek',
   ribbonPictureLabel: 'Obrázek ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Nahrát obrázek…',
+  ribbonPictureImageLibrary: 'Knihovna obrázků…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Graf',
   ribbonChartTip: 'Vložit graf (sloupcový, spojnicový nebo výsečový)',
