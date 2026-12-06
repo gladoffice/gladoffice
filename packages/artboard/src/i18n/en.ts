@@ -3047,6 +3047,10 @@ export const en = {
   Author: 'Author',
   'Tags (comma separated)': 'Tags (comma separated)',
   Draft: 'Draft',
+  // the shared date field's button and month buttons (shell.md, Dates are a shared field)
+  'Choose a date': 'Choose a date',
+  'Previous month': 'Previous month',
+  'Next month': 'Next month',
   // ── command search's places (docs/spec/command-search.md): where a command lives
   'Top bar': 'Top bar',
   Toolbar: 'Toolbar',

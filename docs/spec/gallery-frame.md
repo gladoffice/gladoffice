@@ -58,7 +58,7 @@ below is unchanged.
   (shell.md, Form controls): no browser look, a chevron in its text colour, and the shared
   focus ring; it states this itself, since not every host loads `form-controls.css`. The gallery's filter row uses the
   toggle; its select filters are long lists (every catalogue language), so they are the
-  shared `MenuSelect` with the same chip look (shell.md, UI consistency, Long lists are menus).
+  shared `MenuSelect` with the same chip look (shell.md, UI consistency, Selects are our own).
 - **Strings:** the frame has no dictionary; every host passes its translated strings
   (heading, Categories, All, search placeholder, Clear, status).
 - **Look:** the template gallery's colours, sizes and spacing. Colours are the artboard

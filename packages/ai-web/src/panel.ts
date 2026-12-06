@@ -37,6 +37,9 @@ import type { AgentHost } from '@gladoffice/platform'
 import { acpAgent } from './acp-agents'
 import { renderLocalAgentSettings } from './acp-local-settings'
 import { acpStatusFor, probeAcpAgents, renderAcpStatus, type AcpProbe } from './acp-settings'
+import { flushSync, mount, unmount } from 'svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import type { MenuOption } from '@gladoffice/ui/svelte/menu'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
@@ -142,7 +145,12 @@ export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
 ): Promise<AiPanelHandle> {
-  const strings = await aiSettingsStrings(options.lang)
+  // the Provider menu's Select loads with the settings, not with an editor's opening that
+  // preloads this module (docs/spec/quality.md, Budgets)
+  const [strings, { default: Select }] = await Promise.all([
+    aiSettingsStrings(options.lang),
+    import('@gladoffice/ui/svelte/Select.svelte'),
+  ])
   const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
     const own = wording[key] ?? key
@@ -155,10 +163,11 @@ export async function mountAiPanel(
   // Static trusted markup only; dynamic strings always use textContent.
   root.innerHTML = trustedHtml(`<style>
     :host {display:block; font:14px/1.5 var(--font-ui,system-ui),sans-serif; color:var(--text,CanvasText); background:var(--surface,Canvas); height:100%; min-width:0}
-    * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label {display:block;margin:10px 0}
+    * {box-sizing:border-box} form {padding:16px} h2 {font-size:18px;margin:0 0 12px} label,.field {display:block;margin:10px 0}
+    .field .menu-select {display:flex;width:100%;margin-top:4px} .field .menu-select > button {flex:1}
     :where(button,input,select,textarea,summary):focus-visible {outline:2px solid var(--accent,Highlight);outline-offset:2px}
     select,input,button {font:inherit;color:inherit} input:not([type=checkbox]):not([type=radio]),select {display:block;width:100%;margin-top:4px}
-    button {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
+    button:not([role=option]):not([aria-haspopup]) {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
     details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
@@ -171,7 +180,7 @@ export async function mountAiPanel(
   <details id="settings-details"${options.open === false ? '' : ' open'}><summary>${h('settingsSummary')}<span id="summary-status" class="muted summary-status"></span></summary><form id="settings" class="gladoffice-form">
     <h2>${h('byokTitle')}</h2>
     <p class="muted">${h('byokNote')}</p>
-    <label>${h('provider')}<select id="provider"></select></label>
+    <div class="field"><span aria-hidden="true">${h('provider')}</span><div id="provider-menu"></div></div>
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
     <p id="provider-help" class="muted"></p>
     <label id="acp-agent-label" hidden>${h('acpAgent')}<select id="acp-agent"></select></label>
@@ -203,7 +212,45 @@ export async function mountAiPanel(
     root.prepend(shared)
   }
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-  const provider = get<HTMLSelectElement>('provider')
+  // the Provider menu is the shared Select, whose rows wrap ("Copy the prompt to my own AI
+  // tool…" was wider than a phone as a native list; docs/spec/shell.md, Selects are our own)
+  // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
+  // docs/spec/ai-copy-prompt.md)
+  const providerOptions: MenuOption[] = CHOICES.filter(
+    (id) => !((id === 'acp' || id === 'prompt') && isMobileAi()),
+  ).map((id) => ({
+    value: id,
+    label:
+      NAMES[id] ??
+      t(id === 'acp' ? 'localAgent' : id === 'prompt' ? 'copyPromptProvider' : 'customProvider'),
+  }))
+  /** set once the form is ready: what a picked provider changes */
+  let providerPicked = () => {}
+  const providerProps = createComponentProps({
+    id: 'provider',
+    label: t('provider'),
+    value: providerOptions[0]!.value,
+    options: providerOptions,
+    // the pick's change event: its target is the trigger, whose value is the chosen id
+    onchange: (event: Event & { currentTarget: HTMLButtonElement }) => {
+      providerProps.value = event.currentTarget.value
+      providerPicked()
+    },
+  })
+  const providerMenu = mount(Select, { target: get('provider-menu'), props: providerProps })
+  flushSync()
+  const provider = {
+    get value(): string {
+      return providerProps.value
+    },
+    set value(value: string) {
+      providerProps.value = providerOptions.some((option) => option.value === value)
+        ? value
+        : providerOptions[0]!.value
+      flushSync()
+    },
+    focus: () => get('provider').focus(),
+  }
   const endpoint = get<HTMLInputElement>('endpoint')
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
@@ -318,17 +365,6 @@ export async function mountAiPanel(
     )
   }
   const stopSummary = onConfigurationChange(refreshSummary)
-  // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
-  // docs/spec/ai-copy-prompt.md)
-  for (const id of CHOICES) {
-    if ((id === 'acp' || id === 'prompt') && isMobileAi()) continue
-    const option = document.createElement('option')
-    option.value = id
-    option.textContent =
-      NAMES[id] ??
-      t(id === 'acp' ? 'localAgent' : id === 'prompt' ? 'copyPromptProvider' : 'customProvider')
-    provider.append(option)
-  }
   /**
    * The local agent: one probe of the host lists the agents the user ticked (outside the
    * page) and their paths; the menu offers those, the status line the chosen one's.
@@ -466,14 +502,14 @@ export async function mountAiPanel(
   showInstructionsSection()
   void probe()
   // The key the user typed stays: only the model belongs to the provider.
-  provider.addEventListener('change', () => {
+  providerPicked = () => {
     model.value = ''
     endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
     dropMovedKey()
     suggest()
     updateHelp()
     void probe()
-  })
+  }
   acpAgentSelect.addEventListener('change', () => {
     acpChosen = acpAgentSelect.value
     showAcp()
@@ -623,6 +659,7 @@ export async function mountAiPanel(
       stopListening()
       stopSummary()
       key.value = ''
+      void unmount(providerMenu)
       host.remove()
     },
     setOpen(open: boolean) {

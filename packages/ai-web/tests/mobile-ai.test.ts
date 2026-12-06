@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { en } from '../src/locales/en'
+import { pickProvider } from './provider-menu'
 import type { AiConfiguration } from '../src/types'
 
 const mobile = vi.hoisted(() => ({
@@ -59,12 +60,10 @@ describe('the settings panel in the mobile app', () => {
       expect(text).toContain(en[key])
     expect(text).not.toContain(en.rememberDesktop)
     expect(text).not.toMatch(/this browser|keychain app|Credential Manager|Secret Service/)
-    const provider = root.getElementById('provider') as HTMLSelectElement
-    provider.value = 'custom'
-    provider.dispatchEvent(new Event('change'))
+    const provider = root.getElementById('provider')!
+    pickProvider(provider, 'custom')
     expect(root.getElementById('provider-help')!.textContent).toBe(en.help_customMobile)
-    provider.value = 'anthropic'
-    provider.dispatchEvent(new Event('change'))
+    pickProvider(provider, 'anthropic')
     ;(root.getElementById('model') as HTMLInputElement).value = config.model
     ;(root.getElementById('key') as HTMLInputElement).value = config.apiKey
     ;(root.getElementById('remember') as HTMLInputElement).checked = true

@@ -5,6 +5,7 @@ import { buildRequest } from '../src/client'
 import { readProviderStream } from '../src/provider-stream'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
+import { pickProvider, providerEntries } from './provider-menu'
 import {
   EDITOR_THINKS,
   forgetConfiguration,
@@ -166,10 +167,25 @@ describe('a pasted chat/completions suffix is stripped', () => {
 })
 
 describe('AI settings dialog', () => {
+  // a label is too long for a native list (docs/spec/shell.md, Selects are our own)
+  it('the provider menu is the shared Select', async () => {
+    const { root, get } = await mount()
+    expect(root.querySelector('select#provider')).toBeNull()
+    const provider = get('provider')
+    expect(provider.getAttribute('role')).toBe('combobox')
+    expect(provider.closest('.menu-select')).not.toBeNull()
+    expect(provider.getAttribute('aria-haspopup')).toBe('listbox')
+    expect(provider.getAttribute('aria-label')).toBe(en.provider)
+    expect(provider.textContent?.trim()).toBe('Anthropic')
+    pickProvider(provider, 'prompt')
+    expect(provider.textContent?.trim()).toBe(en.copyPromptProvider)
+    expect(provider.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('presets fill the base URL and suggest model ids', async () => {
     const { root, get } = await mount()
-    const provider = get<HTMLSelectElement>('provider')
-    expect([...provider.options].map((o) => o.textContent)).toEqual([
+    const provider = get('provider')
+    expect(providerEntries(provider).map((o) => o.label)).toEqual([
       'Anthropic',
       'OpenAI',
       'Google Gemini',
@@ -179,7 +195,7 @@ describe('AI settings dialog', () => {
       en.localAgent,
       en.copyPromptProvider,
     ])
-    choose(provider, 'deepseek')
+    pickProvider(provider, 'deepseek')
     expect(get<HTMLInputElement>('endpoint').value).toBe('https://api.deepseek.com')
     expect(get('endpoint-label').hidden).toBe(true)
     expect(get('thinking-label').hidden).toBe(false)
@@ -197,10 +213,10 @@ describe('AI settings dialog', () => {
         baseUrl: 'https://api.deepseek.com',
       }),
     )
-    choose(provider, 'openrouter')
+    pickProvider(provider, 'openrouter')
     expect(get<HTMLInputElement>('endpoint').value).toBe('https://openrouter.ai/api/v1')
     expect(get('thinking-label').hidden).toBe(true)
-    choose(provider, 'custom')
+    pickProvider(provider, 'custom')
     expect(get('endpoint-label').hidden).toBe(false)
   })
 
@@ -228,9 +244,9 @@ describe('AI settings dialog', () => {
     expect(modelReadsPictures({ provider: 'anthropic', model: 'claude-x' })).toBe(true)
     const { get } = await mount()
     const box = get<HTMLInputElement>('pictures')
-    choose(get<HTMLSelectElement>('provider'), 'openai')
+    pickProvider(get('provider'), 'openai')
     expect(get('pictures-label').hidden).toBe(true)
-    choose(get<HTMLSelectElement>('provider'), 'deepseek')
+    pickProvider(get('provider'), 'deepseek')
     expect(get('pictures-label').hidden).toBe(false)
     const model = get<HTMLInputElement>('model')
     model.value = 'deepseek-v4-pro'
@@ -239,7 +255,7 @@ describe('AI settings dialog', () => {
     model.value = 'deepseek-flash'
     model.dispatchEvent(new Event('input'))
     expect(box.checked).toBe(true)
-    choose(get<HTMLSelectElement>('provider'), 'custom')
+    pickProvider(get('provider'), 'custom')
     get<HTMLInputElement>('endpoint').value = 'https://example.com/v1'
     model.value = 'local-vision'
     box.checked = true
@@ -254,8 +270,7 @@ describe('AI settings dialog', () => {
   // address empty and Save said "Enter the service's full base URL"
   it('a preset saves its own address even when the endpoint field is empty', async () => {
     const { get } = await mount()
-    const provider = get<HTMLSelectElement>('provider')
-    provider.value = 'deepseek'
+    pickProvider(get('provider'), 'deepseek')
     get<HTMLInputElement>('endpoint').value = ''
     get<HTMLInputElement>('model').value = 'deepseek-flash'
     get<HTMLInputElement>('key').value = 'private-test-value'
@@ -268,7 +283,7 @@ describe('AI settings dialog', () => {
   it('shows a saved DeepSeek configuration as the DeepSeek preset', async () => {
     await setConfiguration({ ...deepseek, thinking: true })
     const { get } = await mount()
-    expect(get<HTMLSelectElement>('provider').value).toBe('deepseek')
+    expect(get('provider').textContent?.trim()).toBe('DeepSeek')
     expect(get<HTMLSelectElement>('thinking').value).toBe('on')
   })
 
@@ -276,7 +291,7 @@ describe('AI settings dialog', () => {
     const { get } = await mount()
     get<HTMLInputElement>('key').value = 'typed-key'
     get<HTMLInputElement>('model').value = 'gpt-x'
-    choose(get<HTMLSelectElement>('provider'), 'deepseek')
+    pickProvider(get('provider'), 'deepseek')
     expect(get<HTMLInputElement>('key').value).toBe('typed-key')
     expect(get<HTMLInputElement>('model').value).toBe('')
   })
@@ -308,7 +323,7 @@ describe('AI settings dialog', () => {
     await setConfiguration({ provider: 'openai', apiKey: 'saved-key', model: 'm', remember: false })
     dispose?.()
     const again = await mount()
-    choose(again.get<HTMLSelectElement>('provider'), 'anthropic')
+    pickProvider(again.get('provider'), 'anthropic')
     expect(again.get<HTMLInputElement>('key').value).toBe('')
     await forgetConfiguration()
   })
@@ -330,12 +345,12 @@ describe('AI settings dialog', () => {
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedSession))
     // Copy prompt saved in between, then another provider tested
-    choose(get<HTMLSelectElement>('provider'), 'prompt')
+    pickProvider(get('provider'), 'prompt')
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
       expect(getConfiguration()).resolves.toMatchObject({ provider: 'prompt' }),
     )
-    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    pickProvider(get('provider'), 'gemini')
     get<HTMLInputElement>('model').value = 'gemini-x'
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
@@ -347,7 +362,7 @@ describe('AI settings dialog', () => {
     const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
     vi.stubGlobal('fetch', fetch)
     const { get } = await mount()
-    choose(get<HTMLSelectElement>('provider'), 'openai')
+    pickProvider(get('provider'), 'openai')
     get<HTMLInputElement>('model').value = 'gpt-x'
     const key = get<HTMLInputElement>('key')
     key.value = 'typed-key'
@@ -355,7 +370,7 @@ describe('AI settings dialog', () => {
     // storage never answers: the session configuration is installed, the save still pending
     store.set.mockReturnValueOnce(new Promise(() => {}))
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
-    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    pickProvider(get('provider'), 'gemini')
     get<HTMLInputElement>('model').value = 'gemini-x'
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
@@ -370,7 +385,7 @@ describe('AI settings dialog', () => {
     const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
     vi.stubGlobal('fetch', fetch)
     const { get } = await mount()
-    choose(get<HTMLSelectElement>('provider'), 'openai')
+    pickProvider(get('provider'), 'openai')
     get<HTMLInputElement>('model').value = 'gpt-x'
     get<HTMLInputElement>('remember').checked = true
     const key = get<HTMLInputElement>('key')
@@ -384,7 +399,7 @@ describe('AI settings dialog', () => {
     await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedRemembered))
     failFirst(new Error('disk full'))
     await new Promise((resolve) => setTimeout(resolve, 0))
-    choose(get<HTMLSelectElement>('provider'), 'gemini')
+    pickProvider(get('provider'), 'gemini')
     get<HTMLInputElement>('model').value = 'gemini-x'
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
@@ -397,7 +412,7 @@ describe('AI settings dialog', () => {
 
   it('says nothing is sent until Send when saved for the session', async () => {
     const { get } = await mount()
-    choose(get<HTMLSelectElement>('provider'), 'openai')
+    pickProvider(get('provider'), 'openai')
     get<HTMLInputElement>('model').value = 'gpt-x'
     get<HTMLInputElement>('key').value = 'k'
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))

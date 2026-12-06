@@ -54,6 +54,12 @@ jobs:
             BASE=$(git rev-parse HEAD^1)
           fi
           echo "FORMAT_BASE_REF=$BASE" >> "$GITHUB_ENV"
+          # the native-controls check compares its pending list with the one at this base; with
+          # none (a first push's all-zero SHA, a manual run) the previous commit, else none at all
+          if [ -z "$BASE" ] || [ -z "${BASE//0/}" ]; then
+            BASE=$(git rev-parse -q --verify HEAD^1 || echo none)
+          fi
+          echo "NATIVE_CONTROLS_BASE=$BASE" >> "$GITHUB_ENV"
 
       - name: Check dependency licenses
         run: bun run licenses
@@ -84,6 +90,11 @@ jobs:
       # its limits (docs/spec/quality.md, Code).
       - name: Check for duplicated code
         run: bun run check:duplicates
+
+      # A native select with a long label in any language is the shared menu, and dates are
+      # the shared DateField (docs/spec/shell.md, UI consistency).
+      - name: Check native controls
+        run: bun run check:native-controls
 
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
