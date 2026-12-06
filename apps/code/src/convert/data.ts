@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As in another format (docs/spec/conversions.md, Data and subtitle conversions):
 // text → value → text for JSON, YAML, TOML, XML and CSV, and SRT ↔ WebVTT. This module
-// and the YAML and TOML libraries load only when a conversion runs.
+// and the YAML and TOML libraries load only when a conversion runs. The CLI's `convert`
+// runs the same functions (`@gladoffice/code/convert`; XML needs a DOM there).
 import { csvToValue, isObject, valueToCsv } from './csv'
 import { ConvertError } from './error'
 import { srtToVtt, vttToSrt } from '@gladoffice/platform/subtitles'
 import { valueToXml, xmlToValue } from './xml'
+
+export { convertReason } from '../strings'
 
 /** The open file's text in another format; throws a ConvertError when it cannot be made. */
 export async function convertText(text: string, from: string, to: string): Promise<string> {

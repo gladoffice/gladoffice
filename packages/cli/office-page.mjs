@@ -400,6 +400,8 @@ import { installOfficeExport } from './src/office-page.ts'
 installOfficeExport(mountEditor)`,
     ]),
   )
+  // the PDF editor's HTML layout: Markdown, HTML and text to PDF (src/pdf-page.ts)
+  contents.pdf = "import './src/pdf-page.ts'"
   const { outputs, metafile } = await bundle(contents, files, 'esm')
   for (const [name, text] of outputs) {
     if (files.has(name)) throw new Error(`two page files named ${name}`)

@@ -134,7 +134,7 @@ export const convertCommand: CommandDef = {
       name: 'scale',
       value: '1|2|3',
       description:
-        'pdf, png, jpg of a .glad or .pptx (and a .pptx zip): picture density, the Export dialog Quality (default 2)',
+        'pdf, png, jpg of a .glad or .pptx (and a .pptx zip): picture density, the Export dialog Quality (default 2); png, jpg of a .pdf: × 72 dpi',
     },
     {
       name: 'html-format',

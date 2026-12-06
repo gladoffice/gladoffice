@@ -4,13 +4,17 @@
 // says how each was made) and the output is checked on its own terms: the zip and every XML
 // part parse, the EPUB's OPF and spine resolve, the key content (a heading, a table cell, a
 // picture, the counts) survived. The routes the CLI refuses name the command that does work.
-import { copyFileSync, existsSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
+import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { encodeTga } from '@gladoffice/image-editor/formats/tga'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { ROUTES } from '../src/commands/convert'
+import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
+import { PDF_EXPORTS } from '../src/exports/pdf-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
 import { deckAs, readGladFile, run, tempDir, writeGladFile } from './helpers'
@@ -216,6 +220,33 @@ const webpFrames = (b: Buffer) =>
   b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'
     ? b.toString('latin1').split('ANMF').length - 1
     : 0
+const TIF = repo('packages/image-editor/tests/fixtures/tiny-lzw.tif')
+/** a TGA has no fixture: written from pixels before the rows run */
+const MATRIX_TGA = join(tempDir(), 'matrix.tga')
+/** the data rows' sources: the same two records in each format (matrix.csv has a third) */
+const DATA_SOURCES: Record<string, string> = {
+  json: 'matrix.json',
+  yaml: 'matrix.yaml',
+  yml: 'matrix.yaml',
+  toml: 'matrix.toml',
+  xml: 'matrix-data.xml',
+  csv: 'matrix.csv',
+  tsv: 'matrix.tsv',
+}
+
+/** a data file in `format` is well formed and holds the records */
+function dataParses(source: string, format: string) {
+  expect(source).toContain('Widget')
+  expect(source).toContain('42')
+  if (format === 'json') JSON.parse(source)
+  // YAML and TOML parse back in the round-trip test, through convert
+  else if (format === 'yaml' || format === 'yml') expect(source).toMatch(/^\s*(- )?Item: Widget$/m)
+  else if (format === 'toml') expect(source).toMatch(/^Item = "Widget"$/m)
+  else if (format === 'xml') {
+    const doc = new DOMParser().parseFromString(source, 'application/xml')
+    expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+  } else expect(source.split('\n')[0]).toBe('Item,Qty,Price')
+}
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
 
 const ROWS: Row[] = [
@@ -775,6 +806,106 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'glad', pages: 5 })
     },
   })),
+  // the PDF editor's Add files layout, in the local browser (conversions.md, Headless exports,
+  // PDF editor): the pages are pictures of the laid-out text
+  ...(['md', 'markdown', 'html', 'htm', 'txt'] as const).map((from): Row => ({
+    source: fx(
+      from === 'txt' ? 'matrix.txt' : from.startsWith('htm') ? 'matrix.html' : 'matrix.md',
+    ),
+    ...(from === 'markdown' || from === 'htm' ? { alias: from } : {}),
+    to: 'pdf',
+    browser: true,
+    check: async (out, detail) => {
+      const { pages } = await pdfText(out)
+      // the HTML's second heading starts a page
+      expect(pages).toBe(from.startsWith('htm') ? 2 : 1)
+      expect(detail.pages).toBe(pages)
+      // the first page has the text drawn on it: dark pixels, not a blank page
+      const png = out.replace(/\.pdf$/, '-page.png')
+      const r = await run(['convert', out, '--to', 'png', '--scale', '1', '--out', png])
+      expect(r.code, r.stdout).toBe(0)
+      const first = PNG.sync.read(readFileSync(pages > 1 ? png.replace(/\.png$/, '-01.png') : png))
+      let dark = 0
+      for (let i = 0; i < first.data.length; i += 4) if (first.data[i]! < 128) dark++
+      expect(dark).toBeGreaterThan(500)
+    },
+  })),
+  // Images → PDF: one page the size of the picture (16 × 12 px at 96 dpi = 12 × 9 pt)
+  ...(
+    [
+      ['png', fx('viewers/photo.png')],
+      ['jpg', fx('viewers/photo.jpg')],
+      ['jpeg', fx('viewers/photo.jpg')],
+      ['webp', fx('viewers/photo.webp')],
+      ['bmp', fx('viewers/photo.bmp')],
+      ['gif', fx('viewers/anim.gif')],
+      ['tif', TIF],
+      ['tiff', TIF],
+      ['psd', repo('packages/image-editor/tests/fixtures/layers.psd')],
+      ['tga', MATRIX_TGA],
+    ] as const
+  ).map(([from, source]): Row => ({
+    source,
+    ...(extname(source) === `.${from}` ? {} : { alias: from }),
+    to: 'pdf',
+    // the browser decodes JPEG (when PDFium does not embed it), WebP and BMP
+    ...(['webp', 'bmp'].includes(from) ? { browser: true as const } : {}),
+    check: async (out, detail) => {
+      expect((await pdfText(out)).pages).toBe(1)
+      if (source.includes('photo.')) expect([detail.width, detail.height]).toEqual([16, 12])
+      else expect(detail.width).toBeGreaterThan(0)
+    },
+  })),
+  // the Convert tab's page pictures and text, with PDFium in Node
+  {
+    source: fx('matrix.pdf'),
+    to: 'png',
+    check: (out, detail) => {
+      // two pages: <stem>-NN.png beside the output, at 2 × 72 dpi
+      expect(detail).toMatchObject({ pages: 2, dpi: 144 })
+      for (const n of ['01', '02']) {
+        const png = PNG.sync.read(readFileSync(out.replace(/\.png$/, `-${n}.png`)))
+        expect(png.width).toBeGreaterThan(1000)
+      }
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'jpg',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ pages: 2, quality: 92 })
+      isJpeg(out.replace(/\.jpg$/, '-02.jpg'))
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'zip',
+    check: (out) => {
+      expect(zipNames(out)).toEqual(['matrix-1.png', 'matrix-2.png'])
+      expect([...zip(out)['matrix-1.png']!.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47])
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'txt',
+    check: (out, detail) => {
+      expect(detail.pages).toBe(2)
+      const pages = text(out).split('\f')
+      expect(pages).toHaveLength(2)
+      expect(pages[0]).toContain('Conversion Matrix')
+      expect(pages[1]).toContain('Second Page')
+    },
+  },
+  // Code & Text's Save As (conversions.md, 5): the output parses, the records are there
+  ...Object.entries(DATA_EXPORTS.routes).flatMap(([from, tos]) =>
+    tos.map((to): Row => ({
+      source: fx(DATA_SOURCES[from]!),
+      ...(from === 'yml' ? { alias: 'yml' } : {}),
+      to,
+      check: (out) => dataParses(text(out), to),
+    })),
+  ),
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -786,13 +917,17 @@ beforeAll(async () => {
   await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
+  writeFileSync(
+    MATRIX_TGA,
+    encodeTga({ width: 4, height: 3, data: new Uint8ClampedArray(48).fill(200) }),
+  )
   await ensureDom()
 })
 
 describe('conversion matrix (gladoffice convert)', () => {
   it('every ROUTES pair has a row', () => {
-    const all = [ROUTES, DESIGN_EXPORTS.routes].flatMap((table) =>
-      Object.entries(table).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`)),
+    const all = [ROUTES, DESIGN_EXPORTS.routes, PDF_EXPORTS.routes, DATA_EXPORTS.routes].flatMap(
+      (table) => Object.entries(table).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`)),
     )
     expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
   })
@@ -831,13 +966,41 @@ describe('conversion matrix (gladoffice convert)', () => {
       'gladoffice create --type docx --from matrix.html',
     )
     // a dedicated command that makes the target (exports/dedicated.ts)
-    expect(await refused(fx('matrix.pdf'), 'png')).toContain('gladoffice render matrix.pdf')
+    expect(await refused(fx('matrix.docx'), 'png')).toContain('gladoffice render matrix.docx')
     // docx and xlsx write PDF headless (exports/office.ts); other sources point to the app
     expect(await refused(fx('matrix.ods'), 'pdf')).toContain('GladOffice app')
-    expect(await refused(fx('matrix.md'), 'pdf')).toContain(
-      'gladoffice convert matrix.md --to docx',
-    )
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
+  })
+
+  it("data round trips through convert as through Code & Text's Save As", async () => {
+    const json = JSON.parse(text(fx('matrix.json')))
+    const convert = async (source: string, to: string) => {
+      const out = join(dir, `round-${extname(source).slice(1)}-to.${to}`)
+      const r = await run(['convert', source, '--to', to, '--out', out, '--force', '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      return out
+    }
+    for (const via of ['yaml', 'toml'])
+      expect(
+        JSON.parse(text(await convert(await convert(fx('matrix.json'), via), 'json'))),
+      ).toEqual(json)
+    // CSV in gives typed records; XML gives its elements as text
+    expect(JSON.parse(text(await convert(fx('matrix.tsv'), 'json')))).toEqual(json.items)
+    expect(JSON.parse(text(await convert(fx('matrix-data.xml'), 'json')))).toEqual({
+      items: {
+        item: [
+          { Item: 'Widget', Qty: '42', Price: '3.5' },
+          { Item: 'Gadget, large', Qty: '7', Price: '12' },
+        ],
+      },
+    })
+    // data the target cannot hold writes nothing and says why, as Save As does
+    const list = join(dir, 'list.json')
+    writeFileSync(list, '[1, 2]')
+    const r = await run(['convert', list, '--to', 'toml', '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toContain('TOML needs an object at the top level')
+    expect(existsSync(join(dir, 'list.toml'))).toBe(false)
   })
 
   it("the CLI's design PDF is the app's own export", () => {

@@ -180,8 +180,6 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   const dedicated = dedicatedFor(from, to)[0]
   if (dedicated)
     return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
-  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
-    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (from === 'svg')
     return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'

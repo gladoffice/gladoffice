@@ -16,3 +16,12 @@ export {
   type PdfHiddenCategory,
 } from './hidden-data';
 export { configureFallbackFonts } from '../engine/fonts/fallback';
+export {
+  encodeRgbaAsPng,
+  imagesToPdf,
+  jpegSize,
+  pdfDocumentText,
+  pdfPagePixels,
+  type ImageInput,
+  type PagePixels,
+} from './convert';

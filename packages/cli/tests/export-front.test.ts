@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The export front door and the audio and music routes of convert (docs/spec/conversions.md,
 // Export front door).
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -125,8 +125,9 @@ describe('export front door', () => {
     const pdf = join(dir, 'empty.pdf')
     writeFileSync(pdf, '%PDF-1.4\n')
     const pages = (await cli(['export', pdf], dir)).json().detail.formats
+    // the PDF editor's page pictures are a convert route; render draws them too
     expect(pages).toContainEqual(
-      expect.objectContaining({ format: 'png', command: 'render', tool: 'render' }),
+      expect.objectContaining({ format: 'png', tool: 'convert', also: ['render'] }),
     )
     expect(pages).toContainEqual(expect.objectContaining({ format: 'docx', command: 'convert' }))
 
@@ -255,12 +256,15 @@ describe('convert: audio and music routes', () => {
     const r = await cli(['convert', wav, '--to', 'docx'], dir)
     expect(r.code).toBe(1)
     expect(r.json().detail.supported).toEqual(['flac', 'mp3', 'm4a'])
-    const pdf = join(dir, 'pages.pdf')
-    writeFileSync(pdf, '%PDF-1.4\n')
-    const png = await cli(['convert', pdf, '--to', 'png'], dir)
+    const docx = join(dir, 'pages.docx')
+    copyFileSync(
+      join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/matrix.docx'),
+      docx,
+    )
+    const png = await cli(['convert', docx, '--to', 'png'], dir)
     expect(png.json().code).toBe('unsupported')
     expect(Array.isArray(png.json().detail.supported)).toBe(true)
-    expect(png.json().suggestion).toContain('gladoffice render pages.pdf')
+    expect(png.json().suggestion).toContain('gladoffice render pages.docx')
   })
 
   it('a batch with skipped files is partial', async () => {
@@ -279,7 +283,7 @@ describe('convert: audio and music routes', () => {
     const text: string = r.json().summary
     expect(text).toContain('| wav | flac, mp3, m4a | `gladoffice convert` |')
     expect(text).toContain('| wav | wav | `gladoffice audio render` |')
-    expect(text).toContain('| pdf | png | `gladoffice render` (one PNG per page, in a folder) |')
+    expect(text).toContain('| docx | png | `gladoffice render` (one PNG per page, in a folder) |')
     expect(text).toMatch(/- music: [^\n]*gladmusic/)
     expect(text).toMatch(/- code: [^\n]*\bmd\b/)
     const domains = await cli(['guide'], dir)
