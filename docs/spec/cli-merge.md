@@ -34,9 +34,16 @@ picker in Docs is not part of it) and no feature switch.
 - **One document** (default, .docx only): the copies are joined into one Word document, each
   record a section of its own that starts on a new page, closed by the template's own section
   properties (page size, margins, headers and footers repeat per record). The first copy's
-  package carries the styles, numbering, pictures and the rest; later copies' bookmarks are
-  renamed (`name_2`, ids offset) and their paragraph ids dropped so nothing repeats; drawing
-  ids are renumbered by the Office repair every save runs. A .pptx or .xlsx template with
+  package carries the styles, numbering, pictures and the rest; later copies' caret bookmark
+  and paragraph ids are dropped so nothing repeats; drawing ids are renumbered by the Office
+  repair every save runs. A template with a bookmark (Word's caret bookmark aside) or with a
+  field or bookmark in its headers, footers or notes (a page number too, any mark of field
+  markup, Strict or Transitional; a part that does not parse counts; the parts its
+  relationships name so, the package relationships read as UTF-8 or UTF-16 by their byte
+  order mark) is refused with a suggestion of
+  `--split`: a record's cross-reference, link or formula would name another's bookmark, and
+  every record shares the headers. One record is written as it was merged (its bookmarks
+  name only its own). A .pptx or .xlsx template with
   records needs `--split` (refused with a suggestion otherwise).
 - **`--split`**: one file per record, for any of the three formats. `--out` is then a name
   pattern: `{n}` is the record's number (1-based), `{{key}}` a field of the record (characters

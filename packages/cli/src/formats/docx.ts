@@ -27,6 +27,8 @@ import {
   type PendingNumbering,
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
+import { CliError, EXIT } from '../result'
+import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits } from './docx-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
@@ -290,6 +292,18 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  // no field lost that the editor did not remove, in the body and around it; else the save
+  // refuses and nothing is written (docs-source-roundtrip.md, Every field written once)
+  const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
+  const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  try {
+    checkAroundParts(doc.parsed, bytes, options)
+    await checkBodyFields(doc.parsed, bytes, pmJson as never)
+  } catch (error) {
+    const { code, check } = error as { code?: unknown; check?: unknown }
+    if (code !== PARAGRAPH_MARKUP_KEPT) throw error
+    throw new CliError(EXIT.conversion, (error as Error).message, { code, check })
+  }
   // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
   const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
   if (!hasModel3dPictures(pmJson as never)) return bytes

@@ -16,6 +16,7 @@
     "./doc-info-lift": "./src/doc-info-lift.ts",
     "./doc-info-op": "./src/doc-info-op.ts",
     "./xml": "./src/xml.ts",
+    "./word-xml": "./src/word-xml.ts",
     "./opc": "./src/opc.ts"
   },
   "scripts": {

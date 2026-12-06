@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 export * from './types'
+export { needsOoxmlNormalization, normalizeOoxmlXml } from './ooxml-normalize'
 export {
   deobfuscateOdttf,
   isSfnt,
@@ -111,6 +112,9 @@ export {
   applyPageNumType,
   applySectionStartType,
   applyTitlePg,
+  hfReferenceRId,
+  hfReferenceTags,
+  hfReferenceType,
   sectionFromSectPr,
   readPageColor,
   readSections,

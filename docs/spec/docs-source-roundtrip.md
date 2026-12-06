@@ -196,3 +196,36 @@ engine.
   ids already in the file keep theirs; the ink layer keeps its own names.
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
+
+## Every field written once
+
+The Alpha Word save checks the writer's output and does not change the writer (owner
+decision, 2026-12-07: the checker-only field guard). After the writer, in the app, the CLI
+(`packages/cli/src/formats/docx.ts`) and the corpus round trip, two read-only checks compare
+the file read with the bytes written (`packages/docs-core/src/editor/convert/field-check.ts`,
+`around-check.ts`, the fields read by `field-signature.ts`):
+
+- **The body.** The fields of the main part, by instruction (a plain field by its key; one
+  the editor does not show, in a text box, nested, locked, a form field or a tracked
+  instruction, by its whole markup), are those of the file, unless the editor's model
+  removed them: a field deleted, its paragraph deleted or joined into another, its table's
+  row or column deleted, a block held as markup made again (a table of contents updated). A
+  field the model added may be new. Hyperlink fields the writer folds into links are not
+  counted. Anything else lost, or added, refuses.
+- **Around the body.** Headers, footers, notes and comments keep their fields as the
+  editor's model holds them: a part the editor did not change is written as it was; a
+  header or footer written anew holds the page fields it showed; a part the check cannot
+  read refuses.
+
+A refused save writes nothing; the edits stay in the open tab and the message
+(`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
+CLI exits with a conversion error naming the check. Bookmarks and comment ranges are not
+checked here (the corpus counts them). The writer changes that keep fields in place are the
+starting point of Beta's strict writer (TODO.md).
+
+- `a DATE the writer wrote as its text refuses`
+- `the last field of a paragraph deleted saves`
+- `a paragraph holding a DATE deleted saves`
+- `a locked DATE deleted saves, the text around it kept`
+- the cases of `apps/docs/tests/field-guard.test.ts` (around the body) and
+  `packages/docs-core/tests/field-signature.test.ts`

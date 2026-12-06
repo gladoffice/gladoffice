@@ -43,6 +43,12 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
     }
   }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
+  // no field lost that the editor did not remove, in the body and around it; else the save
+  // refuses (docs-source-roundtrip.md, Every field written once)
+  const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
+  const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  checkAroundParts(request.parsed, bytes, options)
+  await checkBodyFields(request.parsed, bytes, request.pmJson)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   const fixed = await repairPackage(withModels, 'docx')
