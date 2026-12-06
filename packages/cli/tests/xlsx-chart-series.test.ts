@@ -89,4 +89,48 @@ describe('editChart seriesData', () => {
     expect(none.code).toBe(1)
     expect(none.json().message).toContain('at least one series')
   })
+
+  it('refuses a series range of two rows and columns, or a whole column', async () => {
+    const out = await book(tempDir())
+    expect(
+      (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:C4' }])).code,
+    ).toBe(0)
+    for (const [range, problem] of [
+      ['B2:C3', 'single row or a single column'],
+      ['D1:D1048576', 'more than 1000 cells'],
+    ]) {
+      const r = await apply(out, [
+        { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: range }] },
+      ])
+      expect(r.code).toBe(1)
+      expect(r.json().message).toContain(problem)
+    }
+  })
+
+  it('a later editChart sees a series added earlier in the batch', async () => {
+    const out = await book(tempDir())
+    expect(
+      (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:B4' }])).code,
+    ).toBe(0)
+    const r = await apply(out, [
+      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 1, valuesRange: 'C2:C4' }] },
+      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 1, name: 'Second' }] },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(seriesNames(chartXml(out))).toEqual(['q1', 'Second'])
+  })
+
+  it('a formula set in the same batch is refused as a series value, never written as 0', async () => {
+    const out = await book(tempDir())
+    expect(
+      (await apply(out, [{ op: 'addChart', chartType: 'line', dataRange: 'A1:B4' }])).code,
+    ).toBe(0)
+    const r = await apply(out, [
+      { op: 'setFormula', address: 'D2', formula: '=2+3' },
+      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: 'D2:D4' }] },
+    ])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toContain('D2')
+    expect(chartXml(out)).not.toContain('$D$2')
+  })
 })

@@ -2,7 +2,11 @@
 /// A chart's series renamed, repointed, added or removed (docs/spec/sheets-agent.md, Chart
 /// series): the editor's Select Data dialog, its assistant's editChart.seriesData and the
 /// CLI build their chart edit here, from the chart's series and a range reader.
-import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import {
+  columnLabel,
+  parseRange,
+  rangeCellCount,
+} from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   chartSupportsSeriesReplace,
   type ChartGridValue,
@@ -125,6 +129,14 @@ export function seriesDataProblem(
   for (const entry of entries) {
     if (entry.index >= count && (entry.remove || entry.valuesRange === undefined))
       return `the chart has ${count} series (0-${count - 1}); series #${entry.index} would be a new one, which needs valuesRange`
+    // one row or one column of at most 1,000 cells, as the editor reads a series range
+    for (const range of [entry.valuesRange, entry.categoriesRange]) {
+      if (range === undefined) continue
+      const bounds = parseRange(range)
+      if (bounds.startRow !== bounds.endRow && bounds.startColumn !== bounds.endColumn)
+        return `${range} must be a single row or a single column of cells.`
+      if (rangeCellCount(bounds) > 1000) return `${range} covers more than 1000 cells.`
+    }
   }
   if (!reshapes(count, entries)) return undefined
   if (!chartSupportsSeriesReplace(chartTypes))

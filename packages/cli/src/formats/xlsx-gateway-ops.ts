@@ -18,6 +18,7 @@ import type {
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { applyChartStateEdit } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
@@ -159,6 +160,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
   const visualEdits = new Map<string, WorkbookVisualEdit>()
+  /** chart part → the chart as this batch's editChart seriesData ops have left it */
+  const editedCharts = new Map<string, FileChart>()
   const pivots: SheetPivotAddition[] = []
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
@@ -441,7 +444,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         const edit: Record<string, unknown> = { chartPath: op.chartPath }
         // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)
         if (op.seriesData !== undefined) {
-          const chart = input.charts.get(op.chartPath)
+          // the chart as the batch's earlier editChart ops left it
+          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
           if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
           const problem = seriesDataProblem(chart!.series.length, chart!.chartTypes, op.seriesData)
           if (problem) reject(i, op.op, problem)
@@ -452,16 +456,38 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
                 : sheetAfter(sheetId)
             if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
             const bounds = parseRange(range)
-            const vector = []
+            const cells: [string, number, number][] = []
             for (let r = bounds.startRow; r <= bounds.endRow; r++)
               for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
-                vector.push(sheet.cells[`${columnLabel(c)}${r + 1}`]?.value ?? null)
+                cells.push([`${columnLabel(c)}${r + 1}`, r, c])
+            // a formula without a result (set in this batch, or saved without one) plots
+            // what the engine computes from the file on disk, never 0
+            const noResult = (a: string) =>
+              !!sheet.cells[a]?.formula && sheet.cells[a]?.value == null
+            const pending = cells.flatMap(([a]) => (noResult(a) ? [a] : []))
+            let results = new Map<string, { value: PivotScalar }>()
+            if (pending.length) {
+              if (input.computed === undefined || editedCells(before, after, name).length) {
+                const listed = pending.slice(0, 5).join(', ')
+                reject(
+                  i,
+                  op.op,
+                  `${listed} hold formulas with no computed result yet; set them in a previous batch, then point the series at them`,
+                )
+              }
+              results = await input.computed!(sheet.name, bounds)
+            }
+            const vector = cells.map(([a, r, c]) =>
+              noResult(a)
+                ? (results.get(`${r}|${c}`)?.value ?? null)
+                : (sheet.cells[a]?.value ?? null),
+            )
             return { vector, ref: absRangeRef(sheet.name, range) }
           }
-          Object.assign(
-            edit,
-            await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`),
-          )
+          const made = await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`)
+          Object.assign(edit, made)
+          const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
+          editedCharts.set(op.chartPath, { ...chart!, series })
         }
         for (const k of [
           'title',

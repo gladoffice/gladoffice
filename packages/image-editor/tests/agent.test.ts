@@ -64,6 +64,22 @@ describe('picture agent ops', () => {
     expect(pixels).toMatch(/in the selection: #ff0000 100%/)
   })
 
+  it('newImage is an undo step: a rejected batch keeps the picture, an applied one undoes', async () => {
+    const doc = picture()
+    const rejected = await applyImageOps(doc, [
+      { op: 'newImage', width: 8, height: 6 },
+      { op: 'renameLayer', layer: 5, name: 'None' },
+    ])
+    expect(rejected).toMatchObject({ failure: { index: 1 } })
+    expect([doc.width, doc.height, doc.history.size]).toEqual([40, 30, 0])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    await ok(doc, [{ op: 'newImage', width: 8, height: 6 }])
+    expect([doc.width, doc.height, doc.history.size]).toEqual([8, 6, 1])
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+  })
+
   it('image_apply runs a batch as one undo step and rejects a bad op without changing the picture', async () => {
     const doc = picture()
     const result = await ok(doc, [

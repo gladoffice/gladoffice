@@ -143,14 +143,19 @@ and the file is written as the apply writes any file (its format from its extens
 `--out`).
 
 - Image: `newImage {width, height, background?, transparent?}`, the start card's Start
-  drawing (image-editor.md, AI › document).
+  drawing (image-editor.md, AI › document). On a file that exists it is refused before
+  anything runs, so a picture is never replaced by a blank one. In the editor's assistant
+  it is an undo step of the batch: a rejected batch keeps the picture, and Undo brings it
+  back.
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
 
 Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
 edits it in one batch`, `a missing file without a creating first op is not found, and newImage
-comes first`, `audio apply makes a blank sound and places sounds on it in one batch`.
+comes first`, `newImage on an existing picture is refused and the picture is kept` (and
+`packages/image-editor/tests/agent.test.ts › newImage is an undo step: a rejected batch keeps
+the picture, an applied one undoes`), `audio apply makes a blank sound and places sounds on it in one batch`.
 
 ## Guides and the token budget
 

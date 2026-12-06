@@ -56,6 +56,32 @@ describe('new files from ops', () => {
     expect(second.code).not.toBe(0)
   })
 
+  it('newImage on an existing picture is refused and the picture is kept', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'photo.png')
+    const made = await run([
+      'image',
+      'apply',
+      path,
+      '--ops',
+      opsFile(dir, [{ op: 'newImage', width: 4, height: 4 }]),
+      '--json',
+    ])
+    expect(made.code, made.stdout + made.stderr).toBe(0)
+    const before = readFileSync(path)
+    const again = await run([
+      'image',
+      'apply',
+      path,
+      '--ops',
+      opsFile(dir, [{ op: 'newImage', width: 8, height: 8 }]),
+      '--json',
+    ])
+    expect(again.code).toBe(1)
+    expect(again.stdout + again.stderr).toContain('newImage makes a new file')
+    expect(readFileSync(path)).toEqual(before)
+  })
+
   it('audio apply makes a blank sound and places sounds on it in one batch', async () => {
     const dir = tempDir()
     const path = join(dir, 'new.wav')

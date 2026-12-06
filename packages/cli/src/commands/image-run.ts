@@ -141,6 +141,17 @@ async function apply(
   // a file that does not exist yet is made by the batch's first op, newImage
   // (docs/spec/agent-editors.md, New files)
   const creating = createsFile(file, ctx, ops, NEW_IMAGE_OP)
+  // and only such a file: on an existing picture it would replace the picture
+  if (file && !creating && (ops[0] as { op?: unknown } | null)?.op === NEW_IMAGE_OP)
+    throw new CliError(
+      EXIT.usage,
+      'newImage makes a new file: this picture exists already',
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'name a file that does not exist yet',
+      },
+    )
   const path = creating ? resolveOutput(file, ctx, { fresh: 'required' }) : resolveInput(file, ctx)
   // the output's format and save options, checked before anything runs
   const named = out ?? (creating ? path : undefined)
