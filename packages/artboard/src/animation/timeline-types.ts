@@ -68,6 +68,11 @@ export interface Step {
   rm?: 'fade' | 'final' | 'none'
   /** scroll: the band of the page (page px) whose passage through the viewport scrubs it */
   range?: { top: number; height: number }
+  /**
+   * scroll: the section the step's band or window is measured against, when the element is
+   * placed outside it (a CSS-laid-out page reads its live box; flow-scroll.ts)
+   */
+  sec?: string
   /** a loop that stops: how many periods it plays (docs/spec/motion.md, 9.8) */
   reps?: number
   /** generated overlay parts with their keyframes (registry.ts Piece) */

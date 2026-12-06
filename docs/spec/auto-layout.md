@@ -860,6 +860,22 @@ without it every element shows its final state.
   `never motion emits no flow pin or sticky-stack structure` (`flow.test.ts`),
   `reduced motion removes desktop pin gaps and sticking while readers scroll Four Weathers`
   (`e2e/web/flow-export.spec.ts`).
+- A step's band is its top-level section: the page's child, or the child of a boxless
+  wrapper on the page (`display: contents`, the semantic export's `main.gl-main`,
+  template-semantics.md), never the wrapper itself. An element placed on the page outside
+  the section its parallax band or scrub window was measured against carries that section's
+  id (`step.sec`, never a match by designed top, which a decoration can share), and its
+  step reads that section's live box. Ids are matched by value (an id with a quote finds its
+  section and stops no other effect); the section that times a step also decides whether it
+  is `position: fixed`; a window on a pinned section starts below the section's top margin
+  in its `.al-pin` wrapper, as a pin's slice does. Acceptance: `a section id with a quote
+finds its section and stops no other effect`, `a fixed decoration times its section scrub
+by its section, not by page scroll`, `a page-placed fade on a pinned section starts below
+the section’s top margin`, `a parallax picture in a section inside the
+main landmark follows its section`, `a section scrub inside the main landmark follows its
+section’s live top`, `a parallax on an element placed on the page itself follows the section
+it was measured against` (`animation/flow-scroll.test.ts`), `a scroll step placed on the
+page names the section it is measured against` (`animation/web4.test.ts`).
 - Reveal reads each element's live box (responsive-web.md › Motion).
 - A `scroll-scrub` with `over: page` uses the live CSS page's scroll range, like a
   page scroll value, without script layout or pin spacers. Acceptance: `page scrubs use the live CSS page
