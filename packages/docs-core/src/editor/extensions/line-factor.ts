@@ -26,6 +26,7 @@ import {
   paraLineFactor,
   type RunFactorRange,
   perLineFactors,
+  runDeclaredFamily,
 } from './block-attrs'
 
 /**
@@ -62,11 +63,7 @@ function simsunGapRanges(node: PmNode): Array<{ from: number; to: number }> {
     let offset = 0
     node.forEach((child) => {
       if (child.isText && child.text && SIMSUN_GAP_CHAR_RE.test(child.text)) {
-        const mark = child.marks.find((m) => m.type.name === 'docTextStyle')
-        const family =
-          mark?.attrs.eaSlotEmpty === true
-            ? null
-            : ((mark?.attrs.font ?? mark?.attrs.fontAscii) as string | null | undefined)
+        const family = runDeclaredFamily(child)
         if (family && simsunGapLineFactor(family) !== null) {
           for (let i = 0; i < child.text.length; i++) {
             if (SIMSUN_GAP_CHAR_RE.test(child.text[i])) {

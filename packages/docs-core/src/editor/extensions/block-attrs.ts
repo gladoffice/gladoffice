@@ -287,6 +287,18 @@ export function eaStrutClass(node: {
 }
 
 /**
+ * A text run's own font. Empty-EA-theme-slot backfills keep the Word-look face but are
+ * not a document font choice: LO cascades such runs to the document's EA default, so
+ * they count as undeclared (the doc-level var carries that factor).
+ */
+export function runDeclaredFamily(child: PmNode): string | null | undefined {
+  const mark = child.marks.find((m) => m.type.name === 'docTextStyle')
+  return mark?.attrs.eaSlotEmpty === true
+    ? null
+    : ((mark?.attrs.font ?? mark?.attrs.fontAscii) as string | null | undefined)
+}
+
+/**
  * Per-paragraph --doc-line-factor value: CJK runs with a declared font take that
  * font's LO-metric factor (max over runs); undeclared CJK runs keep the
  * document-level CJK var; non-CJK paragraphs keep the script-based guess.
@@ -303,16 +315,9 @@ export function paraLineFactor(node: {
   node.descendants((child) => {
     if (!child.isText) return true
     if (!textHasCjk(child.text ?? '')) return false
-    const mark = child.marks.find((m) => m.type.name === 'docTextStyle')
-    // empty-EA-theme-slot backfills keep the Word-look face but are not a
-    // document font choice: LO cascades such runs to the document's EA default,
-    // so they count as undeclared here (the doc-level var carries that factor).
-    // Latin-named faces likewise don't drive CJK line height — an ascii-only
-    // "Times New Roman" run still renders its CJK via the inherited EA font.
-    const family =
-      mark?.attrs.eaSlotEmpty === true
-        ? null
-        : ((mark?.attrs.font ?? mark?.attrs.fontAscii) as string | null | undefined)
+    // Latin-named faces don't drive CJK line height — an ascii-only "Times New
+    // Roman" run still renders its CJK via the inherited EA font.
+    const family = runDeclaredFamily(child)
     if (family && isCjkFontName(family)) {
       declaredMax = Math.max(declaredMax, cjkDeclaredLineFactor(family) ?? lineHeightFactor(family))
     } else undeclaredCjk = true
@@ -346,11 +351,7 @@ export function perLineFactors(node: PmNode): { strut: string; runs: RunFactorRa
   let offset = 0
   node.forEach((child) => {
     if (child.isText && child.text) {
-      const mark = child.marks.find((m) => m.type.name === 'docTextStyle')
-      const family =
-        mark?.attrs.eaSlotEmpty === true
-          ? null
-          : ((mark?.attrs.font ?? mark?.attrs.fontAscii) as string | null | undefined)
+      const family = runDeclaredFamily(child)
       const factor =
         family && isCjkFontName(family)
           ? String(cjkDeclaredLineFactor(family) ?? lineHeightFactor(family))
