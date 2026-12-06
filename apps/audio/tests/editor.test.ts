@@ -520,7 +520,6 @@ describe('audio editor', () => {
     expect(back.info.bits).toBe(24)
     expect(back.channels[0]!.length).toBe(2 * exact.length)
     expect(back.channels[0]!.subarray(0, exact.length)).toEqual(exact)
-    // Save As FLAC at 16 bits
     expect(decodeFlac((await handle!.save({ format: 'flac' })).bytes).info.bits).toBe(16)
     expect(decodeFlac((await handle!.save({ format: 'flac24' })).bytes).info.bits).toBe(24)
   })
