@@ -37,6 +37,12 @@ const parity = JSON.parse(
   readFileSync(join(import.meta.dirname, 'headless-parity.json'), 'utf8'),
 ) as Parity
 
+/**
+ * Gaps the owner added after the baseline, each with its decision: clean of a PDF moved to
+ * Beta (2026-12-06, review rounds 1-4; packages/cli/tests/pdf-clean.test.ts checks it refuses).
+ */
+const OWNER_ADDED = ['clean:pdf']
+
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]
 const mcpTools = new Set(TOOLS.map((tool) => tool.name))
@@ -157,22 +163,11 @@ describe('headless parity', () => {
       } catch {
         // not in this checkout: the next baseline
       }
-    // a family the baseline did not guard yet (`clean:`) widens the guard and brings its gaps
-    const family = (key: string) => key.split(':')[0]
-    const guarded = new Set(Object.keys(before?.gaps ?? {}).map(family))
     if (before)
       expect(
         Object.keys(parity.gaps).filter(
-          (key) => guarded.has(family(key)) && !(key in before!.gaps),
+          (key) => !(key in before!.gaps) && !OWNER_ADDED.includes(key),
         ),
       ).toEqual([])
-  })
-
-  it('every PDF hidden-data category clean does not remove is a listed gap, and no other', async () => {
-    const { PDF_CLEANABLE, PDF_HIDDEN_CATEGORIES } = await import('@gladoffice/pdf/headless')
-    const refused = PDF_HIDDEN_CATEGORIES.filter((c) => !PDF_CLEANABLE.includes(c)).map(
-      (c) => `clean:pdf:${c}`,
-    )
-    expect(Object.keys(parity.gaps).filter((key) => key.startsWith('clean:'))).toEqual(refused)
   })
 })

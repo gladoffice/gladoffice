@@ -14,13 +14,7 @@ export {
   readPdfSections,
   type PdfReadSection,
 } from './read-sections';
-export {
-  cleanPdfProperties,
-  inspectPdfHiddenData,
-  PDF_CLEANABLE,
-  PDF_HIDDEN_CATEGORIES,
-  PDF_HIDDEN_DEFAULTS,
-} from './hidden-data';
+export { inspectPdfHiddenData } from './hidden-data';
 export { configureFallbackFonts } from '../engine/fonts/fallback';
 export {
   encodeRgbaAsPng,

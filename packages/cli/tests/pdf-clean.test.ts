@@ -1,59 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean` of a PDF and the copy permission of `pdf read`, `inspect` and
-// `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and MCP: Hidden
-// data): what clean removes is gone from the written bytes, read back whole.
-import { readFileSync, writeFileSync } from 'node:fs'
+// `inspect` of a PDF, the refusal of `clean`, and the copy permission of `pdf read`,
+// `inspect` and `pdf apply`, through the commands (docs/spec/pdf-agent.md, Command line and
+// MCP: Hidden data).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  concatTransformationMatrix,
-  decodePDFRawStream,
-  degrees,
-  drawObject,
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFHexString,
-  PDFName,
-  PDFRawStream,
-  PDFString,
-  popGraphicsState,
-  pushGraphicsState,
-  StandardFonts,
-  type PDFObject,
-  type PDFRef,
-} from 'pdf-lib'
+import { degrees, PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { noCopyPdf } from './pdf-helpers'
-
-/**
- * Everything a reader of the file can recover: the raw bytes with their hex strings decoded,
- * and every object pdf-lib parses from them, its strings decoded and its streams inflated.
- */
-async function recoverable(bytes: Uint8Array): Promise<string> {
-  const raw = Buffer.from(bytes).toString('latin1')
-  const parts = [raw]
-  for (const [, hex] of raw.matchAll(/<([0-9A-Fa-f\s]{4,})>/g))
-    parts.push(PDFHexString.of(hex!.replace(/\s/g, '')).decodeText())
-  const walk = (object: PDFObject | undefined): void => {
-    if (object instanceof PDFString || object instanceof PDFHexString)
-      parts.push(object.decodeText())
-    else if (object instanceof PDFArray) object.asArray().forEach(walk)
-    else if (object instanceof PDFDict) for (const [, value] of object.entries()) walk(value)
-    else if (object instanceof PDFRawStream) {
-      walk(object.dict)
-      try {
-        parts.push(Buffer.from(decodePDFRawStream(object).decode()).toString('latin1'))
-      } catch {
-        // a filter pdf-lib does not decode: the raw bytes are in parts[0]
-      }
-    }
-  }
-  const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
-  for (const [, object] of pdf.context.enumerateIndirectObjects()) walk(object)
-  return parts.join('\n')
-}
 
 function pngBytes(): Uint8Array {
   const p = new PNG({ width: 4, height: 4 })
@@ -63,7 +18,7 @@ function pngBytes(): Uint8Array {
 
 const text = (s: string) => PDFString.of(s)
 
-/** A note, an attachment and a filled field on the page (what clean leaves). */
+/** A note, an attachment and a filled field on the first page. */
 async function addContent(pdf: PDFDocument, secret: string): Promise<void> {
   const page = pdf.getPage(0)
   const ctx = pdf.context
@@ -87,120 +42,61 @@ async function addContent(pdf: PDFDocument, secret: string): Promise<void> {
 }
 
 /**
- * A page with properties (an Info author, a catalog XMP stream whose /Type is a reference,
- * an XMP stream in the page's resources) and with what clean leaves: a picture drawn under
- * the name /Metadata, a note, an attachment and a filled field (pdf-lib, as another program
- * writes them).
+ * Hidden data the way other programs write it (pdf-lib): an Info author, a catalog XMP
+ * stream with no /Type, an attachment reached only through the catalog's /AF, a field shown
+ * by two widgets and a filled field with no widget.
  */
-async function hiddenDataPdf(options: { xmp?: boolean } = { xmp: true }): Promise<string> {
+async function hiddenDataPdf(): Promise<string> {
   const pdf = await PDFDocument.create()
-  const font = await pdf.embedFont(StandardFonts.Helvetica)
   const page = pdf.addPage([612, 792])
-  page.drawText('Private pay', { x: 72, y: 700, font, size: 12 })
-  pdf.setAuthor('SECRET-AUTHOR')
+  pdf.setAuthor('Ada')
   const ctx = pdf.context
-  const resources = page.node.Resources()!
-  if (options.xmp) {
-    const type = ctx.register(PDFName.of('Metadata'))
-    const xmp = ctx.stream('<x:xmpmeta>SECRET-XMP</x:xmpmeta>', { Type: type, Subtype: 'XML' })
-    pdf.catalog.set(PDFName.of('Metadata'), ctx.register(xmp))
-    const pageXmp = ctx.stream('<x:xmpmeta>SECRET-PAGE-XMP</x:xmpmeta>', {
-      Type: 'Metadata',
-      Subtype: 'XML',
-    })
-    resources.set(PDFName.of('Metadata'), ctx.register(pageXmp))
-  }
-  const image = await pdf.embedPng(pngBytes())
-  resources.set(PDFName.of('XObject'), ctx.obj({ Metadata: image.ref }))
-  page.pushOperators(
-    pushGraphicsState(),
-    concatTransformationMatrix(50, 0, 0, 50, 400, 100),
-    drawObject('Metadata'),
-    popGraphicsState(),
+  const xmp = ctx.stream('<x:xmpmeta>creator</x:xmpmeta>', { Subtype: 'XML' })
+  pdf.catalog.set(PDFName.of('Metadata'), ctx.register(xmp))
+  const file = ctx.register(ctx.stream('<Invoice/>', { Type: 'EmbeddedFile' }))
+  const spec = ctx.register(
+    ctx.obj({ Type: 'Filespec', F: text('Invoice.xml'), EF: ctx.obj({ F: file }) }),
   )
-  await addContent(pdf, 'KEPT')
+  pdf.catalog.set(PDFName.of('AF'), ctx.obj([spec]))
+  const form = pdf.getForm()
+  const claim = form.createTextField('Claim')
+  claim.setText('42')
+  claim.addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+  claim.addToPage(pdf.addPage([612, 792]), { x: 72, y: 600, width: 200, height: 20 })
+  form.acroForm.addField(ctx.register(ctx.obj({ FT: 'Tx', T: text('Workflow'), V: text('Draft') })))
   const path = join(tempDir(), 'hidden.pdf')
-  // no object streams: a replaced object stays readable in the raw bytes of its revision
-  writeFileSync(path, await pdf.save({ useObjectStreams: false }))
+  // no appearances by pdf-lib, which takes the widgetless field for a widget
+  writeFileSync(path, await pdf.save({ updateFieldAppearances: false }))
   return path
 }
 
-const PROPERTIES = ['SECRET-AUTHOR', 'SECRET-XMP', 'SECRET-PAGE-XMP']
-
-/** Every object number below /Size has an entry in the only cross-reference table. */
-function xrefComplete(bytes: Uint8Array): boolean {
-  const raw = Buffer.from(bytes).toString('latin1')
-  const table = raw.slice(raw.lastIndexOf('\nxref') + 1)
-  const size = Number(/\/Size (\d+)/.exec(table)![1])
-  let entries = 0
-  for (const [, , count] of table.matchAll(/^(\d+) (\d+)\s*$/gm)) entries += Number(count)
-  return entries === size
-}
-
-describe('gladoffice inspect and clean on a PDF, read back from the bytes', () => {
-  it('inspect lists four categories and clean --remove all takes the properties only', async () => {
+describe('gladoffice inspect and clean on a PDF', () => {
+  it('inspect lists XMP without a type, /AF attachments and each filled field once', async () => {
     const pdf = await hiddenDataPdf()
-    const before = await recoverable(readFileSync(pdf))
-    for (const secret of PROPERTIES) expect(before, secret).toContain(secret)
-    const found = (await run(['inspect', pdf, '--json'])).json().detail.categories
-    expect(found.map((c: { id: string }) => c.id)).toEqual([
-      'properties',
-      'comments',
-      'attachments',
-      'form-data',
-    ])
-    expect(found[0].items).toContain('author: SECRET-AUTHOR')
-    expect(found[0].items.filter((i: string) => i === 'XMP metadata')).toHaveLength(2)
-    const out = join(tempDir(), 'clean.pdf')
-    const r = await run(['clean', pdf, '--remove', 'all', '--out', out, '--json'])
+    const r = await run(['inspect', pdf, '--json'])
     expect(r.code).toBe(0)
-    expect(r.json().detail).toEqual({ removed: ['properties'], not_found: [] })
-    const after = readFileSync(out)
-    const left = await recoverable(after)
-    for (const secret of PROPERTIES) expect(left, secret).not.toContain(secret)
-    expect(xrefComplete(after)).toBe(true)
-    // the rest stays, and the picture named /Metadata is still drawn
-    for (const kept of ['KEPT-NOTE', 'KEPT-PAYLOAD', 'KEPT-VALUE']) expect(left).toContain(kept)
-    const read = (await run(['pdf', 'read', out, '--with', 'images', '--json'])).json().detail
-    expect(read.pages_read[0].text).toContain('Private pay')
-    expect(read.images).toHaveLength(1)
-    const again = (await run(['inspect', out, '--json'])).json().detail.categories
-    expect(again.map((c: { id: string }) => c.id)).toEqual(['comments', 'attachments', 'form-data'])
+    const found = Object.fromEntries(
+      r.json().detail.categories.map((c: { id: string }) => [c.id, c]),
+    )
+    expect(found.properties.items).toEqual(expect.arrayContaining(['author: Ada', 'XMP metadata']))
+    expect(found.attachments).toMatchObject({ count: 1, items: ['embedded file'] })
+    expect(found['form-data']).toMatchObject({ count: 2, items: ['Claim', 'Workflow'] })
+    expect(r.json().detail.next).toBeUndefined()
+    expect(found.properties.default).toBe(false)
   })
 
-  it('clean refuses comments, attachments and form data of a PDF and writes nothing', async () => {
+  it('clean refuses a PDF before writing anything or making a folder', async () => {
     const pdf = await hiddenDataPdf()
-    for (const id of ['comments', 'attachments', 'form-data', 'properties,comments']) {
-      const out = join(tempDir(), 'clean.pdf')
-      const r = await run(['clean', pdf, '--remove', id, '--out', out, '--json'])
-      expect(r.json(), id).toMatchObject({ code: 'unsupported' })
-      expect(r.json().message).toContain('not yet proven')
-      expect(() => readFileSync(out)).toThrow()
+    const before = readFileSync(pdf)
+    const dir = join(tempDir(), 'new')
+    for (const remove of ['properties', 'all', 'comments']) {
+      const r = await run(['clean', pdf, '--remove', remove, '--out', join(dir, 'x.pdf'), '--json'])
+      expect(r.json(), remove).toMatchObject({ code: 'unsupported' })
+      expect(r.json().message).toContain('not yet available for PDF')
     }
-  })
-
-  it('clean rewrites earlier revisions away, even when the PDF has no properties left', async () => {
-    const pdf = await hiddenDataPdf({ xmp: false })
-    // an incremental update that replaces the Info: the old author stays in the first revision
-    const bytes = readFileSync(pdf)
-    const raw = bytes.toString('latin1')
-    const loaded = await PDFDocument.load(bytes, { updateMetadata: false })
-    const info = loaded.context.trailerInfo.Info as PDFRef
-    const root = loaded.context.trailerInfo.Root as PDFRef
-    const size = loaded.context.largestObjectNumber + 1
-    const prev = Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(raw)![1])
-    const object = `${info.objectNumber} 0 obj\n<< /Producer (x) >>\nendobj\n`
-    const at = bytes.length + 1
-    const xref = at + object.length
-    const update = `\n${object}xref\n0 1\n0000000000 65535 f \n${info.objectNumber} 1\n${String(at).padStart(10, '0')} 00000 n \ntrailer\n<< /Size ${size} /Root ${root.objectNumber} 0 R /Info ${info.objectNumber} 0 R /Prev ${prev} >>\nstartxref\n${xref}\n%%EOF\n`
-    writeFileSync(pdf, Buffer.concat([bytes, Buffer.from(update, 'latin1')]))
-    expect(await recoverable(readFileSync(pdf))).toContain('SECRET-AUTHOR')
-    const found = (await run(['inspect', pdf, '--json'])).json().detail.categories
-    expect(found.map((c: { id: string }) => c.id)).not.toContain('properties')
-    const out = join(tempDir(), 'share.pdf')
-    const r = await run(['clean', pdf, '--remove', 'properties', '--out', out, '--json'])
-    expect(r.json().detail).toEqual({ removed: [], not_found: ['properties'] })
-    expect(await recoverable(readFileSync(out))).not.toContain('SECRET-AUTHOR')
+    expect((await run(['clean', pdf, '--remove', 'properties', '--json'])).code).toBe(1)
+    expect(existsSync(dir)).toBe(false)
+    expect(readFileSync(pdf).equals(before)).toBe(true)
   })
 })
 
