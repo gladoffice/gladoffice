@@ -130,6 +130,30 @@ describe('local agent settings', () => {
     answer({ enabled: true, found: [{ entry: 'codex', path: null }], mcp: true })
     await new Promise((done) => setTimeout(done, 20))
     expect((await getConfiguration())?.verified).toBeUndefined()
+    // the canceled save leaves no "Testing" line behind
+    expect(get('settings-status').textContent).not.toBe(en.testing)
+  })
+
+  it("a local agent's test ends a key test still running before it", async () => {
+    let seen: AbortSignal | undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        seen = init?.signal ?? undefined
+        return new Promise<Response>(() => {})
+      }),
+    )
+    const { get, choose } = await mount(hostFinding({ codex: '/usr/local/bin/codex-acp' }))
+    choose('provider', 'custom')
+    get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
+    get<HTMLInputElement>('model').value = 'm'
+    get<HTMLInputElement>('key').value = 'sk-test'
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(seen).toBeDefined())
+    choose('provider', 'acp')
+    get<HTMLButtonElement>('test').click()
+    await vi.waitFor(() => expect(seen!.aborted).toBe(true))
+    vi.unstubAllGlobals()
   })
 
   it('the agent menu lists only the ticked agents', async () => {

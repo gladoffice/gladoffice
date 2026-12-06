@@ -5,7 +5,7 @@ import { createContext } from 'svelte'
 import type { AgentImage, LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind } from '../types'
 import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
-import type { SemanticRequest } from '../export/semantic'
+import type { SemanticAsk } from '../export/semantic'
 
 export type {
   TemplateLibrary,
@@ -60,7 +60,7 @@ export interface EditorConfig {
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is
    * hidden without it, and by the host's AI gate until a provider is configured
    */
-  askAi?: (request: SemanticRequest) => Promise<string>
+  askAi?: (request: SemanticAsk) => Promise<string>
   /**
    * save an export through the host (picker, download or desktop dialog); false when
    * the user closed the dialog

@@ -78,14 +78,17 @@ export async function testConnection(
   const response = await get(url, headers, signal)
   if (!response) return { ok: false, problem: 'unreachable' }
   if (!response.ok) {
+    // a custom endpoint without a model list route (404, 405, whatever its text says): one
+    // tiny completion decides
+    if (config.provider === 'custom' && (response.status === 404 || response.status === 405)) {
+      await response.body?.cancel().catch(() => undefined)
+      return completionTest(config, signal)
+    }
     const problem = classifyStatus(
       response.status,
       await readErrorBody(response),
       config.provider !== 'custom',
     )
-    // a custom endpoint without a model list: one tiny completion instead
-    if (problem === 'not-found' && config.provider === 'custom')
-      return completionTest(config, signal)
     return { ok: false, problem }
   }
   if (config.provider !== 'custom') {
@@ -103,6 +106,8 @@ export async function testConnection(
     return completionTest(config, signal)
   }
   const models = entries.map((entry) => string(entry.id)).filter(Boolean)
+  // a list naming no model is no model list either
+  if (!models.length) return completionTest(config, signal)
   const entry = entries.find((e) => e.id === config.model)
   const pictures = entry && picturesOf(entry)
   return {

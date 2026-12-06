@@ -191,3 +191,20 @@
   </div>
   <p class="muted" id={`${id}-hint`}>{t('keyboardHint')}</p>
 </form>
+
+<style>
+  /* a host's tool button: its icon at text size; pressed while its mode is on */
+  :global(.agent-panel .composer-tool) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  :global(.agent-panel .composer-tool svg) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  :global(.agent-panel .composer-tool[aria-pressed='true']) {
+    border-color: var(--color-border-brand);
+    background: var(--hover);
+  }
+</style>

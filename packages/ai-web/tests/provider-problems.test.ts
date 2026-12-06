@@ -154,6 +154,24 @@ describe('Test connection reports key, address and model problems in plain words
     })
     expect(fetch).toHaveBeenCalledTimes(2)
   })
+  it.each([
+    ['a list of entries with no model id', () => json({ data: [{ status: 'ok' }] })],
+    ['a 404 that names the route', () => new Response('Cannot GET /v1/models', { status: 404 })],
+    ['a 405', () => new Response('', { status: 405 })],
+  ])('the completion decides after %s', async (_label, first) => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(first())
+      .mockResolvedValueOnce(
+        json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
   it('falls back to one tiny completion where /models does not exist', async () => {
     const fetch = vi
       .fn()

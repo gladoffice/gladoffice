@@ -926,20 +926,6 @@
   :global(.agent-panel .composer-actions) {
     justify-content: flex-start;
   }
-  /* a host's tool button: its icon at text size; pressed while its mode is on */
-  :global(.agent-panel .composer-tool) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-  }
-  :global(.agent-panel .composer-tool svg) {
-    inline-size: 1em;
-    block-size: 1em;
-  }
-  :global(.agent-panel .composer-tool[aria-pressed='true']) {
-    border-color: var(--color-border-brand);
-    background: var(--hover);
-  }
   /* the chosen style and its clear control read as one */
   :global(.agent-panel .style-choice) {
     display: inline-flex;
