@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 106,
+  "max": 105,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -40,6 +40,7 @@
     "pdf:pdf_notes_list": "pdf_read",
     "pdf:pdf_bookmarks_list": "pdf_read",
     "pdf:pdf_decorations_list": "pdf_read",
+    "pdf:pdf_images_list": "pdf_read",
     "pdf:render": "render",
     "pdf:picture_search": "design_pictures",
     "pdf:svg_asset_search": "svg_asset_search",
@@ -91,7 +92,6 @@
     "image:setLoop": "owner decision: no animation on the command line (IM4)",
     "image:flattenFrames": "owner decision: no animation on the command line (IM4)",
     "slides:measure_text": "Beta: measured with the browser's fonts; slides_audit checks the geometry",
-    "pdf:pdf_images_list": "Beta: the image list opens the editor's text session, whose modules use the app's @/ import alias the command line does not resolve; image edits are Beta too (P1, P4)",
     "pdf:pdf_text_replace": "Beta: in-place text edits need the editor's text session (P4)",
     "pdf:pdf_text_insert": "Beta: in-place text edits need the editor's text session (P4)",
     "pdf:pdf_text_style": "Beta: in-place text edits need the editor's text session (P4)",

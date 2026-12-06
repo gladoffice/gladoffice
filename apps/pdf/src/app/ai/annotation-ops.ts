@@ -24,10 +24,10 @@ import type { ImageSource } from '../../engine/pdfium/objects';
 import { searchPage, selectionRects } from '../../engine/pdfium/textsel';
 import { captureSignatureField, placeVisualSignature } from '../../engine/pdfium/visual-signatures';
 import type { AnnotStyle } from '../annotations/annotation-style';
+import { userPermissions } from '../../engine/pdfium/security';
 import { PdfAgentFailure } from './agent-failure';
 import { fitRect } from './picture-checks';
 import {
-  documentPermissions,
   hexColor,
   opTool,
   pageIndex,
@@ -467,7 +467,7 @@ export const PDF_SIGNATURE_PLACE_OP: AnnotationOp = {
     const field = readFields(doc, index).find((item) => item.index === input.fieldIndex);
     if (!field || field.name !== input.name || field.type !== FIELD.SIGNATURE)
       throw new PdfAgentFailure('invalid', 'No signature field has that fieldIndex and name.');
-    if (!documentPermissions(doc).fillForms)
+    if (!userPermissions(doc).fillForms)
       throw new PdfAgentFailure('forbidden', 'The PDF does not allow filling its fields.');
     return {
       edit: {

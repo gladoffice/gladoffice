@@ -8,7 +8,7 @@ import { PdfAgentFailure, type PdfAgentPermissions } from './agent-failure';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createNup } from '@/engine/pdfdoc/page-tools-nup';
 import { createGridSplit } from '@/engine/pdfdoc/page-tools-grid';
-import { documentPermissions } from './ops';
+import { userPermissions } from '@/engine/pdfium/security';
 import type { PdfPageOperation } from './page-operation-catalog';
 
 export { PdfAgentFailure };
@@ -47,7 +47,7 @@ export function pdfPermissions(): PdfAgentPermissions {
   const { doc, loading } = documentStore.getState();
   if (!doc || doc.isDisposed || loading)
     return { modify: false, copy: false, annotate: false, fillForms: false };
-  return documentPermissions(doc);
+  return userPermissions(doc);
 }
 
 export async function readPdfPages(indices: number[], assertCurrent: () => void): Promise<string> {

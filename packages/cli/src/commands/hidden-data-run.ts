@@ -30,7 +30,7 @@ export interface HiddenSource {
   defaults: readonly string[]
   /** The file as read (empty for an Office file only inspected). */
   bytes: Uint8Array
-  /** The file without the `removed` categories, each of them found. */
+  /** The file without the `removed` categories (found ones; maybe none). */
   clean(removed: string[]): Promise<Uint8Array>
 }
 
@@ -158,7 +158,8 @@ export const clean: CommandDef['run'] = async (args, ctx) => {
   const present = new Set(file.found.map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
-  const cleaned = removed.length ? await file.clean(removed) : file.bytes
+  // always: a PDF is rewritten (and a signed one refused) even when nothing is found
+  const cleaned = await file.clean(removed)
   if (cleaned !== file.bytes || output !== path) await writeChecked(output, cleaned)
   return {
     summary: removed.length

@@ -109,7 +109,13 @@ async function read(
   if (sections.length || find) {
     const { readPdfSections } = await import('@gladoffice/pdf/headless')
     const pages = doc.pages_read.map((p) => p.page)
-    Object.assign(detail, await readPdfSections(bytes, { pages, sections, find, password }))
+    try {
+      Object.assign(detail, await readPdfSections(bytes, { pages, sections, find, password }))
+    } catch (err) {
+      // the engine's refusals (the copy permission) are written for the user
+      if ((err as { code?: string }).code !== 'UNSUPPORTED') throw err
+      throw new CliError(EXIT.usage, (err as Error).message, undefined, { reason: 'unsupported' })
+    }
   }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {

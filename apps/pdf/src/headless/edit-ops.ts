@@ -16,7 +16,8 @@ import {
 } from '../app/ai/annotation-ops';
 import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
 import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
-import { documentPermissions, type SharedPdfOp } from '../app/ai/ops';
+import type { SharedPdfOp } from '../app/ai/ops';
+import { userPermissions } from '../engine/pdfium/security';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
 import { saveDocument } from '../app/document/saveDocument';
@@ -215,7 +216,7 @@ export async function runEditOp(
   const entry = EDIT_OPS.find((candidate) => candidate.op.tool.name === name);
   if (!entry) return undefined;
   const { doc } = state;
-  const allowed = documentPermissions(doc);
+  const allowed = userPermissions(doc);
   const missing = entry.op.needs.find((need) => !allowed[need]);
   if (missing)
     throw new Rejected(

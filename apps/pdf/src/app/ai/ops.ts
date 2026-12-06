@@ -10,17 +10,9 @@ import type { AgentSurfaceRun } from '@gladoffice/platform/agent-surface';
 import type { DocumentOpGuard } from '../document/op-refused';
 import type { PdfDocument } from '../../engine/pdfium/document';
 import type { ImageSource } from '../../engine/pdfium/objects';
-import { isOwnerUnlocked, readPermissions } from '../../engine/pdfium/security';
 import type { AnnotStyle } from '../annotations/annotation-style';
 import { PdfAgentFailure, type PdfAgentPermissions } from './agent-failure';
 import { schemaProblem, type Schema } from './op-schema';
-
-/** What the document allows the agent: everything when the owner password unlocked it. */
-export function documentPermissions(doc: PdfDocument): PdfAgentPermissions {
-  if (isOwnerUnlocked(doc)) return { modify: true, copy: true, annotate: true, fillForms: true };
-  const { modify, copy, annotate, fillForms } = readPermissions(doc);
-  return { modify, copy, annotate, fillForms };
-}
 
 /** The document an op is prepared against, in the app or headless. */
 export interface PdfOpTarget {
