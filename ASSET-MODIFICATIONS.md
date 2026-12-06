@@ -491,6 +491,31 @@ PX-E29-001 to PX-E29-006 (lion-dance heads and tail, dragon-dance head and body)
 delivery (90 of 96: Dot excluded them as performance masks and procession costume, outside the owner's
 everyday-object limits).
 
+Dot's 2026-12-05 PX-ER1 delivery redid those 13 pictures under their original ids and added 13 native-alpha
+cut-outs, generated for GladOffice with OpenAI's built-in image generator and dedicated to CC0-1.0: the six
+glass and clear-plastic pictures that were omitted for baked white haze (a cold frame with a glass lid, a
+glass display cabinet, a two-tier bar cart with glass shelves, a magnetic tile house, a baby's-breath
+bunch and a glass pitcher), three cosmos blooms with eight petals each (PX-E26-035), and the six
+PX-E29-001 to PX-E29-006 pictures re-briefed by the owner on 2026-12-05 as handcrafted festival
+decorations (a lion head on a stand, a lion head on a shelf, a lion head with an open jaw, a ribbon tail
+ornament, a dragon head on a stand and a dragon body on low stands), with no person, hand or procession.
+The import measured baked haze on every picture (largest share of pale half-transparent pixels 4.9 percent, on the baby's-breath
+bunch; the six omitted pictures had 7.8 to 20.7 percent) and looked at all 13 on a light and a dark ground at
+native size. The delivered PNGs carry no metadata chunk; the WebPs are encoded from their pixels, so
+no provenance record travels with them.
+
+Dot's 2026-12-05 PX-E17 delivery (wave 2 of the asset gap plan; a partial delivery of 48 of the 110 briefed pictures,
+which arrived after the PX-E01 to PX-E16 and PX-E18 import) added 46 native-alpha cut-outs, generated for GladOffice
+with OpenAI's built-in image generator and dedicated to CC0-1.0: twelve cakes and tarts, seven sweets and candies,
+four pastries, twelve ice creams and frozen desserts, ten sewing machines and notions, and a leather patch. Each
+manifest record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the brief are not kept). The img2
+WebPs retain the source canvas and alpha. PX-E17-036 (a glass jar of gummy bears: pale half-transparent pixels over
+3.8 percent of the canvas, one blob of 52,448 pixels, a grey cloud in the glass above the sweets on a dark ground) and
+PX-E17-042 (five caramels in clear twist wraps: 8.0 percent of the canvas) were omitted because each is over the haze
+limit (5 percent of the canvas, or a blob of 30,000 pixels). The other 62 PX-E17 ids are not in Dot's delivery and are
+not imported. The delivered PNGs carry only the image chunks (no C2PA, EXIF, XMP or text chunk); the WebPs are
+encoded from their pixels, so no provenance record travels with them.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
