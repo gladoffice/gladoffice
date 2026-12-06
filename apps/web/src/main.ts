@@ -18,7 +18,6 @@ import '@gladoffice/ui/form-controls.css'
 import '@gladoffice/ui/menu-select.css'
 import '@gladoffice/ui/dialog-frame.css'
 import './topbar.css'
-import '@gladoffice/ui/icon-motion.css'
 import './site-footer.css'
 import './dialog.css'
 import './styles.css'
@@ -136,10 +135,12 @@ mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 shellUp()
 // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
-// Links to routes) and the libraries' search in any language (libraries.md, 9)
+// Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
+// hover motion (shell.md, Icon hover motion)
 setTimeout(() => {
   void import('./middle-click').then((module) => module.followMiddleClicks())
   void import('./library-search').then((module) => module.provideLibrarySearch())
+  void import('./icon-motion')
 }, 500)
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')

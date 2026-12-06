@@ -156,10 +156,13 @@ export function editorControlChunk(path: string): string | undefined {
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9).
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
+ * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
+ * hover.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

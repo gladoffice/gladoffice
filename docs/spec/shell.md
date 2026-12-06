@@ -957,8 +957,9 @@ in a circle`, `with reduced motion the theme switches without a transition`
     1.5), set by the app at start and on every change of the setting or the system, and by
     the sites' theme script. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
     `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
-    `data-motion="full"`; the app, the static pages, the style site, the Help site and the
-    developer docs load it.
+    `data-motion="full"`; the static pages, the style site, the Help site and the developer
+    docs load it with their CSS, the app after its first paint (with the middle-click chunk,
+    so no first open carries it).
   - Acceptance (`apps/web/tests/components/icon-motion.test.ts`): `every listed top bar icon
 carries its motion and the excluded ones none` (the phone menu's included), `the top bar's
 "+" and the window's Close carry their motion, the other window buttons none`, `the drawn
