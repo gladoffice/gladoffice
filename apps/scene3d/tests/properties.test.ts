@@ -4,6 +4,7 @@
 // document and view of fake-doc.ts in place of core.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync, tick } from 'svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { DEFAULTS, FakeDoc, FakeView, node } from './fake-doc'
 
@@ -263,9 +264,14 @@ describe('Properties › Light, Camera and Scene', () => {
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { near: 0.5 } }])
     await type(field('Camera', 'Far (m)'), '80')
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { far: 80 } }])
-    const kind = section('Camera').querySelector<HTMLSelectElement>('select')!
-    kind.value = 'orthographic'
-    kind.dispatchEvent(new Event('change', { bubbles: true }))
+    // the camera kind is the shared Select (a LazySelect: Select loaded, then its list)
+    await loadSelect()
+    await settle()
+    section('Camera').querySelector<HTMLButtonElement>('[role="combobox"]')!.click()
+    flushSync()
+    section('Camera')
+      .querySelector<HTMLElement>('[role="option"][data-value="orthographic"]')!
+      .click()
     await settle()
     expect(lastOps()).toEqual([{ op: 'set', id: 'c', params: { camera: 'orthographic' } }])
     // an orthographic camera has a size in place of a field of view

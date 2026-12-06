@@ -71,9 +71,6 @@
       "select": 1,
       "listbox": 1
     },
-    "apps/scene3d/src/Properties.svelte": {
-      "select": 1
-    },
     "apps/styles-site/src/components/Browse.svelte": {
       "select": 2
     },

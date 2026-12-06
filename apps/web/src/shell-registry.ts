@@ -969,6 +969,12 @@ export const kindBuild = {
   scene3d: {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: 'the shared Select behind the LazySelect fields of the opening (Properties: camera kind)',
+      },
+    ],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     firstOpenBrotli: 200 * 1024,
