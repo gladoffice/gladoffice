@@ -71,6 +71,26 @@ describe('docs apply References ops', () => {
   )
 
   it(
+    'listSources returns tags as stored and writes nothing back',
+    async () => {
+      const dir = tempDir()
+      const docx = await report(dir)
+      // the tag is author + year: a source stored as "add_source", an op's in-app tool name
+      const added = await apply(dir, docx, [
+        { op: 'addSource', type: 'Book', title: 'Snake case', author: 'add', year: '_source' },
+      ])
+      expect(added.code, added.stdout).toBe(0)
+      expect(JSON.parse(added.json().detail.results[0].output)).toEqual({ tag: 'add_source' })
+      const before = readFileSync(docx)
+      const listed = await apply(dir, docx, [{ op: 'listSources' }])
+      expect(listed.code, listed.stdout).toBe(0)
+      expect(JSON.parse(listed.json().detail.results[0].output).sources[0].tag).toBe('add_source')
+      expect(readFileSync(docx)).toEqual(before)
+    },
+    T,
+  )
+
+  it(
     'refuses an unknown tag and names the ops that give one',
     async () => {
       const dir = tempDir()
