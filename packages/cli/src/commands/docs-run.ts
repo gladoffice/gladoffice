@@ -22,7 +22,8 @@ import {
 import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { readInput, resolveInput, writeChecked } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
   docsInfo,
@@ -214,12 +215,7 @@ async function apply(
       )
     }
     const out = flagString(args, 'out')
-    const output = resolveOutput(out, ctx, {
-      fallback: path,
-      force: flagBool(args, 'force'),
-      // in-place edits overwrite by design; --out onto another existing file needs --force
-      fresh: out !== undefined,
-    })
+    const output = inPlaceOutput(args, ctx, path)
     // --embed-fonts: the chosen fonts go into the saved docx (docs/spec/font-embedding.md, 6)
     const fonts = embedFontsFlag(args)
     const plain = await saveDocument(doc)

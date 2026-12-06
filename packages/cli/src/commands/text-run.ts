@@ -2,7 +2,8 @@
 import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { readInput, resolveInput, writeChecked } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import { opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -121,12 +122,7 @@ async function apply(
   if (flagBool(args, 'dry-run')) {
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   await writeChecked(output, encodeText(result.file))
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)} (${result.file.lines.length} lines)`,
