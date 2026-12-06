@@ -9,8 +9,7 @@
  * editor and the viewer open with, and core's scene document (`./doc` with the animation
  * model it reads), which the editor opens with and the 3D clip of Design, Slides and Video
  * loads with three.js; never the decoders, the exporters, the gizmo or the edit overlay,
- * which load on use. The editors' icons are vendored per package instead
- * (`apps/scene3d/src/vendor/lucide/`).
+ * which load on use.
  */
 const threeOpening = new RegExp(
   [
