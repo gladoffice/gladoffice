@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// the Caption and Source dialogs load on first open; the app preloads them while idle, as this does
+import './helpers/lazy-parts'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
