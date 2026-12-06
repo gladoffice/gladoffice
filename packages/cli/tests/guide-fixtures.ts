@@ -473,7 +473,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
   async image(dir) {
     png(dir, 'photo.png', 1280, 960)
     png(dir, 'logo.png', 64, 64)
-    return { command: 'image', file: 'photo.png' }
+    // newImage makes a file that does not exist yet
+    return { command: 'image', file: 'photo.png', opFiles: { newImage: 'new.png' } }
   },
 
   async pdf(dir, cli) {
