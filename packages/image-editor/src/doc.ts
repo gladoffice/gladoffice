@@ -162,6 +162,8 @@ export class PictureDoc {
   pixelArt = false
   /** set by a host on a picture opened from a file: its key (name and size, or address), for Pixel art */
   openedAs?: string
+  /** the picture came from a file (`docFrom`), so newImage never replaces it */
+  fromFile = false
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -703,6 +705,7 @@ export class PictureDoc {
 export function docFrom(decoded: Decoded, background: string): PictureDoc {
   const { width, height } = decoded.pixels
   const doc = new PictureDoc(width, height, decoded.pixels, background)
+  doc.fromFile = true
   if (decoded.info) doc.info = decoded.info
   if (decoded.layers?.length) {
     // the file's group ids become this document's

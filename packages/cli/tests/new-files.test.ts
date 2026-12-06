@@ -78,7 +78,23 @@ describe('new files from ops', () => {
       '--json',
     ])
     expect(again.code).toBe(1)
-    expect(again.stdout + again.stderr).toContain('newImage makes a new file')
+    expect(again.stdout + again.stderr).toContain('newImage starts a new picture')
+    expect(readFileSync(path)).toEqual(before)
+    // best-effort drops a rejected first op: the retry starting with newImage is refused too
+    const retried = await run([
+      'image',
+      'apply',
+      path,
+      '--ops',
+      opsFile(dir, [
+        { op: 'fill', color: 'nope' },
+        { op: 'newImage', width: 8, height: 8 },
+      ]),
+      '--mode',
+      'best-effort',
+      '--json',
+    ])
+    expect(retried.stdout + retried.stderr).toContain('newImage starts a new picture')
     expect(readFileSync(path)).toEqual(before)
   })
 

@@ -26,8 +26,10 @@ export const NEW_IMAGE_OP_DEF: OpDef = {
 
 /** restarts a picture without history as the blank one the op asks for; its summary line */
 export function newImage(doc: PictureDoc, raw: Record<string, unknown>): string {
-  if (doc.history.steps.length)
-    throw new OpError('newImage starts a new picture: this one has history; open a new image first')
+  if (doc.fromFile || doc.history.steps.length)
+    throw new OpError(
+      `newImage starts a new picture: this one ${doc.fromFile ? 'was opened from a file' : 'has history'}; open a new image first`,
+    )
   const width = raw.width as number
   const height = raw.height as number
   const first = blank(width, height)

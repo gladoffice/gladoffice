@@ -149,10 +149,11 @@ and the file is written as the apply writes any file (its format from its extens
 `--out`).
 
 - Image: `newImage {width, height, background?, transparent?}`, the start card's Start
-  drawing (image-editor.md, AI › document). On a file that exists it is refused before
-  anything runs, so a picture is never replaced by a blank one. In the editor's assistant
-  it is an undo step of the batch: a rejected batch keeps the picture, and Undo brings it
-  back.
+  drawing (image-editor.md, AI › document). The op itself refuses a picture opened from a
+  file (`image apply` on a file that exists, or an opened picture in the editor), so no
+  batch shape or best-effort retry replaces a picture with a blank one. On a new image in
+  the editor's assistant it is an undo step of the batch: a rejected batch keeps the
+  picture, and Undo brings it back.
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
