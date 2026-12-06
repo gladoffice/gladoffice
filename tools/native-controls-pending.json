@@ -80,9 +80,6 @@
     "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte": {
       "select": 4
     },
-    "apps/web/src/components/Home.svelte": {
-      "select": 1
-    },
     "apps/web/src/lib/workspace/state.svelte.ts": {
       "dialog": 1
     },

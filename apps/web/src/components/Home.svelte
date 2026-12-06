@@ -14,6 +14,7 @@
   import HiddenHomeItems from './HiddenHomeItems.svelte'
   import { cardStart, roomColumns } from '../home-rows'
   import SiteFooter from './SiteFooter.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { appSiteLabels, siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
@@ -707,17 +708,18 @@
                 bind:value={query}
               />{@html trustedHtml(movingIcon('search'))}</label
             >
-            <select
+            <LazySelect
               class="recent-sort"
               aria-label={t('sortRecent')}
               title={t('sortRecent')}
               value={recent.sort}
+              options={[
+                { value: 'date', label: t('sortByDate') },
+                { value: 'name', label: t('sortByName') },
+              ]}
               onchange={(event) =>
                 setRecentSort(event.currentTarget.value === 'name' ? 'name' : 'date')}
-            >
-              <option value="date">{t('sortByDate')}</option>
-              <option value="name">{t('sortByName')}</option>
-            </select>
+            />
             {#if clearable}
               <button class="quiet-button" onclick={() => void clearRecent()}
                 >{t('clearHistory')}</button

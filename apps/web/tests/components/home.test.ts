@@ -25,6 +25,11 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
 vi.mock('../../src/components/TemplateShelf.svelte', () => ({ default: () => {} }))
 // The Music strip has its own tests (home-music.test.ts).
 vi.mock('../../src/components/HomeMusic.svelte', () => ({ default: () => {} }))
+// the recent sort's LazySelect asks for idle time of its own (packages/ui lazy-select.test.ts);
+// these tests watch Home's, so the sort is the Select itself here
+vi.mock('@gladoffice/ui/svelte/LazySelect.svelte', async () => ({
+  default: (await import('@gladoffice/ui/svelte/Select.svelte')).default,
+}))
 vi.mock('@gladoffice/templates', () => ({
   templateLibrary: {
     index: ['presentation', 'poster', 'website'].map((category) => ({ category })),
