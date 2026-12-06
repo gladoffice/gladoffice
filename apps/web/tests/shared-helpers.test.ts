@@ -208,6 +208,9 @@ describe('the sound-tags chunk', () => {
     expect(mount).toMatch(/import\(\s*'\.\/sound-info'\s*\)/)
     // nor the save encoder: it comes with the chunk (soundInfoParts)
     expect(mount).not.toMatch(/^\s*encode,$/m)
+    // nor the One save rule's choice of bytes (build 28: Audio 810 ms of 810 with it)
+    expect(mount).not.toMatch(/planSave\(|withWavLabels|MixTooLongError/)
+    expect(mount).toMatch(/const \{ soundBytes \} = tagParts \?\? \(await loadTagParts\(\)\)/)
     expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
       /export async function encode\(/,
     )

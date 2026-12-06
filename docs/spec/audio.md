@@ -1052,8 +1052,9 @@ says why there and the next try loads it again. The editor fetches that chunk wh
 after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
 and in the installed app's offline copy (`Audio's first open holds no effect Worker`,
 tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`).
-A sound file's tag reader, the one Info writer and the save encoder (one chunk, `sound-tags`:
-`tags-file.ts`, `sound-write.ts`, the editor's `sound-info.ts` and `encode/save.ts`) stay
+A sound file's tag reader, the one Info writer, the save encoder and a save's choice of bytes
+by the One save rule (one chunk, `sound-tags`: `tags-file.ts`, `sound-write.ts`, the editor's
+`sound-info.ts` with `soundBytes`, and `encode/save.ts`) stay
 out of the first open too, and the op check takes the Info op's check alone
 (`@gladoffice/gladformat/metadata-op-check`, no catalog text): an opened sound file loads
 them beside its decoding, a save or export of a sound before it writes, and the editor
@@ -1061,6 +1062,12 @@ fetches them while idle after its opening (`likelyAfterOpen`;
 `apps/web/tests/shared-helpers.test.ts`: `the Audio editor loads it with an opened sound
 file, out of its first open, preloaded after it`, `the tag reader, the one Info writer and
 the save encoder are one chunk, and nothing else joins it`).
+The Save As bitrate dialog with its asking (`ask-bitrate.ts`, one chunk with
+`BitrateDialog.svelte`) and Export label ranges' writer (`label-export.ts`, one chunk with
+`@gladoffice/audio-core/label-parts`) load on use too: a failed load says why, as the
+effects do, and the next try loads again (`apps/audio/tests/on-use-load.test.ts`: `the
+bitrate dialog and the label export are no static import of the editor`, `a failed load of
+the label export says why and the next try exports`).
 
 ## Acceptance
 
