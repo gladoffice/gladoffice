@@ -12,7 +12,6 @@ import { arrowHeadD, polygonPathD, round2, roundRectPathD } from '@gladoffice/ui
 interface ShapePaths {
   /** fill + stroke */
   main?: string
-  /** fill only */
   fillOnly?: string
   /** stroke only (braces, arcs) */
   strokeOnly?: string

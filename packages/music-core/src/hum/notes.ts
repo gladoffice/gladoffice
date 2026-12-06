@@ -164,7 +164,6 @@ function foldGlides(m: Float64Array, pieces: Piece[]): Piece[] {
   }
 }
 
-/** The notes of a pitch track. */
 export function segmentNotes(track: PitchTrack): HumNote[] {
   const n = track.f0.length
   const raw = new Float64Array(n).fill(NaN)

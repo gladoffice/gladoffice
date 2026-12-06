@@ -322,9 +322,11 @@ export interface SectionGeom {
   /** the footnote separator line a page with notes reserves (px, noteSeparatorPx);
    *  FOOTNOTE_SEPARATOR_H when absent */
   noteSepPx?: number
-  /** the previous section's break paragraph ends in a page break whose mark moves on
-   *  (settings w:splitPgBreakAndParaMark): that mark ends the previous section on a page
-   *  of its own, so this section opens one page later (closingBreakMarks) */
+  /**
+   * the previous section's break paragraph ends in a page break whose mark moves on
+   * (settings w:splitPgBreakAndParaMark): that mark ends the previous section on a page
+   * of its own, so this section opens one page later
+   */
   markPageBefore?: boolean
 }
 

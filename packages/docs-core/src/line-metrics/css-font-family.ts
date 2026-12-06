@@ -443,8 +443,7 @@ export function cssFontFamily(font: string, followAltName = true): string {
     : latinNamed
       ? 'Noto Sans CJK GO'
       : CJK_SANS
-  // the GO aliases exclude PUA, so the blank face keeps those codepoints
-  // invisible (the full subsets' blank .notdef used to catch them)
+  // the GO aliases exclude PUA, so the blank face keeps those codepoints invisible
   const pua = latinNamed ? ['GladOffice PUA Blank'] : []
   return `${chain(font, tail, ...pua)},${serifLike ? 'serif' : 'sans-serif'}`
 }

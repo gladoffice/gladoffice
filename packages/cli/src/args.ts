@@ -43,8 +43,8 @@ export function parseArgs(
     if (eq !== -1) {
       const key = arg.slice(2, eq)
       const value = arg.slice(eq + 1)
-      // A boolean flag has no value: --force=false used to store the string
-      // 'false', which flagBool() read as merely "present" — the exact
+      // A boolean flag has no value: --force=false would store the string
+      // 'false', which flagBool() reads as merely "present" — the exact
       // overwrite the user asked not to do. Boolean flags reject =values
       // outright; everything else keeps the raw string.
       if (booleans.has(key)) {

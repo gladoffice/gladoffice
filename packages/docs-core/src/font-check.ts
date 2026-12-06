@@ -91,7 +91,7 @@ export interface FontSubstitution {
 
 /**
  * Declared fonts that don't resolve on this system, with the family that
- * actually renders instead (substitution used to be silent).
+ * actually renders instead.
  */
 export function checkMissingFonts(names: string[]): FontSubstitution[] {
   if (typeof document === 'undefined') return []

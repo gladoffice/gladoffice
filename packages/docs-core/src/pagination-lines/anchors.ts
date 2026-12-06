@@ -69,7 +69,7 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
     }
   }
   // in-flow inline pictures form lines too (a picture-only paragraph has no text
-  // rect at all, which used to leave over-page image stacks without break points)
+  // rect at all; without these an over-page image stack has no break points)
   for (const im of Array.from(el.querySelectorAll('img'))) {
     if (im.closest('.page-gap, .page-float-host')) continue
     if (!inFlowWithin(im, el)) continue
@@ -152,7 +152,7 @@ export function anchorElement(a: LineAnchor): Element | null {
  * Character offset within a text node where the line whose top is lineTop begins.
  * Uses per-character Range rects (layout data, not viewport hit-testing), so it works
  * for lines scrolled outside the viewport — posAtCoords/caretRangeFromPoint do not:
- * off-screen coordinates resolve to degenerate document positions, which used to drop
+ * off-screen coordinates resolve to degenerate document positions, which would drop
  * in-table cut markers before the table's first row where they inflate the canvas
  * table by an anonymous-row line-height and skew all pagination measurement below.
  */

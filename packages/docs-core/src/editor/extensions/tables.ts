@@ -526,8 +526,10 @@ export const DocCellBoxes = Node.create({
   },
 })
 
-/** Nested table inside a cell: read-only atomic child table (editing the outer cell's text
- *  doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild — matching old behavior) */
+/**
+ * Nested table inside a cell: read-only atomic child table (editing the outer cell's text
+ * doesn't affect it; saving is byte-faithful via the outer table's originalXml, dropped on structural rebuild)
+ */
 export const DocNestedTable = Node.create({
   name: 'docNestedTable',
   atom: true,

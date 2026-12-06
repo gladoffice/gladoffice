@@ -191,7 +191,6 @@ export function validRange(
   return { start: s, end: e }
 }
 
-/** Read the natural size of a dataURL image. */
 export function imageSizeOf(dataUrl: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const img = new Image()
