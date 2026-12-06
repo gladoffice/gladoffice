@@ -735,7 +735,8 @@ export function libraryIndex(pictures, styles, similarSubjects, options = {}) {
  * The keyword token index (IMAGES.md §12, Browser index): every keyword folded and each word
  * of a multi-word one, mapped to the positions in `keywords` of the keywords it stands for (one
  * number, or rising positions each after the first as its distance from the one before), in
- * as few shards by `lexiconBucket` as keep each within `keywordBudget` gzip (one without `size`).
+ * as few shards by `lexiconBucket` as keep each within `keywordBudget` gzip (one without `size`),
+ * measured as the file is written, with its closing newline.
  * @param {string[]} keywords
  * @param {{ size?: (text: string) => number, keywordBudget?: number }} options
  * @returns {Record<string, number | number[]>[]}
@@ -758,7 +759,7 @@ function keywordShards(keywords, { size, keywordBudget = KEYWORD_SHARD_GZIP }) {
     for (const [token, ids] of sorted)
       shards[lexiconBucket(token, count)][token] =
         ids.length === 1 ? ids[0] : ids.map((id, i) => (i ? id - ids[i - 1] : id))
-    if (!size || shards.every((shard) => size(JSON.stringify(shard)) <= keywordBudget))
+    if (!size || shards.every((shard) => size(`${JSON.stringify(shard)}\n`) <= keywordBudget))
       return shards
   }
 }

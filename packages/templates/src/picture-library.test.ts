@@ -429,7 +429,8 @@ describe('the browser index', () => {
     const shards = shardsOf(files)
     expect(shards).toHaveLength(count)
     shards.forEach((shard, n) => {
-      expect(size(JSON.stringify(shard))).toBeLessThanOrEqual(1500)
+      // measured as the file is written, with its closing newline
+      expect(size(`${JSON.stringify(shard)}\n`)).toBeLessThanOrEqual(1500)
       // each token in its hash's shard, folded
       for (const token of Object.keys(shard)) {
         expect(lexiconBucket(token, count)).toBe(n)
