@@ -45,7 +45,6 @@ import {
   hrefTracer,
   svgAssetInsert,
   svgAssetSearch,
-  svgTrace,
   workerTracer,
   type Tracer,
 } from './trace-assets'
@@ -345,8 +344,8 @@ export function createSvgAgentSurface(
       if (call.name === 'svg_read') return read(call.input)
       if (call.name === 'svg_apply') return apply(call.input.ops, run)
       if (call.name === 'guide') return readTopic(call.input)
-      if (call.name === 'svg_trace')
-        return svgTrace(editor, call.input, options.trace ?? workerTracer, step(run))
+      // svg_trace is svg_apply's traceImage under its own name (one op, CLI parity 2026-12-06)
+      if (call.name === 'svg_trace') return apply([{ ...call.input, op: 'traceImage' }], run)
       if (call.name === 'svg_asset_search') return svgAssetSearch(editor, call.input)
       if (call.name === 'svg_asset_insert') return svgAssetInsert(editor, call.input, step(run))
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)

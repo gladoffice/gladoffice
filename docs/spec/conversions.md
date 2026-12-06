@@ -314,15 +314,16 @@ WebP files` (PNG on WebKit, whose canvas does not write WebP).
 
 Code & Text gets `saveFormats()`: the file's own format, plus:
 
-| Open file              | Save As offers       |
-| ---------------------- | -------------------- |
-| `json`                 | YAML, TOML, XML, CSV |
-| `yaml`, `yml`          | JSON, TOML, XML, CSV |
-| `toml`                 | JSON, YAML, XML      |
-| `xml`                  | JSON, YAML           |
-| `csv`, `tsv` (as text) | JSON, YAML, XML      |
-| `srt`                  | VTT                  |
-| `vtt`                  | SRT                  |
+| Open file       | Save As offers            |
+| --------------- | ------------------------- |
+| `json`          | YAML, TOML, XML, CSV, TSV |
+| `yaml`, `yml`   | JSON, TOML, XML, CSV, TSV |
+| `toml`          | JSON, YAML, XML           |
+| `xml`           | JSON, YAML                |
+| `csv` (as text) | JSON, YAML, XML, TSV      |
+| `tsv` (as text) | JSON, YAML, XML, CSV      |
+| `srt`           | VTT                       |
+| `vtt`           | SRT                       |
 
 - `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
   text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/platform/subtitles`
@@ -1335,9 +1336,11 @@ terms: an SVG parses, a zip has a picture per slide, a WebM's EBML header, a GIF
 and animated WebP's frames, a DOCX's parts parse and hold the text (2026-12-06).
 
 A deck's `zip` (2026-12-06, parity audit SL1): a `.pptx` → `zip` is the slide pictures,
-Slides' Export › ZIP; a `.glad` → `zip` stays the HyperFrames alias above. The `.pptm`,
-`.ppsx` and `.potx` forms export only their project file; a deck's other targets start from
-its `.pptx`.
+Slides' Export › ZIP; a `.glad` → `zip` stays the HyperFrames alias above; `guide export` and
+`export <file>` say per source what a `zip` holds (coordinator decision, 2026-12-06). A `.pptm`
+converts as its `.pptx` (section 11); the `.ppsx` and `.potx` forms export only their project
+file for Alpha, a deck's other targets starting from its `.pptx` (a reasoned gap: the guard
+checks a kind from its first form, `.pptx`).
 
 #### Word and Excel to PDF (`exports/office-routes.ts`; agent Alpha pack, 2026-11-18)
 
@@ -1469,7 +1472,8 @@ Text's Save As offers (section 5; its table, `codeSaveFormats` of
 XML through jsdom's DOMParser): the same file gives the same bytes. A source that does not
 parse answers `invalid_file`, data the target cannot hold `conversion_failed`, with the
 reason the app's status line gives (`convertReason`, in English), and nothing is written.
-No data converts to TSV, as in the app. Acceptance (`conversion-matrix.test.ts`): a row per
+TSV is written as CSV is, tab-separated, a cell holding a tab quoted (2026-12-06: the app's
+Save As offers TSV too). Acceptance (`conversion-matrix.test.ts`): a row per
 route (the output parses with its own parser and holds the records), `data round trips
 through convert as through Code & Text's Save As`.
 

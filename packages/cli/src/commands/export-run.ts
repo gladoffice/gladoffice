@@ -36,6 +36,15 @@ const quoted = (path: string) => (/\s/.test(path) ? `"${path}"` : path)
 function conversionNote(from: string, to: string): string | undefined {
   if (from === 'pptx' && to === 'pdf') return SLIDES_PDF_NOTE
   if (from === 'glad' && to === 'png') return SINGLE_PNG_NOTE
+  if (to === 'zip') return ZIP_NOTE[from] ?? 'The files of the archive in one ZIP.'
+}
+
+/** what a ZIP holds, by source: the same target name means different exports */
+const ZIP_NOTE: Record<string, string> = {
+  glad: 'A HyperFrames video composition (alias of hyperframes), not a website.',
+  pptx: 'The slide pictures, one PNG per slide.',
+  pdf: 'The page pictures, one 150 dpi PNG per page.',
+  svg: 'The animation as PNG frames.',
 }
 
 function outName(d: DedicatedCommand, stem: string, to: string): string {

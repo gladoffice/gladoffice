@@ -56,6 +56,8 @@ async function write(value: unknown, format: string): Promise<string> {
       return valueToXml(value)
     case 'csv':
       return valueToCsv(value)
+    case 'tsv':
+      return valueToCsv(value, '\t')
   }
   throw new Error(`No conversion to ${format}`)
 }

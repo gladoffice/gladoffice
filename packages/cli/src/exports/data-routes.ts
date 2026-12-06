@@ -18,7 +18,7 @@ export const DATA_EXPORTS: ExportArea = {
     ]),
   ),
   notes: [
-    "json,yaml,yml,toml,xml,csv,tsv → each other as Code & Text's Save As offers (json→yaml,toml,xml,csv; yaml→json,toml,xml,csv; toml→json,yaml,xml; xml,csv,tsv→json,yaml,xml), the same functions; a source that does not parse or data the target cannot hold writes nothing",
+    "json,yaml,yml,toml,xml,csv,tsv → each other as Code & Text's Save As offers (json,yaml→each other, toml, xml, csv, tsv; toml→json,yaml,xml; xml→json,yaml; csv,tsv→json,yaml,xml and each other), the same functions; a source that does not parse or data the target cannot hold writes nothing",
   ],
   brief: "json/yaml/toml/xml/csv/tsv→each other (Code & Text's Save As)",
   load: () => import('./data'),

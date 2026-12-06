@@ -1550,18 +1550,14 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
   tools (`SAVE_THROUGH_WORKSPACE`).
 - **Trace and assets in the app** (2026-12-01, AI gaps item 12). Three more in-app tools,
   each one undo step in the editor's history like an `svg_apply` batch, undone with the run:
-  - `svg_trace {image, preset?, colors?, keepOriginal?}` traces a picture with the Trace
-    image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as Trace
-    image › Trace does (`commitTrace`: one group per colour above the picture, named as the
-    dialog names it, the picture hidden unless `keepOriginal`). `image` is an image layer of
-    the drawing. `preset` is `auto` (the default: the settings Automatic picks for the
-    picture), `flat`, `illustration`, `photo` or `lineart` (the dialog's presets); `colors`
-    fixes the colour count (2-32). The answer names the new group and its shape and colour
-    counts. `image: "attachment:<index>"` is the hook for the pictures the Send carries
-    (feat/ai-attachments-design adds attachments to this agent): the surface resolves the
-    source in one function (`traceSource`), which refuses an attachment for now, with a
-    reason that says no attachment can be read here yet; that branch fills it in by placing
-    the attached picture as an image layer and tracing it the same way.
+  - `svg_trace {image, preset?, colors?, keepOriginal?}` is `svg_apply`'s `traceImage` op
+    under its own name (one op, no second code path; 2026-12-06): it traces a picture with
+    the Trace image engine (`@gladoffice/trace-wasm`, its worker) and inserts the result as
+    Trace image › Trace does (one group per colour above the picture, named "Traced image",
+    the picture hidden unless `keepOriginal`). `image` is an image layer of the drawing.
+    `preset` is `auto` (the default: the settings Automatic picks for the picture), `flat`,
+    `illustration`, `photo` or `lineart` (the dialog's presets); `colors` fixes the colour
+    count (2-32). The answer is `svg_apply`'s, the new group in `created`.
   - `svg_asset_search {query, limit?}` and `svg_asset_insert {asset}` are the design
     agent's tools (SVG assets below): the same search (names and tags in the reader's
     language or English, the lexicon, the set styles' assets first), the same hits and the

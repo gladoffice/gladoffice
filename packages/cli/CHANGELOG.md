@@ -164,6 +164,9 @@
 
 ### Changed
 
+- JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers.
+- `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.
+- The SVG assistant's `svg_trace` is `svg_apply`'s `traceImage` under its own name: one code path, and its answer is `svg_apply`'s (the new group in `created`).
 - A `convert` route that does not exist no longer points to the app's Batch convert: its suggestion names `detail.supported` and `guide export`.
 - `pdf apply`: page numbers and the text watermark are the PDF assistant's `pdf_page_numbers_add` and `pdf_watermark_add` (group `decoration`), with its fields `margin`, `size`, `format`, `color` and the six positions; the former `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, and their `fontSizePt` and `marginPt`, are accepted as aliases (`detail.aliased`).
 - The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.

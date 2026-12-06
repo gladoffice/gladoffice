@@ -245,7 +245,8 @@ function dataParses(source: string, format: string) {
   else if (format === 'xml') {
     const doc = new DOMParser().parseFromString(source, 'application/xml')
     expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
-  } else expect(source.split('\n')[0]).toBe('Item,Qty,Price')
+  } else
+    expect(source.split('\n')[0]).toBe(['Item', 'Qty', 'Price'].join(format === 'tsv' ? '\t' : ','))
 }
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
 

@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 97,
+  "max": 95,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -109,7 +109,6 @@
     "convert:docs:odt": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:rtf": "Beta: legacy Office needs the office converter (DO9)",
     "convert:docs:images": "Beta: Word pages as pictures (render draws them one by one)",
-    "convert:sheets:tsv": "Beta: workbook to TSV (SH10)",
     "convert:sheets:html": "Beta: workbook to HTML (SH10)",
     "convert:sheets:xls": "Beta: legacy Office needs the office converter (SH11)",
     "convert:sheets:ods": "Beta: legacy Office needs the office converter (SH11)",
@@ -123,7 +122,6 @@
     "convert:design:remotion": "Beta: Remotion export (AB14)",
     "convert:image:avif": "Beta: AVIF output (IM9)",
     "convert:image:ico": "Beta: ICO output (IM9)",
-    "convert:code:tsv": "owner decision: Code & Text's Save As writes TSV only as a .tsv file's own format, no data converts to TSV in the app (C1 mirrors the app's table)",
     "convert:music:midi": "Alpha: the .midi spelling of MIDI (M3)",
     "convert:music:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",
     "convert:audio:ogg": "Beta: Ogg Opus needs an Opus encoder in Node (M2)",

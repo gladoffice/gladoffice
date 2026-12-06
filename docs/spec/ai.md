@@ -1796,7 +1796,8 @@ reads only the cells of formulas without a stored result`.
   into an existing deck with `slides_apply` (`lists the picture ops with a local file path
 for bytes`).
 - **Slides from another deck** (Reuse Slides; CLI parity SL4, 2026-12-06). `pasteSlide`,
-  which the app's agent cannot call (the app pastes from its clipboard), is in the CLI and
+  which the app's agent cannot call (the app pastes from its clipboard; making it callable
+  there edits the upstream pptx-ops reference, so Beta), is in the CLI and
   MCP slides guide as `{afterIndex, from, slide?, mode?}`: `from` is another `.pptx` file
   (a path inside the roots), `slide` its 0-based slide index (default 0); `slides apply`
   copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the
