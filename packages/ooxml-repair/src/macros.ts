@@ -4,7 +4,7 @@
 // macro-enabled document is saved in a format without macros.
 import { assertZipInflatesWithinLimits } from '@gladoffice/zip-gate'
 import { resolveTarget } from './package'
-import { attr, children, parse, serialize, setAttr, touch, type El } from './xml'
+import { attr, children, localName, parse, serialize, setAttr, touch, type El } from './xml'
 import { entryTimes } from './zip'
 
 const VBA_PROJECT = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
@@ -20,12 +20,26 @@ const PLAIN = {
   'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml': `${OOXML}presentationml.presentation.main+xml`,
 }
 
-/** `PLAIN`, with every template mapped to the document, workbook or deck it makes */
-const AS_DOCUMENT = {
-  ...PLAIN,
+/** each plain template's main content type and the document's it makes */
+const PLAIN_TEMPLATES = {
   [`${OOXML}wordprocessingml.template.main+xml`]: `${OOXML}wordprocessingml.document.main+xml`,
   [`${OOXML}spreadsheetml.template.main+xml`]: `${OOXML}spreadsheetml.sheet.main+xml`,
   [`${OOXML}presentationml.template.main+xml`]: `${OOXML}presentationml.presentation.main+xml`,
+}
+
+/** every template's main content type and the document's it makes, macros kept */
+const TEMPLATE_DOCUMENT = {
+  ...PLAIN_TEMPLATES,
+  'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
+    'application/vnd.ms-word.document.macroEnabled.main+xml',
+  'application/vnd.ms-excel.template.macroEnabled.main+xml':
+    'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+}
+
+/** `PLAIN`, with every template mapped to the document, workbook or deck it makes */
+const AS_DOCUMENT = {
+  ...PLAIN,
+  ...PLAIN_TEMPLATES,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml':
     PLAIN['application/vnd.ms-word.document.macroEnabled.main+xml'],
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
@@ -51,9 +65,28 @@ function cut(el: El): void {
  * template's, as Office makes a new document from a template (the CLI's `convert`,
  * docs/spec/conversions.md, 11).
  */
-export async function dropMacros(
+export function dropMacros(
   bytes: Uint8Array,
   { asDocument = false, generated = false } = {},
+): Promise<Uint8Array> {
+  return repackage(bytes, asDocument ? AS_DOCUMENT : PLAIN, { dropVba: true, generated })
+}
+
+/**
+ * A template (.dotx, .dotm, .xltx, .xltm, .potx) as the document Office makes from it, its
+ * macros kept: the main part takes the document's (or the macro-enabled document's) content
+ * type. Any other package comes back as the same bytes (the CLI's convert into .gladdoc and
+ * .gladsheet, docs/spec/conversions.md, 11).
+ */
+export function templateAsDocument(bytes: Uint8Array): Promise<Uint8Array> {
+  return repackage(bytes, TEMPLATE_DOCUMENT, { dropVba: false, generated: false })
+}
+
+/** the package with its main content types mapped by `mainTypes`, the VBA project dropped on request */
+async function repackage(
+  bytes: Uint8Array,
+  mainTypes: Readonly<Record<string, string>>,
+  { dropVba, generated }: { dropVba: boolean; generated: boolean },
 ): Promise<Uint8Array> {
   const { unzipSync, zipSync } = await import('fflate')
   if (!generated) await assertZipInflatesWithinLimits(bytes)
@@ -61,11 +94,11 @@ export async function dropMacros(
   const removed = new Set<string>()
   const rewritten = new Map<string, Uint8Array>()
   for (const [rels, data] of Object.entries(parts)) {
-    if (!rels.endsWith('.rels')) continue
+    if (!dropVba || !rels.endsWith('.rels')) continue
     const doc = parse(decoder.decode(data))
     if (!doc) continue
     let changed = false
-    for (const rel of children(doc.root, 'Relationship')) {
+    for (const rel of children(doc.root).filter((el) => localName(el) === 'Relationship')) {
       if (attr(rel, 'Type') !== VBA_PROJECT) continue
       const project = resolveTarget(rels, attr(rel, 'Target') ?? '')
       removed.add(project)
@@ -82,7 +115,6 @@ export async function dropMacros(
     if (changed) rewritten.set(rels, encoder.encode(doc.head + serialize(doc.root)))
   }
   const typesText = decoder.decode(parts['[Content_Types].xml'] ?? new Uint8Array())
-  const mainTypes: Readonly<Record<string, string>> = asDocument ? AS_DOCUMENT : PLAIN
   // a macro-enabled package without a VBA project still takes the plain content type
   if (!removed.size && !Object.keys(mainTypes).some((type) => typesText.includes(type)))
     return bytes
@@ -91,10 +123,11 @@ export async function dropMacros(
     const left = Object.keys(parts).filter((name) => !removed.has(name))
     for (const node of children(types.root)) {
       const type = attr(node, 'ContentType') ?? ''
-      if (node.name === 'Override') {
+      // by local name: a prefixed `ct:Override` is as valid as a plain one
+      if (localName(node) === 'Override') {
         if (removed.has((attr(node, 'PartName') ?? '').replace(/^\//, ''))) cut(node)
         else if (mainTypes[type]) setAttr(node, 'ContentType', mainTypes[type])
-      } else if (node.name === 'Default' && type === VBA_CONTENT) {
+      } else if (localName(node) === 'Default' && type === VBA_CONTENT) {
         const ext = (attr(node, 'Extension') ?? '').toLowerCase()
         if (!left.some((name) => name.toLowerCase().endsWith(`.${ext}`))) cut(node)
       }

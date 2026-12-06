@@ -60,7 +60,13 @@ export async function run(
   const reader = await openReader(kind, ext, readInput(path), path)
   const out = flagString(args, 'out')
   if (out !== undefined && reader.save) {
-    const detail = await reader.save(flagString(args, 'part'), out, ctx, flagBool(args, 'force'))
+    const detail = await reader.save(
+      flagString(args, 'part'),
+      out,
+      path,
+      ctx,
+      flagBool(args, 'force'),
+    )
     return {
       summary: `${basename(path)}: wrote ${String(detail.written)} file(s) to ${basename(String(detail.out))}`,
       outputPath: String(detail.out),

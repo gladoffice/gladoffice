@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
@@ -179,6 +180,18 @@ describe('gladoffice mcp --http', () => {
     expect(output!.path).toBe(join(dir, 'secret-nup.pdf'))
     expect(output!.url).toBeUndefined()
     expect(r.text).not.toContain('/files/')
+  })
+
+  it('hands back every file an archive extraction writes', async () => {
+    const url = await upload(
+      'pack.zip',
+      Buffer.from(zipSync({ 'a.txt': strToU8('a'), 'docs/b.txt': strToU8('b') })),
+    )
+    const r = await call('archive_read', { file: url, out: 'unpacked' })
+    expect(r.isError, r.text).toBe(false)
+    const detail = r.json().detail as { files: string[]; file_urls: string[] }
+    expect(detail.file_urls).toHaveLength(2)
+    for (const link of detail.file_urls) expect((await fetch(link, { headers })).status).toBe(200)
   })
 
   it('hands back every page picture of a batch conversion', async () => {

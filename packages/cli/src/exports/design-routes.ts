@@ -43,7 +43,7 @@ export const DESIGN_EXPORTS: ExportArea = {
     'glad,pptx → mp4, webm (video), gif, apng, webp (animated pictures): --fps, --resolution',
     "glad → srt, vtt (a video's captions, as Export subtitles writes them; no browser)",
     'glad → pptx (decks and designs); glad,pptx → html (the website: a folder zip for a site or app, else one file)',
-    'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx → zip the slide pictures (PNG) in one zip',
+    'glad,pptx → hyperframes: a HyperFrames video composition, not a website; glad → zip is its alias, pptx (pptm, potx) → zip the slide pictures (PNG) in one zip',
     "glad,pptx → handouts: a deck's handouts, a Word table of slide pictures and speaker notes (<name>-handouts.docx)",
     'glad → astro: a website or app as an Astro project (<name>-astro.zip)',
     "pptx,pptm,ppsx,potx → glad (Slides' project file, no browser)",

@@ -170,6 +170,11 @@ describe('Office templates in gladoffice convert', () => {
     // and to the targets of that document
     await convert(join(dir, 'letter.dotx'), join(dir, 'letter.md'))
     expect(readFileSync(join(dir, 'letter.md'), 'utf8').trim()).not.toBe('')
+    // through a .gladdoc too: the package it holds is the document, not the template
+    await convert(join(dir, 'letter.dotx'), join(dir, 'letter.gladdoc'))
+    await convert(join(dir, 'letter.gladdoc'), join(dir, 'round.docx'))
+    expect(contentTypes(join(dir, 'round.docx'))).toContain(`${OOXML}.wordprocessingml.document.main+xml`)
+    expect(contentTypes(join(dir, 'round.docx'))).not.toContain('template')
   })
 })
 

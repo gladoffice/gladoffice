@@ -112,7 +112,9 @@ const READ_OPTIONS: OptionDef[] = [
 function viewerCommand(t: ViewerTool): CommandDef {
   return {
     name: t.command,
-    summary: `${t.summary} Reads ${t.opens}; changes nothing.`,
+    summary: t.out
+      ? `${t.summary} Reads ${t.opens}; never changes the file, --out writes its parts to disk.`
+      : `${t.summary} Reads ${t.opens}; changes nothing.`,
     usage: `${t.command} ${t.verb} <file> [--part <part>] [--offset n] [--limit n]${t.out ? ' [--out <path>] [--force]' : ''}`,
     options: t.out
       ? [

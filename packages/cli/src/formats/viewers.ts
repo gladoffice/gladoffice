@@ -34,6 +34,8 @@ interface ViewerReader {
   save?(
     part: string | undefined,
     out: string,
+    /** the file read, never written over */
+    source: string,
     ctx: CommandContext,
     force: boolean,
   ): Promise<Record<string, unknown>>
@@ -241,10 +243,10 @@ async function emailReader(ext: string, bytes: Uint8Array): Promise<ViewerReader
       if (part === 'body') return pageText(await bodyText(), offset, limit)
       throw unknownPart(part, parts)
     },
-    async save(part, out, ctx, force) {
+    async save(part, out, source, ctx, force) {
       if (part !== undefined && part !== 'attachments') throw unknownPart(part, 'attachments')
       const { attachmentEntries, extractEntries } = await import('./viewer-save')
-      return extractEntries(attachmentEntries(message.attachments), out, ctx, force)
+      return extractEntries(attachmentEntries(message.attachments), out, source, ctx, force)
     },
   }
 }
@@ -431,7 +433,8 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
           undefined,
           {
             reason: 'resource_limit',
-            suggestion: 'write it to a file with out (--out <file>)',
+            // an entry past the unpacking limits is never unpacked, to a file neither
+            ...(entry.blocked ? {} : { suggestion: 'write it to a file with out (--out <file>)' }),
           },
         )
       const data = await entry.read()
@@ -448,11 +451,11 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
       }
       return pageText(text, offset, limit)
     },
-    async save(part, out, ctx, force) {
+    async save(part, out, source, ctx, force) {
       const { extractEntries, extractEntry } = await import('./viewer-save')
       return part === undefined
-        ? extractEntries(archive.entries, out, ctx, force)
-        : extractEntry(entryAt(part), out, ctx, force)
+        ? extractEntries(archive.entries, out, source, ctx, force)
+        : extractEntry(entryAt(part), out, source, ctx, force)
     },
   }
 }

@@ -3,7 +3,7 @@
 // CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
 // file one of the decoder's own fixtures. Built with the Beta formats switch on, so DjVu, XPS
 // and DXF are read too (tests/beta-formats.test.ts checks the Alpha build without them).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -454,6 +454,72 @@ describe('viewer read tools', () => {
     await ok('archive_read', { file: evil, out: 'evil' })
     expect(existsSync(join(dir, 'escape.txt'))).toBe(false)
     expect(readFileSync(join(dir, 'evil/escape.txt'), 'utf8')).toBe('no')
+  })
+
+  it('archive_read with out writes only inside the folder, never over the archive or its own files', async () => {
+    // a link in the folder that leads out of it is refused, even with force
+    mkdirSync(join(dir, 'linked'))
+    mkdirSync(join(dir, 'elsewhere'))
+    symlinkSync(join(dir, 'elsewhere'), join(dir, 'linked/sub'), 'junction')
+    const linked = file('linked.tar', tar({ 'sub/x.txt': 'x' }))
+    expect((await call('archive_read', { file: linked, out: 'linked', force: true })).isError).toBe(true)
+    expect(existsSync(join(dir, 'elsewhere/x.txt'))).toBe(false)
+    // names that sanitize to one name each get their own file
+    const clash = file('clash.tar', tar({ 'a?.txt': 'one', 'a*.txt': 'two' }))
+    const both = await ok('archive_read', { file: clash, out: 'clash' })
+    expect(both.detail.written).toBe(2)
+    expect(both.detail.files).toHaveLength(2)
+    expect(readFileSync(join(dir, 'clash/a_.txt'), 'utf8')).toBe('one')
+    expect(readFileSync(join(dir, 'clash/a_ (2).txt'), 'utf8')).toBe('two')
+    // the archive is never written over: an entry of its own name, or --out naming it
+    mkdirSync(join(dir, 'inbox'))
+    const inbox = join(dir, 'inbox/inbox.zip')
+    writeFileSync(inbox, zipSync({ 'inbox.zip': strToU8('not the archive') }))
+    const before = readFileSync(inbox)
+    expect((await call('archive_read', { file: inbox, out: 'inbox', force: true })).isError).toBe(true)
+    const self = await call('archive_read', {
+      file: inbox,
+      part: 'entry:inbox.zip',
+      out: 'inbox/inbox.zip',
+      force: true,
+    })
+    expect(self.isError).toBe(true)
+    expect(readFileSync(inbox)).toEqual(before)
+    // an empty --out is no folder
+    const empty = await run(['archive', 'read', clash, '--out=', '--force', '--json'], { cwd: dir })
+    expect(empty.json().code).toBe('missing_argument')
+  })
+
+  it('email_read with out numbers a name that comes twice, past a real numbered name', async () => {
+    const attachment = (name: string, text: string) =>
+      [
+        '--b1',
+        `Content-Type: image/jpeg; name="${name}"`,
+        `Content-Disposition: attachment; filename="${name}"`,
+        'Content-Transfer-Encoding: base64',
+        '',
+        Buffer.from(text).toString('base64'),
+      ].join('\r\n')
+    const mail = file(
+      'photos.eml',
+      [
+        'From: a@example.com',
+        'Subject: photos',
+        'MIME-Version: 1.0',
+        'Content-Type: multipart/mixed; boundary="b1"',
+        '',
+        attachment('photo.jpg', 'first'),
+        attachment('photo.jpg', 'second'),
+        attachment('photo (2).jpg', 'third'),
+        '--b1--',
+        '',
+      ].join('\r\n'),
+    )
+    const saved = await ok('email_read', { file: mail, out: 'photos' })
+    expect(saved.detail.written).toBe(3)
+    expect(new Set(saved.detail.files).size).toBe(3)
+    const texts = (saved.detail.files as string[]).map((f) => readFileSync(f, 'utf8')).sort()
+    expect(texts).toEqual(['first', 'second', 'third'])
   })
 
   it('email_read with out saves the attachments', async () => {

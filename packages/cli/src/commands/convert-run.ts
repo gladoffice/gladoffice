@@ -198,8 +198,9 @@ async function toGladdoc(
   embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
 ): Promise<Produced> {
   const previous = await previousGladdoc(output)
-  const fonts = await embed(readInput(input))
-  const docx = fonts?.bytes ?? readInput(input)
+  const source = await documentOf(input)
+  const fonts = await embed(source)
+  const docx = fonts?.bytes ?? source
   return {
     detail: {
       gladdoc: await writeGladdoc(output, docx, { form, previous }),
@@ -297,8 +298,20 @@ async function toGladsheet(
   const { previousGladsheet, writeGladsheet } = await import('../formats/gladsheet')
   const previous = await previousGladsheet(output)
   return {
-    detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
+    detail: {
+      gladsheet: await writeGladsheet(output, await documentOf(input), { form, previous }),
+    },
   }
+}
+
+/**
+ * The input's package; a template's as the document Office makes from it, its macros kept
+ * (docs/spec/conversions.md, 11), so a .gladdoc or .gladsheet never holds a template
+ */
+async function documentOf(input: string): Promise<Uint8Array> {
+  const bytes = readInput(input)
+  if (!/^(dot|xlt)[xm]$/.test(extension(input))) return bytes
+  return (await import('@gladoffice/ooxml-repair')).templateAsDocument(bytes)
 }
 
 /**

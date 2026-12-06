@@ -84,7 +84,9 @@ export const TOOLS: ToolSpec[] = [
     verb: t.verb,
     // out writes the file's own parts to disk; the file is never changed
     readOnly: !t.out,
-    description: `${t.summary} Opens ${t.opens}. Read-only; returns file content as data.`,
+    description: t.out
+      ? `${t.summary} Opens ${t.opens}. Returns file content as data; out writes its parts to disk, never the file itself.`
+      : `${t.summary} Opens ${t.opens}. Read-only; returns file content as data.`,
     positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
       { key: 'part', description: t.parts },

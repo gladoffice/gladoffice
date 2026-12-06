@@ -1140,13 +1140,18 @@ new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
   (CLI parity SX3, 2026-12-06): to its family's `docx`, `xlsx` or `pptx`, the new document
   Office makes from the template (as the app opens a `.potx` or `.xltx`, architecture.md,
   File formats), and to that file's targets; `dropMacros` with `asDocument` gives a plain
-  template its document, workbook or deck content type too.
+  template its document, workbook or deck content type too. Into `.gladdoc` and `.gladsheet`
+  a template is the document too, its macros kept (`templateAsDocument`: a `.dotm` holds a
+  `.docm`), so the package never decodes back to a template. Both read `[Content_Types].xml`
+  by local name, so a prefixed `ct:Override` counts.
 
 Acceptance: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
 package without macros as it is`, `dropMacros gives a macro-enabled package without a VBA
 project its plain content type`, `dropMacros with asDocument gives a template its document
 content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
-or potx the document Office makes from it` (`packages/ooxml-repair/tests/macros.test.ts`); `a format
+or potx the document Office makes from it`, `dropMacros reads a prefixed ct:Override as an
+Override`, `templateAsDocument makes a dotm a docm, its VBA project kept`
+(`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
 add the macros caution to the converter and text types of a document with macros`
 (`apps/docs/tests/docs-save-as.test.ts`); `a workbook with macros adds the macros caution to
@@ -1356,9 +1361,11 @@ and animated WebP's frames, a DOCX's parts parse and hold the text (2026-12-06).
 A deck's `zip` (2026-12-06, parity audit SL1): a `.pptx` → `zip` is the slide pictures,
 Slides' Export › ZIP; a `.glad` → `zip` stays the HyperFrames alias above; `guide export` and
 `export <file>` say per source what a `zip` holds (coordinator decision, 2026-12-06). A `.pptm`
-converts as its `.pptx` (section 11); the `.ppsx` and `.potx` forms export only their project
-file for Alpha, a deck's other targets starting from its `.pptx` (a reasoned gap: the guard
-checks a kind from its first form, `.pptx`).
+and a `.potx` convert as their `.pptx` (section 11; a `.potx` → `zip` is the slide pictures
+too); the `.ppsx` form exports only its project file for Alpha, a deck's other targets
+starting from its `.pptx` (a reasoned gap: the guard checks a kind from its first form,
+`.pptx`). `export <file> --to <format>` with an option only the dedicated command takes runs
+that command (`export pitch.potx --to png --page 0` is `render`).
 
 A video's captions (2026-12-06, parity audit AB16): `.glad` → `srt` and `vtt` write the
 captions as Captions › Export subtitles does (`captionsFile` of

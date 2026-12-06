@@ -254,6 +254,11 @@ test('contacts save as an XLSX that opens with the same rows', () => {
   expect(readXlsx(writeXlsx(rows, 'Contacts'))).toEqual(rows)
 })
 
+test('XLSX holds 200,000 rows, past the argument limit of a spread', () => {
+  const rows = [['Name'], ...Array.from({ length: 200_000 }, (_, i) => [`Person ${i}`])]
+  expect(writeXlsx(rows, 'Contacts').length).toBeGreaterThan(0)
+})
+
 test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named Contacts', async () => {
   HTMLElement.prototype.showPopover ??= () => {}
   HTMLElement.prototype.hidePopover ??= () => {}

@@ -14,7 +14,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import type { ExportArea } from '../src/exports/types'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { BUSINESS_DECK, run, tempDir } from './helpers'
+import { BUSINESS_DECK, deckAs, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -228,18 +228,44 @@ describe('convert: audio and music routes', () => {
   it.skipIf(!findBrowser())(
     "convert and export write a video's sound as a sound file",
     async () => {
-      const clip = join(dir, 'clip.mp4')
-      copyFileSync(
-        join(__dirname, '../../../e2e/fixtures/conversion-matrix/viewers/clip.mp4'),
-        clip,
-      )
-      const listed = await cli(['export', clip], dir)
-      expect(formatsOf(listed.json().detail)).toMatchObject({ wav: 'convert', mp3: 'convert' })
-      const r = await cli(['convert', clip, '--to', 'wav', '--out', 'clip-sound.wav'], dir)
+      for (const ext of ['mp4', 'webm']) {
+        const clip = join(dir, `clip.${ext}`)
+        copyFileSync(
+          join(__dirname, `../../../e2e/fixtures/conversion-matrix/viewers/clip.${ext}`),
+          clip,
+        )
+        const listed = await cli(['export', clip], dir)
+        expect(formatsOf(listed.json().detail)).toMatchObject({ wav: 'convert', mp3: 'convert' })
+        const r = await cli(['convert', clip, '--to', 'wav', '--out', `${ext}-sound.wav`], dir)
+        expect(r.code, r.stdout).toBe(0)
+        // and through export's own run
+        const e = await cli(['export', clip, '--to', 'wav', '--out', `${ext}-export.wav`], dir)
+        expect(e.code, e.stdout).toBe(0)
+        for (const name of [`${ext}-sound.wav`, `${ext}-export.wav`])
+          expect(readWav(readFileSync(join(dir, name))).channels[0]!.length).toBeGreaterThan(0)
+      }
+    },
+    120_000,
+  )
+
+  it("a potx's zip is the slide pictures, as a pptx's", async () => {
+    const potx = deckAs('potx', dir, 'notes-deck')
+    const formats = (await cli(['export', potx], dir)).json().detail.formats as {
+      format: string
+      note?: string
+    }[]
+    expect(formats.find((f) => f.format === 'zip')?.note).toBe(
+      'The slide pictures, one PNG per slide.',
+    )
+  })
+
+  it.skipIf(!findBrowser())(
+    'export of a potx with --page runs render, as before the template routes',
+    async () => {
+      const potx = deckAs('potx', dir, 'pitch')
+      const r = await cli(['export', potx, '--to', 'png', '--page', '0', '--out', 'pitch-pages'], dir)
       expect(r.code, r.stdout).toBe(0)
-      expect(
-        readWav(readFileSync(join(dir, 'clip-sound.wav'))).channels[0]!.length,
-      ).toBeGreaterThan(0)
+      expect(readdirSync(join(dir, 'pitch-pages')).filter((n) => n.endsWith('.png'))).toHaveLength(1)
     },
     120_000,
   )

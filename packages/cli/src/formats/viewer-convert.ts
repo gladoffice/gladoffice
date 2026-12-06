@@ -189,22 +189,24 @@ async function produce(
  * is the caller's and `outlines` says which) or as WOFF2.
  */
 async function saveFont(bytes: Uint8Array, to: string, ctx: CommandContext): Promise<Converted> {
-  const [{ fontFile }, { readFont }] = await Promise.all([
+  const [{ fontFile }, sfnt] = await Promise.all([
     import('@gladoffice/viewer-font/load'),
     import('@gladoffice/viewer-font/sfnt'),
   ])
-  const font = await fontFile(bytes)
-  const faces = font.faces?.length ?? 1
+  // a collection: only its first face is written out, never every face
+  const collection = sfnt.formatOf(bytes) === 'collection'
+  const font = collection ? sfnt.collectionFace(bytes, 0) : (await fontFile(bytes)).sfnt
+  const faces = collection ? sfnt.collectionCount(bytes) : 1
   if (faces > 1)
     ctx.warn({
       code: 'faces_dropped',
       message: `the collection holds ${faces} faces: only the first is written, as the Font viewer saves it`,
     })
-  const detail = { outlines: readFont(font.sfnt).cff ? 'cff' : 'truetype', faces }
-  if (to !== 'woff2') return { bytes: font.sfnt, detail }
-  if (font.format === 'woff2') return { bytes, detail }
+  const detail = { outlines: sfnt.readFont(font).cff ? 'cff' : 'truetype', faces }
+  if (to !== 'woff2') return { bytes: font, detail }
+  if (sfnt.formatOf(bytes) === 'woff2') return { bytes, detail }
   const { sfntToWoff2 } = await import('@gladoffice/viewer-font/woff2-write')
-  return { bytes: sfntToWoff2(font.sfnt), detail }
+  return { bytes: sfntToWoff2(font), detail }
 }
 
 /**
