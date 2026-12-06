@@ -62,13 +62,19 @@
   const isNumber = (p: Param): p is Extract<Param, { step: number }> => 'step' in p
   const isChoice = (p: Param): p is Extract<Param, { options: unknown }> => 'options' in p
 
-  /** Enter applies and Escape cancels, also from the panel's fields */
+  /**
+   * Enter applies and Escape cancels, also from the panel's fields; a closed Select is a field
+   * (Enter applies, as on a native select, and opens no list), its open list's rows are not
+   */
   function panelKey(event: KeyboardEvent) {
+    const target = event.target as HTMLElement
+    const closedSelect =
+      target.matches('[role="combobox"]') && target.getAttribute('aria-expanded') === 'false'
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       s.cancel()
-    } else if (event.key === 'Enter' && !(event.target as HTMLElement).closest('button')) {
+    } else if (event.key === 'Enter' && (closedSelect || !target.closest('button'))) {
       event.preventDefault()
       event.stopPropagation()
       // the field takes its value first
