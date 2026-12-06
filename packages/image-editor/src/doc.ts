@@ -162,6 +162,8 @@ export class PictureDoc {
   pixelArt = false
   /** set by a host on a picture opened from a file: its key (name and size, or address), for Pixel art */
   openedAs?: string
+  /** the picture came from a file (`docFrom`), so newImage never replaces it */
+  fromFile = false
 
   /** the picture's size; every layer has it (`resize` changes it as one step) */
   width: number
@@ -246,16 +248,29 @@ export class PictureDoc {
   /**
    * The start card's Start drawing (docs/spec/image-editor.md, Start card): a picture with no
    * history yet starts again at another size, as one layer; the creation, not an undo step.
+   * Inside an AI batch (`group`, the newImage op) it is a step, so a rejected batch rolls it
+   * back and the batch's undo brings the earlier picture back.
    */
   restart(first: Pixels): void {
     if (!this.mayWrite()) return
     if (this.history.steps.length) throw new Error('only a picture without history starts again')
-    this.width = first.width
-    this.height = first.height
-    this.layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
-    this.active = 0
-    this.target = 'pixels'
-    this.selection = this.recordedSelection = null
+    const layers = [makeLayer(first, this.layers[0]?.name ?? 'Background')]
+    const before = { width: this.width, height: this.height, layers: this.layers }
+    const set = (to: typeof before, selection: Uint8Array | null) => {
+      this.geometryVersion++
+      Object.assign(this, to)
+      this.active = 0
+      this.target = 'pixels'
+      this.selection = selection
+    }
+    const start = () => set({ width: first.width, height: first.height, layers }, null)
+    if (this.grouped) {
+      const selection = this.selection
+      this.structural('newImage', start, () => set(before, selection), first.data.byteLength)
+      return
+    }
+    start()
+    this.recordedSelection = null
     this.changed()
   }
 
@@ -690,6 +705,7 @@ export class PictureDoc {
 export function docFrom(decoded: Decoded, background: string): PictureDoc {
   const { width, height } = decoded.pixels
   const doc = new PictureDoc(width, height, decoded.pixels, background)
+  doc.fromFile = true
   if (decoded.info) doc.info = decoded.info
   if (decoded.layers?.length) {
     // the file's group ids become this document's

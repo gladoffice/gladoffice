@@ -179,6 +179,36 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('x\nx\n')
   })
 
+  it('replaceText with regex replaces matches with their groups, line by line', async () => {
+    const path = file('let a = 1\r\nlet b = 2\r\nconst c = 3\r\n')
+    const r = await apply(path, [
+      {
+        op: 'replaceText',
+        find: '^let (?<name>\\w+) = (\\d)$',
+        replace: 'var $<name> = $2$2',
+        regex: true,
+        all: true,
+      },
+      { op: 'replaceText', find: 'c = \\d', replace: '[$&] $$', regex: true },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    // the file keeps its CRLF
+    expect(readFileSync(path, 'utf8')).toBe('var a = 11\r\nvar b = 22\r\nconst [c = 3] $\r\n')
+    const twice = await apply(path, [
+      { op: 'replaceText', find: 'var', replace: 'let', regex: true },
+    ])
+    expect(twice.json().detail.failures[0]).toMatchObject({
+      op: 'replaceText',
+      code: 'op_rejected',
+    })
+    const bad = await apply(path, [{ op: 'replaceText', find: '(', replace: '', regex: true }])
+    expect(bad.json().detail.failures[0].message).toMatch(/not a regular expression/)
+    // without regex, the pattern is plain text
+    const plain = await apply(path, [{ op: 'replaceText', find: '[c = 3]', replace: 'c' }])
+    expect(plain.code, plain.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('var a = 11\r\nvar b = 22\r\nconst c $\r\n')
+  })
+
   it('has a guide and MCP tools', async () => {
     const guide = (await run(['guide', 'text', '--json'])).json().detail
     expect(guide.ops.map((o: { op: string }) => o.op)).toEqual([

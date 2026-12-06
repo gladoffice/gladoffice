@@ -243,6 +243,37 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(existsSync(join(dir, 'post.zip'))).toBe(true)
   }, 120_000)
 
+  it("convert glad→handouts and pptx→handouts write Slides' handouts in Word", async () => {
+    const r = await convert([deck, '--to', 'handouts'])
+    expect(r.code, r.stdout).toBe(0)
+    // the dialog's name: <name>-handouts.docx
+    const out = join(dir, 'deck-handouts.docx')
+    expect(r.json().output_path).toBe(out)
+    expect(r.json().detail).toMatchObject({ format: 'handouts (docx)', slides: 3 })
+    const files = unzipSync(new Uint8Array(readFileSync(out)))
+    const xml = strFromU8(files['word/document.xml']!)
+    expect(xml).toContain('Slide 3')
+    expect(Object.keys(files).filter((n) => /^word\/media\/./.test(n))).toHaveLength(3)
+    const copy = join(dir, 'business.pptx')
+    copyFileSync(PPTX, copy)
+    const named = join(dir, 'notes.docx')
+    const p = await convert([copy, '--to', 'handouts', '--out', named])
+    expect(p.code, p.stdout).toBe(0)
+    expect(p.json().output_path).toBe(named)
+    expect(p.json().detail.slides).toBeGreaterThan(1)
+  }, 180_000)
+
+  it('convert glad→astro writes a website as an Astro project', async () => {
+    const r = await convert([await siteFile(), '--to', 'astro'])
+    expect(r.code, r.stdout).toBe(0)
+    const out = join(dir, 'site-astro.zip')
+    expect(r.json().output_path).toBe(out)
+    expect(r.json().detail).toMatchObject({ format: 'Astro project (zip)', kind: 'site' })
+    const files = Object.keys(unzipSync(new Uint8Array(readFileSync(out))))
+    expect(files).toEqual(expect.arrayContaining(['package.json', 'astro.config.mjs']))
+    expect(files.some((n) => n.startsWith('src/pages/'))).toBe(true)
+  }, 120_000)
+
   it('the MCP convert tool exports a design to PDF and PNG', async () => {
     const ctx = createContext({
       cwd: dir,
@@ -278,6 +309,15 @@ describe('design and deck exports without the browser', () => {
     expect(r.code).toBe(1)
     expect(r.json()).toMatchObject({ code: 'unsupported' })
     expect(r.json().suggestion).toContain('--to html')
+  })
+
+  it('convert refuses handouts of a design and an Astro project of a deck', async () => {
+    const handouts = await convert([post, '--to', 'handouts'])
+    expect(handouts.json()).toMatchObject({ code: 'unsupported' })
+    expect(handouts.json().suggestion).toContain('--to docx')
+    const astro = await convert([deck, '--to', 'astro'])
+    expect(astro.json()).toMatchObject({ code: 'unsupported' })
+    expect(astro.json().suggestion).toContain('--to html')
   })
 
   it.skipIf(browser)('every design export without a browser names Chrome', async () => {

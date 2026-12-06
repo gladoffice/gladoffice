@@ -865,7 +865,7 @@ export async function registerContentTypeOverride(
   touchedEntries.add(path)
 }
 
-function escapeXmlText(input: string): string {
+export function escapeXmlText(input: string): string {
   return input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 

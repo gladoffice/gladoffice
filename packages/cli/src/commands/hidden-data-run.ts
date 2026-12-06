@@ -20,11 +20,12 @@ import { inPlaceOutput } from '../in-place-output'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
-function opened(
-  args: Parameters<CommandDef['run']>[0],
-  ctx: Parameters<CommandDef['run']>[1],
-  clean = false,
-) {
+type Args = Parameters<CommandDef['run']>[0]
+type Ctx = Parameters<CommandDef['run']>[1]
+
+const isPdf = (path: string) => extname(path).toLowerCase() === '.pdf'
+
+function opened(args: Args, ctx: Ctx, clean = false) {
   const path = resolveInputPath(args.positionals[0], ctx)
   const kind = officeKind(path)
   if (!kind)
@@ -63,7 +64,21 @@ function opened(
   return result
 }
 
+/**
+ * A PDF is refused before anything is read (owner decision, 2026-12-06): four categories
+ * could pass for a complete check (docs/spec/pdf-agent.md, Hidden data).
+ */
+function refusePdf(args: Args, ctx: Ctx): void {
+  if (isPdf(resolveInputPath(args.positionals[0], ctx)))
+    throw new CliError(EXIT.usage, 'PDF inspect and clean come in Beta', undefined, {
+      reason: 'unsupported',
+      suggestion:
+        'review the PDF in the PDF editor; `gladoffice pdf read` shows its text and fields',
+    })
+}
+
 export const inspect: CommandDef['run'] = async (args, ctx) => {
+  refusePdf(args, ctx)
   const { path, kind, parts } = opened(args, ctx)
   const found = inspectHiddenParts(parts, kind)
   const categories = found.map((f) => ({
@@ -86,7 +101,7 @@ export const inspect: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
-/** The ids `--remove` names; an unknown one is a usage error listing the valid ones. */
+/** The ids `--remove` names; an unknown one, or none, is a usage error listing the valid ones. */
 function chosen(value: string | undefined): HiddenCategory[] {
   if (!value)
     throw new CliError(EXIT.usage, 'missing --remove <ids|defaults|all>', undefined, {
@@ -97,6 +112,17 @@ function chosen(value: string | undefined): HiddenCategory[] {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
+  const valid = [...HIDDEN_DATA_CATEGORIES, 'defaults', 'all']
+  if (!ids.length)
+    throw new CliError(
+      EXIT.usage,
+      `--remove names no category: ${value}`,
+      { valid },
+      {
+        reason: 'invalid_argument',
+        suggestion: `use one of: ${HIDDEN_DATA_CATEGORIES.join(', ')}, defaults, all`,
+      },
+    )
   const out = new Set<HiddenCategory>()
   for (const id of ids) {
     if (id === 'all') HIDDEN_DATA_CATEGORIES.forEach((c) => out.add(c))
@@ -106,7 +132,7 @@ function chosen(value: string | undefined): HiddenCategory[] {
       throw new CliError(
         EXIT.usage,
         `unknown category: ${id}`,
-        { valid: [...HIDDEN_DATA_CATEGORIES, 'defaults', 'all'] },
+        { valid },
         {
           reason: 'invalid_argument',
           suggestion: `use one of: ${HIDDEN_DATA_CATEGORIES.join(', ')}, defaults, all`,
@@ -117,6 +143,7 @@ function chosen(value: string | undefined): HiddenCategory[] {
 }
 
 export const clean: CommandDef['run'] = async (args, ctx) => {
+  refusePdf(args, ctx)
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
   const output = inPlaceOutput(args, ctx, path)

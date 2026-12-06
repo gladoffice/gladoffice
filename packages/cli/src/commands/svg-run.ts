@@ -16,6 +16,7 @@ import {
   type SvgProject,
 } from '../formats/svg'
 import { isDocInfoOp } from '../formats/doc-info'
+import { inlinePictureSources, PictureSourceError } from '../formats/pictures'
 import {
   extension,
   isGladFolder,
@@ -27,6 +28,8 @@ import {
 import { inPlaceOutput } from '../in-place-output'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
+import { pictureBrowser } from '../formats/image-browser'
+import { svgTracer } from '../formats/svg-trace'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -175,6 +178,9 @@ async function apply(
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'svg')
+  // traceImage decodes a JPEG or WebP picture in the local browser, started on first use
+  const browser = pictureBrowser(ctx.env)
+  const tracer = svgTracer(browser, ctx)
   const {
     outcome: result,
     applied,
@@ -183,11 +189,23 @@ async function apply(
     args,
     ops,
     async (some) => {
-      const r = await applySvgOps(drawing.project, some)
+      let r
+      try {
+        // an image href may name a picture file: embedded here, as design apply's src
+        r = await applySvgOps(
+          drawing.project,
+          inlinePictureSources(some, ctx, null, 'href'),
+          tracer,
+        )
+      } catch (err) {
+        if (!(err instanceof PictureSourceError)) throw err
+        const { index, op, message } = err
+        return { failure: { index, op, code: 'file_not_found' as const, message } }
+      }
       return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
     (f) => opSuggestion(f, 'svg'),
-  )
+  ).finally(() => browser.close())
   const project = result.project
   const created = result.records.flatMap((record) => record.created ?? [])
   const warnings = result.records.flatMap((record) => record.warnings ?? [])
@@ -358,9 +376,13 @@ export async function exportFile(
     let files: number | undefined
     if (folder) files = await writeFrames(output, made.bytes, force)
     else {
-      // a video the browser wrote as WebM is written beside the asked name
+      // a video the browser wrote as WebM is written beside the asked name, an output too
       if (made.extension !== wanted)
-        written = `${output.slice(0, -extname(output).length)}.${made.extension}`
+        written = resolveOutput(
+          `${output.slice(0, -extname(output).length)}.${made.extension}`,
+          ctx,
+          { force, fresh: true },
+        )
       await writeChecked(written, made.bytes)
     }
     return {

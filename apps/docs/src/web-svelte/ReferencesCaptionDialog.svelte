@@ -5,7 +5,7 @@
   import type { Block } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { nextCaptionNumber } from '../renderer/references-actions'
+  import { nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
   import { CAPTION_LABEL_KEYS } from './references-props'
   import Dialog from './Dialog.svelte'
   let {

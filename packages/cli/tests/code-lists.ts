@@ -16,7 +16,6 @@ import { SKILL_WARNING_CODES } from '../src/commands/skill'
 import { SVG_WARNING_CODES } from '../src/commands/svg-run'
 import { DESIGN_EXPORTS_WARNING_CODES } from '../src/exports/design'
 import { OFFICE_EXPORT_WARNING_CODES } from '../src/exports/office'
-import { SVG_EXPORTS_WARNING_CODES } from '../src/exports/svg'
 import { AUDIO_CHECKS } from '../src/formats/audio'
 import { DESIGN_SCHEMA_CODES, GLAD_READ_CODES } from '../src/formats/design'
 import { DESIGN_EXPORT_WARNING_CODES } from '../src/formats/design-export'
@@ -70,7 +69,6 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   SVG_WARNING_CODES,
   DESIGN_EXPORTS_WARNING_CODES,
   OFFICE_EXPORT_WARNING_CODES,
-  SVG_EXPORTS_WARNING_CODES,
   DESIGN_EXPORT_WARNING_CODES,
   DESIGN_FONT_WARNING_CODES,
   IMAGE_FILE_WARNING_CODES,

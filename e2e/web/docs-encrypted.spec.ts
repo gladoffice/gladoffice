@@ -9,7 +9,9 @@ import { closeActive, dropFile, editor, fallbackFileApis, repoRoot, saveDownload
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
-const fixture = readFileSync(resolve(repoRoot, 'apps/docs/tests/fixtures/encrypted/agile.docx'))
+const fixture = readFileSync(
+  resolve(repoRoot, 'packages/docs-core/tests/fixtures/encrypted/agile.docx'),
+)
 
 /** The password dialog shows over the editor area before the editor mounts. */
 async function unlock(page: Page, password: string) {

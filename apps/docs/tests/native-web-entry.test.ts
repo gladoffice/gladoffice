@@ -29,7 +29,7 @@ import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { validateDocsFamily } from '../src/web/docs-formats'
-import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
+import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
 import { openedGitFileInfo } from '../src/web/git-file-info'
 
 // These tests mount the production entry and its real document/editor tree.
@@ -1716,12 +1716,13 @@ it('Docs browser entry shows an HTML altChunk', async () => {
 const PASSWORD = 'GladOffice pässwörd 1'
 function encryptedFile(): OfficeFile {
   const here = dirname(fileURLToPath(import.meta.url))
+  const fixture = join(here, '../../../packages/docs-core/tests/fixtures/encrypted/agile.docx')
   return {
     id: 'encrypted-source',
     name: 'Secret.docx',
     mimeType: DOCX_MIME,
     lastModified: 1234,
-    bytes: new Uint8Array(readFileSync(join(here, 'fixtures', 'encrypted', 'agile.docx'))),
+    bytes: new Uint8Array(readFileSync(fixture)),
   }
 }
 /** Mount without waiting: the password dialog shows before the mount settles. */

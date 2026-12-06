@@ -21,7 +21,16 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { absolutePath, preflightWrite, readInput, resolveInput, writeChecked } from '../fs'
+import { AudioDoc } from '@gladoffice/audio-core'
+import {
+  absolutePath,
+  createsFile,
+  preflightWrite,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+} from '../fs'
 import {
   renderOverSource,
   resolveSoundOutput,
@@ -112,6 +121,18 @@ async function load(
   return { path, ...(await openAudio(bytes, path, ctx.env)) }
 }
 
+/** The app's New audio (48 kHz stereo, one empty track) for a sound file not written yet. */
+function newSound(file: string | undefined, ctx: CommandContext): { path: string } & OpenedAudio {
+  const path = resolveOutput(file, ctx, { fresh: 'required' })
+  const format = extname(path).slice(1).toLowerCase()
+  if (!['wav', 'flac', 'mp3'].includes(format))
+    throw new CliError(EXIT.usage, 'a new sound is a .wav, .flac or .mp3 file', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'name it .wav, .flac or .mp3; --out x.gladaudio makes a project of it',
+    })
+  return { path, doc: new AudioDoc(48000, 2, [AudioDoc.newTrack('Track 1')]), format, bits: 16 }
+}
+
 function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
   const raw = flagString(args, 'bits')
   if (raw === undefined) return undefined
@@ -199,13 +220,18 @@ async function apply(
     ops.every((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo') &&
     bitsFlag(args) === undefined &&
     !flagBool(args, 'folder')
-  const { path, doc, format, bits, project, bytes, tagsOnly } = await load(
-    file,
-    ctx,
-    infoOnly
-      ? (kind) => out === undefined || extname(out).slice(1).toLowerCase() === kind
-      : undefined,
-  )
+  // a file that does not exist yet starts as the app's New audio when the batch's first op,
+  // setLength, gives it its length (docs/spec/agent-editors.md, New files)
+  const creating = createsFile(file, ctx, ops, 'setLength')
+  const { path, doc, format, bits, project, bytes, tagsOnly } = creating
+    ? newSound(file, ctx)
+    : await load(
+        file,
+        ctx,
+        infoOnly
+          ? (kind) => out === undefined || extname(out).slice(1).toLowerCase() === kind
+          : undefined,
+      )
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
@@ -406,7 +432,8 @@ async function apply(
     source: bytes,
     soundEdited: doc.soundEdited,
     infoChanged,
-    inPlace: toSource,
+    // a new file is written in its extension's encoding, as any other destination
+    inPlace: toSource && !creating,
     explicit: explicit !== undefined,
     destination,
   })

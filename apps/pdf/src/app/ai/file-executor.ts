@@ -9,34 +9,12 @@ import { compressPdf } from '@/app/document/compress-action';
 import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
-import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
+import type { Bookmark } from '@/engine/pdfium/bookmarks';
 import { PDF_OCR_CODES } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
-
-const MAX_BOOKMARKS = 1000;
-interface FlatBookmark {
-  title: string;
-  level: number;
-  page?: number;
-  y?: number;
-  uri?: string;
-}
-
-/** Depth-first, one row per bookmark with its one-based nesting level. */
-function flatten(list: Bookmark[], level = 1, out: FlatBookmark[] = []): FlatBookmark[] {
-  for (const node of list) {
-    out.push({
-      title: node.title.slice(0, 512),
-      level,
-      ...(node.pageIndex !== null ? { page: node.pageIndex + 1 } : {}),
-      ...(node.y !== undefined ? { y: node.y } : {}),
-      ...(node.uri ? { uri: node.uri.slice(0, 2048) } : {}),
-    });
-    flatten(node.children, level + 1, out);
-  }
-  return out;
-}
+import { PDF_METADATA_REMOVE_TOOL } from './info-op';
+import { boundedList, listBookmarks, MAX_LIST_ITEMS, type FlatBookmark } from './read-lists';
 
 export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
   {
@@ -50,13 +28,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     async execute() {
       const doc = documentStore.getState().doc;
       if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
-      const items = flatten(readBookmarks(doc));
-      return {
-        output: JSON.stringify({
-          items: items.slice(0, MAX_BOOKMARKS),
-          truncated: items.length > MAX_BOOKMARKS,
-        }),
-      };
+      return { output: JSON.stringify(boundedList(listBookmarks(doc))) };
     },
   },
   {
@@ -66,7 +38,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
       {
         items: {
           type: 'array',
-          maxItems: MAX_BOOKMARKS,
+          maxItems: MAX_LIST_ITEMS,
           items: {
             type: 'object',
             properties: {
@@ -113,11 +85,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_metadata_remove',
-      'Remove the document information metadata, like Remove metadata. That is title, author, subject, keywords, creator, dates and custom entries.',
-      {},
-    ),
+    tool: PDF_METADATA_REMOVE_TOOL,
     needs: ['modify'],
     effect: 'source-edit',
     async execute(_input, context) {

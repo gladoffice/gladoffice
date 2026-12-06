@@ -7,7 +7,8 @@
   "description": "Trace image: raster to vector paths in a worker (own pre- and post-processing around a WebAssembly build of the MIT/Apache-2.0 curve tracer)",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./headless": "./src/headless.ts"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -2891,7 +2891,12 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     is. A Stop while it is read or decoded fails the batch, which rolls back
     (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
 as a layer`, `insertPicture refuses an attachment that is not a picture`, `a Stop while
-an attached picture decodes adds nothing`). Remove
+an attached picture decodes adds nothing`). On the command line (CLI and MCP, 2026-12-06,
+    IM5) `name` is a library picture's id from `design pictures` (`design_pictures`), when
+    the image library is there, or else a picture file's path (absolute, or relative to the
+    working directory, inside `GLADOFFICE_ALLOWED_ROOTS`), read as `image read` reads it (an
+    SVG is refused) and added the same way, named after the file (`image apply inserts a
+library picture and a picture file as layers`). Remove
     background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
@@ -2900,7 +2905,13 @@ an attached picture decodes adds nothing`). Remove
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
-    **content-aware fill** of the selection (Strokes and outlines, below).
+    **content-aware fill** of the selection (Strokes and outlines, below);
+  - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
+white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
+    only as the first op of a batch and on a picture without history that was not opened
+    from a file (a new image); otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps
+    the picture. `image apply` on a file that does not exist yet makes it with this op,
+    and refuses it on one that exists (agent-editors.md, New files); and setDocumentInfo, the picture's Info.
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
@@ -3168,6 +3179,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
+- `image apply inserts a library picture and a picture file as layers` (`packages/cli/tests`)
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`

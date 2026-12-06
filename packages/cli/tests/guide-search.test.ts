@@ -25,7 +25,8 @@ it('finds the PDF watermark op in English and Chinese and opens its guide', asyn
   }
   const entry = await run(['guide', 'pdf', 'pdf_watermark_add', '--json'])
   expect(entry.code, entry.stdout).toBe(0)
-  expect(entry.json().detail).toMatchObject({ op: 'pdf_watermark_add', available: false })
+  expect(entry.json().detail).toMatchObject({ op: 'pdf_watermark_add', group: 'decoration' })
+  expect(entry.json().detail.available).not.toBe(false)
 
   const { matches } = await search('watermark')
   expect(matches).toContainEqual(

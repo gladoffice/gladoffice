@@ -142,15 +142,16 @@ describe('office page modules', () => {
     expect(asset('Missing.ttf')).toBeUndefined()
   })
 
-  it('office pages stay within 21.5 MB', () => {
+  it('office pages stay within 22.1 MB', () => {
     // the files dist/ already ships beside the bundle are not copied (build.mjs)
     // 21.5 MB since 2026-11-25 (owner decision): +13 KB from Document properties Info (doc-info
     // read/write), which the page may need for PDF metadata; stubbing risks silently dropping
-    // Info; npm download size impact negligible. Further growth must first find savings, not
-    // another raise.
+    // Info; npm download size impact negligible. 22.1 MB since 2026-12-06 (owner decision): the
+    // md/html/txt → pdf layout page, ~570 KB (measured 21,652,438 B). Further growth must
+    // first find savings, not another raise.
     const shared = new Set(['gladoffice_xlsx_wasm_bg.wasm', 'pdfium.wasm', 'harfbuzz-subset.wasm'])
     let total = 0
     for (const [name, file] of files) if (!shared.has(name)) total += bytesOf(file)
-    expect(total).toBeLessThan(21_500_000)
+    expect(total).toBeLessThan(22_100_000)
   })
 })

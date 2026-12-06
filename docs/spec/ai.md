@@ -1646,7 +1646,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
     `design_pictures`, the server's instructions say only that pictures come from the
     user's own files, the design guide's `src` line names only a local image file path,
-    and the image guide leaves out `insertPicture` (a library picture by name). With the
+    and the image guide's `insertPicture` takes only a picture file's path (with the library
+    it also takes a library picture's id). With the
     library the guides name `design pictures` (`design_pictures` over MCP) as above (test
     `the design and image guides name the image library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
@@ -1687,7 +1688,10 @@ path goes into a deck with addPicture and into a design as an image src`).
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
-  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
+  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`
+    (exact text, or with `regex: true` a JavaScript regular expression, flags `gmu` as Code
+    & Text's search panel, `$1`, `$<name>`, `$&` and `$$` in `replace`; 2026-12-06, CLI
+    parity C4; `replaceText with regex replaces matches with their groups, line by line`),
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
@@ -1722,8 +1726,8 @@ path goes into a deck with addPicture and into a design as an image src`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
-    and `create --render`. They answer `unsupported`. Design export (PNG, PDF, HTML)
-    needs the artboard renderer in a browser and is not in the CLI.
+    and `create --render`. They answer `unsupported`. (Design export has since come back as
+    headless routes drawn in a local browser: `packages/cli/src/exports/design-routes.ts`.)
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)). The design skill
@@ -1797,11 +1801,25 @@ reads only the cells of formulas without a stored result`.
   with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
   are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
-- **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
-  app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
-  and MCP slides guide with `bytes` as a local file path, a data URL or base64
-  (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
-  deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Slide pictures and media.** `addPicture`, `replacePicture`, `setImageFill` and
+  `addMedia` (a video or a sound, with an optional poster picture), which the app's agent
+  cannot call (it inserts web pictures with its own tools; media come from the file
+  picker), are in the CLI and MCP slides guide with `bytes` as a local file path, a data
+  URL or base64 (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture or a clip goes
+  into an existing deck with `slides_apply` (`lists the picture ops with a local file path
+for bytes`).
+- **Slides from another deck** (Reuse Slides; CLI parity SL4, 2026-12-06). `pasteSlide`,
+  which the app's agent cannot call (the app pastes from its clipboard; making it callable
+  there edits the upstream pptx-ops reference, so Beta), is in the CLI and
+  MCP slides guide as `{afterIndex, from, slide?, mode?}`: `from` is another `.pptx` file
+  (a path inside the roots), `slide` its 0-based slide index (default 0); `slides apply`
+  copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the
+  destination theme, or with `mode: "source"` its own layout, master and theme
+  (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
+theme, or with mode source its own`). One op per slide; a batch opens each source deck
+  once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
+  use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
+  takes pages from another file (design ops add, copy and move pages within one document).
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
   or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the
@@ -1857,11 +1875,15 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
-  Known limit (threat note): the check runs on the canonical path before the write, and the
-  write (a temporary file and a rename in that folder) resolves the folder again, so a
-  parent folder replaced by a symlink in between, in a tree another user can write, can
-  move the write outside the roots. This holds for every CLI write; pinning the folder
-  (openat with O_NOFOLLOW-style resolution) is a TODO.
+  Threat model (coordinator decision, 2026-12-06): the CLI trusts the local file system
+  against concurrent hostile processes. Races where another process swaps a folder or file
+  between a check and the write (or between writing a file and serving its HTTP download)
+  are out of scope: the check runs on the canonical path before the write, and the write (a
+  temporary file and a rename in that folder) resolves the folder again. Every write still
+  goes through `writeOutput`, which creates a missing output exclusively, refuses an output
+  that is a link to a missing file (it would create the link's target), and records what the
+  request wrote; extraction refuses a target that is its source by file identity (device and
+  inode), not by name.
   A path is checked against the roots before anything looks at it: a file outside them and
   a missing one answer alike (refused, or for a slide picture and the `--brief` and deck
   stage-file lookups left alone as if absent), and an image path reaching the sheet

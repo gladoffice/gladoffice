@@ -26,7 +26,7 @@ describe('decorations', () => {
     });
   });
 
-  it.each([{ op: 'pdf_pages_add_numbers' }, { op: 'pdf_pages_add_watermark', text: 'COPY' }])(
+  it.each([{ op: 'pdf_page_numbers_add' }, { op: 'pdf_watermark_add', text: 'COPY' }])(
     '$op requires modification permission or the owner password',
     async (op) => {
       const protectedPdf = async (permissions: number) => {
@@ -50,8 +50,8 @@ describe('decorations', () => {
 
   it('limits implicit and explicit page selections across decoration operations', async () => {
     const bytes = await createBlankDocument(1001);
-    const numbers = { op: 'pdf_pages_add_numbers' };
-    const watermark = { op: 'pdf_pages_add_watermark', text: 'OK' };
+    const numbers = { op: 'pdf_page_numbers_add' };
+    const watermark = { op: 'pdf_watermark_add', text: 'OK' };
     for (const [index, ops] of [
       [0, [watermark]],
       [
@@ -74,7 +74,7 @@ describe('decorations', () => {
     'refuses watermark control characters in %j',
     async (text) => {
       expect(
-        await applyPdfOps(await makeFixture('text'), [{ op: 'pdf_pages_add_watermark', text }], {
+        await applyPdfOps(await makeFixture('text'), [{ op: 'pdf_watermark_add', text }], {
           readFile: readFileSync,
         }),
       ).toMatchObject({ ok: false, failure: { error: expect.stringMatching(/text/) } });
@@ -82,7 +82,7 @@ describe('decorations', () => {
   );
 
   it('refuses page numbers whose ink crosses the visible edge of a selected page', async () => {
-    const ops = [{ op: 'pdf_pages_add_numbers', marginPt: 592, fontSizePt: 20 }];
+    const ops = [{ op: 'pdf_page_numbers_add', margin: 592, size: 20 }];
     expect(
       await applyPdfOps(await makeFixture('two-pages'), ops, { readFile: readFileSync }),
     ).toMatchObject({ ok: false, failure: { error: expect.stringMatching(/page 2/i) } });

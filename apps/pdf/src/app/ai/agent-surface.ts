@@ -49,7 +49,6 @@ import {
 } from './page-executor';
 import {
   PDF_TEXT_TOOLS,
-  PDF_REDACTION_TOOLS,
   preparePdfRedaction,
   executePdfRedaction,
   executePdfTextOperation,
@@ -71,6 +70,8 @@ import {
 import { PDF_OP_TOPICS, PDF_OPS } from './op-catalog';
 import { checkOpInput, pdfOpContext, type PdfOpDefinition } from './ops';
 import { PDF_RENDER, renderPdfPages } from './render-executor';
+import { PDF_REDACTION_TOOLS } from './redaction-tools';
+import { listPages } from './read-lists';
 import { pageList, pdfToolSummary, redactionAreas, redactionTargets } from './summaries';
 
 /** A captured text selection and the document state it was read from. */
@@ -155,6 +156,12 @@ const SELECTION_EDITS = [
   entry(PDF_TEXT_TOOLS[1]!, 'edit', 'modify', 'copy'),
   entry(PDF_REDACTION_TOOLS[1]!, 'edit', 'modify', 'copy'),
 ];
+
+/** Every tool the PDF assistant can offer, for the headless parity guard (docs/spec/pdf-agent.md). */
+export const pdfAgentToolNames = (): string[] =>
+  [...PAGE_ENTRIES, ...DOCUMENT_ENTRIES, SELECTION_READ, ...SELECTION_EDITS]
+    .map((candidate) => candidate.tool.name)
+    .concat(PDF_OPS.map((op) => op.tool.name));
 /**
  * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
  * deleting pages, redaction, flattening a form and compression.
@@ -188,14 +195,12 @@ const opEntry = (op: PdfOpDefinition) =>
 
 /** Document tools guided with the operations of a topic (they share its fields and rules). */
 const MORE_TOPIC_TOOLS: Record<string, string[]> = {
-  markup: ['pdf_notes_add', 'pdf_notes_reply'],
   pages: PDF_PAGE_TOOL_CATALOG.filter((tool) => tool.name !== 'pdf_pages_list').map(
     (tool) => tool.name,
   ),
   redaction: ['pdf_redact_text'],
   forms: ['pdf_fields_set'],
   content: ['pdf_image_opacity', 'pdf_image_cutout', 'pdf_image_crop'],
-  decoration: ['pdf_watermark_add', 'pdf_header_footer_add'],
   file: ['pdf_metadata_set'],
 };
 const TOPIC_OF = new Map(
@@ -472,12 +477,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       const indices = prepared.operation.indices;
       if (call.name === 'pdf_pages_list')
         return {
-          output: JSON.stringify(
-            indices.map((index) => ({
-              ...documentStore.getState().pages[index],
-              page: index + 1,
-            })),
-          ),
+          output: JSON.stringify(listPages(documentStore.getState().doc!, indices)),
           summary,
         };
       const output = await readPdfPages(indices, assertCurrent);

@@ -32,7 +32,7 @@ const ALL: readonly DedicatedCommand[] = [
     targets: ['png'],
     note: 'one PNG per page, in a folder',
     folder: true,
-    options: ['page', 'time', 'scale', 'grid', 'cols', 'tile', 'rulers', 'ruler-grid'],
+    options: ['page', 'time', 'scale', 'grid', 'cols', 'tile', 'rulers', 'ruler-grid', 'password'],
   },
   {
     command: 'music render',

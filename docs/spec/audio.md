@@ -852,7 +852,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   Chrome, Chromium or Edge (the `render` path, `formats/audio-decode.ts`): the file goes in
   and the samples come back (float32 per channel, the sample rate) in base64 chunks of
   4 MB, under the DevTools message limit, with the headless export's chunk reader. The
-  same holds for `join` and `addTrack` files. Without a browser the command fails with
+  same holds for `join` and `addTrack` files, and for `convert` and `export`, which offer an
+  MP4's or WebM's sound as WAV, FLAC, MP3 and M4A (CLI parity A2, 2026-12-06). Without a browser the command fails with
   `unavailable` (`detail.needs: "browser"`, exit 4), names the formats that open without one (WAV, FLAC) and the next step
   (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
   file the browser cannot decode fails with `conversion_failed` and the codec the
@@ -963,6 +964,11 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
 - **`setLength {seconds}`** (group `edit`): the document becomes exactly that long. Every
   track's sound past it is cut; a track that ends sooner (and has clips; with none, the
   first track) gets silence up to it. Without tracks it is refused (`addTrack first`).
+- **Blank sounds.** `audio apply` (and `audio_apply`) on a `.wav`, `.flac` or `.mp3` that
+  does not exist yet, with `setLength` as the batch's first op, starts from the app's New
+  audio (48 kHz stereo, one empty track named Track 1) and writes the file; `insertSound`,
+  `insertSynth` and `tts` in the same batch place sounds on it, and `--out x.gladaudio`
+  makes a project of it (agent-editors.md, New files).
 - **A batch that lengthens the document says so.** When a batch without `setLength` leaves
   the document longer than it began (a sound placed near the end runs past it), the result
   carries `lengthened: {from, to, note}` (seconds; the note names `setLength` and `trim`);

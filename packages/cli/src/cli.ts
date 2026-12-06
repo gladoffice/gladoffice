@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
+import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
@@ -248,7 +249,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     })
   try {
     const failOn = failOnLevel(args, tool)
-    const run = await withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx))
+    const run = await withWrites(() => withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx)))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

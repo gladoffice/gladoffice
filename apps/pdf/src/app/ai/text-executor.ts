@@ -38,42 +38,6 @@ export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
   },
 ];
 
-export const PDF_REDACTION_TOOLS: readonly AgentToolDef[] = [
-  {
-    name: 'pdf_redact_text',
-    description:
-      'Permanently remove exact text from a page. One unique occurrence on a one-based page of the working PDF: page and find, or targets (a list of them) to redact several in one step with one confirmation. Refuses while the user has pending redaction marks (apply them with pdf_redactions_apply first) and on signed documents. Never saves or exports.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        page: { type: 'integer', minimum: 1 },
-        find: { type: 'string', minLength: 1, maxLength: 4096 },
-        targets: {
-          type: 'array',
-          minItems: 1,
-          maxItems: 50,
-          items: {
-            type: 'object',
-            properties: {
-              page: { type: 'integer', minimum: 1 },
-              find: { type: 'string', minLength: 1, maxLength: 4096 },
-            },
-            required: ['page', 'find'],
-            additionalProperties: false,
-          },
-        },
-      },
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'pdf_redact_selection',
-    description:
-      'Permanently remove only the exact user-captured text from the working PDF. Refuses ambiguous scopes, other pending redactions and signed documents. Never saves or exports.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-  },
-];
-
 interface PdfTextOperation {
   index: number;
   find: string;

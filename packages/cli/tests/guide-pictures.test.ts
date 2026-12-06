@@ -23,14 +23,15 @@ describe('image library in the guides', () => {
     expect(picture).toContain('insertPicture')
     expect(picture).toContain('picture_search')
 
-    // without it: a local file only, and no op that takes a library picture
+    // without it: a local file only; insertPicture takes a picture file's path alone
     const bare = designGuideText(undefined, false)
     expect(bare).toContain('also takes a local image file path: the file is embedded')
     expect(bare).not.toContain('design pictures')
     const bareImage = imageGuideText('picture', false)
-    expect(bareImage).not.toContain('insertPicture')
+    expect(bareImage).toContain('insertPicture')
+    expect(bareImage).toContain('a picture file (its path) as a new layer')
     expect(bareImage).not.toContain('picture_search')
-    expect(imageGuideText(undefined, false)).not.toContain('insertPicture')
+    expect(bareImage).not.toContain('library picture')
 
     // the MCP server without the library names neither the tool nor the command
     const ctx = createContext({

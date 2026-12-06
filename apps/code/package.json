@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./inert-html": "./src/inert-html.ts",
+    "./convert": "./src/convert/data.ts",
+    "./save-formats": "./src/save-formats.ts",
     "./agent/text-ops": "./src/agent/text-ops.ts",
     "./agent/tools": "./src/agent/tools.ts"
   },

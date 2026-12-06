@@ -161,6 +161,7 @@ export async function runBatch(
     })
 
   const converted: { input: string; output: string }[] = []
+  const files: string[] = []
   const taken = new Set<string>()
   let first: CliError | undefined
   for (const [index, input] of inputs.entries()) {
@@ -181,9 +182,11 @@ export async function runBatch(
     taken.add(name.toLowerCase())
     ctx.log(`${index + 1} of ${inputs.length}: ${basename(input)}`)
     try {
-      const file = resolveInput(input, ctx, 'any')
-      const { output } = await convertFile(file, to, join(outDir, name), args, ctx)
+      const file = resolveInput(input, ctx, 'any', flagString(args, 'password'))
+      const { output, detail } = await convertFile(file, to, join(outDir, name), args, ctx)
       converted.push({ input, output })
+      // a route that writes several files (page pictures) lists them; a remote client gets each
+      files.push(...((detail.files as string[] | undefined) ?? [output]))
     } catch (error) {
       const failure =
         error instanceof CliError
@@ -200,7 +203,7 @@ export async function runBatch(
       })
     }
   }
-  const detail = { converted, skipped }
+  const detail = { converted, skipped, files }
   if (!converted.length) {
     throw new CliError(EXIT.usage, `nothing converted: ${skipped.length} file(s) skipped`, detail, {
       reason: first?.reason ?? 'unsupported',

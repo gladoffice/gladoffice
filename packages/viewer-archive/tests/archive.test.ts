@@ -225,6 +225,15 @@ test('an encrypted archive is refused', async () => {
   expect(await reason(readArchive('x.rar', strToU8('Rar!\x1a\x07\x01\x00')))).toBe('rar')
 })
 
+test('a zip entry whose bytes do not match its CRC-32 is never unpacked', async () => {
+  // stored (level 0), so one changed byte keeps every length right
+  const zip = zipSync({ 'a.txt': [strToU8('hello'), { level: 0 }], 'b.txt': strToU8('fine') })
+  zip[Buffer.from(zip).indexOf('hello')] = 0x6a // "jello"
+  const [a, b] = (await readArchive('damaged.zip', zip)).entries
+  await expect(a!.read()).rejects.toThrow(ArchiveError)
+  expect(text(await b!.read())).toBe('fine')
+})
+
 test('an oversized entry is listed but never unpacked', async () => {
   // a zip whose central directory claims 600 MB for one small entry
   const zip = zipSync({ 'bomb.bin': strToU8('tiny'), 'ok.txt': strToU8('fine') })

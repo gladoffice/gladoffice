@@ -1038,7 +1038,8 @@ not fit`, `setFilm sets and resets loudness`.
   `video/mp4;codecs=avc1,opus`). The Audio and Music editors' M4A is AAC only and is offered
   wherever the browser's or the bundled encoder writes it; Ogg Opus is their Opus format.
   The MP4 Opus notice (`opus-sound`, fix/linux-desktop-media) therefore shows only on those
-  rare paths. The CLI's MP4 export runs the same code in a local Chrome; the CLI writes no M4A.
+  rare paths. The CLI's MP4 export runs the same code in a local Chrome; its M4A sound files are the
+  bundled AAC encoder's (`audio render`, `music render`).
   Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC themselves; Firefox and
   Chromium builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4
   our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app (Tauri 2,
@@ -2116,7 +2117,8 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
     `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
     has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
-    app's SRT writer `captionsFile`; a warning when there are none). A design or deck that is
+    app's SRT writer `captionsFile`; a warning when there are none; the captions alone are
+    `convert clip.glad --to srt|vtt`, conversions.md, Headless exports). A design or deck that is
     not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
     `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
     (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with

@@ -22,6 +22,7 @@ import {
   isGladaudioPackage,
   isGladPackage,
 } from '@gladoffice/platform/zip-head'
+import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/magic'
 import { FAMILY, PACKAGE_LIMITS, readPartBytes, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
@@ -193,8 +194,9 @@ function sniffOpen(
   }
   if (start.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0])))
     return {
-      problem:
-        'is an OLE compound file: a legacy .doc, .xls or .ppt, or a password-protected Office file; save it as .docx, .xlsx or .pptx without a password in Office first',
+      problem: isEncryptedPackage(readAt(source, 0, size))
+        ? 'is a password-protected Office file: a .docx opens with --password <pw>; save an .xlsx or .pptx without a password in Office first'
+        : 'is an OLE compound file: a legacy .doc, .xls or .ppt; save it as .docx, .xlsx or .pptx in Office first',
     }
   if (start.subarray(0, 5).toString('latin1') === '%PDF-')
     return { problem: 'is a PDF, not a ZIP package; read it with `gladoffice pdf read`' }
@@ -247,6 +249,14 @@ export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undef
   })
 }
 
+/** Whether `path` is an encrypted Office package: its first 8 bytes tell a ZIP apart, so only
+ * a compound file is read whole. */
+export const isEncryptedFile = (path: string): boolean =>
+  withOpen(
+    path,
+    (fd, size) => isCompoundFile(headOf(fd, 8)) && isEncryptedPackage(readAt(fd, 0, size)),
+  ) === true
+
 /**
  * Refuses an Office input that is broken or of another kind than `expected` (the command's)
  * or than its own extension says. A file whose extension is not an Office one and that is not
@@ -257,10 +267,19 @@ export function assertOfficeInput(
   ext: string,
   expected?: OfficeFamily,
   opened?: { source: ZipSource; size: number; parts: Record<string, Buffer> },
+  password?: string,
 ): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
+  // an encrypted .docx is read with its password (formats/docx-password.ts), as a PDF is
+  if (!opened && want === 'docx' && isEncryptedFile(path)) {
+    if (password !== undefined) return
+    throw new CliError(EXIT.usage, `${basename(path)} is an encrypted .docx`, undefined, {
+      reason: 'missing_argument',
+      suggestion: 'pass --password <pw>',
+    })
+  }
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
   if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return

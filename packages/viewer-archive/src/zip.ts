@@ -4,6 +4,7 @@
  * fflate's own reader does not give), each unpacked with fflate on demand.
  */
 import { inflateSync } from 'fflate'
+import { crc32 } from '@gladoffice/platform/png'
 import { ArchiveError, type Entry } from './archive'
 
 const utf8 = new TextDecoder('utf-8', { fatal: true })
@@ -63,6 +64,7 @@ export function readZip(bytes: Uint8Array): Entry[] {
       throw new ArchiveError('corrupt')
     const flags = view.getUint16(at + 8, true)
     const method = view.getUint16(at + 10, true)
+    const crc = view.getUint32(at + 16, true)
     let packed = view.getUint32(at + 20, true)
     let size = view.getUint32(at + 24, true)
     const nameLength = view.getUint16(at + 28, true)
@@ -101,7 +103,10 @@ export function readZip(bytes: Uint8Array): Entry[] {
       modified: dosDate(view.getUint16(at + 12, true), view.getUint16(at + 14, true)),
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
-        return unpack(bytes, view, local, method, packed, size)
+        const data = unpack(bytes, view, local, method, packed, size)
+        // damaged bytes of the right length are refused, never handed out
+        if (crc32(data) !== crc) throw new ArchiveError('corrupt')
+        return data
       },
     }
     entries.push(entry)

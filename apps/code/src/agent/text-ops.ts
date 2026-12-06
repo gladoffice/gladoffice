@@ -64,8 +64,14 @@ const OP_SCHEMAS = {
         .boolean()
         .optional()
         .describe('replace every occurrence (default: exactly one must exist)'),
+      regex: z
+        .boolean()
+        .optional()
+        .describe(
+          'find is a JavaScript regular expression (^ and $ match at each line); replace takes $1, $<name> and $&',
+        ),
     })
-    .describe('Replace exact text; without all, the text must occur exactly once'),
+    .describe('Replace exact text or a regex match; without all, it must occur exactly once'),
   applyDiff: z
     .object({
       op: z.literal('applyDiff'),
@@ -78,7 +84,10 @@ const OP_SCHEMAS = {
 const EXAMPLES: Partial<Record<keyof typeof OP_SCHEMAS, string[]>> = {
   replaceLines: ['{"op":"replaceLines","from":2,"to":3,"text":"BETA\\nGAMMA"}'],
   insert: ['{"op":"insert","line":1,"text":"# Greek letters"}'],
-  replaceText: ['{"op":"replaceText","find":"delta","replace":"Delta"}'],
+  replaceText: [
+    '{"op":"replaceText","find":"delta","replace":"Delta"}',
+    '{"op":"replaceText","find":"^(\\\\w+)a$","replace":"$1A","regex":true,"all":true}',
+  ],
 }
 
 type TextOpName = keyof typeof OP_SCHEMAS
@@ -226,6 +235,48 @@ function applyHunks(file: TextFile, hunks: Hunk[]): void {
   }
 }
 
+/** A match of replaceText: where it starts, its length and the text that replaces it. */
+interface Found {
+  at: number
+  length: number
+  replacement: string
+}
+
+function exactMatches(text: string, find: string, replacement: string): Found[] {
+  const found: Found[] = []
+  for (let at = text.indexOf(find); at >= 0; at = text.indexOf(find, at + find.length))
+    found.push({ at, length: find.length, replacement })
+  return found
+}
+
+/**
+ * The matches of a regular expression, as the editor's search panel finds them (`gmu`: ^
+ * and $ at each line); `$1`, `$<name>`, `$&` and `$$` in the replacement are expanded.
+ */
+function regexMatches(text: string, find: string, replace: string): Found[] {
+  let pattern: RegExp
+  try {
+    pattern = new RegExp(find, 'gmu')
+  } catch (err) {
+    throw new OpError(`find is not a regular expression: ${(err as Error).message}`)
+  }
+  return [...text.matchAll(pattern)].map((m) => ({
+    at: m.index,
+    length: m[0].length,
+    replacement: replace.replace(/\$(\$|&|[1-9]\d?|<([^>]*)>)/g, (all, token: string, name) =>
+      token === '$'
+        ? '$'
+        : token === '&'
+          ? m[0]
+          : name !== undefined
+            ? (m.groups?.[name] ?? '')
+            : Number(token) < m.length
+              ? (m[Number(token)] ?? '')
+              : all,
+    ),
+  }))
+}
+
 interface TextOpRecord {
   op: TextOpName
   lines: number
@@ -251,7 +302,9 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
     case 'replaceText': {
       const text = lines.join('\n')
       const find = op.find.replace(/\r\n/g, '\n')
-      const count = text.split(find).length - 1
+      const replace = op.replace.replace(/\r\n/g, '\n')
+      const found = op.regex ? regexMatches(text, find, replace) : exactMatches(text, find, replace)
+      const count = found.length
       if (count === 0)
         throw new OpError(
           `text not found: ${JSON.stringify(find.slice(0, 80))}`,
@@ -263,28 +316,34 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
           'op_rejected',
         )
       }
-      const replacement = op.replace.replace(/\r\n/g, '\n')
       const starts: number[] = []
       let offset = 0
       for (const line of lines) {
         starts.push(offset)
         offset += line.length + 1
       }
-      const matches: { first: number; last: number; from: number; to: number }[] = []
+      const matches: {
+        first: number
+        last: number
+        from: number
+        to: number
+        replacement: string
+      }[] = []
       let first = 0
-      for (let at = text.indexOf(find); at >= 0; at = text.indexOf(find, at + find.length)) {
+      for (const { at, length, replacement } of found) {
         while (first + 1 < starts.length && starts[first + 1]! <= at) first++
         let last = first
-        while (last + 1 < starts.length && starts[last + 1]! <= at + find.length) last++
+        while (last + 1 < starts.length && starts[last + 1]! <= at + length) last++
         matches.push({
           first,
           last,
           from: at - starts[first]!,
-          to: at + find.length - starts[last]!,
+          to: at + length - starts[last]!,
+          replacement,
         })
       }
       for (const match of matches.reverse()) {
-        const { first, last, from, to } = match
+        const { first, last, from, to, replacement } = match
         const joined = lines[first]!.slice(0, from) + replacement + lines[last]!.slice(to)
         const next =
           joined === '' && first === 0 && last === lines.length - 1 ? [] : joined.split('\n')

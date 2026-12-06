@@ -35,7 +35,7 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { allRoutes, MACRO_FAMILY } from './convert'
+import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
@@ -44,6 +44,7 @@ import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
 import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
+import { withDocxPassword } from '../formats/docx-password'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontTarget } from '../formats/font-embed'
 
@@ -63,7 +64,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // several inputs, globs, a target per category or an --out folder: a batch
   // (docs/spec/conversions.md, Batch convert in the CLI and MCP)
   if (!pair && isBatch(args, ctx)) return runBatch(args, ctx, convertFile)
-  const input = resolveInput(args.positionals[0], ctx, 'any')
+  const input = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
   const to = pair?.to || flagString(args, 'to')?.toLowerCase()
   if (!to)
     throw new CliError(EXIT.usage, 'missing --to <format>', undefined, {
@@ -111,17 +112,22 @@ async function convertFile(
   // --embed-fonts: the chosen fonts go into the written file (docs/spec/font-embedding.md, 6)
   const fonts = embedFontsFlag(args)
   const form = () => outputForm(out ?? '', output, flagBool(args, 'folder'))
-  const plain = MACRO_FAMILY[from]
-  const result =
+  const plain = OFFICE_FAMILY[from]
+  const make = () =>
     to === 'gladdoc'
-      ? await toGladdoc(input, output, form(), (docx) =>
+      ? toGladdoc(input, output, form(), (docx) =>
           fonts ? embedFontsInto(docx, 'docx', fonts, ctx) : undefined,
         )
       : to === 'gladsheet'
-        ? await toGladsheet(input, output, form())
+        ? toGladsheet(input, output, form())
         : plain
-          ? await fromMacroFile(input, plain, to, output, args, ctx)
-          : await produce(input, from, to, output, args, ctx)
+          ? fromMacroFile(input, plain, to, output, args, ctx)
+          : produce(input, from, to, output, args, ctx)
+  // an encrypted .docx is converted from its package decrypted in memory
+  const result =
+    from === 'docx'
+      ? await withDocxPassword(input, flagString(args, 'password'), make)
+      : await make()
   // every route that drops a file's macros says so (docs/spec/conversions.md, 11)
   if (result.detail.macros_removed)
     ctx.warn({
@@ -174,31 +180,10 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   const dedicated = dedicatedFor(from, to)[0]
   if (dedicated)
     return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
-  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
-    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
-  if (APP_ONLY[from]?.includes(to))
-    return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
     return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'
   return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
-}
-
-/**
- * the dialog exports Batch convert runs in the app and the CLI cannot (conversions.md 10.7):
- * pages drawn by the artboard or PDFium, the SVG editor's player, video encoding
- */
-const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
-const APP_ONLY: Record<string, readonly string[]> = {
-  // a .pptx's project file is the design area's (exports/design-routes.ts); an .odp's needs
-  // the app's office converter
-  pptx: DRAWN,
-  pptm: DRAWN,
-  ppsx: DRAWN,
-  odp: [...DRAWN, 'glad'],
-  // the CLI writes a .glad's MP4 itself (glad→mp4)
-  glad: DRAWN.filter((to) => to !== 'mp4'),
-  pdf: ['jpg'],
 }
 
 /**
@@ -213,8 +198,9 @@ async function toGladdoc(
   embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
 ): Promise<Produced> {
   const previous = await previousGladdoc(output)
-  const fonts = await embed(readInput(input))
-  const docx = fonts?.bytes ?? readInput(input)
+  const source = await documentOf(input)
+  const fonts = await embed(source)
+  const docx = fonts?.bytes ?? source
   return {
     detail: {
       gladdoc: await writeGladdoc(output, docx, { form, previous }),
@@ -253,8 +239,9 @@ async function fromGladdoc(
 }
 
 /**
- * A macro-enabled file (docs/spec/conversions.md, 11) as its family's file: that file is the
- * package without its macros, and the other targets are its own, made from a temporary copy.
+ * A macro-enabled file or a template (docs/spec/conversions.md, 11) as its family's file: that
+ * file is the package without its macros, a template as the document it makes, and the other
+ * targets are its own, made from a temporary copy.
  */
 async function fromMacroFile(
   input: string,
@@ -311,8 +298,20 @@ async function toGladsheet(
   const { previousGladsheet, writeGladsheet } = await import('../formats/gladsheet')
   const previous = await previousGladsheet(output)
   return {
-    detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
+    detail: {
+      gladsheet: await writeGladsheet(output, await documentOf(input), { form, previous }),
+    },
   }
+}
+
+/**
+ * The input's package; a template's as the document Office makes from it, its macros kept
+ * (docs/spec/conversions.md, 11), so a .gladdoc or .gladsheet never holds a template
+ */
+async function documentOf(input: string): Promise<Uint8Array> {
+  const bytes = readInput(input)
+  if (!/^(dot|xlt)[xm]$/.test(extension(input))) return bytes
+  return (await import('@gladoffice/ooxml-repair')).templateAsDocument(bytes)
 }
 
 /**
@@ -376,10 +375,6 @@ async function produce(
   if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
-  if (from === 'glad' && to === 'mp4') {
-    const { convertGladToMp4 } = await import('../formats/design-export')
-    return convertGladToMp4(input, output, args, ctx)
-  }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {

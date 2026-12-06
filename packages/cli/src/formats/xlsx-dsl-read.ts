@@ -27,11 +27,12 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
-import type { SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
+import type { FileTable, SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
 
 interface WorkbookMeta extends WorkbookFileState {
   activeSheet: string | null
@@ -60,10 +61,12 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
   const active = Number(/<workbookView\b[^>]*\bactiveTab="(\d+)"/.exec(workbook)?.[1] ?? 0)
   const merges = new Map<string, string[]>()
   const states = new Map<string, SheetFileState>()
+  const tables: FileTable[] = []
   for (const sheet of sheets) {
     if (!sheet.path) continue
     const xml = await file(sheet.path)
     if (!xml) continue
+    tables.push(...(await readTables(file, sheet.name, sheet.path)))
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
     const filter = /<autoFilter\b[^>]*\bref="([^"]+)"[^>]*(\/>|>[\s\S]*?<\/autoFilter>)/.exec(xml)
@@ -93,6 +96,7 @@ export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<Wo
     order: sheets.map((s) => s.name),
     definedNames: readDefinedNames(workbook),
     tableNames,
+    tables,
     sheets: states,
   }
 }
@@ -119,9 +123,40 @@ function outlineLevels(xml: string): {
   return { rowOutline, colOutline }
 }
 
-/** Name and output area of every pivot table anchored on the worksheet. */
 /** A part of the workbook by its path, letter case ignored (WorkbookParts.entry). */
 type PartFile = (path: string) => Promise<string | undefined>
+
+/** The Excel tables of the worksheet: name, area, header and totals rows, column names. */
+async function readTables(
+  file: PartFile,
+  sheetName: string,
+  sheetPath: string,
+): Promise<FileTable[]> {
+  const rels = await file(sheetPath.replace(/([^/]+)$/, '_rels/$1.rels'))
+  if (!rels) return []
+  const out: FileTable[] = []
+  for (const rel of parseRelationships(rels)) {
+    if (!/\/table$/.test(rel.type) || rel.external) continue
+    const xml = await file(resolveRelTarget(sheetPath, rel.target))
+    const open = xml && /<table\b[^>]*>/.exec(xml)?.[0]
+    const name = open && /\b(?:displayName|name)="([^"]+)"/.exec(open)?.[1]
+    const ref = open && /\bref="([^"]+)"/.exec(open)?.[1]
+    if (!xml || !open || !name || !ref) continue
+    out.push({
+      sheetName,
+      name: unescapeXml(name),
+      area: parseRange(ref),
+      headerRows: Number(/\bheaderRowCount="(\d+)"/.exec(open)?.[1] ?? 1),
+      totalsRows: Number(/\btotalsRowCount="(\d+)"/.exec(open)?.[1] ?? 0),
+      columns: [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
+        unescapeXml(m[1]!),
+      ),
+    })
+  }
+  return out
+}
+
+/** Name and output area of every pivot table anchored on the worksheet. */
 
 async function readPivots(
   file: PartFile,
@@ -133,7 +168,7 @@ async function readPivots(
   const out: { name: string; range: RangeBounds }[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
+    const xml = await file(resolveRelTarget(sheetPath, rel.target))
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
@@ -149,11 +184,7 @@ async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]
   if (!rels) return []
   const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
   if (!rel) return []
-  const dir = sheetPath.slice(0, sheetPath.lastIndexOf('/') + 1)
-  const target = rel.target.startsWith('/')
-    ? rel.target.slice(1)
-    : normalizePath(`${dir}${rel.target}`)
-  const xml = await file(target)
+  const xml = await file(resolveRelTarget(sheetPath, rel.target))
   if (!xml) return []
   const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
   const notes: SheetNote[] = []
@@ -185,15 +216,6 @@ function readDefinedNames(workbookXml: string): DefinedNameEntry[] {
     })
   }
   return out
-}
-
-function normalizePath(path: string): string {
-  const parts: string[] = []
-  for (const seg of path.split('/')) {
-    if (seg === '..') parts.pop()
-    else if (seg !== '.' && seg !== '') parts.push(seg)
-  }
-  return parts.join('/')
 }
 
 function unescapeXml(text: string): string {

@@ -71,7 +71,7 @@ import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
 import type { CaptureAsMount } from './capture-as'
-import type { DecryptedDocx } from './docx-crypto'
+import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
@@ -266,7 +266,7 @@ export async function mountEditor(
       // the password prompt loads with the decryption, only for an encrypted file; a named
       // binding lets the dead-code check (knip) see the export in use
       const [docxCrypto, { askOpenPassword }] = await Promise.all([
-        import('./docx-crypto'),
+        import('@gladoffice/docs-core/docx-crypto'),
         import('./open-password'),
       ])
       const source = context.file.bytes

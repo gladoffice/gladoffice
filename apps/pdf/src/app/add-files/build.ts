@@ -48,13 +48,8 @@ async function toPdf(
       return pictureToPdf(entry, { pageSize: options.imagePage, margin: options.imageMargin });
     case 'html':
     case 'markdown': {
-      let html = text(entry);
-      if (entry.kind === 'markdown') {
-        const { marked } = await import('marked');
-        html = await marked.parse(html, { async: true });
-      }
-      const { htmlToPdf } = await import('@/engine/convert/html');
-      return htmlToPdf(html, {
+      const { htmlToPdf, layoutHtml } = await import('@/engine/convert/html');
+      return htmlToPdf(await layoutHtml(text(entry), entry.kind), {
         pageSize: options.paper,
         margin: HTML_MARGIN,
         ...(signal ? { signal } : {}),

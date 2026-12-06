@@ -2,8 +2,15 @@
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
-import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
+import {
+  readRangeIndexed,
+  type OpenedWorkbook,
+  type SheetMeta,
+  pickSheet,
+  withOpenWorkbook,
+} from './xlsx'
 import {
   type NotEvaluated,
   arrayFormulaCells,
@@ -39,11 +46,42 @@ interface SheetCsv {
  * same shape the app's Export as CSV writes. Rows are produced band by band so
  * a wide, sparse used range never needs a dense grid of the whole sheet.
  */
-/** The chart parts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
-export async function chartPathsById(path: string): Promise<Map<string, string>> {
+/** A chart that came with the file: its part, sheet, plot types and series. */
+export interface FileChart {
+  chartPath: string
+  sheetName: string
+  chartTypes: string[]
+  series: ChartSeriesVisualState[]
+}
+
+/** A chart, picture or shape that came with the file, where its drawing holds it. */
+export type FileVisual = Omit<NonNullable<OpenedWorkbook['visuals']>[number], 'chart'> & {
+  sheetName: string
+  /** a chart's part, plot types and series */
+  chart?: FileChart
+}
+
+/** The visuals of a workbook by the id sheet read lists (visual-1). */
+export async function fileVisuals(path: string): Promise<Map<string, FileVisual>> {
   return withOpenWorkbook(path, async (_client, wb) => {
-    const out = new Map<string, string>()
-    for (const v of wb.visuals ?? []) if (v.chartPath) out.set(v.id, v.chartPath)
+    const out = new Map<string, FileVisual>()
+    for (const { chart, ...v } of wb.visuals ?? []) {
+      const sheetName = wb.sheets.find((s) => s.id === v.sheetId)?.name ?? ''
+      out.set(v.id, {
+        ...v,
+        sheetName,
+        ...(v.chartPath
+          ? {
+              chart: {
+                chartPath: v.chartPath,
+                sheetName,
+                chartTypes: chart?.chartTypes ?? [],
+                series: (chart?.series ?? []) as ChartSeriesVisualState[],
+              },
+            }
+          : {}),
+      })
+    }
     return out
   })
 }

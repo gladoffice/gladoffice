@@ -368,22 +368,70 @@ document's scripts.
 - `empty_reason` on a page whose text is empty: `form` (it has form fields; their
   values are in `fields`), `scan` (only pictures: a scanned page) or `blank`. The
   summary says how many pages are forms or scans.
+- `--with <parts|all>` (MCP `with`, comma-separated) adds parts under their own names, from
+  the store-free readers the in-app list tools call (`app/ai/read-lists.ts`;
+  `@gladoffice/pdf/headless` `readPdfSections`): for the pages read, `sizes` (pdf_pages_list:
+  `page`, displayed `width` and `height` in points, `rotation` in quarter turns, `label`),
+  `notes` (pdf_notes_list: `page`, `name`, `subtype`, `contents`, `author`, `rect`; a reply
+  names the note it answers in `inReplyTo`, so the items are the comment threads), `links`
+  (`page`, `rect`, and `uri` or the one-based `target` page) and `images` (pdf_images_list's
+  places: `page`, `imageIndex` as the image tools take it, `rect` in page points, `pixels`,
+  `nested` inside a Form XObject; read by `readPageImages`, `engine/pdfium/page-images.ts`,
+  the editor reader's walk without its text session, so no `editable`); for the document, `bookmarks`
+  (pdf_bookmarks_list: `title`, one-based `level`, `page` or `uri`), `attachments` (`name`,
+  `description`, `mimeType`, `size` in bytes), `decorations` (pdf_decorations_list: the saved
+  watermark and header/footer groups) and `security` (`encrypted`, the `permissions` flags and
+  `signatures`: each signature's `signer`, `issuer`, `signingTime`, `reason`, `intact`,
+  `certificateValid`, `coversWholeDocument`, as Signatures shows them, no trust list). An
+  unknown part is `invalid_argument` naming the valid ones.
+- `--find <text>` (MCP `find`) adds `matches`: pdf_text_search's hits on the pages read
+  (`page`, `start`, `count`, `rects`), case-insensitive, any part of a word.
+- As the in-app list tools: a list (and `security.signatures`, `matches`) stops at 1,000
+  items and `truncated_lists` names the cut ones.
+- **Copy permission.** Where `pdf read` assembles its answer, the copy permission
+  (`userPermissions`, the decision `pdfPermissions` makes in the app; the owner password gives
+  every permission) gates every part that gives the document's content: without it the page
+  text and the form fields are withheld (`text: ""`, `empty_reason: "withheld"`, no `fields`,
+  `detail.withheld` says why), and `--find` or a part other than `sizes` and `security` is
+  refused (`unsupported`); the page count, sizes, Info and `security` are still given.
 
 **Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
 [--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
-The page and form ops take the in-app tools' fields, with the file input for insert.
-Numbering and watermarking use file-specific inputs and run the same decoration functions
-as the editor's tools:
+Every op has the in-app tool's name and fields; an op that takes a Send attachment in the
+app takes a `file` path instead. The store-free part of each in-app op (its check and the
+edit it makes) lives beside the app's executor and both call it: `annotation-ops.ts`,
+`decoration-ops.ts`, `page-file-tools.ts` (crop) and `page-operation-catalog.ts` return the
+edit, which the app runs through the user's own command (`annotationActions`,
+`decorationActions`, `pageActions`) and the command line on its document
+(`src/headless/edit-ops.ts`):
 
-| Group        | Ops                                                             | Notes                                                                                                                                                                                                                          |
-| ------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`      | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
-| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
-| `pages`      | `pdf_pages_add_numbers`, `pdf_pages_add_watermark`              | Omit `pages` to decorate every page. Positions are relative to the visible page. Both ops use the editor's decoration engine and Unicode fallback fonts.                                                                       |
-| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
-| `document`   | `pdf_metadata_set`                                              | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was                                                                                                                                           |
+| Group        | Ops                                                                                                                                                                                            | Notes                                                                                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
+| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                    |
+| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                                              | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
+| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                 |
+| `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                            |
+| `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                               |
+| `document`   | `pdf_metadata_set`, `pdf_metadata_remove`                                                                                                                                                      | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`)                                                           |
+| `redaction`  | `pdf_redact_text`, `pdf_redact_area`, `pdf_redactions_apply`                                                                                                                                   | the in-app tools' fields; see Redaction below                                                                                                                                                                                  |
 
-- Decorations require owner access or modification permission. One batch may decorate up to
+- `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, the command line's names before the
+  in-app ones, are aliases of `pdf_page_numbers_add` and `pdf_watermark_add`, with
+  `fontSizePt` for `size` and `marginPt` for `margin` (agent-editors.md, Op aliases).
+- **A new PDF.** `pdf apply` on a `.pdf` path that does not exist yet makes it when the
+  batch starts with `pdf_pages_insert_blank` or `pdf_pages_insert_file` (`createsFile`, as
+  every `*_apply` creates a file: agent-editors.md, New files; otherwise the file is not
+  found). The batch starts from a PDF with no pages; a batch that leaves it without pages
+  writes nothing. It is written to the path (or `--out`).
+- **Permissions.** Each op needs what its in-app tool needs (`needs`, checked once before
+  the op runs), with the user password or none. Everything that copies a PDF's content out
+  (`convert` to pictures, text, Word, PowerPoint or Excel, `render`, and the other PDF that
+  `pdf_pages_insert_file` takes pages from) opens it through one function,
+  `openPdfForExport` (`src/headless/convert.ts`), which refuses it without the copy
+  permission, as the editor does; the owner password lifts every restriction.
+- Decorations require owner access or modification permission, annotations annotation
+  permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit
   selections. Watermark text must be free of control characters. Each page number must fit
   inside its visible page at the requested size and margin.
@@ -403,9 +451,30 @@ as the editor's tools:
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
   source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
   the app's Reorder does.
-- **Editor-only.** OCR, redaction, annotations, watermarks and the other in-app ops
-  require the PDF editor. `guide pdf pdf_watermark_add` documents the text watermark
-  op and marks it as editor-only.
+- **Redaction** (P3). A file has no pending marks of the user's, so each op is one step:
+  `pdf_redact_text {page, find} | {targets}` runs `redactExactText` (mark and apply) per
+  target in order, which reopens its result and refuses when any character outside the phrase
+  moved or went; `pdf_redact_area {areas}` marks the areas and applies them
+  (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
+  Redact marks already saved in the file (drawn in the editor and saved, or by another
+  program) and refuses when there are none. Text and area redaction refuse a file with saved
+  marks (apply them first), as the app refuses pending marks. All three need the modify and
+  copy permissions, as the in-app tools do, and refuse a signed source (a signature with
+  contents: `countSignatures`; a blank signature field signs nothing): removing content
+  rewrites the file and breaks the signatures. The batch stays atomic: a refused redaction
+  writes nothing. The ops' guide text says that the edited file is written over the input
+  unless `--out` names a copy (the app's text speaks of its confirmation instead).
+- **Hidden data** (P8; owner decision, 2026-12-06): **`inspect` and `clean` refuse a PDF**
+  for Alpha with `unsupported`, "PDF inspect and clean come in Beta", before anything is read
+  or any folder made: four categories (properties, comments, attachments, form data) could
+  pass for a complete check, and complete removal is not yet proven (review rounds 1-4). The
+  gaps `inspect:pdf` and `clean:pdf` of headless-parity.json; the Alpha detection code is in
+  the branch history (feat/cli-parity) for Beta. `pdf_metadata_remove` (the editor's Remove
+  metadata) drops the Info meanwhile.
+
+- **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
+  entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
+  parity in agent-editors.md).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.
@@ -437,7 +506,33 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply returns the actual path of a single extracted PDF`
 - `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
+- `pdf apply adds, changes and removes annotations as the PDF assistant does`,
+  `pdf apply places a signature picture from a file in proportion`,
+  `pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files`,
+  `pdf apply adds and removes decorations with the in-app ops`,
+  `pdf apply makes a new PDF from nothing, starting with blank pages`
+  (`apps/pdf/tests/engine/headless-edits.test.ts`)
+- `pdf apply makes a new PDF and accepts the former decoration names` (`packages/cli/tests/pdf-apply.test.ts`)
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
+- `pdf read lists notes with their replies, links, bookmarks, attachments, sizes and security`
+  and `pdf read finds text on the pages read` (`apps/pdf/tests/app/pdf-headless-read.test.ts`)
+- `pdf read adds attachments, sizes and security, and finds text on the pages read` and
+  `pdf read refuses an unknown part, naming the valid ones` (`packages/cli/tests/pdf-hidden-data.test.ts`)
+- `pdf apply redacts exact text and the text is gone after reopening`,
+  `pdf apply redacts areas and applies the Redact marks saved in the file`,
+  `pdf apply refuses every redaction on a signed source`,
+  `pdf apply refuses area and text redaction without the copy permission`,
+  `pdf apply redacts text in a PDF with a blank signature field` and
+  `pdf apply removes the metadata as Remove metadata does`
+  (`apps/pdf/tests/app/pdf-headless-redact.test.ts`)
+- `pdf read lists the images the image tools take, nested=false` and
+  `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
+- Through the commands (`packages/cli/tests/pdf-clean.test.ts`):
+  `inspect and clean refuse a PDF (Beta) before writing anything or making a folder`,
+  `pdf read withholds text and form values and refuses content parts without copy`,
+  `pdf apply refuses redaction without copy and redacts with the owner password` and
+  `pdf read gives a rotated picture inside a rotated form its displayed box`
+- `clean refuses a --remove list that names no category` (`packages/cli/tests/hidden-data.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (its ModDate unchanged)
 - `PDF properties dialog writes edited metadata and supports undo` (`apps/pdf/tests/app/svelte-dialogs.test.ts`;

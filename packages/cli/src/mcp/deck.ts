@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import { basename, join } from 'node:path'
 import { z } from 'zod'
-import { absolutePath, assertAllowed } from '../fs'
+import { absolutePath, assertAllowed, writeOutput } from '../fs'
 import { CliError, EXIT, jsonError, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
@@ -108,8 +108,8 @@ export const DECK_TOOLS: DeckTool[] = [
         }
       }
       mkdirSync(join(dir, 'pages'), { recursive: true })
-      writeFileSync(join(dir, 'style.md'), String(args.style))
-      writeFileSync(join(dir, 'outline.json'), outline)
+      writeOutput(join(dir, 'style.md'), String(args.style))
+      writeOutput(join(dir, 'outline.json'), outline)
       const [design, spec] = await Promise.all([
         runJson(['guide', 'slides', 'design', '--surface', 'mcp'], ctx),
         runJson(['guide', 'slides', 'spec', '--surface', 'mcp'], ctx),
@@ -307,7 +307,7 @@ async function checkPending(
 ): Promise<Outcome> {
   const file = pageFile(dir, index)
   const pending = assertAllowed(`${file}.pending`, ctx.env, 'write')
-  writeFileSync(pending, JSON.stringify(page, null, 2))
+  writeOutput(pending, JSON.stringify(page, null, 2))
   try {
     const check = withCheckErrors(
       await runJson(['slides', 'check', pending, '--page', String(index)], ctx),

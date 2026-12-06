@@ -42,7 +42,8 @@ export interface TableAddition {
   readonly bandedRows: boolean
 }
 
-const TABLE_REL_TYPE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/table'
+export const TABLE_REL_TYPE =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/table'
 const TABLE_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml'
 const DEFAULT_TABLE_STYLE = 'TableStyleMedium2'
 
@@ -243,14 +244,14 @@ function appendTablePart(worksheetXml: string, relId: string): string {
   return xml.slice(0, closeAt) + element + xml.slice(closeAt)
 }
 
-function areaToRef(area: TableArea): string {
+export function areaToRef(area: TableArea): string {
   return (
     `${columnLabel(area.startColumn)}${area.startRow + 1}` +
     `:${columnLabel(area.endColumn)}${area.endRow + 1}`
   )
 }
 
-function parseRef(ref: string): TableArea {
+export function parseRef(ref: string): TableArea {
   const match = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(ref.replace(/\$/g, ''))
   if (!match || !match[1] || !match[2]) {
     throw new TableAddError(`Unsupported range reference "${ref}" in the workbook.`)
@@ -277,7 +278,7 @@ function areasOverlap(a: TableArea, b: TableArea): boolean {
   )
 }
 
-function escapeAttribute(input: string): string {
+export function escapeAttribute(input: string): string {
   return input
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

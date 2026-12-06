@@ -134,6 +134,21 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     expect(readFileSync(srt, 'utf8')).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
   }, 300_000)
 
+  it('--srt keeps an existing captions file unless --force', async () => {
+    const { dir, file } = await clip()
+    const srt = join(dir, 'film.srt')
+    writeFileSync(srt, 'hand-edited')
+    const args = ['convert', file, '--to', 'mp4', '--out', join(dir, 'film.mp4'), '--srt']
+    const refused = await run([...args, '--json'], { cwd: dir })
+    expect(refused.code).toBe(2)
+    expect(refused.json()).toMatchObject({ code: 'output_exists' })
+    expect(readFileSync(srt, 'utf8')).toBe('hand-edited')
+    expect(existsSync(join(dir, 'film.mp4'))).toBe(false)
+    const forced = await run([...args, '--resolution', '360', '--force', '--json'], { cwd: dir })
+    expect(forced.code, forced.stdout).toBe(0)
+    expect(readFileSync(srt, 'utf8')).toContain('A caption')
+  }, 300_000)
+
   it('--no-sound writes a silent MP4', async () => {
     const { dir, file } = await clip()
     const out = join(dir, 'quiet.mp4')

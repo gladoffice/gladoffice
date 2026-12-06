@@ -140,8 +140,11 @@ async function createPptx(
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
-  const fieldErrors = await slidesFieldErrors(parsed)
-  const ops = inlineLocalFiles(parsed, ctx)
+  const { ops, errors: fieldErrors } = await inlineLocalFiles(
+    parsed,
+    ctx,
+    await slidesFieldErrors(parsed),
+  )
   const opened = await blankDeck()
   // one transaction per op (runEach); nothing is written unless every op applies, and
   // every rejected op comes back at once

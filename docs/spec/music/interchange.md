@@ -930,8 +930,8 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   browser's AAC encoder it is hidden, not disabled, as no reason helps the user: the other
   formats stay. Offline before the bundled encoder was ever loaded, the export says the
   browser cannot encode M4A and names MP3 and WAV.
-- The CLI has no M4A yet: it could register the same encoder with Mediabunny in Node, but
-  its MP3, FLAC and WAV cover the need (an open item, not a refusal).
+- The CLI writes M4A too: `music render` and `audio render` encode AAC-LC with the bundled
+  fdk-aac WASM, no browser needed (cli-and-acceptance.md; audio.md).
 - Acceptance: `music m4a is offered where the browser or the bundled encoder writes AAC`,
   `music m4a writes AAC in an MP4 container through Mediabunny`, `music m4a uses the
 bundled AAC encoder where the browser has none` (`apps/music/tests/audio-m4a-fallback.test.ts`).

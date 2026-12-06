@@ -7,6 +7,7 @@ import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
+import { escapeMarkup } from '@gladoffice/platform/escape';
 interface HtmlOptions {
   pageSize: 'a4' | 'letter';
   margin: number;
@@ -54,6 +55,26 @@ export function pageSlices(
   }
   return output;
 }
+/**
+ * A text file as the HTML `htmlToPdf` lays out: Markdown through marked, plain text as it
+ * is (its lines kept), HTML unchanged. Add files and the CLI's `convert` call this.
+ */
+export async function layoutHtml(
+  text: string,
+  kind: 'html' | 'markdown' | 'text',
+): Promise<string> {
+  if (kind === 'markdown') {
+    const { marked } = await import('marked');
+    return marked.parse(text, { async: true });
+  }
+  if (kind === 'text')
+    return `<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace">${escapeMarkup(text)}</div>`;
+  return text;
+}
+
+/** The layout frame's sandbox: its DOM readable by the renderer, no script in it. */
+export const HTML_FRAME_SANDBOX = 'allow-same-origin';
+
 export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uint8Array> {
   const size = options.pageSize === 'letter' ? LETTER : A4,
     margin = options.margin;
@@ -64,9 +85,9 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     cssWidth = ((size.width - margin * 2) * 4) / 3,
     cssHeight = ((size.height - margin * 2) * 4) / 3;
   const frame = document.createElement('iframe');
-  // WebKit needs scripts enabled for the trusted renderer's nested frame callbacks.
-  // Input scripts are removed by sanitization and forbidden by htmlDocument's CSP.
-  frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+  // No scripts run in the frame (AGENTS.md, Outside content): the renderer reads its DOM
+  // from this page, which allow-same-origin permits; htmlDocument's CSP fetches nothing.
+  frame.setAttribute('sandbox', HTML_FRAME_SANDBOX);
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${cssWidth}px;height:${cssHeight}px;border:0;pointer-events:none`;
   let doc: PdfDocument | undefined;

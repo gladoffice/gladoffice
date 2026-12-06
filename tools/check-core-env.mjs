@@ -108,6 +108,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/sha256',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
+  // the format a file's first bytes name, and the encrypted-Office test: byte code only
+  '@gladoffice/platform/magic',
   // the .gladaudio package's limits and ZIP reader, one for every reader (gladaudio.md, Limits)
   '@gladoffice/platform/audio-package',
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
@@ -243,6 +245,11 @@ const ALLOWED = {
       reason: `reads a picture's size: ${EDITOR_DOM}`,
     },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
+    {
+      path: 'src/docx-crypto.ts',
+      names: ['DOMParser', 'XMLSerializer'],
+      reason: 'reads and writes the EncryptionInfo XML: needs a DOM; jsdom in Node',
+    },
     {
       path: 'src/font-check.ts',
       names: ['document'],

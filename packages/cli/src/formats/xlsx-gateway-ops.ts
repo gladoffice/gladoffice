@@ -9,10 +9,16 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
+import {
+  absRangeRef,
+  seriesDataEdit,
+  seriesDataProblem,
+} from '@gladoffice/sheets-core/chart-series'
 import type {
   WorkbookSnapshot,
   WorksheetState,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { applyChartStateEdit } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
@@ -30,12 +36,19 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetTableEdit,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
-import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import type {
+  WorkbookChartEdit,
+  WorkbookVisualEdit,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { PathContext } from '../fs'
+import type { FileChart, FileVisual } from './xlsx-csv'
+import { addVisualEdit, findFileVisual } from './xlsx-file-objects'
+import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
@@ -66,6 +79,7 @@ export {
   REFUSED_DSL_OPS,
   hasGatewayPayloads,
   refusedOpVariant,
+  type FileTable,
   type GatewayPayloads,
   type SheetFileState,
   type SheetTabOps,
@@ -83,6 +97,12 @@ interface GatewayBuildInput {
   /** the workbook after the adapter applied what it could */
   after: WorkbookSnapshot
   file: WorkbookFileState
+  /** the file's charts by part, when an editChart changes series (xlsx-dsl.ts) */
+  charts: Map<string, FileChart>
+  /** the file's visuals by id, when editShape or deleteVisual address them */
+  visuals?: Map<string, FileVisual>
+  /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
+  tableEdits?: SheetTableEdit[]
   ctx: PathContext | undefined
   /** formula results the workbook engine computes from the file on disk; absent when the batch runs on a buffer */
   computed?: (
@@ -140,6 +160,9 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
+  const visualEdits = new Map<string, WorkbookVisualEdit>()
+  /** chart part → the chart as this batch's editChart seriesData ops have left it */
+  const editedCharts = new Map<string, FileChart>()
   const pivots: SheetPivotAddition[] = []
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
@@ -419,10 +442,57 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             'chartPath must be a chart of the file: its id from sheet read (visual-1) or its part (xl/charts/chartN.xml)',
           )
         }
-        if (op.seriesData !== undefined) {
-          reject(i, op.op, 'seriesData (repointing a series at new cells) needs the GladOffice app')
-        }
         const edit: Record<string, unknown> = { chartPath: op.chartPath }
+        // renamed, repointed, added or removed series, as Select Data writes them (sheets-core)
+        if (op.seriesData !== undefined) {
+          // the chart as the batch's earlier editChart ops left it
+          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
+          if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
+          const problem = seriesDataProblem(chart!.series.length, chart!.chartTypes, op.seriesData)
+          if (problem) reject(i, op.op, problem)
+          const read = async (range: string, sheetId?: string) => {
+            const sheet =
+              sheetId === undefined
+                ? after.sheets.find((s) => s.name === chart!.sheetName)
+                : sheetAfter(sheetId)
+            if (!sheet) return reject(i, op.op, `no sheet ${sheetId ?? chart!.sheetName}`)
+            const bounds = parseRange(range)
+            const cells: [string, number, number][] = []
+            for (let r = bounds.startRow; r <= bounds.endRow; r++)
+              for (let c = bounds.startColumn; c <= bounds.endColumn; c++)
+                cells.push([`${columnLabel(c)}${r + 1}`, r, c])
+            // a formula without a result (set in this batch, or saved without one) plots
+            // what the engine computes from the file on disk, never 0
+            const noResult = (a: string) =>
+              !!sheet.cells[a]?.formula && sheet.cells[a]?.value == null
+            const pending = cells.flatMap(([a]) => (noResult(a) ? [a] : []))
+            let results = new Map<string, { value: PivotScalar; isError?: boolean }>()
+            if (pending.length) {
+              if (input.computed === undefined || editedCells(before, after, name).length) {
+                const listed = pending.slice(0, 5).join(', ')
+                reject(
+                  i,
+                  op.op,
+                  `${listed} hold formulas with no computed result yet; set them in a previous batch, then point the series at them`,
+                )
+              }
+              results = await input.computed!(sheet.name, bounds)
+            }
+            const vector = cells.map(([a, r, c]) => {
+              const result = noResult(a) ? results.get(`${r}|${c}`) : undefined
+              const value = noResult(a) ? (result?.value ?? null) : (sheet.cells[a]?.value ?? null)
+              // a formula error has no value to plot: refused, never written as 0
+              if (result?.isError || (typeof value === 'string' && ERROR_VALUE.test(value)))
+                reject(i, op.op, `${a} holds the error ${String(value)}, which a chart cannot plot`)
+              return value
+            })
+            return { vector, ref: absRangeRef(sheet.name, range) }
+          }
+          const made = await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`)
+          Object.assign(edit, made)
+          const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
+          editedCharts.set(op.chartPath, { ...chart!, series })
+        }
         for (const k of [
           'title',
           'chartType',
@@ -439,6 +509,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         }
         if (Object.keys(edit).length === 1) reject(i, op.op, 'set at least one chart property')
         chartEdits.push(edit as WorkbookChartEdit)
+        break
+      }
+      case 'editShape':
+      case 'deleteVisual': {
+        // the visual was found when the op was read (xlsx-dsl.ts)
+        const visual = findFileVisual(input.visuals ?? new Map(), op.visualId)!
+        const problem = addVisualEdit(visualEdits, visual, op)
+        if (problem) reject(i, op.op, problem)
         break
       }
       case 'addImage': {
@@ -701,6 +779,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     }
   }
 
+  const removedCharts = new Set(
+    [...(input.visuals?.values() ?? [])].flatMap((v) =>
+      v.chartPath && visualEdits.get(v.id)?.remove ? [v.chartPath] : [],
+    ),
+  )
   const filterStates: SheetFilterState[] = [...filters].map(([sheetName, draft]) => {
     const state = sheetAfter([...namesById].find(([, n]) => n === sheetName)?.[0] ?? '')
     const hiddenRows = draft.cleared ? [] : filteredRows(draft, state)
@@ -734,7 +817,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
     workbookProtectionState: workbookProtection,
     tableAdditions: tables,
-    chartEdits,
+    tableEdits: input.tableEdits ?? [],
+    visualEdits: [...visualEdits.values()],
+    // a chart the batch deletes takes its pending edits with it, as in the editor
+    chartEdits: chartEdits.filter((edit) => !removedCharts.has(edit.chartPath)),
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),
     tabs,
     pivotAdditions: pivots,

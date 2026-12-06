@@ -131,6 +131,15 @@
   ],
   "commands": [
     {
+      "id": "op.setAccompanimentStyle",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/styles.test.ts › setAccompanimentStyle sets a style's patterns and refuses one that does not fit"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.importScore",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",

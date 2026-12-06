@@ -2,12 +2,14 @@
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PdfLoadError } from '@gladoffice/pdf2docx'
+import { PNG } from 'pngjs'
 import { flagBool, flagString } from '../args'
-import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
+import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
+import { engineLoadError, loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
+  createsFile,
   extension,
   readInput,
   resolveInput,
@@ -69,6 +71,8 @@ async function read(
   }
   const full = flagBool(args, 'full')
   const password = flagString(args, 'password')
+  const sections = await readSections(flagString(args, 'with'))
+  const find = flagString(args, 'find')
   let windowed = false
   const select = (count: number): [number, number] => {
     if (page !== undefined) return parseSpan(page, count, '--page must be a 1-based page number')
@@ -88,20 +92,46 @@ async function read(
   } catch (err) {
     throw pdfLoadCliError(err, password)
   }
+  await loadPdfium()
+  const headless = await import('@gladoffice/pdf/headless')
+  // the copy permission, decided as the editor decides it, gates every part that gives the
+  // document's content: the text and field values are withheld, a content part refused
+  const copy = await headless.pdfCopyAllowed(bytes, password)
+  const guarded = sections.filter((s) => !headless.PDF_UNGUARDED_SECTIONS.includes(s))
+  if (!copy && (guarded.length || find))
+    throw new CliError(
+      EXIT.usage,
+      `the PDF's permissions do not allow copying its content (${[...guarded, ...(find ? ['find'] : [])].join(', ')})`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'pass the owner password with --password' },
+    )
   const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page
   const last = doc.pages_read.at(-1)?.page
   const detail: Record<string, unknown> = { ...text }
-  // the form fields with the PDF editor's engine, only when a read page has some
-  if (formPages.length) {
-    const { readPdfFields } = await import('@gladoffice/pdf/headless')
-    detail.fields = await readPdfFields(bytes, formPages, password)
+  if (!copy) {
+    detail.pages_read = doc.pages_read.map((p) => ({
+      ...p,
+      text: '',
+      truncated: false,
+      empty_reason: 'withheld',
+    }))
+    detail.withheld =
+      "the PDF's permissions do not allow copying its content: the text and form values are left out; pass the owner password with --password"
   }
+  // the form fields with the PDF editor's engine, only when a read page has some
+  if (formPages.length && copy)
+    detail.fields = await headless.readPdfFields(bytes, formPages, password)
   // the Info with the editor's engine (docs/spec/pdf-agent.md, Info), fields with a value only
-  await loadPdfium()
-  const { readPdfFileInfo } = await import('@gladoffice/pdf/headless')
-  const info = await readPdfFileInfo(bytes, password)
+  const info = await headless.readPdfFileInfo(bytes, password)
   if (Object.keys(info).length) detail.info = info
+  if (sections.length || find) {
+    const pages = doc.pages_read.map((p) => p.page)
+    Object.assign(
+      detail,
+      await headless.readPdfSections(bytes, { pages, sections, find, password }),
+    )
+  }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
     const next = `${last + 1}-${Math.min(last + PDF_DEFAULT_PAGES, doc.pages)}`
@@ -117,11 +147,30 @@ async function read(
       : []),
     ...(forms ? [`${plural(forms, 'form page')} without text (fill with pdf apply)`] : []),
     ...(scans ? [`${plural(scans, 'scanned page')} without a text layer`] : []),
+    ...(copy ? [] : ['text withheld: copying is not allowed']),
   ]
   return {
     summary: `${basename(path)}: ${doc.pages} pages${read}${notes.length ? `; ${notes.join('; ')}` : ''}`,
     detail,
   }
+}
+
+/** The parts `--with` names, in their order; `all` is every part. */
+async function readSections(value: string | undefined) {
+  if (value === undefined) return []
+  const { PDF_READ_SECTIONS } = await import('@gladoffice/pdf/headless')
+  const ids = value.split(',').map((s) => s.trim())
+  const unknown = ids.filter(
+    (id) => id !== 'all' && !(PDF_READ_SECTIONS as readonly string[]).includes(id),
+  )
+  if (unknown.length)
+    throw new CliError(
+      EXIT.usage,
+      `unknown --with part: ${unknown.join(', ')}`,
+      { valid: [...PDF_READ_SECTIONS, 'all'] },
+      { reason: 'invalid_argument', suggestion: `use ${PDF_READ_SECTIONS.join(', ')} or all` },
+    )
+  return PDF_READ_SECTIONS.filter((s) => ids.includes('all') || ids.includes(s))
 }
 
 /** Every op of the batch on one document, then the edited PDF and the parts written. */
@@ -130,9 +179,14 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = pdfPath(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
+  // a path that does not exist yet is a new PDF when the batch starts by adding pages
+  // (docs/spec/pdf-agent.md, A new PDF; the headless FIRST_PAGE_OPS)
+  const fresh = ['pdf_pages_insert_blank', 'pdf_pages_insert_file'].some((first) =>
+    createsFile(file, ctx, ops, first),
+  )
+  const path = fresh ? newPdfPath(file!, ctx) : pdfPath(file, ctx)
   const password = flagString(args, 'password')
   const out = flagString(args, 'out')
   const force = flagBool(args, 'force')
@@ -143,10 +197,8 @@ async function apply(
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
   const { applyPdfOps, configureFallbackFonts } = await import('@gladoffice/pdf/headless')
-  if (
-    !fontsConfigured &&
-    ops.some((op) => (op as { op?: unknown } | null)?.op === 'pdf_pages_add_watermark')
-  ) {
+  // the fallback fonts of decorations in any script, read from the package
+  if (!fontsConfigured) {
     configureLocalFontFiles()
     const fonts = pdfFallbackFontsDir()
     configureFallbackFonts(
@@ -155,14 +207,17 @@ async function apply(
     )
     fontsConfigured = true
   }
-  const bytes = readInput(path)
+  const bytes = fresh ? null : readInput(path)
+  const pictures = pdfPictures(ctx)
   const env = {
     ...(password !== undefined ? { password } : {}),
+    fileName: basename(out ?? path),
     readFile: (other: string) => {
       const abs = resolveInput(other, ctx)
       if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
       return readInput(abs)
     },
+    readPicture: pictures.read,
   }
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
@@ -185,14 +240,18 @@ async function apply(
       ops.length === 1 && f.code === 'unknown_op'
         ? 'No supported op with this name. See `guide pdf` for valid operations.'
         : opSuggestion(f, 'pdf'),
-  )
+  ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
-  const parts = result.outputs.map((o) => ({
-    ...o,
-    path: join(dirname(target), `${stem}${o.suffix}.pdf`),
-  }))
+  // a suffix given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2
+  const seen = new Map<string, number>()
+  const parts = result.outputs.map((o) => {
+    const n = (seen.get(o.suffix) ?? 0) + 1
+    seen.set(o.suffix, n)
+    const suffix = n === 1 ? o.suffix : `${o.suffix}-${n}`
+    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.pdf`) }
+  })
   const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),
@@ -227,14 +286,43 @@ async function apply(
   })
 }
 
-/** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */
-function engineLoadError(err: unknown): unknown {
-  const code = (err as { code?: string })?.code
-  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
-    return new PdfLoadError('password-required', 0)
-  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
-    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
-  return err
+/** A new PDF's path: a .pdf the command may write. */
+function newPdfPath(file: string, ctx: CommandContext): string {
+  const path = absolutePath(file, ctx)
+  if (extension(path) !== 'pdf')
+    throw new CliError(EXIT.usage, `not a PDF: ${path}`, undefined, { reason: 'unsupported' })
+  return path
+}
+
+/**
+ * The pictures ops name by path (a signature, a background): PNG read here, JPEG and WebP
+ * by the local browser's decoder (formats/image-browser.ts), which starts on the first one.
+ */
+function pdfPictures(ctx: CommandContext) {
+  let browser: PictureBrowser | undefined
+  return {
+    async read(other: string) {
+      const abs = resolveInput(other, ctx)
+      const kind = extension(abs)
+      if (!['png', 'jpg', 'jpeg', 'webp'].includes(kind))
+        throw new Error('not a png, jpg or webp picture')
+      const bytes = readInput(abs)
+      if (kind === 'png') {
+        const png = PNG.sync.read(Buffer.from(bytes))
+        return { rgba: new Uint8Array(png.data), width: png.width, height: png.height }
+      }
+      browser ??= pictureBrowser(ctx.env)
+      const pixels = await browser.decode(bytes, basename(abs))
+      return {
+        rgba: new Uint8Array(pixels.data.buffer, pixels.data.byteOffset, pixels.data.length),
+        width: pixels.width,
+        height: pixels.height,
+        // a JPEG goes into the PDF as it is, as the app embeds it
+        ...(kind === 'webp' ? {} : { jpeg: bytes }),
+      }
+    },
+    close: async () => browser?.close(),
+  }
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

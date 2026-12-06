@@ -15,7 +15,7 @@ import { EXPORT_AREAS } from '../exports/routes'
 import { extension, resolveInput } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { allRoutes, convertCommand } from './convert'
+import { allRoutes, convertCommand, OFFICE_FAMILY } from './convert'
 import { COMMAND_DEFS } from './export'
 
 interface ExportFormat {
@@ -36,6 +36,17 @@ const quoted = (path: string) => (/\s/.test(path) ? `"${path}"` : path)
 function conversionNote(from: string, to: string): string | undefined {
   if (from === 'pptx' && to === 'pdf') return SLIDES_PDF_NOTE
   if (from === 'glad' && to === 'png') return SINGLE_PNG_NOTE
+  // a macro-enabled deck or a template holds what its .pptx does
+  if (to === 'zip')
+    return ZIP_NOTE[OFFICE_FAMILY[from] ?? from] ?? 'The files of the archive in one ZIP.'
+}
+
+/** what a ZIP holds, by source: the same target name means different exports */
+const ZIP_NOTE: Record<string, string> = {
+  glad: 'A HyperFrames video composition (alias of hyperframes), not a website.',
+  pptx: 'The slide pictures, one PNG per slide.',
+  pdf: 'The page pictures, one 150 dpi PNG per page.',
+  svg: 'The animation as PNG frames.',
 }
 
 function outName(d: DedicatedCommand, stem: string, to: string): string {
@@ -80,7 +91,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
         'convert several files with `gladoffice convert <files>... --to <format> --out <folder>`',
     })
   const shown = args.positionals[0]
-  const input = resolveInput(shown, ctx, 'any')
+  const input = resolveInput(shown, ctx, 'any', flagString(args, 'password'))
   const from = extension(input)
   const formats = exportFormats(from, shown!)
   const to = flagString(args, 'to')?.toLowerCase().replace(/^\./, '')
@@ -106,11 +117,14 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     }
   const entry = formats.find((f) => f.format === to)!
   if (entry.command === 'convert') {
-    refuseOthers(
-      args,
-      (convertCommand.options ?? []).map((o) => o.name),
-      'convert',
-    )
+    const takes = (convertCommand.options ?? []).map((o) => o.name)
+    // an option only a dedicated command of this format takes (render --page) runs that command
+    const extra = Object.keys(args.flags).filter((f) => !OWN.includes(f) && !takes.includes(f))
+    const dedicated =
+      extra.length > 0 &&
+      dedicatedFor(from, to).find((d) => extra.every((f) => d.options.includes(f)))
+    if (dedicated) return runDedicated(dedicated, input, to, args, ctx)
+    refuseOthers(args, takes, 'convert')
     return convertCommand.run({ positionals: [input], flags: { ...args.flags, to } }, ctx)
   }
   return runDedicated(
@@ -123,8 +137,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 }
 
 /** an option the command it runs does not take is an error, not ignored */
+/** the options every run takes */
+const OWN = ['to', 'out', 'force', 'json', 'help']
+
 function refuseOthers(args: ParsedArgs, takes: readonly string[], command: string): void {
-  const own = new Set(['to', 'out', 'force', 'json', 'help', ...takes])
+  const own = new Set([...OWN, ...takes])
   const others = Object.keys(args.flags).filter((f) => !own.has(f))
   if (others.length)
     throw new CliError(

@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/sheets-agent.md, A file's own tables, shapes and visuals: sheet apply edits the
+// tables, shapes and visuals a workbook already holds, addressed by what sheet read lists.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+const DATA = [
+  ['region', 'q1', 'q2'],
+  ['North', 120, 150],
+  ['South', 80, 95],
+  ['West', 200, 210],
+]
+
+async function book(): Promise<string> {
+  const dir = tempDir()
+  const table = join(dir, 'sales.json')
+  writeFileSync(table, JSON.stringify(DATA))
+  const out = join(dir, 'sales.xlsx')
+  const made = await run(['create', '--type', 'xlsx', '--from', table, '--out', out])
+  expect(made.code, made.stdout + made.stderr).toBe(0)
+  return out
+}
+
+async function apply(path: string, ops: unknown[]) {
+  const file = join(path, '..', `ops-${Math.random().toString(36).slice(2)}.json`)
+  writeFileSync(file, JSON.stringify(ops))
+  return run(['sheet', 'apply', path, '--ops', file, '--json'])
+}
+
+const part = (path: string, name: string) => {
+  const entry = unzipSync(readFileSync(path))[name]
+  return entry ? strFromU8(entry) : undefined
+}
+const cell = (sheet: string, address: string) =>
+  new RegExp(`<c r="${address}"[^>]*>[\\s\\S]*?</c>`).exec(sheet)?.[0] ?? ''
+
+async function features(path: string) {
+  const r = await run(['sheet', 'read', path, '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  return r.json().detail.features
+}
+
+describe('a file’s own tables, shapes and visuals', () => {
+  it("sheet apply edits a file's own table rows and columns", async () => {
+    const out = await book()
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4' }])
+
+    // inside: a row before data row 2 and a column before table column 2
+    const inside = await apply(out, [
+      { op: 'addTableRow', tableName: 'Sales', row: 2 },
+      { op: 'addTableColumn', tableName: 'sales', column: 2, columnName: 'Code' },
+    ])
+    expect(inside.code, inside.stdout).toBe(0)
+    let table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('ref="A1:D5"')
+    expect(table).toMatch(/<tableColumn id="\d+" name="Code"\/>/)
+    let sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'B1')).toBeTruthy()
+    expect(cell(sheet, 'C4')).toContain('80') // South q1 moved down a row and right a column
+
+    // after the end: two rows and a column, which the save's table edit takes in
+    const appended = await apply(out, [
+      { op: 'addTableRow', tableName: 'Sales', count: 2 },
+      { op: 'addTableColumn', tableName: 'Sales', columnName: 'Q3' },
+      { op: 'setCell', address: 'A6', value: 'East' },
+    ])
+    expect(appended.code, appended.stdout).toBe(0)
+    table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('ref="A1:E7"')
+    expect(table).toContain('<autoFilter ref="A1:E7"/>')
+    expect(table).toMatch(/name="Q3"\/><\/tableColumns>/)
+    expect(table).toContain('<tableColumns count="5">')
+
+    // deleting rows and columns shrinks it; a table keeps one data row
+    const shrunk = await apply(out, [
+      { op: 'deleteTableRow', tableName: 'Sales', row: 5, count: 2 },
+      { op: 'deleteTableColumn', tableName: 'Sales', column: 2 },
+    ])
+    expect(shrunk.code, shrunk.stdout).toBe(0)
+    table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('ref="A1:D5"')
+    expect(table).not.toContain('name="Code"')
+    sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'B4')).toContain('80')
+
+    const tooMany = await apply(out, [
+      { op: 'deleteTableRow', tableName: 'Sales', row: 1, count: 4 },
+    ])
+    expect(tooMany.code).toBe(1)
+    expect(tooMany.json().message).toContain('at least one data row')
+    const clash = await apply(out, [{ op: 'addTableColumn', tableName: 'Sales', columnName: 'q1' }])
+    expect(clash.code).toBe(1)
+    expect(clash.json().message).toContain('already has a column')
+    const missing = await apply(out, [{ op: 'addTableRow', tableName: 'Nope' }])
+    expect(missing.code).toBe(1)
+    expect(missing.json().message).toContain('no table "Nope"')
+    // a row change of the sheet after an append is a second batch
+    const after = await apply(out, [
+      { op: 'addTableRow', tableName: 'Sales' },
+      { op: 'insertRows', row: 1, count: 1 },
+    ])
+    expect(after.code).toBe(1)
+    expect(after.json().message).toContain('second sheet apply')
+  })
+
+  it('sheet read finds a table by an absolute relationship target', async () => {
+    const out = await book()
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
+    const files = unzipSync(readFileSync(out))
+    const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+    files[rels] = strToU8(strFromU8(files[rels]!).replace('../tables/', '/xl/tables/'))
+    writeFileSync(out, zipSync(files))
+    expect(part(out, rels)).toContain('Target="/xl/tables/table1.xml"')
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:C4' }])
+    const grown = await apply(out, [{ op: 'addTableRow', tableName: 'Sales' }])
+    expect(grown.code, grown.stdout).toBe(0)
+    expect(part(out, 'xl/tables/table1.xml')).toContain('ref="A1:C5"')
+  })
+
+  it('sheet apply grows a table by a column at its left edge', async () => {
+    const out = await book()
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
+    const first = await apply(out, [
+      { op: 'addTableColumn', tableName: 'Sales', column: 1, columnName: 'Code' },
+    ])
+    expect(first.code, first.stdout).toBe(0)
+    const table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('ref="A1:D4"')
+    expect(table).toContain('<autoFilter ref="A1:D4"/>')
+    expect(table).toMatch(/<tableColumns count="4"><tableColumn id="\d+" name="Code"\/>/)
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'A1')).toBeTruthy()
+    expect(cell(sheet, 'C4')).toContain('200')
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:D4' }])
+  })
+
+  it("sheet apply deletes a file's own table", async () => {
+    const out = await book()
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
+    const read = await apply(out, [{ op: 'setFormula', address: 'E1', formula: '=SUM(Sales[q1])' }])
+    expect(read.code, read.stdout).toBe(0)
+    const refused = await apply(out, [{ op: 'deleteTable', tableName: 'Sales' }])
+    expect(refused.code).toBe(1)
+    expect(refused.json().message).toContain('reads table "Sales"')
+
+    expect((await apply(out, [{ op: 'clearCell', address: 'E1' }])).code).toBe(0)
+    const removed = await apply(out, [{ op: 'deleteTable', tableName: 'Sales' }])
+    expect(removed.code, removed.stdout).toBe(0)
+    expect(part(out, 'xl/tables/table1.xml')).toBeUndefined()
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(sheet).not.toContain('tablePart')
+    expect(cell(sheet, 'B4')).toContain('200')
+    expect(part(out, '[Content_Types].xml')).not.toContain('table1.xml')
+    expect((await features(out)).tables).toEqual([])
+  })
+
+  it("sheet apply edits and deletes a file's own shape and visuals", async () => {
+    const out = await book()
+    const added = await apply(out, [
+      { op: 'addChart', chartType: 'column', dataRange: 'A1:C4', anchorCell: 'E2' },
+      { op: 'addShape', shapeType: 'rect', anchorCell: 'A8', text: 'Draft' },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const listed = await features(out)
+    const shape = listed.visuals.find((v: { kind: string }) => v.kind === 'shape')
+    expect(shape).toMatchObject({ anchor: 'A8', text: 'Draft' })
+    const chart = listed.charts[0]
+
+    const edited = await apply(out, [
+      { op: 'editShape', visualId: shape.id, text: 'Final\nsigned', fillColor: '#FFCC00' },
+      { op: 'editShape', visualId: shape.id, anchorCell: 'B10' },
+    ])
+    expect(edited.code, edited.stdout).toBe(0)
+    let drawing = part(out, 'xl/drawings/drawing1.xml')!
+    expect(drawing).toContain('<a:t>Final</a:t>')
+    expect(drawing).toContain('<a:t>signed</a:t>')
+    expect(drawing).not.toContain('Draft')
+    expect(drawing).toContain('<a:srgbClr val="FFCC00"/>')
+    const moved = (await features(out)).visuals.find((v: { id: string }) => v.id === shape.id)
+    expect(moved).toMatchObject({ anchor: 'B10', text: 'Final\nsigned' })
+
+    const notShape = await apply(out, [{ op: 'editShape', visualId: chart.id, text: 'x' }])
+    expect(notShape.code).toBe(1)
+    expect(notShape.json().message).toContain('not a shape')
+
+    const deleted = await apply(out, [
+      { op: 'deleteVisual', visualId: chart.path },
+      { op: 'deleteVisual', visualId: shape.id },
+    ])
+    expect(deleted.code, deleted.stdout).toBe(0)
+    expect(part(out, 'xl/charts/chart1.xml')).toBeUndefined()
+    drawing = part(out, 'xl/drawings/drawing1.xml') ?? ''
+    expect(drawing).not.toContain('Final')
+    const left = await features(out)
+    expect(left.charts).toEqual([])
+    expect(left.visuals).toEqual([])
+    const gone = await apply(out, [{ op: 'deleteVisual', visualId: shape.id }])
+    expect(gone.code).toBe(1)
+    expect(gone.json().message).toContain('no visual')
+  })
+})

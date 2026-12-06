@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./text-pdf": "./src/text-pdf.ts",
+    "./email-pdf": "./src/email-pdf.ts",
+    "./locales/en": "./src/locales/en.ts",
     "./sanitize": "./src/sanitize.ts",
     "./message": "./src/message.ts",
     "./mime": "./src/mime.ts",

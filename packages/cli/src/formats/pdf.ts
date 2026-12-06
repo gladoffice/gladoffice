@@ -237,12 +237,27 @@ interface PdfConvertOutcome {
   warnings: string[]
 }
 
+/**
+ * Refuses a PDF whose content may not be copied out (converted, drawn as pictures), as the
+ * editor does: the PDF editor's own check (openPdfForExport), its refusal a usage error.
+ */
+export async function assertPdfExportable(bytes: Uint8Array, password?: string): Promise<void> {
+  await loadPdfium()
+  const { openPdfForExport } = await import('@gladoffice/pdf/headless')
+  try {
+    ;(await openPdfForExport(bytes, password)).dispose()
+  } catch (err) {
+    throw engineLoadError(err)
+  }
+}
+
 export async function convertPdf(
   bytes: Uint8Array,
   target: PdfTarget,
   opts: { password?: string; onProgress?: (page: number, total: number) => void },
 ): Promise<PdfConvertOutcome> {
   const pdfium = await loadPdfium()
+  await assertPdfExportable(bytes, opts.password)
   const engine = ocr()
   const convertOpts = {
     pdfium,
@@ -264,6 +279,22 @@ export async function convertPdf(
       return { bytes: r.xlsx, pages: r.pages, warnings: r.warnings }
     }
   }
+}
+
+/**
+ * The editor engine's load errors as pdf2docx's, so every command explains them alike, and its
+ * refusals (UNSUPPORTED) as usage errors.
+ */
+export function engineLoadError(err: unknown): unknown {
+  const code = (err as { code?: string })?.code
+  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
+    return new PdfLoadError('password-required', 0)
+  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
+    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
+  // the engine's refusals (the copy permission) are written for the user
+  if (code === 'UNSUPPORTED')
+    return new CliError(EXIT.usage, (err as Error).message, undefined, { reason: 'unsupported' })
+  return err
 }
 
 /** A PDF that will not load, as the CLI answers it: a password to give or to check, or an unreadable file. */
