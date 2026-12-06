@@ -144,6 +144,9 @@
         open = !open
         onRow = false
         expanded = open
+        // as Select's list takes the focus when it opens (WebKit leaves it outside a clicked
+        // button), so typed letters reach the field, not the control before it
+        if (open) button.focus({ preventScroll: true })
       },
       on,
     )
@@ -153,7 +156,9 @@
       const key = event.key
       if (up !== (key === ' ')) return false
       const modified = event.ctrlKey || event.metaKey || (event.altKey && key !== 'ArrowDown')
-      if (modified && !(open && NAV.includes(key))) return false
+      // an open list moves with Ctrl or Cmd held too, as Select's does
+      const moves = NAV.includes(key) || key === 'ArrowDown' || key === 'ArrowUp'
+      if (modified && !(open && moves)) return false
       if (key === 'Escape') {
         // a closed field leaves Escape to the page; an open list takes it, as Select's does
         if (!open) return false
@@ -232,7 +237,13 @@
       spaceDown = false
       release()
     }
-    doc.addEventListener('focusin', (event) => event.target !== button && drop(), on)
+    // also inside its shadow root, whose moves never reach the document
+    for (const root of new Set([doc, button.getRootNode() as Document | ShadowRoot]))
+      root.addEventListener(
+        'focusin',
+        (event) => !event.composedPath().includes(button) && drop(),
+        on,
+      )
     doc.defaultView?.addEventListener('blur', drop, on)
     return () => stop.abort()
   }

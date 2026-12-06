@@ -271,6 +271,7 @@ describe('LazySelect before Select is in', () => {
     ['ArrowDown', 'End', 'Enter'],
     ['ArrowDown', 'ArrowDown', 'Home', 'Enter'],
     ['ArrowDown', 'ArrowDown', ' '],
+    ['p', 'l', 'Enter'],
     [' ', ' '],
   ])
     it(`ends as a loaded Select does after ${keys.join(', ')}`, async () => {
@@ -384,9 +385,13 @@ describe('LazySelect before Select is in', () => {
       c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
     const other = document.body.appendChild(document.createElement('input'))
     other.focus()
+    const blurred = vi.fn()
+    other.addEventListener('blur', blurred)
     await c.swapped()
     await settle()
     expect(document.activeElement).toBe(other)
+    expect(blurred).not.toHaveBeenCalled()
+    expect(c.trigger().getAttribute('value')).toBe('pear')
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
