@@ -38,6 +38,7 @@ import {
 import { reorderPages } from '../engine/pdfdoc/reorder';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
+import { REDACTION_EXECUTORS } from './redact';
 import {
   ADD_NUMBERS,
   ADD_WATERMARK,
@@ -134,6 +135,7 @@ type Executor = (
 ) => Promise<string>;
 
 const EXECUTORS: Partial<Record<string, Executor>> = {
+  ...REDACTION_EXECUTORS,
   async [ADD_NUMBERS](input, state) {
     const pages = decorationPages(input, state);
     await addPageNumbers(state.doc, {

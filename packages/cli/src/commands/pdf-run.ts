@@ -2,9 +2,8 @@
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
-import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
+import { engineLoadError, loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
@@ -69,6 +68,8 @@ async function read(
   }
   const full = flagBool(args, 'full')
   const password = flagString(args, 'password')
+  const sections = await readSections(flagString(args, 'with'))
+  const find = flagString(args, 'find')
   let windowed = false
   const select = (count: number): [number, number] => {
     if (page !== undefined) return parseSpan(page, count, '--page must be a 1-based page number')
@@ -102,6 +103,11 @@ async function read(
   const { readPdfFileInfo } = await import('@gladoffice/pdf/headless')
   const info = await readPdfFileInfo(bytes, password)
   if (Object.keys(info).length) detail.info = info
+  if (sections.length || find) {
+    const { readPdfSections } = await import('@gladoffice/pdf/headless')
+    const pages = doc.pages_read.map((p) => p.page)
+    Object.assign(detail, await readPdfSections(bytes, { pages, sections, find, password }))
+  }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
     const next = `${last + 1}-${Math.min(last + PDF_DEFAULT_PAGES, doc.pages)}`
@@ -122,6 +128,24 @@ async function read(
     summary: `${basename(path)}: ${doc.pages} pages${read}${notes.length ? `; ${notes.join('; ')}` : ''}`,
     detail,
   }
+}
+
+/** The parts `--with` names, in their order; `all` is every part. */
+async function readSections(value: string | undefined) {
+  if (value === undefined) return []
+  const { PDF_READ_SECTIONS } = await import('@gladoffice/pdf/headless')
+  const ids = value.split(',').map((s) => s.trim())
+  const unknown = ids.filter(
+    (id) => id !== 'all' && !(PDF_READ_SECTIONS as readonly string[]).includes(id),
+  )
+  if (unknown.length)
+    throw new CliError(
+      EXIT.usage,
+      `unknown --with part: ${unknown.join(', ')}`,
+      { valid: [...PDF_READ_SECTIONS, 'all'] },
+      { reason: 'invalid_argument', suggestion: `use ${PDF_READ_SECTIONS.join(', ')} or all` },
+    )
+  return PDF_READ_SECTIONS.filter((s) => ids.includes('all') || ids.includes(s))
 }
 
 /** Every op of the batch on one document, then the edited PDF and the parts written. */
@@ -225,16 +249,6 @@ async function apply(
     detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
-}
-
-/** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */
-function engineLoadError(err: unknown): unknown {
-  const code = (err as { code?: string })?.code
-  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
-    return new PdfLoadError('password-required', 0)
-  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
-    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
-  return err
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

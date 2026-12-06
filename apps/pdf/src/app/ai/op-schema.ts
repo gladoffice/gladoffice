@@ -45,7 +45,7 @@ export const schema = {
     properties: Object.fromEntries(
       ['left', 'bottom', 'right', 'top'].map((key) => [
         key,
-        { type: 'number', minimum: -14400, maximum: 14400 },
+        { type: 'number', minimum: -14400, maximum: 14400, description: 'PDF points' },
       ]),
     ),
     required: ['left', 'bottom', 'right', 'top'],

@@ -14,7 +14,12 @@ import {
 } from '../app/ai/form-fill';
 import { MAX_PAGE_ARGUMENTS, PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
-import { PDF_INFO_TOOL } from '../app/ai/info-op';
+import { PDF_INFO_TOOL, PDF_METADATA_REMOVE_TOOL } from '../app/ai/info-op';
+import {
+  PDF_REDACT_AREA_TOOL,
+  PDF_REDACTION_TOOLS,
+  PDF_REDACTIONS_APPLY_TOOL,
+} from '../app/ai/redaction-tools';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
@@ -22,7 +27,7 @@ import {
   PDF_PAGES_SPLIT_TOOL,
 } from '../app/ai/page-file-tools';
 
-export type PdfOpGroup = 'forms' | 'pages' | 'page-files' | 'document';
+export type PdfOpGroup = 'forms' | 'pages' | 'page-files' | 'document' | 'redaction';
 
 export interface PdfHeadlessOp {
   tool: AgentToolDef;
@@ -34,7 +39,10 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   forms: 'fill, reset and flatten form fields',
   pages: 'rotate, delete, reorder, number and watermark pages',
   'page-files': 'insert pages of another PDF (merge), extract pages and split into files',
-  document: "the document's Info: title, authors, description, keywords, language, creator",
+  document:
+    "the document's Info: set title, authors, description, keywords, language, creator, or remove it",
+  redaction:
+    'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
 
 export const ADD_NUMBERS = 'pdf_pages_add_numbers';
@@ -221,6 +229,34 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
         '{"op":"pdf_metadata_set","title":"Annual report","authors":[{"name":"Ada Lovelace"}],"language":["en"]}',
         '{"op":"pdf_metadata_set","keywords":[],"description":""}',
       ],
+    },
+    {
+      tool: PDF_METADATA_REMOVE_TOOL,
+      group: 'document',
+      examples: ['{"op":"pdf_metadata_remove"}'],
+    },
+    {
+      tool: PDF_REDACTION_TOOLS[0]!,
+      group: 'redaction',
+      examples: [
+        '{"op":"pdf_redact_text","page":1,"find":"Jane Doe"}',
+        '{"op":"pdf_redact_text","targets":[{"page":1,"find":"Jane Doe"},{"page":3,"find":"555-0100"}]}',
+      ],
+    },
+    {
+      tool: PDF_REDACT_AREA_TOOL,
+      group: 'redaction',
+      examples: [
+        '{"op":"pdf_redact_area","areas":[{"page":2,"rect":{"left":72,"bottom":600,"right":300,"top":640}}]}',
+      ],
+    },
+    {
+      tool: written(
+        PDF_REDACTIONS_APPLY_TOOL,
+        'Apply the Redact marks saved in the file (drawn in the PDF editor or another program): everything under them is permanently removed. rasterizePages also turns each redacted page into a picture (default false). Refuses when there are no marks and on signed documents.',
+      ),
+      group: 'redaction',
+      examples: ['{"op":"pdf_redactions_apply"}'],
     },
   ];
   return ops;

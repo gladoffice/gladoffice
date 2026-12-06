@@ -266,6 +266,16 @@ export async function convertPdf(
   }
 }
 
+/** The editor engine's load errors as pdf2docx's, so every command explains them alike. */
+export function engineLoadError(err: unknown): unknown {
+  const code = (err as { code?: string })?.code
+  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
+    return new PdfLoadError('password-required', 0)
+  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
+    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
+  return err
+}
+
 /** A PDF that will not load, as the CLI answers it: a password to give or to check, or an unreadable file. */
 export function pdfLoadCliError(err: unknown, password: string | undefined): unknown {
   if (!(err instanceof PdfLoadError)) return err
