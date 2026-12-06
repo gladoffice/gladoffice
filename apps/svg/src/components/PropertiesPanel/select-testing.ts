@@ -4,7 +4,7 @@
 // list, a click on a row picks it.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 
 /** the open list's rows of the Select that `trigger()` finds (the list opens first) */
 async function rows(trigger: () => HTMLElement): Promise<HTMLElement[]> {

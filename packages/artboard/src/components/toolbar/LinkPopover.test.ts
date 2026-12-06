@@ -3,7 +3,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from '@testing-library/svelte'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createText } from '../../utils/factory'
 import LinkPopover from './LinkPopover.svelte'

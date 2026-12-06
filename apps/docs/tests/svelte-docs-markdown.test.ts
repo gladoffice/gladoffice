@@ -13,7 +13,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createMarkdownSession } from '../src/web/markdown-session'
 import { testHost } from './helpers/docs-host'
 import { pickOption } from './helpers/select'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 
 vi.mock('react', () => {
   throw new Error('Native Markdown root must not import React')

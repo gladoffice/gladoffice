@@ -10,7 +10,7 @@ import { rangeStyle } from '../../text/runs'
 import type { TextElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import ContextToolbar from './ContextToolbar.svelte'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { pick } from '../../../tests/select'
 
 // the Link popover's LazySelect fields, as after the idle load

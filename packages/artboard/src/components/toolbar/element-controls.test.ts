@@ -25,7 +25,7 @@ import { createDocument, createFormControl, createImage, createLine } from '../.
 import { createIconImage, createQrImage } from '../../utils/generated'
 import { createTable } from '../../utils/table'
 import ContextToolbar from './ContextToolbar.svelte'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { pick } from '../../../tests/select'
 
 // the toolbar's LazySelect fields, as after the idle load
