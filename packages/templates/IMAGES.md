@@ -775,14 +775,15 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 through PX-C04, PX-D01 through PX-D28 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E16, PX-E18 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
 Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
 it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
 step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
 grey cloud on a dark ground and as a solid white fill on a light one. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
 carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
 `square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
-the record, not in the sidecar. Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
+the record, not in the sidecar. A PX-E record keeps the sidecar's tags instead (minus the meta tags): its brief asks Dot to keep the
+suggested tags that are visible and add the missing ones, five to ten in all (PX-E briefs; approved by the coordinator, 2026-12-04). Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
 shard when one would pass it: a search reads only the shard of each query token (coordinator decision, 2026-12-02).
 Review the whole subject on light and dark backgrounds and its edges at native size.
 At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
