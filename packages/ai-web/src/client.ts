@@ -491,10 +491,12 @@ export async function complete(
   request: CompletionRequest,
   options: RequestOptions = {},
 ): Promise<Completion> {
+  // a buffered answer is checked for the key too (a generated file must not carry it)
   return readCompletion(
     config,
     await fetchCompletion(config, request, options, false),
     options.signal,
+    true,
   )
 }
 

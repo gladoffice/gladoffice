@@ -180,13 +180,31 @@ export function isMobileAi(): boolean {
 export function providerFetch(): typeof fetch {
   return keyedFetch as typeof fetch
 }
-/** Whether a request's headers carry the held key's placeholder. */
-const heldKeyIn = (init?: RequestInit): boolean => {
+/** Whether headers (read once, as a `Headers`) carry the held key's placeholder. */
+const heldKeyIn = (headers: Headers): boolean => {
   let held = false
-  new Headers(init?.headers).forEach((value) => {
+  headers.forEach((value) => {
     if (value.includes(KEY_HELD_BY_SHELL)) held = true
   })
   return held
+}
+/** Whether `text` repeats `key`, as written or once a JSON answer (or SSE event) is decoded. */
+function echoes(text: string, key: string): boolean {
+  if (!key || text.includes(key)) return !!key
+  const found = (value: unknown): boolean =>
+    typeof value === 'string'
+      ? value.includes(key)
+      : !!value &&
+        typeof value === 'object' &&
+        Object.entries(value).some(([name, child]) => name.includes(key) || found(child))
+  for (const piece of [text, ...text.split('\n').map((line) => line.replace(/^data:\s*/, ''))]) {
+    try {
+      if (found(JSON.parse(piece))) return true
+    } catch {
+      /* not JSON */
+    }
+  }
+  return false
 }
 /**
  * Every keyed request goes here (docs/spec/ai.md, Keys stay in the shell). The code that
@@ -202,18 +220,24 @@ const heldKeyIn = (init?: RequestInit): boolean => {
 export async function keyedFetch(
   input: RequestInfo | URL,
   init: RequestInit = {},
-  /** the shell's own connection test: it may try a held key that has not passed yet */
-  test = false,
+  /**
+   * `test`: the shell's own connection test, which may try a held key that has not passed
+   * yet. `frame`: an editor frame's request, whose answer the shell reads whole and refuses
+   * if it repeats the key (a frame's own echo check knows only the placeholder).
+   */
+  mode: 'request' | 'test' | 'frame' = 'request',
 ): Promise<Response> {
   const url = String(input instanceof Request ? input.url : input)
+  // the headers are read once: every check below sees the same ones
+  const given = new Headers(init.headers)
   const host = shellHost()
   if (host) {
     const shell = await shellAi(host)
     if (!shell) throw new TypeError('The AI is not available.')
-    return shell.fetch(url, init)
+    return shell.fetch(url, { ...init, headers: given })
   }
   const send = platform.network?.fetch ?? fetch
-  if (!heldKeyIn(init)) return send(url, init)
+  if (!heldKeyIn(given)) return send(url, { ...init, headers: given })
   let target: URL
   try {
     target = new URL(url)
@@ -226,18 +250,28 @@ export async function keyedFetch(
     throw new TypeError('Refused a request to another address than the AI provider.')
   // a key that failed its connection test sends nothing but a new test (docs/spec/ai.md,
   // Usable configuration)
-  if (!test && !usableConfiguration(configuration))
+  if (mode !== 'test' && !usableConfiguration(configuration))
     throw new TypeError('Refused a request: the AI settings have not passed their test.')
   const headers: Record<string, string> = {}
-  new Headers(init.headers).forEach((value, name) => {
-    headers[name] = value.replaceAll(KEY_HELD_BY_SHELL, configuration.apiKey)
+  given.forEach((value, name) => {
+    // a function: a key such as `a-$&-b` goes in as it is, never as a replacement pattern
+    headers[name] = value.replaceAll(KEY_HELD_BY_SHELL, () => configuration.apiKey)
   })
-  return send(target.href, {
+  const response = await send(target.href, {
     ...init,
     headers,
     credentials: 'omit',
     redirect: 'error',
     referrerPolicy: 'no-referrer',
+  })
+  if (mode !== 'frame') return response
+  const text = await response.text()
+  if (echoes(text, configuration.apiKey))
+    throw new TypeError('Refused an answer that repeats the key.')
+  return new Response(text, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
   })
 }
 /**
@@ -254,13 +288,21 @@ async function currentKey(): Promise<AiConfiguration | null> {
     const read = await readRemembered()
     stored = read && validateConfiguration(read)
   } catch {
-    stored = null
+    // unreadable now (a locked keychain): this request goes without a key; the next reads again
+    return null
   }
   if (session.configuration !== held) return null
-  if (stored?.remember && stored.apiKey === held.apiKey && stored.verified === held.verified)
-    return held
+  // the whole configuration, not only the key: another provider, address or model saved in
+  // another window (with the same key) sends nothing until this window has taken it
+  if (stored?.remember && sameConfiguration(stored, held)) return held
   takeStored(stored?.remember ? stored : null)
   return null
+}
+/** Two validated configurations hold the same settings, every field compared. */
+const sameConfiguration = (a: AiConfiguration, b: AiConfiguration): boolean => {
+  const fields = (c: AiConfiguration) =>
+    JSON.stringify(Object.entries(validateConfiguration(c)).sort(([x], [y]) => x.localeCompare(y)))
+  return fields(a) === fields(b)
 }
 /**
  * The key for a key-free configuration's echo check (a provider's answer must not repeat
@@ -307,15 +349,22 @@ async function readRemembered(): Promise<AiConfiguration | null> {
   }
 }
 /** Replace (or, with null, forget) the remembered configuration as a whole. */
-async function writeRemembered(configuration: AiConfiguration | null): Promise<void> {
+async function writeRemembered(
+  configuration: AiConfiguration | null,
+  /** read when the write's turn comes: false (a Forget since) writes nothing */
+  wanted: () => boolean = () => true,
+): Promise<void> {
   const keychain = platform.keychain
-  if (!keychain) return platform.settings.set(STORAGE_KEY, configuration)
+  if (!keychain) return wanted() ? platform.settings.set(STORAGE_KEY, configuration) : undefined
   // the keychain's writes run one after another, in the order they were asked for: a Forget
-  // always lands after a save still in flight (the app runs each on its own thread)
-  const write = () =>
-    configuration
+  // always lands after a save still in flight (the app runs each on its own thread), and a
+  // save whose turn comes after a Forget writes nothing
+  const write = async () => {
+    if (!wanted()) return
+    await (configuration
       ? keychain.set(KEYCHAIN_ENTRY, JSON.stringify(configuration))
-      : keychain.delete(KEYCHAIN_ENTRY)
+      : keychain.delete(KEYCHAIN_ENTRY))
+  }
   const done = keychainWrites.then(write, write)
   keychainWrites = done.catch(() => undefined)
   return done
@@ -516,9 +565,13 @@ if (typeof window !== 'undefined' && !shellHost())
  * `expected` is given and the stored revision moved since (another window's change won).
  * The desktop and mobile apps keep the key in the keychain and have one window.
  */
-async function commitStored(value: AiConfiguration | null, expected?: number): Promise<boolean> {
+async function commitStored(
+  value: AiConfiguration | null,
+  expected?: number,
+  wanted?: () => boolean,
+): Promise<boolean> {
   if (!sharedRevision()) {
-    await writeRemembered(value)
+    await writeRemembered(value, wanted)
     return true
   }
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -645,9 +698,12 @@ export async function setConfiguration(
   // origin only: a key never moves to another provider or endpoint, nor comes back once gone
   let apiKey = input.apiKey
   if (apiKey === KEY_HELD_BY_SHELL) {
+    const started = session.revision
     const held = await currentKey()
     const origin = held && providerOrigin(held)
     if (!held || !origin || providerOrigin(input) !== origin) throw new AiConfigurationError('key')
+    // a Forget (or any change) while the held key was read: this save is dropped
+    if (session.revision !== started) throw new AiConfigurationError('key')
     apiKey = held.apiKey
   }
   const config = validateConfiguration({ ...input, apiKey })
@@ -658,7 +714,9 @@ export async function setConfiguration(
   session.configuration = config.remember ? null : config
   notifyAccess()
   try {
-    if (!(await commitStored(config.remember ? config : null, options.revision))) {
+    // the write is wanted only while nothing changed since (a Forget queued after it wins)
+    const wanted = () => session.revision === revision
+    if (!(await commitStored(config.remember ? config : null, options.revision, wanted))) {
       if (session.revision === revision) session.configuration = null
       // this window takes whatever the winning change stored
       seenRevision = -1
@@ -728,8 +786,10 @@ function offerToFrames(): void {
     configuration: getConfiguration,
     // a frame never writes settings: it only asks the shell to send a keyed request
     fetch: async (url: string, init?: RequestInit) => {
-      if (!heldKeyIn(init)) throw new TypeError('Refused a request that carries no held key.')
-      return keyedFetch(url, init)
+      // read once: the check and the request see the same headers
+      const headers = new Headers(init?.headers)
+      if (!heldKeyIn(headers)) throw new TypeError('Refused a request that carries no held key.')
+      return keyedFetch(url, { ...init, headers }, 'frame')
     },
   })
   Object.defineProperty(window, SHELL_KEY, { value: shell })

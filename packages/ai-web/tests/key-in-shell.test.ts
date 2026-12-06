@@ -4,7 +4,7 @@
 // get a key-free configuration and send their requests through the shell, which adds the
 // key only for the configured provider.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { streamCompletion } from '../src/client'
+import { complete, streamCompletion } from '../src/client'
 import {
   KEY_HELD_BY_SHELL,
   forgetConfiguration,
@@ -143,6 +143,46 @@ describe('the AI key stays in the shell', () => {
       }),
     ).rejects.toThrow(/Refused/)
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("a provider's answer that repeats the key never reaches a frame, nor a buffered reply", async () => {
+    await setConfiguration(config)
+    // the key escaped in JSON, as a provider might echo it
+    const escaped = JSON.stringify({
+      choices: [{ message: { content: `<p>${KEY}</p>` }, finish_reason: 'stop' }],
+    }).replace('sk-', 'sk\\u002d')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(escaped, { headers: { 'content-type': 'application/json' } })),
+    )
+    await expect(
+      shell().fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${KEY_HELD_BY_SHELL}` },
+      }),
+    ).rejects.toThrow(/repeats the key/)
+    // the shell's own buffered call (Generate semantic code) checks it too
+    await expect(
+      complete((await getConfiguration())!, {
+        system: '',
+        messages: [{ role: 'user', text: 'x' }],
+      }),
+    ).rejects.toThrow(/unsafe/)
+  })
+
+  it('the headers of a frame request are read once: a one-time iterable still carries the key', async () => {
+    const fetch = vi.fn(async () => new Response('{}'))
+    vi.stubGlobal('fetch', fetch)
+    await setConfiguration(config)
+    function* once() {
+      yield ['authorization', `Bearer ${KEY_HELD_BY_SHELL}`] as [string, string]
+    }
+    await shell().fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: once() as unknown as HeadersInit,
+    })
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${KEY}`)
   })
 
   it("a frame's request goes through the shell, which adds the key for the provider only", async () => {

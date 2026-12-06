@@ -81,6 +81,42 @@ it('a keyed request reads the remembered key from its store: a key forgotten els
   vi.unstubAllGlobals()
 })
 
+it('another provider saved elsewhere with the same key: the old provider gets nothing', async () => {
+  const fetch = vi.fn(async () => new Response('{}'))
+  vi.stubGlobal('fetch', fetch)
+  const cloud = {
+    ...key,
+    provider: 'custom' as const,
+    baseUrl: 'https://cloud.example/v1',
+    model: 'm',
+  }
+  const a = await openWindow()
+  await a.setConfiguration(cloud)
+  // another window moved to a local gateway that takes the same token, and verified it
+  stored.set('gladoffice.ai.configuration', { ...cloud, baseUrl: 'http://127.0.0.1:1234/v1' })
+  stored.set('gladoffice.ai.revision', Number(stored.get('gladoffice.ai.revision')) + 1)
+  await expect(
+    a.keyedFetch('https://cloud.example/v1/chat/completions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${a.KEY_HELD_BY_SHELL}` },
+    }),
+  ).rejects.toThrow(/Refused/)
+  expect(fetch).not.toHaveBeenCalled()
+  // this window has taken the stored settings
+  expect((await a.getConfiguration())?.baseUrl).toBe('http://127.0.0.1:1234/v1')
+  vi.unstubAllGlobals()
+})
+
+it('a key with replacement characters goes into the request as it is', async () => {
+  const fetch = vi.fn(async () => new Response('{}'))
+  vi.stubGlobal('fetch', fetch)
+  const a = await openWindow()
+  await a.setConfiguration({ ...key, apiKey: 'local-$&-token', remember: false })
+  await keyed(a)
+  expect(JSON.stringify(fetch.mock.calls[0])).toContain('Bearer local-$&-token')
+  vi.unstubAllGlobals()
+})
+
 it('a store that cannot be read sends no remembered key', async () => {
   const fetch = vi.fn(async () => new Response('{}'))
   vi.stubGlobal('fetch', fetch)
@@ -93,6 +129,9 @@ it('a store that cannot be read sends no remembered key', async () => {
   await expect(keyed(a)).rejects.toThrow(/Refused/)
   stored.get = get
   expect(fetch).not.toHaveBeenCalled()
+  // readable again (the keychain unlocked): the next request reads it and goes
+  await keyed(a)
+  expect(fetch).toHaveBeenCalledTimes(1)
   vi.unstubAllGlobals()
 })
 

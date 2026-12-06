@@ -105,6 +105,18 @@ describe('remembered AI settings on the desktop', () => {
     expect(JSON.stringify(desktop.fetch.mock.calls.at(-1))).toContain('desktop-chat-key')
   })
 
+  it('remembering a memory-only key and Forget in the same turn leaves nothing in the keychain', async () => {
+    await setConfiguration({ ...config, remember: false })
+    // the key form saves the placeholder with Remember on; Forget comes while it reads the key
+    const saving = setConfiguration({ ...config, apiKey: KEY_HELD_BY_SHELL, remember: true })
+    const forgetting = forgetConfiguration()
+    await saving.catch(() => {})
+    await forgetting
+    expect(desktop.entries.has('ai-configuration')).toBe(false)
+    restart()
+    expect(await getConfiguration()).toBeNull()
+  })
+
   it('Forget always lands after a keychain write still in flight', async () => {
     // the app runs each keychain call on its own thread: the write would finish last
     let finishWrite!: () => void
@@ -118,8 +130,9 @@ describe('remembered AI settings on the desktop', () => {
         }),
     )
     const saving = setConfiguration(config)
-    const forgetting = forgetConfiguration()
+    // the write is under way in the app when Forget comes
     await vi.waitFor(() => expect(finishWrite).toBeDefined())
+    const forgetting = forgetConfiguration()
     finishWrite()
     await saving.catch(() => {})
     await forgetting

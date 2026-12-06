@@ -176,19 +176,34 @@ them`).
     review): right before the request it reads a remembered key from its store (IndexedDB,
     or the desktop keychain) and a memory-only key from this window, checks the provider's
     origin and that the configuration is usable (a connection test may try a held key that
-    has not passed yet), and puts the key into the headers. A store that cannot be read, or
-    that holds another key than this window, sends nothing. A memory-only key (Remember off)
-    belongs to its window by design: another window's Forget does not reach it. The key
-    form never holds a saved key either: its field shows the placeholder, and a save with
-    the placeholder keeps the stored key for the same provider origin only (`the held key
-never moves to another provider or endpoint`). The echo check of a provider's answer
-    still knows the key (`secretOf`). **Frames never write settings**:
+    has not passed yet), and puts the key into the headers (as it is: a key with `$&` in it
+    too). The headers are read once, so every check sees the same ones. A store that cannot
+    be read sends nothing this time and is read again at the next request; a store that
+    holds another configuration than this window (any field: provider, address, model, key,
+    verified) sends nothing, and this window takes what is stored (`another provider saved
+elsewhere with the same key: the old provider gets nothing`, `a key with replacement
+characters goes into the request as it is`). A memory-only key (Remember off) belongs to
+    its window by design: another window's Forget does not reach it. The key form never
+    holds a saved key either: its field shows the placeholder, after its own save too, and a
+    save with the placeholder keeps the stored key for the same provider origin only (`the
+held key never moves to another provider or endpoint`, `the form that saved a typed key holds
+only its placeholder afterwards`). The echo check of a provider's answer still knows the key
+    (`secretOf`); a buffered answer (`complete`, Generate semantic code) is checked too, and
+    the shell reads an editor frame's answer whole and refuses it if it repeats the key,
+    written or JSON-escaped, before the frame gets it (`a provider's answer that repeats the
+key never reaches a frame, nor a buffered reply`). A model id that repeats the key is never
+    offered as a suggestion. **Frames never write settings**:
     `window.__gladofficeAiShell` (frozen, neither replaceable nor removable) offers access,
     the key-free configuration and `fetch` for requests that carry the placeholder, nothing
     that saves or forgets. On the desktop the keychain's writes run one after another in the
-    order asked, so a Forget always lands after a save still in flight (`Forget always lands
-after a keychain write still in flight`, `desktop-ai.test.ts`); an editor frame's platform
-    has no keychain. Limits, stated plainly:
+    order asked, so a Forget always lands after a save still in flight, and a save whose turn
+    comes after a Forget (or that read the held key while a Forget came) writes nothing
+    (`Forget always lands after a keychain write still in flight`, `remembering a memory-only
+key and Forget in the same turn leaves nothing in the keychain`, `desktop-ai.test.ts`).
+    **Clear all data** in the desktop app forgets the AI key through the same queue first and
+    says so when it could not, before the app clears the rest (`Clear all data forgets the AI
+key through the settings first, and says when it could not`, `app-updates-dialog.test.ts`).
+    An editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin

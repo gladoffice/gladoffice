@@ -136,6 +136,17 @@ describe('Test connection reports key, address and model problems in plain words
       listed: false,
     })
   })
+  it('a model id that repeats the key is never offered as a suggestion', async () => {
+    const fetch = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] })
+          : json({ data: [{ id: 'deepseek-flash' }, { id: `echo-${custom.apiKey}` }] }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection(custom)).toMatchObject({ ok: true, models: ['deepseek-flash'] })
+  })
   it('a public model list with a key the completion refuses does not pass', async () => {
     const fetch = vi.fn((_url: string, init?: RequestInit) =>
       Promise.resolve(

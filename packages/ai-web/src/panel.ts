@@ -405,13 +405,30 @@ export async function mountAiPanel(
     key.value = ''
     keyOrigin = null
   }
+  let settingsRevision = 0
+  let testAbort: AbortController | undefined
+  const stopAccess = onAgentAccessChange(() => testAbort?.abort())
+  // the key forgotten here or in another window: the field empties and a save or test still
+  // pending is dropped, so nothing sends or stores that key again. Listening before the form
+  // is filled, so a Forget while it loads is not missed.
+  let forgottenWhileLoading = false
+  const stopRevoked = onRevoked(() => {
+    forgottenWhileLoading = true
+    settingsRevision += 1
+    testAbort?.abort()
+    key.value = ''
+    keyOrigin = null
+    status.textContent = ''
+  })
   try {
     const saved = await getConfiguration()
     if (saved) {
       provider.value = choiceOf(saved)
       model.value = saved.model
-      key.value = saved.apiKey
-      if (saved.apiKey) keyOrigin = providerOrigin(saved)
+      if (!forgottenWhileLoading) {
+        key.value = saved.apiKey
+        if (saved.apiKey) keyOrigin = providerOrigin(saved)
+      }
       endpoint.value = saved.baseUrl ?? ''
       // absent is Auto (docs/spec/ai.md, Thinking)
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
@@ -493,24 +510,12 @@ export async function mountAiPanel(
               ? { pictures: pictures.checked }
               : {}),
           }
-  let settingsRevision = 0
   /**
    * The connection test of `configuration` (docs/spec/ai.md, Test connection): whether it
    * passed and the line that says so, or null when a later save or test took over. A local
    * agent's test only looks the command up (docs/spec/ai-acp.md, Settings); Copy prompt has
    * nothing to test. Throws what the configuration's validation throws.
    */
-  let testAbort: AbortController | undefined
-  const stopAccess = onAgentAccessChange(() => testAbort?.abort())
-  // the key forgotten here or in another window: the field empties and a save or test still
-  // pending is dropped, so nothing sends or stores that key again
-  const stopRevoked = onRevoked(() => {
-    settingsRevision += 1
-    testAbort?.abort()
-    key.value = ''
-    keyOrigin = null
-    status.textContent = ''
-  })
   const runTest = async (
     configuration: AiConfiguration,
     revision: number,
@@ -600,6 +605,12 @@ export async function mountAiPanel(
       if (result.dropped) {
         status.textContent = ''
         return
+      }
+      // the saved key leaves the form: the field holds its placeholder, which a test or save
+      // resolves through the store (keyedFetch), so a key forgotten since is never sent
+      if (result.configuration.apiKey) {
+        key.value = result.configuration.apiKey
+        keyOrigin = providerOrigin(result.configuration)
       }
       // a key that could not be cleared from storage is said whether or not the test passed
       const notStored = result.warning ? [t('sessionNotStored')] : []

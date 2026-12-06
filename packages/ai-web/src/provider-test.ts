@@ -6,7 +6,7 @@
 import { complete, ProviderError } from './client'
 import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-problems'
 import { object, array, string } from './provider-stream'
-import { keyedFetch, validateConfiguration } from './settings'
+import { keyedFetch, secretOf, validateConfiguration } from './settings'
 import type { AiConfiguration } from './types'
 import { platform } from '@gladoffice/platform'
 
@@ -30,7 +30,7 @@ function picturesOf(entry: Record<string, unknown>): boolean | undefined {
 
 /** A connection test's request: it may carry a held key that has not passed a test yet. */
 const testFetch = ((input: RequestInfo | URL, init?: RequestInit) =>
-  keyedFetch(input, init, true)) as typeof fetch
+  keyedFetch(input, init, 'test')) as typeof fetch
 
 async function get(url: string, headers: Record<string, string>, signal?: AbortSignal) {
   try {
@@ -109,7 +109,11 @@ export async function testConnection(
     // not a model list (an ordinary web page answers 200 too): one tiny completion decides
     return completionTest(config, signal)
   }
-  const models = entries.map((entry) => string(entry.id)).filter(Boolean)
+  // an id that repeats the key is never offered as a suggestion (it would show the key)
+  const secret = secretOf(config)
+  const models = entries
+    .map((entry) => string(entry.id))
+    .filter((id) => id && !(secret && id.includes(secret)))
   // a list naming no model is no model list either
   if (!models.length) return completionTest(config, signal)
   // a model list can be public: only a completion shows that the key itself works

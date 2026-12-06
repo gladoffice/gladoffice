@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Updates and storage, the desktop app's place of the Install dialog
 // (docs/spec/desktop.md, Updates and storage).
-import { afterEach, beforeAll, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
+
+// the AI key's own removal (docs/spec/ai.md, Keys stay in the shell: one keychain queue)
+const ai = vi.hoisted(() => ({ forget: vi.fn(async () => ({})) }))
+vi.mock('@gladoffice/ai-web/settings', () => ({ forgetConfiguration: ai.forget }))
 
 // the shell's theme and narrow-window code read media queries when they load
 window.matchMedia ??= ((query: string) =>
@@ -130,6 +134,28 @@ it('the update setting and a check for updates go to the app, and an update foun
   expect(app.calls.map(([command]) => command)).toContain('updates_install')
   expect(document.querySelector('#app-updates-status')?.textContent).toContain(
     'Downloading GladOffice 0.2.0',
+  )
+})
+
+it('Clear all data forgets the AI key through the settings first, and says when it could not', async () => {
+  const app = fakeApp(base)
+  // the key's removal is queued behind a keychain write still in flight, and fails
+  ai.forget.mockImplementation(async () => {
+    app.calls.push(['forget', null])
+    return { warning: 'The previously saved key may remain.' }
+  })
+  await open()
+  document.querySelector<HTMLButtonElement>('#install-clear-all')!.click()
+  await settle()
+  document.querySelector<HTMLButtonElement>('#install-clear-all-confirm-button')!.click()
+  await settle()
+  await settle()
+  const commands = app.calls.map(([command]) => command)
+  expect(commands[commands.indexOf('forget')]).toBe('forget')
+  // the app's own clearing never runs ahead of it, and the failure is said
+  expect(commands).not.toContain('clear_app_data')
+  expect(document.querySelector('#install-clear-all-error')?.textContent).toContain(
+    'previously saved key may remain',
   )
 })
 

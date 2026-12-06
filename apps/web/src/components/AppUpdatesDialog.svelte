@@ -76,6 +76,11 @@
       return t('installClearedOffline', { size })
     },
     async clearAll() {
+      // the AI key first, through the one keychain queue: a save still in flight cannot
+      // write it back after the app's own clearing, and a key that stays is said (ai.md)
+      const { forgetConfiguration } = await import('@gladoffice/ai-web/settings')
+      const forgot = await forgetConfiguration()
+      if (forgot.warning) throw new Error(forgot.warning)
       await clearAllData()
       await appCommand('clear_app_data')
       location.replace(new URL(import.meta.env.BASE_URL, location.href).href)

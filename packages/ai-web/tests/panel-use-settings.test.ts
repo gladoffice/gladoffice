@@ -222,6 +222,16 @@ it('the picture support the test found is saved with the configuration', async (
   expect((await getConfiguration())?.pictures).toBe(true)
 })
 
+it('the form that saved a typed key holds only its placeholder afterwards', async () => {
+  vi.stubGlobal('fetch', answer(200))
+  const get = await mount()
+  await fill(get)
+  get<HTMLInputElement>('remember').checked = true
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(async () => expect((await getConfiguration())?.verified).toBe(true))
+  expect(get<HTMLInputElement>('key').value).toBe(KEY_HELD_BY_SHELL)
+})
+
 it('the key field never holds a saved key, and Forget empties it', async () => {
   await setConfiguration({
     provider: 'openai',
