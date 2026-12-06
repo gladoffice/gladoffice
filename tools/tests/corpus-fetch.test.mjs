@@ -17,7 +17,7 @@ import { corpusFiles } from '../corpus/corpus.mjs'
 import {
   CORPUS_ROOT,
   fetchCorpus,
-  linkWordPdfs,
+  linkReferencePdfs,
   matches,
   parseManifest,
   selectRows,
@@ -111,12 +111,12 @@ test('fetching skips correct files, links local copies, retries and refuses chan
   }
 })
 
-test('Word reference sets (word-pdf/) are linked from --from, replaced when changed, skipped when absent', () => {
+test('Office reference sets (word-pdf/, office-pdf/) are linked from --from, replaced when changed, skipped when absent', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-corpus-wordpdf-'))
   try {
     const from = join(dir, 'local')
     const dest = join(dir, 'corpus')
-    assert.deepEqual(linkWordPdfs(from, dest), { present: 0, linked: 0, copied: 0 })
+    assert.deepEqual(linkReferencePdfs(from, dest), { present: 0, linked: 0, copied: 0 })
     assert.ok(!existsSync(join(dest, 'word-pdf')))
 
     const set = join(from, 'word-pdf', 'word-2024-16.0.17932')
@@ -125,7 +125,7 @@ test('Word reference sets (word-pdf/) are linked from --from, replaced when chan
     writeFileSync(join(set, 'out', 'a.docx.pdf'), '%PDF-1 a')
     writeFileSync(join(from, 'other.txt'), 'not a word-pdf file')
 
-    const first = linkWordPdfs(from, dest)
+    const first = linkReferencePdfs(from, dest)
     assert.equal(first.linked + first.copied, 2)
     const linked = join(dest, 'word-pdf', 'word-2024-16.0.17932', 'out', 'a.docx.pdf')
     assert.equal(readFileSync(linked, 'utf8'), '%PDF-1 a')
@@ -133,12 +133,12 @@ test('Word reference sets (word-pdf/) are linked from --from, replaced when chan
     assert.ok(!existsSync(join(dest, 'other.txt')))
 
     // a second run touches nothing; a changed file under the same name is replaced
-    assert.deepEqual(linkWordPdfs(from, dest), { present: 2, linked: 0, copied: 0 })
+    assert.deepEqual(linkReferencePdfs(from, dest), { present: 2, linked: 0, copied: 0 })
     // (the destination file is a hard link: unlink it first, or the write would change the source)
     const stale = join(dest, 'word-pdf', 'word-2024-16.0.17932', 'manifest.tsv')
     rmSync(stale)
     writeFileSync(stale, 'old\n')
-    const third = linkWordPdfs(from, dest)
+    const third = linkReferencePdfs(from, dest)
     assert.equal(third.present, 1)
     assert.equal(third.linked + third.copied, 1)
     assert.equal(
@@ -146,13 +146,34 @@ test('Word reference sets (word-pdf/) are linked from --from, replaced when chan
       'id\n',
     )
 
-    // the sweeps do not take Word's PDFs and lists for corpus input (but a folder named on its own is walked)
+    // the Office export sets come the same way, and `folders` picks which
+    const office = join(from, 'office-pdf', 'office-2024-16.0.17932')
+    mkdirSync(join(office, 'docs'), { recursive: true })
+    writeFileSync(join(office, 'manifest.tsv'), 'path\n')
+    writeFileSync(join(office, 'docs', 'a.pdf'), '%PDF-1 a')
+    assert.deepEqual(linkReferencePdfs(from, dest, ['office-pdf']), {
+      present: 0,
+      linked: 2,
+      copied: 0,
+    })
+    assert.ok(
+      existsSync(join(dest, 'office-pdf', 'office-2024-16.0.17932', 'docs', 'a.pdf')) &&
+        existsSync(join(dest, 'word-pdf', 'word-2024-16.0.17932', 'manifest.tsv')),
+    )
+    assert.deepEqual(linkReferencePdfs(from, dest, ['word-pdf']), {
+      present: 2,
+      linked: 0,
+      copied: 0,
+    })
+
+    // the sweeps do not take Office's PDFs and lists for corpus input (but a folder named on its own is walked)
     mkdirSync(join(dest, 'docx'))
     writeFileSync(join(dest, 'docx', 'a.docx'), 'a')
     const walked = (dirs) =>
       corpusFiles(/\.(docx|pdf|tsv)$/i, dirs).map((path) => path.slice(dest.length + 1))
     assert.deepEqual(walked([dest]), [join('docx', 'a.docx')])
     assert.equal(walked([join(dest, 'word-pdf')]).length, 2)
+    assert.equal(walked([join(dest, 'office-pdf')]).length, 2)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

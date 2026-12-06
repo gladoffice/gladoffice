@@ -184,7 +184,7 @@ packages/stylepick/review/
 /dist-docs/
 
 # The real-file test corpus: fetched by `bun run corpus:fetch`, never committed (fixtures/corpus/README.md).
-# This covers docx/, xlsx/, other/ and word-pdf/ (Word's own PDFs of corpus files, only from a local copy).
+# This covers docx/, xlsx/, other/, word-pdf/ and office-pdf/ (Word's and Excel's own PDFs of corpus files, only from a local copy).
 /fixtures/corpus/*
 !/fixtures/corpus/MANIFEST.tsv
 !/fixtures/corpus/SOURCES.md
