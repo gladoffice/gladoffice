@@ -503,7 +503,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   Every parameter that names a file takes an http(s) URL instead: `file`, convert's
   `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
-/files/<name>`.
+/files/<name>`. Only the files a call wrote come back as links (agent-connector.md,
+  Results and errors, Downloads over HTTP).
 
 Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
 path, internal package or build step`, `names every parameter in

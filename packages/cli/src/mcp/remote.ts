@@ -100,15 +100,23 @@ export function urlErrorOutcome(tool: ResolvedTool, err: unknown): Outcome {
  * Adds `output_url` (and a `url` per `detail.files` / `detail.previews` / `detail.outputs`
  * entry, or `detail.file_urls` for a list of bare paths)
  * to the envelope and returns the content blocks that carry the output file:
- * the bytes as an embedded resource when small, a resource_link otherwise.
+ * the bytes as an embedded resource when small, a resource_link otherwise. Only a file
+ * the request wrote (`written`, fs.ts withWrites) gets a link: a planned path, an input
+ * or a file that merely exists at a listed name never does.
  */
-export function attachOutputs(ok: JsonOk, ctx: McpContext): CallToolResult['content'] {
+export function attachOutputs(
+  ok: JsonOk,
+  ctx: McpContext,
+  written: ReadonlySet<string>,
+): CallToolResult['content'] {
   const files = ctx.files
   const base = ctx.baseUrl
   if (!files || !base) return []
   const content: CallToolResult['content'] = []
+  const isWritten = (path: unknown): path is string =>
+    typeof path === 'string' && written.has(path) && isFile(path)
   const urlOf = (path: unknown) =>
-    typeof path === 'string' && isFile(path) ? files.urlFor(files.expose(path), base) : undefined
+    isWritten(path) ? files.urlFor(files.expose(path), base) : undefined
   // every file a tool wrote beside its output: `{path}` entries get their `url`; a list of
   // bare paths (convert's page pictures) gets `file_urls` in the same order
   const fileList = (ok.detail?.files as unknown[] | undefined) ?? []
@@ -124,7 +132,7 @@ export function attachOutputs(ok: JsonOk, ctx: McpContext): CallToolResult['cont
     if (url) f.url = url
   }
   const out = ok.output_path
-  if (!out || !isFile(out)) return content
+  if (!isWritten(out)) return content
   const stored = files.expose(out)
   const url = files.urlFor(stored, base)
   ;(ok as JsonOk & { output_url: string }).output_url = url

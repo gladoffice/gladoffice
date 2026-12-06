@@ -1505,7 +1505,8 @@ as `docs=pdf`, `sheets=csv`, `music=mid`; a comma list in one `--to` works too),
 <dir>` (required with more than one input; created when missing). Each input is converted by
 the single-file route above (`ROUTES`), one at a time; an input with no route to its target
 is skipped with the refusal's code, message and suggestion. The result lists `converted` (input and
-output paths) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file
+output paths), `files` (every file written, a route's page pictures each, so an HTTP client gets
+a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file
 converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema

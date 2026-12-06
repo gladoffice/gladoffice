@@ -6,6 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { BatchCounts } from '../batch'
 import { defaultRegistry, VERSION } from '../cli'
+import { withWrites } from '../fs'
 import type { OpFailure } from '../op-errors'
 import type { CommandRegistry } from '../registry'
 import type { JsonOk } from '../result'
@@ -358,8 +359,13 @@ export async function createMcpServer(
           rivalParameters(tool, args) ??
           opsFileRefusal(tool, args)
         if (refused) return toResult({ error: refused }, { name: tool.name, ctx, tools })
-        const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
+        const written = new Set<string>()
+        const outcome = await withWrites(
+          () => runTool(tool, { ...(args as Record<string, unknown>) }, ctx),
+          written,
+        )
         return toResult(outcome, {
+          written,
           name: tool.name,
           images: tool.images,
           plainText: tool.plainText,
@@ -382,7 +388,13 @@ export async function createMcpServer(
       async (args) => {
         const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
         if (unknown) return toResult({ error: unknown }, { name: tool.name, ctx, tools })
-        return toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), {
+        const written = new Set<string>()
+        const outcome = await withWrites(
+          () => runDeckTool(tool, args as Record<string, unknown>, ctx),
+          written,
+        )
+        return toResult(outcome, {
+          written,
           name: tool.name,
           ctx,
           tools,
@@ -444,6 +456,8 @@ async function toResult(
     tools: ResolvedTool[]
     /** the command tool that ran: its errors are worded with its parameter names */
     tool?: ResolvedTool
+    /** the files the call wrote: the only ones a remote client gets links for */
+    written?: ReadonlySet<string>
   },
 ): Promise<CallToolResult> {
   if (outcome.error) {
@@ -458,7 +472,8 @@ async function toResult(
   // downloads (they add their URLs to the result) and images come first, from the
   // result's own paths; then the wording
   const raw = outcome.ok
-  const outputs = opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx) : []
+  const outputs =
+    opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx, opts.written ?? new Set()) : []
   const ok = mcpEnvelope({ ...raw, tool: opts.name }, opts.tools)
   const content: CallToolResult['content'] = [
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
