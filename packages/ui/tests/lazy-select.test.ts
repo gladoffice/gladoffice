@@ -241,8 +241,11 @@ describe('LazySelect before Select is in', () => {
         // Enter and Space on a button are its click, as the browser makes them
         if ((key === 'Enter' || key === ' ') && ready) into.click()
         else {
-          into.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
-          into.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }))
+          // `Ctrl+Key`: the key with Ctrl held
+          const ctrlKey = key.startsWith('Ctrl+')
+          const init = { key: key.replace('Ctrl+', ''), ctrlKey, bubbles: true }
+          into.dispatchEvent(new KeyboardEvent('keydown', init))
+          into.dispatchEvent(new KeyboardEvent('keyup', init))
         }
         // the cold field gets all its keys before Select can come in
         if (ready) await settle()
@@ -272,6 +275,7 @@ describe('LazySelect before Select is in', () => {
     ['ArrowDown', 'ArrowDown', 'Home', 'Enter'],
     ['ArrowDown', 'ArrowDown', ' '],
     ['p', 'l', 'Enter'],
+    ['ArrowDown', 'Ctrl+ArrowDown', 'Enter'],
     [' ', ' '],
   ])
     it(`ends as a loaded Select does after ${keys.join(', ')}`, async () => {

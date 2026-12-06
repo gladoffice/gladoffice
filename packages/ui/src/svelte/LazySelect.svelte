@@ -237,11 +237,18 @@
       spaceDown = false
       release()
     }
-    // also inside its shadow root, whose moves never reach the document
-    for (const root of new Set([doc, button.getRootNode() as Document | ShadowRoot]))
+    // also inside its shadow root, whose moves never reach the document; the document sees a
+    // move into that root as its host (a closed root hides the field from the path), which
+    // the root's own listener judges
+    const shadow = button.getRootNode() as Document | ShadowRoot
+    const host = shadow === doc ? null : (shadow as ShadowRoot).host
+    for (const root of new Set([doc, shadow]))
       root.addEventListener(
         'focusin',
-        (event) => !event.composedPath().includes(button) && drop(),
+        (event) => {
+          if (root === doc && host && event.target === host) return
+          if (!event.composedPath().includes(button)) drop()
+        },
         on,
       )
     doc.defaultView?.addEventListener('blur', drop, on)
