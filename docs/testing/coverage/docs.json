@@ -481,7 +481,7 @@
         "packages/docs-core/src/ai/track-mode.ts",
         "packages/docs-core/src/ai/page-setup.ts",
         "apps/docs/src/renderer/ai/agent-surface.ts",
-        "apps/docs/src/renderer/ai/reference-tools.ts"
+        "packages/docs-core/src/ai/reference-tools.ts"
       ],
       "pattern": "name: '([a-z][a-z_0-9]*)',",
       "prefix": "ai.",
@@ -587,7 +587,7 @@
     {
       "id": "ai.update_toc",
       "surface": "ai-op",
-      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
       "tests": [
         "apps/docs/tests/shared-agent-stores.test.ts › refreshes the existing table of contents in place and undoes the refresh"
       ],
@@ -596,7 +596,7 @@
     {
       "id": "ai.list_sources",
       "surface": "ai-op",
-      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
       "tests": [
         "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
       ],
@@ -605,7 +605,7 @@
     {
       "id": "ai.add_source",
       "surface": "ai-op",
-      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
       "tests": [
         "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
       ],
@@ -614,7 +614,7 @@
     {
       "id": "ai.insert_citation",
       "surface": "ai-op",
-      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
       "tests": [
         "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
       ],
@@ -623,7 +623,7 @@
     {
       "id": "ai.insert_bibliography",
       "surface": "ai-op",
-      "defined": "apps/docs/src/renderer/ai/reference-tools.ts",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
       "tests": [
         "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
       ],

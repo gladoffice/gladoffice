@@ -278,10 +278,8 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
   }
 }
 
-const CONTENT_TOOL = new RegExp(
-  `\\b(${[...CONTENT_OPS, ...REFERENCE_OPS.map(snakeCase)].join('|')})\\b`,
-  'g',
-)
+const CONTENT_TOOLS = [...CONTENT_OPS, ...REFERENCE_OPS.map(snakeCase)].join('|')
+const CONTENT_TOOL = new RegExp(`\\b(${CONTENT_TOOLS})\\b`, 'g')
 
 /**
  * The texts shared with the in-app agent name its tools (`define_style`); the guide names

@@ -2702,6 +2702,17 @@
       "status": "covered"
     },
     {
+      "id": "ai.svg_apply.traceImage",
+      "label": "traceImage",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/trace-op.test.ts › svg_apply traceImage inserts one group per colour above the image and hides it",
+        "packages/cli/tests/svg.test.ts › svg apply traceImage traces an embedded picture into one group per colour"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.addEllipse",
       "label": "addEllipse",
       "surface": "ai-op",
