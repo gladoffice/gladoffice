@@ -309,6 +309,56 @@ describe('LazySelect before Select is in', () => {
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('keeps a dialog around it from closing on the Escape that closes its list (WebKit)', async () => {
+    const c = await cold({ value: 'pear' })
+    const other = c.target.appendChild(document.createElement('input'))
+    const dialogEscape = vi.fn((event: Event) => event.stopPropagation())
+    c.target.addEventListener('keydown', (e) => e.key === 'Escape' && dialogEscape(e))
+    other.focus()
+    c.trigger().click()
+    c.flushSync()
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(dialogEscape).not.toHaveBeenCalled()
+    // the list is closed now: the next Escape is the dialog's
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(dialogEscape).toHaveBeenCalledTimes(1)
+    await c.swapped()
+  })
+
+  it('leaves Escape to the page after a press elsewhere closed the list it would open', async () => {
+    const c = await cold({ value: 'pear' })
+    const page = vi.fn()
+    document.addEventListener('keydown', page)
+    c.trigger().click()
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    document.removeEventListener('keydown', page)
+    expect(page).toHaveBeenCalledTimes(1)
+    await c.swapped()
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('holds the swap while Space is down; its release opens the Select', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
+    await c.loaded()
+    await settle()
+    expect(drawn(c.target)).toBe(true)
+    c.trigger().dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+  })
+
+  it('leaves Ctrl+Space on a closed field to the page, uncancelled', async () => {
+    const c = await cold({ value: 'pear' })
+    const event = new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, bubbles: true })
+    c.trigger().dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    await c.swapped()
+  })
+
   it('leaves the focus on the field when an early press closes the list a key opened', async () => {
     const c = await cold({ value: 'pear' })
     c.trigger().focus()

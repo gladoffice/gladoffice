@@ -40,7 +40,11 @@
    * closes the list), 'Escape', an arrow, a typed letter with the time it was typed (the list's
    * type-ahead measures its pauses from it), or 'pick' (Enter or Space on the row reached)
    */
-  type Asked = { key: string; at?: number }
+  type Asked = {
+    key: string
+    at?: number
+    mods?: { ctrlKey: boolean; metaKey: boolean; altKey: boolean } | undefined
+  }
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
   let host: HTMLElement | undefined = $state()
@@ -84,12 +88,14 @@
     let pointer: number | undefined
     let press = 0
     let dropped = false
+    let spaceDown = false
     const release = (): void => {
-      held = false
+      held = spaceDown
       pointer = undefined
     }
-    const queue = (key: string, at?: number): void => {
-      asked = [...asked, { key, at }]
+    const queue = (key: string, at?: number, from?: KeyboardEvent): void => {
+      const mods = from && { ctrlKey: from.ctrlKey, metaKey: from.metaKey, altKey: from.altKey }
+      asked = [...asked, { key, at, mods }]
       needSelect()
     }
     button.addEventListener(
@@ -160,27 +166,53 @@
         queue(key, key.length === 1 ? Date.now() : undefined)
         open = onRow = true
       } else if (open && NAV.includes(key)) {
-        queue(key)
+        queue(key, undefined, event)
         onRow = true
       } else return false
       expanded = open
       event.preventDefault()
       return true
     }
+    const plain = (event: KeyboardEvent): boolean =>
+      !event.ctrlKey && !event.metaKey && !event.altKey
     button.addEventListener(
       'keydown',
       (event) => {
-        if (!take(event, false) && event.key === ' ') event.preventDefault()
+        if (take(event, false) || event.key !== ' ' || !plain(event)) return
+        // a Space down holds the swap until its release, which presses the field
+        event.preventDefault()
+        spaceDown = true
+        held = true
       },
       on,
     )
-    button.addEventListener('keyup', (event) => void take(event, true), on)
+    button.addEventListener(
+      'keyup',
+      (event) => {
+        if (event.key !== ' ' || !spaceDown) return
+        spaceDown = false
+        take(event, true)
+        if (pointer === undefined) held = false
+      },
+      on,
+    )
     // a click in WebKit leaves the focus outside the field: Escape there still closes the list
-    // it opened (a popover leaves it to the field: the field shows the list as expanded)
+    // it opened, before a dialog around it sees the key (a popover on the window leaves it to
+    // the field, which shows the list as expanded)
     doc.addEventListener(
       'keydown',
       (event) => event.key === 'Escape' && event.target !== button && open && take(event, false),
-      on,
+      capture,
+    )
+    // a press elsewhere closes the list it would have opened, as Select's does
+    doc.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!open || event.composedPath().includes(button)) return
+        asked = []
+        open = onRow = expanded = false
+      },
+      capture,
     )
     button.addEventListener('focus', () => void loadSelect().catch(() => {}), on)
     // the focus going to another control, or out of the frame (an editor's own document)
@@ -188,6 +220,7 @@
       asked = []
       open = onRow = expanded = false
       if (held) dropped = true
+      spaceDown = false
       release()
     }
     doc.addEventListener('focusin', (event) => event.target !== button && drop(), on)
@@ -226,7 +259,7 @@
     void tick().then(async () => {
       if (stop.signal.aborted) return
       if (focus || then.length) inner?.focus()
-      for (const { key, at } of then) {
+      for (const { key, at, mods } of then) {
         const button = trigger()
         if (stop.signal.aborted || disabled || !button) break
         // the focused element in the field's own root (a shadow root keeps it from the
@@ -244,7 +277,7 @@
           const active = button.ownerDocument.activeElement
           if (!active || active === button.ownerDocument.body) trigger()?.focus()
         } else {
-          const event = new KeyboardEvent('keydown', { key, bubbles: true })
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, ...mods })
           // a letter keeps the time it was typed: the list's type-ahead measures pauses from it
           if (at !== undefined) Object.defineProperty(event, 'typedAt', { value: at })
           button.dispatchEvent(event)
