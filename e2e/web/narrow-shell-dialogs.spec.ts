@@ -65,11 +65,12 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await expect(dialog.locator('#provider')).toBeVisible()
   await dialog.locator('#provider').selectOption('custom')
   await inspectPhoneDialog(dialog)
-  await dialog.locator('#endpoint').fill('https://example.test/v1')
+  // a host the page may connect to: Use these settings tests the endpoint first, and the
+  // mocked model list answers
+  await dialog.locator('#endpoint').fill('https://api.deepseek.com/v1')
   await dialog.locator('#model').fill('phone-model')
   await dialog.locator('#key').fill('phone-test-key')
-  // Use these settings tests the endpoint first: its model list answers
-  await page.route('https://example.test/v1/models', (route) =>
+  await page.route('https://api.deepseek.com/v1/models', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -85,6 +86,8 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   )
   await expect(dialog.locator('#instructions')).toBeVisible()
   await inspectPhoneDialog(dialog)
+  // the inspection visits both dock tabs: Forget is on the key tab
+  await clickReachable(page.locator('#agent-dock-key-tab'))
   await clickReachable(dialog.locator('#forget'))
   await expect(dialog.locator('#key')).toHaveValue('')
   await expect(dialog.locator('#instructions')).toBeHidden()

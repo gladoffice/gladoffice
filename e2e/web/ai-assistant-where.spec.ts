@@ -95,8 +95,11 @@ test('on a phone the assistant finds Settings in the bar Menu and shows its row'
   await composer.press('Enter')
   await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText('in the Menu')
   // the desktop button is hidden: the Menu's row is found, under the Menu
-  expect(found[0]).toMatchObject({ id: 'settings-button' })
+  expect(found[0]).toMatchObject({ id: 'shell:settings-button' })
   expect(found[0]!.path).toContain('Menu')
-  expect(lastToolResult(requests[2]!)).toMatchObject({ id: 'settings-button', shown: true })
+  expect(lastToolResult(requests[2]!)).toMatchObject({
+    id: 'shell:settings-button',
+    shown: true,
+  })
   await expect(page.locator('#bar-menu-list [data-command="settings-button"]')).toBeVisible()
 })
