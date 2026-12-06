@@ -82,8 +82,8 @@ export const th = {
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
   aiSumFindText: 'ค้นหาในเอกสารแล้ว',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'ค้นหา “{query}” ในคลังรูปภาพแล้ว',
+  aiSumSvgAssetSearch: 'ค้นหา “{query}” ในคลังแอสเซ็ต SVG แล้ว',
   aiSumReadGuide: 'อ่านคู่มือการแก้ไขแล้ว',
   aiSumRenderedPage: 'เรนเดอร์หน้า {pages} แล้ว',
   aiSumRenderedPages: 'เรนเดอร์หน้า {pages} แล้ว',

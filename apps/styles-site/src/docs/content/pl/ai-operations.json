@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "wypełnienie, gradient, kształt, tekst; pociągnięcia pędzlem, gumką lub narzędziem rozmazywania wzdłuż punktów zmieniają piksele warstwy, nigdy jej maskę. editText zmienia warstwę tekstową, a shapeLayer dodaje edytowalną warstwę kształtu",
   "07a5a5a78069e4d5": "pages: obracanie, usuwanie, zmiana kolejności, numerowanie i dodawanie znaków wodnych",
   "c7c665413ae846f8": "znaki wodne na stronach",
-  "6923bcfbfd8b2ee5": "wzorzec slajdów i układy"
+  "6923bcfbfd8b2ee5": "wzorzec slajdów i układy",
+  "d9ed5f3a10fa9d68": "Znaczniki projektu: tytuł, autorzy, licencja, album, data i inne",
+  "5b56fe2f485cbc93": "Nazwa, motyw, znajdowanie i zamiana, nagłówek i stopka, sekcje, ustawienia pokazu slajdów",
+  "09868e621faa9da3": "Pixel art, dokładne piksele bez wygładzania krawędzi: tryb pixel art, rysowanie ołówkiem, ustawianie pikseli z listy albo z wierszy z paletą, wypełnianie kubełkiem",
+  "9bd350d4683202a4": "Usuń tło, powiększ lub popraw obraz, wstaw obraz z biblioteki (picture)",
+  "9ef5fcb1f230fb22": "Informacje o obrazie (tytuł, autorzy, opis, licencja, źródło), zapisywane w PNG",
+  "751f131f585fb1d3": "Śpiewane sylaby według nuty i zwrotki oraz wersje tekstu piosenki (języki)",
+  "853c4ad4428090cb": "Tempo (oznaczenia tempa w zapisie również się zmieniają), tonacja, metrum, tytuł, transpozycja całego utworu, podwojenie lub skrócenie o połowę wartości rytmicznych",
+  "b44935a8b7051681": "Informacje o dokumencie: tytuł, autorzy, opis, słowa kluczowe, język, program tworzący",
+  "a017948e6e0d9297": "Rozmiar i tło obszaru roboczego, informacje"
 }

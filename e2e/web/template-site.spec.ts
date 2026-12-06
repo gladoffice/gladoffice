@@ -76,7 +76,7 @@ async function openFromGallery(page: Page, category: string, index = 0) {
 
 /** Every picture on the canvas loaded, and each one is document data, not a URL. */
 async function picturesInlined(frame: Awaited<ReturnType<typeof designReady>>) {
-  // the canvas only: the editor's own template panel previews by URL
+  // the canvas only: the editor's template library previews by URL
   const images = frame.locator('.artboard-page-shell img')
   await expect
     .poll(async () =>

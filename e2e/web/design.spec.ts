@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Design (the artboard editor): templates on Home open as designs, a blank
 // design starts from Home, and both save as .glad files.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
@@ -15,6 +15,7 @@ import {
   featureSvg,
   featureVideo,
   keepColorScheme,
+  openEditorTemplateLibrary,
   openFile,
   endShowFromPresenter,
   openPresenterView,
@@ -34,16 +35,6 @@ async function designReady(page: Page) {
     timeout: 30_000,
   })
   return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
-
-// a new design opens with its Templates panel; open it when it is not
-async function openTemplates(frame: FrameLocator) {
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(async () => {
-    if (!(await search.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-    await expect(search).toBeVisible({ timeout: 2000 })
-  }).toPass()
 }
 
 async function saveDesign(page: Page, testInfo: import('@playwright/test').TestInfo) {
@@ -439,47 +430,51 @@ test('home lists the categories in order', async ({ page }) => {
   await expect(page.locator('.create-card .card-title')).toHaveText(cards.map((id) => titles[id]))
 })
 
-test('the Design Templates panel offers designs in every language, by category and size', async ({
-  page,
-}) => {
+test('the Design template library offers designs by category and size', async ({ page }) => {
   await page.locator('.create-card.design').click()
   const frame = await designReady(page)
-  await openTemplates(frame)
-  await expect(frame.getByRole('combobox', { name: 'Category' })).toBeVisible()
-  await expect(frame.getByRole('combobox', { name: 'Size' })).toBeVisible()
-  await expect(frame.getByRole('combobox', { name: 'Language of the design' })).toHaveCount(0)
-  const categories = frame.getByRole('combobox', { name: 'Category' }).locator('option')
-  await expect(categories.filter({ hasText: /^Presentation$|^Website$|^Mobile App$/ })).toHaveCount(
-    0,
-  )
+  // a new design opens with no side panel; the rail's Templates opens the library over it
+  await expect(frame.locator('[data-side-panel]')).toHaveCount(0)
+  const library = await openEditorTemplateLibrary(frame)
+  // the size starts at the design's own shape
+  await expect(library.locator('[data-filter-button="size"]')).toContainText('This size')
+  const categories = library.locator('[data-gallery-frame] aside nav .category-name')
+  await expect(categories.first()).toHaveText('All')
+  await expect.poll(() => categories.count()).toBeGreaterThan(2)
+  const names = await categories.allTextContents()
+  // presentations, websites and app screens belong to their own editors
+  expect(names.filter((name) => /^(Presentation|Website|Mobile App)$/.test(name))).toEqual([])
   // the video categories belong to Video alone (docs/spec/video.md, 1)
-  await expect(
-    categories.filter({ hasText: /^Landscape Video$|^Mobile Video$|^Story$/ }),
-  ).toHaveCount(0)
+  expect(names.filter((name) => /^(Landscape Video|Mobile Video|Story)$/.test(name))).toEqual([])
+  await frame.locator('[data-command="library.Close"]').click()
+  await expect(library).toBeHidden()
 })
 
-test('the Website & App Templates panel switches between websites and app screens', async ({
+test('the Website & App template library switches between websites and app screens', async ({
   page,
 }) => {
   await page.locator('.create-card.web').click()
   const frame = await designReady(page)
-  await openTemplates(frame)
-  await expect(frame.getByRole('combobox')).toHaveCount(0)
-  const websites = frame.getByRole('button', { name: /^Website \([\d,]+\)$/ })
-  const apps = frame.getByRole('button', { name: /^Mobile App \([\d,]+\)$/ })
-  await expect(websites).toHaveAttribute('aria-pressed', 'true')
+  await expect(frame.locator('[data-side-panel]')).toHaveCount(0)
+  const library = await openEditorTemplateLibrary(frame)
+  const nav = library.locator('[data-gallery-frame] aside nav')
+  const categories = nav.locator('.category-name')
+  await expect(categories.first()).toHaveText('All')
+  // websites and app screens only, on the open document's kind
+  await expect
+    .poll(async () => (await categories.allTextContents()).sort())
+    .toEqual(['All', 'Mobile App', 'Website'])
+  const websites = nav.locator('.category-link').filter({ hasText: /^Website/ })
+  const apps = nav.locator('.category-link').filter({ hasText: /^Mobile App/ })
+  await expect(websites).toHaveAttribute('aria-current', 'page')
   await apps.click()
-  await expect(apps).toHaveAttribute('aria-pressed', 'true')
-  await expect(websites).toHaveAttribute('aria-pressed', 'false')
-  const templates = JSON.parse(
-    await readFile(resolve(repoRoot, 'packages/templates/src/catalog/mobile-app.json'), 'utf8'),
-  ) as { name: string; description?: string }[]
-  // the first tile is an app screen (the panel's order ranks by importance and coming
-  // occasions, so not the catalog's first)
-  const titles = new Set(templates.map((t) => t.description ?? t.name))
-  const first = frame.locator('.template-tile').first()
-  await expect(first).toBeVisible()
-  await expect.poll(async () => titles.has((await first.getAttribute('title')) ?? '')).toBe(true)
+  await expect(apps).toHaveAttribute('aria-current', 'page')
+  await expect(websites).not.toHaveAttribute('aria-current', 'page')
+  // the first card is an app screen
+  await expect(library.getByTestId('template-card').first()).toHaveAttribute(
+    'title',
+    / — Mobile App$/,
+  )
 })
 
 test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {

@@ -617,5 +617,20 @@ export default {
     'Das Instrument „{preset}“ fehlt in dieser Version. Die Spur verwendet stattdessen den Klang „{fallback}“.',
   issueUnusedParam: 'Die Einstellung „{parameter}“ für {preset} wird nicht mehr verwendet.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Die Partitur wurde nicht gespeichert, da sie sich danach nicht mehr öffnen ließe. Machen Sie die letzte Änderung rückgängig und speichern Sie erneut.',
+  lyricsVersions: 'Liedtextversion',
+  lyricsNewVersion: 'Neue Version…',
+  lyricsRenameVersion: 'Umbenennen…',
+  lyricsDeleteVersion: 'Version löschen',
+  lyricsVersionLanguage: 'Sprache',
+  keepSounds: 'Instrumentenklänge in der Datei speichern',
+  issueVoiceSampled:
+    'Diese Datei verwendet Sample-Instrumente, die diese Version noch nicht wiedergeben kann. Die Spur verwendet stattdessen den Klang „{fallback}“.',
+  issueVoiceUnplayable:
+    'Der für diese Spur gespeicherte Klang erfordert eine neuere GladOffice-Version. Die Spur verwendet stattdessen den Klang „{fallback}“.',
+  sampledFile:
+    'Dieses Lied verwendet Sample-Instrumente, die diese Version noch nicht wiedergeben kann. Es ist hier schreibgeschützt. Mit „Speichern unter“ können Sie eine Kopie ohne Samples speichern.',
+  infoDropped:
+    'Dieses Format unterstützt folgende Felder nicht: {fields}. Die Datei wurde ohne sie gespeichert.',
+  lyricsVersionName: 'Name (optional)',
 } satisfies MusicStrings

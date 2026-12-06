@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Buang penanda.",
   "22b461e5fb60b4ef": "Tambah trek kosong atau trek yang mengandungi fail audio pada `at` saat (lalai: 0). Trek baharu dipilih tanpa julat terpilih. Oleh itu, operasi seterusnya tanpa from dan to bertindak pada seluruh trek.",
   "ba00859d20d328c2": "Buang trek.",
-  "b34da2acb8738a67": "Menukar tetapan trek (track): nama, kelantangan (volume, skala linear dari 0 hingga 2; 1 mengekalkan aras rakaman), bisu (mute), mod solo (solo) dan perendahan automatik kelantangan latar (ducking)."
+  "b34da2acb8738a67": "Menukar tetapan trek (track): nama, kelantangan (volume, skala linear dari 0 hingga 2; 1 mengekalkan aras rakaman), bisu (mute), mod solo (solo) dan perendahan automatik kelantangan latar (ducking).",
+  "d9ed5f3a10fa9d68": "tag projek: tajuk, pengarang, lesen, album, tarikh dan banyak lagi",
+  "4b0c76f18299e8f8": "Ubah trek (track): nama, volume (kelantangan linear, 0 hingga 2, dengan 1 seperti yang dirakam), pan (imbangan kiri-kanan, -1 di kiri hingga 1 di kanan), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Tetapkan tag projek (Maklumat): metadata umum bagi setiap format GladOffice serta album dan date, yang ditulis pada tag fail yang disimpan atau dijana. Medan yang diberikan akan ditetapkan, manakala \"\" atau [] mengosongkan medan; medan lain kekal. authors ialah {name, role?}, dengan peranan pengarang (lalai), penggubah, penulis lirik, penggubah susunan, artis, penyunting, penterjemah atau pelukis ilustrasi. license ialah ungkapan SPDX (licenseText untuk syarat lain atau URL). language ialah senarai tag BCP 47, dengan bahasa utama didahulukan. audio_read memulangkannya sebagai meta."
 }

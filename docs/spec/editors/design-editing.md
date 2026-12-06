@@ -138,6 +138,18 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   shows (what the import gave it), else of the master's shapes (unless the layout
   hides them, `hidesMaster`) and the layout's own, never their date and slide-number
   boxes (a slide shows those only in boxes of its own).
+- **From this template** (owner decision, 2026-12-05): the New slide menu (the chevron
+  beside New slide, `data-add-slide-layout`) starts with a group "From this template"
+  (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page
+  `data-template-page="<n>"` counting from 1): the pages of the template the deck was made
+  from (`ArtboardDocument.template`, loaded from the editor's template library, My
+  templates included). A click adds that
+  page, with its sample content, after the current slide in one undo step, and makes it the
+  current slide; it always adds, never replaces an empty slide (template-semantics.md, One
+  template page). The group is hidden when the deck has no template or the template does
+  not load. The layouts follow below it. Acceptance: `the New slide menu's From this
+template adds a page of the deck's template`
+  (`packages/artboard/src/components/library/TemplateLibrary.test.ts`).
 - **The content placeholder** (Slides only; 2026-11-27): the body placeholder of a
   built-in layout (Title and Content, Two Content, Comparison) is a bulleted list
   (`listStyle: 'bullet'`) that shrinks its text on overflow (`autofit: 'shrink'`, a fixed
@@ -674,14 +686,14 @@ that editing stays fast, with no change to what is drawn or stored:
   once per layout: a hugging group is measured before it is placed, and placing it no longer
   measures its content again at every depth (`resolveLayout`).
 - **Thumbnails.** A thumbnail draws only the top-level elements that reach into the part it
-  shows (a long web page: its first screen). The editor's pages bar and Templates tiles draw
+  shows (a long web page: its first screen). The editor's pages bar draws
   a thumbnail once it is near the screen, after the canvas, in idle periods, one element
   after another (a group before its children) while the idle period lasts (8 ms in a call
   after the idle timeout or without idle callbacks): a page in one go took 60–130 ms; it
   shows once whole, so it never appears half drawn. A slice fills its idle period rather than
   a few milliseconds of it, because every slice costs the editor a frame (style, layout and
   layerizing the whole page, 20–60 ms in the video editor): with 8 ms slices the video
-  editor's Templates tiles and scenes took over 40 s to draw. Each
+  editor's thumbnails took over 40 s to draw. Each
   thumbnail's render is a layout boundary (`contain: strict`, a plain block), so drawing it
   lays out only the thumbnail.
 - **The canvas's fonts.** Before the canvas first draws, the editor declares the faces every
@@ -690,20 +702,10 @@ that editing stays fast, with no change to what is drawn or stored:
   fonts and lay out the whole editor again as each face was declared and arrived), and the
   thumbnails bring no late face either. Face lists asked for together are declared in one
   stylesheet: a batch waits up to six frames for the face lists still on their way.
-- **Templates tiles' fonts.** In Chromium every font face declared (a new font stylesheet)
-  or received (a font file) lays out the whole editor again, 30–130 ms on a heavy page, and
-  the Templates tiles draw about twenty fonts of other templates. The tiles near the screen
-  therefore wait, showing their palette placeholder, until the canvas's own fonts are in and
-  the editor is idle; then every face they draw with is declared and loaded in one batch, and
-  only then do they draw, in their real fonts (no swap, no change to how they look, the tile
-  grid does not move). A tile that comes near later joins the next batch. Each tile's render
-  is a layout boundary (`contain: strict`, inside a plain block: Chromium does not make a flex
-  item a boundary), so drawing it lays out only the tile. The tiles stay live renders of the
-  template: the template library has no thumbnail pictures to show instead. A tile's page
-  badges sit on a plain semi-opaque scrim, never a backdrop blur: some 60 blurred badges
-  roughly doubled every frame's cost while thumbnails drew (the video editor's tiles and
-  scenes took 29 s with it, 19 s without; owner decision, 2026-11-23). Their text stays at
-  4.5:1 or more over a white page in both themes.
+- **No template tiles beside the canvas** (owner decision, 2026-12-05). The side Templates
+  panel and its live template tiles, with their idle font batches, are gone: templates are
+  browsed in the template library over the editor (design.md, Template library in the
+  editor), which loads only when it is opened.
 - **Moving.** While a move (or a drag to reorder) is under way, the moved elements are on
   their own compositor layers (`will-change`), so the page under them is not redrawn at every
   pointer step; the hint is removed when the pointer is released.
@@ -722,17 +724,12 @@ after another while the next fits in the idle period, at least one, and the last
 `a slice after the idle timeout, or without idle callbacks, draws for at most 8 ms`;
 (`mount-fonts.test.ts`) `the canvas waits for every page's fonts, at most a second`;
 (`packages/fonts`, `tests/package.test.ts`) `families asked for together are declared in one
-stylesheet, their face lists arriving frames apart`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
-turns idle load their fonts in one batch`, `a tile that asks later waits for the next idle
-batch; a failed load still lets tiles draw`; (`theme.test.ts`) `the Templates tiles' page
-badges draw no backdrop blur and their text reads 4.5:1 over white in both themes`;
-(`layout/resolve.test.ts`) `a text deep in
+stylesheet, their face lists arriving frames apart`; (`layout/resolve.test.ts`) `a text deep in
 hugging groups is measured once per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
 screen`, `keeps a turned element whose corner reaches into the screen, and the page when all
 show`; (`e2e/web/editor-performance.spec.ts`, Chromium, budgets several times a quiet
 machine's) `a heavy animated website opens, selects, drags, types and animates within
-budget`, `the Templates tiles load their fonts together, after the canvas: few full
-relayouts`, `a heavy website opens to a quiet editor: one canvas layout in its own fonts, no
+budget`, `a heavy website opens to a quiet editor: one canvas layout in its own fonts, no
 long thumbnail task`.
 
 ### The canvas stays where it is (Design, Website & App, Slides)

@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Supprime un repère.",
   "22b461e5fb60b4ef": "Ajoute une piste vide ou contenant un fichier audio placé à `at` secondes (0 par défaut). La nouvelle piste devient la piste sélectionnée, sans plage sélectionnée : les opérations suivantes sans from ni to s’appliquent à la piste entière.",
   "ba00859d20d328c2": "Supprime une piste.",
-  "b34da2acb8738a67": "Modifie une piste (track) : nom, volume (échelle linéaire de 0 à 2, 1 pour le niveau d’enregistrement), sourdine (mute), mode solo et atténuation automatique (ducking)."
+  "b34da2acb8738a67": "Modifie une piste (track) : nom, volume (échelle linéaire de 0 à 2, 1 pour le niveau d’enregistrement), sourdine (mute), mode solo et atténuation automatique (ducking).",
+  "d9ed5f3a10fa9d68": "Balises du projet : titre, auteurs, licence, album, date, etc.",
+  "4b0c76f18299e8f8": "Modifier une piste (track) : nom, volume (linéaire, de 0 à 2, 1 correspondant au niveau enregistré), pan (de -1 à gauche à 1 à droite), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Définir les balises du projet (ses informations) : métadonnées communes à tous les formats GladOffice, plus album et date, inscrites dans les balises du fichier enregistré ou exporté. Les champs fournis sont définis ; \"\" ou [] efface un champ et les autres restent inchangés. Chaque entrée du champ authors prend la forme {name, role?}. Les rôles possibles sont auteur (par défaut), compositeur, parolier, arrangeur, artiste, éditeur, traducteur ou illustrateur. license est une expression SPDX (licenseText pour d’autres conditions ou une URL). language est une liste de balises BCP 47, la langue principale en premier. audio_read les renvoie dans meta."
 }

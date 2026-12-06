@@ -10,9 +10,9 @@ export default {
   redo: 'Opnieuw',
   tools: 'Gereedschappen',
   brush: 'Penseel',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: 'Potlood',
+  setPixels: 'Pixels instellen',
+  pixelArt: 'Pixelart',
   eraser: 'Gum',
   smudge: 'Uitsmeren',
   text: 'Tekst',
@@ -452,6 +452,7 @@ export default {
   rasterizeLayer: 'Laag rasteren',
   editShape: 'Vorm bewerken',
   makeShape: 'Vorm maken',
-  documentInfo: 'Document info',
-  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
+  documentInfo: 'Documentinformatie',
+  pngTextDamaged:
+    'De afbeelding is niet opgeslagen: de tekst of de structuur van het PNG-bestand is beschadigd ({chunk}).',
 } satisfies Record<keyof typeof en, string>

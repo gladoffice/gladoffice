@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Zmienia tempo, tonację lub metrum; takty są ponownie wypełniane do nowej długości.",
   "cb7a2b9067ab6544": "Ustawia tytuł i kompozytora (composer).",
   "010cb96d7a13ebfb": "Transponuje cały utwór: wszystkie nuty ścieżek nutowych z wyjątkiem głosów perkusyjnych, wszystkie symbole akordów i wszystkie tonacje.",
-  "2183c28a08895f9b": "Zastąp partyturę jednym plikiem MusicXML, MXL, MIDI lub ABC (maksymalnie 16 MiB). Wyślij tę operację samodzielnie."
+  "2183c28a08895f9b": "Zastąp partyturę jednym plikiem MusicXML, MXL, MIDI lub ABC (maksymalnie 16 MiB). Wyślij tę operację samodzielnie.",
+  "751f131f585fb1d3": "Śpiewane sylaby według nuty i zwrotki oraz wersje tekstu piosenki (języki)",
+  "853c4ad4428090cb": "Tempo (oznaczenia tempa w zapisie również się zmieniają), tonacja, metrum, tytuł, transpozycja całego utworu, podwojenie lub skrócenie o połowę wartości rytmicznych",
+  "d4cea21df165c175": "Dodaj wersję tekstu piosenki: tekst w innym języku lub inny zestaw słów; pierwsza wersja staje się domyślna",
+  "d3a75a614b7a3220": "Zmień etykietę lub język wersji tekstu piosenki",
+  "bb5a6b428b53d377": "Usuń wersję tekstu piosenki i wszystkie jej sylaby",
+  "322cb24ccf7a2437": "Ustaw wersję tekstu piosenki jako domyślną, czyli wyświetlaną w partyturze i zapisywaną przy eksporcie",
+  "6acfc84591d94c38": "Zapisz jedną linię melodyczną wyśpiewaną lub zanucaną w pliku audio od tego taktu na ścieżce nutowej, zastępując jej dotychczasową zawartość (wysokości dźwięków rozpoznaje urządzenie; WAV lub FLAC do 16 MiB i najwyżej 3 minut; najpierw przekonwertuj MP3 i inne skompresowane pliki audio). Wyślij tylko tę operację.",
+  "171ae68a623a33c6": "Pogłos sumy (reverb), nasycenie, wzmocnienie, limiter z łagodnym obcinaniem sygnału, delikatna kompresja (compression) i decyzja, czy plik zachowuje brzmienia instrumentów",
+  "9305ef6f3d50fb20": "Tempo, tonacja lub metrum (takty są ponownie wypełniane zgodnie z nową długością; oznaczenia tempa w zapisie zmieniają się wraz z tempem)",
+  "d0a1c8f49c10886c": "Tytuł, autorzy (authors) i pozostałe metadane utworu",
+  "d96ee8029fc60b9a": "Podwój lub zmniejsz o połowę każdą wartość rytmiczną na ścieżkach nutowych (pauzy, akordy, przednutki, grupy nieregularne) w całym utworze lub zakresie taktów. Metrum i tempo pozostają bez zmian, zapis jest ponownie dzielony na takty, a dalsze takty się przesuwają"
 }

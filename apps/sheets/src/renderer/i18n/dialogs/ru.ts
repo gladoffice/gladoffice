@@ -340,7 +340,7 @@ export const ru = {
   dlgFnDescSum: 'Суммирует все числа в диапазоне.',
   dlgFnDescSumif: 'Суммирует ячейки, удовлетворяющие условию.',
   dlgFnDescSumifs: 'Суммирует ячейки, удовлетворяющие нескольким условиям.',
-  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
+  dlgFnDescRegextest: 'Проверяет, совпадает ли какая-либо часть текста с регулярным выражением.',
   dlgFnDescSumproduct: 'Возвращает сумму произведений соответствующих элементов массивов.',
   dlgFnDescSubtotal:
     'Возвращает промежуточный итог списка, игнорируя другие промежуточные итоги (9 = SUM).',

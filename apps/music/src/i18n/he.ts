@@ -600,5 +600,19 @@ export default {
     'כלי הנגינה “{preset}” אינו זמין בגרסה זו. הרצועה תתנגן באמצעות {fallback} במקומו.',
   issueUnusedParam: 'ההגדרה “{parameter}” של {preset} כבר אינה בשימוש.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'הפרטיטורה לא נשמרה כי לאחר השמירה לא היה אפשר לפתוח אותה מחדש. יש לבטל את השינוי האחרון ולשמור שוב.',
+  lyricsVersions: 'גרסת מילות השיר',
+  lyricsNewVersion: 'גרסה חדשה…',
+  lyricsRenameVersion: 'שינוי שם…',
+  lyricsDeleteVersion: 'מחיקת גרסה',
+  lyricsVersionLanguage: 'שפה',
+  lyricsVersionName: 'שם (לא חובה)',
+  keepSounds: 'שמירת צלילי כלי הנגינה בקובץ',
+  issueVoiceSampled:
+    'הקובץ משתמש בכלי נגינה מבוססי דגימות שגרסה זו עדיין אינה יכולה לנגן. הרצועה תתנגן באמצעות {fallback} במקום זאת.',
+  issueVoiceUnplayable:
+    'כדי לנגן את הצליל השמור של הרצועה הזו נדרשת גרסה חדשה יותר של GladOffice. הרצועה תתנגן באמצעות {fallback} במקום זאת.',
+  sampledFile:
+    'השיר משתמש בכלי נגינה מבוססי דגימות שגרסה זו עדיין אינה יכולה לנגן. כאן אפשר לפתוח אותו לקריאה בלבד. כדי לשמור עותק ללא הדגימות, יש לבחור ״שמירה בשם״.',
+  infoDropped: 'הפורמט הזה אינו תומך בשדות {fields}, ולכן הקובץ נשמר בלעדיהם.',
 } satisfies MusicStrings

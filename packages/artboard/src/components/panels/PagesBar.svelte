@@ -23,6 +23,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
+  import TemplatePages from '../pickers/TemplatePages.svelte'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
   import { resolveKind } from '../../export/html/kind'
   import { isGenerated } from '../../site/standard'
@@ -518,6 +519,7 @@
           </button>
         {/snippet}
         {#snippet children(close)}
+          {#if editor.doc.template}<TemplatePages onPick={close} />{/if}
           <LayoutGrid
             builtIn={!editor.doc.layouts?.length}
             layouts={layoutsOf(editor.doc)}

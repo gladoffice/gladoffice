@@ -6,7 +6,8 @@
 // Worker; the browser's encoder is used first wherever it takes the settings.
 import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
-import { availableFormats, encode } from '../src/formats'
+import { availableFormats } from '../src/formats'
+import { encode } from '../src/encode/save'
 
 const fdk = vi.hoisted(() => ({
   calls: [] as { rate: number; channels: number; frames: number }[],

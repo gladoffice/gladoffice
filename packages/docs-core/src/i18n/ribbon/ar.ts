@@ -257,8 +257,8 @@ export const ar = {
   ribbonPictureTip: 'إدراج صورة',
   ribbonPictureLabel: 'صورة ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'رفع صورة…',
+  ribbonPictureImageLibrary: 'مكتبة الصور…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'مخطط',
   ribbonChartTip: 'إدراج مخطط (عمودي أو خطي أو دائري)',

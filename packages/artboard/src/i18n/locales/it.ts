@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Diapositiva {n} di {count}',
   'Elapsed time': 'Tempo trascorso',
   'Restart timer': 'Riavvia timer',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Apri la visualizzazione relatore',
+  'Click or press F for full screen': 'Fai clic o premi F per lo schermo intero',
   'End show': 'Termina presentazione',
   'Next slide': 'Diapositiva successiva',
   'End of slides': 'Fine delle diapositive',
@@ -443,20 +443,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Impossibile scaricare {count} immagini. Controlla la connessione e riapri il modello.',
   '{count} pages': '{count} pagine',
-  'No templates available.': 'Nessun modello disponibile.',
-  'Search templates': 'Cerca modelli',
   Styles: 'Stili',
   'Loading styles…': 'Caricamento stili…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Queste dimensioni ({count})',
   'All sizes': 'Tutte le dimensioni',
   Category: 'Categoria',
-  'All categories': 'Tutte le categorie',
   'Language of the design': 'Lingua del design',
   Orientation: 'Orientamento',
   'My language first': 'Prima la mia lingua',
   'All languages': 'Tutte le lingue',
-  'No templates match “{query}”.': 'Nessun modello corrisponde a «{query}».',
   'Add a heading': 'Aggiungi un titolo',
   'Add a supporting line of body text': 'Aggiungi una riga di testo di supporto',
   'Font combinations': 'Combinazioni di font',
@@ -467,7 +461,6 @@ export default {
   'Remove upload': 'Rimuovi caricamento',
   'Laid out to fit your current size': 'Layout adattato alle dimensioni attuali',
   'Use this template': 'Usa questo modello',
-  'This template has {count} pages.': 'Questo modello ha {count} pagine.',
   'Replace the current page': 'Sostituisci la pagina corrente',
   'Add as new pages': 'Aggiungi come nuove pagine',
   'Replace the whole design': 'Sostituisci l’intero design',
@@ -546,9 +539,9 @@ export default {
   'Landscape Video': 'Video orizzontale',
   'Mobile Video': 'Video per smartphone',
   'Photo Collage': 'Collage di foto',
-  'Printable page': 'Documento',
+  'Printable page': 'Pagina stampabile',
   Whiteboard: 'Lavagna',
-  Worksheet: 'Schede e fogli di lavoro',
+  Worksheet: 'Scheda di lavoro',
   'Mobile App': 'App mobile',
   'Quote|template category': 'Citazione',
   // ── toolbar
@@ -1187,8 +1180,8 @@ export default {
   Summary: 'Riepilogo',
   'Return to zoom': 'Torna allo zoom',
   'Slide show options': 'Opzioni presentazione',
-  'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Normal|slide show': 'Normale',
+  'Loop until Esc': 'Ripeti fino a Esc',
   'From beginning': 'Dall’inizio',
   'From current slide': 'Dalla diapositiva corrente',
   'Next placeholder': 'Segnaposto successivo',
@@ -1613,18 +1606,20 @@ export default {
     'Diapositiva tradotta. Paragrafi modificati: {count}.',
   // ── My templates
   'My templates': 'I miei modelli',
-  'Template name': 'Nome del modello',
   'Save as template': 'Salva come modello',
   Save: 'Salva',
-  'Save this presentation’s design as one of your templates':
-    'Salva il design di questa presentazione tra i tuoi modelli',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Salva il design di questa presentazione per riutilizzarlo in altre presentazioni.',
   'Delete template': 'Elimina modello',
   'Saved as a template: {name}': 'Salvato come modello: {name}',
   'Open template file…': 'Apri file di modello…',
-  'Kept in this browser. Save also writes a template file.':
-    'Salvati in questo browser. «Salva» crea anche un file di modello.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Queste dimensioni',
+  'Add this page': 'Aggiungi questa pagina',
+  'Use this layout on the current page': 'Applica questo layout alla pagina corrente',
+  'Page added': 'Pagina aggiunta',
+  'Choose a template': 'Scegli un modello',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Oppure {button}',
+  'From this template': 'Da questo modello',
   'Search 1,500+ icons (English)': 'Cerca tra oltre 1.500 icone (in inglese)',
   'Icon set': 'Set di icone',
   Lucide: 'Lucide',
@@ -2209,11 +2204,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Un’immagine animata di un’altra applicazione viene mostrata ferma nel video.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Codificato con {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'In alternativa, attiva «{credit}» in Impostazioni › Esportazione video per salvare in MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Impossibile scaricare o caricare OpenH264 da Cisco. Il codec non è stato usato. Vedi Impostazioni › Esportazione video.',
   'Some sounds could not be read and are left out: {names}':
     'Alcuni suoni non sono stati letti e sono stati omessi: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2911,11 +2906,10 @@ export default {
   Prefix: 'Prefisso',
   Suffix: 'Suffisso',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Apri la libreria di modelli',
   Libraries: 'Librerie',
   'Image library': 'Libreria di immagini',
-  'SVG asset library': 'Libreria di risorse vettoriali SVG',
-  'Sound library': 'Libreria di effetti sonori',
+  'SVG asset library': 'Libreria di risorse SVG',
+  'Sound library': 'Libreria di suoni',
   'Choose from image library': 'Scegli dalla libreria di immagini',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Attenua l’audio durante il parlato',

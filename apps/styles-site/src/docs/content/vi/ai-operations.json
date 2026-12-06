@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "tô màu, tô chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và làm nhòe theo các điểm; chỉ tác động đến điểm ảnh của lớp, không tác động đến mặt nạ. editText sửa lớp văn bản; shapeLayer thêm lớp hình dạng có thể chỉnh sửa",
   "07a5a5a78069e4d5": "xoay, xóa, đổi thứ tự, đánh số và chèn hình mờ cho pages",
   "c7c665413ae846f8": "hình mờ trên trang",
-  "6923bcfbfd8b2ee5": "trang chiếu cái và bố cục"
+  "6923bcfbfd8b2ee5": "trang chiếu cái và bố cục",
+  "d9ed5f3a10fa9d68": "các thẻ của dự án: tiêu đề, tác giả, giấy phép, album, ngày và các trường khác",
+  "5b56fe2f485cbc93": "tên, chủ đề, tìm và thay thế, đầu trang và chân trang, các phần, thiết lập trình chiếu",
+  "09868e621faa9da3": "đồ họa pixel với từng điểm ảnh chính xác, không khử răng cưa: chế độ Đồ họa pixel, nét bút chì, đặt điểm ảnh theo danh sách hoặc các hàng có bảng màu, công cụ thùng sơn",
+  "9bd350d4683202a4": "xóa nền, phóng to hoặc cải thiện ảnh, chèn ảnh (picture) từ thư viện",
+  "9ef5fcb1f230fb22": "thông tin của ảnh (tiêu đề, tác giả, mô tả, giấy phép, nguồn) được lưu vào PNG",
+  "751f131f585fb1d3": "các âm tiết được hát ứng với từng nốt và khổ lời, cùng các phiên bản lời bài hát (theo ngôn ngữ)",
+  "853c4ad4428090cb": "tốc độ (các chỉ dẫn tốc độ đã ghi cũng thay đổi theo), giọng, số chỉ nhịp, tiêu đề, chuyển giọng toàn tác phẩm, tăng gấp đôi hoặc giảm một nửa trường độ nốt",
+  "b44935a8b7051681": "thông tin của tài liệu: tiêu đề, tác giả, mô tả, từ khóa, ngôn ngữ, công cụ tạo",
+  "a017948e6e0d9297": "kích thước và nền bảng vẽ, thông tin của hình vẽ"
 }

@@ -488,8 +488,8 @@ export default {
   'edit.case.sentence': 'تكبير أول حرف من الجملة',
   'edit.image.insert': 'صورة',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'رفع صورة…',
+  'edit.image.imageLibrary': 'مكتبة الصور…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'استبدال',
   'edit.image.extract': 'استخراج',

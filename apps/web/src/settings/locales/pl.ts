@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Praca offline i domyślny edytor dla każdego formatu',
   settingsCategory_updates: 'Aktualizacje',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Eksport wideo',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Pozwala eksportować MP4 (H.264) w GladOffice na tym komputerze, gdy w systemie nie ma kodera H.264. Włączenie pobiera kodek od Cisco (około 0.6 MB), a wyłączenie go usuwa. Licencja Cisco obejmuje użytek osobisty i zastosowania nieprzynoszące dochodu.',
+  settingsOpenH264Licence: 'Licencja',
+  settingsOpenH264Downloading: 'Pobieranie od Cisco…',
+  settingsOpenH264Ready: 'Gotowe · wersja {version}',
+  settingsOpenH264Failed: 'Nie udało się pobrać lub wczytać kodeka: {reason}',
+  settingsOpenH264Retry: 'Spróbuj ponownie',
+  settingsOpenH264ConfirmTitle: 'Pobrać OpenH264 od Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice połączy się z ciscobinary.openh264.org i pobierze koder H.264 od Cisco (około 0.6 MB), aby eksportować MP4. Przesłane zostaną tylko nazwa i wersja aplikacji.',
+  settingsOpenH264Download: 'Pobierz',
 } satisfies Record<keyof typeof en, string>

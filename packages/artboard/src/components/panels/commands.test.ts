@@ -10,7 +10,6 @@ import { PANEL_COMMANDS } from './commands'
 
 /** each side panel's markup: the panel and the parts it draws */
 const FILES: Record<string, string[]> = {
-  templates: ['TemplatesPanel', 'OpenTemplateLibrary', 'MyTemplates', 'TemplateTile'],
   design: ['DesignPanel'],
   elements: ['ElementsPanel', 'IconsSection'],
   text: ['TextPanel'],
@@ -31,8 +30,6 @@ const FILES: Record<string, string[]> = {
 
 /** library items and rows of a list: no commands of their own (command-search.ts, SKIP) */
 const ITEMS = [
-  'panel.templates.apply',
-  'panel.templates.Retry',
   'panel.design.Remove shades',
   'panel.icons.insert',
   'panel.text.font-combination',

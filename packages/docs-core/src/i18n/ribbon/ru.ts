@@ -258,8 +258,8 @@ export const ru = {
   ribbonPictureTip: 'Вставить изображение',
   ribbonPictureLabel: 'Изображение ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Загрузить изображение…',
+  ribbonPictureImageLibrary: 'Библиотека изображений…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Диаграмма',
   ribbonChartTip: 'Вставить диаграмму (гистограмму, график или круговую)',

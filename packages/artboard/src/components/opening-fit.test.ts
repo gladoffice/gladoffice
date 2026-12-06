@@ -12,7 +12,7 @@ import { editor, FIT_TIGHT_MARGIN } from '../store/editorStore.svelte'
 import type { ArtboardDocument, DocKind, Template } from '../types'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import { closeEditor, cmd, stubBrowser } from './test-editor'
-import { chooseAndApply } from './panels/templates'
+import { useTemplate } from './panels/templates'
 import { preview } from './responsive/preview.svelte'
 import { fitCanvas } from './actions'
 import { ui } from './uiState.svelte'
@@ -190,7 +190,7 @@ describe('the fit a document comes up with', () => {
       const handle = await mount(kind, width, height)
       zoomByHand()
       // the same size: only the replaced content, never the size, brings the fit
-      await chooseAndApply(templateOf(category, width, height))
+      await useTemplate(templateOf(category, width, height), 'design')
       flushSync()
       expect(editor.doc.kind ?? 'design').toBe(kind)
       expect(editor.zoom).toBeCloseTo(zoom())
@@ -204,7 +204,7 @@ describe('the fit a document comes up with', () => {
     preview.set(1024)
     preview.setHeight(768)
     flushSync()
-    await chooseAndApply(templateOf('mobile-app', 390, 844))
+    await useTemplate(templateOf('mobile-app', 390, 844), 'design')
     flushSync()
     expect(editor.doc.kind).toBe('app')
     expect(preview.active).toBe(false)
@@ -314,7 +314,7 @@ describe('the fit a document comes up with', () => {
     const skip = vi.spyOn(editor, 'mapDocument').mockImplementation(() => {})
     const opened = editor.opened
     zoomByHand()
-    await chooseAndApply(templateOf('presentation', 1920, 1080))
+    await useTemplate(templateOf('presentation', 1920, 1080), 'design')
     flushSync()
     expect(editor.opened).toBe(opened)
     expect(editor.zoom).toBe(0.37)
@@ -324,7 +324,7 @@ describe('the fit a document comes up with', () => {
 
   it('undoing a template applied at the same size keeps the zoom', async () => {
     const handle = await mount('deck', 1920, 1080)
-    await chooseAndApply(templateOf('presentation', 1920, 1080))
+    await useTemplate(templateOf('presentation', 1920, 1080), 'design')
     flushSync()
     zoomByHand()
     editor.undo()

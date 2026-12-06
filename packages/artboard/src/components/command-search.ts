@@ -32,7 +32,8 @@ const SKIP = [
   // the website preview's drag handles on the canvas
   '[data-command^="responsive.preview."]',
   'input[type="file"]',
-  '[data-command="panel.templates.apply"]',
+  // the template library over the editor: its own search and choices
+  '[data-command^="library."]',
   '[data-command="panel.text.font-combination"]',
   '[data-command="panel.uploads.insert"]',
   '[data-command="panel.uploads.Remove upload"]',
@@ -48,7 +49,6 @@ const DESTRUCTIVE = [
   'panel.draw.Erase all ink on the slide',
   'responsive.frame.Remove auto layout',
   'panel.comments.Delete comment',
-  'panel.templates.Delete template',
 ]
 
 /** a name as compared: no context, no key, no trailing ellipsis */

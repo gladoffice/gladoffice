@@ -6,46 +6,23 @@
  * `@gladoffice/platform/agent-render`.
  */
 import { MAX_TOOL_IMAGE_BASE64, type AgentImage } from '@gladoffice/agent-core'
-import type { AgentToolCapability } from './agent'
 import { AgentSurfaceError } from './agent-surface'
 import { markIssues, rulerBands, withRulers, type IssueMark } from './rulers'
 import { fromBase64, toBase64 } from './base64'
+import {
+  MAX_SCALE,
+  MIN_SCALE,
+  RENDER_LONG_SIDE,
+  RENDER_SCALE_SCHEMA,
+  RENDER_TOOL,
+  renderTool,
+} from './agent-render-tool'
 
-export const RENDER_TOOL = 'render'
-/** The default long side in pixels: the largest Anthropic keeps without downscaling. */
-export const RENDER_LONG_SIDE = 1568
+export { RENDER_LONG_SIDE, RENDER_SCALE_SCHEMA, RENDER_TOOL, renderTool }
 /** At most this many pictures per render call (agent-core MAX_TOOL_IMAGES). */
 export const MAX_RENDER_PAGES = 4
-const MIN_SCALE = 0.25
-const MAX_SCALE = 2
 /** A small page is enlarged at most this much to reach the default size. */
 const MAX_ENLARGE = 3
-
-export const RENDER_SCALE_SCHEMA = {
-  type: 'number',
-  minimum: MIN_SCALE,
-  maximum: MAX_SCALE,
-  description: `Size against the default (long side ${RENDER_LONG_SIDE} px), 1: less for an overview, more only for small detail.`,
-} as const
-
-/** The `render` catalog entry: a read tool, so it stays on read-only documents. */
-export function renderTool(
-  description: string,
-  properties: Record<string, unknown>,
-): AgentToolCapability {
-  return {
-    tool: {
-      name: RENDER_TOOL,
-      description: `${description} Returns pictures to check layout, overflow, overlap, colors and what the user sees.`,
-      inputSchema: {
-        type: 'object',
-        properties: { ...properties, scale: RENDER_SCALE_SCHEMA },
-        additionalProperties: false,
-      },
-    },
-    effect: 'read',
-  }
-}
 
 /** The validated `scale` input (default 1). */
 export function renderScale(input: Record<string, unknown>): number {

@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'ध्वनि प्रभाव लाइब्रेरी',
+  title: 'ध्वनि लाइब्रेरी',
   categories: 'श्रेणियाँ',
   all: 'सभी',
   search: 'ध्वनियाँ खोजें',

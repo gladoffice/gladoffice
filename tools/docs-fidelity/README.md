@@ -123,16 +123,22 @@ The default sample is this harness's own (`--sample 500 --seed 1`). The README t
 steps, what the script does and does not touch, the `print` fallback (a PDF Word printed instead of
 exporting keeps the layout but has no links, bookmarks or tags), and what went wrong on the first
 run. The first batch (`word-2024-16.0.17932`, 500 files, 5 printed) is in the master corpus copy.
+The whole corpus, Word and Excel, came later from `tools/office-ref/` (Office's own PDFs of the
+whole corpus, below).
 
 ## Word reference in the scores
 
-Word's own PDFs are the reference wherever they exist (`word-ref.mjs`). The folder is
-`--word-pdfs DIR`, else `DOCS_FIDELITY_WORD_PDFS`, else the newest
-`fixtures/corpus/word-pdf/word-<version>/` of the checkout (git-ignored, brought by the corpus
-fetch); `--word-pdfs none` compares against LibreOffice only. The folder holds
+Word's own PDFs are the reference wherever they exist (`word-ref.mjs`). The folders are
+`--word-pdfs DIR` (several, separated by the platform's path delimiter), else
+`DOCS_FIDELITY_WORD_PDFS`, else the newest `fixtures/corpus/office-pdf/office-<version>/` and the
+newest `fixtures/corpus/word-pdf/word-<version>/` of the checkout (git-ignored, brought by the
+corpus fetch); the first folder that has a PDF of a file wins, so the full Office set (below) is
+preferred and the 500-file Word kit set fills the files it lacks. `--word-pdfs none` compares
+against LibreOffice only. A Word kit folder holds
 `manifest.tsv` (`id`, `path` as in the corpus manifest, …, `pdf`), the PDFs and
 `log.tsv` (beside the manifest or in an `out/` folder) (`id`, `status`, `seconds`, `pages`, `word_version`, `error`, `method`; the last row of
-an id wins), as Word's `ExportAsFixedFormat` batch on Windows writes them (no markup, so tracked
+an id wins); an Office export folder holds a `manifest.tsv` with `path`, `status`, `pages`, `pdf`
+and no log (the next section). Both are Word's `ExportAsFixedFormat` batch on Windows (no markup, so tracked
 changes show as accepted, like the editor's Simple Markup). For a file Word converted, its PDF
 replaces LibreOffice's: the pictures, the words and `loPages` are Word's, `wordPages` is the PDF's
 page count (`wordSource: pdf`) and `ref: word` marks the line. A file Word printed instead
@@ -142,6 +148,62 @@ page count (`wordSource: pdf`) and `ref: word` marks the line. A file Word print
 Word draws with the fonts of the Windows it ran on (its `fonts-families.txt`); a document font
 that Windows lacked (Aptos, a cloud font, was not installed for the 2026-11-25 batch) is
 Word's own substitute there, so compare such files with care.
+
+## Office's own PDFs of the whole corpus
+
+On 2026-12-06 Word and Excel (Microsoft Office ProPlus 2024, 16.0.17932, Windows 11) turned every
+file of the corpus into a PDF: 9,957 files (5,715 `.docx`, 4,242 `.xlsx`), 9,663 PDFs (97 %).
+The set is `office-2024-16.0.17932`: the PDFs, `results.csv` and `results.json`, a
+`manifest.tsv` (corpus `path`, `sha256`, `kind`, `status`, `pages`, `pdf`, `note`, `pdfPages`),
+the owner's notes and the run logs. The master copy is
+`../fixtures-local/office-corpus/office-pdf/office-2024-16.0.17932/` (3.2 GB, 9,698 files) beside
+the main checkout; `bun run corpus:fetch --from ../fixtures-local/office-corpus --no-download`
+hard-links it into `fixtures/corpus/office-pdf/`. The Windows summaries and the first checks
+(repair prompts, font embedding, pixel art) are in `../keep/windows-checks-20261206/`. The PDFs
+cannot be re-made without Windows and Office, so both copies stay. How it was made, how to run it
+again and what the scripts touch: `tools/office-ref/README.md`.
+
+- **What it is.** The default Office settings, no markup (tracked changes show as accepted: of
+  the 44 files of the Word kit set with insertions or deletions, 41 give the same text in both
+  sets, word for word, and the other three have as many words), the corpus file opened
+  read-only with alerts off, macros off. Alerts off
+  means Word or Excel may have repaired a file silently and exported the repaired one: such a
+  file counts as `ok`.
+- **Agreement with the Word kit set** (`word-2024-16.0.17932`, another Windows machine, same
+  build): of the 495 files both exported, 491 have the same page count, three differ by one page
+  (`HC002-Hebrew-01`, `testWORD_formattingFlipUnderlineOrder`, `tdf134685`). The five files that
+  set printed because Word could not export them (`test_ole_object`, `WordWithAttachments`,
+  `EmbeddedPDF`, `theme-preservation`, `tdf135660`) fail here too, and `imagedata_without_rid`
+  timed out here; the fallback to the Word kit set covers those six.
+- **Failures: 294 of 9,957, all re-run one at a time and failed the same way**, so none is due
+  to the parallel run. `results.csv` has every note; `manifest.tsv` `status` is `failed`, or
+  `timeout` (7) or `manual` (8) for the 15 below.
+  - **Word, 222.** 116 "The file appears to be corrupted." (the files made corrupt on purpose
+    by the suites they come from); 65 "Word experienced an error trying to open the file."; **36
+    "The export failed due to an unexpected error.": Word opens the file and its PDF export
+    fails** (MathType, artistic effects, embedded workbooks, OLE objects and the like; the most
+    interesting for the editor, since Word accepts the file and some content breaks its PDF
+    writer); 3 "Command failed" (`rw-10`, `rw-11`, `rw-13`, the one-document-many-parts files);
+    1 "The document could not be prepared for exporting." (`tdf135413`); 1 timeout.
+  - **Excel, 72.** 52 "Unable to get the Open property of the Workbooks class" (Excel refuses
+    to open the file; with alerts off the reason is hidden: open a few with alerts on, see
+    `office-ref/prompt-check.ps1`); 14 timeouts; 3 "file format is not valid" (`xlsx-corrupted`,
+    `54764-2`, `sec36jj.bomb-rels`); 1 "Print titles must be contiguous and complete rows or
+    columns." (`InvalidPrintTitles2`); 1 "Large Operation" dialog (`FilterByCF`); 1 **Save As**
+    dialog that Excel shows while exporting (`tdf81396`; nothing was saved).
+  - **The 15 timeouts (180 s) are performance cases, not compatibility failures.** The owner
+    opened each by hand: all open in Word or Excel; they are huge (data workbooks of 40 to 300 MB
+    of sheet XML) and Office needs very long to make a PDF. He exported 8 by hand into
+    `manual-timeouts/` (status `manual`: several are only the active sheet, so the harnesses do
+    not use them); 7 could not be exported in reasonable time (`4e810e8cda2b-imagedata_without_rid`
+    and six workbooks, `datadotgov_ais21`, `_ais22`, `_ais23`, `_ais13`, `_main` and
+    `testRecordSizeExceeded`): there is no Office PDF of them.
+- **Excel.** `pdfFor('xlsx/…')` of `readWordReference` gives Excel's PDF of a workbook, the page
+  count, and the sheets laid out the way Excel prints them; `tools/sheets-fidelity/README.md` says
+  how that can serve. `pages` in the manifest is Office's own count: Word's equals the PDF's
+  (`pdfPages`) in all 5,493 files; Excel's is the sum of `PageSetup.Pages.Count`, which differs
+  from the PDF's count in 103 of 4,170 workbooks (use `pdfPages`), and 216 workbooks have a PDF
+  with no page at all (nothing to print; `pdfPages` 0).
 
 ## Run
 
@@ -270,6 +332,7 @@ bar's count.
 ## Tests
 
 `node --test tools/docs-fidelity/tests/*.test.mjs` (the scoring, the alignment, the sampling,
-the report, the fonts, the launch options, the `.docx` reading, the open's failures and the Word
-reference kit; part of `test:web:unit`).
+the report, the fonts, the launch options, the `.docx` reading, the open's failures, the Word
+reference kit and the reference folders; part of `test:web:unit`), and
+`node --test tools/office-ref/tests/manifest.test.mjs` (the Office export set's manifest).
 The browser and soffice parts have no unit test beyond that: smoke them with `--limit 3`.

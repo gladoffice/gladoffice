@@ -3,7 +3,7 @@
  * The Docs `render` tool's definition (docs/spec/docs-shared-agent.md, Render), which the
  * catalog lists at once; the drawing (`./render`) loads with the first call.
  */
-import { renderTool } from '@gladoffice/platform/agent-render'
+import { renderTool } from '@gladoffice/platform/agent-render-tool'
 
 /** The page preview's switch (the View menu's Page preview). */
 export interface DocsPagePreview {

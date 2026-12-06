@@ -84,8 +84,8 @@ export const nl = {
   aiSumApplyCommands: 'Opmaakopdrachten toepassen',
   aiSumFindText: 'Document doorzocht',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: 'In de afbeeldingenbibliotheek gezocht naar ‘{query}’',
+  aiSumSvgAssetSearch: 'In de SVG-materiaalbibliotheek gezocht naar ‘{query}’',
   aiSumReadGuide: 'Bewerkingsgids gelezen',
   aiSumRenderedPage: 'Pagina {pages} gerenderd',
   aiSumRenderedPages: "Pagina's {pages} gerenderd",

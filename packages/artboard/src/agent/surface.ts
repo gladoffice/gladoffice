@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { produce } from 'immer'
-import type { DecisionQuestion, DecisionQuestions, DecisionValue } from '@gladoffice/ai-web/decide'
+import type { DecisionQuestion, DecisionValue } from '@gladoffice/ai-web/decide'
+import { userDecider, type Decider } from './decider'
 import type { AgentHostPort, ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -16,8 +17,10 @@ import { fetchTemplate } from '../gallery/templateCache'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
+import { fittedTemplatePageStep as pageStep } from '../keep/template-page'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
+import { endGestures } from '../store/end-gestures'
 import {
   DESIGN_ITEMS,
   type DocKind,
@@ -65,7 +68,7 @@ import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
 import { fitScriptFonts } from './script-fonts'
-import { imageTarget, locate, type OpContext, type ResolvedAudio } from './op-common'
+import { imageTarget, locate, message, type OpContext, type ResolvedAudio } from './op-common'
 import { needsPictures } from './picture-ops'
 import { designCheck } from './design-check'
 import { attachedSound, giveLengths, inlineAttachments } from './attachments'
@@ -107,30 +110,11 @@ import {
 import type { DesignItems } from '../restyle/service'
 import { toBase64 } from '@gladoffice/platform/base64'
 
-/**
- * Answers typed questions (docs/spec/ai.md, Decisions), or null when there is no answer;
- * may throw. The app's asks the user's configured provider with `decide()`.
- */
-export type Decider = (
-  state: DecisionValue,
-  questions: DecisionQuestions,
-  signal?: AbortSignal,
-) => Promise<Record<string, unknown> | null>
-
-/** `decide()` with the user's usable provider read now (a settings change or the run's end aborts it); null without one or an endpoint. */
-const userDecider: Decider = async (state, questions, signal) => {
-  const { withUsableConfiguration, noEndpoint } = await import('@gladoffice/ai-web/settings')
-  return withUsableConfiguration(async (configuration, changed) => {
-    if (noEndpoint(configuration.provider)) return null
-    const { decide } = await import('@gladoffice/ai-web/decide')
-    const run = AbortSignal.any([changed, signal ?? changed])
-    return (await decide(state, questions, { configuration, signal: run })).answers
-  })
-}
+export type { Decider } from './decider'
 
 export interface ArtboardSurfaceOptions {
   store?: Store
-  /** the template library the Templates panel uses; the template tools need it */
+  /** the editor's template library; the template tools need it */
   templates?: TemplateLibrary
   /** replaced in tests */
   decide?: Decider
@@ -152,14 +136,6 @@ const ATTACHMENT_PROMPT =
 /** the export_video formats and the Export dialog's choices (docs/spec/video.md, 6) */
 const EXPORT_FORMATS = ['mp4', 'webm', 'gif', 'hyperframes'] as const
 
-/**
- * The artboard agent surface (Design, Website & App and Slides;
- * docs/spec/agent-editors.md) around the editor store. Every edit is one
- * `mapDocument` (or one store command); when a run ends its steps are merged into one
- * history entry, which "Undo run" undoes with the editor's own undo while it is the
- * latest.
- */
-
 type Store = typeof editor
 
 /** The selection captured for a run: the page and the selected elements. */
@@ -170,7 +146,6 @@ interface ArtboardSelection {
   summary: string
 }
 
-/** One run's history steps: the document before the first and after the last. */
 /**
  * A run's place in the history. Only history steps count: a change outside the
  * history (the canvas growing a text box to its measured height) is no user edit.
@@ -406,6 +381,13 @@ function elementText(el: CanvasElement): string {
   return el.type
 }
 
+/**
+ * The artboard agent surface (Design, Website & App and Slides;
+ * docs/spec/agent-editors.md) around the editor store. Every edit is one
+ * `mapDocument` (or one store command); when a run ends its steps are merged into one
+ * history entry, which "Undo run" undoes with the editor's own undo while it is the
+ * latest.
+ */
 export function createArtboardAgentSurface(
   options: ArtboardSurfaceOptions = {},
 ): HostedAgentSurface<ArtboardSelection> {
@@ -423,7 +405,6 @@ export function createArtboardAgentSurface(
   const deck = () => store.documentNow.kind === 'deck'
   const video = () => store.documentNow.kind === 'video'
   const site = () => store.documentNow.kind === 'site' || store.documentNow.kind === 'app'
-  const tools = () => artboardTools()
   const pictureLibrary = library?.pictures
   /** One decision call for every open question; null when there is none or it fails. */
   const ask = async (
@@ -453,7 +434,7 @@ export function createArtboardAgentSurface(
       (c) => (!category || c === category) && (!kind || categoryOfKind(c, kind)),
     )
   /** Keeping content with measured text, or null when Slide Master view opened meanwhile. */
-  const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R) =>
+  const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
   const install = (next: ArtboardDocument) => {
@@ -532,6 +513,13 @@ export function createArtboardAgentSurface(
     isError: true,
     summary,
   })
+  const refuse = (error: string) => rejected({ error }, 'Rejected')
+  const stopped = () =>
+    rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
+  const opFailure = (failure: unknown) =>
+    rejected({ applied: false, failure }, 'Design edit rejected')
+  const masterViewOpen = () =>
+    new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
   /** for an engine error naming an unknown option: some of that item's options, by name */
   const optionHints = async (message: string) => {
     const item = /^unknown (\w+) option /.exec(message)?.[1] as DesignItem | undefined
@@ -615,7 +603,15 @@ export function createArtboardAgentSurface(
       return [...head, body].join('\n')
     },
     tools: () => {
-      const { common, pictures, svgAssets, slides, templates, styles, video: videoTools } = tools()
+      const {
+        common,
+        pictures,
+        svgAssets,
+        slides,
+        templates,
+        styles,
+        video: videoTools,
+      } = artboardTools()
       return [
         ...common,
         ARTBOARD_RENDER,
@@ -695,7 +691,7 @@ export function createArtboardAgentSurface(
                 error: near.length
                   ? `There is no style "${input.style}". Style ids that match it: ${near.join(', ')}. Call style_prompt with one of them.`
                   : `Could not read the style prompt of "${input.style}". Check the style id (such as woodcut, bauhaus or risograph) and try again.`,
-                detail: error instanceof Error ? error.message : String(error),
+                detail: message(error),
               },
               'Style prompt unavailable',
             )
@@ -756,15 +752,15 @@ export function createArtboardAgentSurface(
           let frame: { page: Page; el: ImageElement } | undefined
           if (input.id !== undefined) {
             const hit = imageTarget(doc, String(input.id))
-            if (typeof hit === 'string') return rejected({ error: hit }, 'Rejected')
+            if (typeof hit === 'string') return refuse(hit)
             frame = hit
           }
-          if (!query && !frame) return rejected({ error: 'give query or id' }, 'Rejected')
+          if (!query && !frame) return refuse('give query or id')
           // a type (photo, 3d, illustration…) filters a query search (IMAGES.md §12)
           const type = input.type === undefined ? undefined : String(input.type)
           if (type !== undefined && !(PICTURE_TYPES as readonly string[]).includes(type))
-            return rejected({ error: `type is one of ${PICTURE_TYPES.join(', ')}` }, 'Rejected')
-          if (type && !query) return rejected({ error: 'type needs a query' }, 'Rejected')
+            return refuse(`type is one of ${PICTURE_TYPES.join(', ')}`)
+          if (type && !query) return refuse('type needs a query')
           const exclude = picturesShown(doc)
           let hits: unknown[]
           if (query)
@@ -800,16 +796,11 @@ export function createArtboardAgentSurface(
           const id = String(input.id ?? '')
           const name = String(input.name ?? '')
           const target = imageTarget(store.documentNow, id)
-          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
-          const stopped = () =>
-            rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
+          if (typeof target === 'string') return refuse(target)
           const [found] = await lib.search(name, { n: 1 })
           if (run.signal.aborted) return stopped()
           if (!found || found.name !== name)
-            return rejected(
-              { error: `no library picture "${name}": use a name from picture_search` },
-              'Rejected',
-            )
+            return refuse(`no library picture "${name}": use a name from picture_search`)
           let src: string
           try {
             const response = await fetch(lib.url(name), { signal: run.signal })
@@ -825,7 +816,7 @@ export function createArtboardAgentSurface(
           // a Stop while the picture loaded, or the frame gone meanwhile: nothing to replace
           if (run.signal.aborted) return stopped()
           const current = imageTarget(store.documentNow, id)
-          if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
+          if (typeof current === 'string') return refuse(current)
           const next = produce(store.doc, (draft) => {
             const el = locate(draft as ArtboardDocument, id)?.el
             if (el?.type !== 'image') return
@@ -850,20 +841,18 @@ export function createArtboardAgentSurface(
             input.limit,
             locale.current,
           )
-          if (!found) return rejected({ error: 'give query' }, 'Rejected')
+          if (!found) return refuse('give query')
           return {
             output: json(found),
             summary: t('Found {count} SVG assets', { count: found.assets.length }),
           }
         }
         case 'svg_asset_insert': {
-          const stopped = () =>
-            rejected({ applied: false, error: 'the run was stopped: nothing changed' }, 'Stopped')
           const asset = await findSvgAsset(await svgSamples(), input.asset, locale.current)
           if ('error' in asset) return rejected(asset, 'Rejected')
           const frameId = input.id === undefined ? undefined : String(input.id)
           const target = frameId === undefined ? undefined : imageTarget(store.documentNow, frameId)
-          if (typeof target === 'string') return rejected({ error: target }, 'Rejected')
+          if (typeof target === 'string') return refuse(target)
           let picture: { src: string; aspect: number }
           try {
             const { svgAssetPicture } = await import('../media/svgAssets')
@@ -878,7 +867,7 @@ export function createArtboardAgentSurface(
           if (run.signal.aborted) return stopped()
           if (frameId !== undefined) {
             const current = imageTarget(store.documentNow, frameId)
-            if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
+            if (typeof current === 'string') return refuse(current)
             const next = produce(store.doc, (draft) => {
               const el = locate(draft as ArtboardDocument, frameId)?.el
               if (el?.type === 'image') fillWithSvgPicture(el, picture)
@@ -925,7 +914,7 @@ export function createArtboardAgentSurface(
         }
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
-            return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
+            return refuse('ops must be a non-empty array of design ops')
           // a DESIGN.md goes through the design engine, as the Design panel's import does
           // (docs/spec/stylepick.md 8.1): one op in its batch, one undo step
           const designMd = (input.ops as unknown[]).findIndex(
@@ -934,20 +923,13 @@ export function createArtboardAgentSurface(
           if (designMd >= 0) {
             const op = input.ops[designMd] as { markdown?: unknown }
             const failure = (error: string) =>
-              rejected(
-                {
-                  applied: false,
-                  failure: { index: designMd, op: 'importDesignMd', error, reason: 'op_rejected' },
-                },
-                'Design edit rejected',
-              )
+              opFailure({ index: designMd, op: 'importDesignMd', error, reason: 'op_rejected' })
             if (input.ops.length > 1) return failure('send importDesignMd in a batch of its own')
             if (typeof op.markdown !== 'string' || !op.markdown)
               return failure("markdown must be the DESIGN.md file's text")
             const service = store.designService
             if (!service?.importDesignMd) return failure('design items are not available here')
-            if (store.masterView)
-              throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+            if (store.masterView) throw masterViewOpen()
             const before = store.doc
             let applied
             try {
@@ -956,9 +938,7 @@ export function createArtboardAgentSurface(
               return failure(
                 noTokens(error)
                   ? 'the DESIGN.md names no colour tokens (CSS variables, YAML tokens or a table)'
-                  : error instanceof Error
-                    ? error.message
-                    : String(error),
+                  : message(error),
               )
             }
             if (store.doc !== before || store.masterView)
@@ -976,13 +956,8 @@ export function createArtboardAgentSurface(
           // the files the user attached, named in a src, read before the batch runs (attachments.ts)
           const files = { run, read: options.readAttachment }
           const attached = await inlineAttachments(input.ops as unknown[], files)
-          if (attached === 'stopped')
-            return rejected(
-              { applied: false, error: 'the run was stopped: nothing changed' },
-              'Stopped',
-            )
-          if ('failure' in attached)
-            return rejected({ applied: false, failure: attached.failure }, 'Design edit rejected')
+          if (attached === 'stopped') return stopped()
+          if ('failure' in attached) return opFailure(attached.failure)
           const { ops } = attached
           // a video's music pieces, attached sounds and speech, made before the batch runs (video-host.ts)
           let context: OpContext = {}
@@ -991,13 +966,8 @@ export function createArtboardAgentSurface(
             const read = await videoContext(ops, run, piece, store.documentNow, (file) =>
               attachedSound(files, file),
             )
-            if (read === 'stopped')
-              return rejected(
-                { applied: false, error: 'the run was stopped: nothing changed' },
-                'Stopped',
-              )
-            if ('failure' in read)
-              return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
+            if (read === 'stopped') return stopped()
+            if ('failure' in read) return opFailure(read.failure)
             context = read
           }
           // a fly-through's layer preset and a strip's theme copy their SVGs from the asset
@@ -1018,8 +988,7 @@ export function createArtboardAgentSurface(
           if (needsPictures(input.ops as unknown[])) {
             const { pictureContext } = await import('./picture-host')
             const read = await pictureContext(input.ops as unknown[], store.documentNow)
-            if ('failure' in read)
-              return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
+            if ('failure' in read) return opFailure(read.failure)
             context = { ...context, ...read }
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
@@ -1037,8 +1006,7 @@ export function createArtboardAgentSurface(
             if (value !== REJECTED) throw value
             next = store.doc
           }
-          if ('failure' in outcome)
-            return rejected({ applied: false, failure: outcome.failure }, 'Design edit rejected')
+          if ('failure' in outcome) return opFailure(outcome.failure)
           const errors = newErrors(checkDesign(store.doc).errors, checkDesign(next).errors)
           if (errors.length)
             return rejected(
@@ -1124,12 +1092,11 @@ export function createArtboardAgentSurface(
           const font = typeof input.font === 'string' ? input.font : undefined
           const mode = input.mode === 'accents' ? 'accents' : 'whole'
           const visual = input.items !== undefined
-          if (!palette?.length && !font && !visual)
-            return rejected({ error: 'give items, a palette or a font' }, 'Rejected')
+          if (!palette?.length && !font && !visual) return refuse('give items, a palette or a font')
           if (palette && (palette.length < 2 || palette.length > 8))
-            return rejected({ error: 'palette takes 2-8 colors' }, 'Rejected')
+            return refuse('palette takes 2-8 colors')
           if (font && !fontFamilies().includes(font))
-            return rejected({ error: `"${font}" is not a self-hosted font family` }, 'Rejected')
+            return refuse(`"${font}" is not a self-hosted font family`)
           // design items first (editors.md, Changing design items), then the palette and font
           const before = store.doc
           let styled = before
@@ -1137,22 +1104,20 @@ export function createArtboardAgentSurface(
           let items: DesignItems = {}
           if (visual) {
             const service = store.designService
-            if (!service)
-              return rejected({ error: 'design items are not available here' }, 'Rejected')
+            if (!service) return refuse('design items are not available here')
             const parsed = designItems(input.items)
-            if (typeof parsed === 'string') return rejected({ error: parsed }, 'Rejected')
+            if (typeof parsed === 'string') return refuse(parsed)
             items = parsed
-            if (store.masterView)
-              throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+            if (store.masterView) throw masterViewOpen()
             try {
               const applied = await redesignDocument(before, service, items, {}, store.designDeps)
               styled = applied.doc
               refit = applied.refit
             } catch (error) {
-              const message = error instanceof Error ? error.message : String(error)
-              const options = await optionHints(message)
+              const text = message(error)
+              const options = await optionHints(text)
               return rejected(
-                { applied: false, error: message, ...(options ? { options } : {}) },
+                { applied: false, error: text, ...(options ? { options } : {}) },
                 'Restyle rejected',
               )
             }
@@ -1190,7 +1155,7 @@ export function createArtboardAgentSurface(
         }
         case 'template_search': {
           const q = templateQuery(input)
-          if (typeof q === 'string') return rejected({ error: q }, 'Rejected')
+          if (typeof q === 'string') return refuse(q)
           const scope = scopeFor(q.category, q.kind)
           const metas = templateHits(
             await loadCatalog(library!, scope),
@@ -1233,10 +1198,20 @@ export function createArtboardAgentSurface(
         case 'apply_template': {
           const id = typeof input.id === 'string' ? input.id : ''
           if (!library!.index.some((m) => m.id === id))
-            return rejected({ error: `no template "${id}": use template_search` }, 'Rejected')
+            return refuse(`no template "${id}": use template_search`)
           const template = await loadTemplate(id)
-          if (store.masterView)
-            throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+          // one page of it (agent-editors.md, One template page), planned once a gesture is ended
+          if (input.templatePage !== undefined && !store.masterView) endGestures(store)
+          const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
+          if (store.masterView || step === null) throw masterViewOpen()
+          if (step && 'error' in step)
+            return rejected({ applied: false, error: step.error }, 'Rejected')
+          if (step) {
+            edit(run.id, () => install(produce(store.doc, step.apply)))
+            store.checkTextFit(step.fit)
+            store.setPageIndex(step.index)
+            return edited(step.report, `Applied a page of the template ${template.name}`)
+          }
           const doc = store.doc
           // an untouched sample document holds no content of the user's; a video takes a
           // template whole (docs/spec/video.md, 1)
@@ -1277,8 +1252,7 @@ export function createArtboardAgentSurface(
           const result = await fitted((measurer) =>
             keepContent(store.doc, template, { spill, ...(measurer ? { measurer } : {}) }),
           )
-          if (!result)
-            throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+          if (!result) throw masterViewOpen()
           const next = produce(store.doc, (d) =>
             keepInTemplate(d as ArtboardDocument, result.pages, template.id),
           )
@@ -1315,18 +1289,12 @@ export function createArtboardAgentSurface(
               'Content rejected',
             )
           const content = parsed.slides
-          const questions: Record<string, DecisionQuestion> = {
-            ...roleQuestions(content, kind),
-          }
+          const questions: Record<string, DecisionQuestion> = roleQuestions(content, kind)
           const wanted = typeof input.template === 'string' ? input.template : ''
           const wantedMeta = wanted ? library!.index.find((m) => m.id === wanted) : undefined
-          if (wanted && !wantedMeta)
-            return rejected({ error: `no template "${wanted}": use template_search` }, 'Rejected')
+          if (wanted && !wantedMeta) return refuse(`no template "${wanted}": use template_search`)
           if (wantedMeta && kindFamily(docKindFor(wantedMeta.category)) !== kindFamily(kind))
-            return rejected(
-              { error: `"${wanted}" is not a template of this document's kind (${kind})` },
-              'Rejected',
-            )
+            return refuse(`"${wanted}" is not a template of this document's kind (${kind})`)
           // the template: the one asked for, else the open deck's design, else a pick
           const own = !wanted && store.doc.pages.some((p) => holdsContent(p.elements))
           const topic =
@@ -1363,8 +1331,7 @@ export function createArtboardAgentSurface(
                 writeContent(content, roles, size, template, measurer, kind),
               )
             : plainPages(contentDeck(content, roles, size, kind))
-          if (!result)
-            throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+          if (!result) throw masterViewOpen()
           const before = store.doc
           let next = produce(before, (d) => {
             d.pages = result.pages
@@ -1388,7 +1355,7 @@ export function createArtboardAgentSurface(
               return rejected(
                 {
                   applied: false,
-                  error: `the content could not take the document's design items: ${error instanceof Error ? error.message : String(error)}`,
+                  error: `the content could not take the document's design items: ${message(error)}`,
                 },
                 'Content rejected',
               )
@@ -1424,11 +1391,10 @@ export function createArtboardAgentSurface(
           )
         }
         case 'export_video': {
-          if (!video())
-            return rejected({ error: 'export_video exports a video document only' }, 'Rejected')
+          if (!video()) return refuse('export_video exports a video document only')
           const format = input.format ?? 'mp4'
           if (!(EXPORT_FORMATS as readonly unknown[]).includes(format))
-            return rejected({ error: `format is one of ${EXPORT_FORMATS.join(', ')}` }, 'Rejected')
+            return refuse(`format is one of ${EXPORT_FORMATS.join(', ')}`)
           const preset: ExportPreset = { format: format as ExportPreset['format'] }
           if (input.resolution !== undefined) preset.resolution = String(input.resolution) as never
           if (input.fps !== undefined) preset.fps = Number(input.fps) as never

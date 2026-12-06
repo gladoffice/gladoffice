@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Đặt nhịp độ, giọng hoặc số chỉ nhịp; các ô nhịp được điền lại cho đủ trường độ mới.",
   "cb7a2b9067ab6544": "Đặt nhan đề và tên người soạn nhạc (composer).",
   "010cb96d7a13ebfb": "Chuyển giọng toàn tác phẩm: mọi nốt của các rãnh nốt (trừ bè trống), mọi ký hiệu hợp âm và mọi giọng.",
-  "2183c28a08895f9b": "Thay bản nhạc bằng một tệp MusicXML, MXL, MIDI hoặc ABC (tối đa 16 MiB). Gửi riêng thao tác này."
+  "2183c28a08895f9b": "Thay bản nhạc bằng một tệp MusicXML, MXL, MIDI hoặc ABC (tối đa 16 MiB). Gửi riêng thao tác này.",
+  "751f131f585fb1d3": "các âm tiết được hát ứng với từng nốt và khổ lời, cùng các phiên bản lời bài hát (theo ngôn ngữ)",
+  "853c4ad4428090cb": "tốc độ (các chỉ dẫn tốc độ đã ghi cũng thay đổi theo), giọng, số chỉ nhịp, tiêu đề, chuyển giọng toàn tác phẩm, tăng gấp đôi hoặc giảm một nửa trường độ nốt",
+  "d4cea21df165c175": "Thêm một phiên bản lời: lời bài hát bằng ngôn ngữ khác hoặc bộ lời khác. Phiên bản đầu tiên trở thành bản mặc định",
+  "d3a75a614b7a3220": "Đổi nhãn hoặc ngôn ngữ của phiên bản lời bài hát",
+  "bb5a6b428b53d377": "Xóa phiên bản lời bài hát và toàn bộ âm tiết của phiên bản đó",
+  "322cb24ccf7a2437": "Đặt một phiên bản lời làm mặc định: bản nhạc sẽ hiển thị phiên bản đó và dùng khi xuất",
+  "6acfc84591d94c38": "Chép một dòng giai điệu hát hoặc ngân nga từ tệp âm thanh vào rãnh ghi nốt, bắt đầu ở ô nhịp này và ghi đè các nốt đang có. Cao độ được nhận diện ngay trên thiết bị. Hỗ trợ WAV hay FLAC tối đa 16 MiB và không quá 3 phút; cần chuyển đổi MP3 hay âm thanh nén khác trước. Hãy gửi riêng thao tác này.",
+  "171ae68a623a33c6": "Độ vang tổng (reverb), mức đẩy tín hiệu (drive), độ khuếch đại, bộ giới hạn dùng xén đỉnh mềm (limiter), độ nén nhẹ (compression), và tùy chọn lưu âm sắc nhạc cụ trong tệp",
+  "9305ef6f3d50fb20": "Tốc độ, giọng hoặc số chỉ nhịp (các ô nhịp được điền lại cho đúng độ dài mới; các chỉ dẫn tốc độ đã ghi cũng đổi theo tốc độ chung)",
+  "d0a1c8f49c10886c": "Tiêu đề, tác giả (authors) và các siêu dữ liệu khác của bài hát",
+  "d96ee8029fc60b9a": "Tăng gấp đôi hoặc giảm một nửa mọi trường độ trên các rãnh ghi nốt (kể cả dấu lặng, hợp âm, nốt hoa mỹ và nhóm chia nốt bất quy tắc), trong toàn bộ bài hát hay một khoảng ô nhịp. Số chỉ nhịp và tốc độ không đổi; âm nhạc được chia ô nhịp lại và các ô nhịp sau dịch chuyển theo"
 }

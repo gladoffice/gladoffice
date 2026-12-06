@@ -30,11 +30,11 @@ export default {
   humUnsupported: 'لا يستطيع هذا المتصفح التسجيل من ميكروفون.',
   humNothing: 'لم يُسمع لحن. غنِّ أو دندن بصوت أعلى قليلًا، نغمةً تلو الأخرى.',
   humFailed: 'تعذّر تسجيل اللحن: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'القيم الزمنية للنوتات',
+  noteValuesDouble: 'مضاعفة',
+  noteValuesHalve: 'تنصيف',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'بعض النوتات لها بالفعل أقصر قيمة زمنية يمكن تدوينها (نوتة 1/64)، لذا لا يمكن تنصيف القيم الزمنية.',
+  noteValuesTuplet: 'ستتجاوز مجموعة إيقاعية غير منتظمة خطّ مازورة. عدّل المجموعة أولًا.',
+  noteValuesRefused: 'لا يمكن تغيير القيم الزمنية للنوتات هنا.',
 } satisfies Record<keyof typeof en, string>

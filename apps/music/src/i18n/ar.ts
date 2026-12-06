@@ -602,5 +602,19 @@ export default {
     'لا تتوفر الآلة «{preset}» في هذا الإصدار. يُشغَّل المسار باستخدام {fallback} بدلًا منها.',
   issueUnusedParam: 'لم يعد الإعداد «{parameter}» للآلة {preset} مستخدمًا.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'لم تُحفظ المدوّنة الموسيقية لأن فتحها مجددًا لن يكون ممكنًا. تراجع عن آخر تعديل ثم احفظها مجددًا.',
+  lyricsVersions: 'نسخة كلمات الأغنية',
+  lyricsNewVersion: 'نسخة جديدة…',
+  lyricsRenameVersion: 'إعادة تسمية…',
+  lyricsDeleteVersion: 'حذف النسخة',
+  lyricsVersionLanguage: 'اللغة',
+  lyricsVersionName: 'الاسم (اختياري)',
+  keepSounds: 'الاحتفاظ بأصوات الآلات في الملف',
+  issueVoiceSampled:
+    'يستخدم الملف آلات قائمة على عينات صوتية لا يمكن تشغيلها بعد في هذا الإصدار؛ لذا يُشغَّل المسار باستخدام {fallback} بدلًا منها.',
+  issueVoiceUnplayable:
+    'يتطلب الصوت المحفوظ لهذا المسار إصدارًا أحدث من GladOffice؛ لذا يُشغَّل المسار باستخدام {fallback} بدلًا منه.',
+  sampledFile:
+    'تستخدم هذه الأغنية آلات قائمة على عينات صوتية لا يمكن تشغيلها بعد في هذا الإصدار. وهي هنا للقراءة فقط. استخدم «حفظ باسم» للاحتفاظ بنسخة لا تحتوي على العينات.',
+  infoDropped: 'لا يدعم هذا التنسيق {fields}، لذا حُفظ الملف بدونها.',
 } satisfies MusicStrings

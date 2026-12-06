@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Omita `pages` para numerar todas as páginas (number). A primeira página selecionada recebe `start`, cujo padrão é 1. A posição é relativa a cada página como ela aparece na visualização.",
   "9b1cc160a525949b": "Omita `pages` para adicionar a marca em todas as páginas (pages). A marca d’água fica dentro dos limites de cada página visível. Se não for possível renderizar o texto, a operação informa quais caracteres não são aceitos.",
   "3d65b6d59f9334db": "Copia as páginas indicadas (pages) na ordem informada. Em lotes que só extraem páginas, `--out out/last.pdf` informa o diretório e o nome base. O arquivo resultante é `out/last-pages.pdf`; consulte o caminho em `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Adiciona uma marca d’água de texto às páginas especificadas (pages), numeradas a partir de um."
+  "b0aacedb36e00745": "Adiciona uma marca d’água de texto às páginas especificadas (pages), numeradas a partir de um.",
+  "b44935a8b7051681": "informações do documento: título, autores, descrição, palavras-chave, idioma e criador",
+  "13f9e54ed59396bf": "Informações; uma cadeia vazia ou [] limpa o campo. authors: {name} corresponde a Author, description=Subject, language=BCP 47 (o primeiro em /Lang)."
 }

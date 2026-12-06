@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: '오프라인 사용 및 형식별 기본 편집기',
   settingsCategory_updates: '업데이트',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: '비디오 내보내기',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    '시스템에 H.264 인코더가 없어도 이 컴퓨터의 GladOffice에서 MP4(H.264)를 내보낼 수 있습니다. 켜면 Cisco에서 코덱(약 0.6 MB)을 다운로드하고, 끄면 삭제합니다. Cisco 라이선스는 개인 용도와 수익이 발생하지 않는 용도에 적용됩니다.',
+  settingsOpenH264Licence: '라이선스',
+  settingsOpenH264Downloading: 'Cisco에서 다운로드 중…',
+  settingsOpenH264Ready: '준비됨 · 버전 {version}',
+  settingsOpenH264Failed: '다운로드하거나 불러올 수 없습니다: {reason}',
+  settingsOpenH264Retry: '다시 시도',
+  settingsOpenH264ConfirmTitle: 'Cisco에서 OpenH264를 다운로드할까요?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice가 MP4를 내보내기 위해 ciscobinary.openh264.org에 연결하여 Cisco의 H.264 인코더(약 0.6 MB)를 다운로드합니다. 앱 이름과 버전 외에는 아무것도 보내지 않습니다.',
+  settingsOpenH264Download: '다운로드',
 } satisfies Record<keyof typeof en, string>

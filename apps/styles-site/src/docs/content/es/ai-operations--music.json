@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Establece el tempo, la tonalidad o la indicación de compás. Los compases se rellenan hasta completar su nueva duración.",
   "cb7a2b9067ab6544": "Título y compositor (composer).",
   "010cb96d7a13ebfb": "Transporta la pieza completa: cada nota de las pistas de notas, salvo las voces de batería, cada símbolo de acorde y cada tonalidad.",
-  "2183c28a08895f9b": "Sustituye la partitura por un archivo MusicXML, MXL, MIDI o ABC (máximo 16 MiB). Envíen esta operación por separado."
+  "2183c28a08895f9b": "Sustituye la partitura por un archivo MusicXML, MXL, MIDI o ABC (máximo 16 MiB). Envíen esta operación por separado.",
+  "751f131f585fb1d3": "sílabas cantadas por nota y estrofa, y versiones de la letra (idiomas)",
+  "853c4ad4428090cb": "tempo (las indicaciones escritas se ajustan a él), tonalidad, indicación de compás, título, transposición de toda la pieza y duplicación o reducción a la mitad de la duración de las notas",
+  "d4cea21df165c175": "Añade una versión de la letra: el texto de la canción en otro idioma u otra letra distinta. La primera versión pasa a ser la predeterminada",
+  "d3a75a614b7a3220": "Cambia la etiqueta o el idioma de una versión de la letra",
+  "bb5a6b428b53d377": "Elimina una versión de la letra y todas sus sílabas",
+  "322cb24ccf7a2437": "Fija una versión de la letra como predeterminada: será la que aparezca en la partitura y se escriba al exportar",
+  "6acfc84591d94c38": "Transcribe la melodía tarareada o cantada de un archivo de audio en una pista de notas a partir de este compás, reemplazando el contenido existente. La altura se detecta en el dispositivo. Admite WAV o FLAC de hasta 16 MiB y 3 minutos como máximo; convierte antes los MP3 y otros formatos comprimidos. Envía esta operación sola.",
+  "171ae68a623a33c6": "reverberación (reverb), saturación, ganancia, limitador (limiter) de recorte suave y compresión (compression) suave de la mezcla principal y opción de conservar en el archivo los sonidos de los instrumentos",
+  "9305ef6f3d50fb20": "tempo, tonalidad o indicación de compás. El contenido se redistribuye en compases con la nueva duración; las indicaciones escritas de tempo siguen el nuevo tempo",
+  "d0a1c8f49c10886c": "título, autores (authors) y demás metadatos de la canción",
+  "d96ee8029fc60b9a": "Duplica o reduce a la mitad la duración de todas las figuras de las pistas de notas (silencios, acordes, notas de adorno y grupos de valoración especial) en toda la canción o en un intervalo de compases. La indicación de compás y el tempo se mantienen; la música se redistribuye en compases y los posteriores se desplazan"
 }

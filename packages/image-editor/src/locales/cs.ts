@@ -10,9 +10,9 @@ export default {
   redo: 'Znovu',
   tools: 'Nástroje',
   brush: 'Štětec',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: 'Tužka',
+  setPixels: 'Nastavit pixely',
+  pixelArt: 'Pixelová grafika',
   eraser: 'Guma',
   smudge: 'Prst',
   text: 'Text',
@@ -450,6 +450,7 @@ export default {
   rasterizeLayer: 'Rastrovat vrstvu',
   editShape: 'Upravit tvar',
   makeShape: 'Vytvořit tvar',
-  documentInfo: 'Document info',
-  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
+  documentInfo: 'Informace o dokumentu',
+  pngTextDamaged:
+    'Obrázek nebyl uložen, protože text nebo struktura souboru PNG jsou poškozené ({chunk}).',
 } satisfies Record<keyof typeof en, string>

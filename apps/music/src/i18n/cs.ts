@@ -610,5 +610,19 @@ export default {
     'V této verzi chybí nástroj „{preset}“. Při přehrávání stopy se místo něj použije nástroj „{fallback}“.',
   issueUnusedParam: 'Nastavení „{parameter}“ nástroje „{preset}“ se už nepoužívá.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Partitura nebyla uložena, protože by ji nebylo možné znovu otevřít. Vraťte poslední změnu a zkuste uložení znovu.',
+  lyricsVersions: 'Verze textu písně',
+  lyricsNewVersion: 'Nová verze…',
+  lyricsRenameVersion: 'Přejmenovat…',
+  lyricsDeleteVersion: 'Odstranit verzi',
+  lyricsVersionLanguage: 'Jazyk',
+  lyricsVersionName: 'Název (nepovinný)',
+  keepSounds: 'Uchovat zvuky nástrojů v souboru',
+  issueVoiceSampled:
+    'Soubor používá nástroje se zvukovými vzorky, které tato verze zatím neumí přehrát; při přehrávání stopy je nahradí „{fallback}“.',
+  issueVoiceUnplayable:
+    'Pro přehrání zvuku uloženého pro tuto stopu je potřeba novější verze GladOffice; při přehrávání stopy se místo něj použije „{fallback}“.',
+  sampledFile:
+    'Skladba používá nástroje se zvukovými vzorky, které tato verze zatím neumí přehrát. Zde je dostupná jen pro čtení; příkazem Uložit jako můžete uložit kopii bez vzorků.',
+  infoDropped: 'Tento formát nepodporuje následující pole: {fields}. Soubor byl uložen bez nich.',
 } satisfies MusicStrings

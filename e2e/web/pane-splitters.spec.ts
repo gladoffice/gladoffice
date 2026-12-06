@@ -17,11 +17,11 @@ async function newDocument(page: Page, kind: 'Design' | 'Website' | 'Slides') {
   return editor(page, kind === 'Slides' ? 'slides' : 'design')
 }
 
-/** opens the side panel on its first tab (Templates) when no tab is open */
+/** opens the side panel on Elements (a new document opens with none) */
 async function sidePanel(frame: FrameLocator) {
   const panel = frame.locator('[data-side-panel]')
   if (!(await panel.isVisible()))
-    await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
+    await frame.locator('[data-command="panel.tab.elements"]:visible').first().click()
   await expect(panel).toBeVisible()
   return panel
 }
@@ -41,9 +41,9 @@ async function drag(page: Page, handle: Locator, dx: number, dy: number) {
   await page.mouse.up()
 }
 
-/** how many template tiles share the first row */
+/** how many of the Elements panel's line tiles share the first row */
 const firstRow = (panel: Locator) =>
-  panel.locator('button.template-tile[title]').evaluateAll((tiles) => {
+  panel.locator('[data-line-preset]').evaluateAll((tiles) => {
     const top = tiles[0]?.getBoundingClientRect().top
     return tiles.filter((t) => Math.abs(t.getBoundingClientRect().top - top!) < 2).length
   })
@@ -57,7 +57,7 @@ test('the side panel resizes on its inner edge and keeps its width per kind', as
   await expect(handle).toHaveAttribute('aria-orientation', 'vertical')
   await expect(handle).toHaveAttribute('aria-valuenow', '300')
   expect(await width(panel)).toBe(300)
-  await expect(panel.locator('button.template-tile[title]').first()).toBeVisible({
+  await expect(panel.locator('[data-line-preset]').first()).toBeVisible({
     timeout: 30_000,
   })
   const columns = await firstRow(panel)
@@ -161,7 +161,7 @@ test.describe('right to left', () => {
     const frame = await editor(page, 'design')
     const handle = frame.locator('[data-panel-resize]')
     if (!(await handle.isVisible()))
-      await frame.locator('button[aria-pressed="false"]').first().click()
+      await frame.locator('[data-command="panel.tab.elements"]:visible').first().click()
     const panel = frame.locator('[data-side-panel]')
     await expect(panel).toBeVisible()
     await expect(handle).toHaveAttribute('aria-valuenow', '300')

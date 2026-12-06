@@ -408,3 +408,50 @@ export async function keepColorScheme(
   if (page.url() === 'about:blank') await page.goto('/')
   await page.emulateMedia({ colorScheme })
 }
+
+/**
+ * The template library over an artboard editor (Design, Slides, Website & App, Video), opened
+ * with the rail's Templates button (phones: the bottom tab); docs/spec/editors/design.md,
+ * Template library in the editor. It loads on first use, so the press is repeated until it
+ * shows.
+ */
+export async function openEditorTemplateLibrary(frame: FrameLocator): Promise<Locator> {
+  const library = frame.locator('[data-template-library]')
+  await expect(async () => {
+    if (!(await library.isVisible()))
+      await frame.locator('[data-command="panel.tab.templates"]:visible').first().click()
+    await expect(library).toBeVisible({ timeout: 5000 })
+  }).toPass({ timeout: 60_000 })
+  return library
+}
+
+/**
+ * The editor library's card for the template whose name starts with `name` (searched for), or
+ * its first card when no name is given.
+ */
+async function editorTemplateCard(library: Locator, name?: string): Promise<Locator> {
+  if (name) await library.locator('[data-gallery-search]').fill(name)
+  const cards = library.getByTestId('template-card')
+  const card = (name ? cards.and(library.locator(`[title^="${name}"]`)) : cards).first()
+  await expect(card).toBeVisible({ timeout: 60_000 })
+  return card
+}
+
+/** The card's preview page in the editor's library (its choices and page buttons). */
+export async function previewEditorTemplate(library: Locator, name?: string): Promise<Locator> {
+  await (await editorTemplateCard(library, name)).click()
+  const preview = library.locator('.template-preview')
+  await expect(preview).toBeVisible()
+  return preview
+}
+
+/**
+ * One of the preview's choices (`use` for an empty document; keep, keep-page, page, add,
+ * design or new otherwise), once the template has loaded; the library closes after it.
+ */
+export async function chooseEditorTemplate(library: Locator, choice: string): Promise<void> {
+  const button = library.locator(`[data-template-choice="${choice}"]`)
+  await expect(button).toBeEnabled({ timeout: 30_000 })
+  await button.click()
+  await expect(library).toBeHidden({ timeout: 30_000 })
+}

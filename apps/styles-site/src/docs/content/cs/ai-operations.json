@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "výplň, přechod, tvar, text; tahy štětcem, gumou a nástrojem pro rozmazání podél bodů mění pixely vrstvy, nikoli její masku. editText mění textovou vrstvu a shapeLayer přidává upravitelnou vrstvu tvaru",
   "07a5a5a78069e4d5": "pages: otáčení, odstraňování, změna pořadí, číslování a přidávání vodoznaků",
   "c7c665413ae846f8": "vodoznaky na stránkách",
-  "6923bcfbfd8b2ee5": "předloha snímků a rozložení"
+  "6923bcfbfd8b2ee5": "předloha snímků a rozložení",
+  "d9ed5f3a10fa9d68": "metadata projektu: název, autoři, licence, album, datum a další",
+  "5b56fe2f485cbc93": "název, motiv, hledání a nahrazování, záhlaví a zápatí, oddíly a nastavení předvádění prezentace",
+  "09868e621faa9da3": "pixelová grafika: přesná práce s pixely bez vyhlazování, režim Pixelová grafika, tahy tužkou, nastavení pixelů podle seznamu nebo řádků s paletou a plechovka barvy",
+  "9bd350d4683202a4": "odstranění pozadí, zvětšení či vylepšení obrázku, vložení obrázku z knihovny (picture)",
+  "9ef5fcb1f230fb22": "informace o obrázku (název, autoři, popis, licence, zdroj) ukládané do PNG",
+  "751f131f585fb1d3": "zpívané slabiky přiřazené notám a slokám a verze textu písně (jazyky)",
+  "853c4ad4428090cb": "tempo (podle něj se upraví i zapsaná tempa), tónina, taktové označení, název, transpozice celé skladby, zdvojnásobení či zkrácení notových hodnot na polovinu",
+  "b44935a8b7051681": "informace o dokumentu: název, autoři, popis, klíčová slova, jazyk a původce",
+  "a017948e6e0d9297": "velikost a pozadí kreslicí plochy, informace o kresbě"
 }

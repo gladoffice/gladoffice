@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Knihovna zvukových efektů',
+  title: 'Knihovna zvuků',
   categories: 'Kategorie',
   all: 'Vše',
   search: 'Hledat zvuky',

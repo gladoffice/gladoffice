@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Entfernt eine Markierung.",
   "22b461e5fb60b4ef": "Fügt eine leere Spur hinzu oder eine Spur mit einer Audiodatei bei `at` Sekunden (Standard: 0). Die neue Spur wird ausgewählt, aber kein Bereich darauf: Spätere Operationen ohne from und to betreffen die ganze Spur.",
   "ba00859d20d328c2": "Entfernt eine Spur.",
-  "b34da2acb8738a67": "Ändert eine Spur (track): Name, Lautstärke (volume, linear von 0 bis 2, 1 entspricht dem Aufnahmepegel), Stummschaltung (mute), Solo (solo) und automatische Absenkung (ducking)."
+  "b34da2acb8738a67": "Ändert eine Spur (track): Name, Lautstärke (volume, linear von 0 bis 2, 1 entspricht dem Aufnahmepegel), Stummschaltung (mute), Solo (solo) und automatische Absenkung (ducking).",
+  "d9ed5f3a10fa9d68": "Projekt-Tags: Titel, Autoren, Lizenz, Album, Datum und weitere Angaben",
+  "4b0c76f18299e8f8": "track ändern: Name, volume (linear, 0 bis 2, 1 wie aufgenommen), pan (-1 links bis 1 rechts), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Projekt-Tags (Dokumentinformationen) setzen: gemeinsame Metadaten aller GladOffice-Formate sowie album und date. Sie werden als Tags in die gespeicherte oder gerenderte Datei geschrieben. Angegebene Felder werden gesetzt, \"\" oder [] entfernt ein Feld, alle anderen bleiben erhalten. authors enthält Einträge im Format {name, role?} mit der Rolle author (Standard), composer, lyricist, arranger, artist, editor, translator oder illustrator. license ist ein SPDX-Ausdruck (licenseText für andere Bedingungen oder eine URL). language ist eine Liste von Sprachkennungen nach BCP 47, die Hauptsprache zuerst. audio_read gibt diese Angaben als meta zurück."
 }

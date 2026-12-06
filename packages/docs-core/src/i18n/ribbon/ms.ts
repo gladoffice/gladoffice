@@ -258,8 +258,8 @@ export const ms = {
   ribbonPictureTip: 'Sisipkan imej',
   ribbonPictureLabel: 'Imej ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Muat naik imej…',
+  ribbonPictureImageLibrary: 'Pustaka imej…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Carta',
   ribbonChartTip: 'Sisipkan carta (lajur, garis atau pai)',

@@ -11,5 +11,14 @@
   "0b8846d83150c3a3": "最初のリリース版（Alpha）。`workbook.json`、`.gst`のシートファイル、スタイル、名前、レイアウトマーク、明記された正規化規則を定めています（[gladsheet.md](gladsheet.md)参照）。",
   "33787e416f2edc18": "## .gladmusic",
   "8fae139a731ec176": "### 2.0",
-  "dd3bf7bd45bce657": "最初のリリース版（Alpha）。外枠、トラック、セクションと小節、小節文字列、イベント文字列、パターン文字列を定めています（[gladmusic.md](gladmusic.md)参照）。2.0より前のプレビュー版であるスキーマ1は正式にはリリースされず、GladOfficeは読み込みません。"
+  "dd3bf7bd45bce657": "最初のリリース版（Alpha）。外枠、トラック、セクションと小節、小節文字列、イベント文字列、パターン文字列を定めています（[gladmusic.md](gladmusic.md)参照）。2.0より前のプレビュー版であるスキーマ1は正式にはリリースされず、GladOfficeは読み込みません。",
+  "bb149674ec635a28": "最初の公開版（Alpha）には、パッケージとフォルダー形式、ページ、要素、アニメーションと時間、メディア、文書の`info`（共通メタデータとOfficeの`subject`、`category`、`company`）、`extensions`オブジェクトが含まれます。詳細は[glad.md](glad.md)を参照してください。それ以前のスキーマは未公開で、読み手も変換しません。画像の任意の`pixelated`（2026-12-04、互換性あり）は、`true`ならどのサイズでも最近傍法で描画します。未対応の読み手は滑らかに描画します。",
+  "5b4ac7be8dde05e8": "最初の公開版（Alpha）は、`info`（共通メタデータ）を含む`document.json`、`.gdt`テキスト、IDと記号、名前空間、明示された正規化規則を定めています（[gladdoc.md](gladdoc.md)）。",
+  "ad6cb6a6b75bdc2d": "最初の公開版（Alpha）は、`info`（共通メタデータ）を含む`workbook.json`、`.gst`シートファイル、書式、名前、レイアウトマーカー、明示された正規化規則を定めています（[gladsheet.md](gladsheet.md)）。",
+  "fcc2be0287253512": "## .gladaudio",
+  "8d2642dc5f33bdc9": "最初の公開版（Alpha）はパッケージとフォルダー形式を定めています。`project.json`には音源、トラック（ゲイン、パン、色、ダッキング）、クリップ（ゲイン、カーブ付きフェード）、ラベル、プロジェクトのタグ（`meta`：[README.md](README.md)の共通メタデータに`album`と`date`を追加）を格納します。音声は`media/`以下に元のバイト列で保持します（[gladaudio.md](gladaudio.md)）。2026-11-19のJSON草案は公開されず、それを変換する読み手はありません。",
+  "a9dd2610280754da": "### 2.1",
+  "72af47df099bdc71": "トラックに保存する楽器の音色（`instrument.engine`と`instrument.voice`）、曲の歌詞バージョン（`lyrics`と`lyric[id]`記号）、`meta`内の共通メタデータ（[README.md](README.md)「共通メタデータ」：`description`、`keywords`、`authors`、`license`、`licenseText`、`source`、`language`）と音楽固有の`transcription`（採譜記録）を定めています（[gladmusic.md](gladmusic.md)）。`meta.composer`と`meta.source`オブジェクトは廃止しました。音色も歌詞も保存しない曲では`minor`は省略します。",
+  "7de4e8dc3e33290a": "## glad-svg（SVGエディターのモデル）",
+  "8511fd5d1575f985": "最初の公開版（Alpha）では`<metadata><gladoffice:svg>`内にプロジェクトモデルをgit向けに整形して格納します。モデルの`info`は共通メタデータ（[README.md](README.md)「共通メタデータ」）であり、マークアップ内にもDublin Core RDFとして記録します（[docs/spec/svg-editor.md](../spec/svg-editor.md)「ファイル形式」）。"
 }

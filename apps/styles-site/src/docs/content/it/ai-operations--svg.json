@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Aggiunge un vincolo di cinematica inversa (IK), identificato da id, a un osso (bone) e al padre, che insieme formano un arto. Crea un osso bersaglio (bone, parametro target) all’estremità: imposta i fotogrammi chiave sul bersaglio, non sul vincolo. Finché il vincolo è attivo, i fotogrammi chiave di rotazione della catena vengono ignorati; il risultato lo segnala",
   "a614bc0f99e37fa6": "Rimuove un vincolo di cinematica inversa, mantenendo l’osso bersaglio",
   "ffa22c1b4ca4a04d": "Inverte il verso di piegamento di un arto a due ossa con cinematica inversa",
-  "45a71185f1586007": "Imposta le dimensioni della tavola da disegno e il colore di sfondo (background)"
+  "45a71185f1586007": "Imposta le dimensioni della tavola da disegno e il colore di sfondo (background)",
+  "a017948e6e0d9297": "dimensioni e sfondo della tavola da disegno, informazioni",
+  "5e5adbc518be0341": "Aggiunge un’ellisse o un cerchio con centro cx, cy; se si indicano entrambi gli angoli, aggiunge un arco",
+  "f9dfa384ec540b90": "informazioni sul disegno: metadati comuni di ogni formato GladOffice, salvati nel modello e come Dublin Core. svg_read li restituisce in info. Si impostano solo i campi forniti; \"\" o [] rimuovono un campo e gli altri restano. Le voci di authors hanno la forma {name, role?} con ruolo di autore (predefinito), compositore, paroliere, arrangiatore, artista, curatore, traduttore o illustratore. license è un’espressione SPDX (licenseText per altre condizioni o un URL). language è un elenco di tag BCP 47 con la lingua principale all’inizio",
+  "e4fb2512eb027115": "Aggiunge una forma parametrica della galleria (stella, cuore, freccia, richiamo, simbolo di diagramma di flusso…). x e y sono le coordinate del suo angolo in alto a sinistra"
 }

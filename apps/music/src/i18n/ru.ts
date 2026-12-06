@@ -612,5 +612,19 @@ export default {
     'В этой версии нет инструмента «{preset}». Вместо него на дорожке звучит «{fallback}».',
   issueUnusedParam: 'Настройка «{parameter}» инструмента «{preset}» больше не используется.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Партитура не сохранена: её нельзя было бы открыть повторно. Отмените последнее изменение и сохраните снова.',
+  lyricsVersions: 'Версия текста песни',
+  lyricsNewVersion: 'Новая версия…',
+  lyricsRenameVersion: 'Переименовать…',
+  lyricsDeleteVersion: 'Удалить версию',
+  lyricsVersionLanguage: 'Язык',
+  lyricsVersionName: 'Название (необязательно)',
+  keepSounds: 'Сохранять звучание инструментов в файле',
+  issueVoiceSampled:
+    'В файле используются семплированные инструменты, которые эта версия пока не воспроизводит; вместо них на дорожке звучит {fallback}.',
+  issueVoiceUnplayable:
+    'Для сохранённого звучания этой дорожки требуется более новая версия GladOffice; вместо него на дорожке звучит {fallback}.',
+  sampledFile:
+    'В этой песне используются семплированные инструменты, которые эта версия пока не воспроизводит. Песня доступна только для чтения. Чтобы сохранить копию без семплов, выберите «Сохранить как».',
+  infoDropped: 'Этот формат не поддерживает следующие поля: {fields}. Файл сохранён без них.',
 } satisfies MusicStrings

@@ -30,11 +30,12 @@ export default {
   humUnsupported: 'Ta przeglądarka nie obsługuje nagrywania z mikrofonu.',
   humNothing: 'Nie wykryto melodii. Zaśpiewaj lub zanuć nieco głośniej, po jednym dźwięku.',
   humFailed: 'Nie udało się nagrać melodii: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Wartości rytmiczne',
+  noteValuesDouble: 'Podwój',
+  noteValuesHalve: 'Podziel na pół',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Część nut ma już najkrótszą zapisywalną wartość (1/64), więc nie można skrócić wartości rytmicznych o połowę.',
+  noteValuesTuplet:
+    'Nieregularna grupa rytmiczna wykraczałaby poza kreskę taktową. Najpierw zmień tę grupę.',
+  noteValuesRefused: 'Nie można tu zmienić wartości rytmicznych.',
 } satisfies Record<keyof typeof en, string>

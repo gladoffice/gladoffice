@@ -423,7 +423,8 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
  * gladaudio.md, One save rule: `tags-file.ts`, `sound-write.ts`), with the Audio editor's
- * small use of them (`apps/audio/src/sound-info.ts`), as ONE chunk, `sound-tags`: the Audio
+ * small use of them (`apps/audio/src/sound-info.ts`) and its save encoder (`encode/save.ts`;
+ * build 27 had Audio's first open at 812 ms of 810 with it), as ONE chunk, `sound-tags`: the Audio
  * editor loads it beside an opened sound file's decoding and before any save or export of a
  * sound, out of its first open and preloaded while idle after it (likelyAfterOpen in
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
@@ -431,4 +432,4 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * use, one request instead of two.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/sound-info)\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/

@@ -94,11 +94,12 @@
     ),
   )
 
-  // phones open on the design, not on a sheet covering it; a deck opens on its slide
+  // every kind opens with no side panel (design.md, No side panel on open); a phone's sheet
+  // never covers the design when the window narrows
+  editor.activePanel = null
   $effect(() => {
     if (narrow.current) editor.activePanel = null
   })
-  if (untrack(() => deck)) editor.activePanel = null
 
   $effect(() => {
     if (root) return bindShortcuts(config, root)
@@ -235,6 +236,7 @@
     <LazyPart part={lazyParts.resize} when={ui.dialog === 'resize'} />
     <LazyPart part={lazyParts.bulk} when={ui.dialog === 'bulk'} />
     <LazyPart part={lazyParts.shortcuts} when={ui.dialog === 'shortcuts'} />
+    <LazyPart part={lazyParts.templateLibrary} when={!!ui.templateLibrary} />
     <!-- a website or an app presents its HTML export; decks and designs page by page -->
     <!-- a video plays full screen instead (docs/spec/video.md, 2), loaded only for a video -->
     {#if ui.presenting}{#if kind === 'site' || kind === 'app'}<LazyPart

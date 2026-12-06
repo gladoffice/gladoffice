@@ -44,7 +44,14 @@ import {
   type TestInfo,
 } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { dropFile, editor, featureSvg, featureSvgOff, featureVideo } from './helpers'
+import {
+  dropFile,
+  editor,
+  featureSvg,
+  featureSvgOff,
+  featureVideo,
+  openEditorTemplateLibrary,
+} from './helpers'
 import { samplePdf } from './pdf-helpers'
 import {
   capture,
@@ -299,13 +306,20 @@ async function template(page: Page, category: string): Promise<FrameLocator> {
   return frame
 }
 
-/** a left-rail panel (phones: a bottom tab), opened */
+/**
+ * a left-rail panel (phones: a bottom tab), opened; Templates opens the template library over
+ * the editor instead, its cards shown
+ */
 async function railPanel(frame: FrameLocator, label: string) {
+  if (label === 'Templates') {
+    const library = await openEditorTemplateLibrary(frame)
+    await expect(library.getByTestId('template-card').first()).toBeVisible()
+    return
+  }
   const tab = frame.getByRole('button', { name: label, exact: true }).first()
   if (!(await tab.count())) test.skip(true, `no ${label} panel here`)
   if ((await tab.getAttribute('aria-pressed')) !== 'true') await tab.click()
   await expect(tab).toHaveAttribute('aria-pressed', 'true')
-  if (label === 'Templates') await expect(frame.locator('.template-tile').first()).toBeVisible()
 }
 
 /**
@@ -427,9 +441,9 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
 ]
 
 /**
- * The left rail's panels (phones: bottom tabs). Slides opens every one; the other kinds only
- * those whose content depends on the kind, as the rest are the same components (kept short
- * for run time).
+ * The left rail's panels (phones: bottom tabs), Templates the template library over the editor.
+ * Slides opens every one; the other kinds only those whose content depends on the kind, as the
+ * rest are the same components (kept short for run time).
  */
 const railPanels = ['Templates', 'Design', 'Elements', 'Animate']
 const deckOnlyPanels = ['Text', 'Uploads', 'Draw', 'Layers', 'Comments']
@@ -438,7 +452,7 @@ for (const kind of kinds)
   test.describe(kind.name, () => {
     if (kind.name === 'video') test.skip(!featureVideo, 'Video is off (FEATURE_VIDEO)')
     states(kind.name, [
-      // the new document, with its Templates panel where the kind opens with it
+      // the new document, with no side panel open
       ['new', async (page) => void (await newDocument(page, kind.link))],
       ['gallery', async (page) => void (await gallery(page, kind.category))],
       [
