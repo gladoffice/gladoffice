@@ -107,37 +107,14 @@
     "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte": {
       "select": 2
     },
-    "packages/artboard/src/components/fly-through/FlyThroughMode.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/fly-through/TransitionChip.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/fly-through/canvas/Panel.svelte": {
-      "select": 1
-    },
     "packages/artboard/src/components/fly-through/fixed/Panel.svelte": {
       "color": 1
     },
     "packages/artboard/src/components/fly-through/layers/Panel.svelte": {
-      "color": 2,
-      "select": 2
-    },
-    "packages/artboard/src/components/fly-through/road/Panel.svelte": {
-      "select": 1
+      "color": 2
     },
     "packages/artboard/src/components/fly-through/space/Environment.svelte": {
-      "select": 2,
       "color": 1
-    },
-    "packages/artboard/src/components/fly-through/space/Objects.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/fly-through/space/Panel.svelte": {
-      "select": 2
-    },
-    "packages/artboard/src/components/fly-through/strip/Panel.svelte": {
-      "select": 1
     },
     "packages/artboard/src/components/panels/DesignPanel.svelte": {
       "color": 1

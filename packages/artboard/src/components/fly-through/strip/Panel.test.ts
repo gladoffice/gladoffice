@@ -8,6 +8,7 @@ import { locale } from '../../../i18n/locale.svelte'
 import { editor } from '../../../store/editorStore.svelte'
 import { createDocument } from '../../../utils/factory'
 import { stubBrowser } from '../../test-editor'
+import { rows } from '../../../../tests/select'
 
 import Panel from './Panel.svelte'
 
@@ -28,7 +29,8 @@ it('the picker lists a new theme by its name', () => {
   doc.kind = 'deck'
   doc.flyThrough = { kind: 'strip', theme: 'park' }
   editor.loadDoc(doc)
-  const { getByRole } = render(Panel, { props: { target: {}, stop: undefined } })
+  const { container } = render(Panel, { props: { target: {}, stop: undefined } })
+  const offered = rows(container.querySelector('[data-strip-theme]')!)
   for (const [name, id] of [
     ['Running track', 'track'],
     ['City street', 'street'],
@@ -43,7 +45,7 @@ it('the picker lists a new theme by its name', () => {
     ['Beach', 'beach'],
     ['Open-water surf', 'surf-sea'],
   ] as const)
-    expect((getByRole('option', { name }) as HTMLOptionElement).value).toBe(id)
+    expect(offered.find((o) => o.label === name)?.value).toBe(id)
 })
 
 // third review of names first: a late list of the language left behind names nothing

@@ -7,6 +7,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { CanvasFlyThrough } from '../../../types-fly-through'
 import { createDocument, createShape } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { pick } from '../../../../tests/select'
 import { canvasMap } from './state.svelte'
 
 function deck() {
@@ -95,9 +96,9 @@ describe('the canvas panel', () => {
 
   it('the Shape choice writes the picked board at its default place and Rounded clears its shape', async () => {
     const { getByRole } = render(Panel, { props: { target: {}, stop: 'b' } })
-    const select = getByRole('combobox', { name: 'Shape' }) as HTMLSelectElement
+    const select = getByRole('combobox', { name: 'Shape' }) as HTMLButtonElement
     const before = editor.past.length
-    await fireEvent.change(select, { target: { value: 'rect' } })
+    pick(select, 'rect')
     expect(canvas().boards?.b).toEqual({ x: 4000, y: 540, shape: 'rect' })
     expect(editor.past.length).toBe(before + 1)
 
@@ -105,11 +106,11 @@ describe('the canvas panel', () => {
     await fireEvent.pointerDown(board, { button: 0, pointerId: 1 })
     await fireEvent.pointerUp(board, { pointerId: 1 })
     expect(select.value).toBe('rounded')
-    await fireEvent.change(select, { target: { value: 'circle' } })
+    pick(select, 'circle')
     expect(canvas().boards?.a).toMatchObject({ x: 960, y: 540, shape: 'circle' })
     expect(editor.past.length).toBe(before + 2)
 
-    await fireEvent.change(select, { target: { value: 'rounded' } })
+    pick(select, 'rounded')
     expect(canvas().boards?.a).not.toHaveProperty('shape')
     expect(editor.past.length).toBe(before + 3)
     editor.undo()

@@ -8,6 +8,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The transition chip between two markers of the ribbon (docs/spec/fly-through.md, 4.1):
@@ -28,6 +29,7 @@
     left: number
     onChange: (patch: { [K in keyof FlyThroughStop]?: FlyThroughStop[K] | null }) => void
   } = $props()
+  const uid = $props.id()
 
   const MOTIONS: { value: FlyThroughMotion; label: MessageKey }[] = [
     { value: 'straight', label: 'Straight|fly-through motion' },
@@ -74,25 +76,25 @@
               })}
           />
         </div>
-        <label class="row">
-          <span>{t('Easing')}</span>
-          <select
-            class="artboard-select"
+        <div class="row">
+          <span id="{uid}-ease">{t('Easing')}</span>
+          <Select
+            class="ease"
+            labelledby="{uid}-ease"
             value={stop.ease}
-            data-fly-through-ease
+            data-fly-through-ease=""
+            options={[
+              ...EASES.map((o) => ({ value: o.id, label: t(o.label) })),
+              ...(EASES.some((o) => o.id === stop.ease)
+                ? []
+                : [{ value: stop.ease, label: stop.ease }]),
+            ]}
             onchange={(e) => {
               const ease = e.currentTarget.value
               onChange({ ease: ease === defaults.ease ? null : ease })
             }}
-          >
-            {#each EASES as o (o.id)}
-              <option value={o.id}>{t(o.label)}</option>
-            {/each}
-            {#if !EASES.some((o) => o.id === stop.ease)}
-              <option value={stop.ease}>{stop.ease}</option>
-            {/if}
-          </select>
-        </label>
+          />
+        </div>
         {#if kind === 'model'}
           <div class="motions" role="group" aria-label={t('Motion')}>
             <Segmented
@@ -149,7 +151,7 @@
     gap: 0.5rem;
   }
 
-  .row select {
+  .row :global(.ease) {
     max-width: 8.5rem;
   }
 
