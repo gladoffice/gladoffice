@@ -62,6 +62,9 @@
     "apps/svg/src/components/ExportDialog/ExportDialog.svelte": {
       "color": 1
     },
+    "apps/web/src/components/Home.svelte": {
+      "select": 1
+    },
     "apps/web/src/lib/workspace/state.svelte.ts": {
       "dialog": 1
     },
