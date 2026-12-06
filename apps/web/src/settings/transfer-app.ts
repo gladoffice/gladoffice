@@ -5,7 +5,7 @@
  * once on the screen. Loaded with the Settings dialog only.
  */
 import { platform, type OfficeFile } from '@gladoffice/platform'
-import { readLocalPref } from '@gladoffice/platform/local-pref'
+import { markMotionLevel, readLocalPref, storedMotion } from '@gladoffice/platform/local-pref'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -53,6 +53,8 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
   if (categories.includes('settings')) {
     ui.homeHeading = !hiddenHome('heading')
     ui.homeDescriptions = !hiddenHome('descriptions')
+    // the icons' hover motion follows an imported Motion choice (shell.md, Icon hover motion)
+    markMotionLevel(storedMotion())
   }
   if (categories.includes('home')) {
     ui.homeLayout++

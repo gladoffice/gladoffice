@@ -955,7 +955,10 @@ in a circle`, `with reduced motion the theme switches without a transition`
   - Only at full motion: the page carries its motion level as `<html data-motion>`
     (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
     1.5), set by the app at start and on every change of the setting or the system, and by
-    the sites' theme script. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
+    the sites' theme script; a Motion choice changed in another page of the origin (the
+    `storage` event) or by a settings import applies at once, and a choice lasts for the
+    visit where storage refuses it. The recent files' magnifier also grows while its field
+    has keyboard focus. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
     `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
     `data-motion="full"`; the static pages, the style site, the Help site and the developer
     docs load it with their CSS, the app after its first paint (with the middle-click chunk,
@@ -973,7 +976,10 @@ arrows carry their hover motion` (`home-music.test.ts`), with the template strip
 the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
     `e2e/web/icon-motion.spec.ts`) `hovering a top bar icon animates it at full motion` and
     `hovering a top bar icon animates nothing at reduced or no motion`, in the app and on a
-    static page; the style and Help sites' builds carry the stylesheet.
+    static page (each GitHub part with its own motion), `the recent files' magnifier grows
+while its field has keyboard focus`; `a motion choice lasts for the visit when storage
+refuses it`, `another tab's or an imported motion choice applies at once`
+    (`icon-motion.test.ts`); the style and Help sites' builds carry the stylesheet.
 
 ## Site footer
 

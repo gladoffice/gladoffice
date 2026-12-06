@@ -13,8 +13,7 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-[data-icon-motion='search'],
-[data-icon-motion='play'] {
+:root[data-motion='full'] :is([data-icon-motion='search'], [data-icon-motion='play']) {
   transition: scale 0.2s ease;
 }
 
@@ -192,10 +191,11 @@
   }
 }
 
-/* the magnifier and the play triangle grow while hovered */
+/* the magnifier and the play triangle grow while hovered, or while a search field has focus */
 :root[data-motion='full']
   :is(a, button:not(:disabled), summary, label):is(:hover, :focus-visible)
-  :is([data-icon-motion='search'], [data-icon-motion='play']) {
+  :is([data-icon-motion='search'], [data-icon-motion='play']),
+:root[data-motion='full'] label:has(:focus-visible) [data-icon-motion='search'] {
   scale: 1.2;
 }
 
@@ -218,7 +218,7 @@
   [data-icon-motion='github']
   [data-icon-part]:not([data-icon-part='body']) {
   visibility: visible;
-  animation: icon-motion-ear 1.4s ease-in-out infinite;
+  animation: var(--icon-part-motion);
 }
 /* each part a group turned about a point of the mark's own coordinates, its copy clipped */
 [data-icon-motion='github'] [data-icon-part] {
@@ -227,6 +227,7 @@
 [data-icon-motion='github'] [data-icon-part='ear-left'] {
   transform-origin: 4.9px 4.4px;
   --icon-turn: -18deg;
+  --icon-part-motion: icon-motion-ear 1.4s ease-in-out infinite;
 }
 [data-icon-motion='github'] [data-icon-part='ear-left'] > path {
   clip-path: circle(2.05px at 4.9px 4.4px);
@@ -234,28 +235,17 @@
 [data-icon-motion='github'] [data-icon-part='ear-right'] {
   transform-origin: 11.1px 4.4px;
   --icon-turn: 18deg;
+  --icon-part-motion: icon-motion-ear 1.4s ease-in-out 0.12s infinite;
 }
 [data-icon-motion='github'] [data-icon-part='ear-right'] > path {
   clip-path: circle(2.05px at 11.1px 4.4px);
 }
-:root[data-motion='full']
-  :is(a, button:not(:disabled), summary, label):is(:hover, :focus-visible)
-  [data-icon-motion='github']
-  [data-icon-part='ear-right'] {
-  animation-delay: 0.12s;
-}
 [data-icon-motion='github'] [data-icon-part='tail'] {
   transform-origin: 4.4px 12.2px;
+  --icon-part-motion: icon-motion-wag 0.9s ease-in-out infinite;
 }
 [data-icon-motion='github'] [data-icon-part='tail'] > path {
   clip-path: circle(2.4px at 4.4px 12.2px);
-}
-:root[data-motion='full']
-  :is(a, button:not(:disabled), summary, label):is(:hover, :focus-visible)
-  [data-icon-motion='github']
-  [data-icon-part='tail'] {
-  animation-name: icon-motion-wag;
-  animation-duration: 0.9s;
 }
 @keyframes icon-motion-ear {
   0%,
@@ -279,9 +269,9 @@
     rotate: 0deg;
   }
   30% {
-    rotate: 24deg;
+    rotate: 18deg;
   }
   70% {
-    rotate: -16deg;
+    rotate: -12deg;
   }
 }

@@ -58,5 +58,5 @@ export const readMotion = (): MotionChoice => storedMotion() ?? 'system'
 export function writeMotion(choice: MotionChoice): void {
   if (choice === 'system') removeLocalPref(MOTION_KEY)
   else writeLocalPref(MOTION_KEY, choice)
-  markMotionLevel()
+  markMotionLevel(choice === 'system' ? null : choice)
 }

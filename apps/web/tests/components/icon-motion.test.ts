@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { followMotionLevel, MOTION_KEY } from '@gladoffice/platform/local-pref'
+import { followMotionLevel, markMotionLevel, MOTION_KEY } from '@gladoffice/platform/local-pref'
 import { topBarLabels } from '../../src/topbar'
 
 vi.mock('../../src/lib/new-link.svelte', () => ({ createNew: vi.fn() }))
@@ -31,6 +31,7 @@ afterEach(async () => {
   document.body.replaceChildren()
   localStorage.clear()
   vi.unstubAllGlobals()
+  markMotionLevel(null)
   delete document.documentElement.dataset.motion
   delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
 })
@@ -124,6 +125,32 @@ it('the motion level follows the setting and the system', () => {
   system.reduce = false
 })
 
+it('a motion choice lasts for the visit when storage refuses it', () => {
+  const refuse = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+  writeMotion('off')
+  expect(document.documentElement.dataset.motion).toBe('off')
+  writeMotion('reduced')
+  expect(document.documentElement.dataset.motion).toBe('reduced')
+  refuse.mockRestore()
+})
+
+it("another tab's or an imported motion choice applies at once", async () => {
+  const root = document.documentElement
+  followMotionLevel()
+  expect(root.dataset.motion).toBe('full')
+  // the Motion setting changed in another tab of this origin
+  localStorage.setItem(MOTION_KEY, 'off')
+  window.dispatchEvent(new StorageEvent('storage', { key: MOTION_KEY }))
+  expect(root.dataset.motion).toBe('off')
+  // a settings backup imported here writes storage directly
+  localStorage.setItem(MOTION_KEY, 'reduced')
+  const { applyOnScreen } = await import('../../src/settings/transfer-app')
+  await applyOnScreen(['settings'])
+  expect(root.dataset.motion).toBe('reduced')
+})
+
 it('the motions play only at full motion and use no colour of their own', () => {
   const css = readFileSync(
     resolve(__dirname, '../../../../packages/ui/src/icon-motion.css'),
@@ -135,7 +162,9 @@ it('the motions play only at full motion and use no colour of their own', () => 
     .split('}')
   // what moves or shows a part plays only at full motion; the rules at rest only place the
   // parts, clip the hidden copies and ease the transition
-  const moving = rules.filter((rule) => /animation|visibility|scale\s*:|path\(/.test(rule))
+  const moving = rules.filter((rule) =>
+    /animation|visibility|scale\s*:|path\(|transition/.test(rule),
+  )
   expect(moving.length).toBeGreaterThan(10)
   for (const rule of moving) expect(rule, rule).toContain(":root[data-motion='full']")
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|oklch\(/i)

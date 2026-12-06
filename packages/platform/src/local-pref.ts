@@ -52,18 +52,31 @@ export function motionLevel(): MotionLevel {
   return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'
 }
 
+/** the Motion choice made in this page, if any (markMotionLevel) */
+let chosenMotion: MotionLevel | null = null
+
 /**
  * Marks the page with its motion level, `<html data-motion>`, for the CSS that plays only at
  * full motion (packages/ui/src/icon-motion.css; docs/spec/shell.md, Icon hover motion).
  */
-export function markMotionLevel(): void {
+export function markMotionLevel(choice?: MotionLevel | null): void {
+  // a choice (null: follow the system) lasts for the visit even where storage refused it
+  if (choice !== undefined) chosenMotion = choice
   const root = globalThis.document?.documentElement
-  if (root) root.dataset.motion = motionLevel()
+  if (root) root.dataset.motion = chosenMotion ?? motionLevel()
 }
 
-/** Marks the motion level now and again whenever the system's preference changes. */
+/**
+ * Marks the motion level now and again whenever it changes: the system's preference, or the
+ * Motion setting in another page of this origin.
+ */
 export function followMotionLevel(): void {
   markMotionLevel()
   if (typeof matchMedia === 'function')
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', markMotionLevel)
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () =>
+      markMotionLevel(),
+    )
+  globalThis.addEventListener?.('storage', (event: StorageEvent) => {
+    if (event.key === MOTION_KEY || event.key === null) markMotionLevel(storedMotion())
+  })
 }

@@ -20,7 +20,27 @@ async function open(page: Page, path: string, setting: string | null, reduce: bo
   await page.setViewportSize({ width: 1400, height: 800 })
   await page.goto(path)
   await expect(page.locator('#github-link')).toBeVisible()
+  // the app loads the motions after its first paint: wait for them, so that no motion below
+  // means a gate held it back, not a stylesheet still on its way
+  await page.waitForFunction(() =>
+    [...document.styleSheets].some((sheet) =>
+      [...sheet.cssRules].some((rule) => rule.cssText.includes('icon-motion-wag')),
+    ),
+  )
 }
+
+/** the names of the animations playing on the GitHub mark's moving parts */
+const githubParts = (page: Page) =>
+  page
+    .locator('#github-link svg')
+    .evaluate((svg) =>
+      Object.fromEntries(
+        [...svg.querySelectorAll('[data-icon-part]')].map((part) => [
+          part.getAttribute('data-icon-part'),
+          part.getAnimations().map((animation) => (animation as CSSAnimation).animationName),
+        ]),
+      ),
+    )
 
 for (const { place, path, controls } of [
   { place: 'app', path: '/', controls: ['#github-link', '#settings-button', '#info-button'] },
@@ -37,6 +57,17 @@ for (const { place, path, controls } of [
         await expect.poll(() => animations(page, control), control).toBeGreaterThan(0)
         await page.mouse.move(0, 400)
       }
+      // each of the mark's parts plays its own motion: the ears twitch, the tail wags
+      await page.locator('#github-link').hover()
+      await expect
+        .poll(() => githubParts(page))
+        .toEqual({
+          body: [],
+          'ear-left': ['icon-motion-ear'],
+          'ear-right': ['icon-motion-ear'],
+          tail: ['icon-motion-wag'],
+        })
+      await page.mouse.move(0, 400)
       // a continuous motion stops when the pointer leaves
       await expect.poll(() => animations(page, '#github-link')).toBe(0)
     }
@@ -60,3 +91,14 @@ for (const { place, path, controls } of [
     }
   })
 }
+
+test("the recent files' magnifier grows while its field has keyboard focus", async ({ page }) => {
+  await open(page, '/', null, false)
+  const field = page.locator('#recent-search')
+  await field.focus()
+  await expect
+    .poll(() =>
+      page.locator('label:has(#recent-search) svg').evaluate((svg) => getComputedStyle(svg).scale),
+    )
+    .toBe('1.2')
+})
