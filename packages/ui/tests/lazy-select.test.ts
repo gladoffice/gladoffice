@@ -353,10 +353,40 @@ describe('LazySelect before Select is in', () => {
 
   it('leaves Ctrl+Space on a closed field to the page, uncancelled', async () => {
     const c = await cold({ value: 'pear' })
-    const event = new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, bubbles: true })
-    c.trigger().dispatchEvent(event)
-    expect(event.defaultPrevented).toBe(false)
+    for (const mod of ['ctrlKey', 'shiftKey'] as const) {
+      const event = new KeyboardEvent('keydown', {
+        key: ' ',
+        [mod]: true,
+        bubbles: true,
+        cancelable: true,
+      })
+      c.trigger().dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
     await c.swapped()
+  })
+
+  it('is not held by a Space released after the focus left the field', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
+    ;(document.activeElement as HTMLElement).blur()
+    document.body.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }))
+    await c.swapped()
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('keeps an early pick when a press elsewhere closes the list opened after it', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    for (const key of ['ArrowDown', 'ArrowDown', 'Enter', 'ArrowDown'])
+      c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    await c.swapped()
+    await vi.waitFor(() => expect(c.trigger().getAttribute('value')).toBe('plum'))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
   it('leaves the focus on the field when an early press closes the list a key opened', async () => {

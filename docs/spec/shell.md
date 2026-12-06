@@ -3831,8 +3831,10 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
   place, the focus stays on it, and the keys the user gave it before (Enter or Space, arrows,
   typed letters with the times they were typed, Escape) are given to it in order, unless the
-  focus went elsewhere; while a press is down on the drawn field `Select` waits, so the
-  browser's own click (one pointer, hit-tested, none after a scroll) opens it.
+  focus went elsewhere; while a press or a Space is down on the drawn field `Select` waits, so
+  the browser's own click (one pointer, hit-tested, none after a scroll) or the Space's release
+  on the field opens it; a press elsewhere closes the list it would have opened (an earlier
+  pick stays), and a modified Space or a key of a closed field goes to the page uncancelled.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
   shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.

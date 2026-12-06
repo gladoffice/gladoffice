@@ -43,7 +43,7 @@
   type Asked = {
     key: string
     at?: number
-    mods?: { ctrlKey: boolean; metaKey: boolean; altKey: boolean } | undefined
+    mods?: { ctrlKey: boolean; metaKey: boolean; altKey: boolean; shiftKey: boolean } | undefined
   }
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
@@ -94,7 +94,12 @@
       pointer = undefined
     }
     const queue = (key: string, at?: number, from?: KeyboardEvent): void => {
-      const mods = from && { ctrlKey: from.ctrlKey, metaKey: from.metaKey, altKey: from.altKey }
+      const mods = from && {
+        ctrlKey: from.ctrlKey,
+        metaKey: from.metaKey,
+        altKey: from.altKey,
+        shiftKey: from.shiftKey,
+      }
       asked = [...asked, { key, at, mods }]
       needSelect()
     }
@@ -163,7 +168,7 @@
         open = !open
         onRow = false
       } else if (key === 'ArrowDown' || key === 'ArrowUp' || key.length === 1) {
-        queue(key, key.length === 1 ? Date.now() : undefined)
+        queue(key, key.length === 1 ? Date.now() : undefined, event)
         open = onRow = true
       } else if (open && NAV.includes(key)) {
         queue(key, undefined, event)
@@ -174,7 +179,7 @@
       return true
     }
     const plain = (event: KeyboardEvent): boolean =>
-      !event.ctrlKey && !event.metaKey && !event.altKey
+      !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey
     button.addEventListener(
       'keydown',
       (event) => {
@@ -186,15 +191,16 @@
       },
       on,
     )
-    button.addEventListener(
+    // the Space's release, wherever the focus went: only on the field does it press it
+    doc.addEventListener(
       'keyup',
       (event) => {
         if (event.key !== ' ' || !spaceDown) return
         spaceDown = false
-        take(event, true)
+        if (event.target === button) take(event, true)
         if (pointer === undefined) held = false
       },
-      on,
+      capture,
     )
     // a click in WebKit leaves the focus outside the field: Escape there still closes the list
     // it opened, before a dialog around it sees the key (a popover on the window leaves it to
@@ -209,7 +215,9 @@
       'pointerdown',
       (event) => {
         if (!open || event.composedPath().includes(button)) return
-        asked = []
+        // only the keys of the list it closes go; an earlier pick stays
+        const picked = asked.map((a) => a.key).lastIndexOf('pick')
+        asked = asked.slice(0, picked + 1)
         open = onRow = expanded = false
       },
       capture,
