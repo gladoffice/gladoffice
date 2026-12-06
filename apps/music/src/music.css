@@ -578,7 +578,8 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
-.music-mix-for > .gladoffice-select {
+/* a Select's host span is display: contents, so its .gladoffice-select is the field's box */
+.music-mix-for > .gladoffice-select-host > .gladoffice-select {
   flex: 1;
   min-width: 0;
 }
@@ -602,10 +603,10 @@
   gap: var(--space-2);
   min-height: 28px;
 }
-.music-track-mix > .gladoffice-select {
+.music-track-mix > .gladoffice-select-host > .gladoffice-select {
   min-width: 0;
 }
-.music-track-mix > .gladoffice-select > button {
+.music-track-mix > .gladoffice-select-host > .gladoffice-select > button {
   font-size: var(--text-sm);
 }
 .music-track-mix input[type='range'] {
@@ -699,7 +700,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.music-field > .gladoffice-select,
+.music-field > .gladoffice-select-host > .gladoffice-select,
 .music-field input[type='number'],
 .music-field input[type='text'] {
   grid-column: span 2;
