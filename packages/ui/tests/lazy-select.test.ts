@@ -228,6 +228,73 @@ describe('LazySelect before Select is in', () => {
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  /** the keys given to a cold field and, for the same keys, to a loaded one: value, list */
+  async function both(keys: string[], value = 'pear') {
+    const run = async (c: Awaited<ReturnType<typeof cold>>, ready: boolean) => {
+      if (ready) await c.swapped()
+      c.trigger().focus()
+      const escaped = vi.fn()
+      c.target.addEventListener('keydown', (e) => e.key === 'Escape' && escaped())
+      for (const key of keys) {
+        const into = document.activeElement as HTMLElement
+        // Enter and Space on a button are its click, as the browser makes them
+        if ((key === 'Enter' || key === ' ') && ready) into.click()
+        else into.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        // the cold field gets all its keys before Select can come in
+        if (ready) await settle()
+      }
+      if (!ready) await c.swapped()
+      await settle()
+      await settle()
+      return {
+        value: c.trigger().getAttribute('value'),
+        open: !!c.target.querySelector('[role="listbox"]'),
+        escaped: escaped.mock.calls.length,
+      }
+    }
+    const early = await run(await cold({ value }), false)
+    cleanups.splice(0).forEach((cleanup) => cleanup())
+    const loaded = await run(await cold({ value }), true)
+    return { early, loaded }
+  }
+
+  for (const keys of [
+    ['ArrowDown', 'ArrowDown', 'Enter', 'Escape'],
+    ['Enter', 'Enter'],
+    ['ArrowDown', 'Escape'],
+    ['Escape'],
+  ])
+    it(`ends as a loaded Select does after ${keys.join(', ')}`, async () => {
+      const { early, loaded } = await both(keys)
+      expect(early).toEqual(loaded)
+    })
+
+  it('gives no click for a held press whose focus went elsewhere before Select was in', async () => {
+    const c = await cold({ value: 'pear' })
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    const other = document.body.appendChild(document.createElement('input'))
+    other.focus()
+    // the release over the field still makes the browser's click on it
+    c.trigger().dispatchEvent(pointer('pointerup', at))
+    c.trigger().click()
+    await c.swapped()
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.activeElement).toBe(other)
+  })
+
+  it('keeps the first press held when a second pointer comes and is cancelled', async () => {
+    const c = await cold({ value: 'pear' })
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    c.trigger().dispatchEvent(pointer('pointerdown', { ...at, pointerId: 9 }))
+    document.dispatchEvent(pointer('pointercancel', { ...at, pointerId: 9 }))
+    await c.loaded()
+    await settle()
+    expect(drawn(c.target)).toBe(true)
+  })
+
   it('measures a pause across the swap from the time the early letter was typed', async () => {
     const real = Date.now.bind(Date)
     let skipped = 0

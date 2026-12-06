@@ -35,16 +35,19 @@
   }: Props = $props()
 
   /**
-   * one key the user gave the drawn field before Select was in, given to the Select once it is
-   * in: 'click' (a press, or Enter or Space on the closed field), an arrow, a typed letter with
-   * the time it was typed (the list's type-ahead measures its pauses from it), or 'pick' (Enter
-   * or Space while the list would be open: its focused row)
+   * what the user gave the drawn field before Select was in, given to the Select in order once
+   * it is in: 'click' (a press, or Enter or Space while no row has the focus: it opens or
+   * closes the list), 'Escape', an arrow, a typed letter with the time it was typed (the list's
+   * type-ahead measures its pauses from it), or 'pick' (Enter or Space on the row reached)
    */
   type Asked = { key: string; at?: number }
 
   let inner: { focus(options?: FocusOptions): void } | undefined = $state()
   let host: HTMLElement | undefined = $state()
   let asked: Asked[] = []
+  /** the list as the queued input leaves it: open, and with a row focused */
+  let open = false
+  let onRow = false
   /**
    * a press is down on the drawn field: Select waits for its release, so the browser's own
    * click (hit-tested, one pointer, not after a scroll) reaches the drawn field
@@ -71,16 +74,26 @@
     const doc = button.ownerDocument
     const stop = new AbortController()
     const on = { signal: stop.signal }
+    // the first press down on the field (its pointer and a token, so a late timer or another
+    // pointer never ends a newer press); a press whose focus went elsewhere gives no click
     let pointer: number | undefined
+    let press = 0
+    let dropped = false
     const release = (): void => {
       held = false
       pointer = undefined
     }
+    const queue = (key: string, at?: number): void => {
+      asked = [...asked, { key, at }]
+      needSelect()
+    }
     button.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.button !== 0) return
+        if (event.button !== 0 || pointer !== undefined) return
         pointer = event.pointerId
+        press++
+        dropped = false
         held = true
         needSelect()
       },
@@ -90,7 +103,11 @@
     const capture = { capture: true, signal: stop.signal }
     doc.addEventListener(
       'pointerup',
-      (event) => event.pointerId === pointer && setTimeout(release),
+      (event) => {
+        if (event.pointerId !== pointer) return
+        const mine = press
+        setTimeout(() => mine === press && pointer === event.pointerId && release())
+      },
       capture,
     )
     doc.addEventListener(
@@ -102,9 +119,11 @@
       'click',
       (event) => {
         event.preventDefault()
-        asked = [{ key: 'click' }]
         release()
-        needSelect()
+        if (dropped) return void (dropped = false)
+        queue('click')
+        open = !open
+        onRow = false
       },
       on,
     )
@@ -112,17 +131,25 @@
       'keydown',
       (event) => {
         if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
-        // whether the list would be open by now (a pick closes it)
-        const open = asked.length > 0 && asked.at(-1)?.key !== 'pick'
-        if (event.key === 'Escape') asked = []
-        else if (event.key === 'Enter' || event.key === ' ')
-          asked = [...asked, { key: open ? 'pick' : 'click' }]
-        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp')
-          asked = [...asked, { key: event.key }]
-        else if (event.key.length === 1) asked = [...asked, { key: event.key, at: Date.now() }]
-        else return
+        const key = event.key
+        if (key === 'Escape') {
+          // a closed field leaves Escape to the page; an open list takes it, as Select's does
+          if (!open) return
+          queue(key)
+          open = onRow = false
+          event.stopPropagation()
+        } else if ((key === 'Enter' || key === ' ') && open && onRow) {
+          queue('pick')
+          open = onRow = false
+        } else if (key === 'Enter' || key === ' ') {
+          queue('click')
+          open = !open
+          onRow = false
+        } else if (key === 'ArrowDown' || key === 'ArrowUp' || key.length === 1) {
+          queue(key, key.length === 1 ? Date.now() : undefined)
+          open = onRow = true
+        } else return
         event.preventDefault()
-        needSelect()
       },
       on,
     )
@@ -130,6 +157,8 @@
     // the focus going to another control, or out of the frame (an editor's own document)
     const drop = (): void => {
       asked = []
+      open = onRow = false
+      if (held) dropped = true
       release()
     }
     doc.addEventListener('focusin', (event) => event.target !== button && drop(), on)
@@ -147,6 +176,7 @@
     const button = trigger()
     replay = { focus: !!button && button === button.ownerDocument.activeElement, then: asked }
     asked = []
+    open = onRow = false
   })
   $effect(() => {
     if (!Swapped || !replay) return
