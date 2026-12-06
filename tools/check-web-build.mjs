@@ -75,6 +75,7 @@ import {
   viewerChecks,
 } from './check-web-build/viewers.mjs'
 import { flyThroughLazyErrors, flyThroughRuntimeChecks } from './check-web-build/fly-through.mjs'
+import { packedCopyErrors, readPins } from './check-web-build/packs.mjs'
 import {
   converterErrors,
   fontsInSiteErrors,
@@ -198,6 +199,14 @@ async function main() {
   errors.push(...feature3dOffErrors(report))
   errors.push(...featureSvgOffErrors(report))
   errors.push(...featureLivingOffErrors(report))
+  // the packed files the build copied, against their pins (architecture.md, Large files
+  // outside git)
+  const packedStart = performance.now()
+  const packed = packedCopyErrors({ dist, report, pins: readPins(dist, root) })
+  errors.push(...packed.errors)
+  console.log(
+    `Packed files: ${packed.checked.toLocaleString('en')} built copies checked against packs.json (${packed.hashed.toLocaleString('en')} hashed) in ${Math.round(performance.now() - packedStart)} ms.`,
+  )
   errors.push(...pickerErrors(report))
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
