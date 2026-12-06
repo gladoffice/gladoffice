@@ -64,7 +64,7 @@ test('music marks: slur, trill and pizz. are saved and undone', async ({ page },
   // three edits, three undo steps; the file is back to no marks
   await music.locator('.music-score').focus()
   for (let i = 0; i < 3; i++) await page.keyboard.press('ControlOrMeta+z')
-  await expect(marks.getByLabel('Ornament')).toHaveValue('none')
+  await expect(ornament).toHaveAttribute('value', 'none')
   const undone = barOne((await saveDownload(page, testInfo, 'undone.gladmusic')).bytes)
   for (const event of undone.slice(0, 3)) {
     expect(event.slur).toBeUndefined()
