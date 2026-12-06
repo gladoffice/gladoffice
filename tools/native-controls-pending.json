@@ -208,9 +208,6 @@
     "packages/ai-web/src/panel.ts": {
       "select": 3
     },
-    "packages/artboard/src/components/OverlayHost.svelte": {
-      "select": 1
-    },
     "packages/artboard/src/components/canvas/FormBody.svelte": {
       "select": 1
     },
@@ -257,9 +254,6 @@
     },
     "packages/artboard/src/components/panels/SoundPicker.svelte": {
       "select": 1
-    },
-    "packages/artboard/src/components/panels/TemplatesPanel.svelte": {
-      "select": 3
     },
     "packages/artboard/src/components/panels/living/LivingPanel.svelte": {
       "select": 2
