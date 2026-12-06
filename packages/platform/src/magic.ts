@@ -191,9 +191,12 @@ function hasStream(bytes: Uint8Array, text: string): boolean {
 /** The stream a password-encrypted Office package (MS-OFFCRYPTO) keeps its bytes in. */
 export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
 
+/** An OLE compound file by its first 8 bytes: what an encrypted package is, never a ZIP. */
+export const isCompoundFile = (bytes: Uint8Array): boolean => at(bytes, 0, CFB)
+
 /** A compound file with an EncryptedPackage stream: a password-encrypted Office package. */
 export const isEncryptedPackage = (bytes: Uint8Array): boolean =>
-  at(bytes, 0, CFB) && hasStream(bytes, ENCRYPTED_PACKAGE)
+  isCompoundFile(bytes) && hasStream(bytes, ENCRYPTED_PACKAGE)
 
 function cfbFormat(bytes: Uint8Array): MagicFormat {
   const contains = (text: string) => hasStream(bytes, text)

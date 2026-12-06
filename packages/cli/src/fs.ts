@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
@@ -326,26 +327,22 @@ export function resolveOutput(
   return abs
 }
 
-/** Bytes `readInput` gives for a path instead of the file's, while a command runs (withHeldInput). */
-const heldInputs = new Map<string, Uint8Array>()
+/** The input `readInput` gives instead of the file's, inside one request's `run` only
+ * (withHeldInput): a concurrent MCP call never sees it. */
+const heldInput = new AsyncLocalStorage<{ abs: string; bytes: Uint8Array }>()
 
 /** `run` with `readInput(abs)` giving `bytes`: a decrypted input that is never written to disk. */
-export async function withHeldInput<T>(
+export function withHeldInput<T>(
   abs: string,
   bytes: Uint8Array,
   run: () => Promise<T>,
 ): Promise<T> {
-  heldInputs.set(abs, bytes)
-  try {
-    return await run()
-  } finally {
-    heldInputs.delete(abs)
-  }
+  return heldInput.run({ abs, bytes }, run)
 }
 
 export function readInput(abs: string): Uint8Array {
-  const held = heldInputs.get(abs)
-  if (held) return held
+  const held = heldInput.getStore()
+  if (held?.abs === abs) return held.bytes
   const buf = readFileSync(abs)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }

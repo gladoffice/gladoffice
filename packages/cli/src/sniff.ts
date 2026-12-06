@@ -22,7 +22,7 @@ import {
   isGladaudioPackage,
   isGladPackage,
 } from '@gladoffice/platform/zip-head'
-import { isEncryptedPackage } from '@gladoffice/platform/magic'
+import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/magic'
 import { FAMILY, PACKAGE_LIMITS, readPartBytes, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
@@ -249,6 +249,14 @@ export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undef
   })
 }
 
+/** Whether `path` is an encrypted Office package: its first 8 bytes tell a ZIP apart, so only
+ * a compound file is read whole. */
+export const isEncryptedFile = (path: string): boolean =>
+  withOpen(
+    path,
+    (fd, size) => isCompoundFile(headOf(fd, 8)) && isEncryptedPackage(readAt(fd, 0, size)),
+  ) === true
+
 /**
  * Refuses an Office input that is broken or of another kind than `expected` (the command's)
  * or than its own extension says. A file whose extension is not an Office one and that is not
@@ -265,11 +273,7 @@ export function assertOfficeInput(
   const want = expected ?? named
   if (!want) return
   // an encrypted .docx is read with its password (formats/docx-password.ts), as a PDF is
-  if (
-    !opened &&
-    want === 'docx' &&
-    withOpen(path, (fd, size) => isEncryptedPackage(readAt(fd, 0, size)))
-  ) {
+  if (!opened && want === 'docx' && isEncryptedFile(path)) {
     if (password !== undefined) return
     throw new CliError(EXIT.usage, `${basename(path)} is an encrypted .docx`, undefined, {
       reason: 'missing_argument',
