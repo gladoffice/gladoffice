@@ -8,9 +8,11 @@ import { touchedTopLevelBlocks } from './touched-blocks'
 /**
  * Rebuilding a block-attribute decoration set on every view update walks every
  * top-level node — five plugins, per keystroke, on a 10k-block document. A local
- * edit (block count unchanged, a few blocks touched) can only change decorations
- * on the blocks it touched: when none of those carries the attribute now and none
- * carried a decoration before, the old set maps through the transaction unchanged.
+ * edit (block count unchanged, a few blocks touched) keeps the old set, mapped
+ * through the transaction, when no touched block carries the attribute before or
+ * after the edit and none carried a decoration; otherwise the set is rebuilt, since
+ * a change there can reach untouched blocks (a list item made a paragraph
+ * renumbers the items after it).
  */
 
 /** offsets (in tr.doc) of the top-level blocks a local edit touched; null when the edit is not local */

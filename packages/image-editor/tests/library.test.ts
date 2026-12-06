@@ -227,7 +227,6 @@ describe('the library browser', () => {
     await fireEvent.click(colours[1]!)
     expect(colourTrigger($).textContent!.trim()).toBe('Red')
     expect(colourTrigger($).querySelector('circle')).not.toBeNull()
-    // no swatch row
     expect($('.pe-library-swatch')).toBeNull()
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ colour: 'red' }))
     await fireEvent.click($('[data-pe-library-cutout] input')!)

@@ -118,7 +118,9 @@ export const ALLOWED = [
 ]
 
 // The package edges ("a -> b") a cycle may still use; a cycle made only of these is known,
-// so a new cycle needs a new edge. Empty: no cycle is allowed
+// so a new cycle needs a new edge. Empty: no cycle is allowed; artboard reaches
+// pptx-artboard, SVG and the image editor through host capabilities (Artboard
+// capabilities) and holds the template rules it uses itself (Artboard layers)
 // (docs/spec/architecture.md -> Dependency rules).
 export const KNOWN_CYCLE_EDGES = []
 

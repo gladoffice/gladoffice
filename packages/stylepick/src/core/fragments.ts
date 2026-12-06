@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Prompt fragments (`ai/prompts/<lang>/<dimension>/<id>.md`; docs/spec/stylepick.md, Style
- * data translations), compiled at build time into this shape. The compiler only concatenates
- * fragments; it never rewrites them.
+ * data translations), compiled at build time into this shape.
  */
 import type { DataLang, PromptLang } from './i18n'
 

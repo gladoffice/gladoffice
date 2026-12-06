@@ -309,7 +309,8 @@ test('an animated SVG from the SVG editor plays in a design and moves in its vid
   const first = await img.screenshot()
   await expect.poll(async () => (await img.screenshot()).equals(first)).toBe(false)
 
-  // Playwright's WebKit has no video encoder (docs/spec/editors/design-animation.md, Video and animated GIF export › Browsers)
+  // Playwright's WebKit exports the video but cannot decode its frames with WebCodecs for
+  // the checks below (docs/spec/editors/design-animation.md, Video and animated GIF export › Browsers)
   if (browserName === 'webkit') return
 
   // a design whose one page is the artwork, exported to video

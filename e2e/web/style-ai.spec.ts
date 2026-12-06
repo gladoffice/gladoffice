@@ -109,7 +109,6 @@ test('the AI changes the colour item in one undo step', async ({ page }) => {
 
   expect(chosen).toBeTruthy()
   expect(await designOf(page, frame)).toEqual({ colour: chosen })
-  // no style search or brief
   expect(systemOf(requests[0]!)).not.toMatch(/search_styles|visual style is/)
 
   // the run is one undo step

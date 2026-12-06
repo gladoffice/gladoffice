@@ -912,7 +912,8 @@ export function computeSectionedSlicesF2(
         } else {
           // no line data: hard pixel cuts consuming the remainder column by
           // column. (Retesting the full block height after each turn never
-          // fits a block taller than one column and would loop forever.)
+          // fits a block taller than one column: it would only stop at the
+          // column-turn limit, as a runaway with wrong pagination.)
           let offset = 0
           while (block.height - offset > capColH() - usedInCol + 0.01 && !runaway) {
             offset += Math.max(capColH() - usedInCol, 1)

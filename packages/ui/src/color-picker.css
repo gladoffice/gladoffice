@@ -127,11 +127,9 @@
   line-height: 1;
 }
 
-/*
- * Invisible but covering the whole row (not pointer-events: none): pointer
- * events must land on the input itself, so handlers on the input fire before
- * the OS dialog opens.
- */
+/* Invisible but covering the whole row (not pointer-events: none): pointer
+   events must land on the input itself so callers' moreInputProps hooks
+   (onPointerDown arming / selection save) fire before the OS dialog opens. */
 .gcp-more input {
   position: absolute;
   inset: 0;

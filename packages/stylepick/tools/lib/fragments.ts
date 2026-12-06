@@ -120,7 +120,10 @@ export function lookupFrom(map: Map<string, Fragment>): FragmentLookup {
   return (lang, dim, id) => map.get(`${lang}/${dim}/${id}`) ?? null
 }
 
-/** Length of a fragment's text: CJK characters for Chinese, words otherwise. */
+/**
+ * Length of a fragment's text outside its image prompt section: CJK characters for
+ * Chinese, words otherwise.
+ */
 export function fragmentLength(f: Fragment): number {
   const text = f.sections
     .filter((s) => s.key !== 'prompt')

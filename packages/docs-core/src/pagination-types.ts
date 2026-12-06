@@ -325,7 +325,7 @@ export interface SectionGeom {
   /**
    * the previous section's break paragraph ends in a page break whose mark moves on
    * (settings w:splitPgBreakAndParaMark): that mark ends the previous section on a page
-   * of its own, so this section opens one page later
+   * of its own, so this section, when it starts on a forced break, opens one page later
    */
   markPageBefore?: boolean
 }

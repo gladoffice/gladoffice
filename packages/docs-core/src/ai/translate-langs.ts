@@ -9,8 +9,8 @@ import type { StringKey } from '../i18n/locale'
  *
  * The code → i18n mapping is written out rather than derived, because the
  * existing keys are spelled out in full (`appLangSimplifiedChinese`, not
- * `appLangZh`) and a rule that "looks right" would silently miss all seven that
- * ship today. `zh-TW` is also not a bare identifier, so a join-then-capitalise
+ * `appLangZh`) and a rule that "looks right" would silently miss most of
+ * them. `zh-TW` is also not a bare identifier, so a join-then-capitalise
  * approach cannot express it.
  */
 export const TRANSLATE_LANGS = [
