@@ -91,7 +91,21 @@ Alpha ships it on, with no Preview label. With it off:
   intent). First-open time budget `FIRST_OPEN_MS.svg`: 1,270 ms (quality.md, Budgets,
   First-open time; 13 files measured on 2026-11-12). Exporters (Lottie, animated SVG, PNG, video, GIF, frame
   sequence), the Lottie importer, the export dialog, the easing editor and the shortcuts
-  list load on first use.
+  list load on first use. So do (build 26, `src/lazy-parts.ts`; the build-26 shape merges had
+  put the first open at 1,294 ms of 1,270): the parts only some layers or the Node tool need
+  (`hooks/handles-kit.ts`, one chunk of their own, as no existing chunk loads with a selected
+  rectangle), loaded with the first of them shown and fetched ahead while idle
+  (`likelyAfterOpen`): the rectangle's and the ellipse's handles with their overlay and the
+  Properties section Rectangle or Ellipse (until they are there the shape scales by the
+  selection box), the Node tool's points and Properties › Path, a line's or a path's markers
+  and an embedded HTML layer's section. The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
+  layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
+  the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel
+  too). Acceptance (`lazy-parts.test.ts`): `no first-use part is in the first open`, `a
+rectangle's handles and Properties section load with the first selected rectangle`, `the
+Node tool's points load with its first use`, `the canvas layer menu loads with the first
+right-click`.
 - **Editor contract:** `mountEditor(container, context)` returns the `EditorHandle`. The
   shell owns the File menu, Quick access, the title bar, autosave and recovery, the close
   guard, theme and language. The editor reports dirty state and title through

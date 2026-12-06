@@ -17,6 +17,8 @@ import {
   artboardWorkers,
   docsWorkers,
   pdfOutput,
+  svgLikely,
+  svgOnUse,
   websiteOnUse,
   type KindBuild,
 } from './kind-build-rules.ts'
@@ -852,20 +854,8 @@ export const kindBuild = {
     source: '/apps/svg/src/index.ts',
     mount: 'page',
     firstOpenMs: 1270,
-    onUseAfterOpen: [
-      {
-        module: /\/apps\/svg\/src\/anim-overlay\//,
-        why: 'the onion skin and motion paths (View menu; svg-bones.md)',
-      },
-      {
-        module: /\/apps\/svg\/src\/library\/motion\.ts$/,
-        why: 'the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10)',
-      },
-      {
-        module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
-        why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open (svg-editor.md)",
-      },
-    ],
+    likelyAfterOpen: svgLikely,
+    onUseAfterOpen: svgOnUse,
   },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {

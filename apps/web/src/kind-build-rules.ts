@@ -112,3 +112,31 @@ export const pdfOutput: AfterOpenRule[] = [
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
 ]
+
+/** the SVG editor's lazy parts very likely needed soon (`likelyAfterOpen`; svg-editor.md, Lazy) */
+export const svgLikely: AfterOpenRule[] = [
+  {
+    module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
+  },
+]
+
+/** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
+export const svgOnUse: AfterOpenRule[] = [
+  {
+    module: /\/apps\/svg\/src\/components\/LayersPanel\/LayerContextMenu\.svelte$/,
+    why: "the canvas's right-click layer menu, in the Layers panel's chunk (svg-editor.md, Lazy)",
+  },
+  {
+    module: /\/apps\/svg\/src\/anim-overlay\//,
+    why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+  },
+  {
+    module: /\/apps\/svg\/src\/library\/motion\.ts$/,
+    why: "the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10) and a selected bone's Properties section",
+  },
+  {
+    module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
+    why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open, with its thumbnails and a gallery shape's yellow handles (svg-editor.md)",
+  },
+]

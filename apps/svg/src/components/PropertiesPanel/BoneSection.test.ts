@@ -2,13 +2,16 @@
 // Properties of a bone, and the Bone dropdown of parts (docs/spec/svg-bones.md, Editing).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { bone, boneTrack, makeProject, rect } from '../../bones/testing'
+import { loadLazyParts } from '../../lazy-parts'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
+// the bone's section loads on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => document.body.replaceChildren())
 
 function rig(tracks: Project['tracks'] = []): Project {

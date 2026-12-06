@@ -3,10 +3,13 @@
 // leaves (docs/spec/svg-editor.md, Node editing; docs/testing/coverage/svg.json).
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { loadLazyParts } from '../lazy-parts'
 import { createPath } from '../model/factories'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
+// the Node tool's points load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()

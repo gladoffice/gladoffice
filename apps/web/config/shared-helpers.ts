@@ -119,13 +119,30 @@ export function editorControlChunk(path: string): string | undefined {
     return 'agent-panel-pdf-presets'
   // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
   // the panel's Motion menu, the frame sequence export and the agent's animation checks load
-  // it on use, never the editor's first open.
+  // it on use, never the editor's first open. A selected bone's Properties section joins it
+  // too (build 26: out of the SVG first open, 1,294 ms of 1,270).
   if (
-    /\/apps\/svg\/src\/(?:components\/BonesPanel\/(?:BonesPanel|MotionMenu)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
       path,
     )
   )
     return 'BonesPanel'
+  // Two of its parts that wait for the shape gallery anyway (svg-editor.md, Basic shapes; build
+  // 26: the first open 1,294 ms of 1,270) join the gallery's chunk: the Basic shapes flyout's
+  // thumbnails and a gallery shape's yellow handles.
+  if (
+    /\/apps\/svg\/src\/(?:shapes\/shape-path\.ts$|components\/(?:Toolbar\/ShapesGallery|CanvasStage\/ShapeAdjustHandles)\.svelte(?:\?|$))/.test(
+      path,
+    )
+  )
+    return 'shape-path'
+  // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
+  if (
+    /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'LayersPanel'
 }
 
 /**

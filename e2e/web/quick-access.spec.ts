@@ -237,7 +237,7 @@ test('image: the library button sits right after quick access', async ({ page })
   // it opens the shell's image library to insert into this tab (libraries.md, 3)
   await library.click()
   await expect(page.locator('#library-dialog')).toHaveAttribute('data-library', 'pictures')
-  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
 })
 
 test('svg: the library button sits right after quick access', async ({ page }) => {

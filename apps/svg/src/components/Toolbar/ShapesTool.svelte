@@ -1,13 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { submenuOf } from '@gladoffice/ui/menu-position'
+  import { shapesGallery } from '../../lazy-parts'
   import { loadShapeKit, shapeKit } from '../../shapes/lazy.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
 
   /**
    * The tool rail's Basic shapes button and its flyout of the Design editor's gallery
-   * (docs/spec/svg-editor.md, Basic shapes). The gallery loads on the first open.
+   * (docs/spec/svg-editor.md, Basic shapes). The gallery and its thumbnails
+   * (`ShapesGallery.svelte`) load on the first open.
    */
   const editor = getEditor()
   const { t } = editor
@@ -16,14 +18,13 @@
   let failed = $state(false)
   let button = $state<HTMLButtonElement>()
   let panel = $state<HTMLDivElement>()
-  // the thumbnails are made once, when the gallery has arrived
-  const groups = $derived(shapeKit.current?.shapeGallery() ?? [])
+  const ShapesGallery = $derived(shapeKit.current ? shapesGallery.component : undefined)
 
   function toggle() {
     open = !open
     if (!open) return
     failed = false
-    loadShapeKit().catch(() => (failed = true))
+    Promise.all([loadShapeKit(), shapesGallery.load()]).catch(() => (failed = true))
   }
 
   function pick(shapeId: string) {
@@ -76,7 +77,7 @@
       class="shapes-flyout"
       role="dialog"
       aria-label={t('tool.shapes')}
-      aria-busy={!shapeKit.current && !failed}
+      aria-busy={!ShapesGallery && !failed}
       tabindex="-1"
       onkeydown={(event) => {
         if (event.key === 'Escape') {
@@ -89,33 +90,7 @@
       {#if failed}
         <p class="shapes-flyout-error">{t('shapes.loadFailed')}</p>
       {/if}
-      {#each groups as group (group.id)}
-        <div class="shapes-flyout-group">{group.label}</div>
-        <div class="shapes-flyout-grid">
-          {#each group.shapes as shape (shape.id)}
-            <button
-              type="button"
-              class="shapes-flyout-shape"
-              data-shape={shape.id}
-              title={shape.name}
-              aria-label={shape.name}
-              aria-pressed={editor.tool.active === 'shape' && editor.tool.shapeId === shape.id}
-              onclick={() => pick(shape.id)}
-            >
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <path
-                  transform="translate(0 {shape.y})"
-                  d={shape.d}
-                  fill={shape.line ? 'none' : 'currentColor'}
-                  fill-rule={shape.fillRule}
-                  stroke={shape.line ? 'currentColor' : 'none'}
-                  stroke-width="5"
-                />
-              </svg>
-            </button>
-          {/each}
-        </div>
-      {/each}
+      {#if ShapesGallery}<ShapesGallery onPick={pick} />{/if}
     </div>
   {/if}
 </div>
@@ -132,52 +107,8 @@
     box-shadow: var(--shadow-menu);
   }
 
-  .shapes-flyout-group {
-    padding: var(--space-2) var(--space-3) var(--space-1);
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.025em;
-    text-transform: uppercase;
-  }
-
-  .shapes-flyout-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 2px;
-    padding-inline: var(--space-2);
-  }
-
-  .shapes-flyout-shape {
-    aspect-ratio: 1 / 1;
-    padding: 5px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-  }
-
-  .shapes-flyout-shape svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .shapes-flyout-shape[aria-pressed='true'] {
-    background: var(--svg-accent-soft);
-    color: var(--svg-accent);
-  }
-
   .shapes-flyout-error {
     margin: var(--space-2) var(--space-3);
     color: var(--text-secondary);
-  }
-
-  @media (hover: hover) {
-    .shapes-flyout-shape:hover {
-      background: var(--svg-accent-soft);
-      color: var(--svg-accent);
-    }
   }
 </style>

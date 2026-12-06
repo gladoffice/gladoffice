@@ -198,7 +198,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
     .click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
-  await expect(page).toHaveURL(/#\/music-library$/)
+  await expect(page).toHaveURL(/#\/music-lib$/)
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
   // All music lists the main library (Home's count); "of" counts the video scores too
@@ -301,7 +301,7 @@ test("the music library opens from the music editor's File menu", async ({ page 
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
   // opened from the editor, the address names its tab (libraries.md, 1)
-  await expect(page).toHaveURL(/#\/music-library\?new=[\w-]+$/)
+  await expect(page).toHaveURL(/#\/music-lib\?new=[\w-]+$/)
   await expect(library.locator('.ml-rows > li').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(library).toBeHidden()
