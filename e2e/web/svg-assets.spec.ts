@@ -69,7 +69,7 @@ async function assetLibrary(page: Page, frame: FrameLocator): Promise<Locator> {
   await frame.locator('[data-command="panel.elements.SVG vector asset library"]').click()
   const dialog = page.locator('#library-dialog')
   await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
-  await expect(page).toHaveURL(/#\/svg-assets\?insert=/)
+  await expect(page).toHaveURL(/#\/svg-lib\?insert=/)
   return dialog.locator('[data-svg-assets]')
 }
 
@@ -264,8 +264,8 @@ test.describe('the SVG library in the SVG assets source', () => {
     )
 
     // the SVG Vector editor opens it rigged: the rig's bones and the Motion menu
-    await page.goto('/#/svg-assets')
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    await page.goto('/#/svg-lib')
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await dialog.locator('[data-svg-assets-search]').fill(asset.name)
     await dialog.locator(`[data-svg-asset="${asset.id}"]`).click()
     const svg = await editor(page, 'svg')
@@ -338,9 +338,9 @@ test.describe('the SVG assets are not templates', () => {
     // the samples and the library (svg-editor.md, SVG assets), at the library's address
     // (libraries.md, 1)
     await expect(count).toHaveText(`${pickerCount.toLocaleString('en')} assets`)
-    await expect(count).toHaveAttribute('href', '#/svg-assets')
+    await expect(count).toHaveAttribute('href', '#/svg-lib')
     await count.click()
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
       `${pickerCount.toLocaleString('en')} `,
     )
@@ -349,8 +349,8 @@ test.describe('the SVG assets are not templates', () => {
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)
     // the old new link is rewritten to the library's address
     await page.goto('/#/new/svg?assets')
-    await expect(page).toHaveURL(/#\/svg-assets$/)
-    await expect(page.getByRole('dialog', { name: 'SVG vector asset library' })).toBeVisible()
+    await expect(page).toHaveURL(/#\/svg-lib$/)
+    await expect(page.getByRole('dialog', { name: 'SVG asset library' })).toBeVisible()
   })
 })
 

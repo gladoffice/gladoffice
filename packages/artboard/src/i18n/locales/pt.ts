@@ -547,9 +547,9 @@ export default {
   'Landscape Video': 'Vídeo horizontal',
   'Mobile Video': 'Vídeo para celular',
   'Photo Collage': 'Colagem de fotos',
-  Doc: 'Documento',
+  'Printable page': 'Documento',
   Whiteboard: 'Quadro branco',
-  'Worksheet & Sheet': 'Planilha de atividades',
+  Worksheet: 'Planilha de atividades',
   'Mobile App': 'App para celular',
   'Quote|template category': 'Citação',
   // ── toolbar
@@ -2903,8 +2903,8 @@ export default {
   'Open template library': 'Abrir a biblioteca de modelos',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imagens',
-  'SVG vector asset library': 'Biblioteca de recursos vetoriais SVG',
-  'Sound effects library': 'Biblioteca de efeitos sonoros',
+  'SVG asset library': 'Biblioteca de recursos vetoriais SVG',
+  'Sound library': 'Biblioteca de efeitos sonoros',
   'Choose from image library': 'Escolher da biblioteca de imagens',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Reduzir o volume durante a fala',

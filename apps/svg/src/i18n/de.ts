@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rechteck',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Linie',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Zeichenstift',
   'tool.text': 'Text',
   'tool.pan': 'Hand',
@@ -126,10 +128,15 @@ export default {
   'props.dash': 'Strichelung',
   'props.dashExample': 'z. B. 8 4',
   'props.rectangle': 'Rechteck',
-  'props.radius': 'Radius',
   'props.ellipse': 'Ellipse',
   'props.radiusX': 'Radius X',
   'props.radiusY': 'Radius Y',
+  'props.arcStart': 'Start',
+  'props.arcEnd': 'End',
+  'props.arcType': 'Arc type',
+  'props.arcType.slice': 'Slice',
+  'props.arcType.arc': 'Arc',
+  'props.arcType.chord': 'Chord',
   'props.polygon': 'Polygon',
   'props.pointCount': 'Punktanzahl',
   'props.path': 'Pfad',
@@ -174,6 +181,7 @@ export default {
   'props.type.line': 'Linie',
   'props.type.polygon': 'Polygon',
   'props.type.path': 'Pfad',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Text',
   'props.type.image': 'Bild',
   'props.type.foreign': 'Fremdelement',
@@ -716,6 +724,8 @@ export default {
   'props.booleanDisabled':
     'Mindestens zwei Rechtecke, Ellipsen, Polygone oder Pfade auswählen; Text, Bilder, Linien und Gruppen lassen sich nicht kombinieren',
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
   'trace.loadFailed':

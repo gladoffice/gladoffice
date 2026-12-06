@@ -1582,7 +1582,10 @@ limit?}` find the GladOffice SVG assets (icons, illustrations, characters, loade
     `style`, `animated`, `aspect`) with `path`, the sample's `.svg` file, or for a library
     asset (kept in a bundle of its category and style, no file of its own) `bundle`, the
     bundle's JSON whose `assets[id]` is the SVG text (`svg assets finds assets by words in
-another language`, `svg assets without the library answers unavailable`).
+another language`, `svg assets without the library answers unavailable`). The samples' names
+    in `lang` are bundled with the CLI (one plain import per language, `SAMPLE_TRANSLATIONS`,
+    never a Vite glob, which the CLI bundle empties) (`packages/cli/tests/dist.test.ts`,
+    `names a built-in SVG sample in the reader's language from the built dist`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
 code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
 page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
@@ -1734,46 +1737,32 @@ path goes into a deck with addPicture and into a design as an image src`).
   stack trace (`answers a JSON usage error, not a stack trace`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
-- **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
-  workbook, including existing formulas dependent on edited values and formulas on
-  other sheets. Refresh their stored OOXML values in final row/column positions while
-  preserving formulas, styles and unrelated members. The reported `formulas` count
-  remains the number explicitly written by the batch. A formula is _dirty_ when the
-  batch wrote it, or it references, directly or through other formulas, a cell the batch
-  wrote. A formula whose references the CLI cannot follow (defined names, table
-  references, `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty,
-  and so does every formula when the batch inserts, removes or moves rows or columns or
-  removes a sheet; a 3D reference counts on every sheet, and a reference to another
-  workbook names no cell of this one. A formula the local engine cannot evaluate
-  (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot parse) that has no
-  stored result to keep (none, or an error) is left without one when it is dirty and
-  untouched otherwise. Dirty ones are reported in the existing warnings (`uncached`,
-  `unparsed`), and `cached_values` is false when a dirty formula was left without a
-  value (and, as before, when the engine could not run). A sheet with more formula cells than the
-  engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
-  with a warning.
-- **Stored results the engine cannot compute.** The local engine (IronCalc) is not
-  Excel (`packages/cli/README.md`, Formula engine limits), so a refresh replaces a
-  stored result only where the engine computes a real one, as the Sheets editor's save
-  does (docs/spec/editors/spreadsheet.md, Formula results in the saved file). A formula
-  the batch did not write keeps the result the file holds when that result is not an
-  error and either the engine answers an error (`#VALUE!`, `#REF!`, `#NAME?`, `#ERROR!`,
-  …) or the formula is in a case the engine is known to get wrong: a 3D reference
-  (`Jan:Mar!B2`), a reference to another workbook (`[1]Sheet!A1`), a locale-bound result
-  (`DOLLAR`, `NUMBERSTRING`), a Google Sheets placeholder (`__xludf.`), or any formula of
-  a workbook on the 1904 date system. Such cells are listed in the `stored_value_kept`
-  warning with their reason, the case or the engine's error (at most 10 addresses, then
-  the count). When such a formula is dirty, its stored result may be out of date: it is
-  still kept, never replaced by an error or cleared, and is listed in the
-  `stale_kept_value` warning instead; Excel and the app recalculate it on open (the file
-  is marked to recalculate). `OFFSET` and `INDIRECT` are caught only through their
-  error. Formulas written by the batch are reported as before. Tests: `sheet apply keeps
-Excel's stored result where the engine cannot compute it`, `sheet apply warns which
-stored values were kept`, `a kept value whose inputs changed is reported as possibly
-stale`, `sheet apply keeps the stored results of formulas over another workbook`,
-  `engine gaps: 3D references, other workbooks, locale-bound results and 1904 dates`,
-  `engine gaps: two quoted sheet references are not a 3D reference`, `3D references are
-followed on every sheet`, `references to another workbook are not cells of this one`.
+- **Spreadsheet caches (Codex review 9, 2026-12-05).** `sheet apply`, `create` and
+  `convert` to .xlsx never write an engine-computed value into a cell's `<v>`: a batch
+  that changes anything formulas may read leaves every formula cell of the workbook
+  without its cached value and sets fullCalcOnLoad, through the same gateway function
+  as the editor's save (docs/spec/editors/spreadsheet.md, Formula results in the saved
+  file); a batch of styles, formats or metadata alone keeps every stored value.
+  `cached_values` is true only when every stored value was kept. The engine still
+  evaluates the formulas the batch wrote, to report them (`uncached`, `unparsed`,
+  `formula_error`), and `sheet read` still computes results for display; neither is
+  written into the file. A workbook calculated by hand (`calcMode="manual"`) gets a
+  `manual_calculation` note.
+  `sheet check` reads stored results, and has the engine compute formulas the file
+  stores none for, reading only those cells (runs of adjacent cells in a row, never the
+  sheet's whole rectangle). A stored error result is `formula_error` at level error, and
+  so is an error of arithmetic on literals alone (`=1/0`); an error the local engine
+  computes from cells, names or functions is `formula_error` at level warning, as the
+  engine is not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!`
+  there, and `=1/IFERROR(SUM(January:March!B8),0)` `#DIV/0!`), so `--fail-on error`
+  does not fail on it; a reference to a missing sheet is `missing_sheet_ref`, an error
+  of its own. Only a formula the engine cannot compute (a
+  function it lacks, a formula it cannot parse, any formula of a workbook with array
+  formulas) is `formula_not_evaluated`. Acceptance
+  (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
+broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
+  `sheet check warns, not errs, on an error only the local engine computes`, `sheet check
+reads only the cells of formulas without a stored result`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
@@ -1858,6 +1847,11 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
+  Known limit (threat note): the check runs on the canonical path before the write, and the
+  write (a temporary file and a rename in that folder) resolves the folder again, so a
+  parent folder replaced by a symlink in between, in a tree another user can write, can
+  move the write outside the roots. This holds for every CLI write; pinning the folder
+  (openat with O_NOFOLLOW-style resolution) is a TODO.
   A path is checked against the roots before anything looks at it: a file outside them and
   a missing one answer alike (refused, or for a slide picture and the `--brief` and deck
   stage-file lookups left alone as if absent), and an image path reaching the sheet

@@ -579,7 +579,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               `the source has formulas (${formulaCells.slice(0, 5).join(', ')}); needs the workbook file on disk`,
             )
           }
-          results = await input.computed!(sourceName, source)
+          try {
+            results = await input.computed!(sourceName, source)
+          } catch (err) {
+            // a workbook with array formulas (computedValues): this op alone is rejected
+            if (err instanceof CliError && Array.isArray(err.detail?.arrayFormulas))
+              reject(i, op.op, err.message)
+            throw err
+          }
           const errors = formulaCells.filter((address) => {
             const at = parseAddress(address)
             return results.get(`${at.row}|${at.column}`)?.isError !== false

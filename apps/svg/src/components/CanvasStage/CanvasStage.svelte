@@ -6,7 +6,7 @@
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
-  import { getNodeWorldBBox } from '../../model/geometry'
+  import { getNodeWorldBBox, getNodeWorldMatrix } from '../../model/geometry'
   import {
     ZOOM_MAX,
     ZOOM_MIN,
@@ -19,17 +19,19 @@
   import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
-  import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
+  import { adjustHandles, handleKit, layerMenu } from '../../lazy-parts'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
-  import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
-  import { RENDER_ID_PREFIX } from './scene'
+  import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
+  import TextEditBox from './TextEditBox.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
+  /** the fits' margin on every side, the image editor's (packages/image-editor/src/view.ts) */
+  const FIT_MARGIN = 24
 
   const editor = getEditor()
   const { t } = editor
@@ -58,6 +60,11 @@
   const showOnion = $derived(animate && editor.view.onionSkin)
   const showPaths = $derived(animate && editor.view.motionPaths)
   const animOverlay = () => import('../../anim-overlay')
+  // one gallery shape selected: its yellow handles (loaded on first use, lazy-parts.ts)
+  const shapeSelected = $derived.by(() => {
+    const ids = editor.selection.selectedIds
+    return ids.length === 1 && displayProject.nodes[ids[0]!]?.type === 'shape'
+  })
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
     if (!id) return []
@@ -70,6 +77,8 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
+  /** the floating zoom controls, which a fit keeps clear of */
+  let zoomControls = $state<HTMLDivElement>()
   // A press focuses the canvas for its keys without a focus ring, and keys (Escape, tool
   // letters) leave it off until focus leaves or Tab moves it; Tab into the canvas shows it
   // (docs/spec/svg-editor.md, Canvas focus).
@@ -81,6 +90,32 @@
     () => svg,
     () => displayProject,
   )
+  // the layer being edited in place, and its typed text: a keystroke changes only the value,
+  // which only that layer reads (scene.ts, TEXT_DRAFT)
+  const editingTextId = $derived(interaction.textDraft?.nodeId)
+  setContext<TextDraftView>(TEXT_DRAFT, {
+    id: () => editingTextId,
+    value: () => interaction.textDraft?.value ?? '',
+  })
+  // any change to that layer from outside (undo, an agent, the layer replaced, hidden,
+  // locked or deleted, another document) ends the edit without committing
+  // (docs/spec/svg-editor.md, Text)
+  const editedLayer = $derived(interaction.textDraft?.layer)
+  $effect(() => {
+    void project
+    if (editingTextId && !interaction.isEditingLayerIntact(editingTextId, editedLayer))
+      untrack(() => interaction.endTextFromOutside())
+  })
+  // the box follows its layer as drawn: moved, animated or restyled while it is open
+  const editedMatrix = $derived(
+    editingTextId && displayProject.nodes[editingTextId]
+      ? getNodeWorldMatrix(displayProject, editingTextId)
+      : undefined,
+  )
+  const shownTextNode = $derived.by(() => {
+    const node = editingTextId ? displayProject.nodes[editingTextId] : undefined
+    return node?.type === 'text' ? node : undefined
+  })
 
   const cursorClass = $derived(
     interaction.isPanning
@@ -89,7 +124,11 @@
         ? 'is-rotating'
         : interaction.spacePressed || activeTool === 'hand'
           ? 'is-pan-ready'
-          : [`is-tool-${interaction.cursorTool}`, editor.tool.zoomOut && 'is-zoom-out'],
+          : // the Shape tool draws like the Rectangle tool, with its crosshair
+            [
+              `is-tool-${interaction.cursorTool === 'shape' ? 'rect' : interaction.cursorTool}`,
+              editor.tool.zoomOut && 'is-zoom-out',
+            ],
   )
   const draftBox = $derived(
     interaction.shapeDraft && {
@@ -116,6 +155,7 @@
   const TOOL_HINTS: Partial<Record<ToolName, string>> = {
     rect: 'canvas.hint.shape',
     ellipse: 'canvas.hint.shape',
+    shape: 'canvas.hint.shape',
     line: 'canvas.hint.line',
     pen: 'canvas.hint.pen',
     text: 'canvas.hint.text',
@@ -153,37 +193,42 @@
     const width = artboardWidth
     const height = artboardHeight
     /**
-     * no mode: the fit an artboard comes up with, never above 100 %; Fit width & height
-     * and Fit width as in the design editor, up to 200 % (docs/spec/svg-editor.md, Zoom)
+     * Fit width & height (what an artboard comes up with, and after a mode change) and Fit
+     * width as in the design editor, up to 200 %, in the canvas above the zoom controls, with
+     * the image editor's 24 px margin on every side, or a tenth of a small canvas
+     * (docs/spec/svg-editor.md, Zoom)
      */
-    const fit = (mode?: FitMode) => {
-      if (!workspace || workspace.clientWidth <= 112 || workspace.clientHeight <= 194) return null
-      const availableWidth = Math.max(100, workspace.clientWidth - 112)
-      const availableHeight = Math.max(100, workspace.clientHeight - 194)
+    const fit = (mode: FitMode = 'page') => {
+      if (!workspace) return null
+      // the floating zoom controls: their height and their offset from the canvas's bottom
+      const bottom = workspace.getBoundingClientRect().bottom
+      const top = zoomControls?.getBoundingClientRect().top
+      const reserve = top && bottom > top ? bottom - top : 0
+      const [w, h] = [workspace.clientWidth, workspace.clientHeight - reserve]
+      if (w <= 0 || h <= 0) return null
+      const inside = (size: number) => size - 2 * Math.min(FIT_MARGIN, size / 10)
+      const [availableWidth, availableHeight] = [inside(w), inside(h)]
       const zoom = Math.min(
-        mode ? 2 : 1,
+        2,
         availableWidth / width,
         mode === 'width' ? Infinity : availableHeight / height,
       )
       // a fitted width taller than the view starts at its top, where a fitted page would
       const over = height * zoom - availableHeight
-      return { zoom, panX: 0, panY: over > 0 ? over / 2 : 0 }
+      return { zoom, panX: 0, panY: -reserve / 2 + (over > 0 ? over / 2 : 0) }
     }
 
     editor.viewport.fitHandler = fit
-    let fittedOnce = false
-    const applyInitialFit = () => {
-      if (fittedOnce) return
-      const fitted = fit()
-      if (!fitted) return
-      fittedOnce = true
-      editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    // the first fit once the canvas has a size; then a still fitted view (nothing zoomed or
+    // panned it) fits again in the same way as the canvas resizes (the inspector opens)
+    let fitted = false
+    const refit = () => {
+      const mode = fitted ? editor.viewport.fittedAs() : 'page'
+      if (mode) fitted = editor.viewport.fit(mode) || fitted
     }
-    const frame = requestAnimationFrame(applyInitialFit)
+    const frame = requestAnimationFrame(refit)
     const observer =
-      typeof ResizeObserver === 'undefined' || !workspace
-        ? null
-        : new ResizeObserver(applyInitialFit)
+      typeof ResizeObserver === 'undefined' || !workspace ? null : new ResizeObserver(refit)
     if (workspace) observer?.observe(workspace)
 
     return () => {
@@ -200,10 +245,7 @@
     const mode = editor.mode.mode
     if (mode === fittedMode) return
     fittedMode = mode
-    const frame = requestAnimationFrame(() => {
-      const fitted = editor.viewport.fitHandler?.()
-      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
-    })
+    const frame = requestAnimationFrame(() => editor.viewport.fit())
     return () => cancelAnimationFrame(frame)
   })
 
@@ -222,6 +264,8 @@
     tabindex="0"
     data-file-drop
     onpointerdowncapture={(event) => {
+      // a press in the text editing box places its caret; the box keeps the focus
+      if (event.target instanceof Element && event.target.closest('.canvas-text-box')) return
       pointerFocused = true
       event.currentTarget.focus({ preventScroll: true })
     }}
@@ -286,7 +330,7 @@
       </g>
       {#if interaction.shapeDraft && draftBox}
         <g class="drawing-preview" pointer-events="none">
-          {#if interaction.shapeDraft.tool === 'rect'}
+          {#if interaction.shapeDraft.tool === 'rect' || interaction.shapeDraft.tool === 'shape'}
             <rect x={draftBox.x} y={draftBox.y} width={draftBox.width} height={draftBox.height} />
           {:else if interaction.shapeDraft.tool === 'ellipse'}
             <ellipse
@@ -362,8 +406,25 @@
           />
         </g>
       {/if}
-      {#if interaction.selectionBBox}
+      <!-- the handles of a text being edited would cover its letters (svg-editor.md, Text) -->
+      {#if interaction.selectionBBox && !editingTextId}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
+      {/if}
+      <!-- above the scale handles: a shape handle wins where they meet (Shape handles) -->
+      {#if interaction.shapeHandles.target && handleKit.component}
+        {@const ShapeHandlesOverlay = handleKit.component.ShapeHandlesOverlay}
+        <ShapeHandlesOverlay target={interaction.shapeHandles.target} {zoom} {coarse} />
+      {/if}
+      <!-- a gallery shape's yellow handles load with the gallery (Basic shapes) -->
+      {#if shapeSelected}
+        {@const ShapeAdjustHandles = adjustHandles.need(() => {})}
+        {#if ShapeAdjustHandles}
+          <ShapeAdjustHandles
+            project={displayProject}
+            {zoom}
+            toProjectPoint={interaction.toProjectPoint}
+          />
+        {/if}
       {/if}
       {#if interaction.snapGuides.length > 0}
         <SnapGuides guides={interaction.snapGuides} />
@@ -378,13 +439,17 @@
           {coarse}
         />
       {/if}
+      <!-- the Node tool's points load with its first use (lazy-parts.ts, handleKit) -->
       {#if activeTool === 'node'}
-        <NodeEditOverlay
-          paths={interaction.nodeEditing.editedPaths}
-          selected={editor.nodeEdit.selected}
-          {zoom}
-          {coarse}
-        />
+        {@const NodeEditOverlay = handleKit.need(() => {})?.NodeEditOverlay}
+        {#if NodeEditOverlay}
+          <NodeEditOverlay
+            paths={interaction.nodeEditing.editedPaths}
+            selected={editor.nodeEdit.selected}
+            {zoom}
+            {coarse}
+          />
+        {/if}
       {/if}
       <rect
         class="artboard-border"
@@ -397,34 +462,14 @@
     </svg>
 
     {#if interaction.textDraft}
-      <input
-        class="canvas-text-editor"
-        aria-label={t('canvas.textContent')}
-        value={interaction.textDraft.value}
-        style:left="calc(50% + {panX +
-          (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
-        style:top="calc(50% + {panY +
-          (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
-        style:font-size="{Math.max(12, (interaction.textDraft.fontSize ?? 32) * zoom)}px"
-        onfocus={(event) => event.currentTarget.select()}
-        onpointerdown={(event) => event.stopPropagation()}
-        oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
-        onkeydown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            event.currentTarget.blur()
-          }
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            event.currentTarget.dataset.cancelled = 'true'
-            interaction.cancelText()
-          }
-        }}
-        onblur={(event) => {
-          if (event.currentTarget.dataset.cancelled !== 'true')
-            interaction.commitText(event.currentTarget.value)
-        }}
-        {@attach (input) => input.focus()}
+      <TextEditBox
+        draft={interaction.textDraft}
+        matrix={editedMatrix ?? interaction.textDraft.box.matrix}
+        node={shownTextNode}
+        {svg}
+        view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
+        label={t('canvas.textContent')}
+        {interaction}
       />
     {/if}
 
@@ -436,13 +481,17 @@
       <div class="canvas-hints" role="status">{t(toolHint)}</div>
     {/if}
 
+    <!-- loaded with the first right-click (the Layers panel's chunk) -->
     {#if interaction.contextMenu}
-      <LayerContextMenu
-        {...interaction.contextMenu}
-        onClose={() => {
-          interaction.contextMenu = null
-        }}
-      />
+      {@const LayerContextMenu = layerMenu.need()}
+      {#if LayerContextMenu}
+        <LayerContextMenu
+          {...interaction.contextMenu}
+          onClose={() => {
+            interaction.contextMenu = null
+          }}
+        />
+      {/if}
     {/if}
 
     {#await scrollbars then { default: CanvasScrollbars }}
@@ -456,6 +505,7 @@
 
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <div
+      bind:this={zoomControls}
       class="zoom-controls"
       role="group"
       aria-label={t('canvas.zoomControls')}

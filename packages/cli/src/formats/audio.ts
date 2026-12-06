@@ -8,6 +8,8 @@ import {
   mix,
   readWav,
   resample,
+  sniffBits,
+  sniffRate,
   type Channels,
 } from '@gladoffice/audio-core'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
@@ -18,6 +20,13 @@ import { isFlac } from '@gladoffice/audio-core/hum-audio'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
+import { soundInfo } from '@gladoffice/audio-core/tags-file'
+import {
+  InfoNotWritten,
+  soundKind,
+  writeSoundInfo,
+  type InfoWrite,
+} from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -36,7 +45,7 @@ import {
 } from '../op-catalog'
 import { aacWasmPath, mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 
 /**
  * Sound files for the CLI and MCP (docs/spec/audio.md, AI): the Audio editor's document,
@@ -55,6 +64,26 @@ export interface OpenedAudio {
   bits: 16 | 24
   /** a `.gladaudio`: its project fields, its form and the reader's warnings */
   project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
+  /** a sound file's own bytes, for a save that changes only its tags (`retagSound`) */
+  bytes?: Uint8Array
+  /** only the Info was read (`openTags`): the document has no sound */
+  tagsOnly?: true
+}
+
+/**
+ * A WAV's or FLAC's Info alone, its sound never decoded (review r13): an Info-only apply that
+ * rewrites the file's tags chunk by chunk, so a WAV in a coding no reader here knows needs no
+ * browser. Undefined for any other file, which is opened whole.
+ */
+export function openTags(bytes: Uint8Array): OpenedAudio | undefined {
+  const kind = soundKind(bytes)
+  if (kind !== 'wav' && kind !== 'flac') return undefined
+  // a FLAC's frames are checked only when its tags are rewritten (retagSound), as the editor
+  // checks them on its first Info edit: an unchanged Info decodes nothing (review r14)
+  const info = soundInfo(bytes, { deep: false })
+  const doc = new AudioDoc(sniffRate(bytes) || 48000, 1, [], [], info.meta)
+  if (info.locked) doc.infoLocked = info.locked
+  return { doc, format: kind, bits: sniffBits(bytes) ?? 16, bytes, tagsOnly: true }
 }
 
 /**
@@ -119,10 +148,15 @@ export async function openAudio(
   const { channels, sampleRate, bits, format } = decoded
   noted(channels, bytes, file, decoded)
   const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
-  // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
+  // a WAV's cue points are its labels (docs/spec/audio.md, Labels), the file's tags its meta
+  // (docs/format/gladaudio.md, The project's tags)
   const labels = isWav(bytes) ? readWavLabels(bytes) : []
-  const doc = labels.length ? new AudioDoc(sampleRate, channels.length, one.tracks, labels) : one
-  return { doc, format, bits }
+  // Info is edited only in a WAV or FLAC whose tags read with certainty (docs/spec/audio.md,
+  // Tags); what it writes is checked when `apply` writes the file, all of it or nothing
+  const info = soundInfo(bytes)
+  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, info.meta)
+  if (info.locked) doc.infoLocked = info.locked
+  return { doc, format, bits, bytes }
 }
 
 /**
@@ -225,25 +259,64 @@ export type AudioRenderFormat = (typeof RENDER_FORMATS)[number]
 export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] as const
 
 /**
- * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder, M4A (AAC-LC at 192 kbit/s) with the bundled AAC encoder the app
- * uses where the browser has none. A WAV keeps the labels as cue points.
+ * The mix in a format: WAV and FLAC at 16 or 24 bits (a WAV in 32-bit float with `float`,
+ * every sample as it is), MP3 at `kbps` (default 192 kbit/s) with the editor's encoder, M4A
+ * (AAC-LC at 192 kbit/s) with the bundled AAC encoder the app uses where the browser has
+ * none. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
   format: AudioRenderFormat,
-  bits: 16 | 24,
+  depth: 16 | 24 | { float: 32 },
   kbps?: number,
   tags?: SoundTags,
-): Promise<Uint8Array> {
-  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, tags)
+  /** the destination is the opened file itself: every field must fit (One save rule) */
+  toSource = false,
+): Promise<Tagged> {
+  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
+    ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
+    kbps,
+  })
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, {
+    keep: false,
+    toSource,
+  })
 }
 
-/** a project's meta in the file's own tags (docs/format/gladaudio.md, The project) */
-async function tagged(bytes: Uint8Array, tags: SoundTags | undefined): Promise<Uint8Array> {
-  if (!tags || !Object.keys(tags).length) return bytes
-  return (await import('@gladoffice/audio-core/tags')).withTags(bytes, tags)
+/** a sound file written with Info, and the fields its format could not hold */
+interface Tagged {
+  bytes: Uint8Array
+  dropped: string[]
+}
+
+/** the warning that names the Info fields a file written could not hold (One save rule) */
+export const infoDroppedWarning = (format: string, dropped: readonly string[]): Warning => ({
+  code: 'info_dropped',
+  message: `a .${format} file cannot hold ${[...new Set(dropped)].join(', ')}, so it was written without them`,
+  suggestion: 'give --out x.gladaudio to keep every field in a project',
+})
+
+/**
+ * a project's meta in the file's own tags (docs/format/gladaudio.md, The project), through
+ * the one writer every sound file with Info goes through: what the format cannot hold is
+ * left out and named in `dropped`; a field it holds that does not read back is a conversion
+ * error and nothing is written (One save rule)
+ */
+export function tagged(
+  bytes: Uint8Array,
+  format: string,
+  tags: SoundTags | undefined,
+  how: InfoWrite = { keep: false, toSource: false },
+): Tagged {
+  try {
+    return writeSoundInfo(bytes, tags ?? {}, how)
+  } catch (err) {
+    if (!(err instanceof InfoNotWritten)) throw err
+    throw new CliError(EXIT.conversion, `a .${format} file: ${err.message}`, undefined, {
+      reason: 'unsupported',
+      suggestion: 'give --out x.gladaudio to keep the Info in a project',
+    })
+  }
 }
 
 /** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
@@ -253,13 +326,14 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
-): Promise<{ name: string; bytes: Uint8Array }[]> {
+): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
     parts.push({
       name: part.name,
-      bytes: await tagged(
+      ...tagged(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+        format,
         tags,
       ),
     })
@@ -274,7 +348,7 @@ export async function encodeSound(
   channels: Channels,
   rate: number,
   format: AudioRenderFormat,
-  options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
+  options: { bits?: 16 | 24; float?: 32; kbps?: number; wasm?: BufferSource },
 ): Promise<Uint8Array> {
   if (format !== 'mp3' && format !== 'm4a') return encodeAudio(channels, rate, format, options)
   const wasm = options.wasm ?? encoderWasm(format)

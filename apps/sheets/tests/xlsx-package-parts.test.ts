@@ -437,13 +437,14 @@ describe('package XML is written by span and matched by namespace and path', () 
     expect(saved.removedEntries).not.toContain('xl/media/image1.png')
   })
 
-  it('an exact part name wins over a case variant stored after it', async () => {
+  // OPC part names ignore case: two entries for one part are ambiguous and the save stops (workbook-parts.ts, Codex review 13)
+  it('a part stored twice in different letter case refuses the save', async () => {
     const source = await reshaped((parts) => {
       parts.set('xl/worksheets/Sheet1.xml', parts.get('xl/worksheets/sheet2.xml')!)
     })
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toContain('<v>9</v>')
-    expect(await text(saved.buffer, 'xl/worksheets/Sheet1.xml')).not.toContain('<v>9</v>')
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(
+      /stored twice, in different letter case/,
+    )
   })
 
   it('a chart stored with a literal percent escape follows a sheet rename', async () => {
@@ -596,5 +597,73 @@ describe('single quotes', () => {
     const saved = await applyCellEditsToXlsx(source, [editA1])
     const zip = await JSZip.loadAsync(saved.buffer)
     expect(await zip.file('xl/worksheets/sheet1.xml')!.async('text')).toContain('<v>9</v>')
+  })
+})
+
+// build-26 coordinator decision: the workbook and its relationships fall back to the
+// namespace-aware writers where they handle the part as written; only the worksheets the
+// values pass reads stay exact (docs/spec/editors/spreadsheet.md, Canonical parts)
+describe('a save that changes values keeps the workbook parts the writers handle', () => {
+  const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+  const PACKAGE = 'http://schemas.openxmlformats.org/package/2006/relationships'
+  const saveEdit = async (source: Buffer) => {
+    const saved = await applyCellEditsToXlsx(source, [editA1])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('text')
+    expect(sheet).toContain('<v>9</v>')
+    const workbook = await zip.file('xl/workbook.xml')!.async('text')
+    expect(workbook).toMatch(/<(?:\w+:)?calcPr\b[^>]*fullCalcOnLoad="1"/)
+    return { saved, zip, workbook }
+  }
+
+  it('a comment and a processing instruction in the workbook and its relationships', async () => {
+    const source = await reshaped((parts) => {
+      replaceIn(parts, 'xl/workbook.xml', '<sheets>', '<!-- <calcPr/> --><?app hint?><sheets>')
+      replaceIn(
+        parts,
+        RELS,
+        `<Relationships xmlns="${PACKAGE}">`,
+        `<Relationships xmlns="${PACKAGE}"><?app hint?><!-- <Relationship Id="rId1" Target="nowhere.xml"/> -->`,
+      )
+    })
+    const { saved, zip, workbook } = await saveEdit(source)
+    expect(workbook).toContain('<!-- <calcPr/> --><?app hint?>')
+    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
+    const rels = await zip.file(RELS)!.async('text')
+    expect(rels).toContain('<!-- <Relationship Id="rId1" Target="nowhere.xml"/> -->')
+    expect(rels).not.toContain('calcChain')
+  })
+
+  it('prefixed package relationships', async () => {
+    const prefixed = (xml: string) =>
+      xml
+        .replace(`<Relationships xmlns="${PACKAGE}">`, `<p:Relationships xmlns:p="${PACKAGE}">`)
+        .replace(/<Relationship\b/g, '<p:Relationship')
+        .replace('</Relationships>', '</p:Relationships>')
+    const source = await reshaped((parts) => {
+      parts.set('_rels/.rels', prefixed(parts.get('_rels/.rels')!))
+      parts.set(RELS, prefixed(parts.get(RELS)!))
+    })
+    const { saved } = await saveEdit(source)
+    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
+  })
+
+  it('defined names inside mc:AlternateContent', async () => {
+    const name = '<definedName name="Total">Data!$A$1</definedName>'
+    const held =
+      `<definedNames><mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="x">${name}</mc:Choice>` +
+      `<mc:Fallback>${name}</mc:Fallback></mc:AlternateContent></definedNames>`
+    const source = await reshaped((parts) => {
+      const workbook = parts.get('xl/workbook.xml')!
+      parts.set(
+        'xl/workbook.xml',
+        workbook.includes('<definedNames')
+          ? workbook.replace(/<definedNames>[\s\S]*?<\/definedNames>/, held)
+          : workbook.replace('</sheets>', `</sheets>${held}`),
+      )
+    })
+    const { workbook } = await saveEdit(source)
+    expect(workbook.match(/name="Total"/g)).toHaveLength(2)
+    expect(workbook).toContain(held)
   })
 })

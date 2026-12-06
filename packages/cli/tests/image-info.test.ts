@@ -109,4 +109,19 @@ describe('image Info', () => {
     expect(bytes.includes(actl)).toBe(true)
     expect(bytes.includes(Buffer.from('iTXtTitle\0'))).toBe(true)
   })
+
+  it('convert passes the source bytes to the PNG encoder, so a PNG’s text is kept', async () => {
+    // review r8: `convert scan.jpg --to png` of a PNG named .jpg dropped tEXt Software
+    const dir = tempDir()
+    const p = new PNG({ width: 4, height: 4 })
+    p.data.fill(90)
+    const png = new Uint8Array(PNG.sync.write(p))
+    const software = Buffer.from(pngChunk('tEXt', new TextEncoder().encode('Software\0Recorder')))
+    const file = join(dir, 'scan.jpg')
+    writeFileSync(file, Buffer.concat([png.subarray(0, 33), software, png.subarray(33)]))
+    const out = join(dir, 'scan.png')
+    const r = await cli(['convert', file, '--to', 'png', '--out', out], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(out).includes(software)).toBe(true)
+  })
 })

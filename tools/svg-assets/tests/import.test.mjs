@@ -276,6 +276,7 @@ test('the index holds exactly its fields, sorted', async () => {
       'width',
       'height',
       'swatches',
+      'colours',
       'poses',
       'batch',
     ])
@@ -293,6 +294,8 @@ test('the index holds exactly its fields, sorted', async () => {
     width: 1000,
     height: 750,
     swatches: meta.swatches.length,
+    // the dog's main colours: its orange coat and brown shade (bits 2 and 256)
+    colours: 2 | 256,
     poses: Object.keys(meta.poses),
     batch: 'P2',
   })

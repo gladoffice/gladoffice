@@ -23,12 +23,22 @@ describe('localizeSaveError', () => {
       'Converting a scatter is not supported.',
       'Replacing series on a pie is not supported.',
       '"Chart1" is a chart sheet; its cells cannot be edited.',
+      '"Macro1" is a dialog or macro sheet; its cells cannot be edited or duplicated.',
     ]
     for (const message of localized) {
       const mapped = localizeSaveError(message)
       expect(mapped, message).not.toBeNull()
       expect(mapped, message).not.toBe(message)
     }
+  })
+
+  // Codex review 15: the refusal names the tab that blocked the save
+  it('names the dialog or macro sheet that refused the save', () => {
+    expect(
+      localizeSaveError(
+        '"Macro 1" is a dialog or macro sheet; its cells cannot be edited or duplicated.',
+      ),
+    ).toContain('"Macro 1"')
   })
 
   it('passes unknown messages through as null', () => {

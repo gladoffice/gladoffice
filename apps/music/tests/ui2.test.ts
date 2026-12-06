@@ -810,7 +810,7 @@ describe('music example and library', () => {
     const doc = starterScore('Song')
     const ui = await open(doc, { request })
     // the File menu item, the toolbar control and the empty-melody banner's
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href="#/music-library"]')]
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href="#/music-lib"]')]
     expect(links.map((a) => a.textContent?.trim())).toEqual([
       en.musicLibrary,
       en.libraryShort,

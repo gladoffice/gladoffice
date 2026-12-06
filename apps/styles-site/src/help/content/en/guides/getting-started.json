@@ -63,7 +63,7 @@
           ]
         },
         {
-          "text": "With no search words, the image library, the SVG asset library and the sound effects library list everything one category after another, and within a category the items that the most templates use come first, then the newest. A search lists the best matches first.",
+          "text": "With no search words, the image library, the SVG asset library and the sound library list everything one category after another, and within a category the items that the most templates use come first, then the newest. A search lists the best matches first.",
           "src": [
             "docs/spec/libraries.md › 8. Browse order",
             "packages/templates/src/picture-library.test.ts browse without a query lists the subject groups in rail order, most used first, typical then newest on ties",

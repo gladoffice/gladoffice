@@ -41,7 +41,8 @@
     {
       "id": "view-tools",
       "files": [
-        "apps/svg/src/components/CanvasStage/CanvasStage.svelte"
+        "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
+        "apps/svg/src/components/Toolbar/ShapesTool.svelte"
       ],
       "pattern": "setTool\\('(\\w+)'\\)",
       "prefix": "tool.",
@@ -674,6 +675,20 @@
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
         "apps/svg/src/components/CanvasStage/BoneOverlay.test.ts › the bone tool makes a root bone, a child at the tip and a zero-length bone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.shape",
+      "label": "Basic shapes tool",
+      "surface": "toolbar",
+      "defined": "apps/svg/src/components/Toolbar/ShapesTool.svelte",
+      "tests": [
+        "apps/svg/src/hooks/shape-tool.test.ts › the flyout lists the gallery groups and shapes, and picking a shape chooses the shape tool",
+        "apps/svg/src/hooks/shape-tool.test.ts › a drag draws the shape at the dragged size and shift keeps a dragged shape square",
+        "apps/svg/src/hooks/shape-tool.test.ts › a click inserts the shape at the default size",
+        "apps/svg/src/hooks/shape-tool.test.ts › resizing draws the outline again at the new size",
+        "apps/svg/src/hooks/shape-tool.test.ts › a yellow handle sets the shape's adjustment"
       ],
       "status": "covered"
     },
@@ -1844,7 +1859,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
-        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › Radius rounds a rectangle; Radius X and Y size an ellipse"
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › Radius X rounds a rectangle; Radius X and Y size an ellipse"
       ],
       "status": "covered",
       "manual": true
@@ -2693,6 +2708,17 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › shapes: adds every kind, updates, duplicates, orders, groups and removes layers"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.addShape",
+      "label": "addShape",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/shape-ops.test.ts › addShape adds a parametric shape",
+        "apps/svg/src/agent/shape-ops.test.ts › update changes a shape's size and adjustments"
       ],
       "status": "covered"
     },

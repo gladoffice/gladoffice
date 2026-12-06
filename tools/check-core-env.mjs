@@ -88,7 +88,12 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/picture-mediums.mjs',
   // picture_search's and svg_asset_search's definitions: data only, no search code
   '@gladoffice/platform/library-search-tools',
+  // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
+  '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
+  // the XML tag reader and PNG writer the xlsx gateway's package reader uses: string and byte code only
+  '@gladoffice/platform/xml-tag',
+  '@gladoffice/platform/png',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',
   '@gladoffice/platform/trusted-types',

@@ -63,24 +63,5 @@ export const TYPES = Object.entries(TYPE_KEYS).map(([id, [key, sub]]) => [id, ke
   boolean,
 ][]
 
-/**
- * The twelve colour swatches: the library's colour names (packages/templates/IMAGES.md §12),
- * each drawn in a typical shade of it (the colours the filter stands for, not chrome).
- */
-export const COLOURS: readonly [string, Key, string][] = [
-  ['red', 'colorRed', '#d62828'],
-  ['orange', 'colorOrange', '#f28c28'],
-  ['yellow', 'colorYellow', '#f2d028'],
-  ['green', 'colorGreen', '#3a9d3a'],
-  ['teal', 'colorTeal', '#2a9d8f'],
-  ['blue', 'colorBlue', '#2f5da8'],
-  ['purple', 'colorPurple', '#7b3fa0'],
-  ['pink', 'colorPink', '#e86fa6'],
-  ['brown', 'colorBrown', '#6b4226'],
-  ['black', 'colorBlack', '#111111'],
-  ['white', 'colorWhite', '#f7f7f2'],
-  ['grey', 'colorGray', '#8a8a8a'],
-]
-
 /** pictures a page of the grid adds as it scrolls */
 export const PAGE = 60

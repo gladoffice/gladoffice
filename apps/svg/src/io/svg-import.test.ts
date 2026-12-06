@@ -3,7 +3,34 @@ import { describe, expect, it } from 'vitest'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import { exportAnimatedSvg } from './animated-svg-export'
+import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
+
+describe('a stroke the model cannot paint', () => {
+  it('a kept url() stroke exports its paint as written and its parts from the model', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+        '<rect id="wide" width="10" height="10" stroke="url(#dots)" stroke-width="4"/>' +
+        '<g id="outer" stroke="url(#dots)"><rect id="kid" width="5" height="5" stroke-width="5"/></g>' +
+        '<rect id="share" width="10" height="10" stroke="url(#dots)" stroke-width="10%"/>' +
+        '<g id="dashed" stroke="url(#dots)" stroke-dasharray="8 4"><rect id="solid" width="5" height="5" stroke="url(#dots)" stroke-dasharray="none"/></g></svg>',
+    )
+    const markup = exportStaticSvg(project)
+    const tag = (id: string) => new RegExp(`<(?:rect|g)[^>]*id="${id}"[^>]*>`).exec(markup)![0]
+    // the kept paint is written as it came, from attrs; a layer's own kept paint has a
+    // modelled stroke (paint none) whose parts are written as any stroke's (svg-editor.md,
+    // Kept paints); an inherited kept paint and a percentage width follow the editor's
+    // model as for every stroke (TODO.md: SVG kept paint inheritance, stroke width units)
+    expect(['wide', 'outer', 'kid', 'share', 'dashed', 'solid'].map(tag)).toEqual([
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="4" width="10" height="10" id="wide"/>',
+      '<g fill="#000000" stroke="url(#dots)" id="outer">',
+      '<rect fill="#000000" stroke="none" width="5" height="5" id="kid"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="10" width="10" height="10" id="share"/>',
+      '<g fill="#000000" stroke="url(#dots)" stroke-dasharray="8 4" id="dashed">',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="solid"/>',
+    ])
+  })
+})
 
 describe('importSvg', () => {
   it('imports supported geometry, groups, transforms, presentation attributes, and inline styles', () => {
@@ -117,7 +144,8 @@ describe('importSvg', () => {
       expect(warnings, `${width} ${height}`).toEqual([])
       return [project.width, project.height]
     }
-    const near = (got: number[], want: number[]) => got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 2))
+    const near = (got: number[], want: number[]) =>
+      got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 2))
     near(size('1in', '2in'), [96, 192])
     near(size('2.54cm', '5.08cm'), [96, 192])
     near(size('100mm', '50mm'), [377.95, 188.98])
@@ -132,7 +160,9 @@ describe('importSvg', () => {
     const rect = project.nodes[project.rootIds[0]!] as { width?: number }
     expect(rect.width).toBe(4)
     // a viewBox wins: its size is the artboard's
-    const boxed = importSvg('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 200 100" />')
+    const boxed = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 200 100" />',
+    )
     expect([boxed.project.width, boxed.project.height]).toEqual([200, 100])
   })
 
@@ -319,13 +349,14 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
-    expect(project.nodes.chip.stroke).toBeNull()
+    // a kept stroke is still a stroke (docs/spec/svg-editor.md, Kept paints)
+    expect(project.nodes.chip.stroke).toMatchObject({ paint: { kind: 'none' }, width: 1 })
     expect(project.nodes.chip.attrs).toEqual({
       id: 'chip',
       fill: 'currentColor',
       stroke: 'context-stroke',
-      ry: '3',
     })
+    expect(project.nodes.chip).toMatchObject({ rx: 6, ry: 3 })
     expect(warnings).toEqual([])
   })
 

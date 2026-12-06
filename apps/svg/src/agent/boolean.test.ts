@@ -16,6 +16,7 @@ import {
 import type { PathNode, Project } from '../model/types'
 import { booleanShapeIds } from '../store/boolean-actions'
 import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/region'
+import { newShapeNode } from '../shapes/shape-path'
 import { booleanRefusal } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
@@ -98,6 +99,153 @@ describe('boolean ops', () => {
         Math.min(Math.hypot(p.x - 100, p.y - 100), Math.hypot(p.x - 160, p.y - 100)),
       ).toBeGreaterThan(49.8)
     }
+  })
+
+  it("a boolean result keeps the bottom layer's effects, as Convert to Path does", async () => {
+    const star = {
+      ...newShapeNode('star-5', { x: 0, y: 0, width: 100, height: 100 }, { id: 'star' }),
+      blur: 2,
+      shadow: { x: 3, y: 4, blur: 5, color: '#000000', opacity: 0.5 },
+      blend: 'multiply' as const,
+      markerEnd: 'arrow' as const,
+      attrs: { 'fill-opacity': '0.5', 'fill-rule': 'evenodd', pathLength: '10', id: 'Star 1' },
+    }
+    const box = createRect({
+      id: 'box',
+      width: 60,
+      height: 60,
+      transform: { x: 50, y: 50 } as never,
+    })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { star, box }, rootIds: ['star', 'box'] },
+      [{ op: 'boolean', ids: ['star', 'box'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined).toMatchObject({
+      type: 'path',
+      blur: 2,
+      shadow: star.shadow,
+      blend: 'multiply',
+      markerEnd: 'arrow',
+    })
+    // its look stays; what described the old outline (or named the old layer) goes
+    expect(project.nodes.joined!.attrs).toEqual({ 'fill-opacity': '0.5' })
+  })
+
+  it("a boolean result paints as the bottom layer's model fill and stroke", async () => {
+    const stroke = {
+      paint: { kind: 'solid', color: '#00ff00' },
+      width: 8,
+      cap: 'round',
+      join: 'bevel',
+      dash: [4, 2],
+      dashOffset: 1,
+    } as const
+    // a kept fill attribute under a model fill is not what the layer shows: the model is
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      fill: { kind: 'solid', color: '#0000ff' },
+      stroke: { ...stroke, dash: [...stroke.dash] },
+      attrs: { fill: 'currentColor', color: 'red' },
+    })
+    const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    const joined = project.nodes.joined!
+    expect(joined.fill).toEqual({ kind: 'solid', color: '#0000ff' })
+    expect(joined.stroke).toEqual(stroke)
+  })
+
+  it("a boolean is refused when the bottom layer's paint is kept from the file", async () => {
+    const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
+    // a fill, an inherited colour and a stroke the model does not hold (Codex r6, 1 to 3)
+    for (const attrs of <Record<string, string>[]>[
+      { fill: 'currentColor', color: 'red' },
+      { fill: 'currentColor', color: 'inherit' },
+      { stroke: 'currentColor', color: 'red' },
+    ]) {
+      const bottom = createPath({
+        id: 'bottom',
+        d: 'M0 0H10V10H0Z',
+        fill: { kind: 'none' },
+        stroke: null,
+        attrs,
+      })
+      const result = await applySvgOps(
+        { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+        [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+      )
+      expect(result).toMatchObject({
+        failure: { error: expect.stringContaining('is kept from the file as written') },
+      })
+    }
+  })
+
+  it('the kept-paint refusal comes before the outlines are read', async () => {
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      fill: { kind: 'none' },
+      attrs: { fill: 'currentColor' },
+    })
+    // compact arc flags the outline reader does not take (Codex r7)
+    const top = createPath({ id: 'top', d: 'M0 10A10 10 0 0110 0H0Z' })
+    const result = await applySvgOps(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(result).toMatchObject({
+      failure: { error: expect.stringContaining('is kept from the file as written') },
+    })
+  })
+
+  it("a boolean result drops the bottom layer's kept animations", async () => {
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      transform: { x: 100, y: 0 } as never,
+      preservedChildren: '<set attributeName="clip-path" to="url(#local)" begin="0s"/>',
+    })
+    const top = createPath({ id: 'top', d: 'M105 0H115V10H105Z' })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined).not.toHaveProperty('preservedChildren')
+  })
+
+  it("a boolean result drops the bottom layer's clip, mask and filter", async () => {
+    // a clip in the bottom layer's own coordinates would hide the moved result
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      transform: { x: 100, y: 0 } as never,
+      attrs: {
+        'clip-path': 'url(#local)',
+        mask: 'url(#m)',
+        filter: 'url(#f)',
+        style: 'clip-path:url(#local)',
+        class: 'clipped',
+        transform: 'translate(5 0)',
+        'fill-opacity': '0.5',
+        'stroke-opacity': '0.25',
+        'stroke-linejoin': 'round',
+        'mix-blend-mode': 'screen',
+      },
+    })
+    const top = createPath({ id: 'top', d: 'M105 0H115V10H105Z' })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined!.attrs).toEqual({
+      'fill-opacity': '0.5',
+      'stroke-opacity': '0.25',
+      'stroke-linejoin': 'round',
+      'mix-blend-mode': 'screen',
+    })
   })
 
   it('subtract keeps the hole, and shapes in a moved group are combined where they show', async () => {

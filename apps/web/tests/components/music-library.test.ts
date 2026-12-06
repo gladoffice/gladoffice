@@ -52,14 +52,14 @@ it('opening the library adds its address, and closing it returns to where it was
   const back = vi.spyOn(history, 'back').mockImplementation(landed)
   openMusicLibrary()
   expect(musicLibrary.open).toBe(true)
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
   openMusicLibrary()
   musicLibraryClosed()
   expect(musicLibrary.open).toBe(false)
   expect(back).toHaveBeenCalledTimes(1)
   // opened by its address (a link or a reload): closing leaves Home's address
-  history.replaceState(null, '', '#/music-library')
-  expect(followMusicLibraryRoute('#/music-library')).toBe(true)
+  history.replaceState(null, '', '#/music-lib')
+  expect(followMusicLibraryRoute('#/music-lib')).toBe(true)
   musicLibraryClosed()
   expect(back).toHaveBeenCalledTimes(1)
   expect(location.hash).toBe('#/home')
@@ -145,7 +145,7 @@ it('the score a piece replaces is the one the address names when it arrives', as
 
 it('the shell opens the library at an address with parameters and keeps them current', () => {
   const back = vi.spyOn(history, 'back').mockImplementation(landed)
-  history.replaceState(null, '', '#/music-library?q=rain+%26+snow&mood=calm')
+  history.replaceState(null, '', '#/music-lib?q=rain+%26+snow&mood=calm')
   expect(followMusicLibraryRoute(location.hash)).toBe(true)
   expect(musicLibrary.open).toBe(true)
   // the raw parameters, not decoded: `%26` is part of the search
@@ -153,13 +153,13 @@ it('the shell opens the library at an address with parameters and keeps them cur
   // the view's changes replace the address, so Back still closes the library in one step
   const length = history.length
   musicLibraryViewChanged('q=rain&sort=name')
-  expect(location.hash).toBe('#/music-library?q=rain&sort=name')
+  expect(location.hash).toBe('#/music-lib?q=rain&sort=name')
   expect(musicLibrary.params).toBe('q=rain&sort=name')
   musicLibraryViewChanged('')
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
   expect(history.length).toBe(length)
   // an edited address while open
-  history.replaceState(null, '', '#/music-library?style=celtic')
+  history.replaceState(null, '', '#/music-lib?style=celtic')
   expect(followMusicLibraryRoute(location.hash)).toBe(true)
   expect(musicLibrary.params).toBe('style=celtic')
   musicLibraryClosed()
@@ -168,7 +168,7 @@ it('the shell opens the library at an address with parameters and keeps them cur
   // opened from Home: a fresh view, whatever the last one was
   openMusicLibrary()
   expect(musicLibrary.params).toBe('')
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
   // a closed library ignores a late change
   musicLibrary.open = false
   history.replaceState(null, '', '#/doc-1')
@@ -176,14 +176,27 @@ it('the shell opens the library at an address with parameters and keeps them cur
   expect(location.hash).toBe('#/doc-1')
 })
 
+it('an address naming a tab that is not open loses it at once, its own parameters kept', () => {
+  vi.spyOn(history, 'back').mockImplementation(landed)
+  history.replaceState(null, '', '#/music-lib?mood=calm&new=closed-tab')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(musicLibrary.from).toBe('')
+  expect(location.hash).toBe('#/music-lib?mood=calm')
+  // the parameter read as the address reads it, an encoded name too
+  history.replaceState(null, '', '#/music-lib?mood=calm&%6Eew=closed-tab')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(location.hash).toBe('#/music-lib?mood=calm')
+  musicLibraryClosed()
+})
+
 it('a search opens the library with its words in the address and the view', () => {
   openMusicLibrary({ query: 'Ode to Joy: finale' })
   expect(musicLibrary.open).toBe(true)
   expect(musicLibrary.params).toBe('q=Ode+to+Joy%3A+finale')
-  expect(location.hash).toBe('#/music-library?q=Ode+to+Joy%3A+finale')
+  expect(location.hash).toBe('#/music-lib?q=Ode+to+Joy%3A+finale')
   musicLibrary.open = false
   history.replaceState(null, '', '#/home')
   openMusicLibrary({ query: '' })
   expect(musicLibrary.params).toBe('')
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
 })

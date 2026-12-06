@@ -543,9 +543,9 @@ export default {
   'Landscape Video': 'Video ngang',
   'Mobile Video': 'Video di động',
   'Photo Collage': 'Ảnh ghép',
-  Doc: 'Tài liệu',
+  'Printable page': 'Tài liệu',
   Whiteboard: 'Bảng trắng',
-  'Worksheet & Sheet': 'Phiếu bài tập & trang tính',
+  Worksheet: 'Phiếu bài tập & trang tính',
   'Mobile App': 'Ứng dụng di động',
   'Quote|template category': 'Trích dẫn',
   // ── toolbar
@@ -2861,8 +2861,8 @@ export default {
   'Open template library': 'Mở thư viện mẫu',
   Libraries: 'Thư viện',
   'Image library': 'Thư viện ảnh',
-  'SVG vector asset library': 'Thư viện tài nguyên vector SVG',
-  'Sound effects library': 'Thư viện hiệu ứng âm thanh',
+  'SVG asset library': 'Thư viện tài nguyên vector SVG',
+  'Sound library': 'Thư viện hiệu ứng âm thanh',
   'Choose from image library': 'Chọn từ thư viện ảnh',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Giảm âm lượng nền khi có giọng nói',

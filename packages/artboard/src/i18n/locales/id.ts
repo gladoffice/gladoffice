@@ -545,9 +545,9 @@ export default {
   'Landscape Video': 'Video Lanskap',
   'Mobile Video': 'Video Seluler',
   'Photo Collage': 'Kolase Foto',
-  Doc: 'Dokumen',
+  'Printable page': 'Dokumen',
   Whiteboard: 'Papan Tulis',
-  'Worksheet & Sheet': 'Lembar Kerja & Lembar',
+  Worksheet: 'Lembar Kerja & Lembar',
   'Mobile App': 'Aplikasi Seluler',
   'Quote|template category': 'Kutipan',
   // ── toolbar
@@ -2895,8 +2895,8 @@ export default {
   'Open template library': 'Buka pustaka template',
   Libraries: 'Pustaka',
   'Image library': 'Pustaka gambar',
-  'SVG vector asset library': 'Pustaka aset vektor SVG',
-  'Sound effects library': 'Pustaka efek suara',
+  'SVG asset library': 'Pustaka aset vektor SVG',
+  'Sound library': 'Pustaka efek suara',
   'Choose from image library': 'Pilih dari pustaka gambar',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Turunkan volume latar saat ada yang bicara',

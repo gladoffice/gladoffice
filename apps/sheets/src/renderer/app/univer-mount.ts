@@ -423,7 +423,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   const formulaExcelFixesDisposable = installFormulaExcelFixes(runtime, (sheetId, row, column) =>
     indexedFormulaText(lazyWorkbookRef.current, sheetId, row, column),
   )
-  // GETPIVOTDATA from the file's PivotTables, INFO's offline answers.
+  // GETPIVOTDATA from the file's PivotTables, INFO's offline answers, REGEXTEST.
   const extraFunctionsDisposable = installExtraFunctions(runtime, {
     path: () => lazyWorkbookRef.current?.file.path ?? null,
     pivots: (sheetId) => {

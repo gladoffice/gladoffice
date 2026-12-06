@@ -7,7 +7,7 @@ import { makeProject, rect } from '../../bones/testing'
 import { NO_BACKGROUND } from '../../model/background'
 import { createText } from '../../model/factories'
 import type { TextNode } from '../../model/types'
-import { SetNodePropsCommand } from '../../store/commands'
+import { forAll, SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
@@ -24,10 +24,12 @@ function setup() {
   )
   const view = render(PropertiesPanel, { context: editorContext(editor) })
   const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
-  const type = (input: HTMLInputElement, value: string, focus = true) => {
-    if (focus) fireEvent.focus(input)
+  const type = (input: HTMLInputElement, value: string) => {
+    fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
+    // a number field sends its value once it is left
+    fireEvent.blur(input)
     flushSync()
   }
   return { editor, view, number, type }
@@ -41,10 +43,16 @@ describe('Properties', () => {
     expect(number('Width').value).toBe('800')
     expect(number('Height').value).toBe('600')
 
-    // typing one value is one step
-    type(number('Width'), '1')
-    type(number('Width'), '12', false)
-    type(number('Width'), '120', false)
+    // typing one value is one step, sent once the field is left
+    const width = number('Width')
+    fireEvent.focus(width)
+    for (const value of ['1', '12', '120']) {
+      width.value = value
+      fireEvent.input(width)
+    }
+    expect(editor.document.project.width).toBe(800)
+    fireEvent.blur(width)
+    flushSync()
     expect(editor.document.project.width).toBe(120)
     type(number('Height'), '90')
     expect(editor.document.project.height).toBe(90)
@@ -171,7 +179,7 @@ describe('Properties', () => {
     )
 
     // an imported weight shows as its number until changed
-    editor.document.execute(SetNodePropsCommand(['label'], { fontWeight: 600 }))
+    editor.document.execute(SetNodePropsCommand(['label'], forAll({ fontWeight: 600 })))
     flushSync()
     expect([...weight.options].map((option) => option.textContent)).toEqual([
       'Regular',

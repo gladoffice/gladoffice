@@ -1315,7 +1315,7 @@ extension after resizing and in right-to-left`,
     Presentation, Design, Website & App and Video ("256 templates") is a link to the
     gallery's address on that editor's entry in the category list (Category groups, below):
     `#/templates?category=presentation`, `?category=designs`, `?category=website-app` and
-    `?category=videos`, separate from the card's own link. Music's is a native button.
+    `?category=videos`, separate from the card's own link. Music's is a link to `#/music-lib`.
     Counts follow the editor each
     template opens in: presentations; websites and app screens; videos (Landscape Video,
     Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
@@ -1331,10 +1331,17 @@ extension after resizing and in right-to-left`,
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
     Since 2026-11-18 the Image, SVG Vector and Audio counts link to their libraries
-    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2). The shell redirects
-    the older library addresses to those routes.
-    The SVG Vector card's "{n} assets" link (`assetCount`, title "Open the SVG assets")
-    opens the SVG assets dialog at `#/svg-assets`. Its count is the sample manifest's
+    (`#/image-lib`, `#/svg-lib`, `#/sound-lib`; libraries.md, 2). The shell redirects
+    the older new-links (`#/new/image?library` and its kin) to those routes.
+    **Every count is a link** (owner decision, 2026-12-04, "unify the libraries"): the
+    template counts, the Image, SVG Vector and Audio counts and Music's piece count are each
+    an `<a href>` to the library's own address (`#/templates?category=…`, `#/image-lib`,
+    `#/svg-lib`, `#/sound-lib`, `#/music-lib`), handled in-app on a plain click
+    (`plainClick`), so a modified or middle click opens the library in a new browser tab
+    and the address can be copied; none is a `<button>`. Acceptance: `every library count
+on Home is a link to its library's address` (`apps/web/tests/components/libraries-home.test.ts`).
+    The SVG Vector card's "{n} assets" link (`assetCount`, title "Open the SVG asset
+    library") opens the SVG asset library at `#/svg-lib`. Its count is the sample manifest's
     length plus the library's `index.json` entry count, which Vite writes into the web
     build as `GLADOFFICE_SVG_LIBRARY_COUNT`. Home reads the number without fetching the
     library index. Acceptance: `the svg card counts assets`
@@ -1356,8 +1363,9 @@ in the SVG assets dialog` (`apps/web/tests/components/libraries-home.test.ts`).
     `the picture count is what the library browser lists`
     (`packages/templates/src/picture-library.test.ts`), `Home's image count opens the Image
 editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
-    The Audio card counts the built-in sound effects: "{n} sound effects"
-    (`soundEffectCount`, title "Open the sound effects", `openSoundEffects`), a link to
+    The Audio card counts the built-in sound effects: "{n} sounds" (since 2026-12-04, the
+    sound library's own word; formerly "{n} sound effects") (`soundEffectCount`, title "Open
+    the sound library", `openSoundEffects`), a link to
     `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
     length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
@@ -1985,11 +1993,11 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
   page scroll), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
-  with the words, trimmed, as its search (`#/music-library?q=<words>`; empty words open
+  with the words, trimmed, as its search (`#/music-lib?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
   (mirrored in RTL), `n` the library's piece count in the interface language's number
   format ("See all" until the catalogue loads), and the template See all's look (bold,
-  small, accent colour, pointer cursor); it is a link to `#/music-library`: a plain click
+  small, accent colour, pointer cursor); it is a link to `#/music-lib`: a plain click
   opens the library, a modified click is the browser's. Acceptance
   (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
 library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
@@ -2087,7 +2095,7 @@ sorted by name and removed on its own`.
   pointer leaving closes it. Every row offers Restore, which returns the item permanently;
   every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
   document or opens the install guide; for Templates and Music it opens their library (the
-  template gallery, `#/templates`, and the music library, `#/music-library`), as links to
+  template gallery, `#/templates`, and the music library, `#/music-lib`), as links to
   those addresses (a plain click opens the library here, a modified one is the browser's).
   Opening keeps the saved hidden choice. With two or more items listed, a **Restore all**
   button at the end of the list returns them all at once (with the restore motion; the
@@ -2453,8 +2461,8 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
 - **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
-  `#/new/audio?sounds` are rewritten to the library addresses `#/pictures`, `#/svg-assets` and
-  `#/sounds` (libraries.md, 1); the two items below describe them before that change.
+  `#/new/audio?sounds` are rewritten to the library addresses `#/image-lib`, `#/svg-lib` and
+  `#/sound-lib` (libraries.md, 1); the two items below describe them before that change.
 - **Sound effects** (owner, 2026-11-17). `#/new/audio?sounds` opens a new Audio tab with its
   Sound effects list open, as the Home Audio card's count does (audio.md, Sound effects); the
   shell's tab template is `sounds`, as `library` is the Image tab's. Only Audio takes it; on
@@ -2667,6 +2675,11 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
+  - Every editor tells the shell of every edit (`onDirty(true)`), also one made while the
+    document is already unsaved, never only when its unsaved state turns: a Save clears
+    the tab only if no edit was told while it wrote, so an edit made during the write keeps
+    the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
+    3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
   - A save picker that fails to open is never silent. Chrome on Linux shows its picker
@@ -2703,8 +2716,10 @@ never shows a download bar`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   An editor may also select another advertised format in its loss warning
-  (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
-  file, as for an explicit type choice.
+  (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
+  A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
+  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
+  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -4482,10 +4497,14 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
   (the music library; unchanged look); Image: **Image library** (the image library picker in
   insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
   effects** (the built-in sound effects at the playhead; Audio's former Sound effects
-  button moves here, Import audio stays). Acceptance: `the library button shows its icon,
-short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+  button moves here, Import audio stays). Music's, Image's and SVG's buttons open a route, so
+  each is a link to the library's address (Links to routes; Image and SVG: the insert
+  address from the host's `libraryHref`); a modified click is the browser's. Acceptance: `the library button shows its icon,
+short label and tooltip` (`packages/ui/tests/library-button.test.ts`), `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
-  SVG, Audio and Music).
+  SVG, Audio and Music), `Insert from image library opens the shell's image library to insert
+here` (`packages/image-editor/tests/library.test.ts`) and `the Assets button is a link to the
+shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts`).
 - **Slider field** (owner decisions, 2026-11-23 and 2026-11-24;
   `packages/ui/src/svelte/SliderField.svelte`): a value with a slider is a number field with a
   small dropdown arrow, exactly Photoshop's Opacity control. The field takes a typed value (an

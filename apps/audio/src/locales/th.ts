@@ -157,4 +157,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {รุ่นนี้เล่นเสียง # รายการในโปรเจกต์ไม่ได้ คลิปที่ใช้เสียงเหล่านี้จึงไม่มีเสียงเมื่อเล่นที่นี่}}',
   mixTooLong: 'โปรเจกต์นี้ยาวเกินกว่าจะมิกซ์เสียงในหน่วยความจำได้',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

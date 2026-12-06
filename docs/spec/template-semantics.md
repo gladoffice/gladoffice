@@ -765,6 +765,51 @@ Acceptance (`packages/templates/src/template-schema.test.ts`): `the schema lists
 fields of the templates' types`, `every template in the catalogue passes the schema`, `the
 schema rejects what a template never carries`.
 
+## Sizes by category
+
+A template's `width` × `height` is a size its category allows. Most Design categories come in
+many sizes (a flyer, a card, a banner) and the specs name none for them, so the validator
+checks only the categories whose size the specs state (2026-12-05; before the check, seven
+1:1, 4:5 and 9:16 designs sat in Presentation, a deck's 16:9 category, because the video
+conversion did not look at the size of a `video` template):
+
+| Category                                        | Sizes (px)                    | Stated in                                                       |
+| ----------------------------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| `presentation`                                  | 1920×1080, 1600×900, 1280×720 | editors/design.md, Templates (the Slides size filter)           |
+| `video`                                         | 1920×1080                     | video.md, Sizes (a 16:9 video)                                  |
+| `mobile-video`, `social-story`, `vertical-post` | 1080×1920                     | shell.md, blank formats; the conversion's Where they go (above) |
+| `youtube-thumbnail`                             | 1280×720                      | the conversion's Where they go (above)                          |
+| `mobile-app`                                    | 390×844                       | AUTHORING.md, Mobile apps                                       |
+| `website`                                       | 1440 wide, any height         | AUTHORING.md, Websites                                          |
+
+- **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
+  `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
+  error that names the size, the category and the sizes it allows. A page's own `height`
+  replaces the template's for that page (the editor reads it, `pageHeight`), so every page
+  of a fixed-size category is checked too: a 1920×1080 Presentation with one 1920-tall page
+  opens as a square slide and is refused. A website's and an app's pages scroll, so their
+  heights are any (AUTHORING.md, Websites and Mobile apps). A category the table does not
+  name has no check (an own-property lookup: `constructor` is no category). `SIZE_PENDING`
+  lists the templates already in the library that break it and wait for the owner; the corpus
+  pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
+  pending ones, so a fixed, moved or renamed one must leave the list.
+- **A website's top-level height** is not checked (width only): AUTHORING.md gives 1440×900,
+  the library has five sites at another top-level height (TODO.md).
+- **Moving a template** to the category its size fits changes `category`, the id's category
+  prefix (`quote-…`, `social-post-…`; an id keeps the `-gNNNNN` tail), the first tag (the
+  category's id) and the files named by the id (`translations/<lang>/<id>.json`);
+  `build-index.mjs` regenerates the catalogue, search and shelf files. A deck's page roles
+  and plain transitions, added when a video became a Presentation, go with the move to a Design
+  category (the conversion adds neither there).
+
+Acceptance (`packages/templates/src/category-sizes.test.ts`): `a Presentation is one of the
+three 16:9 sizes`, `every category the specs give a size refuses another size`, `a category's
+own size in the category list is one it allows`, `a category the specs give no size has none
+checked`, `a page of a fixed-size category keeps the size too`, `a category named like an Object
+method is no category with a size`, `the validator refuses a template whose size its
+category does not allow`; (`src/templates.test.ts`) `the templates that break their category
+size are exactly the pending ones`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library
@@ -859,7 +904,9 @@ computed in the browser from bundled data; nothing is sent anywhere.
   (`templateLibrary.index`, ranked once when the library loads; `TEMPLATE_INDEX` keeps the
   catalogue order). "My language first" and a query's relevance sit on it as they sat on
   the catalogue order. Home's strip pools (by file name) and the CLI's lists (no browser,
-  no today) keep the catalogue order.
+  no today) keep the catalogue order. The Design editor's Templates panel, in its "All"
+  categories view without a query, takes the categories in turn, each in this ranked order
+  (owner decision, 2026-12-05; editors/design.md, Templates panel).
 - **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
   `d` be the whole days from the user's local today to the occasion's next start date:
   - `d > L`: 0;
@@ -1602,7 +1649,14 @@ published, so no redirects).
   videos (`video-*`) with 2 or more good pages (below) become **Presentation** templates in
   Slides at 1920×1080, whatever their content (owner, 2026-11-16); one left with exactly one
   good page goes to YouTube Thumbnail (1280×720, the same aspect) as that single page, like
-  every YouTube Thumbnail template (`presentationLike` in the tool). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
+  every YouTube Thumbnail template (`presentationLike` in the tool). A `video` template that is not 16:9
+  never becomes slides or a thumbnail (2026-12-05): 1080×1920 goes to Vertical Post, 1080×1080
+  and 1080×1350 to Social Post, each at its own size with no deck page role or fade added (a role the source page carries is
+  a content role and stays); any
+  other size (4:3, 21:9) is skipped with the size in its reason, as is any result whose size
+  its category does not allow, a page's own height included and before the id is looked at, so a
+  taken id never turns a skip into an error (Sizes by category, above; `categorySizeProblem`: a
+  16:9 video of 2 or more good pages in a size a Presentation does not hold). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
 - **The moment.** Each page becomes the frame in which every element has arrived and the
   composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
   `video/motion-check.ts`: the end of the last entrance, or the last element's time start),
@@ -1651,7 +1705,7 @@ published, so no redirects).
   shadows, runs and groups' children by 2/3); translation `sizes` are scaled by the same
   factor. The converter reports every reading text (a text with a role, or any text not
   marked `deco`) that ends up below 14 px.
-- **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`, `presentation-`) and the source
+- **Identity.** A new id: the category prefix (`vertical-post-`, `social-post-`, `youtube-`, `presentation-`) and the source
   id without its own prefix (`story-`, `mobile-video-`, `video-`, or its category's id, such as
   `social-story-`; a few old ids have none); an existing id is an
   error, never overwritten. `from` (after `id`) holds the source template's id. The English
@@ -1687,7 +1741,9 @@ published, so no redirects).
 Acceptance (`packages/templates/tools/video-to-design.test.mjs`): `a vertical video becomes
 a Vertical Post with a from link and no video motion`, `a 16:9 video with 2 or more
 good pages becomes a Presentation with deck page roles and plain transitions`, `a 16:9 video
-with one good page is a single-page YouTube Thumbnail`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
+with one good page is a single-page YouTube Thumbnail`, `a video that is not 16:9 never
+becomes a Presentation: it goes to the category its size fits`, `a video of a size no Design
+category fits is skipped with the reason`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
 presets`, `a page with fewer than 2 elements is dropped`, `a template without a good page or an
 asset pack is skipped`, `a landscape video becomes a YouTube
 Thumbnail scaled by two thirds`, `an element outside its time at the moment is left out`,

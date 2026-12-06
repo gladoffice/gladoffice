@@ -8,11 +8,13 @@ import {
   createImage,
   createPath,
   createRect,
+  createShape,
   createText,
 } from '../model/factories'
-import type { AnimTrack, Project, SceneNode } from '../model/types'
+import type { AnimTrack, Paint, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 import { importLottie } from './lottie-import'
+import { importSvg } from './svg-import'
 
 function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
@@ -492,4 +494,138 @@ describe('exportLottie', () => {
     expect(innerItems.map((item) => item.nm)).toEqual(['D', 'C', 'Inner Transform'])
     expect(innerItems.at(-1)!.ty).toBe('tr')
   })
+
+  it('a gallery ring keeps its hole: each subpath, filled even-odd', () => {
+    const shapes = exportedLayers(project([ring(SOLID)]))[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+    expect(exportLottie(project([ring(SOLID)])).warnings).toEqual([])
+  })
+
+  it('a one-contour gallery shape exports under r 1, as before', () => {
+    const ticket = createShape({
+      id: 'ticket',
+      name: 'Ticket',
+      shapeId: 'prst:plaque',
+      width: 100,
+      height: 50,
+      d: 'M0 10H100V40H0Z',
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const shapes = exportedLayers(project([ticket]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 1 })
+  })
+
+  it('a gallery ring under a gradient keeps r 2 too', () => {
+    const shapes = exportedLayers(project([ring(GRADIENT)]))[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'gf')).toMatchObject({ r: 2 })
+  })
+
+  it('a nonzero square frame path round-trips as before', () => {
+    const d = 'M0 0H100V100H0Z M25 25V75H75V25Z'
+    const frame = createPath({
+      id: 'frame',
+      name: 'Frame',
+      d,
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const result = exportLottie(project([frame]))
+    const shapes = (result.lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    // one sh carrying the whole path data, under a nonzero fill, as the exporter always wrote it
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(1)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 1 })
+    const paths = Object.values(importLottie(result.lottie).project.nodes).filter(
+      (node) => node.type === 'path',
+    )
+    expect(paths).toHaveLength(1)
+    expect(paths[0]!.type === 'path' && paths[0]!.d).toBe(d)
+  })
+
+  it('an imported frame whose hole starts after Z keeps its hole', () => {
+    // the L after Z starts the hole at the closed contour's start (SVG 2, 9.3.4; Codex r8)
+    const { project: opened } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path ' +
+        'data-gladoffice-shape="prst:frame" data-gladoffice-shape-size="100 100" ' +
+        'fill-rule="evenodd" fill="#336699" ' +
+        'd="M0 0H100V100H0V0Z L25 25H75V75H25V25L0 0Z"/></svg>',
+    )
+    expect(Object.values(opened.nodes).some((node) => node.type === 'shape')).toBe(true)
+    const shapes = exportedLayers(opened)[0]!.shapes as Array<Record<string, unknown>>
+    const outlines = shapes.filter((shape) => shape.ty === 'sh') as Array<{
+      ks: { k: { v: number[][] } }
+    }>
+    expect(outlines).toHaveLength(2)
+    expect(outlines[1]!.ks.k.v[0]).toEqual([0, 0])
+    expect(outlines[1]!.ks.k.v[1]).toEqual([25, 25])
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+  })
+
+  it('a gallery shape of many contours drawn after Z exports in one pass', () => {
+    // 2,000 contours each started by a drawing command after z: a prefix parse per contour
+    // took seconds (Codex r9); one pass takes a few milliseconds
+    const d = `M0 0${'l1 0v1z'.repeat(2000)}`
+    const many = createShape({
+      id: 'many',
+      name: 'Many',
+      shapeId: 'prst:frame',
+      width: 100,
+      height: 100,
+      d,
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const started = performance.now()
+    const shapes = exportedLayers(project([many]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(performance.now() - started).toBeLessThan(1000)
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2000)
+  })
+
+  it('a plain path drawn after Z exports every vertex as before', () => {
+    const square = createPath({
+      id: 'square',
+      name: 'Square',
+      d: 'M10 10 Z H60 V60 H10 Z',
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const shapes = exportedLayers(project([square]))[0]!.shapes as Array<Record<string, unknown>>
+    const outline = shapes.find((shape) => shape.ty === 'sh') as { ks: { k: { v: number[][] } } }
+    expect(outline.ks.k.v).toEqual([
+      [10, 10],
+      [60, 10],
+      [60, 60],
+      [10, 60],
+    ])
+  })
 })
+
+const SOLID: Paint = { kind: 'solid', color: '#336699' }
+const GRADIENT: Paint = {
+  kind: 'linear-gradient',
+  from: { x: 0, y: 0 },
+  to: { x: 100, y: 0 },
+  stops: [
+    { offset: 0, color: '#336699', opacity: 1 },
+    { offset: 1, color: '#993366', opacity: 1 },
+  ],
+}
+
+function ring(fill: Paint) {
+  return createShape({
+    id: 'ring',
+    name: 'Ring',
+    shapeId: 'donut',
+    width: 100,
+    height: 100,
+    d: 'M0 50A50 50 0 1 1 100 50A50 50 0 1 1 0 50ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50Z',
+    attrs: { 'fill-rule': 'evenodd' },
+    fill,
+  })
+}

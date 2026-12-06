@@ -6,8 +6,14 @@ import * as roles from '../../artboard/src/roles'
 import * as model from '@gladoffice/artboard/types'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
+import { TEMPLATE_CATEGORIES } from './categories'
 
 const cat = loadCatalog()
+
+const sizeOf = (category: string) => {
+  const { width, height } = TEMPLATE_CATEGORIES.find((c) => c.id === category)!
+  return { width, height }
+}
 
 const text = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -68,8 +74,8 @@ const template = (category: string, page: Record<string, unknown>, elements: unk
   name: 'Roles',
   category,
   tags: ['a', 'b', 'c'],
-  width: 1920,
-  height: 1080,
+  // the size its category has (a category checks its size, Sizes by category)
+  ...sizeOf(category),
   palette: ['#000000', '#ffffff', '#111111', '#f4efe6', '#222222'],
   i18n: {
     zh: { name: '角色', tags: ['一', '二', '三'] },

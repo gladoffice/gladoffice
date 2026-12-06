@@ -11,11 +11,13 @@ import type {
   PolygonNode,
   Project,
   RectNode,
+  ShapeNode,
   Stroke,
   TextNode,
   Transform,
 } from './types'
 import { NEW_BACKGROUND } from './background'
+import { arcFields } from './arc'
 
 type FactoryPartial<T extends BaseNode> = Omit<Partial<T>, 'transform'> & {
   transform?: Partial<Transform>
@@ -94,15 +96,24 @@ export function createRect(partial: FactoryPartial<RectNode> = {}): RectNode {
     width,
     height,
     rx: partial.rx ?? 0,
+    // an ry equal to rx is left out, as the file leaves it out (an absent ry is rx)
+    ...(partial.ry !== undefined && partial.ry !== (partial.rx ?? 0) ? { ry: partial.ry } : {}),
   }
 }
 
 export function createEllipse(partial: FactoryPartial<EllipseNode> = {}): EllipseNode {
+  const { startAngle, endAngle, arcType } = partial
+  const arc =
+    startAngle !== undefined && endAngle !== undefined
+      ? arcFields(startAngle, endAngle, arcType)
+      : {}
   return {
     ...createBase('Ellipse', partial),
     type: 'ellipse',
     rx: partial.rx ?? 60,
     ry: partial.ry ?? 40,
+    // a whole ellipse has none of the arc fields, not even as undefined
+    ...(arc.startAngle !== undefined ? arc : {}),
   }
 }
 
@@ -144,6 +155,31 @@ export function createPath(partial: FactoryPartial<PathNode> = {}): PathNode {
     ...createBase('Path', partial),
     type: 'path',
     d: partial.d ?? '',
+  }
+}
+
+/**
+ * The largest width or height of a gallery shape, in px (docs/spec/svg-editor.md, Basic
+ * shapes): the agent and the file readers refuse more, a resize stops there.
+ */
+export const MAX_SHAPE_SIZE = 1e7
+
+/**
+ * A gallery shape with its outline already drawn (`shapes/shape-path.ts` draws it); its
+ * pivot is the centre, as a rectangle's (docs/spec/svg-editor.md, Basic shapes).
+ */
+export function createShape(
+  partial: FactoryPartial<ShapeNode> & Pick<ShapeNode, 'shapeId' | 'width' | 'height' | 'd'>,
+): ShapeNode {
+  const { shapeId, width, height, d, adjust } = partial
+  return {
+    ...createBase('Shape', partial, { anchorX: width / 2, anchorY: height / 2 }),
+    type: 'shape',
+    shapeId,
+    width,
+    height,
+    ...(adjust ? { adjust } : {}),
+    d,
   }
 }
 

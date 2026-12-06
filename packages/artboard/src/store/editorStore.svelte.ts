@@ -85,11 +85,11 @@ import {
 } from '../utils/arrange'
 import { arrangeHoneycomb, readingOrder } from '../utils/honeycomb'
 import { fixPositions } from '../utils/ungroup'
-import { resolveKind } from '../export/html/kind'
 import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { sameTree } from './same-tree'
 import { relaidOut } from './relaid-out'
+import { FIT_MARGIN, fitView, type FitMode } from './fit-view'
 
 export { findElement, relaidOut }
 
@@ -101,24 +101,7 @@ interface TextStep {
   selection: { id: string; start: number; end: number } | null
 }
 
-export const FIT_MARGIN = 56
-/** a video's frame: the preview stage's margin, so the frame keeps its size on Play (video.md, 3) */
-export const VIDEO_FIT_MARGIN = 24
-/** the margin a whole-page fit keeps along the axis that limits it (a third of the other) */
-export const FIT_TIGHT_MARGIN = Math.round(FIT_MARGIN / 3)
-
-/**
- * The zoom that puts a whole `width` × `height` page in a `vw` × `vh` canvas: the axis that
- * limits it (the page's height in a wide canvas, its width in a tall one) keeps the tight
- * margin and the other the full one; of the two ways round, the larger page.
- */
-function fitAllZoom(vw: number, vh: number, width: number, height: number): number {
-  const z = (across: number, down: number) =>
-    Math.min((vw - across * 2) / width, (vh - down * 2) / height)
-  return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
-}
-/** how a fit fills the canvas (`editor.fit`; 'viewport' fits a site's screen as 'page') */
-export type FitMode = 'auto' | 'page' | 'width' | 'viewport'
+export { FIT_MARGIN, FIT_TIGHT_MARGIN, VIDEO_FIT_MARGIN, type FitMode } from './fit-view'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
@@ -339,8 +322,12 @@ class EditorStore {
   /** the name a new document was made with (the shell's "Untitled …"): a document that
    * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
+  /** counts the whole documents that came in (new, open, a template or the AI's write_design
+   * taking the whole design over; never undo): each comes up with its kind's fit (comeUp) */
+  opened = $state(0)
 
   loadDoc(doc: ArtboardDocument) {
+    this.opened++
     this.#gestureStart = null
     this.masterView = null
     this.doc = keepResults(doc, () => this.mapDocument(() => {}, { noHistory: true }))
@@ -1353,44 +1340,23 @@ class EditorStore {
   }
 
   /**
-   * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
-   * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
-   * 'width': its width, from the top; 'viewport': `shown` whole (a website's screen). Slides
-   * come up as 'page'. `shown` is the size drawn on the canvas when it is not the stored
-   * page's (a preview width). A canvas with no size yet (a restored tab mounting hidden)
-   * keeps the fit pending: it counts as fitted, so the first resize that gives it a size fits it.
+   * Fit the page to the viewport (`fitView`): 'page' (Fit width & height), 'width' or
+   * 'viewport' (`shown` whole, a website's screen; `fitCanvas` passes it). `shown` is the size
+   * drawn on the canvas when it is not the stored page's (a preview width). A canvas with no
+   * size yet (a restored tab mounting hidden) keeps the fit pending: it counts as fitted, so
+   * the first resize that gives it a size fits it.
    */
-  fit(
-    mode: FitMode = 'auto',
-    shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) },
-  ) {
-    if (mode === 'auto' && resolveKind(this.doc) === 'deck') mode = 'page'
+  fit(mode: FitMode, shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) }) {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) {
       this.#pendingFit = mode
       return
     }
     this.#pendingFit = null
-    const { width, height } = shown
-    // a video's frame above its timeline always shows whole, as large as the preview
-    // stage draws it (docs/spec/video.md, 3)
-    const video = isVideo(this.doc)
-    const m = video ? VIDEO_FIT_MARGIN : FIT_MARGIN
-    const long =
-      mode === 'width' ||
-      (mode === 'auto' && !video && height / width > ((vh - m * 2) / (vw - m * 2)) * 1.6)
-    const z = clamp(
-      long
-        ? (vw - m * 2) / width
-        : video
-          ? Math.min((vw - m * 2) / width, (vh - m * 2) / height)
-          : fitAllZoom(vw, vh, width, height),
-      0.05,
-      2,
-    )
-    this.zoom = z
-    this.pan = { x: (vw - width * z) / 2, y: long ? m : (vh - height * z) / 2 }
-    this.#fitted = { zoom: z, ...this.pan, mode }
+    const { zoom, pan } = fitView(mode, this.viewportSize, shown, isVideo(this.doc))
+    this.zoom = zoom
+    this.pan = pan
+    this.#fitted = { zoom, ...pan, mode }
   }
 
   /** the zoom and pan the last fit gave */
@@ -1419,7 +1385,7 @@ class EditorStore {
 
   /** the kind of the last fit, which a canvas that is still fitted keeps as it resizes */
   get fitMode(): FitMode {
-    return this.#pendingFit ?? this.#fitted?.mode ?? 'auto'
+    return this.#pendingFit ?? this.#fitted?.mode ?? 'page'
   }
 
   /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */

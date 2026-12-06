@@ -14,6 +14,7 @@ import type { AnchorKind, AnchorRef, EditablePath } from '../engine/path-edit'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import type {
   AnimTrack,
+  BaseNode,
   EllipseNode,
   KeyframeValue,
   LineNode,
@@ -23,6 +24,7 @@ import type {
   Project,
   RectNode,
   SceneNode,
+  ShapeNode,
 } from '../model/types'
 import type { Command } from './commands'
 import { RemoveNodesCommand } from './structure-commands'
@@ -34,24 +36,81 @@ import { RemoveNodesCommand } from './structure-commands'
  * keyframe at the playhead.
  */
 
-type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode
+type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode
+
+/** The list itself, refused by the type checker when a base field is missing from it. */
+function everyBaseField<const T extends ReadonlyArray<keyof BaseNode>>(
+  fields: T & ([Exclude<keyof BaseNode, T[number]>] extends [never] ? unknown : never),
+): T {
+  return fields
+}
+
+/** Every field a layer has whatever its type; a path keeps them all. */
+const BASE_FIELDS = everyBaseField([
+  'id',
+  'name',
+  'visible',
+  'locked',
+  'opacity',
+  'transform',
+  'fill',
+  'stroke',
+  'attrs',
+  'preservedChildren',
+  'boneId',
+  'blur',
+  'shadow',
+  'blend',
+  'markerStart',
+  'markerEnd',
+])
+
+/**
+ * The fields every layer has, set ones only: what a path made from `node` keeps (Convert to
+ * Path, a boolean op's result).
+ */
+export function baseFieldsOf(node: SceneNode): BaseNode {
+  return Object.fromEntries(
+    BASE_FIELDS.filter((field) => node[field] !== undefined).map((field) => [field, node[field]]),
+  ) as unknown as BaseNode
+}
+
+/**
+ * Unmodelled paint attributes that mean the same wherever the layer is: what a new outline in
+ * its place (a boolean's) keeps. A clip, mask or filter reference, a style or class (which may
+ * hold one) and anything in coordinates are left out.
+ */
+const PAINT_ATTRIBUTES = new Set([
+  'fill-opacity',
+  'stroke-opacity',
+  'opacity',
+  'mix-blend-mode',
+  'isolation',
+  'paint-order',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'color',
+  'visibility',
+  'shape-rendering',
+])
+
+/**
+ * The fields a new path in `node`'s place keeps (a boolean op's result): `baseFieldsOf` with
+ * only the paint attributes that do not depend on its coordinates, and none of its kept
+ * children (an animation there could set a clip again).
+ */
+export function presentationFieldsOf(node: SceneNode): BaseNode {
+  const { attrs, preservedChildren: _children, ...base } = baseFieldsOf(node)
+  const kept = Object.entries(attrs ?? {}).filter(([name]) => PAINT_ATTRIBUTES.has(name))
+  return kept.length ? { ...base, attrs: Object.fromEntries(kept) } : base
+}
 
 /** Drops the shape-specific fields and keeps everything a path also has. */
 function toPathNode(node: ConvertibleNode): PathNode {
-  return {
-    type: 'path',
-    d: shapeToPathData(node),
-    id: node.id,
-    name: node.name,
-    visible: node.visible,
-    locked: node.locked,
-    opacity: node.opacity,
-    transform: node.transform,
-    fill: node.fill,
-    stroke: node.stroke,
-    ...(node.attrs === undefined ? {} : { attrs: node.attrs }),
-    ...(node.preservedChildren === undefined ? {} : { preservedChildren: node.preservedChildren }),
-  }
+  return { ...baseFieldsOf(node), type: 'path', d: shapeToPathData(node) }
 }
 
 function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {

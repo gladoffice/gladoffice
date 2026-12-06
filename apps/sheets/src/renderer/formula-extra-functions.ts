@@ -12,6 +12,9 @@
  * - GROUPBY groups and aggregates rows (`groupBy`), the function passed by name.
  * - CUBE*, WEBSERVICE and RTD read an outside source by design: a cell keeps the file's value;
  *   without one they answer Excel's error for a missing connection (no request is ever made).
+ * - REGEXTEST(text, pattern, [case_sensitivity]), Excel's; Univer has only Google's REGEXMATCH.
+ *   The headless engine computes the same function over the same pattern subset
+ *   (regex-subset.ts; spreadsheet.md, Formula functions the headless engine adds).
  */
 import {
   BaseFunction,
@@ -23,12 +26,14 @@ import {
   NullValueObject,
   NumberValueObject,
   StringValueObject,
+  type ArrayValueObject,
   type BaseReferenceObject,
   type BaseValueObject,
 } from '@univerjs/engine-formula'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 
 import { arrayOf, firstValue } from './formula-functions'
+import { numberText, regexBudget, regexTest, strictNumber } from './regex-subset'
 import type { UniverRuntime } from './univer-state'
 import { OUTSIDE_SOURCE_FUNCTIONS } from './univer-sync/formula-cache'
 
@@ -427,6 +432,100 @@ class OutsideSource extends BaseFunction {
   }
 }
 
+/// A REGEXTEST text or pattern argument as text; null for a number the engines would not
+/// write alike (refused).
+function regexText(value: BaseValueObject): string | null {
+  if (value.isBoolean()) return value.getValue() ? 'TRUE' : 'FALSE'
+  // text that looks like a number or a date stays the text it is
+  if (value.isString()) return String(value.getValue())
+  if (value.isNumber()) return numberText(Number(value.getValue()))
+  return textOf(value)
+}
+
+/// case_sensitivity: a number, a logical or plain decimal text; NaN otherwise (#VALUE!).
+function caseMode(value: BaseValueObject | undefined): number {
+  if (!value || value.isNull()) return 0
+  if (value.isBoolean()) return value.getValue() ? 1 : 0
+  if (value.isNumber()) return Number(value.getValue())
+  return strictNumber(String(value.getValue())) ?? Number.NaN
+}
+
+/// An argument's rows and columns, read from a reference's address without its values; null
+/// for a whole column or row (Univer gives NaN for its open side): the editor's sheet is
+/// narrower than Excel's, so its result would have another size.
+function shapeOf(value: BaseValueObject): [number, number] | null {
+  if (!value.isReferenceObject?.() && !value.isArray()) return [1, 1]
+  const sized = value as unknown as { getRowCount(): number; getColumnCount(): number }
+  const rows = sized.getRowCount()
+  const columns = sized.getColumnCount()
+  return Number.isFinite(rows) && Number.isFinite(columns) ? [rows, columns] : null
+}
+
+/// An argument as rows of values: a reference's cells, an array's elements, a value as 1×1.
+function valueRows(value: BaseValueObject): BaseValueObject[][] {
+  if (!value.isReferenceObject?.() && !value.isArray()) return [[value]]
+  const array = value.isArray()
+    ? (value as ArrayValueObject)
+    : (value as unknown as BaseReferenceObject).toArrayValueObject()
+  return Array.from({ length: array.getRowCount() }, (_, row) =>
+    Array.from(
+      { length: array.getColumnCount() },
+      (_, column) => array.get(row, column) ?? NullValueObject.create(),
+    ),
+  )
+}
+
+/// The most cells REGEXTEST answers element by element.
+const MAX_ARRAY_CELLS = 200_000
+
+/// REGEXTEST(text, pattern, [case_sensitivity]), element by element over every argument
+/// (a single row or column stretches, as Excel's arrays do; past a shorter one is #N/A).
+/// Patterns outside the subset both engines share (regex-subset.ts), elements past the
+/// call's shared cost budget, a whole column or row, and a result of more than MAX_ARRAY_CELLS
+/// cells answer #VALUE!.
+class RegexTest extends BaseFunction {
+  override minParams = 2
+  override maxParams = 3
+  // references arrive unread, so their size is known before any value is (shapeOf)
+  override needsReferenceObject = true
+
+  override calculate(text: BaseValueObject, pattern: BaseValueObject, mode?: BaseValueObject) {
+    const args = [text, pattern, ...(mode ? [mode] : [])]
+    // the headless engine's limit for element-wise work (spreadsheet.md), from the shapes,
+    // before any argument's values are read
+    const shapes = args.map(shapeOf)
+    if (shapes.some((shape) => shape === null)) return ErrorValueObject.create(ErrorType.VALUE)
+    const sizes = shapes as [number, number][]
+    const cells = Math.max(...sizes.map(([r]) => r)) * Math.max(...sizes.map(([, c]) => c))
+    if (cells > MAX_ARRAY_CELLS) return ErrorValueObject.create(ErrorType.VALUE)
+    const grids = args.map(valueRows)
+    const rows = Math.max(...grids.map((grid) => grid.length))
+    const columns = Math.max(...grids.map((grid) => grid[0]?.length ?? 0))
+    const budget = regexBudget()
+    const at = (grid: BaseValueObject[][], row: number, column: number) =>
+      grid[grid.length === 1 ? 0 : row]?.[grid[0]!.length === 1 ? 0 : column]
+    const one = (row: number, column: number): BaseValueObject => {
+      const [t, p, m] = grids.map((grid) => at(grid, row, column))
+      if (!t || !p || (mode && !m)) return ErrorValueObject.create(ErrorType.NA)
+      for (const value of [t, p, m]) if (value?.isError()) return value
+      const textValue = regexText(t)
+      const patternValue = regexText(p)
+      if (textValue === null || patternValue === null)
+        return ErrorValueObject.create(ErrorType.VALUE)
+      const result = regexTest(textValue, patternValue, caseMode(m), budget)
+      return result === null || result === 'refused'
+        ? ErrorValueObject.create(ErrorType.VALUE)
+        : BooleanValueObject.create(result)
+    }
+    if (rows === 1 && columns === 1) return one(0, 0)
+    return arrayOf(
+      Array.from({ length: rows }, (_, row) =>
+        Array.from({ length: columns }, (_, column) => one(row, column)),
+      ),
+    )
+  }
+}
+
 /// `_xleta.SUM` (how a file stores a function passed by name) reads as the text "SUM".
 const ETA = /("(?:[^"]|"")*")|_xleta\.([A-Za-z][A-Za-z0-9.]*)/g
 
@@ -440,6 +539,7 @@ export function installExtraFunctions(
     new GetPivotData('GETPIVOTDATA', context.pivots),
     new Info('INFO', context),
     new GroupBy('GROUPBY'),
+    new RegexTest('REGEXTEST'),
     ...[...OUTSIDE_SOURCE_FUNCTIONS].map(
       (name) => new OutsideSource(name, name === 'WEBSERVICE' ? ErrorType.VALUE : ErrorType.NA),
     ),

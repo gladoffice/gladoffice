@@ -2,11 +2,15 @@
 // Standard commands, navigation and the drawing-tool aids (docs/spec/svg-editor.md, Editing).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { makeProject, rect } from '../bones/testing'
+import { loadLazyParts } from '../lazy-parts'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
+
+// the layer menu and the shape handles load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 
 // The artboard is 800 × 600 and drawn at 800 × 600 client pixels from the page's corner,
 // so a client point is the same artboard point.

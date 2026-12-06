@@ -119,6 +119,11 @@ export class Tab {
   }
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
+   * The Info fields the last save's sound file could not hold, left out (docs/format/
+   * gladaudio.md, One save rule): a live save returns them as `infoDropped`.
+   */
+  infoDropped: string[] | undefined = undefined
+  /**
    * Set when the editor could not start; the panel offers a retry. `true`: it did not
    * load in time (the panel says so in the current language); otherwise the reason.
    */

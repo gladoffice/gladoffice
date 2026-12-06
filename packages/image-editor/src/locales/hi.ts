@@ -453,4 +453,5 @@ export default {
   editShape: 'आकृति संपादित करें',
   makeShape: 'आकृति बनाएँ',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
 } satisfies Record<keyof typeof en, string>

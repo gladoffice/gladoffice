@@ -455,3 +455,69 @@ fn browser_large_xml_allocation_guard_is_case_insensitive() {
     let bytes = writer.finish().unwrap().into_inner();
     assert!(browser::open_archive(bytes.into(), false).is_err());
 }
+
+// Codex review 13: the browser's save of a large worksheet refuses a value edit inside an
+// array formula's range; the ranges come from a stream of the part, references decoded
+#[test]
+fn browser_array_ranges_reads_every_array_formula_ref() {
+    let sheet = br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><f t="arr&#97;y" ref="A1:A3">ROW(1:3)</f><v>1</v></c><c r="B1"><f t="shared" ref="B1:B2" si="0">1</f></c><c r="C1"><f t='array' ref='C1'>1</f></c><c r="D1"><f t="normal" v:t="array" ref="D1:D2" xmlns:v="urn:v">1</f></c></row></sheetData><extLst><ext uri="x" xmlns:v="urn:v"><v:f t="array" ref="E1:E2"/></ext></extLst></worksheet>"#;
+    let output = browser::save_archive(
+        FIXTURE,
+        &[BytesEntry {
+            name: "xl/worksheets/sheet1.xml".into(),
+            bytes: sheet.to_vec(),
+        }],
+        &[],
+        &[],
+    )
+    .unwrap();
+    assert_eq!(
+        browser::array_ranges(&output, "xl/worksheets/sheet1.xml", false).unwrap(),
+        vec!["A1:A3".to_owned(), "C1".to_owned()]
+    );
+    assert!(browser::array_ranges(&output, "xl/worksheets/missing.xml", false).is_err());
+    // Codex review 15: a namespace spelled with a reference refuses, never reads as none
+    let encoded = br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/m&#97;in"><sheetData><row r="1"><c r="A1"><f t="array" ref="A1:A3">ROW(1:3)</f></c></row></sheetData></worksheet>"#;
+    let output = browser::save_archive(
+        FIXTURE,
+        &[BytesEntry {
+            name: "xl/worksheets/sheet1.xml".into(),
+            bytes: encoded.to_vec(),
+        }],
+        &[],
+        &[],
+    )
+    .unwrap();
+    assert!(browser::array_ranges(&output, "xl/worksheets/sheet1.xml", false).is_err());
+    for skipped in [
+        &br#"<worksheet xmlns="urn:other"><sheetData/></worksheet>"#[..],
+        &br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><u:f t="array" ref="A1:A2">1</u:f></c></row></sheetData></worksheet>"#[..],
+    ] {
+        let output = browser::save_archive(
+            FIXTURE,
+            &[BytesEntry {
+                name: "xl/worksheets/sheet1.xml".into(),
+                bytes: skipped.to_vec(),
+            }],
+            &[],
+            &[],
+        )
+        .unwrap();
+        assert!(browser::array_ranges(&output, "xl/worksheets/sheet1.xml", false).is_err());
+    }
+}
+
+// Codex review 14: the array scan keeps every XML token under the 64 MiB allocation limit
+#[test]
+fn browser_array_ranges_refuses_an_oversized_token() {
+    let mut sheet = b"<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>".to_vec();
+    sheet.resize(sheet.len() + 65 * 1024 * 1024, b'x');
+    sheet.extend_from_slice(b"</t></is></c></row></sheetData></worksheet>");
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    writer
+        .start_file("sheet.xml", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    writer.write_all(&sheet).unwrap();
+    let output = writer.finish().unwrap().into_inner();
+    assert!(browser::array_ranges(&output, "sheet.xml", false).is_err());
+}

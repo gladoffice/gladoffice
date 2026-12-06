@@ -548,9 +548,9 @@ export default {
   'Landscape Video': 'Liggende video',
   'Mobile Video': 'Mobiele video',
   'Photo Collage': 'Fotocollage',
-  Doc: 'Document',
+  'Printable page': 'Document',
   Whiteboard: 'Whiteboard',
-  'Worksheet & Sheet': 'Werkblad & spreadsheet',
+  Worksheet: 'Werkblad & spreadsheet',
   'Mobile App': 'Mobiele app',
   'Quote|template category': 'Citaat',
   // ── toolbar
@@ -2897,8 +2897,8 @@ export default {
   'Open template library': 'Sjablonenbibliotheek openen',
   Libraries: 'Bibliotheken',
   'Image library': 'Afbeeldingenbibliotheek',
-  'SVG vector asset library': 'SVG-vectorassetbibliotheek',
-  'Sound effects library': 'Geluidseffectenbibliotheek',
+  'SVG asset library': 'SVG-vectorassetbibliotheek',
+  'Sound library': 'Geluidseffectenbibliotheek',
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Volume verlagen bij spraak',

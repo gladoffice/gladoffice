@@ -101,8 +101,11 @@ vi.mock('../src/web/archive-source', () => ({
 vi.mock('../src/web/save-plan', () => ({
   planWorkbookChanges: async () => ({ touchedEntries: [] }),
 }))
-vi.mock('../src/web/formula-cache', () => ({
-  cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+// the save requests here are partial: the formula-result rule has its own tests
+vi.mock('../src/web/formula-results', () => ({
+  changesValues: () => false,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
+  requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
@@ -158,7 +161,11 @@ async function mount(file: OfficeFile, onSaveAsFirst = vi.fn()) {
   api.onCloseSaveRequest(async () => {
     const web = (window as any).gladofficeWeb
     await web.runSave(() =>
-      api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen: false, edits: [] }),
+      api.saveWorkbookEdits({
+        sessionId: metadata.sessionId,
+        reopen: false,
+        edits: [],
+      }),
     )
     api.reportCloseSaveResult(true)
   })

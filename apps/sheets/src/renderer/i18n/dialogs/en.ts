@@ -339,6 +339,7 @@ export const en = {
   dlgFnDescSum: 'Adds all the numbers in a range.',
   dlgFnDescSumif: 'Adds the cells that meet a condition.',
   dlgFnDescSumifs: 'Adds cells that meet multiple conditions.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Sums the products of corresponding array components.',
   dlgFnDescSubtotal: 'Aggregates a list, ignoring other subtotals (9 = SUM).',
   dlgFnDescRound: 'Rounds a number to a given number of digits.',

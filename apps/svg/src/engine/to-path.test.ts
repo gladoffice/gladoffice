@@ -75,9 +75,10 @@ describe('shapeToPathData', () => {
     expectSamePathBounds(rect)
   })
 
-  it('clamps the corner radius to half of the shorter side', () => {
+  it('clamps each corner radius to half of its own side, as SVG does', () => {
     const rect = createRect({ width: 40, height: 20, rx: 100 })
-    expect(shapeToPathData(rect).startsWith('M10 0 L30 0 C')).toBe(true)
+    // rx to 20, the absent ry (= rx) to 10
+    expect(shapeToPathData(rect)).toMatch(/^M\s*20 0[ CL]/)
     expectSamePathBounds(rect)
   })
 

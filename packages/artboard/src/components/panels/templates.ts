@@ -64,10 +64,11 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     // a video's library music from the template is rendered after (docs/spec/video.md, 1)
     const music = templateMusicFor(editor.doc, template)
     // undoable, unlike loading a new document
+    const before = editor.doc
     editor.mapDocument((d) => takeTemplate(d, template))
     videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
+    if (editor.doc !== before) editor.opened++ // replaced whole: its kind's fit (comeUp)
     editor.setPageIndex(0)
-    editor.fit()
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
     editor.insertPages(copyPages(template, editor.doc), editor.pageIndex, mode === 'page')
@@ -115,10 +116,13 @@ async function keepContent(template: Template, only?: number, openNew?: OpenNew)
     await refusedHere(template, openNew)
     return null
   }
+  const before = editor.doc
   editor.mapDocument((d) => {
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
     else d.pages.splice(only, 1, ...result.pages)
   })
+  // the whole design was replaced (not the same again): its kind's fit
+  if (only === undefined && editor.doc !== before) editor.opened++
   editor.checkTextFit(result.fit)
   return result
 }

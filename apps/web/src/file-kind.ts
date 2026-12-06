@@ -427,14 +427,14 @@ export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
 export const hasTemplates = (id: string): boolean => !!categoryGalleryRoute(id) || id === 'scene3d'
 
 /** The music library's address (docs/spec/music-library.md, Shell) */
-export const MUSIC_LIBRARY_ROUTE = '#/music-library'
+export const MUSIC_LIBRARY_ROUTE = '#/music-lib'
 
 /**
  * The music library's view parameters from a raw (undecoded) hash
  * (docs/spec/music-library.md, Links): '' for the bare address, undefined for another one.
  */
 export function musicLibraryParams(hash: string): string | undefined {
-  const match = /^#\/?music-library\/?(?:\?(.*))?$/.exec(hash)
+  const match = /^#\/?music-lib\/?(?:\?(.*))?$/.exec(hash)
   return match ? (match[1] ?? '') : undefined
 }
 

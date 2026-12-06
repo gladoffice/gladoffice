@@ -33,6 +33,8 @@ function archiveClient(context: EngineTaskContext, generated = false) {
       context.call<SheetRows>('readSheetRows', bytes, name, rows, generated),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
       context.call<string[]>('scanEntries', bytes, names, needle, generated),
+    arrayRanges: async (bytes: Uint8Array, name: string) =>
+      context.call<string[]>('arrayRanges', bytes, name, generated),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>
       // The planner has already read and validated this session archive. Its output can grow.
       context.call<Uint8Array>('saveArchive', bytes, changes, true),

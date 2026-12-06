@@ -163,6 +163,64 @@ it("a design's Size menu keeps the templates of the size chosen", async () => {
   await vi.waitFor(() => expect(tiles()).toHaveLength(14))
 })
 
+/** the names on the tiles, in the order shown */
+const shownNames = (host: HTMLElement) =>
+  [...host.querySelectorAll('[data-command="panel.templates.apply"] .name')].map(
+    (n) => n.textContent?.trim() ?? '',
+  )
+
+// owner decision, 2026-12-05 (docs/spec/editors/design.md, Templates panel)
+it("the Design panel's All view filters by size before it takes the categories in turn", async () => {
+  // the library's ranked order: a wide poster first, then two portrait posters and a flyer
+  const catalog = [
+    template('Wide poster', 'poster', 1920, 1080),
+    template('Poster A', 'poster', 1080, 1350),
+    template('Poster B', 'poster', 1080, 1350),
+    template('Flyer', 'flyer', 1080, 1350),
+  ]
+  const { host } = await open('design', [1080, 1350], catalog)
+  // All categories, This size: the portrait ones, posters and flyers in turn
+  await vi.waitFor(() => expect(shownNames(host)).toEqual(['Poster A', 'Flyer', 'Poster B']))
+})
+
+it("the Design panel's All view shows every template once across its pages", async () => {
+  // an IntersectionObserver that reports only when the test scrolls to the list's end
+  const observed = new Map<Element, (entries: { isIntersecting: boolean }[]) => void>()
+  globalThis.IntersectionObserver = class {
+    constructor(private callback: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe(node: Element) {
+      observed.set(node, this.callback)
+    }
+    unobserve(node: Element) {
+      observed.delete(node)
+    }
+    disconnect() {}
+  } as never
+  try {
+    const named = (prefix: string, count: number, category: string) =>
+      Array.from({ length: count }, (_, i) =>
+        template(`${prefix} ${String(i + 1).padStart(2, '0')}`, category, 1080, 1080),
+      )
+    const posters = named('Poster', 40, 'poster')
+    const flyers = named('Flyer', 30, 'flyer')
+    const cards = named('Card', 20, 'card')
+    const expected: string[] = []
+    for (let i = 0; i < 40; i++)
+      for (const list of [posters, flyers, cards]) if (list[i]) expected.push(list[i]!.name)
+    const { host } = await open('design', [1080, 1080], [...posters, ...flyers, ...cards])
+    // the first page: the first 60 of the interleave
+    await vi.waitFor(() => expect(shownNames(host)).toEqual(expected.slice(0, 60)))
+    const more = host.querySelector('.more')!
+    observed.get(more)!([{ isIntersecting: true }])
+    flushSync()
+    await vi.waitFor(() => expect(shownNames(host)).toEqual(expected))
+    expect(new Set(shownNames(host)).size).toBe(90)
+    expect(host.querySelector('.more')).toBeNull()
+  } finally {
+    delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+  }
+})
+
 it('a failed template load offers Retry, which loads them again', async () => {
   let calls = 0
   const { host, button, tiles } = await open('deck', [1920, 1080], deckCatalog, async (c) => {

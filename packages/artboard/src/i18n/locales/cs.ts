@@ -544,9 +544,9 @@ export default {
   'Landscape Video': 'Video na šířku',
   'Mobile Video': 'Video pro mobil',
   'Photo Collage': 'Fotokoláž',
-  Doc: 'Dokument',
+  'Printable page': 'Dokument',
   Whiteboard: 'Bílá tabule',
-  'Worksheet & Sheet': 'Pracovní list a tabulka',
+  Worksheet: 'Pracovní list a tabulka',
   'Mobile App': 'Mobilní aplikace',
   'Quote|template category': 'Citát',
   // ── toolbar
@@ -2872,8 +2872,8 @@ export default {
   'Open template library': 'Otevřít knihovnu šablon',
   Libraries: 'Knihovny',
   'Image library': 'Knihovna obrázků',
-  'SVG vector asset library': 'Knihovna vektorových SVG grafik',
-  'Sound effects library': 'Knihovna zvukových efektů',
+  'SVG asset library': 'Knihovna vektorových SVG grafik',
+  'Sound library': 'Knihovna zvukových efektů',
   'Choose from image library': 'Vybrat z knihovny obrázků',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ztlumit podkres při řeči',

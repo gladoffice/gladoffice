@@ -9,7 +9,7 @@ afterEach(() => vi.restoreAllMocks())
 
 it('steps asked for while a Back is under way run once it has landed, in order', async () => {
   history.replaceState(null, '', '#/doc')
-  history.pushState(null, '', '#/pictures')
+  history.pushState(null, '', '#/image-lib')
   let land!: () => void
   vi.spyOn(history, 'back').mockImplementation(() => {
     // the browser lands later
@@ -24,7 +24,7 @@ it('steps asked for while a Back is under way run once it has landed, in order',
   historyReplace('#/new')
   // nothing ran on the entry being left
   expect(seen).toEqual([])
-  expect(location.hash).toBe('#/pictures')
+  expect(location.hash).toBe('#/image-lib')
   land()
   await landed
   expect(seen).toEqual(['#/doc'])

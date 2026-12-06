@@ -13,7 +13,7 @@
   import type { AnchorKind, EditablePath, PathAnchor } from '../../engine/path-edit'
   import { applyMatrix, getNodeWorldMatrix, invertMatrix } from '../../model/geometry'
   import type { NodeId, Project, SceneNode } from '../../model/types'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import type { AnchorSelection } from '../../store/editor.svelte'
   import {
     addNodeBetweenSelectedAnchors,
@@ -126,7 +126,10 @@
       x: target.x - single.anchor.point.x,
       y: target.y - single.anchor.point.y,
     })
-    const command = SetNodePropsCommand([single.nodeId], { d: serializeEditablePath(moved) })
+    const command = SetNodePropsCommand(
+      [single.nodeId],
+      forAll({ d: serializeEditablePath(moved) }),
+    )
     command.label = 'Move anchor'
     command.mergeKey = mergeKey
     editor.document.execute(command)

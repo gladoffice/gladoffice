@@ -548,9 +548,9 @@ export default {
   'Landscape Video': 'Vídeo horizontal',
   'Mobile Video': 'Vídeo para móvil',
   'Photo Collage': 'Collage de fotos',
-  Doc: 'Documento',
+  'Printable page': 'Documento',
   Whiteboard: 'Pizarra',
-  'Worksheet & Sheet': 'Hoja de trabajo',
+  Worksheet: 'Hoja de trabajo',
   'Mobile App': 'App móvil',
   'Quote|template category': 'Cita',
   // ── toolbar
@@ -2914,8 +2914,8 @@ export default {
   'Open template library': 'Abrir la biblioteca de plantillas',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imágenes',
-  'SVG vector asset library': 'Biblioteca de recursos vectoriales SVG',
-  'Sound effects library': 'Biblioteca de efectos de sonido',
+  'SVG asset library': 'Biblioteca de recursos vectoriales SVG',
+  'Sound library': 'Biblioteca de efectos de sonido',
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atenuar cuando hay voz',

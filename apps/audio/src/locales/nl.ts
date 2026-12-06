@@ -161,4 +161,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Deze versie kan # geluid uit het project niet afspelen. Clips die dit geluid gebruiken, blijven hier stil.} other {Deze versie kan # geluiden uit het project niet afspelen. Clips die deze geluiden gebruiken, blijven hier stil.}}',
   mixTooLong: 'Dit project is te lang om in het geheugen te mixen.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

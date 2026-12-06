@@ -117,8 +117,9 @@ async function picker(
     onpick?: (asset: SvgAsset) => void
     category?: string
     query?: string
+    color?: string
     href?: (category: string | undefined) => string
-    onView?: (view: { category?: string; query: string }) => void
+    onView?: (view: { category?: string; query: string; color?: string }) => void
   } = {},
 ) {
   loaded.assets = assets
@@ -213,6 +214,46 @@ describe('the SVG assets picker', () => {
     expect(shown()).toEqual([ball.id, worker.id, dog.id])
     expect(entries(rail()!)).toMatchObject({ All: 3, Objects: 1, Symbols: 0, People: 1 })
     expect(view.getByText('3 assets')).toBeTruthy()
+  })
+
+  it('the colour filter keeps the assets of that colour', async () => {
+    // the index's colours: one bit per colour name (red 1, … blue 32, … brown 256)
+    const red = { ...worker, colours: 1 | 32 }
+    const brown = { ...dog, colours: 256 }
+    const blue = { ...lamp, colours: 32 }
+    const onView = vi.fn()
+    const { view, shown, entries, rail } = await picker([ball, red, brown, blue], {
+      color: 'blue',
+      onView,
+    })
+    const trigger = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-svg-assets-colour] [aria-haspopup="listbox"]',
+      )!
+    // the host's colour is the first one; a sample, which has no colours, matches none
+    expect(shown()).toEqual([red.id, blue.id])
+    expect(entries(rail()!)).toMatchObject({ All: 2, People: 1, Objects: 1, Animals: 0 })
+    expect(trigger().textContent!.trim()).toBe('Blue')
+    // the dropdown: Any color and the twelve colours; a pick is reported
+    await fireEvent.click(trigger())
+    const options = [...view.container.querySelectorAll<HTMLElement>('[role="option"]')]
+    expect(options).toHaveLength(13)
+    await fireEvent.click(options.find((o) => o.dataset.value === 'brown')!)
+    expect(shown()).toEqual([brown.id])
+    expect(onView).toHaveBeenLastCalledWith({ query: '', color: 'brown' })
+    expect(trigger().textContent!.trim()).toBe('Brown')
+    // Any color shows everything again and leaves the address
+    await fireEvent.click(trigger())
+    await fireEvent.click(
+      view.container.querySelector<HTMLElement>('[role="option"][data-value=""]')!,
+    )
+    expect(shown()).toEqual([ball.id, red.id, brown.id, blue.id])
+    expect(onView).toHaveBeenLastCalledWith({ query: '' })
+    // the host's later colour is followed; an unknown one is Any color
+    await view.rerender({ color: 'red' })
+    expect(shown()).toEqual([red.id])
+    await view.rerender({ color: 'nonsense' })
+    expect(shown()).toEqual([ball.id, red.id, brown.id, blue.id])
   })
 
   it('the style select offers only the styles the assets have', async () => {
@@ -330,7 +371,7 @@ describe('the SVG assets picker', () => {
     const { view, shown, search, rail } = await picker([ball, bell, worker, dog, lamp], {
       category: 'objects',
       query: 'office',
-      href: (category) => `#/svg-assets${category ? `?category=${category}` : ''}`,
+      href: (category) => `#/svg-lib${category ? `?category=${category}` : ''}`,
       onView,
     })
     expect(shown()).toEqual([lamp.id])
@@ -338,7 +379,7 @@ describe('the SVG assets picker', () => {
     // the rail's entries are the host's links
     const links = [...rail()!.querySelectorAll('a')]
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
-      '#/svg-assets',
+      '#/svg-lib',
       ...[
         'people',
         'animals',
@@ -348,7 +389,7 @@ describe('the SVG assets picker', () => {
         'nature',
         'symbols',
         'tiles',
-      ].map((id) => `#/svg-assets?category=${id}`),
+      ].map((id) => `#/svg-lib?category=${id}`),
     ])
     // the user's changes are reported
     await fireEvent.click(links[1]!)

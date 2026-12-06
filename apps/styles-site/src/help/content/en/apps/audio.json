@@ -139,7 +139,7 @@
     {
       "glyph": "sparkles",
       "title": "Built-in sound effects",
-      "text": "The **Sound effects** button lists 101 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound effects library…** opens the whole library, sorted into eight categories, with search.",
+      "text": "The **Sound effects** button lists 101 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound library…** opens the whole library, sorted into eight categories, with search.",
       "src": [
         "docs/spec/audio.md › Editor › Sound effects",
         "docs/spec/sound-effects.md › Audio editor",

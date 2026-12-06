@@ -12,8 +12,16 @@ import library from '../src/library/PictureBrowser.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
 
+// the shared colour filter, read from its file (a `?raw` import is not one of the package's subpaths)
+const colourSelect = readFileSync(
+  createRequire(import.meta.url).resolve('@gladoffice/ui/svelte/GalleryColorSelect.svelte'),
+  'utf8',
+)
 // the shared menus' rows (vitest empties a CSS import, so the file is read)
-const menus = readFileSync(createRequire(import.meta.url).resolve('@gladoffice/ui/menu-bar.css'), 'utf8')
+const menus = readFileSync(
+  createRequire(import.meta.url).resolve('@gladoffice/ui/menu-bar.css'),
+  'utf8',
+)
 
 /** the declarations of the first rule whose selector contains `selector` */
 function rule(source: string, selector: string, from = 0): string {
@@ -44,7 +52,9 @@ describe('hit sizes', () => {
     expect(px(check, 'min-height')).toBe(28)
     expect(check).toMatch(/cursor: pointer/)
     expect(px(rule(markers, '.pe-markers {'), 'height')).toBe(20)
-    expect(px(rule(library, '.pe-library-swatch {'), 'height')).toBe(24)
+    // the library's Color filter is the shared dropdown: a 1rem line and 0.5rem above and below
+    expect(library).toMatch(/<GalleryColorSelect\b/)
+    expect(colourSelect).toMatch(/:global\(\.menu-select > button\) \{[^}]*padding-block: 0\.5rem;/)
     expect(px(rule(batch, '\n  select {'), 'height')).toBe(28)
   })
 
@@ -56,7 +66,7 @@ describe('hit sizes', () => {
       return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
-      [editor, "button:not(:where(.gladoffice-tool-button)))"],
+      [editor, 'button:not(:where(.gladoffice-tool-button)))'],
       [rail, '.pe-rail [data-pe-group]'],
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too

@@ -66,11 +66,12 @@ describe('gladoffice and .gladsheet', () => {
     expect((await run(['convert', XLSX, '--to', 'gladsheet', '--out', zip2])).code).toBe(0)
     expect(readFileSync(zip2)).toEqual(readFileSync(zip))
 
-    // back to xlsx: the formulas' results calculated by the engine
+    // back to xlsx: the same cells as read, the formulas computed on read
     const back = join(dir, 'back.xlsx')
     const b = await run(['convert', zip, '--to', 'xlsx', '--out', back, '--json'])
     expect(b.code, b.stderr).toBe(0)
-    expect(b.json().detail.cached_values).toBe(true)
+    // a .gladsheet stores no formula results: the xlsx keeps none (spreadsheet.md, Conversions)
+    expect(b.json().detail.cached_values).toBe(false)
     const original = await cells(XLSX)
     expect(await cells(back)).toEqual(original)
     // a target of the xlsx, through the decoded workbook

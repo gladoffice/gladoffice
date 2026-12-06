@@ -98,7 +98,8 @@ describe('music editor', () => {
       expect(button).not.toBeNull()
       button.click()
       // the surface loads with the first press (docs/spec/music.md, AI)
-      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled())
+      // the first import of the surface module takes over a second under the test transform
+      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled(), { timeout: 10_000 })
       expect(requestAgent).toHaveBeenCalledExactlyOnceWith({
         requestId: expect.any(String),
         sessionId: 'music-session',
@@ -149,7 +150,8 @@ describe('music editor', () => {
       )!
       expect(button).not.toBeNull()
       button.click()
-      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled())
+      // the first import of the surface module takes over a second under the test transform
+      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled(), { timeout: 10_000 })
       const request = requestAgent.mock.calls[0]![0]
       expect(request).toEqual({
         requestId: expect.any(String),

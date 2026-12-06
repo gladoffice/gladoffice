@@ -51,7 +51,7 @@ import type {
   Transform,
   Vec2,
 } from '../model/types'
-import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
+import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
 import { MakeClipCommand, ReleaseClipCommand } from '../store/clip-actions'
 import { ConvertToPathCommand } from '../store/path-commands'
@@ -71,13 +71,18 @@ import {
   SetKeyframeEasingCommand,
   type TrackTarget,
 } from '../store/track-commands'
+import { roundedCorners } from '../model/handled-shape'
+import { arcOf } from './arc-op'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
+import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
 
 export interface Context {
   clip?: Clipper
+  /** the shape gallery, when the batch has a shape op (shape-ops.ts, needsShapeKit) */
+  shapes?: ShapeKit
   created: string[]
   /** what the op did that the caller may not expect (the result lists them) */
   warnings: { code: string; message: string }[]
@@ -294,13 +299,14 @@ const unchanged = (before: Project, after: Project, why: string): Project => {
 
 /** Fields of `update` that each layer type takes. */
 const UPDATE_FIELDS: Record<SceneNode['type'], string[]> = {
-  rect: ['width', 'height', 'rx'],
+  rect: ['width', 'height', 'rx', 'ry'],
   image: ['width', 'height', 'href'],
-  ellipse: ['rx', 'ry'],
+  ellipse: ['rx', 'ry', 'startAngle', 'endAngle', 'arcType'],
   line: ['x1', 'y1', 'x2', 'y2'],
   polygon: ['points', 'closed'],
   text: ['text', 'fontSize', 'fontFamily', 'fontWeight', 'align'],
   path: [],
+  shape: ['width', 'height', 'adjust', 'shapeId'],
   group: [],
   foreign: [],
 }
@@ -444,17 +450,24 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...common(op, { x: n(op, 'x'), y: n(op, 'y') }),
         width: n(op, 'width')!,
         height: n(op, 'height')!,
-        ...defined({ rx: n(op, 'rx') }),
+        ...defined({ rx: n(op, 'rx'), ry: n(op, 'ry') }),
       } as Parameters<typeof createRect>[0]),
     ),
-  addEllipse: (project, op, context) =>
-    addNode(project, op, context, (id) =>
+  addEllipse: (project, op, context) => {
+    const arc = arcOf(op)
+    return addNode(project, op, context, (id) =>
       createEllipse({
         id,
         ...common(op, { x: n(op, 'cx'), y: n(op, 'cy') }),
         rx: n(op, 'rx')!,
         ry: n(op, 'ry')!,
+        ...arc,
       } as Parameters<typeof createEllipse>[0]),
+    )
+  },
+  addShape: (project, op, context) =>
+    addNode(project, op, context, (id) =>
+      shapeFromOp(context.shapes, op, id, common(op, { x: n(op, 'x'), y: n(op, 'y') })),
     ),
   addLine: (project, op, context) =>
     addNode(project, op, context, (id) =>
@@ -518,7 +531,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...common(op, { x: n(op, 'x') ?? 0, y: n(op, 'y') ?? 0 }),
       } as Parameters<typeof createGroup>[0]),
     ),
-  update(project, op) {
+  update(project, op, context) {
     const node = nodeOf(project, s(op, 'id')!)
     const allowed = UPDATE_FIELDS[node.type]
     const given = Object.keys(op).filter((key) => key !== 'op' && key !== 'id')
@@ -534,6 +547,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
               : ''
         }`,
       )
+    if (node.type === 'shape') return updateShape(context.shapes, project, node, op)
     const patch: NodePropsPatch = defined({
       width: n(op, 'width'),
       height: n(op, 'height'),
@@ -547,6 +561,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
       href: s(op, 'href'),
       closed: op.closed as boolean | undefined,
     })
+    if (node.type === 'ellipse') Object.assign(patch, arcOf(op, node))
+    // an ry equal to rx is left out, as the file leaves it out; an absent ry follows rx
+    if (node.type === 'rect' && (patch.rx !== undefined || patch.ry !== undefined)) {
+      const rx = patch.rx ?? node.rx
+      Object.assign(patch, roundedCorners(rx, patch.ry ?? node.ry ?? rx))
+    }
     if (node.type === 'line') {
       const x = n(op, 'x1') ?? node.transform.x
       const y = n(op, 'y1') ?? node.transform.y
@@ -561,7 +581,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         y: p.y - node.transform.y,
       }))
     }
-    return SetNodePropsCommand([node.id], patch).apply(project)
+    return SetNodePropsCommand([node.id], forAll(patch)).apply(project)
   },
   remove(project, op) {
     nodesOf(project, ids(op))
@@ -602,15 +622,15 @@ export const APPLY: Record<SvgOpName, Apply> = {
   },
   rename(project, op) {
     const node = nodeOf(project, s(op, 'id')!)
-    return SetNodePropsCommand([node.id], { name: s(op, 'name')! }).apply(project)
+    return SetNodePropsCommand([node.id], forAll({ name: s(op, 'name')! })).apply(project)
   },
   setHidden(project, op) {
     nodesOf(project, ids(op))
-    return SetNodePropsCommand(ids(op), { visible: !op.hidden }).apply(project)
+    return SetNodePropsCommand(ids(op), forAll({ visible: !op.hidden })).apply(project)
   },
   setLocked(project, op) {
     nodesOf(project, ids(op))
-    return SetNodePropsCommand(ids(op), { locked: !!op.locked }).apply(project)
+    return SetNodePropsCommand(ids(op), forAll({ locked: !!op.locked })).apply(project)
   },
   reorder(project, op) {
     const node = nodeOf(project, s(op, 'id')!)
@@ -708,7 +728,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
           op.shadow === 'none'
             ? undefined
             : normalizeShadow(op.shadow as Partial<DropShadow>, node.shadow ?? DEFAULT_SHADOW)
-      next = SetNodePropsCommand([node.id], patch).apply(next)
+      next = SetNodePropsCommand([node.id], forAll(patch)).apply(next)
     }
     return next
   },
@@ -729,7 +749,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         scaleX: n(op, 'scaleX'),
         scaleY: n(op, 'scaleY'),
       })
-      next = SetNodePropsCommand([node.id], { transform: patch }).apply(next)
+      next = SetNodePropsCommand([node.id], forAll({ transform: patch })).apply(next)
     }
     return next
   },
@@ -746,13 +766,13 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (node.type !== 'path')
       throw new OpError(`"${node.id}" is a ${node.type}; turn it into a path with toPath first`)
     checkPathData(s(op, 'd')!)
-    return SetNodePropsCommand([node.id], { d: s(op, 'd')! }).apply(project)
+    return SetNodePropsCommand([node.id], forAll({ d: s(op, 'd')! })).apply(project)
   },
   toPath(project, op) {
     const wrong = nodesOf(project, ids(op)).filter((node) => !isConvertibleToPath(node))
     if (wrong.length)
       throw new OpError(
-        `only rectangles, ellipses, lines and polygons become paths; ${wrong
+        `only rectangles, ellipses, lines, polygons and gallery shapes become paths; ${wrong
           .map((node) => `"${node.id}" is a ${node.type}`)
           .join(', ')}`,
       )

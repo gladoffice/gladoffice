@@ -13,6 +13,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { officePdf } from '../src/exports/office'
+import { withEngineValues } from '../src/formats/xlsx-formulas'
 import { CliError, EXIT } from '../src/result'
 import { makeWorkbook, run, tempDir } from './helpers'
 
@@ -183,5 +184,23 @@ describe('Word and Excel to PDF', () => {
     expect(refusal.code).toBe('unavailable')
     expect(refusal.detail).toMatchObject({ needs: 'browser' })
     expect(refusal.suggestion).toContain('CHROME_PATH')
+  })
+
+  // build-26 coordinator decision: a workbook saved without formula values (Formula results
+  // in the saved file) still prints its results; the file on disk keeps none
+  it('a workbook saved without formula values goes to the editor with the engine values', async () => {
+    const dir = tempDir()
+    const book = await makeWorkbook(dir)
+    const sheet = async (bytes: Uint8Array) =>
+      (await JSZip.loadAsync(bytes)).file('xl/worksheets/sheet1.xml')!.async('string')
+    const stored = readFileSync(book)
+    expect(await sheet(stored)).toContain('<c r="B4"><f>SUM(B2:B3)</f></c>')
+    const printed = await withEngineValues(book, stored)
+    expect(await sheet(printed)).toContain('<c r="B4"><f>SUM(B2:B3)</f><v>8</v></c>')
+    expect(readFileSync(book).equals(stored)).toBe(true)
+    // a workbook whose values are all stored goes as it is
+    const full = join(dir, 'full.xlsx')
+    writeFileSync(full, printed)
+    expect(await withEngineValues(full, printed)).toBe(printed)
   })
 })

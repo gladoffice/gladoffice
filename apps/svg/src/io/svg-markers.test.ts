@@ -2,8 +2,9 @@
 // End markers (docs/spec/svg-effects.md, Markers).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import PropertiesPanel from '../components/PropertiesPanel/PropertiesPanel.svelte'
+import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createLine, DEFAULT_STROKE } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { Editor, editorContext } from '../store/editor.svelte'
@@ -13,6 +14,8 @@ import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
 import { readSvgFile, serializeSvgFile } from './svg-file'
 
+// the marker fields load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => document.body.replaceChildren())
 
 function drawing(...nodes: SceneNode[]): Project {
@@ -59,6 +62,24 @@ describe('end markers', () => {
     expect(line).toMatchObject({ markerStart: 'circle', markerEnd: 'arrow' })
     expect(line.attrs?.['marker-end']).toBeUndefined()
     expect(plain.preserved?.defs ?? '').not.toContain('<marker')
+  })
+
+  it('a new marker takes no id a kept definition has', () => {
+    const second = { ...arrowLine({ markerEnd: 'triangle' }), id: 'second' } as SceneNode
+    const project: Project = {
+      ...drawing(arrowLine({ markerEnd: 'triangle' }), second),
+      preserved: {
+        rootAttributes: {},
+        head: [],
+        defs: '<marker id="marker-end-2"><circle r="3" fill="red"/></marker>',
+      },
+    }
+    const document = parse(exportStaticSvg(project))
+    for (const line of document.querySelectorAll('line')) {
+      const id = /url\(#([^)]+)\)/.exec(line.getAttribute('marker-end')!)![1]
+      expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1)
+      expect(document.getElementById(id)!.getAttribute('data-gladoffice-marker')).toBe('triangle')
+    }
   })
 
   it('a marker from another tool stays verbatim', () => {

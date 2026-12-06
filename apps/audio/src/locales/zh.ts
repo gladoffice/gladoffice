@@ -154,4 +154,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {当前版本无法播放项目中的#段声音。使用这些声音的片段在此不会发声。}}',
   mixTooLong: '此项目太长，无法在内存中混音。',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

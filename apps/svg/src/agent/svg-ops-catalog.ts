@@ -8,6 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { ARC_TYPES } from '../model/arc'
 import { BLEND_MODES } from '../model/effects'
 import { MARKER_KINDS } from '../model/markers'
 import { BOOLEAN_MODES } from './boolean'
@@ -201,6 +202,13 @@ const anchorRef: Record<string, JsonSchema> = {
   index: int('anchor index in the subpath, 0-based', { minimum: 0 }),
 }
 
+/** An ellipse's arc (docs/spec/svg-editor.md, Shape handles). */
+const arcSchema: Record<string, JsonSchema> = {
+  startAngle: num('ellipse arc start, degrees clockwise from the right, any'),
+  endAngle: num('ellipse arc end, degrees, any; equal angles: the whole ellipse'),
+  arcType: { enum: [...ARC_TYPES], description: 'ellipse arc: slice (default), arc or chord' },
+}
+
 /** Fields every add op takes besides its geometry. */
 const placement: Record<string, JsonSchema> = {
   id: newId,
@@ -215,6 +223,18 @@ const placement: Record<string, JsonSchema> = {
   rotation: num('degrees, clockwise, any, about the shape’s anchor'),
   scaleX: scale,
   scaleY: scale,
+}
+
+/** a gallery shape's yellow-handle values */
+const adjust: JsonSchema = {
+  type: 'object',
+  // PowerPoint's adjustment units: a share of the shape's reference length, or an angle
+  additionalProperties: {
+    type: 'number',
+    description: 'a length 1/100000 (100000 = 100 %), an angle 1/60000° (5400000 = 90°), any',
+  },
+  description:
+    'shape: its handles by name, PowerPoint units (lengths 1/100000; angles, as a pie\'s adj1 and adj2, 1/60000°), e.g. {"adj":25000}',
 }
 
 // ── the catalog ────────────────────────────────────────────────────────
@@ -241,21 +261,41 @@ export const OPS = {
       width: size(),
       height: size(),
       rx: size('corner radius'),
+      ry: size('vertical corner radius, default rx'),
     },
     required: ['x', 'y', 'width', 'height'],
     examples: ['{"op":"addRect","id":"sky","x":0,"y":0,"width":800,"height":600,"fill":"#bfe3ff"}'],
   },
   addEllipse: {
     group: 'shapes',
-    note: 'Add an ellipse or circle around its centre cx, cy',
+    note: 'Add an ellipse or circle around its centre cx, cy; with both angles an arc',
     fields: {
       ...placement,
       cx: px(),
       cy: px(),
       rx: size(),
       ry: size(),
+      ...arcSchema,
     },
     required: ['cx', 'cy', 'rx', 'ry'],
+    examples: [
+      '{"op":"addEllipse","cx":200,"cy":200,"rx":80,"ry":80,"startAngle":30,"endAngle":330,"arcType":"slice","fill":"#f5c400"}',
+    ],
+  },
+  addShape: {
+    group: 'shapes',
+    note: 'Add a shape of the gallery (star, heart, arrow, callout, flowchart…), kept parametric; x, y is its top-left corner',
+    fields: {
+      ...placement,
+      shapeId: text('a gallery shape id, an everyday name or an OOXML preset (see How to)'),
+      x: px(),
+      y: px(),
+      width: size('at most 10000000'),
+      height: size('at most 10000000'),
+      adjust: adjust,
+    },
+    required: ['shapeId', 'x', 'y', 'width', 'height'],
+    examples: ['{"op":"addShape","shapeId":"star-5","x":100,"y":80,"width":200,"height":200}'],
   },
   addLine: {
     group: 'shapes',
@@ -322,10 +362,13 @@ export const OPS = {
     note: 'Change a layer’s geometry or text (the fields of its type)',
     fields: {
       id: ref('layer'),
-      width: size('rectangle, image'),
-      height: size('rectangle, image'),
+      width: size('rectangle, image, shape (at most 10000000)'),
+      height: size('rectangle, image, shape (at most 10000000)'),
+      adjust,
+      shapeId: text('shape: another gallery shape'),
       rx: size('rectangle corner radius, ellipse'),
-      ry: size('ellipse'),
+      ry: size('rectangle vertical corner radius, ellipse'),
+      ...arcSchema,
       x1: px('line start'),
       y1: px('line start'),
       x2: px('line end'),
@@ -773,6 +816,6 @@ export function svgOpCatalogBody(): OpCatalogBody {
 }
 
 /** One guide topic per op group: its ops with their fields, and how to use them. */
-export function svgGuide(): GuideTopic[] {
-  return svgGuideTopics(svgOpCatalogBody())
+export function svgGuide(shapeNote: string): GuideTopic[] {
+  return svgGuideTopics(svgOpCatalogBody(), shapeNote)
 }

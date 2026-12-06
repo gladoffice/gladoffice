@@ -117,6 +117,27 @@ describe('gladoffice live', () => {
       tool: 'document_export',
       input: { tabId: 't1', format: 'pdf', deliver: 'bytes' },
     })
+    // review r9: a sound export names the Info its format could not hold
+    const fallback = app.answer
+    app.answer = (call) =>
+      call.tool === 'document_export'
+        ? {
+            ok: true,
+            value: {
+              file: {
+                name: 'Take.flac',
+                mimeType: 'audio/flac',
+                size: 4,
+                base64: Buffer.from('fLaC').toString('base64'),
+              },
+              infoDropped: ['keywords'],
+            },
+          }
+        : fallback(call)
+    const flac = join(app.env.GLADOFFICE_HOME!, 'Take.flac')
+    const sound = await run(['live', 'export', 't1', 'flac', flac, '--json'], { env: app.env })
+    expect(sound.code, sound.stdout).toBe(0)
+    expect(JSON.stringify(sound.json())).toContain('"infoDropped":["keywords"]')
   })
 
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
@@ -314,6 +335,65 @@ describe('MCP live tools', () => {
       },
     }
   }
+
+  it('a live save with a malformed path or tab is refused', async () => {
+    // Codex r10 P2: never dropped, so never a write for the active tab
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const calls = app.calls.length
+      const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
+      for (const malformed of [
+        { tabId: 't1', path: 42 },
+        { tabId: 7, path: out },
+        // Codex r11 P2: an empty tab is no tab, never the active one
+        { tabId: '', path: out },
+        { tabId: 't1', path: '' },
+      ]) {
+        const bad = await client.callTool({ name: 'live_document_save', arguments: malformed })
+        expect(bad.isError).toBe(true)
+        expect(JSON.parse((bad.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      }
+      expect(app.calls.length).toBe(calls)
+      expect(existsSync(out)).toBe(false)
+    } finally {
+      await close()
+    }
+  })
+
+  it('a live export or Save As with a malformed tab or format is refused, and the file there keeps its bytes', async () => {
+    // Codex r17 P3
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const calls = app.calls.length
+      const out = join(app.env.GLADOFFICE_HOME!, 'Report.pdf')
+      writeFileSync(out, '%PDF-1.7 kept')
+      const bad = await client.callTool({
+        name: 'live_document_export',
+        arguments: { tabId: 7, format: 'pdf', path: out },
+      })
+      expect(bad.isError).toBe(true)
+      expect(JSON.parse((bad.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      expect(app.calls.length).toBe(calls)
+      expect(readFileSync(out, 'utf8')).toBe('%PDF-1.7 kept')
+      // Codex r18 P3: a Save As whose format is no string
+      const docx = join(app.env.GLADOFFICE_HOME!, 'Report.docx')
+      writeFileSync(docx, 'kept docx')
+      const as = await client.callTool({
+        name: 'live_document_save_as',
+        arguments: { tabId: 't1', format: 42, path: docx },
+      })
+      expect(as.isError).toBe(true)
+      expect(JSON.parse((as.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      expect(app.calls.length).toBe(calls)
+      expect(readFileSync(docx, 'utf8')).toBe('kept docx')
+    } finally {
+      await close()
+    }
+  })
 
   it('MCP live results carry pictures as image blocks and editor output as text', async () => {
     app = await startFakeApp()

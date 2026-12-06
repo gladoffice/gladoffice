@@ -2,6 +2,7 @@
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
+  ArcType,
   BlendMode,
   BoneId,
   DropShadow,
@@ -46,11 +47,17 @@ export interface NodePropsPatch {
   height?: number
   rx?: number
   ry?: number
+  /** a partial ellipse; `undefined` values make it whole again (model/arc.ts, arcFields) */
+  startAngle?: number
+  endAngle?: number
+  arcType?: ArcType
   x2?: number
   y2?: number
   points?: Vec2[]
   closed?: boolean
   d?: string
+  /** a gallery shape's handles (docs/spec/svg-editor.md, Basic shapes), with its new `d` */
+  adjust?: Record<string, number>
   text?: string
   fontFamily?: string
   fontSize?: number
@@ -71,50 +78,42 @@ export interface NodePropsPatch {
   markerEnd?: MarkerKind
 }
 
-export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
+/** Only `forAll` and `byNode` make a `NodePropsPatches`: a plain object is a type error. */
+declare const PATCHES: unique symbol
 
-const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
-  'name',
-  'visible',
-  'locked',
-  'opacity',
-  'transform',
-  'fill',
-  'stroke',
-  'width',
-  'height',
-  'rx',
-  'ry',
-  'x2',
-  'y2',
-  'points',
-  'closed',
-  'd',
-  'text',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'textAnchor',
-  'href',
-  'attrs',
-  'preservedChildren',
-  'markup',
-  'bbox',
-  'blur',
-  'shadow',
-  'blend',
-  'markerStart',
-  'markerEnd',
-])
+/**
+ * What `SetNodePropsCommand` writes: one patch for every layer (`forAll`) or a patch for
+ * each layer (`byNode`). The two never mix, so a layer whose id is a property name
+ * (`<rect id="width">`) never reads as that property.
+ */
+export type NodePropsPatches = { readonly [PATCHES]: true } & (
+  | { readonly kind: 'all'; readonly patch: NodePropsPatch }
+  | { readonly kind: 'byNode'; readonly patches: Partial<Record<NodeId, NodePropsPatch>> }
+)
 
-function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
-  return Object.keys(patches).some((key) => PATCH_FIELDS.has(key as keyof NodePropsPatch))
+/** The same patch for every layer of the command. */
+export function forAll(patch: NodePropsPatch): NodePropsPatches {
+  return { kind: 'all', patch } as NodePropsPatches
+}
+
+/** One patch for each layer (`SetNodePropsCommand` with different values per layer). */
+export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePropsPatches {
+  return { kind: 'byNode', patches } as NodePropsPatches
+}
+
+/** The patch a command applies to one layer. */
+export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
+  if (patches.kind === 'all') return patches.patch
+  // own keys only: a layer may be named "constructor"
+  return Object.hasOwn(patches.patches, nodeId) ? patches.patches[nodeId] : undefined
 }
 
 /**
  * A paint the importer could not model is kept verbatim in `attrs` and exported
  * from there; editing that paint takes over, so the preserved value is dropped
- * (the same for a kept `filter` when a blur or shadow is set).
+ * (the same for a kept `filter` when a blur or shadow is set). A kept stroke paint's stroke
+ * is a normal stroke with paint none: an edit of its width, cap, join or dash carries that
+ * same paint and keeps it; another paint (None in the picker too) or no stroke drops it.
  */
 function attrsAfterPaintEdit(
   node: SceneNode,
@@ -122,8 +121,12 @@ function attrsAfterPaintEdit(
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
+  const edited = {
+    fill: patch.fill !== undefined,
+    stroke: patch.stroke === null || (!!patch.stroke && patch.stroke.paint !== node.stroke?.paint),
+  }
   const stale: string[] = (['fill', 'stroke'] as const).filter(
-    (name) => patch[name] !== undefined && attrs[name] !== undefined,
+    (name) => edited[name] && attrs[name] !== undefined,
   )
   // an element has one filter: a modelled blur or shadow takes over a kept one
   if (attrs.filter !== undefined && ((patch.blur ?? 0) > 0 || patch.shadow !== undefined))
@@ -162,12 +165,10 @@ export function SetNodePropsCommand(nodeIds: NodeId[], patches: NodePropsPatches
     apply(project) {
       let changed = false
       const nodes = { ...project.nodes }
-      const sharedPatch = isSharedPatch(patches) ? patches : null
-      const patchMap = sharedPatch ? {} : (patches as Partial<Record<NodeId, NodePropsPatch>>)
 
       for (const id of nodeIds) {
         const node = project.nodes[id]
-        const patch = sharedPatch ?? patchMap[id]
+        const patch = patchFor(patches, id)
         if (!node || !patch || Object.keys(patch).length === 0) continue
         const updated = keepSwatchRefs(project.swatches, node, patchNode(node, patch))
         if (updated === node) continue

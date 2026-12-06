@@ -542,9 +542,9 @@ export default {
   'Landscape Video': 'סרטון לרוחב',
   'Mobile Video': 'סרטון לנייד',
   'Photo Collage': 'קולאז׳ תמונות',
-  Doc: 'מסמך',
+  'Printable page': 'מסמך',
   Whiteboard: 'לוח מחיק',
-  'Worksheet & Sheet': 'דף עבודה וגיליון',
+  Worksheet: 'דף עבודה וגיליון',
   'Mobile App': 'אפליקציית נייד',
   'Quote|template category': 'ציטוט',
   // ── toolbar
@@ -2802,8 +2802,8 @@ export default {
   'Open template library': 'פתיחת ספריית התבניות',
   Libraries: 'ספריות',
   'Image library': 'ספריית תמונות',
-  'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
-  'Sound effects library': 'ספריית אפקטים קוליים',
+  'SVG asset library': 'ספריית משאבי SVG וקטוריים',
+  'Sound library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',

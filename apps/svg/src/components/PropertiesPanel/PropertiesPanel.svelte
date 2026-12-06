@@ -10,27 +10,27 @@
   } from '../../model/geometry'
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
+  import { keepsPreservedPaint, withoutKeptStroke } from '../../io/svg-serialization'
+  import { shapeSizePatch } from '../../hooks/shape-tool'
   import { valueOnNode } from '../../store/animation-interceptor'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
-  import type { Command, NodePropsPatch } from '../../store/commands'
+  import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import { setNodesBone } from '../../store/bone-actions'
   import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
-  import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { nextMergeKey } from './fields'
+  import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
-  import MarkerFields from './MarkerFields.svelte'
   import { takesMarkers } from '../../model/markers'
-  import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
+  import NumberInput from '../NumberInput.svelte'
   import NumericProperty from './NumericProperty.svelte'
-  import PathSection from './PathSection.svelte'
+  import { boneSection, handleKit } from '../../lazy-parts'
   import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
 
   const TEXT_ALIGNMENTS = [
@@ -88,14 +88,12 @@
     animationProperty: 'opacity',
   }
 
-  function rounded(value: number): number {
-    return Number(value.toFixed(3))
-  }
-
   function dimension(project: Project, node: SceneNode, axis: 'width' | 'height'): number {
     if (node.type === 'rect' || node.type === 'image') return node[axis]
     if (node.type === 'ellipse') return axis === 'width' ? node.rx * 2 : node.ry * 2
     if (node.type === 'line') return Math.abs(axis === 'width' ? node.x2 : node.y2)
+    if (node.type === 'shape')
+      return node[axis] * Math.abs(axis === 'width' ? node.transform.scaleX : node.transform.scaleY)
     return getNodeWorldBBox(project, node.id)[axis]
   }
 
@@ -111,8 +109,12 @@
     node: SceneNode,
     axis: 'width' | 'height',
     value: number,
+    design: boolean,
   ): NodePropsPatch {
     const safeValue = Math.max(0.01, value)
+    // a gallery shape draws its outline again; in Animate mode its scale is keyed instead
+    const redrawn = node.type === 'shape' && design ? shapeSizePatch(node, axis, safeValue) : null
+    if (redrawn) return redrawn
     if (node.type === 'rect' || node.type === 'image') return { [axis]: safeValue }
     if (node.type === 'ellipse')
       return axis === 'width' ? { rx: safeValue / 2 } : { ry: safeValue / 2 }
@@ -136,17 +138,14 @@
     node: SceneNode,
     field: FieldName,
     value: number,
+    design: boolean,
   ): NodePropsPatch {
-    if (field === 'width' || field === 'height') return dimensionPatch(project, node, field, value)
+    if (field === 'width' || field === 'height')
+      return dimensionPatch(project, node, field, value, design)
     if (field === 'opacity') return { opacity: Math.min(1, Math.max(0, value / 100)) }
     if (field === 'skewX')
       return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
     return { transform: { [field]: value } }
-  }
-
-  function sharedValue(values: number[]): number | '' {
-    if (values.length === 0) return ''
-    return values.every((value) => Math.abs(value - values[0]) < 0.0001) ? rounded(values[0]) : ''
   }
 
   function sharedString(values: string[]): string {
@@ -189,11 +188,16 @@
   )
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
+  // a kept stroke paint (url(), context-stroke) is read-only: None or Solid replaces it
+  const strokeKept = $derived(nodes.some(keptStrokePaint))
+  const stroked = $derived(Boolean(stroke) || (first ? keptStrokePaint(first) : false))
   // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
+  // only for a gradient shared by every selected layer (fillMixed, strokeMixed)
   const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
+  const fillMixed = $derived(new Set(nodes.map((node) => paintKey(node, 'fill'))).size > 1)
+  const strokeMixed = $derived(new Set(nodes.map((node) => paintKey(node, 'stroke'))).size > 1)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
-  const anchorMergeKeys = { x: '', y: '' }
   /** The Bone dropdown's value when the selected parts are on different bones. */
   const MIXED_BONE = 'mixed:'
   const bones = $derived(boneEntries(project))
@@ -211,21 +215,22 @@
     return ids.every((id) => id === ids[0]) ? (ids[0] ?? '') : null
   })
 
-  function executePatches(
-    patches: NodePropsPatch | Record<string, NodePropsPatch>,
-    label: string,
-    mergeKey?: string,
-  ) {
+  function executePatches(patches: NodePropsPatches, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(selectedIds, patches)
     command.label = label
     command.mergeKey = mergeKey
     editor.document.execute(command)
   }
 
+  /** The same patch for every selected layer. */
+  function executePatch(patch: NodePropsPatch, label: string, mergeKey?: string) {
+    executePatches(forAll(patch), label, mergeKey)
+  }
+
   function changeField(field: FieldName, value: number, mergeKey: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value)]),
+      eachNode(nodes, (node) =>
+        patchForField(sampledProject, node, field, value, editor.mode.mode === 'design'),
       ),
       `Set ${field}`,
       mergeKey,
@@ -234,39 +239,80 @@
 
   function changeAnchor(axis: 'x' | 'y', value: number, mergeKey: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => {
-          const compensated = compensateTransformForAnchor(
-            node.transform,
-            axis === 'x' ? value : node.transform.anchorX,
-            axis === 'y' ? value : node.transform.anchorY,
-          )
-          return [
-            node.id,
-            {
-              transform: {
-                x: compensated.x,
-                y: compensated.y,
-                anchorX: compensated.anchorX,
-                anchorY: compensated.anchorY,
-              },
-            },
-          ]
-        }),
-      ),
+      eachNode(nodes, (node) => {
+        const compensated = compensateTransformForAnchor(
+          node.transform,
+          axis === 'x' ? value : node.transform.anchorX,
+          axis === 'y' ? value : node.transform.anchorY,
+        )
+        return {
+          transform: {
+            x: compensated.x,
+            y: compensated.y,
+            anchorX: compensated.anchorX,
+            anchorY: compensated.anchorY,
+          },
+        }
+      }),
       `Set anchor ${axis.toUpperCase()}`,
       mergeKey,
     )
   }
 
+  /**
+   * A stroke edit changes the layers that have a stroke (a kept `url()` paint is one, its
+   * width, cap and join modelled): a paint edit replaces only the paint.
+   */
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
+      eachNode(nodes, (node) =>
+        // a kept paint's stroke is a modelled stroke with paint none: the edit keeps the paint
+        node.stroke ? { stroke: update(node.stroke) } : undefined,
       ),
       label,
       mergeKey,
     )
+  }
+
+  /**
+   * A stroke paint the importer kept as written (a `url()` pattern, `context-stroke`): the
+   * paint stays in `attrs` (the model's stroke, if any, has paint none and holds the width,
+   * cap, join and dash), so the panel only replaces the paint.
+   */
+  function keptStrokePaint(node: SceneNode): boolean {
+    return keepsPreservedPaint(node, 'stroke')
+  }
+
+  /** A kept stroke paint replaced: the paint and every `stroke-*` attribute kept with it go. */
+  function replaceKeptStroke(node: SceneNode, stroke: Stroke | null): NodePropsPatch {
+    return { stroke, attrs: withoutKeptStroke(node.attrs ?? {}) }
+  }
+
+  /** A new stroke paint: a stroke keeps its width, cap, join and dash; a kept paint goes. */
+  function changeStrokePaint(paint: Paint, mergeKey: string) {
+    executePatches(
+      eachNode(nodes, (node) =>
+        keptStrokePaint(node)
+          ? replaceKeptStroke(
+              node,
+              paint.kind === 'none' ? null : { ...(node.stroke ?? DEFAULT_STROKE), paint },
+            )
+          : node.stroke
+            ? { stroke: { ...node.stroke, paint } }
+            : undefined,
+      ),
+      'Change stroke paint',
+      mergeKey,
+    )
+  }
+
+  /**
+   * A layer's fill or stroke paint as a comparable key, a kept `url(…)` paint included:
+   * the picker edits a gradient only when every selected layer has the same paint.
+   */
+  function paintKey(node: SceneNode, which: 'fill' | 'stroke'): string {
+    const paint = which === 'fill' ? node.fill : (node.stroke?.paint ?? null)
+    return JSON.stringify([paint, node.attrs?.[which] ?? null])
   }
 
   function hasKeyframe(property: AnimatableProperty): boolean {
@@ -342,28 +388,20 @@
 {/snippet}
 
 {#snippet anchorInput(axis: 'x' | 'y', value: number | '')}
-  <input
+  <NumberInput
     aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
-    type="number"
-    inputmode="decimal"
+    fieldKey={`anchor-${axis}`}
     {value}
     step={1}
     placeholder={value === '' ? t('props.mixed') : undefined}
-    onfocus={() => {
-      anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-    }}
-    oninput={(event) => {
-      if (event.currentTarget.value === '') return
-      const nextValue = Number(event.currentTarget.value)
-      if (!Number.isFinite(nextValue)) return
-      if (!anchorMergeKeys[axis]) anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-      changeAnchor(axis, nextValue, anchorMergeKeys[axis])
-    }}
+    onChange={(nextValue, mergeKey) => changeAnchor(axis, nextValue, mergeKey)}
   />
 {/snippet}
 
+<!-- a bone's section loads with the first selected bone (lazy-parts.ts) -->
 {#if nodes.length === 0 && editor.selectedBone}
-  <BoneSection bone={editor.selectedBone} />
+  {@const BoneSection = boneSection.need()}
+  {#if BoneSection}<BoneSection bone={editor.selectedBone} />{/if}
 {:else if nodes.length === 0}
   <!-- Nothing selected: the artboard (docs/spec/svg-editor.md, Artboard settings). -->
   <div class="properties-panel">
@@ -509,8 +547,10 @@
       </div>
     </section>
 
+    <!-- the layer-kind parts load on first use (lazy-parts.ts, handleKit) -->
     {#if nodeTool}
-      <PathSection project={sampledProject} {nodes} />
+      {@const PathSection = handleKit.need(() => {})?.PathSection}
+      {#if PathSection}<PathSection project={sampledProject} {nodes} />{/if}
     {:else}
       <section class="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
@@ -572,8 +612,10 @@
             paint={first.fill}
             box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
+            several={nodes.length > 1}
+            mixed={fillMixed}
             onChange={(paint: Paint, mergeKey) =>
-              executePatches({ fill: paint }, 'Change fill', mergeKey)}
+              executePatch({ fill: paint }, 'Change fill', mergeKey)}
           />
           <KeyframeButton
             {...keyframeControl(
@@ -588,28 +630,36 @@
         <div class="property-section-heading">
           <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
           <button
-            class={['section-toggle', stroke && 'is-on']}
+            class={['section-toggle', stroked && 'is-on']}
             type="button"
             data-command="svg.stroke.toggle"
-            aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
-            title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+            aria-label={t(stroked ? 'props.removeStroke' : 'props.addStroke')}
+            title={t(stroked ? 'props.removeStroke' : 'props.addStroke')}
             onclick={() =>
               executePatches(
-                { stroke: stroke ? null : DEFAULT_STROKE },
-                stroke ? 'Remove stroke' : 'Add stroke',
-              )}><Icon name={stroke ? 'minus' : 'plus'} /></button
+                stroked
+                  ? eachNode(nodes, (node) =>
+                      keptStrokePaint(node) ? replaceKeptStroke(node, null) : { stroke: null },
+                    )
+                  : // a layer that has a stroke, kept ones too, keeps it
+                    eachNode(nodes, (node) =>
+                      node.stroke || keptStrokePaint(node) ? undefined : { stroke: DEFAULT_STROKE },
+                    ),
+                stroked ? 'Remove stroke' : 'Add stroke',
+              )}><Icon name={stroked ? 'minus' : 'plus'} /></button
           >
         </div>
-        {#if stroke}
+        {#if stroked}
           <div class="animatable-property-row">
             <ColorPicker
               command="svg.paint.stroke"
               label={t('props.stroke')}
-              paint={stroke.paint}
+              paint={stroke?.paint ?? { kind: 'none' }}
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
-              onChange={(paint, mergeKey) =>
-                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+              several={nodes.length > 1}
+              mixed={strokeMixed || strokeKept}
+              onChange={changeStrokePaint}
             />
             <KeyframeButton
               {...keyframeControl(
@@ -618,6 +668,9 @@
               )}
             />
           </div>
+        {/if}
+        <!-- a kept stroke paint's width, cap, join and dash are the model's (Kept paints) -->
+        {#if stroke}
           <div class="property-grid property-grid-wide-labels stroke-grid">
             <NumericProperty
               fieldKey="stroke-width"
@@ -701,7 +754,8 @@
             />
           </label>
           {#if nodes.every(takesMarkers)}
-            <MarkerFields {nodes} />
+            {@const MarkerFields = handleKit.need(() => {})?.MarkerFields}
+            {#if MarkerFields}<MarkerFields {nodes} />{/if}
           {/if}
         {/if}
       </section>
@@ -732,49 +786,16 @@
     {/if}
 
     {#if nodes.length === 1 && first.type === 'foreign'}
+      {@const ForeignSection = handleKit.need(() => {})?.ForeignSection}
       {#key `${first.id}:${first.markup}`}
-        <ForeignSection node={first} />
+        {#if ForeignSection}<ForeignSection node={first} />{/if}
       {/key}
     {/if}
 
-    {#if sameType(nodes, 'rect')}
-      <section class="property-section shape-property-section">
-        <h2>{t('props.rectangle')}</h2>
-        <div class="property-grid property-grid-wide-labels">
-          <NumericProperty
-            fieldKey="rect-rx"
-            label={t('props.radius')}
-            value={sharedValue(nodes.map((node) => node.rx))}
-            min={0}
-            onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
-          />
-        </div>
-      </section>
-    {/if}
-
-    {#if sameType(nodes, 'ellipse')}
-      <section class="property-section shape-property-section">
-        <h2>{t('props.ellipse')}</h2>
-        <div class="property-grid property-grid-wide-labels">
-          <NumericProperty
-            fieldKey="ellipse-rx"
-            label={t('props.radiusX')}
-            value={sharedValue(nodes.map((node) => node.rx))}
-            min={0.01}
-            onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
-          />
-          <NumericProperty
-            fieldKey="ellipse-ry"
-            label={t('props.radiusY')}
-            value={sharedValue(nodes.map((node) => node.ry))}
-            min={0.01}
-            onChange={(value, mergeKey) =>
-              executePatches({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
-          />
-        </div>
-      </section>
+    <!-- loaded with the rectangle's and the ellipse's handles (lazy-parts.ts, handleKit) -->
+    {#if sameType(nodes, 'rect') || sameType(nodes, 'ellipse')}
+      {@const ShapeSection = handleKit.need(() => {})?.ShapeSection}
+      {#if ShapeSection}<ShapeSection {nodes} />{/if}
     {/if}
 
     {#if sameType(nodes, 'polygon')}
@@ -797,7 +818,7 @@
               placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
               spellcheck={false}
               oninput={(event) =>
-                executePatches(
+                executePatch(
                   { d: event.currentTarget.value },
                   'Set path data',
                   'property-path-data',
@@ -818,7 +839,7 @@
             value={nodes.length === 1 ? nodes[0].text : ''}
             placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
             oninput={(event) =>
-              executePatches(
+              executePatch(
                 { text: event.currentTarget.value },
                 'Edit text',
                 'property-text-content',
@@ -830,7 +851,7 @@
             value={nodes[0].fontFamily}
             documentFamilies={textFaces(project).map((face) => face.family)}
             onPick={(family) => {
-              executePatches({ fontFamily: familyValue(family) }, 'Set font family')
+              executePatch({ fontFamily: familyValue(family) }, 'Set font family')
               void loadTextFonts(editor.document.project)
             }}
           />
@@ -842,7 +863,7 @@
             value={sharedValue(nodes.map((node) => node.fontSize))}
             min={1}
             onChange={(value, mergeKey) =>
-              executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
+              executePatch({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
           />
         </div>
         <label class="wide-property-field">
@@ -850,7 +871,7 @@
           <select
             value={String(fontWeight)}
             onchange={(event) =>
-              executePatches({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
+              executePatch({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
           >
             {#if fontWeight === ''}<option value="" disabled>{t('props.mixed')}</option>{/if}
             <option value="400">{t('props.weight.regular')}</option>
@@ -869,7 +890,7 @@
                 type="button"
                 class={active ? 'is-active' : undefined}
                 aria-pressed={active}
-                onclick={() => executePatches({ textAnchor: anchor }, 'Set text alignment')}
+                onclick={() => executePatch({ textAnchor: anchor }, 'Set text alignment')}
                 >{t(labelKey)}</button
               >
             {/each}

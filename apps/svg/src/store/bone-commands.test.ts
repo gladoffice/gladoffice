@@ -35,7 +35,7 @@ import {
   SetBoneSetupCommand,
 } from './bone-commands'
 import type { Command } from './commands'
-import { SetNodePropsCommand } from './commands'
+import { forAll, SetNodePropsCommand } from './commands'
 import { copySelection } from './editor-actions'
 import { Editor } from './editor.svelte'
 import { enterMode } from './mode'
@@ -413,7 +413,9 @@ describe('bone commands', () => {
     load(rig({ tracks: [boneTrack('arm', 'rotation', [[0, 90]])] }), 'animate')
     const shown = editor.displayProject.nodes.upper.transform
     const startPoint = nodePoint(editor.displayProject, 'upper')
-    editor.document.execute(SetNodePropsCommand(['upper'], { transform: { x: shown.x + 10 } }))
+    editor.document.execute(
+      SetNodePropsCommand(['upper'], forAll({ transform: { x: shown.x + 10 } })),
+    )
     expectPoint(nodePoint(editor.displayProject, 'upper'), {
       x: startPoint.x + 10,
       y: startPoint.y,

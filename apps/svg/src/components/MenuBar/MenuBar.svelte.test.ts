@@ -2,7 +2,7 @@
 // The Edit and View menus (docs/spec/svg-editor.md, Menus).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.svelte'
 import { Editor, editorContext } from '../../store/editor.svelte'
@@ -11,6 +11,34 @@ import MenuBar from './MenuBar.svelte'
 afterEach(() => document.body.replaceChildren())
 
 describe('the menu bar', () => {
+  it("the Assets button is a link to the shell library's insert address", async () => {
+    const container = document.body.appendChild(document.createElement('div'))
+    const openAssets = vi.fn()
+    const editor = new Editor({
+      keyTarget: container,
+      host: {
+        request: () => undefined,
+        exportFile: async () => false,
+        pickFile: async () => null,
+        openAssets,
+        assetsHref: '#/svg-lib?insert=tab-1',
+      },
+    })
+    render(MenuBar, {
+      target: container,
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    const link = container.querySelector<HTMLElement>('[data-library-button]')!
+    expect(link.tagName).toBe('A')
+    expect(link.getAttribute('href')).toBe('#/svg-lib?insert=tab-1')
+    // a modified click is the browser's (a new tab); a plain one opens the library in place
+    await fireEvent.click(link, { ctrlKey: true })
+    expect(openAssets).not.toHaveBeenCalled()
+    await fireEvent.click(link)
+    expect(openAssets).toHaveBeenCalledTimes(1)
+  })
+
   it('Escape closes the Edit menu and hovering another menu opens it', () => {
     const container = document.createElement('div')
     document.body.append(container)

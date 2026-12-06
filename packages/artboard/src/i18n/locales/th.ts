@@ -542,9 +542,9 @@ export default {
   'Landscape Video': 'วิดีโอแนวนอน',
   'Mobile Video': 'วิดีโอบนมือถือ',
   'Photo Collage': 'คอลลาจรูปภาพ',
-  Doc: 'เอกสาร',
+  'Printable page': 'เอกสาร',
   Whiteboard: 'ไวต์บอร์ด',
-  'Worksheet & Sheet': 'ใบงานและชีต',
+  Worksheet: 'ใบงานและชีต',
   'Mobile App': 'แอปมือถือ',
   'Quote|template category': 'คำคม',
   // ── toolbar
@@ -2827,8 +2827,8 @@ export default {
   'Open template library': 'เปิดคลังเทมเพลต',
   Libraries: 'คลัง',
   'Image library': 'คลังรูปภาพ',
-  'SVG vector asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
-  'Sound effects library': 'คลังเอฟเฟกต์เสียง',
+  'SVG asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
+  'Sound library': 'คลังเอฟเฟกต์เสียง',
   'Choose from image library': 'เลือกจากคลังรูปภาพ',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'ลดเสียงพื้นหลังเมื่อมีเสียงพูด',

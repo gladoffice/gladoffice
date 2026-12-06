@@ -237,6 +237,9 @@ function readMeta(r: Reader, v: unknown): ProjectMeta {
   })
   for (const key of ['album', 'date'] as const) {
     const text = r.optString(m, key, 'meta', LIMITS.text)
+    // counted in UTF-16 units, as the op and a sound file's tags count them (review r6)
+    if (text && text.length > LIMITS.text)
+      fail(`meta.${key}: longer than ${LIMITS.text} UTF-16 units`)
     if (text) meta[key] = text
   }
   return cleanProjectMeta(meta)

@@ -38,6 +38,8 @@
     disabled = false,
     selected,
     triggerProps,
+    emptyIsOption = false,
+    valueText,
   }: {
     /** aria-label of the trigger and the list (unless `labelledby` names them) */
     label?: string | undefined
@@ -70,6 +72,10 @@
     selected?: number | undefined
     /** more attributes and listeners of the trigger (Select: data-*, value, input, change) */
     triggerProps?: Record<string, unknown> | undefined
+    /** '' is an option of its own (an "Any" choice), selected like any other value */
+    emptyIsOption?: boolean | undefined
+    /** the current value's name: the closed trigger is named "<label>: <valueText>" */
+    valueText?: string | undefined
   } = $props()
 
   let open = $state(false)
@@ -135,7 +141,9 @@
   }
 
   const isChosen = (option: MenuOption, index: number) =>
-    selected === undefined ? option.value === value : index === selected
+    selected === undefined
+      ? (emptyIsOption || value !== '') && option.value === value
+      : index === selected
   const chosenIndex = () => shown.findIndex(isChosen)
 
   const rows = () => [...(wrap?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
@@ -252,7 +260,7 @@
     data-tip={tip}
     data-command={command}
     data-picker={picker || undefined}
-    aria-label={labelledby ? undefined : label}
+    aria-label={labelledby ? undefined : valueText && label ? `${label}: ${valueText}` : label}
     aria-labelledby={labelledby}
     aria-haspopup="listbox"
     aria-expanded={open}

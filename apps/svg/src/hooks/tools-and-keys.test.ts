@@ -2,7 +2,7 @@
 // The drawing tools, their letter keys and the canvas gestures, each checked by the node or
 // view it leaves (docs/spec/svg-editor.md, Tools and Editing; docs/testing/coverage/svg.json).
 import { fireEvent } from '@testing-library/svelte'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SceneNode } from '../model/types'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
@@ -480,5 +480,36 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
     expect(playback.playing).toBe(true)
     expect(playback.currentTime).toBe(0)
     playback.pause()
+  })
+})
+
+describe('Ctrl+S in a field', { timeout: 30_000 }, () => {
+  it('saves nothing while an input method composes in a layer rename', async () => {
+    const app = mountApp()
+    const request = vi.spyOn(app.editor.host, 'request')
+    app.view.getAllByRole('tab')[1]!.click()
+    flushSync()
+    const name = await vi.waitFor(() => {
+      const button = app.view.container.querySelector<HTMLElement>('.layer-name')
+      if (!button) throw new Error('the Layers tab is still loading')
+      return button
+    })
+    fireEvent.keyDown(name, { key: 'F2' })
+    flushSync()
+    const input = app.view.getByRole('textbox', { name: 'Layer name' }) as HTMLInputElement
+    input.value = 'sky'
+    fireEvent.input(input)
+    // keys are separate tasks: the field's own input handling ends first
+    await tick()
+    // the key is the composition's: no save, the rename goes on
+    fireEvent.keyDown(input, { key: 's', ctrlKey: true, isComposing: true })
+    flushSync()
+    expect(request).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(input)
+    // once composed, Ctrl+S keeps the name and saves, once
+    fireEvent.keyDown(input, { key: 's', ctrlKey: true })
+    flushSync()
+    expect(Object.values(app.project().nodes).map((node) => node.name)).toContain('sky')
+    expect(request).toHaveBeenCalledExactlyOnceWith('save')
   })
 })

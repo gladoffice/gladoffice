@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Bone tool in the toolbar and the keyboard, Delete for a bone, the Bones tab and
 // View › Show bones (docs/spec/svg-bones.md, Editing).
-import { render } from '@testing-library/svelte'
+import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App.svelte'
 import { bone, makeProject } from '../bones/testing'
 import type { Project } from '../model/types'
@@ -64,6 +64,41 @@ describe('Bone tool and bone shortcuts', { timeout: 30_000 }, () => {
     flushSync()
     // the Bones tab loads when it is first shown (svg-editor.md, Inspector tabs)
     expect(await view.findByRole('tree', { name: 'Bone tree' })).toBeTruthy()
+  })
+
+  it('Ctrl+S in a bone rename keeps the new name and saves', async () => {
+    // keys reach the editor from anywhere inside it, as in mount.ts
+    const host = document.body.appendChild(document.createElement('div'))
+    const request = vi.fn()
+    const editor = new Editor({
+      keyTarget: host,
+      host: { request, exportFile: async () => false, pickFile: async () => null },
+    })
+    editor.document.replaceProject(twoBones(), true)
+    enterMode(editor, 'design')
+    const view = render(App, { target: host, props: { editor, onImportLottie: () => undefined } })
+    view.getAllByRole('tab')[2]!.click()
+    flushSync()
+    const tree = await view.findByRole('tree', { name: 'Bone tree' })
+    const row = tree.querySelector<HTMLElement>('[data-bone-row="hand"]')!
+    fireEvent.keyDown(row, { key: 'F2' })
+    flushSync()
+    const input = view.getByRole('textbox', { name: 'Bone name' }) as HTMLInputElement
+    input.value = 'palm'
+    fireEvent.input(input)
+    // the rename box keeps its keys to itself: the save is asked for before it sees them
+    fireEvent.keyDown(input, { key: 's', ctrlKey: true })
+    flushSync()
+    expect(editor.document.project.bones!.hand!.name).toBe('palm')
+    expect(request).toHaveBeenCalledExactlyOnceWith('save')
+    // a key an input method composes is the composition's
+    fireEvent.keyDown(row, { key: 'F2' })
+    flushSync()
+    const again = view.getByRole('textbox', { name: 'Bone name' }) as HTMLInputElement
+    fireEvent.keyDown(again, { key: 's', ctrlKey: true, isComposing: true })
+    flushSync()
+    expect(request).toHaveBeenCalledOnce()
+    expect(document.activeElement).toBe(again)
   })
 
   it('View › Show bones is checked by default and hides the overlay', () => {

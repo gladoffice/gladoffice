@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { formatColor, parseColor as parseCssColor, type Rgba } from '@gladoffice/ui/color'
-import type { Paint } from '../../model/types'
+import type { GradientStop, Paint } from '../../model/types'
 
 /** Colour conversions behind the colour picker. */
 
@@ -15,15 +15,18 @@ export function rgbaString(color: Rgba): string {
     : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${Number(color.a.toFixed(3))})`
 }
 
+/** A stop's colour with its alpha: an rgba() or #rrggbbaa colour's own times its opacity. */
+export function stopColor(stop: GradientStop): Rgba {
+  const color = parseColor(stop.color)
+  return { ...color, a: color.a * stop.opacity }
+}
+
 export function paintPreview(paint: Paint): string {
   if (paint.kind === 'none') return 'transparent'
   if (paint.kind === 'solid') return paint.color
   const stops = [...paint.stops]
     .sort((a, b) => a.offset - b.offset)
-    .map(
-      (stop) =>
-        `${rgbaString({ ...parseColor(stop.color), a: stop.opacity })} ${stop.offset * 100}%`,
-    )
+    .map((stop) => `${rgbaString(stopColor(stop))} ${stop.offset * 100}%`)
     .join(', ')
   if (paint.kind === 'radial-gradient') return `radial-gradient(circle, ${stops})`
   const dx = paint.to.x - paint.from.x

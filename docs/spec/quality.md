@@ -1246,7 +1246,7 @@ preview worker, within its gzip budget`.
   plain JavaScript.
 - **Links to addresses** (owner decision, 2026-10-29; clicks amended 2026-11-20). In the app
   and in the static pages we ship, every control whose action is to go to an address (a
-  route such as `#/settings`, `#/music-library` or `#/templates/<id>`, a site page, another
+  route such as `#/settings`, `#/music-lib` or `#/templates/<id>`, a site page, another
   site) is an `<a href>` to that address, so it can be copied as a link. In the app a plain
   primary click may keep the in-app behaviour (a dialog over the current view, the shell's
   own navigation; `plainClick`, `packages/ui/src/plain-click.ts`). The other clicks follow
@@ -1593,7 +1593,9 @@ first focus` (`apps/pdf/tests/app/svelte-modal.test.ts`).
   handlers included, so a picker inside closes on Escape alone; it keeps Escape and Tab
   from the editor's shortcuts; the first focus is a control the dialog focused itself, else
   `[data-autofocus]`, else the first control that is not a `[data-close]` button; the opener
-  gets the focus back unless the user moved it elsewhere. The Docs and Sheets dialog shells
+  gets the focus back unless the user moved it elsewhere, through `refocus` when the shell
+  gives one (Docs: the editor's own focus, which keeps its selection;
+  docs-word-fidelity.md 4). The Docs and Sheets dialog shells
   and the artboard `Modal.svelte` use it. The PDF editor's `Modal.svelte`, XFA warning and
   CJK region dialogs and the artboard choice dialog keep their own code: they are in their
   editors' first open, where the action would add a request and bytes (2026-11-16); the PDF
@@ -1605,7 +1607,8 @@ and returns focus to the launcher on close`). The shell's own dialogs (`apps/web
   (`packages/ui/tests/modal.test.ts`): `opens modal and focuses its first control, not the
 close button`, `Escape closes it once, also from a search field with text; not while
 composing or handled`, `gives the focus back to the opener on close, unless the user moved
-it elsewhere`.
+it elsewhere`, `gives the focus back through refocus when given (an editor's own focus keeps
+its selection)`.
 - **Anchored lists fall back to a plain position**: the shared dropdown list
   (`.gs-dd-pop`, `packages/ui/src/dropdown.css`) and the Sheets ribbon lists and colour
   panels (`.menu-select-drop`, `.sheets-color-pop`, `apps/sheets/src/renderer/styles.css`)

@@ -18,6 +18,28 @@ export function panelTemplates<T extends Pick<TemplateMeta, 'category'>>(
   })
 }
 
+/**
+ * Design's "All" view: the categories in turn, in `order` (then any other, as first met),
+ * each giving its next template in the list's own (ranked) order (docs/spec/editors/design.md,
+ * Templates panel).
+ */
+export function interleaveCategories<T extends Pick<TemplateMeta, 'category'>>(
+  list: T[],
+  order: string[],
+): T[] {
+  const groups = new Map<string, T[]>(order.map((category) => [category, []]))
+  for (const meta of list) {
+    const group = groups.get(meta.category)
+    if (group) group.push(meta)
+    else groups.set(meta.category, [meta])
+  }
+  const queues = [...groups.values()]
+  const out: T[] = []
+  for (let round = 0; out.length < list.length; round++)
+    for (const queue of queues) if (round < queue.length) out.push(queue[round])
+  return out
+}
+
 /** the page sizes among the templates ("1920×1080"), most common first */
 export function templateSizes(list: TemplateMeta[]): { size: string; count: number }[] {
   const counts = new Map<string, number>()

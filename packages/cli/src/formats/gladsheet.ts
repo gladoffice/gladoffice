@@ -113,12 +113,18 @@ export async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T
 }
 
 /**
- * Write a workbook at `output` with its formulas' results computed by the engine, as
- * `sheet apply` writes them (a `.gladsheet` stores no cached results).
+ * Write a workbook at `output` as `sheet apply` writes it. A `.gladsheet` stores no
+ * formula results and its xlsx asks for a full calculation on open; no engine result is
+ * written (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
+ * `converted` (an xlsx delivered from it) leaves out the values its cache sidecar gave.
  */
-export async function writeComputed(xlsx: Uint8Array, output: string) {
+export async function writeComputed(
+  xlsx: Uint8Array,
+  output: string,
+  options: { converted?: boolean } = {},
+) {
   const { writeWorkbook } = await import('./xlsx')
-  return writeWorkbook(Buffer.from(xlsx), [], output)
+  return writeWorkbook(Buffer.from(xlsx), [], output, options)
 }
 
 /**

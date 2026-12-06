@@ -285,6 +285,8 @@ export const cs = {
   appPivotCellNoEdit:
     'Tato buňka je součástí kontingenční tabulky — její úprava zatím není podporována.',
   appChartSheetNoEdit: 'Toto je list grafu — jeho buňky nelze upravovat.',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: 'Listy grafů nelze duplikovat. Místo toho duplikujte zdrojový list.',
   appAreaStreaming: 'Tato oblast se stále načítá — zkuste ji upravit za chvíli znovu.',
   appFormulaRecordedPartial:

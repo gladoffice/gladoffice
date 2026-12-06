@@ -1304,7 +1304,7 @@ another language`); `id` (an image element) ranks them for that frame as
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
 - **Library pictures and SVG assets in Docs and PDF** (owner rule, 2026-12-03: everything a
   user can do, AI can do; the Insert › Picture and Edit › Image menus' Image library… and
-  SVG library…, libraries.md, 5). Both agents offer, as read tools, the image editor's
+  SVG asset library…, libraries.md, 5). Both agents offer, as read tools, the image editor's
   `picture_search {query, kinds?, type?, limit?}` (one definition,
   `@gladoffice/image-editor/picture-search-tool`) and the SVG agent's
   `svg_asset_search {query, limit?}` (`@gladoffice/svg/asset-tools`), and their picture

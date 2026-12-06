@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { SRC as src, staticGraph } from '../hooks/test/static-graph'
 import { createBlankProject } from '../model/factories'
 import { Editor } from '../store/editor.svelte'
 import { createLazySvgAgentSurface } from './lazy'
@@ -19,30 +18,6 @@ vi.mock('./surface', async (original) => {
     },
   }
 })
-
-const src = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-
-/** The editor's modules a static import reaches from `entry` (dynamic imports are left out). */
-function staticGraph(entry: string): Set<string> {
-  const seen = new Set<string>()
-  const visit = (file: string) => {
-    if (seen.has(file)) return
-    seen.add(file)
-    const source = readFileSync(file, 'utf8')
-    const imports = source.matchAll(
-      /^\s*(?:import|export)\s+(?!type\b)(?:[^'"]*?\sfrom\s+)?['"](\.[^'"]+)['"]/gm,
-    )
-    for (const [, spec] of imports) {
-      const base = resolve(dirname(file), spec!)
-      const found = [base, `${base}.ts`, `${base}.svelte.ts`, join(base, 'index.ts')].find(
-        (candidate) => existsSync(candidate) && !candidate.endsWith('/'),
-      )
-      if (found && /\.(ts|svelte)$/.test(found)) visit(found)
-    }
-  }
-  visit(entry)
-  return new Set([...seen].map((file) => relative(src, file)))
-}
 
 describe('lazy svg agent surface', () => {
   it("the svg agent surface loads on first use and stays out of the editor's first chunk", async () => {

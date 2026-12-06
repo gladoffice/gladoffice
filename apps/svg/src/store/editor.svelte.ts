@@ -5,7 +5,7 @@ import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
-import { applyMatrix } from '../model/geometry'
+import { applyMatrix, outlineCache } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
@@ -27,7 +27,17 @@ import type { Command } from './commands'
  */
 
 export type ToolName =
-  'select' | 'node' | 'hand' | 'zoom' | 'rect' | 'ellipse' | 'line' | 'pen' | 'text' | 'bone'
+  | 'select'
+  | 'node'
+  | 'hand'
+  | 'zoom'
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'shape'
+  | 'pen'
+  | 'text'
+  | 'bone'
 export type EditorMode = 'design' | 'animate'
 
 /** One anchor of one path: the unit the Node tool selects. */
@@ -52,6 +62,8 @@ export interface EditorHost {
    * back as the handle's `insertLibraryItem`; absent when the host has no libraries.
    */
   openAssets?(): void
+  /** the library's insert address, so the Assets button is a link (shell.md, Links to routes) */
+  assetsHref?: string
 }
 
 const detachedHost: EditorHost = {
@@ -101,7 +113,21 @@ interface HistoryEntry {
 
 class DocumentState {
   readonly #editor: Editor
-  project = $state.raw<Project>(createBlankProject())
+  #project = $state.raw<Project>(createBlankProject())
+  /**
+   * Counts every change of the project: an edit, an undo or redo, an AI edit, another file.
+   * Unlike `historyRevision` it never comes back to a value, so undo then redo is a change.
+   */
+  revision = $state(0)
+
+  get project(): Project {
+    return this.#project
+  }
+
+  set project(project: Project) {
+    this.#project = project
+    this.revision += 1
+  }
   commandRevision = $state(0)
   /** Identifies the current position in the history, not how far it travelled. */
   historyRevision = $state(0)
@@ -111,7 +137,7 @@ class DocumentState {
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
   #reportedDirty = false
-  /** Told whenever the dirty flag flips. */
+  /** Told whenever the dirty flag flips, and on every change that leaves it unsaved. */
   onDirty: ((dirty: boolean) => void) | null = null
 
   constructor(editor: Editor, project?: Project) {
@@ -119,9 +145,13 @@ class DocumentState {
     if (project) this.project = project
   }
 
-  #notify(): void {
+  /**
+   * `changed`: a document change, told whenever it leaves the drawing unsaved, also when it
+   * already was, so the shell knows a Save already writing does not hold it (shell.md, Saving)
+   */
+  #notify(changed = true): void {
     const dirty = this.isDirty()
-    if (dirty === this.#reportedDirty) return
+    if (dirty === this.#reportedDirty && !(changed && dirty)) return
     this.#reportedDirty = dirty
     this.onDirty?.(dirty)
   }
@@ -211,7 +241,7 @@ class DocumentState {
   /** The given revision (by default the current one) is what is on disk now. */
   markSaved(revision = this.historyRevision): void {
     this.savedRevision = revision
-    this.#notify()
+    this.#notify(false)
   }
 
   replaceProject(project: Project, resetHistory: boolean): void {
@@ -219,7 +249,8 @@ class DocumentState {
     this.project = project
     this.historyRevision = revision
     if (resetHistory) {
-      // A freshly loaded document starts clean.
+      // A freshly loaded document starts clean, its outlines measured afresh.
+      outlineCache.clear()
       this.#undoStack = []
       this.#redoStack = []
       this.savedRevision = revision
@@ -381,6 +412,8 @@ class ToolState {
   active = $state<ToolName>('select')
   /** the Zoom tool's mode, from the zoom bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
+  /** the gallery shape the Shape tool draws (docs/spec/svg-editor.md, Basic shapes) */
+  shapeId = $state<string | null>(null)
   /** Set by the canvas: drops the last point of a pen draft; false when there is none. */
   removeDraftPoint: () => boolean = () => false
 
@@ -390,9 +423,9 @@ class ToolState {
 }
 
 /**
- * A fit of the artboard (docs/spec/svg-editor.md, Zoom): with no mode the one an artboard
- * comes up with (never above 100 %); `page` (Fit width & height, Ctrl/Cmd+0) and `width`
- * (Fit width, Ctrl/Cmd+Alt+0) as in the design editor, up to 200 %.
+ * A fit of the artboard (docs/spec/svg-editor.md, Zoom): `page` (Fit width & height,
+ * Ctrl/Cmd+0, and what an artboard comes up with) and `width` (Fit width, Ctrl/Cmd+Alt+0)
+ * as in the design editor, up to 200 %.
  */
 export type FitMode = 'page' | 'width'
 /** the zoom's range, 10 % to 800 % */
@@ -421,8 +454,25 @@ class ViewportState {
   }
 
   zoomToFit(mode: FitMode = 'page'): void {
-    const fitted = this.fitHandler?.(mode) ?? { zoom: 0.8, panX: 0, panY: 0 }
+    if (!this.fit(mode)) this.setViewport(0.8, 0, 0)
+  }
+
+  /** the last fit; the view counts as fitted while it still shows it */
+  #fit: { zoom: number; panX: number; panY: number; mode: FitMode } | null = null
+
+  /** Fits the artboard when the canvas can measure it; false when it cannot. */
+  fit(mode: FitMode = 'page'): boolean {
+    const fitted = this.fitHandler?.(mode)
+    if (!fitted) return false
     this.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    this.#fit = { ...fitted, mode }
+    return true
+  }
+
+  /** whether nothing zoomed or panned the view since its last fit, and that fit's kind */
+  fittedAs(): FitMode | null {
+    const f = this.#fit
+    return f && f.zoom === this.zoom && f.panX === this.panX && f.panY === this.panY ? f.mode : null
   }
 }
 

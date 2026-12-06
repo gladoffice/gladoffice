@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
@@ -439,6 +439,30 @@ describe('music command', () => {
     expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toMatch(/WebCodecs/)
     expect(existsSync(join(dir, 'x.ogg'))).toBe(false)
+  })
+
+  it('review r11: music render never writes over its own score, however the path is spelt', async () => {
+    const dir = tempDir()
+    const path = await song(dir, 'song.gladmusic', ['--title', 'Lantern Waltz'])
+    const before = readFileSync(path)
+    for (const out of [path, 'song.gladmusic', './song.gladmusic']) {
+      const r = await cli(
+        ['music', 'render', path, '--format', 'wav', '--out', out, '--force', '--end', '1'],
+        dir,
+      )
+      expect(r.code).not.toBe(0)
+      expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    }
+    // review r12: by file identity, so another name of the same file (a hard link here, a
+    // case-only spelling on a case-insensitive volume) is the score too
+    const hard = join(dir, 'other.gladmusic')
+    linkSync(path, hard)
+    const r = await cli(
+      ['music', 'render', path, '--format', 'wav', '--out', hard, '--force', '--end', '1'],
+      dir,
+    )
+    expect(r.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
   })
 
   it('music render writes FLAC, a PDF score and an SVG score', async () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import { editor, findElement, type FitMode } from '../store/editorStore.svelte'
-import type { CanvasElement, TextElement } from '../types'
+import type { CanvasElement, DocKind, TextElement } from '../types'
 import { layoutsOf, nextLayout } from '../layouts/layouts'
 import { parseCellId } from '../utils/table'
 import { shapeById } from '../data/shapes'
@@ -214,6 +214,43 @@ export function fitCanvas(mode: FitMode): void {
   if (!preview.active) return editor.fit(mode)
   const height = preview.layout?.height ?? pageHeight(editor.doc, editor.page)
   editor.fit(mode, { width: preview.width, height })
+}
+
+/** the fit each kind comes up with (docs/spec/editors/design-editing.md, The fit a document
+ * comes up with) */
+const OPENING_FIT: Record<DocKind, FitMode> = {
+  design: 'page',
+  deck: 'page',
+  video: 'page',
+  site: 'viewport',
+  app: 'viewport',
+}
+
+/** the kind's fit (OPENING_FIT) */
+export function fitOnOpen(): void {
+  fitCanvas(OPENING_FIT[resolveKind(editor.doc)])
+}
+
+/** the key of the canvas's last fit: `editor.opened`, the page shown, the page size */
+let shown = { opened: -1, page: '', size: '' }
+
+/**
+ * The canvas shows `page` of a document `size` (width × height) after `editor.opened` whole
+ * documents. Derived, whatever caused the change (docs/spec/editors/design-editing.md, When):
+ * a whole document that came in drops the old preview size and comes up with its kind's
+ * fit; so does another page size (Resize, undone or redone too, an AI run undone) and
+ * another page of a design, a website or an app, at a preview width as well; another slide
+ * of the same size keeps the deck's view (editor.showPage). The same key again (the canvas
+ * mounted anew: Slide Sorter or Outline back to Normal, an edit, an undo) keeps the view.
+ */
+export function comeUp(page: string, size: string): void {
+  const sameDoc = shown.opened === editor.opened
+  if (sameDoc && shown.page === page && shown.size === size) return
+  const anotherSlide = sameDoc && shown.size === size
+  shown = { opened: editor.opened, page, size }
+  if (!sameDoc) preview.reset()
+  if (anotherSlide && resolveKind(editor.doc) === 'deck') editor.showPage()
+  else fitOnOpen()
 }
 
 /** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */

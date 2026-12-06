@@ -437,7 +437,8 @@ describe('audio projects in the CLI', () => {
       dir,
     )
     expect(r.code, r.stdout).not.toBe(0)
-    expect(r.json().message).toContain('read-only')
+    // a sound file is never written over a project, newer or not (sound-output.ts, review r15)
+    expect(r.json().message).toContain('only a project is written over it')
     expect(Buffer.compare(readFileSync(newer), before)).toBe(0)
   })
 })

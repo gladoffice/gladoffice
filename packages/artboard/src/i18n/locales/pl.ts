@@ -547,9 +547,9 @@ export default {
   'Landscape Video': 'Wideo poziome',
   'Mobile Video': 'Wideo mobilne',
   'Photo Collage': 'Kolaż zdjęć',
-  Doc: 'Dokument',
+  'Printable page': 'Dokument',
   Whiteboard: 'Tablica',
-  'Worksheet & Sheet': 'Karty pracy i arkusze',
+  Worksheet: 'Karty pracy i arkusze',
   'Mobile App': 'Aplikacja mobilna',
   'Quote|template category': 'Cytat',
   // ── toolbar
@@ -2900,8 +2900,8 @@ export default {
   'Open template library': 'Otwórz bibliotekę szablonów',
   Libraries: 'Biblioteki',
   'Image library': 'Biblioteka obrazów',
-  'SVG vector asset library': 'Biblioteka wektorowych zasobów SVG',
-  'Sound effects library': 'Biblioteka efektów dźwiękowych',
+  'SVG asset library': 'Biblioteka wektorowych zasobów SVG',
+  'Sound library': 'Biblioteka efektów dźwiękowych',
   'Choose from image library': 'Wybierz z biblioteki obrazów',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Ściszaj tło podczas mowy',
