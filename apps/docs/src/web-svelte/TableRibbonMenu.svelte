@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape, focusMenuItem } from '../renderer/ribbon-focus'
   import { tick, type Snippet } from 'svelte'
   import Icon from './TableRibbonIcon.svelte'
   let {
@@ -62,18 +62,7 @@
       await tick()
     }
     const items = [...(panel?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLButtonElement)
-    const next =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? items.length - 1
-          : event.key === 'ArrowUp'
-            ? at <= 0
-              ? items.length - 1
-              : at - 1
-            : (at + 1) % items.length
-    items[next]?.focus()
+    focusMenuItem(items, event.key)
   }
 </script>
 
