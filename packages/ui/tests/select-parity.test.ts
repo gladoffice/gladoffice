@@ -5,11 +5,12 @@
 // (the bound value, the label shown, the form data, the events a form sees). A converted
 // file needs no other change than the markup (MIGRATION-native-controls.md).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { loadSelect } from '../src/svelte/LazySelect.svelte'
 import Harness, { type Handle, type Logged } from './fixtures/SelectParity.svelte'
 
 type Option = { value: string | number; label: string; disabled?: boolean }
-type Kind = 'native' | 'own'
+type Kind = 'native' | 'own' | 'lazy'
 
 const FRUIT: Option[] = [
   { value: 'apple', label: 'Apple', disabled: true },
@@ -264,9 +265,13 @@ const TABLE: {
 ]
 
 describe('Select parity with a native select', () => {
+  // LazySelect, once Select is in, is the same Select (its drawn field: lazy-select.test.ts)
+  beforeAll(async () => {
+    await loadSelect()
+  })
   for (const row of TABLE)
     it(row.name, () => {
-      const results = (['native', 'own'] as const).map((kind) => {
+      const results = (['native', 'own', 'lazy'] as const).map((kind) => {
         const s = setup(kind, row.props)
         row.steps?.(s)
         const result = {
@@ -282,7 +287,12 @@ describe('Select parity with a native select', () => {
         document.body.replaceChildren()
         return result
       })
-      const [native, own] = results as [(typeof results)[0], (typeof results)[0]]
+      const [native, own, lazy] = results as [
+        (typeof results)[0],
+        (typeof results)[0],
+        (typeof results)[0],
+      ]
+      expect(lazy).toEqual(own)
       const nativeExpect = row.native ?? row.expect
       expect({ kind: 'native', ...native }).toMatchObject({
         kind: 'native',

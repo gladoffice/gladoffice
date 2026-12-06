@@ -3,6 +3,7 @@
      Select, in a form whose input and change listeners log the bound value and the form data
      at the time of each event. -->
 <script lang="ts">
+  import LazySelect from '../../src/svelte/LazySelect.svelte'
   import Select from '../../src/svelte/Select.svelte'
 
   type Option = { value: string | number; label: string; disabled?: boolean }
@@ -25,7 +26,7 @@
     reset,
     hideOn,
   }: {
-    kind: 'native' | 'own'
+    kind: 'native' | 'own' | 'lazy'
     options: Option[]
     initial: unknown
     name?: string | undefined
@@ -91,6 +92,9 @@
         <option value={option.value} disabled={option.disabled}>{option.label}</option>
       {/each}
     </select>
+  {:else if kind === 'lazy'}
+    <!-- LazySelect once Select is in: the same Select -->
+    <LazySelect bind:value options={list} {name} disabled={off} label="Fruit" />
   {:else}
     <Select bind:value options={list} {name} disabled={off} label="Fruit" />
   {/if}

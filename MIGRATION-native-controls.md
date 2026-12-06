@@ -115,6 +115,14 @@ Pitfalls:
   editor's `onUseAfterOpen` (`apps/web/src/shell-registry.ts`) so it opens offline, and `await import`
   the Select in code that is preloaded (`packages/ai-web/src/panel.ts`). Never raise a budget
   for it.
+- **Fields of an opening.** A select that is always on screen when an editor opens (a ribbon
+  or toolbar field, an always-open side panel, the Home sort) cannot load on use: it becomes
+  `LazySelect` (`@gladoffice/ui/svelte/LazySelect.svelte`), with exactly `Select`'s props.
+  It draws the closed field at once and loads `Select` while idle or on the first focus,
+  click or key. Add `{ module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/, why: … }` to
+  the kind's `likelyAfterOpen` in `apps/web/src/shell-registry.ts` so it loads while idle
+  and works offline. Its drawn field relies on the shell's global `menu-select.css`, so it is
+  for app pages only (not the styles site). Write no lazy wrapper of your own.
 
 ## Native APIs: convert by recipe, not by markup alone
 
