@@ -78,6 +78,45 @@ describe('slides ops: duplicate, paste and import', () => {
   )
 
   it(
+    'pasteSlide from another deck file: its slide in the destination theme, or with mode source its own',
+    async () => {
+      const { dir, file } = businessDeck()
+      // a source deck whose theme differs from the business deck's
+      const zip = await JSZip.loadAsync(
+        readFileSync(join(REPO, 'packages/pptx-engine/tests/fixtures/05_unicode_cjk_emoji.pptx')),
+      )
+      const theme = await zip.file('ppt/theme/theme1.xml')!.async('string')
+      zip.file('ppt/theme/theme1.xml', theme.replace('4F81BD', '123456'))
+      const other = join(dir, 'other.pptx')
+      writeFileSync(other, await zip.generateAsync({ type: 'uint8array' }))
+      const masters = async () =>
+        Object.keys((await JSZip.loadAsync(readFileSync(file))).files).filter((p) =>
+          /^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(p),
+        ).length
+      const before = await masters()
+      const sourceText = (await readDeck(other)).pages[0].elements[0].text
+      expect(sourceText).toBeTruthy()
+      await applyOk(file, [{ op: 'pasteSlide', afterIndex: -1, from: other, slide: 0 }])
+      let deck = await readDeck(file)
+      expect(deck.slides).toBe(6)
+      expect(deck.pages[0].elements[0].text).toBe(sourceText)
+      expect(await masters()).toBe(before)
+      await applyOk(file, [{ op: 'pasteSlide', afterIndex: 5, from: other, mode: 'source' }])
+      deck = await readDeck(file)
+      expect(deck.slides).toBe(7)
+      expect(await masters()).toBe(before + 1)
+      const bad = await applyOps(file, [
+        { op: 'pasteSlide', afterIndex: 0, from: other, slide: 99 },
+      ])
+      expect(bad.code).not.toBe(0)
+      expect(bad.json.message).toMatch(/slide must be 0-\d+: other\.pptx has \d+ slides/)
+      const missing = await applyOps(file, [{ op: 'pasteSlide', afterIndex: 0, from: 'nope.pptx' }])
+      expect(missing.json.message).toContain('from must be a .pptx file you can read')
+    },
+    T,
+  )
+
+  it(
     'pasteElements lands copied elements, their picture included, at the offset',
     async () => {
       const opened = await openPptx(new Uint8Array(readFileSync(BUSINESS)))

@@ -14,6 +14,7 @@ import {
   type HfPartInfo,
   type NoteInfo,
   type SaveOptions,
+  type SourceInfo,
   type StyleUpsert,
   type PictureWatermarkSpec,
   type ThemeColors,
@@ -69,6 +70,8 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    references,
+    referenceTools,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -86,6 +89,8 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
+    import('@gladoffice/docs-core/editor/references'),
+    import('@gladoffice/docs-core/ai/reference-tools'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   await (
@@ -110,6 +115,9 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    references,
+    referenceTools,
+    locale,
   }
 }
 
@@ -142,6 +150,9 @@ interface SideState {
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
   notesDirty: boolean
+  /** the citation sources (References), written on save when an op changed them */
+  sources: SourceInfo[]
+  sourcesDirty: boolean
   /**
    * List definitions the save writes when a list uses them: the new ids of `numIds` and
    * what defineList, editListLevel and setNumberingValue made (docs-shared-agent.md, List numbering)
@@ -235,6 +246,8 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
     footnotes: [...parsed.footnotes],
     endnotes: [...parsed.endnotes],
     notesDirty: false,
+    sources: [...parsed.sources],
+    sourcesDirty: false,
   }
 }
 
@@ -287,6 +300,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     ...(side.themeColors ? { themeColors: side.themeColors } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
+    sources: side.sourcesDirty ? side.sources : undefined,
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)

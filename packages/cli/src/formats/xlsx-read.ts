@@ -59,6 +59,8 @@ interface SheetFeatures {
     series: number
     anchor: string
   }[]
+  /** pictures and shapes: id is what editShape and deleteVisual take */
+  visuals: { id: string; kind: string; anchor: string; text?: string }[]
   tables: { name: string | null; range: string }[]
   /** output ranges of the sheet's pivot tables */
   pivots: string[]
@@ -592,6 +594,14 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
         types: v.chart!.chartTypes,
         series: v.chart!.series.length,
         anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
+      })),
+    visuals: (wb.visuals ?? [])
+      .filter((v) => v.sheetId === meta.id && v.kind !== 'chart')
+      .map((v) => ({
+        id: v.id,
+        kind: v.kind,
+        anchor: `${columnLabel(v.anchor.fromColumn)}${v.anchor.fromRow + 1}`,
+        ...(v.text ? { text: v.text } : {}),
       })),
     tables: (meta.tables ?? []).map((t) => ({ name: t.name ?? null, range: areaLabel(t.range) })),
     pivots: (meta.pivotTables ?? []).map((p) => p.outputRef),

@@ -22,7 +22,7 @@ import {
   isGladaudioPackage,
   isGladPackage,
 } from '@gladoffice/platform/zip-head'
-import { isEncryptedPackage } from '@gladoffice/docs-core/encrypted-package'
+import { isEncryptedPackage } from '@gladoffice/platform/magic'
 import { FAMILY, PACKAGE_LIMITS, readPartBytes, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 

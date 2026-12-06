@@ -141,7 +141,7 @@ async function createPptx(
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   const fieldErrors = await slidesFieldErrors(parsed)
-  const ops = inlineLocalFiles(parsed, ctx)
+  const ops = await inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
   // one transaction per op (runEach); nothing is written unless every op applies, and
   // every rejected op comes back at once

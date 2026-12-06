@@ -35,13 +35,18 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetTableEdit,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
-import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import type {
+  WorkbookChartEdit,
+  WorkbookVisualEdit,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { PathContext } from '../fs'
-import type { FileChart } from './xlsx-csv'
+import type { FileChart, FileVisual } from './xlsx-csv'
+import { addVisualEdit, findFileVisual } from './xlsx-file-objects'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
@@ -72,6 +77,7 @@ export {
   REFUSED_DSL_OPS,
   hasGatewayPayloads,
   refusedOpVariant,
+  type FileTable,
   type GatewayPayloads,
   type SheetFileState,
   type SheetTabOps,
@@ -91,6 +97,10 @@ interface GatewayBuildInput {
   file: WorkbookFileState
   /** the file's charts by part, when an editChart changes series (xlsx-dsl.ts) */
   charts: Map<string, FileChart>
+  /** the file's visuals by id, when editShape or deleteVisual address them */
+  visuals?: Map<string, FileVisual>
+  /** the file's tables grown past their end or removed (xlsx-file-objects.ts) */
+  tableEdits?: SheetTableEdit[]
   ctx: PathContext | undefined
   /** formula results the workbook engine computes from the file on disk; absent when the batch runs on a buffer */
   computed?: (
@@ -148,6 +158,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
+  const visualEdits = new Map<string, WorkbookVisualEdit>()
   const pivots: SheetPivotAddition[] = []
   const baked: BakedCell[] = []
   const sparklines: SheetSparklineAddition[] = []
@@ -470,6 +481,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         chartEdits.push(edit as WorkbookChartEdit)
         break
       }
+      case 'editShape':
+      case 'deleteVisual': {
+        // the visual was found when the op was read (xlsx-dsl.ts)
+        const visual = findFileVisual(input.visuals ?? new Map(), op.visualId)!
+        const problem = addVisualEdit(visualEdits, visual, op)
+        if (problem) reject(i, op.op, problem)
+        break
+      }
       case 'addImage': {
         const sheet = name(op.sheetId)
         const image = await loadImage(op.path, input.ctx, i)
@@ -730,6 +749,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     }
   }
 
+  const removedCharts = new Set(
+    [...(input.visuals?.values() ?? [])].flatMap((v) =>
+      v.chartPath && visualEdits.get(v.id)?.remove ? [v.chartPath] : [],
+    ),
+  )
   const filterStates: SheetFilterState[] = [...filters].map(([sheetName, draft]) => {
     const state = sheetAfter([...namesById].find(([, n]) => n === sheetName)?.[0] ?? '')
     const hiddenRows = draft.cleared ? [] : filteredRows(draft, state)
@@ -763,7 +787,10 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     sheetProtections: [...protections].map(([sheetName, p]) => ({ sheetName, protected: p })),
     workbookProtectionState: workbookProtection,
     tableAdditions: tables,
-    chartEdits,
+    tableEdits: input.tableEdits ?? [],
+    visualEdits: [...visualEdits.values()],
+    // a chart the batch deletes takes its pending edits with it, as in the editor
+    chartEdits: chartEdits.filter((edit) => !removedCharts.has(edit.chartPath)),
     hiddenOps: [...hidden].map(([sheetName, ops]) => ({ sheetName, ops })),
     tabs,
     pivotAdditions: pivots,

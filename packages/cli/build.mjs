@@ -324,6 +324,9 @@ export function esbuildOptions() {
       'three-bvh-csg': 'three-bvh-csg/src/index.js',
       // the SVG boolean ops load it with import() (apps/svg/src/agent/boolean.ts)
       'polygon-clipping': 'polygon-clipping/dist/polygon-clipping.esm.js',
+      // Code & Text's data Save As loads it with import() (apps/code/src/convert/data.ts)
+      // (its `exports` give Node the CommonJS build and keep the ES one out of reach by name)
+      yaml: '../../node_modules/yaml/browser/index.js',
     },
     loader: {
       '.css': 'empty',

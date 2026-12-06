@@ -9,6 +9,7 @@ import type { WorkbookVisualEdit } from '../shared/edit-schemas'
 import {
   allocatePartPath,
   appendRelationship,
+  escapeXmlText,
   registerContentTypeOverride,
   relativeTarget,
   relsPathFor,
@@ -100,6 +101,9 @@ export async function applyVisualEdits(
         )
         xml = xml.slice(0, anchor.index) + replacement + xml.slice(anchor.index + anchor[0].length)
         removedRelationships.push({ id: blip[2]!, kind: 'image' })
+      }
+      if (!edit.remove && (edit.text !== undefined || edit.fillColor !== undefined)) {
+        xml = applyShapeContent(xml, edit)
       }
       if (edit.remove || edit.anchor) xml = applyOneEdit(xml, edit, removedRelationships)
     }
@@ -442,4 +446,85 @@ function applyOneEdit(
     patched = withExt
   }
   return xml.slice(0, match.index) + patched + xml.slice(match.index + anchorXml.length)
+}
+
+const FILLS = new Set(['noFill', 'solidFill', 'gradFill', 'blipFill', 'pattFill', 'grpFill'])
+
+/// A shape's text (one paragraph per line, keeping the first paragraph's and run's
+/// properties) and solid fill (sheets-agent.md, A file's own tables, shapes and visuals).
+function applyShapeContent(xml: string, edit: WorkbookVisualEdit): string {
+  const match = [...xml.matchAll(ANCHOR_PATTERN)][edit.drawingIndex]
+  if (!match) {
+    throw new VisualEditError(
+      `Drawing anchor #${edit.drawingIndex} was not found — the file may have changed.`,
+    )
+  }
+  const anchorXml = match[0]
+  const p = match[1] ?? ''
+  const pre = escapeRegExp(p)
+  const sp = new RegExp(`<${pre}sp\\b[\\s\\S]*?</${pre}sp>`).exec(anchorXml)
+  if (!sp || anchorXml.includes(`<${p}grpSp`)) {
+    throw new VisualEditError(
+      'The selected drawing is not a shape — only a shape takes text or a fill.',
+    )
+  }
+  let shape = sp[0]
+  if (edit.fillColor !== undefined) {
+    const fill = `<a:solidFill><a:srgbClr val="${edit.fillColor.slice(1).toUpperCase()}"/></a:solidFill>`
+    const spPr = new RegExp(`<${pre}spPr\\b[^>]*?(?:/>|>([\\s\\S]*?)</${pre}spPr>)`).exec(shape)
+    if (!spPr)
+      throw new VisualEditError('The shape has no shape properties — its fill cannot be set.')
+    const open = /^<[^>]*?(?=\/?>)/.exec(spPr[0])![0]
+    const kept = topLevelChildren(spPr[1] ?? '').filter((child) => !FILLS.has(child.local))
+    // schema order: xfrm, geometry, then the fill
+    const at = kept.findIndex((child) => !['xfrm', 'custGeom', 'prstGeom'].includes(child.local))
+    const parts = kept.map((child) => child.xml)
+    parts.splice(at < 0 ? parts.length : at, 0, fill)
+    shape = shape.replace(spPr[0], () => `${open}>${parts.join('')}</${p}spPr>`)
+  }
+  if (edit.text !== undefined) {
+    const body = new RegExp(`<${pre}txBody\\b[^>]*?(?:/>|>([\\s\\S]*?)</${pre}txBody>)`).exec(shape)
+    const children = topLevelChildren(body?.[1] ?? '')
+    const head = children.filter((child) => child.local === 'bodyPr' || child.local === 'lstStyle')
+    const first = children.find((child) => child.local === 'p')?.xml ?? ''
+    const pPr = /<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/.exec(first)?.[0] ?? ''
+    const rPr = /<a:rPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:rPr>)/.exec(first)?.[0] ?? ''
+    const paragraphs = edit.text
+      .split('\n')
+      .map((line) => `<a:p>${pPr}<a:r>${rPr}<a:t>${escapeXmlText(line)}</a:t></a:r></a:p>`)
+      .join('')
+    const txBody =
+      `<${p}txBody>` +
+      (head.length
+        ? head.map((child) => child.xml).join('')
+        : '<a:bodyPr wrap="square" rtlCol="0"/><a:lstStyle/>') +
+      `${paragraphs}</${p}txBody>`
+    shape = body
+      ? shape.replace(body[0], () => txBody)
+      : shape.replace(new RegExp(`</${pre}sp>$`), () => `${txBody}</${p}sp>`)
+  }
+  const patched = anchorXml.slice(0, sp.index) + shape + anchorXml.slice(sp.index + sp[0].length)
+  return xml.slice(0, match.index) + patched + xml.slice(match.index + anchorXml.length)
+}
+
+/// The child elements of an element's content, by local name.
+function topLevelChildren(content: string): { local: string; xml: string }[] {
+  const out: { local: string; xml: string }[] = []
+  let depth = 0
+  let start = 0
+  let local = ''
+  for (const tag of content.matchAll(/<(\/?)(?:[\w.-]+:)?([\w.-]+)\b[^>]*?(\/?)>/g)) {
+    const [text, close, name, selfClosing] = tag
+    const end = tag.index + text.length
+    if (close) {
+      depth -= 1
+      if (depth === 0) out.push({ local, xml: content.slice(start, end) })
+    } else if (selfClosing) {
+      if (depth === 0) out.push({ local: name!, xml: text })
+    } else {
+      if (depth === 0) [start, local] = [tag.index, name!]
+      depth += 1
+    }
+  }
+  return out
 }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // The Word op catalog for the CLI and the MCP server (docx.ts).
-import { camelCase } from '@gladoffice/platform/op-catalog'
+import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import {
   signatureFromSchema,
   withFingerprint,
@@ -12,6 +12,7 @@ import {
 import { DESIGN_MD_NOTE } from './design-md'
 import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { docsModules } from './docx'
+import { REFERENCE_OPS, referenceNote, referenceSchemas } from './docx-references'
 
 const CONTENT_OPS = [
   'insert_content',
@@ -117,6 +118,13 @@ const EXAMPLES: Record<string, string[]> = {
     '{"op":"setPageSetup","paper":"A4","margins":{"top":"2.5cm","bottom":"2.5cm","left":"1in","right":"1in"}}',
   ],
   insert_picture: ['{"op":"insertPicture","url":"photo.png","width":"4cm","afterBlockIndex":1}'],
+  addSource: [
+    '{"op":"addSource","type":"JournalArticle","title":"Tidal energy","author":"Lee, Ana","year":"2024"}',
+  ],
+  insertCitation: [
+    '[{"op":"addSource","title":"Tidal energy","author":"Lee, Ana","year":"2024"},{"op":"insertCitation","tag":"LeeAna2024","blockIndex":1,"afterText":"words"}]',
+  ],
+  markIndexEntry: ['{"op":"markIndexEntry","term":"tidal range","blockIndex":1}'],
 }
 
 const AFTER_BLOCK_INDEX =
@@ -231,6 +239,19 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
   })
   // the file's Info (docs/spec/document-info.md, CLI and MCP)
   content.push(docInfoEntry('content'))
+  // the References tab (docx-references.ts)
+  const refSchemas = referenceSchemas(mods.referenceTools.REFERENCE_TOOLS)
+  const references: OpEntry[] = REFERENCE_OPS.map((op) => {
+    const schema = cliToolSchema(refSchemas[op]!)
+    return {
+      op,
+      group: 'references',
+      signature: signatureFromSchema(schema, []),
+      note: referenceNote(op),
+      schema,
+      ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
+    }
+  })
   const groups = [
     {
       name: 'block',
@@ -243,22 +264,31 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
         'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
       ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd', DOC_INFO_OP],
     },
+    {
+      name: 'references',
+      summary: 'citation sources, citations, bibliography, table of contents refresh, index',
+      ops: REFERENCE_OPS,
+    },
   ]
   return {
     catalog: withFingerprint(
-      opNames({ domain: 'docs' as const, groups, ops: [...block, ...content] }),
+      opNames({ domain: 'docs' as const, groups, ops: [...block, ...content, ...references] }),
     ),
     htmlRules: opNames(mods.protocol.HTML_RULES),
   }
 }
 
-const CONTENT_TOOL = new RegExp(`\\b(${CONTENT_OPS.join('|')})\\b`, 'g')
+const CONTENT_TOOL = new RegExp(
+  `\\b(${[...CONTENT_OPS, ...REFERENCE_OPS.map(snakeCase)].join('|')})\\b`,
+  'g',
+)
 
 /**
  * The texts shared with the in-app agent name its tools (`define_style`); the guide names
- * the ops a batch takes (`defineStyle`), every string of the catalog included.
+ * the ops a batch takes (`defineStyle`), every string of the catalog included, and so do
+ * the References ops' answers.
  */
-function opNames<T>(value: T): T {
+export function opNames<T>(value: T): T {
   if (typeof value === 'string') return value.replace(CONTENT_TOOL, camelCase) as T
   if (Array.isArray(value)) return value.map(opNames) as T
   if (value && typeof value === 'object')
