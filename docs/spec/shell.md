@@ -3834,7 +3834,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   focus went elsewhere; while a press or a Space is down on the drawn field `Select` waits, so
   the browser's own click (one pointer, hit-tested, none after a scroll) or the Space's release
   on the field opens it; a press elsewhere closes the list it would have opened (an earlier
-  pick stays, also when the focus moves to another field, where it stays), and a modified Space
+  pick stays; a move to another field drops what was asked and never takes the focus back),
+  and a modified Space
   or a key the closed field does not handle goes to the page uncancelled.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
