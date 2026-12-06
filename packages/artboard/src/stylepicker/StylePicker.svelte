@@ -322,7 +322,6 @@
       <div class="body">
         <StyleFilters {tree} {defs} bind:filter {filtering} open={filtersOpen} />
 
-        <!-- the lists -->
         <section class="lists">
           <StyleListBar
             {mode}
@@ -457,7 +456,6 @@
     }
   }
 
-  /* the lists */
   .lists {
     display: flex;
     min-height: 0;

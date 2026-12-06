@@ -198,7 +198,7 @@ describe('each kind moves its layers', () => {
       stops: { b: { board: { at: [500, 0, -3000], turn: [0, 40, 0] } } },
       layers: [{ colors: ['#000'] }, { colors: ['#fff'], depth: 0.25 }],
     }
-    // a deeper layer is no billboard any more: a space draws only its standing ones (12.1)
+    // a deeper layer is no billboard: a space draws only its standing ones (12.1)
     expect(drawnLayers(space)).toEqual([{ colors: ['#000'] }])
     const placed = placeLayers(space.layers, {}, FRAME, () => ({ x: 0, y: 0, w: 1, h: 1 }))
     expect(standingMatrices(placed)).toEqual([

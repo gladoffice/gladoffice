@@ -205,7 +205,7 @@ it("Slides' template sizes are a dropdown", async () => {
     expect.stringMatching(/\(1\)$/),
   ])
   expect(select.value).toBe('all')
-  // no switch buttons any more
+  // no switch buttons
   expect(panel.container.querySelector('[data-command="panel.templates.All sizes"]')).toBeNull()
   panel.unmount()
 })

@@ -9,7 +9,6 @@ interface ScreenRecording {
   done: Promise<File | null>
 }
 
-/** the browser can record the screen */
 export const canRecordScreen = () =>
   typeof navigator !== 'undefined' &&
   !!navigator.mediaDevices?.getDisplayMedia &&
