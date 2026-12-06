@@ -182,7 +182,7 @@ describe('gladoffice create/slides (pptx ops)', () => {
     const dir = tempDir()
     const img = join(dir, 'pic.png')
     writeFileSync(img, Buffer.from('89504e470d0a1a0a', 'hex'))
-    const [fill, media, pic, other] = inlineLocalFiles(
+    const [fill, media, pic, other] = await inlineLocalFiles(
       [
         { op: 'setImageFill', target: { slide: 0, el: 'e_1' }, source: { bytes: 'pic.png' } },
         { op: 'addMedia', target: { slide: 0 }, bytes: img, poster: { bytes: 'pic.png' } },
@@ -228,7 +228,7 @@ describe('local picture files', () => {
     const { inlineLocalFiles } = await import('../src/formats/pptx')
     const dir = tempDir()
     writeFileSync(join(dir, 'pic.PNG'), Buffer.from('89504e470d0a1a0a', 'hex'))
-    const [op] = inlineLocalFiles(
+    const [op] = await inlineLocalFiles(
       [{ op: 'addPicture', target: { slide: 0 }, bytes: 'pic.PNG' } as never],
       { cwd: dir, env: {} },
     )

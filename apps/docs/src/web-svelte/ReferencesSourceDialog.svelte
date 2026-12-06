@@ -4,8 +4,7 @@
   import type { SourceInfo } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { createReferenceSource } from '../renderer/references-actions'
-  import { SOURCE_TYPES } from './references-props'
+  import { createReferenceSource, SOURCE_TYPES } from '@gladoffice/docs-core/editor/references'
   import Dialog from './Dialog.svelte'
   let {
     sources,

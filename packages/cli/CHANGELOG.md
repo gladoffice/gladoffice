@@ -32,6 +32,8 @@
 
 ### Added
 
+- `slides apply` `pasteSlide {afterIndex, from, slide?, mode?}` reuses a slide of another `.pptx` file, as Reuse Slides does: in the destination theme, or with `mode: "source"` keeping its own layout, master and theme (docs/spec/ai.md, Slides from another deck).
+- `docs apply` runs the References tab: `addSource`, `listSources`, `insertCitation {tag, blockIndex, afterText?}`, `insertBibliography`, `updateToc` (refreshes the existing table of contents; Word fills its page numbers on open), `markIndexEntry` and `insertIndex`, the Docs assistant's and the ribbon's own code (guide group `references`; docs/spec/docs-shared-agent.md).
 - `convert` from an `.svg` runs `svg export` with its options: new targets `webp` and `json` (Lottie), and `--width`, `--height`, `--background`, `--max-bytes` beside `--time`, `--scale` and `--fps`; MCP `convert` takes `time`, `width`, `height`, `background`, `max_bytes` and `exact` (`.glad`→html), and `image_apply` takes `dither`.
 - `docs check` and `sheet check` (MCP `docs_check`, `sheet_check`) on a `.gladdoc` or `.gladsheet` folder warn about a file put beside the package, as `gladdoc check` and `gladsheet check` do.
 - `sheet apply` `editChart.seriesData` runs headless: it renames and repoints series, `remove: true` drops one and an index past the last adds one (with `valuesRange`), as the Sheets editor's Select Data does; the editor, its assistant and the CLI build the edit with `@gladoffice/sheets-core/chart-series` (docs/spec/sheets-agent.md, Chart series).

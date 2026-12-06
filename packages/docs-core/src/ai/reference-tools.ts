@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+// The References tools of the Docs assistant; the CLI's docs apply runs them as ops.
 import type { Editor } from '@tiptap/core'
+import type { Block, SourceInfo } from '@gladoffice/docx-engine'
 import type { AgentToolDef, ToolExecution } from '@gladoffice/platform'
-import { t } from '@gladoffice/docs-core/i18n/locale'
-import { SOURCE_TYPES } from '../../web-svelte/references-props'
-import type { FileActionContext } from '../file-actions'
+import { t } from '../i18n/locale'
 import {
   addReferenceSource,
   createReferenceSource,
   insertReferenceCitation,
   insertReferencesBibliography,
+  SOURCE_TYPES,
   updateReferencesToc,
-} from '../references-actions'
+} from '../editor/references'
 
 const noFields = { type: 'object', properties: {}, additionalProperties: false }
 const text = { type: 'string', maxLength: 2048 }
@@ -25,7 +26,14 @@ export const REFERENCE_TOOLS = [
     description: 'Read up to 20 citation tags and titles from the source menu.',
     inputSchema: {
       ...noFields,
-      properties: { offset: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER } },
+      properties: {
+        offset: {
+          type: 'integer',
+          minimum: 0,
+          maximum: Number.MAX_SAFE_INTEGER,
+          description: 'index of the first source listed, default 0',
+        },
+      },
     },
   },
   {
@@ -60,17 +68,22 @@ export const REFERENCE_TOOLS = [
   },
 ] as const satisfies readonly AgentToolDef[]
 
-export type ReferenceStores = Pick<
-  FileActionContext,
-  'doc' | 'sources' | 'setSources' | 'setSourcesDirty'
->
+/** the open file's blocks (update_toc finds the existing field in their XML) and its sources */
+export interface ReferenceStores {
+  doc: { parsed: { blocks: Block[] } } | null
+  sources: SourceInfo[]
+  setSources(next: SourceInfo[]): void
+  setSourcesDirty(value: boolean): void
+}
 
+/** `at` places insert_citation and insert_bibliography (a document position); else the selection */
 export function executeReferenceTool(
   editor: Editor,
   tool: (typeof REFERENCE_TOOLS)[number],
   input: Record<string, unknown>,
   file: ReferenceStores,
   headingPages?: () => number[] | null,
+  at?: number,
 ): ToolExecution {
   const name = tool.name
   const fail = (output: string) => ({ isError: true, output, summary: t('aiSumApplyCommands') })
@@ -120,11 +133,11 @@ export function executeReferenceTool(
     case 'insert_citation': {
       const source = file.sources.find((s) => s.tag === input.tag)
       if (!source) return fail('Unknown source tag. Use list_sources or add_source first.')
-      insertReferenceCitation(editor, source)
+      insertReferenceCitation(editor, source, at)
       return { output: 'Inserted citation.', summary: t('ribbonCitation') }
     }
     case 'insert_bibliography': {
-      const error = insertReferencesBibliography(editor, file.sources, t)
+      const error = insertReferencesBibliography(editor, file.sources, t, at)
       return error
         ? fail(t(error))
         : { output: 'Inserted bibliography.', summary: t('ribbonBibliography') }

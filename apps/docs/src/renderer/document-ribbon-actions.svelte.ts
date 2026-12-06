@@ -8,7 +8,7 @@ import type {
   SourceInfo,
   HeaderFooter,
 } from '@gladoffice/docx-engine'
-import { addReferenceSource } from './references-actions'
+import { addReferenceSource } from '@gladoffice/docs-core/editor/references'
 import type { ListDialogKind } from './list-dialog-model'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
