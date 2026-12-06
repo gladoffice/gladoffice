@@ -15,6 +15,7 @@ const config = {
   apiKey: 'KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const deferred = () => {
   let resolve!: () => void

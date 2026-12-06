@@ -5,7 +5,8 @@ export default {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'لا يملك GladOffice خادم ذكاء اصطناعي ولا حسابًا ولا رصيدًا. لا يتصل بالمزوّد الذي اخترته إلا «إرسال» و«اختبار الاتصال»، وقد يفرض المزوّد رسومًا على استخدامه.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'المزوّد',
   customProvider: 'مخصص متوافق مع OpenAI',
   customBaseUrl: 'عنوان URL الأساسي لواجهة API المخصصة',

@@ -100,6 +100,7 @@ it.each([
       model: 'mock',
       apiKey: 'SCOPE_KEY_SENTINEL',
       remember: false,
+      verified: true,
     });
     expect(fetch).not.toHaveBeenCalled();
     const before = documentStore.getState().file!.bytes.slice();

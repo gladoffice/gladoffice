@@ -88,7 +88,11 @@ function copyVault(): AiConfiguration | null {
 export function getAgentAccess(): AgentAccess {
   const host = shellHost()
   if (host) return host[SHELL_KEY]?.access() ?? { generation: 0, available: false }
-  return { generation: session.revision, available: !!session.configuration }
+  return localAccess()
+}
+/** Available only with a usable configuration: a key that failed its test sends nothing. */
+function localAccess(): AgentAccess {
+  return { generation: session.revision, available: usableConfiguration(session.configuration) }
 }
 /** Subscribes now in the shell, or as soon as the shell offers its AI in a frame. */
 function subscribe<L>(
@@ -121,7 +125,7 @@ export function onAgentAccessChange(listener: AccessListener): () => void {
 function notifyAccess(reason: AgentAccessChangeReason = 'configuration'): void {
   for (const listener of [...session.accessListeners]) {
     try {
-      listener({ generation: session.revision, available: !!session.configuration }, reason)
+      listener(localAccess(), reason)
     } catch {
       /* A failing consumer cannot prevent revocation in another session. */
     }

@@ -117,6 +117,7 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
     model: 'mock',
     apiKey: 'PROVIDER_KEY_SENTINEL',
     remember: false,
+    verified: true,
   });
   expect(fetchMock).not.toHaveBeenCalled();
   const result = await agent.send({

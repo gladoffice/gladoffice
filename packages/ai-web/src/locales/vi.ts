@@ -5,7 +5,8 @@ export default {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice không có máy chủ AI, tài khoản hay điểm sử dụng AI. Chỉ Gửi và Kiểm tra kết nối mới liên hệ với nhà cung cấp bạn chọn, và nhà cung cấp đó có thể tính phí khi sử dụng.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',

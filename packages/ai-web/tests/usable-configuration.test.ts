@@ -4,7 +4,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import {
   forgetConfiguration,
+  getAgentAccess,
   getConfiguration,
+  onAgentAccessChange,
   setConfiguration,
   usableConfiguration,
   validateConfiguration,
@@ -39,6 +41,19 @@ it('a key is usable only after it passed a connection test', async () => {
   await setConfiguration({ ...key, verified: true })
   expect(usableConfiguration(await getConfiguration())).toBe(true)
   expect(usableConfiguration(null)).toBe(false)
+})
+
+it('agent access is available only with a usable configuration', async () => {
+  // a key that failed its test leaves Send and the transport off, even with history
+  const key = { provider: 'openai' as const, apiKey: 'k', model: 'gpt-x', remember: false }
+  await setConfiguration({ ...key, verified: true })
+  expect(getAgentAccess().available).toBe(true)
+  const seen: boolean[] = []
+  const stop = onAgentAccessChange((access) => seen.push(access.available))
+  await setConfiguration(key)
+  stop()
+  expect(getAgentAccess().available).toBe(false)
+  expect(seen.at(-1)).toBe(false)
 })
 
 it('a local agent and Copy prompt are usable', () => {

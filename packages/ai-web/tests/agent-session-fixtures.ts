@@ -6,6 +6,7 @@ export const config = {
   apiKey: 'PRIVATE_KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 export function deferred<T>() {
   let resolve!: (value: T) => void

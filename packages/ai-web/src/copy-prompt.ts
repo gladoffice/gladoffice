@@ -17,7 +17,7 @@ import type {
 import { agentStyleLine, type AgentStyleChoice } from './agent-review'
 import { createSessionView } from './agent-session-view'
 import { getAgentAccess, isDesktopAi, onAgentAccessChange } from './settings'
-import { CONNECTOR_PAGE } from './acp-settings'
+import { CONNECTOR_PAGE, noDocumentLines } from './acp-settings'
 
 interface CopyPromptTab {
   id: string
@@ -28,6 +28,8 @@ interface CopyPromptInput {
   /** What the user asked: their text, a preset's, or an annotated page's comment and marks. */
   text: string
   tab?: CopyPromptTab | undefined
+  /** A conversation with no document (the shell's): where the user is. */
+  where?: string | undefined
   /** A selection the editor captured; the live tools take it as `selectionId`. */
   selectionId?: string | undefined
   /** Which app the live tools connect to. */
@@ -43,15 +45,20 @@ export function buildCopyPrompt(input: CopyPromptInput): string {
   const where = tab
     ? `The user's open tab is ${JSON.stringify(tab.title)} (a ${tab.kind} document, tab id ${JSON.stringify(tab.id)}).`
     : "The user means GladOffice's active tab (find its id with live_tabs_list)."
+  const connect = `live_connect with app ${JSON.stringify(input.app)}`
   const lines = [
-    'The user works in GladOffice, an office suite, and asks you to do this in the document open there, through the `gladoffice` MCP server.',
-    where,
-    ...(input.selectionId
-      ? [
-          `The user selected part of it: pass selectionId ${JSON.stringify(input.selectionId)} to live_tab_inspect and live_tab_execute; live_tab_inspect shows what it covers.`,
-        ]
-      : []),
-    `How: call live_status, then live_connect with app ${JSON.stringify(input.app)}, then live_tab_inspect on that tab to read the document, and live_tab_execute to change it. Each change is an edit in the open tab that the user can undo. Never read or write the document's file on disk.`,
+    ...(input.where && !tab
+      ? noDocumentLines(input.where, connect)
+      : [
+          'The user works in GladOffice, an office suite, and asks you to do this in the document open there, through the `gladoffice` MCP server.',
+          where,
+          ...(input.selectionId
+            ? [
+                `The user selected part of it: pass selectionId ${JSON.stringify(input.selectionId)} to live_tab_inspect and live_tab_execute; live_tab_inspect shows what it covers.`,
+              ]
+            : []),
+          `How: call live_status, then ${connect}, then live_tab_inspect on that tab to read the document, and live_tab_execute to change it. Each change is an edit in the open tab that the user can undo. Never read or write the document's file on disk.`,
+        ]),
     `If live_status lists no GladOffice app or live_connect fails, stop and tell the user to keep GladOffice open and set up the connector (npx gladoffice setup; ${CONNECTOR_PAGE}).`,
   ]
   const standing = input.instructions?.trim()
@@ -87,6 +94,8 @@ interface PromptSessionOptions {
   surface?: AgentSurface
   /** The dock's tab, named in the prompt. */
   tab?(): CopyPromptTab | undefined
+  /** A conversation with no document (the shell's): where the user is, named in the prompt. */
+  where?(): string
   /** The user's standing instructions for this editor (`instructionsPrompt`); '' without any. */
   instructions?(): Promise<string>
   /** Puts text on the clipboard; the shared `copyText` by default. */
@@ -150,6 +159,7 @@ export function createPromptSession(options: PromptSessionOptions): AgentSession
     const text = buildCopyPrompt({
       text: input.text,
       tab: options.tab?.(),
+      where: options.where?.(),
       selectionId: input.selectionId,
       app: options.app?.() ?? (isDesktopAi() ? 'desktop' : 'web'),
       instructions: standing,

@@ -96,6 +96,25 @@ describe('local agent settings', () => {
     expect(get('acp-local').hidden).toBe(true)
   })
 
+  it('Use these settings verifies the agent it saves, not the one the menu falls back to', async () => {
+    const host = hostFinding({ codex: '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
+    const { get, choose } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').textContent).toContain('Found'))
+    choose('acp-agent', 'opencode')
+    // by the time the test probes, the user unticked opencode in the host
+    host.probe.mockImplementation(async () => ({
+      enabled: true,
+      found: [{ entry: 'codex', path: '/usr/local/bin/codex-acp' }],
+      mcp: true,
+    }))
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.notReady))
+    const saved = await getConfiguration()
+    expect(saved?.agent).toBe('opencode')
+    expect(saved?.verified).toBeUndefined()
+  })
+
   it('the agent menu lists only the ticked agents', async () => {
     const { get, choose } = await mount(hostFinding({ opencode: '/opt/oc', custom: '/bin/q' }))
     choose('provider', 'acp')

@@ -15,6 +15,7 @@ const base: AiConfiguration = {
   apiKey: 'INDEPENDENT_FAKE_KEY_123',
   model: 'mock-only',
   remember: false,
+  verified: true,
 }
 const request = { system: 'test', messages: [{ role: 'user' as const, text: 'test' }], tools: [] }
 const enc = new TextEncoder()

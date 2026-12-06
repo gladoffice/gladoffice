@@ -97,7 +97,8 @@ export async function testConnection(
   try {
     entries = array(object(await response.json()).data).map(object)
   } catch {
-    return { ok: true, listed: false }
+    // not a model list (an ordinary web page answers 200 too): one tiny completion decides
+    return completionTest(config, signal)
   }
   const models = entries.map((entry) => string(entry.id)).filter(Boolean)
   const entry = entries.find((e) => e.id === config.model)

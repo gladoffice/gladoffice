@@ -5,7 +5,8 @@ export default {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice tidak memiliki server AI, akun, atau kredit. Hanya Kirim dan Uji koneksi yang menghubungi penyedia pilihan Anda, dan penyedia itu mungkin memungut biaya atas penggunaannya.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'Penyedia',
   customProvider: 'Kustom kompatibel OpenAI',
   customBaseUrl: 'URL dasar API kustom',

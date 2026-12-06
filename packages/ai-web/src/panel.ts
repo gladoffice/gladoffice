@@ -498,13 +498,15 @@ export async function mountAiPanel(
   const runTest = async (
     configuration: AiConfiguration,
     revision: number,
-  ): Promise<{ ok: boolean; text: string } | null> => {
+  ): Promise<{ ok: boolean; text: string; pictures?: boolean } | null> => {
     if (configuration.provider === 'prompt') return { ok: true, text: '' }
     if (configuration.provider === 'acp') {
       await probe()
       if (revision !== settingsRevision) return null
-      // the Status line under the agent menu says what was found
-      return { ok: acpStatusFor(acpProbe, acpAgentSelect.value).kind === 'found', text: '' }
+      // the agent being saved, never the one the menu falls back to (the Status line under
+      // the agent menu says what was found)
+      const agent = acpProbe.found.find((found) => found.entry === configuration.agent)
+      return { ok: !acpProbe.problem && !!agent?.path, text: '' }
     }
     const warning = blocked(configuration)
     if (warning) return { ok: false, text: warning }
@@ -516,6 +518,7 @@ export async function mountAiPanel(
     const params = { model: configuration.model.trim() }
     return {
       ok: true,
+      ...(result.pictures === undefined ? {} : { pictures: result.pictures }),
       text: result.listed
         ? [
             t('testOk', params),
@@ -547,15 +550,31 @@ export async function mountAiPanel(
       validateConfiguration(configuration)
       const before = usableConfiguration(await getConfiguration().catch(() => null))
       if (revision !== settingsRevision) return
+      // Any settings change anywhere while the test runs (Forget in a newer form, another
+      // save) wins: this save is dropped, so a forgotten key never comes back.
+      const generation = getAgentAccess().generation
       status.textContent = t('testing')
       button.disabled = true
       const test = await runTest(configuration, revision)
-      if (!test) return
-      const result = await setConfiguration({ ...configuration, verified: test.ok })
+      if (!test || revision !== settingsRevision) return
+      if (getAgentAccess().generation !== generation) {
+        status.textContent = ''
+        return
+      }
+      const result = await setConfiguration({
+        ...configuration,
+        // the picture support the test found (a custom endpoint's model list)
+        ...(configuration.provider === 'custom' && test.pictures !== undefined
+          ? { pictures: test.pictures }
+          : {}),
+        verified: test.ok,
+      })
       showInstructionsSection()
       if (revision !== settingsRevision) return
+      // a key that could not be cleared from storage is said whether or not the test passed
+      const notStored = result.warning ? [t('sessionNotStored')] : []
       if (!test.ok) {
-        status.textContent = [test.text, t('notReady')].filter(Boolean).join(' ')
+        status.textContent = [test.text, t('notReady'), ...notStored].filter(Boolean).join(' ')
         return
       }
       const saved = t(
@@ -607,6 +626,8 @@ export async function mountAiPanel(
   })
   return {
     dispose() {
+      // a save or test still pending in this form never lands
+      settingsRevision += 1
       stopListening()
       key.value = ''
       host.remove()

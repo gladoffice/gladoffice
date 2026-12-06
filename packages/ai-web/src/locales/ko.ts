@@ -5,7 +5,8 @@ export default {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice에는 AI 서버, 계정, 크레딧이 없습니다. 보내기와 연결 테스트를 누를 때만 선택한 제공업체에 연결되며, 제공업체가 사용 요금을 부과할 수 있습니다.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: '제공업체',
   customProvider: '사용자 지정(OpenAI 호환)',
   customBaseUrl: '사용자 지정 API 기본 URL',

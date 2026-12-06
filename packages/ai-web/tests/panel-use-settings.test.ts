@@ -87,3 +87,59 @@ it('onReady fires only when no usable configuration existed before', async () =>
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(2))
 })
+
+it('a connection test still pending in an old form never saves after Forget', async () => {
+  // a slow provider: the test answers only when released
+  let release!: () => void
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      () =>
+        new Promise<Response>((done) => {
+          release = () => done(new Response(JSON.stringify({ id: 'gpt-x' }), { status: 200 }))
+        }),
+    ),
+  )
+  const old = await mount()
+  const closeOld = dispose!
+  await fill(old)
+  old<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(old('settings-status').textContent).toBe(en.testing))
+  // the dock closes and opens again: a new form, where the user forgets the key
+  closeOld()
+  const now = await mount()
+  now('forget').click()
+  await vi.waitFor(() => expect(now('settings-status').textContent).toBe(en.forgotten))
+  release()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(await getConfiguration()).toBeNull()
+})
+
+it('a failing test still says when the key could not be cleared from storage', async () => {
+  vi.stubGlobal('fetch', answer(401))
+  const get = await mount()
+  await fill(get)
+  // not remembered: clearing the stored key fails
+  store.set.mockRejectedValueOnce(new Error('storage down'))
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.notReady))
+  expect(get('settings-status').textContent).toContain(en.sessionNotStored)
+})
+
+it('the picture support the test found is saved with the configuration', async () => {
+  vi.stubGlobal(
+    'fetch',
+    answer(200, { data: [{ id: 'vision-1', input_modalities: ['text', 'image'] }] }),
+  )
+  const get = await mount()
+  const provider = get<HTMLSelectElement>('provider')
+  provider.value = 'custom'
+  provider.dispatchEvent(new Event('change'))
+  get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
+  get<HTMLInputElement>('model').value = 'vision-1'
+  get<HTMLInputElement>('key').value = 'sk-test'
+  get<HTMLInputElement>('pictures').checked = false
+  get<HTMLFormElement>('settings').requestSubmit()
+  await vi.waitFor(async () => expect((await getConfiguration())?.verified).toBe(true))
+  expect((await getConfiguration())?.pictures).toBe(true)
+})

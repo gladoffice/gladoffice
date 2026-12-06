@@ -12,6 +12,7 @@ const config: AiConfiguration = {
   apiKey: 'PRIVATE_KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const request = {
   system: 'trusted',

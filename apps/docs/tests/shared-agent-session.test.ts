@@ -21,6 +21,7 @@ const config = {
   apiKey: 'DOCS_PRIVATE_KEY_SENTINEL',
   model: 'mock-model',
   remember: false,
+  verified: true,
 }
 function response(calls: Array<{ name: string; input: Record<string, unknown> }> = [], text = '') {
   return new Response(

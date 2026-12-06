@@ -133,6 +133,18 @@ describe('Test connection reports key, address and model problems in plain words
       listed: false,
     })
   })
+  it('a /models answer that is not a model list is checked with one tiny completion', async () => {
+    // an ordinary web page answering 200 is not a provider (Use these settings verifies it)
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('<!doctype html><title>Home</title>', { status: 200 }))
+      .mockResolvedValueOnce(new Response('<!doctype html>', { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toMatchObject({
+      ok: false,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
   it('falls back to one tiny completion where /models does not exist', async () => {
     const fetch = vi
       .fn()

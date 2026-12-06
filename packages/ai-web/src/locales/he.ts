@@ -5,7 +5,8 @@ export default {
   helpAbout: 'About: {topic}',
   notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'ל-GladOffice אין שרת AI, חשבון או קרדיטים. רק “שליחה” ו“בדיקת חיבור” פונות לספק שבחרת, והספק עשוי לגבות תשלום על השימוש בו.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'ספק',
   customProvider: 'מותאם אישית תואם OpenAI',
   customBaseUrl: 'כתובת URL בסיסית של API מותאם אישית',
