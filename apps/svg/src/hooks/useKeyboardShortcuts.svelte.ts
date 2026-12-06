@@ -253,7 +253,8 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
 
 /** A picture on the system clipboard, pasted when no shapes are copied (Place image). */
 function onPaste(editor: Editor, event: ClipboardEvent): void {
-  if (isEditableTarget(event.target) || hasClipboardContent(editor)) return
+  if (isEditableTarget(event.target) || inOpenList(event.target) || hasClipboardContent(editor))
+    return
   const file = pictureFileOf(event.clipboardData?.files)
   if (!file) return
   event.preventDefault()

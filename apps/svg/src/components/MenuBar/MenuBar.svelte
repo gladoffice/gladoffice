@@ -11,6 +11,7 @@
   import { enterMode } from '../../store/mode'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { inOpenList } from '../../hooks/useKeyboardShortcuts.svelte'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
 
@@ -30,7 +31,12 @@
 
   $effect(() =>
     on(editor.keyTarget, 'keydown', (event) => {
-      if (!(event instanceof KeyboardEvent) || event.key !== '?' || isEditableTarget(event.target))
+      if (
+        !(event instanceof KeyboardEvent) ||
+        event.key !== '?' ||
+        isEditableTarget(event.target) ||
+        inOpenList(event.target)
+      )
         return
       event.preventDefault()
       openMenu = null
