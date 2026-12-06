@@ -56,6 +56,14 @@
 - `convert` writes a `.glad` as SVG (`--to svg`: one page as the file, several as `<stem>-svg.zip`; AB2).
 - `convert` writes a `.glad` as WebM, GIF, APNG or animated WebP (`--to webm|gif|apng|webp`, the app's video export; `--fps`, `--resolution`; animated pictures default to the dialog's 15 fps and 720 px wide; AB3).
 - `convert` exports a `.pptx` deck as the design area does: `--to svg`, `html`, `mp4`, `webm`, `gif`, `apng`, `webp`, `hyperframes`, `docx`, and `zip` (the slide pictures as PNG in one zip) (SL1).
+- `convert` writes `.gladmusic` as `.midi` too, the MIDI file under its other spelling (M3).
+- `convert` and `export` offer the sound of an `.mp4` or `.webm` as WAV, FLAC, MP3 and M4A, decoded in a local Chrome as `audio read` does (A2).
+- `archive read --out <folder>` (MCP `archive_read` `out`, `force`) extracts every file, paths sanitized, entries that cannot be unpacked left out with `entries_skipped`; with `--part entry:<path>` it writes that entry, of any type, to `--out <file>` (V2).
+- `email read --out <folder>` (MCP `email_read` `out`, `force`) saves the attachments; `convert` writes an `.eml` or `.msg` as PDF, the viewer's Save As PDF (V3).
+- `convert` saves a font (`.ttf`, `.otf`, `.woff`, `.woff2`, `.ttc`, `.otc`) as TTF, OTF or WOFF2, the Font viewer's Save As; `detail.outlines` says `truetype` or `cff`, a collection keeps its first face with `faces_dropped` (V4).
+- `convert` writes an `.ics` or `.vcf` as XLSX and an `.ipynb` as PDF, the viewers' Save As (V5).
+- `convert` makes the new `.docx`, `.xlsx` or `.pptx` Office makes from a `.dotx`, `.xltx` or `.potx`, and that document's targets (SX3).
+- `convert` writes a `.glad` video's captions as `--to srt` or `vtt` (Captions › Export subtitles; no browser); a design without captions is refused with `target_not_found` (AB16).
 - `guide slides insert` documents `addMedia` (a video or a sound from a local file, with an optional poster picture), which `slides apply` already ran (SL6).
 - `svg apply` (MCP `svg_apply`) reads a picture file (png, jpg, gif, webp, svg; absolute or relative to the working directory) into `addImage`'s and `update`'s `href`, as `design apply` reads an image's `src` (SV2).
 - The design op `setLink` takes the whole link model (AB9): `{page, element}` scrolls to an element of that page, `{page, transition: {effect, duration?, params?}}` is the arrival an app screen plays, `{show: first|last|next|previous}` is a deck's slide step.

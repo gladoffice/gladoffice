@@ -225,6 +225,25 @@ describe('convert: audio and music routes', () => {
     120_000,
   )
 
+  it.skipIf(!findBrowser())(
+    "convert and export write a video's sound as a sound file",
+    async () => {
+      const clip = join(dir, 'clip.mp4')
+      copyFileSync(
+        join(__dirname, '../../../e2e/fixtures/conversion-matrix/viewers/clip.mp4'),
+        clip,
+      )
+      const listed = await cli(['export', clip], dir)
+      expect(formatsOf(listed.json().detail)).toMatchObject({ wav: 'convert', mp3: 'convert' })
+      const r = await cli(['convert', clip, '--to', 'wav', '--out', 'clip-sound.wav'], dir)
+      expect(r.code, r.stdout).toBe(0)
+      expect(
+        readWav(readFileSync(join(dir, 'clip-sound.wav'))).channels[0]!.length,
+      ).toBeGreaterThan(0)
+    },
+    120_000,
+  )
+
   it('convert writes a PDF score from gladmusic through music render', async () => {
     const path = await song(dir)
     const r = await cli(['convert', path, '--to', 'pdf', '--no-accompaniment'], dir)

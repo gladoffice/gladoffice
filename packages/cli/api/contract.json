@@ -101,11 +101,13 @@
   "cli": {
     "archive": {
       "options": {
+        "force": "switch",
         "limit": "value",
         "offset": "value",
+        "out": "value",
         "part": "value"
       },
-      "usage": "archive read <file> [--part <part>] [--offset n] [--limit n]"
+      "usage": "archive read <file> [--part <part>] [--offset n] [--limit n] [--out <path>] [--force]"
     },
     "audio": {
       "options": {
@@ -264,11 +266,13 @@
     },
     "email": {
       "options": {
+        "force": "switch",
         "limit": "value",
         "offset": "value",
+        "out": "value",
         "part": "value"
       },
-      "usage": "email read <file> [--part <part>] [--offset n] [--limit n]"
+      "usage": "email read <file> [--part <part>] [--offset n] [--limit n] [--out <path>] [--force]"
     },
     "export": {
       "options": {
@@ -28388,12 +28392,15 @@
     "archive_read": {
       "annotations": {
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "params": {
         "file": {
           "required": true,
           "type": "string"
+        },
+        "force": {
+          "type": "boolean"
         },
         "limit": {
           "maximum": 9007199254740991,
@@ -28404,6 +28411,9 @@
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
+        },
+        "out": {
+          "type": "string"
         },
         "part": {
           "type": "string"
@@ -29485,12 +29495,15 @@
     "email_read": {
       "annotations": {
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "params": {
         "file": {
           "required": true,
           "type": "string"
+        },
+        "force": {
+          "type": "boolean"
         },
         "limit": {
           "maximum": 9007199254740991,
@@ -29501,6 +29514,9 @@
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
+        },
+        "out": {
+          "type": "string"
         },
         "part": {
           "type": "string"
@@ -30946,6 +30962,7 @@
     "editor_notice",
     "elements_skipped",
     "entries_skipped",
+    "faces_dropped",
     "files_skipped",
     "fly_through_not_in_pptx",
     "font_missing",

@@ -9,6 +9,10 @@ import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { formatShown } from '../beta-formats'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
+/** the font files the Font viewer opens, and what its Save As writes (viewers.md, Font) */
+export const FONT_FILES = ['ttf', 'otf', 'woff', 'woff2', 'ttc', 'otc']
+const FONT_TARGETS = ['ttf', 'otf', 'woff2']
+
 /**
  * Conversions that run in this process. The app's own exports (PDF, pictures, video
  * and more of designs, decks, Word, Excel and SVG files) are the headless export areas
@@ -28,7 +32,7 @@ export const ROUTES: Record<string, readonly string[]> = {
   xlsx: ['csv', 'gladsheet'],
   xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
-  gladmusic: ['musicxml', 'mid', 'abc'],
+  gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
   abc: ['gladmusic'],
   musicxml: ['gladmusic'],
   mxl: ['gladmusic'],
@@ -37,10 +41,12 @@ export const ROUTES: Record<string, readonly string[]> = {
   midi: ['gladmusic'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
-  msg: ['eml'],
-  ics: ['csv'],
-  vcf: ['csv'],
-  ipynb: ['py', 'html'],
+  eml: ['pdf'],
+  msg: ['eml', 'pdf'],
+  ics: ['csv', 'xlsx'],
+  vcf: ['csv', 'xlsx'],
+  ipynb: ['py', 'html', 'pdf'],
+  ...Object.fromEntries(FONT_FILES.map((from) => [from, FONT_TARGETS.filter((to) => to !== from)])),
   '7z': ['zip'],
   tar: ['zip'],
   tgz: ['zip'],
@@ -62,23 +68,27 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   // docs/spec/conversions.md, 11)
   all.gladdoc = ['docx', 'docm', ...all.docx!.filter((to) => to !== 'gladdoc')]
   all.gladsheet = ['xlsx', 'xlsm', ...all.xlsx!.filter((to) => to !== 'gladsheet')]
-  // a macro-enabled file converts as its family's file: to that file and to its targets
-  for (const [macro, plain] of Object.entries(MACRO_FAMILY))
-    all[macro] = [...new Set([plain, ...(all[macro] ?? []), ...all[plain]!])]
+  // a macro-enabled file or a template converts as its family's file: to that file and to its
+  // targets
+  for (const [form, plain] of Object.entries(OFFICE_FAMILY))
+    all[form] = [...new Set([plain, ...(all[form] ?? []), ...all[plain]!])]
   return all
 }
 
 /**
- * The macro-enabled files `convert` reads and their family without macros
+ * The macro-enabled files and templates `convert` reads, and their family's document
  * (docs/spec/conversions.md, 11): the macros are dropped first, except into .gladdoc and
- * .gladsheet, which keep them.
+ * .gladsheet, which keep them, and a template becomes the new document Office makes from it.
  */
-export const MACRO_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
+export const OFFICE_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
   docm: 'docx',
   dotm: 'docx',
+  dotx: 'docx',
   xlsm: 'xlsx',
   xltm: 'xlsx',
+  xltx: 'xlsx',
   pptm: 'pptx',
+  potx: 'pptx',
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */

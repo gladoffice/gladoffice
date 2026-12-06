@@ -4,9 +4,9 @@
 // and .gladsheet keep them.
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { BUSINESS_DECK, run, tempDir, withMacros } from './helpers'
+import { BUSINESS_DECK, deckAs, run, tempDir, withMacros } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const DOCX = join(REPO, 'fixtures/docs/06-images-inline.docx')
@@ -122,6 +122,54 @@ describe('macro-enabled files in gladoffice convert', () => {
     const glad = await convert(pptm, join(dir, 'talk.glad'))
     saysRemoved(glad)
     expect(glad.detail).toMatchObject({ format: 'glad', pages: 5 })
+  })
+})
+
+describe('Office templates in gladoffice convert', () => {
+  const OOXML = 'application/vnd.openxmlformats-officedocument'
+  /** `source` with its main part typed as the template of its family */
+  const template = (source: string, family: string, main: string, path: string) => {
+    const zip = parts(source)
+    const types = strFromU8(zip['[Content_Types].xml']!)
+    zip['[Content_Types].xml'] = strToU8(
+      types.replace(`${OOXML}.${family}.${main}.main+xml`, `${OOXML}.${family}.template.main+xml`),
+    )
+    writeFileSync(path, zipSync(zip))
+    return path
+  }
+
+  it('convert dotx, xltx and potx to the document Office makes from them', async () => {
+    const dir = tempDir()
+    for (const [source, ext, to, family, main] of [
+      [
+        template(DOCX, 'wordprocessingml', 'document', join(dir, 'letter.dotx')),
+        'dotx',
+        'docx',
+        'wordprocessingml',
+        'document',
+      ],
+      [
+        template(
+          join(REPO, 'apps/sheets/fixtures/compatibility-basic.xlsx'),
+          'spreadsheetml',
+          'sheet',
+          join(dir, 'budget.xltx'),
+        ),
+        'xltx',
+        'xlsx',
+        'spreadsheetml',
+        'sheet',
+      ],
+      [deckAs('potx', dir, 'pitch'), 'potx', 'pptx', 'presentationml', 'presentation'],
+    ] as const) {
+      const out = join(dir, `from-${ext}.${to}`)
+      saysNothing(await convert(source, out))
+      expect(contentTypes(out)).toContain(`${OOXML}.${family}.${main}.main+xml`)
+      expect(contentTypes(out)).not.toContain('template')
+    }
+    // and to the targets of that document
+    await convert(join(dir, 'letter.dotx'), join(dir, 'letter.md'))
+    expect(readFileSync(join(dir, 'letter.md'), 'utf8').trim()).not.toBe('')
   })
 })
 
