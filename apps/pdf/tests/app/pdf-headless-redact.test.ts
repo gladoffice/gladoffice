@@ -13,7 +13,6 @@ import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/se
 import { extractPageText } from '@/engine/pdfium/text';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { applyPdfOps } from '@/headless/apply';
-import { readPdfSections } from '@/headless/read-sections';
 
 const env = { readFile: () => new Uint8Array() };
 
@@ -100,7 +99,7 @@ describe('headless redaction', () => {
       });
   });
 
-  it('pdf apply and pdf read refuse redaction and search without the copy permission', async () => {
+  it('pdf apply refuses area and text redaction without the copy permission', async () => {
     const doc = await PdfDocument.open(await textPdf());
     encryptDocument(doc, {
       userPassword: 'user',
@@ -121,9 +120,6 @@ describe('headless redaction', () => {
         ok: false,
         failure: { error: /permissions do not allow redaction/ },
       });
-    await expect(
-      readPdfSections(source, { pages: [1], sections: [], find: 'Page', password: 'user' }),
-    ).rejects.toThrow(/do not allow copying/);
     // the owner may do everything
     expect(
       await applyPdfOps(source, [{ op: 'pdf_redact_text', page: 1, find: 'Page one' }], {

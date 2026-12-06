@@ -51,9 +51,10 @@ export const searchText = (
   );
 
 export const listDecorations = (doc: PdfDocument) =>
-  readDecorationGroups(doc)
-    .slice(0, MAX_LIST_ITEMS)
-    .map((group) => ({ ...group, pages: group.pages.map((index) => index + 1) }));
+  readDecorationGroups(doc).map((group) => ({
+    ...group,
+    pages: group.pages.map((index) => index + 1),
+  }));
 
 export interface FlatBookmark {
   title: string;

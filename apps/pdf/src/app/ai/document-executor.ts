@@ -2,7 +2,7 @@
 import type { AgentToolDef } from '@gladoffice/platform';
 import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { boundedList, listDecorations, listNotes, searchText } from './read-lists';
+import { boundedList, listDecorations, listNotes, MAX_LIST_ITEMS, searchText } from './read-lists';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
@@ -216,7 +216,7 @@ export async function executePdfDocumentOperation(
       return { output: JSON.stringify({ ...readPdfInfo(doc), ...Object.fromEntries(facts) }) };
     }
     case 'decorations':
-      return { output: JSON.stringify(listDecorations(doc)) };
+      return { output: JSON.stringify(listDecorations(doc).slice(0, MAX_LIST_ITEMS)) };
     case 'search':
       return { output: list(searchText(doc, operation.indices, operation.query, operation)) };
     case 'fields':

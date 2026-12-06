@@ -34,22 +34,22 @@ const compose = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix
   b * k + d * l + f,
 ];
 
-function bounds(doc: PdfDocument, object: number, [a, b, c, d, e, f]: Matrix): Rect | null {
+/**
+ * The page box of an image: its own matrix (which maps the unit square) composed onto the
+ * forms' around it, as the editor keeps it. Null where the editor's reader skips the image
+ * (PDFium gives it no bounds).
+ */
+function bounds(doc: PdfDocument, object: number, transform: Matrix): Rect | null {
   return withAlloc(doc.m, 16, (p) => {
     if (!doc.m.FPDFPageObj_GetBounds(object, p, p + 4, p + 8, p + 12)) return null;
-    const [left, bottom, right, top] = [0, 4, 8, 12].map((at) => readF32(doc.m, p + at)) as [
-      number,
-      number,
-      number,
-      number,
-    ];
+    const [a, b, c, d, e, f] = compose(transform, matrix(doc, object));
     const xs: number[] = [];
     const ys: number[] = [];
     for (const [x, y] of [
-      [left, bottom],
-      [right, bottom],
-      [left, top],
-      [right, top],
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
     ] as const) {
       xs.push(a * x + c * y + e);
       ys.push(b * x + d * y + f);
