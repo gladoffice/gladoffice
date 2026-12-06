@@ -159,6 +159,28 @@ describe('svg command', () => {
     expect(read.json().code).toBe('target_not_found')
   })
 
+  it("svg apply reads a picture file into an image's href", async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '400', '--height', '300'], dir)).code,
+    ).toBe(0)
+    // a 1×1 PNG, named relative to the working directory
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    writeFileSync(join(dir, 'dot.png'), png)
+    const image = { op: 'addImage', id: 'pic', href: 'dot.png', x: 0, y: 0, width: 10, height: 10 }
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, [image])], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(file, 'utf8')).toContain(`data:image/png;base64,${png.toString('base64')}`)
+    // a missing file rejects its op
+    const missing = { ...image, id: 'gone', href: 'nope.png' }
+    const bad = await cli(['svg', 'apply', file, '--ops', writeOps(dir, [missing])], dir)
+    expect(bad.json().detail.failures[0]).toMatchObject({ index: 0, code: 'file_not_found' })
+  })
+
   it('svg apply warns when addIk ignores rotation keys of its chain', async () => {
     const dir = tempDir()
     const file = join(dir, 'leg.svg')

@@ -32,6 +32,7 @@
 
 ### Added
 
+- `svg apply` (MCP `svg_apply`) reads a picture file (png, jpg, gif, webp, svg; absolute or relative to the working directory) into `addImage`'s and `update`'s `href`, as `design apply` reads an image's `src` (SV2).
 - The design op `setLink` takes the whole link model (AB9): `{page, element}` scrolls to an element of that page, `{page, transition: {effect, duration?, params?}}` is the arrival an app screen plays, `{show: first|last|next|previous}` is a deck's slide step.
 - `live_tab_playback` (`tabId`, `action`: `play`, `pause`, `stop` or `seek`, `position` in seconds) plays, pauses, stops or seeks what an open tab plays, as the tab's speaker does; `live_tabs_list` shows each sounding or paused tab's `playback` (`playing`, `paused`, `position`, `length`, `seekable`, `controls`).
 - `svg assets <query> [--lang code] [--limit n]` (MCP `svg_asset_search`) finds GladOffice SVG assets (icons, illustrations, characters…) by words in any language, ranked as the in-app agents rank them; each hit has its `path` (a sample's `.svg`) or `bundle` (a library asset's bundle JSON). `svg insert-asset <file> --asset <id>` (MCP `svg_asset_insert`) puts one into an `.svg` drawing as one group of editable shapes, or into a `.glad` design as an SVG picture (`--id` an image element to fill, else a new picture on `--page`, `--width` px). The library comes from `GLADOFFICE_SVG_LIBRARY` or the checkout; without it the commands answer `unavailable` (`needs: "library:svg-assets"`), the MCP server lists neither tool, and `features.libraries.svgAssets` is false.
