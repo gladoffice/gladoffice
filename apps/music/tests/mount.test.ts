@@ -163,7 +163,7 @@ describe('music editor', () => {
       expect(inspected).toMatchObject({
         ok: true,
         value: {
-          // the chip reads track, section and bars (docs/spec/music.md, 2026-11-05)
+          // the chip reads track, section and bars (docs/spec/music/editor.md, 2026-11-05)
           selection: {
             id: request.selectionId,
             summary: expect.stringMatching(/^Melody, .*: bar 1/),

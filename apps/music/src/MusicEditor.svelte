@@ -228,7 +228,7 @@
     return controller.selected()
   })
   const first = $derived(selected[0])
-  /** one note of a chord selected alone (docs/spec/music.md, Single notes in chords) */
+  /** one note of a chord selected alone (docs/spec/music/editor.md, Single notes in chords) */
   const chordPitch = $derived(controller.selection?.pitch)
 
   function describe(address: Address): string {
@@ -1015,7 +1015,7 @@
   const issueText = $derived(
     controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
   )
-  /** the problems list, open above the count (docs/spec/music.md, Problems list) */
+  /** the problems list, open above the count (docs/spec/music/editor.md, Problems list) */
   let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
   /** the Keyboard shortcuts list, opened from the status bar (editors.md, Keyboard shortcuts button) */
   let shortcutsOpen = $state(false)

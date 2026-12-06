@@ -188,7 +188,7 @@ export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: nu
 }
 
 /**
- * A notes track's clef (docs/spec/music.md, Tracks › Clef): its own, else percussion for a
+ * A notes track's clef (docs/spec/music/editor.md, Tracks in the panel › Clef): its own, else percussion for a
  * drum voice, bass when most notes are low or its instrument is, else treble.
  */
 export const clefFor = (doc: MusicDoc, track: string): Clef => trackClef(doc, track)

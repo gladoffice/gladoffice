@@ -45,9 +45,11 @@
   cursor: text;
   outline: none;
 }
-/* The group's room while it loads, so the status bar never grows (a layout shift; music.md,
-   Nothing moves while it opens): Zoom out, the slider (96 px), Zoom in, the percent (48 px)
-   and Fit width, 2 px apart. */
+/*
+ * The group's room while it loads, so the status bar never grows (a layout shift; music/editor.md,
+ * Nothing moves while it opens): Zoom out, the slider (96 px), Zoom in, the percent (48 px)
+ * and Fit width, 2 px apart.
+ */
 .music-zoom-room {
   flex-shrink: 0;
   width: calc(3 * 28px + 96px + 48px + 4 * 2px);
