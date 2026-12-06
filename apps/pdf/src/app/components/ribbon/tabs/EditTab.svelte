@@ -45,6 +45,7 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import FontFamilySelect from '../FontFamilySelect.svelte';
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte';
   import ColorButton from '../ColorButton.svelte';
   import { editorStore } from '@/app/editor/editorSession';
   import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
@@ -99,7 +100,7 @@
         disabled={noRuns}
         onChange={c.onChangeFontFamily}
       />
-      <select
+      <LazySelect
         aria-label={t('edit.font.size')}
         data-command="ribbon.edit.font.size"
         data-testid="font-size"
@@ -107,14 +108,19 @@
         value={ts.mixed.fontSize || ts.fontSize === null
           ? ''
           : String(Math.round(ts.fontSize * 10) / 10)}
+        options={[
+          { value: '', label: ts.mixed.fontSize ? t('edit.font.mixed') : '' },
+          ...(ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize)
+            ? [ts.fontSize, ...FONT_SIZES]
+            : FONT_SIZES
+          ).map((s) => ({
+            value: String(Math.round(s * 10) / 10),
+            label: String(Math.round(s * 10) / 10),
+          })),
+        ]}
         disabled={noRuns}
         onchange={(e) => e.currentTarget.value && c.onChangeFontSize(Number(e.currentTarget.value))}
-      >
-        <option value="">{ts.mixed.fontSize ? t('edit.font.mixed') : ''} </option>
-        {#each ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize) ? [ts.fontSize, ...FONT_SIZES] : FONT_SIZES as s}
-          <option value={String(Math.round(s * 10) / 10)}>{Math.round(s * 10) / 10} </option>
-        {/each}
-      </select>
+      />
     </div>
     <div class="format-row">
       <RibbonButton
@@ -440,15 +446,13 @@
     gap: 0.25rem;
   }
 
-  .font-size {
+  /* the shared Select's trigger, as small as the select was */
+  .font-row :global(.font-size) {
     height: 1.5rem;
+    min-height: 1.5rem;
     width: 62px;
     border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-strong);
-    background-color: var(--surface);
-    padding-inline-start: 0.25rem;
+    padding-inline: 0.25rem;
     font-size: 12px;
   }
 

@@ -774,6 +774,10 @@ export const kindBuild = {
         module: /\/apps\/pdf\/src\/engine\/pdfium\/worker-client\.ts$/,
         why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
       },
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: 'the shared Select behind the LazySelect fields of the opening (the ribbon font size, line width and opacity)',
+      },
     ],
     onUseAfterOpen: [
       {

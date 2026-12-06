@@ -46,12 +46,6 @@
     "apps/pdf/src/app/components/ribbon/ColorButton.svelte": {
       "color": 1
     },
-    "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte": {
-      "select": 1
-    },
-    "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte": {
-      "select": 2
-    },
     "apps/pdf/src/app/components/stage/FormFillControl.svelte": {
       "select": 1,
       "listbox": 1

@@ -278,6 +278,10 @@ describe('PDF command search', () => {
       'ribbon.home.hand',
       'ribbon-menu.home.fitWidth',
       'ribbon.edit.font.bold',
+      // the LazySelect fields, read off screen before or after their Select is in
+      'ribbon.edit.font.size',
+      'ribbon.review.strokeWidth',
+      'ribbon.review.opacity',
       'ribbon-menu.edit.case.upper',
       'ribbon.review.highlightColor',
       'tool.rect',
