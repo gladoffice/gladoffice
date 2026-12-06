@@ -190,4 +190,29 @@ describe('Menus stay in the window', () => {
     pane.remove()
     vi.unstubAllGlobals()
   })
+
+  it('dropdownOf finds its pane across a shadow root (the AI settings)', () => {
+    const watched: Element[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(target: Element) {
+          watched.push(target)
+        }
+        disconnect() {}
+      },
+    )
+    const pane = document.body.appendChild(document.createElement('div'))
+    pane.style.transform = 'translateX(0)'
+    const host = pane.appendChild(document.createElement('div'))
+    const root = host.attachShadow({ mode: 'open' })
+    const row = root.appendChild(document.createElement('div'))
+    const trigger = row.appendChild(document.createElement('button'))
+    const node = row.appendChild(document.createElement('div'))
+    const undo = dropdownOf(trigger)(node)
+    expect(watched).toContain(pane)
+    undo()
+    pane.remove()
+    vi.unstubAllGlobals()
+  })
 })

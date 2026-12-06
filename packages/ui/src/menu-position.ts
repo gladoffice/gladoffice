@@ -177,7 +177,10 @@ function frame(node: HTMLElement): { left: number; top: number; area: DOMRectRea
  */
 function holder(node: Element): Element | null {
   const set = (value: string | undefined) => !!value && value !== 'none' && value !== 'normal'
-  for (let el = node.parentElement; el; el = el.parentElement) {
+  // across a shadow root to its host (the AI settings panel)
+  const up = (el: Element): Element | null =>
+    el.parentElement ?? ((el.parentNode as ShadowRoot | null)?.host || null)
+  for (let el = up(node); el; el = up(el)) {
     const style = getComputedStyle(el)
     if (
       set(style.transform) ||

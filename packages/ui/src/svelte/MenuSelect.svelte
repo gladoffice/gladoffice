@@ -85,49 +85,65 @@
   let shown: readonly MenuOption[] = $state.raw([])
   const listId = `menu-select-${Math.random().toString(36).slice(2, 10)}`
 
+  /**
+   * Each row's key: its group, its own key (or value) and how often that pair came before in
+   * the whole list, so a row keeps its key while rows or groups before it come and go, when
+   * the plain runs around a removed group join, and when values repeat
+   */
+  function keysOf(list: readonly MenuOption[]): string[] {
+    const seen = new Map<string, number>()
+    return list.map((option) => {
+      const id = `${option.group ?? ''}|${option.key ?? option.value}`
+      const n = seen.get(id) ?? 0
+      seen.set(id, n + 1)
+      return `${n}|${id}`
+    })
+  }
+
   /** the rows in runs of one group each (a group of none is the plain list) */
   type Row = { option: MenuOption; index: number; key: string }
   const runs = $derived.by(() => {
     const out: { group: string | undefined; key: string; rows: Row[] }[] = []
-    // a run's key is its group and how often that group came before; a row's key is its own
-    // key (or value) and how often that came before in its run: a row keeps its element (and
-    // the focus) while rows or groups before it come and go, and values may repeat
+    const keys = keysOf(shown)
+    // a run's key is its group and how often that group came before
     const groups = new Map<string, number>()
-    let seen = new Map<string, number>()
     shown.forEach((option, index) => {
-      let last = out.at(-1)
-      if (!last || last.group !== option.group) {
-        const name = option.group === undefined ? '' : `g:${option.group}`
+      const last = out.at(-1)
+      const row = { option, index, key: keys[index]! }
+      if (last && last.group === option.group) last.rows.push(row)
+      else {
+        const name = option.group ?? ''
         const g = groups.get(name) ?? 0
         groups.set(name, g + 1)
-        last = { group: option.group, key: `${g}:${name}`, rows: [] }
-        out.push(last)
-        seen = new Map()
+        out.push({ group: option.group, key: `${g}|${name}`, rows: [row] })
       }
-      const id = option.key ?? option.value
-      const n = seen.get(id) ?? 0
-      seen.set(id, n + 1)
-      last.rows.push({ option, index, key: `${n}:${id}` })
     })
     return out
   })
 
-  // the open list follows its options (a Select's options may change while it is open); a
-  // focused row that goes passes the focus to the next enabled row, else the previous one,
-  // else the trigger
+  // the open list follows its options (a Select's options may change while it is open); the
+  // focused row keeps the focus while it stays (its run may be redrawn), else the nearest row
+  // that stays and is enabled, next in the old order, then previous, else the trigger
   $effect(() => {
     if (!open) return
     const next = options()
+    const old = untrack(() => shown)
     const at = untrack(focusedIndex)
     shown = next
-    if (at >= 0)
-      void tick().then(() => {
-        if (focusedIndex() >= 0 || wrap?.contains(document.activeElement)) return
-        const from = Math.min(at, next.length - 1)
-        const after = nextEnabledIndex(next, from, 1)
-        const pick = after >= 0 ? after : nextEnabledIndex(next, from, -1)
-        ;(pick >= 0 ? rows()[pick] : trigger)?.focus()
-      })
+    if (at < 0) return
+    const oldKeys = keysOf(old)
+    const newKeys = keysOf(next)
+    const usable = (j: number): number => {
+      const i = newKeys.indexOf(oldKeys[j]!)
+      return i >= 0 && (j === at || !next[i]!.disabled) ? i : -1
+    }
+    let pick = usable(at)
+    for (let j = at + 1; pick < 0 && j < old.length; j++) pick = usable(j)
+    for (let j = at - 1; pick < 0 && j >= 0; j--) pick = usable(j)
+    void tick().then(() => {
+      if (pick >= 0 && focusedIndex() === pick) return
+      ;(pick >= 0 ? rows()[pick] : trigger)?.focus()
+    })
   })
   $effect(() => {
     if (open && disabled) open = false

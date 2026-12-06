@@ -13,11 +13,18 @@
  *   dialog      `alert(…)`, `window.confirm(…)`, `window.prompt(…)` (also through `globalThis`,
  *               `self` and `?.`): the shared toast, notice or confirm dialog
  *
- * in `.svelte`, `.ts` and `.tsx` files. A tag is read to its real end, past the `>` of a
- * Svelte expression (`disabled={n > 0}`). Files that still hold one are listed in PENDING_FILE
- * with a count per kind; the list may only shrink: a count above the list's fails, a count
- * below it fails until the list is lowered, and the list may not grow against the base branch
- * (its copy at the merge base with `next`, or the parent commit on `next` itself).
+ * in `.svelte`, `.ts` and `.tsx` files. Svelte markup is read by Svelte's parser (its scripts
+ * and markup expressions as code); in code a tag is read to its real end, past the `>` of an
+ * expression (`disabled={n > 0}`), then by Svelte's parser, or plainly when that cannot read
+ * it alone (typed TSX). Files that still hold one are listed in PENDING_FILE with a count per
+ * kind; the list may only shrink: a count above the list's fails, a count below it fails until
+ * the list is lowered, and the list may not grow against the base (CI's computed base,
+ * NATIVE_CONTROLS_BASE, `none` on a first push; by hand the merge base with `next`).
+ *
+ * The check is a ratchet against new native controls, not a proof: a control built from a
+ * computed tag name or type (`type={kind}`, `createElement(name)`), a dialog reached through
+ * an alias (`const ask = window.confirm`), or markup inside `{@html}` is not seen. Review
+ * catches those.
  * Upstream engine packages, tests and vendored code are not read. A bare `confirm(…)` or
  * `prompt(…)` is not read: it is usually our own function of that name.
  *
@@ -122,6 +129,12 @@ function staticValue(attribute) {
     if (part.type === 'Text') out += part.data
     else if (part.type === 'ExpressionTag' && part.expression.type === 'Literal')
       out += String(part.expression.value)
+    else if (
+      part.type === 'ExpressionTag' &&
+      part.expression.type === 'TemplateLiteral' &&
+      part.expression.expressions.length === 0
+    )
+      out += part.expression.quasis[0].value.cooked
     else return null
   }
   return out
@@ -163,9 +176,39 @@ function tagKind(name, tag) {
     const [element] = elements(parse(markup, { modern: true }).fragment)
     if (element) return kindOf(element)
   } catch {
-    // markup Svelte does not read (a template string's `${…}` around the tag)
+    // markup Svelte does not read alone (typed TSX handlers, a template string's `${…}`)
   }
-  return name === 'select' ? 'select' : null
+  return plainKind(name, tag)
+}
+
+/** a plain read of a tag: its `type`, then its attribute names with values and `{…}` blanked */
+function plainKind(name, tag) {
+  if (name === 'input') {
+    const type = /\stype\s*=\s*\{?\s*(["'`])([^"'`]*)\1/i.exec(tag)?.[2]?.trim().toLowerCase()
+    return type && TYPES.test(type) ? (type === 'color' ? 'color' : 'date') : null
+  }
+  let bare = tag.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""')
+  while (/\{[^{}]*\}/.test(bare)) bare = bare.replace(/\{[^{}]*\}/g, '')
+  return /\s(?:multiple|size)(?=[\s=/>]|$)/i.test(bare) ? 'listbox' : 'select'
+}
+
+/** the JavaScript in Svelte markup (expressions, handlers, block tests): node ranges */
+function* scripts(node) {
+  if (!node || typeof node !== 'object') return
+  if (Array.isArray(node)) {
+    for (const child of node) yield* scripts(child)
+    return
+  }
+  if (
+    typeof node.type === 'string' &&
+    /Expression|Identifier|Literal|Pattern|Statement|Declaration|Property/.test(node.type) &&
+    typeof node.start === 'number'
+  ) {
+    yield node
+    return
+  }
+  for (const [key, child] of Object.entries(node))
+    if (key !== 'parent' && child && typeof child === 'object') yield* scripts(child)
 }
 
 /** the refused controls in code: tags in strings or JSX, built elements, browser dialogs */
@@ -205,6 +248,11 @@ export function findings(file, text) {
   }
   for (const script of [root.instance, root.module])
     if (script) codeFindings(blankComments(text.slice(script.start, script.end)), at(script.start))
+  // a dialog in a handler or another markup expression
+  for (const code of scripts(root.fragment))
+    codeFindings(blankComments(text.slice(code.start, code.end)), (kind, index) => {
+      if (kind === 'dialog') at(code.start)(kind, index)
+    })
   return found
 }
 
@@ -306,11 +354,14 @@ function listAt(git, commit) {
  * from history: with no merge base the check cannot run and says so.
  * @param {(...args: string[]) => string} git
  * @returns {{ state: 'list', commit: string, files: Record<string, Record<string, number>> }
- *   | { state: 'introduced', commit: string } | { state: 'unresolved', reason: string }}
+ *   | { state: 'introduced', commit: string } | { state: 'unresolved', reason: string }
+ *   | { state: 'first' }}
  */
 export function resolveBase(git, env) {
   // CI names the base it computed (the PR's first parent, the push's previous commit); by
   // hand, the merge base with `next`
+  // the repository's first push has no earlier commit: nothing can have grown
+  if (env.NATIVE_CONTROLS_BASE === 'none') return { state: 'first' }
   const refs = env.NATIVE_CONTROLS_BASE ? [env.NATIVE_CONTROLS_BASE] : ['origin/next', 'next']
   for (const ref of refs) {
     let at
@@ -338,6 +389,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const pending = JSON.parse(read(PENDING_FILE)).files
   const base = resolveBase(git, process.env)
+  if (base.state === 'first')
+    console.log('check-native-controls: no earlier commit (a first push); the list is not compared')
   if (base.state === 'introduced')
     console.log(
       `check-native-controls: the merge base ${base.commit.slice(0, 10)} has no ${PENDING_FILE}; this change brings it`,

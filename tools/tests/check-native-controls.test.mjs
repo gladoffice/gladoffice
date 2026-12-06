@@ -63,6 +63,27 @@ test('markup is read as Svelte reads it', () => {
   )
 })
 
+test('a browser dialog in a markup expression fails too', () => {
+  assert.deepEqual(
+    kinds('a.svelte', '<button onclick={() => window.confirm("Delete?")}>Delete</button>'),
+    ['dialog'],
+  )
+  assert.deepEqual(kinds('a.svelte', '<p>Set an alert (daily)</p>'), [])
+})
+
+test('a tag Svelte cannot read alone (typed TSX) is still read', () => {
+  assert.deepEqual(kinds('a.tsx', '<input type="date" onChange={(e: ChangeEvent) => save(e)} />'), [
+    'date',
+  ])
+  assert.deepEqual(kinds('a.tsx', '<select multiple onChange={(e: ChangeEvent) => save(e)}>'), [
+    'listbox',
+  ])
+})
+
+test('a constant template literal is a static type', () => {
+  assert.deepEqual(kinds('a.svelte', '<input type={`date`} />'), ['date'])
+})
+
 test('a multiple-choice list is a listbox, a kind of its own', () => {
   assert.deepEqual(kinds('a.svelte', '<select multiple={multi} size={4}></select>'), ['listbox'])
   assert.deepEqual(kinds('a.svelte', '<select size="5"></select>'), ['listbox'])
@@ -168,6 +189,10 @@ test('a base the workflow names is the only one used', () => {
   // CI exports the base it computed (the PR's first parent, the push's previous commit)
   const git = fakeGit({ refs: { next: 'n' }, bases: { next: 'm' }, lists: { m: {} } })
   assert.equal(resolveBase(git, { NATIVE_CONTROLS_BASE: 'abc' }).state, 'unresolved')
+})
+
+test('a first push has no base: the growth rule is skipped with a note', () => {
+  assert.equal(resolveBase(fakeGit({}), { NATIVE_CONTROLS_BASE: 'none' }).state, 'first')
 })
 
 test('on next itself the base is the parent commit', () => {

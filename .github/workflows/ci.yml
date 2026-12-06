@@ -54,7 +54,11 @@ jobs:
             BASE=$(git rev-parse HEAD^1)
           fi
           echo "FORMAT_BASE_REF=$BASE" >> "$GITHUB_ENV"
-          # the native-controls check compares its pending list with the one at this base
+          # the native-controls check compares its pending list with the one at this base; with
+          # none (a first push's all-zero SHA, a manual run) the previous commit, else none at all
+          if [ -z "$BASE" ] || [ -z "${BASE//0/}" ]; then
+            BASE=$(git rev-parse -q --verify HEAD^1 || echo none)
+          fi
           echo "NATIVE_CONTROLS_BASE=$BASE" >> "$GITHUB_ENV"
 
       - name: Check dependency licenses

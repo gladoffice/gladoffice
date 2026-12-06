@@ -3745,9 +3745,9 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   showing the value it is given, so the same choice runs again; the code never writes the
   value back on the element. A row picked after the options changed is checked by its typed
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
-  rows or groups before it come and go (rows are keyed by their value with its type within their
-  group, groups by name), or passes it to the next enabled row when it goes, else the previous
-  one, else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
+  rows or groups before it come and go (rows are keyed by their group and their value with its
+  type), or passes it to the nearest row that stays and is enabled, by the old order (next,
+  then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
   on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
   migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
@@ -3763,7 +3763,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
   most the window, or the `contain: strict` editor pane that holds it, less the menu margin
   (also when either narrows while it is open, and it follows its trigger when only the pane
-  resizes), kept
+  resizes, also across a shadow root), kept
   inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
@@ -3782,7 +3782,10 @@ a select`, `Select › a change listener that sets the binding back leaves the f
 value` (parity table), `Select › the focused row keeps the focus when a group before it goes`,
   `Select › each opening starts a new type-ahead search`, `Select › a row keeps the focus when an
 equal-looking value of another type goes in another group`, `Select › a removed focused row
-passes the focus to the next enabled row, else the previous one`, `Select › the trigger's value
+passes the focus to the next enabled row, else the previous one`, `Select › a removed focused row
+passes the focus to the nearest row that stays, in the old order`, `Select › a focused row stays
+focused when the plain runs around a removed group join`, `Menus stay in the window › dropdownOf
+finds its pane across a shadow root (the AI settings)`, `Select › the trigger's value
 follows a change listener that sets the binding back`, `Select › an action select runs a pick
 of the value it shows too`, `Menus stay in the window › dropdownOf follows its trigger when only
 the pane it opens in resizes`, `editable-target › the shared Select counts as a select: its trigger takes typed
@@ -3839,12 +3842,15 @@ a month's grid has every day once in any time zone`.
   end, past the `>` of a Svelte expression. Svelte markup, and each tag found in code, is read by
   Svelte's own parser (`svelte/compiler` `parse`), so attributes are what Svelte reads (text
   inside a value, `title="set type=color"`, is none) and HTML comments are none; JS comments in
-  scripts and code are skipped, but `//` inside a string is no comment. Files still to convert are listed in
+  scripts and code are skipped, but `//` inside a string is no comment; a dialog in a markup
+  expression (a handler) counts; a tag Svelte cannot read alone (typed TSX) is read plainly.
+  The check is a ratchet, not a proof: a computed tag name or type, an alias of a dialog or
+  markup inside `{@html}` is not seen (the tool's header lists its limits). Files still to convert are listed in
   `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
   with more than its count fails, a count above what the file holds fails until it is lowered,
   and an entry or a kind added or raised against the list at the merge base with `next` (the
   parent commit on `next` itself; in CI the base the workflow computed, `NATIVE_CONTROLS_BASE`, the
-  only one then) fails, each
+  only one then; `none` on the repository's first push, when nothing is compared) fails, each
   kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
   how to fetch it, never comparing the list with itself; a merge base without the list means
   the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
@@ -3856,7 +3862,10 @@ function does not`, `check-native-controls › a second control in a pending fil
   `check-native-controls › only the type attribute counts, in any case, whatever comments look
 like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
   `check-native-controls › text inside an attribute value is not an attribute`,
-  `check-native-controls › markup is read as Svelte reads it`, `check-native-controls › a base
+  `check-native-controls › markup is read as Svelte reads it`, `check-native-controls › a browser
+dialog in a markup expression fails too`, `check-native-controls › a tag Svelte cannot read
+alone (typed TSX) is still read`, `check-native-controls › a first push has no base: the growth
+rule is skipped with a note`, `check-native-controls › a base
 the workflow names is the only one used`,
   `check-native-controls › each kind is compared on its own: a listbox may not become a second
 select`, `check-native-controls › the base is the list at the real merge base with next`,

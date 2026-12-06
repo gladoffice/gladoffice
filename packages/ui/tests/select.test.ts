@@ -413,6 +413,33 @@ describe('Select', () => {
     expect(target.querySelector<HTMLInputElement>('input[type="hidden"]')!.value).toBe('pear')
   })
 
+  it('a removed focused row passes the focus to the nearest row that stays, in the old order', async () => {
+    const rows = ['a', 'b', 'c', 'd', 'e'].map((value) => ({ value, label: value.toUpperCase() }))
+    const { target, handle } = harness(rows, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="c"]')!.focus()
+    handle.options = rows.filter((row) => row.value !== 'b' && row.value !== 'c')
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('d'))
+  })
+
+  it('a focused row stays focused when the plain runs around a removed group join', async () => {
+    const rows = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B', group: 'G' },
+      { value: 'c', label: 'C' },
+      { value: 'd', label: 'D' },
+    ]
+    const { target, handle } = harness(rows, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="c"]')!.focus()
+    handle.options = rows.filter((row) => row.value !== 'b')
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('c'))
+  })
+
   it('focus() focuses the trigger, as on a select', () => {
     const target = document.body.appendChild(document.createElement('div'))
     const app = mount(Select, {
