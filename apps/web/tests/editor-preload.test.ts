@@ -109,3 +109,42 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   expect(offline).not.toContain('assets/piano-P.js')
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })
+
+// MIGRATION-native-controls.md, Fields of an opening: a viewer whose entry imports its
+// implementation on open finds the Select behind that implementation's LazySelect fields
+it.each([
+  ['ebook', '/repo/packages/ebook/src/open.svelte.ts'],
+  ['video', '/repo/packages/viewer-video/src/viewer.svelte.ts'],
+])(
+  "the %s viewer's idle list and offline copy hold the Select of its LazySelect",
+  async (kind, implementation) => {
+    vi.resetModules()
+    const { editorSources } = await import('../config/build-env')
+    const { editorPreload } = await import('../config/editor-preload')
+    const { bundle, chunks } = bundleFor(editorSources)
+    const chunk = (fileName: string, module: string, dynamicImports: string[] = []) => {
+      const made = {
+        type: 'chunk',
+        fileName,
+        modules: { [module]: {} },
+        imports: [],
+        dynamicImports,
+        code: '',
+      } as unknown as OutputChunk
+      bundle[fileName] = made
+      chunks.push(made)
+    }
+    // the entry imports the viewer on open; the viewer's LazySelect imports Select while idle
+    ;(bundle[`assets/${kind}.js`] as OutputChunk).dynamicImports = [`assets/${kind}-open.js`]
+    chunk(`assets/${kind}-open.js`, implementation, ['assets/Select.js'])
+    chunk('assets/Select.js', '/repo/packages/ui/src/svelte/Select.svelte')
+    const fail = (message: string): never => {
+      throw new Error(message)
+    }
+    const preload = editorPreload(bundle, chunks, [], fail)
+    const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+    expect(lists.likely![kind]).toContain('assets/Select.js')
+    expect(preload.editorAssets[kind]).toContain('assets/Select.js')
+    expect(preload.firstOpenAssets[kind]).not.toContain('assets/Select.js')
+  },
+)

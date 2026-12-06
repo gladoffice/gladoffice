@@ -933,8 +933,11 @@ export const kindBuild = {
     firstOpenBrotli: 250 * 1024,
     likelyAfterOpen: [
       {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (Appearance › Line spacing)',
+        // the entry imports the reader (open.svelte.ts) with the book: the walk reaches Select
+        // through it (config/editor-preload.ts follows only dynamic imports a rule matches)
+        module:
+          /\/packages\/ebook\/src\/open\.svelte\.ts$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: 'the shared Select behind the LazySelect fields of the opening (Appearance › Line spacing), reached through the reader the opened book loads',
       },
     ],
   },
@@ -981,8 +984,11 @@ export const kindBuild = {
     firstOpenBrotli: 60 * 1024,
     likelyAfterOpen: [
       {
-        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
-        why: 'the shared Select behind the LazySelect fields of the opening (Speed)',
+        // the entry imports the viewer (viewer.svelte.ts) with the video: the walk reaches Select
+        // through it (config/editor-preload.ts follows only dynamic imports a rule matches)
+        module:
+          /\/packages\/viewer-video\/src\/viewer\.svelte\.ts$|\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: 'the shared Select behind the LazySelect fields of the opening (Speed), reached through the viewer the opened video loads',
       },
     ],
   },
