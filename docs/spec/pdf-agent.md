@@ -424,6 +424,12 @@ edit, which the app runs through the user's own command (`annotationActions`,
   every `*_apply` creates a file: agent-editors.md, New files; otherwise the file is not
   found). The batch starts from a PDF with no pages; a batch that leaves it without pages
   writes nothing. It is written to the path (or `--out`).
+- **Permissions.** Each op needs what its in-app tool needs (`needs`, checked once before
+  the op runs), with the user password or none. Everything that copies a PDF's content out
+  (`convert` to pictures, text, Word, PowerPoint or Excel, `render`, and the other PDF that
+  `pdf_pages_insert_file` takes pages from) opens it through one function,
+  `openPdfForExport` (`src/headless/convert.ts`), which refuses it without the copy
+  permission, as the editor does; the owner password lifts every restriction.
 - Decorations require owner access or modification permission, annotations annotation
   permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit

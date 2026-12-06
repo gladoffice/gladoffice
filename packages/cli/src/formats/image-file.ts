@@ -10,12 +10,12 @@
  * app's (src/formats/save-options.ts).
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PNG } from 'pngjs'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { extension, readInput } from '../fs'
+import { extension, readInput, writeOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import type { LayerData } from '@gladoffice/image-editor/codec'
@@ -351,7 +351,7 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
   const { previewOf } = await import('@gladoffice/image-editor/agent')
   const shown = previewOf(doc)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, pngBytes(shown.pixels))
+  writeOutput(path, pngBytes(shown.pixels))
   return {
     path,
     width: shown.pixels.width,

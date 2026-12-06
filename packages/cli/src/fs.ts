@@ -5,7 +5,10 @@ import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
   chmodSync,
+  constants,
+  copyFileSync,
   existsSync,
+  linkSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -256,35 +259,64 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * file or the new one, never a truncated one. The target's mode is kept and a
  * locked target is retried with backoff. If replacement still fails, the
  * original stays intact. Documents go through `writeChecked`; this writes the
- * CLI's own files (agent configurations) directly.
+ * CLI's own files (agent configurations) directly. Inside a command (`withWrites`) an
+ * output `resolveOutput` found missing is created only if it is still missing, and every
+ * file written is recorded.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
-  const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
+  const scope = writes.getStore()
+  const create = scope?.creates.has(abs)
+  const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
-    if (mode !== undefined) chmodSync(tmp, mode)
-    for (let attempt = 0; ; attempt++) {
-      try {
-        renameSync(tmp, abs)
-        return
-      } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code ?? ''
-        if (!RETRYABLE_RENAME.has(code)) throw err
-        if (attempt >= RENAME_RETRIES) {
-          throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
-            reason: 'output_exists',
-            suggestion:
-              'close the program locking the file and retry, or save to another --out path',
-          })
-        }
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
-      }
-    }
+    if (create) {
+      createNew(tmp, abs)
+      rmSync(tmp)
+    } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
     throw err
+  }
+  // written once, the file is this command's own: a second write replaces it
+  scope?.creates.delete(abs)
+  scope?.written.add(abs)
+}
+
+/** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */
+function createNew(tmp: string, abs: string): void {
+  try {
+    try {
+      linkSync(tmp, abs)
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
+      // a file system without hard links (FAT, some network shares): an exclusive copy
+      copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
+    }
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw outputExists(abs)
+    throw err
+  }
+}
+
+function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
+  if (mode !== undefined) chmodSync(tmp, mode)
+  for (let attempt = 0; ; attempt++) {
+    try {
+      renameSync(tmp, abs)
+      return
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? ''
+      if (!RETRYABLE_RENAME.has(code)) throw err
+      if (attempt >= RENAME_RETRIES) {
+        throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
+          reason: 'output_exists',
+          suggestion: 'close the program locking the file and retry, or save to another --out path',
+        })
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
+    }
   }
 }
 
@@ -317,14 +349,34 @@ export function resolveOutput(
     throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
       reason: 'output_exists',
     })
-  if (opts.fresh && !opts.force && existsSync(abs)) {
-    throw new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
-      reason: 'output_exists',
-      suggestion: 'pass --force to overwrite, or choose another --out',
-    })
-  }
+  const exists = existsSync(abs)
+  if (opts.fresh && !opts.force && exists) throw outputExists(abs)
+  // checked again when the bytes are written (writeOutput): nothing may have appeared there
+  if (!exists && !opts.force) writes.getStore()?.creates.add(abs)
   mkdirSync(dirname(abs), { recursive: true })
   return abs
+}
+
+const outputExists = (abs: string) =>
+  new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
+    reason: 'output_exists',
+    suggestion: 'pass --force to overwrite, or choose another --out',
+  })
+
+/**
+ * One command's writes: the outputs `resolveOutput` found missing, which `writeOutput`
+ * creates only while they are still missing (two callers creating one file: the second is
+ * refused), and every file written, the only files an HTTP client gets a download link for
+ * (mcp/remote.ts, attachOutputs).
+ */
+const writes = new AsyncLocalStorage<{ creates: Set<string>; written: Set<string> }>()
+
+/** `run` as one command; `written` collects its files (by default the enclosing request's). */
+export function withWrites<T>(
+  run: () => Promise<T>,
+  written: Set<string> = writes.getStore()?.written ?? new Set(),
+): Promise<T> {
+  return writes.run({ creates: new Set(), written }, run)
 }
 
 /** The input `readInput` gives instead of the file's, inside one request's `run` only

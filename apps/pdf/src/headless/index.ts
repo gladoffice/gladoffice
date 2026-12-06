@@ -20,6 +20,7 @@ export {
   encodeRgbaAsPng,
   imagesToPdf,
   jpegSize,
+  openPdfForExport,
   pdfDocumentText,
   pdfPagePixels,
   type ImageInput,

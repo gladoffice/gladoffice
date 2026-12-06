@@ -27,6 +27,7 @@ import {
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -136,7 +137,7 @@ async function readTables(
   const out: FileTable[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/table$/.test(rel.type) || rel.external) continue
-    const xml = await file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
+    const xml = await file(resolveRelTarget(sheetPath, rel.target))
     const open = xml && /<table\b[^>]*>/.exec(xml)?.[0]
     const name = open && /\b(?:displayName|name)="([^"]+)"/.exec(open)?.[1]
     const ref = open && /\bref="([^"]+)"/.exec(open)?.[1]
@@ -167,7 +168,7 @@ async function readPivots(
   const out: { name: string; range: RangeBounds }[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
+    const xml = await file(resolveRelTarget(sheetPath, rel.target))
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
@@ -183,11 +184,7 @@ async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]
   if (!rels) return []
   const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
   if (!rel) return []
-  const dir = sheetPath.slice(0, sheetPath.lastIndexOf('/') + 1)
-  const target = rel.target.startsWith('/')
-    ? rel.target.slice(1)
-    : normalizePath(`${dir}${rel.target}`)
-  const xml = await file(target)
+  const xml = await file(resolveRelTarget(sheetPath, rel.target))
   if (!xml) return []
   const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
   const notes: SheetNote[] = []
@@ -219,15 +216,6 @@ function readDefinedNames(workbookXml: string): DefinedNameEntry[] {
     })
   }
   return out
-}
-
-function normalizePath(path: string): string {
-  const parts: string[] = []
-  for (const seg of path.split('/')) {
-    if (seg === '..') parts.pop()
-    else if (seg !== '.' && seg !== '') parts.push(seg)
-  }
-  return parts.join('/')
 }
 
 function unescapeXml(text: string): string {

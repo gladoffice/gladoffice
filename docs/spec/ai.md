@@ -1806,7 +1806,9 @@ for bytes`).
   copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the
   destination theme, or with `mode: "source"` its own layout, master and theme
   (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
-theme, or with mode source its own`). One op per slide. A `.glad` deck has no op that
+theme, or with mode source its own`). One op per slide; a batch opens each source deck
+  once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
+  use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
   takes pages from another file (design ops add, copy and move pages within one document).
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text

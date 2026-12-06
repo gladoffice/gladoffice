@@ -284,7 +284,7 @@ const CONTENT_TOOL = new RegExp(`\\b(${CONTENT_TOOLS})\\b`, 'g')
 /**
  * The texts shared with the in-app agent name its tools (`define_style`); the guide names
  * the ops a batch takes (`defineStyle`), every string of the catalog included, and so do
- * the References ops' answers.
+ * the References ops' refusals (never their answers, which hold the document's own tags).
  */
 export function opNames<T>(value: T): T {
   if (typeof value === 'string') return value.replace(CONTENT_TOOL, camelCase) as T

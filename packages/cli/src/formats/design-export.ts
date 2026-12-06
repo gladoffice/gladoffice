@@ -11,7 +11,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { assertAllowed, resolveOutput, writeChecked } from '../fs'
+import { resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { missingFontWarning } from './design-fonts'
@@ -116,7 +116,9 @@ export async function convertMotion(
   // the export's fallback container (no encoder for this one in this browser) keeps its own
   // extension; an APNG is a .png to the writer, an .apng where asked
   const same = made.ext === format || (format === 'apng' && made.ext === 'png')
-  const written = same ? output : assertAllowed(`${stem}.${made.ext}`, ctx.env, 'write')
+  const written = same
+    ? output
+    : resolveOutput(`${stem}.${made.ext}`, ctx, { force: flagBool(args, 'force'), fresh: true })
   if (!same)
     ctx.warn({
       code: 'video_fallback',

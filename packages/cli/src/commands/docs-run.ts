@@ -21,6 +21,7 @@ import {
 } from '../formats/docx'
 import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
+import { READING_OPS } from '../formats/docx-references'
 import { listSections } from '../formats/docx-sections'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
@@ -225,6 +226,16 @@ async function apply(
       )
     }
     const out = flagString(args, 'out')
+    // ops that only read (listSources) leave the file as it is
+    if (out === undefined && results.every((r) => READING_OPS.has(r.op)))
+      return batchResult(
+        {
+          summary: `read with ${results.length} of ${ops.length} ops, nothing written`,
+          detail: { ...aliasedDetail(aliased), results },
+        },
+        counts,
+        failures,
+      )
     const output = resolveOutput(out, ctx, {
       fallback: path,
       force: flagBool(args, 'force'),

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Edits to a workbook's own tables (docs/spec/sheets-agent.md, A file's own tables, shapes
-/// and visuals): rows or columns appended past a table's end (the structural pass has already
-/// inserted them in the sheet; inserts inside the table reshape it there), and a table turned
+/// and visuals): rows or columns added past a table's end or before its start (the structural
+/// pass has already inserted them in the sheet; inserts inside the table reshape it there), and a table turned
 /// back into a plain range. Runs on the flushed worksheet XML, before new tables are added.
 /// Fail-closed: a table some formula, defined name or pivot reads by name, and one with parts
 /// of its own, is not removed.
@@ -25,6 +26,11 @@ export interface TableEdit {
   readonly appendRows?: number
   /// columns appended right of its last column, by name
   readonly appendColumns?: readonly string[]
+  /// rows inserted above its first row (the structural pass moved the table down past them)
+  readonly prependRows?: number
+  /// columns inserted left of its first column, by name (the structural pass moved the table
+  /// right past them)
+  readonly prependColumns?: readonly string[]
 }
 
 export async function applyTableEdits(
@@ -64,16 +70,19 @@ async function findTable(pkg: MutablePackage, edit: TableEdit): Promise<FoundTab
   throw new TableEditError(`No table "${edit.name}" on the sheet.`)
 }
 
-/// The table's ref and auto-filter grown by the appended rows and columns, and a
-/// tableColumn for each appended column.
+/// The table's ref and auto-filter grown by the appended and prepended rows and columns, and a
+/// tableColumn for each new column.
 function appended(tableXml: string, edit: TableEdit): string {
   const rows = edit.appendRows ?? 0
+  const rowsBefore = edit.prependRows ?? 0
   const names = edit.appendColumns ?? []
+  const namesBefore = edit.prependColumns ?? []
   const grow = (ref: string) => {
     const area = parseRef(ref)
     return areaToRef({
-      ...area,
+      startRow: area.startRow - rowsBefore,
       endRow: area.endRow + rows,
+      startColumn: area.startColumn - namesBefore.length,
       endColumn: area.endColumn + names.length,
     })
   }
@@ -81,7 +90,7 @@ function appended(tableXml: string, edit: TableEdit): string {
     /(<(?:table|autoFilter)\b[^>]*?\bref=")([^"]+)(")/g,
     (_m, prefix: string, ref: string, suffix: string) => `${prefix}${grow(ref)}${suffix}`,
   )
-  if (names.length === 0) return xml
+  if (names.length + namesBefore.length === 0) return xml
   const taken = new Set(
     [...xml.matchAll(/<tableColumn\b[^>]*?\bname="([^"]*)"/g)].map((m) => m[1]!.toLowerCase()),
   )
@@ -89,24 +98,35 @@ function appended(tableXml: string, edit: TableEdit): string {
     0,
     ...[...xml.matchAll(/<tableColumn\b[^>]*?\bid="(\d+)"/g)].map((m) => Number(m[1])),
   )
-  let added = ''
-  for (const name of names) {
-    const escaped = escapeAttribute(name)
-    if (!name.trim() || taken.has(escaped.toLowerCase())) {
-      throw new TableEditError(`Table "${edit.name}" already has a column "${name}".`)
-    }
-    taken.add(escaped.toLowerCase())
-    id += 1
-    added += `<tableColumn id="${id}" name="${escaped}"/>`
-  }
+  const columns = (list: readonly string[]) =>
+    list
+      .map((name) => {
+        const escaped = escapeAttribute(name)
+        if (!name.trim() || taken.has(escaped.toLowerCase())) {
+          throw new TableEditError(`Table "${edit.name}" already has a column "${name}".`)
+        }
+        taken.add(escaped.toLowerCase())
+        id += 1
+        return `<tableColumn id="${id}" name="${escaped}"/>`
+      })
+      .join('')
+  const before = columns(namesBefore)
+  const after = columns(names)
   xml = xml.replace(
     /(<tableColumns\b[^>]*?\bcount=")(\d+)(")/,
     (_m, prefix: string, count: string, suffix: string) =>
-      `${prefix}${Number(count) + names.length}${suffix}`,
+      `${prefix}${Number(count) + names.length + namesBefore.length}${suffix}`,
   )
   if (!xml.includes('</tableColumns>'))
     throw new TableEditError(`Table "${edit.name}" has no column list.`)
-  return xml.replace('</tableColumns>', `${added}</tableColumns>`)
+  return xml
+    .replace(/<tableColumns\b[^>]*>/, (open) => `${open}${before}`)
+    .replace('</tableColumns>', `${after}</tableColumns>`)
+    .replace(
+      /(<filterColumn\b[^>]*?\bcolId=")(\d+)(")/g,
+      (_m, prefix: string, colId: string, suffix: string) =>
+        `${prefix}${Number(colId) + namesBefore.length}${suffix}`,
+    )
 }
 
 async function removeTable(
@@ -136,15 +156,25 @@ async function removeTable(
   for (const path of [edit.worksheetPath, relsPath, '[Content_Types].xml']) touchedEntries.add(path)
 }
 
-/// A structured reference (`Sales[Amount]`, `Sales[#All]`) in any worksheet or defined name,
-/// or a pivot cache reading the table, would break with it.
+/// The table's name in any formula or defined name (`Sales`, `Sales[Amount]`, `Sales[#All]`;
+/// not in a string literal or a quoted sheet name, not as `Sales!A1`), or a pivot cache reading
+/// the table, would break with it.
 async function assertNotReadByName(pkg: MutablePackage, name: string): Promise<void> {
   const escaped = name.replace(/[.\\]/g, (char) => `\\${char}`)
-  const reference = new RegExp(`(^|[^\\p{L}\\p{N}_.\\\\])${escaped}\\[`, 'iu')
+  const reference = new RegExp(`(^|[^\\p{L}\\p{N}_.\\\\])${escaped}(?![\\p{L}\\p{N}_.\\\\!])`, 'iu')
+  const namesTable = (xml: string): boolean =>
+    [...xml.matchAll(/<(f|definedName)\b[^>]*>([^<]*)<\/\1>/g)].some((match) =>
+      reference.test(
+        match[2]!
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'")
+          .replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, ' '),
+      ),
+    )
   for (const path of await pkg.paths()) {
     if (
       /^xl\/(?:worksheets\/[^/]+|workbook)\.xml$/.test(path) &&
-      reference.test(await pkg.readText(path))
+      namesTable(await pkg.readText(path))
     ) {
       throw new TableEditError(`A formula or defined name reads table "${name}" — not removed.`)
     }

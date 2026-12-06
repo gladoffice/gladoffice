@@ -165,9 +165,10 @@ export async function applyDocOps(
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (REFERENCE_OPS.includes(name)) {
+      // a refusal names the ops to use; an answer is the document's data (tags), kept as is
       const r = runReferenceOp(doc, op, opts.trackAuthor)
       if (r.error) rejected(opNames(r.error))
-      else results.push({ index, op: name, output: opNames(r.output!) })
+      else results.push({ index, op: name, output: r.output! })
     } else if (tool === 'set_watermark' && typeof op.image === 'string') {
       const r = await setPictureWatermark(doc, op, opts)
       if (r.error) rejected(r.error)

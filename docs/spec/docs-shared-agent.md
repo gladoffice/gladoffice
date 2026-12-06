@@ -177,12 +177,14 @@ the document end). The ribbon's index is there too: `markIndexEntry {term, block
 afterText?}` (Mark Entry, an XE field) and `insertIndex {afterBlockIndex?}` (Insert Index,
 the marked terms sorted). The CLI lays out no pages: `updateToc` and `insertIndex` leave
 the page numbers empty in fields marked dirty, which Word fills when it opens the file.
-New sources are saved in the file's `b:Sources` part.
+New sources are saved in the file's `b:Sources` part. `listSources` answers the tags as
+stored, and a batch of only `listSources` writes no file back.
 
 Acceptance in `packages/cli/tests/docx-references.test.ts`:
 
 - `adds a source, cites it in a block and inserts the bibliography`
 - `refuses an unknown tag and names the ops that give one`
+- `listSources returns tags as stored and writes nothing back`
 - `refreshes an existing table of contents with the current headings`
 - `marks index entries and inserts the sorted index`
 - `lists the References ops in the docs guide`

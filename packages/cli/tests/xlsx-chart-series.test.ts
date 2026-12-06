@@ -133,4 +133,20 @@ describe('editChart seriesData', () => {
     expect(r.json().message).toContain('D2')
     expect(chartXml(out)).not.toContain('$D$2')
   })
+
+  it('a formula error is refused as a series value, never written as 0', async () => {
+    const out = await book(tempDir())
+    const made = await apply(out, [
+      { op: 'addChart', chartType: 'line', dataRange: 'A1:B4' },
+      { op: 'setFormula', address: 'E3', formula: '=1/0' },
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    const r = await apply(out, [
+      { op: 'editChart', chartPath: 'visual-1', seriesData: [{ index: 0, valuesRange: 'E2:E4' }] },
+    ])
+    expect(r.code, r.stdout).toBe(1)
+    expect(r.json().message).toContain('E3')
+    expect(r.json().message).toContain('#DIV/0!')
+    expect(chartXml(out)).not.toContain('$E$2')
+  })
 })

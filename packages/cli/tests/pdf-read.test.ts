@@ -148,6 +148,15 @@ describe('gladoffice pdf read', () => {
     expect(ok.code, ok.stdout).toBe(0)
   })
 
+  it('render of a PDF that does not allow copying is refused, as convert is', async () => {
+    const pdf = await noCopyPdf(undefined, '')
+    const r = await run(['render', pdf, '--out', join(tempDir(), 'shots'), '--json'])
+    expect(r.json()).toMatchObject({
+      code: 'unsupported',
+      message: expect.stringMatching(/copying/),
+    })
+  })
+
   it('convert of a PDF that does not allow copying needs its owner password', async () => {
     const pdf = await noCopyPdf()
     const dir = tempDir()

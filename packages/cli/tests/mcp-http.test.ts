@@ -10,9 +10,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { fetchToFile, FileStore, safeName } from '../src/mcp/files'
 import { startHttp, type HttpHandle } from '../src/mcp/http'
-import { defaultOut, materializeInputs } from '../src/mcp/remote'
+import { attachOutputs, defaultOut, materializeInputs } from '../src/mcp/remote'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { resolveTools } from '../src/mcp/tools'
+import type { JsonOk } from '../src/result'
 import { tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
@@ -159,6 +160,48 @@ describe('gladoffice mcp --http', () => {
     expect(
       (await PDFDocument.load(new Uint8Array(await download.arrayBuffer()))).getPageCount(),
     ).toBe(2)
+  })
+
+  it('hands back no file a dry run only planned, even when one exists at that path', async () => {
+    // Codex review cli-parity r2 P1: the planned N-up path named an unrelated file
+    const pdf = await PDFDocument.create()
+    for (let i = 0; i < 4; i++) pdf.addPage([200, 200])
+    const url = await upload('plan.pdf', Buffer.from(await pdf.save()))
+    writeFileSync(join(dir, 'secret-nup.pdf'), 'not for the client')
+    const r = await call('pdf_apply', {
+      file: url,
+      out: join(dir, 'secret.pdf'),
+      dry_run: true,
+      ops: [{ op: 'pdf_pages_nup', perSheet: 2, direction: 'horizontal', separator: false }],
+    })
+    expect(r.isError, r.text).toBe(false)
+    const [output] = r.json().detail.outputs as { path: string; url?: string }[]
+    expect(output!.path).toBe(join(dir, 'secret-nup.pdf'))
+    expect(output!.url).toBeUndefined()
+    expect(r.text).not.toContain('/files/')
+  })
+
+  it('hands back every page picture of a batch conversion', async () => {
+    const urls = []
+    for (const name of ['a.pdf', 'b.pdf']) {
+      const pdf = await PDFDocument.create()
+      for (let i = 0; i < 2; i++) pdf.addPage([100, 100])
+      urls.push(await upload(name, Buffer.from(await pdf.save())))
+    }
+    const r = await call('convert', { files: urls, to: 'png', out: 'pictures' })
+    expect(r.isError, r.text).toBe(false)
+    const detail = r.json().detail as { files: string[]; file_urls: string[] }
+    expect(detail.files.map((f) => f.split(/[\\/]/).pop())).toEqual([
+      'a-01.png',
+      'a-02.png',
+      'b-01.png',
+      'b-02.png',
+    ])
+    expect(detail.file_urls).toHaveLength(4)
+    for (const link of detail.file_urls) {
+      expect(link).toMatch(/\/files\/[a-f0-9]{16}\/[ab]-0[12]\.png$/)
+      expect((await fetch(link, { headers })).status).toBe(200)
+    }
   })
 
   it('creates a document without an out path and returns the file', async () => {
@@ -330,6 +373,46 @@ describe('remote defaults', () => {
       defaultOut(tools.get('music_render')!, score, ctx)
       expect(String(score.out)).toMatch(/\.pdf$/)
     } finally {
+      disposeContext(ctx)
+    }
+  })
+})
+
+describe('remote downloads', () => {
+  it('links only the files the request wrote, never an input or a planned path', () => {
+    const work = tempDir()
+    const ctx = createContext({ cwd: work, env: process.env, log: () => {}, mode: 'http' })
+    const files = new FileStore(join(work, 'store'))
+    try {
+      const written = join(work, 'deck.pptx')
+      const other = join(work, 'other.pdf')
+      writeFileSync(written, 'deck')
+      writeFileSync(other, 'not written')
+      // a deck spec's page files are inputs named by their basename: package.json is one in
+      // the server's working directory
+      const ok = {
+        status: 'ok',
+        tool: 'create_pptx',
+        summary: '',
+        output_path: other,
+        detail: {
+          files: ['package.json'],
+          outputs: [{ path: other }, { path: written }],
+        },
+      } as JsonOk
+      const remote = { ...ctx, files, baseUrl: 'http://h:1' }
+      const content = attachOutputs(ok, remote, new Set([written]))
+      expect(content).toEqual([])
+      expect('output_url' in ok).toBe(false)
+      expect(ok.detail!.file_urls).toEqual([undefined])
+      const [planned, made] = ok.detail!.outputs as { url?: string }[]
+      expect(planned!.url).toBeUndefined()
+      expect(made!.url).toMatch(/^http:\/\/h:1\/files\/[a-f0-9]{16}\/deck\.pptx$/)
+      // the written output itself
+      const own = { ...ok, output_path: written, detail: {} } as JsonOk
+      expect(attachOutputs(own, remote, new Set([written]))).toHaveLength(1)
+    } finally {
+      files.dispose()
       disposeContext(ctx)
     }
   })

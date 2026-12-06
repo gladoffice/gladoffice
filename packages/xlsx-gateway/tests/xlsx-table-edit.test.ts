@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals.
 import { describe, expect, it } from 'vitest'
 import type { MutablePackage } from '../src/gateway/xlsx-drawing-add'
@@ -70,6 +71,30 @@ describe('table edits', () => {
     ).rejects.toThrow(TableEditError)
   })
 
+  it('grows a table over columns and rows inserted before it', async () => {
+    const entries = workbook()
+    entries.set(
+      TABLE,
+      entries
+        .get(TABLE)!
+        .replace(/A1:B3/g, 'C2:D4')
+        .replace(
+          '<autoFilter ref="C2:D4"/>',
+          '<autoFilter ref="C2:D4"><filterColumn colId="1"/></autoFilter>',
+        ),
+    )
+    await applyTableEdits(
+      fakePackage(entries),
+      [{ worksheetPath: SHEET, name: 'Sales', prependRows: 1, prependColumns: ['Code', 'Kind'] }],
+      new Set(),
+    )
+    const xml = entries.get(TABLE)!
+    expect(xml).toContain('ref="A1:D4"><autoFilter ref="A1:D4"><filterColumn colId="3"/>')
+    expect(xml).toContain(
+      '<tableColumns count="4"><tableColumn id="3" name="Code"/><tableColumn id="4" name="Kind"/><tableColumn id="1" name="Region"/>',
+    )
+  })
+
   it('removes a table and keeps its cells', async () => {
     const entries = workbook()
     await applyTableEdits(
@@ -93,5 +118,28 @@ describe('table edits', () => {
       ),
     ).rejects.toThrow('reads table "Sales"')
     expect(read.has(TABLE)).toBe(true)
+  })
+
+  it('refuses to remove a table that any formula or defined name names', async () => {
+    const remove = [{ worksheetPath: SHEET, name: 'Sales', remove: true as const }]
+    for (const formula of ['ROWS(Sales)', 'COUNTA(sales[#All])', 'SUM(SALES[Q1])', 'Sales']) {
+      await expect(
+        applyTableEdits(fakePackage(workbook(formula)), remove, new Set()),
+      ).rejects.toThrow('reads table "Sales"')
+    }
+    const named = workbook()
+    named.set(
+      'xl/workbook.xml',
+      '<workbook><definedNames><definedName name="Total">ROWS(Sales)</definedName></definedNames></workbook>',
+    )
+    await expect(applyTableEdits(fakePackage(named), remove, new Set())).rejects.toThrow(
+      'reads table "Sales"',
+    )
+    // a string literal, a sheet name or a longer name is no use of the table
+    for (const formula of ['LEN("Sales")', "Sales!A1+'Sales'!A2", 'ROWS(Sales2)+SalesTax']) {
+      const entries = workbook(formula)
+      await applyTableEdits(fakePackage(entries), remove, new Set())
+      expect(entries.has(TABLE)).toBe(false)
+    }
   })
 })

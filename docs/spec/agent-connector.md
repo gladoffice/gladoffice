@@ -409,6 +409,21 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
   (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
+- **Downloads over HTTP** (`gladoffice mcp --http`): `output_url`, a `url` on each
+  `detail.files`, `detail.previews` and `detail.outputs` entry and `detail.file_urls` (for a
+  list of bare paths) are given only for a file the call wrote (`withWrites` in `fs.ts`
+  records each). A path a dry run only planned, an input's name and a file that merely
+  exists at a listed path never get one. Tests in `packages/cli/tests/mcp-http.test.ts`:
+  - `links only the files the request wrote, never an input or a planned path`
+  - `hands back no file a dry run only planned, even when one exists at that path`
+  - `hands back every page picture of a batch conversion`
+- **New outputs.** Every write goes through `writeOutput` in `fs.ts`. An output that did
+  not exist when the command resolved it (an `--out`, a new file at the input's path, a file
+  beside it, a video's WebM fallback, an `.srt`) is created only if it still does not exist
+  when the bytes are written, unless `--force`: of two callers creating one file the second
+  gets `output_exists` and the first file stays. Test in
+  `packages/cli/tests/write-scope.test.ts`:
+  - `of two concurrent creators of one file, one writes it and the other is refused`
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
   `busy`, `stale`, `unsupported`); no app is `live_unavailable`.

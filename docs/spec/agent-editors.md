@@ -123,20 +123,29 @@ budget, MCP coverage below).
   catalog parity above.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
-  file (the user's selection, the editor's view, the app's web search).
+  file (the user's selection, the editor's view, the app's web search). A twin that is an
+  MCP tool must open the domain's files (`docs_*` and `create_docx` for Docs, `sheet_*` and
+  `create_xlsx` for Sheets, `image_*`, `slides_*`, `deck_*`, `design_*` and `create_pptx`
+  for Slides, which edits a deck as a design, `pdf_*` for PDF) or be a tool for any file or
+  none (`render`, `convert`, `export`, `inspect`, `clean`, `info`, `guide`,
+  `design_pictures`, `svg_asset_search`).
 - **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
   equals the number of gaps and comes down with them. A new gap needs the owner's reason:
   the guard refuses a gap that the baseline list does not have, so raising `max` with it
-  does not pass. The baseline is `next`'s list (`origin/next` in CI, whose test job fetches
-  it), or, before the list reaches `next`, the list as first committed (never in a shallow
-  clone). A checkout with no baseline fails the guard unless `GLADOFFICE_PARITY_NO_BASE=1`
-  is set. A gap added after the baseline is named in the test with its decision
+  does not pass. The baseline is the list at `GLADOFFICE_PARITY_BASE`, the change's base
+  revision (CI's test job fetches the pull request's base or the push's previous tip and
+  sets it; an unreadable revision fails, and a base without the list means the change adds
+  it). Without it: `next`'s list, or, before the list reaches `next`, the list as first
+  committed (never in a shallow clone). A checkout with no baseline fails the guard unless
+  `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it on a run with no base revision). A gap added after the baseline is named in the test with its decision
   (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
+`a twin is one of the domain's own tools or a shared one`,
+`the baseline is the list at GLADOFFICE_PARITY_BASE, and an unreadable base fails`,
 `the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
 `every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
 
@@ -149,10 +158,11 @@ and the file is written as the apply writes any file (its format from its extens
 `--out`).
 
 - Image: `newImage {width, height, background?, transparent?}`, the start card's Start
-  drawing (image-editor.md, AI › document). On a file that exists it is refused before
-  anything runs, so a picture is never replaced by a blank one. In the editor's assistant
-  it is an undo step of the batch: a rejected batch keeps the picture, and Undo brings it
-  back.
+  drawing (image-editor.md, AI › document). The op itself refuses a picture opened from a
+  file (`image apply` on a file that exists, or an opened picture in the editor), so no
+  batch shape or best-effort retry replaces a picture with a blank one. On a new image in
+  the editor's assistant it is an undo step of the batch: a rejected batch keeps the
+  picture, and Undo brings it back.
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
@@ -503,7 +513,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   Every parameter that names a file takes an http(s) URL instead: `file`, convert's
   `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
-/files/<name>`.
+/files/<name>`. Only the files a call wrote come back as links (agent-connector.md,
+  Results and errors, Downloads over HTTP).
 
 Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
 path, internal package or build step`, `names every parameter in
