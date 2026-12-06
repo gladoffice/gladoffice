@@ -85,8 +85,11 @@
   type Opening = {
     kind: DialogKind;
     source: string;
-    /** the requests it served, so a failed load clears one of them and nothing else */
-    requests: Set<DialogRequest>;
+    /**
+     * the requests it served, so a failed load clears one of them and nothing else; weak, as
+     * a request may carry a whole file (Compare with a version) and Compare may stay open
+     */
+    requests: WeakSet<DialogRequest>;
     loaded: Loaded<unknown>;
   };
   let current: Opening | undefined;
@@ -109,7 +112,7 @@
     const opening: Opening = {
       kind,
       source: sourceOf(documentStore.getState()),
-      requests: new Set(request ? [request] : []),
+      requests: new WeakSet(request ? [request] : []),
       loaded: importer().then(
         (module) =>
           current === opening && sourceOf(documentStore.getState()) === opening.source
