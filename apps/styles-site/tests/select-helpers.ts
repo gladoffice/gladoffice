@@ -15,11 +15,14 @@ export async function pick(trigger: HTMLElement, value: string): Promise<void> {
 }
 
 /** the rows the list offers (opened and closed again) */
-export async function entries(trigger: HTMLElement): Promise<{ value: string; label: string }[]> {
+export async function entries(
+  trigger: HTMLElement,
+): Promise<{ value: string; label: string; lang: string | null }[]> {
   await fireEvent.click(trigger)
   const found = rows(trigger).map((row) => ({
     value: row.dataset.value!,
     label: row.textContent!.trim(),
+    lang: row.getAttribute('lang'),
   }))
   await fireEvent.click(trigger)
   return found

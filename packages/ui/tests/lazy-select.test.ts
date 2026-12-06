@@ -112,6 +112,17 @@ async function cold(props: Record<string, unknown>) {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
 
+/** a pointer event with its id and place (jsdom's PointerEvent takes neither from its init) */
+function pointer(
+  type: string,
+  { pointerId, clientX, clientY }: { pointerId: number; clientX: number; clientY: number },
+) {
+  const event = new PointerEvent(type, { bubbles: true, button: 0 })
+  for (const [key, value] of Object.entries({ pointerId, clientX, clientY }))
+    Object.defineProperty(event, key, { value })
+  return event
+}
+
 const focusedOption = () =>
   (document.activeElement as HTMLElement | null)?.getAttribute('data-value') ?? null
 
@@ -157,13 +168,34 @@ describe('LazySelect before Select is in', () => {
     // a press on a button leaves the focus where it was in WebKit
     const search = document.body.appendChild(document.createElement('input'))
     search.focus()
-    c.trigger().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
     await c.swapped()
-    // the pressed button is gone: the release opens the list
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    // the pressed button is gone: the release over the field opens the list; another finger's
+    // release does not
+    await settle()
     expect(c.target.querySelector('[role="listbox"]')).toBeNull()
-    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    document.dispatchEvent(pointer('pointerup', { ...at, pointerId: 8 }))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    document.dispatchEvent(pointer('pointerup', at))
     await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+  })
+
+  it('opens nothing for a press held until Select is in and released off the field', async () => {
+    const c = await cold({ value: 'pear' })
+    const at = { pointerId: 7, clientX: 20, clientY: 20 }
+    c.trigger().dispatchEvent(pointer('pointerdown', at))
+    await c.swapped()
+    c.trigger().getBoundingClientRect = () => new DOMRect(10, 10, 40, 20)
+    document.dispatchEvent(pointer('pointerup', { ...at, clientX: 200 }))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+    // and nothing is left waiting: a later release over it opens nothing either
+    document.dispatchEvent(pointer('pointerup', at))
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
   it('opens nothing for a press held until Select is in that then became a scroll', async () => {
@@ -186,13 +218,15 @@ describe('LazySelect before Select is in', () => {
   })
 
   it('starts a new search after a pause, as the loaded list does', async () => {
-    const now = vi.spyOn(Date, 'now')
+    // a second's pause, without waiting for it (the cold field would load meanwhile)
+    const real = Date.now.bind(Date)
+    let skipped = 0
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => real() + skipped)
     const typeWithPause = async (trigger: () => HTMLButtonElement) => {
       trigger().focus()
-      now.mockReturnValue(10_000)
       trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true }))
       await settle()
-      now.mockReturnValue(11_000)
+      skipped += 1000
       for (const key of ['e', 'Enter']) {
         // Enter goes to the focused row once the list is open, as a user's key would
         const at = document.activeElement as HTMLElement

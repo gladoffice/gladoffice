@@ -218,7 +218,7 @@
       label={strings.language}
       title={strings.language}
       bind:value={promptLang}
-      options={SITE_LANGS.map((l) => ({ value: l, label: langNames[l] }))}
+      options={SITE_LANGS.map((l) => ({ value: l, label: langNames[l], lang: l }))}
       onchange={compose}
     />
   </div>

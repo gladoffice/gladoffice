@@ -515,6 +515,17 @@ describe('Select', () => {
     expect(target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('closes its list when the focus moves to another field of its shadow root (AI settings)', () => {
+    const { trigger, target } = setup({}, true)
+    const model = target.appendChild(document.createElement('input'))
+    trigger.click()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).not.toBeNull()
+    model.focus()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('id, class and data attributes are on the trigger; a label for names it and its list', () => {
     const { trigger, target } = setup({
       label: undefined,

@@ -166,14 +166,18 @@
     const off = closeOnEscape(node, close)
     // as a native select's popup: the list closes when the focus goes elsewhere (a dialog
     // opened by a shortcut takes its Escape back)
-    const doc = node.ownerDocument
-    const away = (event: FocusEvent): void => {
+    // in a shadow root (the AI settings) a move inside it never reaches the document
+    const roots = new Set<Document | ShadowRoot>([
+      node.ownerDocument,
+      node.getRootNode() as Document | ShadowRoot,
+    ])
+    const away = (event: Event): void => {
       if (!event.composedPath().includes(node)) open = false
     }
-    doc.addEventListener('focusin', away)
+    for (const root of roots) root.addEventListener('focusin', away)
     return () => {
       off()
-      doc.removeEventListener('focusin', away)
+      for (const root of roots) root.removeEventListener('focusin', away)
     }
   })
 
@@ -359,6 +363,7 @@
   <button
     type="button"
     role="option"
+    lang={option.lang}
     aria-selected={on}
     aria-disabled={option.disabled || undefined}
     disabled={option.disabled}

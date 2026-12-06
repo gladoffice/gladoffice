@@ -3830,8 +3830,21 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   imports), and loads `Select` while the page is idle (the kind lists it in
   `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
   place, the focus stays on it, and what the user asked before it was in (a press, Enter or
-  Space, an arrow, typed letters and the Enter that picks their match) is given to it, unless
-  the focus went elsewhere or the touch became a scroll. Where even `LazySelect` does not fit
+  Space, an arrow, typed letters with their pauses and the Enter that picks their match) is
+  given to it, unless the focus went elsewhere or the touch became a scroll; a press still
+  held when `Select` comes in opens it when released over the field, by the same pointer.
+  Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
+  outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
+  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  Options may carry `lang` for a label in another language (a language named in its own
+  words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
+clicked button), so Escape closes the list and only it`, `Select › closes its list when the
+focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
+its list when the focus moves to another field of its shadow root (AI settings)`,
+  `LazySelect before Select is in › opens the list of a press held until Select is in, also
+while another field kept the focus`, `… › opens nothing for a press held until Select is in
+and released off the field`, `… › starts a new search after a pause, as the loaded list
+does`. Where even `LazySelect` does not fit
   a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
   initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
   Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are

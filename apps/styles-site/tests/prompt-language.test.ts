@@ -92,6 +92,8 @@ it("the prompt language select lists all 21 languages and fetches each one's dat
   const rows = await entries(select)
   expect(rows.map((o) => o.value)).toEqual(SITE_LANGS)
   expect(rows.map((o) => o.label)).toEqual(SITE_LANGS.map((lang) => names[lang]))
+  // each language is named in its own words, and marked so for a screen reader
+  expect(rows.map((o) => o.lang)).toEqual(SITE_LANGS)
   expect(select.value).toBe('de')
   // the page's own prompt, with the full design guide once the box runs
   const guide = await promptGuide(false, 'de')

@@ -12,6 +12,8 @@ export interface MenuOption {
   readonly disabled?: boolean
   /** the name of the group the row belongs to (rows of one group stay together) */
   readonly group?: string
+  /** the label's language when it is not the page's (a language named in its own words) */
+  readonly lang?: string
   /** what tells rows of one value apart (a Select's `number:1` and `string:1`); else the value */
   readonly key?: string
 }

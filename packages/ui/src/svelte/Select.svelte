@@ -23,6 +23,7 @@
     readonly label: string
     readonly disabled?: boolean
     readonly group?: string
+    readonly lang?: string
   }
 
   let {
@@ -94,6 +95,7 @@
         label: option.label,
         disabled: option.disabled,
         group: option.group,
+        lang: option.lang,
       }
       source.set(row, option.value)
       return row

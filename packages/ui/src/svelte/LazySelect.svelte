@@ -43,6 +43,7 @@
   const TYPE_AHEAD_MS = 700
   /** a press on the drawn field is still down: its click waits for the release */
   let pressing = false
+  let pressedBy = 0
 
   $effect(loadSelectWhenIdle)
 
@@ -75,20 +76,23 @@
     const press = (event: PointerEvent): void => {
       if (event.button !== 0) return
       pressing = true
+      pressedBy = event.pointerId
       ask(['click'])
     }
     const key = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
-      const typing = asked.length > 0 && asked.every((k) => k.length === 1)
+      const typing = asked.length > 0 && asked.every((k) => k.length === 1 || k === 'wait')
       const typed = event.key.length === 1 && event.key !== ' '
       // Enter or Space after type-ahead picks the matched row, as in the open list
       if ((event.key === 'Enter' || event.key === ' ') && typing) ask([...asked, 'pick'])
       else if (event.key === 'Enter' || event.key === ' ') ask(['click'])
       else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') ask([event.key])
       else if (typed) {
-        // a pause longer than the list's type-ahead window starts a new search there too
+        // a pause longer than the list's type-ahead window is replayed as one: the list then
+        // starts a new search from the row the earlier letters reached
         const now = Date.now()
-        ask(typing && now - typedAt <= TYPE_AHEAD_MS ? [...asked, event.key] : [event.key])
+        const pause = now - typedAt > TYPE_AHEAD_MS
+        ask(typing ? [...asked, ...(pause ? ['wait'] : []), event.key] : [event.key])
         typedAt = now
       } else return
       event.preventDefault()
@@ -144,21 +148,39 @@
     if (!Loaded || !replay) return
     const { focus, then } = replay
     replay = undefined
+    const stop = new AbortController()
     void tick().then(async () => {
-      // a press still held when Select came in opens it on release, not if it became a scroll
+      // a press still held when Select came in opens it when released over the field, as a
+      // button's click; not when it became a scroll, the window lost the focus or it went away
       if (then[0] === 'click' && pressing) {
         const doc = trigger()?.ownerDocument ?? document
         const released = await new Promise<boolean>((resolve) => {
-          const up = (): void => done(true)
-          const cancel = (): void => done(false)
           const done = (ok: boolean): void => {
-            doc.removeEventListener('pointerup', up, true)
-            doc.removeEventListener('pointercancel', cancel, true)
             pressing = false
             resolve(ok)
+            stop.abort()
           }
-          doc.addEventListener('pointerup', up, true)
-          doc.addEventListener('pointercancel', cancel, true)
+          const over = (event: PointerEvent): boolean => {
+            const box = trigger()?.getBoundingClientRect()
+            return (
+              !!box &&
+              event.clientX >= box.left &&
+              event.clientX <= box.right &&
+              event.clientY >= box.top &&
+              event.clientY <= box.bottom
+            )
+          }
+          const options = { capture: true, signal: stop.signal }
+          const up = (event: PointerEvent): void => {
+            if (event.pointerId === pressedBy) done(over(event))
+          }
+          const cancel = (event: PointerEvent): void => {
+            if (event.pointerId === pressedBy) done(false)
+          }
+          doc.addEventListener('pointerup', up, options)
+          doc.addEventListener('pointercancel', cancel, options)
+          doc.defaultView?.addEventListener('blur', () => done(false), { signal: stop.signal })
+          stop.signal.addEventListener('abort', () => resolve(false))
         })
         if (!released) return
       }
@@ -168,13 +190,15 @@
         if (disabled || !button) return
         // no instanceof: an editor's frame has its own HTMLElement
         const row = button.ownerDocument.activeElement as HTMLElement | null
-        if (key === 'click') button.click()
+        if (key === 'wait') await new Promise((resolve) => setTimeout(resolve, TYPE_AHEAD_MS + 50))
+        else if (key === 'click') button.click()
         else if (key === 'pick') {
           if (row?.getAttribute('role') === 'option') row.click()
         } else button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
         await tick()
       }
     })
+    return () => stop.abort()
   })
 
   /** focuses the field, as `select.focus()` (`bind:this` on the LazySelect) */
