@@ -116,10 +116,11 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
   const pop = music.locator('[data-clip-popover]')
   await expect(pop).toBeVisible()
   // Speed: 1× until changed, then the clip plays at 2×
-  const speed = pop.locator('select[data-clip-speed]')
-  await expect(speed).toHaveValue('1')
+  const speed = pop.locator('[data-clip-speed]')
+  await expect(speed).toHaveAttribute('value', '1')
   await expect(speed).toHaveCSS('cursor', 'pointer')
-  await speed.selectOption('2')
+  await speed.click()
+  await pop.locator('[role="option"][data-value="2"]').click()
   await expect(pop.locator('input[data-clip-rate]')).toHaveValue('2')
   // Music starts with the default dip.
   const duck = pop.locator('input[data-clip-duck]')

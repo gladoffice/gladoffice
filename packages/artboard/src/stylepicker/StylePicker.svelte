@@ -273,6 +273,9 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // Escape in a filter's open list closes the list first (the next one the picker)
+      const list = '[role="listbox"], [role="combobox"][aria-expanded="true"]'
+      if ((e.target as Element | null)?.closest?.(list)) return
       e.stopPropagation()
       onClose()
     }

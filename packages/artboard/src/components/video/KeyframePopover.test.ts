@@ -10,6 +10,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createShape } from '../../utils/factory'
 import { laneKeyframes } from '../../video/keyframe-lane'
 import KeyframePopover from './KeyframePopover.svelte'
+import { pick, rows } from '../../../tests/select'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -70,9 +71,7 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   await fireEvent.change(field('x'))
   field('opacity').value = '80'
   await fireEvent.change(field('opacity'))
-  const ease = view.container.querySelector<HTMLSelectElement>('[data-kf-field="ease"]')!
-  ease.value = 'overshoot'
-  await fireEvent.change(ease)
+  pick(view.container.querySelector('[data-kf-field="ease"]')!, 'overshoot')
   expect(editor.past.length - steps).toBe(3)
   expect(kf()[1]).toEqual({ offset: 0.5, x: 40, opacity: 0.8, ease: 'overshoot' })
   // the frame at that time is the keyframe's
@@ -80,8 +79,7 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   // an emptied field leaves the property out again; Linear is no easing
   field('opacity').value = ''
   await fireEvent.change(field('opacity'))
-  ease.value = ''
-  await fireEvent.change(ease)
+  pick(view.container.querySelector('[data-kf-field="ease"]')!, '')
   expect(kf()[1]).toEqual({ offset: 0.5, x: 40 })
   // the clip: one side given, the others take the step's value there
   const top = view.container.querySelector<HTMLInputElement>('[data-kf-clip="0"]')!
@@ -110,8 +108,8 @@ it("a keyframe's time field moves it and Delete keyframe removes it", async () =
 
 it('each easing of the menu is stored on the keyframe and shapes the motion after it', async () => {
   const { view } = open()
-  const ease = view.container.querySelector<HTMLSelectElement>('[data-kf-field="ease"]')!
-  const ids = [...ease.options].map((o) => o.value)
+  const ease = view.container.querySelector('[data-kf-field="ease"]')!
+  const ids = rows(ease).map((o) => o.value)
   expect(ids).toEqual([
     '',
     'settle',
@@ -128,8 +126,7 @@ it('each easing of the menu is stored on the keyframe and shapes the motion afte
   // x runs from 20 (offset 0.5) to 100 (offset 1): the value a quarter of the way in
   const quarter = new Map<string, number>()
   for (const id of ids) {
-    ease.value = id
-    await fireEvent.change(ease)
+    pick(ease, id)
     expect(kf()[1]!.ease).toBe(id || undefined)
     quarter.set(id, keyframesAt(kf(), 0.625).x as number)
   }

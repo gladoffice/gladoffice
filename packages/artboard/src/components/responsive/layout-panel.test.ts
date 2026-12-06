@@ -12,6 +12,7 @@ import { createDocument, createImage, createShape, createText } from '../../util
 import { ctaBarOf, pinPatch } from './ops'
 import { preview } from './preview.svelte'
 import LayoutPanel from './LayoutPanel.svelte'
+import { pick, rows } from '../../../tests/select'
 
 afterEach(() => {
   preview.reset()
@@ -326,25 +327,15 @@ describe('sizing, pinning and constraints of an element', () => {
   it('the Horizontal and Vertical constraint menus write each axis, keeping the other', async () => {
     site([shape('a', 200)])
     const { sync } = panel('a')
-    const h = $<HTMLSelectElement>('[data-command="responsive.layout.Horizontal"]')
-    expect([...h.options].map((o) => o.value)).toEqual([
-      'left',
-      'right',
-      'left-right',
-      'center',
-      'scale',
-    ])
-    await oneStep(() => fireEvent.change(h, { target: { value: 'center' } }))
+    const h = $('[data-command="responsive.layout.Horizontal"]')
+    expect(rows(h).map((o) => o.value)).toEqual(['left', 'right', 'left-right', 'center', 'scale'])
+    await oneStep(() => pick(h, 'center'))
     expect(el('a').layout?.constraints).toEqual({ h: 'center', v: 'top' })
     sync()
-    await fireEvent.change($('[data-command="responsive.layout.Vertical"]'), {
-      target: { value: 'bottom' },
-    })
+    pick($('[data-command="responsive.layout.Vertical"]'), 'bottom')
     expect(el('a').layout?.constraints).toEqual({ h: 'center', v: 'bottom' })
     sync()
-    await fireEvent.change($('[data-command="responsive.layout.Horizontal"]'), {
-      target: { value: 'right' },
-    })
+    pick($('[data-command="responsive.layout.Horizontal"]'), 'right')
     expect(el('a').layout?.constraints).toEqual({ h: 'right', v: 'bottom' })
   })
 

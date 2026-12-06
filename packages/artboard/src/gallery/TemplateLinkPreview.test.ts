@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { StylePickerService } from '../stylepicker/types'
 import type { Template, TemplateMeta, UseNames } from '../types'
+import { pick, rows } from '../../tests/select'
 
 const template: Template = {
   id: 'poster-link',
@@ -416,21 +417,21 @@ describe('TemplateLinkPreview', () => {
   it('choosing a language draws the template and its name in that language', async () => {
     const library = kitesLibrary()
     render(TemplateLinkPreview, { meta: kites, library, onOpen: vi.fn(), onClose: vi.fn() })
-    const list = screen.getByRole('combobox', { name: 'Language' }) as HTMLSelectElement
+    const list = screen.getByRole('combobox', { name: 'Language' }) as HTMLButtonElement
     // the interface language, which the template has
     expect(list.value).toBe('en')
-    expect([...list.options].map((o) => [o.value, o.text])).toEqual([
+    expect(rows(list).map((o) => [o.value, o.label])).toEqual([
       ['fr', 'French (original)'],
       ['en', 'English'],
       ['zh', 'Simplified Chinese'],
       ['zh-TW', 'Traditional Chinese'],
     ])
     await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'en'))
-    await fireEvent.change(list, { target: { value: 'zh-TW' } })
+    pick(list, 'zh-TW')
     await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'zh-TW'))
     await waitFor(() => expect(screen.getByRole('dialog', { name: '風箏節海報' })).toBeTruthy())
     // the original: the template's own text, named from the catalogue
-    await fireEvent.change(list, { target: { value: 'fr' } })
+    pick(list, 'fr')
     await waitFor(() =>
       expect(screen.getByRole('dialog', { name: 'Affiche des cerfs-volants' })).toBeTruthy(),
     )
@@ -448,7 +449,7 @@ describe('TemplateLinkPreview', () => {
       onClose: vi.fn(),
     })
     const list = screen.getByRole('combobox', { name: 'Language' })
-    await fireEvent.change(list, { target: { value: 'zh' } })
+    pick(list, 'zh')
     const use = screen.getByRole('button', { name: 'Use this template' })
     await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(use)
@@ -549,9 +550,7 @@ describe('TemplateLinkPreview of an entry another editor opens', () => {
         onTemplate,
       })
       await waitFor(() => expect(container.querySelector('.page-frame')).not.toBeNull())
-      const select = container.querySelector('select')!
-      select.value = 'fr'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
+      pick(container.querySelector('[role="combobox"]')!, 'fr')
       await screen.findByRole('button', { name: 'Retry' })
       expect(container.querySelector('.page-frame')).toBeNull()
       expect(onTemplate).toHaveBeenLastCalledWith(null, 'fr')

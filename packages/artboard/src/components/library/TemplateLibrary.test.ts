@@ -11,6 +11,7 @@ import type { ArtboardDocument, DocKind, Template } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
 import { ui } from '../uiState.svelte'
+import { pick } from '../../../tests/select'
 
 beforeAll(() => loadLazyParts())
 beforeAll(() => {
@@ -306,16 +307,14 @@ it('after a language switch the page buttons wait for that language, never the o
   ui.templateLibrary = { id: english.id, lang: 'en' }
   flushSync()
   const lang = await vi.waitFor(() => {
-    const found = library()?.querySelector<HTMLSelectElement>('.template-preview-lang')
+    const found = library()?.querySelector<HTMLButtonElement>('.template-preview-lang')
     expect(found).toBeTruthy()
     expect(library()!.querySelector<HTMLButtonElement>('[data-template-page-add]')?.disabled).toBe(
       false,
     )
     return found!
   })
-  lang.value = 'fr'
-  lang.dispatchEvent(new Event('change', { bubbles: true }))
-  flushSync()
+  pick(lang, 'fr')
   // the English text is no longer offered
   expect(library()!.querySelector<HTMLButtonElement>('[data-template-page-add]')?.disabled).toBe(
     true,

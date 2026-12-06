@@ -104,9 +104,6 @@
     "packages/artboard/src/components/canvas/FormBody.svelte": {
       "select": 1
     },
-    "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte": {
-      "select": 2
-    },
     "packages/artboard/src/components/fly-through/fixed/Panel.svelte": {
       "color": 1
     },
@@ -121,9 +118,6 @@
     },
     "packages/artboard/src/components/panels/motion/MotionParams.svelte": {
       "color": 1
-    },
-    "packages/artboard/src/components/responsive/LayoutPanel.svelte": {
-      "select": 2
     },
     "packages/artboard/src/components/toolbar/GeneratedControls.svelte": {
       "select": 1
@@ -140,20 +134,8 @@
     "packages/artboard/src/components/video/CaptionStyle.svelte": {
       "color": 2
     },
-    "packages/artboard/src/components/video/KeyframePopover.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/components/video/SpeedField.svelte": {
-      "select": 1
-    },
-    "packages/artboard/src/gallery/TemplatePreview.svelte": {
-      "select": 1
-    },
     "packages/artboard/src/lightfield/LightFieldControls.svelte": {
       "color": 1
-    },
-    "packages/artboard/src/stylepicker/StyleFilters.svelte": {
-      "select": 1
     },
     "packages/ebook/src/EbookViewer.svelte": {
       "select": 1
