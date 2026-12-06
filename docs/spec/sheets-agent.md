@@ -381,10 +381,15 @@ Acceptance (test names):
 - `packages/sheets-core/tests/table-edits.test.ts › places row and column edits inside and
 after a table`, `refuses edits that would leave a table without data or columns`.
 - `packages/xlsx-gateway/tests/xlsx-table-edit.test.ts › appends rows and named columns to a
-table`, `removes a table and keeps its cells`.
+table`, `grows a table over columns and rows inserted before it`, `removes a table and keeps
+its cells`, `refuses to remove a table that any formula or defined name names`.
+- `packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts › writes fill and text with the
+drawing's own DrawingML prefix`, `declares the DrawingML namespace where the drawing binds
+none`.
 - `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
-columns`, `sheet apply deletes a file's own table`, `sheet apply edits and deletes a file's
-own shape and visuals`.
+columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
+table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
+edits and deletes a file's own shape and visuals`.
 
 ### Icon sets and thresholds
 
