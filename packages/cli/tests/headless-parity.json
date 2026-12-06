@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 92,
+  "max": 95,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -102,6 +102,9 @@
     "pdf:pdf_bookmarks_set": "Beta: bookmark writing (P13)",
     "pdf:pdf_compress": "Beta: JPEG re-encoding runs through the browser's canvas (P13)",
     "pdf:pdf_ocr": "Beta: the OCR data is not in the CLI (P5)",
+    "clean:pdf:comments": "Beta: complete removal not yet proven; inspect lists them, clean refuses (P8; owner decision 2026-12-06)",
+    "clean:pdf:attachments": "Beta: complete removal not yet proven; inspect lists them, clean refuses (P8; owner decision 2026-12-06)",
+    "clean:pdf:form-data": "Beta: complete removal not yet proven; inspect lists them, clean refuses (P8; owner decision 2026-12-06)",
     "convert:docs:dotx": "Beta: Word template targets (DO8)",
     "convert:docs:dotm": "Beta: Word template targets (DO8)",
     "convert:docs:txt": "Beta: Word to plain text (DO8)",

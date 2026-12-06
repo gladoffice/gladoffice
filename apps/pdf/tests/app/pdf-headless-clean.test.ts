@@ -5,12 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
 import { signed } from './helpers/headless';
-import { cleanPdfHiddenData } from '@/headless/hidden-data';
+import { cleanPdfProperties } from '@/headless/hidden-data';
 
 describe('PDF clean', () => {
-  it('clean refuses a signed PDF, whatever it removes', async () => {
-    const source = await signed();
-    await expect(cleanPdfHiddenData(source, ['properties'])).rejects.toThrow(/signed PDF/);
-    await expect(cleanPdfHiddenData(source, [])).rejects.toThrow(/signed PDF/);
+  it('clean refuses a signed PDF', async () => {
+    await expect(cleanPdfProperties(await signed())).rejects.toThrow(/signed PDF/);
   });
 });

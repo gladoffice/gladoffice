@@ -7,15 +7,16 @@ import { expect } from 'vitest'
 import { loadPdfium } from '../src/formats/pdf'
 import { tempDir } from './helpers'
 
-/** A PDF encrypted with a user password that may modify but not copy (PDFium, raw). */
-export async function noCopyPdf(): Promise<string> {
+/**
+ * A PDF encrypted with a user password that may modify but not copy (PDFium, raw): a page of
+ * text, and what `content` adds.
+ */
+export async function noCopyPdf(content?: (pdf: PDFDocument) => Promise<void>): Promise<string> {
   const pdf = await PDFDocument.create()
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const page = pdf.addPage([612, 792])
   page.drawText('Private pay', { x: 72, y: 700, font, size: 12 })
-  const field = pdf.getForm().createTextField('Salary')
-  field.setText('SECRET-VALUE')
-  field.addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+  await content?.(pdf)
   const plain = await pdf.save()
   await loadPdfium()
   const { getPdfium } = await import('@gladoffice/pdf/pdfium')

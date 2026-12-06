@@ -55,8 +55,10 @@ export function closeXrefGaps(bytes: Uint8Array): Uint8Array {
   // Holes join the free list: 0 -> first hole -> ... -> 0.
   const pad = (n: number) => String(n).padStart(10, '0');
   const lines: string[] = [];
+  // a hole's place in the free list, looked up once per object number
+  const holes = new Map(missing.map((n, index) => [n, index]));
   for (let n = 0; n < size; n++) {
-    const hole = missing.indexOf(n);
+    const hole = holes.get(n) ?? -1;
     if (n === 0) lines.push(`${pad(missing[0]!)} 65535 f`);
     else if (hole >= 0) lines.push(`${pad(missing[hole + 1] ?? 0)} 00001 f`);
     else lines.push(entries.get(n)!);

@@ -157,6 +157,22 @@ describe('headless parity', () => {
       } catch {
         // not in this checkout: the next baseline
       }
-    if (before) expect(Object.keys(parity.gaps).filter((key) => !(key in before!.gaps))).toEqual([])
+    // a family the baseline did not guard yet (`clean:`) widens the guard and brings its gaps
+    const family = (key: string) => key.split(':')[0]
+    const guarded = new Set(Object.keys(before?.gaps ?? {}).map(family))
+    if (before)
+      expect(
+        Object.keys(parity.gaps).filter(
+          (key) => guarded.has(family(key)) && !(key in before!.gaps),
+        ),
+      ).toEqual([])
+  })
+
+  it('every PDF hidden-data category clean does not remove is a listed gap, and no other', async () => {
+    const { PDF_CLEANABLE, PDF_HIDDEN_CATEGORIES } = await import('@gladoffice/pdf/headless')
+    const refused = PDF_HIDDEN_CATEGORIES.filter((c) => !PDF_CLEANABLE.includes(c)).map(
+      (c) => `clean:pdf:${c}`,
+    )
+    expect(Object.keys(parity.gaps).filter((key) => key.startsWith('clean:'))).toEqual(refused)
   })
 })

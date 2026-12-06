@@ -277,7 +277,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'clean',
     command: 'clean',
     description:
-      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out. Also a .pdf (not a signed one).',
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out. A .pdf: properties only (Info, XMP); not a signed one.',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: [
       { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },

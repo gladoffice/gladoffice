@@ -459,33 +459,31 @@ edit, which the app runs through the user's own command (`annotationActions`,
   writes nothing. The ops' guide text says that the edited file is written over the input
   unless `--out` names a copy (the app's text speaks of its confirmation instead).
 - **Hidden data** (P8). `inspect` and `clean` (MCP tools of the same names) take a `.pdf`
-  (`--password` for an encrypted one), with the categories:
-  - `properties` (the default): the Info but Producer, cleared by `clearMetadata` as Remove
-    metadata does, and every XMP stream (an object of `/Type /Metadata`, wherever it is
-    referred to);
+  (`--password` for an encrypted one). Inspect lists four categories:
+  - `properties` (the default): the Info but Producer and every XMP stream (an object whose
+    `/Type`, direct or through a reference, is `/Metadata`, wherever it is referred to);
   - `comments`: the comment threads of the editor's margin (`buildCommentThreads`: notes, and
-    markup with text or replies), with their replies and popups (a popup goes when its
-    `/Parent` goes); Redact marks, attached files and textless stamps or drawings are not
-    comments and stay;
-  - `attachments`: the embedded files (objects of `/Type /EmbeddedFile`, and the file
-    specifications that hold them), the catalog's `/AF` and the `/EmbeddedFiles` name tree,
-    and attached-file annotations;
-  - `form-data`: every field of the AcroForm tree, widgetless ones too, holding a value
-    (`/V`, `/DV` or `/RV`; a button's `/Off` and an empty string are none, a text `Off` is
-    one); clean resets the form (new appearances) and drops `/V`, `/DV` and `/RV` of every
-    field.
+    markup with text or replies); Redact marks, attached files and textless stamps or
+    drawings are not comments;
+  - `attachments`: the embedded files of the name tree and the attached-file annotations;
+  - `form-data`: the fields holding a value (a check box or radio button when on).
 
-  Clean removes only at those places, never a key by its name elsewhere (a picture named
-  `/AF` in a page's resources stays). Whole objects (annotations, popups, file
-  specifications, embedded files, XMP streams) are left out by object number when the file
-  is written, with the serializer redaction uses (`rewriteCanonicalPdf`), so no other
-  reference (a `/Parent`, the structure tree) keeps them. `clean` always rewrites the whole
-  file and removes every category asked for, whatever inspect found; only the objects the
-  trailer still reaches are written, so nothing removed, replaced in an earlier revision or
+  Without the copy permission inspect gives each category's count and no items (names and
+  text are the document's content).
+
+  **Clean removes `properties` only** in this release (owner decision, 2026-12-06: complete
+  removal of comments, attachments and form data from a PDF is not yet proven; Beta).
+  `--remove all` and `defaults` mean `properties` for a PDF; asking for another category is
+  refused (`unsupported`, saying why, nothing written), and those categories are the
+  `clean:pdf:` gaps of headless-parity.json. Clean clears the Info but Producer with
+  `clearMetadata`, as Remove metadata does, and leaves every XMP stream out by object number
+  when the file is written, with the serializer redaction uses (`rewriteCanonicalPdf`), so no
+  reference (catalog, page, picture) keeps one; no key is removed by its name, so a picture
+  named `/Metadata` stays. It always rewrites the whole file, whatever inspect found: only
+  what the trailer still reaches is written, so nothing replaced in an earlier revision or
   orphaned stays, and the cross-reference table is completed (`closeXrefGaps`). It refuses a
-  signed PDF, whose signatures a rewrite breaks, whatever it removes. Document scripts and
-  optional content are not read. `@gladoffice/pdf/headless`: `inspectPdfHiddenData`,
-  `cleanPdfHiddenData`.
+  signed PDF, whose signatures a rewrite breaks. `@gladoffice/pdf/headless`:
+  `inspectPdfHiddenData`, `cleanPdfProperties`, `PDF_CLEANABLE`.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
@@ -544,13 +542,14 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   `pdf read lists the images the image tools take, nested=true` (`apps/pdf/tests/app/pdf-agent-image.test.ts`)
 - Through the commands, the written bytes read back whole (strings decoded, streams
   inflated; `packages/cli/tests/pdf-clean.test.ts`):
-  `inspect lists every hidden datum and clean leaves none of it in the file`,
-  `clean --remove properties takes XMP the Info does not point to`,
-  `clean rewrites earlier revisions away, even when the category asked for is absent`,
+  `inspect lists four categories and clean --remove all takes the properties only`,
+  `clean refuses comments, attachments and form data of a PDF and writes nothing`,
+  `clean rewrites earlier revisions away, even when the PDF has no properties left`,
   `pdf read withholds text and form values and refuses content parts without copy`,
+  `inspect gives counts without items when copying is not allowed`,
   `pdf apply refuses redaction without copy and redacts with the owner password` and
   `pdf read gives a rotated picture inside a rotated form its displayed box`
-- `clean refuses a signed PDF, whatever it removes` (`apps/pdf/tests/app/pdf-headless-clean.test.ts`)
+- `clean refuses a signed PDF` (`apps/pdf/tests/app/pdf-headless-clean.test.ts`)
 - `inspect lists a PDF hidden data and clean removes the categories picked` and
   `clean rewrites a PDF whole even when the categories asked for are not in it`
   (`packages/cli/tests/pdf-hidden-data.test.ts`)
