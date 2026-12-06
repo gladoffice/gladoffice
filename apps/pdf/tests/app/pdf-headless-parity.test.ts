@@ -57,4 +57,14 @@ describe('PDF headless ops', () => {
       fieldAliases: { fontSizePt: 'size', marginPt: 'margin' },
     });
   });
+
+  it('the headless PDF ops need the permissions the in-app tools need', () => {
+    const needs = new Map<string, string[]>([
+      ...PDF_PAGE_TOOL_CATALOG.map((t) => [t.name, [t.permission]] as const),
+      ...PDF_DOCUMENT_TOOLS.map((d) => [d.tool.name, [d.permission]] as const),
+      ...PDF_OPS.map((op) => [op.tool.name, op.needs] as const),
+    ]);
+    for (const op of pdfHeadlessOps())
+      expect([...op.needs].sort(), op.tool.name).toEqual([...needs.get(op.tool.name)!].sort());
+  });
 });

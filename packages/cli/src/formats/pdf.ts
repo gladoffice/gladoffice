@@ -266,13 +266,19 @@ export async function convertPdf(
   }
 }
 
-/** The editor engine's load errors as pdf2docx's, so every command explains them alike. */
+/**
+ * The editor engine's load errors as pdf2docx's, so every command explains them alike, and its
+ * refusals (UNSUPPORTED) as usage errors.
+ */
 export function engineLoadError(err: unknown): unknown {
   const code = (err as { code?: string })?.code
   if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
     return new PdfLoadError('password-required', 0)
   if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
     return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
+  // the engine's refusals (the copy permission) are written for the user
+  if (code === 'UNSUPPORTED')
+    return new CliError(EXIT.usage, (err as Error).message, undefined, { reason: 'unsupported' })
   return err
 }
 
