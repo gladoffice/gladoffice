@@ -93,7 +93,6 @@ export class PreviewPlayer implements PreviewControl {
   private readonly connect: Connect
   /** the latest request; replies to older ones are dropped */
   private request = 0
-  /** the render's sample rate */
   private sampleRate = PREVIEW_SAMPLE_RATE
   /** when the piece's sample 0 is (or would have been) on the context's clock */
   private zero = 0
