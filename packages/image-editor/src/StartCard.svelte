@@ -19,7 +19,8 @@
 
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import Select from '@gladoffice/ui/svelte/Select.svelte'
+  // shown as a new image opens: the closed fields at once, the list code while idle
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { MAX_SIDE } from './doc'
   import type { Key } from './i18n'
 
@@ -89,7 +90,7 @@
   <div class="pe-start-size">
     <div class="pe-field">
       <span id="{headingId}-size">{t('size')}</span>
-      <Select
+      <LazySelect
         value={preset}
         labelledby="{headingId}-size"
         options={[
@@ -132,7 +133,7 @@
     >
     <div class="pe-field">
       <span id="{headingId}-background">{t('background')}</span>
-      <Select
+      <LazySelect
         bind:value={background}
         labelledby="{headingId}-background"
         options={[

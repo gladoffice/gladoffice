@@ -4,6 +4,7 @@
 // language, area, states, Copy and Cancel, and the text layers' placement. The engine is a
 // stub: no tesseract.js and no tessdata are ever loaded here.
 import { fireEvent, render, waitFor } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OcrPass, OcrWord } from '@gladoffice/ocr'
 import { OCR_LANGUAGE_KEY } from '@gladoffice/i18n/ocr-languages'
@@ -173,6 +174,25 @@ describe('Recognize text', () => {
     await fireEvent.click(english.$('[data-pe-ocr-recognise]')!)
     await waitFor(() => expect(engine.calls).toHaveLength(3))
     expect(engine.calls[2]!.langs).toEqual(['eng'])
+  })
+
+  it('Enter on the closed language field reads the text, as on a select; Enter in its open list picks', async () => {
+    const box = dialog('en')
+    const field = box.$<HTMLElement>('[data-pe-ocr-language]')!
+    // the open list: Enter on a row is the list's (a pick), no reading
+    field.click()
+    flushSync()
+    const row = box.$<HTMLElement>('[role="option"][data-value="deu"]')!
+    expect(await fireEvent.keyDown(row, { key: 'Enter' })).toBe(true)
+    row.click()
+    flushSync()
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+    expect(engine.calls).toHaveLength(0)
+    // the closed field: Enter reads, and the list stays closed
+    expect(await fireEvent.keyDown(field, { key: 'Enter' })).toBe(false)
+    await waitFor(() => expect(engine.calls).toHaveLength(1))
+    expect(engine.calls[0]!.langs).toEqual(['deu', 'eng'])
+    expect(field.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('a language chosen in the dialog is remembered for both OCR dialogs', async () => {

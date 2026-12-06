@@ -101,9 +101,14 @@
   }
   onDestroy(cancel)
 
-  /** Enter in the language list reads the text, and never closes the dialog */
+  /**
+   * Enter on the closed language field reads the text, as on the select it replaced, and never
+   * closes the dialog; Enter on a button, or in the field's open list (a pick), is theirs
+   */
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== 'Enter' || (e.target as Element).closest('button')) return
+    const target = e.target as Element
+    const closedField = target.closest('[role="combobox"][aria-expanded="false"]')
+    if (e.key !== 'Enter' || (target.closest('button') && !closedField)) return
     e.preventDefault()
     e.stopPropagation()
     if (phase !== 'running') void recognize()
