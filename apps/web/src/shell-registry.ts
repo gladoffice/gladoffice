@@ -573,9 +573,8 @@ export const homeCardRegistry = [
     kind: 'code',
     // Markdown and HTML as a document or a book; Save As's data and subtitle conversions,
     // copies that can lose comments, value types or cue numbers (shell.md, Format bubbles:
-    // a format that can lose data is an export). Nothing converts to TSV: an opened .tsv
-    // only saves in place
-    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.srt', '.vtt'],
+    // a format that can lose data is an export)
+    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.tsv', '.srt', '.vtt'],
     newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
   },
   // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder

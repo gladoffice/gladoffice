@@ -1258,7 +1258,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         and subtitle conversions) is an export. Rule (owner decision, 2026-11-25): a format
         that a conversion can lose data in is an export, and its in-place save (the opened
         file of that format saved back) is not listed separately under Saves: Code & Text's
-        `.json .yaml .toml .xml .csv .srt .vtt` are exports only, since each conversion drops
+        `.json .yaml .toml .xml .csv .tsv .srt .vtt` are exports only, since each conversion drops
         comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
         the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
         Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
@@ -1273,7 +1273,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
         generated from each editor's Save As and Export lists) for writers (a target only for
-        its own extension, such as Code & Text's `tsv` with `from: ["tsv"]`, is the opened
+        its own extension, such as Sheets' `xlsm` with `from: ["xlsm"]`, is the opened
         file saved in place and writes no other file as that format), `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
         (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image and Export video) are
@@ -1291,7 +1291,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
         | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
         | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt`                    |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
         | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
         | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
         | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |

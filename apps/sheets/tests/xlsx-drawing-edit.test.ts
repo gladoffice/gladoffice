@@ -739,9 +739,14 @@ describe('applyVisualEdits on default-namespace (openpyxl) drawings', () => {
   // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals
   it("sets a file shape's text and fill and refuses a picture", async () => {
     const entries = packageWithDrawing()
+    // the drawing binds a: as every real file does; a drawing that binds none gets xmlns:a on
+    // the new elements (packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts)
     entries.set(
       PATH,
       DRAWING.replace(
+        '<xdr:wsDr ',
+        '<xdr:wsDr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ',
+      ).replace(
         '<xdr:sp><xdr:txBody/></xdr:sp>',
         '<xdr:sp><xdr:spPr><a:xfrm/><a:prstGeom prst="rect"/><a:gradFill/>' +
           '<a:ln><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln></xdr:spPr>' +
