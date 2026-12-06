@@ -172,15 +172,19 @@ export const shapeGeometry =
   /\/packages\/(?:pptx-render\/src\/preset-geometry|ui\/src\/shape-paths)\.ts$/
 
 /**
- * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`, about 1.4 KB Brotli) and its
- * option helpers (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in
- * the chunk of Sheets' ribbon parts that holds them) with the renamed-kinds table: the shell lists its Save As formats with it and Sheets opens with
- * it, and both load the renamed-kinds chunk already, as do Docs, PDF, Slides, Design, Code
- * and Music; the Image, Audio, SVG and viewer openings load neither (docs/spec/shell.md, UI
- * consistency: long lists are menus). One chunk instead of a request more for Sheets.
+ * The renamed-kinds table (`apps/web/src/renamed-kinds.ts`): the shell, Docs, PDF, Slides,
+ * Design, Code, Music and Sheets all load it at first open.
  */
-export const shellEditorShared =
-  /\/apps\/web\/src\/renamed-kinds\.ts$|\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
+export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
+
+/**
+ * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`) and its option helpers
+ * (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in the chunk of
+ * Sheets' ribbon parts that holds them), the base of every Select since every select became
+ * our own (docs/spec/shell.md, Selects are our own): one chunk of their own, so an opening that
+ * draws no list at first (Code) does not load them with the renamed-kinds table.
+ */
+export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
 
 /**
  * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which

@@ -26,6 +26,7 @@ import {
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
+  menuSelect,
   synthPrng,
   uiShapes,
   upscaleParts,
@@ -55,8 +56,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // React's core, which only the editors written in React load: on its own, it stays out
   // of the shared chunks Docs opens with (quality.md, Budgets)
   if (reactCore.test(path)) return 'react'
-  // the shared MenuSelect with the renamed-kinds table (config/shared-helpers.ts)
+  // the renamed-kinds table, and apart from it the shared MenuSelect (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
+  if (menuSelect.test(path)) return 'menu-select'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
   // the formats' version rule with the newer-file error (config/shared-helpers.ts)
