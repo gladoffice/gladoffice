@@ -84,9 +84,14 @@ export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
  * that load the entry load it at the same level. In the `svelte` chunk it would weigh on
  * Audio's first open, which loads neither; no other chunk is shared by those openings and
  * the entry alone, so it is an exception to "a new lazy module joins an existing chunk"
- * (AGENTS.md, pitfall 9). None imports anything but the others.
+ * (AGENTS.md, pitfall 9). None imports anything but the others. The viewer's Motion setting
+ * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
+ * shell marks the page with it at start and the artboard's player reads it, and every opening
+ * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
  */
-export const platformBasics = /\/packages\/platform\/src\/(?:errors|browser-limit|text)\.ts$/
+export const platformBasics =
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {

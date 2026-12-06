@@ -70,7 +70,7 @@ import {
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { followMotionLevel } from '@gladoffice/platform/local-pref'
+import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early

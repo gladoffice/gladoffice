@@ -5,14 +5,8 @@
  * with blocked storage it lasts for the visit. Home and the top bar read the Home choices
  * from `ui` (lib/ui.svelte.ts), the clicks read theirs from storage (middle-click.ts).
  */
-import {
-  MOTION_KEY,
-  markMotionLevel,
-  motionChoice,
-  readLocalPref,
-  removeLocalPref,
-  writeLocalPref,
-} from '@gladoffice/platform/local-pref'
+import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import { MOTION_KEY, markMotionLevel, motionChoice } from '@gladoffice/platform/motion-level'
 import { homeKey, ui } from '../lib/ui.svelte'
 import { homeLayoutKey } from '../home-layout'
 import { MIDDLE_CLICK_KEY } from '../middle-click'

@@ -10,7 +10,7 @@ import {
   markMotionLevel,
   MOTION_KEY,
   motionLevel,
-} from '@gladoffice/platform/local-pref'
+} from '@gladoffice/platform/motion-level'
 import { topBarLabels } from '../../src/topbar'
 
 vi.mock('../../src/lib/new-link.svelte', () => ({ createNew: vi.fn() }))

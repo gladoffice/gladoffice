@@ -221,10 +221,11 @@ async function themeScript(withSitePreferences = false): Promise<string> {
   )
   const toggle = readFileSync(resolve(appRoot, 'site/theme.js'), 'utf8').replace(/^export /gm, '')
   // the page's motion level for the icons' hover motion (shell.md, Icon hover motion)
-  const motion = readFileSync(
-    resolve(appRoot, '../../packages/platform/src/local-pref.ts'),
-    'utf8',
-  ).replace(/^export /gm, '')
+  const motion = ['local-pref', 'motion-level']
+    .map((name) => readFileSync(resolve(appRoot, `../../packages/platform/src/${name}.ts`), 'utf8'))
+    .join('\n')
+    .replace(/^import .*$/gm, '')
+    .replace(/^export /gm, '')
   const { code } = await transformWithEsbuild(
     `(() => {\n${themeChoice}\n${sitePreferences}\n${reveal}\n${toggle}\n${motion}\ninstallSiteTheme(themeKey, readThemeChoice)\nfollowMotionLevel()\n})()`,
     'site-theme.ts',
