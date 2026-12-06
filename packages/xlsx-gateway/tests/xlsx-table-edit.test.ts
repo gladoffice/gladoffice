@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals.
 import { describe, expect, it } from 'vitest'
 import type { MutablePackage } from '../src/gateway/xlsx-drawing-add'
@@ -93,5 +94,28 @@ describe('table edits', () => {
       ),
     ).rejects.toThrow('reads table "Sales"')
     expect(read.has(TABLE)).toBe(true)
+  })
+
+  it('refuses to remove a table that any formula or defined name names', async () => {
+    const remove = [{ worksheetPath: SHEET, name: 'Sales', remove: true }]
+    for (const formula of ['ROWS(Sales)', 'COUNTA(sales[#All])', 'SUM(SALES[Q1])', 'Sales']) {
+      await expect(
+        applyTableEdits(fakePackage(workbook(formula)), remove, new Set()),
+      ).rejects.toThrow('reads table "Sales"')
+    }
+    const named = workbook()
+    named.set(
+      'xl/workbook.xml',
+      '<workbook><definedNames><definedName name="Total">ROWS(Sales)</definedName></definedNames></workbook>',
+    )
+    await expect(applyTableEdits(fakePackage(named), remove, new Set())).rejects.toThrow(
+      'reads table "Sales"',
+    )
+    // a string literal, a sheet name or a longer name is no use of the table
+    for (const formula of ['LEN("Sales")', "Sales!A1+'Sales'!A2", 'ROWS(Sales2)+SalesTax']) {
+      const entries = workbook(formula)
+      await applyTableEdits(fakePackage(entries), remove, new Set())
+      expect(entries.has(TABLE)).toBe(false)
+    }
   })
 })

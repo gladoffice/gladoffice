@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Edits to a workbook's own tables (docs/spec/sheets-agent.md, A file's own tables, shapes
 /// and visuals): rows or columns appended past a table's end (the structural pass has already
 /// inserted them in the sheet; inserts inside the table reshape it there), and a table turned
@@ -136,15 +137,25 @@ async function removeTable(
   for (const path of [edit.worksheetPath, relsPath, '[Content_Types].xml']) touchedEntries.add(path)
 }
 
-/// A structured reference (`Sales[Amount]`, `Sales[#All]`) in any worksheet or defined name,
-/// or a pivot cache reading the table, would break with it.
+/// The table's name in any formula or defined name (`Sales`, `Sales[Amount]`, `Sales[#All]`;
+/// not in a string literal or a quoted sheet name, not as `Sales!A1`), or a pivot cache reading
+/// the table, would break with it.
 async function assertNotReadByName(pkg: MutablePackage, name: string): Promise<void> {
   const escaped = name.replace(/[.\\]/g, (char) => `\\${char}`)
-  const reference = new RegExp(`(^|[^\\p{L}\\p{N}_.\\\\])${escaped}\\[`, 'iu')
+  const reference = new RegExp(`(^|[^\\p{L}\\p{N}_.\\\\])${escaped}(?![\\p{L}\\p{N}_.\\\\!])`, 'iu')
+  const namesTable = (xml: string): boolean =>
+    [...xml.matchAll(/<(f|definedName)\b[^>]*>([^<]*)<\/\1>/g)].some((match) =>
+      reference.test(
+        match[2]!
+          .replace(/&quot;/g, '"')
+          .replace(/&apos;/g, "'")
+          .replace(/"(?:[^"]|"")*"|'(?:[^']|'')*'/g, ' '),
+      ),
+    )
   for (const path of await pkg.paths()) {
     if (
       /^xl\/(?:worksheets\/[^/]+|workbook)\.xml$/.test(path) &&
-      reference.test(await pkg.readText(path))
+      namesTable(await pkg.readText(path))
     ) {
       throw new TableEditError(`A formula or defined name reads table "${name}" — not removed.`)
     }

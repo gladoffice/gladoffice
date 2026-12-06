@@ -356,7 +356,8 @@ chart by its id or part (`features.charts`).
   batches).
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
-  that a formula or defined name names (`Sales[Amount]`), or that a pivot table reads, is
+  that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
+  any case, outside string literals and quoted sheet names), or that a pivot table reads, is
   refused, as is one with parts of its own (a query table).
 - **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
   paragraph's and run's properties), sets its fill to a solid colour, or moves it to
