@@ -8,7 +8,8 @@ import { touchedTopLevelBlocks } from './touched-blocks'
 /**
  * Rebuilding a block-attribute decoration set on every view update walks every
  * top-level node — five plugins, per keystroke, on a 10k-block document. A local
- * edit (block count unchanged, a few blocks touched) keeps the old set, mapped
+ * edit (block count unchanged, a few blocks touched) with an unchanged display
+ * signature keeps the old set, mapped
  * through the transaction, unless `touchedNeedsRecompute` asks for a rebuild.
  */
 
