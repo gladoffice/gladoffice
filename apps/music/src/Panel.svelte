@@ -9,7 +9,6 @@
     PRESET_GROUPS,
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
-    accompanimentStyleOps,
     composersText,
     fittingStyles,
     notesTracks,
@@ -317,7 +316,7 @@
               const select = event.currentTarget as HTMLSelectElement
               const id = select.value as AccompanimentStyleId
               select.value = ''
-              if (id) apply(accompanimentStyleOps(controller.doc, id))
+              if (id) apply([{ op: 'setAccompanimentStyle', style: id }])
             }}
           >
             <option value="">{t('chooseStyle')}</option>

@@ -16536,6 +16536,26 @@
         },
         "group": "lyrics"
       },
+      "setAccompanimentStyle": {
+        "aliases": [
+          "set_accompaniment_style"
+        ],
+        "fields": {
+          "style": {
+            "enum": [
+              "pop",
+              "ballad",
+              "rock",
+              "disco",
+              "bossa",
+              "waltz"
+            ],
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "sound"
+      },
       "setBar": {
         "aliases": [
           "set_bar"
@@ -28270,6 +28290,9 @@
             "required": true,
             "type": "string"
           },
+          "regex": {
+            "type": "boolean"
+          },
           "replace": {
             "required": true,
             "type": "string"
@@ -30780,6 +30803,9 @@
                       "replaceText"
                     ],
                     "required": true
+                  },
+                  "regex": {
+                    "type": "boolean"
                   },
                   "replace": {
                     "required": true,

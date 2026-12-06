@@ -305,8 +305,10 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `tab_undo_run`             | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                                                                                                                                      |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
-  `design`, `web` (a blank site), `code`, `music` and `svg`; `width`/`height` (50 to 8,000 px) size a
-  new design; `template` (an id from `templates_search`) starts a design from that template.
+  `design`, `web` (a blank site), `code`, `music`, `svg`, `video` (Home's Video card), `image`,
+  `audio` and `scene3d`, each kind behind a feature switch only while its switch is on (SVG,
+  Video, 3D); `width`/`height` (50 to 8,000 px) size a new design, website or video; `template`
+  (an id from `templates_search`) starts a design from that template.
   `name` (a file name, no folders, checked as `file_open`'s) names the new tab as a rename
   of the tab does (docs/spec/shell.md, Header › Tabs › Names): a `code` tab takes the whole
   name, and its extension picks the syntax and the Save name as opening a file of that
@@ -478,6 +480,9 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control creates and opens documents in the background for the dock`
 - `document_new creates an SVG drawing, without a template or size`,
   `the shell control creates an SVG drawing as Home does`
+- `document_new makes every kind of Home's create cards, each behind its switch`,
+  `document_new sizes a new video and refuses a size for a picture or a sound`,
+  `the shell control creates a video, a picture and a sound as Home's cards do`
 - `control passes a new document's name and refuses one with folders`
 - `a new document's name fits its kind` (`apps/web/tests/doc-name.test.ts`)
 - `the shell control names a new document as a rename of its tab`

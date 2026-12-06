@@ -32,6 +32,11 @@
 
 ### Added
 
+- `text apply` `replaceText` takes `regex: true`: `find` is a JavaScript regular expression (`^` and `$` at each line), `replace` takes `$1`, `$<name>` and `$&`, as Code & Text's search panel replaces (C4); the in-app Code & Text agent shares it.
+- `music apply` `setAccompanimentStyle {style}` (`pop`, `ballad`, `rock`, `disco`, `bossa`, `waltz`; group `sound`) restyles an existing song's band, as the Tracks tab's Accompaniment style, which now runs this op (M1).
+- `convert --to handouts` for a `.glad` deck or a `.pptx`: Slides' Handouts (Word), a row per slide with its picture and notes, written as `<stem>-handouts.docx` (SL2).
+- `convert --to astro` for a `.glad` website or app: the Export dialog's Astro project, written as `<stem>-astro.zip` (AB13).
+- `live` `document_new` makes every kind Home's cards make: also `video`, `image`, `audio` and, with 3D on, `scene3d`; a video takes `width` and `height` (SX6).
 - `pdf apply` annotations (MCP `pdf_apply`, `guide pdf markup` and `signature`; docs/spec/pdf-agent.md, Command line and MCP): the PDF assistant's `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add` and `pdf_signature_place` with the same fields (the signature picture is a `file` path: PNG, or JPEG and WebP with a local browser); new notes and marks say author "AI".
 - `pdf apply` page tools: `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_crop`, and `pdf_pages_nup` and `pdf_pages_split_grid`, which write `<name>-nup.pdf` and `<name>-grid.pdf` next to the output (`detail.outputs`).
 - `pdf apply` decorations (`guide pdf decoration`): `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add` (a colour and/or a picture `file`) and `pdf_decoration_remove`.

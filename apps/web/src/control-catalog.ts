@@ -5,7 +5,7 @@
  */
 import { LIBRARY_SORTS } from '@gladoffice/music-library'
 import type { DestructiveNotice } from '@gladoffice/platform'
-import { FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import type { ControlTabInfo, ControlTool } from './control'
 
 /** The largest file a call takes or returns. */
@@ -21,11 +21,30 @@ const NEW_KINDS = [
   'code',
   'music',
   'svg',
+  'video',
+  'image',
+  'audio',
+  'scene3d',
 ] as const
 export type NewKind = (typeof NEW_KINDS)[number]
-/** what document_new makes in this build: no SVG with SVG off (svg-editor.md, Feature switch) */
-export const newKinds = (withSvg = FEATURE_SVG): NewKind[] =>
-  NEW_KINDS.filter((kind) => withSvg || kind !== 'svg')
+/** the kinds only a feature switch brings (architecture.md, Feature switches) */
+const SWITCHED: Partial<Record<NewKind, 'svg' | 'video' | '3d'>> = {
+  svg: 'svg',
+  video: 'video',
+  scene3d: '3d',
+}
+/** what document_new makes in this build: Home's cards, without those whose switch is off */
+export const newKinds = (
+  on: Record<'svg' | 'video' | '3d', boolean> = {
+    svg: FEATURE_SVG,
+    video: FEATURE_VIDEO,
+    '3d': FEATURE_3D,
+  },
+): NewKind[] =>
+  NEW_KINDS.filter((kind) => {
+    const feature = SWITCHED[kind]
+    return !feature || on[feature]
+  })
 
 // ---- the catalog ----
 
@@ -238,7 +257,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'document_new',
     effect: 'edit',
-    description: `Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score)${FEATURE_SVG ? ', svg (the SVG Vector editor: an SVG drawing or animation)' : ''}. Then use tab_inspect and tab_execute with the returned tabId to fill it.`,
+    description: `Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score)${FEATURE_SVG ? ', svg (the SVG Vector editor: an SVG drawing or animation)' : ''}${FEATURE_VIDEO ? ', video (a video with a timeline and sound)' : ''}, image (a picture), audio (a sound recording)${FEATURE_3D ? ', scene3d (a 3D scene)' : ''}. Then use tab_inspect and tab_execute with the returned tabId to fill it.`,
     properties: {
       kind: { type: 'string', enum: newKinds(), description: 'What to create.' },
       template: id('A template id from templates_search; starts a design from that template.'),

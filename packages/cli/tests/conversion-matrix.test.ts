@@ -34,6 +34,9 @@ const repo = (path: string) => join(REPO, path)
  * file: fixtures stay text in git)
  */
 const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
+/** the same page as a deck and as a website, for the handouts and Astro rows */
+const MATRIX_DECK_GLAD = join(tempDir(), 'matrix-deck.glad')
+const MATRIX_SITE_GLAD = join(tempDir(), 'matrix-site.glad')
 
 type Files = Record<string, Uint8Array>
 const zip = (path: string): Files => unzipSync(new Uint8Array(readFileSync(path)))
@@ -807,6 +810,33 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'glad', pages: 5 })
     },
   })),
+  // Slides' handouts and a website's Astro project (SL2, AB13), under the dialog's names
+  ...(
+    [
+      [MATRIX_DECK_GLAD, 1],
+      [DECK, 5],
+    ] as const
+  ).map(([source, slides]): Row => ({
+    source,
+    to: 'handouts',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'handouts (docx)', slides })
+      const d = docx(out.replace(/\.handouts$/, '-handouts.docx'))
+      expect([d.tables, d.media]).toEqual([1, slides])
+      expect(d.text).toContain(`Slide ${slides}`)
+    },
+  })),
+  {
+    source: MATRIX_SITE_GLAD,
+    to: 'astro',
+    browser: true,
+    check: (out) => {
+      const files = zip(out.replace(/\.astro$/, '-astro.zip'))
+      expect(strFromU8(files['package.json']!)).toContain('"astro"')
+      expect(Object.keys(files).some((n) => /^src\/pages\/.+\.astro$/.test(n))).toBe(true)
+    },
+  },
   // the PDF editor's Add files layout, in the local browser (conversions.md, Headless exports,
   // PDF editor): the pages are pictures of the laid-out text
   ...(['md', 'markdown', 'html', 'htm', 'txt'] as const).map((from): Row => ({
@@ -915,7 +945,10 @@ const routeOf = (row: { source: string; alias?: string; to: string }) =>
 let dir: string
 beforeAll(async () => {
   dir = tempDir()
-  await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
+  const design = JSON.parse(text(fx('matrix.glad.json')))
+  await writeGladFile(MATRIX_GLAD, design)
+  await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })
+  await writeGladFile(MATRIX_SITE_GLAD, { ...design, kind: 'site' })
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
   writeFileSync(

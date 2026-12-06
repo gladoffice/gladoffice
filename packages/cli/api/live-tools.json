@@ -83,7 +83,10 @@
               "web",
               "code",
               "music",
-              "svg"
+              "svg",
+              "video",
+              "image",
+              "audio"
             ],
             "type": "string"
           },
