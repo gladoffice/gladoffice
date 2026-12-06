@@ -215,8 +215,13 @@ it("a chip's label and count are not dimmed", () => {
 
 it('the gallery filter select is the shared closed select, with the shared focus ring', () => {
   const svelte = read('../src/svelte/GalleryFilterSelect.svelte')
-  const rule = svelte.match(/\n {2}\.filter-select \{([^}]*)\}/)![1]!
-  expect(rule).toMatch(/appearance: none;/)
-  expect(rule).toMatch(/linear-gradient\(45deg, transparent 50%, currentColor 50%\)/)
+  // the shared Select brings the closed-select look and chevron (Selects are our own)
+  expect(svelte).toMatch(/import Select from '\.\/Select\.svelte'/)
+  expect(svelte).not.toMatch(/<select/)
+  // the gallery chip look on its trigger, as the colour filter's
+  const rule = svelte.match(
+    /\n {2}\.gallery-filter-select :global\(\.filter-select\) \{([^}]*)\}/,
+  )![1]!
+  expect(rule).toMatch(/border-radius: 0\.75rem;/)
   expect(svelte).not.toMatch(/outline-style: none/)
 })

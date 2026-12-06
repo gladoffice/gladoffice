@@ -34,7 +34,10 @@ test('the image library opens in a gallery-size dialog and inserts a picture', a
   const browser = page.locator('#library-dialog')
   await expect(browser).toBeVisible()
   await expect(page).toHaveURL(/#\/image-lib\?insert=/)
-  await expect(browser.locator('[data-library-mode] select')).not.toHaveValue('')
+  await expect(browser.locator('[data-library-mode] [role="combobox"]')).not.toHaveAttribute(
+    'value',
+    '',
+  )
   await expectGallerySize(browser)
   const rail = browser.locator('[data-gallery-frame] aside nav')
   await expect(rail).toBeVisible()

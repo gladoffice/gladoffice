@@ -147,10 +147,13 @@ test("the image library's mode inserts into another open tab", async ({ page }) 
   // Home's image count, a control: the library adds a history entry over Home
   await page.goto('/#/home')
   await page.locator('.create-slot:has(.create-card.image) a.card-templates').click()
-  const mode = library(page).locator('[data-library-mode] select')
-  await expect(mode).toHaveValue('')
-  await expect(mode.locator('option')).toHaveText(['New file', `Insert into ${title}`])
-  await mode.selectOption({ label: `Insert into ${title}` })
+  // the shared Select: its trigger carries the value, its rows open under it
+  const mode = library(page).locator('[data-library-mode] [role="combobox"]')
+  await expect(mode).toHaveAttribute('value', '')
+  await mode.click()
+  const rows = library(page).locator('[data-library-mode] [role="option"]')
+  await expect(rows).toHaveText(['New file', `Insert into ${title}`])
+  await rows.filter({ hasText: `Insert into ${title}` }).click()
   await expect(page).toHaveURL(/#\/image-lib\?insert=/)
   // never a question: the picture goes into the design, no new tab
   await library(page).locator('[data-pe-library-item]').first().click()

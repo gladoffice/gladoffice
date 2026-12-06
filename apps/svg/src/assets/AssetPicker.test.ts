@@ -21,6 +21,22 @@ vi.mock('../samples', async (importOriginal) => ({
 }))
 const { default: AssetPicker } = await import('./AssetPicker.svelte')
 
+/** the Style select's rows (the shared Select), opened */
+async function styleRows(style: HTMLElement): Promise<HTMLElement[]> {
+  if (style.getAttribute('aria-expanded') !== 'true') await fireEvent.click(style)
+  return [...style.closest('.menu-select')!.querySelectorAll<HTMLElement>('[role="option"]')]
+}
+/** the Style select's labels, closed again */
+async function styleLabels(style: HTMLElement): Promise<string[]> {
+  const labels = (await styleRows(style)).map((row) => row.textContent!.trim())
+  await fireEvent.click(style)
+  return labels
+}
+/** picks a style as the user does: open the list, click its row */
+async function pickStyle(style: HTMLElement, value: string): Promise<void> {
+  await fireEvent.click((await styleRows(style)).find((row) => row.dataset.value === value)!)
+}
+
 afterEach(() => document.body.replaceChildren())
 
 const asset = (
@@ -197,16 +213,12 @@ describe('the SVG assets picker', () => {
     const { view, shown, entries, rail } = await picker([ball, bell, worker, dog, lamp])
     const style = view.getByRole('combobox', { name: 'Style' })
     // only the styles the assets have
-    expect([...style.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual([
-      'All styles',
-      'Flat cut-paper',
-      'Mono-line',
-    ])
+    expect(await styleLabels(style)).toEqual(['All styles', 'Flat cut-paper', 'Mono-line'])
     // a style hides the samples, which have none
-    await fireEvent.change(style, { target: { value: 'flat-cut' } })
+    await pickStyle(style, 'flat-cut')
     expect(shown()).toEqual([worker.id, dog.id])
     expect(entries(rail()!)).toMatchObject({ All: 2, People: 1, Animals: 1, Objects: 0 })
-    await fireEvent.change(style, { target: { value: '' } })
+    await pickStyle(style, '')
 
     // animated (the ball) or on a rig other than none (the worker and the dog)
     const moving = view.getByRole('checkbox', { name: 'Animated or rigged' })
@@ -264,11 +276,7 @@ describe('the SVG assets picker', () => {
     })
     const { view } = await picker([ball, peep, worker])
     const style = view.getByRole('combobox', { name: 'Style' })
-    expect([...style.querySelectorAll('option')].map((o) => o.textContent!.trim())).toEqual([
-      'All styles',
-      'Flat cut-paper',
-      'Open Peeps',
-    ])
+    expect(await styleLabels(style)).toEqual(['All styles', 'Flat cut-paper', 'Open Peeps'])
   })
 
   it('search matches names and tags in the interface language and English', async () => {
