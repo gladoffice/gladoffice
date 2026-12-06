@@ -70,44 +70,56 @@
     extractImages: ExtractImagesDialog,
   };
 
+  type Loaded<C> = Promise<{ component: C; owner: PdfDocument | null } | undefined>;
   /**
-   * A dialog's code, loaded for the document open when it was asked for
-   * (docs/spec/pdf-source-lifetime.md, Dialogs loaded on use): when another document is open
-   * by the time the code is in, or the code cannot load (offline before it was cached), the
-   * request is cleared, so no dialog acts on another document and the editor's keys are free,
-   * and a failed load is reported.
+   * The open source as a dialog sees it (docs/spec/pdf-source-lifetime.md, Dialogs loaded on
+   * use): opening another document (a new generation) or the end of an open that was pending
+   * changes it; edits, which replace the document wrapper, do not.
    */
-  function opened<C>(
-    asked: DialogKind,
-    importer: () => Promise<{ default: C }>,
-  ): Promise<{ component: C; owner: PdfDocument | null } | undefined> {
-    const owner = documentStore.getState().doc;
-    const drop = () => {
-      if (uiStore.getState().dialog?.kind === asked) close();
-      return undefined;
-    };
-    return importer().then(
-      (module) =>
-        documentStore.getState().doc === owner ? { component: module.default, owner } : drop(),
-      (error: unknown) => {
-        showToast(error instanceof Error ? error.message : String(error), 'error', error);
-        return drop();
-      },
-    );
-  }
-
+  const sourceOf = (state: { sourceGeneration: number; loading: boolean }) =>
+    `${state.sourceGeneration}${state.loading ? '+' : ''}`;
   /**
    * The open dialog's code: one load per opening, kept while requests of the same kind follow
-   * (they update the open dialog), a new one after a close or for another kind
+   * (they update the open dialog), a new one after a close or for another kind. The opening
+   * belongs to the source open when it was asked for.
    */
-  let current: { kind: DialogKind; loaded: ReturnType<typeof opened> } | undefined;
+  let current: { kind: DialogKind; source: string; loaded: Loaded<unknown> } | undefined;
   $effect.pre(() => {
     if (!dialog) current = undefined;
   });
-  function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>) {
-    if (current?.kind !== kind) current = { kind, loaded: opened(kind, importer) };
-    return current.loaded as Promise<{ component: C; owner: PdfDocument | null } | undefined>;
+  /**
+   * Loads a dialog's code for the source open now. A load that is in after its opening was
+   * closed shows nothing; a load that fails (offline before it was cached) clears its own
+   * request, never a newer one, so the editor's keys are free, and says so.
+   */
+  function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>): Loaded<C> {
+    if (current?.kind === kind) return current.loaded as Loaded<C>;
+    const state = documentStore.getState();
+    const owner = state.doc;
+    const opening: { kind: DialogKind; source: string; loaded: Loaded<C> } = {
+      kind,
+      source: sourceOf(state),
+      loaded: importer().then(
+        (module) =>
+          current === opening && sourceOf(documentStore.getState()) === opening.source
+            ? { component: module.default, owner }
+            : undefined,
+        (error: unknown) => {
+          showToast(error instanceof Error ? error.message : String(error), 'error', error);
+          if (current === opening) close();
+          return undefined;
+        },
+      ),
+    };
+    current = opening;
+    return opening.loaded;
   }
+  // a dialog loaded on use closes when the source it was asked for is no longer the open one,
+  // also after it opened, so it never acts on another document
+  $effect(() => {
+    const source = sourceOf(documentStore.current);
+    if (dialog && current?.kind === dialog.kind && current.source !== source) close();
+  });
   const loading = $derived(
     dialog && dialog.kind in onUse
       ? load(dialog.kind, onUse[dialog.kind as keyof typeof onUse])

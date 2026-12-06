@@ -11,18 +11,28 @@ import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 // the page tools' code loads only when the test lets it
-const { gate, release } = vi.hoisted(() => {
-  let release!: () => void;
-  const gate = new Promise<void>((done) => (release = done));
-  return { gate, release };
+const gates = vi.hoisted(() => {
+  const gate = () => {
+    let release!: () => void;
+    const wait = new Promise<void>((done) => (release = done));
+    return { wait, release };
+  };
+  return { pageTools: gate(), toImages: gate() };
 });
 vi.mock('@/app/components/dialogs/PageToolsHost.svelte', async (importOriginal) => {
-  await gate;
+  await gates.pageTools.wait;
   return importOriginal();
 });
+vi.mock('@/app/components/dialogs/ToImagesDialog.svelte', async (importOriginal) => {
+  await gates.toImages.wait;
+  return importOriginal();
+});
+// Crop's code is in at once
+import '@/app/components/dialogs/CropDialog.svelte';
 // Print's code cannot load (offline before it was cached)
 vi.mock('@/app/components/dialogs/PrintDialog.svelte', () => {
   throw new Error('Print could not load');
@@ -47,6 +57,7 @@ afterEach(async () => {
   documentStore.getState().close();
   setToastEmitter(null);
   toasts.length = 0;
+  vi.restoreAllMocks();
 });
 
 it('PDF page tools opened on one document never apply to another opened while they load', async () => {
@@ -56,7 +67,7 @@ it('PDF page tools opened on one document never apply to another opened while th
     .getState()
     .openBytes({ name: 'other.pdf', bytes: await createBlankDocument(2) });
   const other = documentStore.getState().doc;
-  release();
+  gates.pageTools.release();
   await waitFor(() => expect(uiStore.getState().dialog).toBeNull());
   flushSync();
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -64,6 +75,47 @@ it('PDF page tools opened on one document never apply to another opened while th
   // asked for on the document now open, the dialog opens
   flushSync(() => uiStore.getState().openDialog('pageSize'));
   await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+});
+
+it('PDF dialog opened while another document loads closes when that document opens', async () => {
+  const source = documentStore.getState().doc;
+  // another document starts to open, and finishes only when the test lets it
+  const open = PdfDocument.open.bind(PdfDocument);
+  let finish!: () => void;
+  const held = new Promise<void>((done) => (finish = done));
+  vi.spyOn(PdfDocument, 'open').mockImplementationOnce(async (...args) => {
+    await held;
+    return open(...args);
+  });
+  const opening = documentStore
+    .getState()
+    .openBytes({ name: 'other.pdf', bytes: await createBlankDocument(2) });
+  // Crop is asked for on the document still shown, and opens
+  flushSync(() => uiStore.getState().openDialog('crop'));
+  await waitFor(() => expect(screen.getByTestId('crop-submit')).toBeInTheDocument());
+  expect(documentStore.getState().doc).toBe(source);
+  finish();
+  await opening;
+  flushSync();
+  // Crop was for the document that is gone: it closes, and never acts on the new one
+  await waitFor(() => expect(uiStore.getState().dialog).toBeNull());
+  expect(screen.queryByTestId('crop-submit')).toBeNull();
+});
+
+it('PDF dialog asked for again on a new document is not closed by the older request', async () => {
+  flushSync(() => uiStore.getState().openDialog('toImages'));
+  // another document replaces the source while To images loads: the request is dropped
+  await documentStore
+    .getState()
+    .openBytes({ name: 'other.pdf', bytes: await createBlankDocument(2) });
+  flushSync();
+  await waitFor(() => expect(uiStore.getState().dialog).toBeNull());
+  // asked for again on the new document before the first load is in
+  flushSync(() => uiStore.getState().openDialog('toImages'));
+  const request = uiStore.getState().dialog;
+  gates.toImages.release();
+  await waitFor(() => expect(screen.getByTestId('to-images-dialog')).toBeInTheDocument());
+  expect(uiStore.getState().dialog).toBe(request);
 });
 
 it('PDF dialog whose code cannot load clears its request and reports the failure', async () => {
