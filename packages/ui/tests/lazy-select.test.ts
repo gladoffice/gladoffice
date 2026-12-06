@@ -240,7 +240,10 @@ describe('LazySelect before Select is in', () => {
         const into = document.activeElement as HTMLElement
         // Enter and Space on a button are its click, as the browser makes them
         if ((key === 'Enter' || key === ' ') && ready) into.click()
-        else into.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        else {
+          into.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          into.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }))
+        }
         // the cold field gets all its keys before Select can come in
         if (ready) await settle()
       }
@@ -267,6 +270,8 @@ describe('LazySelect before Select is in', () => {
     ['z', 'Enter'],
     ['ArrowDown', 'End', 'Enter'],
     ['ArrowDown', 'ArrowDown', 'Home', 'Enter'],
+    ['ArrowDown', 'ArrowDown', ' '],
+    [' ', ' '],
   ])
     it(`ends as a loaded Select does after ${keys.join(', ')}`, async () => {
       const { early, loaded } = await both(keys)
@@ -290,6 +295,28 @@ describe('LazySelect before Select is in', () => {
     expect(seen).toEqual([true, false])
     // no load of this module graph may still be running in the next test
     await c.swapped()
+  })
+
+  it('closes the list a click asked for on Escape from a field that kept the focus (WebKit)', async () => {
+    const c = await cold({ value: 'pear' })
+    const other = c.target.appendChild(document.createElement('input'))
+    other.focus()
+    c.trigger().click()
+    c.flushSync()
+    other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await c.swapped()
+    await settle()
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('leaves the focus on the field when an early press closes the list a key opened', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    c.trigger().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    c.trigger().click()
+    await c.swapped()
+    await vi.waitFor(() => expect(document.activeElement).toBe(c.trigger()))
+    expect(c.target.querySelector('[role="listbox"]')).toBeNull()
   })
 
   it('gives no click for a held press whose focus went elsewhere before Select was in', async () => {

@@ -127,8 +127,7 @@
       (event) => {
         event.preventDefault()
         // another pointer's click toggles the list but leaves the held press holding
-        const by = (event as PointerEvent).pointerId
-        if (pointer === undefined || by === undefined || by === pointer) release()
+        if (pointer === undefined || (event as PointerEvent).pointerId === pointer) release()
         if (dropped) return void (dropped = false)
         queue('click')
         open = !open
@@ -137,36 +136,50 @@
       },
       on,
     )
+    const NAV = ['Home', 'End', 'PageUp', 'PageDown']
+    /** whether the key is the field's; Space acts on its release, as a button's */
+    const take = (event: KeyboardEvent, up: boolean): boolean => {
+      const key = event.key
+      if (up !== (key === ' ')) return false
+      const modified = event.ctrlKey || event.metaKey || (event.altKey && key !== 'ArrowDown')
+      if (modified && !(open && NAV.includes(key))) return false
+      if (key === 'Escape') {
+        // a closed field leaves Escape to the page; an open list takes it, as Select's does
+        if (!open) return false
+        queue(key)
+        open = onRow = false
+        event.stopPropagation()
+      } else if ((key === 'Enter' || key === ' ') && open && onRow) {
+        queue('pick')
+        open = onRow = false
+      } else if (key === 'Enter' || key === ' ') {
+        queue('click')
+        open = !open
+        onRow = false
+      } else if (key === 'ArrowDown' || key === 'ArrowUp' || key.length === 1) {
+        queue(key, key.length === 1 ? Date.now() : undefined)
+        open = onRow = true
+      } else if (open && NAV.includes(key)) {
+        queue(key)
+        onRow = true
+      } else return false
+      expanded = open
+      event.preventDefault()
+      return true
+    }
     button.addEventListener(
       'keydown',
       (event) => {
-        if (event.ctrlKey || event.metaKey || (event.altKey && event.key !== 'ArrowDown')) return
-        const key = event.key
-        // a held Space presses the button once, on its release
-        if (key === ' ' && event.repeat) return void event.preventDefault()
-        if (key === 'Escape') {
-          // a closed field leaves Escape to the page; an open list takes it, as Select's does
-          if (!open) return
-          queue(key)
-          open = onRow = false
-          event.stopPropagation()
-        } else if ((key === 'Enter' || key === ' ') && open && onRow) {
-          queue('pick')
-          open = onRow = false
-        } else if (key === 'Enter' || key === ' ') {
-          queue('click')
-          open = !open
-          onRow = false
-        } else if (key === 'ArrowDown' || key === 'ArrowUp' || key.length === 1) {
-          queue(key, key.length === 1 ? Date.now() : undefined)
-          open = onRow = true
-        } else if (open && ['Home', 'End', 'PageUp', 'PageDown'].includes(key)) {
-          queue(key)
-          onRow = true
-        } else return
-        expanded = open
-        event.preventDefault()
+        if (!take(event, false) && event.key === ' ') event.preventDefault()
       },
+      on,
+    )
+    button.addEventListener('keyup', (event) => void take(event, true), on)
+    // a click in WebKit leaves the focus outside the field: Escape there still closes the list
+    // it opened (a popover leaves it to the field: the field shows the list as expanded)
+    doc.addEventListener(
+      'keydown',
+      (event) => event.key === 'Escape' && event.target !== button && open && take(event, false),
       on,
     )
     button.addEventListener('focus', () => void loadSelect().catch(() => {}), on)
@@ -216,15 +229,20 @@
       for (const { key, at } of then) {
         const button = trigger()
         if (stop.signal.aborted || disabled || !button) break
-        // no instanceof: an editor's frame has its own HTMLElement
-        const row = button.ownerDocument.activeElement as HTMLElement | null
+        // the focused element in the field's own root (a shadow root keeps it from the
+        // document); no instanceof: an editor's frame has its own HTMLElement
+        const root = button.getRootNode() as Document | ShadowRoot
+        const row = root.activeElement as HTMLElement | null
         const onOption = row?.getAttribute('role') === 'option'
         // Enter or Space with no row reached (letters that matched nothing) press the trigger
         if (key === 'pick' && onOption) row!.click()
         else if (key === 'click' || key === 'pick') {
           button.click()
-          // a press there leaves the focus on the field, also when it closed the list
-          if (button.ownerDocument.activeElement === button.ownerDocument.body) button.focus()
+          // a press there leaves the focus on the field, also when it closed the list (whose
+          // focused row goes with the next update)
+          await tick()
+          const active = button.ownerDocument.activeElement
+          if (!active || active === button.ownerDocument.body) trigger()?.focus()
         } else {
           const event = new KeyboardEvent('keydown', { key, bubbles: true })
           // a letter keeps the time it was typed: the list's type-ahead measures pauses from it
