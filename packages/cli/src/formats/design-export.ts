@@ -11,7 +11,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { assertAllowed, writeChecked } from '../fs'
+import { assertAllowed, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { missingFontWarning } from './design-fonts'
@@ -99,6 +99,11 @@ export async function convertMotion(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; output: string; detail: Record<string, unknown> }> {
   const opts = motionOptions(format, args)
+  const stem = join(dirname(output), basename(output, extname(output)))
+  // the .srt passes the output's own freshness check, before the long export
+  const srt = flagBool(args, 'srt')
+    ? resolveOutput(`${stem}.srt`, ctx, { force: flagBool(args, 'force'), fresh: true })
+    : undefined
   const { bytes, made, fonts } = await headlessExport<Made>(
     input,
     ctx,
@@ -108,7 +113,6 @@ export async function convertMotion(
       onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
     },
   )
-  const stem = join(dirname(output), basename(output, extname(output)))
   // the export's fallback container (no encoder for this one in this browser) keeps its own
   // extension; an APNG is a .png to the writer, an .apng where asked
   const same = made.ext === format || (format === 'apng' && made.ext === 'png')
@@ -131,13 +135,13 @@ export async function convertMotion(
     })
   const fontWarning = missingFontWarning(fonts)
   if (fontWarning) ctx.warn(fontWarning)
-  let srt: string | undefined
-  if (flagBool(args, 'srt')) {
+  let srtWritten = false
+  if (srt) {
     // the cues with text, as the app's Save captions writes them
     const text = captionsFile(await openDesign(input), 'srt')
     if (text) {
-      srt = assertAllowed(`${stem}.srt`, ctx.env, 'write')
       await writeChecked(srt, text)
+      srtWritten = true
     } else ctx.warn({ code: 'no_captions', message: 'the video has no captions: no .srt written' })
   }
   return {
@@ -155,7 +159,7 @@ export async function convertMotion(
       notes: made.notes,
       ...(made.skipped.length ? { skipped: made.skipped } : {}),
       ...(made.simplified.length ? { simplified: made.simplified } : {}),
-      ...(srt ? { srt } : {}),
+      ...(srtWritten ? { srt } : {}),
       fonts,
     },
   }

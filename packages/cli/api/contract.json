@@ -143,10 +143,9 @@
       "options": {
         "force": "switch",
         "out": "value",
-        "password": "value",
         "remove": "value"
       },
-      "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
+      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
     },
     "convert": {
       "options": {
@@ -8647,6 +8646,24 @@
                       "url": {
                         "required": true,
                         "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "page": {
+                        "anyOf": [
+                          {
+                            "maximum": 9007199254740991,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "required": true
                       }
                     },
                     "type": "object"
@@ -28583,9 +28600,6 @@
         "out": {
           "type": "string"
         },
-        "password": {
-          "type": "string"
-        },
         "remove": {
           "required": true,
           "type": "string"
@@ -29413,6 +29427,9 @@
       "params": {
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "password": {
           "type": "string"
         }
       }

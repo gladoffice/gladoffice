@@ -92,30 +92,45 @@ async function read(
   } catch (err) {
     throw pdfLoadCliError(err, password)
   }
+  await loadPdfium()
+  const headless = await import('@gladoffice/pdf/headless')
+  // the copy permission, decided as the editor decides it, gates every part that gives the
+  // document's content: the text and field values are withheld, a content part refused
+  const copy = await headless.pdfCopyAllowed(bytes, password)
+  const guarded = sections.filter((s) => !headless.PDF_UNGUARDED_SECTIONS.includes(s))
+  if (!copy && (guarded.length || find))
+    throw new CliError(
+      EXIT.usage,
+      `the PDF's permissions do not allow copying its content (${[...guarded, ...(find ? ['find'] : [])].join(', ')})`,
+      undefined,
+      { reason: 'unsupported', suggestion: 'pass the owner password with --password' },
+    )
   const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page
   const last = doc.pages_read.at(-1)?.page
   const detail: Record<string, unknown> = { ...text }
-  // the form fields with the PDF editor's engine, only when a read page has some
-  if (formPages.length) {
-    const { readPdfFields } = await import('@gladoffice/pdf/headless')
-    detail.fields = await readPdfFields(bytes, formPages, password)
+  if (!copy) {
+    detail.pages_read = doc.pages_read.map((p) => ({
+      ...p,
+      text: '',
+      truncated: false,
+      empty_reason: 'withheld',
+    }))
+    detail.withheld =
+      "the PDF's permissions do not allow copying its content: the text and form values are left out; pass the owner password with --password"
   }
+  // the form fields with the PDF editor's engine, only when a read page has some
+  if (formPages.length && copy)
+    detail.fields = await headless.readPdfFields(bytes, formPages, password)
   // the Info with the editor's engine (docs/spec/pdf-agent.md, Info), fields with a value only
-  await loadPdfium()
-  const { readPdfFileInfo } = await import('@gladoffice/pdf/headless')
-  const info = await readPdfFileInfo(bytes, password)
+  const info = await headless.readPdfFileInfo(bytes, password)
   if (Object.keys(info).length) detail.info = info
   if (sections.length || find) {
-    const { readPdfSections } = await import('@gladoffice/pdf/headless')
     const pages = doc.pages_read.map((p) => p.page)
-    try {
-      Object.assign(detail, await readPdfSections(bytes, { pages, sections, find, password }))
-    } catch (err) {
-      // the engine's refusals (the copy permission) are written for the user
-      if ((err as { code?: string }).code !== 'UNSUPPORTED') throw err
-      throw new CliError(EXIT.usage, (err as Error).message, undefined, { reason: 'unsupported' })
-    }
+    Object.assign(
+      detail,
+      await headless.readPdfSections(bytes, { pages, sections, find, password }),
+    )
   }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
@@ -132,6 +147,7 @@ async function read(
       : []),
     ...(forms ? [`${plural(forms, 'form page')} without text (fill with pdf apply)`] : []),
     ...(scans ? [`${plural(scans, 'scanned page')} without a text layer`] : []),
+    ...(copy ? [] : ['text withheld: copying is not allowed']),
   ]
   return {
     summary: `${basename(path)}: ${doc.pages} pages${read}${notes.length ? `; ${notes.join('; ')}` : ''}`,
@@ -228,10 +244,14 @@ async function apply(
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
-  const parts = result.outputs.map((o) => ({
-    ...o,
-    path: join(dirname(target), `${stem}${o.suffix}.pdf`),
-  }))
+  // a suffix given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2
+  const seen = new Map<string, number>()
+  const parts = result.outputs.map((o) => {
+    const n = (seen.get(o.suffix) ?? 0) + 1
+    seen.set(o.suffix, n)
+    const suffix = n === 1 ? o.suffix : `${o.suffix}-${n}`
+    return { ...o, suffix, path: join(dirname(target), `${stem}${suffix}.pdf`) }
+  })
   const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),

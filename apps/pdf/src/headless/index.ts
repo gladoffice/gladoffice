@@ -7,14 +7,14 @@
 export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
 export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
 export { readPdfFields, readPdfFileInfo, type PdfFieldEntry } from './read';
-export { PDF_READ_SECTIONS, readPdfSections, type PdfReadSection } from './read-sections';
 export {
-  cleanPdfHiddenData,
-  inspectPdfHiddenData,
-  PDF_HIDDEN_CATEGORIES,
-  PDF_HIDDEN_DEFAULTS,
-  type PdfHiddenCategory,
-} from './hidden-data';
+  PDF_READ_SECTIONS,
+  PDF_UNGUARDED_SECTIONS,
+  pdfCopyAllowed,
+  readPdfSections,
+  type PdfReadSection,
+} from './read-sections';
+export { inspectPdfHiddenData } from './hidden-data';
 export { configureFallbackFonts } from '../engine/fonts/fallback';
 export {
   encodeRgbaAsPng,

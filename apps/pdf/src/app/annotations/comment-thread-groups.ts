@@ -29,19 +29,35 @@ export function buildCommentThreads(
   }
   for (const name of duplicate) named.delete(name);
   const order = new Map(items.map((a, index) => [a, index]));
+  // every item of a walked chain shares its root: a long reply chain is walked once
+  const roots = new Map<AnnotationInfo, AnnotationInfo>();
   const rootOf = (item: AnnotationInfo): AnnotationInfo => {
     const chain: AnnotationInfo[] = [];
+    const onChain = new Map<AnnotationInfo, number>();
     let current = item;
+    let root: AnnotationInfo;
     while (true) {
-      const seen = chain.indexOf(current);
-      if (seen !== -1) {
-        return chain.slice(seen).reduce((a, b) => (order.get(a)! < order.get(b)! ? a : b));
+      const known = roots.get(current);
+      if (known) {
+        root = known;
+        break;
       }
+      const seen = onChain.get(current);
+      if (seen !== undefined) {
+        root = chain.slice(seen).reduce((a, b) => (order.get(a)! < order.get(b)! ? a : b));
+        break;
+      }
+      onChain.set(current, chain.length);
       chain.push(current);
       const parent = current.inReplyTo ? named.get(current.inReplyTo) : undefined;
-      if (!parent) return current;
+      if (!parent) {
+        root = current;
+        break;
+      }
       current = parent;
     }
+    for (const member of chain) roots.set(member, root);
+    return root;
   };
   const groups = new Map<AnnotationInfo, AnnotationInfo[]>();
   for (const item of items) {

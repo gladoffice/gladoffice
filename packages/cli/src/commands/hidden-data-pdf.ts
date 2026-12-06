@@ -1,40 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// `inspect` and `clean` of a PDF with the PDF editor's engine (docs/spec/pdf-agent.md,
-// Command line and MCP): the same found-and-remove contract as the Office files.
+// `inspect` of a PDF with the PDF editor's engine (docs/spec/pdf-agent.md, Command line and
+// MCP: Hidden data); `clean` does not take a PDF yet.
 import { engineLoadError, loadPdfium, pdfLoadCliError } from '../formats/pdf'
 import { readInput } from '../fs'
-import { CliError, EXIT } from '../result'
-import type { HiddenSource } from './hidden-data-run'
-import type { PdfHiddenCategory } from '@gladoffice/pdf/headless'
 
-export async function pdfHiddenSource(
-  path: string,
-  password: string | undefined,
-): Promise<HiddenSource> {
+export async function inspectPdf(path: string, password: string | undefined) {
   const bytes = readInput(path)
   await loadPdfium()
-  const { PDF_HIDDEN_CATEGORIES, PDF_HIDDEN_DEFAULTS, cleanPdfHiddenData, inspectPdfHiddenData } =
-    await import('@gladoffice/pdf/headless')
-  let found
+  const { inspectPdfHiddenData } = await import('@gladoffice/pdf/headless')
   try {
-    found = await inspectPdfHiddenData(bytes, password)
+    return await inspectPdfHiddenData(bytes, password)
   } catch (err) {
     throw pdfLoadCliError(engineLoadError(err), password)
-  }
-  return {
-    path,
-    found,
-    all: PDF_HIDDEN_CATEGORIES,
-    defaults: PDF_HIDDEN_DEFAULTS,
-    bytes,
-    async clean(removed) {
-      try {
-        return await cleanPdfHiddenData(bytes, removed as PdfHiddenCategory[], password)
-      } catch (err) {
-        throw new CliError(EXIT.file, (err as Error).message, undefined, {
-          reason: 'unsupported',
-        })
-      }
-    },
   }
 }

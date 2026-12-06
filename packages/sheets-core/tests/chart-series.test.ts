@@ -91,4 +91,16 @@ describe('chart series', () => {
       code: 'needs-values',
     })
   })
+
+  it('refuses a range that is not one row or column, or over 1,000 cells', () => {
+    expect(seriesDataProblem(2, ['lineChart'], [{ index: 0, valuesRange: 'B2:C3' }])).toBe(
+      'B2:C3 must be a single row or a single column of cells.',
+    )
+    expect(
+      seriesDataProblem(2, ['lineChart'], [{ index: 0, categoriesRange: 'A1:A1048576' }]),
+    ).toBe('A1:A1048576 covers more than 1000 cells.')
+    expect(
+      seriesDataProblem(2, ['lineChart'], [{ index: 0, valuesRange: 'B1:B1000' }]),
+    ).toBeUndefined()
+  })
 })

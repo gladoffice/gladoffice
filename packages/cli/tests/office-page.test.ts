@@ -148,18 +148,9 @@ describe('office page modules', () => {
     // read/write), which the page may need for PDF metadata; stubbing risks silently dropping
     // Info; npm download size impact negligible. Further growth must first find savings, not
     // another raise.
-    // The PDF editor's layout page (Markdown, HTML and text to PDF, 2026-12-06) is one file
-    // of its own, measured on its own below; pending the owner's go on its size.
     const shared = new Set(['gladoffice_xlsx_wasm_bg.wasm', 'pdfium.wasm', 'harfbuzz-subset.wasm'])
     let total = 0
-    for (const [name, file] of files)
-      if (!shared.has(name) && name !== 'office-page-pdf.js') total += bytesOf(file)
+    for (const [name, file] of files) if (!shared.has(name)) total += bytesOf(file)
     expect(total).toBeLessThan(21_500_000)
-  })
-
-  it("the PDF editor's layout page stays within 600 KB", () => {
-    // html2canvas, DOMPurify, marked and PDFium's script; the chunks it shares with the
-    // editors count in their budget above
-    expect(Buffer.byteLength(files.get('office-page-pdf.js')!.text!)).toBeLessThan(600_000)
   })
 })

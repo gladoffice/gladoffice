@@ -11,6 +11,8 @@ import { readLinks } from '@/engine/pdfium/links';
 import { getPageBoxes } from '@/engine/pdfium/pages';
 import { extractPageText } from '@/engine/pdfium/text';
 import { setFallbackFontSource } from '@/engine/text/config';
+import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
+import { pdfDocumentText, pdfPagePixels } from '@/headless/convert';
 import { makeFixture } from './helpers/fixtures';
 
 const env: PdfApplyEnv = {
@@ -199,5 +201,60 @@ describe('headless PDF edits', () => {
         ok: false,
         failure: { index: 0, error: expect.stringMatching(/no pages yet/) },
       });
+  });
+
+  it('pdf apply and the headless exports keep to what the PDF allows without its owner password', async () => {
+    const restricted = async (denied: number) => {
+      const doc = await PdfDocument.open(await makeFixture('two-pages'));
+      encryptDocument(doc, {
+        userPassword: 'user',
+        ownerPassword: 'owner',
+        permissions: ALL_PERMISSIONS & ~denied,
+      });
+      const bytes = doc.save();
+      doc.dispose();
+      return bytes;
+    };
+    const user = { ...env, password: 'user' };
+    const noModify = await restricted(PERMISSION.MODIFY);
+    for (const op of [
+      { op: 'pdf_pages_insert_blank', beforePage: 1, count: 1, paper: { width: 300, height: 400 } },
+      { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+      { op: 'pdf_pages_insert_file', file: 'x.pdf', after: 0 },
+    ])
+      expect(await applyPdfOps(noModify, [op], user), op.op).toMatchObject({
+        ok: false,
+        failure: { error: expect.stringMatching(/does not allow changes/) },
+      });
+    const noCopy = await restricted(PERMISSION.COPY);
+    for (const op of [
+      { op: 'pdf_pages_nup', perSheet: 2, direction: 'horizontal', separator: false },
+      { op: 'pdf_pages_extract', pages: [1] },
+    ])
+      expect(await applyPdfOps(noCopy, [op], user), op.op).toMatchObject({
+        ok: false,
+        failure: { error: expect.stringMatching(/does not allow copying/) },
+      });
+    await expect(pdfDocumentText(noCopy, 'user')).rejects.toThrow(/do not allow copying/);
+    await expect(pdfPagePixels(noCopy, 72, () => {}, { password: 'user' })).rejects.toThrow(
+      /do not allow copying/,
+    );
+    // the owner password unlocks them
+    expect(
+      await applyPdfOps(
+        noCopy,
+        [{ op: 'pdf_pages_nup', perSheet: 2, direction: 'horizontal', separator: false }],
+        { ...env, password: 'owner' },
+      ),
+    ).toMatchObject({ ok: true });
+  });
+
+  it('pdf apply numbers a page listed twice once', async () => {
+    const { bytes } = await apply(await makeFixture('two-pages'), [
+      { op: 'pdf_page_numbers_add', pages: [1, 1], format: 'No. {page}' },
+    ]);
+    expect((await reopen(bytes!, (doc) => extractPageText(doc, 0))).match(/No\. 1/g)).toHaveLength(
+      1,
+    );
   });
 });

@@ -19,7 +19,7 @@ import { isPdfError } from '../engine/errors';
 import { createBlankDocument } from '../engine/pdfium/create';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { ImageSource } from '../engine/pdfium/objects';
-import { canModifyDocument } from '../engine/pdfium/security';
+import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import {
   allFields,
   flattenForms,
@@ -287,6 +287,14 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
 
+/** what each permission lets the user do, for a refusal */
+const NEED_WORDS = {
+  modify: 'changes',
+  copy: 'copying its content',
+  annotate: 'annotations',
+  fillForms: 'filling its fields',
+};
+
 const NO_PAGES =
   'this new PDF has no pages yet: give it pages first with pdf_pages_insert_blank or pdf_pages_insert_file';
 
@@ -350,6 +358,15 @@ export async function applyPdfOps(
           throw new Rejected(problem, unknown ? 'unknown_field' : 'op_rejected', unknown ?? {});
         }
         if (!state.doc.pageCount && !FIRST_PAGE_OPS.includes(op)) throw new Rejected(NO_PAGES);
+        // the redaction ops say why themselves (redact.ts)
+        const missing =
+          def.group === 'redaction'
+            ? undefined
+            : def.needs.find((need) => !userPermissions(state.doc)[need]);
+        if (missing)
+          throw new Rejected(
+            `this PDF does not allow ${NEED_WORDS[missing]} without the owner password`,
+          );
         records.push(
           execute
             ? await execute(input, state, env, out)

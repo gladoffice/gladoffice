@@ -17,7 +17,6 @@ import {
 import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
 import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
 import type { SharedPdfOp } from '../app/ai/ops';
-import { userPermissions } from '../engine/pdfium/security';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
 import { saveDocument } from '../app/document/saveDocument';
@@ -187,6 +186,7 @@ export function pdfEditCatalog(): PdfHeadlessOp[] {
     tool: shared.picture
       ? withFile(shared.tool, description ?? shared.tool.description)
       : shared.tool,
+    needs: shared.needs,
     group,
     examples,
     ...(aliases ? { aliases } : {}),
@@ -216,12 +216,6 @@ export async function runEditOp(
   const entry = EDIT_OPS.find((candidate) => candidate.op.tool.name === name);
   if (!entry) return undefined;
   const { doc } = state;
-  const allowed = userPermissions(doc);
-  const missing = entry.op.needs.find((need) => !allowed[need]);
-  if (missing)
-    throw new Rejected(
-      `this PDF does not allow ${missing === 'modify' ? 'changes' : missing === 'annotate' ? 'annotations' : 'filling its fields'} without the owner password`,
-    );
   checkPages(input, doc.pageCount);
   const image = input.file === undefined ? undefined : await readPicture(input.file as string, env);
   const { edit, done } = entry.op.prepare(input, {

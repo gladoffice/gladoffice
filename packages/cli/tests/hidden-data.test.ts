@@ -95,6 +95,16 @@ describe('gladoffice inspect and clean', () => {
     expect(readFileSync(path).equals(before)).toBe(true)
     expect((await run(['clean', path, '--json'])).code).toBe(1)
   })
+
+  it('clean refuses a --remove list that names no category', async () => {
+    const path = copy('hidden-data.pptx')
+    const before = readFileSync(path)
+    for (const remove of [',', ' , ']) {
+      const r = await run(['clean', path, '--remove', remove, '--json'])
+      expect(r.json(), remove).toMatchObject({ code: 'invalid_argument' })
+    }
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
 })
 
 vi.mock('node:fs', async (original) => {

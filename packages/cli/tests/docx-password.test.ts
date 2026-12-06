@@ -1,15 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/docs-encrypted-files.md, CLI and MCP: an encrypted .docx opens with --password,
 // an edit keeps its encryption, and a missing or wrong password is refused.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, readSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { describe, expect, it, vi } from 'vitest'
 import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
+import { defaultRegistry } from '../src/cli'
+import { readInput, withHeldInput } from '../src/fs'
+import { createContext, disposeContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { isEncryptedFile } from '../src/sniff'
 import { run, tempDir } from './helpers'
+
+vi.mock('node:fs', async (original) => {
+  const fs = await original<typeof import('node:fs')>()
+  return { ...fs, readSync: vi.fn(fs.readSync) }
+})
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const FIXTURE = join(REPO, 'packages/docs-core/tests/fixtures/encrypted/agile.docx')
+const PLAIN_DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-english.docx')
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 
@@ -81,5 +94,70 @@ describe('encrypted docx in the CLI', () => {
     expect(readFileSync(out, 'utf8').trim().length).toBeGreaterThan(0)
     const info = await run(['info', FIXTURE, '--password', PASSWORD, '--json'])
     expect(info.code, info.stdout + info.stderr).toBe(0)
+  })
+
+  it('a decrypted input is held for its own request only, never for a concurrent one', async () => {
+    const path = join(tempDir(), 'secret.docx')
+    writeFileSync(path, 'on disk')
+    const text = (bytes: Uint8Array) => Buffer.from(bytes).toString()
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const held = withHeldInput(path, Buffer.from('decrypted'), async () => {
+      await gate
+      return text(readInput(path))
+    })
+    // another request running meanwhile reads the file as it is
+    expect(text(readInput(path))).toBe('on disk')
+    release()
+    expect(await held).toBe('decrypted')
+  })
+
+  it('export --to md takes --password for an encrypted docx', async () => {
+    const out = join(tempDir(), 'secret.md')
+    const res = await run([
+      'export',
+      FIXTURE,
+      '--to',
+      'md',
+      '--out',
+      out,
+      '--password',
+      PASSWORD,
+      '--json',
+    ])
+    expect(res.code, res.stdout + res.stderr).toBe(0)
+    expect(readFileSync(out, 'utf8').trim().length).toBeGreaterThan(0)
+  })
+
+  it('MCP docs_check takes password for an encrypted docx', async () => {
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry(true) })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+    try {
+      const r = (await client.callTool({
+        name: 'docs_check',
+        arguments: { file: FIXTURE, password: PASSWORD },
+      })) as { isError?: boolean; content: { text: string }[] }
+      expect(r.isError, r.content[0]?.text).not.toBe(true)
+    } finally {
+      await client.close()
+      await disposeContext(ctx)
+    }
+  })
+
+  it('telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP', () => {
+    const reads = vi.mocked(readSync)
+    reads.mockClear()
+    expect(isEncryptedFile(PLAIN_DOCX)).toBe(false)
+    const read = reads.mock.calls.reduce((sum, call) => sum + ((call as unknown[])[3] as number), 0)
+    expect(read).toBeLessThanOrEqual(8)
+    expect(isEncryptedFile(FIXTURE)).toBe(true)
   })
 })

@@ -6,6 +6,7 @@ import { ensureDom } from '../dom'
 import { readInput, withHeldInput } from '../fs'
 import { assertPackageWithinLimits } from '../limits'
 import { CliError, EXIT } from '../result'
+import { isEncryptedFile } from '../sniff'
 
 export interface DocxPackage {
   docx: Uint8Array
@@ -50,7 +51,6 @@ export async function withDocxPassword<T>(
   password: string | undefined,
   run: () => Promise<T>,
 ): Promise<T> {
-  const bytes = readInput(abs)
-  if (!isEncryptedPackage(bytes)) return run()
-  return withHeldInput(abs, (await docxPackage(bytes, password)).docx, run)
+  if (!isEncryptedFile(abs)) return run()
+  return withHeldInput(abs, (await docxPackage(readInput(abs), password)).docx, run)
 }

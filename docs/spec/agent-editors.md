@@ -110,8 +110,11 @@ CLI and MCP only parse arguments). A gap closes as an op inside an existing `*_a
 or a route of an existing tool, not as a new MCP tool (the tool list is near its size
 budget, MCP coverage below).
 
-- **The guard.** Every tool and op of the Docs, Sheets, Image and Slides (`.pptx`)
-  assistants, every tool of the PDF assistant, and every target of the conversion table
+- **The guard.** Every tool and op of the Docs, Sheets and Image assistants (Image:
+  `image_read`, `image_apply` with its ops, `picture_search`, `guide`, read from its
+  surface), every tool of the Slides assistant (the artboard surface's tools for an open
+  deck; its design ops are `design_apply`'s, under the catalog parity above), every tool of
+  the PDF assistant, and every target of the conversion table
   (`packages/platform/src/conversions.json`) runs headless: an MCP tool or an available op
   of the domain's catalogue with the same name (or its camelCase form), a CLI route for the
   target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
@@ -123,8 +126,12 @@ budget, MCP coverage below).
   file (the user's selection, the editor's view, the app's web search).
 - **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
   equals the number of gaps and comes down with them. A new gap needs the owner's reason:
-  the guard refuses a gap that `next`'s list does not have (`git show next:…`; a checkout
-  without `next` checks the count only), so raising `max` with it does not pass.
+  the guard refuses a gap that the baseline list does not have, so raising `max` with it
+  does not pass. The baseline is `next`'s list (`origin/next` in CI, whose test job fetches
+  it), or, before the list reaches `next`, the list as first committed (never in a shallow
+  clone). A checkout with no baseline fails the guard unless `GLADOFFICE_PARITY_NO_BASE=1`
+  is set. A gap added after the baseline is named in the test with its decision
+  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,
@@ -142,14 +149,19 @@ and the file is written as the apply writes any file (its format from its extens
 `--out`).
 
 - Image: `newImage {width, height, background?, transparent?}`, the start card's Start
-  drawing (image-editor.md, AI › document).
+  drawing (image-editor.md, AI › document). On a file that exists it is refused before
+  anything runs, so a picture is never replaced by a blank one. In the editor's assistant
+  it is an undo step of the batch: a rejected batch keeps the picture, and Undo brings it
+  back.
 - Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
   New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
   (audio.md, Blank sounds).
 
 Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
 edits it in one batch`, `a missing file without a creating first op is not found, and newImage
-comes first`, `audio apply makes a blank sound and places sounds on it in one batch`.
+comes first`, `newImage on an existing picture is refused and the picture is kept` (and
+`packages/image-editor/tests/agent.test.ts › newImage is an undo step: a rejected batch keeps
+the picture, an applied one undoes`), `audio apply makes a blank sound and places sounds on it in one batch`.
 
 ## Guides and the token budget
 

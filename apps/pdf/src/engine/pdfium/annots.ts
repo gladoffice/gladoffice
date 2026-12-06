@@ -866,26 +866,6 @@ export function deleteAnnotation(doc: PdfDocument, pageIndex: number, index: num
   }
 }
 
-/** Remove the annotations at `indices` of a page together with their popups, in one pass. */
-export function removeAnnotations(doc: PdfDocument, pageIndex: number, indices: number[]): void {
-  const page = doc.page(pageIndex);
-  const all = new Set(indices);
-  for (const index of indices)
-    withAnnot(doc, pageIndex, index, (annot) => {
-      const popup = doc.m.FPDFAnnot_GetLinkedAnnot(annot, 'Popup');
-      if (!popup) return;
-      try {
-        all.add(doc.m.FPDFPage_GetAnnotIndex(page, popup));
-      } finally {
-        doc.m.FPDFPage_CloseAnnot(popup);
-      }
-    });
-  // Descending indices preserve every target while the array shrinks.
-  for (const item of [...all].filter((i) => i >= 0).sort((a, b) => b - a))
-    if (!doc.m.FPDFPage_RemoveAnnot(page, item))
-      throw new PdfError('NOT_FOUND', `No annotation ${item}`);
-}
-
 /** A reply is a hidden note bound to its parent through /IRT. */
 export function addReply(
   doc: PdfDocument,

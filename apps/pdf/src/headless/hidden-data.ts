@@ -1,76 +1,114 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Hidden data in a PDF for `inspect` and `clean` (docs/spec/pdf-agent.md, Command line and
- * MCP: Hidden data): the Info and XMP (Remove metadata's clearMetadata), the comment threads
- * of the editor's margin, embedded files and form field values, found and removed with the
- * editor's engine functions. A cleaned file is rewritten whole and keeps only the objects it
- * still reaches, so nothing removed stays in an earlier revision or an orphaned object.
+ * Hidden data in a PDF for `inspect` (docs/spec/pdf-agent.md, Command line and MCP: Hidden
+ * data), read-only: the Info and XMP, the comment threads of the editor's margin, the
+ * attachments and the filled form fields. Without the copy permission only the counts are
+ * given. `clean` does not take a PDF yet (Beta: complete removal is not yet proven).
  */
-import { PdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
-import { ANNOT, readAnnotations, removeAnnotations } from '../engine/pdfium/annots';
-import { deleteAttachment, listAttachments } from '../engine/pdfium/attachments';
-import { FIELD, allFields, resetFields } from '../engine/pdfium/forms';
-import { clearMetadata, readMetadata } from '../engine/pdfium/metadata';
-import { userPermissions } from '../engine/pdfium/security';
-import {
-  get,
-  readCanonicalPdf,
-  rewriteCanonicalPdf,
-  set,
-  type Value,
-} from '../engine/pdfdoc/compact';
-import { isSigned } from '../app/document/saveDocument';
+import { ANNOT, readAnnotations } from '../engine/pdfium/annots';
+import { listAttachments } from '../engine/pdfium/attachments';
+import { readMetadata } from '../engine/pdfium/metadata';
+import { isEncrypted, userPermissions } from '../engine/pdfium/security';
+import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../engine/pdfdoc/compact';
+import { stringBytes } from '../engine/pdfdoc/stringSecurity';
 import { buildCommentThreads } from '../app/annotations/comment-thread-groups';
 
-export const PDF_HIDDEN_CATEGORIES = [
-  'properties',
-  'comments',
-  'attachments',
-  'form-data',
-] as const;
-export type PdfHiddenCategory = (typeof PDF_HIDDEN_CATEGORIES)[number];
-/** What `clean --remove defaults` takes from a PDF. */
-export const PDF_HIDDEN_DEFAULTS: readonly PdfHiddenCategory[] = ['properties'];
+const PDF_HIDDEN_CATEGORIES = ['properties', 'comments', 'attachments', 'form-data'] as const;
+type PdfHiddenCategory = (typeof PDF_HIDDEN_CATEGORIES)[number];
 
 interface PdfHiddenFinding {
   category: PdfHiddenCategory;
   count: number;
-  /** At most 20, each at most 60 characters. */
+  /** At most 20, each at most 60 characters; none without the copy permission. */
   items: string[];
 }
 
-/** The dictionary key each category removes wherever it is (rewriteCanonicalPdf). */
-const KEYS: Partial<Record<PdfHiddenCategory, string>> = {
-  // the XMP stream, the catalog's or an object's own
-  properties: 'Metadata',
-  // associated files: an embedded file reached outside the EmbeddedFiles name tree
-  attachments: 'AF',
-  // a field's default value, which Reset form would put back
-  'form-data': 'DV',
-};
-
 const clip = (text: string) => (text.length > 60 ? `${text.slice(0, 59)}…` : text);
 
-const pages = (doc: PdfDocument) => Array.from({ length: doc.pageCount }, (_, index) => index);
+/** A value through its references (a chain of at most 32). */
+function resolve(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
+  for (let hops = 0; value?.kind === 'ref' && hops < 32; hops++)
+    value = pdf.object(value.num).value;
+  return value?.kind === 'ref' ? undefined : value;
+}
+
+/** The stream objects whose /Type, direct or through references, is /`type`. */
+const streamsOfType = (pdf: CanonicalPdf, type: string) =>
+  pdf.numbers.filter((num) => {
+    const object = pdf.object(num);
+    const kind = resolve(pdf, get(object.value, 'Type'));
+    return !!object.stream && kind?.kind === 'atom' && kind.raw === `/${type}`;
+  });
+
+/** The XMP streams: the catalog's /Metadata, and every stream of /Type /Metadata. */
+function xmpStreams(pdf: CanonicalPdf): number {
+  const numbers = new Set(streamsOfType(pdf, 'Metadata'));
+  const root = resolve(pdf, get(pdf.trailer, 'Root'));
+  const catalogXmp = root && get(root, 'Metadata');
+  if (catalogXmp?.kind === 'ref') numbers.add(catalogXmp.num);
+  return numbers.size;
+}
+
+/** A field name as text: an ASCII or UTF-16 string, else undefined. */
+function nameText(value: Value | undefined): string | undefined {
+  let bytes: string;
+  try {
+    bytes = stringBytes(value);
+  } catch {
+    return undefined;
+  }
+  if (bytes.startsWith('\xfe\xff'))
+    return new TextDecoder('utf-16be').decode(
+      Uint8Array.from(bytes.slice(2), (c) => c.charCodeAt(0)),
+    );
+  return /^[\x20-\x7e]*$/.test(bytes) ? bytes : undefined;
+}
+
+/** A value a field holds itself: not empty, and not a button's /Off. */
+function holds(field: Value): boolean {
+  return ['V', 'DV', 'RV'].some((key) => {
+    const value = get(field, key);
+    return (
+      !!value &&
+      !['()', '<>', '<FEFF>', '<feff>', '/Off', 'null'].includes(
+        value.kind === 'atom' ? value.raw : '',
+      )
+    );
+  });
+}
 
 /**
- * A page's comment threads, as the editor's margin shows them: Redact marks are the
- * redaction's, and attached files are attachments.
+ * The fields of the AcroForm tree (widgetless ones too) that hold a value, one per field
+ * however many widgets show it, by full name (`a field` when it cannot be read as text).
  */
-const pageComments = (doc: PdfDocument, index: number) =>
-  buildCommentThreads(
-    index,
-    readAnnotations(doc, index).filter(
-      (a) => a.subtype !== ANNOT.REDACT && a.subtype !== ANNOT.FILEATTACHMENT,
-    ),
-  );
-
-/** The annotation indexes of a page's attached files. */
-const pageFiles = (doc: PdfDocument, index: number) =>
-  readAnnotations(doc, index)
-    .filter((a) => a.subtype === ANNOT.FILEATTACHMENT)
-    .map((a) => a.index);
+function filledFields(pdf: CanonicalPdf, encrypted: boolean): string[] {
+  const out: string[] = [];
+  const seen = new Set<number>();
+  const visit = (ref: Value, parent: string | undefined, depth: number) => {
+    if (ref.kind === 'ref') {
+      if (seen.has(ref.num)) return;
+      seen.add(ref.num);
+    }
+    const field = resolve(pdf, ref);
+    if (field?.kind !== 'dict' || depth > 64) return;
+    const partial = get(field, 'T');
+    // a widget (no /T) takes its field's name; an unreadable part makes the name unknown
+    const own = partial && !encrypted ? nameText(partial) : undefined;
+    let name = parent;
+    if (partial)
+      name =
+        own === undefined || parent === undefined ? undefined : parent ? `${parent}.${own}` : own;
+    if (partial && holds(field)) out.push(name ?? 'a field');
+    const kids = resolve(pdf, get(field, 'Kids'));
+    if (kids?.kind === 'array') for (const kid of kids.items) visit(kid, name, depth + 1);
+  };
+  const root = resolve(pdf, get(pdf.trailer, 'Root'));
+  const form = root && resolve(pdf, get(root, 'AcroForm'));
+  const fields = form && resolve(pdf, get(form, 'Fields'));
+  if (fields?.kind === 'array') for (const field of fields.items) visit(field, '', 0);
+  return out;
+}
 
 /** The Info entries Remove metadata clears: all but Producer. */
 function infoEntries(doc: PdfDocument): string[] {
@@ -80,52 +118,47 @@ function infoEntries(doc: PdfDocument): string[] {
     .map(([key, value]) => `${key}: ${value}`);
 }
 
-const filledFields = (doc: PdfDocument) =>
-  allFields(doc).filter(({ field }) =>
-    field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON
-      ? field.checked
-      : field.type !== FIELD.PUSHBUTTON && field.type !== FIELD.SIGNATURE && field.value !== '',
-  );
-
-/** The categories whose key some object of the saved file holds. */
-function keysHeld(bytes: Uint8Array): Set<PdfHiddenCategory> {
-  const pdf = readCanonicalPdf(bytes);
-  const held = new Set<PdfHiddenCategory>();
-  for (const num of pdf.numbers) {
-    const { value } = pdf.object(num);
-    for (const [category, key] of Object.entries(KEYS))
-      if (get(value, key!)) held.add(category as PdfHiddenCategory);
-  }
-  return held;
-}
-
 function find(doc: PdfDocument): PdfHiddenFinding[] {
-  const held = keysHeld(doc.save());
+  const pdf = readCanonicalPdf(doc.save());
+  const annotations = Array.from({ length: doc.pageCount }, (_, index) =>
+    readAnnotations(doc, index),
+  );
+  const named = listAttachments(doc).map((file) => `${file.name} (${file.size} bytes)`);
+  const attached = annotations.flatMap((list, index) =>
+    list
+      .filter((a) => a.subtype === ANNOT.FILEATTACHMENT)
+      .map(() => `page ${index + 1}: attached file`),
+  );
+  // embedded files reached elsewhere (the catalog's /AF): one row each
+  const others = Math.max(
+    0,
+    streamsOfType(pdf, 'EmbeddedFile').length - named.length - attached.length,
+  );
   const lists: Record<PdfHiddenCategory, string[]> = {
-    properties: [...infoEntries(doc), ...(held.has('properties') ? ['XMP metadata'] : [])],
-    comments: pages(doc).flatMap((index) =>
-      pageComments(doc, index).flatMap(({ root, replies }) =>
+    properties: [
+      ...infoEntries(doc),
+      ...Array.from({ length: xmpStreams(pdf) }, () => 'XMP metadata'),
+    ],
+    // the comment threads of the editor's margin; Redact marks and attached files are none
+    comments: annotations.flatMap((list, index) =>
+      buildCommentThreads(
+        index,
+        list.filter((a) => a.subtype !== ANNOT.REDACT && a.subtype !== ANNOT.FILEATTACHMENT),
+      ).flatMap(({ root, replies }) =>
         [root, ...replies].map(
           (note) => `page ${index + 1}: ${[note.author, note.contents].filter(Boolean).join(': ')}`,
         ),
       ),
     ),
-    attachments: [
-      ...listAttachments(doc).map((file) => `${file.name} (${file.size} bytes)`),
-      ...pages(doc).flatMap((index) =>
-        pageFiles(doc, index).map(() => `page ${index + 1}: attached file`),
-      ),
-      ...(held.has('attachments') ? ['associated files (/AF)'] : []),
-    ],
-    'form-data': [
-      ...filledFields(doc).map(({ field }) => field.name),
-      ...(held.has('form-data') ? ['default values (/DV)'] : []),
-    ],
+    attachments: [...named, ...attached, ...Array.from({ length: others }, () => 'embedded file')],
+    'form-data': filledFields(pdf, isEncrypted(doc)),
   };
+  // the items are the document's content: none without the copy permission
+  const copy = userPermissions(doc).copy;
   return PDF_HIDDEN_CATEGORIES.filter((category) => lists[category].length).map((category) => ({
     category,
     count: lists[category].length,
-    items: lists[category].slice(0, 20).map(clip),
+    items: copy ? lists[category].slice(0, 20).map(clip) : [],
   }));
 }
 
@@ -136,61 +169,6 @@ export async function inspectPdfHiddenData(
   const doc = await PdfDocument.open(bytes, password);
   try {
     return find(doc);
-  } finally {
-    doc.dispose();
-  }
-}
-
-/** Drop `keys` from every dictionary of the canonical file, at any depth. */
-function dropKeys(value: Value, keys: string[]): void {
-  if (value.kind === 'dict') {
-    for (const key of keys) set(value, key, undefined);
-    for (const pair of value.pairs) dropKeys(pair.value, keys);
-  } else if (value.kind === 'array') for (const item of value.items) dropKeys(item, keys);
-}
-
-/**
- * The PDF without the `categories`, always rewritten whole (even with none) so that nothing
- * removed or replaced stays in an earlier revision; a signed PDF is refused, as redaction
- * refuses it.
- */
-export async function cleanPdfHiddenData(
-  bytes: Uint8Array,
-  categories: readonly PdfHiddenCategory[],
-  password?: string,
-): Promise<Uint8Array> {
-  const doc = await PdfDocument.open(bytes, password);
-  try {
-    if (isSigned(doc))
-      throw new PdfError(
-        'UNSUPPORTED',
-        'A signed PDF cannot be cleaned: a rewrite breaks its signatures, and an incremental save keeps the removed data in the file',
-      );
-    if (!userPermissions(doc).modify)
-      throw new PdfError('UNSUPPORTED', 'The owner password is required to modify this PDF');
-    if (categories.includes('properties')) clearMetadata(doc);
-    // one read and one removal pass per page, the notes' popups with them
-    if (categories.includes('comments'))
-      for (const index of pages(doc))
-        removeAnnotations(
-          doc,
-          index,
-          pageComments(doc, index).flatMap(({ root, replies }) =>
-            [root, ...replies].map((a) => a.index),
-          ),
-        );
-    if (categories.includes('attachments')) {
-      for (let i = listAttachments(doc).length - 1; i >= 0; i--) deleteAttachment(doc, i);
-      for (const index of pages(doc)) removeAnnotations(doc, index, pageFiles(doc, index));
-    }
-    if (categories.includes('form-data')) resetFields(doc);
-    const keys = categories.flatMap((category) => KEYS[category] ?? []);
-    // only what the trailer still reaches is written: removed objects go with their revision
-    return rewriteCanonicalPdf(doc.save(), {
-      mutate: (pdf) => {
-        for (const num of pdf.numbers) dropKeys(pdf.object(num).value, keys);
-      },
-    });
   } finally {
     doc.dispose();
   }

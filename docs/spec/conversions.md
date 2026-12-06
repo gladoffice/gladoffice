@@ -1463,10 +1463,10 @@ PDFium the CLI configures, and `@gladoffice/pdf/html-pdf`):
   WebAssembly at `/asset/pdfium.wasm`), through `pagePdf` of `exports/office.ts`, as Word and
   Excel to PDF run. Markdown goes through marked, as Add files does; plain text, which Add
   files does not take, is its lines in a monospace block. The text is part of the page
-  picture, as in the app. Without a browser: `unavailable`. The page module is measured on
-  its own (`the PDF editor's layout page stays within 600 KB`, `office-page.test.ts`; about
-  570 KB: html2canvas, DOMPurify, marked and PDFium's script), outside the Docs and Sheets
-  pages' 21.5 MB (pending the owner's go on this growth of the package).
+  picture, as in the app. Without a browser: `unavailable`. The page module (about
+  570 KB: html2canvas, DOMPurify, marked and PDFium's script) counts in the office pages'
+  21.5 MB (`office pages stay within 21.5 MB`, `office-page.test.ts`); a raise waits for the
+  owner's go.
 - pictures (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.psd`, `.tif`, `.tiff`, `.tga`, `.bmp`)
   → `pdf`: Images → PDF (`imagesToPdf`) with Batch convert's start values (one page the size
   of the picture). A JPEG keeps its bytes (EXIF orientation applied), and only one PDFium

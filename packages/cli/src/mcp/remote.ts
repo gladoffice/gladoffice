@@ -97,7 +97,8 @@ export function urlErrorOutcome(tool: ResolvedTool, err: unknown): Outcome {
 }
 
 /**
- * Adds `output_url` (and a `url` per `detail.files` / `detail.previews` entry)
+ * Adds `output_url` (and a `url` per `detail.files` / `detail.previews` / `detail.outputs`
+ * entry, or `detail.file_urls` for a list of bare paths)
  * to the envelope and returns the content blocks that carry the output file:
  * the bytes as an embedded resource when small, a resource_link otherwise.
  */
@@ -106,12 +107,21 @@ export function attachOutputs(ok: JsonOk, ctx: McpContext): CallToolResult['cont
   const base = ctx.baseUrl
   if (!files || !base) return []
   const content: CallToolResult['content'] = []
+  const urlOf = (path: unknown) =>
+    typeof path === 'string' && isFile(path) ? files.urlFor(files.expose(path), base) : undefined
+  // every file a tool wrote beside its output: `{path}` entries get their `url`; a list of
+  // bare paths (convert's page pictures) gets `file_urls` in the same order
+  const fileList = (ok.detail?.files as unknown[] | undefined) ?? []
+  if (fileList.length && fileList.every((f) => typeof f === 'string'))
+    ok.detail!.file_urls = fileList.map(urlOf)
   const listed = [
-    ...((ok.detail?.files as unknown[] | undefined) ?? []),
+    ...fileList,
     ...((ok.detail?.previews as unknown[] | undefined) ?? []),
+    ...((ok.detail?.outputs as unknown[] | undefined) ?? []),
   ].filter((f): f is { path?: string; url?: string } => !!f && typeof f === 'object')
   for (const f of listed) {
-    if (f.path && isFile(f.path)) f.url = files.urlFor(files.expose(f.path), base)
+    const url = urlOf(f.path)
+    if (url) f.url = url
   }
   const out = ok.output_path
   if (!out || !isFile(out)) return content

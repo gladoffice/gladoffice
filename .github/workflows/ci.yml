@@ -191,6 +191,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # the headless-parity guard compares its gap list with next's (origin/next)
+      - name: Fetch next
+        run: git fetch --no-tags --depth=1 origin +refs/heads/next:refs/remotes/origin/next
       # the shard that compiles the most Rust keeps the shared cargo cache
       - name: Setup with every pack
         uses: ./.github/actions/web-setup

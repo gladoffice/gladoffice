@@ -5,6 +5,7 @@ import { createServer, type Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { PDFDocument } from 'pdf-lib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { fetchToFile, FileStore, safeName } from '../src/mcp/files'
@@ -141,6 +142,23 @@ describe('gladoffice mcp --http', () => {
     const check = await call('docs_read', { file: local, range: '0', full: true })
     expect(check.isError).toBe(true)
     expect(check.json().code).toBe('outside_allowed_roots')
+  })
+
+  it('hands back every file an op writes beside its output', async () => {
+    const pdf = await PDFDocument.create()
+    for (let i = 0; i < 4; i++) pdf.addPage([200, 200])
+    const url = await upload('deck.pdf', Buffer.from(await pdf.save()))
+    const r = await call('pdf_apply', {
+      file: url,
+      ops: [{ op: 'pdf_pages_nup', perSheet: 2, direction: 'horizontal', separator: false }],
+    })
+    expect(r.isError, r.text).toBe(false)
+    const [output] = r.json().detail.outputs as { url?: string }[]
+    expect(output!.url).toMatch(/\/files\/[a-f0-9]{16}\/deck-nup\.pdf$/)
+    const download = await fetch(output!.url!, { headers })
+    expect(
+      (await PDFDocument.load(new Uint8Array(await download.arrayBuffer()))).getPageCount(),
+    ).toBe(2)
   })
 
   it('creates a document without an out path and returns the file', async () => {
