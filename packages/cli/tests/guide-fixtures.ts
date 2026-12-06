@@ -24,6 +24,8 @@ interface Fixture {
   ids?: Record<string, string>
   /** groups whose ops need another kind of document: the group → the file their examples apply to */
   groupFiles?: Record<string, string>
+  /** ops whose examples need another document: the op → the file its examples apply to */
+  opFiles?: Record<string, string>
 }
 
 type Cli = (argv: string[], cwd: string) => ReturnType<typeof run>
@@ -52,6 +54,9 @@ async function pdfFile(dir: string, name: string, pages: number, form = false): 
   for (let i = 0; i < pages; i++) {
     const page = pdf.addPage([612, 792])
     page.drawText(`Page ${i + 1}`, { x: 72, y: 720, font })
+    // what the redaction examples remove
+    if (i === 0) page.drawText('Jane Doe', { x: 72, y: 690, font })
+    if (i === 2) page.drawText('555-0100', { x: 72, y: 690, font })
   }
   if (form) {
     const [first, second] = pdf.getPages()
@@ -462,6 +467,13 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     await pdfFile(dir, 'doc.pdf', 8, true)
     await pdfFile(dir, 'appendix.pdf', 2)
     await pdfFile(dir, 'cover.pdf', 1)
-    return { command: 'pdf', file: 'doc.pdf' }
+    // a Redact mark saved in the file, for pdf_redactions_apply
+    await pdfFile(dir, 'marked.pdf', 1)
+    const marked = await PDFDocument.load(readFileSync(join(dir, 'marked.pdf')))
+    const rect = [70, 685, 140, 702]
+    const mark = marked.context.obj({ Type: 'Annot', Subtype: 'Redact', Rect: rect })
+    marked.getPage(0).node.addAnnot(marked.context.register(mark))
+    writeFileSync(join(dir, 'marked.pdf'), await marked.save())
+    return { command: 'pdf', file: 'doc.pdf', opFiles: { pdf_redactions_apply: 'marked.pdf' } }
   },
 }

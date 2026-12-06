@@ -87,7 +87,8 @@ describe('guide completeness', () => {
             join(dir, 'example.json'),
             JSON.stringify(Array.isArray(parsed) ? parsed : [parsed]),
           )
-          const file = fixture.groupFiles?.[entry.group ?? ''] ?? fixture.file
+          const file =
+            fixture.opFiles?.[entry.op] ?? fixture.groupFiles?.[entry.group ?? ''] ?? fixture.file
           const r = await cli(
             [fixture.command, 'apply', file, '--ops', 'example.json', '--dry-run', '--json'],
             dir,

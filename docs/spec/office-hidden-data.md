@@ -102,6 +102,8 @@ in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the 
   `detail.removed` lists what was removed and `detail.not_found` what was asked for but not
   there. Inspection and removal use one byte snapshot of the input, including a no-op copy.
   The file must fit the family's snapshot budget (256 MiB for Excel, 512 MiB for Word or PowerPoint).
+- Both also take a `.pdf`, with the PDF's own categories and engine (pdf-agent.md, Command line
+  and MCP: Hidden data).
   An unknown id is a usage error naming the valid ones. MCP `clean`.
 - The MCP server's instructions and the agent skill (`skills/gladoffice/SKILL.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.

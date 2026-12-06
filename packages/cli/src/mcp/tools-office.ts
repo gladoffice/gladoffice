@@ -260,19 +260,21 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'inspect',
     readOnly: true,
     description:
-      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks.',
+      'Hidden data and personal information in a .docx, .xlsx or .pptx (also macro and template variants), by category with count and items: properties, personal-info, comments, revisions, hidden-text, hidden-sheets, hidden-rows-columns, hidden-slides, notes, custom-xml, picture-metadata, external-links, macros. Run before a file is shared; clean removes what the user picks. A .pdf: properties, comments, attachments, form-data.',
     positionals: [{ key: 'file', description: 'path of the document' }],
+    options: ['password'],
   },
   {
     name: 'clean',
     command: 'clean',
     description:
-      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out.',
+      'Remove categories of hidden data (ids from inspect, "defaults" or "all") from a .docx, .xlsx or .pptx; tracked changes are accepted, hidden sheets, slides and text deleted, other parts kept. In place, or to out. Also a .pdf (not a signed one).',
     positionals: [{ key: 'file', description: 'path of the document' }],
     options: [
       { key: 'remove', description: 'comma-separated ids, defaults or all', required: true },
       'out',
       'force',
+      'password',
     ],
   },
   {
@@ -283,7 +285,19 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
-    options: [{ key: 'page', min: 1 }, 'range', 'password', 'full', 'max-chars'],
+    options: [
+      { key: 'page', min: 1 },
+      'range',
+      'password',
+      'full',
+      'max-chars',
+      {
+        key: 'with',
+        description:
+          'also: sizes,notes,links,bookmarks,attachments,decorations,security (signatures) or all',
+      },
+      { key: 'find', description: 'text to locate on the pages read' },
+    ],
   },
   {
     name: 'pdf_apply',
