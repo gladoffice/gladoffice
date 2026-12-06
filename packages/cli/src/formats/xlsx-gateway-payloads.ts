@@ -16,11 +16,15 @@ import type {
   SheetSparklineAddition,
   SheetStructuralOps,
   SheetTableAddition,
+  SheetTableEdit,
   SheetVisualAddition,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
-import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import type {
+  WorkbookChartEdit,
+  WorkbookVisualEdit,
+} from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 /**
  * Ops the in-memory workbook validates but cannot apply (its snapshot has
@@ -58,19 +62,14 @@ export const GATEWAY_DSL_OPS = [
   'setTabColor',
   'groupRows',
   'groupCols',
+  'editShape',
+  'deleteVisual',
 ] as const
 
 /** Ops whose save payload only the live editor can produce, with the reason the agent sees. */
 export const REFUSED_DSL_OPS: Readonly<Record<string, string>> = {
   refreshPivot: 'the pivot layout is computed by the editor',
   editPivot: 'the pivot layout is computed by the editor',
-  addTableRow: 'edits a table created in the same editor session',
-  addTableColumn: 'edits a table created in the same editor session',
-  deleteTableRow: 'edits a table created in the same editor session',
-  deleteTableColumn: 'edits a table created in the same editor session',
-  deleteTable: 'removes a table created in the same editor session',
-  editShape: 'targets a shape created in the same editor session',
-  deleteVisual: 'targets a visual by its editor session id',
   insertCells: "shifting part of a row or column runs in the editor's grid",
   deleteCells: "shifting part of a row or column runs in the editor's grid",
   setAllowEditRanges: "the sheet's allow-edit ranges are read by the editor",
@@ -114,12 +113,23 @@ export interface BakedCell {
   numberFormat?: string
 }
 
+/** An Excel table of the file (sheet apply's table ops address it by name). */
+export interface FileTable {
+  sheetName: string
+  name: string
+  area: RangeBounds
+  headerRows: number
+  totalsRows: number
+  columns: string[]
+}
+
 export interface WorkbookFileState {
   /** file sheet names in tab order */
   order: string[]
   definedNames: DefinedNameEntry[]
   /** table names are workbook-scoped */
   tableNames: string[]
+  tables: FileTable[]
   sheets: Map<string, SheetFileState>
 }
 
@@ -142,6 +152,10 @@ export interface GatewayPayloads {
   /** Review › Protect Workbook: the structure lock to write, or null to leave it */
   workbookProtectionState: { lockStructure: boolean } | null
   tableAdditions: SheetTableAddition[]
+  /** the file's own tables: rows and columns appended, tables removed */
+  tableEdits: SheetTableEdit[]
+  /** the file's own shapes and visuals: text, fill, anchor, removal */
+  visualEdits: WorkbookVisualEdit[]
   chartEdits: WorkbookChartEdit[]
   hiddenOps: SheetStructuralOps[]
   tabs: SheetTabOps
@@ -163,6 +177,8 @@ export const EMPTY_PAYLOADS: GatewayPayloads = {
   sheetProtections: [],
   workbookProtectionState: null,
   tableAdditions: [],
+  tableEdits: [],
+  visualEdits: [],
   chartEdits: [],
   hiddenOps: [],
   tabs: { moves: [], hidden: [], duplicates: [] },
@@ -183,6 +199,8 @@ export function hasGatewayPayloads(p: GatewayPayloads): boolean {
       p.visualAdditions.length +
       p.sheetProtections.length +
       p.tableAdditions.length +
+      p.tableEdits.length +
+      p.visualEdits.length +
       p.chartEdits.length +
       p.hiddenOps.length +
       p.tabs.moves.length +

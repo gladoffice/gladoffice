@@ -141,12 +141,14 @@
       "options": {
         "force": "switch",
         "out": "value",
+        "password": "value",
         "remove": "value"
       },
-      "usage": "clean <file.docx|xlsx|pptx> --remove <ids|defaults|all> [--out <path>] [--force]"
+      "usage": "clean <file.docx|xlsx|pptx|pdf> --remove <ids|defaults|all> [--out <path>] [--force] [--password <pw>]"
     },
     "convert": {
       "options": {
+        "background": "value",
         "bitrate": "value",
         "bits": "value",
         "colors": "value",
@@ -157,8 +159,10 @@
         "folder": "switch",
         "force": "switch",
         "fps": "value",
+        "height": "value",
         "html-format": "value",
         "lossless": "switch",
+        "max-bytes": "value",
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
@@ -172,9 +176,10 @@
         "start": "value",
         "svgo": "value",
         "time": "value",
-        "to": "value"
+        "to": "value",
+        "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -240,6 +245,7 @@
         "notes": "switch",
         "ops": "value",
         "out": "value",
+        "password": "value",
         "range": "value",
         "revisions": "switch",
         "sections": "switch",
@@ -360,8 +366,10 @@
       "usage": "info <file> [--password <pw>]"
     },
     "inspect": {
-      "options": {},
-      "usage": "inspect <file.docx|xlsx|pptx> [--json]"
+      "options": {
+        "password": "value"
+      },
+      "usage": "inspect <file.docx|xlsx|pptx|pdf> [--password <pw>] [--json]"
     },
     "live": {
       "options": {
@@ -449,6 +457,7 @@
     "pdf": {
       "options": {
         "dry-run": "switch",
+        "find": "value",
         "force": "switch",
         "full": "switch",
         "max-chars": "value",
@@ -457,9 +466,10 @@
         "out": "value",
         "page": "value",
         "password": "value",
-        "range": "value"
+        "range": "value",
+        "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]"
     },
     "render": {
       "options": {
@@ -469,6 +479,7 @@
         "grid": "switch",
         "out": "value",
         "page": "value",
+        "password": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
         "scale": "value",
@@ -478,7 +489,7 @@
         "time": "value",
         "transitions": "switch"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>]"
     },
     "setup": {
       "options": {
@@ -985,6 +996,9 @@
         "maximum": 9007199254740991,
         "minimum": 0,
         "type": "integer"
+      },
+      "password": {
+        "type": "string"
       },
       "ruler_grid": {
         "type": "boolean"
@@ -12607,6 +12621,31 @@
         },
         "group": "layer"
       },
+      "newImage": {
+        "fields": {
+          "background": {
+            "type": "string"
+          },
+          "height": {
+            "maximum": 4096,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "px"
+          },
+          "transparent": {
+            "type": "boolean"
+          },
+          "width": {
+            "maximum": 4096,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "px"
+          }
+        },
+        "group": "document"
+      },
       "pencil": {
         "fields": {
           "color": {
@@ -18114,6 +18153,10 @@
         },
         "group": "forms"
       },
+      "pdf_metadata_remove": {
+        "fields": {},
+        "group": "document"
+      },
       "pdf_metadata_set": {
         "fields": {
           "authors": {
@@ -18353,6 +18396,96 @@
           }
         },
         "group": "page-files"
+      },
+      "pdf_redact_area": {
+        "fields": {
+          "areas": {
+            "items": {
+              "properties": {
+                "page": {
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                },
+                "rect": {
+                  "properties": {
+                    "bottom": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "left": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "right": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    },
+                    "top": {
+                      "maximum": 14400,
+                      "minimum": -14400,
+                      "required": true,
+                      "type": "number"
+                    }
+                  },
+                  "required": true,
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "redaction"
+      },
+      "pdf_redact_text": {
+        "fields": {
+          "find": {
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "properties": {
+                "find": {
+                  "required": true,
+                  "type": "string"
+                },
+                "page": {
+                  "minimum": 1,
+                  "required": true,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "group": "redaction"
+      },
+      "pdf_redactions_apply": {
+        "fields": {
+          "rasterizePages": {
+            "type": "boolean"
+          }
+        },
+        "group": "redaction"
       },
       "pdf_watermark_add": {
         "fields": {
@@ -19389,17 +19522,57 @@
         "aliases": [
           "add_table_column"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "column": {
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "columnName": {
+            "required": true,
+            "type": "string"
+          },
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "addTableRow": {
         "aliases": [
           "add_table_row"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "count": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "applyCellStyle": {
         "aliases": [
@@ -19649,33 +19822,82 @@
         "aliases": [
           "delete_table"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteTableColumn": {
         "aliases": [
           "delete_table_column"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "column": {
+            "maximum": 16384,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "count": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteTableRow": {
         "aliases": [
           "delete_table_row"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "count": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "tableName": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "deleteVisual": {
         "aliases": [
           "delete_visual"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
       },
       "duplicateSheet": {
         "aliases": [
@@ -19769,6 +19991,38 @@
           "seriesColors": {
             "type": "object"
           },
+          "seriesData": {
+            "items": {
+              "properties": {
+                "categoriesRange": {
+                  "type": "string"
+                },
+                "index": {
+                  "maximum": 255,
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "remove": {
+                  "const": true,
+                  "type": "boolean"
+                },
+                "sheet": {
+                  "type": "string"
+                },
+                "valuesRange": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "type": "array"
+          },
           "title": {
             "type": "string"
           },
@@ -19817,9 +20071,22 @@
         "aliases": [
           "edit_shape"
         ],
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "anchorCell": {
+            "type": "string"
+          },
+          "fillColor": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "visualId": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "visuals"
       },
       "fillRange": {
         "aliases": [
@@ -27346,6 +27613,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "remove": {
           "required": true,
           "type": "string"
@@ -27358,8 +27628,14 @@
         "readOnlyHint": false
       },
       "params": {
+        "background": {
+          "type": "string"
+        },
         "embed_fonts": {
           "type": "string"
+        },
+        "exact": {
+          "type": "boolean"
         },
         "file": {
           "type": "string"
@@ -27379,12 +27655,18 @@
         "fps": {
           "type": "number"
         },
+        "height": {
+          "type": "number"
+        },
         "html_format": {
           "enum": [
             "folder",
             "single"
           ],
           "type": "string"
+        },
+        "max_bytes": {
+          "type": "number"
         },
         "no_captions": {
           "type": "boolean"
@@ -27418,6 +27700,9 @@
         "svgo": {
           "type": "string"
         },
+        "time": {
+          "type": "number"
+        },
         "to": {
           "type": "string"
         },
@@ -27428,6 +27713,9 @@
             "very-high"
           ],
           "type": "string"
+        },
+        "width": {
+          "type": "number"
         }
       }
     },
@@ -28139,6 +28427,9 @@
         "out": {
           "type": "string"
         },
+        "password": {
+          "type": "string"
+        },
         "track": {
           "type": "boolean"
         }
@@ -28188,6 +28479,9 @@
         },
         "notes": {
           "type": "boolean"
+        },
+        "password": {
+          "type": "string"
         },
         "range": {
           "type": "string"
@@ -28328,6 +28622,9 @@
         "colors": {
           "type": "number"
         },
+        "dither": {
+          "type": "boolean"
+        },
         "dry_run": {
           "type": "boolean"
         },
@@ -28416,6 +28713,9 @@
       "params": {
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "password": {
           "type": "string"
         }
       }
@@ -28889,6 +29189,9 @@
           "required": true,
           "type": "string"
         },
+        "find": {
+          "type": "string"
+        },
         "full": {
           "type": "boolean"
         },
@@ -28906,6 +29209,9 @@
           "type": "string"
         },
         "range": {
+          "type": "string"
+        },
+        "with": {
           "type": "string"
         }
       }
@@ -28946,6 +29252,9 @@
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer"
+        },
+        "password": {
+          "type": "string"
         },
         "ruler_grid": {
           "type": "boolean"

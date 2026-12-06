@@ -105,10 +105,13 @@ export function classify(prev, next) {
             ? 'neutral'
             : 'breaking'
     else if (change.kind === 'added') {
-      // a new input that must be sent, an op that now needs the app, or a new bound on an input
+      // a new input that must be sent, an op that now needs the app, or a new bound on an input;
+      // an op that needed the app took no call before, so its new fields break nothing
+      const field = FIELD.exec(change.path)
       const required =
         change.value?.required === true &&
-        /\.(?:params|fields|properties)\.[^.]+$/.test(change.path)
+        /\.(?:params|fields|properties)\.[^.]+$/.test(change.path) &&
+        !(field && prev.ops?.[field[1]]?.[field[2]]?.needs !== undefined)
       if (required || leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)) kind = 'breaking'
     } else if (leaf === 'minimum' || leaf === 'minItems')
       kind = change.to < change.from ? 'additive' : 'breaking'

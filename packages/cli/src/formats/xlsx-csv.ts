@@ -4,7 +4,13 @@
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { CliError, EXIT, type Warning } from '../result'
-import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
+import {
+  readRangeIndexed,
+  type OpenedWorkbook,
+  type SheetMeta,
+  pickSheet,
+  withOpenWorkbook,
+} from './xlsx'
 import {
   type NotEvaluated,
   arrayFormulaCells,
@@ -48,18 +54,34 @@ export interface FileChart {
   series: ChartSeriesVisualState[]
 }
 
-/** The charts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
-export async function chartsById(path: string): Promise<Map<string, FileChart>> {
+/** A chart, picture or shape that came with the file, where its drawing holds it. */
+export type FileVisual = Omit<NonNullable<OpenedWorkbook['visuals']>[number], 'chart'> & {
+  sheetName: string
+  /** a chart's part, plot types and series */
+  chart?: FileChart
+}
+
+/** The visuals of a workbook by the id sheet read lists (visual-1). */
+export async function fileVisuals(path: string): Promise<Map<string, FileVisual>> {
   return withOpenWorkbook(path, async (_client, wb) => {
-    const out = new Map<string, FileChart>()
-    for (const v of wb.visuals ?? [])
-      if (v.chartPath)
-        out.set(v.id, {
-          chartPath: v.chartPath,
-          sheetName: wb.sheets.find((s) => s.id === v.sheetId)?.name ?? '',
-          chartTypes: v.chart?.chartTypes ?? [],
-          series: (v.chart?.series ?? []) as ChartSeriesVisualState[],
-        })
+    const out = new Map<string, FileVisual>()
+    for (const { chart, ...v } of wb.visuals ?? []) {
+      const sheetName = wb.sheets.find((s) => s.id === v.sheetId)?.name ?? ''
+      out.set(v.id, {
+        ...v,
+        sheetName,
+        ...(v.chartPath
+          ? {
+              chart: {
+                chartPath: v.chartPath,
+                sheetName,
+                chartTypes: chart?.chartTypes ?? [],
+                series: (chart?.series ?? []) as ChartSeriesVisualState[],
+              },
+            }
+          : {}),
+      })
+    }
     return out
   })
 }

@@ -66,6 +66,21 @@ test('a new optional parameter or code is additive; a new required one is breaki
   ])
 })
 
+test('an op that needed the app gains its required fields as an addition', () => {
+  const refused = contract()
+  refused.ops.design.groupElements = { group: 'editor-only', fields: {}, needs: 'app' }
+  const runs = contract()
+  runs.ops.design.groupElements = {
+    group: 'elements',
+    fields: { ids: { type: 'array', required: true } },
+  }
+  assert.deepEqual(classes(refused, runs), [
+    'neutral changed ops.design.groupElements.group',
+    'additive added ops.design.groupElements.fields.ids',
+    'additive removed ops.design.groupElements.needs',
+  ])
+})
+
 test('optional to required is breaking, required to optional additive', () => {
   const loose = contract()
   delete loose.tools.docs_read.params.file.required

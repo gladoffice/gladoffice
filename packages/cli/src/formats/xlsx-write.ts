@@ -373,11 +373,14 @@ export async function writeWorkbook(
       gateway.pivotAdditions,
       [],
       [],
-      [],
+      gateway.visualEdits,
       gateway.sparklineAdditions,
       [],
       null,
       gateway.workbookProtectionState,
+      [],
+      [],
+      gateway.tableEdits,
     )
     return assembleWithJsZip(source, mutation)
   }

@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app). Gaps only leave: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 155,
+  "max": 148,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -62,13 +62,6 @@
     "sheets:trace_dependents": "Beta: sheet_read returns the formulas to trace",
     "sheets:refreshPivot": "Beta: the pivot layout is computed by the editor (SH3)",
     "sheets:editPivot": "Beta: the pivot layout is computed by the editor (SH3)",
-    "sheets:addTableRow": "Alpha: a file's own tables (SH2)",
-    "sheets:addTableColumn": "Alpha: a file's own tables (SH2)",
-    "sheets:deleteTableRow": "Alpha: a file's own tables (SH2)",
-    "sheets:deleteTableColumn": "Alpha: a file's own tables (SH2)",
-    "sheets:deleteTable": "Alpha: a file's own tables (SH2)",
-    "sheets:editShape": "Alpha: a file's own shapes (SH2)",
-    "sheets:deleteVisual": "Alpha: a file's own visuals (SH2)",
     "sheets:insertCells": "Beta: shifting part of a row or column runs in the editor's grid (SH8)",
     "sheets:deleteCells": "Beta: shifting part of a row or column runs in the editor's grid (SH8)",
     "sheets:setAllowEditRanges": "Beta: the sheet's allow-edit ranges are read by the editor (SH8)",
