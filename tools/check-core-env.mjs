@@ -243,6 +243,11 @@ const ALLOWED = {
     },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
     {
+      path: 'src/docx-crypto.ts',
+      names: ['DOMParser', 'XMLSerializer'],
+      reason: 'reads and writes the EncryptionInfo XML: needs a DOM; jsdom in Node',
+    },
+    {
       path: 'src/font-check.ts',
       names: ['document'],
       reason: 'inside try/catch: measures fonts on a canvas',

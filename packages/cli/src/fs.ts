@@ -130,12 +130,14 @@ export function resolveInputPath(path: string | undefined, ctx: PathContext): st
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
  * `pptx`), or `any` for the kind the extension says; the file must then be a package of
  * that kind (sniff.ts). A `.gladdoc` (a ZIP or its folder) is a Word document's input, a
- * `.gladsheet` a workbook's.
+ * `.gladsheet` a workbook's. With `password`, an encrypted .docx passes too
+ * (formats/docx-password.ts reads it).
  */
 export function resolveInput(
   path: string | undefined,
   ctx: PathContext,
   office?: OfficeFamily | 'any',
+  password?: string,
 ): string {
   const abs = resolveInputPath(path, ctx)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
@@ -153,7 +155,14 @@ export function resolveInput(
   }
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
-  if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
+  if (office)
+    assertOfficeInput(
+      abs,
+      extension(abs),
+      office === 'any' ? undefined : office,
+      undefined,
+      password,
+    )
   noteInput(realizedPath(abs))
   return abs
 }
@@ -165,15 +174,21 @@ const RENAME_RETRIES = 4
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
  * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
- * `own` that is being saved; then `writeOutput` writes it.
+ * `own` that is being saved; then `writeOutput` writes it. `encrypt` encrypts the repaired
+ * package (an encrypted .docx keeps its password, formats/docx-password.ts).
  */
 export async function writeChecked(
   abs: string,
   bytes: Uint8Array | string,
-  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+  options: {
+    own?: OwnTab
+    env?: NodeJS.ProcessEnv
+    encrypt?: (plain: Uint8Array) => Promise<Uint8Array>
+  } = {},
 ): Promise<void> {
   await preflightWrite(abs, options)
-  const repaired = await officeRepaired(abs, bytes)
+  let repaired = await officeRepaired(abs, bytes)
+  if (options.encrypt && typeof repaired !== 'string') repaired = await options.encrypt(repaired)
   // asked again right before the write: a tab may have opened the file, or a newer version
   // been saved, while the repair ran; the write itself is synchronous from here
   await preflightWrite(abs, options)
@@ -294,7 +309,26 @@ export function resolveOutput(
   return abs
 }
 
+/** Bytes `readInput` gives for a path instead of the file's, while a command runs (withHeldInput). */
+const heldInputs = new Map<string, Uint8Array>()
+
+/** `run` with `readInput(abs)` giving `bytes`: a decrypted input that is never written to disk. */
+export async function withHeldInput<T>(
+  abs: string,
+  bytes: Uint8Array,
+  run: () => Promise<T>,
+): Promise<T> {
+  heldInputs.set(abs, bytes)
+  try {
+    return await run()
+  } finally {
+    heldInputs.delete(abs)
+  }
+}
+
 export function readInput(abs: string): Uint8Array {
+  const held = heldInputs.get(abs)
+  if (held) return held
   const buf = readFileSync(abs)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
 }

@@ -183,6 +183,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
+      'password',
       'range',
       'html',
       'full',
@@ -216,6 +217,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'track',
       'author',
+      'password',
       'dry-run',
       'out',
       'force',
@@ -445,6 +447,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       { key: 'out', description: 'directory for the PNGs', required: true },
       'page',
+      'password',
       {
         key: 'time',
         kind: 'number',
