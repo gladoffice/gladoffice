@@ -129,6 +129,16 @@ with `gh workflow run full.yml --ref main` (`release-lite.yml`, `release-sites.y
 overnight: its green run is the record the release gate looks up later, and only a product
 change after it needs a new run (Release gate, below).
 
+### Build cadence
+
+Owner decision, 2026-12-06:
+
+- Alpha: about two builds a day, or when the owner asks for one; each build runs the
+  affected suites, `check-web-build` and a targeted Chromium E2E run.
+- Beta: one build a day, and a full all-browser E2E run once or twice a week, at night.
+- Before any release: a full E2E run well ahead of the release, so failures are fixed before
+  the release suites start.
+
 ### Release suite (full)
 
 `full.yml`, `release-suite.yml` level `full`, with the input `record-visual-baselines` to
