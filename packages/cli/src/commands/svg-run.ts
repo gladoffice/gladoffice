@@ -380,9 +380,13 @@ export async function exportFile(
     let files: number | undefined
     if (folder) files = await writeFrames(output, made.bytes, force)
     else {
-      // a video the browser wrote as WebM is written beside the asked name
+      // a video the browser wrote as WebM is written beside the asked name, an output too
       if (made.extension !== wanted)
-        written = `${output.slice(0, -extname(output).length)}.${made.extension}`
+        written = resolveOutput(
+          `${output.slice(0, -extname(output).length)}.${made.extension}`,
+          ctx,
+          { force, fresh: true },
+        )
       await writeChecked(written, made.bytes)
     }
     return {
