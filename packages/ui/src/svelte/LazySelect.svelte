@@ -9,20 +9,6 @@
      are Select's; list `packages/ui/src/svelte/Select.svelte` in the kind's `likelyAfterOpen`
      (apps/web/src/shell-registry.ts) so it loads while idle and works offline. -->
 <script module lang="ts">
-  import { lazyPart } from './lazy-part.svelte'
-
-  const select = lazyPart(() => import('./Select.svelte'))
-
-  /** Select itself, loaded now (a test, or a host that knows the field is about to be used) */
-  export const loadSelect = (): Promise<unknown> => select.load()
-
-  /** loads Select once the page is idle: the fields of an opening are shown long before use */
-  function whenIdle(): void {
-    const load = (): void => void select.load().catch(() => {})
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 })
-    else setTimeout(load, 200)
-  }
-
   /** keys that open a closed Select's list */
   const OPENING_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Home', 'End'])
 </script>
@@ -32,6 +18,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { CARET_SVG } from '../caret'
   import type SelectComponent from './Select.svelte'
+  import { loadSelect, loadSelectWhenIdle, needSelect, selectComponent } from './lazy-select.svelte'
 
   type Props = ComponentProps<typeof SelectComponent<T>>
 
@@ -55,7 +42,7 @@
   /** a press ('click') or a key that came before Select was in, '' for none */
   let openOnLoad = ''
 
-  $effect(whenIdle)
+  $effect(loadSelectWhenIdle)
 
   // as Select (and a bound native select): an undefined value takes the first enabled option
   $effect.pre(() => {
@@ -79,7 +66,7 @@
     const ask = (event: Event, then: string): void => {
       event.preventDefault()
       openOnLoad = then
-      select.need()
+      needSelect()
     }
     const press = (event: PointerEvent): void => {
       if (event.button === 0) ask(event, 'click')
@@ -90,7 +77,7 @@
       if (OPENING_KEYS.has(event.key) || typed) ask(event, event.key)
     }
     const click = (event: MouseEvent): void => ask(event, 'click')
-    const focus = (): void => void select.need()
+    const focus = (): void => void loadSelect().catch(() => {})
     button.addEventListener('pointerdown', press)
     button.addEventListener('click', click)
     button.addEventListener('keydown', key)
@@ -106,8 +93,9 @@
   // Select replaces the drawn field: the focus moves along, and an early press or key is given
   // to it, unless the user has gone on to another control meanwhile
   let replay: { focus: boolean; then: string } | undefined
+  const Loaded = $derived(selectComponent() as unknown as typeof SelectComponent<T> | undefined)
   $effect.pre(() => {
-    if (!select.component) return
+    if (!Loaded) return
     const button = trigger()
     const active = button?.ownerDocument.activeElement
     const here = !!button && active === button
@@ -116,7 +104,7 @@
     openOnLoad = ''
   })
   $effect(() => {
-    if (!select.component || !replay) return
+    if (!Loaded || !replay) return
     const { focus, then } = replay
     replay = undefined
     void tick().then(() => {
@@ -136,9 +124,8 @@
 </script>
 
 <span class="gladoffice-select-host" bind:this={host}>
-  {#if select.component}
-    {@const Select = select.component}
-    <Select
+  {#if Loaded}
+    <Loaded
       bind:this={inner}
       bind:value
       {options}

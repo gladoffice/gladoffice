@@ -122,7 +122,9 @@ Pitfalls:
   click or key. Add `{ module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/, why: … }` to
   the kind's `likelyAfterOpen` in `apps/web/src/shell-registry.ts` so it loads while idle
   and works offline. Its drawn field relies on the shell's global `menu-select.css`, so it is
-  for app pages only (not the styles site). Write no lazy wrapper of your own.
+  for app pages only (not the styles site). Write no lazy wrapper of your own. A unit test
+  that picks in a LazySelect field first awaits `loadSelect()` from
+  `@gladoffice/ui/svelte/lazy-select` (in `beforeAll(async () => { await loadSelect() })`).
 
 ## Native APIs: convert by recipe, not by markup alone
 

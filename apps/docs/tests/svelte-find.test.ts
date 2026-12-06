@@ -7,7 +7,7 @@ import { editorExtensions, searchPluginKey } from '@gladoffice/docs-core/editor/
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import Find from '../src/web-svelte/Find.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {

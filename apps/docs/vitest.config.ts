@@ -82,6 +82,9 @@ export default defineConfig({
         '@gladoffice/ui/svelte/lazy-part': local(
           '../../packages/ui/src/svelte/lazy-part.svelte.ts',
         ),
+        '@gladoffice/ui/svelte/lazy-select': local(
+          '../../packages/ui/src/svelte/lazy-select.svelte.ts',
+        ),
         '@gladoffice/ui/svelte/latex-error': local(
           '../../packages/ui/src/svelte/latex-error.svelte.ts',
         ),

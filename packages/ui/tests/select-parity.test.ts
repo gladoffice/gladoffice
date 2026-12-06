@@ -6,7 +6,7 @@
 // file needs no other change than the markup (MIGRATION-native-controls.md).
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { loadSelect } from '../src/svelte/LazySelect.svelte'
+import { loadSelect } from '../src/svelte/lazy-select.svelte'
 import Harness, { type Handle, type Logged } from './fixtures/SelectParity.svelte'
 
 type Option = { value: string | number; label: string; disabled?: boolean }

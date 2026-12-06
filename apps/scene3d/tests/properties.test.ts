@@ -4,7 +4,7 @@
 // document and view of fake-doc.ts in place of core.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync, tick } from 'svelte'
-import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { DEFAULTS, FakeDoc, FakeView, node } from './fake-doc'
 

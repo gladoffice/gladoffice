@@ -92,6 +92,7 @@
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
     "./svelte/lazy-part": "./src/svelte/lazy-part.svelte.ts",
+    "./svelte/lazy-select": "./src/svelte/lazy-select.svelte.ts",
     "./svelte/reactive-strings": "./src/svelte/reactive-strings.svelte.ts",
     "./svelte/latex-error": "./src/svelte/latex-error.svelte.ts",
     "./svelte/listbox-grid": "./src/svelte/listbox-grid.svelte.ts",
