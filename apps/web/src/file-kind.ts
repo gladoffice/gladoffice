@@ -177,8 +177,8 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
 }
 
 /**
- * Formats more than one editor opens, the first being the default (docs/spec/editors.md,
- * Code & Text › Editor choice; docs/spec/shell.md, New and Open with). File › Open with
+ * Formats more than one editor opens, the first being the default (docs/spec/editors/code-text.md,
+ * Editor choice; docs/spec/shell.md, New and Open with). File › Open with
  * and Home's recent files offer the others, the strip above a Markdown or CSV tab too,
  * and the choice is remembered per format.
  * - Markdown: Code & Text edits the source, Docs edits it as a document (WYSIWYG).

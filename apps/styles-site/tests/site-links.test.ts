@@ -20,7 +20,7 @@ it('the app links the style site in the interface language or else in English', 
 })
 
 it('Details opens the style page in the interface language or English in a new tab', () => {
-  // the path the gallery's Details link opens (docs/spec/editors.md, Style card)
+  // the path the gallery's Details link opens (docs/spec/editors/design-styles.md, Style card)
   expect(styleSitePagePath('woodcut', 'en')).toBe('styles/woodcut')
   expect(styleSitePagePath('woodcut', 'fr')).toBe('fr/styles/woodcut')
   expect(styleSitePagePath('woodcut', 'zh-TW')).toBe('zh-TW/styles/woodcut')

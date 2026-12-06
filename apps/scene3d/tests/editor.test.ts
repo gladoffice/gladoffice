@@ -257,7 +257,6 @@ describe('3D editor', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'rename', id: 'a', name: 'Table top' }])
-    // hide
     row('b').querySelector<HTMLButtonElement>('button[aria-label="Hide"]')!.click()
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'visible', id: 'b', visible: false }])

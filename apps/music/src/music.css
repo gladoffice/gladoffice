@@ -565,7 +565,7 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
-/* Tracks tab: compact mixer rows (docs/spec/music.md, Tracks in the panel › Mixer rows) */
+/* Tracks tab: compact mixer rows (docs/spec/music/editor.md, Tracks in the panel › Mixer rows) */
 .music-mix-for {
   display: flex;
   align-items: center;
@@ -1123,7 +1123,7 @@
   }
 }
 
-/* touch: 44 px targets on a coarse pointer (docs/spec/music.md, Hit areas) */
+/* touch: 44 px targets on a coarse pointer (docs/spec/music/editor.md, Hit areas) */
 @media (pointer: coarse) {
   .music-tool,
   .music-toggle,

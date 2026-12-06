@@ -542,7 +542,7 @@
                 />
               </label>
               {#if track.kind === 'notes' && !DRUM_PRESETS.includes(track.instrument.preset)}
-                <!-- the staff's clef, or Automatic (docs/spec/music.md, Tracks › Clef) -->
+                <!-- the staff's clef, or Automatic (docs/spec/music/editor.md, Tracks in the panel › Clef) -->
                 <label class="music-field">
                   <span>{t('clef')}</span>
                   <select

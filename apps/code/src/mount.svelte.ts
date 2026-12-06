@@ -355,7 +355,7 @@ export async function mountEditor(
       props.name = name
     },
     // A new document's tab named with an extension (a rename, or document_new's name):
-    // the syntax and the first Save follow it (docs/spec/editors.md, Naming a new document).
+    // the syntax and the first Save follow it (docs/spec/editors/code-text.md, Naming a new document).
     // An opened file's name is the shell's to give its saves (fileNameFor).
     rename(next: string) {
       if (original || !/\.[A-Za-z0-9]{1,8}$/.test(next)) return

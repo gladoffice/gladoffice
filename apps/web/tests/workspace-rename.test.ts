@@ -283,7 +283,7 @@ it('a refused handle the system hands over does not stop the others', async () =
 })
 
 // Names never come from a template; the first save suggests the first page's title
-// (docs/spec/shell.md, owner decisions 2026-11-25)
+// (docs/spec/shell.md, Names never come from a template; First save suggests the first page's title)
 
 /** a design tab mounted with an editor whose captures bring `firstTitle` */
 async function designTab(tab: ReturnType<typeof workspace.createTab>, firstTitle = '') {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Pasted HTML asks no other site for anything (docs/spec/editors.md, Sheets › Pasted
+ * Pasted HTML asks no other site for anything (docs/spec/editors/spreadsheet.md, Pasted
  * HTML), whatever CSP the host serves. Univer parses clipboard HTML in an inert document,
  * but the grid's converter then moves the HTML's <style> into the live page to read its
  * rules, and an @import there is fetched. The converter gets the HTML through

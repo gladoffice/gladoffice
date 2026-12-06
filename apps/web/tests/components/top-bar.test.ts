@@ -224,6 +224,5 @@ it("a tab's outline, fill, curves and separators come from tokens and mirror in 
     /\.tab:is\(\[aria-selected='true'\], \.is-dragged\) \{ --tab-fill: var\(--chrome-bg\); --tab-line: var\(--border\); --tab-foot: 0px;/,
   )
   expect(tabs).toContain("[dir='rtl'] .tab + .tab { background-position: right center; }")
-  // no underline any more
   expect(tabs).not.toMatch(/border-bottom-color: var\(--accent\)/)
 })
