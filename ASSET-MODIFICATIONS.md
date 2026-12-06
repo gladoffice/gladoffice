@@ -599,8 +599,12 @@ asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 3,116 more; four wer
 padding rule, and SVG-J51 symbols-great-sphinx-mono-line and symbols-easter-island-stone-heads-flat-cut are
 missing from the delivery). The SVG-J71 through SVG-J103 deliveries (wave 3 of the
 asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 1,450 more, none rejected. The
-library includes 315 drawings from the G series, 3,401 from the H series and 4,566 from the J
-series (3,116 of waves 1 and 2, 1,450 of wave 3) and preserves the accepted SVGs byte for byte,
+SVG-RD1 delivery (the redo package RD1 of the asset gap plan, 2026-12-06; Dot, GPT-6.2 Astra xhigh,
+original artwork dedicated to CC0-1.0) redrew those four drawings under their ids and added them, none rejected:
+the two corner decorations now span 878 to 897 of the 1,000 units (they spanned about 300) and pass the
+padding rule, and the Great Sphinx and Easter Island icons that Dot had left out of SVG-J51 came with it. The
+library includes 315 drawings from the G series, 3,401 from the H series and 4,570 from the J
+series (3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1) and preserves the accepted SVGs byte for byte,
 except for the changes named above.
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,

@@ -328,7 +328,7 @@ it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
 SVG library artwork
 
 Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08, SVG-H01,
-SVG-H02v2 through SVG-H65v2 and SVG-J01 through SVG-J103 illustrations, icons, decorations, backgrounds and
+SVG-H02v2 through SVG-H65v2, SVG-J01 through SVG-J103 and SVG-RD1 illustrations, icons, decorations, backgrounds and
 patterns for GladOffice and supplied the SVG-GR1 and SVG-GR2 redraws. Duet
 (Claude Opus 5.5) drew the SVG-H66v2 through SVG-H85v2 drawings for Dot's briefs.
 The artwork is dedicated to the public domain under CC0 1.0 Universal. Dot (GPT-6.2
