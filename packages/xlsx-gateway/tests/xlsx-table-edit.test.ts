@@ -71,6 +71,30 @@ describe('table edits', () => {
     ).rejects.toThrow(TableEditError)
   })
 
+  it('grows a table over columns and rows inserted before it', async () => {
+    const entries = workbook()
+    entries.set(
+      TABLE,
+      entries
+        .get(TABLE)!
+        .replace(/A1:B3/g, 'C2:D4')
+        .replace(
+          '<autoFilter ref="C2:D4"/>',
+          '<autoFilter ref="C2:D4"><filterColumn colId="1"/></autoFilter>',
+        ),
+    )
+    await applyTableEdits(
+      fakePackage(entries),
+      [{ worksheetPath: SHEET, name: 'Sales', prependRows: 1, prependColumns: ['Code', 'Kind'] }],
+      new Set(),
+    )
+    const xml = entries.get(TABLE)!
+    expect(xml).toContain('ref="A1:D4"><autoFilter ref="A1:D4"><filterColumn colId="3"/>')
+    expect(xml).toContain(
+      '<tableColumns count="4"><tableColumn id="3" name="Code"/><tableColumn id="4" name="Kind"/><tableColumn id="1" name="Region"/>',
+    )
+  })
+
   it('removes a table and keeps its cells', async () => {
     const entries = workbook()
     await applyTableEdits(

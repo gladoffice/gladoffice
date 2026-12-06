@@ -107,6 +107,23 @@ describe('a file’s own tables, shapes and visuals', () => {
     expect(after.json().message).toContain('second sheet apply')
   })
 
+  it('sheet apply grows a table by a column at its left edge', async () => {
+    const out = await book()
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)
+    const first = await apply(out, [
+      { op: 'addTableColumn', tableName: 'Sales', column: 1, columnName: 'Code' },
+    ])
+    expect(first.code, first.stdout).toBe(0)
+    const table = part(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('ref="A1:D4"')
+    expect(table).toContain('<autoFilter ref="A1:D4"/>')
+    expect(table).toMatch(/<tableColumns count="4"><tableColumn id="\d+" name="Code"\/>/)
+    const sheet = part(out, 'xl/worksheets/sheet1.xml')!
+    expect(cell(sheet, 'A1')).toBeTruthy()
+    expect(cell(sheet, 'C4')).toContain('200')
+    expect((await features(out)).tables).toEqual([{ name: 'Sales', range: 'A1:D4' }])
+  })
+
   it("sheet apply deletes a file's own table", async () => {
     const out = await book()
     expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'Sales' }])).code).toBe(0)

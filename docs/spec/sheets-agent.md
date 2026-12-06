@@ -350,10 +350,11 @@ chart by its id or part (`features.charts`).
   writes `columnName` into the header (`Name2`, `Name3`… for more than one), and
   `deleteTableColumn` deletes columns and keeps at least one. Later ops in the batch address
   the shifted grid. The save reshapes the table as Excel does for rows and columns inside
-  it; rows or columns added after its end grow the table by a table edit of the save
-  (`appendRows`, `appendColumns`). A column name already in the table is refused. A batch
-  may not shift rows or columns on the sheet after an append to one of its tables (two
-  batches).
+  it; rows or columns added after its end, or before its first row or column (`column: 1`,
+  where a plain sheet insert would move the table), grow the table by a table edit of the
+  save (`appendRows`, `appendColumns`, `prependRows`, `prependColumns`). A column name
+  already in the table is refused. A batch may not shift rows or columns on the sheet after
+  such a grow of one of its tables (two batches).
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
   that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
