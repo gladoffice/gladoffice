@@ -19,6 +19,7 @@ import { sceneTools } from '@gladoffice/scene3d-core/agent'
 import type { AgentContext } from '@gladoffice/platform'
 import { createSvgAgentSurface } from '@gladoffice/svg/agent/surface'
 import { createBlankProject } from '@gladoffice/svg/model/factories'
+import { svgOpCatalogBody } from '@gladoffice/svg/agent-ops'
 import { audioTools } from '@gladoffice/audio/agent/surface'
 import { defaultRegistry } from '../src/cli'
 import { designOpCatalog } from '../src/formats/design'
@@ -66,10 +67,15 @@ const IN_APP_ONLY = {
   music: [] as string[],
   // the render draws with the browser's WebGL; the command line renders nothing
   model3d: ['model3d_render'],
-  // the trace worker (docs/spec/svg-editor.md, AI)
-  svg: ['svg_trace'],
+  svg: [] as string[],
   audio: [] as string[],
 }
+/**
+ * in-app tools an outside agent reaches as an op of the domain's apply tool, not as an MCP
+ * tool (the tool list's size budget, mcp.test.ts): svg_trace is svg_apply's traceImage
+ * (docs/spec/svg-editor.md, AI, Trace and assets)
+ */
+const AS_OP: Record<string, string> = { svg_trace: 'traceImage' }
 /** shared tools without the domain's prefix: the style tool (docs/spec/ai.md) */
 const UNPREFIXED = {
   design: ['style_prompt'],
@@ -163,7 +169,10 @@ export function describeCatalogParity(): void {
         const key = domain as keyof typeof IN_APP_ONLY
         const inApp = tools.map((t) => t.tool.name)
         const shared = inApp
-          .filter((name) => !IN_APP_ONLY[key].includes(name) && !OWN_INPUT.includes(name))
+          .filter(
+            (name) =>
+              !IN_APP_ONLY[key].includes(name) && !OWN_INPUT.includes(name) && !(name in AS_OP),
+          )
           .map(mcpName)
         const ownInput = inApp.filter((name) => OWN_INPUT.includes(name)).map(mcpName)
         const mcpNames = [...mcp.keys()].filter(
@@ -174,6 +183,10 @@ export function describeCatalogParity(): void {
         // in the app unless it only makes sense on files
         expect(shared.sort()).toEqual(mcpNames.filter((n) => !MCP_ONLY[key].includes(n)).sort())
         for (const name of IN_APP_ONLY[key]) expect(mcp.has(name)).toBe(false)
+        for (const name of inApp.filter((n) => n in AS_OP)) {
+          expect(mcp.has(name)).toBe(false)
+          expect(svgOpCatalogBody().ops.map((e) => e.op)).toContain(AS_OP[name])
+        }
         for (const name of MCP_ONLY[key]) expect(mcp.has(name)).toBe(true)
         for (const tool of tools) {
           const own = tool.tool.inputSchema as Schema

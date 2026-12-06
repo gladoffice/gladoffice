@@ -8,7 +8,8 @@
  * naming the live tab that can run them, and so are the frames ops: the command line opens
  * and saves no animation.
  */
-import { basename } from 'node:path'
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
@@ -31,6 +32,7 @@ import {
   WRITES,
 } from '../formats/image-file'
 import { pictureBrowser } from '../formats/image-browser'
+import { pictureLibrary } from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -107,6 +109,14 @@ async function read(
   }
   if (flagBool(args, 'json')) return { summary: head, detail }
   return { summary: `${head}\n${body}` }
+}
+
+/** insertPicture's `name` as a picture of the image library (an id from `design pictures`), if it is one */
+function libraryPicturePath(name: string): string | null {
+  const files = pictureLibrary()
+  if (!files || !/^[a-z0-9][a-z0-9-]*\.(webp|png|jpg)$/.test(name)) return null
+  const path = join(files.img, name)
+  return existsSync(path) ? path : null
 }
 
 /** where a refused op can run instead */
@@ -247,6 +257,11 @@ async function apply(
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
+            library: async (name) => {
+              const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
+              const { doc } = await loadPicture(path, browser, ctx)
+              return { pixels: doc.flatten(), title: basename(path).replace(/\.[^.]+$/, '') }
+            },
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },

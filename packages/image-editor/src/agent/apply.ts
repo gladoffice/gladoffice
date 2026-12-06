@@ -104,8 +104,8 @@ export interface ApplyEnv {
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /**
    * a library picture by its name from picture_search, or in the app a picture the user
-   * attached ("attachment:<index>"); null when there is none, throws when an attachment
-   * cannot be used (its message reaches the model)
+   * attached ("attachment:<index>"), on the command line a picture file; null when there
+   * is none, throws when it cannot be used (its message reaches the model)
    */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
@@ -139,8 +139,7 @@ function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
   if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
-  if (need === 'browser') return !!env.text
-  return !!env.library
+  return !!env.text
 }
 
 /** rotate's angle: `angle`, or ±90° for `direction` */

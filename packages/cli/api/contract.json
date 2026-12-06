@@ -12537,8 +12537,7 @@
             "type": "string"
           }
         },
-        "group": "picture",
-        "needs": "app"
+        "group": "picture"
       },
       "invertColors": {
         "fields": {
@@ -28022,6 +28021,32 @@
             "minItems": 1,
             "required": true,
             "type": "array"
+          }
+        },
+        "group": "path"
+      },
+      "traceImage": {
+        "fields": {
+          "colors": {
+            "maximum": 32,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "image": {
+            "required": true,
+            "type": "string"
+          },
+          "keepOriginal": {
+            "type": "boolean"
+          },
+          "preset": {
+            "enum": [
+              "auto",
+              "flat",
+              "illustration",
+              "photo",
+              "lineart"
+            ]
           }
         },
         "group": "path"

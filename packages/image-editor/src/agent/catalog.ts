@@ -57,9 +57,9 @@ export type Group = (typeof GROUPS)[number]
 
 /**
  * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
- * a model that reads pictures, the browser's text drawing, or the app's image library.
+ * a model that reads pictures, or the browser's text drawing.
  */
-export type Need = 'model' | 'vision' | 'browser' | 'library'
+export type Need = 'model' | 'vision' | 'browser'
 
 export interface OpDef {
   op: string
@@ -91,7 +91,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture: 'remove background, upscale or enhance, insert a library picture',
+  picture: 'remove background, upscale or enhance, insert a picture as a layer',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -711,9 +711,9 @@ const OTHER: OpDef[] = [
     op: 'insertPicture',
     group: 'picture',
     name: 'libraryInsert',
-    note: 'a library picture (a name from picture_search) or, in the app, a picture the user attached (name "attachment:<index>") as a new layer, scaled down to fit and centred',
+    note: 'a library picture (a name from picture_search), on the command line also a picture file (its path), in the app also a picture the user attached (name "attachment:<index>"), as a new layer, scaled down to fit and centred',
     fields: { name: req({ type: 'string', maxLength: 255 }) },
-    needs: 'library',
+    examples: ['{"op":"insertPicture","name":"logo.png"}'],
   },
   {
     op: 'makeAnimation',
@@ -870,7 +870,6 @@ const NEEDS: Record<Need, string> = {
   model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
-  library: 'needs the GladOffice image library (the app)',
 }
 export const needText = (need: Need): string => NEEDS[need]
 

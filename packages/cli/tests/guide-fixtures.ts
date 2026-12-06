@@ -426,6 +426,16 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
           // a path for the path examples (offsetPath)
           { op: 'addPath', id: 'logo', d: 'M500 400 L560 400 L560 460 Z', fill: '#663399' },
+          // a picture for traceImage
+          {
+            op: 'addImage',
+            id: 'photo',
+            href: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+            x: 0,
+            y: 0,
+            width: 40,
+            height: 40,
+          },
           // a leg for the bones examples: hip, thigh and shin (addIk makes the foot)
           { op: 'addBone', id: 'hip', from: { x: 400, y: 300 } },
           {

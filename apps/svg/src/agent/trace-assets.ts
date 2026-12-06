@@ -13,21 +13,22 @@ import {
   svgAssetInsertTool,
 } from '@gladoffice/artboard/agent/svg-asset-tools'
 import { searchSvgAssetHits } from './asset-tools'
-import { DEFAULTS, presetSettings, type ImageKind, type TraceResult } from '@gladoffice/trace-wasm'
+import {
+  DEFAULTS,
+  requestSettings,
+  TRACE_PRESETS as PRESETS,
+  type TracePreset,
+  type TraceRequest,
+  type TraceResult,
+} from '@gladoffice/trace-wasm'
 import type { NodeId, Project } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
+import type { HrefTracer } from './svg-ops'
 
-export type TracePreset = 'auto' | ImageKind
-export interface TraceRequest {
-  preset: TracePreset
-  colors?: number
-}
 /** The picture traced with Automatic's settings or a preset's, the colour count fixed if asked */
 export type Tracer = (picture: Blob, request: TraceRequest) => Promise<TraceResult>
 /** Runs one change of the editor's history as a step of the current run */
 export type Step = (change: () => void) => void
-
-const PRESETS: readonly TracePreset[] = ['auto', 'flat', 'illustration', 'photo', 'lineart']
 
 export const SVG_TRACE_TOOL: AgentToolCapability = {
   tool: {
@@ -69,16 +70,23 @@ export const workerTracer: Tracer = async (picture, request) => {
       blob: picture,
       quality: DEFAULTS.quality,
     })
-    const settings = request.preset === 'auto' ? opened.auto : presetSettings(request.preset)
     const reply = await client.request<'traced'>({
       type: 'trace',
-      settings: request.colors === undefined ? settings : { ...settings, colors: request.colors },
+      settings: requestSettings(request, () => opened.auto),
     })
     return reply.result
   } finally {
     client.dispose()
   }
 }
+
+/** svg_apply's traceImage in the app: the picture read as Trace image reads it, traced by `tracer` */
+export const hrefTracer =
+  (tracer: Tracer): HrefTracer =>
+  async (href, request) => {
+    const { pictureOf } = await import('../trace/trace-dialog')
+    return tracer(await pictureOf(href), request)
+  }
 
 /**
  * The picture svg_trace traces: an image layer of the drawing. `attachment:<index>` is the hook

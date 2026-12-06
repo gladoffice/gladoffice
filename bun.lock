@@ -677,6 +677,7 @@
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
+        "@gladoffice/trace-wasm": "*",
         "@gladoffice/tts": "*",
         "@gladoffice/viewer-archive": "*",
         "@gladoffice/viewer-cad": "*",
