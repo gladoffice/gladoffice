@@ -17,7 +17,7 @@
   } from '../settings/store'
   import { readUserName, writeUserName } from '@gladoffice/ui/user-name'
   import { middleClickInBrowser } from '../middle-click'
-  import { readLocalPref } from '@gladoffice/platform/local-pref'
+  import { MOTION_CHANGE, readLocalPref } from '@gladoffice/platform/local-pref'
   import { ASK_NOTE_KEY } from '../git-folder/prefs'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
@@ -29,6 +29,12 @@
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
   let motion = $state(readMotion())
+  // the choice shown follows an import or another tab's change (shell.md, Icon hover motion)
+  $effect(() => {
+    const refresh = () => (motion = readMotion())
+    addEventListener(MOTION_CHANGE, refresh)
+    return () => removeEventListener(MOTION_CHANGE, refresh)
+  })
   /** Ask for a note when saving: shown once a folder keeps history (git-folder.md) */
   let hasGitFolders = $state(false)
   let askNote = $state(readLocalPref(ASK_NOTE_KEY) === 'on')

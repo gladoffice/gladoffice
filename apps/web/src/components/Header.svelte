@@ -18,7 +18,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick } from 'svelte'
   import { version } from '../brand'
-  import { fileTile, icon } from '../icons'
+  import { fileTile, icon, movingIcon } from '../icons'
   import { tileKind } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -415,7 +415,7 @@
           aria-label={t('bridgeDisconnect')}
           title={t('bridgeDisconnect')}
           onclick={disconnectPageBridge}
-          >{@html trustedHtml(icon('close'))}<span>{t('bridgeDisconnect')}</span></button
+          >{@html trustedHtml(movingIcon('close'))}<span>{t('bridgeDisconnect')}</span></button
         >
       </div>
     {/if}

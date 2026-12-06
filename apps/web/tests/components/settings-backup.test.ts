@@ -24,10 +24,14 @@ vi.mock('@gladoffice/platform', async (original) => {
     }),
   }
 })
-const memory = vi.hoisted(() => ({ stored: new Map<string, unknown>() }))
+const memory = vi.hoisted(() => ({ stored: new Map<string, unknown>(), blocked: false }))
 vi.mock('../../src/settings/transfer-app', () => ({
   appHost: () => ({
-    local: localStorage,
+    // as the app's host: storage read on use, which a browser that refuses it throws on
+    get local() {
+      if (memory.blocked) throw new DOMException('The operation is insecure.', 'SecurityError')
+      return localStorage
+    },
     settings: {
       get: async (key: string, fallback: unknown) =>
         memory.stored.has(key) ? memory.stored.get(key) : fallback,
@@ -53,6 +57,7 @@ vi.mock('../../src/settings/transfer-app', () => ({
 }))
 
 const { default: SettingsBackup } = await import('../../src/components/SettingsBackup.svelte')
+const { noticeText, notices } = await import('../../src/lib/notices.svelte')
 
 let component: ReturnType<typeof mount> | undefined
 beforeEach(() => {
@@ -135,4 +140,23 @@ it('exporting shows the size and importing lists the categories with the warning
   expect(f.applied).toEqual([['appearance']])
   expect(f.restored).toBe(1)
   expect(byId('settings-import-panel')).toBeNull()
+})
+
+it('export says so when the browser refuses its storage', async () => {
+  notices.splice(0)
+  component = mount(SettingsBackup, { target: document.body })
+  flushSync()
+  memory.blocked = true
+  try {
+    fireEvent.click(byId('settings-export'))
+    await vi.waitFor(() => expect(notices).toHaveLength(1))
+    expect(f.exported).toHaveLength(0)
+    expect(notices[0]!.error).toBe(true)
+    expect(noticeText(notices[0]!.message)).toMatch(
+      /^Browser storage is unavailable: .*The operation is insecure\.$/,
+    )
+  } finally {
+    memory.blocked = false
+    notices.splice(0)
+  }
 })

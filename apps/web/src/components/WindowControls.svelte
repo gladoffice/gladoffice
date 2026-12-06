@@ -4,7 +4,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { windowCommand } from '@gladoffice/platform'
-  import { icon } from '../icons'
+  import { icon, movingIcon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
 
   let maximized = $state(false)
@@ -48,6 +48,6 @@
     type="button"
     aria-label={closeLabel}
     title={closeLabel}
-    onclick={() => void windowCommand('close')}>{@html trustedHtml(icon('close'))}</button
+    onclick={() => void windowCommand('close')}>{@html trustedHtml(movingIcon('close'))}</button
   >
 </div>

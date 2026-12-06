@@ -198,6 +198,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### In progress
 
+- [ ] Icon hover motion (owner, 2026-12-05; spec: docs/spec/shell.md › Icon hover motion; branch feat/icon-hover-motion): one stylesheet `packages/ui/src/icon-motion.css` for the app, the static pages and the style, Help and docs sites, played only under `<html data-motion="full">`; the top bar's tools, "+" and other "x", and Home's arrows, "x", magnifiers and Music play triangle. Left: the owner judges the look; Firefox and WebKit at the all-browser round.
 - [ ] Unit labels in every numeric field (owner, 2026-12-05): unit shown inside the input, never translated (pt, px, cm, mm, in, °, %, s, ms, ×); Docs/Sheets/Slides/PDF pt, Design/Web/App/Video/SVG/Image px; Slides stores px and shows pt; typed units convert; fixes Design paragraph spacing shown in pt — branch: feat/unit-labels
 - [ ] Template label sizes (owner, 2026-12-05): scan for small labels beside large values (sets, not single labels; websites left out), report and before/after renders first, owner approves before any template changes; plus a scan for text that breaks inside a number or word or overflows its box — branch: feat/template-label-sizes
 - [ ] SVG text editing draws the text where the drawing shows it (owner report, 2026-12-05) — branch: fix/svg-text-edit-position

@@ -18,7 +18,7 @@
   import { homeMusicItems, type HomeMusicItem } from '../home-music'
   import { musicPieceRoute } from '../new-links'
   import { MUSIC_LIBRARY_ROUTE } from '../file-kind'
-  import { icon } from '../icons'
+  import { movingIcon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { newLibraryFiles, openMusicLibrary, openMusicPiece } from '../lib/music-library.svelte'
   import { workspace } from '../lib/workspace.svelte'
@@ -198,6 +198,7 @@
     title={label}
     onclick={() => scrollRow(direction)}
     ><svg
+      data-icon-motion={direction === 1 ? 'arrow-right' : 'arrow-left'}
       viewBox="0 0 24 24"
       width="18"
       height="18"
@@ -237,7 +238,7 @@
             type="submit"
             class="icon-button"
             aria-label={t('searchMusic')}
-            title={t('searchMusic')}>{@html trustedHtml(icon('search'))}</button
+            title={t('searchMusic')}>{@html trustedHtml(movingIcon('search'))}</button
           >
         </div>
       </form>
@@ -248,6 +249,7 @@
             })
           : t('seeAllMusic')}<svg
           class="directional-icon"
+          data-icon-motion="arrow-right"
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -294,8 +296,11 @@
                   ><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor" /></svg
                 >
               {:else}
-                <svg class="home-music-triangle" viewBox="0 0 16 16" aria-hidden="true"
-                  ><path d="M5 3.5v9l7.5-4.5z" fill="currentColor" /></svg
+                <svg
+                  class="home-music-triangle"
+                  data-icon-motion="play"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor" /></svg
                 >
               {/if}
             </button>

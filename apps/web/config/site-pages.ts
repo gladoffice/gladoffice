@@ -132,6 +132,7 @@ const style = () =>
   [
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
+    readFileSync(resolve(appRoot, '../../packages/ui/src/icon-motion.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/site-footer.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),
     wordmarkStyle(),
@@ -219,8 +220,13 @@ async function themeScript(withSitePreferences = false): Promise<string> {
     '',
   )
   const toggle = readFileSync(resolve(appRoot, 'site/theme.js'), 'utf8').replace(/^export /gm, '')
+  // the page's motion level for the icons' hover motion (shell.md, Icon hover motion)
+  const motion = readFileSync(
+    resolve(appRoot, '../../packages/platform/src/local-pref.ts'),
+    'utf8',
+  ).replace(/^export /gm, '')
   const { code } = await transformWithEsbuild(
-    `(() => {\n${themeChoice}\n${sitePreferences}\n${reveal}\n${toggle}\ninstallSiteTheme(themeKey, readThemeChoice)\n})()`,
+    `(() => {\n${themeChoice}\n${sitePreferences}\n${reveal}\n${toggle}\n${motion}\ninstallSiteTheme(themeKey, readThemeChoice)\nfollowMotionLevel()\n})()`,
     'site-theme.ts',
     {
       loader: 'ts',

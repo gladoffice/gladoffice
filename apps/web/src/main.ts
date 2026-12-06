@@ -70,6 +70,7 @@ import {
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { followMotionLevel } from '@gladoffice/platform/local-pref'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early
@@ -126,16 +127,20 @@ const [language] = await Promise.all([
   platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
 ])
 applyDocumentLanguage(language)
+// the icons' hover motion plays only at full motion (shell.md, Icon hover motion)
+followMotionLevel()
 // the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 shellUp()
 // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
-// Links to routes) and the libraries' search in any language (libraries.md, 9)
+// Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
+// hover motion (shell.md, Icon hover motion)
 setTimeout(() => {
   void import('./middle-click').then((module) => module.followMiddleClicks())
   void import('./library-search').then((module) => module.provideLibrarySearch())
+  void import('./icon-motion')
 }, 500)
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')

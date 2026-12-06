@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { t } from '../i18n/runtime.svelte'
-  import { icon } from '../icons'
+  import { movingIcon } from '../icons'
   let {
     name,
     first,
@@ -27,6 +27,7 @@
     onclick={() => onMove(-1)}
     ><svg
       class="icon"
+      data-icon-motion="arrow-up"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -44,6 +45,7 @@
     onclick={() => onMove(1)}
     ><svg
       class="icon"
+      data-icon-motion="arrow-down"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -57,6 +59,6 @@
     class="icon-button"
     aria-label={t('hideHomeItem', { name })}
     title={t('hideHomeItem', { name })}
-    onclick={(event) => onHide(event.detail === 0)}>{@html trustedHtml(icon('close'))}</button
+    onclick={(event) => onHide(event.detail === 0)}>{@html trustedHtml(movingIcon('close'))}</button
   >
 </div>
