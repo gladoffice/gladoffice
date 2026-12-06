@@ -141,13 +141,7 @@
     "apps/svg/src/trace/TraceDialog.svelte": {
       "select": 3
     },
-    "apps/web/src/components/ConvertPage.svelte": {
-      "select": 9
-    },
     "apps/web/src/components/Home.svelte": {
-      "select": 1
-    },
-    "apps/web/src/components/SettingsDialog.svelte": {
       "select": 1
     },
     "apps/web/src/lib/workspace/state.svelte.ts": {

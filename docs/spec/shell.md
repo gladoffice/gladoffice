@@ -3336,8 +3336,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
-  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
-  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
+  own; the shared closed-select look, the pointer cursor on hover) named by the
   section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it

@@ -103,7 +103,12 @@ async function convert(
       ['gif.fps', '10'],
       ['images.scale', '1'],
     ])
-      if (await setting(page, key!).count()) await setting(page, key!).selectOption(value!)
+      if (await setting(page, key!).count()) {
+        // the shared Select: open its list, click the row
+        await setting(page, key!).click()
+        await page.locator(`.menu-select-drop [role="option"][data-value="${value}"]`).click()
+        await expect(setting(page, key!)).toHaveAttribute('value', value!)
+      }
   }
   const download = page.waitForEvent('download', { timeout: 280_000 })
   await page.locator('[data-convert-run]').click()
@@ -238,15 +243,15 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
   await settings.locator('summary').click()
   await expect(page.locator('[data-convert-group]')).toHaveCount(featureSvg ? 4 : 3)
   // every option at its start value (EXPORT_OPTIONS)
-  await expect(setting(page, 'video.resolution')).toHaveValue('1080')
-  await expect(setting(page, 'video.fps')).toHaveValue('30')
-  await expect(setting(page, 'video.videoQuality')).toHaveValue('high')
+  await expect(setting(page, 'video.resolution')).toHaveAttribute('value', '1080')
+  await expect(setting(page, 'video.fps')).toHaveAttribute('value', '30')
+  await expect(setting(page, 'video.videoQuality')).toHaveAttribute('value', 'high')
   await expect(setting(page, 'images.quality')).toHaveValue('92')
-  await expect(setting(page, 'images.scale')).toHaveValue('2')
+  await expect(setting(page, 'images.scale')).toHaveAttribute('value', '2')
   await expect(setting(page, 'epub.toc')).toBeChecked()
   if (featureSvg) {
-    await expect(setting(page, 'gif.width')).toHaveValue('720')
-    await expect(setting(page, 'gif.fps')).toHaveValue('15')
+    await expect(setting(page, 'gif.width')).toHaveAttribute('value', '720')
+    await expect(setting(page, 'gif.fps')).toHaveAttribute('value', '15')
   }
   // a document's PDF: bookmarks from the headings, on at the start (docs-pdf-export.md, Bookmarks)
   await pickMenu(page.locator('[data-convert-target="docs"]'), 'pdf')
@@ -254,7 +259,7 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
   // every control you click shows a pointer (the number field keeps its text cursor)
   for (const control of await page
     .locator(
-      '[data-convert-settings] summary, select[data-convert-setting], input[type="checkbox"][data-convert-setting]',
+      '[data-convert-settings] summary, [role="combobox"][data-convert-setting], input[type="checkbox"][data-convert-setting]',
     )
     .all())
     expect(await control.evaluate((element) => getComputedStyle(element).cursor)).toBe('pointer')
