@@ -81,6 +81,21 @@ function topLevelSelection(project: Project, ids: NodeId[]): NodeId[] {
   })
 }
 
+/** The inverse of the parent's world matrix (identity at the root), or null when singular. */
+function parentInverseOf(project: Project, parentId: NodeId | null): Matrix | null {
+  const parentWorld = parentId ? getNodeWorldMatrix(project, parentId) : null
+  return parentWorld
+    ? invertMatrix(parentWorld)
+    : {
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        e: 0,
+        f: 0,
+      }
+}
+
 function reparentWithWorldMatrix(
   project: Project,
   id: NodeId,
@@ -91,17 +106,7 @@ function reparentWithWorldMatrix(
   const node = project.nodes[id]
   const destination = childrenOf(project, parentId)
   if (!node || !destination) return project
-  const parentWorld = parentId ? getNodeWorldMatrix(project, parentId) : null
-  const parentInverse = parentWorld
-    ? invertMatrix(parentWorld)
-    : {
-        a: 1,
-        b: 0,
-        c: 0,
-        d: 1,
-        e: 0,
-        f: 0,
-      }
+  const parentInverse = parentInverseOf(project, parentId)
   if (!parentInverse) return project
 
   let next = detach(project, id)
@@ -283,17 +288,7 @@ export function UngroupCommand(groupIds: NodeId[] | NodeId): Command {
         const worldMatrices = new Map(
           group.children.map((id) => [id, getNodeWorldMatrix(next, id)]),
         )
-        const parentWorld = parentId ? getNodeWorldMatrix(next, parentId) : null
-        const parentInverse = parentWorld
-          ? invertMatrix(parentWorld)
-          : {
-              a: 1,
-              b: 0,
-              c: 0,
-              d: 1,
-              e: 0,
-              f: 0,
-            }
+        const parentInverse = parentInverseOf(next, parentId)
         if (!parentInverse) continue
 
         const nextSiblings = siblings.flatMap((id) => (id === groupId ? group.children : [id]))

@@ -3,7 +3,7 @@
  * Clipping groups (docs/spec/svg-effects.md, Clipping): a group with `clip` is cut by its
  * top child, the clipping shape, which is not drawn. DOM-free.
  */
-import { findParentId } from './geometry'
+import { findParentId, paintOrder } from './geometry'
 import type { GroupNode, NodeId, Project, SceneNode } from './types'
 
 type ClipShape = Extract<SceneNode, { type: 'rect' | 'ellipse' | 'polygon' | 'path' | 'text' }>
@@ -41,13 +41,7 @@ export function clipGroupOf(project: Project, id: NodeId): GroupNode | null {
 
 /** The selected layers in layer order (bottom first) by their place among their siblings. */
 function topMost(project: Project, ids: readonly NodeId[]): NodeId | undefined {
-  const order: NodeId[] = []
-  const visit = (id: NodeId) => {
-    order.push(id)
-    const node = project.nodes[id]
-    if (node?.type === 'group') node.children.forEach(visit)
-  }
-  project.rootIds.forEach(visit)
+  const order = paintOrder(project)
   return [...ids].sort((a, b) => order.indexOf(a) - order.indexOf(b)).at(-1)
 }
 

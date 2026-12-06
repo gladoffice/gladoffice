@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
-import { findParentId } from '../model/geometry'
+import { findParentId, topLevelIds } from '../model/geometry'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { byNode, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
@@ -15,20 +15,6 @@ import {
   UngroupCommand,
   type ArrangeDirection,
 } from './structure-commands'
-
-export function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
-  const selected = new Set(ids.filter((id) => project.nodes[id]))
-  return [...selected].filter((id) => {
-    let parentId = findParentId(project, id)
-    const seen = new Set<NodeId>()
-    while (parentId && !seen.has(parentId)) {
-      if (selected.has(parentId)) return false
-      seen.add(parentId)
-      parentId = findParentId(project, parentId)
-    }
-    return true
-  })
-}
 
 export function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, SceneNode> {
   const nodes: Record<NodeId, SceneNode> = {}
