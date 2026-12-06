@@ -11,6 +11,7 @@
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
   import { onStyleFavourites, readStyleFavourites } from '@gladoffice/ui/style-favourites'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import {
     chooseOpen,
     favouriteRows,
@@ -485,22 +486,25 @@
       {@render select(strings.era, 'era', view.era, defs.era)}
       {@render select(strings.region, 'region', view.region, defs.regions)}
       {@render select(strings.use, 'use', view.use, defs.uses)}
-      <label class="browse-field">
-        <span>{strings.complexity}</span>
-        <select
+      <div class="browse-field">
+        <span id="browse-complexity-label">{strings.complexity}</span>
+        <Select
           data-filter="complexity"
+          labelledby="browse-complexity-label"
           value={view.complexity === undefined ? '' : String(view.complexity)}
+          options={[
+            { value: '', label: strings.any },
+            ...[1, 2, 3, 4, 5].map((n) => ({
+              value: String(n),
+              label: fill(strings.upTo, { n: num(n) }),
+            })),
+          ]}
           onchange={(e) =>
             set({
               complexity: e.currentTarget.value ? Number(e.currentTarget.value) : undefined,
             })}
-        >
-          <option value="">{strings.any}</option>
-          {#each [1, 2, 3, 4, 5] as n (n)}
-            <option value={String(n)}>{fill(strings.upTo, { n: num(n) })}</option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       <fieldset class="browse-mood">
         <legend>{strings.mood}</legend>
         {#each defs.axes as axis (axis.id)}
@@ -670,17 +674,17 @@
   value: string | undefined,
   options: { id: string; name: string }[],
 )}
-  <label class="browse-field">
-    <span>{label}</span>
-    <select
+  <div class="browse-field">
+    <span id="browse-{key}-label">{label}</span>
+    <Select
       data-filter={key}
+      labelledby="browse-{key}-label"
       value={value ?? ''}
+      options={[
+        { value: '', label: strings.any },
+        ...options.map((option) => ({ value: option.id, label: option.name })),
+      ]}
       onchange={(e) => set({ [key]: e.currentTarget.value || undefined })}
-    >
-      <option value="">{strings.any}</option>
-      {#each options as option (option.id)}
-        <option value={option.id}>{option.name}</option>
-      {/each}
-    </select>
-  </label>
+    />
+  </div>
 {/snippet}
