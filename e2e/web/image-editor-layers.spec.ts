@@ -61,11 +61,7 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await root.locator('[data-pe-add-mask]').click()
   await expect(root.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await page.keyboard.press('Control+d')
-  // the shared Select: its trigger opens the list, a row picks; the focus then leaves the
-  // field, which keeps its keys as a select did, so Ctrl+G reaches the editor
-  await root.locator('[data-pe-blend]').click()
-  await root.locator('[role="option"][data-value="multiply"]').click()
-  await root.locator('[data-pe-blend]').blur()
+  await root.locator('[data-pe-blend]').selectOption('multiply')
   await page.keyboard.press('Control+g')
   await expect(root.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   // inside the mask the red multiplies the white; outside it the layer is hidden
@@ -88,7 +84,7 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await expect(opened.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   await expect(opened.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await opened.locator('[data-pe-layer-kind="pixels"]').first().locator('.pe-layer-name').click()
-  await expect(opened.locator('[data-pe-blend]')).toHaveAttribute('value', 'multiply')
+  await expect(opened.locator('[data-pe-blend]')).toHaveValue('multiply')
   await expect.poll(() => colourAt(again, 0.38, 0.5)).toEqual(inside)
   await expect.poll(() => colourAt(again, 0.62, 0.5)).toEqual(outside)
 })

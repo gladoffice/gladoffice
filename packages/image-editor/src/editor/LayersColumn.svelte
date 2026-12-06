@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import SliderField from './SliderFieldLazy.svelte'
   import {
     ArrowDown,
@@ -53,27 +52,26 @@
   <h3>{ed.t('layers')}</h3>
   <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>
-    <!-- the shared Select, drawn at once and loaded while idle (LazySelect) -->
-    <LazySelect
+    <!-- a native select for now: the shared Select's code would not fit the first open's budget
+         (tools/native-controls-pending.json) -->
+    <select
       aria-label={ed.t('blendMode')}
       title={ed.t('blendMode')}
       value={ed.activeLayer.blend ?? (ed.activeLayer.group ? 'passThrough' : 'normal')}
       disabled={ed.activeLayer.locked}
-      options={[
-        ...(ed.activeLayer.group
-          ? [{ value: 'passThrough', label: ed.t('blendPassThrough') }]
-          : []),
-        ...BLEND_MODES.map((blendMode) => ({
-          value: blendMode,
-          label: ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key),
-        })),
-      ]}
       onchange={async (e) => {
-        const value = e.currentTarget.value as BlendMode | 'passThrough'
+        const value = (e.currentTarget as HTMLSelectElement).value as BlendMode | 'passThrough'
         await enqueueLayer(ed.ctx, async (i) => (await layersModel(ed)).setBlend(ed.doc, i, value))
       }}
-      data-pe-blend=""
-    />
+      data-pe-blend
+    >
+      {#if ed.activeLayer.group}<option value="passThrough">{ed.t('blendPassThrough')}</option>{/if}
+      {#each BLEND_MODES as blendMode (blendMode)}
+        <option value={blendMode}
+          >{ed.t(`blend${blendMode[0]!.toUpperCase()}${blendMode.slice(1)}` as Key)}</option
+        >
+      {/each}
+    </select>
     <!-- one undo step a typed value or a drag (onchange), none a pixel of the drag -->
     <SliderField
       class="pe-layer-opacity"
@@ -304,7 +302,7 @@
     gap: 6px;
     min-height: calc(2 * 28px + 6px);
   }
-  .pe-layers-head :global(.gladoffice-select) {
+  .pe-layers-head select {
     flex: 1 0 100%;
     min-width: 0;
   }
