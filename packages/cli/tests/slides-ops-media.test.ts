@@ -4,7 +4,8 @@
 // are what the engine's copy functions make: JSON with base64 parts.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { inlineLocalFiles } from '../src/formats/pptx'
 import {
   copyElementData,
   copySlide,
@@ -28,6 +29,19 @@ import {
   part,
   readDeck,
 } from './slides-ops-helpers'
+
+/** how many decks the engine opened */
+const opens = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@gladoffice/pptx-engine', async (original) => {
+  const engine = await original<typeof import('@gladoffice/pptx-engine')>()
+  return {
+    ...engine,
+    openPptx: (...args: Parameters<typeof engine.openPptx>) => {
+      opens.count++
+      return engine.openPptx(...args)
+    },
+  }
+})
 
 const T = 60_000
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
@@ -112,6 +126,36 @@ describe('slides ops: duplicate, paste and import', () => {
       expect(bad.json.message).toMatch(/slide must be 0-\d+: other\.pptx has \d+ slides/)
       const missing = await applyOps(file, [{ op: 'pasteSlide', afterIndex: 0, from: 'nope.pptx' }])
       expect(missing.json.message).toContain('from must be a .pptx file you can read')
+      // a paste from a missing slide is one rejected op: best-effort applies the rest
+      const partial = await applyOps(
+        file,
+        [
+          { op: 'duplicateSlide', target: { slide: 0 } },
+          { op: 'pasteSlide', afterIndex: 0, from: other, slide: 99 },
+        ],
+        ['--mode', 'best-effort'],
+      )
+      expect(partial.json.detail.batch).toMatchObject({ applied: 1, failed: 1 })
+      expect(partial.json.detail.failures[0]).toMatchObject({ index: 1, op: 'pasteSlide' })
+      expect((await readDeck(file)).slides).toBe(8)
+    },
+    T,
+  )
+
+  it(
+    'pasteSlide opens a source deck once per batch',
+    async () => {
+      const { dir } = businessDeck()
+      const other = join(dir, 'other.pptx')
+      writeFileSync(other, readFileSync(BUSINESS))
+      opens.count = 0
+      const { ops, errors } = await inlineLocalFiles(
+        [0, 1, 2].map((slide) => ({ op: 'pasteSlide', afterIndex: 0, from: other, slide })),
+        { cwd: dir, env: {} },
+      )
+      expect(opens.count).toBe(1)
+      expect(errors).toEqual([null, null, null])
+      expect(ops.every((op) => 'bundle' in op)).toBe(true)
     },
     T,
   )
