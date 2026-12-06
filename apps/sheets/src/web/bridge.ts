@@ -76,13 +76,13 @@ let printLoaded: typeof import('./print-pages') | undefined
  * A file the engine cannot open as it is, as xlsx (docs/spec/architecture.md, File
  * formats). xls and ods go through the office converter (`toXlsx`, styles kept) and stay
  * the file itself (its id and name, so Save writes them back in their own format) when
- * `keeps` says the converter writes that format back here (editors.md, Sheets). Else
+ * `keeps` says the converter writes that format back here (editors/spreadsheet.md). Else
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
  * through the engine's calamine converter (values, formulas, date formats), and Numbers,
  * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
- * (editors.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
+ * (editors/spreadsheet.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
  * and opens; JSON does too, opened as the CSV of its records, and JSON that is not a
  * table fails to open (docs/spec/conversions.md, 6). Anything else opens as it is.
  */
@@ -842,7 +842,7 @@ export async function createSheetsBridge(
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
-            // batch's hidden host asks again (spreadsheet.md, Sheets output)
+            // batch's hidden host asks again (spreadsheet.md, Formats and output)
             if (!request) throw new EditorNotReadyError('The workbook is still opening.')
             return {
               ...current.file,
