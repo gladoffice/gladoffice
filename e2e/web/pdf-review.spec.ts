@@ -82,7 +82,6 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
   await page.mouse.click(tx(400), ty(200))
   await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="13"]')).toHaveCount(1)
 
-  // Find.
   await frame.getByTestId('home-find').click()
   await frame.getByTestId('find-input').fill('Sample')
   await expect(frame.getByTestId('find-count')).toContainText('1 of 2')

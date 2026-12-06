@@ -89,7 +89,7 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(0)
 })
 
-// docs/spec/editors.md, HTML export language: the text's language, not the interface's
+// docs/spec/editors/design.md, HTML export language: the text's language, not the interface's
 test("a deck exported as HTML declares its text's language", async ({
   page,
   context,

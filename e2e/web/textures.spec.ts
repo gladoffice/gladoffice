@@ -95,7 +95,7 @@ test('a texture on the background and shades on shapes reach PNG, PowerPoint and
 
   // HTML: the page's texture is a CSS background, and the textures add no script
   const html = await exportAs(page, frame, 'HTML')
-  // slides export one HTML file by default (docs/spec/editors.md, HTML export formats)
+  // slides export one HTML file by default (docs/spec/editors/design.md, HTML export formats)
   const htmlPath = join(out, 'export-html.html')
   await html.saveAs(htmlPath)
   const exported = await context.newPage()
