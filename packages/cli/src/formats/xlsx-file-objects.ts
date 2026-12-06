@@ -2,8 +2,8 @@
 // A workbook's own tables, shapes and visuals in sheet apply (docs/spec/sheets-agent.md, A
 // file's own tables, shapes and visuals). Table row and column ops become whole-row and
 // -column inserts and deletes placed by @gladoffice/sheets-core/table-edits, with the header
-// names written as cells; what the structural pass cannot do (grow a table past its end,
-// remove it) becomes a table edit of the save. Shape and visual ops become visual edits.
+// names written as cells; what the structural pass cannot do (grow a table past its end or
+// before its start, remove it) becomes a table edit of the save. Shape and visual ops become visual edits.
 import {
   columnIndex,
   columnLabel,
@@ -75,7 +75,14 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       ? []
       : [{ ...table, sheetId, columns: [...table.columns], removed: false }]
   })
-  const edits = new Map<LiveTable, { remove?: true; appendRows: number; appendColumns: string[] }>()
+  const noEdit = () => ({
+    remove: undefined as true | undefined,
+    appendRows: 0,
+    appendColumns: [] as string[],
+    prependRows: 0,
+    prependColumns: [] as string[],
+  })
+  const edits = new Map<LiveTable, ReturnType<typeof noEdit>>()
   const produced = new WeakSet<object>()
   /** sheets an append grew a table on: no other row or column change may follow there */
   const appended = new Set<string>()
@@ -113,10 +120,10 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
         produced.add(out)
         return out
       }
-      const pending = edits.get(table) ?? { appendRows: 0, appendColumns: [] }
+      const pending = edits.get(table) ?? noEdit()
       if (op.op === 'deleteTable') {
         table.removed = true
-        edits.set(table, { remove: true, appendRows: 0, appendColumns: [] })
+        edits.set(table, { ...noEdit(), remove: true })
         return []
       }
       const count = typed.count as number
@@ -158,12 +165,18 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
       if (op.op === 'deleteTableColumn') table.columns.splice(offset, count)
       const axis = op.op === 'addTableRow' || op.op === 'deleteTableRow' ? 'rows' : 'cols'
       const kind = op.op.startsWith('add') ? 'insert' : 'remove'
+      // an insert at the table's first row or column moves the table on the sheet: the save
+      // grows it back over the new cells
+      const prepend =
+        kind === 'insert' &&
+        edit.index === (axis === 'rows' ? table.area.startRow : table.area.startColumn)
       shift(sheetId, { kind: `${kind}-${axis}`, index: edit.index, count } as StructuralOp)
       table.area = edit.area
-      if (edit.append) {
+      if (edit.append || prepend) {
         appended.add(sheetId)
-        if (axis === 'rows') pending.appendRows += count
-        else pending.appendColumns.push(...names)
+        const side = edit.append ? 'append' : 'prepend'
+        if (axis === 'rows') pending[`${side}Rows`] += count
+        else pending[`${side}Columns`].push(...names)
         edits.set(table, pending)
       }
       return out
@@ -195,6 +208,8 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
               : {
                   ...(edit.appendRows ? { appendRows: edit.appendRows } : {}),
                   ...(edit.appendColumns.length ? { appendColumns: edit.appendColumns } : {}),
+                  ...(edit.prependRows ? { prependRows: edit.prependRows } : {}),
+                  ...(edit.prependColumns.length ? { prependColumns: edit.prependColumns } : {}),
                 }),
           },
         ]
@@ -204,7 +219,7 @@ export function fileTables(tables: readonly FileTable[], idByName: ReadonlyMap<s
 }
 
 const AFTER_APPEND =
-  'rows or columns were added after the end of a table on this sheet earlier in the batch; run later row/column changes of the sheet in a second sheet apply'
+  'rows or columns were added at the edge of a table on this sheet earlier in the batch; run later row/column changes of the sheet in a second sheet apply'
 
 /** A visual of the file by its id (visual-3) or, for a chart, its part. */
 export function findFileVisual(

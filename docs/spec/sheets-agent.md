@@ -317,7 +317,9 @@ Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
   A range is one row or one column of at most 1,000 cells (the editor's rule, checked
   before any cell is read). A formula cell without a result (set in the same batch) takes
   the engine's result from the file on disk when the batch edits no cell, and is refused
-  otherwise: it is never plotted as 0. A later `editChart` in the batch sees the series an
+  otherwise: it is never plotted as 0. A formula error (`#DIV/0!`, `#N/A`…, stored or
+  computed) is refused as well, naming the cell and the error. A later `editChart` in the
+  batch sees the series an
   earlier one left. The chart keeps at least one series.
 - Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
   is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
@@ -334,7 +336,8 @@ a chart without series`, `refuses a range that is not one row or column, or over
 - `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
 headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
 editChart sees a series added earlier in the batch`, `a formula set in the same batch is
-refused as a series value, never written as 0`.
+refused as a series value, never written as 0`, `a formula error is refused as a series value,
+never written as 0`.
 
 ### A file's own tables, shapes and visuals
 
@@ -350,13 +353,15 @@ chart by its id or part (`features.charts`).
   writes `columnName` into the header (`Name2`, `Name3`… for more than one), and
   `deleteTableColumn` deletes columns and keeps at least one. Later ops in the batch address
   the shifted grid. The save reshapes the table as Excel does for rows and columns inside
-  it; rows or columns added after its end grow the table by a table edit of the save
-  (`appendRows`, `appendColumns`). A column name already in the table is refused. A batch
-  may not shift rows or columns on the sheet after an append to one of its tables (two
-  batches).
+  it; rows or columns added after its end, or before its first row or column (`column: 1`,
+  where a plain sheet insert would move the table), grow the table by a table edit of the
+  save (`appendRows`, `appendColumns`, `prependRows`, `prependColumns`). A column name
+  already in the table is refused. A batch may not shift rows or columns on the sheet after
+  such a grow of one of its tables (two batches).
 - **deleteTable** turns a table back into a plain range: its cells, values and formats
   stay; the table part, its relationship, its `tablePart` and its content type go. A table
-  that a formula or defined name names (`Sales[Amount]`), or that a pivot table reads, is
+  that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
+  any case, outside string literals and quoted sheet names), or that a pivot table reads, is
   refused, as is one with parts of its own (a query table).
 - **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
   paragraph's and run's properties), sets its fill to a solid colour, or moves it to
@@ -376,10 +381,15 @@ Acceptance (test names):
 - `packages/sheets-core/tests/table-edits.test.ts › places row and column edits inside and
 after a table`, `refuses edits that would leave a table without data or columns`.
 - `packages/xlsx-gateway/tests/xlsx-table-edit.test.ts › appends rows and named columns to a
-table`, `removes a table and keeps its cells`.
+table`, `grows a table over columns and rows inserted before it`, `removes a table and keeps
+its cells`, `refuses to remove a table that any formula or defined name names`.
+- `packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts › writes fill and text with the
+drawing's own DrawingML prefix`, `declares the DrawingML namespace where the drawing binds
+none`.
 - `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
-columns`, `sheet apply deletes a file's own table`, `sheet apply edits and deletes a file's
-own shape and visuals`.
+columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
+table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
+edits and deletes a file's own shape and visuals`.
 
 ### Icon sets and thresholds
 

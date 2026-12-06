@@ -48,6 +48,7 @@ import type {
 import type { PathContext } from '../fs'
 import type { FileChart, FileVisual } from './xlsx-csv'
 import { addVisualEdit, findFileVisual } from './xlsx-file-objects'
+import { ERROR_VALUE } from './xlsx-read'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
@@ -465,7 +466,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             const noResult = (a: string) =>
               !!sheet.cells[a]?.formula && sheet.cells[a]?.value == null
             const pending = cells.flatMap(([a]) => (noResult(a) ? [a] : []))
-            let results = new Map<string, { value: PivotScalar }>()
+            let results = new Map<string, { value: PivotScalar; isError?: boolean }>()
             if (pending.length) {
               if (input.computed === undefined || editedCells(before, after, name).length) {
                 const listed = pending.slice(0, 5).join(', ')
@@ -477,11 +478,14 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
               }
               results = await input.computed!(sheet.name, bounds)
             }
-            const vector = cells.map(([a, r, c]) =>
-              noResult(a)
-                ? (results.get(`${r}|${c}`)?.value ?? null)
-                : (sheet.cells[a]?.value ?? null),
-            )
+            const vector = cells.map(([a, r, c]) => {
+              const result = noResult(a) ? results.get(`${r}|${c}`) : undefined
+              const value = noResult(a) ? (result?.value ?? null) : (sheet.cells[a]?.value ?? null)
+              // a formula error has no value to plot: refused, never written as 0
+              if (result?.isError || (typeof value === 'string' && ERROR_VALUE.test(value)))
+                reject(i, op.op, `${a} holds the error ${String(value)}, which a chart cannot plot`)
+              return value
+            })
             return { vector, ref: absRangeRef(sheet.name, range) }
           }
           const made = await seriesDataEdit(chart!.series, op.seriesData, read, (n) => `Series${n}`)
