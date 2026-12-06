@@ -294,8 +294,10 @@
     font-style: italic;
     color: var(--text-secondary);
   }
-  /* on the button it fills the 14 px icon slot, as its neighbours' icons do */
+  /* on the button it fills the 14 px icon slot in its neighbours' colour (grey would read as
+     disabled), as their icons do */
   .pe-layer-actions .pe-fx {
+    color: currentColor;
     display: block;
     width: 14px;
     height: 14px;
