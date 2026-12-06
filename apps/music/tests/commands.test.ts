@@ -339,7 +339,10 @@ describe('music banners and transport toggles', () => {
     const ui = await open()
     ui.click(en.metronome)
     expect(set).toHaveBeenLastCalledWith({ on: true, countIn: 0 })
-    ui.change(ui.host.querySelector<HTMLSelectElement>(`select[aria-label="${en.countIn}"]`)!, '2')
+    ui.change(
+      ui.host.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${en.countIn}"]`)!,
+      '2',
+    )
     expect(set).toHaveBeenLastCalledWith({ on: true, countIn: 2 })
     document.body.replaceChildren()
     set.mockClear()

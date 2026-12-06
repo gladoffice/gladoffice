@@ -810,6 +810,10 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/score-export\.ts$/,
         why: 'Export the score as PDF or PNG (File menu)',
       },
+      {
+        module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+        why: "the shared Select behind the LazySelect fields of the opening (the toolbar's Count-in, the panel's Tracks, Song and Marks fields)",
+      },
       ...pdfOutput,
     ],
     onUseAfterOpen: [

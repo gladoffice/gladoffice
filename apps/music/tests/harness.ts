@@ -3,6 +3,7 @@
 // (panel-controls.test.ts, commands.test.ts). Each test file mocks the notation font itself.
 import { afterEach, beforeAll, expect, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { pick } from './select-helpers'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
@@ -102,16 +103,24 @@ export async function open(doc: MusicDoc = song(), extra: Partial<EditorContext>
     label: string,
     scope: ParentNode = host,
   ) =>
-    [...scope.querySelectorAll('label')]
+    [...scope.querySelectorAll('label, .music-field')]
       .find((l) => l.querySelector('span')?.textContent?.trim() === label)!
-      .querySelector<T & HTMLElement>('input, select')!
-  /** a value typed or chosen, then the control's change event */
-  const change = (control: HTMLInputElement | HTMLSelectElement, value: string | boolean) =>
+      .querySelector<T & HTMLElement>('input, select, [role="combobox"]')!
+  /**
+   * a value typed or chosen, then the control's change event; the shared Select (its
+   * combobox trigger) has its list opened and the row picked, as the user does
+   */
+  const change = (
+    control: HTMLInputElement | HTMLSelectElement | HTMLButtonElement,
+    value: string | boolean,
+  ) => {
+    if (control instanceof HTMLButtonElement) return pick(control, String(value))
     flushSync(() => {
       if (typeof value === 'boolean') (control as HTMLInputElement).checked = value
       else control.value = value
       control.dispatchEvent(new Event('change', { bubbles: true }))
     })
+  }
   const surface = () => host.querySelector<HTMLElement>('.music-score')!
   const key = (key: string, init: KeyboardEventInit = {}) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })

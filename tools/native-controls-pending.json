@@ -28,18 +28,6 @@
     "apps/docs/src/web-svelte/StyleDialog.svelte": {
       "color": 1
     },
-    "apps/music/src/LyricVersions.svelte": {
-      "select": 2
-    },
-    "apps/music/src/MarksPanel.svelte": {
-      "select": 6
-    },
-    "apps/music/src/MusicToolbar.svelte": {
-      "select": 1
-    },
-    "apps/music/src/Panel.svelte": {
-      "select": 14
-    },
     "apps/pdf/src/app/components/dialogs/BackgroundDialog.svelte": {
       "color": 1
     },

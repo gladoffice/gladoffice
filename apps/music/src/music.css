@@ -22,7 +22,6 @@
 }
 .gladoffice-music button,
 .gladoffice-music a[href],
-.gladoffice-music select,
 .gladoffice-music [role='button'],
 .gladoffice-music input[type='checkbox'],
 .gladoffice-music input[type='range'] {
@@ -579,7 +578,7 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
-.music-mix-for select {
+.music-mix-for > .gladoffice-select {
   flex: 1;
   min-width: 0;
 }
@@ -603,8 +602,10 @@
   gap: var(--space-2);
   min-height: 28px;
 }
-.music-track-mix select {
+.music-track-mix > .gladoffice-select {
   min-width: 0;
+}
+.music-track-mix > .gladoffice-select > button {
   font-size: var(--text-sm);
 }
 .music-track-mix input[type='range'] {
@@ -698,7 +699,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.music-field select,
 .music-field > .gladoffice-select,
 .music-field input[type='number'],
 .music-field input[type='text'] {
@@ -1137,8 +1137,7 @@
   .music-track-name,
   .music-track-more,
   .music-menu button,
-  .music-panel select,
-  .music-popover select,
+  .music-panel .gladoffice-select > button,
   .music-popover .gladoffice-select > button,
   .music-popover .gladoffice-dialog-actions button,
   .music-count-in,

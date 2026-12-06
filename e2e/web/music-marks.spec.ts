@@ -47,9 +47,13 @@ test('music marks: slur, trill and pizz. are saved and undone', async ({ page },
   const marks = music.locator('.music-marks')
   await marks.getByRole('button', { name: 'Add slur' }).click()
   await expect(music.locator('.vf-music-slur')).not.toHaveCount(0)
-  await marks.getByLabel('Ornament').selectOption('trill')
-  await marks.getByLabel('pizz. / arco').selectOption('pizz')
-  await expect(marks.getByLabel('Ornament')).toHaveValue('trill')
+  // the shared Selects: open the list, pick the row; the trigger carries the value
+  const ornament = marks.getByRole('combobox', { name: 'Ornament' })
+  await ornament.click()
+  await marks.locator('[role="option"][data-value="trill"]').click()
+  await marks.getByRole('combobox', { name: 'pizz. / arco' }).click()
+  await marks.locator('[role="option"][data-value="pizz"]').click()
+  await expect(ornament).toHaveAttribute('value', 'trill')
 
   const saved = barOne((await saveDownload(page, testInfo, 'marks.gladmusic')).bytes)
   expect(saved[0]).toMatchObject({ slur: { start: [1] }, orn: { type: 'trill' }, tech: 'pizz' })
