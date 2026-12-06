@@ -3,7 +3,7 @@
 // line and MCP).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFString } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
@@ -82,5 +82,20 @@ describe('gladoffice inspect and clean on a PDF', () => {
     expect(after.json().detail.categories).toEqual([])
     const unknown = await run(['clean', pdf, '--remove', 'macros', '--json'])
     expect(unknown.json()).toMatchObject({ code: 'invalid_argument' })
+  })
+
+  it('clean rewrites a PDF whole even when the categories asked for are not in it', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([612, 792])
+    // an object nothing refers to, as an earlier save or another program leaves one
+    doc.context.register(doc.context.obj({ Leftover: PDFString.of('SECRET-ORPHAN') }))
+    const pdf = join(tempDir(), 'orphan.pdf')
+    writeFileSync(pdf, await doc.save({ useObjectStreams: false }))
+    expect(readFileSync(pdf, 'latin1')).toContain('SECRET-ORPHAN')
+    const out = join(tempDir(), 'share.pdf')
+    const r = await run(['clean', pdf, '--remove', 'comments', '--out', out, '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().detail).toEqual({ removed: [], not_found: ['comments'] })
+    expect(readFileSync(out, 'latin1')).not.toContain('SECRET-ORPHAN')
   })
 })

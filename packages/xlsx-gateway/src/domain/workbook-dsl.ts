@@ -336,7 +336,7 @@ const editChartSchema = z.object({
   seriesData: z
     .array(
       z.object({
-        index: z.number().int().min(0).max(255),
+        index: z.number().int().min(0).max(255).describe('0-based series index'),
         name: z.string().max(255).optional(),
         valuesRange: cellRangeSchema.optional(),
         categoriesRange: cellRangeSchema.optional(),

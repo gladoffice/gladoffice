@@ -16,7 +16,8 @@ import {
 } from '../app/ai/annotation-ops';
 import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
 import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
-import { documentPermissions, type SharedPdfOp } from '../app/ai/ops';
+import type { SharedPdfOp } from '../app/ai/ops';
+import { userPermissions } from '../engine/pdfium/security';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
 import { saveDocument } from '../app/document/saveDocument';
@@ -117,7 +118,6 @@ const EDIT_OPS: readonly EditOp[] = [
       "Place the picture of a handwritten signature (png, jpg or webp) on a page: either inside rect (kept to the picture's proportions), or as the appearance of an empty signature field given by fieldIndex and name from pdf read (detail.fields). A visual signature only; it does not digitally sign the PDF.",
     examples: [
       '{"op":"pdf_signature_place","file":"signature.png","page":3,"rect":{"left":350,"bottom":90,"right":550,"top":150}}',
-      '{"op":"pdf_signature_place","file":"signature.png","page":3,"fieldIndex":4,"name":"Signature1"}',
     ],
   },
   {
@@ -161,14 +161,14 @@ const EDIT_OPS: readonly EditOp[] = [
       'Put a background beneath the content of the listed pages, like Background: a colour and/or a picture file. fit keeps the picture proportions, fill stretches it to the page.',
     examples: [
       '{"op":"pdf_background_add","pages":[1],"color":"#fff8e1"}',
-      '{"op":"pdf_background_add","pages":[1,2],"file":"paper.jpg","fit":"fill","opacity":0.5}',
+      '{"op":"pdf_background_add","pages":[1,2],"file":"paper.png","fit":"fill","opacity":0.5}',
     ],
   },
   {
     op: op('pdf_decoration_remove', PDF_DECORATION_EDIT_OPS),
     group: 'decoration',
     apply: decorate,
-    examples: ['{"op":"pdf_decoration_remove","groupId":"<groupId from the decorations list>"}'],
+    examples: ['{"op":"pdf_decoration_remove","groupId":"decoration-1"}'],
   },
   {
     op: PDF_PAGES_CROP_OP as Shared,
@@ -216,7 +216,7 @@ export async function runEditOp(
   const entry = EDIT_OPS.find((candidate) => candidate.op.tool.name === name);
   if (!entry) return undefined;
   const { doc } = state;
-  const allowed = documentPermissions(doc);
+  const allowed = userPermissions(doc);
   const missing = entry.op.needs.find((need) => !allowed[need]);
   if (missing)
     throw new Rejected(

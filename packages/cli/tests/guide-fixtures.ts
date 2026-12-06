@@ -57,6 +57,9 @@ async function pdfFile(dir: string, name: string, pages: number, form = false): 
     // what the redaction examples remove
     if (i === 0) page.drawText('Jane Doe', { x: 72, y: 690, font })
     if (i === 2) page.drawText('555-0100', { x: 72, y: 690, font })
+    // what the markup examples find
+    if (i === 0) page.drawText('Net revenue rose 4%', { x: 72, y: 750, font })
+    if (i === 2) page.drawText('A draft figure', { x: 72, y: 750, font })
   }
   if (form) {
     const [first, second] = pdf.getPages()
@@ -463,7 +466,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return { command: 'image', file: 'photo.png' }
   },
 
-  async pdf(dir) {
+  async pdf(dir, cli) {
     await pdfFile(dir, 'doc.pdf', 8, true)
     await pdfFile(dir, 'appendix.pdf', 2)
     await pdfFile(dir, 'cover.pdf', 1)
@@ -474,6 +477,54 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const mark = marked.context.obj({ Type: 'Annot', Subtype: 'Redact', Rect: rect })
     marked.getPage(0).node.addAnnot(marked.context.register(mark))
     writeFileSync(join(dir, 'marked.pdf'), await marked.save())
-    return { command: 'pdf', file: 'doc.pdf', opFiles: { pdf_redactions_apply: 'marked.pdf' } }
+    // the pictures the signature and background examples name
+    png(dir, 'signature.png', 200, 60)
+    png(dir, 'paper.png', 64, 64)
+    // a note, a rectangle and a watermark for the examples that change or remove them
+    await ok(
+      cli,
+      [
+        'pdf',
+        'apply',
+        'doc.pdf',
+        '--out',
+        'annotated.pdf',
+        '--ops',
+        ops(dir, [
+          {
+            op: 'pdf_notes_add',
+            page: 2,
+            rect: { left: 500, bottom: 700, right: 520, top: 720 },
+            contents: 'Why?',
+          },
+          {
+            op: 'pdf_shape_add',
+            page: 1,
+            shape: 'rectangle',
+            rect: { left: 72, bottom: 600, right: 300, top: 700 },
+          },
+          { op: 'pdf_watermark_add', text: 'DRAFT' },
+        ]),
+      ],
+      dir,
+    )
+    const read = (
+      await cli(['pdf', 'read', 'annotated.pdf', '--with', 'notes,decorations', '--json'], dir)
+    ).json().detail
+    const named = (page: number) => read.notes.find((n: { page: number }) => n.page === page).name
+    const annotated = Object.fromEntries(
+      [
+        'pdf_notes_reply',
+        'pdf_annotation_remove',
+        'pdf_annotation_update',
+        'pdf_decoration_remove',
+      ].map((op) => [op, 'annotated.pdf']),
+    )
+    return {
+      command: 'pdf',
+      file: 'doc.pdf',
+      opFiles: { pdf_redactions_apply: 'marked.pdf', ...annotated },
+      ids: { 'note-1': named(2), 'square-1': named(1), 'decoration-1': read.decorations[0].id },
+    }
   },
 }

@@ -62,7 +62,7 @@ export const PDF_PAGES_SPLIT_TOOL = opTool(
 type Margins = { top: number; right: number; bottom: number; left: number };
 type CropEdit = { indices: number[] } & ({ margins: Margins } | { reset: true });
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
-const margin = { type: 'number', minimum: 0, maximum: 14400 };
+const margin = { type: 'number', minimum: 0, maximum: 14400, description: 'points' };
 
 export const PDF_PAGES_CROP_OP: SharedPdfOp<CropEdit> = {
   tool: opTool(

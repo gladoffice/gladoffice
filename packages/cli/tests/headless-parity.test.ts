@@ -4,6 +4,7 @@
 // runs without the app, or is on headless-parity.json with its reason. The gap list only
 // shrinks: a gap that closes must leave it, and `max` comes down with it. The PDF assistant's
 // own names are checked in apps/pdf/tests/app/headless-parity.test.ts.
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -135,5 +136,19 @@ describe('headless parity', () => {
   it('the gap list only shrinks', () => {
     expect(Object.values(parity.gaps).every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
+    // no gap that `next` does not have: a new gap needs the owner's reason, not a higher max
+    let before: Parity | undefined
+    try {
+      before = JSON.parse(
+        execFileSync('git', ['show', 'next:packages/cli/tests/headless-parity.json'], {
+          cwd: import.meta.dirname,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }),
+      ) as Parity
+    } catch {
+      // a checkout without `next` (a shallow CI clone) has only the count
+    }
+    if (before) expect(Object.keys(parity.gaps).filter((key) => !(key in before!.gaps))).toEqual([])
   })
 })

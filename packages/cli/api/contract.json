@@ -8649,6 +8649,9 @@
                   },
                   {
                     "properties": {
+                      "element": {
+                        "type": "string"
+                      },
                       "page": {
                         "anyOf": [
                           {
@@ -8661,6 +8664,79 @@
                           }
                         ],
                         "required": true
+                      },
+                      "transition": {
+                        "properties": {
+                          "duration": {
+                            "maximum": 3000,
+                            "minimum": 100,
+                            "type": "number"
+                          },
+                          "effect": {
+                            "enum": [
+                              "fade",
+                              "push",
+                              "zoom",
+                              "wipe",
+                              "split",
+                              "circle",
+                              "cover",
+                              "uncover",
+                              "dissolve",
+                              "random",
+                              "morph",
+                              "parallax-push",
+                              "brush-wipe",
+                              "plate-slide",
+                              "eraser-wipe",
+                              "grid-push",
+                              "checkerboard",
+                              "blinds-tr",
+                              "newsflash",
+                              "zoom-through",
+                              "page-curl",
+                              "curtains",
+                              "ripple",
+                              "gallery",
+                              "conveyor",
+                              "cube",
+                              "press",
+                              "pop-up-page",
+                              "ink-wipe",
+                              "torn-paper",
+                              "seam",
+                              "shutter",
+                              "pixel-dissolve",
+                              "scroll-roll",
+                              "whip-pan",
+                              "shared-axis",
+                              "container-transform",
+                              "fade-through",
+                              "film-burn"
+                            ],
+                            "required": true,
+                            "type": "string"
+                          },
+                          "params": {
+                            "type": "object"
+                          }
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "properties": {
+                      "show": {
+                        "enum": [
+                          "first",
+                          "last",
+                          "next",
+                          "previous"
+                        ],
+                        "required": true,
+                        "type": "string"
                       }
                     },
                     "type": "object"
@@ -18178,7 +18254,8 @@
           "opacity": {
             "maximum": 1,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "fraction"
           },
           "pages": {
             "items": {
@@ -18393,7 +18470,8 @@
           },
           "occurrence": {
             "minimum": 1,
-            "type": "integer"
+            "type": "integer",
+            "unit": "1-based"
           },
           "pages": {
             "items": {
@@ -18665,7 +18743,8 @@
           "beforePage": {
             "minimum": 1,
             "required": true,
-            "type": "integer"
+            "type": "integer",
+            "unit": "1-based"
           },
           "count": {
             "maximum": 100,
@@ -22439,6 +22518,18 @@
           "offset": {},
           "paragraphs": {},
           "stroke": {},
+          "target": {}
+        },
+        "group": "insert"
+      },
+      "addMedia": {
+        "fields": {
+          "bytes": {},
+          "ext": {},
+          "kind": {},
+          "name": {},
+          "offset": {},
+          "poster": {},
           "target": {}
         },
         "group": "insert"
@@ -30628,6 +30719,7 @@
     "stale_kept_value",
     "stored_value_kept",
     "svg_import",
+    "svg_pages_zip",
     "temporary_install",
     "theme_colors_flattened",
     "unknown_entry",

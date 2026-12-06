@@ -9,6 +9,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
+import { readPdfSections } from '@/headless/read-sections';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
@@ -120,6 +121,29 @@ it('PDF agent nested form image tools validate native support before advertising
   expect(documentStore.getState().file).not.toBe(before);
   expect(historyStore.getState().past).toHaveLength(1);
 });
+
+it.each([false, true])(
+  'pdf read lists the images the image tools take, nested=%s',
+  async (nested) => {
+    await setup(nested);
+    const listing = await execute('pdf_images_list', { pages: [1] });
+    const inApp = listing.ok ? JSON.parse(listing.value.output).images : [];
+    const { images } = await readPdfSections(documentStore.getState().file!.bytes, {
+      pages: [1],
+      sections: ['images'],
+    });
+    expect(images).toEqual(
+      inApp.map((image: { page: number; imageIndex: number; pixels: unknown }) => ({
+        page: image.page,
+        imageIndex: image.imageIndex,
+        pixels: image.pixels,
+        rect: { left: 100, bottom: 100, right: 180, top: 180 },
+        nested,
+      })),
+    );
+    expect(images).toHaveLength(1);
+  },
+);
 
 it('PDF image staging cannot commit after the captured source changes', async () => {
   await setup();
