@@ -213,19 +213,6 @@ export function proposeOperations(
             if (entry.sheetId !== undefined && !workbook?.getSheetBySheetId(entry.sheetId)) {
               return { ok: false, error: `Unknown sheet: ${entry.sheetId}` }
             }
-            for (const vector of [entry.valuesRange, entry.categoriesRange]) {
-              if (vector === undefined) continue
-              const bounds = parseRange(vector)
-              if (bounds.startRow !== bounds.endRow && bounds.startColumn !== bounds.endColumn) {
-                return {
-                  ok: false,
-                  error: `${vector} must be a single row or a single column of cells.`,
-                }
-              }
-              if (rangeCellCount(bounds) > 1000) {
-                return { ok: false, error: `${vector} covers more than 1000 cells.` }
-              }
-            }
           }
           continue
         }
