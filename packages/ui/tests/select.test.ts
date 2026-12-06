@@ -485,6 +485,24 @@ describe('Select', () => {
     expect(trigger.textContent?.trim()).toBe('Beet')
   })
 
+  it('Escape closes the open list while the focus stays outside (WebKit after a click), and only it', () => {
+    const { trigger, target } = setup()
+    const field = document.body.appendChild(document.createElement('input'))
+    cleanups.push(() => field.remove())
+    field.focus()
+    trigger.click()
+    flushSync()
+    expect(document.activeElement).toBe(field)
+    const later = vi.fn()
+    window.addEventListener('keydown', later)
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    window.removeEventListener('keydown', later)
+    expect(target.querySelector('[role="listbox"]')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(later).not.toHaveBeenCalled()
+  })
+
   it('id, class and data attributes are on the trigger; a label for names it and its list', () => {
     const { trigger, target } = setup({
       label: undefined,

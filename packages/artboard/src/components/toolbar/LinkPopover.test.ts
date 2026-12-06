@@ -74,4 +74,20 @@ describe('LinkPopover', () => {
     await fireEvent.keyDown(select, { key: 'Escape' })
     expect(document.querySelector('.artboard-pop')).toBeNull()
   })
+
+  it('Escape with the focus left in the address field (WebKit after a click) closes the open list first', async () => {
+    render(LinkPopover, { els: [a], ids: ['a'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    const address = urlInput()!
+    address.focus()
+    // a click opens the list without moving the focus, as WebKit does
+    await fireEvent.click(document.querySelector<HTMLElement>('[role="combobox"]')!)
+    expect(document.activeElement).toBe(address)
+    expect(document.querySelector('[role="listbox"]')).not.toBeNull()
+    await fireEvent.keyDown(address, { key: 'Escape' })
+    expect(document.querySelector('[role="listbox"]')).toBeNull()
+    expect(document.querySelector('.artboard-pop')).not.toBeNull()
+    await fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(document.querySelector('.artboard-pop')).toBeNull()
+  })
 })

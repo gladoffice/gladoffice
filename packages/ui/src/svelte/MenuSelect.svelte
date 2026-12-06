@@ -158,10 +158,26 @@
   })
   $effect(() => {
     if (!open || !wrap) return
-    return closeOnEscape(wrap, () => {
+    const node = wrap
+    const close = (): void => {
       open = false
       trigger?.focus()
-    })
+    }
+    const off = closeOnEscape(node, close)
+    // WebKit leaves the focus outside the trigger after a click: Escape there is the open
+    // list's too, before any listener of the page (inOpenSelect lets earlier ones pass)
+    const view = node.ownerDocument.defaultView ?? window
+    const outside = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape' || event.isComposing || event.composedPath().includes(node)) return
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    }
+    view.addEventListener('keydown', outside, true)
+    return () => {
+      off()
+      view.removeEventListener('keydown', outside, true)
+    }
   })
 
   function toggle(): void {

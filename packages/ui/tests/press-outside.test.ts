@@ -247,13 +247,30 @@ describe('onPressOutside', () => {
     escape(row)
     escape(trigger!)
     expect(close).not.toHaveBeenCalled()
-    // an expanded combobox of another kind (a font picker's search box) is not a Select
+    // once the list is closed, an expanded combobox of another kind (a font picker's search
+    // box) is not a Select: its Escape closes the popover, as the closed trigger's does
+    trigger!.setAttribute('aria-expanded', 'false')
     escape(search!)
     expect(close).toHaveBeenCalledTimes(1)
-    trigger!.setAttribute('aria-expanded', 'false')
     escape(trigger!)
     expect(close).toHaveBeenCalledTimes(2)
     expect(inOpenSelect(new KeyboardEvent('keydown'))).toBe(false)
+    off()
+  })
+
+  it('an open Select elsewhere in the document holds Escape too: WebKit leaves the focus out', () => {
+    const { panel, item } = popover()
+    panel.insertAdjacentHTML(
+      'beforeend',
+      '<div class="menu-select"><button role="combobox" aria-haspopup="listbox" aria-expanded="true">Pear</button><div role="listbox"></div></div>',
+    )
+    const close = vi.fn()
+    const off = onPressOutside(() => panel, close, { escape: true })
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(close).not.toHaveBeenCalled()
+    panel.querySelector('[role="combobox"]')!.setAttribute('aria-expanded', 'false')
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(close).toHaveBeenCalledTimes(1)
     off()
   })
 

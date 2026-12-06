@@ -40,13 +40,18 @@ interface PressOutsideOptions {
 }
 
 /**
- * Whether a key event comes from an open shared Select (or MenuSelect): its list's rows or its
- * trigger while the list is open. Its Escape closes the list first, so a popover or dialog
- * that listens on the window in the capture phase leaves that one to it.
+ * Whether a key event belongs to an open shared Select (or MenuSelect) in the event's document
+ * or shadow root: while its list is open, Escape closes the list first, wherever the focus is
+ * (WebKit leaves it outside the trigger after a click), so a popover or dialog that listens on
+ * the window in the capture phase leaves that one to it. An expanded combobox of another kind
+ * (a font picker's search box) is no Select.
  */
 export function inOpenSelect(event: Event): boolean {
-  const wrap = (event.target as Element | null)?.closest?.('.menu-select')
-  return !!wrap?.querySelector(':scope > [aria-haspopup="listbox"][aria-expanded="true"]')
+  const target = event.target as Node | null
+  const root = typeof target?.getRootNode === 'function' ? target.getRootNode() : document
+  return !!(root as ParentNode).querySelector?.(
+    '.menu-select > [aria-haspopup="listbox"][aria-expanded="true"]',
+  )
 }
 
 /**
