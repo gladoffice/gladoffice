@@ -94,11 +94,14 @@ describe('LazySelect', () => {
 })
 
 /** a LazySelect whose Select is not in yet: a fresh module graph each time */
-async function cold(props: Record<string, unknown>) {
+async function cold(props: Record<string, unknown>, shadow?: 'open' | 'closed') {
   vi.resetModules()
   const svelte = await import('svelte')
   const { default: LazySelect } = await import('../src/svelte/LazySelect.svelte')
-  const target = document.body.appendChild(document.createElement('div'))
+  const outer = document.body.appendChild(document.createElement('div'))
+  const target = shadow
+    ? outer.attachShadow({ mode: shadow }).appendChild(document.createElement('div'))
+    : outer
   const app = svelte.mount(LazySelect, {
     target,
     props: { options: FRUIT, label: 'Fruit', ...props } as never,
@@ -301,6 +304,16 @@ describe('LazySelect before Select is in', () => {
     // no load of this module graph may still be running in the next test
     await c.swapped()
   })
+
+  for (const mode of ['open', 'closed'] as const)
+    it(`opens the list of an early click inside a ${mode} shadow root`, async () => {
+      const c = await cold({ value: 'pear' }, mode)
+      const outside = document.body.appendChild(document.createElement('input'))
+      outside.focus()
+      c.trigger().click()
+      await c.swapped()
+      await vi.waitFor(() => expect(c.target.querySelector('[role="listbox"]')).not.toBeNull())
+    })
 
   it('closes the list a click asked for on Escape from a field that kept the focus (WebKit)', async () => {
     const c = await cold({ value: 'pear' })

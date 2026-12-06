@@ -78,6 +78,32 @@
   const trigger = (): HTMLButtonElement | null | undefined =>
     host?.querySelector<HTMLButtonElement>('[role="combobox"]')
 
+  /**
+   * calls `away` when the focus goes to a control outside `field`, also inside the shadow
+   * roots around it, whose moves never reach the document; a root sees a move into a root
+   * within it as that root's host (a closed root hides the field from the path), which the
+   * inner root's own listener judges
+   */
+  function onFocusAway(field: Element, away: () => void, signal: AbortSignal): void {
+    const hosts = new Set<Element>()
+    const roots: (Document | ShadowRoot)[] = []
+    for (let root = field.getRootNode(); ; root = (root as ShadowRoot).host.getRootNode()) {
+      roots.push(root as Document | ShadowRoot)
+      // no instanceof: an editor's frame has its own ShadowRoot
+      if (!('host' in root)) break
+      hosts.add((root as ShadowRoot).host)
+    }
+    for (const root of roots)
+      root.addEventListener(
+        'focusin',
+        (event) => {
+          if (hosts.has(event.target as Element)) return
+          if (!event.composedPath().includes(field)) away()
+        },
+        { signal },
+      )
+  }
+
   /** the drawn field until Select is in: its focus, press and keys load it */
   function early(button: HTMLButtonElement): () => void {
     const doc = button.ownerDocument
@@ -237,20 +263,7 @@
       spaceDown = false
       release()
     }
-    // also inside its shadow root, whose moves never reach the document; the document sees a
-    // move into that root as its host (a closed root hides the field from the path), which
-    // the root's own listener judges
-    const shadow = button.getRootNode() as Document | ShadowRoot
-    const host = shadow === doc ? null : (shadow as ShadowRoot).host
-    for (const root of new Set([doc, shadow]))
-      root.addEventListener(
-        'focusin',
-        (event) => {
-          if (root === doc && host && event.target === host) return
-          if (!event.composedPath().includes(button)) drop()
-        },
-        on,
-      )
+    onFocusAway(button, drop, stop.signal)
     doc.defaultView?.addEventListener('blur', drop, on)
     return () => stop.abort()
   }
@@ -274,14 +287,7 @@
     const stop = new AbortController()
     const doc = host?.ownerDocument ?? document
     const on = { signal: stop.signal }
-    for (const root of new Set([doc, (host?.getRootNode() ?? doc) as Document | ShadowRoot]))
-      root.addEventListener(
-        'focusin',
-        (event) => {
-          if (host && !event.composedPath().includes(host)) stop.abort()
-        },
-        on,
-      )
+    if (host) onFocusAway(host, () => stop.abort(), stop.signal)
     doc.defaultView?.addEventListener('blur', () => stop.abort(), on)
     void tick().then(async () => {
       if (stop.signal.aborted) return
