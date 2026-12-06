@@ -84,7 +84,6 @@
       "select": 3
     },
     "apps/svg/src/components/ExportDialog/ExportDialog.svelte": {
-      "select": 1,
       "color": 1
     },
     "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte": {
@@ -95,9 +94,6 @@
     },
     "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte": {
       "select": 4
-    },
-    "apps/svg/src/trace/TraceDialog.svelte": {
-      "select": 3
     },
     "apps/web/src/components/Home.svelte": {
       "select": 1

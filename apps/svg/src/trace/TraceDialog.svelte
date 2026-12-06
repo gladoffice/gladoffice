@@ -15,6 +15,7 @@
     type TraceSettings,
   } from '@gladoffice/trace-wasm'
   import { TraceClient } from '@gladoffice/trace-wasm/client'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { onDestroy, untrack } from 'svelte'
   import { fillTemplate, type TranslationVars } from '../i18n'
   import { loadTraceStrings, traceEnglish, type TraceStrings } from '../i18n/trace'
@@ -29,6 +30,7 @@
     lang: string
     onClose(result: TraceResult | null, options?: InsertOptions): void
   } = $props()
+  const uid = $props.id()
 
   let strings = $state<TraceStrings>(traceEnglish)
   loadTraceStrings(untrack(() => lang)).then(
@@ -229,8 +231,14 @@
   $effect(() => {
     if (!panel) return
     const opener = document.activeElement as HTMLElement | null
-    untrack(() => panel?.querySelector<HTMLElement>('select')?.focus({ preventScroll: true }))
+    // the first setting (Preset), the shared Select's trigger
+    untrack(() =>
+      panel?.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true }),
+    )
     const onKey = (e: KeyboardEvent) => {
+      // an open Select's list closes first, as a select's did
+      const target = e.target instanceof Element ? e.target : null
+      if (target?.closest('[role="listbox"], [role="combobox"][aria-expanded="true"]')) return
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
@@ -337,39 +345,38 @@
         {/if}
       </div>
       <div class="trace-settings">
-        <label>
-          <span>{t('trace.preset')}</span>
-          <select
+        <div class="trace-field">
+          <span id="{uid}-preset">{t('trace.preset')}</span>
+          <Select
             value={choice}
+            labelledby="{uid}-preset"
+            options={[
+              {
+                value: 'auto',
+                label: t('trace.preset.auto', { kind: opened ? presetLabel(opened.kind) : '…' }),
+              },
+              ...KINDS.map((kind) => ({ value: kind, label: presetLabel(kind) })),
+              { value: 'custom', label: t('trace.preset.custom') },
+            ]}
             onchange={(e) => pickPreset(e.currentTarget.value as Choice)}
-            data-trace-preset
-          >
-            <option value="auto"
-              >{t('trace.preset.auto', { kind: opened ? presetLabel(opened.kind) : '…' })}</option
-            >
-            {#each KINDS as kind (kind)}
-              <option value={kind}>{presetLabel(kind)}</option>
-            {/each}
-            <option value="custom">{t('trace.preset.custom')}</option>
-          </select>
-        </label>
+            data-trace-preset=""
+          />
+        </div>
         {#snippet pick<T extends string>(
           key: keyof TraceSettings,
           label: keyof TraceStrings,
           list: { value: T; label: string }[],
         )}
-          <label>
-            <span>{t(label)}</span>
-            <select
-              value={settings[key]}
+          <div class="trace-field">
+            <span id="{uid}-{key}">{t(label)}</span>
+            <Select
+              value={settings[key] as T}
+              labelledby="{uid}-{key}"
+              options={list}
               onchange={(e) => set(key, e.currentTarget.value as TraceSettings[typeof key])}
               data-trace-setting={key}
-            >
-              {#each list as option (option.value)}
-                <option value={option.value}>{option.label}</option>
-              {/each}
-            </select>
-          </label>
+            />
+          </div>
         {/snippet}
         {#snippet slider(key: 'detail' | 'smoothness', label: keyof TraceStrings)}
           <label>
@@ -386,20 +393,20 @@
           </label>
         {/snippet}
         {@render pick('mode', 'trace.mode', options('trace.mode', ['color', 'bw'] as const))}
-        <label>
-          <span>{t('trace.colors')}</span>
-          <select
+        <div class="trace-field">
+          <span id="{uid}-colors">{t('trace.colors')}</span>
+          <Select
             value={settings.colors}
+            labelledby="{uid}-colors"
+            options={[
+              { value: 0, label: t('trace.auto') },
+              ...Array.from({ length: 31 }, (_, i) => ({ value: i + 2, label: String(i + 2) })),
+            ]}
             onchange={(e) => set('colors', Number(e.currentTarget.value))}
             disabled={settings.mode === 'bw'}
             data-trace-setting="colors"
-          >
-            <option value={0}>{t('trace.auto')}</option>
-            {#each Array.from({ length: 31 }, (_, i) => i + 2) as n (n)}
-              <option value={n}>{n}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
         {@render slider('detail', 'trace.detail')}
         {@render slider('smoothness', 'trace.smoothness')}
         {@render pick(
@@ -624,13 +631,14 @@
     gap: 8px;
     font-size: 13px;
   }
-  .trace-settings label {
+  .trace-settings label,
+  .trace-settings .trace-field {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
   }
-  .trace-settings select,
+  .trace-settings :global(.gladoffice-select),
   .trace-settings input[type='text'],
   .trace-settings input[type='number'] {
     grid-column: 2 / 4;

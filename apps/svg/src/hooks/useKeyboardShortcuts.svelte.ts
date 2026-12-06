@@ -22,6 +22,11 @@ import { isEditableTarget } from '@gladoffice/ui/editable-target'
 import type { ZoomKey } from '@gladoffice/ui/zoom-keys'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
+/** a row of a Select's open list: its keys (letters, arrows, Space) are the list's, as a select's were */
+export function inOpenList(target: EventTarget | null): boolean {
+  return target instanceof Element && Boolean(target.closest('[role="listbox"]'))
+}
+
 function isAnimationSurface(target: EventTarget | null): boolean {
   return target instanceof Element && Boolean(target.closest('.canvas-viewport, .timeline-dock'))
 }
@@ -68,7 +73,7 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     editor.host.request('open')
     return
   }
-  if (isEditableTarget(event.target)) return
+  if (isEditableTarget(event.target) || inOpenList(event.target)) return
 
   if (event.key === 'Escape') {
     // The Node tool owns Escape: it drops the anchor selection first and

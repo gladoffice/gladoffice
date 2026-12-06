@@ -2642,16 +2642,10 @@
   gap: var(--space-3);
 }
 
-.gladoffice-svg .export-video-background select {
+/* the background choice, the shared Select (shell.md, Selects are our own), takes the row */
+.gladoffice-svg .export-video-background .gladoffice-select {
   min-width: 0;
-  height: var(--control-height);
   flex: 1;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background: var(--hover);
-  font-size: var(--text-sm);
 }
 
 .gladoffice-svg .export-video-background input[type='color'] {
