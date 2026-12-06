@@ -607,7 +607,7 @@ export function blockAttrs(
   }
   // list items already indent via padding; a margin would double-shift them.
   // listGeometry: drive list geometry with w:ind (--li-left text indent, --li-hang the hanging
-  // area i.e. the number-marker width); negative text-indent is expressed by the marker box, no longer emitted directly
+  // area i.e. the number-marker width); negative text-indent is expressed by the marker box, never emitted directly
   // Logical (inline-start/end) margins: identical to left/right in LTR, and in bidi
   // paragraphs they mirror, matching Word's quirk that w:ind left/right swap sides.
   // explicit 0 still emits: it beats the style indent, the 0.55in list default

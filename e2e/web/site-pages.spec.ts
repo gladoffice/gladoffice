@@ -783,7 +783,7 @@ test('static top bars share Home controls without AI or Information, and Downloa
   await expect(tab.locator('#install-dialog')).toBeVisible()
   await tab.close()
   await expect(page).toHaveURL(/\/zh\/about$/)
-  // the old About address opens nothing any more
+  // the former About address opens nothing
   await page.goto('/#/home')
   await expect(page.locator('#panels')).toBeVisible()
   await page.evaluate(() => {

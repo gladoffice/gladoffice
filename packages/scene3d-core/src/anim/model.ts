@@ -189,7 +189,6 @@ export class AnimationState {
     }
   }
 
-  /** the ids of the clips of the model `id` */
   clipsOf(id: string): string[] {
     return this.clips.filter((c) => c.model === id).map((c) => c.id)
   }

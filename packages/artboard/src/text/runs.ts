@@ -40,7 +40,6 @@ export function verticalShift(el: TextElement): 0 | 0.5 | 1 {
   return el.verticalAlign === 'middle' ? 0.5 : el.verticalAlign === 'bottom' ? 1 : 0
 }
 
-/** the element's base style */
 export function baseStyle(el: TextElement): ResolvedRunStyle {
   return {
     fontFamily: el.fontFamily,
@@ -85,7 +84,6 @@ export function paragraphsText(paragraphs: TextParagraph[]): string {
   return paragraphs.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
 }
 
-/** the font families a text element draws with */
 export function textFamilies(el: TextElement): string[] {
   const out = new Set<string>()
   for (const p of textParagraphs(el)) {

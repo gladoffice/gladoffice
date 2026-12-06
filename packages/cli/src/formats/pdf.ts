@@ -19,9 +19,8 @@ let pdfiumPromise: Promise<PdfiumModule> | null = null
 
 /**
  * One PDFium for the command line: the PDF editor's engine module (`@gladoffice/pdf/pdfium`),
- * whose documents `pdf apply` opens, and its raw functions for pdf2docx. Same bootstrap as
- * the app (apps/shell/src/main/pdf2docx-local.ts): wasm bytes read by us, thisProgram pinned
- * so CJK argv cannot abort emscripten init.
+ * whose documents `pdf apply` opens, and its raw functions for pdf2docx. The wasm bytes are
+ * read by us and thisProgram is pinned, so CJK argv cannot abort emscripten init.
  */
 export function loadPdfium(): Promise<PdfiumModule> {
   pdfiumPromise ??= (async () => {

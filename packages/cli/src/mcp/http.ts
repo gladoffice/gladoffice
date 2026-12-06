@@ -48,7 +48,7 @@ const MAX_JSON_BYTES = 32 * 1024 * 1024
 /**
  * Concurrent MCP sessions cap. Each session owns a context and directories
  * under the temp root; a client that opens sessions without closing them
- * (crashed tabs, looping scripts) used to grow the map without bound until
+ * (crashed tabs, looping scripts) would grow the map without bound until
  * the process died. Over the cap the oldest session is closed first (FIFO).
  */
 const MAX_SESSIONS = 100

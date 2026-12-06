@@ -79,7 +79,6 @@ export function propertyError(o: Object3D, property: unknown): string | null {
   return `a ${dataOf(o)?.kind ?? 'node'} has no keyable property "${property}" (it has ${list.join(', ')})`
 }
 
-/** the property's present value on `o` */
 export function presentValue(o: Object3D, property: AnimProperty): KeyValue {
   const material = (o as Mesh).material as MeshStandardMaterial
   switch (property) {

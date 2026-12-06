@@ -142,7 +142,7 @@ test('website Present scrubs, pins, stacks and follows in-page links', async ({
 
   // the pinned stage holds still at the viewport's top for a viewport while its part fades
   // in; a slice from the pin's start plays from the section's arrival, one viewport before
-  // the pin (docs/spec/motion.md, A pinned section never arrives empty): halfway through
+  // the pin (docs/spec/motion/build-flagships.md, A pinned section never arrives empty): halfway through
   // the pin it is 3/4 in
   await scrollTo(site, 1800 + vh / 2)
   expect(Math.abs((await look(site, 'stage')).top)).toBeLessThan(2)

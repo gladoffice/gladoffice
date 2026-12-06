@@ -687,7 +687,7 @@ test('the language menu opens the same page in another language', async ({ page 
     'href',
     'https://gladoffice.com/de/help/formats/epub',
   )
-  // no About dialog any more: Download & storage is a plain link into the app
+  // no About dialog: Download & storage is a plain link into the app
   await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
   await expect(page.locator('#download-button')).toHaveAttribute('href', '/#/install')
 })
@@ -706,7 +706,6 @@ test('the Help menu opens on hover, focus, keyboard and tap', async ({ page, bro
   await expect(items.nth(0)).toHaveAttribute('href', '/de/help/apps')
   await expect(items.nth(1)).toHaveAttribute('href', '/de/help/formats')
   await expect(items.nth(2)).toHaveAttribute('href', /^\/de\/help\/conver/)
-  // hover
   await hub.hover()
   await expect(menu).toBeVisible()
   await page.mouse.move(640, 600)

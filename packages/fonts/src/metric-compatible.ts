@@ -26,7 +26,6 @@ const BY_NAME = new Map(
   ),
 )
 
-/** The metric-compatible face for `family`, if it has one. */
 export function metricCompatible(family: string): string | undefined {
   return BY_NAME.get(family.trim().toLowerCase())
 }

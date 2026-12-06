@@ -148,7 +148,6 @@
     aria-label={loc.name}
     class="template-preview"
   >
-    <!-- stage -->
     <div class="template-preview-stage">
       <div bind:clientWidth={stageW} bind:clientHeight={stageH} class="stage-fit">
         {#if meta.artwork && fitW > 0}
@@ -216,7 +215,6 @@
       {/if}
     </div>
 
-    <!-- facts -->
     <div class="facts">
       <div class="facts-head">
         <div>

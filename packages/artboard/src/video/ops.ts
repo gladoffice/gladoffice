@@ -184,7 +184,6 @@ export function setAudioClip(id: string, patch: ClipPatch): void {
   editor.mapDocument((d) => setAudio(d, updateClip(d, id, patch)))
 }
 
-/** remove a clip */
 export function removeAudioClip(id: string): void {
   editor.mapDocument((d) => setAudio(d, removeClip(d, id)))
 }

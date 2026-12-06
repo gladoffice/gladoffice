@@ -768,7 +768,7 @@ export function computeSectionedSlicesF2(
       })()
       // chainEnd now points at the first non-keepNext block (the anchor), e.g. block[56]
       // the actual keepNext chain is bi..chainEnd-1; the anchor is chainEnd
-      const lastKeepNextIdx = chainEnd - 1 // last keepNext block
+      const lastKeepNextIdx = chainEnd - 1
 
       // a pageBreakBefore inside the chain truncates it (highest priority); so
       // does a forced section start: a keepNext on the previous section's last
@@ -912,7 +912,8 @@ export function computeSectionedSlicesF2(
         } else {
           // no line data: hard pixel cuts consuming the remainder column by
           // column. (Retesting the full block height after each turn never
-          // fits a block taller than one column and used to loop forever.)
+          // fits a block taller than one column: it would only stop at the
+          // column-turn limit, as a runaway with wrong pagination.)
           let offset = 0
           while (block.height - offset > capColH() - usedInCol + 0.01 && !runaway) {
             offset += Math.max(capColH() - usedInCol, 1)

@@ -366,7 +366,6 @@ export interface LineMetricsInput {
 }
 
 export interface LineMetricsResult {
-  /** line count */
   lineCount: number
   /** per-line heights (px, with line-height rules and docGrid rounding applied) */
   lineHeights: number[]

@@ -117,7 +117,6 @@ function opf(book: Book, now: Date): string {
   )
 }
 
-/** The book as EPUB bytes. */
 export function writeEpub(book: Book, now = new Date()): Uint8Array {
   // insertion order is the zip's order: `mimetype` first, stored, no extra field
   const zip: Zippable = {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The font table for translated template text (docs/spec/template-semantics.md,
- * Translations): which family draws text in a language. Moved from
- * packages/templates/scripts/translations-core.mjs, which re-exports it, so the design
- * editor's model reaches it without the template library (docs/spec/architecture.md,
+ * Translations): which family draws text in a language. Here, not in the template library,
+ * so the design editor's model reaches it without that library
+ * (packages/templates/scripts/translations-core.mjs re-exports it; docs/spec/architecture.md,
  * Artboard layers).
  */
 import { coversText } from '@gladoffice/fonts/scripts'

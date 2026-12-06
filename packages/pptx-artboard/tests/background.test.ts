@@ -41,7 +41,7 @@ describe('picture backgrounds', () => {
       mode: 'tile',
       tile: { width: 96, height: 96 },
     })
-    // no picture element stands in for the background any more
+    // no picture element stands in for the background
     expect(back.pages.every((p) => p.elements.length === 0)).toBe(true)
   })
 })

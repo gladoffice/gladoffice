@@ -62,7 +62,6 @@ export interface ToolDisplay {
   text?: string
 }
 
-/** outcome of one tool execution */
 export interface ToolExecution {
   /** result text fed back to the model */
   output: string

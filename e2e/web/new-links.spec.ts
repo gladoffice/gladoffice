@@ -78,7 +78,7 @@ test('an unknown /new type opens Home', async ({ page }) => {
   await expect(page.locator('.create-card')).toHaveCount(cardCount)
   await expect(page).toHaveURL(/\/#\/home$/)
   await expect(page.locator('.tab')).toHaveCount(0)
-  // html is no alias any more
+  // html is no alias
   await page.goto('/new/html')
   await expect(page.locator('.create-card')).toHaveCount(cardCount)
   await expect(page.locator('.tab')).toHaveCount(0)

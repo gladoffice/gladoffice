@@ -1108,8 +1108,8 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
             const cur = inlineText(newState.doc, from, to)
             const base = inlineText(flush.base, baseFrom, baseTo)
             // trim the common affix so only the middle the composition really
-            // changed gets recorded (a one-character IME edit used to redline
-            // the whole paragraph when PM rewrote the surrounding runs)
+            // changed gets recorded (otherwise a one-character IME edit redlines
+            // the whole paragraph when PM rewrites the surrounding runs)
             let prefix = 0
             let suffix = 0
             let removed: PmNode[] = []
