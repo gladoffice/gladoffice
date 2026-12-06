@@ -25,7 +25,8 @@
     type MarkdownToolId,
     type MarkdownSlashMatch,
   } from '../renderer/markdown-tools'
-  import Select from '@gladoffice/ui/svelte/Select.svelte'
+  // the toolbar shows with a Markdown file: its style field loads Select while idle
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   let props: MarkdownToolsProps = $props()
   const id = $props.id()
@@ -428,7 +429,7 @@
 
 <div class="markdown-tools" dir={rtl ? 'rtl' : 'ltr'} bind:this={wrap}>
   <div class="markdown-toolbar" data-md-toolbar role="group" aria-label={t('appMdBlockStyle')}>
-    <Select
+    <LazySelect
       action
       data-md-style=""
       label={t('appMdBlockStyle')}

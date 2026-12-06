@@ -13,6 +13,7 @@ import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createMarkdownSession } from '../src/web/markdown-session'
 import { testHost } from './helpers/docs-host'
 import { pickOption } from './helpers/select'
+import { loadSelect } from '@gladoffice/ui/svelte/LazySelect.svelte'
 
 vi.mock('react', () => {
   throw new Error('Native Markdown root must not import React')
@@ -183,6 +184,9 @@ it('Docs native root shows Markdown tools only for an explicitly marked document
 
 it('Docs native Markdown styles tasks and slash commands change serialized Markdown', async () => {
   const v = await ui(true, 'First\n')
+  // the style field is LazySelect: Select itself takes its place once loaded
+  await loadSelect()
+  await settle()
   const style = v.target.querySelector<HTMLButtonElement>('[data-md-style]')!
   style.dispatchEvent(new Event('pointerdown', { bubbles: true }))
   pickOption(style, 'heading-2')

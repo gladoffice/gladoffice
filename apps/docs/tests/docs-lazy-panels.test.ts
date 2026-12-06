@@ -143,6 +143,13 @@ it('no first-open module imports a side panel statically', () => {
   }
 })
 
+it('the Markdown toolbar, shown when a Markdown file opens, loads Select while idle', () => {
+  // its style field is LazySelect (MIGRATION-native-controls.md, Fields of an opening)
+  const text = source('../src/web-svelte/MarkdownTools.svelte')
+  expect(text).toMatch(/^\s*import LazySelect from '@gladoffice\/ui\/svelte\/LazySelect\.svelte'/m)
+  expect(text).not.toMatch(/^\s*import \w+ from '@gladoffice\/ui\/svelte\/Select\.svelte'/m)
+})
+
 it('each side panel loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsPanels)) {
     const file = panelFiles[Object.keys(docsPanels).indexOf(key)]!
