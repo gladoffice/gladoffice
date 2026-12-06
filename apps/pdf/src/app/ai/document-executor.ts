@@ -1,22 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
-import { annotationActions } from '@/app/annotations/annotationActions';
 import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { decorationActions } from '@/app/document/decoration-actions';
-import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { boundedList, listDecorations, listNotes, searchText } from './read-lists';
 import { readMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
-import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
-import type { Rect } from '@/engine/pdfium/links';
 import { preparePdfPageOperation } from './page-operation-catalog';
 import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';
-import { PDF_WATERMARK_TOOL } from './op-schema';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
 
 interface Definition {
@@ -25,8 +19,6 @@ interface Definition {
   effect: 'read' | 'view' | 'source-edit';
 }
 const page = { type: 'integer', minimum: 1 };
-const name = { type: 'string', minLength: 1, maxLength: 512 };
-const contents = { type: 'string', minLength: 1, maxLength: 4096 };
 const pages = { type: 'array', items: page, minItems: 1, maxItems: 100, uniqueItems: true };
 function tool(
   name: string,
@@ -81,27 +73,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'read',
     {},
   ),
-  { tool: PDF_WATERMARK_TOOL, permission: 'modify', effect: 'source-edit' },
-  tool(
-    'pdf_header_footer_add',
-    'Add centered header and footer text to explicit one-based pages. Supports normal page macros.',
-    'modify',
-    'source-edit',
-    {
-      pages,
-      header: { type: 'string', maxLength: 4096 },
-      footer: { type: 'string', maxLength: 4096 },
-      margin: { type: 'number', minimum: 0, maximum: 720 },
-      size: { type: 'number', minimum: 1, maximum: 144 },
-    },
-  ),
-  tool(
-    'pdf_decoration_remove',
-    'Remove one exact saved decoration group through the normal decoration command.',
-    'modify',
-    'source-edit',
-    { groupId: name },
-  ),
   tool(
     'pdf_fields_list',
     'Read form fields on explicit one-based pages. Password-field values are never exposed. Use returned fieldIndex and exact name when filling.',
@@ -117,34 +88,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'read',
     { pages },
   ),
-  tool(
-    'pdf_notes_add',
-    'Add an undoable review note on a one-based page. The rectangle uses native PDF points. Never applies redaction or changes page text.',
-    'annotate',
-    'source-edit',
-    {
-      page,
-      rect: {
-        type: 'object',
-        properties: {
-          left: { type: 'number' },
-          bottom: { type: 'number' },
-          right: { type: 'number' },
-          top: { type: 'number' },
-        },
-        required: ['left', 'bottom', 'right', 'top'],
-        additionalProperties: false,
-      },
-      contents,
-    },
-  ),
-  tool(
-    'pdf_notes_reply',
-    'Reply to an existing named, unlocked annotation on a one-based page. Refuses ambiguous or unnamed targets.',
-    'annotate',
-    'source-edit',
-    { page, name, contents },
-  ),
 ];
 
 type PdfDocumentOperation =
@@ -153,16 +96,6 @@ type PdfDocumentOperation =
   | { kind: 'metadataRead' }
   | { kind: 'decorations' }
   | { kind: 'metadata'; values: PdfInfo }
-  | { kind: 'watermark'; indices: number[]; text: string; opacity: number; rotation: number }
-  | {
-      kind: 'headerFooter';
-      indices: number[];
-      header: string;
-      footer: string;
-      margin: number;
-      size: number;
-    }
-  | { kind: 'decorationRemove'; groupId: string }
   | { kind: 'fields'; indices: number[] }
   | { kind: 'notes'; indices: number[] }
   | {
@@ -171,9 +104,7 @@ type PdfDocumentOperation =
       fieldIndex: number;
       name: string;
       value: string | boolean | string[];
-    }
-  | { kind: 'note'; index: number; rect: Rect; contents: string }
-  | { kind: 'reply'; index: number; name: string; contents: string };
+    };
 
 export function preparePdfDocumentOperation(
   toolName: string,
@@ -196,12 +127,7 @@ export function preparePdfDocumentOperation(
     throw new PdfAgentFailure('invalid', 'The PDF tool arguments do not match its schema');
   if (toolName === 'pdf_metadata_read') return { kind: 'metadataRead' };
   if (toolName === 'pdf_decorations_list') return { kind: 'decorations' };
-  if (toolName === 'pdf_decoration_remove') {
-    if (typeof input.groupId !== 'string' || !/^[0-9a-f-]{36}$/.test(input.groupId))
-      throw new PdfAgentFailure('invalid', 'Supply a saved decoration identity');
-    return { kind: 'decorationRemove', groupId: input.groupId };
-  }
-  if (['pdf_text_search', 'pdf_watermark_add', 'pdf_header_footer_add'].includes(toolName)) {
+  if (toolName === 'pdf_text_search') {
     const prepared = preparePdfPageOperation('pdf_pages_list', { pages: input.pages }, pageCount);
     if (
       !prepared.ok ||
@@ -210,61 +136,20 @@ export function preparePdfDocumentOperation(
     )
       throw new PdfAgentFailure('invalid', 'Supply one to one hundred valid page numbers');
     const indices = prepared.operation.indices;
-    const text = (value: unknown): value is string =>
-      typeof value === 'string' && value.length <= 4096;
-    const number = (value: unknown, min: number, max: number): value is number =>
-      typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
-    if (toolName === 'pdf_text_search') {
-      if (
-        !text(input.query) ||
-        !input.query ||
-        input.query.length > 512 ||
-        typeof input.matchCase !== 'boolean' ||
-        typeof input.wholeWord !== 'boolean'
-      )
-        throw new PdfAgentFailure('invalid', 'Supply a bounded query and search options');
-      return {
-        kind: 'search',
-        indices,
-        query: input.query,
-        matchCase: input.matchCase,
-        wholeWord: input.wholeWord,
-      };
-    }
-    if (toolName === 'pdf_watermark_add') {
-      if (
-        !text(input.text) ||
-        !input.text ||
-        !number(input.opacity, 0, 1) ||
-        !number(input.rotation, -360, 360)
-      )
-        throw new PdfAgentFailure('invalid', 'Supply bounded text and valid watermark properties');
-      return {
-        kind: 'watermark',
-        indices,
-        text: input.text,
-        opacity: input.opacity,
-        rotation: input.rotation,
-      };
-    }
     if (
-      !text(input.header) ||
-      !text(input.footer) ||
-      !(input.header || input.footer) ||
-      !number(input.margin, 0, 720) ||
-      !number(input.size, 1, 144)
+      typeof input.query !== 'string' ||
+      !input.query ||
+      input.query.length > 512 ||
+      typeof input.matchCase !== 'boolean' ||
+      typeof input.wholeWord !== 'boolean'
     )
-      throw new PdfAgentFailure(
-        'invalid',
-        'Supply bounded header/footer text and valid dimensions',
-      );
+      throw new PdfAgentFailure('invalid', 'Supply a bounded query and search options');
     return {
-      kind: 'headerFooter',
+      kind: 'search',
       indices,
-      header: input.header,
-      footer: input.footer,
-      margin: input.margin,
-      size: input.size,
+      query: input.query,
+      matchCase: input.matchCase,
+      wholeWord: input.wholeWord,
     };
   }
   if (toolName === 'pdf_fields_list' || toolName === 'pdf_notes_list') {
@@ -286,49 +171,27 @@ export function preparePdfDocumentOperation(
   if (toolName === 'pdf_navigate') return { kind: 'navigate', index };
   const validText = (value: unknown, max: number): value is string =>
     typeof value === 'string' && value.length > 0 && value.length <= max;
-  if (toolName === 'pdf_fields_set') {
-    if (
-      !Number.isSafeInteger(input.fieldIndex) ||
-      (input.fieldIndex as number) < 0 ||
-      !validText(input.name, 512) ||
-      !(
-        typeof input.value === 'boolean' ||
-        (typeof input.value === 'string' && input.value.length <= 4096) ||
-        (Array.isArray(input.value) &&
-          input.value.length <= 100 &&
-          input.value.every((value) => validText(value, 512)))
-      )
-    )
-      throw new PdfAgentFailure('invalid', 'Supply a valid field identity and value');
-    return {
-      kind: 'fill',
-      index,
-      fieldIndex: input.fieldIndex as number,
-      name: input.name,
-      value: input.value as string | boolean | string[],
-    };
-  }
-  if (!validText(input.contents, 4096))
-    throw new PdfAgentFailure('invalid', 'Supply bounded note text');
-  if (toolName === 'pdf_notes_reply') {
-    if (!validText(input.name, 512))
-      throw new PdfAgentFailure('invalid', 'Supply a saved note name');
-    return { kind: 'reply', index, name: input.name, contents: input.contents };
-  }
-  const rect = input.rect as Rect;
+  // pdf_fields_set
   if (
-    !rect ||
-    typeof rect !== 'object' ||
-    Array.isArray(rect) ||
-    Object.keys(rect).sort().join(',') !== 'bottom,left,right,top' ||
-    Object.values(rect).some(
-      (value) => typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 14400,
-    ) ||
-    rect.left >= rect.right ||
-    rect.bottom >= rect.top
+    !Number.isSafeInteger(input.fieldIndex) ||
+    (input.fieldIndex as number) < 0 ||
+    !validText(input.name, 512) ||
+    !(
+      typeof input.value === 'boolean' ||
+      (typeof input.value === 'string' && input.value.length <= 4096) ||
+      (Array.isArray(input.value) &&
+        input.value.length <= 100 &&
+        input.value.every((value) => validText(value, 512)))
+    )
   )
-    throw new PdfAgentFailure('invalid', 'Supply a valid PDF note rectangle');
-  return { kind: 'note', index, rect: { ...rect }, contents: input.contents };
+    throw new PdfAgentFailure('invalid', 'Supply a valid field identity and value');
+  return {
+    kind: 'fill',
+    index,
+    fieldIndex: input.fieldIndex as number,
+    name: input.name,
+    value: input.value as string | boolean | string[],
+  };
 }
 
 /** Read tools answer at once; edit tools run the user's own command with `guard`. */
@@ -337,8 +200,7 @@ export async function executePdfDocumentOperation(
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<{ output: string; applied?: boolean }> {
   guard.assertCurrent();
-  const captured = documentStore.getState();
-  const doc = captured.doc;
+  const doc = documentStore.getState().doc;
   if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
   const list = (items: unknown[]) => JSON.stringify(boundedList(items));
   switch (operation.kind) {
@@ -386,38 +248,6 @@ export async function executePdfDocumentOperation(
           guard,
         ),
       );
-    case 'watermark':
-      return edited(
-        await decorationActions.watermark(
-          {
-            kind: 'text',
-            text: operation.text,
-            pages: operation.indices,
-            opacity: operation.opacity,
-            rotation: operation.rotation,
-            position: 'center',
-          },
-          guard,
-        ),
-      );
-    case 'headerFooter':
-      return edited(
-        await decorationActions.headerFooter(
-          {
-            header: { center: operation.header },
-            footer: { center: operation.footer },
-            pages: operation.indices,
-            margin: operation.margin,
-            style: { font: 'Helvetica', size: operation.size, color: { r: 0, g: 0, b: 0, a: 255 } },
-            file: captured.file?.name,
-          },
-          guard,
-        ),
-      );
-    case 'decorationRemove':
-      if (!readDecorationGroups(doc).some((group) => group.id === operation.groupId))
-        throw new PdfAgentFailure('invalid', 'The saved decoration group does not exist');
-      return edited(await decorationActions.remove(operation.groupId, guard));
     case 'fill': {
       const field = readFields(doc, operation.index).find(
         (candidate) => candidate.index === operation.fieldIndex,
@@ -432,30 +262,6 @@ export async function executePdfDocumentOperation(
         );
       return edited(
         await formActions.setValue(operation.index, operation.fieldIndex, operation.value, guard),
-      );
-    }
-    case 'note':
-      return edited(
-        await annotationActions.create(
-          operation.index,
-          { subtype: ANNOT.TEXT, contents: operation.contents, rect: operation.rect },
-          false,
-          guard,
-        ),
-      );
-    case 'reply': {
-      const matches = readAnnotations(doc, operation.index).filter(
-        (note) => note.name === operation.name,
-      );
-      if (matches.length !== 1 || matches[0]!.flags & (64 | 128))
-        throw new PdfAgentFailure('invalid', 'The note target is missing, ambiguous or locked');
-      return edited(
-        await annotationActions.reply(
-          operation.index,
-          matches[0]!.index,
-          operation.contents,
-          guard,
-        ),
       );
     }
   }

@@ -106,6 +106,22 @@ export async function importPages(
   });
 }
 
+/** Insert `count` empty pages of `size` at `index`. */
+export function insertBlankPages(
+  doc: PdfDocument,
+  index: number,
+  count: number,
+  size: { width: number; height: number },
+): void {
+  for (let k = 0; k < count; k++) insertBlankPage(doc, index + k, size);
+}
+
+/** Copy pages right after the last of them, keeping their order. */
+export function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
+  const sorted = [...indices].sort((a, b) => a - b);
+  return importPages(doc, doc, sorted[sorted.length - 1]! + 1, sorted);
+}
+
 /** Replace `indices` (in the current document) with pages from `source`. */
 export async function replacePages(
   doc: PdfDocument,
@@ -211,6 +227,33 @@ export function setCropBox(doc: PdfDocument, indices: number[], box: Box): void 
     doc.m.FPDFPage_SetCropBox(page, box.left, box.bottom, box.right, box.top);
     doc.releasePage(i);
     doc.invalidatePageInfo(i);
+  }
+}
+
+/** Crop pages by margins in points, measured on each page as displayed. */
+export function cropPages(
+  doc: PdfDocument,
+  indices: number[],
+  margins: { top: number; right: number; bottom: number; left: number },
+): void {
+  for (const i of indices) {
+    const { crop } = getPageBoxes(doc, i);
+    // Margins are relative to the page as displayed; PDFium rotates for us.
+    const rot = doc.pageInfo(i).rotation;
+    const ins = [margins.top, margins.right, margins.bottom, margins.left];
+    // Rotate the (top,right,bottom,left) tuple back into user space.
+    const [top, right, bottom, left] = [
+      ins[(0 + rot) % 4]!,
+      ins[(1 + rot) % 4]!,
+      ins[(2 + rot) % 4]!,
+      ins[(3 + rot) % 4]!,
+    ];
+    setCropBox(doc, [i], {
+      left: crop.left + left,
+      bottom: crop.bottom + bottom,
+      right: crop.right - right,
+      top: crop.top - top,
+    });
   }
 }
 

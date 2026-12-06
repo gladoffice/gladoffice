@@ -4,8 +4,7 @@
  * (docs/spec/pdf-agent.md, Command line and MCP): the in-app tools' own definitions
  * (`@gladoffice/pdf/headless`).
  */
-import { signatureOf } from '@gladoffice/platform/op-catalog'
-import { pdfOpCatalogBody, PDF_WATERMARK_TOOL } from '@gladoffice/pdf/headless'
+import { pdfOpCatalogBody } from '@gladoffice/pdf/headless'
 import {
   groupExamples,
   FIELD_NOTATION,
@@ -18,33 +17,13 @@ import {
 let catalog: OpCatalog | undefined
 
 export function pdfOpCatalog(): OpCatalog {
-  if (!catalog) {
-    const body = pdfOpCatalogBody()
-    const { name: op, description, inputSchema } = PDF_WATERMARK_TOOL
-    const schema = inputSchema as JsonSchema
-    catalog = withFingerprint({
-      domain: body.domain,
-      groups: [...body.groups, { name: 'decoration', summary: 'page watermarks', ops: [op] }],
-      ops: [
-        ...body.ops,
-        {
-          op,
-          group: 'decoration',
-          note: description,
-          signature: signatureOf(schema),
-          schema,
-          available: false,
-          reason: `${description} In the PDF editor, choose Pages > Watermark.`,
-        },
-      ],
-    })
-  }
+  catalog ??= withFingerprint(pdfOpCatalogBody())
   return catalog
 }
 
 const INTRO = [
   'PDF ops (`gladoffice pdf apply <file.pdf> --ops`): a JSON array; every entry has "op". The ops and their fields are the PDF editor AI\'s. A batch runs in order on one document and is strict by default (one rejected op writes nothing); best-effort mode applies the valid ops and reports the rest.',
-  'Pages are one-based. Read the form first (`gladoffice pdf read <file.pdf> --json`, detail.fields): pdf_fields_set names a field by its page, fieldIndex and name as listed there. Rectangles are PDF points, origin bottom-left.',
+  'Pages are one-based. Read the form first (`gladoffice pdf read <file.pdf> --json`, detail.fields): pdf_fields_set names a field by its page, fieldIndex and name as listed there. Rectangles are PDF points, origin bottom-left. A picture (signature, background) is a `file` path. A path that does not exist yet is a new PDF: start its batch with pdf_pages_insert_blank or pdf_pages_insert_file.',
   '`pdf read --with all` adds the page sizes, notes and replies, links, bookmarks, attachments, decorations and security (permissions, signatures); `--find <text>` gives where a phrase is before pdf_redact_text removes it. Redaction is permanent: ask the user first, and keep the original (`--out`).',
   FIELD_NOTATION,
 ]

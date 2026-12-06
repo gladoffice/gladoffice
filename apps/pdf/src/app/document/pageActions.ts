@@ -8,12 +8,12 @@ import {
   chunkRanges,
   clearCropBox,
   deletePages,
-  getPageBoxes,
+  cropPages,
+  duplicatePages,
   extractPages,
   importPages,
-  insertBlankPage,
+  insertBlankPages,
   rotatePages,
-  setCropBox,
 } from '@/engine/pdfium/pages';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
 import { scalePagesToPaper, type PaperSize } from '@/engine/pdfdoc/page-tools-size';
@@ -115,9 +115,7 @@ export const pageActions = {
   ) {
     return runDocumentOp(
       'insert',
-      (doc) => {
-        for (let k = 0; k < count; k++) insertBlankPage(doc, index + k, size);
-      },
+      (doc) => insertBlankPages(doc, index, count, size),
       sourceGuard(guard),
     );
   },
@@ -145,31 +143,7 @@ export const pageActions = {
     margins: { top: number; right: number; bottom: number; left: number },
     guard: SourcePageGuard = {},
   ) {
-    return runDocumentOp(
-      'crop',
-      (doc) => {
-        for (const i of indices) {
-          const { crop } = getPageBoxes(doc, i);
-          // Margins are relative to the page as displayed; PDFium rotates for us.
-          const rot = doc.pageInfo(i).rotation;
-          const ins = [margins.top, margins.right, margins.bottom, margins.left];
-          // Rotate the (top,right,bottom,left) tuple back into user space.
-          const [top, right, bottom, left] = [
-            ins[(0 + rot) % 4]!,
-            ins[(1 + rot) % 4]!,
-            ins[(2 + rot) % 4]!,
-            ins[(3 + rot) % 4]!,
-          ];
-          setCropBox(doc, [i], {
-            left: crop.left + left,
-            bottom: crop.bottom + bottom,
-            right: crop.right - right,
-            top: crop.top - top,
-          });
-        }
-      },
-      sourceGuard(guard),
-    );
+    return runDocumentOp('crop', (doc) => cropPages(doc, indices, margins), sourceGuard(guard));
   },
 
   /** Restore the full page (crop box = media box). */
@@ -182,9 +156,7 @@ export const pageActions = {
     return runDocumentOp(
       'duplicate',
       async (doc) => {
-        // Insert copies right after the last selected page, keeping their order.
-        const sorted = [...indices].sort((a, b) => a - b);
-        await importPages(doc, doc, sorted[sorted.length - 1]! + 1, sorted);
+        await duplicatePages(doc, indices);
       },
       sourceGuard(guard),
     );

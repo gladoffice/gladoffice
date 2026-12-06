@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The PDF ops a file takes without the editor (docs/spec/pdf-agent.md, Command line and
- * MCP): the in-app tools and decoration commands. `pdf_pages_insert_file` changes a field:
- * it takes a PDF `file` path where the app takes a Send attachment, and extract and split
- * write files where the app opens tabs.
+ * MCP): the in-app tools under their own names and fields. An op that takes a Send
+ * attachment in the app takes a `file` path instead, and extract, split, N-up and grid
+ * split write files where the app opens tabs.
  */
 import type { AgentToolDef } from '@gladoffice/platform';
 import { signatureOf, type JsonSchema, type OpCatalogBody } from '@gladoffice/platform/op-catalog';
@@ -12,8 +12,7 @@ import {
   PDF_FIELDS_RESET_TOOL,
   PDF_FIELDS_SET_TOOL,
 } from '../app/ai/form-fill';
-import { MAX_PAGE_ARGUMENTS, PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
-import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
+import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_INFO_TOOL, PDF_METADATA_REMOVE_TOOL } from '../app/ai/info-op';
 import {
   PDF_REDACT_AREA_TOOL,
@@ -26,34 +25,42 @@ import {
   PDF_PAGES_INSERT_FILE_TOOL,
   PDF_PAGES_SPLIT_TOOL,
 } from '../app/ai/page-file-tools';
+import { pdfEditCatalog } from './edit-ops';
 
-export type PdfOpGroup = 'forms' | 'pages' | 'page-files' | 'document' | 'redaction';
+export type PdfOpGroup =
+  | 'forms'
+  | 'pages'
+  | 'page-files'
+  | 'markup'
+  | 'signature'
+  | 'decoration'
+  | 'document'
+  | 'redaction';
 
 export interface PdfHeadlessOp {
   tool: AgentToolDef;
   group: PdfOpGroup;
   examples: string[];
+  /** former names the op is still accepted under (agent-editors.md, Op aliases) */
+  aliases?: string[];
+  fieldAliases?: Record<string, string>;
 }
 
 const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   forms: 'fill, reset and flatten form fields',
-  pages: 'rotate, delete, reorder, number and watermark pages',
-  'page-files': 'insert pages of another PDF (merge), extract pages and split into files',
+  pages:
+    'rotate, delete, insert blank, duplicate, reorder, reverse and resize pages; N-up and grid split into new files',
+  'page-files': 'insert pages of another PDF (merge), extract pages, split into files, crop',
+  markup:
+    'text markup, shapes, text boxes, stamps, notes and replies, links; change or remove annotations',
+  signature: 'place a signature picture on a page or in a signature field',
+  decoration:
+    'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
     "the document's Info: set title, authors, description, keywords, language, creator, or remove it",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
-
-export const ADD_NUMBERS = 'pdf_pages_add_numbers';
-export const ADD_WATERMARK = 'pdf_pages_add_watermark';
-const pages = {
-  type: 'array',
-  minItems: 1,
-  maxItems: MAX_PAGE_ARGUMENTS,
-  items: { type: 'integer', minimum: 1, description: 'One-based page numbers.' },
-};
-const fontSizePt = { type: 'number', minimum: 4, maximum: 144 };
 
 const pageTool = (name: string): AgentToolDef => {
   const definition = PDF_PAGE_TOOL_CATALOG.find((entry) => entry.name === name)!;
@@ -130,70 +137,47 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: ['{"op":"pdf_pages_delete","pages":[4]}'],
     },
     {
+      tool: pageTool('pdf_pages_insert_blank'),
+      group: 'pages',
+      examples: [
+        '{"op":"pdf_pages_insert_blank","beforePage":1,"count":1,"paper":{"width":595.28,"height":841.89}}',
+      ],
+    },
+    {
+      tool: pageTool('pdf_pages_duplicate'),
+      group: 'pages',
+      examples: ['{"op":"pdf_pages_duplicate","pages":[2]}'],
+    },
+    {
       tool: pageTool('pdf_pages_reorder'),
       group: 'pages',
       examples: ['{"op":"pdf_pages_reorder","order":[3,1,2,4,5,6,7,8]}'],
     },
     {
-      tool: {
-        name: ADD_NUMBERS,
-        description:
-          'Omit `pages` to number every page. The first selected page gets `start`, which defaults to 1. Position is relative to each page as it is viewed.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            pages,
-            start: {
-              type: 'integer',
-              minimum: 0,
-              maximum: 1000000,
-              description: 'Number on the first selected page.',
-            },
-            position: { type: 'string', enum: ['bottom-center', 'bottom-left', 'bottom-right'] },
-            fontSizePt,
-            marginPt: { type: 'number', minimum: 0, maximum: 720 },
-          },
-          additionalProperties: false,
-        },
-      },
+      tool: pageTool('pdf_pages_reverse'),
       group: 'pages',
-      examples: ['{"op":"pdf_pages_add_numbers","start":1,"position":"bottom-center"}'],
+      examples: ['{"op":"pdf_pages_reverse"}'],
     },
     {
-      tool: {
-        name: ADD_WATERMARK,
-        description:
-          'Omit `pages` to stamp all pages. The watermark stays within each visible page. If the text cannot be rendered, the op reports the unsupported characters.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            pages,
-            text: {
-              type: 'string',
-              minLength: 1,
-              maxLength: 4096,
-              description: 'Watermark text without control characters.',
-            },
-            opacity: { type: 'number', minimum: 0, maximum: 1, description: 'Opacity fraction.' },
-            rotation: {
-              type: 'number',
-              minimum: -360,
-              maximum: 360,
-              description: 'Degrees counter-clockwise.',
-            },
-            fontSizePt,
-            color: {
-              type: 'string',
-              pattern: '^#[0-9a-fA-F]{6}$',
-              description: 'A #RRGGBB colour.',
-            },
-          },
-          required: ['text'],
-          additionalProperties: false,
-        },
-      },
+      tool: pageTool('pdf_pages_resize'),
       group: 'pages',
-      examples: ['{"op":"pdf_pages_add_watermark","text":"内部资料","opacity":0.25,"rotation":45}'],
+      examples: ['{"op":"pdf_pages_resize","paper":{"width":612,"height":792}}'],
+    },
+    {
+      tool: written(
+        pageTool('pdf_pages_nup'),
+        'Compose all pages, perSheet to a sheet, into a new PDF <name>-nup.pdf next to the output; read its path from detail.outputs. The PDF itself is unchanged.',
+      ),
+      group: 'pages',
+      examples: ['{"op":"pdf_pages_nup","perSheet":4,"direction":"horizontal","separator":false}'],
+    },
+    {
+      tool: written(
+        pageTool('pdf_pages_split_grid'),
+        'Split every page into 2, 4 or 9 cells, each a page of a new PDF <name>-grid.pdf next to the output; read its path from detail.outputs. The PDF itself is unchanged.',
+      ),
+      group: 'pages',
+      examples: ['{"op":"pdf_pages_split_grid","count":4}'],
     },
     {
       tool: insertFileTool(),
@@ -222,6 +206,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
         '{"op":"pdf_pages_split","every":1}',
       ],
     },
+    ...pdfEditCatalog(),
     {
       tool: PDF_INFO_TOOL,
       group: 'document',
@@ -284,14 +269,13 @@ export function pdfOpCatalogBody(): OpCatalogBody {
         note: op.tool.description,
         schema,
         examples: op.examples,
+        ...(op.aliases ? { aliases: op.aliases } : {}),
+        ...(op.fieldAliases ? { fieldAliases: op.fieldAliases } : {}),
       };
     }),
   };
   return body;
 }
-
-/** An editor-only op the outside guide documents. */
-export { PDF_WATERMARK_TOOL };
 
 /** One op's usage line, as a rejection gives it. */
 export function pdfOpUsage(op: PdfHeadlessOp): string {

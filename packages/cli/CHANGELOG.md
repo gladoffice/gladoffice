@@ -32,6 +32,10 @@
 
 ### Added
 
+- `pdf apply` annotations (MCP `pdf_apply`, `guide pdf markup` and `signature`; docs/spec/pdf-agent.md, Command line and MCP): the PDF assistant's `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add` and `pdf_signature_place` with the same fields (the signature picture is a `file` path: PNG, or JPEG and WebP with a local browser); new notes and marks say author "AI".
+- `pdf apply` page tools: `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_crop`, and `pdf_pages_nup` and `pdf_pages_split_grid`, which write `<name>-nup.pdf` and `<name>-grid.pdf` next to the output (`detail.outputs`).
+- `pdf apply` decorations (`guide pdf decoration`): `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add` (a colour and/or a picture `file`) and `pdf_decoration_remove`.
+- `pdf apply` on a path that does not exist yet makes a new PDF: the batch starts with `pdf_pages_insert_blank` or `pdf_pages_insert_file` (docs/spec/pdf-agent.md, A new PDF).
 - `convert` from an `.svg` runs `svg export` with its options: new targets `webp` and `json` (Lottie), and `--width`, `--height`, `--background`, `--max-bytes` beside `--time`, `--scale` and `--fps`; MCP `convert` takes `time`, `width`, `height`, `background`, `max_bytes` and `exact` (`.glad`→html), and `image_apply` takes `dither`.
 - `docs check` and `sheet check` (MCP `docs_check`, `sheet_check`) on a `.gladdoc` or `.gladsheet` folder warn about a file put beside the package, as `gladdoc check` and `gladsheet check` do.
 - `sheet apply` `editChart.seriesData` runs headless: it renames and repoints series, `remove: true` drops one and an index past the last adds one (with `valuesRange`), as the Sheets editor's Select Data does; the editor, its assistant and the CLI build the edit with `@gladoffice/sheets-core/chart-series` (docs/spec/sheets-agent.md, Chart series).
@@ -156,6 +160,7 @@
 ### Changed
 
 - A `convert` route that does not exist no longer points to the app's Batch convert: its suggestion names `detail.supported` and `guide export`.
+- `pdf apply`: page numbers and the text watermark are the PDF assistant's `pdf_page_numbers_add` and `pdf_watermark_add` (group `decoration`), with its fields `margin`, `size`, `format`, `color` and the six positions; the former `pdf_pages_add_numbers` and `pdf_pages_add_watermark`, and their `fontSizePt` and `marginPt`, are accepted as aliases (`detail.aliased`).
 - The continuous stage is the fly-through (docs/spec/fly-through.md, The names): the design ops `setStage`, `setStageStop`, `addStageItem`, `setStageItem` and `removeStageItem` (group `stage`) are `setFlyThrough`, `setFlyThroughStop`, `addFlyThroughItem`, `setFlyThroughItem` and `removeFlyThroughItem` (group `flyThrough`); the `.glad` field `stage` is `flyThrough` (`tools/migrate-flythrough.mjs json` moves old files); the warning `stage_not_in_pptx` is `fly_through_not_in_pptx`.
 - `design create`, `apply-template` and `write` with a template file outside the library read its `asset:<file>` pictures from beside the file, else from the checkout's image library; every command that reads a `.glad` (`convert`, `render`, `design *`, `info`) embeds the library's picture for a source that still names `asset:<file>` (the file reader keeps only data URLs, so they came out as empty frames). The file on disk is not changed by reading it.
 - Music and Sheets ops have camelCase canonical names. Their snake_case names remain accepted as aliases (`detail.aliased`). The API version stays at 1.

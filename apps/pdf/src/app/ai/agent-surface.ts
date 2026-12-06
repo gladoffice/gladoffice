@@ -195,14 +195,12 @@ const opEntry = (op: PdfOpDefinition) =>
 
 /** Document tools guided with the operations of a topic (they share its fields and rules). */
 const MORE_TOPIC_TOOLS: Record<string, string[]> = {
-  markup: ['pdf_notes_add', 'pdf_notes_reply'],
   pages: PDF_PAGE_TOOL_CATALOG.filter((tool) => tool.name !== 'pdf_pages_list').map(
     (tool) => tool.name,
   ),
   redaction: ['pdf_redact_text'],
   forms: ['pdf_fields_set'],
   content: ['pdf_image_opacity', 'pdf_image_cutout', 'pdf_image_crop'],
-  decoration: ['pdf_watermark_add', 'pdf_header_footer_add'],
   file: ['pdf_metadata_set'],
 };
 const TOPIC_OF = new Map(

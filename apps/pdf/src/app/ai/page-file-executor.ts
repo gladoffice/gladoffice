@@ -9,16 +9,16 @@ import { readDocument } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages } from '@/engine/pdfium/pages';
-import { edited, opTool, pageIndices, schema, type PdfOpDefinition } from './ops';
+import { edited, pageIndices, type PdfOpDefinition } from './ops';
 import {
   MAX_OUTPUTS,
+  PDF_PAGES_CROP_OP,
   PDF_PAGES_EXTRACT_TOOL,
   PDF_PAGES_INSERT_FILE_TOOL,
   PDF_PAGES_SPLIT_TOOL,
 } from './page-file-tools';
 import { PdfAgentFailure } from './page-executor';
-
-const margin = { type: 'number', minimum: 0, maximum: 14400 };
+import { inAppOp } from './shared-op-executor';
 
 const baseName = () =>
   (documentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
@@ -120,51 +120,9 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
       };
     },
   },
-  {
-    tool: opTool(
-      'pdf_pages_crop',
-      'Crop the listed pages by margins. Margins are in points, measured on each page as displayed, like the Crop pages command; reset: true restores the full pages instead.',
-      {
-        pages: schema.pages(1000),
-        top: margin,
-        right: margin,
-        bottom: margin,
-        left: margin,
-        reset: { type: 'boolean' },
-      },
-      ['top', 'right', 'bottom', 'left', 'reset'],
-    ),
-    needs: ['modify'],
-    effect: 'source-edit',
-    async execute(input, context) {
-      const indices = pageIndices(input.pages, context.pageCount);
-      const sides = ['top', 'right', 'bottom', 'left'] as const;
-      if (input.reset === true) {
-        if (sides.some((side) => input[side] !== undefined))
-          throw new PdfAgentFailure('invalid', 'reset takes no margins.');
-        return edited(
-          await pageActions.clearCrop(indices, context.guard),
-          'Restored the full pages.',
-        );
-      }
-      const margins = Object.fromEntries(
-        sides.map((side) => [side, (input[side] as number | undefined) ?? 0]),
-      ) as Record<(typeof sides)[number], number>;
-      if (sides.every((side) => !margins[side]))
-        throw new PdfAgentFailure('invalid', 'Give at least one margin, or reset: true.');
-      const { pages } = documentStore.getState();
-      if (
-        indices.some(
-          (index) =>
-            pages[index]!.width - margins.left - margins.right <= 10 ||
-            pages[index]!.height - margins.top - margins.bottom <= 10,
-        )
-      )
-        throw new PdfAgentFailure('invalid', 'The margins leave less than 10 points of a page.');
-      return edited(
-        await pageActions.crop(indices, margins, context.guard),
-        `Cropped ${indices.length} pages.`,
-      );
-    },
-  },
+  inAppOp(PDF_PAGES_CROP_OP, (edit, guard) =>
+    'reset' in edit
+      ? pageActions.clearCrop(edit.indices, guard)
+      : pageActions.crop(edit.indices, edit.margins, guard),
+  ),
 ];

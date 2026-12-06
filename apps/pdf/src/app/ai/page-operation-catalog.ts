@@ -257,7 +257,8 @@ export function preparePdfPageOperation(
   const definition = PDF_PAGE_TOOL_CATALOG.find((entry) => entry.name === name);
   if (!definition)
     return { ok: false, error: { code: 'unknown-tool', message: 'Unknown PDF page tool' } };
-  if (!Number.isSafeInteger(pageCount) || pageCount < 1)
+  // a new PDF has no pages until blank ones are inserted (pdf-agent.md, A new PDF)
+  if (!Number.isSafeInteger(pageCount) || pageCount < (name === 'pdf_pages_insert_blank' ? 0 : 1))
     return {
       ok: false,
       error: { code: 'invalid-document', message: 'The document has no valid page count' },
