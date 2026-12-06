@@ -5,7 +5,6 @@
  * module so a reader of names does not load the magic-byte table (conversions.md, Budgets).
  */
 
-/** whether `pattern` is at `offset` */
 export function at(bytes: Uint8Array, offset: number, pattern: readonly number[]): boolean {
   if (bytes.length < offset + pattern.length) return false
   return pattern.every((byte, index) => bytes[offset + index] === byte)

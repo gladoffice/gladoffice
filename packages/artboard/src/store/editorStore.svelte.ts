@@ -195,7 +195,7 @@ class EditorStore {
   )
 
   constructor() {
-    provideCanvasHost({ editor: this }) // the canvas reads the editor through its host
+    provideCanvasHost({ editor: this })
   }
 
   /** snapshot taken at gesture start; it becomes an undo step in endGesture only if the

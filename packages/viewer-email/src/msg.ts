@@ -19,7 +19,6 @@ const PT_UNICODE = '001F'
 const PT_BINARY = '0102'
 const PT_OBJECT = '000D'
 
-/** a msg file as a message */
 export async function parseMsg(bytes: Uint8Array): Promise<Message> {
   let container: ReturnType<typeof CFB.read>
   try {

@@ -44,7 +44,7 @@ describe('start card', () => {
     expect(card.textContent).toContain('New image')
     expect(card.querySelector('[data-pe-start-open]')!.textContent).toBe('Open image…')
     expect(card.querySelector('[data-pe-start-library]')!.textContent).toBe('Image library')
-    // Paste is Edit › Paste's, no longer a button of the card
+    // Paste is Edit › Paste's, not a button of the card
     expect(card.querySelector('[data-pe-start-paste]')).toBeNull()
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
     // Image library: the shell's image library in New file mode for this blank tab, whose

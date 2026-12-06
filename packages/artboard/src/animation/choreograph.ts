@@ -530,7 +530,6 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
         return element('fade', {}, 400)
       }
       const opening = index === 0 || strong
-      // the hero
       if (p === hero) {
         if (el.type === 'text') {
           const r =

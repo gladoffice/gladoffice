@@ -14,8 +14,9 @@ import {
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
 import { assertOfficeInput, withOpen } from '../sniff'
-import { flagBool, flagString } from '../args'
-import { realizedPath, resolveInputPath, resolveOutput, writeChecked } from '../fs'
+import { flagString } from '../args'
+import { realizedPath, resolveInputPath, writeChecked } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -118,11 +119,7 @@ function chosen(value: string | undefined): HiddenCategory[] {
 export const clean: CommandDef['run'] = async (args, ctx) => {
   const categories = chosen(flagString(args, 'remove'))
   const { path, kind, bytes, parts } = opened(args, ctx, true)
-  const output = resolveOutput(flagString(args, 'out'), ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: flagString(args, 'out') !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))

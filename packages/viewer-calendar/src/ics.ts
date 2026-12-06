@@ -198,7 +198,6 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
   return rule
 }
 
-/** the events of an ics file */
 export function parseIcs(text: string): { events: CalEvent[] } {
   const lines = contentLines(text)
   // the standard offsets of the file's own time zones, for names Intl does not know

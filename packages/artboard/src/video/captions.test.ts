@@ -208,7 +208,7 @@ it('a cue keeps its word times, moves them with it and drops them when its text 
 })
 
 it('a cue added at a taken playhead goes to the next gap of at least 200 ms', () => {
-  // three + at 0: 0–2 s, 2–4 s, then 4–6 s (it used to be refused)
+  // three + at 0: 0–2 s, 2–4 s, then 4–6 s (none is refused)
   let doc = video()
   for (let i = 0; i < 3; i++) {
     const slot = cueSlot(doc, 0, undefined, true)

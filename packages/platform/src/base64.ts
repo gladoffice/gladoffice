@@ -32,7 +32,6 @@ export function fromBase64(text: string): Uint8Array<ArrayBuffer> {
   return binaryBytes(atob(text))
 }
 
-/** Bytes as a `data:` URL of `type`. */
 export const bytesToDataUrl = (bytes: Uint8Array, type: string): string =>
   `data:${type};base64,${toBase64(bytes)}`
 

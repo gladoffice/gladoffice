@@ -79,7 +79,6 @@ export function validateVoice(
   for (const key of Object.keys(voice))
     if (!['params', 'pitches', 'seconds', 'nodes'].includes(key)) fail('unknown field', `.${key}`)
 
-  // parameters
   if (!isRecord(voice.params)) fail('expected an object of parameters', '.params')
   const params = voice.params as Record<string, unknown>
   const names = Object.keys(params)
@@ -125,7 +124,6 @@ export function validateVoice(
     return [n, n]
   }
 
-  // nodes
   if (!Array.isArray(voice.nodes) || voice.nodes.length < 1 || voice.nodes.length > MAX_NODES)
     fail(`expected 1 to ${MAX_NODES} nodes`, '.nodes')
   const ids = new Set<string>()

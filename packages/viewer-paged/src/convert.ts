@@ -55,7 +55,6 @@ export async function pagesPdf(
   return pdf.save()
 }
 
-/** one page as a PNG */
 export async function pagePng(doc: PagedDocument, index: number): Promise<Uint8Array> {
   const page = await doc.raster(index)
   return encodePng(page.width, page.height, page.data, page.dpi)

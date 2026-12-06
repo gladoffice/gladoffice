@@ -3,7 +3,7 @@
 /**
  * Own-origin URLs for attachment extraction. The files are the ones the Docs image
  * export (pdf.js worker), the PDF editor's OCR (tesseract.js worker, core and
- * `pdf/tessdata`, see apps/pdf/src/engine/ocr/browserAssets.ts) and the web build
+ * `pdf/tessdata`, see packages/ocr/src/browser-assets.ts) and the web build
  * (`pdfjs/<version>/cmaps` and `standard_fonts`) already ship. Importing this module
  * only resolves URL strings; nothing is fetched until extraction needs it.
  */

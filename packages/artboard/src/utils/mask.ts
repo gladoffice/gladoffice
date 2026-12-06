@@ -70,7 +70,6 @@ export function maskOutline(
   }
 }
 
-/** The outline as a CSS `clip-path` value. */
 export function maskClipPath(outline: { d: string; fillRule?: 'evenodd' }): string {
   return `path(${outline.fillRule ? 'evenodd, ' : ''}"${outline.d}")`
 }

@@ -9,7 +9,6 @@ import { forEachElement } from '../utils/pages'
 
 let text: string | undefined
 
-/** whether any page of `doc` has a light field */
 export function hasLightField(doc: ArtboardDocument): boolean {
   let any = false
   for (const page of doc.pages)

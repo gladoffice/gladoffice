@@ -152,7 +152,7 @@ test('the browser shows what the sampler says', async ({ page, context }, testIn
       const got = await seen(shown, el.id)
       const where = `${el.id} at ${t} ms`
       // before it starts, an entrance's element is hidden, not shown at its first frame
-      // (docs/spec/motion.md, Before it starts)
+      // (docs/spec/motion/principles.md, Before it starts)
       if (!want.visible) {
         expect(got.shown, where).toBe(false)
         continue
@@ -521,7 +521,7 @@ test('batch 2 plays in the browser as the sampler says', async ({
         0,
       )
     expect(got.bar[1], where).toBeCloseTo(states.get(bar.id)?.inset?.[1] ?? 0, 0)
-    // WebKit has no CSS `d`: a morphing outline shows its end (docs/spec/motion.md, shape-morph)
+    // WebKit has no CSS `d`: a morphing outline shows its end (docs/spec/motion/effects.md, shape-morph)
     if (browserName !== 'webkit') expect(got.d, where).toMatch(/^path\("M/)
     expect(got.pieces, where).toBe(states.get(burst.id)?.pieces?.length ?? 0)
   }

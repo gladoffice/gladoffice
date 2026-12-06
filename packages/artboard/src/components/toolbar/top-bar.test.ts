@@ -92,7 +92,6 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     expect(present.compareDocumentPosition(arrow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(arrow.getAttribute('aria-haspopup')).toBe('true')
     expect(arrow.getAttribute('aria-expanded')).toBe('false')
-    // no separate Presenter view button any more
     expect(document.querySelector('.presenter')).toBeNull()
     await press(present)
     expect(ui.presenting).toBe(true)

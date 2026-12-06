@@ -47,7 +47,6 @@ function sheetXml(cells: Record<string, Value>, merges: string[] = []): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${NS}><sheetData>${data}</sheetData>${mc}</worksheet>`
 }
 
-/** an xlsx of the book */
 export function xlsxOf(book: Book): Uint8Array {
   const files: Record<string, Uint8Array> = {}
   const put = (n: string, s: string) => (files[n] = strToU8(s))

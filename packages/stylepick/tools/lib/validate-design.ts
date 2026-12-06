@@ -261,7 +261,7 @@ export function validateDesign(root: string, opts: ValidateOptions = {}): Issue[
   return issues
 }
 
-/** Fragment files: language parity, id/dimension, required sections, lengths (FRAGMENTS.md). */
+/** Fragment files: language parity, id/dimension, required sections, lengths. */
 function checkFragments(
   root: string,
   issues: Issue[],

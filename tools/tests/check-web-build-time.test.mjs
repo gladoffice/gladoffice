@@ -134,7 +134,7 @@ test('each editor first open stays within its time budget', () => {
       .filter(([, budget]) => budget !== undefined)
       .map(([kind, budget]) => [kind, { ms: budget, depth: 2, requests: 500 }]),
   )
-  // the request count no longer fails a build
+  // the request count never fails a build
   assert.deepEqual(firstOpenTimeErrors(models), [])
   models.docs = { ...models.docs, ms: FIRST_OPEN_MS.docs + 1 }
   assert.match(

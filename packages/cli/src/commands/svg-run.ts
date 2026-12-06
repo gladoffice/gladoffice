@@ -24,6 +24,7 @@ import {
   resolveOutput,
   writeChecked,
 } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import { svgAssetLibrary, type SvgAssetFiles } from '../resources'
 import { findBrowser } from '../formats/diagrams'
 import { opFailure, opSuggestion } from '../op-errors'
@@ -208,12 +209,7 @@ async function apply(
       detail,
       ...warned,
     })
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   svgPath(output, 'a drawing is saved as .svg')
   assertNotOverNewerDrawing(drawing, path, output)
   await writeChecked(output, await drawingFile(project))
@@ -548,12 +544,7 @@ async function insertAsset(
   const detail = { asset: found.asset.id, id: placed.id }
   if (flagBool(args, 'dry-run'))
     return { summary: `dry run: "${found.asset.name}" fits, nothing written`, detail }
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   placed.check(output)
   await placed.save(output)
   return {

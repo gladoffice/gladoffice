@@ -68,7 +68,6 @@ function photoOf(line: ContentLine): string | undefined {
   return `data:image/${type === 'jpg' ? 'jpeg' : type};base64,${value.replace(/\s/g, '')}`
 }
 
-/** the contacts of a vcf file */
 export function parseVcf(text: string): Contact[] {
   const contacts: Contact[] = []
   let lines: ContentLine[] | null = null

@@ -82,7 +82,7 @@ test('svg opens, edits and saves', async ({ page }, testInfo) => {
   expect(saved).toContain('<circle')
   expect(saved).toContain('<rect')
   // the editor's project model rides along in a GladOffice namespace, laid out for git
-  // the model's JSON starts with its format and schema (docs/format/README.md, SVG drawings)
+  // the model's JSON starts with its format and schema (docs/format/README.md)
   expect(saved).toMatch(
     /\n {2}<metadata>\n {4}<gladoffice:svg [^>]*>\n\{\n {2}"format": "glad-svg",\n {2}"schema": 1,/,
   )

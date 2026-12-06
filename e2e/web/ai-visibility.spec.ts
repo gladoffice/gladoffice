@@ -115,7 +115,7 @@ test('sheets at phone width shows no AI group until a provider is configured', a
   await page.setViewportSize({ width: 390, height: 844 })
   await newDocument(page, 'New Sheet')
   const frame = await editor(page, 'sheets')
-  // the ribbon folds at this width; Home has no AI group any more
+  // the ribbon folds at this width; Home has no AI group
   await expect(frame.locator('.ribbon-group.folded').first()).toBeAttached()
   await page.waitForTimeout(1000)
   expect(await visibleAiLabels(frame)).toEqual([])

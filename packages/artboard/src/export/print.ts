@@ -99,7 +99,6 @@ export function printedPages(doc: ArtboardDocument, o: PrintOptions, current: nu
   return o.hidden ? picked : picked.filter((i) => !doc.pages[i]!.hidden)
 }
 
-/** The pages on each sheet. */
 export function sheetsOf(doc: ArtboardDocument, pages: number[], o: PrintOptions): number[][] {
   if (o.layout === 'outline') return outlineSheets(doc, pages, o)
   const per = o.layout === 'handouts' ? o.perSheet : 1

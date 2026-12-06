@@ -22,7 +22,7 @@ import { layerAt } from './transform'
 import { activeBounds } from './align'
 import { showMove } from './move-live'
 
-// the bounds moved to ./align, which the Move tool's options load without this module
+// the bounds live in ./align, which the Move tool's options load without this module
 export { layerBounds } from './align'
 
 /** a handle of a frame: a corner (`rotate`: just outside it) or the middle of a side */
