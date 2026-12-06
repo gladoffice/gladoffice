@@ -1152,12 +1152,14 @@ describe('workspace control', () => {
     const asked: unknown[] = []
     const confirm = async (_call: unknown, notice: unknown) => (asked.push(notice), false)
     const skill = createControlSkill(control, () => true, [], undefined, confirm, 'a')
-    for (const name of ['undo', 'redo'])
+    // undoing an earlier run's edit is asked about in this run too
+    for (const name of ['undo', 'redo', 'tab_undo_run'])
       expect(await skill.executeTool({ id: name, name, input: { tabId: 'b' } })).toMatchObject({
         isError: true,
         output: DECLINED,
       })
     expect(asked).toEqual([
+      { kind: 'use-other-tab', name: 'b.docx' },
       { kind: 'use-other-tab', name: 'b.docx' },
       { kind: 'use-other-tab', name: 'b.docx' },
     ])

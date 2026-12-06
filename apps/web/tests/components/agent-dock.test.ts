@@ -466,6 +466,25 @@ it('with a usable configuration the dock opens on the assistant tab, on Home too
   expect(agentDock.open).toBe(false)
 })
 
+it('a Home run that brings a document forward keeps running in the shell conversation', async () => {
+  const docs = addTab('a')
+  agentDock.open = true
+  shell.current = undefined
+  render()
+  await vi.waitFor(() => expect(shell.current).toBeTruthy())
+  const fakeShell = shell.current as ReturnType<typeof fakeSession>
+  fakeShell.emit({ status: 'running' })
+  // tab_activate brings Docs forward while the Home run is going
+  workspace.active = 'a'
+  flushSync()
+  expect(fakeShell.session.deactivate).not.toHaveBeenCalled()
+  // the run ended: the dock follows the active tab
+  fakeShell.emit({ status: 'idle' })
+  flushSync()
+  await vi.waitFor(() => expect(fakeShell.session.deactivate).toHaveBeenCalled())
+  expect(docs.fake.session.deactivate).not.toHaveBeenCalled()
+})
+
 it('the key tab and the AI button show a check with a usable configuration', () => {
   ai.available = false
   agentDock.open = true

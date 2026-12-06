@@ -22,6 +22,7 @@
     info,
     aiHref,
     aiOpen = false,
+    aiReady = false,
     installHref,
     installFileHref,
     settingsHref,
@@ -40,6 +41,8 @@
     aiHref?: string
     /** whether the agent dock the AI row toggles is open */
     aiOpen?: boolean
+    /** a usable AI configuration: the AI button's check on the row's star too (ai.md) */
+    aiReady?: boolean
     installHref?: string
     installFileHref?: string
     settingsHref?: string
@@ -191,11 +194,16 @@
         class="bar-menu-item"
         data-bar-item
         role="menuitemcheckbox"
+        data-command="ai-button"
         aria-checked={aiOpen}
         tabindex="-1"
         href={aiHref}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
-        >{@html trustedHtml(icon('ai'))}<span>{labels.agentDock}</span></a
+        ><i class="bar-menu-glyph" class:ai-ready={aiReady}
+          >{@html trustedHtml(icon('ai'))}{#if aiReady}{@html trustedHtml(
+              icon('check', 'ai-ready-check'),
+            )}{/if}</i
+        ><span>{labels.agentDock}</span></a
       >
     {/if}
     {#if installHref}
@@ -205,6 +213,7 @@
         role="menuitem"
         tabindex="-1"
         href={installHref}
+        data-command="download-button"
         data-file-href={installFileHref}
         onclick={(event) => plainClick(event) && onInstall?.(event)}
         >{@html trustedHtml(icon('install'))}<span>{labels.downloadStorage}</span></a
@@ -217,6 +226,7 @@
         role="menuitem"
         tabindex="-1"
         href={settingsHref}
+        data-command="settings-button"
         onclick={(event) => plainClick(event) && onSettings?.(event)}
         >{@html trustedHtml(icon('settings'))}<span>{labels.settings}</span></a
       >

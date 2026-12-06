@@ -68,7 +68,18 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await dialog.locator('#endpoint').fill('https://example.test/v1')
   await dialog.locator('#model').fill('phone-model')
   await dialog.locator('#key').fill('phone-test-key')
+  // Use these settings tests the endpoint first: its model list answers
+  await page.route('https://example.test/v1/models', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ data: [{ id: 'phone-model' }] }),
+    }),
+  )
   await clickReachable(dialog.locator('button[type="submit"]'))
+  const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
+  await clickReachable(ready.getByRole('button', { name: 'Cancel' }))
   await expect(dialog.locator('#settings-status')).toContainText(
     /until this page closes or reloads/,
   )

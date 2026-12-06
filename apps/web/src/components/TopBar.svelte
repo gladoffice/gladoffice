@@ -223,6 +223,7 @@
       {info}
       aiHref={staticPage ? undefined : aiHref}
       {aiOpen}
+      {aiReady}
       {installHref}
       {installFileHref}
       {onLanguage}

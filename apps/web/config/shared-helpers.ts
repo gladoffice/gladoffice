@@ -117,6 +117,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'agent-panel-pdf-presets'
+  // The assistant guide (a constant, under 1 KB) loads with every API session, as the writer
+  // host does: one chunk, not a request of its own (architecture.md, chunk rule 4).
+  if (/\/apps\/web\/src\/(?:assistant-guide|agent-writer-host)\.ts$/.test(path))
+    return 'agent-writer-host'
   // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
   // the panel's Motion menu, the frame sequence export and the agent's animation checks load
   // it on use, never the editor's first open. A selected bone's Properties section joins it

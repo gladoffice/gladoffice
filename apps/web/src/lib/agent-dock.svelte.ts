@@ -30,10 +30,13 @@ export function openAgentDock(tab: AgentDockTab = 'assistant'): void {
 export function closeAgentDock(): void {
   agentDock.open = false
 }
-/** The AI button: opens or closes the dock. */
-export function toggleAgentDock(): void {
+/**
+ * The AI button: opens or closes the dock, on the assistant when `ready` (a usable
+ * configuration), else on the key tab even while an old conversation is kept.
+ */
+export function toggleAgentDock(ready: boolean): void {
   if (agentDock.open) closeAgentDock()
-  else openAgentDock()
+  else openAgentDock(ready ? 'assistant' : 'key')
 }
 /** A dock tab chosen by the user (or Go to AI assistant): it shows and takes the focus. */
 export function showAgentDockTab(tab: AgentDockTab): void {

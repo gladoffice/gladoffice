@@ -61,6 +61,7 @@ units (owner request, 2026-11-14).
 - The SVG editor's tool, panel and menu icons: Lucide icons (ISC, lucide 1.53.0; `shapes` for Basic shapes added 2026-12-04), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The top bar's Settings button: Lucide `settings` (ISC, lucide 1.53.0), vendored the same way.
+- The agent dock's tabs and its Annotate button: Lucide `key-round` and `bot` (ISC, lucide 0.554.0) and `square-pen` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.

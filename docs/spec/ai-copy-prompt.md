@@ -50,6 +50,9 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
 3. **The prompt** is short and in English (it is for the model). In order:
    - that the user works in GladOffice and asks this, in the harness, through the
      GladOffice MCP server;
+   - in the shell conversation (Home, a tab without an agent surface; shell.md, Agent dock),
+     no document: where the user is, and the live workspace tools (`live_find_control`,
+     `live_show_control`, `live_tabs_list`…) in place of the target and the how below;
    - the target: the tab (its workspace tab id, the id the live tools take as `tabId`,
      its kind and its title) and, when the request carries one, the captured selection
      as its `selectionId` (`live_tab_inspect` and `live_tab_execute` take it and show
@@ -154,6 +157,7 @@ Unit (`packages/ai-web/tests/copy-prompt.test.ts`):
 - `the prompt carries the selection id and never the document or the selection text`
 - `the prompt ends with the user's text, after standing instructions and the style`
 - `the prompt says how to connect when the live connection is missing`
+- `the Home conversation prompt says where the user is and names no document`
 - `the countdown ticks from five, closes at zero and stops for good`
 - `prompt session copies on send, publishes the prompt and finishes without a run`
 - `prompt session reports a failed copy`

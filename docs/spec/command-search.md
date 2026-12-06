@@ -455,6 +455,11 @@ limit? }` answers the ranked matches of the tab's index (id, name in the interfa
   header's controls have the path **Top bar** (`topBar`, the search's dictionary), and the
   names' English forms come by key from the shell's dictionaries. The generic adapter reads
   them through its `byId` option (a selector of controls whose `id` is their command id).
+  Where the bar is narrow (a phone) its buttons are hidden and their rows sit in the bar's
+  **Menu**: the AI, Download & storage and Settings rows carry their buttons' ids as
+  `data-command`, so the same id is found there, with the path **Top bar › Menu**, and
+  `show_control` opens the Menu and spotlights the row (`menuRows`; `on a phone the assistant
+finds Settings in the bar Menu and shows its row`, `e2e/web/ai-assistant-where.spec.ts`).
 - **The assistant's guide.** A short trusted paragraph (`ASSISTANT_GUIDE`,
   `apps/web/src/assistant-guide.ts`) passed as the session's system suffix: for "where" and
   "how do I" questions, call `find_control`, then `show_control` to point at it, and explain

@@ -70,6 +70,8 @@ function createShellConversation(options: ShellConversationOptions): WorkspaceAg
     launch: () => {},
     kind: 'shell',
     workspace: options.workspace,
+    // a copied prompt and a local agent hear where the user is, as API sessions do
+    where: options.where,
   })
   const dispose = mount.dispose.bind(mount)
   mount.receive({ type: 'agent-ready', sessionId, available: true })

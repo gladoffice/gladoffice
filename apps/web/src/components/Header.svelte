@@ -288,7 +288,7 @@
   aiReady={ai.available}
   onAiSettings={(event) => {
     event.preventDefault()
-    toggleAgentDock()
+    toggleAgentDock(ai.available)
   }}
   onInstall={(event) => {
     event.preventDefault()

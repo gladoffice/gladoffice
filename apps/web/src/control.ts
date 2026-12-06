@@ -851,6 +851,8 @@ const OTHER_TAB_TOOLS = new Set([
   'tab_execute',
   'undo',
   'redo',
+  // an earlier run's edit: allowed in that run, asked about again in this one
+  'tab_undo_run',
   'document_version_history',
   // another tab's playback is the user's, as its speaker is
   'tab_playback',

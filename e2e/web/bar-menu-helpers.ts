@@ -42,16 +42,14 @@ export async function openLanguageList(page: Page): Promise<Locator> {
 }
 
 /** the AI button: the bar's, or on a narrow bar the Menu's row (docs/spec/shell.md, Header) */
-async function pressAiButton(page: Page): Promise<void> {
+/** The AI button, or its row in the Menu where the bar is narrow. */
+export async function pressAiButton(page: Page): Promise<void> {
   if (await narrowBar(page))
     await (await openBarMenu(page)).locator('a[href="#/ai-settings"]').click()
   else await page.locator('#ai-button').click()
 }
 
-/**
- * Opens the agent dock with its AI settings expanded: the AI button, then the settings'
- * summary where a provider is configured and they sit collapsed over the assistant.
- */
+/** Opens the agent dock on its key tab, which holds the AI settings. */
 export async function openAiSettings(page: Page): Promise<void> {
   const dock = page.locator('#agent-dock')
   if (!(await dock.isVisible())) await pressAiButton(page)

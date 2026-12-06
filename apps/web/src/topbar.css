@@ -640,6 +640,10 @@ summary.bar-menu-button::-webkit-details-marker {
 .bar-menu-item > span {
   flex: 1;
 }
+/* the AI row's star, a box for its ready check (styles.css, .ai-ready) */
+.bar-menu-glyph {
+  display: inline-flex;
+}
 /* the submenu's arrow points where it opens */
 .bar-menu-chevron {
   width: 16px;

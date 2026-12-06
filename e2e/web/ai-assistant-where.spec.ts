@@ -5,6 +5,7 @@
 import { expect, test } from '@playwright/test'
 import { editor } from './helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
+import { pressAiButton } from './bar-menu-helpers'
 import { expectSpotlight, recordSpotlight } from './helpers/command-search'
 
 // Provider requests must reach the route mock instead of the service worker.
@@ -70,4 +71,32 @@ test('the assistant shows where a control is and spotlights it', async ({ page }
   // the control carried the spotlight, and nothing ran
   await expectSpotlight(root.locator('[data-command="home.bold"]'))
   expect(await root.locator('.editor-scroll .tiptap').first().innerHTML()).toBe(before)
+})
+
+test('on a phone the assistant finds Settings in the bar Menu and shows its row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  let found: { id: string; path: string[] }[] = []
+  const requests = await mockMessages(page, [
+    toolReply('find_control', { query: 'Settings' }),
+    (body) => {
+      found = lastToolResult(body).controls as typeof found
+      return toolReply('show_control', { id: found[0]!.id })
+    },
+    textReply('Settings are in the Menu.'),
+  ])
+  await configureProvider(page)
+  await pressAiButton(page)
+  const dock = page.locator('#agent-dock')
+  const composer = dock.getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Where are Settings?')
+  await composer.press('Enter')
+  await expect(dock.getByRole('log', { name: 'Conversation' })).toContainText('in the Menu')
+  // the desktop button is hidden: the Menu's row is found, under the Menu
+  expect(found[0]).toMatchObject({ id: 'settings-button' })
+  expect(found[0]!.path).toContain('Menu')
+  expect(lastToolResult(requests[2]!)).toMatchObject({ id: 'settings-button', shown: true })
+  await expect(page.locator('#bar-menu-list [data-command="settings-button"]')).toBeVisible()
 })

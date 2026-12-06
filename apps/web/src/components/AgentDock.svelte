@@ -165,8 +165,15 @@
       return 'The user is on Home: the start page with the create cards, templates, recent files and the libraries.'
     return `The user is in the ${current.kind} tab "${current.title}", whose editor offers no AI tools of its own; answer with the workspace tools and the guide.`
   }
+  // A shell run that brings a document forward (tab_activate) keeps running and shown.
+  let shellBusy = $state(false)
+  $effect(() =>
+    shellSession?.subscribe((next) => {
+      shellBusy = next.status !== 'idle' && next.status !== 'disposed'
+    }),
+  )
   /** The conversation the assistant tab shows: the active tab's, else the shell's. */
-  const conversation = $derived(tab?.agentSession ? tab.id : SHELL_CONVERSATION)
+  const conversation = $derived(tab?.agentSession && !shellBusy ? tab.id : SHELL_CONVERSATION)
   const model = $derived.by(() => {
     void version
     return controller.model(conversation)

@@ -10,9 +10,10 @@ import { currentLang, shownStrings } from '../i18n/runtime.svelte'
 /** The header's controls: each one's stable `id` is its command id. */
 const HEADER = '.shell-bar'
 const BY_ID = `${HEADER} :is(button, a, summary)[id]:not([role="tab"], [role^="menuitem"])`
+const BAR_MENU = 'bar-menu-button'
 
 async function search() {
-  const [{ domSource }, assistant] = await Promise.all([
+  const [{ domSource, isShown }, assistant] = await Promise.all([
     import('@gladoffice/ui/command-search'),
     import('@gladoffice/ui/command-search/assistant'),
   ])
@@ -25,6 +26,23 @@ async function search() {
       // an editor drawn in the page and the dock are not the shell's controls
       skip: '.editor-panel *, #agent-dock *',
       dictionaries: () => [[shownStrings(), en]],
+      // on a phone the bar's buttons are rows of its Menu, carrying the buttons' ids
+      menuRows: () => {
+        const menu = document.getElementById(BAR_MENU)
+        if (!menu || !isShown(menu)) return []
+        const rows = document.querySelectorAll<HTMLElement>(`#bar-menu-list > [data-command]`)
+        return [
+          {
+            opener: `#${BAR_MENU}`,
+            commands: [...rows].map((row) => ({
+              id: row.dataset.command!,
+              name: row.querySelector('span')?.textContent?.trim() ?? '',
+              path: [menu.getAttribute('aria-label') ?? ''],
+              place: 'menu' as const,
+            })),
+          },
+        ]
+      },
     }),
     group: null,
     lang,

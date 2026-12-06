@@ -71,6 +71,8 @@ export function createWorkspaceAgentMount(options: {
   kind?: string
   /** The tab, named in a local agent's first prompt and in a copied prompt (ai-acp.md, ai-copy-prompt.md). */
   tab?(): { id: string; title: string; kind: string }
+  /** The shell conversation: where the user is, in place of a tab in those prompts. */
+  where?(): string
 }): WorkspaceAgentMount {
   let disposed = false,
     ready = false
@@ -148,6 +150,7 @@ export function createWorkspaceAgentMount(options: {
       session = createPromptSession({
         surface: client.surface,
         ...(options.tab ? { tab: options.tab } : {}),
+        ...(options.where ? { where: options.where } : {}),
         ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
       })
       options.changed(session)
@@ -168,6 +171,7 @@ export function createWorkspaceAgentMount(options: {
         host: () => panelAgentHost(),
         version: version.slice(0, 64),
         ...(options.tab ? { tab: options.tab } : {}),
+        ...(options.where ? { where: options.where } : {}),
         ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
       })
       options.changed(session)

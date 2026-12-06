@@ -195,14 +195,18 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     before this decision) is not usable until "Use these settings" is pressed again. Until
     a configuration is usable no assistant control is visible anywhere: the assistant tab,
     the editors' AI controls behind the AI gate and every control with the AI mark (the
-    shell's `ai.available` follows usability, not a saved configuration). The top bar's AI
+    shell's `ai.available` follows usability, not a saved configuration). The agent access
+    every session, composer and transport checks (`getAgentAccess().available`) is usability
+    too: a key that failed its test sends nothing, not even from a conversation kept from an
+    earlier key, and the Instructions show only with a usable configuration. The top bar's AI
     button is the exception: it is always shown (shell.md, Agent dock). Document content is
     never hidden with them: a Docs block an outside AI edited carries the AI highlight class
     `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
 an outside client wrote shows at once with no AI provider set`). Acceptance
     (`packages/ai-web/tests/usable-configuration.test.ts`): `a key is usable only after it
 passed a connection test`, `a local agent and Copy prompt are usable`, `a configuration
-saved before verification is not usable`.
+saved before verification is not usable`, `agent access is available only with a usable
+configuration`.
   - **Use these settings runs the connection test** (owner decision, 2026-12-05; the request
     goes only to the user's own provider). The form's values are tested first, as Test
     connection tests them (a local agent: its command is looked up; Copy prompt: nothing to
@@ -213,10 +217,26 @@ saved before verification is not usable`.
     words under the buttons, and the configuration is saved but not usable, so no check
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
-    says it is not listed). Acceptance (`packages/ai-web/tests/panel-use-settings.test.ts`):
-    `Use these settings tests first and saves a passing key as verified`, `a failing test
-saves the configuration unverified and names the problem`, `onReady fires only when no
-usable configuration existed before`.
+    says it is not listed); a custom endpoint whose `/models` answer is no model list (an
+    ordinary web page) is checked with one tiny completion instead. A local agent passes only
+    when the agent being saved was found, never the one the menu falls back to. The picture
+    support the test found is saved with the configuration. Any settings change while the
+    test runs (Forget, another save, in this form or a newer one) drops the save, and a
+    closed form's pending save never lands, so a forgotten key never comes back. A key that
+    could not be cleared from storage is said whether or not the test passed. Acceptance
+    (`packages/ai-web/tests/panel-use-settings.test.ts`): `Use these settings tests first
+and saves a passing key as verified`, `a failing test saves the configuration unverified
+and names the problem`, `onReady fires only when no usable configuration existed before`,
+    `a connection test still pending in an old form never saves after Forget`, `a failing test
+still says when the key could not be cleared from storage`, `the picture support the test
+found is saved with the configuration`; (`provider-problems.test.ts`) `a /models answer
+that is not a model list is checked with one tiny completion`; (`acp-settings.test.ts`)
+    `Use these settings verifies the agent it saves, not the one the menu falls back to`.
+  - **The check mark** (owner decisions, 2026-12-05 and 2026-12-06): with a usable
+    configuration the top-bar AI icon, its row in the narrow bar's Menu on a phone, and the
+    dock's key tab show the same small check on their star or key. Acceptance
+    (`apps/web/tests/components/bar-menu.test.ts`): `the Menu's AI row shows the check of a
+usable configuration`.
   - The settings (`panel.ts`) hold only the provider, model, key, Thinking, Remember, Forget
     and Test connection, and, once a provider is configured, the Instructions (below). They
     have no chat; conversations run in the assistant.

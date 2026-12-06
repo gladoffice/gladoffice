@@ -3976,8 +3976,10 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
       content under it. With a usable configuration the key tab's icon carries the small
       check mark the AI button carries (`.ai-ready-check`).
     - Arrow keys move between the two tabs, Home and End too (the shared `tab-keys`).
-  - **Which tab opens.** Without a usable configuration the AI button opens the key tab
-    (the only one); with one it always opens the assistant tab. The user can switch to the
+  - **Which tab opens.** Without a usable configuration the AI button opens the key tab,
+    even while a kept conversation still shows the assistant tab after Forget (`the AI
+button opens the key tab until a usable configuration exists, history or not`,
+    `header-open.test.ts`); with one it always opens the assistant tab. The user can switch to the
     key tab while the dock is open; the next open is on the assistant again. The
     `#/ai-settings` address opens the dock on the key tab. An explicit open focuses the
     provider menu on the key tab and the composer on the assistant tab; Escape on the key
@@ -4001,7 +4003,12 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
     model to find a control with `find_control`, point at it with `show_control` and
     explain the steps by the names the user sees, or to do the work with its tools when
     asked. Per-editor differences are small: extra composer actions and
-    chips only where that editor is open.
+    chips only where that editor is open. While the shell conversation runs, the dock stays
+    on it even when its own tools bring a document tab forward (`tab_activate`); when the run
+    ends it follows the active tab again (`a Home run that brings a document forward keeps
+running in the shell conversation`). A copied prompt and a local agent's first prompt in
+    the shell conversation name where the user is and the live workspace tools, never a
+    document (ai-copy-prompt.md, ai-acp.md).
   - If the configuration is removed (Forget) while the dock is open, the dock stays open on
     the key tab: a conversation with a transcript or an Undo run keeps the assistant tab,
     its composer replaced by the panel's "configure a provider" note; without one the

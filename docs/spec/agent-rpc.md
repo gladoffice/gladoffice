@@ -268,7 +268,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   `tab_execute` when the tab's `AgentSurface.assess` says so, or when that assess fails
   (fail closed: `confirm(null)`, the dock says the editor could not check the call).
   `listTools()` marks these tools `destructive: true`. The dock's skill also asks once
-  per tab and run before the run first reads or edits another tab (`use-other-tab`).
+  per tab and run before the run first reads or edits another tab (`use-other-tab`),
+  `tab_undo_run` included: an earlier run's permission does not carry over.
   Its prompt allows saving, exporting, closing or discarding only when the user's
   message asks for exactly that: sending, e-mailing or sharing is not possible and is
   said so, never answered with an export ("Email this deck to …" exported a PDF without

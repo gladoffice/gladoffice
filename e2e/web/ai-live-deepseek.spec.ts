@@ -55,7 +55,12 @@ async function configure(page: Page, key = readFileSync(KEY_FILE!, 'utf8').trim(
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }, key)
   await panel.locator('button[type="submit"]').click()
-  await expect(panel.locator('#settings-status')).not.toBeEmpty()
+  // Use these settings tests the key first; a first pass offers the assistant in a modal
+  const status = panel.locator('#settings-status')
+  await expect(status).not.toBeEmpty()
+  await expect(status).not.toHaveText('Testing the connection…', { timeout: 60_000 })
+  const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
+  if (await ready.isVisible()) await ready.getByRole('button', { name: 'Cancel' }).click()
   return panel
 }
 async function closeSettings(page: Page) {
@@ -263,16 +268,16 @@ test('an attached picture is read by the model', async ({ page }) => {
 test('a wrong key, going offline and Stop each end with a clear message', async ({ page }) => {
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
-  await configure(page, 'sk-gladoffice-not-a-real-key-0000000000')
-  await closeSettings(page)
-  await openDock(page)
-  await composer(page).fill('Say hello.')
-  await composer(page).press('Enter')
-  await expect(dock(page)).toContainText('The provider rejected the API key', { timeout: 60_000 })
+  // a wrong key fails Use these settings' test: the reason shows, and no assistant tab
+  const panel = await configure(page, 'sk-gladoffice-not-a-real-key-0000000000')
+  await expect(panel.locator('#settings-status')).toContainText('The provider rejected the API key')
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveCount(0)
   await shot(page, 'error-wrong-key')
+  await closeSettings(page)
 
   await configure(page)
   await closeSettings(page)
+  await openDock(page)
   await page.context().setOffline(true)
   await composer(page).fill('Say hello.')
   await composer(page).press('Enter')
