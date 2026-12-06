@@ -5,14 +5,23 @@
   import { uiStore, type DialogRequest } from '@/app/stores/uiStore';
   import { pageActions } from '@/app/document/pageActions';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+  import { untrack } from 'svelte';
   import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
+  import type { PdfDocument } from '@/engine/pdfium/document';
 
-  let { request }: { request: DialogRequest } = $props();
+  let {
+    request,
+    owner: asked,
+  }: {
+    request: DialogRequest;
+    /** the document open when the dialog was asked for (Dialogs.svelte), not when it mounts */
+    owner: PdfDocument | null;
+  } = $props();
   const document = documentStore;
   const doc = $derived(document.current.doc);
   const pages = $derived(document.current.pages);
   // Bind each modal to the exact document and request that opened it.
-  const owner = documentStore.getState().doc;
+  const owner = untrack(() => asked);
   const mode = $derived(
     request.kind === 'pageSize' ? 'size' : request.kind === 'nup' ? 'nup' : 'grid',
   );

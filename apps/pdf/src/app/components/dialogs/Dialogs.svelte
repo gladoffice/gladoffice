@@ -1,7 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Component } from 'svelte';
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { uiStore, type DialogKind } from '@/app/stores/uiStore';
+  import { documentStore } from '@/app/stores/documentStore';
+  import type { PdfDocument } from '@/engine/pdfium/document';
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
   import DeletePagesDialog from './DeletePagesDialog.svelte';
@@ -24,9 +27,13 @@
   const close = () => uiStore.getState().closeDialog();
   type DialogProps = { onClose: () => void; payload?: Record<string, unknown> };
   /** the kinds the markup below opens on its own */
-  type OwnBranch = 'imageTools' | 'pageSize' | 'nup' | 'splitGrid' | 'ocr' | 'sign' | 'quickSign';
+  type OwnBranch = 'imageTools' | 'pageSize' | 'nup' | 'splitGrid' | 'quickSign';
+  const pageTools = (kind: DialogKind | undefined) =>
+    kind === 'pageSize' || kind === 'nup' || kind === 'splitGrid';
   // loaded when first opened: their Selects (and the shared list) stay out of the first open
-  // (docs/spec/shell.md, Selects are our own); the pdf kind's onUseAfterOpen keeps them offline
+  // (docs/spec/shell.md, Selects are our own); the pdf kind's onUseAfterOpen keeps them offline.
+  // OCR's language list and remembered language stay out of it too (shared with the image
+  // editor's Recognize text).
   const onUse = {
     bates: () => import('./BatesDialog.svelte'),
     batch: () => import('./BatchDialog.svelte'),
@@ -40,6 +47,8 @@
     background: () => import('./BackgroundDialog.svelte'),
     toImages: () => import('./ToImagesDialog.svelte'),
     print: () => import('./PrintDialog.svelte'),
+    ocr: () => import('./OcrDialog.svelte'),
+    sign: () => import('./SignDialog.svelte'),
   } satisfies Partial<Record<DialogKind, () => Promise<{ default: Component<DialogProps> }>>>;
   const dialogs: Record<
     Exclude<DialogKind, OwnBranch | keyof typeof onUse>,
@@ -60,34 +69,66 @@
     extractText: ExtractTextDialog,
     extractImages: ExtractImagesDialog,
   };
-  // the module follows the kind only, so a request of the same kind updates the open dialog
-  const kind = $derived(dialog?.kind);
+
+  /**
+   * A dialog's code, loaded for the document open when it was asked for
+   * (docs/spec/pdf-source-lifetime.md, Dialogs loaded on use): when another document is open
+   * by the time the code is in, or the code cannot load (offline before it was cached), the
+   * request is cleared, so no dialog acts on another document and the editor's keys are free,
+   * and a failed load is reported.
+   */
+  function opened<C>(
+    asked: DialogKind,
+    importer: () => Promise<{ default: C }>,
+  ): Promise<{ component: C; owner: PdfDocument | null } | undefined> {
+    const owner = documentStore.getState().doc;
+    const drop = () => {
+      if (uiStore.getState().dialog?.kind === asked) close();
+      return undefined;
+    };
+    return importer().then(
+      (module) =>
+        documentStore.getState().doc === owner ? { component: module.default, owner } : drop(),
+      (error: unknown) => {
+        showToast(error instanceof Error ? error.message : String(error), 'error', error);
+        return drop();
+      },
+    );
+  }
+
+  /**
+   * The open dialog's code: one load per opening, kept while requests of the same kind follow
+   * (they update the open dialog), a new one after a close or for another kind
+   */
+  let current: { kind: DialogKind; loaded: ReturnType<typeof opened> } | undefined;
+  $effect.pre(() => {
+    if (!dialog) current = undefined;
+  });
+  function load<C>(kind: DialogKind, importer: () => Promise<{ default: C }>) {
+    if (current?.kind !== kind) current = { kind, loaded: opened(kind, importer) };
+    return current.loaded as Promise<{ component: C; owner: PdfDocument | null } | undefined>;
+  }
   const loading = $derived(
-    kind && kind in onUse ? onUse[kind as keyof typeof onUse]() : undefined,
+    dialog && dialog.kind in onUse
+      ? load(dialog.kind, onUse[dialog.kind as keyof typeof onUse])
+      : undefined,
+  );
+  // the page tools' host, loaded on use as the dialogs above, for each of its kinds
+  const host = $derived(
+    dialog && pageTools(dialog.kind)
+      ? load(dialog.kind, () => import('./PageToolsHost.svelte'))
+      : undefined,
   );
 </script>
 
 {#if dialog}
   {#if dialog.kind === 'imageTools'}
     <ImageToolsHost request={dialog} />
-  {:else if dialog.kind === 'pageSize' || dialog.kind === 'nup' || dialog.kind === 'splitGrid'}
-    <!-- loaded when first opened, as the dialogs below -->
-    {#await import('./PageToolsHost.svelte') then host}
-      {#key dialog.kind}
-        <host.default request={dialog} />
-      {/key}
-    {/await}
-  {:else if dialog.kind === 'ocr'}
-    <!-- loaded when first opened: its language list and the remembered language stay out of
-         the first open (shared with the image editor's Recognize text) -->
-    {#await import('./OcrDialog.svelte') then ocr}
-      <ocr.default onClose={close} />
-    {/await}
-  {:else if dialog.kind === 'sign'}
-    <!-- loaded when first opened: its Select (and the shared list) stay out of the first open
-         (docs/spec/shell.md, Selects are our own) -->
-    {#await import('./SignDialog.svelte') then sign}
-      <sign.default onClose={close} payload={dialog.payload} />
+  {:else if host}
+    {#await host then loaded}
+      {#if loaded}
+        <loaded.component request={dialog} owner={loaded.owner} />
+      {/if}
     {/await}
   {:else if dialog.kind === 'quickSign'}
     <QuickSignDialog
@@ -96,7 +137,9 @@
     />
   {:else if loading}
     {#await loading then loaded}
-      <loaded.default onClose={close} payload={dialog.payload} />
+      {#if loaded}
+        <loaded.component onClose={close} payload={dialog.payload} />
+      {/if}
     {/await}
   {:else}
     {@const Dialog = dialogs[dialog.kind as keyof typeof dialogs]}

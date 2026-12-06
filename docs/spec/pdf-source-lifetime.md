@@ -88,8 +88,17 @@ either holds a step.
   apply, and Apply is off while one runs. Header & Footer and Page Numbers share their
   text, margin, first-number and page fields (`DecorationStyleFields.svelte`).
   Acceptance (`apps/pdf/tests/app/decoration-dialogs.test.ts`): `PDF pageNumbers
-  insertion captures its source and aborts pending pageNumbers on cancel`, and the same
+insertion captures its source and aborts pending pageNumbers on cancel`, and the same
   for `watermark` and `headerFooter`.
+- Dialogs loaded on use (`Dialogs.svelte`: the dialogs with a Select, OCR, Sign, the page
+  tools) belong to the document open when they were asked for: when another document is
+  open by the time their code is in, the request is dropped and no dialog opens; the page
+  tools take that document as their owner, not the one open when they mount. When their
+  code cannot load (offline before it was cached), the request is cleared, so the editor's
+  keys are free again, an error toast says so, and asking again loads again. Acceptance
+  (`apps/pdf/tests/app/dialog-on-use.test.ts`): `PDF page tools opened on one document never
+apply to another opened while they load`, `PDF dialog whose code cannot load clears its
+request and reports the failure`.
 - Text and image edits in edit mode (typing, formatting, moving, image tools,
   inserting text and images) are the editor's commands. They are not a document
   step until a document operation runs: the operation then records them as their
