@@ -224,7 +224,7 @@ test("a template the shell's library sends to a design with content opens on the
   // content: a picture from the image library, which names this tab as its insert target
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Image library"]').click()
-  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
   const target = insertTarget(page)
   await library(page).locator('[data-pe-library-item]').first().click()
   await expect(elements(frame, 'image')).toHaveCount(1)
