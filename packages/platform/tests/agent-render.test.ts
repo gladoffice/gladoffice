@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/agent-editors.md, Render
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { renderTool as renderToolOnly } from '../src/agent-render-tool'
 import {
   COMPACT_LONG_SIDE,
   compactSize,
@@ -46,6 +48,19 @@ describe('render tool inputs', () => {
     ])
   })
 
+  it('the render catalog entry comes without the drawing helpers, for a first open', () => {
+    // Docs lists the tool at once; the rulers and the picture encoding load with a render
+    const entryOnly = readFileSync(new URL('../src/agent-render-tool.ts', import.meta.url), 'utf8')
+    expect(entryOnly).not.toMatch(/from '\.\/(?:rulers|base64|agent-surface)'/)
+    expect(renderToolOnly).toBe(renderTool)
+    const docs = readFileSync(
+      new URL('../../../apps/docs/src/renderer/ai/render-tool.ts', import.meta.url),
+      'utf8',
+    )
+    expect(docs).toContain("from '@gladoffice/platform/agent-render-tool'")
+    expect(docs).not.toContain("from '@gladoffice/platform/agent-render'")
+  })
+
   it('compact pictures keep a long side of at most 1280 px and are never enlarged', () => {
     expect(COMPACT_LONG_SIDE).toBe(1280)
     expect(compactSize(1568, 882)).toEqual({ width: 1280, height: 720 })
@@ -56,14 +71,22 @@ describe('render tool inputs', () => {
 
 describe('ruled pictures', () => {
   it('a ruled picture keeps both sides within the long side the render aims at', () => {
-    for (const [w, h] of [[1000, 1001], [1001, 1000], [1920, 1080], [600, 3000], [1080, 1080]] as const)
+    for (const [w, h] of [
+      [1000, 1001],
+      [1001, 1000],
+      [1920, 1080],
+      [600, 3000],
+      [1080, 1080],
+    ] as const)
       for (const scale of [0.25, 0.5, 1]) {
         const target = Math.max(w, h) * renderRatio(w, h, scale)
         const r = ruledRatio(w, h, scale)
         const bands = rulerBands(w, h)
         const width = Math.round(w * r) + bands.left
         const height = Math.round(h * r) + bands.top
-        expect(Math.max(width, height), `${w}×${h} at ${scale}`).toBeLessThanOrEqual(Math.round(target))
+        expect(Math.max(width, height), `${w}×${h} at ${scale}`).toBeLessThanOrEqual(
+          Math.round(target),
+        )
       }
   })
 })
