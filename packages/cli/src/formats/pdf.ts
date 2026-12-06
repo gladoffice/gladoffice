@@ -243,6 +243,21 @@ export async function convertPdf(
   opts: { password?: string; onProgress?: (page: number, total: number) => void },
 ): Promise<PdfConvertOutcome> {
   const pdfium = await loadPdfium()
+  // a conversion copies the content: refused without the copy permission, as the editor does
+  const { pdfCopyAllowed } = await import('@gladoffice/pdf/headless')
+  let copy: boolean
+  try {
+    copy = await pdfCopyAllowed(bytes, opts.password)
+  } catch (err) {
+    throw engineLoadError(err)
+  }
+  if (!copy)
+    throw new CliError(
+      EXIT.usage,
+      "the PDF's permissions do not allow copying its content: the owner password is required",
+      undefined,
+      { reason: 'unsupported', suggestion: 'pass the owner password with --password' },
+    )
   const engine = ocr()
   const convertOpts = {
     pdfium,

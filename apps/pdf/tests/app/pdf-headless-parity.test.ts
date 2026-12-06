@@ -59,12 +59,16 @@ describe('PDF headless ops', () => {
   });
 
   it('the headless PDF ops need the permissions the in-app tools need', () => {
-    const needs = new Map<string, string[]>([
-      ...PDF_PAGE_TOOL_CATALOG.map((t) => [t.name, [t.permission]] as const),
-      ...PDF_DOCUMENT_TOOLS.map((d) => [d.tool.name, [d.permission]] as const),
-      ...PDF_OPS.map((op) => [op.tool.name, op.needs] as const),
+    const needs = new Map<string, readonly string[]>([
+      ...PDF_PAGE_TOOL_CATALOG.map((t): [string, string[]] => [t.name, [t.permission]]),
+      ...PDF_DOCUMENT_TOOLS.map((d): [string, string[]] => [d.tool.name, [d.permission]]),
+      ...PDF_OPS.map((op): [string, readonly string[]] => [op.tool.name, op.needs]),
+      // the surface's own entry (agent-surface.ts)
+      [PDF_REDACTION_TOOLS[0]!.name, ['modify', 'copy']],
     ]);
     for (const op of pdfHeadlessOps())
-      expect([...op.needs].sort(), op.tool.name).toEqual([...needs.get(op.tool.name)!].sort());
+      expect([...op.needs].sort(), op.tool.name).toEqual(
+        [...(needs.get(op.tool.name) ?? [])].sort(),
+      );
   });
 });
