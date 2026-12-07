@@ -233,9 +233,9 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     bridge.dispose()
   })
 
-  it('Save As .gladsheet reopens the tab on the saved file', async () => {
+  it('Save As .gladsheet writes a file that opens and saves with its ids', async () => {
     const { bridge } = await mount(book())
-    // a full-fidelity format: not a copy, so the shell reopens the tab on it (shell.md)
+    // a full-fidelity format: not an export format (shell.md, Save as type)
     const entry = bridge.saveFormats().find((format) => format.id === 'gladsheet')!
     expect(entry.export).toBeUndefined()
     expect(entry.notice).toBeUndefined()
@@ -250,7 +250,7 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     const folder = await bridge.save({ format: 'gladsheet_folder' })
     expect(folder).toMatchObject({ name: 'Book.gladsheet', mimeType: MIME })
     bridge.dispose()
-    // the reopened tab opens the saved file and saves it again with its ids
+    // the saved file opens in a tab and saves again with its ids
     const reopened = await mount({ ...saved, id: 'reopened' })
     expect(worker.files.at(-1)!.bytes).toEqual(new Uint8Array([9, 9]))
     expect(ids((await reopened.bridge.save()).bytes)).toBe('fresh')

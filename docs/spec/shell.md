@@ -2827,8 +2827,17 @@ after that save completes`, `a capture reads the committed document before it aw
   An editor may also select another advertised format in its loss warning
   (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
-  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
-  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
+  writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
+  state and undo history, unless the tab has no file of its own yet (never saved, or seeded
+  with a file it never saved: `saveAsFirst`). Such a tab takes the written file as its own:
+  Image, Audio and Music without reopening, every other editor (which writes one format per
+  document) reopened on it in the same place. A package's other form (its ZIP file or its
+  folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
+  reopens the tab on the written form. An AI's Save As that writes a copy answers with the
+  copy's name and method, not the tab's (`the shell control saves in the chosen format without
+the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
+copy and the tab keeps its own file`, `a never-saved document's cross-format Save As reopens
+the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -2891,8 +2900,8 @@ picture's first Save As in another format takes the written file as the tab's ow
   format: Save As in one writes the copy, and the tab stays on its workbook (its file,
   name, format, unsaved state and undo history), a never-saved workbook included, which
   stays unsaved and untitled rather than taking the copy's name. The full-fidelity types
-  (xlsx, xlsm, xls, ods) still reopen the tab on the saved file, and so does the loss
-  warning's **Save as .xlsx**. Acceptance: `a Sheets Save As in a text type writes a copy
+  (xlsx, xlsm, xls, ods) and the loss warning's **Save as .xlsx** follow the rule above: a
+  copy, unless the workbook has no file of its own yet. Acceptance: `a Sheets Save As in a text type writes a copy
 and the tab keeps its workbook`, `a never-saved workbook saved as CSV stays an unsaved
 workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one rule now
   holds for every editor: a Save As to a format that cannot hold the whole document writes
@@ -2905,8 +2914,8 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   state and undo history, a never-saved tab included, which stays unsaved. Acceptance:
   `a Docs Save As in a text type writes a copy and the tab keeps its document`,
   `a Code & Text lossy conversion writes a copy and the tab keeps its file`
-  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a save in another format
-  than the tab's reopens the tab on the saved file in the same place
+  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
+  own yet is reopened on the file a save in another format wrote, in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where

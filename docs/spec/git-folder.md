@@ -113,7 +113,7 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   flag and one without: the ZIP type of a folder document, or the folder type of a ZIP one),
   for a document in a git folder (looked up when it saves, never a cached mark), is a copy:
   it makes no version and the tab stays on its document, as an export does. Another type is
-  an ordinary Save As.
+  a copy too, as everywhere ([shell.md](shell.md), Save as type).
 - **A document reached through a link** (a symbolic link to a file elsewhere) is refused for
   history, at turning on and at every commit: git would name the link's target while the
   disk scan reads the link. A disk read that fails is an error, never an empty document.

@@ -119,7 +119,7 @@ test.describe(() => {
 })
 
 for (const format of ['doc', 'odt', 'rtf'] as const)
-  test(`docx saves as ${format} through the converter and reopens with its text`, async ({
+  test(`docx saves as ${format} through the converter and the copy opens with its text`, async ({
     page,
   }, info) => {
     const errors: string[] = []
@@ -131,11 +131,9 @@ for (const format of ['doc', 'odt', 'rtf'] as const)
       expect(await (await JSZip.loadAsync(bytes)).file('content.xml')!.async('string')).toContain(
         PROBE,
       )
-    // the tab now edits the saved file, converted back for the editor
-    await expect(page.locator('.tab[aria-selected="true"]')).toContainText(`Formats.${format}`)
-    await expect(content(await docs(page))).toContainText(PROBE)
-    // and the saved file opens again on its own
-    await closeActive(page)
+    // a copy: the tab keeps its own file (docs/spec/shell.md, Save as type)
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.docx')
+    // and the saved file opens on its own
     await dropFile(page, `Reopened.${format}`, bytes, MIME[format])
     await expect(content(await docs(page))).toContainText(PROBE)
     expect(errors).toEqual([])

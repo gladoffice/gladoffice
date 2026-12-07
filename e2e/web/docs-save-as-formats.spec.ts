@@ -127,7 +127,9 @@ test('a docx with a header and a comment saved as Markdown keeps its tab, header
   expect(await zip.file('word/comments.xml')!.async('string')).toContain('Kept comment')
 })
 
-test('docx saves as dotx with the template content type and reopens', async ({ page }, info) => {
+test('docx saves as dotx with the template content type and keeps its tab', async ({
+  page,
+}, info) => {
   await typedDocument(page)
   const saved = await saveDownload(page, info, 'Formats.dotx', 'dotx')
   expect(saved.download.suggestedFilename()).toBe('Formats.dotx')
@@ -136,12 +138,11 @@ test('docx saves as dotx with the template content type and reopens', async ({ p
     'wordprocessingml.template.main+xml',
   )
   expect(await zip.file('word/document.xml')!.async('string')).toContain(PROBE)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.dotx')
-  const reopened = await editor(page, 'docs')
-  await expect(reopened.locator('.editor-scroll .tiptap').first()).toContainText(PROBE)
+  // a copy: the tab keeps its own file (docs/spec/shell.md, Save as type)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.docx')
 })
 
-test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and saves with its ids', async ({
+test('docx saves as a .gladdoc copy; a .gladdoc opens and saves with its ids', async ({
   page,
 }, info) => {
   // the package read with a plain ZIP reader: `mimetype` first, the body as text lines
@@ -155,7 +156,14 @@ test('docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and sav
   const saved = await saveDownload(page, info, 'Formats.gladdoc', 'gladdoc')
   expect(saved.download.suggestedFilename()).toBe('Formats.gladdoc')
   expect(body(saved.bytes)).toContain(PROBE)
-  // a full-fidelity format: the tab now edits the saved file
+  // a copy: the tab keeps its own file, and the written package opens on its own
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.docx')
+  await dropFile(
+    page,
+    'Formats.gladdoc',
+    Buffer.from(saved.bytes),
+    'application/vnd.gladoffice.document+zip',
+  )
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Formats.gladdoc')
   const reopened = await editor(page, 'docs')
   const content = reopened.locator('.editor-scroll .tiptap').first()

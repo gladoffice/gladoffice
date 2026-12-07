@@ -1889,11 +1889,11 @@ it('saving a .gladdoc carries the ids of the opened file', async () => {
   expect(next.map((line) => line.slice(0, 8))).toEqual(before.map((line) => line.slice(0, 8)))
 })
 
-it('Save As .gladdoc reopens the tab on the saved file', async () => {
+it('Save As .gladdoc writes a file that opens with the edit', async () => {
   const { handle } = await open()
   const editor = await editorReady()
   append(editor, ' Edited.')
-  // a full-fidelity format: not a copy, so the shell reopens the tab on it (shell.md)
+  // a full-fidelity format: not an export format (shell.md, Save as type)
   expect(handle.saveFormats!().find((format) => format.id === 'gladdoc')?.export).toBeUndefined()
   const capture = await handle.save({ format: 'gladdoc' })
   expect(capture.name).toBe('Source.gladdoc')

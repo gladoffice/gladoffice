@@ -124,6 +124,8 @@ export class Tab {
    * gladaudio.md, One save rule): a live save returns them as `infoDropped`.
    */
   infoDropped: string[] | undefined = undefined
+  /** the copy the last save wrote instead of the tab's file: a live save reports it */
+  savedCopy: { name: string; method?: 'file-system' | 'download' } | undefined = undefined
   /**
    * Set when the editor could not start; the panel offers a retry. `true`: it did not
    * load in time (the panel says so in the current language); otherwise the reason.

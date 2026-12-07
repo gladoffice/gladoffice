@@ -311,7 +311,7 @@ function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile 
     })
 }
 
-/** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
+/** kinds whose editor takes a file of another format as its own without reopening */
 const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
 /**
@@ -438,32 +438,35 @@ export async function saveTab(
     } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
+    tab.savedCopy = undefined
     // A loss warning inside the editor can choose another advertised format.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
     const changedFormat = target && current && target.id !== current.id
-    // Image, Audio and Music keep their document: another format is written as a copy,
-    // unless the tab has no file of its own yet (docs/spec/shell.md, Save as type)
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
-    // a tab seeded with a file it never saved (a library piece, a template, a duplicate)
-    // has nothing to keep yet
     // in a git folder, Save As to the same package's other form (its ZIP file, its folder:
     // one extension, one with `folder`) is a copy that makes no version (git-folder.md,
-    // Opening); another format is an ordinary Save As
+    // Opening)
     const otherForm =
       !!here &&
       !!target &&
       !!current &&
       !!target.folder !== !!current.folder &&
       target.extensions[0] === current.extensions[0]
-    // the editor's own project holds the whole document: Save As in it makes the written file
-    // the tab's own, without reopening (owner decision, 2026-12-02; shell.md, Save as type)
+    // another format is a copy, unless the tab has no file of its own yet (a tab seeded with
+    // a file it never saved has none) or it is the editor's own project, which holds the
+    // whole document (owner decisions, 2026-12-02 and 2026-12-05; shell.md, Save as type)
+    // (a package's other form, its ZIP file or its folder, is not another format)
     const copy =
       viewer ||
       target?.export ||
       otherForm ||
-      (keeps && tab.file && !tab.saveAsFirst && !target?.project)
+      (changedFormat &&
+        target.extensions[0] !== current.extensions[0] &&
+        tab.file &&
+        !tab.saveAsFirst &&
+        !target.project)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
@@ -500,6 +503,7 @@ export async function saveTab(
       // the file it opened (a viewer's; an export format's, such as an icon too small to
       // hold the picture: docs/spec/image-editor.md, ICO out; a media editor's copy)
       const result = platform.files.lastSaveResult(saved.id)
+      tab.savedCopy = { name: saved.name, ...(result?.method ? { method: result.method } : {}) }
       notify(savedNotice(result, saved.name))
       for (const notice of notices) notify(notice)
       void refreshRecent()
@@ -515,7 +519,8 @@ export async function saveTab(
     // one may not come back over the saved file; an edit made since is copied again in
     // `finally`. A copy another window wrote since is newer work and stays.
     if (tab.generation === generation) await removeOwnRecovery(tab)
-    // another format: the tab now edits the saved file, reopened in its place
+    // another format in a tab with no file of its own yet: it now edits the saved file,
+    // reopened in its place
     if (changedFormat && !keeps) {
       if (tab.generation === generation) reopen = saved
       else tab.saveAsFirst = true

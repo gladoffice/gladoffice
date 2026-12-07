@@ -270,8 +270,9 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
   page bridge rely on the same rule). Acceptance: `Docs runs as an island: its
 editor-wide state is one per tab` (`apps/web/tests/shell-registry.test.ts`).
 - **Save As.** Save as type lists "GladOffice document (.gladdoc)" always. It is a
-  full-fidelity format: after the Save As the tab reopens on the saved file
-  ([docs-format-entry.md](docs-format-entry.md)).
+  full-fidelity format, so not an export format; a Save As in it from another format writes
+  a copy and the tab keeps its own file, unless it has none yet ([shell.md](shell.md), Save
+  as type; [docs-format-entry.md](docs-format-entry.md)).
 - **Folder form.** Where the platform can write a folder (the desktop app, and Chromium with
   the File System Access API), Save as type also lists "GladOffice document folder
   (.gladdoc)"; the folder is picked with the directory picker, and a later Save writes only
@@ -730,8 +731,8 @@ Format page (`packages/gladdoc/tests/format-doc.test.ts`, as `.gladmusic`'s page
 in its package): `docs/format/gladdoc.md`'s examples open with the real reader and its tables
 (including the namespace prefixes) match the code.
 
-Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc reopens the tab on the saved
-file`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
+Docs and shell: `a .gladdoc opens in Docs`, `Save As .gladdoc writes a file that opens with
+the edit`, `saving a .gladdoc carries the ids of the opened file`, `the .gladdoc codec is not in
 any first-open chunk`, `a .gladdoc folder opens and saves only changed files` (platform
 package-folder tests with an in-memory directory), `a folder save never writes into a
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file

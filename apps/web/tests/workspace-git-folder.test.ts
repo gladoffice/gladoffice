@@ -251,15 +251,12 @@ it("in a git folder Save As to a package's other form is a copy that makes no ve
   expect((f.files.save.mock.calls[0]![0] as OfficeFile).id).not.toBe('deck')
   expect(tab.file!.id).toBe('deck')
   expect(f.git.commit).not.toHaveBeenCalled()
-  // another format is an ordinary Save As: the tab's own file, a version where it went
-  f.files.save.mockImplementationOnce(async (file: unknown) => {
-    const { form: _form, ...written } = file as OfficeFile
-    return { ...written, name: 'Deck.pptx' }
-  })
+  // another format is a copy too (shell.md, Save as type): no version either
   expect(await workspace.saveTab(tab, true, { format: 'pptx' })).toBe(true)
   await settle()
-  expect((f.files.save.mock.calls[1]![0] as OfficeFile).id).toBe('deck')
-  expect(f.git.commit).toHaveBeenCalledOnce()
+  expect((f.files.save.mock.calls[1]![0] as OfficeFile).id).not.toBe('deck')
+  expect(tab.file!.id).toBe('deck')
+  expect(f.git.commit).not.toHaveBeenCalled()
 })
 
 it("a git folder's Preview is read-only: its editor takes no edit", async () => {

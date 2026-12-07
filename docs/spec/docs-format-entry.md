@@ -77,16 +77,18 @@ the document's own format`; browser (`e2e/web/docs-save-as-formats.spec.ts`): `a
 with a header and a comment saved as Markdown keeps its tab, header and comment`.
 
 The full-fidelity formats (docx, docm, dotx, dotm, and doc, odt and rtf through the
-converter, which keep headers, comments, notes and tables) still switch the tab: after
-a successful Save As in one the shell reopens the tab on the saved file in the same
+converter, which keep headers, comments, notes and tables) also write a copy, and the
+tab keeps its own file (owner decision, 2026-12-05; shell.md, Save as type). Only a tab
+with no file of its own yet (a new document, one from a template) switches: after a
+successful Save As in one the shell reopens the tab on the saved file in the same
 place: the tab now edits the new file, shows exactly what that format holds, and later
 saves write that format. Undo history and the tab's AI conversation do not survive this
 reopen (a same-format Save As keeps both). If the document changed while saving, the
 tab is not reopened and its next save asks where.
 
-Because the reopen replaces the editor, a cross-format Save As cannot report its
-format conversion notes (macros removed, lossy text formats, converter warnings) in
-its own status line. The capture carries them instead: `EditorCapture.notices` holds
+A cross-format Save As reports its format conversion notes (macros removed, lossy text
+formats, converter warnings) as shell notices, since a reopen would close the editor's
+own status line. The capture carries them: `EditorCapture.notices` holds
 the notes, already in the user's language, for the shell to show as a notice once
 the file is written. Same-format captures and recovery captures carry none.
 
@@ -190,7 +192,8 @@ Acceptance (shell and platform):
 - `Save As with a chosen format restricts the picker and rejects another extension before writing`
 - `the save format chooser preselects the current format by extension`
 - `asks for a type only on Save As with more than one format`
-- `a cross-format Save As reopens the tab on the saved file`
+- `a cross-format Save As writes a copy and the tab keeps its own file`
+- `a never-saved document's cross-format Save As reopens the tab on the saved file`
 - `doc, odt and rtf open in Docs`
 
 Unit: `Docs Save As Markdown and Web Page keep pictures inline in a line and in table cells`
@@ -202,7 +205,7 @@ Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 
 - `docx saves as md, txt and html with the right content and keeps its tab`
 - `a docx with a header and a comment saved as Markdown keeps its tab, header and comment`
-- `docx saves as dotx with the template content type and reopens`
+- `docx saves as dotx with the template content type and keeps its tab`
 - `the Save as type chooser cancels cleanly and names what a format loses`
 - `rtf and odt show the unavailable converter message cleanly` (only where the converter
   is not available; with it, the chooser test also expects doc, odt and rtf)
@@ -212,10 +215,10 @@ made with `GLADOFFICE_CONVERT_DIR`; Chromium, Firefox and WebKit):
 
 - `Save as type lists doc, odt and rtf when the converter is present` (with the
   converter's manifest answering 2 s late)
-- `docx saves as doc through the converter and reopens with its text`, and the same for
-  odt and rtf: the saved bytes are an OLE file, an ODF zip whose `mimetype` is
-  `application/vnd.oasis.opendocument.text`, or start with `{\rtf`; the tab reopens on
-  the saved file and a fresh open of it shows the text
+- `docx saves as doc through the converter and the copy opens with its text`, and the same
+  for odt and rtf: the saved bytes are an OLE file, an ODF zip whose `mimetype` is
+  `application/vnd.oasis.opendocument.text`, or start with `{\rtf`; the tab keeps its
+  docx and a fresh open of the copy shows the text
 - `a doc file opens, edits and saves as doc`, and the same for odt: Save keeps the
   file's format and the saved file holds the original text and the edit
 - `a doc file edited and saved reopens with its text`, and the same for odt

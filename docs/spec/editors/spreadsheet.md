@@ -652,8 +652,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       model and current visuals; built-in default cell styles do not count.
     - The modal says that CSV/TSV keeps only the current sheet's values, formulas
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
-      keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
-      the tab as that XLSX. Cancel, backdrop or Escape write nothing.
+      keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
+      XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
@@ -677,7 +677,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       `CSV and TSV saves keep their identity and use the text exporter`,
       `choosing xlsx captures a workbook and cancelling writes nothing`,
       `delimited recovery captures preserve workbook features as xlsx`,
-      `an editor-selected format uses Save As and reopens the saved tab`,
+      `an editor-selected format uses Save As and writes a copy`,
       `CSV and TSV Save writes edited values without a warning`,
       `CSV Save warns, cancels and saves formula results`,
       `CSV Save can switch to xlsx and remember keeping CSV`.
