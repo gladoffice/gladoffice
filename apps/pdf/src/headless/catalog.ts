@@ -222,8 +222,8 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       needs: ['modify'],
       group: 'page-files',
       examples: [
-        '{"op":"pdf_pages_replace","file":"signed-page.pdf","pages":[3]}',
-        '{"op":"pdf_pages_replace","file":"revised.pdf","pages":[2,3],"sourcePages":[1,2]}',
+        '{"op":"pdf_pages_replace","file":"cover.pdf","pages":[1]}',
+        '{"op":"pdf_pages_replace","file":"appendix.pdf","pages":[2,3],"sourcePages":[1,2]}',
       ],
     },
     {

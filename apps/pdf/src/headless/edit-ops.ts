@@ -98,7 +98,7 @@ const EXAMPLES: Record<string, string[]> = {
   pdf_annotation_remove: ['{"op":"pdf_annotation_remove","page":2,"name":"note-1"}'],
   pdf_annotation_update: [
     '{"op":"pdf_annotation_update","page":1,"name":"square-1","color":"#1565c0","width":3}',
-    '{"op":"pdf_annotation_update","page":1,"name":"freetext-1","contents":"Checked","translate":{"dx":0,"dy":-40}}',
+    '{"op":"pdf_annotation_update","page":2,"name":"note-1","contents":"Checked","translate":{"dx":0,"dy":-40}}',
   ],
   pdf_link_add: [
     '{"op":"pdf_link_add","page":1,"rect":{"left":72,"bottom":90,"right":220,"top":110},"url":"https://example.com"}',

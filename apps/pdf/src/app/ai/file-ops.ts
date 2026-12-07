@@ -21,9 +21,19 @@ export const PDF_BOOKMARKS_SET_OP: SharedPdfOp<Bookmark[]> = {
           type: 'object',
           properties: {
             title: schema.text(512),
-            level: { type: 'integer', minimum: 1, maximum: 16 },
+            level: {
+              type: 'integer',
+              minimum: 1,
+              maximum: 16,
+              description: 'nesting level, 1-16; 1 is the top',
+            },
             page: schema.page,
-            y: { type: 'number', minimum: -14400, maximum: 14400 },
+            y: {
+              type: 'number',
+              minimum: -14400,
+              maximum: 14400,
+              description: 'PDF points from the page bottom, -14400 to 14400; default the page top',
+            },
             uri: { type: 'string', minLength: 1, maxLength: 2048, pattern: '^(https?|mailto):' },
           },
           required: ['title', 'level'],
