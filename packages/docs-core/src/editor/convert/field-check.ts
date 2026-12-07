@@ -8,6 +8,7 @@ import {
   decodeEntities as decode,
   SIMPLE_INLINE_FIELD_RE,
 } from '@gladoffice/docx-engine'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { strFromU8, unzipSync } from 'fflate'
 import { fieldRefusal } from './field-refusal'
 
@@ -118,17 +119,14 @@ function writtenLinks(xml: string, rels: string): string[] {
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
 const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 
-const same = (a: Uint8Array, b: Uint8Array) =>
-  a === b || (a.length === b.length && a.every((byte, i) => byte === b[i]))
-
 /**
- * Refuses `written` (the writer's bytes for a save of the file `source`: the file as last
- * saved, else as opened) when a part of it holds fewer of the fields the editor does not
- * model than the file's part of that name did.
+ * Refuses `written` (the writer's bytes for a save of the file `source`, as opened) when a
+ * part of it holds fewer of the fields the editor does not model than the file's part of
+ * that name did.
  */
 export function checkFields(source: Uint8Array, written: Uint8Array): void {
   // the writer's unchanged-file path returns the file as it was
-  if (same(source, written)) return
+  if (sameBytes(source, written)) return
   const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
   const parts = new Map<string, string>()
   for (const [name, bytes] of Object.entries(before)) {

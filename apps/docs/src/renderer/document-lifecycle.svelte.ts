@@ -16,12 +16,7 @@ import {
   captureDocumentSaveSnapshot,
   documentSaveSnapshotsEqual,
 } from './document-save-snapshot'
-import {
-  type FileActionContext,
-  loadFile as loadFileImpl,
-  buildDocBytes,
-  savedBytes,
-} from './file-actions'
+import { type FileActionContext, loadFile as loadFileImpl, buildDocBytes } from './file-actions'
 import { closeHistory } from '@tiptap/pm/history'
 import { isDocDirty } from './doc-dirty'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
@@ -164,13 +159,13 @@ export function createDocumentLifecycle(
   let acknowledgedSave = $state.raw<DocumentSaveSnapshot | null>(null)
   const receipts = new WeakMap<
     DocumentSaveReceipt,
-    { snapshot: DocumentSaveSnapshot; sequence: number; bytes?: Uint8Array }
+    { snapshot: DocumentSaveSnapshot; sequence: number }
   >()
   let receiptSequence = 0
   let acknowledgedSequence = 0
-  function issueSaveReceipt(snapshot: DocumentSaveSnapshot, bytes?: Uint8Array) {
+  function issueSaveReceipt(snapshot: DocumentSaveSnapshot): DocumentSaveReceipt {
     const receipt = Object.freeze({}) as DocumentSaveReceipt
-    receipts.set(receipt, { snapshot, sequence: ++receiptSequence, bytes })
+    receipts.set(receipt, { snapshot, sequence: ++receiptSequence })
     return receipt
   }
   function snapshotFor(context: FileActionContext): DocumentSaveSnapshot {
@@ -288,8 +283,7 @@ export function createDocumentLifecycle(
     if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
       throw new Error(t('appDocsChangedWhileSaving'))
     if (!bytes) throw new Error(t('appDocsSaveNotReady'))
-    // a copy kept for the field check's baseline: the host may hand the bytes on (transfer)
-    return { bytes, name: context.doc.fileName, receipt: issueSaveReceipt(snapshot, bytes.slice()) }
+    return { bytes, name: context.doc.fileName, receipt: issueSaveReceipt(snapshot) }
   }
   function adoptSavedFile(
     file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
@@ -306,8 +300,6 @@ export function createDocumentLifecycle(
     const { snapshot, sequence } = record
     acknowledgedSequence = sequence
     receipts.delete(result.receipt)
-    // the next save's field check compares with the file as saved, not as opened
-    if (record.bytes) savedBytes.set(st.doc.parsed, record.bytes)
     // Acknowledgment never replaces the editor content or its undo history.
     // Accumulated patches still apply to the original parsed archive on the next save.
     acknowledgedSave = snapshot

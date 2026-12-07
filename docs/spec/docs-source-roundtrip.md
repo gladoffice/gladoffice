@@ -203,8 +203,8 @@ The Alpha Word save checks the writer's output and does not change the writer (o
 decision, 2026-12-07: the checker-only field guard; simplified after review round 3). After
 the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the corpus round
 trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`) counts the
-fields the editor does not model, part by part, in the file as this tab last saved it (as
-opened, before the first save; the CLI: as opened) and in the bytes written. The written bytes
+fields the editor does not model, part by part, in the file as opened and in the bytes
+written. The written bytes
 are next's, byte for byte. Keywords are read case-insensitively (`eq` is EQ).
 
 - **Only fields the editor does not model.** The editor shows and remakes page numbers and
@@ -237,6 +237,11 @@ Known limits (accepted, 2026-12-07):
 - A header or footer part made for a section (unlinking) is not compared with the part it
   was copied from; the original part is compared as any other.
 - A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
+- After saving a field-stored hyperlink as an ordinary link, editing that link again in the
+  same tab is refused until the file is reopened (the check compares with the file as
+  opened; giving a field-stored link a new target refuses the same way).
+- Merging two field-stored links to one target into one (deleting the plain text between
+  them) is refused.
 
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
@@ -267,7 +272,8 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a link to a bookmark, its paragraph centred, saves as a link within the document`
 - `a lowercase equation in a table cell, its paragraph centred, saves`
 - `a link whose quoted target holds two spaces, its paragraph centred, saves`
-- `a link edited after a save compares with the file as saved, not as opened`
+- `a field-stored link given a new target refuses (a known limit)`
+- `two field-stored links to one target joined into one refuse (a known limit)`
 - `bytes written as read are not unpacked`
 - `deleting the paragraph with the field begin keeps one balanced field`
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)

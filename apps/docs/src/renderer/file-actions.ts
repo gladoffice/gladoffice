@@ -355,9 +355,6 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
   }
 }
 
-/** the bytes a tab last saved, by the document opened: the save field check's baseline */
-export const savedBytes = new WeakMap<object, Uint8Array>()
-
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
@@ -461,7 +458,6 @@ export async function buildDocBytes(
     pmJson,
     chartPatches: plan.chartPatches,
     docInfo: ctx.docInfo,
-    baseline: savedBytes.get(doc.parsed),
   })
   if (options.embedFonts === false) return bytes
   const chosen = ctx.fontEmbedding ?? null
