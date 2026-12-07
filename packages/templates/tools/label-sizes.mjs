@@ -514,21 +514,25 @@ function geometryInPage() {
   const ink = window.__inkBoxes()
   /** @type {Record<string, number[]>} */
   const boxes = {}
+  /** @type {Record<string, number>} */
+  const sizes = {}
   const shown = []
   for (const node of /** @type {NodeListOf<HTMLElement>} */ (
     root.querySelectorAll('[data-el-id]')
   )) {
     const id = /** @type {string} */ (node.dataset.elId)
     if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
-    if (node.dataset.elType === 'text') shown.push(id)
-    else if (node.dataset.elType !== 'group') {
+    if (node.dataset.elType === 'text') {
+      shown.push(id)
+      sizes[id] = parseFloat(getComputedStyle(node.firstElementChild ?? node).fontSize)
+    } else if (node.dataset.elType !== 'group') {
       const r = node.getBoundingClientRect()
       // as ink: [top, bottom, left, right]
       boxes[id] = [r.top - pb.top, r.bottom - pb.top, r.left - pb.left, r.right - pb.left]
     }
   }
   const lines = Object.fromEntries(shown.map((id) => [id, ink[id]?.lines ?? []]))
-  return { lines, boxes, page: [0, pb.height, 0, pb.width] }
+  return { lines, boxes, sizes, page: [0, pb.height, 0, pb.width] }
 }
 
 /** what the text-breaks scan finds on page `index` of `t`, and its geometry */
@@ -544,17 +548,30 @@ async function factsOf(page, t, index) {
   return { found, ...(await page.evaluate(geometryInPage)) }
 }
 
-/** whether two ink boxes `[top, bottom, left, right]` share any area */
-const touch = (a, b) =>
-  Math.min(a[3], b[3]) > Math.max(a[2], b[2]) && Math.min(a[1], b[1]) > Math.max(a[0], b[0])
+/**
+ * the clear space between two ink boxes `[top, bottom, left, right]` that share a stretch of
+ * width (or of height), px; negative when they overlap, Infinity when they share neither
+ */
+const gapOf = (a, b) => {
+  const across = Math.min(a[3], b[3]) - Math.max(a[2], b[2])
+  const down = Math.min(a[1], b[1]) - Math.max(a[0], b[0])
+  if (across > 0 && down > 0) return -1
+  if (across > 0) return -down
+  if (down > 0) return -across
+  return Infinity
+}
+const gapBetween = (ls, ms) => Math.min(Infinity, ...ls.flatMap((l) => ms.map((m) => gapOf(l, m))))
 const inside = (a, o) =>
   a[0] >= o[0] - 1 && a[1] <= o[1] + 1 && a[2] >= o[2] - 1 && a[3] <= o[3] + 1
+/** the least clear space a grown text keeps from its neighbours, times the smaller font size */
+const CLEAR = 0.3
 
 /**
  * What the change of the texts `ids` broke between the facts `b` and `a` of one page, or
  * undefined: a new text-breaks finding (a break inside a number or word, an overflow, ink over
  * another text), a text that wraps to more lines, leaves the page or a shape that held it, or
- * runs into an element (text, shape, picture or line) it was clear of.
+ * comes closer to an element (text, shape, picture or line) than CLEAR times the font size,
+ * where it was further from it before (a text set tight on its neighbour reads as one).
  */
 function breakage(b, a, ids) {
   const key = (f) => `${f.kind}|${f.id}|${f.with ?? ''}`
@@ -570,22 +587,23 @@ function breakage(b, a, ids) {
     if (now.length > was.length) return `${id} wraps to ${now.length} lines`
     if (was.every((l) => inside(l, b.page)) && !now.every((l) => inside(l, a.page)))
       return `${id} leaves the page`
+    const closer = (old, fresh, size) => {
+      const before = gapBetween(was, old)
+      const after = gapBetween(now, fresh)
+      return before >= 0 && after < Math.min(before, CLEAR * size)
+    }
     for (const [other, box] of Object.entries(a.boxes)) {
       const old = b.boxes[other]
       if (!old) continue
       if (was.every((l) => inside(l, old))) {
         if (!now.every((l) => inside(l, box))) return `${id} leaves ${other}`
-      } else if (!was.some((l) => touch(l, old)) && now.some((l) => touch(l, box)))
-        return `${id} runs into ${other}`
+      } else if (closer([old], [box], a.sizes[id])) return `${id} runs into ${other}`
     }
     for (const [other, lines] of Object.entries(a.lines)) {
       const old = b.lines[other] ?? []
       if (other === id || !old.length) continue
-      if (
-        !was.some((l) => old.some((o) => touch(l, o))) &&
-        now.some((l) => lines.some((o) => touch(l, o)))
-      )
-        return `${id} runs into ${other}`
+      if (closer(old, lines, Math.min(a.sizes[id], a.sizes[other])))
+        return `${id} comes too close to ${other}`
     }
   }
   return undefined
