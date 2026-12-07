@@ -12,7 +12,12 @@ import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { MAX_HUM_BYTES, isLosslessAudio, notHumAudio } from '@gladoffice/audio-core/hum-audio'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
-import { humTargetError, transcribeHeard, transcribeTarget } from '@gladoffice/music-core/hum'
+import {
+  clickedBpm,
+  humTargetError,
+  transcribeHeard,
+  transcribeTarget,
+} from '@gladoffice/music-core/hum'
 import { hearFile } from '../hum/hear'
 import type { LongCall } from './surface'
 
@@ -39,6 +44,7 @@ export async function transcribeAttached<T>(
   const notes = await hearFile(bytes, name, {
     signal,
     progress: (share) => call.progress(Math.round(share * 10)),
+    bpm: clickedBpm(op),
   })
   signal.throwIfAborted()
   const ops = transcribeHeard(doc, op, { notes }).ops

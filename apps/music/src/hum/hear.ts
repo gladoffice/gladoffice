@@ -9,16 +9,17 @@ import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 export async function hearTake(
   samples: Float32Array,
   sampleRate: number,
+  bpm: number,
   signal?: AbortSignal,
 ): Promise<HumNote[]> {
   if (typeof Worker === 'undefined') {
     const { hearHum } = await import('@gladoffice/music-core/hum-hear')
-    return untilAborted(Promise.resolve(hearHum(samples, sampleRate).notes), signal)
+    return untilAborted(Promise.resolve(hearHum(samples, sampleRate, undefined, bpm).notes), signal)
   }
   const worker = new Worker(new URL('./hum-worker.ts', import.meta.url), { type: 'module' })
   const answer = await runWorkerTask<{ notes: HumNote[] }>(
     worker,
-    { samples, sampleRate },
+    { samples, sampleRate, bpm },
     { signal, transfer: [samples.buffer], failure: 'The melody analysis failed.' },
   )
   return answer.notes
@@ -31,7 +32,11 @@ export async function hearTake(
 export async function hearFile(
   file: Uint8Array,
   name: string,
-  { signal, progress }: { signal?: AbortSignal; progress?: (share: number) => void } = {},
+  {
+    signal,
+    progress,
+    bpm,
+  }: { signal?: AbortSignal; progress?: (share: number) => void; bpm?: number } = {},
 ): Promise<HumNote[]> {
   if (typeof Worker === 'undefined') {
     const [{ hearHum, MAX_HUM_SAMPLES, MAX_HUM_SECONDS }, { readHumAudio, tooLong }] =
@@ -45,14 +50,14 @@ export async function hearFile(
         maxSamples: MAX_HUM_SAMPLES,
       })
       if (samples.length > MAX_HUM_SECONDS * sampleRate) throw tooLong(name, MAX_HUM_SECONDS)
-      return hearHum(samples, sampleRate, progress).notes
+      return hearHum(samples, sampleRate, progress, bpm).notes
     }
     return untilAborted(work(), signal)
   }
   const worker = new Worker(new URL('./hum-worker.ts', import.meta.url), { type: 'module' })
   const answer = await runWorkerTask<{ notes: HumNote[] }>(
     worker,
-    { file, name },
+    { file, name, bpm },
     {
       signal,
       ...(progress ? { progress } : {}),

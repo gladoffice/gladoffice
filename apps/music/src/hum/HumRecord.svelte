@@ -146,7 +146,7 @@
     phase = { kind: 'analysing' }
     analysis = new AbortController()
     try {
-      const notes = await hearTake(audio.samples, audio.sampleRate, analysis.signal)
+      const notes = await hearTake(audio.samples, audio.sampleRate, setting.bpm, analysis.signal)
       if (closed) return
       // a new take's octave is the automatic one again
       handOctave = null

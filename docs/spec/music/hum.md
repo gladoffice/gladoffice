@@ -45,9 +45,13 @@ direction) and `inKey` (default on: notes move to the key's scale, step 6).
    median for 40 ms (hysteresis: a singer's ±1 semitone vibrato does not split a note; the
    cut goes to the steepest change nearby), or at an energy dip of 4 dB with a fall before
    and a rise after it within 150 ms (a repeated note sung on one pitch). A piece shorter
-   than 200 ms that touches a neighbour without a dip is a glide or scoop and joins the
-   neighbour nearer in pitch (owner decision, 2026-12-07: 150 ms before; the known cost is
-   that legato eighths above about 150 BPM, sung without a dip, may merge into one note). A note's pitch is the median of its middle 60 %; a short note
+   than 200 ms, or than half an eighth note at the metronome's tempo when that is shorter, that
+   touches a neighbour without a dip is a glide or scoop and joins the neighbour nearer in
+   pitch (owner decisions, 2026-12-07: 150 ms before; the tempo bound keeps fast legato eighths,
+   which a fixed 200 ms merged above about 150 BPM; the tempo is known for a Record melody take
+   and for an audio file given `bpm` and `downbeat`; otherwise the singer's tempo is estimated
+   only after the notes, so 200 ms holds). A note's pitch
+   is the median of its middle 60 %; a short note
    (under 150 ms) an octave away from both neighbours is moved to their octave.
 5. **Quantisation.** With the metronome (`bpm` and `downbeat`), onsets and ends are placed on
    its grid (`downbeat` + n × grid step): an onset to the nearest step, an end to the nearest
@@ -83,7 +87,10 @@ Acceptance:
 - `hum survives noise and breath between notes`
 - `hum removes a constant tuning offset`
 - `hum splits a repeated note at an energy dip`
-- `hum folds a pitch piece under 200 ms into its neighbour`
+- `hum folds a pitch piece under 200 ms, or half an eighth at the metronome tempo`
+- `hum keeps legato eighths at 220 BPM as notes`
+- `hum folds under 200 ms at the 44.1 kHz hop`
+- `transcribeAudio hears legato eighths at its metronome tempo`
 - `hum quantises early and late onsets to the grid`
 - `hum drops notes shorter than half a grid step`
 - `hum writes sixteenths with the sixteenth grid`
@@ -96,18 +103,19 @@ The measured accuracy (synthetic set and the CC0 voice recordings) is in the tes
 in the phase 1 report. Measured on 2026-12-07 through the product path (the heard notes with
 their cents, then writing):
 
-| set                                       | measure                                                                                                     | 150 ms glide (before) | 200 ms glide (now)   |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- | -------------------- |
-| 18 synthetic takes                        | mean note F (onset within 50 ms, pitch)                                                                     | 91.3 %                | 91.3 %               |
-| 18 synthetic takes                        | mean notes written right (metronome grid, pitch)                                                            | 92.5 %                | 92.5 %               |
-| owner's 3 Happy Birthday takes (25 notes) | recall / precision / F of the written pitch sequence, aligned at the best transposition, in key (no timing) | 82.7 / 91.4 / 86.8 %  | 82.7 / 94.4 / 88.1 % |
+| set                                       | measure                                                                                                     | 150 ms glide (before) | 200 ms, or half an eighth with the metronome (now) |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------- |
+| 18 synthetic takes                        | mean note F (onset within 50 ms, pitch)                                                                     | 91.3 %                | 91.3 %                                             |
+| 18 synthetic takes                        | mean notes written right (metronome grid, pitch)                                                            | 92.5 %                | 92.5 %                                             |
+| owner's 3 Happy Birthday takes (25 notes) | recall / precision / F of the written pitch sequence, aligned at the best transposition, in key (no timing) | 82.7 / 91.4 / 86.8 %  | 82.7 / 94.4 / 88.1 %                               |
 
 The step 4 values were swept one at a time (pitch split 0.6–1, its 20–80 ms, the 150–500 ms
 centre, the 50–250 ms glide, the vibrato window, the 2.5–6 dB dip and its window, the shortest
 note, a least spacing between dips). No synthetic take changed by more than 0.2 %. Only the
 glide was taken: 200–220 ms all give 88.1 % on the owner's takes (the same 62 notes right, 66
-written instead of 68), and the owner chose 200 ms (2026-12-07) knowing the synthetic set, at
-100 BPM, cannot check legato eighths above about 150 BPM. Other gains came at one or two values
+written instead of 68), and the owner chose 200 ms bounded by half an eighth (2026-12-07); the
+synthetic takes, at 100 BPM with the metronome, fold under 150 ms and score as before, and the
+owner's takes, without one, fold under 200 ms. Other gains came at one or two values
 with lower results beside them (a 3 dB dip, 87.7 %, also split a held note in a CC0 scale).
 
 ## Record melody

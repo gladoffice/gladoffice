@@ -31,11 +31,13 @@ export function hearHum(
   sampleRate: number,
   /** hears the share done, 0 to 1, about ten times */
   progress?: (share: number) => void,
+  /** the metronome's tempo, when one played */
+  bpm?: number,
 ): Heard {
   if (samples.length > MAX_HUM_SECONDS * sampleRate)
     throw new RangeError(
       `The audio is longer than ${MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
     )
   const track = trackPitch(samples, sampleRate, progress)
-  return { notes: segmentNotes(track), track }
+  return { notes: segmentNotes(track, bpm), track }
 }
