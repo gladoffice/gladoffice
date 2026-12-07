@@ -1031,7 +1031,7 @@ export async function saveDocx(
     : (options.trailingSectPr ?? trailingSectPr)
   const sectAttr = (tag: RegExp, key: string): number | null => {
     const el = tag.exec(savedSectPr)?.[0]
-    const v = el ? new RegExp(`\\sw:${key}="(-?\\d+)"`).exec(el)?.[1] : undefined
+    const v = el ? new RegExp(`\\sw:${key}=["'](-?\\d+)["']`).exec(el)?.[1] : undefined
     return v ? parseInt(v, 10) : null
   }
   // a section without w:pgSz is drawn on the parse's paper, so the watermark fits that one

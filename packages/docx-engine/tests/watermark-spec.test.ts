@@ -100,6 +100,16 @@ describe('watermark spec', () => {
       })
       const onA5 = await saveDocx(a5, originalOrder(a5), { watermark: { image } })
       expect(await headerXml(onA5)).toContain('width:275.55pt;')
+      // a stated size wins over it, in either quote style
+      zip.file(
+        'word/document.xml',
+        body.replace(/<w:pgSz[^>]*\/>/, "<w:pgSz w:w='11906' w:h='16838'/>"),
+      )
+      const stated = await parseDocx(await zip.generateAsync({ type: 'uint8array' }), {
+        paper: { w: 8391, h: 11906 },
+      })
+      const onA4 = await saveDocx(stated, originalOrder(stated), { watermark: { image } })
+      expect(await headerXml(onA4)).toContain('width:451.3pt;')
     })
 
     it('writes a picture frame in the Watermarks sdt with its media part and header relationship', async () => {
