@@ -72,14 +72,23 @@ describe('encodings and line endings in Code & Text', () => {
     expect([...(await handle.save()).bytes]).toEqual([
       ...encodeText(`新${chinese}`, 'gb18030', false)!,
     ])
-    // a character GBK cannot hold: Save writes UTF-8 and says so
+    expect(host.querySelector('.code-notice')).toBeNull()
+    handle.dispose()
+  })
+
+  it('a Save in an encoding that cannot hold a character is refused and writes nothing', async () => {
+    const { handle, editor, choose, picker, host } = await open(file('cities.txt', gbk()), 'en')
+    choose('encoding', 'save', 'gb18030')
     editor.dispatch({ changes: { from: 0, insert: '😀' } })
     flushSync()
-    const saved = await handle.save()
+    await expect(handle.save()).rejects.toThrow(/Not saved: .*GBK/)
     flushSync()
-    expect(new TextDecoder().decode(saved.bytes)).toBe(`😀新${chinese}`)
-    expect(host.querySelector('.code-status')!.textContent).toContain('UTF-8')
-    expect(host.querySelector('.code-notice')).not.toBeNull()
+    expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
+    // the encoding stays the one chosen: nothing switched to UTF-8 behind the user's back
+    expect(picker('encoding').textContent?.trim()).toBe('GBK')
+    // a recovery copy is not the file: it keeps the text as UTF-8
+    const recovery = await handle.save({ background: true })
+    expect(new TextDecoder().decode(recovery.bytes)).toBe(`😀${chinese}`)
     handle.dispose()
   })
 

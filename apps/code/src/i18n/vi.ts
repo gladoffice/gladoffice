@@ -54,7 +54,8 @@ export default {
   reopenWithEncoding: 'Mở lại với bảng mã',
   saveWithEncoding: 'Lưu với bảng mã',
   lineEndingPicker: 'Kết thúc dòng',
-  notInEncoding: 'Một số ký tự không có trong {encoding}; đã lưu dưới dạng UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Không lưu được dưới dạng {format}: {reason}',
   convertCsvRecords: 'CSV cần một danh sách bản ghi (mảng đối tượng hoặc mảng).',
   convertTomlObject: 'TOML cần một đối tượng ở cấp cao nhất.',

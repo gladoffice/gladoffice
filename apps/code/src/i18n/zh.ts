@@ -54,7 +54,8 @@ export default {
   reopenWithEncoding: '用编码重新打开',
   saveWithEncoding: '用编码保存',
   lineEndingPicker: '换行符',
-  notInEncoding: '部分字符在{encoding}中不存在，已保存为UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: '未保存为{format}：{reason}',
   convertCsvRecords: 'CSV需要记录列表（对象数组或数组的数组）。',
   convertTomlObject: 'TOML顶层必须是对象。',

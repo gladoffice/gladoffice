@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Buka kembali dengan pengodean',
   saveWithEncoding: 'Simpan dengan pengodean',
   lineEndingPicker: 'Akhir baris',
-  notInEncoding: 'Beberapa karakter tidak ada di {encoding}; disimpan sebagai UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Tidak disimpan sebagai {format}: {reason}',
   convertCsvRecords: 'CSV memerlukan daftar rekaman (larik objek atau larik).',
   convertTomlObject: 'TOML memerlukan objek di tingkat teratas.',

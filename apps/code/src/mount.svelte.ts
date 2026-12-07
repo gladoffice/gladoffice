@@ -308,19 +308,21 @@ export async function mountEditor(
         return convertTo(options.format)
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && keepsOriginal()) return original
-      let bytes = isUnicodeEncoding(write.encoding)
-        ? encodeText(text, write.encoding, write.bom)
-        : (await legacyText()).encodeText(text, write.encoding, write.bom)
-      written = write
-      props.notice = null
+      // a file is never rewritten in another encoding unasked; a recovery copy is not the file
+      // (docs/spec/conversions.md, Code & Text)
+      const bytes =
+        (isUnicodeEncoding(write.encoding)
+          ? encodeText(text, write.encoding, write.bom)
+          : (await legacyText()).encodeText(text, write.encoding, write.bom)) ??
+        (options?.background ? encodeText(text, 'utf-8', false) : null)
       if (!bytes) {
-        // the chosen encoding cannot hold a character: UTF-8 instead, and the status says so
-        bytes = encodeText(text, 'utf-8', false)
-        written = { encoding: 'utf-8', bom: false }
         props.notice = translate(props.strings, 'notInEncoding', {
           encoding: TEXT_ENCODING_LABELS[write.encoding],
         })
+        throw new Error(props.notice)
       }
+      written = write
+      if (!options?.background) props.notice = null
       return {
         id: original?.id ?? untitledId,
         name,

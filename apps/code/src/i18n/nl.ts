@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Opnieuw openen met codering',
   saveWithEncoding: 'Opslaan met codering',
   lineEndingPicker: 'Regeleinden',
-  notInEncoding: 'Sommige tekens bestaan niet in {encoding}; opgeslagen als UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Niet opgeslagen als {format}: {reason}',
   convertCsvRecords:
     'CSV heeft een lijst met records nodig (een matrix van objecten of van matrices).',

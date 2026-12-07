@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'เปิดใหม่ด้วยการเข้ารหัส',
   saveWithEncoding: 'บันทึกด้วยการเข้ารหัส',
   lineEndingPicker: 'ตัวสิ้นสุดบรรทัด',
-  notInEncoding: 'อักขระบางตัวไม่มีใน {encoding} จึงบันทึกเป็น UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'ไม่ได้บันทึกเป็น {format}: {reason}',
   convertCsvRecords: 'CSV ต้องใช้รายการระเบียน (อาร์เรย์ของออบเจกต์หรืออาร์เรย์)',
   convertTomlObject: 'TOML ต้องใช้ออบเจกต์ที่ระดับบนสุด',

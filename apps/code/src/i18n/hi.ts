@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'एन्कोडिंग के साथ फिर से खोलें',
   saveWithEncoding: 'एन्कोडिंग के साथ सहेजें',
   lineEndingPicker: 'लाइन एंडिंग',
-  notInEncoding: 'कुछ वर्ण {encoding} में मौजूद नहीं हैं; UTF-8 के रूप में सहेजा गया',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: '{format} के रूप में नहीं सहेजा गया: {reason}',
   convertCsvRecords: 'CSV के लिए रिकॉर्ड की सूची (ऑब्जेक्ट या ऐरे का ऐरे) ज़रूरी है।',
   convertTomlObject: 'TOML के लिए शीर्ष स्तर पर एक ऑब्जेक्ट ज़रूरी है।',

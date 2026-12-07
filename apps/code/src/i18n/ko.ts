@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: '인코딩으로 다시 열기',
   saveWithEncoding: '인코딩으로 저장',
   lineEndingPicker: '줄 끝 문자',
-  notInEncoding: '일부 문자가 {encoding}에 없어 UTF-8로 저장했습니다',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: '{format}(으)로 저장하지 못했습니다: {reason}',
   convertCsvRecords: 'CSV에는 레코드 목록(개체 배열 또는 배열의 배열)이 필요합니다.',
   convertTomlObject: 'TOML은 최상위 수준에 개체가 필요합니다.',

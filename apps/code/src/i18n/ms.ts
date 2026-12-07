@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Buka semula dengan pengekodan',
   saveWithEncoding: 'Simpan dengan pengekodan',
   lineEndingPicker: 'Pengakhir baris',
-  notInEncoding: 'Sesetengah aksara tiada dalam {encoding}; disimpan sebagai UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Tidak disimpan sebagai {format}: {reason}',
   convertCsvRecords: 'CSV memerlukan senarai rekod (tatasusunan objek atau tatasusunan).',
   convertTomlObject: 'TOML memerlukan objek pada peringkat teratas.',

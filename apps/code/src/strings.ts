@@ -60,7 +60,8 @@ export const en = {
   reopenWithEncoding: 'Reopen with encoding',
   saveWithEncoding: 'Save with encoding',
   lineEndingPicker: 'Line endings',
-  notInEncoding: 'Some characters do not exist in {encoding}; saved as UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   // Save As in another format (data and subtitle conversions)
   convertFailed: 'Not saved as {format}: {reason}',
   convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',

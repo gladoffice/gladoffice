@@ -121,8 +121,12 @@ Code & Text (`apps/code`):
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
   save encoding was not changed still goes back byte for byte.
-- When the chosen save encoding cannot hold a character, Save writes UTF-8 and the status
-  line says so ("Some characters do not exist in {encoding}; saved as UTF-8").
+- When the chosen save encoding cannot hold a character, Save is refused and writes nothing
+  (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
+  the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
+  encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
+  the tab stays unsaved. A background recovery copy is written as UTF-8 instead, so recovery
+  never fails on it.
 - **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
   line ends so); choosing the other converts every line ending, counts as an edit and is
   what Save writes. A new file is LF.
@@ -141,6 +145,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 
 - `a GBK file opens readable and saves as UTF-8 by default`
 - `Save with encoding keeps the original encoding on request`
+- `a Save in an encoding that cannot hold a character is refused and writes nothing`
 - `Reopen with encoding reads the bytes again and is disabled after an edit`
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
