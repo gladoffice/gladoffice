@@ -234,11 +234,11 @@ export function shiftBounds(bounds: RangeBounds, specs: readonly ShiftSpec[]): R
  */
 export function assertPayloadsFollowShifts(
   ops: readonly BatchOp[],
-  payloadOps: ReadonlySet<string>,
+  isPayload: (op: BatchOp) => boolean,
   sheetNameOf: (op: BatchOp) => string,
 ): void {
   for (const [index, op] of ops.entries()) {
-    if (!payloadOps.has(op.op) || op.sheetId === undefined) continue
+    if (!isPayload(op) || op.sheetId === undefined) continue
     const later = ops.findIndex(
       (other, j) => j > index && SHIFTING_OPS.has(other.op) && other.sheetId === op.sheetId,
     )

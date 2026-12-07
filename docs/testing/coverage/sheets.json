@@ -938,7 +938,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them"
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes only the rules touching it"
       ],
       "status": "covered"
     },
@@ -2023,7 +2024,8 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › writes conditional formats and data validation, adding to the rules a sheet already has"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › writes conditional formats and data validation, adding to the rules a sheet already has",
+        "packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional formats touching a range, and edits one rule"
       ],
       "status": "covered"
     },

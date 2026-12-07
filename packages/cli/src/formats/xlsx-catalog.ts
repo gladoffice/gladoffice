@@ -114,7 +114,7 @@ const NOTES: Record<string, string> = {
   addConditionalFormat:
     'adds to the rules the sheet already has (clearConditionalFormats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
   clearConditionalFormats:
-    'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch',
+    'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch. With range: removes only the rules touching it (each with all its ranges); clear one rule and add its replacement to edit it',
   setDataValidation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
   setFreeze: '0/0 unfreezes',

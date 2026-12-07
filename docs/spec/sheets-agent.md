@@ -464,6 +464,12 @@ the older forms stay valid.
 - **formatRange.underlineStyle** `"single"` or `"double"` sets the underline in that style
   (`<u val="double"/>`, the ribbon's double underline); `underline` stays a boolean, so the
   API change is additive, and `underlineStyle` with `underline: false` or `null` is refused.
+- **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
+  the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
+  their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
+  full rewrite does). Editing one rule is a ranged clear and an `addConditionalFormat` in the
+  same batch. Like the other rule payloads, a ranged clear must follow any row or column
+  shift of its sheet in the batch.
 
 Acceptance (test names):
 
@@ -471,11 +477,16 @@ Acceptance (test names):
 chosen line style and leaves the inside alone`, `formatRange sets justify, distributed and a
 double underline and keeps formulas`, `formatRange records cell protection for the save and
 its undo takes it back`.
+- `apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes
+only the rules touching it`.
 - `packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen
 line style and keeps the inside free`, `sheet apply keeps the old border form: all edges,
 thin`, `sheet apply writes alignment variants and cell protection`, `sheet apply refuses
 justifyLastLine without distributed alignment`, `sheet apply writes a double underline and
 the boolean still means single`.
+- `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
+formats touching a range, and edits one rule`, `sheet apply drops a rule of the same batch
+that a later ranged clear touches`.
 
 ## CSV output
 

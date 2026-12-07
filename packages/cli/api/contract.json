@@ -20578,6 +20578,9 @@
           "clear_conditional_formats"
         ],
         "fields": {
+          "range": {
+            "type": "string"
+          },
           "sheet": {
             "type": "string"
           }

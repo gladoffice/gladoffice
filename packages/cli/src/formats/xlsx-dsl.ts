@@ -548,7 +548,13 @@ export async function runWorkbookDsl(
       )
     }
   }
-  assertPayloadsFollowShifts(ops, PAYLOAD_OPS, sheetNameOf)
+  assertPayloadsFollowShifts(
+    ops,
+    // a ranged clear names the rules it removes by their final addresses
+    (op) =>
+      PAYLOAD_OPS.has(op.op) || (op.op === 'clearConditionalFormats' && op.range !== undefined),
+    sheetNameOf,
+  )
   assertDuplicateSourceUntouched(
     ops,
     (op) => !STRUCTURAL.has(op.op) && !TAB_ONLY.has(op.op),

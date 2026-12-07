@@ -823,6 +823,8 @@ const addConditionalFormatSchema = z.object({
 const clearConditionalFormatsSchema = z.object({
   op: z.literal('clear_conditional_formats'),
   sheetId: z.string().min(1),
+  /** removes only the rules that touch this range, each with all its ranges */
+  range: cellRangeSchema.optional().describe('default: every rule of the sheet'),
 })
 
 export const dvRuleSchema = z.discriminatedUnion('kind', [
@@ -2775,7 +2777,7 @@ export function layoutOpLabel(op: LayoutOperation): string {
     case 'add_conditional_format':
       return `Conditional format ${op.range}: ${cfRuleLabel(op.rule)}`
     case 'clear_conditional_formats':
-      return 'Clear conditional formats'
+      return op.range ? `Clear conditional formats on ${op.range}` : 'Clear conditional formats'
     case 'set_data_validation':
       return op.validation === null
         ? `Clear data validation on ${op.range}`
