@@ -33,6 +33,8 @@ interface Open {
   code: boolean
   instr: string
   locked: boolean
+  /** the keys of the fields ended inside it */
+  inner: string[]
 }
 
 /**
@@ -61,10 +63,15 @@ function keyOf(f: Open, hf: boolean): string | null {
 export function unmodeledFields(xml: string, hf = false): string[] {
   const out: string[] = []
   const stack: Open[] = []
-  const done = (f: Open) => {
+  // each field's key once, when it ends: the fields inside it go up with it, or with it go
+  const done = (f: Open, up: Open | undefined) => {
     const key = keyOf(f, hf)
-    if (key !== null && stack.every((up) => keyOf(up, hf) !== null)) out.push(key)
+    if (key === null) return
+    const to = up ? up.inner : out
+    for (const inner of f.inner) to.push(inner)
+    to.push(key)
   }
+  const end = (at: number) => done(stack.splice(at, 1)[0]!, stack[at - 1])
   const innermost = (simple: boolean) => {
     for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.simple === simple) return i
     return -1
@@ -81,23 +88,24 @@ export function unmodeledFields(xml: string, hf = false): string[] {
     if (name === 'fldSimple') {
       if (close) {
         const at = innermost(true)
-        if (at >= 0) done(stack.splice(at, 1)[0]!)
+        if (at >= 0) end(at)
         continue
       }
-      const f = { simple: true, code: false, instr: valueOf(attrs, 'instr') ?? '', locked }
-      if (attrs.trimEnd().endsWith('/')) done(f)
+      const instr = valueOf(attrs, 'instr') ?? ''
+      const f: Open = { simple: true, code: false, instr, locked, inner: [] }
+      if (attrs.trimEnd().endsWith('/')) done(f, stack.at(-1))
       else stack.push(f)
       continue
     }
     if (close) continue
     const type = valueOf(attrs, 'fldCharType')
     const at = innermost(false)
-    if (type === 'begin') stack.push({ simple: false, code: true, instr: '', locked })
+    if (type === 'begin') stack.push({ simple: false, code: true, instr: '', locked, inner: [] })
     else if (type === 'separate' && at >= 0) stack[at]!.code = false
-    else if (type === 'end' && at >= 0) done(stack.splice(at, 1)[0]!)
+    else if (type === 'end' && at >= 0) end(at)
   }
   // a field the part never ends counts as one
-  while (stack.length) done(stack.pop()!)
+  while (stack.length) end(stack.length - 1)
   return out
 }
 

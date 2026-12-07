@@ -109,7 +109,8 @@ function sharedBookmark(body: string): void {
   const names = new Set<string>()
   const ids = new Set<string>()
   // a text box's VML fallback repeats its choice's bookmarks; Word reads one of the two
-  const read = body.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '')
+  // (an empty one, `<mc:Fallback/>`, skipped at once: no search for a close tag)
+  const read = body.replace(/<mc:Fallback\b(?:[^>]*\/>|[\s\S]*?<\/mc:Fallback>)/g, '')
   for (const [tag] of read.matchAll(/<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
     const attributes = tagAttributes(tag)
     const name = attributes.get('w:name') ?? ''
