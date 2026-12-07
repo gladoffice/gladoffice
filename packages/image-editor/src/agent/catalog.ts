@@ -20,6 +20,7 @@ import {
 import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
+import { LAYER_TOOL_OPS } from './layer-tools'
 import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
@@ -80,13 +81,13 @@ export interface OpDef {
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
-  size: 'crop, image size, canvas size, flip, rotate',
+  size: 'crop, image size, canvas size, fit canvas to content, flip, rotate',
   select:
-    'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points',
+    "the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points, from a layer's pixels",
   layer:
-    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, lock, group, ungroup, mask, merge, active, layer style, rasterize; move, align, flip and transform its pixels; layer via copy, delete selected',
   paint:
-    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer, editShape changes one; pickColor reads a pixel's colour",
   pixel:
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
@@ -561,10 +562,11 @@ const OTHER: OpDef[] = [
     op: 'setLayer',
     group: 'layer',
     name: 'stepLayerOpacity',
-    note: 'visibility, opacity (percent) and blend mode (passThrough: groups only)',
+    note: 'visibility, opacity (percent), blend mode (passThrough: groups only) and the lock (a locked layer refuses every edit; image_read marks it locked)',
     fields: {
       layer: LAYER,
       visible: { type: 'boolean' },
+      locked: { type: 'boolean' },
       opacity: num(0, 100, 'percent'),
       blend: { type: 'enum', values: [...BLEND_MODES, 'passThrough'] },
     },
@@ -786,6 +788,7 @@ export function imageOps(): OpDef[] {
     ...RETOUCH_OPS,
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
+    ...LAYER_TOOL_OPS,
     INFO_OP_DEF,
     NEW_IMAGE_OP_DEF,
     ...PIXEL_OPS,

@@ -2834,7 +2834,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
 
 - **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, text, shape, group, adjustment with its values; visibility,
-  opacity, blend mode, mask, the active one), the selection (none, or its box and the share
+  opacity, blend mode, mask, `locked`, the active one; a pixel, text or shape layer's content
+  box `box [x0, y0, x1, y1]` round its pixels that are not wholly transparent, or `empty`, so
+  that an agent can measure what it aligns, fits or crops), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
   foreground and background colours. `section: "pixels"` adds a small description made by
   rules (the main colours of the picture and of the selection, the alpha share): no model is
@@ -2869,7 +2871,9 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     op is rejected with that reason); **lasso** and **polygonal lasso** from a list of
     points, and **quick selection** from seed points (Strokes and outlines, below);
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
-    group, add a mask from the selection, merge down, set the active layer; **move** the
+    lock (`setLayer {locked}`, the Layers lock button: a lock is undone before the op's other
+    changes and set after them), group, add a mask from the selection, merge down, set the
+    active layer; align, flip, rasterize and ungroup (Layer tools, below); **move** the
     selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
     **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
     degrees clockwise, about `center`, by default the middle of the selection's box or of
@@ -3050,6 +3054,47 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     width, 1–100 px (default 4). A box or line with nothing to draw, or a missing box or
     ends, is rejected. The existing `shape` op still paints a rectangle or ellipse into the
     layer's pixels; its note points to `shapeLayer` for an editable shape.
+- **Layer tools** (AI parity, 2026-12-07; through the existing `image_apply`, so the app's
+  assistant, the CLI and MCP alike, all without a model or a browser). Each op runs the
+  editor's own code and is a history step named as the user's command, inside the batch's
+  one undo step:
+  - `fitCanvas {}` (group `size`; Image › Fit canvas to content, `fitCanvas`): the canvas cut
+    to the box round every pixel layer's content; a picture that fits already is left as it is
+    and the result says so.
+  - `alignLayer {align, layer?}` (group `layer`; the Move tool's Align buttons): `align` is
+    `left`, `hCenter`, `right`, `top`, `vCenter` or `bottom`; the layer's content box moves by
+    whole pixels (`alignOffset`) onto the selection's box, or the canvas without a selection,
+    as one Move step; the selection stays. A shape layer keeps its geometry and a text layer
+    its text, as a Move keeps them.
+  - `flipLayer {direction, layer?}` (group `layer`; the Move tool's Flip horizontally and
+    vertically, `flipH`/`flipV` of the free transform's corners): the selection's pixels, or
+    the layer's content in its box, mirrored in place, one step Flip horizontal or Flip
+    vertical; the selection follows its pixels. `flip` still mirrors the whole picture.
+  - `editShape {layer?, fill?, noFill?, stroke?, noStroke?, strokeWidth?, lineWidth?, radius?,
+sides?, points?}` (group `paint`; the options bar's Edit shape, `changedShape` and
+    `setShape`): changes an existing shape layer, one step Edit shape. `radius` is for a
+    rounded rectangle, `sides` a polygon, `points` a star, `lineWidth` a line or an arrow, which
+    take no stroke; a field for another kind, a colour given with its removal, no field, a
+    layer that is not a shape layer or a locked layer is rejected with that reason.
+  - `rasterizeLayer {layer?}` (group `layer`; Layer › Rasterize layer, `dropSource`): a shape
+    or text layer keeps its pixels and becomes a plain pixel layer; any other layer is rejected.
+  - `ungroupLayer {layer?}` (group `layer`; Ungroup layers, `ungroup`): the group, or the
+    group the layer is in, dissolved; its layers stay in place. A layer neither a group nor in
+    one is rejected.
+  - `selectFromLayer {layer?}` (group `select`; Ctrl/⌘-click on a layer's thumbnail,
+    `alphaMask`): the layer's alpha replaces the selection, a step Load selection; the active
+    layer stays.
+  - `pickColor {point, layer?}` (group `paint`; the Eyedropper as a read): the result line
+    gives `#rrggbb` and the alpha (0–255) of the pixel at `point`, of the visible picture or,
+    with `layer`, of that layer's own pixels. It changes nothing, so a batch of reads adds no
+    history step and the active layer stays. The foreground colour is not set (the
+    command line has none); the agent passes the colour on to the next op.
+  - `removeColor {color?, tolerance?, fromEdges?, layer?}` (group `picture`; Remove background ›
+    By color, `removeBackground` of `@gladoffice/cutout/colour`, no model): the layer's pixels
+    within `tolerance` % (default 15, as the dialog) of `color` (default the most common corner
+    colour, `cornerColor`) become transparent, only those reached from the picture's edges
+    unless `fromEdges` is false, with the dialog's soft edge; one step Remove background. When
+    no pixel is near the colour it is rejected ("nothing changed").
 - **Pixel art ops** (owner decision, 2026-12-04; Pixel art), group `pixel`, through the
   existing `image_apply`; each paints the active (or given) pixel layer's pixels, never its
   mask, exactly (no anti-aliasing, no blending), keeps to the selection hard (selected at 50 %
@@ -3225,6 +3270,17 @@ missing box or ends and an empty shape`, `the guide lists the layer extras and s
   CLI: `image apply copies a layer, deletes a selection and adds a star shape layer to a PSD`,
   `image apply updates the settings of an adjustment layer reopened from PSD`,
   `image apply directs editText to a live Image tab`
+- Layer tools (`packages/image-editor/tests/agent-layer-tools.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `setLayer locks and unlocks a layer, and image_read
+shows the lock and each box`, `fitCanvas trims the transparent edges as Fit canvas to content
+does`, `alignLayer aligns the layer's content to the canvas or the selection in whole pixels`,
+  `flipLayer mirrors the layer's content in its box, or the selection's pixels`, `editShape
+changes a shape layer's fill, stroke and geometry as Edit shape does`, `rasterizeLayer drops a
+shape layer's source and ungroupLayer dissolves a group`, `selectFromLayer selects a layer's
+opaque pixels and keeps the active layer`, `pickColor reads a pixel of the picture or of a
+layer and adds no history step`, `removeColor clears the corner colour from the edges as
+Remove background by colour does`, `the guide lists the layer tools in their groups`; CLI:
+  `image apply runs the layer tools on a PSD without a browser`
 - `the agent surface stays out of the image editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the image tools only for an Image tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`

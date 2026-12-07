@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's selection commands (docs/spec/image-editor.md, Code layout).
 import {
+  alphaMask,
   bounds,
   clearSelected,
   combine,
@@ -131,9 +132,7 @@ export function layerSelection(ed: EditorState, index: number) {
   if (!layer || layer.kind) return
   return ed.enqueue(() => {
     if (!doc.layers.includes(layer)) return
-    const mask = new Uint8Array(doc.width * doc.height)
-    for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
-    setSelection(ed, mask, true, 'loadSelection')
+    setSelection(ed, alphaMask(layer.pixels), true, 'loadSelection')
   })
 }
 

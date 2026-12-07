@@ -209,6 +209,13 @@ export function copySelected(p: Pixels, mask: Uint8Array | null): Pixels {
   return { width: p.width, height: p.height, data }
 }
 
+/** a layer's alpha as a selection (Ctrl/⌘-click on its thumbnail) */
+export function alphaMask(p: Pixels): Uint8Array {
+  const mask = new Uint8Array(p.width * p.height)
+  for (let q = 0; q < mask.length; q++) mask[q] = p.data[q * 4 + 3]!
+  return mask
+}
+
 /** the mask moved by whole pixels (dx, dy); what leaves the picture is gone */
 export function shiftMask(mask: Uint8Array, width: number, height: number, dx: number, dy: number) {
   const out = new Uint8Array(mask.length)

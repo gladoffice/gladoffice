@@ -223,6 +223,15 @@
       "min": 4
     },
     {
+      "id": "layer-tool-ops",
+      "files": [
+        "packages/image-editor/src/agent/layer-tools.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 9
+    },
+    {
       "id": "adjust-ops",
       "files": [
         "packages/image-editor/src/adjust/*.adjustment.ts"
@@ -2076,6 +2085,19 @@
       "manual": true
     },
     {
+      "id": "layers.lockLayer",
+      "label": "Lock / unlock a layer (data-pe-lock)",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layer-lock.test.ts › a locked layer refuses a pixel edit, delete, merge and opacity and says so",
+        "packages/image-editor/tests/layer-lock.test.ts › lock is one undo step and a duplicate is unlocked",
+        "packages/image-editor/tests/agent-layer-tools.test.ts › setLayer locks and unlocks a layer, and image_read shows the lock and each box"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "layers.maskThumb",
       "label": "maskThumb",
       "surface": "panel",
@@ -3420,7 +3442,9 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › layer ops add, reorder, group and mask layers",
-        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk"
+        "packages/image-editor/tests/agent-layer-tools.test.ts › setLayer locks and unlocks a layer, and image_read shows the lock and each box",
+        "packages/cli/tests/image.test.ts › image apply crops and adjusts a PNG on disk",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
       ],
       "status": "covered"
     },
@@ -3907,6 +3931,104 @@
         "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer makes editable shape layers of every kind, drawn as the shape tools draw them",
         "packages/image-editor/tests/agent-layer-extras.test.ts › shape layer rejects a missing box or ends and an empty shape",
         "packages/cli/tests/image.test.ts › image apply copies a layer, deletes a selection and adds a star shape layer to a PSD"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.fitCanvas",
+      "label": "fitCanvas",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › fitCanvas trims the transparent edges as Fit canvas to content does",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.alignLayer",
+      "label": "alignLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › alignLayer aligns the layer's content to the canvas or the selection in whole pixels",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.flipLayer",
+      "label": "flipLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › flipLayer mirrors the layer's content in its box, or the selection's pixels",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.editShape",
+      "label": "editShape",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › editShape changes a shape layer's fill, stroke and geometry as Edit shape does",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.rasterizeLayer",
+      "label": "rasterizeLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › rasterizeLayer drops a shape layer's source and ungroupLayer dissolves a group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.ungroupLayer",
+      "label": "ungroupLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › rasterizeLayer drops a shape layer's source and ungroupLayer dissolves a group",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectFromLayer",
+      "label": "selectFromLayer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › selectFromLayer selects a layer's opaque pixels and keeps the active layer",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.pickColor",
+      "label": "pickColor",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › pickColor reads a pixel of the picture or of a layer and adds no history step",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeColor",
+      "label": "removeColor",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-tools.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-layer-tools.test.ts › removeColor clears the corner colour from the edges as Remove background by colour does",
+        "packages/cli/tests/image.test.ts › image apply runs the layer tools on a PSD without a browser"
       ],
       "status": "covered"
     },

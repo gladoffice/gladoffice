@@ -89,7 +89,7 @@ function pictureTools(): AgentToolCapability[] {
       tool: {
         name: 'image_read',
         description:
-          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture over a light checkerboard where it is transparent (models that read pictures only).',
+          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, lock, content box, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture over a light checkerboard where it is transparent (models that read pictures only).',
         inputSchema: {
           type: 'object',
           properties: { section: { enum: [...READ_SECTIONS, 'preview'] } },
