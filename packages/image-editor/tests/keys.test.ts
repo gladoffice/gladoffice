@@ -7,7 +7,7 @@ import { PictureDoc } from '../src/doc'
 import { shownKeys } from '../src/key-sections'
 import { formatCombo, keyTable } from '../src/keys'
 import { BUILTIN, railGroups } from '../src/tools/registry'
-import { pickColor } from './color-field'
+import { pickColor, railWells } from './color-field'
 import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -51,7 +51,7 @@ describe('keys', () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [0, 0, 255, 255]))
     const { edit, $ } = mountEditor({ doc })
     await edit(() => (doc.selection = boxMask(4, 2, [0, 0, 2, 2])))
-    await pickColor($('[data-pe-foreground]')!, '#ff0000')
+    await pickColor((await railWells($)).fg, '#ff0000')
     await press('Backspace', { altKey: true })
     expect(at(doc.layer.pixels, 0, 0)).toEqual([255, 0, 0, 255])
     expect(at(doc.layer.pixels, 3, 0)).toEqual([0, 0, 255, 255])
@@ -201,7 +201,7 @@ describe('keys after the usability review', () => {
   it("an open colour palette keeps its arrows and Escape, as the colour input's dialog did", async () => {
     const { doc, $ } = mountEditor()
     await press('v')
-    const well = $('[data-pe-foreground]')!
+    const well = (await railWells($)).fg
     await fireEvent.click(well)
     const swatch = await waitFor(
       () => {

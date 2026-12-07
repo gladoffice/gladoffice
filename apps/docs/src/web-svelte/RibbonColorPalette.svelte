@@ -4,7 +4,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { THEME_COLORS, THEME_COLOR_SHADES, STANDARD_COLORS } from '@gladoffice/ui/color-palette'
-  import MoreColors from '@gladoffice/ui/svelte/MoreColors.svelte'
+  import type MoreColorsRow from '@gladoffice/ui/svelte/MoreColors.svelte'
   import { COLOR_NAME_KEYS, type RibbonColorPaletteProps } from '../renderer/ribbon-color-model'
   let {
     current,
@@ -14,6 +14,13 @@
     lang,
   }: RibbonColorPaletteProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
+  // the More Colors row loads on the first open of a palette, not with the ribbon
+  let MoreColors: typeof MoreColorsRow | null = $state.raw(null)
+  $effect(() => {
+    void import('@gladoffice/ui/svelte/MoreColors.svelte').then(
+      (module) => (MoreColors = module.default),
+    )
+  })
   const rows = $derived([
     THEME_COLORS.map((color) => ({ hex: color.hex, label: t(COLOR_NAME_KEYS[color.hex]) })),
     ...THEME_COLOR_SHADES.map((row, r) =>
@@ -106,11 +113,13 @@
   <div class="gcp-standard-row" role="grid" aria-label={t('ribbonStandardColors')}>
     {@render gridRow(rows.length - 1)}
   </div>
-  <MoreColors
-    label={t('ribbonMoreColors')}
-    color={selected ? `#${selected}` : null}
-    disabled={!canEdit}
-    apply={t('ribbonApply')}
-    onInput={(hex) => pick(hex.slice(1).toUpperCase())}
-  />
+  {#if MoreColors}
+    <MoreColors
+      label={t('ribbonMoreColors')}
+      color={selected ? `#${selected}` : null}
+      disabled={!canEdit}
+      apply={t('ribbonApply')}
+      onInput={(hex) => pick(hex.slice(1).toUpperCase())}
+    />
+  {/if}
 </div>

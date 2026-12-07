@@ -7,7 +7,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { wellColor } from './color-field'
+import { railWells, wellColor } from './color-field'
 import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
@@ -145,6 +145,7 @@ describe('pan and zoom by pointer', () => {
     const { root, $ } = mountEditor({ doc })
     await opened(root)
     const canvas = $('[data-pe-canvas]')!
+    await railWells($)
     const foreground = () => wellColor($('[data-pe-foreground]')!)
     // at 100 % the picture's left edge is at x = 180: x = 190 is column 10
     await press('i')
@@ -220,6 +221,7 @@ describe('pan and zoom by pointer', () => {
     readsPicture(doc)
     const { $ } = mountEditor({ doc })
     const canvas = $('[data-pe-canvas]')!
+    await railWells($)
     await press('i')
     await click(canvas, 185, 140)
     expect(wellColor($('[data-pe-foreground]')!)).toBe('#1e6432')
@@ -283,6 +285,7 @@ describe('history and selection keys', () => {
 
   it('the Default colors button resets black on white', async () => {
     const { $ } = mountEditor()
+    await railWells($)
     await fireEvent.click($('[data-pe-swap]')!)
     expect(wellColor($('[data-pe-foreground]')!)).toBe('#ffffff')
     await fireEvent.click($('[data-pe-reset]')!)
