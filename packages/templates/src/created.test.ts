@@ -8,8 +8,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 import { backfillCreated, carryCreated, withCreated } from '../tools/lib/created.mjs'
 
+// the catalogue is read once: reading it again for each case ran past the test's timeout
+let catalog: ReturnType<typeof loadCatalog> | undefined
 const createdErrors = (t: unknown, file: string) =>
-  validateTemplate(t, file, loadCatalog()).filter((e: string) => e.includes('created'))
+  validateTemplate(t, file, (catalog ??= loadCatalog())).filter((e: string) =>
+    e.includes('created'),
+  )
 
 describe('the creation time', () => {
   it('the validator requires created in ISO 8601 UTC to the second', () => {
