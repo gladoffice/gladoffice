@@ -30,7 +30,13 @@ it.each([
   async (_label, configured) => {
     store.get.mockResolvedValue(null)
     if (configured)
-      await setConfiguration({ provider: 'openai', apiKey: 'k', model: 'm', remember: false })
+      await setConfiguration({
+        provider: 'openai',
+        apiKey: 'k',
+        model: 'm',
+        remember: false,
+        verified: true,
+      })
     const fetch = vi.spyOn(globalThis, 'fetch')
     const root = await mount()
     // what is shown: hidden sections do not count

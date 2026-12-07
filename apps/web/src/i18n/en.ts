@@ -278,9 +278,22 @@ export const en = {
   agentDock: 'AI assistant',
   agentDockOpen: 'Open AI assistant',
   agentDockClose: 'Close AI assistant',
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.',
   agentDockLoadFailed: 'The AI assistant could not load: {error}',
+  // the dock's head and the ready offer (docs/spec/shell.md, Agent dock)
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  // the key tab's choice when both AIs are set up (docs/spec/ai.md, One AI at a time)
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.',
+  // the dock's composer tool for the artboard editors (shell.md, Agent dock, Composer tool buttons)
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentNewChat: 'New chat',
   bridgeAskTitle: 'Allow an outside AI?',
   bridgeAskMessage: '{name} wants to control GladOffice.',
@@ -581,6 +594,9 @@ export const en = {
   installClearAllConfirm: 'Clear all data',
   // Clear all data could not clear something; {reason} names it (the desktop app's words)
   installClearAllFailed: 'Some data could not be cleared: {reason}',
+  // desktop app (docs/spec/ai.md, Keys stay in the shell): Clear all data removes the AI key first
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'How to uninstall',
   installUninstallIntro: 'A web app cannot remove itself; your browser or system does it:',
   installUninstall_chromium:

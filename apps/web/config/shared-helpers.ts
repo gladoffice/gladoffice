@@ -75,6 +75,15 @@ export const editorHelpers =
 export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
 
 /**
+ * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)
+ * joins the export settings (`/export-settings`) as one chunk, `export-settings`: Docs, PDF
+ * and Code load both at their first open (Slides and Design load the settings already). On
+ * its own it was one file more in Code's first open (1,651 ms of 1,650, 2026-12-06).
+ */
+export const renderToolEntry =
+  /\/packages\/platform\/src\/(?:agent-render-tool|export-settings)\.ts$/
+
+/**
  * The platform's errors and text decoding (`@gladoffice/platform/errors`, `/browser-limit`,
  * `/text`, about 1.4 KB Brotli together), out of the platform's entry chunk:
  * `platform-text`. The openings that need only them of the entry no longer load its 9 KB
@@ -122,6 +131,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'agent-panel-pdf-presets'
+  // The assistant guide (a constant, under 1 KB) loads with every API session, as the writer
+  // host does: one chunk, not a request of its own (architecture.md, chunk rule 4).
+  if (/\/apps\/web\/src\/(?:assistant-guide|agent-writer-host)\.ts$/.test(path))
+    return 'agent-writer-host'
   // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
   // the panel's Motion menu, the frame sequence export and the agent's animation checks load
   // it on use, never the editor's first open. A selected bone's Properties section joins it
@@ -225,10 +238,11 @@ export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
  * editor (owner, 2026-11-20): the popover, the matcher, the index, the generic adapter, Run
  * and its English strings. Only the button and its key (`command-search/button.ts`, in the
  * `FileMenu` chunk) are in a first open; the other languages' strings and the aliases stay
- * chunks of their own, fetched for the one language and editor that need them.
+ * chunks of their own, fetched for the one language and editor that need them. The assistant's
+ * entry (`assistant`: find_control and show_control) is in it too.
  */
 export const commandSearch =
-  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|assistant|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
 
 /**
  * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)

@@ -104,8 +104,6 @@
     showTempo = false,
     onShowTempo = () => {},
     musicLibrary,
-    aiAvailable = false,
-    onAi,
     failure = null,
     busy = null,
   }: {
@@ -135,8 +133,6 @@
      * Ctrl or ⌘ click opens it in a new tab) and what a plain click does
      */
     musicLibrary?: { href: string; open: () => void }
-    aiAvailable?: boolean
-    onAi?: () => void
     /** a failed import, export or example from the host: shown in the status line */
     failure?: MusicMessage | null
     /** an export or import in progress: the status line shows it until it ends (shell.md, Long actions) */
@@ -1281,8 +1277,6 @@
     {onAccompaniment}
     {musicLibrary}
     {openMusicLibrary}
-    {aiAvailable}
-    {onAi}
     bind:hint
     bind:listening
     {looping}

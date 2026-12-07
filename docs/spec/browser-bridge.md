@@ -81,8 +81,10 @@ contract.
 - **Reasons.** `bye`: `disconnect` (the user pressed Disconnect, or the client quits),
   `closed` (the socket client went away), `page-closed`, `unsupported-version`,
   `too-large`, `agent-ended` (the AI panel's agent whose run welcomed it ended;
-  docs/spec/ai-acp.md, The approval prompt). `denied`: `declined` (the user said no), `no-page` (no GladOffice tab is
-  open, or none with that `pageId`). Others are allowed and shown as they are.
+  docs/spec/ai-acp.md, The approval prompt), `in-app-ai` (the user chose this app's AI;
+  [ai.md](ai.md), One AI at a time). `denied`: `declined` (the user said no), `no-page` (no
+  GladOffice tab is open, or none with that `pageId`), `in-app-ai` (this app's AI is in
+  use). Others are allowed and shown as they are.
 
 ### Sessions and pages
 
@@ -108,20 +110,20 @@ client), all through one endpoint and, for the web, one native port.
 - **Approval.** A page answers a `hello` by asking the user "<name> wants to control
   GladOffice" (Allow / Deny), once per client name; a later `hello` with an allowed name
   is welcomed without asking, and one with a declined name is denied without asking until
-  the page reloads. An allowed name lasts the browser tab, not only the page load (owner
-  decision, 2026-10-23): the shell keeps the allowed names in the tab's `sessionStorage`
-  (`gladoffice-bridge-allowed`, every access in try/catch; without storage they last the
-  page load), so after a reload the client's next `hello` (the CLI connects again on its
-  next call) is welcomed without a prompt and the header shows it as before. Closing the
-  tab drops them; declines are not kept across a reload. The approval is keyed by the
+  the page reloads. Answers are never remembered beyond the page load: they live in memory
+  only, so after every load a client's first `hello` needs the user's Allow (owner
+  decision, 2026-12-07, replacing the tab-long approvals of 2026-10-23). Allowing a client
+  makes the outside AI the AI in use, and while this app's AI is in use a `hello` is
+  refused without asking ([ai.md](ai.md), One AI at a time). `open_check` is no session
+  message: it is answered whatever AI is in use. The approval is keyed by the
   client name: another program on this computer that connects with the same name is not
   asked again within that tab (it shows in the header). A `hello` that arrives while a prompt is open
   waits for it: the same name gets the same answer, another name is asked next. A call or `list_tools` from a session the page
   has not welcomed answers `forbidden` (`list_tools`: `denied`). While any session is
   welcomed the shell header shows "Outside AI connected: <name>" with Disconnect, which
   sends `bye { reason: 'disconnect' }` to every session, ends their runs and forgets the
-  approvals, the kept ones too (`a reload restores an allowed name without asking and
-disconnect forgets it`).
+  approvals (`approvals last the page load: a new page asks again, and disconnect forgets
+them`).
 
 ### Hop B: local socket
 
@@ -262,6 +264,10 @@ Acceptance (`apps/web/tests/page-bridge.test.ts`, W2a), besides the four names b
 - `page bridge asks for a waiting name once and closes the prompt when its clients leave`
 - `page bridge answers malformed messages and ends a session on another version`
 - `page bridge welcomes a desktop client over a transport without session ids`
+- `page bridge refuses outside clients while this app's AI is in use, and allowing one
+chooses the outside AI`, `choosing this app's AI lets a dispatched call finish, then closes
+the session`, `a released call keeps the bridge finishing until it settles, even after
+Disconnect`, `page bridge answers open_check whatever AI is in use` (One AI at a time)
 - `page listener announces page_ready, answers ext_ready and loads the bridge on the first message`
 - `the page listens before its first await, so it hears the content script ext_ready`
 - `page listener ignores another window, another origin and the page's own envelopes`
@@ -277,7 +283,9 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 ## CLI (W2b)
 
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
-  `live_tab_execute`, …), plus `live_status` and `live_connect`. The mirrored ones are
+  `live_tab_execute`, `live_find_control` and `live_show_control` for "where is X?",
+  [command-search.md](command-search.md), The assistant asks where, …), plus `live_status`
+  and `live_connect`. The mirrored ones are
   listed only from the live catalog (`list_tools`), never copied into the CLI, with the
   control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
   Their MCP annotations: `readOnlyHint` for a read tool, `destructiveHint` for a tool
@@ -294,8 +302,11 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
     `hello` (the user approves), then `list_tools`, registers one `live_<tool>` per
     control tool and notifies the client (`notifications/tools/list_changed`). Its
     answer names the app, the page and the tools. Connecting to another endpoint or
-    page first says `bye { reason: 'disconnect' }` on the old one. A `live_<tool>`
-    called after the connection ended (the tab closed or reloaded) connects again first.
+    page first says `bye { reason: 'disconnect' }` on the old one. The MCP server never
+    connects again by itself: after a session ends for any reason (the tab closed or
+    reloaded, Disconnect, `in-app-ai`), every `live_<tool>` answers `live_unavailable`
+    until `live_connect` connects again (owner decision, 2026-12-07; `a session that ended
+never connects again by itself`).
   - The bytes-shaped parts take paths instead: `live_file_open { recentId | path,
 activate? }` reads the file and sends `name` + `bytesBase64`;
     `live_document_save { tabId?, path }` and `live_document_save_as
@@ -324,8 +335,7 @@ as text`).
     reloading), it waits 500 ms and tries once more before it answers
     `denied { reason: 'control-unavailable' }`. The CLI then says why ("the GladOffice
     page could not start its workspace control; it is probably still loading or
-    reloading") and `live_connect` (and the reconnection before a `live_<tool>` call)
-    connects once more after 1.5 s before it gives up (`live_connect retries once when
+    reloading") and `live_connect` connects once more after 1.5 s before it gives up (`live_connect retries once when
 the page is still loading`).
 - **`gladoffice live …`** commands with the same operations and built-in help:
   `live status` (endpoints and their pages; no `hello`), `live tools`, `live tabs`,

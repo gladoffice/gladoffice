@@ -431,8 +431,18 @@ export default {
   agentDock: 'ИИ-помощник',
   agentDockOpen: 'Открыть ИИ-помощника',
   agentDockClose: 'Закрыть ИИ-помощника',
-  agentDockUnsupported: 'ИИ-помощник пока недоступен в этом редакторе.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Не удалось загрузить ИИ-помощника: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'ИИ-помощнику не удалось запустить это действие. Повторите попытку.',
   agentNewChat: 'Новый чат',
   bridgeAskTitle: 'Разрешить внешний ИИ?',
@@ -561,6 +571,9 @@ export default {
     'В некоторых открытых вкладках есть несохранённые изменения. Сначала сохраните или закройте их.',
   installClearAllConfirm: 'Очистить все данные',
   installClearAllFailed: 'Не удалось очистить некоторые данные: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Как удалить приложение',
   installUninstallIntro:
     'Веб-приложение не может удалить себя само; это делает браузер или система:',

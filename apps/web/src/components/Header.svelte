@@ -23,6 +23,7 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
   import {
+    ai,
     workspace,
     activate,
     beginRename,
@@ -284,9 +285,10 @@
   onLanguage={changeLanguage}
   onTheme={(event) => toggleTheme(event.currentTarget)}
   aiOpen={agentDock.open}
+  aiReady={ai.available}
   onAiSettings={(event) => {
     event.preventDefault()
-    toggleAgentDock()
+    toggleAgentDock(ai.available)
   }}
   onInstall={(event) => {
     event.preventDefault()

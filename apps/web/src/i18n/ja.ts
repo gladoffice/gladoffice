@@ -432,8 +432,18 @@ export default {
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
-  agentDockUnsupported: 'AIアシスタントは、このエディターではまだ利用できません。',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'AIアシスタントを読み込めませんでした: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AIアシスタントがこの操作を開始できませんでした。もう一度お試しください。',
   agentNewChat: '新しいチャット',
   bridgeAskTitle: '外部のAIを許可しますか？',
@@ -556,6 +566,9 @@ export default {
   installClearAllUnsaved: '未保存の変更があるタブがあります。先に保存するか閉じてください。',
   installClearAllConfirm: 'すべてのデータを消去',
   installClearAllFailed: '一部のデータを消去できませんでした：{reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'アンインストールの方法',
   installUninstallIntro:
     'ウェブアプリは自分自身を削除できません。ブラウザーまたはシステムから削除します：',

@@ -6,12 +6,6 @@ import type {
   AgentSurface,
   EditorControlPort,
 } from '@gladoffice/platform'
-import {
-  getAgentAccess,
-  getConfiguration,
-  instructionsPrompt,
-  onConfigurationChange,
-} from '@gladoffice/ai-web/settings'
 import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
@@ -23,6 +17,13 @@ import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
 import { version } from './brand'
+
+// AI settings load after first paint (main.ts) and never with the shell's initial JavaScript
+// (docs/spec/quality.md, Budgets): until they are in, no provider is configured here.
+type AiSettings = typeof import('@gladoffice/ai-web/settings')
+let aiSettings: AiSettings | undefined
+const loadAiSettings = (): Promise<AiSettings> =>
+  import('@gladoffice/ai-web/settings').then((module) => (aiSettings = module))
 
 export interface WorkspaceAgentMount {
   readonly sessionId: string
@@ -61,7 +62,7 @@ export function createWorkspaceAgentMount(options: {
   send(message: ShellToEditor): void
   /** False once the tab closed or its mount was replaced. */
   alive(): boolean
-  changed(session: AgentSession | undefined): void
+  changed(session: AgentSession | undefined, failure?: unknown): void
   launch(request: AgentLaunchRequest): void
   /** The shell's live language for the Docs writer; defaults to the page language. */
   getLang?(): Lang
@@ -71,6 +72,8 @@ export function createWorkspaceAgentMount(options: {
   kind?: string
   /** The tab, named in a local agent's first prompt and in a copied prompt (ai-acp.md, ai-copy-prompt.md). */
   tab?(): { id: string; title: string; kind: string }
+  /** The shell conversation: where the user is, in place of a tab in those prompts. */
+  where?(): string
 }): WorkspaceAgentMount {
   let disposed = false,
     ready = false
@@ -112,7 +115,7 @@ export function createWorkspaceAgentMount(options: {
         disposed ||
         !options.alive() ||
         request.sessionId !== options.sessionId ||
-        !getAgentAccess().available
+        !aiSettings?.getAgentAccess().available
       ) {
         if (request.selectionId) release(request.selectionId)
         return
@@ -132,14 +135,18 @@ export function createWorkspaceAgentMount(options: {
    */
   type Kind = 'acp' | 'prompt' | 'api'
   let kind: Kind = 'api'
+  const instructions = (editor: string) =>
+    loadAiSettings().then((settings) => settings.instructionsPrompt(editor))
   const wantedKind = (): Promise<Kind> =>
-    getConfiguration().then(
-      (configuration) =>
-        configuration?.provider === 'acp' || configuration?.provider === 'prompt'
-          ? configuration.provider
-          : 'api',
-      () => 'api' as const,
-    )
+    loadAiSettings()
+      .then((settings) => settings.getConfiguration())
+      .then(
+        (configuration) =>
+          configuration?.provider === 'acp' || configuration?.provider === 'prompt'
+            ? configuration.provider
+            : 'api',
+        () => 'api' as const,
+      )
   /** Copy prompt's session: Send copies a prompt; no attachments and no Docs writer. */
   function createPromptSession(): Promise<void> {
     return import('@gladoffice/ai-web').then(({ createPromptSession }) => {
@@ -148,7 +155,8 @@ export function createWorkspaceAgentMount(options: {
       session = createPromptSession({
         surface: client.surface,
         ...(options.tab ? { tab: options.tab } : {}),
-        ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+        ...(options.where ? { where: options.where } : {}),
+        ...(options.kind ? { instructions: () => instructions(options.kind!) } : {}),
       })
       options.changed(session)
     })
@@ -168,13 +176,15 @@ export function createWorkspaceAgentMount(options: {
         host: () => panelAgentHost(),
         version: version.slice(0, 64),
         ...(options.tab ? { tab: options.tab } : {}),
-        ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+        ...(options.where ? { where: options.where } : {}),
+        ...(options.kind ? { instructions: () => instructions(options.kind!) } : {}),
       })
       options.changed(session)
     })
   }
   // another kind of provider needs the other kind of session
-  const stopWatching = onConfigurationChange(() => {
+  let stopWatching = () => {}
+  const watch = () => {
     void wantedKind().then(async (wanted) => {
       if (disposed || loading || !session || wanted === kind) return
       const old = session
@@ -186,7 +196,13 @@ export function createWorkspaceAgentMount(options: {
       await old.dispose()
       createSession()
     })
-  })
+  }
+  void loadAiSettings().then(
+    (settings) => {
+      if (!disposed) stopWatching = settings.onConfigurationChange(watch)
+    },
+    () => {},
+  )
   function createSession() {
     if (loading || session || disposed || !ready) return
     loading = wantedKind()
@@ -197,8 +213,8 @@ export function createWorkspaceAgentMount(options: {
             ? createPromptSession()
             : createApiSession(),
       )
-      .catch(() => {
-        options.changed(undefined)
+      .catch((failure: unknown) => {
+        options.changed(undefined, failure)
       })
       .finally(() => {
         loading = undefined
@@ -212,12 +228,14 @@ export function createWorkspaceAgentMount(options: {
       import('@gladoffice/ai-web/agent-attachments'),
       import('./agent-writer-host'),
       import('@gladoffice/i18n/ocr-languages'),
+      import('./assistant-guide'),
     ]).then(
       ([
         { createAgentSession },
         { createAgentAttachmentRegistry },
         { createAgentWriterHost },
         { ocrLanguagesFor },
+        { ASSISTANT_GUIDE },
       ]) => {
         if (disposed || !options.alive() || !ready) return
         kind = 'api'
@@ -230,7 +248,9 @@ export function createWorkspaceAgentMount(options: {
           surface: client.surface,
           attachments,
           ...(workspace ? { workspace } : {}),
-          ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+          ...(options.kind ? { instructions: () => instructions(options.kind!) } : {}),
+          // every dock conversation can find and show a control (docs/spec/shell.md, Agent dock)
+          systemSuffix: () => `\n\n${ASSISTANT_GUIDE}`,
         })
         writer = createAgentWriterHost({
           sessionId: options.sessionId,

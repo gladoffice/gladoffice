@@ -431,8 +431,18 @@ export default {
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',
-  agentDockUnsupported: 'Asistent AI zatím není v tomto editoru k dispozici.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',
   bridgeAskTitle: 'Povolit externí AI?',
@@ -556,6 +566,9 @@ export default {
     'Některé otevřené karty mají neuložené změny. Nejprve je uložte nebo zavřete.',
   installClearAllConfirm: 'Vymazat všechna data',
   installClearAllFailed: 'Některá data se nepodařilo vymazat: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Jak odinstalovat',
   installUninstallIntro: 'Webová aplikace se sama odebrat nemůže; udělá to prohlížeč nebo systém:',
   installUninstall_chromium:

@@ -424,8 +424,18 @@ export default {
   agentDock: 'ผู้ช่วย AI',
   agentDockOpen: 'เปิดผู้ช่วย AI',
   agentDockClose: 'ปิดผู้ช่วย AI',
-  agentDockUnsupported: 'ผู้ช่วย AI ยังไม่พร้อมใช้งานในตัวแก้ไขนี้',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'โหลดผู้ช่วย AI ไม่ได้: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'ผู้ช่วย AI เริ่มการทำงานนี้ไม่ได้ ลองอีกครั้ง',
   agentNewChat: 'แชตใหม่',
   bridgeAskTitle: 'อนุญาต AI ภายนอกหรือไม่',
@@ -547,6 +557,9 @@ export default {
     'บางแท็บที่เปิดอยู่มีการเปลี่ยนแปลงที่ยังไม่บันทึก โปรดบันทึกหรือปิดแท็บเหล่านั้นก่อน',
   installClearAllConfirm: 'ล้างข้อมูลทั้งหมด',
   installClearAllFailed: 'ล้างข้อมูลบางส่วนไม่ได้: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'วิธีถอนการติดตั้ง',
   installUninstallIntro: 'เว็บแอปลบตัวเองไม่ได้ ต้องให้เบราว์เซอร์หรือระบบเป็นผู้ดำเนินการ:',
   installUninstall_chromium:

@@ -431,8 +431,18 @@ export default {
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
-  agentDockUnsupported: 'Pembantu AI belum tersedia dalam editor ini.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Pembantu AI tidak dapat dimuatkan: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Pembantu AI tidak dapat memulakan tindakan ini. Cuba lagi.',
   agentNewChat: 'Sembang baharu',
   bridgeAskTitle: 'Benarkan AI luaran?',
@@ -558,6 +568,9 @@ export default {
     'Sesetengah tab yang dibuka mempunyai perubahan yang belum disimpan. Simpan atau tutup tab tersebut dahulu.',
   installClearAllConfirm: 'Kosongkan semua data',
   installClearAllFailed: 'Sesetengah data tidak dapat dikosongkan: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Cara menyahpasang',
   installUninstallIntro:
     'Aplikasi web tidak boleh membuang dirinya sendiri; pelayar atau sistem anda yang melakukannya:',

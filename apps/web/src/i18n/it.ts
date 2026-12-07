@@ -432,8 +432,18 @@ export default {
   agentDock: 'Assistente AI',
   agentDockOpen: 'Apri l’assistente AI',
   agentDockClose: 'Chiudi l’assistente AI',
-  agentDockUnsupported: 'L’assistente AI non è ancora disponibile in questo editor.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Impossibile caricare l’assistente AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'L’assistente AI non è riuscito ad avviare questa azione. Riprova.',
   agentNewChat: 'Nuova chat',
   bridgeAskTitle: 'Consentire un’AI esterna?',
@@ -562,6 +572,9 @@ export default {
     'Alcune schede aperte contengono modifiche non salvate. Salvale o chiudile prima.',
   installClearAllConfirm: 'Cancella tutti i dati',
   installClearAllFailed: 'Impossibile cancellare alcuni dati: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Come disinstallare',
   installUninstallIntro:
     'Un’app web non può rimuoversi da sola; se ne occupano il browser o il sistema:',

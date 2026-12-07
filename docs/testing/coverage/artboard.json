@@ -4685,7 +4685,7 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate button shows only while an AI is reachable"
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the top bar offers Annotate for AI only to an outside AI without an in-app provider"
       ],
       "status": "covered"
     },

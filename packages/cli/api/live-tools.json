@@ -211,6 +211,33 @@
         "type": "object"
       }
     },
+    "live_find_control": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    },
     "live_music_library_open": {
       "effect": "edit",
       "inputSchema": {
@@ -429,6 +456,28 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    "live_show_control": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       }
     },

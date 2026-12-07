@@ -25,7 +25,15 @@ const SURFACE_METHODS = [
   'assess',
 ] as const
 /** Editor-level actions of the workspace control (docs/spec/agent-rpc.md). */
-const CONTROL_METHODS = ['undo', 'redo', 'navigate', 'exportFormats', 'exportAs'] as const
+const CONTROL_METHODS = [
+  'undo',
+  'redo',
+  'navigate',
+  'exportFormats',
+  'exportAs',
+  'findControls',
+  'showControl',
+] as const
 const METHODS = [...SURFACE_METHODS, ...CONTROL_METHODS] as const
 /** The methods that may run long and report progress (docs/spec/agent-rpc.md, Long calls). */
 const LONG_METHODS: readonly string[] = ['execute', 'exportAs']
@@ -228,31 +236,17 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       }
     })
   }
-  const call =
-    <M extends (typeof SURFACE_METHODS)[number]>(method: M) =>
-    (args: Parameters<NonNullable<AgentSurface[M]>>[0], callOptions?: AgentCallOptions) =>
-      request(method, args, callOptions) as ReturnType<NonNullable<AgentSurface[M]>>
-  const control =
-    <M extends ControlMethod>(method: M) =>
-    (args: Parameters<EditorControlPort[M]>[0], callOptions?: AgentCallOptions) =>
-      request(method, args, callOptions) as ReturnType<EditorControlPort[M]>
+  // every method of the surface and the control port: a request of the same name
+  const methods = (names: readonly AgentRpcMethod[]) =>
+    Object.fromEntries(
+      names.map((method) => [
+        method,
+        (args: unknown, callOptions?: AgentCallOptions) => request(method, args, callOptions),
+      ]),
+    )
   return {
-    surface: {
-      inspect: call('inspect'),
-      beginRun: call('beginRun'),
-      execute: call('execute'),
-      endRun: call('endRun'),
-      undoRun: call('undoRun'),
-      verifyResponse: call('verifyResponse'),
-      assess: call('assess'),
-    },
-    control: {
-      undo: control('undo'),
-      redo: control('redo'),
-      navigate: control('navigate'),
-      exportFormats: control('exportFormats'),
-      exportAs: control('exportAs'),
-    },
+    surface: methods(SURFACE_METHODS) as unknown as AgentSurface,
+    control: methods(CONTROL_METHODS) as unknown as EditorControlPort,
     receive(message) {
       if (!record(message)) return false
       if (message.type === 'agent-progress') {

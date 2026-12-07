@@ -22,6 +22,7 @@ import {
   pdfIdle,
   playbackReport,
   platformBasics,
+  renderToolEntry,
   editorControlChunk,
   shapeGeometry,
   sharedHelpers,
@@ -62,6 +63,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (menuSelect.test(path)) return 'menu-select'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the render tool's catalog entry with the export settings (config/shared-helpers.ts)
+  if (renderToolEntry.test(path)) return 'export-settings'
   // the formats' version rule with the newer-file error (config/shared-helpers.ts)
   if (formatVersion.test(path)) return 'format-version'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)

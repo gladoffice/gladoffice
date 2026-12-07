@@ -234,6 +234,24 @@ it('the "+" menu takes only its own keys', async () => {
   expect(document.activeElement).toBe(menuItems()[0])
 })
 
+it('the AI button opens the key tab until a usable configuration exists, history or not', async () => {
+  const { agentDock } = await import('../../src/lib/agent-dock.svelte')
+  const { ai } = await import('../../src/lib/workspace.svelte')
+  component = mount(Header, { target: document.body })
+  flushSync()
+  const button = document.getElementById('ai-button')!
+  ai.available = false
+  fireEvent.click(button)
+  expect(agentDock).toMatchObject({ open: true, tab: 'key' })
+  fireEvent.click(button)
+  expect(agentDock.open).toBe(false)
+  ai.available = true
+  fireEvent.click(button)
+  expect(agentDock).toMatchObject({ open: true, tab: 'assistant' })
+  fireEvent.click(button)
+  ai.available = false
+})
+
 it('the active tab comes into view from its inline start, in either direction', () => {
   // the strip's box is 100 to 200, with 8 px padding; the tab's box, then the scroll step
   const area = { left: 100, right: 200 }

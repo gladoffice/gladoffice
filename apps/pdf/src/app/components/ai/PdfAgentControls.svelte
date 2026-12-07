@@ -19,9 +19,8 @@
     actionFailed: string;
     presets: readonly AgentPanelLaunchPreset[];
   }
-  let { entry, mode, language }: {
+  let { entry, language }: {
     entry: PdfAgentEntrySnapshot;
-    mode: 'ribbon' | 'selection';
     language: string;
   } = $props();
   let labels: Labels | null = $state.raw(null);
@@ -58,7 +57,6 @@
 {#if labels}
   <PdfAgentActions
     {...labels}
-    {mode}
     hasSelection={!!entry.selection}
     canModify={entry.canModify}
     canFillForms={entry.canFillForms}

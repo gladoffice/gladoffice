@@ -4,9 +4,10 @@
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
 // (app-window, arrow-left-right, arrow-up-right, volume-2, list, check, cloud-check, minus, square,
 // copy, book-open, file-archive, type, mail, calendar-days, notebook-text, film, box,
-// audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass, settings) and lucide-static 1.41.0
-// (languages, palette, music); only these are vendored, not the package. moon derives
-// from Feather (MIT, also in ./LICENSE).
+// audio-lines, eye, pen-tool, clapperboard, binary, book-copy, drafting-compass, settings,
+// square-pen) and lucide-static 1.41.0
+// (languages, palette, music), lucide 0.554.0 (key-round, bot); only these are vendored, not
+// the package. moon derives from Feather (MIT, also in ./LICENSE).
 
 export type IconNode = [tag: string, attrs: Record<string, string>][]
 
@@ -144,6 +145,25 @@ export const List: IconNode = [
 ]
 
 export const Check: IconNode = [['path', { d: 'M20 6 9 17l-5-5' }]]
+
+export const KeyRound: IconNode = [
+  [
+    'path',
+    {
+      d: 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
+    },
+  ],
+  ['circle', { cx: '16.5', cy: '7.5', r: '.5', fill: 'currentColor' }],
+]
+
+export const Bot: IconNode = [
+  ['path', { d: 'M12 8V4H8' }],
+  ['rect', { width: '16', height: '12', x: '4', y: '8', rx: '2' }],
+  ['path', { d: 'M2 14h2' }],
+  ['path', { d: 'M20 14h2' }],
+  ['path', { d: 'M15 13v2' }],
+  ['path', { d: 'M9 13v2' }],
+]
 
 export const CloudCheck: IconNode = [
   ['path', { d: 'm17 15-5.5 5.5L9 18' }],
@@ -317,4 +337,14 @@ export const Settings: IconNode = [
     },
   ],
   ['circle', { cx: '12', cy: '12', r: '3' }],
+]
+
+export const SquarePen: IconNode = [
+  ['path', { d: 'M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7' }],
+  [
+    'path',
+    {
+      d: 'M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z',
+    },
+  ],
 ]

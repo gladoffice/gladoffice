@@ -16,7 +16,6 @@
   import type { MusicController } from './controller.svelte'
   import type { Player } from './player.svelte'
   import type { MusicKey } from './strings'
-  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /** The editor's File row (docs/spec/music.md, Editor wiring): File, quick access, view, transport, marks, bars. */
   let {
@@ -36,8 +35,6 @@
     onAccompaniment,
     musicLibrary,
     openMusicLibrary,
-    aiAvailable,
-    onAi,
     // eslint-disable-next-line no-useless-assignment -- The toolbar clears the parent's hint.
     hint = $bindable(),
     listening = $bindable(),
@@ -80,8 +77,6 @@
     onAccompaniment: (show: boolean) => void
     musicLibrary: { href: string; open: () => void } | undefined
     openMusicLibrary: (event: MouseEvent) => void
-    aiAvailable: boolean
-    onAi: (() => void) | undefined
     hint: { track: string } | null
     listening: boolean
     looping: boolean
@@ -114,9 +109,6 @@
    */
   /** the File row, whose editor the command search reads */
   let row = $state<HTMLElement>()
-  // the one AI mark (docs/spec/ai.md, AI mark), loaded with the AI button, which shows only
-  // once a provider is configured: not in Music's first open
-  const aiMark = lazyPart(loadAiMark)
   // Record melody (docs/spec/music/hum.md): shown where a microphone can be opened (checked
   // here inline: the first open loads no hum or microphone module), its dialog, capture and
   // analysis loaded on the first press
@@ -580,30 +572,6 @@
       <span class="music-tool-label">{t('transpose')}</span>
     </button>
   </div>
-  {#if aiAvailable}
-    <span class="music-toolbar-item" role="group" aria-label={t('ai')}>
-      <button
-        type="button"
-        class="music-tool"
-        title={t('aiOpenAssistant')}
-        aria-label={t('aiOpenAssistant')}
-        data-command="music.aiOpenAssistant"
-        onclick={onAi}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="3" y="3.76" width="10.01" height="8.47" rx="0.62" />
-          <path d="M9.39 3.76v8.47" />
-          <path
-            d="m10.31 6.61.39 1 1 .39-1 .39-.38 1-.38-1-1-.38 1-.38Z"
-            class="filled"
-            stroke="none"
-          />
-        </svg>
-        <span class="music-tool-label">{t('ai')}</span
-        >{#if aiMark.need(() => {})}<aiMark.component {lang} />{/if}
-      </button>
-    </span>
-  {/if}
   <span
     class="music-render-state"
     aria-live="polite"

@@ -9,6 +9,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
 import { takeTemplate } from '../utils/take-template'
+import { forgetTemplate } from '../gallery/templateCache'
 import { createArtboardAgentSurface, type Decider } from './surface'
 import { H, W, posterTemplate, rolesTemplate, siteTemplate, textsOf } from './test-deck'
 
@@ -103,9 +104,9 @@ function open(doc: ArtboardDocument, decide?: Decider) {
     if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
     return reply.value
   }
-  async function begin(runId: string) {
+  async function begin(runId: string, outside = false) {
     const context = value(await agent.inspect({}))
-    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    value(await agent.beginRun({ runId, attachmentIds: [], ...(outside ? { outside } : {}) }))
     let op = 0
     return {
       context,
@@ -166,6 +167,19 @@ describe('artboard agent template tools', () => {
     await run.end()
     expect(await undo('search-apply')).toBe('undone')
     expect(fills(editor.doc)).not.toContain('#0b6e4f')
+  })
+
+  it('a run an outside AI began never asks the user’s provider', async () => {
+    const decide = vi.fn<Decider>(async () => ({
+      template: { type: 'choice', choice: 'forest-pitch' },
+    }))
+    const { begin } = open(deckWithContent(), decide)
+    const run = await begin('outside', true)
+    const found = out(await run.call('template_search', { query: 'pitch', kind: 'deck' }))
+    // decided locally, as without a provider
+    expect(found.hits).toHaveLength(2)
+    expect(decide).not.toHaveBeenCalled()
+    await run.end()
   })
 
   // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
@@ -639,6 +653,27 @@ describe('the sample content a template leaves', () => {
 // docs/spec/agent-editors.md, One template page
 describe('one template page', () => {
   const words = (i: number) => textsOf(editor.doc.pages[i]!).map((t) => t.text)
+
+  it('a Stop while one template page loads installs nothing', async () => {
+    const { begin } = open(deckWithContent())
+    const before = editor.doc
+    const run = await begin('one-page-stop')
+    // the template arrives only after the user pressed Stop
+    forgetTemplate('forest-pitch')
+    const load = library.load
+    let arrive!: () => void
+    library.load = (id) => new Promise((done) => (arrive = () => done(load(id))))
+    const applying = run
+      .call('apply_template', { id: 'forest-pitch', templatePage: 2 })
+      .catch(() => null)
+    await vi.waitFor(() => expect(arrive).toBeDefined())
+    const ending = run.end()
+    arrive()
+    await ending
+    await applying
+    library.load = load
+    expect(editor.doc).toBe(before)
+  })
 
   it('apply_template with templatePage adds that page after a page or lays one out, one undo step each', async () => {
     const { begin, undo } = open(deckWithContent())

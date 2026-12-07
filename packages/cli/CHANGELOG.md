@@ -33,6 +33,7 @@
 
 ### Added
 
+- `live_find_control` (`query`, `tabId`, `limit`) finds where a control is in the open app, from the editor's own command search (name, English name, path, shortcut, place) and the app's top bar and Home (ids `shell:…`); `live_show_control` (`id`, `tabId`) opens what holds it and spotlights it for the user, as the Search commands box does, and never runs it.
 - `text apply` `replaceText` takes `regex: true`: `find` is a JavaScript regular expression (`^` and `$` at each line), `replace` takes `$1`, `$<name>` and `$&`, as Code & Text's search panel replaces (C4); the in-app Code & Text agent shares it.
 - `music apply` `setAccompanimentStyle {style}` (`pop`, `ballad`, `rock`, `disco`, `bossa`, `waltz`; group `sound`) restyles an existing song's band, as the Tracks tab's Accompaniment style, which now runs this op (M1).
 - `convert --to handouts` for a `.glad` deck or a `.pptx`: Slides' Handouts (Word), a row per slide with its picture and notes, written as `<stem>-handouts.docx` (SL2).

@@ -12,6 +12,7 @@ const config: AiConfiguration = {
   apiKey: 'FAKE_LIFECYCLE_REVIEW_KEY',
   model: 'mock',
   remember: false,
+  verified: true,
 }
 const request = { system: 'test', messages: [{ role: 'user' as const, text: 'test' }], tools: [] }
 const event = (data: unknown) =>

@@ -5,6 +5,7 @@
 // shell's entry chunk (docs/spec/quality.md, Budgets).
 import {
   type AgentLaunchRequest,
+  type AnnotateReport,
   type DesignBlank,
   type EditorKind,
   type FontSubstitution,
@@ -202,6 +203,8 @@ export class Tab {
    * (docs/spec/shell.md, Playback control on the tab); undefined while silent
    */
   playback = $state.raw<PlaybackDetail>()
+  /** whether the editor offers annotate mode and whether it is on (`EditorContext.onAnnotate`) */
+  annotate = $state.raw<AnnotateReport>()
   /**
    * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
    * closing asks first (docs/spec/shell.md, Long actions)

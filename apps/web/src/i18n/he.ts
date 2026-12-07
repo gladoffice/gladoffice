@@ -419,8 +419,18 @@ export default {
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',
-  agentDockUnsupported: 'עוזר ה-AI עדיין אינו זמין בעורך זה.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',
   bridgeAskTitle: 'לאשר AI חיצוני?',
@@ -541,6 +551,9 @@ export default {
     'בחלק מהלשוניות הפתוחות יש שינויים שלא נשמרו. שמרו אותן או סגרו אותן תחילה.',
   installClearAllConfirm: 'ניקוי כל הנתונים',
   installClearAllFailed: 'לא ניתן היה למחוק חלק מהנתונים: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'איך מסירים את ההתקנה',
   installUninstallIntro: 'אפליקציית אינטרנט אינה יכולה להסיר את עצמה; הדפדפן או המערכת עושים זאת:',
   installUninstall_chromium:

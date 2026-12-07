@@ -3545,7 +3545,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
-        "e2e/web/agent-dock.spec.ts › a PDF AI action opens the dock and its trusted preset sends",
+        "e2e/web/agent-dock.spec.ts › a PDF chip in the empty dock fills the trusted prompt and Send sends it",
         "apps/pdf/tests/app/pdf-agent-presets.test.ts › the PDF Summarize preset reads every page of a long PDF without asking"
       ],
       "status": "covered"
@@ -3556,7 +3556,7 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run reads the pages and leaves the PDF unchanged",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run on a selection reads only the captured text"
@@ -3570,7 +3570,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send"
       ],
       "status": "covered",
       "note": "Selection mode asserted unchanged and scoped; the document mode (reading review notes) is only checked to send its prompt."
@@ -3581,7 +3581,7 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
       ],
@@ -3594,7 +3594,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-entry.test.ts › PDF Fill form is offered only when the PDF has a form",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Fill form run lists the fields and fills only the given value, undone with the run"
       ],

@@ -12,4 +12,5 @@ export default {
   runCommand: 'Spustit příkaz',
   quickAccess: 'Rychlý přístup',
   saveAsType: 'Uložit jako {format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

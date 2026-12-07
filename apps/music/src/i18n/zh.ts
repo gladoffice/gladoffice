@@ -48,8 +48,6 @@ export default {
   scoreUnavailable: '无法显示乐谱。仍可播放和编辑。',
   renderFailed: '无法渲染音频：{reason}。请重新打开乐谱后重试。',
   renderInvalidSettings: '无法渲染音频。请根据乐谱问题提示修正速度或声音设置后重试。',
-  ai: 'AI',
-  aiOpenAssistant: '打开AI助手',
   aiWroteBars: '已在{track}中写入{count}个小节',
   aiWroteBarsTracks: '已在{tracks}个音轨中写入{count}个小节',
   aiChangedChords: '已修改{count}个小节中的和弦',

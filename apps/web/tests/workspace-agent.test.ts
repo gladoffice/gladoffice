@@ -313,6 +313,7 @@ it('workspace iframe handshake binds an actual MessageChannel to its mount', asy
     model: 'test',
     apiKey: 'mock',
     remember: false,
+    verified: true,
   })
   const context = await tab.agentSession!.inspect()
   expect(context).toMatchObject({ ok: true, value: { manifest: { domain: 'text' } } })
@@ -367,6 +368,7 @@ it('workspace releases the selection of a dropped launch', async () => {
     model: 'test',
     apiKey: 'mock',
     remember: false,
+    verified: true,
   })
   const launch = (requestId: string, selectionId?: string) =>
     context!.agentHost!.requestAgent({

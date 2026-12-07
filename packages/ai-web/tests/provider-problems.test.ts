@@ -107,14 +107,17 @@ describe('provider failures are classified by status and body', () => {
 
 describe('Test connection reports key, address and model problems in plain words', () => {
   it('lists a custom endpoint’s models and says whether the model reads pictures', async () => {
-    const fetch = vi.fn().mockImplementation(() =>
+    // the list on GET; the tiny completion on POST shows the key itself works
+    const fetch = vi.fn().mockImplementation((_url: string, init?: RequestInit) =>
       Promise.resolve(
-        json({
-          data: [
-            { id: 'deepseek-flash', input_modalities: ['text', 'image'] },
-            { id: 'deepseek-v4-pro', input_modalities: ['text'] },
-          ],
-        }),
+        init?.method === 'POST'
+          ? json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] })
+          : json({
+              data: [
+                { id: 'deepseek-flash', input_modalities: ['text', 'image'] },
+                { id: 'deepseek-v4-pro', input_modalities: ['text'] },
+              ],
+            }),
       ),
     )
     vi.stubGlobal('fetch', fetch)
@@ -133,6 +136,72 @@ describe('Test connection reports key, address and model problems in plain words
       ok: true,
       listed: false,
     })
+  })
+  it('a model id that repeats the key is never offered as a suggestion', async () => {
+    const fetch = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] })
+          : json({ data: [{ id: 'deepseek-flash' }, { id: `echo-${custom.apiKey}` }] }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection(custom)).toMatchObject({ ok: true, models: ['deepseek-flash'] })
+  })
+  it('a public model list with a key the completion refuses does not pass', async () => {
+    const fetch = vi.fn((_url: string, init?: RequestInit) =>
+      Promise.resolve(
+        init?.method === 'POST'
+          ? new Response('', { status: 401 })
+          : json({ data: [{ id: 'deepseek-flash' }] }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection(custom)).toEqual({ ok: false, problem: 'key' })
+  })
+  it('a /models answer that is not a model list is checked with one tiny completion', async () => {
+    // an ordinary web page answering 200 is not a provider (Use these settings verifies it)
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('<!doctype html><title>Home</title>', { status: 200 }))
+      .mockResolvedValueOnce(new Response('<!doctype html>', { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toMatchObject({
+      ok: false,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    // a JSON status page is no model list either
+    fetch.mockReset()
+    fetch
+      .mockResolvedValueOnce(json({ status: 'ok' }))
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toMatchObject({
+      ok: false,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+  it.each([
+    ['a list of entries with no model id', () => json({ data: [{ status: 'ok' }] })],
+    ['a 404 that names the route', () => new Response('Cannot GET /v1/models', { status: 404 })],
+    ['a 405', () => new Response('', { status: 405 })],
+    ['a 403 for the model list only', () => new Response('', { status: 403 })],
+    [
+      'a model list the browser refused (no CORS headers)',
+      () => Promise.reject(new TypeError('Failed to fetch')),
+    ],
+  ])('the completion decides after %s', async (_label, first) => {
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(first)
+      .mockResolvedValueOnce(
+        json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
   it('falls back to one tiny completion where /models does not exist', async () => {
     const fetch = vi
@@ -164,6 +233,23 @@ describe('Test connection reports key, address and model problems in plain words
       problem: 'model',
     })
     expect(fetch.mock.calls[0]![0]).toBe('https://api.openai.com/v1/models/gpt-x')
+  })
+  it.each([
+    ['a 403 (a key without model read permission)', () => new Response('', { status: 403 })],
+    ['an unreadable answer', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('a fixed provider’s completion decides after %s', async (_label, first) => {
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(first)
+      .mockResolvedValueOnce(
+        json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, provider: 'openai', model: 'gpt-x' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
   it('a fixed provider’s answer is let go, so the desktop app closes its request', async () => {
     let cancelled = false
@@ -197,12 +283,19 @@ describe('Test connection reports key, address and model problems in plain words
     expect(fetch).not.toHaveBeenCalled()
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.problem_key))
-    expect(fetch).toHaveBeenCalledOnce()
+    // the model list refused, then the one tiny completion that decides
+    expect(fetch).toHaveBeenCalledTimes(2)
     panel.dispose()
   })
   it('Test connection ticks the pictures box when the provider says the model reads pictures', async () => {
     const list = { data: [{ id: 'vision-x', input_modalities: ['text', 'image'] }] }
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(list)))
+    const reply = { choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) =>
+        Response.json(init?.method === 'POST' ? reply : list),
+      ),
+    )
     store.get.mockResolvedValue(null)
     const container = document.createElement('div')
     document.body.append(container)

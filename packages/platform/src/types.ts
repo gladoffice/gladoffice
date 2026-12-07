@@ -103,6 +103,11 @@ export interface EditorContext {
    */
   onPlaying?(playing: boolean, detail?: PlaybackDetail): void
   /**
+   * Whether the editor offers annotate mode now and whether it is on, reported when either
+   * changes: the dock's composer shows Annotate (docs/spec/ai.md, Annotate for AI).
+   */
+  onAnnotate?(state: AnnotateReport): void
+  /**
    * Whether the editor's tab is in front. Behind, the editor stops its rendering loops,
    * observer-driven re-layout, previews and idle prefetch, and keeps autosave, running
    * exports and playing sound (docs/spec/shell.md, Background tabs rest).
@@ -398,6 +403,14 @@ export type LibraryInsertItem =
    */
   | { library: 'templates'; id: string; lang: string }
 
+/** What an editor reports with `onAnnotate` (docs/spec/ai.md, Annotate for AI). */
+export interface AnnotateReport {
+  /** an AI is reachable and the editor's view takes marks (not Slide Master view) */
+  offered: boolean
+  /** annotate mode is on */
+  active: boolean
+}
+
 /**
  * What an editor that controls its playback reports with `onPlaying` (docs/spec/shell.md,
  * Playback control on the tab). Times are in seconds.
@@ -490,6 +503,8 @@ export interface EditorHandle {
   setAi?(available: boolean, pictures?: boolean): void
   /** The outside AIs connected through the browser bridge, by name (docs/spec/ai.md, Annotate for AI). */
   setOutsideAi?(names: string[]): void
+  /** Turn annotate mode on or off: the dock's Annotate (docs/spec/ai.md, Annotate for AI). */
+  annotate?(): void
   /**
    * The editor's own Undo and Redo, as its toolbar runs them (docs/spec/agent-rpc.md,
    * Workspace control); false when there was nothing to undo or redo.

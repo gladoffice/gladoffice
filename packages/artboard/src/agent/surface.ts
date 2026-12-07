@@ -406,15 +406,15 @@ export function createArtboardAgentSurface(
   const video = () => store.documentNow.kind === 'video'
   const site = () => store.documentNow.kind === 'site' || store.documentNow.kind === 'app'
   const pictureLibrary = library?.pictures
-  /** One decision call for every open question; null when there is none or it fails. */
+  /** One decision for the open questions; null if none, on failure, or in an outside AI's run. */
   const ask = async (
     state: DecisionValue,
     questions: Record<string, DecisionQuestion>,
-    signal: AbortSignal,
+    run: { signal: AbortSignal; outside: boolean },
   ) => {
-    if (!Object.keys(questions).length) return null
+    if (run.outside || !Object.keys(questions).length) return null
     try {
-      return await decider(state, questions, signal)
+      return await decider(state, questions, run.signal)
     } catch {
       return null
     }
@@ -1178,7 +1178,7 @@ export function createArtboardAgentSurface(
               ? await ask(
                   { request: q.query || q.category || '' },
                   { template: templateQuestion(q.query || q.category || '', choices) },
-                  run.signal,
+                  run,
                 )
               : null
           const recommended = choices.length > 1 ? pickTemplate(answers, choices) : undefined
@@ -1200,9 +1200,10 @@ export function createArtboardAgentSurface(
           if (!library!.index.some((m) => m.id === id))
             return refuse(`no template "${id}": use template_search`)
           const template = await loadTemplate(id)
-          // one page of it (agent-editors.md, One template page), planned once a gesture is ended
+          // one page (agent-editors.md, One template page); a Stop while it loads installs nothing
           if (input.templatePage !== undefined && !store.masterView) endGestures(store)
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
+          if (run.signal.aborted) return stopped()
           if (store.masterView || step === null) throw masterViewOpen()
           if (step && 'error' in step)
             return rejected({ applied: false, error: step.error }, 'Rejected')
@@ -1213,8 +1214,7 @@ export function createArtboardAgentSurface(
             return edited(step.report, `Applied a page of the template ${template.name}`)
           }
           const doc = store.doc
-          // an untouched sample document holds no content of the user's; a video takes a
-          // template whole (docs/spec/video.md, 1)
+          // an untouched sample holds nothing of the user's; a video takes a template whole (video.md, 1)
           const sample =
             input.sampleContent === true ||
             doc === sampleDoc ||
@@ -1317,7 +1317,7 @@ export function createArtboardAgentSurface(
             hits = hits.slice(0, CHOICE_HITS)
             if (hits.length > 1) questions.template = templateQuestion(topic, hits)
           }
-          const answers = await ask({ request: topic }, questions, run.signal)
+          const answers = await ask({ request: topic }, questions, run)
           const roles = slideRoles(content, decidedRoles(answers), kind)
           const id = wanted || (own ? undefined : pickTemplate(answers, hits))
           const template: Template | ArtboardDocument | undefined = id

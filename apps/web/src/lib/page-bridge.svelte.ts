@@ -6,33 +6,25 @@ import type { DeliverEnvelope, DeliverMail, DesktopChannel } from '../page-bridg
 import type { BridgeTransport, BridgeWindow, PageBridge } from '../page-bridge'
 import { askBridgeApproval } from './dialogs.svelte'
 
-/** The clients connected now, for the header's "Outside AI connected" indicator. */
-export const pageBridge = $state<{ clients: string[] }>({ clients: [] })
+/**
+ * The clients connected now, for the header's "Outside AI connected" indicator; `finishing`
+ * while released outside sessions finish their last call.
+ */
+export const pageBridge = $state<{ clients: string[]; finishing: boolean }>({
+  clients: [],
+  finishing: false,
+})
 
-/** The tab's allowed outside AI names, kept across reloads of this tab only. */
-const ALLOWED_KEY = 'gladoffice-bridge-allowed'
-const allowedNames = {
-  load(): string[] {
-    try {
-      const names: unknown = JSON.parse(sessionStorage.getItem(ALLOWED_KEY) ?? '[]')
-      return Array.isArray(names) ? names.filter((n): n is string => typeof n === 'string') : []
-    } catch {
-      return []
-    }
-  },
-  save(names: string[]): void {
-    try {
-      if (names.length) sessionStorage.setItem(ALLOWED_KEY, JSON.stringify(names))
-      else sessionStorage.removeItem(ALLOWED_KEY)
-    } catch {
-      // storage unavailable: the approvals last this page load
-    }
-  },
+/** Running bridges (the window's, and the desktop app's own), their clients and whether finishing. */
+const bridges = new Map<PageBridge, { names: string[]; finishing: boolean }>()
+const publish = () => {
+  const all = [...bridges.values()]
+  pageBridge.clients = [...new Set(all.flatMap((bridge) => bridge.names))]
+  pageBridge.finishing = all.some((bridge) => bridge.finishing)
 }
-
-/** Running bridges (the window's, and the desktop app's own) and their clients. */
-const bridges = new Map<PageBridge, string[]>()
-const publish = () => (pageBridge.clients = [...new Set([...bridges.values()].flat())])
+const releaseAll = () => {
+  for (const bridge of bridges.keys()) bridge.release('in-app-ai')
+}
 
 /** The header's Disconnect. */
 export function disconnectPageBridge(): void {
@@ -44,14 +36,21 @@ export function disconnectPageBridge(): void {
  * endpoint in the desktop app (`loadDesktopBridge`).
  */
 async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
-  const [{ createPageBridge, panelRuns }, { CONTROL_VERSION }, { workspace }, { platform }] =
-    await Promise.all([
-      import('../page-bridge'),
-      import('../control'),
-      // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`)
-      import('./workspace/state.svelte'),
-      import('@gladoffice/platform'),
-    ])
+  const [
+    { createPageBridge, panelRuns },
+    { CONTROL_VERSION },
+    { ai, workspace },
+    { platform },
+    { aiInUse, chooseAi, onAppChosen },
+  ] = await Promise.all([
+    import('../page-bridge'),
+    import('../control'),
+    // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`); static,
+    // it pulled the version into a chunk every first open loads
+    import('./workspace/state.svelte'),
+    import('@gladoffice/platform'),
+    import('./ai-in-use.svelte'),
+  ])
   const bridge: PageBridge = createPageBridge({
     transport,
     version: version.slice(0, 64),
@@ -59,7 +58,11 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
     createControl: () =>
       import('./control-host.svelte').then((host) => host.createShellControl({ caller: 'bridge' })),
     ask: askBridgeApproval,
-    allowedNames,
+    // Copy prompt hands its work to an outside AI (docs/spec/ai.md, One AI at a time)
+    refuses: () => aiInUse() === 'app' && !ai.prompt,
+    onAllowed: () => {
+      if (!ai.prompt) chooseAi('outside')
+    },
     panelRuns,
     // the real path each tab knows: an outside tool's, or the desktop app's file handle
     tabPaths: () =>
@@ -68,12 +71,13 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
         return { tabId: tab.id, title: tab.title, dirty: tab.dirty, ...(path ? { path } : {}) }
       }),
     caselessPaths: /Win|Mac/i.test(navigator.platform || navigator.userAgent),
-    onClients(names) {
-      bridges.set(bridge, names)
+    onClients(names, finishing) {
+      bridges.set(bridge, { names, finishing })
       publish()
     },
   })
-  bridges.set(bridge, [])
+  bridges.set(bridge, { names: [], finishing: false })
+  onAppChosen(releaseAll)
   addEventListener('pagehide', () => bridge.close())
   return bridge
 }

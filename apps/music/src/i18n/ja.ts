@@ -55,8 +55,6 @@ export default {
     '音声をレンダリングできませんでした：{reason}。楽譜を開き直して再試行してください。',
   renderInvalidSettings:
     '音声をレンダリングできませんでした。楽譜の問題一覧に表示されたテンポやサウンド設定を修正して、再試行してください。',
-  ai: 'AI',
-  aiOpenAssistant: 'AIアシスタントを開く',
   aiWroteBars: '{track}に{count}小節を書き込みました',
   aiWroteBarsTracks: '{tracks}トラックに{count}小節を書き込みました',
   aiChangedChords: '{count}小節のコードを変更しました',

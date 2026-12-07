@@ -115,6 +115,7 @@ async function runPreset(
     model: 'mock',
     apiKey: 'PRESET_KEY_SENTINEL',
     remember: false,
+    verified: true,
   });
   const preset = resolvePdfAgentPreset(presetId)!;
   const result = await agent.send({

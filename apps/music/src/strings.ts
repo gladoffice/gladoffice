@@ -63,8 +63,6 @@ export const en = {
   renderFailed: 'Could not render the music: {reason}. Reopen the score and try again.',
   renderInvalidSettings:
     'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
-  ai: 'AI',
-  aiOpenAssistant: 'Open AI assistant',
   // AI step summaries in the dock (docs/spec/music.md, Agent surface)
   aiWroteBars: 'Wrote {count} bar(s) in {track}',
   aiWroteBarsTracks: 'Wrote {count} bar(s) in {tracks} tracks',
