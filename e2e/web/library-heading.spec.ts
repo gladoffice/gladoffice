@@ -7,9 +7,9 @@ import { featureSvg } from './helpers'
 
 const LIBRARIES = ['image-lib', ...(featureSvg ? ['svg-lib'] : []), 'sound-lib']
 
-/** the shared menu's look: the open list's and its first row's box */
+/** the shared menu's look: the open list's and its chosen row's box and fill */
 async function menuLook(list: Locator) {
-  const row = list.getByRole('option').first()
+  const row = list.locator('[role="option"][aria-selected="true"]')
   await expect(row).toBeVisible()
   const box = (element: Element) => {
     const style = getComputedStyle(element)
@@ -17,6 +17,7 @@ async function menuLook(list: Locator) {
       padding: style.padding,
       borderWidth: style.borderTopWidth,
       borderRadius: style.borderTopLeftRadius,
+      background: style.backgroundColor,
     }
   }
   return { list: await list.evaluate(box), row: await row.evaluate(box) }

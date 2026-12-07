@@ -111,7 +111,7 @@
   border-collapse: collapse;
 }
 
-:where(.gladoffice-artboard) :-moz-focusring:where(:not(iframe)) {
+:where(.gladoffice-artboard) :-moz-focusring:where(:not(iframe, .menu-select-drop *)) {
   outline: auto;
 }
 

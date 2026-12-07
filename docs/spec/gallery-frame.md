@@ -201,7 +201,8 @@ E2E (Chromium): `e2e/web/library-pickers.spec.ts` `the image library opens in a 
 dialog and inserts a picture`, `the SVG assets dialog has the gallery frame and opens an
 asset`, `the SVG assets panel in Design inserts an asset from a category`;
 `e2e/web/library-heading.spec.ts` `the library mode list is the shared menu, as in the
-shell`, `the close button covers no heading control (<language>, <width> px)`; unit
+shell`, `the close button covers no heading control (en, 1440 px)`, `(en, 640 px)`,
+`(en, 390 px)` and `(fr, 390 px)`; unit
 (`packages/artboard/src/styles.test.ts`) `the reset leaves the shared menu's list and rows to
 their own sheet`; the existing
 template gallery specs and `e2e/web/visual-diff.spec.ts` (gallery) unchanged.
