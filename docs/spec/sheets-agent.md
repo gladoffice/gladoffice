@@ -82,6 +82,10 @@ whole fill at about 20 seconds with the page responsive
   Formulas inside the deleted span go with it and do not count.
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
+- `formatRange` and `setHyperlink` change only the style, as the ribbon does: a formula
+  cell keeps its formula in the grid and in the saved file (test: "assistant format ops
+  keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
+  its value.
 - Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
   its data from is refused before it applies (AI ops and the grid's own row/column
   commands alike, from the pivot definitions loaded at open): the save cannot

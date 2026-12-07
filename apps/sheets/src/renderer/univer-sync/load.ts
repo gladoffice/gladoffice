@@ -4,7 +4,6 @@ import {
   IUndoRedoService,
   type ICommandService,
   BooleanNumber,
-  type ICellData,
   BorderStyleTypes,
   HorizontalAlign,
   type IStyleData,
@@ -220,18 +219,15 @@ export function applyFormatPatchToRange(
   } else if (patch.underline !== undefined) {
     range.setFontLine(patch.underline ? 'underline' : null)
   }
-  if (patch.strikethrough !== undefined) {
-    // setFontLine would overwrite the underline key; patch st directly.
-    range.setValue({
-      s: { st: patch.strikethrough ? { s: BooleanNumber.TRUE } : null },
-    } as unknown as ICellData)
-  }
+  // setFontLine would overwrite the underline key; patch st directly.
+  if (patch.strikethrough !== undefined)
+    setRangeStyleKey(range, 'st', patch.strikethrough ? { s: BooleanNumber.TRUE } : null)
   if (patch.fontFamily !== undefined) {
-    if (patch.fontFamily === null) range.setValue({ s: { ff: null } } as unknown as ICellData)
+    if (patch.fontFamily === null) setRangeStyleKey(range, 'ff', null)
     else range.setFontFamily(patch.fontFamily)
   }
   if (patch.fontSize !== undefined) {
-    if (patch.fontSize === null) range.setValue({ s: { fs: null } } as unknown as ICellData)
+    if (patch.fontSize === null) setRangeStyleKey(range, 'fs', null)
     else range.setFontSize(patch.fontSize)
   }
   if (patch.fontColor !== undefined) range.setFontColor(displayColor(patch.fontColor))
@@ -274,7 +270,7 @@ export function applyFormatPatchToRange(
       range.setVerticalAlignment(patch.verticalAlign === 'center' ? 'middle' : patch.verticalAlign)
   }
   if (patch.wrapText !== undefined) {
-    if (patch.wrapText === null) range.setValue({ s: { tb: null } } as unknown as ICellData)
+    if (patch.wrapText === null) setRangeStyleKey(range, 'tb', null)
     else range.setWrap(patch.wrapText)
   }
   if (patch.textRotation !== undefined) {
@@ -284,15 +280,12 @@ export function applyFormatPatchToRange(
         : patch.textRotation === 'vertical'
           ? { v: BooleanNumber.TRUE }
           : { a: patch.textRotation }
-    range.setValue({ s: { tr: rotation } } as unknown as ICellData)
+    setRangeStyleKey(range, 'tr', rotation)
   }
-  if (patch.indent !== undefined) {
-    // Indent renders as left padding (INDENT_STEP_PX per step); the journal
-    // converts the padding back to OOXML indent steps on save.
-    range.setValue({
-      s: { pd: patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null },
-    } as unknown as ICellData)
-  }
+  // Indent renders as left padding (INDENT_STEP_PX per step); the journal
+  // converts the padding back to OOXML indent steps on save.
+  if (patch.indent !== undefined)
+    setRangeStyleKey(range, 'pd', patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null)
   if (patch.border !== undefined && patch.border !== null) {
     const type = BORDER_COMMAND_TYPES[patch.border.type === 'outline' ? 'outer' : patch.border.type]
     if (type) {

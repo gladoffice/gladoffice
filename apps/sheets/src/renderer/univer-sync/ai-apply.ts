@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { type ICellData, BooleanNumber, type IRange } from '@univerjs/core'
+import { BooleanNumber, type IRange } from '@univerjs/core'
 import type {
   SetHyperlinkOperation,
   AddConditionalFormatOperation,
@@ -12,6 +12,7 @@ import { t } from '../i18n/locale'
 import type { LazyWorkbookState, UniverWorksheet, UniverRuntime } from '../univer-state'
 import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
 import type { CfHighlightBuilder } from './conditional-format'
+import { setRangeStyleKey } from './load'
 
 /// Normalizes dialog input into the wire target format: '#Sheet!A1' for
 /// internal anchors, a full URL otherwise. Bare domains get https://.
@@ -66,7 +67,9 @@ export function applyAiHyperlink(
   if (op.target === null) {
     recordHyperlinkEdit(state.editJournal, sheetId, row, column, null)
     state.hyperlinkTargets.get(sheetId)?.delete(`${row}:${column}`)
-    worksheet.getRange(op.address).setValue({ s: { ul: null, cl: null } } as unknown as ICellData)
+    const range = worksheet.getRange(op.address)
+    setRangeStyleKey(range, 'ul', null)
+    setRangeStyleKey(range, 'cl', null)
     return
   }
   const target = normalizeLinkTarget(op.target)
@@ -76,9 +79,9 @@ export function applyAiHyperlink(
     )
   }
   recordHyperlinkEdit(state.editJournal, sheetId, row, column, target)
-  worksheet.getRange(op.address).setValue({
-    s: { cl: { rgb: '#0563C1' }, ul: { s: BooleanNumber.TRUE } },
-  } as unknown as ICellData)
+  const range = worksheet.getRange(op.address)
+  setRangeStyleKey(range, 'cl', { rgb: '#0563C1' })
+  setRangeStyleKey(range, 'ul', { s: BooleanNumber.TRUE })
 }
 
 export function applyAiConditionalFormat(
