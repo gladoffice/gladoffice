@@ -111,9 +111,13 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
 export function wholeWindow(card: HTMLElement) {
   const frame = card.ownerDocument.defaultView?.frameElement
   frame?.setAttribute('data-editor-modal', '')
+  // a press on the dimmed shell would take the focus out of the dialog
+  const keepFocus = (event: Event) => event.preventDefault()
+  frame?.ownerDocument.addEventListener('mousedown', keepFocus, true)
   return {
     destroy() {
       frame?.removeAttribute('data-editor-modal')
+      frame?.ownerDocument.removeEventListener('mousedown', keepFocus, true)
     },
   }
 }

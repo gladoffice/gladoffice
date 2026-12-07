@@ -188,6 +188,11 @@ test("an empty design's Choose a template opens the library over the whole windo
   await page.keyboard.press('F6')
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME')
   await expect(library).toBeVisible()
+  // nor a press on it
+  const bar = (await page.locator('.shell-bar').boundingBox())!
+  await page.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2)
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME')
+  await expect(library).toBeVisible()
 
   // Back to Home with the library still open in the hidden tab: Home is not dimmed
   await page.goBack()

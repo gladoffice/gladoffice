@@ -5,7 +5,6 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { isRegionKey } from '@gladoffice/ui/region-keys'
-import { inModal } from '@gladoffice/ui/modal'
 import {
   isBrowserLimit,
   platform,
@@ -514,7 +513,8 @@ window.addEventListener(
     // and must not take the keys (shell.md, Editor dialogs over the whole window)
     if (isRegionKey(event)) {
       event.preventDefault()
-      if (!inModal(event)) send({ type: 'command', command: 'leave-editor' })
+      if (!document.querySelector('dialog[aria-modal="true"][open]'))
+        send({ type: 'command', command: 'leave-editor' })
       return
     }
     // the shell's open popover closes too (shell.md, Playback control on the tab)

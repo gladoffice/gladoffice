@@ -164,10 +164,18 @@ it('marks the frame of a whole-window dialog while it shows, so the page around 
   const frame = document.body.appendChild(document.createElement('iframe'))
   const inner = frame.contentDocument!
   const node = inner.body.appendChild(inner.createElement('dialog'))
+  const press = () => {
+    const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    document.body.dispatchEvent(event)
+    return event.defaultPrevented
+  }
   const action = wholeWindow(node)
   expect(frame.hasAttribute('data-editor-modal')).toBe(true)
+  // a press on the dimmed page keeps the focus in the dialog
+  expect(press()).toBe(true)
   action.destroy()
   expect(frame.hasAttribute('data-editor-modal')).toBe(false)
+  expect(press()).toBe(false)
 })
 
 it('marks nothing for a whole-window dialog in the page itself', () => {
