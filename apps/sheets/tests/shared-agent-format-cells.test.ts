@@ -4,6 +4,7 @@
 // double underline, cell protection) through the same grid styles and journal.
 import { BorderStyleTypes } from '@univerjs/core'
 import { afterEach, expect, it } from 'vitest'
+import { recordNeutralStyleRange } from '../src/renderer/edit-journal'
 import { value, workbookFixture } from './shared-agent-fixture'
 
 const fixtures: ReturnType<typeof workbookFixture>[] = []
@@ -90,4 +91,18 @@ it('formatRange records cell protection for the save and its undo takes it back'
   expect(await f.undo()).toBe('undone')
   expect(entry('0:0')?.protectionLocked).toBeUndefined()
   expect(entry('0:1')?.protectionHidden).toBeUndefined()
+})
+
+it('undoing an AI protection change keeps a later Format Cells Hidden', async () => {
+  const f = fixture()
+  await f.begin()
+  expect(value(await f.execute(run([format('A1', { locked: false })]))).isError).not.toBe(true)
+  await f.end()
+  // what the Format Cells dialog records, without an undo step of its own
+  const bounds = { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+  recordNeutralStyleRange(f.state.editJournal, 'data', bounds, { protectionHidden: true })
+  expect(await f.undo()).toBe('undone')
+  const style = f.state.editJournal.cells.get('data')?.get('0:0')?.style
+  expect(style?.protectionLocked).toBeUndefined()
+  expect(style?.protectionHidden).toBe(true)
 })

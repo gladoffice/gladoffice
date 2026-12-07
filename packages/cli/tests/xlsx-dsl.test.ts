@@ -325,6 +325,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
       fillColor: null,
       numberFormat: 'General',
       horizontalAlignment: 'center',
+      justifyLastLine: false,
       verticalAlignment: 'top',
       textRotation: 135,
       indent: 0,

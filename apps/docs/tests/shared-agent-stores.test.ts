@@ -3,6 +3,8 @@ import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
+import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { captureDocsStores } from '../src/renderer/ai/document-stores'
@@ -203,14 +205,19 @@ it('the Docs manifest stays within its byte budget', async () => {
   })
   disposals.push(() => full.dispose())
   const { manifest } = value(await full.surface.inspect({}))
+  const names = manifest.tools.map((tool) => tool.name)
   for (const name of ['set_page_setup', 'define_style', 'insert_picture', 'create_document'])
-    expect(manifest.tools.map((tool) => tool.name)).toContain(name)
+    expect(names).toContain(name)
+  // the CLI parity guard (packages/cli/tests/headless-parity.test.ts) reads these lists, so
+  // the configured editor must offer every one of them (insert_picture stands in for insert_image)
+  expect(
+    [...AGENT_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name).filter((n) => !names.includes(n)),
+  ).toEqual(['insert_image'])
   const bytes = JSON.stringify(manifest).length
   // 32.7 KB (57.1 KB before the guide, 2026-10-17); 36.2 KB with the library searches and
   // insert_picture's name and asset (2026-12-04, agent-editors.md), their texts kept brief;
-  // 36.7 KB with picture_search's kinds and type, which the spec names (review r6); 37.7 KB
-  // with the index tools, edit_comment and the five new op names (headless parity, 12-07)
-  expect(bytes).toBeLessThanOrEqual(37_700)
+  // 36.7 KB with picture_search's kinds and type, which the spec names (review r6)
+  expect(bytes, `${bytes} bytes`).toBeLessThanOrEqual(36_800)
 })
 
 it('external store tools commit real controller state and one normal undo group', async () => {

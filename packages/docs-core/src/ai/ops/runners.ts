@@ -425,6 +425,11 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
   const query = compiled?.ok ? compiled.query : null
   const del = schema.marks.del
   const scoped = op.target ? scopedRange(targetOf(op), sel) : null
+  if (scoped === sel && sel.cells) {
+    throw new Error(
+      'findReplace: several table cells are selected; select text in one cell, or target the table',
+    )
+  }
   // a text block carries its clip; inside a table a selected range clips each cell's text
   const inScope = (b: (typeof blocks)[number], from: number, to: number) =>
     insideClip(b, from, to) &&

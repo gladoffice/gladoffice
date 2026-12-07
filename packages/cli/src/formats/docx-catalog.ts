@@ -117,7 +117,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   set_design:
     'Design tab: page color ("#RRGGBB", null = none) and theme presets by English name (theme, or themeFonts / themeColors); an unknown name lists the presets',
   replace_picture:
-    'Change Picture: new bytes for the picture block at blockIndex (url = local path, data: URL or http(s) URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
+    'Change Picture: new bytes for the picture block at blockIndex (url = local path or data: URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
 }
 
 /** Worked examples per op (docs/spec/agent-editors.md, Guide completeness), shown in the guide. */

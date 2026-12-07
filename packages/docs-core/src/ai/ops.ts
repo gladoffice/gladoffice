@@ -141,7 +141,13 @@ export interface OpContext {
    * elsewhere mid-run cannot retarget the op. from/to (PM positions) keep a
    * partial selection character-precise; without them the block range is used.
    */
-  selection?: { startIndex: number; endIndex: number; from?: number; to?: number } | null
+  selection?: {
+    startIndex: number
+    endIndex: number
+    from?: number
+    to?: number
+    cells?: boolean
+  } | null
   /** who issues the batch: the model (default) or the app's own UI (ribbon, shortcuts, dialogs) */
   source?: 'ai' | 'ui'
   /** flag changed blocks with the yellow AI highlight (default: only for source 'ai') */
@@ -187,6 +193,8 @@ export interface ExecuteOutcome {
 export interface SelRange {
   from: number
   to: number
+  /** several table cells are selected: from and to hold only the first cell */
+  cells?: boolean
 }
 
 export interface RunEnv {
@@ -692,6 +700,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
   const tr = editor.state.tr
   const schema = editor.schema
   const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
+  const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
   const results: OpResult[] = []
   const reports: string[] = []
   try {
@@ -700,6 +709,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       const sel: SelRange = {
         from: tr.mapping.map(selection.from),
         to: tr.mapping.map(selection.to),
+        cells,
       }
       const before = tr.doc
       const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)

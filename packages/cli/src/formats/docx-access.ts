@@ -524,7 +524,7 @@ export async function setPictureWatermark(
   return { output: `Picture watermark set (${size.width}x${size.height}px source).` }
 }
 
-/** replace_picture headless: the bytes come from a path / data: / http(s) URL, the attrs from Change Picture's own code. */
+/** replace_picture headless: the bytes come from a path or a data: URL, the attrs from Change Picture's own code. */
 export async function replacePicture(
   doc: OpenDocument,
   op: Record<string, unknown>,
@@ -534,10 +534,14 @@ export async function replacePicture(
   const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex)
   if ('error' in target) return { error: target.error }
   const url = typeof op.url === 'string' ? op.url.trim() : ''
-  if (!url) return { error: 'url must be a local path, a data: URL or an http(s) URL' }
+  // AGENTS.md, no third-party requests at runtime
+  if (!url || /^https?:/i.test(url)) return { error: 'url must be a local path or a data: URL' }
   if (!opts.ctx) return { error: 'image sources need a path context' }
-  const source = await readImageSource(url, opts.ctx, opts.baseDir)
-  if (!source) return { error: `image not found or not downloadable: ${url}` }
+  const source = await readImageSource(url, opts.ctx, opts.baseDir).catch((err: unknown) => ({
+    error: `cannot read ${url}: ${err instanceof Error ? err.message : String(err)}`,
+  }))
+  if (!source) return { error: `image not found: ${url}` }
+  if ('error' in source) return source
   const size = imageSize(source.bytes)
   if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) return { error: UNSUPPORTED_IMAGE }
   const image = {

@@ -38,17 +38,23 @@ it('arrangeObject brings a picture to the front and sends a text box to the back
   const editor = editorWithObjects()
   const done = executeOps(editor, [
     { op: 'arrangeObject', target: { blockIndexes: [1] }, order: 'front' },
+    { op: 'arrangeObject', target: { blockIndexes: [1] }, order: 'front' },
     { op: 'arrangeObject', target: { blockIndexes: [2] }, order: 'back' },
   ])
   expect(done.ok, JSON.stringify(done)).toBe(true)
   expect(editor.state.doc.child(1).attrs.imageWrap).toBe('front')
-  expect(rankOf(editor, 1)).toBeGreaterThan(rankOf(editor, 2))
-  const before = rankOf(editor, 2)
+  // a gap of several ranks: Bring Forward still passes the object above
+  expect(rankOf(editor, 1) - rankOf(editor, 2)).toBeGreaterThan(1)
   expect(
     executeOps(editor, [{ op: 'arrangeObject', target: { blockIndexes: [2] }, order: 'forward' }])
       .ok,
   ).toBe(true)
-  expect(rankOf(editor, 2)).toBe(before + 1)
+  expect(rankOf(editor, 2)).toBeGreaterThan(rankOf(editor, 1))
+  expect(
+    executeOps(editor, [{ op: 'arrangeObject', target: { blockIndexes: [2] }, order: 'backward' }])
+      .ok,
+  ).toBe(true)
+  expect(rankOf(editor, 2)).toBeLessThan(rankOf(editor, 1))
   editor.destroy()
 })
 

@@ -82,5 +82,7 @@ export function remap(
   const { from, to } = span(holder.scope.from ?? 1, holder.scope.to ?? holder.scope.from ?? 1)
   // Preserve block-node boundaries instead of snapping them into adjacent text.
   const selection = { from, to, empty: from === to }
+  const cells = holder.scope.cells
   holder.scope = getSelectionScope({ state: { doc, selection } } as unknown as Editor)
+  if (cells) holder.scope.cells = true
 }

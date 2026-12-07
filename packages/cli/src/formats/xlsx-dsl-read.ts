@@ -337,7 +337,9 @@ export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): Workboo
     out.underline = true
     out.underlineStyle = p.underlineStyle ?? 'single'
   }
+  // a later alignment without the flag drops it, as the app does
   if (p.justifyLastLine !== undefined) out.justifyLastLine = p.justifyLastLine
+  else if (p.horizontalAlign !== undefined) out.justifyLastLine = false
   if (p.locked !== undefined) out.protectionLocked = p.locked
   if (p.hidden !== undefined) out.protectionHidden = p.hidden
   if (p.fontFamily) out.fontFamily = p.fontFamily
@@ -362,13 +364,12 @@ export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): Workboo
             style: p.border.style ?? 'thin',
             ...(p.border.color ? { color: normalizeStyleColor(p.border.color) } : {}),
           }
-    const sides: (keyof RangeEdges)[] =
-      p.border.type === 'all' || p.border.type === 'none'
-        ? ['Top', 'Bottom', 'Left', 'Right']
-        : p.border.type === 'outline'
-          ? (['Top', 'Bottom', 'Left', 'Right'] as const).filter((side) => edges[side])
-          : [(p.border.type[0]!.toUpperCase() + p.border.type.slice(1)) as keyof RangeEdges]
-    for (const side of sides) out[`border${side}`] = edge
+    // the caller passes the cell's outer edges for outline and one side: those draw on the
+    // range's outer edge only, as the app and the ribbon do
+    const sides: (keyof RangeEdges)[] = ['all', 'none', 'outline'].includes(p.border.type)
+      ? ['Top', 'Bottom', 'Left', 'Right']
+      : [(p.border.type[0]!.toUpperCase() + p.border.type.slice(1)) as keyof RangeEdges]
+    for (const side of sides) if (edges[side]) out[`border${side}`] = edge
   }
   return out as WorkbookStyleEdit
 }

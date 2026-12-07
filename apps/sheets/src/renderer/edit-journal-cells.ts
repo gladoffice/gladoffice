@@ -131,11 +131,21 @@ export function recordNeutralStyleRange(
       recordNeutralStyleEdit(journal, sheetId, row, column, delta)
     }
   }
+  // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
+  // and a later write of another key must survive
   return () => {
     const entries = journal.cells.get(sheetId)
     for (const [key, entry] of before) {
-      if (entry) entries?.set(key, entry)
-      else entries?.delete(key)
+      const current = entries?.get(key)
+      if (!current) continue
+      const style: WorkbookStyleEdit = { ...current.style }
+      for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
+        if (entry?.style && name in entry.style) Object.assign(style, { [name]: entry.style[name] })
+        else delete style[name]
+      }
+      if (!entry && !current.hasValue && !current.styleReset && Object.keys(style).length === 0) {
+        entries?.delete(key)
+      } else entries?.set(key, { ...current, style })
     }
   }
 }

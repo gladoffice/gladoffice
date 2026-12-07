@@ -63,7 +63,6 @@ const OWNER_ADDED = [
   'design:addEquation',
   'design:setEquation',
   'design:removeBackground',
-  'sheets:merge_attached_workbooks',
   'convert:ebook:epub',
   'convert:video:mp4',
   'convert:model:glb',

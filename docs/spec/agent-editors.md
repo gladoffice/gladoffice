@@ -162,9 +162,10 @@ budget, MCP coverage below).
   committed (never in a shallow clone). A checkout with no baseline fails the guard unless
   `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it only for a root commit). A gap added after the baseline is named in the test with its decision
   (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06; the refused design
-  ops, `sheets:merge_attached_workbooks` and four own-format conversion targets, listed when
-  the guard began seeing them, 2026-12-07). `appGaps` and `notOffered` only shrink the same
-  way.
+  ops and four own-format conversion targets, listed when the guard began seeing them,
+  2026-12-07; `sheets:merge_attached_workbooks` is `n/a`: it needs chat attachments, so it
+  stays with the in-app assistant, owner decision 2026-12-07). `appGaps` and `notOffered`
+  only shrink the same way.
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,

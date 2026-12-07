@@ -469,10 +469,11 @@ the older forms stay valid.
 - **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
   the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
   their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
-  full rewrite does). Editing one rule is a ranged clear and an `addConditionalFormat` in the
-  same batch; the guides tell the agent to read the rules first and add back every other rule
-  the clear removes. Like the other rule payloads, a ranged clear must follow any row or
-  column shift of its sheet in the batch.
+  full rewrite does). It is a delete, not an edit: the guides offer no recipe for editing one
+  rule (Codex review r2: the reader does not return every rule's fields, so rules cleared
+  alongside could not be restored). Like the other rule payloads, a ranged clear must follow
+  any row or column shift of its sheet in the batch, and it cannot share a batch with
+  `duplicateSheet` of its sheet (the copy is cloned from the file).
 - Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
   (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
 

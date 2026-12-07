@@ -57,8 +57,21 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
     ],
   },
   review: {
-    summary: 'accept_changes, reject_changes, add_comment, insert_footnote, edit_note',
-    tools: ['accept_changes', 'reject_changes', 'add_comment', 'insert_footnote', 'edit_note'],
+    summary: 'track, accept and reject changes, comments, footnotes and endnotes',
+    tools: [
+      'set_track_changes',
+      'accept_changes',
+      'reject_changes',
+      'add_comment',
+      'reply_comment',
+      'resolve_comment',
+      'edit_comment',
+      'delete_comment',
+      'insert_footnote',
+      'insert_endnote',
+      'edit_note',
+      'delete_note',
+    ],
   },
 }
 

@@ -16,7 +16,7 @@
 - `wrapText`: boolean or null (word wrap)
 - `textRotation`: integer from -90 to 90 (positive = counterclockwise) or "vertical" (stacked vertical text) or null
 - `indent`: indent level 0–250 (0 clears), rendered on screen as left padding and written into the file
-- `border`: {type:"all"|"outline"|"top"|"bottom"|"left"|"right"|"none", color?:"#RRGGBB", style?:"thin"|"medium"|"thick"|"double"|"hair"|"dashed"|"dotted"} — **per-cell edge** semantics (every cell in the range gets that edge); "outline" draws only the range's outer edges (a box); "none" clears all borders; style defaults to thin (Excel's Thick Box Border is outline + medium)
+- `border`: {type:"all"|"outline"|"top"|"bottom"|"left"|"right"|"none", color?:"#RRGGBB", style?:"thin"|"medium"|"thick"|"double"|"hair"|"dashed"|"dotted"} — "all" gives every cell in the range all four edges; "top"/"bottom"/"left"/"right" draw that edge of the whole range only (bottom: below its last row); "outline" draws only the range's outer edges (a box); "none" clears all borders; style defaults to thin (Excel's Thick Box Border is outline + medium)
 - `locked` / `hidden`: boolean, the cell's protection (Format Cells › Protection): unlocked cells stay editable and hidden cells hide their formula once the sheet is protected (`protectSheet`)
 
 One operation per range (range-level, up to 200,000 cells — formatting a whole data column of a large file is fine); when you need to "reuse the format from somewhere", read the current state with read_formats first.

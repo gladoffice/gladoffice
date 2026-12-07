@@ -53,7 +53,7 @@ it('sheet apply draws an outline in the chosen line style and keeps the inside f
     {
       op: 'formatRange',
       sheet: 'table',
-      range: 'E5',
+      range: 'E3:E5',
       format: { border: { type: 'bottom', style: 'double' } },
     },
   ])
@@ -69,7 +69,9 @@ it('sheet apply draws an outline in the chosen line style and keeps the inside f
     null,
   ])
   expect(edge((await cellFormat(file, 'B2')).border, 'top')).toBeNull()
+  // one side draws on the range's outer edge only, as the app does
   expect(edge((await cellFormat(file, 'E5')).border, 'bottom')).toBe('double')
+  expect(edge((await cellFormat(file, 'E3')).border, 'bottom')).toBeNull()
 })
 
 it('sheet apply keeps the old border form: all edges, thin', async () => {
@@ -110,6 +112,20 @@ it('sheet apply writes alignment variants and cell protection', async () => {
   expect(b).toMatch(/<alignment\b[^>]*horizontal="distributed"/)
   expect(b).toMatch(/<alignment\b[^>]*justifyLastLine="1"/)
   expect(b).toMatch(/<protection\b[^>]*hidden="1"/)
+
+  // a later plain distributed alignment drops the flag, as the app does
+  const later = await apply(file, [
+    {
+      op: 'formatRange',
+      sheet: 'table',
+      range: 'B1:C1',
+      format: { horizontalAlign: 'distributed', justifyLastLine: true },
+    },
+    { op: 'formatRange', sheet: 'table', range: 'B1', format: { horizontalAlign: 'distributed' } },
+  ])
+  expect(later.code).toBe(0)
+  expect((await cellFormat(file, 'B1')).xf).not.toContain('justifyLastLine')
+  expect((await cellFormat(file, 'C1')).xf).toMatch(/justifyLastLine="1"/)
 })
 
 it('sheet apply refuses justifyLastLine without distributed alignment', async () => {

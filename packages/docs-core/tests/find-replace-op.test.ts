@@ -4,6 +4,7 @@
 // find_text and the Find panel use (editor/find.ts).
 import { expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { CellSelection } from '@tiptap/pm/tables'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
 
@@ -48,6 +49,26 @@ it('findReplace on a selection inside a table cell changes that cell only', () =
     expect(editor.state.doc.textContent, JSON.stringify(options)).toBe('y and xx too')
     editor.destroy()
   }
+})
+
+it('findReplace refuses a selection of several table cells and changes nothing', () => {
+  const editor = editorWith(
+    '<table><tbody><tr><td><p>TBD</p></td><td><p>TBD</p></td></tr></tbody></table>',
+  )
+  const cells: number[] = []
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.spec.tableRole === 'cell') cells.push(pos)
+  })
+  editor.view.dispatch(
+    editor.state.tr.setSelection(CellSelection.create(editor.state.doc, cells[0]!, cells[1]!)),
+  )
+  const done = executeOps(editor, [
+    { op: 'findReplace', find: 'TBD', replace: 'done', target: { scope: 'selection' } },
+  ])
+  expect(done.ok).toBe(false)
+  expect(JSON.stringify(done)).toContain('several table cells')
+  expect(editor.state.doc.textContent).toBe('TBDTBD')
+  editor.destroy()
 })
 
 it('findReplace runs Word wildcards and regular expressions with their groups', () => {

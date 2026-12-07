@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/sheets-agent.md, Format Cells parity: clearConditionalFormats with a range
-// removes only the rules touching it, so one rule can be deleted, or edited by
-// clearing it and adding its replacement, while the others stay.
+// deletes the rules touching it, each with all its ranges, and keeps the others.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -28,7 +27,7 @@ const sections = async (file: string) =>
     ),
   ].map((m) => `${m[1]} ${/<formula>([^<]*)<\/formula>/.exec(m[2]!)?.[1] ?? ''}`)
 
-it('sheet apply clears only the conditional formats touching a range, and edits one rule', async () => {
+it('sheet apply clears only the conditional formats touching a range', async () => {
   const file = await book(tempDir(), [
     ['a', 'b', 'c'],
     [1, 2, 3],
@@ -43,7 +42,6 @@ it('sheet apply clears only the conditional formats touching a range, and edits 
   expect(cleared.code).toBe(0)
   expect(await sections(file)).toEqual(['C2:C3 2'])
 
-  // edit: clear the rule, then add its replacement, in one batch
   const edited = await apply(file, [
     { op: 'clearConditionalFormats', sheet: 'table', range: 'C2:C3' },
     rule('C2:C3', 5),
@@ -64,4 +62,18 @@ it('sheet apply drops a rule of the same batch that a later ranged clear touches
   ])
   expect(result.code).toBe(0)
   expect(await sections(file)).toEqual(['A2 1'])
+})
+
+it('sheet apply refuses a ranged clear before duplicateSheet of the same sheet', async () => {
+  const file = await book(tempDir(), [
+    ['a', 'b'],
+    [1, 2],
+  ])
+  expect((await apply(file, [rule('B2', 1)])).code).toBe(0)
+  const mixed = await apply(file, [
+    { op: 'clearConditionalFormats', sheet: 'table', range: 'B2' },
+    { op: 'duplicateSheet', sheet: 'table' },
+  ])
+  expect(mixed.code).toBe(1)
+  expect(mixed.json().message).toContain('cannot share a batch with content ops')
 })

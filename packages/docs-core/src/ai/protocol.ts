@@ -197,10 +197,12 @@ export interface SelectionScope {
   /** exact ProseMirror positions; run-level commands narrow to them when the range is partial */
   from?: number
   to?: number
+  /** several table cells are selected: from and to hold only the first cell */
+  cells?: boolean
 }
 
 export function getSelectionScope(editor: Editor): SelectionScope {
-  const { from, to, empty } = editor.state.selection
+  const { from, to, empty, ranges } = editor.state.selection
   const doc = editor.state.doc
   let startIndex = -1
   let endIndex = -1
@@ -221,7 +223,9 @@ export function getSelectionScope(editor: Editor): SelectionScope {
     startIndex = doc.childCount - 1
     endIndex = doc.childCount - 1
   }
-  return { startIndex, endIndex, isRange: !empty, from, to }
+  const scope: SelectionScope = { startIndex, endIndex, isRange: !empty, from, to }
+  if ((ranges?.length ?? 0) > 1) scope.cells = true
+  return scope
 }
 
 /**

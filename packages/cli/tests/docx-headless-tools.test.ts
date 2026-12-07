@@ -22,10 +22,10 @@ async function docxFrom(dir: string, markdown: string): Promise<string> {
   return docx
 }
 
-async function apply(dir: string, docx: string, ops: unknown[]) {
+async function apply(dir: string, docx: string, ops: unknown[], ...flags: string[]) {
   const path = join(dir, 'ops.json')
   writeFileSync(path, JSON.stringify(ops))
-  return run(['docs', 'apply', docx, '--ops', path, '--json'])
+  return run(['docs', 'apply', docx, '--ops', path, '--json', ...flags])
 }
 
 const part = (docx: string, name: string) =>
@@ -96,6 +96,34 @@ describe('docs apply runs the assistant tools headless', () => {
       ])
       expect(notPicture.code).not.toBe(0)
       expect(notPicture.stdout + notPicture.stderr).toContain('is not a picture')
+    },
+    T,
+  )
+
+  it(
+    'replacePicture takes no web address, and an unreadable path rejects only that op',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url: PNG_2X2 }])).code).toBe(0)
+      const web = await apply(dir, docx, [
+        { op: 'replacePicture', blockIndex: 1, url: 'https://example.com/a.png' },
+      ])
+      expect(web.code).not.toBe(0)
+      expect(web.stdout + web.stderr).toContain('local path or a data: URL')
+      // a folder exists but cannot be read as a file
+      const unreadable = await apply(
+        dir,
+        docx,
+        [
+          { op: 'replacePicture', blockIndex: 1, url: dir },
+          { op: 'setDesign', pageColor: '#FFF2CC' },
+        ],
+        '--mode',
+        'best-effort',
+      )
+      expect(unreadable.stdout + unreadable.stderr).toContain('cannot read')
+      expect(part(docx, 'word/document.xml')).toMatch(/<w:background w:color="FFF2CC"/)
     },
     T,
   )
