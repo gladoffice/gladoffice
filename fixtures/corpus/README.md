@@ -24,6 +24,9 @@ features and the URL it is fetched from.
   `manifest.tsv` of every file's result (see Office reference sets below). Same rules as `word-pdf/`.
 - `SOURCES.md` mentions `tools/` and `sources/` files of the original collection folder (scan
   scripts, rejects, duplicates, clones); they are not in this repository.
+- On the owner's machine the master copy is `../fixtures-local/office-corpus/` beside the main
+  checkout; `fixtures/corpus/` in each checkout holds hard links to it (`--from`, below), so it
+  costs no extra disk. Keep the master: the round-trip and fidelity tools read it by default.
 
 ## Fetch
 
