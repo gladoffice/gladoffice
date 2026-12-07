@@ -83,7 +83,7 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    ```bash
    gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --title "Source: fdk-aac-free 2.0.3" \
      --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
-     ../tmp/aac-wasm-build/fdk-aac-free-2.0.3.tar.gz
+     ../keep/push-day/fdk-aac-free-2.0.3.tar.gz
    ```
 
 8. **After the release**: check the live sites against the release's manifest (below), the
