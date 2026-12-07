@@ -1034,9 +1034,9 @@ export async function saveDocx(
     const v = el ? new RegExp(`\\sw:${key}="(-?\\d+)"`).exec(el)?.[1] : undefined
     return v ? parseInt(v, 10) : null
   }
-  // a section without w:pgSz is drawn at the default page, so the watermark fits that one
-  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w') ?? DEFAULT_SECTION.pageWidth
-  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h') ?? DEFAULT_SECTION.pageHeight
+  // a section without w:pgSz is drawn on the parse's paper, so the watermark fits that one
+  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w') ?? parsed.paper?.w ?? DEFAULT_SECTION.pageWidth
+  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h') ?? parsed.paper?.h ?? DEFAULT_SECTION.pageHeight
   const marginBoxPt =
     pgW && pgH
       ? {

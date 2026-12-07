@@ -53,4 +53,6 @@ export default {
     'GladOffice akan terhubung ke ciscobinary.openh264.org dan mengunduh enkoder H.264 dari Cisco (sekitar 0.6 MB) untuk mengekspor MP4. Hanya nama dan versi aplikasi yang dikirim.',
   settingsOpenH264Download: 'Unduh',
   settingsRegion: 'Region',
+  settingsDefaultPaper: 'Default paper (Docs)',
+  settingsDefaultPaperRegion: 'Region default',
 } satisfies Record<keyof typeof en, string>

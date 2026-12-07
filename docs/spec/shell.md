@@ -3360,6 +3360,13 @@ keep their own controls in the top bar.
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
     picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
     and a score PDF takes its locale's paper.
+  - **Default paper (Docs)** (owner decision, 2026-12-07), under the Region Select: the
+    shared Select of **Region default** (the default, nothing stored), then the Docs Size
+    gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
+    Tabloid, Statement, the envelopes; `gladoffice.docs.defaultPaper` = the paper's key).
+    A chosen paper takes the Region's place for a new Docs document and a Word section
+    without a page size (`defaultPaper()`); the score PDF, Design, Slides, the PDF editor
+    and the CLI keep their rules.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
     are read, with the region's date formats and decimal and group separators, from `Intl`
@@ -3368,9 +3375,11 @@ keep their own controls in the top bar.
 
   Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an
-unknown one is ignored`, `Letter regions print on Letter and the rest on A4`;
+unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
+default follows the region`;
   (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
-stores only a change from the default`.
+stores only a change from the default`, `Default paper (Docs) starts with Region default and
+stores only a chosen size`.
 
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,

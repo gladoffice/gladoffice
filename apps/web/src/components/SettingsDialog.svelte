@@ -6,7 +6,14 @@
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { chooseRegion, region, regionCodes } from '@gladoffice/platform/region'
+  import {
+    chooseDefaultPaper,
+    chooseRegion,
+    DEFAULT_PAPER_KEY,
+    PAPER_SIZES,
+    region,
+    regionCodes,
+  } from '@gladoffice/platform/region'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
     MOTION_LEVELS,
@@ -32,9 +39,14 @@
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
   let regionChoice = $state(region())
-  // read again each time the dialog opens: an import or another tab may have changed it
+  // '' is Region default, which stores nothing
+  const storedPaper = () => readLocalPref(DEFAULT_PAPER_KEY) ?? ''
+  let paperChoice = $state(storedPaper())
+  // read again each time the dialog opens: an import or another tab may have changed them
   $effect(() => {
-    if (ui.settingsOpen) regionChoice = region()
+    if (!ui.settingsOpen) return
+    regionChoice = region()
+    paperChoice = storedPaper()
   })
   // region names from Intl in the interface language, so none is ours to translate
   const regions = $derived.by(() => {
@@ -51,6 +63,7 @@
     const refresh = () => {
       motion = readMotion()
       regionChoice = region()
+      paperChoice = storedPaper()
     }
     addEventListener(MOTION_CHANGE, refresh)
     return () => removeEventListener(MOTION_CHANGE, refresh)
@@ -185,6 +198,23 @@
           chooseRegion(regionChoice)
         }}
       />
+      <div class="settings-field settings-paper">
+        <span id="settings-paper-title">{s('settingsDefaultPaper')}</span>
+        <Select
+          id="settings-paper"
+          class="settings-select"
+          aria-labelledby="settings-paper-title"
+          value={paperChoice}
+          options={[
+            { value: '', label: s('settingsDefaultPaperRegion') },
+            ...PAPER_SIZES.map((paper) => ({ value: paper.key, label: paper.name })),
+          ]}
+          onchange={(event) => {
+            paperChoice = event.currentTarget.value
+            chooseDefaultPaper(paperChoice)
+          }}
+        />
+      </div>
     </section>
     <!-- the shared Select of the player's levels (shell.md, Settings › Motion) -->
     <section class="settings-section gladoffice-form" aria-labelledby="settings-motion-title">
@@ -231,6 +261,9 @@
     max-width: 320px;
     font-size: 13px;
     color: var(--text-secondary);
+  }
+  .settings-paper {
+    margin-top: 10px;
   }
   .settings-choice {
     display: flex;

@@ -94,6 +94,12 @@ describe('watermark spec', () => {
       const saved = await saveDocx(doc, originalOrder(doc), { watermark: { image } })
       // the preview fits it to the A4 margin box (docs-word-fidelity.md 4), not Letter's 468pt
       expect(await headerXml(saved)).toContain('width:451.3pt;height:225.65pt;')
+      // and to the paper the parse was given: A5 less 1-inch margins is 275.55pt wide
+      const a5 = await parseDocx(await zip.generateAsync({ type: 'uint8array' }), {
+        paper: { w: 8391, h: 11906 },
+      })
+      const onA5 = await saveDocx(a5, originalOrder(a5), { watermark: { image } })
+      expect(await headerXml(onA5)).toContain('width:275.55pt;')
     })
 
     it('writes a picture frame in the Watermarks sdt with its media part and header relationship', async () => {

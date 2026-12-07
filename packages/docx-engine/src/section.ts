@@ -8,10 +8,9 @@ import type {
   NoteProps,
   LineNumbering,
 } from './types'
-import type { BlankPaperSize } from './blank'
 import { onOffTagIn } from './parse-xml-text'
 
-/** A section without w:pgSz: A4 portrait unless the parse was given Letter (docs-word-fidelity.md, 4), 1-inch margins */
+/** A section without w:pgSz: A4 portrait unless the parse was given a paper (docs-word-fidelity.md, 4), 1-inch margins */
 export const DEFAULT_SECTION: SectionSettings = {
   pageWidth: 11906,
   pageHeight: 16838,
@@ -132,10 +131,9 @@ function pageBorderPropsOf(xml: string): SectionSettings['pageBorderProps'] {
 /** Page setup from one w:sectPr XML slice. */
 export function sectionSettingsFromXml(
   xml: string,
-  opts: { gutterAtTop?: boolean; paper?: BlankPaperSize } = {},
+  opts: Pick<ParsedDoc, 'gutterAtTop' | 'paper'> = {},
 ): SectionSettings {
   const pgSz = /<w:pgSz[^>]*\/?>/.exec(xml)?.[0] ?? ''
-  const letter = opts.paper === 'Letter'
   const pgMar = /<w:pgMar[^>]*\/?>/.exec(xml)?.[0] ?? ''
 
   // Parse docGrid (w:docGrid)
@@ -173,8 +171,8 @@ export function sectionSettingsFromXml(
   const gutterAtTop = gutter > 0 && !!opts.gutterAtTop
 
   return {
-    pageWidth: intAttr(pgSz, 'w:w', letter ? 12240 : DEFAULT_SECTION.pageWidth),
-    pageHeight: intAttr(pgSz, 'w:h', letter ? 15840 : DEFAULT_SECTION.pageHeight),
+    pageWidth: intAttr(pgSz, 'w:w', opts.paper?.w ?? DEFAULT_SECTION.pageWidth),
+    pageHeight: intAttr(pgSz, 'w:h', opts.paper?.h ?? DEFAULT_SECTION.pageHeight),
     orientation: strAttr(pgSz, 'w:orient') === 'landscape' ? 'landscape' : 'portrait',
     marginTop: Math.abs(marginTop) + (gutterAtTop ? gutter : 0),
     marginRight: intAttr(pgMar, 'w:right', DEFAULT_SECTION.marginRight),
@@ -313,7 +311,7 @@ export function sectionFromSectPr(
   sectPrXml: string,
   firstBlockIndex: number,
   lastBlockIndex: number,
-  opts: { gutterAtTop?: boolean; paper?: BlankPaperSize } = {},
+  opts: Pick<ParsedDoc, 'gutterAtTop' | 'paper'> = {},
 ): SectionInfo {
   const pgNumTag = /<w:pgNumType[^>]*\/?>/.exec(sectPrXml)?.[0] ?? ''
   const type = strAttr(/<w:type[^>]*\/?>/.exec(sectPrXml)?.[0] ?? '', 'w:val')

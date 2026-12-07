@@ -53,4 +53,6 @@ export default {
     'GladOffice si connetterà a ciscobinary.openh264.org e scaricherà il codificatore H.264 di Cisco (circa 0.6 MB) per esportare in MP4. Verranno inviati solo il nome e la versione dell’app.',
   settingsOpenH264Download: 'Scarica',
   settingsRegion: 'Region',
+  settingsDefaultPaper: 'Default paper (Docs)',
+  settingsDefaultPaperRegion: 'Region default',
 } satisfies Record<keyof typeof en, string>

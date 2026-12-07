@@ -4,6 +4,8 @@ export const en = {
   settingsComments: 'Comments',
   settingsCommentName: 'Name on comments',
   settingsRegion: 'Region',
+  settingsDefaultPaper: 'Default paper (Docs)',
+  settingsDefaultPaperRegion: 'Region default',
   settingsMotion: 'Motion',
   settingsMotion_system: 'Follow the system',
   settingsMotion_full: 'Full motion',

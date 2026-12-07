@@ -53,4 +53,6 @@ export default {
     'GladOffice가 MP4를 내보내기 위해 ciscobinary.openh264.org에 연결하여 Cisco의 H.264 인코더(약 0.6 MB)를 다운로드합니다. 앱 이름과 버전 외에는 아무것도 보내지 않습니다.',
   settingsOpenH264Download: '다운로드',
   settingsRegion: 'Region',
+  settingsDefaultPaper: 'Default paper (Docs)',
+  settingsDefaultPaperRegion: 'Region default',
 } satisfies Record<keyof typeof en, string>

@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { SectionSettings } from '@gladoffice/docx-engine'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
+import { PAPER_SIZES } from '@gladoffice/platform/region'
 import type { PageRibbonProps } from './page-ribbon-props'
 import type { PageMargins } from './page-setup'
 
@@ -80,22 +81,8 @@ export function readLastCustomMargins(): PageMargins | null {
   }
 }
 
-/** Word's Size gallery, in Word's order; portrait twips */
-export const PAPER_SIZES: ReadonlyArray<{ key: string; name: string; w: number; h: number }> = [
-  { key: 'letter', name: 'Letter', w: 12240, h: 15840 },
-  { key: 'legal', name: 'Legal', w: 12240, h: 20160 },
-  { key: 'executive', name: 'Executive', w: 10440, h: 15120 },
-  { key: 'a3', name: 'A3', w: 16838, h: 23811 },
-  { key: 'a4', name: 'A4', w: 11906, h: 16838 },
-  { key: 'a5', name: 'A5', w: 8391, h: 11906 },
-  { key: 'b4', name: 'B4 (JIS)', w: 14572, h: 20639 },
-  { key: 'b5', name: 'B5 (JIS)', w: 10319, h: 14572 },
-  { key: 'tabloid', name: 'Tabloid', w: 15840, h: 24480 },
-  { key: 'statement', name: 'Statement', w: 7920, h: 12240 },
-  { key: 'env10', name: 'Envelope #10', w: 5940, h: 13680 },
-  { key: 'envdl', name: 'Envelope DL', w: 6237, h: 12474 },
-  { key: 'envc5', name: 'Envelope C5', w: 9185, h: 12983 },
-]
+// Word's Size gallery lives with the Region, whose default paper Settings picks from it
+export { PAPER_SIZES }
 
 export function paperSizeCaption(
   wTwips: number,
