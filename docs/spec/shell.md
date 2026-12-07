@@ -3829,14 +3829,13 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
   imports), and loads `Select` while the page is idle (the kind lists it in
   `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
-  place, the focus stays on it, and the keys the user gave it before (Enter or Space, arrows,
-  typed letters with the times they were typed, Escape) are given to it in order, unless the
-  focus went elsewhere; while a press or a Space is down on the drawn field `Select` waits, so
-  the browser's own click (one pointer, hit-tested, none after a scroll) or the Space's release
-  on the field opens it; a press elsewhere closes the list it would have opened (an earlier
-  pick stays; a move to another field drops what was asked and never takes the focus back),
-  and a modified Space
-  or a key the closed field does not handle goes to the page uncancelled.
+  place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
+  only asks for the list (the field takes the focus and shows it as expanded, so a popover
+  leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
+  Escape or a second press takes the request back; typed letters and other keys are not
+  replayed and reach the page uncancelled (coordinator decision, 2026-12-07: an emulation of
+  the open list before it exists kept missing cases). While a press is down on the drawn
+  field `Select` waits, so the browser's own click (none after a scroll) reaches it.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
   shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
@@ -3846,10 +3845,9 @@ clicked button), so Escape closes the list and only it`, `Select › closes its 
 focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
 its list when the focus moves to another field of its shadow root (AI settings)`,
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
-the Select, also while another field kept the focus`, `… › opens nothing for a held press
-that became a scroll`, `… › gives arrows and Enter to the Select in order: the row they
-reach is picked`, `… › measures a pause across the swap from the time the early letter was
-typed`. Where even `LazySelect` does not fit
+the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
+modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
+and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
   a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
   initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
   Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
