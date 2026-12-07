@@ -17,7 +17,7 @@
     StepBack,
     StepForward,
     Volume2,
-    VolumeX,
+    VolumeOff,
   } from 'lucide'
   import { markEnd, markStart } from './cut'
   import { text, type Key } from './i18n'
@@ -242,7 +242,7 @@
         title={muted ? t('unmute') : t('mute')}
         onclick={() => (video.muted = !video.muted)}
       >
-        <Icon icon={muted || volume === 0 ? VolumeX : Volume2} size={16} />
+        <Icon icon={muted || volume === 0 ? VolumeOff : Volume2} size={16} />
       </button>
       <input
         class="vv-volume"

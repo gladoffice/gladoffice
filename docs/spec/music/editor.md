@@ -714,7 +714,8 @@ and mute, one undoable step each`.
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A
   drum voice's track has none.
 - **Mute and Solo** show icons (owner, 2026-12-07): Mute Lucide's `volume-off` (a speaker
-  with a slash), Solo Lucide's `user`; they are named Mute and Solo for assistive
+  with a slash, the mute icon everywhere in the app: Audio's tracks, the video viewer and
+  the show's Mute toggle too), Solo Lucide's `user`; they are named Mute and Solo for assistive
   technology (`aria-label`), and a pressed one keeps its accent fill. Move up, Move down,
   Duplicate and Delete in a track's settings show Lucide's `arrow-up`, `arrow-down`, `copy`
   and `trash-2`, as in the design editors' panels. A muted track's name on the score is

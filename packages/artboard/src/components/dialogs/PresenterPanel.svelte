@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ChevronLeft, ChevronRight, Minus, Plus, Volume2, VolumeX, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, Minus, Plus, Volume2, VolumeOff, X } from 'lucide'
   import { locale, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
@@ -102,7 +102,7 @@
           onclick={session.toggleMute}
           class="tool-btn show-mute"
           class:pressed={session.muted}
-          ><Icon icon={session.muted ? VolumeX : Volume2} size={16} /></button
+          ><Icon icon={session.muted ? VolumeOff : Volume2} size={16} /></button
         >
       </div>
       <button type="button" onclick={session.end} class="end-show">

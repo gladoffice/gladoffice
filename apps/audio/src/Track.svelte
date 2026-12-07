@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ArrowDownWideNarrow, Headphones, VolumeX, X } from 'lucide'
+  import { ArrowDownWideNarrow, Headphones, VolumeOff, X } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { Track } from '@gladoffice/audio-core'
   import type { AudioController } from './controller.svelte'
@@ -131,7 +131,7 @@
         title={controller.t('mute')}
         aria-pressed={track.mute}
         onclick={() => controller.setTrack(track.id, { mute: !track.mute })}
-        ><Icon icon={VolumeX} size={14} /></button
+        ><Icon icon={VolumeOff} size={14} /></button
       >
       <button
         type="button"

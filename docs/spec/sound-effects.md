@@ -550,7 +550,8 @@ sound`, `guide audio sound lists the recipes and the built-ins' metadata` (cli
   exported runtime has a 14 KB budget): the show and the exported deck schedule each
   sounding step of the group they start, at its delays summed as the player sums them
   (`stepSounds`), and drop what is pending when the page changes.
-- **Mute:** the show's toolbar has a Mute toggle (`aria-pressed`, a speaker icon) next to
+- **Mute:** the show's toolbar has a Mute toggle (`aria-pressed`, a speaker icon: Lucide
+  `volume-2`, and `volume-off` while muted, the app's one mute icon) next to
   the show tools; the choice lasts for the session. Muted, nothing is played or rendered.
 - Audio: one `AudioContext`, made when the show first plays a sound (the show starts from a
   click, so it may play). Built-in sounds are rendered at 48 kHz whatever the context's
