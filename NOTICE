@@ -326,6 +326,11 @@ gladofficejoysans,zhuquefangsong,resourcehanroundedcn,font1-fusionpixel12px}/ an
 web third-party notices. Pinned source hashes, naming decisions and reproduction
 are recorded in ASSET-MODIFICATIONS.md and packages/fonts/tools/*.json.
 
+BIZ UDGothic (https://github.com/googlefonts/morisawa-biz-ud-gothic), copyright 2022 The
+BIZ UDGothic Project Authors, designed by Type Bank for Morisawa and distributed through
+Google Fonts, is under SIL OFL 1.1. Its WOFF2 files are served unchanged from
+packages/fonts/hosted/font1-bizudgothic, with the complete OFL.txt beside them.
+
 byeskills
 
 packages/stylepick (the style catalogue, its prompt fragments and keywords, and the
