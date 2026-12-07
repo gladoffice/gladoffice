@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { fromBase64 } from '@gladoffice/platform/base64'
+import { resolveTarget } from '@gladoffice/ooxml-repair/opc'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { isGladdocPackage } from '@gladoffice/platform/zip-head'
@@ -63,6 +65,45 @@ export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>
 export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
   ['doc', 'odt', 'rtf'].includes(format)
 
+async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | null> {
+  const part = await readDocxPartBase64(bytes, path)
+  if (part === null) return null
+  // TextDecoder drops a UTF-8 byte-order mark, which DOMParser refuses before the prolog
+  const text = new TextDecoder().decode(fromBase64(part))
+  return new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
+}
+
+/**
+ * A Word package's main part as Word finds it: the package relationship's officeDocument
+ * target (`/word/document.xml` without one), typed by its Override, else by the Default
+ * for its extension. Null when the manifest is not a content-types document.
+ */
+function wordMainPart(types: Document, rels: Document | null) {
+  // Chromium keeps the root of a cut-off manifest and adds a parsererror inside it
+  if (
+    types.documentElement?.localName !== 'Types' ||
+    types.getElementsByTagName('parsererror').length
+  )
+    return null
+  const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
+    .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
+    ?.getAttribute('Target')
+  const path = `/${target ? resolveTarget('_rels/.rels', target) : 'word/document.xml'}`
+  const override =
+    [...types.getElementsByTagNameNS('*', 'Override')].find(
+      (node) => node.getAttribute('PartName')?.toLowerCase() === path.toLowerCase(),
+    ) ?? null
+  const extension = path.split('.').at(-1)?.toLowerCase()
+  const fallback = [...types.getElementsByTagNameNS('*', 'Default')].find(
+    (node) => node.getAttribute('Extension')?.toLowerCase() === extension,
+  )
+  return {
+    path,
+    override,
+    contentType: (override ?? fallback)?.getAttribute('ContentType') ?? null,
+  }
+}
+
 /**
  * The engine owns ZIP reading and its limits; this adapter never rewrites an archive.
  * Only the content types are read: the editor parses the body once, in its worker.
@@ -82,25 +123,24 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
       { cause: error },
     )
   }
-  let part: string | null
+  let main: ReturnType<typeof wordMainPart>
   try {
-    part = await readDocxPartBase64(bytes, '[Content_Types].xml')
+    const types = await readXmlPart(bytes, '[Content_Types].xml')
+    main = types && wordMainPart(types, null)
+    // each read verifies the whole archive: the relationships only when the usual part is untyped
+    if (types && main && !main.override)
+      main = wordMainPart(types, await readXmlPart(bytes, '_rels/.rels'))
   } catch (error) {
     throw Object.assign(
       new DocsFormatError('The Word package cannot be read.', 'appDocsInvalidPackage'),
       { cause: error },
     )
   }
-  const xml = new DOMParser().parseFromString(
-    trustedHtml(part ? atob(part) : ''),
-    'application/xml',
-  )
-  const main = [...xml.getElementsByTagNameNS('*', 'Override')].find(
-    (node) => node.getAttribute('PartName') === '/word/document.xml',
-  )
-  if (!part || !main)
+  if (!main)
     throw new DocsFormatError('The Word package has no main document.', 'appDocsInvalidPackage')
-  if (main.getAttribute('ContentType') !== mainTypes[format])
+  // a generic XML type (a Default for .xml) names no family, so it cannot conflict
+  const type = main.contentType
+  if (type && type !== 'application/xml' && type !== mainTypes[format])
     throw new DocsFormatError(
       `The ${format} filename does not match the document content type.`,
       'appDocsFormatMismatch',

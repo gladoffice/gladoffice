@@ -11,6 +11,26 @@ import { decode, parse, type El } from './xml'
 
 export { decode as decodeXml, scanElements, type ScannedElement } from './xml'
 
+/** the part a relationship target names, from the .rels part that holds it */
+export function resolveTarget(relsPart: string, target: string): string {
+  let t: string
+  try {
+    t = decodeURIComponent(target.split('#')[0]!)
+  } catch {
+    t = target
+  }
+  if (t.startsWith('/')) return t.slice(1)
+  const base = relsPart
+    .replace(/_rels\/[^/]*\.rels$/, '')
+    .split('/')
+    .filter(Boolean)
+  for (const seg of t.split('/')) {
+    if (seg === '..') base.pop()
+    else if (seg && seg !== '.') base.push(seg)
+  }
+  return base.join('/')
+}
+
 /** The package relationships namespace. */
 export const RELATIONSHIPS_NAMESPACES = [
   'http://schemas.openxmlformats.org/package/2006/relationships',
