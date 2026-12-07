@@ -82,6 +82,37 @@ it('Docs formats validate a Word family from its content types without parsing t
     key: 'appDocsInvalidPackage',
   })
 })
+it('Docs formats accept a byte-order mark and a main part named only by the package relationships', async () => {
+  const blank = await JSZip.loadAsync(await buildBlankDocx())
+  const types = await blank.file('[Content_Types].xml')!.async('string')
+  const pack = async (contentTypes: string, mainPath = 'word/document.xml') => {
+    const zip = await JSZip.loadAsync(await buildBlankDocx())
+    zip.file('[Content_Types].xml', contentTypes)
+    if (mainPath !== 'word/document.xml') {
+      zip.file(mainPath, await zip.file('word/document.xml')!.async('uint8array'))
+      zip.remove('word/document.xml')
+      const rels = await zip.file('_rels/.rels')!.async('string')
+      zip.file('_rels/.rels', rels.replace('word/document.xml', `/${mainPath}`))
+    }
+    return zip.generateAsync({ type: 'uint8array' })
+  }
+  await expect(
+    validateDocsFamily(await pack(String.fromCharCode(0xfeff) + types), 'docx'),
+  ).resolves.toBeUndefined()
+  const noOverride = types.replace(/<Override PartName="\/word\/document\.xml"[^>]*\/>/, '')
+  expect(noOverride).not.toBe(types)
+  await expect(validateDocsFamily(await pack(noOverride), 'docx')).resolves.toBeUndefined()
+  const renamed = types.replace('/word/document.xml', '/word/main.xml')
+  await expect(
+    validateDocsFamily(await pack(renamed, 'word/main.xml'), 'docx'),
+  ).resolves.toBeUndefined()
+  await expect(
+    validateDocsFamily(
+      await pack(renamed.replace(mainType.docx, mainType.docm), 'word/main.xml'),
+      'docx',
+    ),
+  ).rejects.toMatchObject({ key: 'appDocsFormatMismatch' })
+})
 it('Docs legacy converter consumer refuses unavailable, invalid and aborted output', async () => {
   const request = {
     direction: 'import' as const,

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { fromBase64 } from '@gladoffice/platform/base64'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { isGladdocPackage } from '@gladoffice/platform/zip-head'
@@ -63,6 +64,14 @@ export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>
 export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
   ['doc', 'odt', 'rtf'].includes(format)
 
+async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | null> {
+  const part = await readDocxPartBase64(bytes, path)
+  if (part === null) return null
+  // TextDecoder drops a UTF-8 byte-order mark, which DOMParser refuses before the prolog
+  const text = new TextDecoder().decode(fromBase64(part))
+  return new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
+}
+
 /**
  * The engine owns ZIP reading and its limits; this adapter never rewrites an archive.
  * Only the content types are read: the editor parses the body once, in its worker.
@@ -82,25 +91,30 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
       { cause: error },
     )
   }
-  let part: string | null
+  let types: Document | null
+  let rels: Document | null
   try {
-    part = await readDocxPartBase64(bytes, '[Content_Types].xml')
+    ;[types, rels] = await Promise.all([
+      readXmlPart(bytes, '[Content_Types].xml'),
+      readXmlPart(bytes, '_rels/.rels'),
+    ])
   } catch (error) {
     throw Object.assign(
       new DocsFormatError('The Word package cannot be read.', 'appDocsInvalidPackage'),
       { cause: error },
     )
   }
-  const xml = new DOMParser().parseFromString(
-    trustedHtml(part ? atob(part) : ''),
-    'application/xml',
-  )
-  const main = [...xml.getElementsByTagNameNS('*', 'Override')].find(
-    (node) => node.getAttribute('PartName') === '/word/document.xml',
-  )
-  if (!part || !main)
+  if (!types)
     throw new DocsFormatError('The Word package has no main document.', 'appDocsInvalidPackage')
-  if (main.getAttribute('ContentType') !== mainTypes[format])
+  // Word finds the main part through the package relationship, not the content types
+  const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
+    .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
+    ?.getAttribute('Target')
+  const mainPath = target ? `/${target.replace(/^\//, '')}` : '/word/document.xml'
+  const main = [...types.getElementsByTagNameNS('*', 'Override')].find(
+    (node) => node.getAttribute('PartName')?.toLowerCase() === mainPath.toLowerCase(),
+  )
+  if (main && main.getAttribute('ContentType') !== mainTypes[format])
     throw new DocsFormatError(
       `The ${format} filename does not match the document content type.`,
       'appDocsFormatMismatch',

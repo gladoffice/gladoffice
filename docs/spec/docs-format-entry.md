@@ -5,7 +5,10 @@
 This work remains provisional while production 6b acceptance is environment-blocked.
 Filename extensions select docx/docm/dotx/dotm, txt, md/markdown or html/htm,
 case-insensitively. MIME metadata follows the extension. Conflicting OOXML main
-content types are rejected. Opening checks only `[Content_Types].xml`; the editor
+content types are rejected. Opening checks only `[Content_Types].xml` and `_rels/.rels`,
+as Word does: both are UTF-8 with or without a byte-order mark, the main part is the
+`officeDocument` relationship's target (`/word/document.xml` without one), and a main
+part with no `Override` is accepted (its content type cannot conflict). The editor
 parses the body once, in its parse worker. The editor mounts at once and is usable
 (menus, Preferences) while the body parses. Until the initial file has settled it
 offers nothing to save: a save or capture answers "not ready"
@@ -123,6 +126,7 @@ Acceptance criteria:
 - `Docs OOXML families preserve main content types and macro parts after editing`
 - `Docs formats reject mismatched OOXML main content types`
 - `Docs formats validate a Word family from its content types without parsing the body`
+- `Docs formats accept a byte-order mark and a main part named only by the package relationships`
 - `a Word file whose body cannot be read shows the open failure and never saves over the original`
 - `late body failure becomes the shell failure panel and never saves`
 - `a Word file whose body fails while opening shows Try again and never saves` (E2E)
