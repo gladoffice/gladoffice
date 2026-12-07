@@ -4,13 +4,14 @@ import assert from 'node:assert/strict'
 import {
   applyProposals,
   classifyTemplate,
+  floorPlan,
   isValueText,
-  LABEL_SIZE_FROM,
   labelSizeNotes,
   proposalEdits,
   proposedSize,
   scanTemplate,
   smallThreshold,
+  withEdits,
 } from './label-sizes-core.mjs'
 
 import { setScalarsAt } from '../tools/lib/json-text-edit.mjs'
@@ -197,17 +198,17 @@ test('a row of three labels where one has no room: the whole set is B and nothin
 })
 
 test('a set takes the largest size every member fits, one size for all', () => {
-  // "Days to harv" is 132 px wide at 22 px; in a 190 px box it fits at 26 px with a fifth to spare
-  const t = row(['Water', 'Days to harv', 'Yield'], [360, 190, 360])
+  // "Days to harv" is 132 px wide at 22 px; in a 202 px box it fits at 28 px with a fifth to spare
+  const t = row(['Water', 'Days to harv', 'Yield'], [360, 202, 360])
   const { sets } = classifyTemplate(t, widthOf)
   const [set] = sets
   assert.equal(set.class, 'A', set.reasons.join('; '))
   assert.equal(set.proposed, 29)
-  assert.equal(set.size, 26)
+  assert.equal(set.size, 28)
   const after = applyProposals(t, sets)
   assert.deepEqual(
     after.pages[0].elements.filter((e) => e.role === 'label').map((e) => e.fontSize),
-    [26, 26, 26],
+    [28, 28, 28],
   )
   // the values are untouched
   assert.deepEqual(
@@ -222,6 +223,15 @@ test('a set whose tightest member would need under 1.15 times the size is B', ()
   const { sets } = classifyTemplate(t, widthOf)
   assert.equal(sets[0].class, 'B')
   assert.deepEqual(sets[0].reasons, ['box too tight'])
+})
+
+test('a set that fits only under the floor is B: apply never leaves a label under 28 px', () => {
+  // 190 px for a 132 px text: 26 px at most, two under the floor of a slide
+  const t = row(['Water', 'Days to harv', 'Yield'], [360, 190, 360])
+  const [set] = classifyTemplate(t, widthOf).sets
+  assert.equal(set.minSize, 28)
+  assert.equal(set.class, 'B')
+  assert.equal(set.size, undefined)
 })
 
 test('the value stays at least 1.4 times the new size: the smallest value caps the set', () => {
@@ -526,46 +536,113 @@ test('a label under its value, with a neighbouring column value in reach, stays 
   }
 })
 
-test('the validator warns about a small label beside its value, for new templates only', () => {
+test('the validator warns about a small label beside its value unless the accepted list names it', () => {
   const t = row(['Water', 'Days', 'Yield'])
   // 22 px labels beside 48 px values on a 1920 x 1080 slide: 28 px are the least
-  const fresh = { ...t, created: LABEL_SIZE_FROM }
-  const notes = labelSizeNotes(fresh)
+  const notes = labelSizeNotes(t)
   assert.equal(notes.length, 1)
   assert.match(
     notes[0],
     /^label-size: page 1: 3 labels at 22 px \(l1, l2, l3\) beside a value of 48 px/,
   )
   assert.match(notes[0], /at least 28 px/)
-  // a template made before the rule, one with no creation time, and the web are left alone
-  assert.deepEqual(labelSizeNotes({ ...t, created: '2026-12-04T23:59:59Z' }), [])
-  assert.deepEqual(labelSizeNotes(t), [])
-  assert.deepEqual(labelSizeNotes({ ...fresh, category: 'website' }), [])
-  assert.deepEqual(labelSizeNotes({ ...fresh, category: 'mobile-app' }), [])
+  assert.match(notes[0], /label-sizes\.mjs floor --out \S+ --ids presentation-fixture-g1\)$/)
+  // listed by template, page and size: no warning; another size on the page still warns
+  const listed = (size) => [{ template: t.id, page: 1, size, reason: 'would break the layout' }]
+  assert.deepEqual(labelSizeNotes(t, listed(22)), [])
+  assert.equal(labelSizeNotes(t, listed(20)).length, 1)
+  // the web is left alone
+  assert.deepEqual(labelSizeNotes({ ...t, category: 'website' }), [])
+  assert.deepEqual(labelSizeNotes({ ...t, category: 'mobile-app' }), [])
   // a label at the least size, or a text with no value beside it, is fine
   const big = row(['Water', 'Days', 'Yield'], [360, 360, 360], ['280 mm', '78', '14 q'], {
     fontSize: 28,
   })
-  assert.deepEqual(labelSizeNotes({ ...big, created: LABEL_SIZE_FROM }), [])
-  assert.deepEqual(
-    labelSizeNotes({
-      ...deck([text('t', 100, 100, 300, 30, 22, 'Water')]),
-      created: LABEL_SIZE_FROM,
-    }),
-    [],
-  )
+  assert.deepEqual(labelSizeNotes(big), [])
+  assert.deepEqual(labelSizeNotes(deck([text('t', 100, 100, 300, 30, 22, 'Water')])), [])
+})
+
+test('a text with the label role pairs with any larger value: a 24 px label beside a 40 px stat warns', () => {
+  const t = row(['Water', 'Days'], [360, 360], ['280 mm', '78'], { fontSize: 24 })
+  for (const el of t.pages[0].elements) if (el.role === 'stat') el.fontSize = 40
+  assert.equal(labelSizeNotes(t).length, 1)
+  // the same texts with no label role are not labels: 40 px is under 1.8 times 24
+  for (const el of t.pages[0].elements) delete el.role
+  assert.deepEqual(labelSizeNotes(t), [])
 })
 
 test('a page too broken to scan gives no label warning', () => {
   assert.deepEqual(
     labelSizeNotes({
       category: 'presentation',
-      created: LABEL_SIZE_FROM,
       width: 1920,
       height: 1080,
       pages: [{ elements: [null] }],
     }),
     [],
   )
-  assert.deepEqual(labelSizeNotes({ category: 'presentation', created: LABEL_SIZE_FROM }), [])
+  assert.deepEqual(labelSizeNotes({ category: 'presentation' }), [])
+})
+
+test('the floor pass: labels at the floor, values at 1.4 times it, one cluster per shared value style', () => {
+  // two rows of label and value (values 36 px), and a stacked pair whose 80 px value is big enough
+  const t = deck([
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
+    text('v1', 600, 288, 200, 50, 36, '280 mm', { role: 'stat' }),
+    text('l2', 200, 400, 360, 30, 22, 'Days', { role: 'label' }),
+    text('v2', 600, 388, 200, 50, 36, '78', { role: 'stat' }),
+    text('k1', 1200, 300, 300, 100, 80, '12k', { role: 'stat', color: '#aa0000' }),
+    text('s1', 1200, 405, 300, 30, 20, 'Visitors', { role: 'stat-label', color: '#aa0000' }),
+  ])
+  const clusters = floorPlan(t, scanTemplate(t).sets)
+  assert.equal(clusters.length, 2)
+  const [rows, stacked] = clusters
+  assert.deepEqual(
+    [rows.size, rows.valueSize, rows.labels.map((l) => l.id), rows.values.map((v) => v.id)],
+    [28, 40, ['l1', 'l2'], ['v1', 'v2']],
+  )
+  assert.deepEqual(stacked.values, [])
+  const after = withEdits(
+    t,
+    clusters.flatMap((c) => c.edits),
+  )
+  const el = (id) => after.pages[0].elements.find((e) => e.id === id)
+  assert.deepEqual([el('l1').fontSize, el('v1').fontSize, el('s1').fontSize], [28, 40, 28])
+  // a row grows about its centre; a label under its value grows down from its top edge
+  assert.equal(el('v1').y + el('v1').height / 2, 288 + 25)
+  assert.equal(el('s1').y, 405)
+  // an A4 page: 21 px labels, 30 px values
+  const a4 = { ...t, width: 794, height: 1123 }
+  assert.deepEqual(
+    floorPlan(a4, scanTemplate(a4).sets).map((c) => [c.size, c.valueSize]),
+    [[21, 30]],
+  )
+})
+
+test('the floor pass grows every value of the shared style and joins the sets that share it', () => {
+  // two label styles beside values of one style, and a third figure of that style on its own
+  const t = deck([
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
+    text('v1', 600, 288, 200, 50, 36, '280 mm', { role: 'stat' }),
+    text('l2', 200, 400, 360, 30, 20, 'Days', { role: 'label', color: '#555555' }),
+    text('v2', 600, 388, 200, 50, 36, '78', { role: 'stat' }),
+    text('v3', 1400, 800, 200, 50, 36, '14 q', { role: 'stat' }),
+  ])
+  const clusters = floorPlan(t, scanTemplate(t).sets)
+  assert.equal(clusters.length, 1)
+  assert.deepEqual(clusters[0].labels.map((l) => l.id).sort(), ['l1', 'l2'])
+  assert.deepEqual(
+    clusters[0].values.map((v) => v.id),
+    ['v1', 'v2', 'v3'],
+  )
+})
+
+test('known texts are labels whatever their role: an earlier pass left them under 1.8 times their value', () => {
+  const t = deck([
+    text('l1', 200, 300, 360, 30, 24, 'Water', { role: 'body' }),
+    text('v1', 600, 288, 200, 50, 36, '280 mm', { role: 'stat' }),
+  ])
+  assert.deepEqual(scanTemplate(t).sets, [])
+  const [set] = scanTemplate(t, { known: new Set(['0#l1']) }).sets
+  assert.equal(set.members[0].partner.id, 'v1')
 })

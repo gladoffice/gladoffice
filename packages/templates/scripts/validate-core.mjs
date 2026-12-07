@@ -91,6 +91,10 @@ export function loadCatalog() {
     ASSETS: loadAssets(),
     // the pulled-up texts measured apart (tools/no-negative-text-gap.mjs)
     TEXT_GAPS_MEASURED: readTextGaps(),
+    // label sets left under the floor on purpose (TASTE.md, Labels beside a value)
+    LABEL_SIZES_ACCEPTED: JSON.parse(
+      readFileSync(join(here, '..', 'tools', 'accepted-label-sizes.json'), 'utf8'),
+    ).labels,
   }
 }
 
@@ -322,8 +326,8 @@ export function validateTemplate(t, fname, cat, notes = []) {
     ...pages.warnings.filter((w) => !NOTE_CODES.has(w.code)).map(({ message }) => message),
   )
   notes.push(...pages.warnings.filter((w) => NOTE_CODES.has(w.code)).map(({ message }) => message))
-  // a label beside its value is big enough (TASTE.md, Type); a warning, for new templates only
-  notes.push(...labelSizeNotes(t))
+  // a label beside its value is big enough (TASTE.md, Type); a warning
+  notes.push(...labelSizeNotes(t, cat.LABEL_SIZES_ACCEPTED))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
