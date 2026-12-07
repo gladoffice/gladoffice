@@ -308,15 +308,20 @@ describe('units in the fields', () => {
       flushSync()
       return document.querySelector<HTMLInputElement>('[data-command="toolbar.context.W"]')!
     }
-    textBox()
+    let id = textBox()
     let field = await width()
     expect(field.getAttribute('aria-describedby')).toBeNull()
+    await commit(field, '120px')
+    expect(el(id).width).toBe(120)
     bar?.unmount()
 
     deck()
-    textBox()
+    id = textBox()
     field = await width()
     expect(unitOf(field)).toBe('px')
+    // a deck's inch is 144 px, as its PPTX
+    await commit(field, '1in')
+    expect(el(id).width).toBe(144)
   })
 })
 

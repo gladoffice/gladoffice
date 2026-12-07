@@ -70,13 +70,15 @@
   $effect(() => {
     if (autofocus) field?.focus({ preventScroll: true })
   })
+  // Written here, not as `value=`: Svelte skips a `value` equal to the last one it set, so a
+  // field typed to 250 and reset before the store sent 250 would keep showing the old value.
+  $effect(() => {
+    if (field && text === null) field.value = shown
+  })
 
   function commit(): void {
     const raw = text
     text = null
-    // the field shows the value again even when no update ran since the typing (a refused
-    // text, or input and commit in one task); a committed value redraws it after
-    if (field) field.value = shown
     if (raw === null || raw.trim() === shown) return
     if (raw.trim() === '') {
       if (allowEmpty) onCommit(null)
@@ -114,7 +116,6 @@
       inputmode="decimal"
       autocomplete="off"
       class={className}
-      value={text ?? shown}
       aria-label={label}
       {placeholder}
       {disabled}

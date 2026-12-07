@@ -5,6 +5,7 @@ import {
   FONT_SIZE_LIST,
   fontSizeShown,
   fontSizeTyped,
+  parseBoxLength,
   parseTextLength,
   stepFontPx,
   textLengthPx,
@@ -77,6 +78,15 @@ describe('font steps', () => {
     expect(textLengthShown(24, false)).toBe(24)
     expect(textLengthPx(12, true)).toBe(24)
     expect(textLengthPx(12, false)).toBe(12)
+  })
+
+  it("a typed X, Y, W or H: px as page px, other lengths at the page's inch", () => {
+    expect(parseBoxLength('120', false)).toBe(120)
+    expect(parseBoxLength('120px', false)).toBe(120)
+    expect(parseBoxLength('1in', false)).toBe(96)
+    expect(parseBoxLength('120px', true)).toBe(120)
+    expect(parseBoxLength('1in', true)).toBe(144)
+    expect(parseBoxLength('2em', true)).toBeNull()
   })
 
   it("the size list is PowerPoint's ladder", () => {

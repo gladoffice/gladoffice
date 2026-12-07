@@ -127,7 +127,8 @@ it('pdf: the crop margins show the chosen unit and convert a typed one', async (
   renderSvelte(CropDialog, { onClose: noop });
   const left = screen.getByTestId('crop-left');
   expect(unitOf(left)).toBe('mm');
-  flushSync(() => fireEvent.change(screen.getByRole('combobox'), { target: { value: 'pt' } }));
+  flushSync(() => fireEvent.click(screen.getByRole('combobox')));
+  flushSync(() => fireEvent.click(screen.getByRole('option', { name: 'pt' })));
   expect(unitOf(left)).toBe('pt');
   type(left, '1in');
   flushSync(() => fireEvent.click(screen.getByTestId('crop-submit')));

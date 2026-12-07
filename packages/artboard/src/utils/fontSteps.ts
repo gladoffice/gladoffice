@@ -40,12 +40,25 @@ export const textLengthPx = (value: number, deck: boolean): number => (deck ? va
  * their size (`1in` = 72 pt). A design's field is in px (`12pt` = 16 px).
  */
 export function parseTextLength(text: string, deck: boolean): number | null {
-  const word = /^\s*[+-]?[\d.,]+\s*(.*?)\s*$/.exec(text)?.[1] ?? ''
+  const word = unitWord(text)
   if (deck && word && unitOf(word) === 'px') {
     const px = parseUnitValue(text, 'px')
     return px === null ? null : px / 2
   }
   return parseUnitValue(text, textUnit(deck))
+}
+
+const unitWord = (text: string): string => /^\s*[+-]?[\d.,]+\s*(.*?)\s*$/.exec(text)?.[1] ?? ''
+
+/**
+ * A typed X, Y, W or H as page px, or null. A bare number or px is a page px; other lengths
+ * convert at the page's inch: a deck's 144 px (2 a point, as its PPTX), the CSS 96 elsewhere.
+ */
+export function parseBoxLength(text: string, deck: boolean): number | null {
+  const word = unitWord(text)
+  if (!deck || !word || unitOf(word) === 'px') return parseUnitValue(text, 'px')
+  const pt = parseUnitValue(text, 'pt')
+  return pt === null ? null : pt * 2
 }
 
 /** What the size field shows: points in a deck (2 px each), px in a design. */
