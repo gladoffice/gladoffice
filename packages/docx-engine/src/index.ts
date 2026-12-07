@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 export * from './types'
-export { needsOoxmlNormalization, normalizeOoxmlXml } from './ooxml-normalize'
 export {
   deobfuscateOdttf,
   isSfnt,
@@ -112,9 +111,6 @@ export {
   applyPageNumType,
   applySectionStartType,
   applyTitlePg,
-  hfReferenceRId,
-  hfReferenceTags,
-  hfReferenceType,
   sectionFromSectPr,
   readPageColor,
   readSections,
@@ -153,6 +149,7 @@ export {
 export { bibliographyLine, citationText, parseSourcesXml } from './sources'
 export { parseZoteroDocumentDataXml, patchZoteroDocumentDataXml } from './zotero-doc-props'
 export { CITATION_FIELD_RE } from './citation-fields'
+export { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from './parse-props'
 export { readThemeColors, readThemeFonts } from './theme'
 export {
   DEFAULT_SPIN_COUNT,

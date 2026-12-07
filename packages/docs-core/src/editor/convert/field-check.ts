@@ -1,161 +1,142 @@
 // SPDX-License-Identifier: Apache-2.0
-// The fields after a save (docs/spec/docs-source-roundtrip.md, Every field written once): the
-// writer is not changed, the check only reads; around the body, around-check.ts. In the body,
-// block by block in order, each block of the file holds its own fields as the editor's model
-// of it changed them; a block the editor deleted (a table row too) takes its fields with it,
-// one it made brings its own. Else the save refuses: nothing is written.
-import { readSections, type ParsedDocFull, type SaveOptions } from '@gladoffice/docx-engine'
-import { parse, value, walk } from '@gladoffice/ooxml-repair/word-xml'
-import { blocksToPmDoc, pmDocOptions, type PmNode } from '../convert'
-import { checkAroundParts } from './around-check'
-import { fieldModel, type FieldModel } from './field-model'
-import { fieldRefusal } from './field-refusal'
+// The fields the editor does not model, counted before and after a save
+// (docs/spec/docs-source-roundtrip.md, Every field written once). The writer is not changed:
+// the check only reads, and a save that would write fewer of them in a part refuses.
 import {
-  expectedFields,
-  fieldDifference,
-  fieldEntries,
-  isLink,
-  linkKey,
-  minus,
-  unended,
-} from './field-signature'
+  CITATION_FIELD_RE,
+  convertibleHyperlink,
+  decodeEntities as decode,
+  SIMPLE_INLINE_FIELD_RE,
+} from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
+import { fieldRefusal } from './field-refusal'
 
-/** a block's fields as compared, and the targets of the links it holds or must hold */
-interface Segment {
-  fields: string[]
-  links: string[]
+/** the fields the body reader turns into something the editor shows and the writer remakes */
+const BODY_MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/
+/** the header and footer reader keeps page numbers and running heads; any other field is text */
+const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF)\b/
+
+const MARK =
+  /<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
+
+const attr = (attrs: string, name: string) =>
+  new RegExp(`(?:^|\\s)(?:[\\w.-]+:)?${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(attrs)
+
+const valueOf = (attrs: string, name: string) => {
+  const m = attr(attrs, name)
+  return m ? decode(m[1] ?? m[2] ?? '') : undefined
 }
 
-/** `fields` as a segment: links (`linkKey`) apart */
-function segment(fields: string[]): Segment {
-  const out: Segment = { fields: [], links: [] }
-  for (const field of fields.map(unended)) (isLink(field) ? out.links : out.fields).push(field)
-  out.fields.sort()
+interface Open {
+  simple: boolean
+  code: boolean
+  instr: string
+  locked: boolean
+}
+
+/**
+ * What a field counts as: null for one the editor models (never a locked one); a link the
+ * reader folds into a link as its target, so a `w:hyperlink` to it written instead counts too.
+ */
+function keyOf(f: Open, hf: boolean): string | null {
+  const instr = decode(f.instr).trim().replace(/\s+/g, ' ')
+  if (!instr) return null
+  if (f.locked) return `locked ${instr}`
+  if (hf) return HF_MODELED.test(instr) ? null : instr
+  const link = convertibleHyperlink(instr)
+  if (link) return `HYPERLINK "${link.href}"`
+  const modeled =
+    BODY_MODELED.test(instr) || SIMPLE_INLINE_FIELD_RE.test(instr) || CITATION_FIELD_RE.test(instr)
+  return modeled ? null : instr
+}
+
+/**
+ * The fields of a part the editor does not model, by `keyOf`; a field inside one it models
+ * (a table of contents' page references) goes with that one.
+ */
+export function unmodeledFields(xml: string, hf = false): string[] {
+  const out: string[] = []
+  const stack: Open[] = []
+  const done = (f: Open) => {
+    const key = keyOf(f, hf)
+    if (key !== null && stack.every((up) => keyOf(up, hf) !== null)) out.push(key)
+  }
+  const innermost = (simple: boolean) => {
+    for (let i = stack.length - 1; i >= 0; i--) if (stack[i]!.simple === simple) return i
+    return -1
+  }
+  MARK.lastIndex = 0
+  for (let m = MARK.exec(xml); m; m = MARK.exec(xml)) {
+    const [, text, close, name, attrs = ''] = m
+    if (!name) {
+      const top = stack.at(-1)
+      if (top && !top.simple && top.code) top.instr += text ?? ''
+      continue
+    }
+    const locked = /^(?:true|1|on)$/.test(valueOf(attrs, 'fldLock') ?? '')
+    if (name === 'fldSimple') {
+      if (close) {
+        const at = innermost(true)
+        if (at >= 0) done(stack.splice(at, 1)[0]!)
+        continue
+      }
+      const f = { simple: true, code: false, instr: valueOf(attrs, 'instr') ?? '', locked }
+      if (attrs.trimEnd().endsWith('/')) done(f)
+      else stack.push(f)
+      continue
+    }
+    if (close) continue
+    const type = valueOf(attrs, 'fldCharType')
+    const at = innermost(false)
+    if (type === 'begin') stack.push({ simple: false, code: true, instr: '', locked })
+    else if (type === 'separate' && at >= 0) stack[at]!.code = false
+    else if (type === 'end' && at >= 0) done(stack.splice(at, 1)[0]!)
+  }
+  // a field the part never ends counts as one
+  while (stack.length) done(stack.pop()!)
   return out
 }
 
-/** the fields of `xml`, by the outermost paragraph or table each outermost field begins in */
-function byTop(xml: string, rels = new Map<string, string>()): Segment[] {
-  const tops = new Map<number, string[]>()
-  for (const e of fieldEntries(xml)) {
-    const target = rels.get(e.field.slice(1))
-    if (e.field.startsWith('@') && target === undefined) continue
-    const top = (e.root ?? e).top
-    if (!tops.has(top)) tops.set(top, [])
-    tops.get(top)!.push(e.field.startsWith('@') ? linkKey(target!, e.result) : e.field)
-  }
-  return [...tops].sort(([a], [b]) => a - b).map(([, s]) => segment(s))
+/** the links a part's `w:hyperlink` elements go to (its relationships `rels`), as `keyOf` */
+function writtenLinks(xml: string, rels: string): string[] {
+  const targets = new Map<string, string>()
+  for (const [tag] of rels.matchAll(/<(?:[\w.-]+:)?Relationship\b[^>]*>/g))
+    targets.set(valueOf(tag, 'Id') ?? '', valueOf(tag, 'Target') ?? '')
+  return [...xml.matchAll(/<(?:[\w.-]+:)?hyperlink\b([^>]*)>/g)].flatMap(([, attrs]) => {
+    const target = targets.get(valueOf(attrs!, 'id') ?? '')
+    return target === undefined ? [] : [`HYPERLINK "${target}"`]
+  })
 }
 
-/**
- * Refuse `written` (the writer's bytes for a save with `options` over the file `parsed` was
- * read from, of the model `model` shows, `fieldModel`) when the parts around the body
- * (`checkAroundParts`) or a block's fields are not those the editor's model explains.
- */
-export function checkFields(
-  parsed: ParsedDocFull,
-  written: Uint8Array,
-  options: SaveOptions,
-  model: FieldModel,
-): void {
-  const { main: output, rels: relsXml } = checkAroundParts(parsed, written, options, model)
-  const source = parsed.internal.documentXml
-  if (output === source) return
-
-  // what the file showed of fields, by block; a body without field markup shows none
-  const opened = new Map<number, string[]>()
-  if (/fldChar|fldSimple|instrText/.test(source)) {
-    const doc = blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))
-    for (const b of fieldModel(doc as PmNode).blocks)
-      if (b.index !== null && b.xml === null) opened.set(b.index, b.shown)
-  }
-  // the blocks of the file the editor holds, each with its table rows it deleted
-  const held = new Map<number, number[]>()
-  for (const b of model.blocks)
-    if (b.index !== null && b.xml === null) held.set(b.index, b.deletedRows)
-
-  // each field of the file, to the first block of its outermost field still held (null: none
-  // of the editor's blocks, it stays), unless every block it is in, or its row, is gone
-  const ranges = parsed.blocks
-    .filter((b) => !b.hidden && b.docxIndex !== null)
-    .map((b) => ({ index: b.docxIndex!, ...parsed.extras.elements[b.docxIndex!]! }))
-    .sort((a, b) => a.start - b.start)
-  const blockAt = (at: number) => {
-    let lo = 0
-    let hi = ranges.length - 1
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1
-      if (ranges[mid]!.start <= at) lo = mid
-      else hi = mid - 1
-    }
-    const r = ranges[lo]
-    return r && r.start <= at && at < r.end ? r.index : null
-  }
-  const firstHeld = (from: number | null, to: number | null) => {
-    if (from === null || to === null) return from === null ? null : held.has(from) ? from : -1
-    for (let i = from; i <= to; i++) if (held.has(i)) return i
-    return -1
-  }
-  const placed = new Map<number | null, string[]>()
-  for (const e of fieldEntries(source)) {
-    if (e.field.startsWith('@')) continue
-    const own = firstHeld(blockAt(e.at), blockAt(e.end))
-    const to = firstHeld(blockAt((e.root ?? e).at), blockAt((e.root ?? e).end))
-    if (own === -1 || to === -1 || (own !== null && held.get(own)!.includes(e.row))) continue
-    if (!placed.has(to)) placed.set(to, [])
-    placed.get(to)!.push(e.field)
-  }
-
-  // the blocks in order: held, made, or markup made again (read together: a table of
-  // contents is one field over a block per line)
-  const expected: Segment[] = []
-  let markup: string[] = []
-  const flush = () => {
-    expected.push(...byTop(markup.join('')))
-    markup = []
-  }
-  for (const b of model.blocks) {
-    if (b.xml !== null) {
-      markup.push(b.xml)
-      continue
-    }
-    flush()
-    // a link the editor made is not compared: the writer writes it as a link
-    if (b.index === null) expected.push(segment(b.shown.filter((f) => !isLink(f))))
-    else {
-      const fields = placed.get(b.index) ?? []
-      expected.push(segment(expectedFields(fields, opened.get(b.index) ?? [], b.shown)))
-    }
-  }
-  flush()
-  expected.push(segment(placed.get(null) ?? []))
-
-  const relsRoot = parse(relsXml)?.root
-  const rels = new Map(
-    relsRoot ? walk(relsRoot).map((el) => [value(el, 'Id') ?? '', value(el, 'Target') ?? '']) : [],
-  )
-  compare(
-    expected.filter((s) => s.fields.length || s.links.length),
-    byTop(output, rels).filter((s) => s.fields.length || s.links.length),
-  )
-}
+const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
+const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 
 /**
- * Pairs the blocks expected with those written, in order: a written block holding only links
- * the expectation does not ask for is passed over; any other must be the expected one.
+ * Refuses `written` (the writer's bytes for a save of the file `source`) when a part of it
+ * holds fewer of the fields the editor does not model than the file's part of that name did.
  */
-function compare(expected: Segment[], written: Segment[]): void {
-  let w = 0
-  for (const e of expected) {
-    const passed = (s?: Segment) =>
-      s && !s.fields.length && (e.fields.length || minus(e.links, s.links).length)
-    while (passed(written[w])) w++
-    const got = written[w++] ?? { fields: [], links: [] }
-    const lost = minus(e.links, got.links)
-    if (lost.length) throw fieldRefusal(`document: a link lost: ${lost[0]!.slice(0, 80)}`)
-    const change = fieldDifference(e.fields, got.fields)
-    if (change) throw fieldRefusal(`document: ${change}`)
+export function checkFields(source: Uint8Array, written: Uint8Array): void {
+  const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
+  const parts = new Map<string, string>()
+  for (const [name, bytes] of Object.entries(before)) {
+    const xml = strFromU8(bytes)
+    if (FIELD_MARKUP.some((mark) => xml.includes(mark))) parts.set(name, xml)
   }
-  const made = written.slice(w).find((s) => s.fields.length)
-  if (made) throw fieldRefusal(`document: ${fieldDifference([], made.fields)}`)
+  if (!parts.size) return
+  const wanted = new Set([...parts.keys()].flatMap((name) => [name, relsOf(name)]))
+  const after = unzipSync(written, { filter: (f) => wanted.has(f.name) })
+  const text = (name: string) => (after[name] ? strFromU8(after[name]) : '')
+  for (const [name, xml] of parts) {
+    const out = text(name)
+    if (out === xml) continue
+    const hf = /(?:^|\/)(?:header|footer)[^/]*\.xml$/i.test(name)
+    const left = new Map<string, number>()
+    for (const key of [...unmodeledFields(out, hf), ...writtenLinks(out, text(relsOf(name)))])
+      left.set(key, (left.get(key) ?? 0) + 1)
+    for (const key of unmodeledFields(xml, hf)) {
+      const n = left.get(key) ?? 0
+      if (n === 0) throw fieldRefusal(`${name}: ${key.slice(0, 80)}`)
+      left.set(key, n - 1)
+    }
+  }
 }

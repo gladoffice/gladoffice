@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // A Word file opened as the app opens it, changed as the editor would, and saved as the app
-// saves it: the plan, the writer, then the field checks (docs/spec/docs-source-roundtrip.md,
+// saves it: the plan, the writer, then the field check (docs/spec/docs-source-roundtrip.md,
 // Every field written once). The saved body, or the refusal's check.
 import { parseDocx, readSections, saveDocx, type SaveOptions } from '@gladoffice/docx-engine'
 import {
@@ -10,7 +10,6 @@ import {
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
 import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
-import { fieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { Editor } from '@tiptap/core'
@@ -36,20 +35,18 @@ export const finisher =
     return zip.generateAsync({ type: 'uint8array' })
   }
 
-/** a test document: a body, the file's options, or its bytes */
-const docxOf = async (docx: string | BuildOptions | Uint8Array) =>
-  docx instanceof Uint8Array ? docx : buildDocx(typeof docx === 'string' ? { bodyXml: docx } : docx)
-
 /**
- * `docx` opened in an editor, `act` done in it (returning its save options, if any), saved as
- * the app saves; `finish` changes the writer's bytes before the checks
+ * `docx` (a body, or the file's options) opened in an editor, `act` done in it (returning its
+ * save options, if any), saved as the app saves; `finish` changes the writer's bytes before
+ * the check
  */
 export async function editAndSave(
-  docx: string | BuildOptions | Uint8Array,
+  docx: string | BuildOptions,
   act: (editor: Editor) => SaveOptions | void,
   finish?: (bytes: Uint8Array) => Promise<Uint8Array>,
 ): Promise<Outcome> {
-  const parsed = await parseDocx(await docxOf(docx))
+  const source = await buildDocx(typeof docx === 'string' ? { bodyXml: docx } : docx)
+  const parsed = await parseDocx(source)
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -61,7 +58,7 @@ export async function editAndSave(
     const plan = pmDocToSavePlan(doc, parsed.blocks, parsed.extras.elements)
     const written = await saveDocx(parsed, plan.saveBlocks, options)
     const bytes = finish ? await finish(written) : written
-    checkFields(parsed, bytes, options, fieldModel(doc))
+    checkFields(source, bytes)
     const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
     return { xml: xml.slice(xml.indexOf('<w:body>'), xml.lastIndexOf('<w:sectPr')), bytes }
   } catch (error) {

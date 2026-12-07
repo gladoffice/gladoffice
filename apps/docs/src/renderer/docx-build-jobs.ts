@@ -6,7 +6,6 @@ import {
   type SaveOptions,
 } from '@gladoffice/docx-engine'
 import type { PmNode, SavePlan } from '@gladoffice/docs-core/editor/convert'
-import type { FieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { OpenedFontEmbedding } from './font-embed-save'
 import { savePass } from './model3d-open'
@@ -15,8 +14,6 @@ export interface DocxBuildInput {
   saveBlocks: SaveBlock[]
   options: SaveOptions
   pmJson: PmNode
-  /** what `pmJson` shows of fields, when `pmJson` holds only what the 3D pass reads */
-  fields?: FieldModel
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
 }
@@ -46,11 +43,9 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
     }
   }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
-  // no field lost that the editor did not remove, in the body and around it; else the save
-  // refuses (docs-source-roundtrip.md, Every field written once)
+  // a field the editor does not model, lost, refuses the save (docs-source-roundtrip.md)
   const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-  const { fieldModel } = await import('@gladoffice/docs-core/editor/convert/field-model')
-  checkFields(request.parsed, bytes, options, request.fields ?? fieldModel(request.pmJson))
+  checkFields(request.parsed.internal.originalBytes, bytes)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   const fixed = await repairPackage(withModels, 'docx')

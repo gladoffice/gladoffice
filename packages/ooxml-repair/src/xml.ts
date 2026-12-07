@@ -35,13 +35,8 @@ export interface El {
 const TOKEN =
   /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<(?:[^>"']|"[^"]*"|'[^']*')*>/g
 
-/**
- * Parse a part; null when it is not well-formed enough to repair safely. `strict`: null too
- * for what a reader may take otherwise than another (a `<` no tag takes, a close tag naming
- * another element, a second root, an attribute written twice, under two prefixes of one
- * namespace too): the save's field checks read with it (word-xml.ts)
- */
-export function parse(xml: string, strict = false): { head: string; root: El } | null {
+/** Parse a part; null when it is not well-formed enough to repair safely. */
+export function parse(xml: string): { head: string; root: El } | null {
   const doc = mk('#doc', '', null, new Map(), xml, 0)
   let cur = doc
   let last = 0
@@ -49,15 +44,10 @@ export function parse(xml: string, strict = false): { head: string; root: El } |
   for (let m = TOKEN.exec(xml); m; m = TOKEN.exec(xml)) {
     const tag = m[0]
     const at = m.index
-    if (at > last) {
-      const text = xml.slice(last, at)
-      if (strict && text.includes('<')) return null
-      cur.kids.push(text)
-    }
+    if (at > last) cur.kids.push(xml.slice(last, at))
     last = at + tag.length
     if (tag[1] === '/') {
       if (cur === doc) return null
-      if (strict && tagOf(tag.replace('</', '<')) !== tagOf(cur.open)) return null
       cur.close = tag
       cur.e = last
       cur = cur.parent!
@@ -72,7 +62,6 @@ export function parse(xml: string, strict = false): { head: string; root: El } |
           // the URI as XML reads it: `relati&#x6F;nships` is `relationships`
           scope.set(a[1] ?? '', decode(a[2] ?? ''))
       }
-      if (strict && repeatsAttribute(tag, scope)) return null
       const el = mk(qname(tagOf(tag), scope), tag, cur, scope, xml, at)
       cur.kids.push(el)
       if (tag.endsWith('/>')) el.e = last
@@ -80,53 +69,10 @@ export function parse(xml: string, strict = false): { head: string; root: El } |
     }
   }
   if (cur !== doc) return null
-  if (last < xml.length) {
-    if (strict && xml.slice(last).includes('<')) return null
-    doc.kids.push(xml.slice(last))
-  }
+  if (last < xml.length) doc.kids.push(xml.slice(last))
   const i = doc.kids.findIndex((k) => typeof k !== 'string')
   if (i < 0) return null
-  if (strict) {
-    // one root, nothing but white space, comments and processing instructions beside it
-    const roots = doc.kids.filter((k) => typeof k !== 'string')
-    const loose = doc.kids.some((k) => typeof k === 'string' && !/^(?:\s|<[!?][^]*)*$/.test(k))
-    if (roots.length !== 1 || loose) return null
-  }
   return { head: doc.kids.slice(0, i).join(''), root: doc.kids[i] as El }
-}
-
-/**
- * a tag's attributes in order, as written: name → raw value, read one after another (the
- * text of a value is never read as an attribute)
- */
-export function attributes(tag: string): Map<string, string> {
-  return new Map(attributeList(tag))
-}
-
-function attributeList(tag: string): [string, string][] {
-  const out: [string, string][] = []
-  const body = tag.slice(1 + tagOf(tag).length).replace(/\/?>$/, '')
-  const one = /\s*([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y
-  for (let at = 0; at < body.length;) {
-    one.lastIndex = at
-    const m = one.exec(body)
-    if (!m) break
-    out.push([m[1]!, m[2] ?? m[3]!])
-    at = one.lastIndex
-  }
-  return out
-}
-
-/** an attribute written twice, under two prefixes of one namespace too */
-function repeatsAttribute(tag: string, scope: Map<string, string>): boolean {
-  if (tag.indexOf('=') === tag.lastIndexOf('=')) return false
-  const names = attributeList(tag).map(([name]) => {
-    const i = name.indexOf(':')
-    return i < 0 || name.startsWith('xmlns:')
-      ? name
-      : `{${scope.get(name.slice(0, i)) ?? name.slice(0, i)}}${name.slice(i + 1)}`
-  })
-  return new Set(names).size !== names.length
 }
 const mk = (
   name: string,

@@ -41,11 +41,10 @@ async function load() {
   const tiptap: Any = await import(
     /* @vite-ignore */ `${repo}/node_modules/@tiptap/core/dist/index.js`
   )
-  // the save's field checks, as the app runs them after the writer (a checkout without them
-  // saves without)
-  const checks = `${repo}/packages/docs-core/src/editor/convert`
-  const fields: Any = await Promise.all(
-    ['field-check', 'field-model'].map((name) => import(/* @vite-ignore */ `${checks}/${name}.ts`)),
+  // the save's field check, as the app runs it after the writer (a checkout without it saves
+  // without)
+  const fields: Any = await import(
+    /* @vite-ignore */ `${repo}/packages/docs-core/src/editor/convert/field-check.ts`
   ).catch(() => null)
   return { engine, convert, extensions, large, Editor: tiptap.Editor, fields }
 }
@@ -147,7 +146,7 @@ async function roundTrip(mods: Mods, file: string) {
     let out: Uint8Array
     try {
       out = await timed(engine.saveDocx(parsed, plan.saveBlocks))
-      if (fields) fields[0].checkFields(parsed, out, {}, fields[1].fieldModel(editor.getJSON()))
+      fields?.checkFields(parsed.internal.originalBytes, out)
     } catch (error) {
       return { problems: [`save failed: ${String((error as Error)?.message ?? error)}`] }
     }
