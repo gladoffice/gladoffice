@@ -267,6 +267,26 @@ describe('LazySelect before Select is in', () => {
     await vi.waitFor(() => expect(c.listOpen()).toBe(true))
   })
 
+  it('keeps a held press holding when another pointer clicks or is lifted, and a cancel ends it at once', async () => {
+    const c = await cold({ value: 'pear' })
+    const by = (type: string, pointerId: number) => {
+      const event = new PointerEvent(type, { bubbles: true, button: 0 })
+      Object.defineProperty(event, 'pointerId', { value: pointerId })
+      return event
+    }
+    c.trigger().dispatchEvent(by('pointerdown', 7))
+    await c.loaded()
+    document.dispatchEvent(by('pointerup', 9))
+    c.trigger().dispatchEvent(by('click', 9))
+    c.trigger().dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await settle()
+    c.flushSync()
+    expect(drawn(c.target)).toBe(true)
+    document.dispatchEvent(by('pointercancel', 7))
+    c.flushSync()
+    expect(drawn(c.target)).toBe(false)
+  })
+
   for (const [name, end] of [
     ['released off the field (no click)', 'pointerup'],
     ['that became a scroll', 'pointercancel'],

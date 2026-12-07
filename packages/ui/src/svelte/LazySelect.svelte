@@ -45,6 +45,7 @@
   /** a press is down on the drawn field: Select waits, so the browser's click reaches it */
   let held = $state(false)
   let heldBy: number | undefined
+  let presses = 0
 
   $effect(loadSelectWhenIdle)
 
@@ -82,12 +83,14 @@
         // this press's own release (another pointer's is not): its click comes right after
         // it; a cancel is no click
         const id = (heldBy = event.pointerId)
+        const mine = ++presses
         const press = new AbortController()
         stop.signal.addEventListener('abort', () => press.abort())
         const end = (click: boolean) => (e: PointerEvent) => {
           if (e.pointerId !== id) return
           press.abort()
-          const done = (): void => void (heldBy === id && (held = false))
+          // a later press of the same pointer is its own: this one's timer leaves it alone
+          const done = (): void => void (presses === mine && (held = false))
           // a release waits for its click; a cancel has none
           if (click) setTimeout(done)
           else done()
@@ -104,7 +107,7 @@
         event.preventDefault()
         // another pointer's click leaves the held press holding
         const by = (event as PointerEvent).pointerId
-        if (!held || by === undefined || by === heldBy) held = false
+        if (!held || by === heldBy) held = false
         if (wanted) wanted = false
         else ask()
       },
