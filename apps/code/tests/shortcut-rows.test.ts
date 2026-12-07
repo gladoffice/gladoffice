@@ -17,7 +17,8 @@ async function open() {
   const context = {
     file: {
       id: 'f1',
-      name: 'notes.txt',
+      // a syntax with comments, for Comment or uncomment
+      name: 'notes.js',
       bytes: new TextEncoder().encode('zero\nfirst (one)\nsecond\n'),
       mimeType: 'text/plain',
       lastModified: 1,
@@ -42,24 +43,44 @@ describe('Code & Text Keyboard shortcuts list', () => {
   it('every Code & Text shortcut row is a key the editor binds', async () => {
     const { host, handle } = await open()
     const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    // the syntax loads on use
+    await vi.waitFor(
+      () => expect(view.state.languageDataAt('commentTokens', 0).length).toBeGreaterThan(0),
+      { timeout: 10000 },
+    )
     // Print asks the browser to print
     vi.spyOn(window, 'print').mockImplementation(() => {})
+    const put = (text: string, anchor: number, head: number) =>
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: text },
+        selection: { anchor, head },
+      })
+    const press = (keys: string) => {
+      const handled = runScopeHandlers(view, keyEvent(keys), 'editor')
+      flushSync()
+      return handled
+    }
     for (const row of CODE_SHORTCUT_ROWS) {
       if (SHELL.has(row.id)) continue
       for (const keys of row.keys) {
-        // "one" selected, inside the bracket pair: Select every match and Go to the matching
-        // bracket act only with a selection and beside a bracket
-        // on the second line, so the line can move up; the text is put back before each key
-        view.dispatch({
-          changes: { from: 0, to: view.state.doc.length, insert: 'zero\nfirst (one)\nsecond\n' },
-          selection: { anchor: 12, head: 15 },
-        })
-        expect(runScopeHandlers(view, keyEvent(keys), 'editor'), `${row.id} ${keys}`).toBe(true)
-        flushSync()
+        // "one" selected inside the bracket pair on the second line: Select every match needs a
+        // selection, Go to the matching bracket a bracket beside it, Move the line a line above
+        put('zero\nfirst (one)\nsecond\n', 12, 15)
+        expect(press(keys), `${row.id} ${keys}`).toBe(true)
       }
     }
+    // the keys that make several selections act on every match
+    for (const keys of ['⇧⌘L', '⌘D']) {
+      put('one one\n', 0, 3)
+      press(keys)
+      view.dispatch(view.state.replaceSelection('x'))
+      expect(view.state.doc.toString(), keys).toBe('x x\n')
+    }
+    put('zero\n', 0, 0)
+    press('⌘/')
+    expect(view.state.doc.toString()).toBe('// zero\n')
     handle.dispose()
-  })
+  }, 30000)
 
   it('the shortcuts button is the status bar’s last control and opens the list', async () => {
     const { host, handle } = await open()
@@ -80,5 +101,5 @@ describe('Code & Text Keyboard shortcuts list', () => {
     flushSync()
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
     handle.dispose()
-  })
+  }, 30000)
 })

@@ -182,6 +182,8 @@ describe("Audio's effect chunk", () => {
       'apps/audio/src/EffectDialog.svelte',
       'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
       'apps/audio/src/effect-run.ts',
+      'apps/audio/src/ShortcutsList.svelte',
+      'apps/audio/src/shortcut-rows.ts',
     ])
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
     // the Effects menu's list stays in the first open; the Worker is bundled on its own
