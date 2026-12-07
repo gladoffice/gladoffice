@@ -939,8 +939,13 @@ opening`).
     (`4foo`) is ignored with a warning, the inherited width kept (`io/svg-stroke-import.test.ts`:
     `a width in mm or pt is converted to user units`, `a percentage width is resolved
 against the viewport`).
-  - Where that differs from the source file, it is the editor's limit for every stroke
-    (TODO.md, SVG stroke cascade). An inherited
+  - **Cascade** (every property the importer reads): presentation attribute < stylesheet
+    rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
+    comments are dropped and of duplicates the last wins unless an earlier one is
+    `!important`. A `var(--x, fallback)` reads the custom property from the element or its
+    nearest ancestor that sets one, else the fallback; one that resolves to nothing is
+    `inherit` (`io/svg-stroke-import.test.ts`: `the stroke cascade follows CSS`).
+  - An inherited
     kept paint, and stroke parts set by a group, follow the editor's model as before
     (TODO.md, SVG kept paint inheritance).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as

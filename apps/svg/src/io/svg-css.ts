@@ -47,24 +47,33 @@ function parseSelector(selector: string): ParsedSelector | null {
   }
 }
 
-function parseDeclarations(body: string): {
+export interface Declarations {
   declarations: Record<string, string>
   important: Set<string>
-} {
+}
+
+/**
+ * A declaration block (a rule's or a `style` attribute's) as CSS reads it: comments are
+ * dropped, and of duplicates the last wins unless an earlier one is `!important`.
+ */
+export function parseDeclarations(body: string, onMalformed?: () => void): Declarations {
   const declarations: Record<string, string> = {}
   const important = new Set<string>()
-  for (const declaration of body.split(';')) {
+  for (const declaration of body.replace(/\/\*[\s\S]*?\*\//g, '').split(';')) {
     const separator = declaration.indexOf(':')
-    if (separator < 0) continue
-    const property = declaration.slice(0, separator).trim().toLowerCase()
+    if (separator < 0) {
+      if (declaration.trim()) onMalformed?.()
+      continue
+    }
+    const name = declaration.slice(0, separator).trim()
+    // custom property names are case-sensitive
+    const property = name.startsWith('--') ? name : name.toLowerCase()
     let value = declaration.slice(separator + 1).trim()
     if (!property || !value) continue
     const flagged = /!\s*important$/i.exec(value)
-    if (flagged) {
-      value = value.slice(0, flagged.index).trim()
-      important.add(property)
-    }
-    if (!value) continue
+    if (flagged) value = value.slice(0, flagged.index).trim()
+    if (!value || (!flagged && important.has(property))) continue
+    if (flagged) important.add(property)
     declarations[property] = value
   }
   return { declarations, important }
@@ -153,8 +162,8 @@ export function matchesSelector(element: Element, selector: string): boolean {
   return true
 }
 
-/** Cascade of the matched rules only; the inline `style` attribute wins over this. */
-export function resolveMatchedStyle(element: Element, rules: CssRule[]): Record<string, string> {
+/** Cascade of the matched rules only, with the properties an `!important` rule won. */
+export function resolveMatchedStyle(element: Element, rules: CssRule[]): Declarations {
   const winners = new Map<string, { weight: number; order: number; value: string }>()
   for (const rule of rules) {
     if (!matchesSelector(element, rule.selector)) continue
@@ -170,5 +179,10 @@ export function resolveMatchedStyle(element: Element, rules: CssRule[]): Record<
       }
     }
   }
-  return Object.fromEntries([...winners].map(([property, winner]) => [property, winner.value]))
+  return {
+    declarations: Object.fromEntries(
+      [...winners].map(([property, { value }]) => [property, value]),
+    ),
+    important: new Set([...winners].filter(([, { weight }]) => weight >= 1000).map(([p]) => p)),
+  }
 }

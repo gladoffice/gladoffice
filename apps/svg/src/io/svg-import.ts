@@ -114,7 +114,9 @@ function readGradient(element: Element, context: ImportContext): boolean {
   for (const child of Array.from(element.children)) {
     if (!isSvgElement(child, 'stop') || !hasOnlyAttributes(child, STOP_ATTRIBUTES)) return false
     const inline = new Map<string, string>()
-    for (const [property, value] of inlineDeclarations(child, context.warnings)) {
+    for (const [property, value] of Object.entries(
+      inlineDeclarations(child, context.warnings).declarations,
+    )) {
       if (property !== 'stop-color' && property !== 'stop-opacity') return false
       inline.set(property, value)
     }
@@ -472,10 +474,11 @@ function bakedGeometryExceptions(element: Element, context: ImportContext): Set<
  */
 function bakeElementStyle(element: Element, context: ImportContext, quiet: WarningList): void {
   const geometry = bakedGeometryExceptions(element, context)
-  const inline = inlineDeclarations(element, quiet)
+  const inline = inlineDeclarations(element, quiet).declarations
   const remainder: string[] = []
-  for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
-    if (inline.has(property) || NEVER_BAKED.has(property)) continue
+  const matched = resolveMatchedStyle(element, context.cssRules).declarations
+  for (const [property, value] of Object.entries(matched)) {
+    if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
     if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
     else if (XML_NAME.test(property)) element.setAttribute(property, value)

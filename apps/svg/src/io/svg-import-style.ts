@@ -11,7 +11,7 @@ import {
   type Matrix,
 } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
-import { resolveMatchedStyle, type CssRule } from './svg-css'
+import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 
@@ -436,7 +436,7 @@ export function lengthValue(
   warnings: WarningList,
   label: string,
 ): number {
-  if (value === null || value.trim() === '') return fallback
+  if (value === null || ['', 'inherit'].includes(value.trim().toLowerCase())) return fallback
   return validNumber(viewportLength(value, viewport, axis), fallback, warnings, label)
 }
 
@@ -464,38 +464,55 @@ export function normalizeColor(value: string, warnings: WarningList, label: stri
 }
 
 /** Declarations of the `style` attribute; unmapped ones become `attrs` entries. */
-export function inlineDeclarations(element: Element, warnings: WarningList): Map<string, string> {
-  const result = new Map<string, string>()
-  const raw = element.getAttribute('style')
-  if (!raw) return result
-  for (const declaration of raw.split(';')) {
-    if (!declaration.trim()) continue
-    const separator = declaration.indexOf(':')
-    if (separator < 0) {
-      pushWarning(
-        warnings,
-        `Ignored malformed inline style on <${element.localName}>.`,
-        'io.svg.malformedStyle',
-        { element: element.localName },
-      )
-      continue
-    }
-    result.set(
-      declaration.slice(0, separator).trim().toLowerCase(),
-      declaration.slice(separator + 1).trim(),
-    )
-  }
-  return result
+export function inlineDeclarations(element: Element, warnings: WarningList): Declarations {
+  return parseDeclarations(element.getAttribute('style') ?? '', () =>
+    pushWarning(
+      warnings,
+      `Ignored malformed inline style on <${element.localName}>.`,
+      'io.svg.malformedStyle',
+      { element: element.localName },
+    ),
+  )
 }
 
-/** Matched stylesheet rules under the inline `style` attribute (spec §6.2.1). */
-export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
-  const declarations = new Map<string, string>()
-  for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
-    declarations.set(property, value)
+/** CSS's cascade (spec §6.2.1): stylesheet < inline `style` < stylesheet `!important` < inline `!important`. */
+function cascaded(element: Element, context: ImportContext, warnings: WarningList) {
+  const matched = resolveMatchedStyle(element, context.cssRules)
+  const inline = inlineDeclarations(element, warnings)
+  const declarations = new Map(Object.entries(matched.declarations))
+  for (const [property, value] of Object.entries(inline.declarations)) {
+    if (inline.important.has(property) || !matched.important.has(property))
+      declarations.set(property, value)
   }
-  for (const [property, value] of inlineDeclarations(element, context.warnings)) {
-    declarations.set(property, value)
+  return declarations
+}
+
+const VARIABLE = /var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g
+
+/**
+ * The declarations that win over the presentation attributes, a `var()` read from a custom
+ * property of the element or an ancestor, else its fallback; one that resolves to nothing
+ * is `inherit`, as a browser treats it for the inherited paint and stroke properties.
+ */
+export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
+  const declarations = cascaded(element, context, context.warnings)
+  const custom = (name: string) => {
+    if (declarations.has(name)) return declarations.get(name)
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const value = cascaded(node, context, createWarningList()).get(name)
+      if (value !== undefined) return value
+    }
+    return undefined
+  }
+  for (const [property, written] of declarations) {
+    let value = written
+    // innermost first, so a fallback or custom property holding a var() resolves too
+    for (let pass = 0; pass < 8 && value.includes('var('); pass += 1) {
+      value = value.replace(VARIABLE, (_, name: string, fallback?: string) =>
+        (custom(name) ?? fallback ?? 'var(').trim(),
+      )
+    }
+    if (value !== written) declarations.set(property, value.includes('var(') ? 'inherit' : value)
   }
   return declarations
 }

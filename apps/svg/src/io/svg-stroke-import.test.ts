@@ -16,6 +16,42 @@ const width = (value: string, viewBox?: string) =>
   strokeOf(`<path id="p" d="M0 0 L50 50" stroke="red" stroke-width="${value}"/>`, viewBox).stroke
     ?.width
 
+describe('stroke cascade', () => {
+  it('the stroke cascade follows CSS', () => {
+    const paint = (body: string) => {
+      const stroke = strokeOf(body).stroke
+      return stroke?.paint.kind === 'solid' ? stroke.paint.color : (stroke?.paint.kind ?? null)
+    }
+    const red = '#ff0000'
+    const blue = '#0000ff'
+    // an earlier !important beats a later duplicate; otherwise the last one wins
+    expect(paint(`<path id="p" d="M0 0H9" style="stroke:red !important;stroke:blue"/>`)).toBe(red)
+    expect(paint(`<path id="p" d="M0 0H9" style="stroke:red;stroke:blue"/>`)).toBe(blue)
+    // comments are no part of a value, even one holding a semicolon
+    expect(paint(`<path id="p" d="M0 0H9" style="stroke:/* a;b */ blue"/>`)).toBe(blue)
+    // presentation attribute < stylesheet < inline < stylesheet !important
+    const sheet = (rule: string, rest: string) =>
+      paint(`<style>#p { ${rule} }</style><path id="p" d="M0 0H9" ${rest}/>`)
+    expect(sheet('stroke: red', 'stroke="blue"')).toBe(red)
+    expect(sheet('stroke: red', 'style="stroke:blue"')).toBe(blue)
+    expect(sheet('stroke: red !important', 'style="stroke:blue"')).toBe(red)
+    expect(sheet('stroke: red !important', 'style="stroke:blue !important"')).toBe(blue)
+    // var() reads a custom property of the layer or an ancestor, else its fallback; one
+    // that resolves to nothing inherits
+    expect(paint(`<g style="--c: red"><path id="p" d="M0 0H9" style="stroke:var(--c)"/></g>`)).toBe(
+      red,
+    )
+    expect(paint(`<path id="p" d="M0 0H9" style="stroke:var(--c, blue)"/>`)).toBe(blue)
+    expect(
+      paint(`<g stroke="blue"><path id="p" d="M0 0H9" stroke="red" style="stroke:var(--c)"/></g>`),
+    ).toBe(blue)
+    expect(
+      strokeOf(`<path id="p" d="M0 0H9" stroke="red" style="stroke-width:var(--w, 3)"/>`).stroke
+        ?.width,
+    ).toBe(3)
+  })
+})
+
 describe('stroke width units', () => {
   it('a width in mm or pt is converted to user units', () => {
     expect(width('2mm')).toBeCloseTo((2 * 96) / 25.4)
