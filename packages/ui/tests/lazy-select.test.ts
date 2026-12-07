@@ -195,6 +195,43 @@ describe('LazySelect before Select is in', () => {
     await c.swapped()
   })
 
+  it('takes the request back when the focus leaves the field: Escape there goes to the page', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    key(c.trigger(), 'ArrowDown')
+    const url = c.target.appendChild(document.createElement('input'))
+    url.focus()
+    c.flushSync()
+    expect(c.trigger().getAttribute('aria-expanded')).toBe('false')
+    // and coming back before Select is in opens nothing by itself
+    c.trigger().focus()
+    await c.swapped()
+    await settle()
+    expect(c.listOpen()).toBe(false)
+  })
+
+  it('leaves the focus to a dialog that took it while Select came in', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().click()
+    await c.loaded()
+    const dialog = document.body.appendChild(document.createElement('input'))
+    dialog.focus()
+    await settle()
+    await settle()
+    expect(document.activeElement).toBe(dialog)
+    expect(c.listOpen()).toBe(false)
+  })
+
+  it('opens for Alt+Down and does not replay a letter typed after it', async () => {
+    const c = await cold({ value: 'pear' })
+    c.trigger().focus()
+    expect(key(c.trigger(), 'ArrowDown', { altKey: true }).defaultPrevented).toBe(true)
+    expect(key(c.trigger(), 'p').defaultPrevented).toBe(false)
+    await c.swapped()
+    await vi.waitFor(() => expect(c.listOpen()).toBe(true))
+    expect(document.activeElement).toBe(c.trigger())
+  })
+
   it('a second click takes the asked list back, as a second click closes it', async () => {
     const c = await cold({ value: 'pear' })
     c.trigger().click()

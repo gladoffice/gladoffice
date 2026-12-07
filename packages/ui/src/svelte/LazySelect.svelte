@@ -75,13 +75,22 @@
     button.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.button !== 0) return
+        if (event.button !== 0 || held) return
         held = true
         needSelect()
-        // the press's own release: its click comes right after it; a cancel is no click
-        const end = { capture: true, once: true, signal: stop.signal }
-        doc.addEventListener('pointerup', () => setTimeout(() => (held = false)), end)
-        doc.addEventListener('pointercancel', () => (held = false), end)
+        // this press's own release (another pointer's is not): its click comes right after
+        // it; a cancel is no click
+        const id = event.pointerId
+        const press = new AbortController()
+        stop.signal.addEventListener('abort', () => press.abort())
+        const end = (after: number) => (e: PointerEvent) => {
+          if (e.pointerId !== id) return
+          press.abort()
+          setTimeout(() => (held = false), after)
+        }
+        const capture = { capture: true, signal: press.signal }
+        doc.addEventListener('pointerup', end(0), capture)
+        doc.addEventListener('pointercancel', end(0), capture)
       },
       on,
     )
@@ -109,6 +118,8 @@
       },
       on,
     )
+    // the focus leaving the field (another control, another window) takes the request back
+    button.addEventListener('blur', () => (wanted = false), on)
     doc.defaultView?.addEventListener('blur', () => (wanted = held = false), on)
     return () => stop.abort()
   }
@@ -134,6 +145,14 @@
     const open = opening
     opening = undefined
     void tick().then(() => {
+      // the drawn field went with the swap; anything focused since (a dialog) keeps the focus
+      if (!host) return
+      const doc = host.ownerDocument
+      const root = host.getRootNode() as Document | ShadowRoot
+      const free = (el: Element | null) => !el || el === doc.body || host!.contains(el)
+      const outer = doc.activeElement
+      if (!free(root.activeElement)) return
+      if (root !== doc && !free(outer) && outer !== (root as ShadowRoot).host) return
       inner?.focus()
       if (open && !disabled) trigger()?.click()
     })
