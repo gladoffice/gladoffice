@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { joinList } from '@gladoffice/i18n'
   import {
     Check,
@@ -385,18 +386,19 @@
         </div>
         <div class="scheme-swatches" data-scheme-swatches={previewed}>
           {#each SCHEME_ROLES as role (role)}
-            <label class="role" title={t(ROLE_LABELS[role])}>
-              <input
-                type="color"
-                class="color-input"
+            <div class="role" title={t(ROLE_LABELS[role])}>
+              <ColorDropdown
+                label={t(ROLE_LABELS[role])}
                 value={scheme[previewed][role]}
                 disabled={!!editor.masterView}
-                aria-label={t(ROLE_LABELS[role])}
-                onchange={(e) => editor.setSchemeColour(previewed, role, e.currentTarget.value)}
+                live={false}
+                onPick={(hex) => {
+                  if (hex) editor.setSchemeColour(previewed, role, hex)
+                }}
                 data-scheme-role={role}
               />
               <span class="role-name">{t(ROLE_LABELS[role])}</span>
-            </label>
+            </div>
           {/each}
         </div>
         {#if previewed !== editor.shownScheme}
@@ -733,21 +735,14 @@
   .role {
     display: flex;
     min-width: 0;
-    cursor: pointer;
     flex-direction: column;
     gap: 0.125rem;
   }
 
-  .color-input {
-    height: 1.75rem;
+  .role :global(.color-well) {
     width: 100%;
-    cursor: pointer;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
+    height: 1.75rem;
     border-color: var(--color-ink-200);
-    background-color: transparent;
-    padding: 0;
   }
 
   .role-name {

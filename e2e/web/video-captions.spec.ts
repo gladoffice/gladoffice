@@ -169,19 +169,28 @@ test.describe('video captions', () => {
     const read = style.locator('[data-caption-read-color]')
     const unread = style.locator('[data-caption-unread-color]')
     // absent: both show the text colour
-    await expect(read).toHaveValue('#ffffff')
-    await expect(unread).toHaveValue('#ffffff')
+    await expect(read).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await expect(unread).toHaveCSS('background-color', 'rgb(255, 255, 255)')
     await expect(read).toHaveCSS('cursor', 'pointer')
-    await read.fill('#ffcc00')
-    await unread.fill('#808080')
+    // the shared colour field: its well opens the palette, a swatch picks
+    const pickSwatch = async (well: typeof read, name: string) => {
+      await well.click()
+      await style
+        .locator('.menu-select', { has: well })
+        .locator('.gcp-standard-row')
+        .getByRole('gridcell', { name, exact: true })
+        .click()
+    }
+    await pickSwatch(read, 'Orange')
+    await pickSwatch(unread, 'Blue')
     const colours = () =>
       caption.evaluate((n) =>
         [...n.querySelectorAll('span')]
           .filter((s) => s.textContent?.trim() && !s.querySelector('span'))
           .map((s) => `${s.textContent!.trim()} ${getComputedStyle(s).color}`),
       )
-    await expect.poll(colours).toContain('One rgb(255, 204, 0)')
-    await expect.poll(colours).toContain('two rgb(128, 128, 128)')
+    await expect.poll(colours).toContain('One rgb(255, 192, 0)')
+    await expect.poll(colours).toContain('two rgb(0, 112, 192)')
   })
 
   test('a video exports with burned-in captions and an SRT file', async ({ page }, testInfo) => {

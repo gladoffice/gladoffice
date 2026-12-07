@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { editor } from '../../../store/editorStore.svelte'
 import type { FixedFlyThrough } from '../../../types-fly-through'
 import { createDocument, createShape } from '../../../utils/factory'
+import { pickColour } from '../../../../tests/color'
 import Panel from './Panel.svelte'
 
 function deck() {
@@ -78,9 +79,8 @@ describe('the fixed camera panel', () => {
     })
     const { container } = render(Panel, { props: { target: {}, stop: 'a' } })
     await fireEvent.click(container.querySelector('[data-fixed-pick="sun"]')!)
-    const colour = container.querySelector<HTMLInputElement>('[data-fixed-colour]')!
-    await fireEvent.change(colour, { target: { value: '#ff8800' } })
-    expect(Object.values(scene().objects![0]!.states!.a!)).toContain('#ff8800')
+    await pickColour(container.querySelector('[data-fixed-colour]')!, 'Red')
+    expect(Object.values(scene().objects![0]!.states!.a!)).toContain('#ff0000')
     const past = editor.past.length
     await fireEvent.click(container.querySelector('[data-fixed-remove]')!)
     expect(scene().objects ?? []).toHaveLength(0)
