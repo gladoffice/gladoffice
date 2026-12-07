@@ -191,7 +191,7 @@ document follows the refused items' rule: behind Settings, shown over a tab`).
   them, whatever Back and Forward happened between them. Closing the gallery reads the same
   depth: an entry it pushed (a depth above 0, after a Back and Forward too) is left by Back,
   to where it was opened; an address opened by itself is replaced by Home's (`the gallery
-  closes back to where it was opened after Back and Forward`,
+closes back to where it was opened after Back and Forward`,
   `apps/web/tests/components/template-shelf.test.ts`).
 
 ### The library switch

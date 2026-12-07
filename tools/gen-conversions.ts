@@ -169,7 +169,11 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
         offers: [
           // a macro show or template opens as a new .pptm (templates.ts)
           ...save(
-            pptxSaveFormats(`a.${ext}`.replace(/(potm|ppsm)$/, 'pptm'), ['ppt', 'odp'], ext.endsWith('m')),
+            pptxSaveFormats(
+              `a.${ext}`.replace(/(potm|ppsm)$/, 'pptm'),
+              ['ppt', 'odp'],
+              ext.endsWith('m'),
+            ),
             CONVERTER,
           ),
           // opened from PowerPoint: the Export dialog's Project file (the deck as a .glad) too

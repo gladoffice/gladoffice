@@ -235,7 +235,9 @@ describe('Move live pixels', () => {
     flush()
     // the red square, 20–30 × 10–20, now at 24–34 × 11–21 with crisp edges
     const red = doc.layers[1]!.pixels
-    const at = (x: number, y: number) => [...red.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4)]
+    const at = (x: number, y: number) => [
+      ...red.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4),
+    ]
     expect(at(24, 11)).toEqual(RED)
     expect(at(33, 20)).toEqual(RED)
     expect(at(23, 15)[3]).toBe(0)
