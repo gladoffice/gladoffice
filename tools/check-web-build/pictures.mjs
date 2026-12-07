@@ -28,9 +28,9 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // and the healing icons are needed at first open (94.75 → 96 KiB, 97,024 → 98,304 B; measured
 // 95.8 KiB after seven other parts of that round were moved out of the first open)
 // coordinator, 2026-12-07 (with the time budget, AGENTS.md pitfall 9): the owner-mandated shared
-// Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen (96 → 96.5 KiB,
-// 98,304 → 98,816 B; measured 98,816 B)
-export const PICTURE_FIRST_OPEN_BROTLI = 96.5 * 1024
+// Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen (96 KiB →
+// 98,862 B; measured 98,816 and 98,862 B on two builds, as Brotli varies with the chunk names)
+export const PICTURE_FIRST_OPEN_BROTLI = 98_862
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

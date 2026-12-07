@@ -98,9 +98,9 @@ Alpha ships it on, with no Preview label. With it off:
   (`likelyAfterOpen`): the rectangle's and the ellipse's handles with their overlay and the
   Properties section Rectangle or Ellipse (until they are there the shape scales by the
   selection box), the Node tool's points and Properties › Path, a line's or a path's markers,
-  an embedded HTML layer's section and Properties › Effects (any selection; 2026-12-07, when the
-  Properties fields became LazySelects). The standard rigs and motions (`library/index.ts`)
-  load on use: opening a file reads only the asset namespace (`library/namespace.ts`). The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  an embedded HTML layer's section, and Properties' Effects, font field and dropdowns (any
+  selection; 2026-12-07, when those dropdowns became LazySelects: until the parts are there a
+  dropdown's label stands alone). The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel

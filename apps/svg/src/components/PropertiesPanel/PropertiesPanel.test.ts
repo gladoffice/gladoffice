@@ -2,7 +2,8 @@
 // Artboard settings, the transform layout and Add stroke (docs/spec/svg-editor.md).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { loadLazyParts } from '../../lazy-parts'
 import { makeProject, rect } from '../../bones/testing'
 import { NO_BACKGROUND } from '../../model/background'
 import { createText } from '../../model/factories'
@@ -11,6 +12,8 @@ import { forAll, SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
 import { optionLabels, pickOption } from './select-testing'
+
+beforeAll(loadLazyParts)
 
 afterEach(() => {
   vi.restoreAllMocks()

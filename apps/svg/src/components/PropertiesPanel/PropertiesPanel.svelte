@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
@@ -25,7 +24,6 @@
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
-  import FontField from './FontField.svelte'
   import { takesMarkers } from '../../model/markers'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
@@ -453,6 +451,12 @@
     </section>
   </div>
 {:else}
+  <!-- Effects, the font field and the dropdowns load with the layer-kind parts (lazy-parts.ts,
+       handleKit): out of the first open (quality.md, Budgets) -->
+  {@const kit = handleKit.need(() => {})}
+  {@const EffectsSection = kit?.EffectsSection}
+  {@const FontField = kit?.FontField}
+  {@const LazySelect = kit?.LazySelect}
   <div class="properties-panel">
     <div class="selection-summary">
       <span class="selection-type-icon"
@@ -600,11 +604,7 @@
       </div>
     </section>
 
-    <!-- Effects loads with the layer-kind parts (lazy-parts.ts, handleKit) -->
-    {#if nodes.length}
-      {@const EffectsSection = handleKit.need(() => {})?.EffectsSection}
-      {#if EffectsSection}<EffectsSection {nodes} />{/if}
-    {/if}
+    <EffectsSection {nodes} />
 
     {#if paintable}
       <section class="property-section paint-section" aria-labelledby="fill-properties-heading">

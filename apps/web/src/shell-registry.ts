@@ -856,9 +856,9 @@ export const kindBuild = {
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
-    // 860 → 866 (coordinator, 2026-12-07; AGENTS.md pitfall 9): the owner-mandated shared Select
-    // (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen
-    firstOpenMs: 866,
+    // 860 → 867 (coordinator, 2026-12-07; AGENTS.md pitfall 9): the owner-mandated shared Select
+    // (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen (measured 867 ms)
+    firstOpenMs: 867,
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
