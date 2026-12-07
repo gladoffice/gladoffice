@@ -2561,6 +2561,30 @@
         "packages/music-library/tests/view.test.ts › a library that could not load says so, and Try again loads it"
       ],
       "status": "covered"
+    },
+    {
+      "id": "file.countInOff",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInOne",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInTwo",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
     }
   ]
 }
