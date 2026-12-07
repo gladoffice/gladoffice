@@ -213,16 +213,38 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
   expect(workspace.workspace.tabs[0]).toMatchObject({ kind: 'code' })
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('code')
-  // already open: it reopens in that tab's place, in front, though Home was showing
-  workspace.activate('home')
+  // already open: it reopens in that tab's place
   await workspace.openFileWith(csv, 'sheets')
   await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.kind).toBe('sheets'))
   expect(workspace.workspace.tabs).toHaveLength(1)
-  expect(workspace.workspace.active).toBe(workspace.workspace.tabs[0]!.id)
   // an editor the format has no place for is never used
   await workspace.openFileWith(csv, 'docs')
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('sheets')
+})
+
+it("Home's Open with on a file open in a tab brings the reopened tab to the front in one step", async () => {
+  const open = workspace.createTab('code', csv)
+  const notes = workspace.createTab('code', { ...csv, id: 'notes', name: 'notes.txt' })
+  await mount(open)
+  open.dirty = true
+  workspace.activate('home')
+  await vi.waitFor(() => expect(location.hash).toBe('#/home'))
+  // a cancelled close leaves Home in front and the tab as it was
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.openFileWith(csv, 'sheets')
+  expect(open.closed).toBeFalsy()
+  expect(workspace.workspace.active).toBe('home')
+  const push = vi.spyOn(history, 'pushState')
+  await workspace.openFileWith(csv, 'sheets')
+  const sheets = workspace.workspace.tabs.find((tab) => tab.kind === 'sheets')!
+  expect(workspace.workspace.tabs.map((tab) => tab.kind)).toEqual(['sheets', 'code'])
+  expect(workspace.workspace.active).toBe(sheets.id)
+  // one history entry over Home: Back goes Home, never to the other tab
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${sheets.id}`))
+  expect(push).toHaveBeenCalledOnce()
+  expect(notes.closed).toBeFalsy()
+  push.mockRestore()
 })
 
 it('File New from template opens the scene list in a new 3D tab', async () => {
