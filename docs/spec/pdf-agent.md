@@ -478,7 +478,13 @@ edit, which the app runs through the user's own command (`annotationActions`,
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
-  parity in agent-editors.md).
+  parity in agent-editors.md). OCR and the image cut-out (owner correction, 2026-12-07: both
+  are offered to AI) run in the app and through the live connection (`live_tab_execute` with
+  the tool `pdf_ocr` or `pdf_image_cutout`); `pdf apply` refuses them as `unavailable`
+  (`detail.needs: "app"`, `run_in: "live_tab_execute"`) with "needs the app's browser
+  runtime; offered through the live connection", and the guide says where they run
+  (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
+  `packages/cli/tests/image-ml.test.ts`).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.

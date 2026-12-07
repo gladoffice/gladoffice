@@ -37,6 +37,7 @@ import {
   combine,
   fillSelected,
   invert,
+  nearColor,
   rectMask,
   selectByColor,
   type SelectMode,
@@ -84,6 +85,7 @@ import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
+import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
@@ -102,6 +104,8 @@ export interface ApplyEnv {
   upscale?(picture: Pixels, scale: UpscaleScale): Promise<Pixels>
   /** draws a text into a new layer named after it (one step) */
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
+  /** the text recognizer (recognizeText) */
+  ocr?: OcrRead
   /**
    * a library picture by its name from picture_search, or in the app a picture the user
    * attached ("attachment:<index>"), on the command line a picture file; null when there
@@ -139,6 +143,7 @@ function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
   if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
+  if (need === 'ocr') return !!env.ocr
   return !!env.text
 }
 
@@ -271,21 +276,6 @@ function boxOf(doc: PictureDoc, def: OpDef, raw: Raw): [number, number, number, 
   return [x0, y0, x1, y1]
 }
 
-/** the pixels within `tolerance` % of a colour (the largest distance as Select by colour has it) */
-function nearColor(p: Pixels, rgb: readonly number[], tolerance: number): Uint8Array {
-  const max = (tolerance / 100) * 441.68
-  const mask = new Uint8Array(p.width * p.height)
-  for (let q = 0; q < mask.length; q++) {
-    const i = q * 4
-    if (
-      p.data[i + 3] &&
-      Math.hypot(p.data[i]! - rgb[0]!, p.data[i + 1]! - rgb[1]!, p.data[i + 2]! - rgb[2]!) <= max
-    )
-      mask[q] = 255
-  }
-  return mask
-}
-
 /** the subject inside `box` of the visible picture, as a mask of the whole picture */
 async function subjectIn(
   doc: PictureDoc,
@@ -313,6 +303,7 @@ async function run(
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
+  if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
   if (LAYER_EXTRA_OP_NAMES.has(def.op))
     return layerExtraOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),

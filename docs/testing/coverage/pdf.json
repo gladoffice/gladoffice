@@ -2917,10 +2917,12 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels"
+        "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels",
+        "apps/web/tests/control.test.ts › a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses",
+        "packages/cli/tests/image-ml.test.ts › pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection"
       ],
       "status": "covered",
-      "note": "Tool name is built as pdf_image_${kind} in an it.each, so a plain grep misses it."
+      "note": "Tool name is built as pdf_image_${kind} in an it.each, so a plain grep misses it. The CLI refuses it (headless-parity.json); outside agents run it through the live connection."
     },
     {
       "id": "ai.pdf_image_crop",
@@ -3213,10 +3215,12 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent recognizes scanned pages, reports each page and undoes them with the run",
-        "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent OCR leaves pages with text alone"
+        "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent OCR leaves pages with text alone",
+        "apps/web/tests/control.test.ts › a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses",
+        "packages/cli/tests/image-ml.test.ts › pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection"
       ],
       "status": "covered",
-      "note": "The OCR engine (ocrPages) is mocked; the tool path, text layer write and undo are real."
+      "note": "The OCR engine (ocrPages) is mocked; the tool path, text layer write and undo are real. The CLI refuses it (headless-parity.json); outside agents run it through the live connection."
     },
     {
       "id": "ai.pdf_field_create",

@@ -17,7 +17,7 @@ import {
   writeChecked,
 } from '../fs'
 import { runApplyBatch } from '../batch'
-import { opSuggestion } from '../op-errors'
+import { APP_RUNTIME, opSuggestion } from '../op-errors'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -55,6 +55,9 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** the PDF assistant's ops that run only in the app (tests/headless-parity.json) */
+const APP_OPS = new Set(['pdf_ocr', 'pdf_image_cutout'])
 
 async function read(
   file: string | undefined,
@@ -228,6 +231,20 @@ async function apply(
     args,
     ops,
     async (some) => {
+      const index = some.findIndex((op) => APP_OPS.has(String((op as { op?: unknown })?.op)))
+      if (index >= 0) {
+        const op = String((some[index] as { op: unknown }).op)
+        return {
+          failure: {
+            index,
+            op,
+            code: 'unavailable',
+            message: `${op}: ${APP_RUNTIME}`,
+            needs: 'app',
+            run_in: 'live_tab_execute',
+          },
+        }
+      }
       let r
       try {
         r = await applyPdfOps(bytes, some, env)
@@ -237,9 +254,11 @@ async function apply(
       return r.ok ? { ok: r } : { failure: r.failure }
     },
     (f) =>
-      ops.length === 1 && f.code === 'unknown_op'
-        ? 'No supported op with this name. See `guide pdf` for valid operations.'
-        : opSuggestion(f, 'pdf'),
+      f.code === 'unavailable'
+        ? 'with the PDF open in a GladOffice tab, connect with live_connect and run the op there with live_tab_execute, or leave it out of the batch'
+        : ops.length === 1 && f.code === 'unknown_op'
+          ? 'No supported op with this name. See `guide pdf` for valid operations.'
+          : opSuggestion(f, 'pdf'),
   ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)

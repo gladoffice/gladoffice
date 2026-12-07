@@ -24,6 +24,7 @@ import { LAYER_STYLE_OP } from './layer-style'
 import { INFO_OP_DEF } from './info'
 import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
+import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -57,9 +58,9 @@ export type Group = (typeof GROUPS)[number]
 
 /**
  * What an op needs beyond the picture's pixels: its model (cut-out or upscale, in the app's browser),
- * a model that reads pictures, or the browser's text drawing.
+ * a model that reads pictures, the browser's text drawing, or the text recognizer (OCR).
  */
-export type Need = 'model' | 'vision' | 'browser'
+export type Need = 'model' | 'vision' | 'browser' | 'ocr'
 
 export interface OpDef {
   op: string
@@ -91,7 +92,8 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
-  picture: 'remove background, upscale or enhance, insert a picture as a layer',
+  picture:
+    'remove background, upscale or enhance, insert a picture as a layer, recognize text (OCR)',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
   document:
@@ -789,6 +791,7 @@ export function imageOps(): OpDef[] {
     INFO_OP_DEF,
     NEW_IMAGE_OP_DEF,
     ...PIXEL_OPS,
+    RECOGNIZE_TEXT_OP_DEF,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
@@ -870,6 +873,7 @@ const NEEDS: Record<Need, string> = {
   model: 'needs its model (the cut-out or the upscale model), which runs in the GladOffice app',
   vision: 'needs a model that reads pictures',
   browser: "needs the browser's text drawing (the GladOffice app)",
+  ocr: 'needs the text recognizer and its language files, which run in the GladOffice app',
 }
 export const needText = (need: Need): string => NEEDS[need]
 

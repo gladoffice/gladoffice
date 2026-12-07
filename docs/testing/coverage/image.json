@@ -214,6 +214,15 @@
       "min": 7
     },
     {
+      "id": "ocr-op",
+      "files": [
+        "packages/image-editor/src/agent/ocr.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 1
+    },
+    {
       "id": "layer-extra-ops",
       "files": [
         "packages/image-editor/src/agent/layer-extras.ts"
@@ -3544,7 +3553,22 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › remove background that changes nothing is rejected with that reason"
+        "packages/image-editor/tests/agent.test.ts › remove background that changes nothing is rejected with that reason",
+        "packages/cli/tests/image-ml.test.ts › image apply removes the background with the cut-out model"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.recognizeText",
+      "label": "recognizeText",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/ocr.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ocr.test.ts › returns the text of the whole picture and changes nothing",
+        "packages/image-editor/tests/agent-ocr.test.ts › reads the selection box and adds a text layer a line at its place, as one step",
+        "packages/image-editor/tests/agent-ocr.test.ts › says when there is no text, and is refused where no recognizer runs",
+        "packages/image-editor/tests/agent-ocr.test.ts › the Image tab's surface reads in the chosen language and English, else the interface language's",
+        "packages/cli/tests/image-ml.test.ts › image apply refuses recognizeText and names the live connection"
       ],
       "status": "covered"
     },
