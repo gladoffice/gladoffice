@@ -6,6 +6,7 @@ import {
   parseCsv,
   sniffDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { Warning } from '../result'
 
 interface CsvInfo {
@@ -38,11 +39,14 @@ export async function csvToXlsx(
 ): Promise<Uint8Array> {
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
+  // `convert --region` reads the fields as that region writes them
+  const marks = regionCsvMarks()
   try {
     const opened = await client.openCsv(
       new TextEncoder().encode(decodeCsvBuffer(bytes)),
-      new Uint8Array(await blankXlsxBuffer(sheetName)),
+      new Uint8Array(await blankXlsxBuffer(sheetName, marks !== undefined)),
       `${sheetName}.csv`,
+      marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate },
     )
     if (opened.truncatedRows || opened.truncatedColumns)
       warn({

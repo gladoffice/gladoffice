@@ -58,20 +58,23 @@ export const sheetsTasks = {
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
       await import('@gladoffice/xlsx-gateway/gateway/csv-import')
-    const { regionFormats, useRegionFormats } =
+    const { regionCsvMarks, regionFormats, useRegionFormats } =
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
     if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
     if (text === null) return null
+    // a JSON table's CSV writes its numbers as JavaScript does, whatever the Region
+    const marks = options.kind === 'json' ? undefined : regionCsvMarks()
     const opened = context.call<CsvOpenResult>(
       'openCsv',
       new TextEncoder().encode(text),
-      new Uint8Array(await blankXlsxBuffer(options.sheet)),
+      new Uint8Array(await blankXlsxBuffer(options.sheet, marks !== undefined)),
       options.name,
       'en',
       options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
       regionFormats().shortDate,
+      marks,
     )
     return { ...opened, sha256: await contentDigest(opened.bytes) }
   },

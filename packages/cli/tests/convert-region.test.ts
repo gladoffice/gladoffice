@@ -56,3 +56,27 @@ it('convert --region shows dates and numbers as that region does', async () => {
   const bad = await run(['convert', book, '--to', 'csv', '--force', '--region', 'Germany'])
   expect(bad.code).not.toBe(0)
 })
+
+it('convert --region reads a CSV as that region writes it', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'de.csv')
+  writeFileSync(
+    source,
+    'Datum;Preis;Menge;IP;ID;Code\r\n09.03.2016;1.234,50;1,5;192.168.1.1;123456789012345678;007\r\n',
+  )
+  const back = async (...flags: string[]) => {
+    const book = join(dir, 'de.xlsx')
+    const out = join(dir, 'back.csv')
+    const made = await run(['convert', source, '--to', 'xlsx', '--out', book, '--force', ...flags])
+    expect(made.code, made.stderr).toBe(0)
+    const r = await run(['convert', book, '--to', 'csv', '--out', out, '--force', ...flags])
+    expect(r.code, r.stderr).toBe(0)
+    return readFileSync(out, 'utf8').slice(1).trim().split('\r\n')[1]
+  }
+  // the date keeps its short date; the IP address and the long ID stay text
+  expect(await back('--region', 'DE')).toBe(
+    '9.3.2016,"1234,5","1,5",192.168.1.1,123456789012345678,007',
+  )
+  // en-US reads them as text, as before
+  expect(await back()).toBe('09.03.2016,"1.234,50","1,5",192.168.1.1,123456789012345678,007')
+})

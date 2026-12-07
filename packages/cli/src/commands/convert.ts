@@ -142,7 +142,8 @@ export const convertCommand: CommandDef = {
     {
       name: 'region',
       value: 'XX',
-      description: 'xlsx→csv: dates and numbers as region XX shows them, e.g. DE (default: US)',
+      description:
+        'xlsx→csv, csv→xlsx: dates and numbers as region XX writes them, e.g. DE (default: US)',
     },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {

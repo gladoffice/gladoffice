@@ -1,65 +1,81 @@
 // SPDX-License-Identifier: Apache-2.0
-// Typed values and CSV files read as the Region writes them (docs/spec/editors/spreadsheet.md,
-// Region formats). en-US is left to the grid's and the engine's own readers.
-import * as numfmt from 'numfmt'
-import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { regionFormats } from './region-formats'
+// Typed values and CSV fields read as the Region writes them, whole or not at all
+// (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
+// CSV reader (`region_value`, apps/sheets/native/xlsx-engine/src/csv_import.rs) keeps the same
+// rules. en-US is left to the grid's and the engine's own readers.
+import { regionFormats, type RegionFormats } from './region-formats'
 
-/** a value as Excel keeps it: a number and the format the typing implies */
+/** a value as Excel keeps it: a number and the format the text implies */
 export interface RegionValue {
   readonly v: number
   readonly z?: string
 }
 
-// codes and phone numbers ("007", "+49") stay text, as the CSV import keeps them
-const CODE = /^\s*(?:\+|0\d)/
+const DATE = /^(\d{1,4})([./-]) ?(\d{1,2})(?:\2 ?(\d{1,4}))?\.?$/
+const DAY_MS = 86_400_000
+const EPOCH = Date.UTC(1899, 11, 30)
 
-/** Typed text as the Region reads it (a date, a time or a number); null for text and in en-US. */
-export function regionInput(text: string): RegionValue | null {
-  const { locale, group, shortDate } = regionFormats()
-  if (locale === 'en-US' || text.startsWith('=')) return null
-  // a space typed between digit groups is the region's (no-break) group separator
-  const typed = /\s/.test(group) ? text.replace(/(\d) (?=\d{3}\b)/g, `$1${group}`) : text
-  const options = { locale }
-  const parsed =
-    numfmt.parseDate(typed, options) ??
-    numfmt.parseTime(typed, options) ??
-    (CODE.test(text) ? null : numfmt.parseNumber(typed, options))
-  if (!parsed || typeof parsed.v !== 'number') return null
-  const z = parsed.z
-  if (!z) return { v: parsed.v }
-  // a whole date in the region's order is its short date, as Excel stores it (format 14)
-  const wholeDate = numfmt.isDateFormat(z) && /y/.test(z) && /m/.test(z) && /d/.test(z)
-  return { v: parsed.v, z: wholeDate && !/[hs]/.test(z) ? shortDate : z }
+let rules: { formats: RegionFormats; number: RegExp; dayFirst: boolean; yearFirst: boolean }
+
+function regionRules() {
+  const formats = regionFormats()
+  if (rules?.formats !== formats) {
+    const { group, decimal, shortDate } = formats
+    // a space-like group separator takes any space; the Swiss one also the plain apostrophe
+    const groups = /\s/.test(group) ? '   ' : /['’]/.test(group) ? "'’" : group
+    const set = (chars: string) => `[${chars.replace(/[\\\]^-]/g, '\\$&')}]`
+    const order = shortDate.replace(/[^dmy]/g, '')
+    rules = {
+      formats,
+      number: new RegExp(
+        `^(-?)(\\d{1,3}(?:${set(groups)}\\d{3})+|\\d*)(?:${set(decimal)}(\\d*))?(?:[eE]([+-]?\\d+))?(%?)$`,
+      ),
+      dayFirst: order.indexOf('d') < order.indexOf('m'),
+      yearFirst: order.startsWith('y'),
+    }
+  }
+  return rules
 }
 
 /**
- * A CSV file with the Region's plain numbers (`1,5`, `1.234,50` in Germany) rewritten as the
- * engine reads them (`1.5`, `1234.5`); the text as it was in en-US, without such a number, or
- * when it is no CSV the import takes.
+ * The text as the Region reads it: a number or a date; null for anything else and in en-US.
+ * `typed` also reads a percent and a date without its year, as typing in Excel does.
  */
-export function regionCsv(text: string, delimiter: string): string {
-  const { locale, decimal, group } = regionFormats()
-  const marks = `${decimal}${group}`.replace(/[\\\]^-]/g, '\\$&')
-  if (locale === 'en-US' || !new RegExp(`\\d[${marks}]\\d`).test(text)) return text
-  let rows: string[][]
-  try {
-    rows = parseCsv(text, delimiter)
-  } catch {
-    return text
+export function regionValue(text: string, typed = false): RegionValue | null {
+  if (regionFormats().locale === 'en-US') return null
+  const { number, dayFirst, yearFirst } = regionRules()
+  const match = number.exec(text)
+  if (match) {
+    const [, sign, whole = '', fraction = '', exponent, percent] = match
+    const digits = whole.replace(/\D/g, '')
+    const plain = !fraction && exponent === undefined
+    // codes (`007`) and identifiers past Excel's 15 digits stay text
+    if (!/\d/.test(digits + fraction) || /^0\d/.test(digits) || (plain && digits.length > 15))
+      return null
+    if (percent && !typed) return null
+    const v = Number(`${sign}${digits || '0'}.${fraction || '0'}e${exponent ?? 0}`)
+    if (percent) return { v: v / 100, z: fraction ? '0.00%' : '0%' }
+    if (exponent !== undefined) return { v, z: '0.00E+00' }
+    if (digits.length < whole.length) return { v, z: fraction ? '#,##0.00' : '#,##0' }
+    return { v }
   }
-  const plain = new RegExp(`^-?[\\d${marks}\\s]+$`)
-  const quote = (field: string) =>
-    field.includes(delimiter) || /["\r\n]/.test(field) ? `"${field.replace(/"/g, '""')}"` : field
-  return rows
-    .map(
-      (row) =>
-        row
-          .map((field) => {
-            const value = plain.test(field) ? regionInput(field) : null
-            return quote(value && !value.z?.includes('%') ? String(value.v) : field)
-          })
-          .join(delimiter) + '\r\n',
-    )
-    .join('')
+  const date = DATE.exec(text)
+  if (!date) return null
+  const [, a = '', , b = '', c] = date
+  let day: string, month: string, year: string | undefined
+  if (a.length === 4) [year, month, day] = [a, b, c ?? '']
+  else if (a.length > 2 || (c === undefined ? !typed : yearFirst || c.length === 3)) return null
+  else [day, month, year] = dayFirst ? [a, b, c] : [b, a, c]
+  let y = year === undefined ? new Date().getFullYear() : Number(year)
+  if (year?.length === 2) y += y < 30 ? 2000 : 1900
+  const time = Date.UTC(y, Number(month) - 1, Number(day))
+  const check = new Date(time)
+  if (y < 1900 || check.getUTCDate() !== Number(day) || check.getUTCMonth() !== Number(month) - 1)
+    return null
+  const serial = (time - EPOCH) / DAY_MS
+  // Excel counts 29 February 1900, which never was
+  return {
+    v: serial < 61 ? serial - 1 : serial,
+    z: year === undefined ? 'd-mmm' : regionFormats().shortDate,
+  }
 }

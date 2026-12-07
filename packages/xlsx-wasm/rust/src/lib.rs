@@ -100,6 +100,8 @@ impl XlsxEngine {
     /// A CSV (as UTF-8 text) opened as a one-sheet workbook built on `skeleton`, the
     /// blank package the page makes: `{ metadata, bytes, truncatedRows,
     /// truncatedColumns }`, where `bytes` is the workbook package behind the session.
+    /// `region_marks` (the region's decimal and group separator) reads fields as that region
+    /// writes them, with `short_date_format` as its date order.
     pub fn open_csv(
         &mut self,
         csv: &[u8],
@@ -108,7 +110,11 @@ impl XlsxEngine {
         locale: &str,
         delimiter: Option<String>,
         short_date_format: Option<String>,
+        region_marks: Option<String>,
     ) -> Result<JsValue, JsValue> {
+        let region = region_marks.and_then(|marks| {
+            xlsx_sidecar::csv_import::CsvRegion::new(&marks, short_date_format.as_deref())
+        });
         let opened = self
             .sessions
             .open_csv(
@@ -118,6 +124,7 @@ impl XlsxEngine {
                 delimiter.and_then(|text| text.chars().next()),
                 locale,
                 short_date_format.as_deref(),
+                region.as_ref(),
             )
             .map_err(error)?;
         let result = js_sys::Object::new();
