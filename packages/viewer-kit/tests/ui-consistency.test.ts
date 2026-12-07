@@ -153,7 +153,10 @@ it('the video player and the Audio dialogs take the shared form controls', () =>
     expect(source, file).toContain('gladoffice-form')
   }
   // the frame itself (border, radius, padding, shadow) is the shared dialog frame's
-  for (const file of ['apps/audio/src/EffectDialog.svelte', 'apps/audio/src/BitrateDialog.svelte']) {
+  for (const file of [
+    'apps/audio/src/EffectDialog.svelte',
+    'apps/audio/src/BitrateDialog.svelte',
+  ]) {
     expect(read(file), file).toContain('class="au-dialog gladoffice-dialog gladoffice-form"')
     expect(read(file), file).not.toMatch(/\.au-dialog \{[^}]*(border|padding|box-shadow)/)
   }
