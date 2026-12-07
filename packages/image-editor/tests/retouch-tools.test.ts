@@ -248,10 +248,6 @@ describe('retouch pack', () => {
 
   it('the retouch tools reach the rail with their options in one row', async () => {
     stubBrowser()
-    // the options bar loads the built-in tools' options on use, from the first tool on; the
-    // retouch tools bring their own, so nothing here waits for that load: loaded first, so no
-    // load is still under way when this file's environment is torn down
-    await import('../src/editor/ToolOptions.svelte')
     const { root, $ } = mountEditor({ packs: [retouch] })
     const shown = () =>
       root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
