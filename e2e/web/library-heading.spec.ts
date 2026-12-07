@@ -52,6 +52,8 @@ for (const [lang, width] of [
   ['en', 390],
   // the longest New file of the 21 languages
   ['fr', 390],
+  // right to left: the close button at the start
+  ['ar', 1440],
 ] as const) {
   test(`the close button covers no heading control (${lang}, ${width} px)`, async ({ page }) => {
     await language(page, lang)
