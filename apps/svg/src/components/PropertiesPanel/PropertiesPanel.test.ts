@@ -10,6 +10,7 @@ import type { TextNode } from '../../model/types'
 import { forAll, SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import PropertiesPanel from './PropertiesPanel.svelte'
+import { optionLabels, pickOption } from './select-testing'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -158,13 +159,11 @@ describe('Properties', () => {
     expect(buttons()[1]!.title).toBe('Subtract: cut the upper shapes from the bottom one')
   })
 
-  it('weight is Regular or Bold and alignment is Left, Center or Right', () => {
+  it('weight is Regular or Bold and alignment is Left, Center or Right', async () => {
     const { editor, view } = textSetup()
-    const weight = view.getByRole('combobox', { name: 'Weight' }) as HTMLSelectElement
-    expect([...weight.options].map((option) => option.textContent)).toEqual(['Regular', 'Bold'])
-    weight.value = '700'
-    fireEvent.change(weight)
-    flushSync()
+    const weight = () => view.getByRole('combobox', { name: 'Weight' })
+    expect(await optionLabels(weight)).toEqual(['Regular', 'Bold'])
+    await pickOption(weight, '700')
     expect(label(editor).fontWeight).toBe(700)
 
     const alignment = view.getByRole('group', { name: 'Alignment' })
@@ -181,12 +180,8 @@ describe('Properties', () => {
     // an imported weight shows as its number until changed
     editor.document.execute(SetNodePropsCommand(['label'], forAll({ fontWeight: 600 })))
     flushSync()
-    expect([...weight.options].map((option) => option.textContent)).toEqual([
-      'Regular',
-      'Bold',
-      '600',
-    ])
-    expect(weight.value).toBe('600')
+    expect((weight() as HTMLButtonElement).value).toBe('600')
+    expect(await optionLabels(weight)).toEqual(['Regular', 'Bold', '600'])
   })
 
   it('the font picker opens above its button when there is more room there', () => {

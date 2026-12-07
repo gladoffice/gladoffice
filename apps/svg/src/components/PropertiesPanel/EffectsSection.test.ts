@@ -9,6 +9,7 @@ import { Editor, editorContext } from '../../store/editor.svelte'
 import { editorCss, last } from '../../styles/testing'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
+import { pickOption } from './select-testing'
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -79,13 +80,11 @@ describe('Effects section', () => {
     expect(view.getByText(/Kept filter from the file/)).toBeTruthy()
   })
 
-  it("the Blend mode dropdown sets the selected layers' blend mode as one undo step", () => {
+  it("the Blend mode dropdown sets the selected layers' blend mode as one undo step", async () => {
     const { view, node, undo } = setup()
-    const select = view.getByRole('combobox', { name: 'Blend mode' }) as HTMLSelectElement
-    expect(select.value).toBe('normal')
-    select.value = 'overlay'
-    fireEvent.change(select)
-    flushSync()
+    const select = () => view.getByRole('combobox', { name: 'Blend mode' }) as HTMLButtonElement
+    expect(select().value).toBe('normal')
+    await pickOption(select, 'overlay')
     expect(node().blend).toBe('overlay')
     undo()
     expect(node().blend).toBeUndefined()

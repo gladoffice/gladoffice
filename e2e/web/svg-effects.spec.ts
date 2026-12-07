@@ -112,7 +112,8 @@ test('a blend mode chosen in Effects draws on the canvas and is saved', async ({
   await openFile(page, path)
   const svg = await editor(page, 'svg')
   await selectLayers(svg, 'dot')
-  await svg.getByRole('combobox', { name: 'Blend mode' }).selectOption('multiply')
+  await svg.getByRole('combobox', { name: 'Blend mode' }).click()
+  await svg.locator('[role="option"][data-value="multiply"]').click()
   const shape = svg.locator(
     '.artboard [data-node-id="dot"] ellipse, .artboard [data-node-id="dot"] circle',
   )

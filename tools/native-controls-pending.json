@@ -1,23 +1,11 @@
 {
   "about": "Files that still hold a native control the suite replaces, with a count per kind (tools/check-native-controls.mjs; docs/spec/shell.md, UI consistency). The list only shrinks; empty before Alpha (owner decision, 2026-12-05). How to convert: MIGRATION-native-controls.md.",
   "files": {
-    "apps/docs/src/renderer/document-hf.svelte.ts": {
-      "dialog": 1
-    },
-    "apps/docs/src/renderer/document-lifecycle.svelte.ts": {
-      "dialog": 1
-    },
     "apps/docs/src/web-svelte/FontDialog.svelte": {
       "color": 1
     },
     "apps/docs/src/web-svelte/ListMarkerFontFields.svelte": {
       "color": 1
-    },
-    "apps/docs/src/web-svelte/References.svelte": {
-      "dialog": 1
-    },
-    "apps/docs/src/web-svelte/Review.svelte": {
-      "dialog": 1
     },
     "apps/docs/src/web-svelte/RibbonColorPalette.svelte": {
       "color": 1
@@ -46,23 +34,8 @@
     "apps/pdf/src/app/components/ribbon/ColorButton.svelte": {
       "color": 1
     },
-    "apps/styles-site/src/components/Calendar.svelte": {
-      "select": 2
-    },
     "apps/svg/src/components/ExportDialog/ExportDialog.svelte": {
       "color": 1
-    },
-    "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte": {
-      "select": 1
-    },
-    "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte": {
-      "select": 4
-    },
-    "apps/web/src/components/Home.svelte": {
-      "select": 1
-    },
-    "apps/web/src/lib/workspace/state.svelte.ts": {
-      "dialog": 1
     },
     "packages/artboard/src/components/fly-through/fixed/Panel.svelte": {
       "color": 1
@@ -94,9 +67,6 @@
     "packages/image-editor/src/adjust/Sliders.svelte": {
       "color": 1
     },
-    "packages/image-editor/src/editor/LayersColumn.svelte": {
-      "select": 1
-    },
     "packages/image-editor/src/editor/ToolRail.svelte": {
       "color": 2
     },
@@ -111,9 +81,6 @@
     },
     "packages/image-editor/src/tools/paint/ShapeOptions.svelte": {
       "color": 2
-    },
-    "packages/platform/src/platform.ts": {
-      "dialog": 2
     },
     "packages/ui/src/svelte/ColorPicker.svelte": {
       "color": 1
