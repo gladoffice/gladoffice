@@ -54,6 +54,11 @@ it('a swatch picks the colour in lower case and closes the palette', () => {
 it('More Colors applies live and keeps the palette open', async () => {
   const onPick = vi.fn()
   open(onPick, false)
+  // the square's parts compile on first import, which under load outlasts a short wait
+  await Promise.all([
+    import('@gladoffice/ui/svelte/HsvPicker.svelte'),
+    import('@gladoffice/ui/svelte/HexField.svelte'),
+  ])
   act(() => document.querySelector<HTMLButtonElement>('.gcp-more')!.click())
   // More Colors loads its square on first use
   await vi.waitFor(() => {

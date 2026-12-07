@@ -1058,6 +1058,9 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 .sheets-color-pop-portal {
   position: fixed;
   z-index: 960;
+  /* More Colors' square makes it taller than a short window */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
 }
 
 /* invisible trigger stretched over the host tool (old cover-select markup) */
