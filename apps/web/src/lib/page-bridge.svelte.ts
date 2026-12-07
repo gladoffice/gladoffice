@@ -6,12 +6,22 @@ import type { DeliverEnvelope, DeliverMail, DesktopChannel } from '../page-bridg
 import type { BridgeTransport, BridgeWindow, PageBridge } from '../page-bridge'
 import { askBridgeApproval } from './dialogs.svelte'
 
-/** The clients connected now, for the header's "Outside AI connected" indicator. */
-export const pageBridge = $state<{ clients: string[] }>({ clients: [] })
+/**
+ * The clients connected now, for the header's "Outside AI connected" indicator; `finishing`
+ * while released outside sessions finish their last call.
+ */
+export const pageBridge = $state<{ clients: string[]; finishing: boolean }>({
+  clients: [],
+  finishing: false,
+})
 
-/** Running bridges (the window's, and the desktop app's own) and their clients. */
-const bridges = new Map<PageBridge, string[]>()
-const publish = () => (pageBridge.clients = [...new Set([...bridges.values()].flat())])
+/** Running bridges (the window's, and the desktop app's own), their clients and whether finishing. */
+const bridges = new Map<PageBridge, { names: string[]; finishing: boolean }>()
+const publish = () => {
+  const all = [...bridges.values()]
+  pageBridge.clients = [...new Set(all.flatMap((bridge) => bridge.names))]
+  pageBridge.finishing = all.some((bridge) => bridge.finishing)
+}
 const releaseAll = () => {
   for (const bridge of bridges.keys()) bridge.release('in-app-ai')
 }
@@ -61,12 +71,12 @@ async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> 
         return { tabId: tab.id, title: tab.title, dirty: tab.dirty, ...(path ? { path } : {}) }
       }),
     caselessPaths: /Win|Mac/i.test(navigator.platform || navigator.userAgent),
-    onClients(names) {
-      bridges.set(bridge, names)
+    onClients(names, finishing) {
+      bridges.set(bridge, { names, finishing })
       publish()
     },
   })
-  bridges.set(bridge, [])
+  bridges.set(bridge, { names: [], finishing: false })
   onAppChosen(releaseAll)
   addEventListener('pagehide', () => bridge.close())
   return bridge

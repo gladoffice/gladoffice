@@ -127,8 +127,9 @@ describe('Test connection', () => {
     expect(String(fetch.mock.calls[1]![0])).toBe('http://127.0.0.1:1234/v1/chat/completions')
     expect((root.getElementById('pictures') as HTMLInputElement).checked).toBe(true)
     expect(test.disabled).toBe(false)
-    // a refused key says so
-    fetch.mockResolvedValueOnce(new Response('{"error":"bad key"}', { status: 401 }))
+    // a refused key says so (the model list, then the completion that decides)
+    const refused = () => new Response('{"error":"bad key"}', { status: 401 })
+    fetch.mockResolvedValueOnce(refused()).mockResolvedValueOnce(refused())
     test.click()
     await vi.waitFor(() => expect(status.textContent).toBe(en.problem_key))
     // a model the provider does not list says so

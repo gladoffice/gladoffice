@@ -244,21 +244,28 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
       disconnects the other.
     - **This app's AI in use.** The bridge refuses a `hello` with `denied { reason:
 'in-app-ai' }` without asking (an AI panel run's own agent and, with Copy prompt, every
-      client are still welcome). Choosing it, by the choice or by "Use these settings", ends
-      the outside sessions: they take no new call at once, a call already dispatched finishes
-      normally (its edits are ordinary undoable steps), then the session gets
-      `bye { reason: 'in-app-ai' }`.
+      client are still welcome). This app's AI coming into use other than Copy prompt (by the
+      choice, by "Use these settings", by another window's choice or save once this window
+      comes back) ends the outside sessions: they take no new call at once, a call already
+      dispatched finishes normally (its edits are ordinary undoable steps), then the session
+      gets `bye { reason: 'in-app-ai' }`. Until then Send stays disabled.
     - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
-      offers an AI action), and `keyedFetch` refuses every request before it reads the key,
-      for the shell and every editor frame, until this app's AI is in use and no outside
-      session is left. Only the user's own Test connection and the test of "Use these
-      settings" still go. So an outside run never calls the user's provider: a design's
+      offers an AI action), and the provider gate (`appAiOpen`, handed to `gateProvider`) is
+      closed until this app's AI is in use and no released outside call is still finishing:
+      `keyedFetch` refuses every request before it reads the key, for the shell and every
+      editor frame, and the agent access every session checks per turn
+      (`getAgentAccess`) is unavailable, so a running local agent or API run stops. Only the
+      user's own Test connection and the test of "Use these settings" still go. So an outside run never calls the user's provider: a design's
       template choice and `write_content` decide locally.
     - Approvals of outside clients are never remembered beyond the page load
       (browser-bridge.md, Approval), and the MCP server never connects again by itself.
-      Tests: `the AI in use is one saved value, and storage that cannot be read means none`
+      Tests: `the AI in use is one saved value, and storage that cannot be read means none`,
+      `another window's choice takes effect when this window comes back, and ends the outside
+sessions`, `a client admitted under Copy prompt is ended once another provider is in use`,
+      `the provider stays closed while an outside call is still finishing`
       (`apps/web/tests/components/ai-in-use.test.ts`), `an outside AI in use sends no keyed
-request and reads no key, and the user's test still goes`
+request and reads no key, and the user's test still goes`, `the agent access every session
+checks is closed while the gate is, and its change reaches them`
       (`packages/ai-web/tests/settings-outside.test.ts`), `page bridge refuses outside clients
 while this app's AI is in use, and allowing one chooses the outside AI`, `choosing this app's
 AI lets a dispatched call finish, then closes the session`, `page bridge answers open_check
@@ -295,9 +302,11 @@ changed after the click`, artboard `island.test.ts`).
     another window takes effect when the user comes back to this one. On focus, or when the
     page becomes visible, the window reads the remembered settings again and, when they
     differ from what it holds, takes them: a remembered key it held is dropped, which aborts
-    its requests and empties the key form. `keyedFetch` reads the store before every keyed
+    its requests and empties the key form; a window that had nothing saved takes a first
+    save. It reads the AI in use again too. `keyedFetch` reads the store before every keyed
     request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
-takes effect when this window comes back`, `a keyed request reads the remembered key from its
+takes effect when this window comes back`, `a window opened before the first save takes that
+save when it comes back`, `a keyed request reads the remembered key from its
 store: a key forgotten elsewhere is not sent`, `a store that cannot be read sends no remembered
 key`, `a memory-only key is this window's own: another window's Forget leaves it`, `Forget
 in the same turn as a keyed request stops it before it starts`). The key form keeps one
@@ -324,8 +333,8 @@ configuration`.
     words under the buttons, and the configuration is saved but not usable, so no check
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
-    says it is not listed); a custom endpoint whose `/models` route is missing (404 or 405,
-    whatever its text) or whose answer is no model list (an ordinary web page, a JSON status
+    says it is not listed); a custom endpoint whose `/models` answer is any error (a missing
+    route, or a gateway's 403 for a chat-only key) or whose answer is no model list (an ordinary web page, a JSON status
     page, a list naming no model id) is checked with one tiny completion instead, and a
     custom endpoint's model list is followed by that completion too: a list can be public,
     and only a completion shows the key itself works. A local
@@ -346,7 +355,7 @@ found is saved with the configuration`, `Forget during a pending test aborts it:
 further request carries the key`; (`provider-problems.test.ts`) `a /models answer that is not a model
 list is checked with one tiny completion`, `the completion decides after a list of entries
 with no model id`, `the completion decides after a 404 that names the route`, `the completion
-decides after a 405`, `a public model list with a key the completion refuses does not pass`;
+decides after a 405`, `the completion decides after a 403 for the model list only`, `a public model list with a key the completion refuses does not pass`;
     (`acp-settings.test.ts`) `Use these settings verifies the agent it saves, not the one the menu
 falls back to`, `Use these settings never verifies an agent from an earlier probe`, `a local
 agent's test ends a key test still running before it`.

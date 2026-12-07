@@ -183,6 +183,7 @@ describe('Test connection reports key, address and model problems in plain words
     ['a list of entries with no model id', () => json({ data: [{ status: 'ok' }] })],
     ['a 404 that names the route', () => new Response('Cannot GET /v1/models', { status: 404 })],
     ['a 405', () => new Response('', { status: 405 })],
+    ['a 403 for the model list only', () => new Response('', { status: 403 })],
   ])('the completion decides after %s', async (_label, first) => {
     const fetch = vi
       .fn()
@@ -262,7 +263,8 @@ describe('Test connection reports key, address and model problems in plain words
     expect(fetch).not.toHaveBeenCalled()
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.problem_key))
-    expect(fetch).toHaveBeenCalledOnce()
+    // the model list refused, then the one tiny completion that decides
+    expect(fetch).toHaveBeenCalledTimes(2)
     panel.dispose()
   })
   it('Test connection ticks the pictures box when the provider says the model reads pictures', async () => {

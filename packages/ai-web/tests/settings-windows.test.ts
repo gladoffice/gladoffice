@@ -48,6 +48,15 @@ it("another window's Forget takes effect when this window comes back", async () 
   await vi.waitFor(async () => expect((await a.getConfiguration())?.model).toBe('gpt-y'))
 })
 
+it('a window opened before the first save takes that save when it comes back', async () => {
+  const a = await openWindow()
+  expect(await a.getConfiguration()).toBeNull()
+  const b = await openWindow()
+  await b.setConfiguration(key)
+  window.dispatchEvent(new Event('focus'))
+  await vi.waitFor(() => expect(a.getAgentAccess().available).toBe(true))
+})
+
 /** a keyed request as every caller builds it: the held key's placeholder in its header */
 const keyed = (settings: Settings) =>
   settings.keyedFetch('https://api.openai.com/v1/chat/completions', {

@@ -88,9 +88,12 @@ export function getAgentAccess(): AgentAccess {
   if (host) return host[SHELL_KEY]?.access() ?? { generation: 0, available: false }
   return localAccess()
 }
-/** Available only with a usable configuration: a key that failed its test sends nothing. */
+/** Available only with a usable configuration (a key that failed its test sends nothing), in use. */
 function localAccess(): AgentAccess {
-  return { generation: session.revision, available: usableConfiguration(session.configuration) }
+  return {
+    generation: session.revision,
+    available: usableConfiguration(session.configuration) && providerOpen(),
+  }
 }
 /** Subscribes now in the shell, or as soon as the shell offers its AI in a frame. */
 function subscribe<L>(
@@ -179,10 +182,12 @@ export function providerFetch(): typeof fetch {
 let providerOpen = () => true
 /**
  * The shell's one-AI rule (docs/spec/ai.md, One AI at a time): while `open` answers false
- * (an outside AI is in use) `keyedFetch` sends nothing but the user's own tests.
+ * (an outside AI is in use or still finishing) `keyedFetch` sends nothing but the user's own
+ * tests, and the agent access is unavailable. Call the returned function when `open` changes.
  */
-export function gateProvider(open: () => boolean): void {
+export function gateProvider(open: () => boolean): () => void {
   providerOpen = open
+  return () => notifyAccess()
 }
 /** Whether headers (read once, as a `Headers`) carry the held key's placeholder. */
 const heldKeyIn = (headers: Headers): boolean => {
@@ -523,8 +528,9 @@ export const noEndpoint = (provider: Provider | undefined): boolean =>
  * mobile apps keep the key in the keychain and have one window; an editor frame asks the shell.
  */
 async function rereadStored(): Promise<void> {
-  const held = session.configuration
-  if (held === undefined || held?.remember === false) return
+  // undefined (nothing read yet, or nothing saved when read) still takes a first save elsewhere
+  const held = session.configuration ?? null
+  if (held?.remember === false) return
   const revision = session.revision
   let stored: AiConfiguration | null
   try {

@@ -82,18 +82,16 @@ export async function testConnection(
   const response = await get(url, headers, signal)
   if (!response) return { ok: false, problem: 'unreachable' }
   if (!response.ok) {
-    // a custom endpoint without a model list route (404, 405, whatever its text says): one
-    // tiny completion decides
-    if (config.provider === 'custom' && (response.status === 404 || response.status === 405)) {
+    // a custom endpoint without a model list route, or one that lists models to nobody (a
+    // gateway's 403 for a chat-only key): one tiny completion decides
+    if (config.provider === 'custom') {
       await response.body?.cancel().catch(() => undefined)
       return completionTest(config, signal)
     }
-    const problem = classifyStatus(
-      response.status,
-      await readErrorBody(response),
-      config.provider !== 'custom',
-    )
-    return { ok: false, problem }
+    return {
+      ok: false,
+      problem: classifyStatus(response.status, await readErrorBody(response), true),
+    }
   }
   if (config.provider !== 'custom') {
     // the answer itself is not needed: let it go, so the desktop app closes the request

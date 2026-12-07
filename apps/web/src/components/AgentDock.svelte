@@ -144,14 +144,11 @@
     if (!ai.available || shellMount || shellLoading) return
     shellLoading = true
     void import('../shell-conversation')
-      .then(({ loadShellConversation }) =>
-        loadShellConversation({
+      .then(({ loadShellConversation }) => {
+        shellMount = loadShellConversation({
           where: () => shellWhere(),
           changed: (session) => (shellSession = session),
-        }),
-      )
-      .then((mount) => {
-        shellMount = mount
+        })
       })
       .catch(() => {
         /* no shell conversation: Home's assistant tab says it is opening */

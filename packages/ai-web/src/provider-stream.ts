@@ -70,7 +70,7 @@ const MAX_STREAM_BYTES = 16 * 1024 * 1024
  * values, never their escaped JSON nor field names (a local key such as `token` would match
  * `prompt_tokens`).
  */
-export function assertNoKey(value: unknown, key: string): void {
+function assertNoKey(value: unknown, key: string): void {
   if (!key) return
   if (typeof value === 'string') {
     if (value.includes(key))

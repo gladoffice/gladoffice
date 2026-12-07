@@ -4000,7 +4000,8 @@ button opens the key tab until a usable configuration exists, history or not`,
     loading), it is the **shell conversation**: one session kept for the page
     (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
     workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
-    control, new documents, templates, recent files, tabs) and a context line naming Home
+    control, new documents, templates, recent files, tabs; loaded at each Send, as an editor
+    tab's are, so a failed load is tried again) and a context line naming Home
     or the tab the user is in. Every API conversation's system prompt ends with the
     assistant guide (`assistant-guide.ts`, the session's `systemSuffix`): it tells the
     model to find a control with `find_control`, point at it with `show_control` and
@@ -4027,7 +4028,8 @@ usable configuration`, `after Forget the dock keeps the conversation, then shows
 tab`, `a passing Use these settings offers the ready modal, and Go to AI assistant switches
 tabs`, `a tab whose editor has no agent session shows the shell conversation, and closing a tab
 removes its panel`; (`apps/web/tests/shell-conversation.test.ts`) `the shell surface has no
-editor tools and names where the user is`; (`apps/web/tests/components/top-bar.test.ts`) `the
+editor tools and names where the user is`, `the shell conversation loads its workspace tools on
+first use, so a failed load is tried again`; (`apps/web/tests/components/top-bar.test.ts`) `the
 AI button shows a check once a usable configuration exists`;
     (`apps/web/tests/components/dialog-routes.test.ts`) `#/ai-settings opens the agent
 dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key

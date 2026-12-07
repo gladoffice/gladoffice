@@ -58,8 +58,11 @@ export interface PageBridgeOptions {
   createControl(): WorkspaceControl | Promise<WorkspaceControl>
   /** Ask the user whether `name` may control the page; an aborted `signal` closes the prompt. */
   ask(name: string, signal: AbortSignal): Promise<boolean>
-  /** The names of the welcomed clients, once each, in the order they were welcomed. */
-  onClients(names: string[]): void
+  /**
+   * The names of the welcomed clients, once each, in the order they were welcomed; `finishing`
+   * while a released session still runs its last call.
+   */
+  onClients(names: string[], finishing: boolean): void
   /** This app's AI is in use: refuse an outside `hello` without asking (docs/spec/ai.md, One AI at a time). */
   refuses?(): boolean
   /** An outside client was allowed: the outside AI becomes the one in use. */
@@ -145,7 +148,10 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     const welcomed = [...sessions.values()]
       .filter((session) => session.welcomed !== undefined)
       .sort((a, b) => a.welcomed! - b.welcomed!)
-    options.onClients([...new Set(welcomed.map((session) => session.name!))])
+    options.onClients(
+      [...new Set(welcomed.map((session) => session.name!))],
+      welcomed.some((session) => session.closing !== undefined),
+    )
   }
 
   /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
@@ -357,6 +363,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
           session.closing = reason
           if (!session.calls.size) bye(session, reason)
         }
+      publish()
     },
   }
 }

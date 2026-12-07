@@ -84,10 +84,13 @@ function createShellConversation(options: ShellConversationOptions): WorkspaceAg
   })
 }
 
-/** The dock's shell conversation, with the Home conversation's workspace tools. */
-export async function loadShellConversation(
+/** The dock's shell conversation; its workspace tools load at each Send, as an editor tab's do. */
+export function loadShellConversation(
   options: Omit<ShellConversationOptions, 'workspace'>,
-): Promise<WorkspaceAgentMount> {
-  const { dockWorkspace } = await import('./lib/control-host.svelte')
-  return createShellConversation({ ...options, workspace: async () => dockWorkspace(undefined) })
+): WorkspaceAgentMount {
+  return createShellConversation({
+    ...options,
+    workspace: () =>
+      import('./lib/control-host.svelte').then((host) => host.dockWorkspace(undefined)),
+  })
 }

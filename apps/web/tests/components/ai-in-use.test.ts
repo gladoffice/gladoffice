@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const KEY = 'gladoffice.ai.inUse'
 vi.mock('../../src/lib/workspace/state.svelte', () => ({ ai: { available: false } }))
+vi.mock('../../src/lib/page-bridge.svelte', () => ({
+  pageBridge: { clients: [], finishing: false },
+}))
 
 async function load() {
   vi.resetModules()
@@ -60,5 +63,39 @@ describe('the AI in use', () => {
     expect([use.aiInUse(), use.ai.available]).toEqual(['none', false])
     use.chooseAi('app')
     expect(use.aiInUse()).toBe('app')
+  })
+
+  it("another window's choice takes effect when this window comes back, and ends the outside sessions", async () => {
+    const use = await load()
+    use.setUsable(true)
+    use.chooseAi('outside')
+    const endOutside = vi.fn()
+    use.onAppChosen(endOutside)
+    localStorage.setItem(KEY, 'app')
+    window.dispatchEvent(new Event('focus'))
+    expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
+    expect(endOutside).toHaveBeenCalledTimes(1)
+  })
+
+  it('a client admitted under Copy prompt is ended once another provider is in use', async () => {
+    const use = await load()
+    const endOutside = vi.fn()
+    use.onAppChosen(endOutside)
+    Object.assign(use.ai, { prompt: true })
+    use.setUsable(true)
+    expect(endOutside).not.toHaveBeenCalled()
+    Object.assign(use.ai, { prompt: false })
+    use.setUsable(true)
+    expect(endOutside).toHaveBeenCalledTimes(1)
+  })
+
+  it('the provider stays closed while an outside call is still finishing', async () => {
+    const use = await load()
+    use.setUsable(true)
+    const { pageBridge } = await import('../../src/lib/page-bridge.svelte')
+    pageBridge.finishing = true
+    expect(use.appAiOpen()).toBe(false)
+    pageBridge.finishing = false
+    expect(use.appAiOpen()).toBe(true)
   })
 })

@@ -30,14 +30,17 @@ vi.mock('../../src/components/AiSettings.svelte', async () => ({
 }))
 // the shell conversation (Home, tabs without an agent surface) is a fake session
 const shell = vi.hoisted(() => ({ current: undefined as unknown }))
-vi.mock('../../src/shell-conversation', () => ({
-  loadShellConversation: async (options: { changed(session: unknown): void }) => {
-    const fake = (await import('../agent-dock-fixtures')).fakeSession('shell')
-    shell.current = fake
-    options.changed(fake.session)
-    return { dispose: async () => {} }
-  },
-}))
+vi.mock('../../src/shell-conversation', async () => {
+  const { fakeSession } = await import('../agent-dock-fixtures')
+  return {
+    loadShellConversation: (options: { changed(session: unknown): void }) => {
+      const fake = fakeSession('shell')
+      shell.current = fake
+      options.changed(fake.session)
+      return { dispose: async () => {} }
+    },
+  }
+})
 
 const { default: AgentDock } = await import('../../src/components/AgentDock.svelte')
 const { agentDock } = await import('../../src/lib/agent-dock.svelte')

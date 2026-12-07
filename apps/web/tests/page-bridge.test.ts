@@ -113,7 +113,10 @@ function setup(kind: EndpointKind = 'web', failures = 0, extra: Partial<PageBrid
       return control as unknown as WorkspaceControl
     },
     ask: user.ask,
-    onClients: (names) => void clients.push(names),
+    onClients: (names, finishing) => {
+      clients.push(names)
+      extra.onClients?.(names, finishing)
+    },
   })
   /** The messages sent to one session (undefined: the default one). */
   const to = (session?: string) =>
@@ -349,7 +352,10 @@ describe('page bridge', () => {
 
   it("choosing this app's AI lets a dispatched call finish, then closes the session", async () => {
     let finish!: () => void
-    const { transport, user, to, controls, bridge } = setup()
+    let finishing = false
+    const { transport, user, to, controls, bridge } = setup('web', 0, {
+      onClients: (_names, now) => void (finishing = now),
+    })
     transport.deliver(hello('s1', 'Claude Code'))
     await vi.waitFor(() => expect(user.questions).toHaveLength(1))
     user.questions[0]!.answer(true)
@@ -363,6 +369,8 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(1))
 
     bridge.release('in-app-ai')
+    // the shell keeps this app's AI closed until the last call is answered
+    expect(finishing).toBe(true)
     transport.deliver({ type: 'call', id: 'c2', tool: 'edit', input: {}, session: 's1' })
     await vi.waitFor(() =>
       expect(to('s1').at(-1)).toMatchObject({ id: 'c2', reply: { code: 'forbidden' } }),
@@ -376,6 +384,7 @@ describe('page bridge', () => {
         { v: 1, type: 'bye', reason: 'in-app-ai', session: 's1' },
       ]),
     )
+    expect(finishing).toBe(false)
     await vi.waitFor(() => expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1))
   })
 
