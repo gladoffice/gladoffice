@@ -12,25 +12,30 @@ const table = (cells: string[]) =>
   `<w:tbl><w:tblPr/><w:tblGrid>${cells.map(() => '<w:gridCol w:w="2000"/>').join('')}</w:tblGrid>` +
   `<w:tr>${cells.map(cell).join('')}</w:tr></w:tbl><w:p>${run('After')}</w:p>`
 
-/** every bookmark of `xml` by id: its name and how many starts and ends it has */
+/** every bookmark of `xml` by id: its name, how many starts and ends it has, and whether an
+ * end comes before its start */
 function bookmarks(xml: string) {
-  const out = new Map<string, { name?: string; starts: number; ends: number }>()
-  const get = (id: string) => out.get(id) ?? out.set(id, { starts: 0, ends: 0 }).get(id)!
+  const out = new Map<string, { name?: string; starts: number; ends: number; backwards: boolean }>()
+  const get = (id: string) =>
+    out.get(id) ?? out.set(id, { starts: 0, ends: 0, backwards: false }).get(id)!
   for (const m of xml.matchAll(/<w:bookmark(Start|End)\b[^>]*?w:id="(\d+)"[^>]*>/g)) {
     const b = get(m[2]!)
     if (m[1] === 'Start') {
       b.starts++
       b.name = /w:name="([^"]*)"/.exec(m[0])?.[1]
-    } else b.ends++
+    } else {
+      b.ends++
+      if (!b.starts) b.backwards = true
+    }
   }
   return [...out.values()]
 }
 
-/** each name once, each with one start and one end */
+/** each name once, each with one start and then one end */
 function expectPaired(xml: string, names: string[]) {
   const all = bookmarks(xml)
   expect(all.map((b) => b.name).sort()).toEqual([...names].sort())
-  for (const b of all) expect(b, b.name).toMatchObject({ starts: 1, ends: 1 })
+  for (const b of all) expect(b, b.name).toMatchObject({ starts: 1, ends: 1, backwards: false })
 }
 
 const typeAt = (text: string) => (editor: Parameters<Parameters<typeof editAndSave>[1]>[0]) => {
@@ -108,6 +113,20 @@ describe('bookmarks survive typing', () => {
       ),
     )
     expectPaired(out.xml, ['Start'])
+  })
+
+  it('typing into a table cell keeps a bookmark that ends after its paragraph', async () => {
+    // Docx4j_GettingStarted.docx: the end sits right after the paragraph its start is in
+    const out = saved(
+      await editAndSave(
+        table([
+          `${run('Fonts:')}${start(86, '_Hlk1')}${run('Carlito')}</w:p>${end(86)}<w:p>${run('More')}`,
+          run('Two'),
+        ]),
+        typeAt('Fonts:'),
+      ),
+    )
+    expectPaired(out.xml, ['_Hlk1'])
   })
 
   it('typing into a table cell keeps the bookmarks in its row', async () => {

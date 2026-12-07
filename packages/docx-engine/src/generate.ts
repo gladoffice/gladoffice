@@ -627,6 +627,8 @@ export function withBookmarkMarkers(
   { starts, ends }: { starts: string; ends: string },
 ) {
   if (!starts && !ends) return pXml
+  // Word's empty paragraph
+  if (/^<w:p\b[^>]*\/>$/.test(pXml)) pXml = `${pXml.slice(0, -2)}></w:p>`
   const open = /^<w:p\b[^>]*>/.exec(pXml)?.[0]
   if (!open || !pXml.endsWith('</w:p>')) return pXml
   const pPr = pXml.startsWith('<w:pPr', open.length)
@@ -655,13 +657,17 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     return seg ? xml.slice(seg.start, seg.end) : ''
   }
   const tcPr = first(tcXml, 'w:tcPr')
-  const originals = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length).map((seg) =>
-    tcXml.slice(seg.start, seg.end),
-  )
-  // bookmark markers between the cell's paragraphs (Word puts a start there) lead the cell
-  let between = tcXml.slice(openTag.length)
-  for (const xml of [tcPr, ...originals]) between = between.replace(xml, '')
-  const loose = between.match(/<w:bookmark(?:Start|End)\b[^>]*\/>/g)?.join('') ?? ''
+  const segs = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length)
+  const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
+  // bookmark markers between the cell's paragraphs (Word puts a start there) open the
+  // paragraph after them; those after the last paragraph end it
+  const markersIn = (from: number, to: number) =>
+    tcXml
+      .slice(from, to)
+      .match(/<w:bookmark(?:Start|End)\b[^>]*\/>/g)
+      ?.join('') ?? ''
+  const lead = segs.map((s, i) => markersIn(i ? segs[i - 1]!.end : openTag.length, s.start))
+  const tail = markersIn(segs.at(-1)?.end ?? openTag.length, tcXml.length)
   const pPrOf = (pXml: string) => first(pXml, 'w:pPr')
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
@@ -712,9 +718,10 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   const aligned = paras.length === originals.length
   // a rewritten paragraph keeps its own bookmarks; with paragraphs added or removed, the
   // first one keeps those of every original not kept as it was
-  const marks = originals.map((p, i) =>
-    paras[i] === null ? { starts: '', ends: '' } : bookmarkMarkers(p),
-  )
+  const marks = originals.map((p, i) => {
+    const own = paras[i] === null ? { starts: '', ends: '' } : bookmarkMarkers(p)
+    return { starts: lead[i] + own.starts, ends: own.ends + (i === segs.length - 1 ? tail : '') }
+  })
   const marksOf = (i: number) =>
     aligned
       ? marks[i]!
@@ -723,7 +730,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         : { starts: '', ends: '' }
   const body = paras
     .map((entry, i) => {
-      if (entry === null) return originals[i] ?? ''
+      if (entry === null) return withBookmarkMarkers(originals[i] ?? '', marksOf(i))
       if (typeof entry === 'string') {
         const keep = i === 0 ? drawingRuns : ''
         return withBookmarkMarkers(
@@ -744,7 +751,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       return withBookmarkMarkers(`<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`, marksOf(i))
     })
     .join('')
-  return openTag + tcPr + loose + body + '</w:tc>'
+  return openTag + tcPr + body + '</w:tc>'
 }
 
 /** cell paragraph texts carry tabs/breaks as control chars (extractRuns encoding);

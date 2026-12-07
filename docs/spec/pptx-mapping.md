@@ -601,7 +601,9 @@ a text box keeps a title placeholder and its runs when the import joined them`, 
 into a text box types into the run typed into when the next run starts with the same
 letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
 its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
-     it. A group only moved
+     it. Not yet patched (the box is written again, with its slide's timing): a box whose
+     autofit scale the editor recomputed, and a box with a line break or field in any
+     paragraph. A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and

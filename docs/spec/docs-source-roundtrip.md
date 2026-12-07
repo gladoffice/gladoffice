@@ -184,17 +184,19 @@ engine.
   typing keeps the bookmark starts and ends it had, with their ids: the starts after its
   properties, the ends at its end, so a bookmark that ends in another paragraph stays
   paired and Word's own (`_GoBack`, `_Toc…`, `_Ref…`) stay. Markers between a rewritten
-  cell's paragraphs lead the cell. A bookmark the user removed is not written; one added to
+  cell's paragraphs open the paragraph after them; those after its last paragraph end it.
+  A bookmark the user removed is not written; one added to
   the paragraph is written there with a new id (found by the real-file round trip,
   `tools/roundtrip`, 2026-12-04). Limits until Beta's strict writer keeps markers in place: a
   bookmark over part of a rewritten paragraph covers the whole paragraph (a `REF` to it shows
   the paragraph); a bookmark removed from the paragraph it starts in keeps its end in a later
-  paragraph; a bookmark added to a table cell, and the paragraphs of a content control, are
-  not covered. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
+  paragraph; a bookmark added to a table cell, a row written again for a cell with a nested
+  table, and the paragraphs of a content control, are not covered. Acceptance (`apps/docs/tests/bookmark-roundtrip.test.ts`):
   - `typing into a paragraph keeps the bookmark around its text`
   - `typing into the first paragraph of a bookmark over two paragraphs leaves it paired`
   - `typing into the last paragraph of a bookmark over two paragraphs leaves it paired`
   - `typing into a table cell keeps a bookmark that starts between its paragraphs`
+  - `typing into a table cell keeps a bookmark that ends after its paragraph`
   - `typing into a table cell keeps the bookmarks in its row`
   - `a bookmark removed from a paragraph is not written back`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
