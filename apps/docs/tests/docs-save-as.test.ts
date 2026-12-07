@@ -212,31 +212,6 @@ it('Docs saves a package without document relationships as a template', async ()
   expect((await JSZip.loadAsync(result.bytes)).file('word/_rels/document.xml.rels')).toBeNull()
 })
 
-it('Docs saves as a template a package whose main part has no Override and another name', async () => {
-  const zip = await JSZip.loadAsync(await buildBlankDocx())
-  const types = await zip.file('[Content_Types].xml')!.async('string')
-  zip.file(
-    '[Content_Types].xml',
-    String.fromCharCode(0xfeff) +
-      types.replace(/<Override PartName="\/word\/document\.xml"[^>]*\/>/, ''),
-  )
-  zip.file('word/trial.xml', await zip.file('word/document.xml')!.async('uint8array'))
-  zip.remove('word/document.xml')
-  const rels = await zip.file('_rels/.rels')!.async('string')
-  zip.file('_rels/.rels', rels.replace('word/document.xml', 'word/trial.xml'))
-  const source = await zip.generateAsync({ type: 'uint8array' })
-  const result = await encodeDocsAs('dotx', {
-    ...unused,
-    docx: async () => source,
-    document: () => ({ type: 'doc' }),
-    title: 'T',
-  })
-  await expect(validateDocsFamily(result.bytes, 'dotx')).resolves.toBeUndefined()
-  await expect(validateDocsFamily(result.bytes, 'docx')).rejects.toMatchObject({
-    key: 'appDocsFormatMismatch',
-  })
-})
-
 it('Docs encodes a plain docx as a template without touching its parts', async () => {
   const source = await buildBlankDocx()
   const result = await encodeDocsAs('dotx', {

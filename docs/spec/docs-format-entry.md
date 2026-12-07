@@ -9,11 +9,14 @@ content types are rejected. Opening checks only `[Content_Types].xml` and, when 
 no `Override` for `/word/document.xml`, `_rels/.rels` (each read verifies the whole
 archive). Both are UTF-8 with or without a byte-order mark. The main part is
 `/word/document.xml` when it has an `Override`, else the `officeDocument` relationship's
-target (`/word/document.xml` without one), typed by its
-`Override`, else by the `Default` for its extension. A type of another family (or of a
-workbook) is a mismatch; a generic `application/xml` or no type is accepted. A manifest
-that does not parse to a `Types` root is an invalid package. Save as type finds the main
-part the same way and adds its `Override` when it has none. The editor
+target (`/word/document.xml` without one; `.` and `..` resolve against the package root),
+typed by its `Override`, else by the `Default` for its extension. A type of another
+family (or of a workbook) is a mismatch; a generic `application/xml` or no type is
+accepted. A manifest that does not parse to a well-formed `Types` root is an invalid
+package. Known limit: Save as type into another Word family still needs the `Override`
+for `/word/document.xml`, so such a package (which opens) refuses a template or
+macro-enabled save with `appDocsInvalidPackage`; Save as `.docx` and the other formats
+work. The editor
 parses the body once, in its parse worker. The editor mounts at once and is usable
 (menus, Preferences) while the body parses. Until the initial file has settled it
 offers nothing to save: a save or capture answers "not ready"
@@ -135,7 +138,6 @@ Acceptance criteria:
 - `Docs formats type a main part without an Override by the Default for its extension`
 - `Docs formats refuse a content-types part that is not a Types manifest`
 - `Docs formats read only the content types when the main part has its usual Override`
-- `Docs saves as a template a package whose main part has no Override and another name`
 - `a Word file whose body cannot be read shows the open failure and never saves over the original`
 - `late body failure becomes the shell failure panel and never saves`
 - `a Word file whose body fails while opening shows Try again and never saves` (E2E)

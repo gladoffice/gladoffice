@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { resolveTarget } from '@gladoffice/ooxml-repair/opc'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { isGladdocPackage } from '@gladoffice/platform/zip-head'
@@ -77,12 +78,17 @@ async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | 
  * target (`/word/document.xml` without one), typed by its Override, else by the Default
  * for its extension. Null when the manifest is not a content-types document.
  */
-export function wordMainPart(types: Document, rels: Document | null) {
-  if (types.documentElement?.localName !== 'Types') return null
+function wordMainPart(types: Document, rels: Document | null) {
+  // Chromium keeps the root of a cut-off manifest and adds a parsererror inside it
+  if (
+    types.documentElement?.localName !== 'Types' ||
+    types.getElementsByTagName('parsererror').length
+  )
+    return null
   const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
     .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
     ?.getAttribute('Target')
-  const path = target ? `/${target.replace(/^\//, '')}` : '/word/document.xml'
+  const path = `/${target ? resolveTarget('_rels/.rels', target) : 'word/document.xml'}`
   const override =
     [...types.getElementsByTagNameNS('*', 'Override')].find(
       (node) => node.getAttribute('PartName')?.toLowerCase() === path.toLowerCase(),

@@ -89,14 +89,14 @@ it('Docs formats validate a Word family from its content types without parsing t
   })
 })
 /** A blank Word package with this content-types text and main part (named by `_rels/.rels`). */
-async function pack(contentTypes: string, mainPath = 'word/document.xml') {
+async function pack(contentTypes: string, mainPath = 'word/document.xml', target = `/${mainPath}`) {
   const zip = await JSZip.loadAsync(await buildBlankDocx())
   zip.file('[Content_Types].xml', contentTypes)
   if (mainPath !== 'word/document.xml') {
     zip.file(mainPath, await zip.file('word/document.xml')!.async('uint8array'))
     zip.remove('word/document.xml')
     const rels = await zip.file('_rels/.rels')!.async('string')
-    zip.file('_rels/.rels', rels.replace('word/document.xml', `/${mainPath}`))
+    zip.file('_rels/.rels', rels.replace('word/document.xml', target))
   }
   return zip.generateAsync({ type: 'uint8array' })
 }
@@ -119,6 +119,17 @@ it('Docs formats accept a byte-order mark and a main part named only by the pack
   await expect(
     validateDocsFamily(
       await pack(renamed.replace(mainType.docx, mainType.docm), 'word/main.xml'),
+      'docx',
+    ),
+  ).rejects.toMatchObject({ key: 'appDocsFormatMismatch' })
+  // a relative target names the same part as its absolute form
+  await expect(
+    validateDocsFamily(
+      await pack(
+        renamed.replace(mainType.docx, mainType.docm),
+        'word/main.xml',
+        './word/../word/main.xml',
+      ),
       'docx',
     ),
   ).rejects.toMatchObject({ key: 'appDocsFormatMismatch' })
@@ -153,7 +164,9 @@ it('Docs formats read only the content types when the main part has its usual Ov
   expect(read.mock.calls.map(([, path]) => path)).toEqual(['[Content_Types].xml', '_rels/.rels'])
 })
 it('Docs formats refuse a content-types part that is not a Types manifest', async () => {
-  for (const manifest of ['', '<not-closed', '<Other/>'])
+  const types = await blankTypes()
+  const cut = types.slice(0, types.indexOf('/>', types.indexOf('Extension="xml"')) + 2)
+  for (const manifest of ['', '<not-closed', '<Other/>', cut])
     await expect(validateDocsFamily(await pack(manifest), 'docx')).rejects.toMatchObject({
       key: 'appDocsInvalidPackage',
     })
