@@ -768,7 +768,7 @@ export const ms = {
   ribbonBulletSymbol: 'Simbol',
   ribbonBulletPicture: 'Imej',
   ribbonBulletFont: 'Fon',
-  ribbonMarkerSizePt: 'Saiz',
+  ribbonMarkerSizePt: 'Saiz (pt)',
   ribbonMarkerColor: 'Warna',
   ribbonMarkerBold: 'Tebal',
   ribbonMarkerItalic: 'Condong',

@@ -14,6 +14,7 @@
   min={1}
   max={64}
   step={1}
+  unit="px"
   bind:value={state.size}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-pencil-size': '' }}

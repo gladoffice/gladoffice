@@ -51,13 +51,12 @@
         data-pe-part=""
       />
     </div>
-    {#each def.parts.sliders as { key, min, max, unit } (key)}
+    {#each def.parts.sliders as { key, min, max } (key)}
       <SliderField
         class="pe-adjust-slider"
         label={ctx.t(key)}
         {min}
         {max}
-        unit={unit ?? ''}
         bind:value={() => numbers(part)[key]!, (v) => (numbers(part)[key] = v)}
         fieldClass="pe-number"
         fieldAttrs={{ 'data-pe-slider': key }}
@@ -74,13 +73,12 @@
       /></label
     >
   {/each}
-  {#each def.sliders ?? [] as { key, min, max, unit } (key)}
+  {#each def.sliders ?? [] as { key, min, max } (key)}
     <SliderField
       class="pe-adjust-slider"
       label={ctx.t(key)}
       {min}
       {max}
-      unit={unit ?? ''}
       bind:value={() => values[key] as number, (v) => (values[key] = v)}
       fieldClass="pe-number"
       fieldAttrs={{ 'data-pe-slider': key }}

@@ -10,9 +10,9 @@ export default defineFilter({
   name: 'emboss',
   defaults: () => ({ angle: 135, embossHeight: 3, amount: 100 }),
   fields: [
-    { key: 'angle', kind: 'range', min: -180, max: 180, unit: '°' },
+    { key: 'angle', kind: 'range', min: -180, max: 180 },
     { key: 'embossHeight', kind: 'range', min: 1, max: 10, px: true },
-    { key: 'amount', kind: 'range', min: 1, max: 500, unit: '%' },
+    { key: 'amount', kind: 'range', min: 1, max: 500 },
   ],
   render: (values) => (src, dst) => {
     const a = (within(values.angle, -180, 180) * Math.PI) / 180
@@ -24,8 +24,7 @@ export default defineFilter({
     const s = src.data
     const d = dst.data
     const at = (x: number, y: number) => {
-      const i =
-        (Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))) * 4
+      const i = (Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))) * 4
       return luma(s[i]!, s[i + 1]!, s[i + 2]!)
     }
     for (let y = 0; y < height; y++)

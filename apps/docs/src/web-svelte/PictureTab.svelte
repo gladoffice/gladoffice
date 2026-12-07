@@ -230,6 +230,7 @@
                 max={PICTURE_TWIPS_MAX}
                 ariaLabel={t('ribbonPicHeight')}
                 command="picture.ribbonPicHeight"
+                lang={props.lang}
                 {disabled}
                 onFocus={() => {
                   heightTarget = actions.capture()
@@ -246,6 +247,7 @@
                 max={PICTURE_TWIPS_MAX}
                 ariaLabel={t('ribbonPicWidth')}
                 command="picture.ribbonPicWidth"
+                lang={props.lang}
                 {disabled}
                 onFocus={() => {
                   widthTarget = actions.capture()

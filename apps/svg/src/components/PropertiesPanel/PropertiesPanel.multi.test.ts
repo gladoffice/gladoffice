@@ -52,7 +52,7 @@ describe('editing several layers at once', () => {
     ])
     editor.selection.select(['a'])
     flushSync()
-    const width = view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
@@ -73,7 +73,7 @@ describe('editing several layers at once', () => {
     editor.selection.select(['a'])
     flushSync()
     const selected = editor.selection.selectedIds
-    const width = view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
@@ -104,7 +104,7 @@ describe('editing several layers at once', () => {
     editor.selection.clear()
     flushSync()
     const artboard = () => editor.document.project
-    const height = view.getByRole('textbox', { name: 'Height' }) as HTMLInputElement
+    const height = view.getByRole('spinbutton', { name: 'Height' }) as HTMLInputElement
     fireEvent.focus(height)
     height.value = '500'
     fireEvent.input(height)
@@ -112,7 +112,7 @@ describe('editing several layers at once', () => {
     flushSync()
     editor.document.undo()
     flushSync()
-    const width = view.getByRole('textbox', { name: 'Width' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
@@ -130,7 +130,7 @@ describe('editing several layers at once', () => {
     } finally {
       Element.prototype.remove = remove
     }
-    expect(view.queryByRole('textbox', { name: 'Width' })).toBeNull()
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     expect(artboard()).toMatchObject({ width: 800, height: 500 })
   })
 
@@ -138,7 +138,7 @@ describe('editing several layers at once', () => {
     const { editor, view } = setup([createRect({ id: 'a' })])
     editor.selection.clear()
     flushSync()
-    const width = view.getByRole('textbox', { name: 'Width' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
@@ -155,20 +155,20 @@ describe('editing several layers at once', () => {
     } finally {
       Element.prototype.remove = remove
     }
-    expect(view.queryByRole('textbox', { name: 'Width' })).toBeNull()
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     expect(editor.document.project.width).toBe(800)
     expect(editor.document.canUndo()).toBe(false)
   })
 
   it('typed text is dropped by an undo and redo, though they bring the document back', () => {
     const { editor, view, node } = setup([createRect({ id: 'a', width: 10, height: 10 })])
-    const height = view.getByRole('textbox', { name: 'H' }) as HTMLInputElement
+    const height = view.getByRole('spinbutton', { name: 'H' }) as HTMLInputElement
     fireEvent.focus(height)
     height.value = '15'
     fireEvent.input(height)
     fireEvent.blur(height)
     flushSync()
-    const width = view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
@@ -185,7 +185,7 @@ describe('editing several layers at once', () => {
       { ...createRect({ id: 'a' }), shadow: shadow('#000000') },
       { ...createRect({ id: 'b' }), shadow: shadow('#ff0000') },
     ])
-    const input = view.getByRole('textbox', { name: 'Offset X' }) as HTMLInputElement
+    const input = view.getByRole('spinbutton', { name: 'Offset X' }) as HTMLInputElement
     fireEvent.focus(input)
     input.value = '9'
     fireEvent.input(input)
@@ -274,7 +274,7 @@ describe('editing several layers at once', () => {
     expect(alone.view.getByRole('button', { name: 'Remove stroke' })).toBeTruthy()
     expect(alone.view.getByRole('button', { name: 'Edit Stroke' }).textContent).toContain('Mixed')
     // its width, cap and join are not the model's: no control for them
-    expect(alone.view.queryByRole('textbox', { name: 'Width' })).toBeNull()
+    expect(alone.view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     document.body.replaceChildren()
 
     const added = setup([{ ...createRect({ id: 'a' }), stroke: null }, dotted as RectNode])
@@ -286,7 +286,7 @@ describe('editing several layers at once', () => {
 
     // the patterned layer first, as Codex found it
     const { view, node } = setup([dotted as RectNode, { ...createRect({ id: 'a' }), stroke: red }])
-    expect(view.queryByRole('textbox', { name: 'Width' })).toBeNull()
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     view.getByRole('button', { name: 'Edit Stroke' }).click()
     flushSync()
     view.getByRole('button', { name: 'Solid' }).click()
@@ -299,7 +299,7 @@ describe('editing several layers at once', () => {
     expect(node('p').attrs?.stroke).toBeUndefined()
     expect(node('a').stroke).toMatchObject({ width: 5, paint: node('p').stroke!.paint })
     // then it is an ordinary stroke
-    expect(view.getByRole('textbox', { name: 'Width' })).toBeTruthy()
+    expect(view.getByRole('spinbutton', { name: 'Width' })).toBeTruthy()
   })
 
   it('Solid or None on a kept stroke drops the stroke parts kept with it', () => {
@@ -338,7 +338,7 @@ describe('editing several layers at once', () => {
     const dotted = { ...createRect({ id: 'p' }), stroke: kept, attrs: { stroke: 'url(#dots)' } }
     const { view, node } = setup([dotted as RectNode])
     expect(view.getByRole('button', { name: 'Edit Stroke' }).textContent).toContain('Mixed')
-    const width = view.getByRole('textbox', { name: 'Width' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '7'
     fireEvent.input(width)
@@ -393,7 +393,7 @@ describe('editing several layers at once', () => {
     ])
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
-    const angle = view.getByRole('textbox', { name: 'Angle' }) as HTMLInputElement
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
     const at = () => {
       const fill = node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>
       return Math.round(
@@ -473,7 +473,7 @@ describe('editing several layers at once', () => {
       { ...createRect({ id: 'a' }), stroke },
       { ...createRect({ id: 'b' }), stroke: null },
     ])
-    const width = view.getByRole('textbox', { name: 'Width' }) as HTMLInputElement
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '7'
     fireEvent.input(width)

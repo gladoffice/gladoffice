@@ -1166,7 +1166,7 @@ export const he = {
   appColWidth: 'רוחב עמודה',
   appAutoFitRowHeight: 'התאמה אוטומטית של גובה שורה',
   appAutoFitColWidth: 'התאמה אוטומטית של רוחב עמודה',
-  appRowHeightLabel: 'גובה שורה',
+  appRowHeightLabel: 'גובה שורה (נקודות)',
   appColWidthLabel: 'רוחב עמודה (תווים)',
   appDeleteRow: 'מחק שורה',
   appInsertCol: 'הוסף עמודה',

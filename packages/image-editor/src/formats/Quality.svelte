@@ -4,7 +4,6 @@
      the file is written. Loaded on the first such Save As. -->
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import DialogHeader from '../DialogHeader.svelte'
   import type { SaveType } from '../codec'
   import type { DialogProps } from '../tools/context'
@@ -96,9 +95,10 @@
       maximumFractionDigits: 1,
     }).format(n < 1024 * 1024 ? n / 1024 : n / (1024 * 1024))
 
-  /** a whole number typed in the delay field (ms; `1s` converts), kept within 10 ms and 60 s */
-  function typedDelay(n: number | null) {
-    if (n !== null && n > 0) delay = Math.min(60_000, Math.max(10, Math.round(n)))
+  /** a whole number typed in the delay field, kept within 10 ms and 60 s */
+  function typedDelay(e: Event & { currentTarget: HTMLInputElement }) {
+    const n = e.currentTarget.valueAsNumber
+    if (Number.isFinite(n) && n > 0) delay = Math.min(60_000, Math.max(10, Math.round(n)))
   }
 
   export function ok() {
@@ -195,17 +195,17 @@
       {/if}
       <label class="pe-quality-row"
         ><span>{ctx.t('frameDelay')}</span>
-        <UnitField
-          unit="ms"
+        <input
+          type="number"
           class="pe-number"
-          min={1}
-          max={60_000}
-          step={10}
+          min="10"
+          max="60000"
+          step="10"
           value={delay}
           oninput={typedDelay}
-          onCommit={typedDelay}
           disabled={timed && original}
-          attrs={{ 'data-pe-save-delay': '', 'data-command': 'image.save.frameDelay' }}
+          data-pe-save-delay
+          data-command="image.save.frameDelay"
         /></label
       >
     {/if}

@@ -755,7 +755,7 @@ export const he = {
   ribbonBulletSymbol: 'סימן',
   ribbonBulletPicture: 'תמונה',
   ribbonBulletFont: 'גופן',
-  ribbonMarkerSizePt: 'גודל',
+  ribbonMarkerSizePt: 'גודל (נק׳)',
   ribbonMarkerColor: 'צבע',
   ribbonMarkerBold: 'מודגש',
   ribbonMarkerItalic: 'נטוי',

@@ -4,7 +4,6 @@
  * (docs/spec/fonts.md, Sheets), loaded on first open with the GladOffice font catalogue.
  */
 import type { Params } from '@gladoffice/i18n'
-import { formatUnitValue, parseUnitValue } from '@gladoffice/ui/units'
 import type { ChromeKey } from './i18n'
 import type { SheetsChrome } from './store.svelte'
 
@@ -32,15 +31,6 @@ export async function loadPickedFont(chrome: SheetsChrome, family: string): Prom
   } catch {
     // offline: the cells draw in the fallback face and redraw if the font arrives
   }
-}
-
-/**
- * A typed font size in points (`16px` and a localized `12 pt` convert; shell.md, Units inside number
- * fields), within Excel's 1–409 bounds, or null.
- */
-export function typedFontSize(text: string): number | null {
-  const size = parseUnitValue(text, 'pt')
-  return size !== null && size >= 1 && size <= 409 ? Number(formatUnitValue(size)) : null
 }
 
 /** The ribbon's pick: the font loads first, then the format applies. */

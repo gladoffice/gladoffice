@@ -41,7 +41,6 @@
   label={ctx.t('opacity')}
   min={1}
   max={100}
-  unit="%"
   bind:value={state.opacity}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-opacity': '' }}

@@ -27,7 +27,7 @@ export default defineAdjustment<V>({
     label: 'colorRange',
     options: PARTS,
     sliders: [
-      { key: 'hue', min: -180, max: 180, unit: '°' },
+      { key: 'hue', min: -180, max: 180 },
       { key: 'saturation', min: -100, max: 100 },
       { key: 'lightness', min: -100, max: 100 },
     ],

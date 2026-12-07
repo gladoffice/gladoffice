@@ -234,6 +234,7 @@
         {disabled}
         ariaLabel={t(label)}
         live
+        {lang}
         onCommit={(twips) => update((twips ?? 0) / TWIPS_PER_CM)}
         onEnter={submit}
       /></span

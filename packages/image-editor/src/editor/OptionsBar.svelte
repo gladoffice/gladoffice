@@ -37,44 +37,12 @@
   {:else if brushes(ed.tool)}
     <BrushSize brush={ed.brush} label={ed.t('size')} />
     {#if ed.tool !== 'smudge'}
-      <SliderField
-        label={ed.t('opacity')}
-        min={1}
-        max={100}
-        unit="%"
-        bind:value={ed.brush.opacity}
-        fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-opacity': '' }}
-      />
-      <SliderField
-        label={ed.t('hardness')}
-        min={0}
-        max={100}
-        unit="%"
-        bind:value={ed.brush.hardness}
-        fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-hardness': '' }}
-      />
+      <SliderField label={ed.t('opacity')} min={1} max={100} bind:value={ed.brush.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />
+      <SliderField label={ed.t('hardness')} min={0} max={100} bind:value={ed.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
     {/if}
-    <SliderField
-      label={ed.t('smoothing')}
-      min={0}
-      max={90}
-      unit="%"
-      bind:value={ed.brush.smoothing}
-      fieldClass="pe-number"
-      fieldAttrs={{ 'data-pe-smoothing': '' }}
-    />
+    <SliderField label={ed.t('smoothing')} min={0} max={90} bind:value={ed.brush.smoothing} fieldClass="pe-number" fieldAttrs={{ 'data-pe-smoothing': '' }} />
     {#if ed.tool === 'smudge'}
-      <SliderField
-        label={ed.t('strength')}
-        min={1}
-        max={100}
-        unit="%"
-        bind:value={ed.brush.strength}
-        fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-strength': '' }}
-      />
+      <SliderField label={ed.t('strength')} min={1} max={100} bind:value={ed.brush.strength} fieldClass="pe-number" fieldAttrs={{ 'data-pe-strength': '' }} />
     {/if}
   {:else if ToolOptions}
     <ToolOptions {ed} />

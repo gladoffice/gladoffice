@@ -37,26 +37,11 @@
   cancel={() => (cancel(), close())}
 >
   {#each COLORS as key (key)}
-    <SliderField
-      class="pe-adjust-slider"
-      label={ctx.t(key)}
-      min={-200}
-      max={300}
-      unit="%"
-      bind:value={() => values[key] as number, (v) => ((values as Record<string, number>)[key] = v)}
-      fieldClass="pe-number"
-      fieldAttrs={{ 'data-pe-slider': key }}
-    />
+    <SliderField class="pe-adjust-slider" label={ctx.t(key)} min={-200} max={300} bind:value={() => values[key] as number, (v) => ((values as Record<string, number>)[key] = v)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-slider': key }} />
   {/each}
   <span class="pe-tint">
     <label><input type="checkbox" bind:checked={values.tint} data-pe-tint /> {ctx.t('tint')}</label>
-    <input
-      type="color"
-      bind:value={values.tintColor}
-      disabled={!values.tint}
-      aria-label={ctx.t('tint')}
-      data-pe-tint-color
-    />
+    <input type="color" bind:value={values.tintColor} disabled={!values.tint} aria-label={ctx.t('tint')} data-pe-tint-color />
   </span>
 </Buttons>
 

@@ -205,7 +205,7 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   { id: 'panel.animate.transition.Sound', label: 'Sound', panel: 'animate', stateful: true },
   {
     id: 'panel.animate.Advance after (seconds)',
-    label: 'Advance after',
+    label: 'Advance after (seconds)',
     panel: 'animate',
     when: () => nothingSelected() && notVideo(),
   },

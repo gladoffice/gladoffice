@@ -761,7 +761,7 @@ export const ar = {
   ribbonBulletSymbol: 'رمز',
   ribbonBulletPicture: 'صورة',
   ribbonBulletFont: 'الخط',
-  ribbonMarkerSizePt: 'الحجم',
+  ribbonMarkerSizePt: 'الحجم (نقطة)',
   ribbonMarkerColor: 'اللون',
   ribbonMarkerBold: 'غامق',
   ribbonMarkerItalic: 'مائل',

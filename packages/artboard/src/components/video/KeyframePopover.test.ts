@@ -64,19 +64,6 @@ it("editing a keyframe's values and easing changes the frame at that time", asyn
   expect(field('x').value).toBe('20')
   expect([field('opacity').value, field('opacity').placeholder]).toEqual(['', '50'])
   expect([field('scale').value, field('scale').placeholder]).toEqual(['', '100'])
-  // each number shows its unit inside, but a position: a video is px only (docs/spec/shell.md,
-  // Units inside number fields; owner 2026-12-07)
-  const unit = (input: HTMLInputElement) =>
-    document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent
-  expect(['x', 'scale', 'rotate', 'opacity', 'blur', 'skewX'].map((f) => unit(field(f)))).toEqual([
-    undefined,
-    '%',
-    '°',
-    '%',
-    'px',
-    '°',
-  ])
-  expect(unit(view.container.querySelector<HTMLInputElement>('[data-kf-clip="0"]')!)).toBe('%')
   const steps = editor.past.length
   // a change is one undo step; Enter commits as the change does, once
   field('x').value = '40'

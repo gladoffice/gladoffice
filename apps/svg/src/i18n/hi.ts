@@ -259,6 +259,7 @@ export default {
   'timeline.currentTimeDuration': 'वर्तमान समय और अवधि',
   'timeline.duration': 'अवधि',
   'timeline.frameRate': 'फ़्रेम दर',
+  'timeline.secondsShort': 'से',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'फ़्रेम पर स्नैप चालू',
   'timeline.snapHint': 'फ़्रेम पर स्नैप चालू है; बायपास करने के लिए Alt दबाए रखें',

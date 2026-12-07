@@ -172,7 +172,7 @@ test.describe('video timeline presses and keys', () => {
     const frame = await open(page)
     const clock = frame.locator('[data-clock]')
     await expect(clock).toContainText('/ 0:05')
-    const field = frame.getByRole('textbox', { name: 'Scene length', exact: true })
+    const field = frame.getByRole('textbox', { name: 'Scene length (s)' })
     await field.fill('4')
     await field.press('Enter')
     await expect(clock).toContainText('/ 0:04')

@@ -205,7 +205,7 @@
         value={w}
         min={50}
         max={8000}
-        unit="px"
+        suffix="px"
         onCommit={(v) => {
           w = v
           presetId = null
@@ -217,7 +217,7 @@
         value={h}
         min={50}
         max={8000}
-        unit="px"
+        suffix="px"
         onCommit={(v) => {
           h = v
           presetId = null

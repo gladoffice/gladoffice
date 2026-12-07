@@ -8,16 +8,14 @@ import { defineAdjustment } from './registry'
 type V = { color: string; density: number; preserveLuminosity: boolean }
 
 const toHex = (c: Record<string, number> | undefined) =>
-  c && 'r' in c
-    ? `#${[c.r!, c.g!, c.b!].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`
-    : '#ec8a00'
+  c && 'r' in c ? `#${[c.r!, c.g!, c.b!].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}` : '#ec8a00'
 
 export default defineAdjustment<V>({
   id: 'photoFilter',
   name: 'photoFilter',
   order: 110,
   defaults: () => ({ color: '#ec8a00', density: 25, preserveLuminosity: true }),
-  sliders: [{ key: 'density', min: 0, max: 100, unit: '%' }],
+  sliders: [{ key: 'density', min: 0, max: 100 }],
   colors: [{ key: 'color', label: 'filterColor' }],
   toggles: ['preserveLuminosity'],
   apply: (v, src, dst) => {
@@ -54,12 +52,7 @@ export default defineAdjustment<V>({
     }),
     write: (v) => {
       const [r, g, b] = hexRgb(v.color)
-      return {
-        type: 'photo filter',
-        color: { r, g, b },
-        density: v.density,
-        preserveLuminosity: v.preserveLuminosity,
-      }
+      return { type: 'photo filter', color: { r, g, b }, density: v.density, preserveLuminosity: v.preserveLuminosity }
     },
   },
 })

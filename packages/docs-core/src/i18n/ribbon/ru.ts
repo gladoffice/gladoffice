@@ -766,7 +766,7 @@ export const ru = {
   ribbonBulletSymbol: 'Символ',
   ribbonBulletPicture: 'Изображение',
   ribbonBulletFont: 'Шрифт',
-  ribbonMarkerSizePt: 'Размер',
+  ribbonMarkerSizePt: 'Размер (пт)',
   ribbonMarkerColor: 'Цвет',
   ribbonMarkerBold: 'Полужирный',
   ribbonMarkerItalic: 'Курсив',

@@ -221,13 +221,10 @@ describe('the frame strip', () => {
     await strip(root)
     const [one, two] = framesOf(doc.layers)
     const delay = root.querySelectorAll<HTMLInputElement>('[data-command="image.frames.delay"]')[0]!
-    // typed with its unit inside the field (ms); a value in seconds converts
-    expect(document.getElementById(delay.getAttribute('aria-describedby')!)?.textContent).toBe('ms')
-    await fireEvent.input(delay, { target: { value: '0.33s' } })
+    delay.value = '330'
     await fireEvent.keyDown(delay, { key: 'Enter' })
     expect(delayOf(one!)).toBe(330)
-    // leaving the field after Enter adds no second step
-    await fireEvent.blur(delay)
+    await fireEvent.change(delay)
     expect(doc.history.steps.length).toBe(1)
     await fireEvent.click(
       root.querySelectorAll<HTMLElement>('[data-command="image.frames.skip"]')[1]!,

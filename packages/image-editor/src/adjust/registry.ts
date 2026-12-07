@@ -35,13 +35,11 @@ export interface AdjustDialogProps extends DialogProps {
   session: AdjustSession
 }
 
-/** a slider of the shared dialog: the value's key (also its label), its range and the unit
- *  its field shows (none for a relative amount) */
+/** a slider of the shared dialog: the value's key (also its label) and its range */
 interface Slider {
   key: Key
   min: number
   max: number
-  unit?: '°' | '%'
 }
 
 export interface AdjustmentDef<V extends Values = Values> {
@@ -68,11 +66,7 @@ export interface AdjustmentDef<V extends Values = Values> {
   /** … a choice of part (`values[option]`, an object), each part with the same sliders */
   parts?: { label: Key; options: readonly Key[]; sliders: readonly Slider[] }
   /** the PSD adjustment layer it is (ag-psd's `adjustment`); without it a PSD keeps its result as pixels */
-  psd?: {
-    type: string
-    read(adjustment: Record<string, unknown>): V
-    write(values: V): { type: string }
-  }
+  psd?: { type: string; read(adjustment: Record<string, unknown>): V; write(values: V): { type: string } }
 }
 
 /** types an adjustment's definition for the registry */

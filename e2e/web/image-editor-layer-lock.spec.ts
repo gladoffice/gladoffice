@@ -47,7 +47,7 @@ test('the layers header row sets the opacity in one undo step', async ({ page })
   const before = await history.getByRole('button').count()
 
   // the unit sits inside the field's box, after the number
-  const unit = head.locator('.gladoffice-unit')
+  const unit = head.locator('.gladoffice-slider-unit')
   await expect(unit).toHaveText('%')
   const fieldBox = (await field.boundingBox())!
   const unitBox = (await unit.boundingBox())!

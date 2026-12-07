@@ -23,7 +23,6 @@
     label={ctx.t('opacity')}
     min={1}
     max={100}
-    unit="%"
     bind:value={ctx.brush.opacity}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-opacity': '' }}
@@ -34,7 +33,6 @@
     label={ctx.t('hardness')}
     min={0}
     max={100}
-    unit="%"
     bind:value={ctx.brush.hardness}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-hardness': '' }}

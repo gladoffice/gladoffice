@@ -13,17 +13,12 @@ export default defineFilter({
   defaults: () => ({ strength: 6, preserveDetails: 50 }),
   fields: [
     { key: 'strength', kind: 'range', min: 1, max: 10 },
-    { key: 'preserveDetails', kind: 'range', min: 0, max: 100, unit: '%' },
+    { key: 'preserveDetails', kind: 'range', min: 0, max: 100 },
   ],
   render: (values) => (src, dst, progress) => {
-    const sigma =
-      within(values.strength, 1, 10) *
-      6 *
-      (1 - (0.9 * within(values.preserveDetails, 0, 100)) / 100)
+    const sigma = within(values.strength, 1, 10) * 6 * (1 - (0.9 * within(values.preserveDetails, 0, 100)) / 100)
     // weights by the mean channel difference (0–255) and by the distance (σ 1.5 px)
-    const range = Float32Array.from({ length: 256 }, (_, v) =>
-      Math.exp(-(v * v) / (2 * sigma * sigma)),
-    )
+    const range = Float32Array.from({ length: 256 }, (_, v) => Math.exp(-(v * v) / (2 * sigma * sigma)))
     const space = Float32Array.from({ length: (2 * R + 1) ** 2 }, (_, i) => {
       const dx = (i % (2 * R + 1)) - R
       const dy = Math.floor(i / (2 * R + 1)) - R
@@ -48,11 +43,7 @@ export default defineFilter({
             const nx = x + dx
             if (nx < 0 || nx >= width) continue
             const j = (ny * width + nx) * 4
-            const diff =
-              (Math.abs(s[j]! - s[i]!) +
-                Math.abs(s[j + 1]! - s[i + 1]!) +
-                Math.abs(s[j + 2]! - s[i + 2]!)) /
-              3
+            const diff = (Math.abs(s[j]! - s[i]!) + Math.abs(s[j + 1]! - s[i + 1]!) + Math.abs(s[j + 2]! - s[i + 2]!)) / 3
             const w = space[(dy + R) * (2 * R + 1) + dx + R]! * range[Math.round(diff)]!
             const wa = w * s[j + 3]!
             r += wa * s[j]!

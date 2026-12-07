@@ -55,7 +55,7 @@ describe('lazy parts', { timeout: 30_000 }, () => {
     flushSync()
     await arrived(() => {
       expect(viewport.querySelector('.shape-handle[data-shape-handle="rect-size"]')).not.toBeNull()
-      expect(view.queryByRole('textbox', { name: 'Radius X' })).not.toBeNull()
+      expect(view.queryByRole('spinbutton', { name: 'Radius X' })).not.toBeNull()
     })
     expect(handleKit.component).toBeDefined()
   })

@@ -6,7 +6,6 @@
   import NumberField from '../../ui/NumberField.svelte'
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
-  import type { Unit } from '@gladoffice/ui/units'
   import {
     setFlyThrough,
     setFlyThroughStop,
@@ -244,7 +243,6 @@
   command: string,
   update: (value: number) => void,
   step = 1,
-  unit?: Unit,
 )}
   <NumberField
     label={t(label)}
@@ -252,12 +250,11 @@
     {min}
     {max}
     {step}
-    {unit}
     {command}
-    width={unit ? 64 : 84}
+    width={84}
     blurOnEnter
     onCommit={(next) => {
-      // NumberField shows two decimals: the shown value typed again keeps the exact one.
+      // NumberField displays two decimals and commits on blur even without an edit.
       if (next !== Math.round(value * 100) / 100) update(next)
     }}
   />
@@ -269,23 +266,13 @@
   limit: number,
   command: string,
   update: (values: Vec3) => void,
-  unit?: Unit,
 )}
   {#each AXES as axis, i (axis)}
-    {@render number(
-      labels[i]!,
-      values[i]!,
-      -limit,
-      limit,
-      `${command}.${axis}`,
-      (value) => {
-        const next: Vec3 = [...values]
-        next[i] = value
-        update(next)
-      },
-      1,
-      unit,
-    )}
+    {@render number(labels[i]!, values[i]!, -limit, limit, `${command}.${axis}`, (value) => {
+      const next: Vec3 = [...values]
+      next[i] = value
+      update(next)
+    })}
   {/each}
 {/snippet}
 
@@ -343,13 +330,8 @@
         {@render vector(POSITION, board.at, POS_LIMIT, 'fly-through.space.board', (at) =>
           editStop(id, { board: { ...board, at } }),
         )}
-        {@render vector(
-          TURN,
-          board.turn,
-          360,
-          'fly-through.space.board.turn',
-          (turn) => editStop(id, { board: { ...board, turn } }),
-          '°',
+        {@render vector(TURN, board.turn, 360, 'fly-through.space.board.turn', (turn) =>
+          editStop(id, { board: { ...board, turn } }),
         )}
         {@render number(
           'Scale|3D space',
@@ -359,7 +341,6 @@
           'fly-through.space.board.scale',
           (scale) => editStop(id, { board: { ...board, scale } }),
           0.01,
-          '×',
         )}
         <div class="field-row">
           <span id="{uid}-shape">{t('Shape|fly-through board')}</span>
@@ -418,8 +399,6 @@
           100,
           'fly-through.space.camera.fov',
           (fov) => editStop(id, { view: { ...view, fov } }),
-          1,
-          '°',
         )}
       </section>
     {/if}

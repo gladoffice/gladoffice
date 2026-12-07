@@ -50,7 +50,7 @@
       width={48}
       label={t('Duration')}
       command="panel.animate.effect.Duration"
-      unit="ms"
+      suffix="ms"
       min={1}
       max={20000}
       step={100}
@@ -62,7 +62,7 @@
     width={48}
     label={t('Delay')}
     command="panel.animate.effect.Delay"
-    unit="ms"
+    suffix="ms"
     min={0}
     max={10000}
     step={100}

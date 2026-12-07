@@ -39,7 +39,6 @@
   label={ctx.t('strength')}
   min={1}
   max={100}
-  unit="%"
   bind:value={tool.state.strength}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-liquify-strength': '' }}

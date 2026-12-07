@@ -769,7 +769,7 @@ export const nl = {
   ribbonBulletSymbol: 'Symbool',
   ribbonBulletPicture: 'Afbeelding',
   ribbonBulletFont: 'Lettertype',
-  ribbonMarkerSizePt: 'Grootte',
+  ribbonMarkerSizePt: 'Grootte (pt)',
   ribbonMarkerColor: 'Kleur',
   ribbonMarkerBold: 'Vet',
   ribbonMarkerItalic: 'Cursief',

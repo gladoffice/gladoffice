@@ -1,11 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
-<!-- A length in twips, shown as a number in the measurement-unit preference with the unit
-     drawn inside the field (docs/spec/shell.md, Units inside number fields); a typed value
-     with a unit (`1 in`, `36pt`, a localized unit word) converts. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import type { Lang } from '@gladoffice/i18n'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
 
@@ -24,6 +21,7 @@
     onEnter,
     onFocus,
     onBlur,
+    lang,
     command,
   }: {
     value: number | null
@@ -40,14 +38,15 @@
     onEnter?: (event: KeyboardEvent) => void
     onFocus?: (event: FocusEvent) => void
     onBlur?: (event: FocusEvent) => void
+    lang: Lang
     /** the field's command id (`data-command`), by which command search finds it */
     command?: string
   } = $props()
-  const measure = createLengthMeasurement()
+  const measure = createLengthMeasurement(() => lang)
   let input: HTMLInputElement
   let committed = untrack(() => value)
-  let shown = untrack(() => (value === null ? '' : measure.number(value)))
-  const text = $derived(value === null ? '' : measure.number(value))
+  let shown = untrack(() => (value === null ? '' : measure.format(value)))
+  const text = $derived(value === null ? '' : measure.format(value))
 
   $effect(() => {
     committed = value
@@ -72,10 +71,10 @@
     return Math.min(max ?? Infinity, Math.max(min, twips))
   }
   function isShown(raw: string) {
-    return raw === shown || raw === (committed === null ? '' : measure.number(committed))
+    return raw === shown || raw === (committed === null ? '' : measure.format(committed))
   }
   function format(next: number | null) {
-    shown = next === null ? '' : measure.number(next)
+    shown = next === null ? '' : measure.format(next)
     input.value = shown
   }
   function commit() {
@@ -126,28 +125,22 @@
   }
 </script>
 
-<UnitBox unit={measure.unit} class="len-box">
-  {#snippet children(unitId)}
-    <input
-      bind:this={input}
-      type="text"
-      inputmode="decimal"
-      autocomplete="off"
-      class={className ? `len-input ${className}` : 'len-input'}
-      value={untrack(() => shown)}
-      {placeholder}
-      {disabled}
-      aria-label={ariaLabel}
-      aria-describedby={unitId}
-      data-command={command}
-      data-unit={measure.unit}
-      oninput={handleInput}
-      onkeydown={keydown}
-      onfocus={onFocus}
-      onfocusout={(event) => {
-        if (!disabled) commit()
-        onBlur?.(event)
-      }}
-    />
-  {/snippet}
-</UnitBox>
+<input
+  bind:this={input}
+  type="text"
+  inputmode="decimal"
+  class={className ? `len-input ${className}` : 'len-input'}
+  value={untrack(() => shown)}
+  {placeholder}
+  {disabled}
+  aria-label={ariaLabel}
+  data-command={command}
+  data-unit={measure.unit}
+  oninput={handleInput}
+  onkeydown={keydown}
+  onfocus={onFocus}
+  onfocusout={(event) => {
+    if (!disabled) commit()
+    onBlur?.(event)
+  }}
+/>

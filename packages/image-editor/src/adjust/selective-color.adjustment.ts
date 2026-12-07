@@ -7,17 +7,7 @@ import { clamp } from './maths'
 import { defineAdjustment } from './registry'
 
 type Inks = { cyan: number; magenta: number; yellow: number; black: number }
-const RANGES = [
-  'reds',
-  'yellows',
-  'greens',
-  'cyans',
-  'blues',
-  'magentas',
-  'whites',
-  'neutrals',
-  'blacks',
-] as const
+const RANGES = ['reds', 'yellows', 'greens', 'cyans', 'blues', 'magentas', 'whites', 'neutrals', 'blacks'] as const
 type Range = (typeof RANGES)[number]
 type V = Record<Range, Inks> & { absolute: boolean }
 const none = (): Inks => ({ cyan: 0, magenta: 0, yellow: 0, black: 0 })
@@ -44,18 +34,15 @@ export default defineAdjustment<V>({
   id: 'selectiveColor',
   name: 'selectiveColor',
   order: 130,
-  defaults: () => ({
-    ...(Object.fromEntries(RANGES.map((r) => [r, none()])) as Record<Range, Inks>),
-    absolute: false,
-  }),
+  defaults: () => ({ ...(Object.fromEntries(RANGES.map((r) => [r, none()])) as Record<Range, Inks>), absolute: false }),
   parts: {
     label: 'colorRange',
     options: RANGES,
     sliders: [
-      { key: 'cyan', min: -100, max: 100, unit: '%' },
-      { key: 'magenta', min: -100, max: 100, unit: '%' },
-      { key: 'yellow', min: -100, max: 100, unit: '%' },
-      { key: 'black', min: -100, max: 100, unit: '%' },
+      { key: 'cyan', min: -100, max: 100 },
+      { key: 'magenta', min: -100, max: 100 },
+      { key: 'yellow', min: -100, max: 100 },
+      { key: 'black', min: -100, max: 100 },
     ],
   },
   toggles: ['absolute'],
@@ -78,8 +65,7 @@ export default defineAdjustment<V>({
           change[c]! += k * add * (v.absolute ? 1 : ink[c]!)
         })
       }
-      for (let c = 0; c < 3; c++)
-        o[i + c] = clamp((1 - Math.min(1, Math.max(0, ink[c]! + change[c]!))) * 255)
+      for (let c = 0; c < 3; c++) o[i + c] = clamp((1 - Math.min(1, Math.max(0, ink[c]! + change[c]!))) * 255)
       o[i + 3] = s[i + 3]!
     }
   },
@@ -97,9 +83,7 @@ export default defineAdjustment<V>({
     write: (v) => ({
       type: 'selective color',
       mode: v.absolute ? 'absolute' : 'relative',
-      ...Object.fromEntries(
-        RANGES.map((r) => [r, { c: v[r].cyan, m: v[r].magenta, y: v[r].yellow, k: v[r].black }]),
-      ),
+      ...Object.fromEntries(RANGES.map((r) => [r, { c: v[r].cyan, m: v[r].magenta, y: v[r].yellow, k: v[r].black }])),
     }),
   },
 })

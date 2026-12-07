@@ -12,8 +12,6 @@
     disabled = false,
     field,
     command,
-    shown,
-    unit,
   }: {
     value: string
     options: readonly { value: string; label: string; disabled?: boolean }[]
@@ -25,11 +23,6 @@
     field?: string
     /** the button's command id (`data-command`), by which command search finds it */
     command?: string
-    /** what the closed box shows in place of the picked option's label (a size's number) */
-    shown?: string
-    /** the unit drawn after the shown value, muted, as the box's description
-        (docs/spec/shell.md, Units inside number fields) */
-    unit?: string
   } = $props()
   const id = $props.id()
   let wrap: HTMLSpanElement
@@ -119,18 +112,13 @@
       ? `${id}-option-${options.indexOf(activeOption)}`
       : undefined}
     aria-label={ariaLabel}
-    aria-describedby={unit ? `${id}-unit` : undefined}
     onclick={() => (open ? (open = false) : openList())}
     onkeydown={keydown}
     onblur={(event) => {
       if (!wrap.contains(event.relatedTarget as Node)) open = false
     }}
   >
-    <span class="gs-dd-value">{shown ?? selected?.label ?? value}</span>{#if unit}<span
-        class="gs-dd-unit"
-        id="{id}-unit"
-        aria-hidden="true">{unit}</span
-      >{/if}
+    <span class="gs-dd-value">{selected?.label ?? value}</span>
     <span class="gs-dd-caret" aria-hidden="true"
       ><svg width="11" height="11" viewBox="0 0 24 24" fill="none"
         ><path
@@ -167,14 +155,3 @@
     </div>
   {/if}
 </span>
-
-<style>
-  .gs-dd-unit {
-    flex-shrink: 0;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-</style>

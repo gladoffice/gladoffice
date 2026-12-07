@@ -63,6 +63,7 @@
             max={side === 'left' || side === 'right' ? pageWidth : pageHeight}
             ariaLabel={label(side, key)}
             live
+            {lang}
             onCommit={(value) => {
               next[side] = value ?? 0
             }}

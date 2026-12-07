@@ -35,9 +35,7 @@ it('the layers header row has the blend select without a label and the opacity f
   expect(blend.closest('label')).toBeNull()
   expect(blend.getAttribute('aria-label')).toBe('Blend mode')
   const field = head.querySelector<HTMLInputElement>('[data-pe-opacity-field]')!
-  // a text field that takes a value with its unit, the % inside it
-  expect(field.type).toBe('text')
-  expect(document.getElementById(field.getAttribute('aria-describedby')!)?.textContent).toBe('%')
+  expect(field.type).toBe('number')
   expect(field.value).toBe('100')
   expect(head.querySelector(`label[for="${field.id}"]`)?.textContent).toBe('Opacity')
   expect(head.querySelector('.gladoffice-slider-arrow')).not.toBeNull()

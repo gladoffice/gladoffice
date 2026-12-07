@@ -5,7 +5,7 @@
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { charScaleEm, cssFontFamily } from '@gladoffice/docs-core/line-metrics'
   import { closeHistory } from '@tiptap/pm/history'
-  import { fontSizeOptionName, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
+  import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import { documentFonts, loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
   import {
     createFormatDialogSession,
@@ -24,7 +24,6 @@
   import Dialog from './Dialog.svelte'
   import Dropdown from './DialogDropdown.svelte'
   import FontField from './FontField.svelte'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   let {
     editor,
@@ -68,7 +67,7 @@
   )
   let touched = $state<ReadonlySet<string>>(new Set())
   const disabled = $derived(!session.writable)
-  const sizeLabel = $derived(fontSizeOptionName(size, lang))
+  const sizeLabel = $derived(fontSizeLabel(size, lang))
   const sizeChoices = $derived(fontSizeOptions(lang).map((option) => option.name))
   const faces: [string, StringKey][] = [
     ['regular', 'appFontRegular'],
@@ -139,6 +138,10 @@
   ) {
     advanced[key] = value
     touch(group)
+  }
+  function number(raw: string, min: number, max: number, fallback: number) {
+    const value = Number(raw)
+    return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
   }
   const docFonts = () => documentFonts(editor)
   function apply() {
@@ -276,8 +279,6 @@
         <label
           >{t('appFontSizeLabel')}<Dropdown
             value={sizeLabel}
-            shown={String(size)}
-            unit="pt"
             options={[...(sizeChoices.includes(sizeLabel) ? [] : [sizeLabel]), ...sizeChoices].map(
               (value) => ({ value, label: value }),
             )}
@@ -332,17 +333,15 @@
     {:else}
       <div class="font-dialog-row">
         <label
-          >{t('appCharScale')}<UnitField
-            value={advanced.scalePct}
-            unit="%"
-            min={1}
-            max={600}
-            decimals={1}
+          >{t('appCharScale')}<input
+            type="number"
+            list={`${id}-scale`}
+            min="1"
+            max="600"
             {disabled}
-            label={t('appCharScale')}
-            attrs={{ list: `${id}-scale` }}
-            oninput={(value) => setAdvanced('scale', 'scalePct', value)}
-            onCommit={(value) => setAdvanced('scale', 'scalePct', value ?? 100)}
+            value={advanced.scalePct}
+            oninput={(event) =>
+              setAdvanced('scale', 'scalePct', number(event.currentTarget.value, 1, 600, 100))}
           />
           <datalist id={`${id}-scale`}
             >{#each [33, 50, 66, 80, 90, 100, 150, 200] as value}<option {value}
@@ -361,15 +360,18 @@
           /></label
         >
         <label class="font-by"
-          >{t('appCharBy')}<UnitField
-            value={advanced.spacingPt}
-            unit="pt"
-            min={0}
-            step={0.5}
+          >{t('appCharBy')}<input
+            type="number"
+            min="0"
+            step="0.5"
             disabled={disabled || advanced.spacing === 'normal'}
-            label={t('appCharBy')}
-            oninput={(value) => setAdvanced('spacing', 'spacingPt', value)}
-            onCommit={(value) => setAdvanced('spacing', 'spacingPt', value ?? 0)}
+            value={advanced.spacingPt}
+            oninput={(event) =>
+              setAdvanced(
+                'spacing',
+                'spacingPt',
+                number(event.currentTarget.value, 0, Number.MAX_SAFE_INTEGER, 0),
+              )}
           /></label
         >
       </div>
@@ -384,15 +386,18 @@
           /></label
         >
         <label class="font-by"
-          >{t('appCharBy')}<UnitField
-            value={advanced.positionPt}
-            unit="pt"
-            min={0}
-            step={0.5}
+          >{t('appCharBy')}<input
+            type="number"
+            min="0"
+            step="0.5"
             disabled={disabled || advanced.position === 'normal'}
-            label={t('appCharBy')}
-            oninput={(value) => setAdvanced('position', 'positionPt', value)}
-            onCommit={(value) => setAdvanced('position', 'positionPt', value ?? 0)}
+            value={advanced.positionPt}
+            oninput={(event) =>
+              setAdvanced(
+                'position',
+                'positionPt',
+                number(event.currentTarget.value, 0, Number.MAX_SAFE_INTEGER, 0),
+              )}
           /></label
         >
       </div>
@@ -405,15 +410,19 @@
             onchange={(event) => setAdvanced('kern', 'kern', event.currentTarget.checked)}
           />{t('appKerningFor')}</label
         >
-        <UnitField
-          value={advanced.kernPt}
-          unit="pt"
-          min={0.5}
-          step={0.5}
-          label={t('appKerningFor')}
+        <input
+          type="number"
+          min="0.5"
+          step="0.5"
+          aria-label={t('appKerningFor')}
           disabled={disabled || !advanced.kern}
-          oninput={(value) => setAdvanced('kern', 'kernPt', value)}
-          onCommit={(value) => setAdvanced('kern', 'kernPt', value ?? 0.5)}
+          value={advanced.kernPt}
+          oninput={(event) =>
+            setAdvanced(
+              'kern',
+              'kernPt',
+              number(event.currentTarget.value, 0.5, Number.MAX_SAFE_INTEGER, 0.5),
+            )}
         />
         <span>{t('appKerningPointsAbove')}</span>
       </div>

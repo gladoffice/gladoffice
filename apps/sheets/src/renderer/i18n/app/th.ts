@@ -1185,7 +1185,7 @@ export const th = {
   appColWidth: 'ความกว้างของคอลัมน์',
   appAutoFitRowHeight: 'ปรับความสูงแถวอัตโนมัติ',
   appAutoFitColWidth: 'ปรับความกว้างคอลัมน์อัตโนมัติ',
-  appRowHeightLabel: 'ความสูงของแถว',
+  appRowHeightLabel: 'ความสูงของแถว (พอยต์)',
   appColWidthLabel: 'ความกว้างของคอลัมน์ (อักขระ)',
   appDeleteRow: 'ลบแถว',
   appInsertCol: 'แทรกคอลัมน์',

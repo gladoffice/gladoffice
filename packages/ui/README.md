@@ -12,7 +12,7 @@ Many subpath exports (see `package.json`); the ones that matter:
 
 - `./tokens.css`: the light and dark chrome colour tokens, including `--kind-<kind>*`.
 - `./FileMenu.svelte`, `./QuickAccess.svelte`, `./file-menu-host`: the shared File menu.
-- `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `HsvPicker`, `HexField`, `ZoomGroup`, `SliderField` (a number field whose slider shows while it has the focus, shell.md, Slider field), `UnitField` and `UnitBox` (a number field with its unit inside, and the box that draws a unit inside any field; `./units` parses, converts and formats typed values with units; shell.md, Units inside number fields), `Icon`, `menu`, `reactive-strings` (a lazy
+- `./svelte/*`: `Dropdown`, `MenuSelect`, `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `HsvPicker`, `HexField`, `ZoomGroup`, `SliderField` (a number field whose slider shows while it has the focus, shell.md, Slider field), `Icon`, `menu`, `reactive-strings` (a lazy
   dictionary whose labels follow when their language arrives), `listbox-grid` (arrow, Home, End and
   Enter keys over a grid of option tiles).
 - `./svelte/ShortcutsButton.svelte` and `./svelte/ShortcutsDialog.svelte`: every editor's Keyboard

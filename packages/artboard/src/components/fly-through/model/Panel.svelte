@@ -2,7 +2,6 @@
 <script lang="ts">
   import { Box, Library } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import type { Unit } from '@gladoffice/ui/units'
   import type { FlyThroughTarget } from '../../../fly-through/edit'
   import { flyThroughOf } from '../../../fly-through/edit'
   import { KIND_DEFAULTS } from '../../../fly-through/track'
@@ -45,13 +44,13 @@
     }
   }
 
-  const FIELDS: [keyof ModelPose, MessageKey, number, number, Unit][] = [
-    ['x', 'X|3D object pose', -99999, 99999, 'px'],
-    ['y', 'Y|3D object pose', -99999, 99999, 'px'],
-    ['size', 'Size|3D object pose', 8, 99999, 'px'],
-    ['rx', 'Turn X|3D object pose', -360, 360, '°'],
-    ['ry', 'Turn Y|3D object pose', -360, 360, '°'],
-    ['rz', 'Turn Z|3D object pose', -360, 360, '°'],
+  const FIELDS: [keyof ModelPose, MessageKey, number, number][] = [
+    ['x', 'X|3D object pose', -99999, 99999],
+    ['y', 'Y|3D object pose', -99999, 99999],
+    ['size', 'Size|3D object pose', 8, 99999],
+    ['rx', 'Turn X|3D object pose', -360, 360],
+    ['ry', 'Turn Y|3D object pose', -360, 360],
+    ['rz', 'Turn Z|3D object pose', -360, 360],
   ]
   const MOTIONS: [FlyThroughMotion, MessageKey][] = [
     ['straight', 'Straight|3D object motion'],
@@ -125,14 +124,13 @@
       {isVideo(editor.doc) ? t('Pose on this scene|3D object') : t('Pose on this slide|3D object')}
     </h3>
     <div class="grid" data-fly-through-model-pose>
-      {#each FIELDS as [key, label, min, max, unit] (key)}
+      {#each FIELDS as [key, label, min, max] (key)}
         <NumberField
           label={t(label)}
           value={object.pose[key]}
           {min}
           {max}
-          {unit}
-          width={48}
+          width={58}
           blurOnEnter
           command="fly-through.model.pose.{key}"
           onCommit={(v) => setPose(key, v)}
@@ -171,7 +169,7 @@
       </div>
       <NumberField
         label={t('Duration|3D object move')}
-        unit="ms"
+        suffix="ms"
         min={300}
         max={6000}
         step={100}

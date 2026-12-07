@@ -24,7 +24,7 @@ export default defineFilter({
   name: 'addNoise',
   defaults: () => ({ amount: 10, distribution: 'uniform', monochromatic: false as boolean }),
   fields: [
-    { key: 'amount', kind: 'range', min: 0, max: 400, unit: '%' },
+    { key: 'amount', kind: 'range', min: 0, max: 400 },
     { key: 'distribution', kind: 'choice', options: ['uniform', 'gaussian'] },
     { key: 'monochromatic', kind: 'check' },
   ],

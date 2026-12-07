@@ -766,7 +766,7 @@ export const pl = {
   ribbonBulletSymbol: 'Symbol',
   ribbonBulletPicture: 'Obraz',
   ribbonBulletFont: 'Czcionka',
-  ribbonMarkerSizePt: 'Rozmiar',
+  ribbonMarkerSizePt: 'Rozmiar (pt)',
   ribbonMarkerColor: 'Kolor',
   ribbonMarkerBold: 'Pogrubienie',
   ribbonMarkerItalic: 'Kursywa',

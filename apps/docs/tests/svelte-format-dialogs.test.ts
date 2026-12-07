@@ -9,6 +9,7 @@ import type { StyleInfo } from '@gladoffice/docx-engine'
 import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { fontSizeLabel } from '../src/renderer/font-sizes'
 import { setMeasurementUnit } from '../src/renderer/units'
 import FontDialog from '../src/web-svelte/FontDialog.svelte'
 import ParagraphDialog from '../src/web-svelte/ParagraphDialog.svelte'
@@ -203,34 +204,6 @@ it('Svelte Paragraph dialog applies explicitly restored spacing and indents to m
     })
 })
 
-it('docs: the Paragraph dialog shows pt in space before/after and × or pt in line spacing', () => {
-  setMeasurementUnit('cm')
-  const { editor, target } = paragraph()
-  const unitOf = (label: string) => {
-    const field = target.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!
-    return document.getElementById(field.getAttribute('aria-describedby')!)?.textContent
-  }
-  expect(unitOf('Space before')).toBe('pt')
-  expect(unitOf('Space after')).toBe('pt')
-  expect(unitOf('Left indent')).toBe('cm')
-  expect(target.querySelector('.para-unit')).toBeNull()
-  pick(target, 'Line spacing', 'multiple')
-  expect(unitOf('At')).toBe('×')
-  pick(target, 'Line spacing', 'exact')
-  expect(unitOf('At')).toBe('pt')
-  type(input(target, 'At'), '24px')
-  const after = target.querySelector<HTMLInputElement>('input[aria-label="Space after"]')!
-  type(after, '0.5 cm')
-  flushSync(() => after.blur())
-  expect(after.value).toBe('14.2')
-  click(target.querySelector('.gladoffice-dialog-primary')!)
-  expect(editor.state.doc.firstChild!.attrs).toMatchObject({
-    lineRule: 'exact',
-    lineRawTwips: 360,
-    spaceAfter: 283,
-  })
-})
-
 it('Svelte Paragraph dialog applies explicitly restored pagination flags to mixed paragraphs', () => {
   const editor = makeEditor({
     type: 'doc',
@@ -282,9 +255,9 @@ it('Svelte Font dialog preserves mixed runs and applies both tabs in one undo st
   click(input(target, 'Small caps'))
   pick(target, 'Font style', 'boldItalic')
   tab(target, 1)
-  type(input(target, 'Scale'), '150')
+  type(input(target, 'Scale (%)'), '150')
   pick(target, 'Spacing', 'expanded')
-  type(input(target, 'Bypt', 0), '2')
+  type(input(target, 'By (pt)', 0), '2')
   let transactions = 0
   editor.on('transaction', ({ transaction }) => {
     if (transaction.docChanged) transactions++
@@ -341,20 +314,16 @@ it('Svelte Font dialog preserves every effect and character-spacing option', () 
   expect(preview.style.opacity).toBe('0.5')
   expect(preview.style.textDecoration).toContain('double')
   tab(target, 1)
-  expect(input(target, 'Bypt', 0).disabled).toBe(true)
+  expect(input(target, 'By (pt)', 0).disabled).toBe(true)
   pick(target, 'Spacing', 'condensed')
-  type(input(target, 'Bypt', 0), '1.5')
+  type(input(target, 'By (pt)', 0), '1.5')
   pick(target, 'Position', 'raised')
   pick(target, 'Position', 'lowered')
-  type(input(target, 'Bypt', 1), '2.5')
+  type(input(target, 'By (pt)', 1), '2.5')
   click(input(target, 'Kerning for fonts'))
   type(target.querySelector('input[aria-label="Kerning for fonts"]')!, '12')
-  // docs: the character-spacing fields show % and pt inside; a value past the range clamps
-  const scale = input(target, 'Scale')
-  expect(document.getElementById(scale.getAttribute('aria-describedby')!)?.textContent).toBe('%')
-  type(scale, '900')
-  flushSync(() => scale.blur())
-  expect(scale.value).toBe('600')
+  type(input(target, 'Scale (%)'), '900')
+  expect(input(target, 'Scale (%)').value).toBe('600')
   expect(preview.querySelector('span')!.style.verticalAlign).toBe('-2.5pt')
   click(target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(editor)).toMatchObject({
@@ -417,13 +386,8 @@ it('Svelte Font dialog keeps local and document fonts and localized size choices
   flushSync(() => {
     view.props.lang = 'zh'
   })
-  // docs: the font size field shows its unit; the list keeps the named sizes
-  expect(fields[3].querySelector('.gs-dd-value')!.textContent).toBe('13.5')
-  const unit = fields[3].querySelector<HTMLElement>('.gs-dd-unit')!
-  expect(unit.textContent).toBe('pt')
-  expect(fields[3].getAttribute('aria-describedby')).toBe(unit.id)
-  pick(view.target, translate('zh', 'appFontSizeLabel'), '三号')
-  expect(fields[3].querySelector('.gs-dd-value')!.textContent).toBe('16')
+  expect(fields[3].textContent).toContain(fontSizeLabel(13.5, 'zh'))
+  pick(view.target, translate('zh', 'appFontSizeLabel'), fontSizeLabel(16, 'zh'))
   click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(attrs(editor)).toMatchObject({
     fontAscii: 'Lato',
@@ -644,7 +608,7 @@ it('Svelte format dialogs preserve drafts and focus in all 21 languages', () => 
   const fontView = font()
   const paraView = paragraph()
   tab(fontView.target, 1)
-  const scale = input(fontView.target, 'Scale')
+  const scale = input(fontView.target, 'Scale (%)')
   type(scale, '125')
   const indent = input(paraView.target, 'Left indent')
   type(indent, '2.')

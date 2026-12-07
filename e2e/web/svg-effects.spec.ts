@@ -47,12 +47,12 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
   const svg = await editor(page, 'svg')
   await selectLayers(svg, 'dot')
 
-  const blur = svg.getByRole('textbox', { name: 'Blur', exact: true })
+  const blur = svg.getByRole('spinbutton', { name: 'Blur', exact: true })
   // a number field sends its value on Enter or when it is left
   await blur.fill('3')
   await blur.press('Enter')
   await svg.getByRole('button', { name: 'Add drop shadow' }).click()
-  const offsetX = svg.getByRole('textbox', { name: 'Offset X' })
+  const offsetX = svg.getByRole('spinbutton', { name: 'Offset X' })
   await offsetX.fill('6')
   await offsetX.press('Enter')
 

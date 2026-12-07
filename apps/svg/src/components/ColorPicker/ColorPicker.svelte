@@ -269,7 +269,6 @@
               <span>{t('color.stop')}</span>
               <NumberInput
                 fieldKey="gradient-stop"
-                unit="%"
                 min={0}
                 max={100}
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
@@ -319,7 +318,6 @@
                 <span>{t('color.centerX')}</span>
                 <NumberInput
                   fieldKey="gradient-center-x"
-                  unit="px"
                   step={1}
                   value={gradient.center.x}
                   onChange={(x, key) =>
@@ -330,7 +328,6 @@
                 <span>{t('color.centerY')}</span>
                 <NumberInput
                   fieldKey="gradient-center-y"
-                  unit="px"
                   step={1}
                   value={gradient.center.y}
                   onChange={(y, key) =>
@@ -341,7 +338,6 @@
                 <span>{t('color.radius')}</span>
                 <NumberInput
                   fieldKey="gradient-radius"
-                  unit="px"
                   min={0.1}
                   step={1}
                   value={gradient.radius}
@@ -357,7 +353,6 @@
                 <span>{t('color.angle')}</span>
                 <NumberInput
                   fieldKey="gradient-angle"
-                  unit="°"
                   min={0}
                   max={359}
                   step={1}

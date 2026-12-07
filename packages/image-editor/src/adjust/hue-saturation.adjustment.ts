@@ -12,7 +12,7 @@ export default defineAdjustment<V>({
   order: 20,
   defaults: () => ({ hue: 0, saturation: 0, lightness: 0 }),
   sliders: [
-    { key: 'hue', min: -180, max: 180, unit: '°' },
+    { key: 'hue', min: -180, max: 180 },
     { key: 'saturation', min: -100, max: 100 },
     { key: 'lightness', min: -100, max: 100 },
   ],

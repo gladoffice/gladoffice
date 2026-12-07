@@ -778,7 +778,7 @@ export const ko = {
   ribbonBulletSymbol: '기호',
   ribbonBulletPicture: '이미지',
   ribbonBulletFont: '글꼴',
-  ribbonMarkerSizePt: '크기',
+  ribbonMarkerSizePt: '크기(pt)',
   ribbonMarkerColor: '색',
   ribbonMarkerBold: '굵게',
   ribbonMarkerItalic: '기울임꼴',

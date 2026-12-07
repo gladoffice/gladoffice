@@ -46,7 +46,6 @@
         min={field.min}
         max={field.max}
         step={field.step ?? 1}
-        unit={field.px ? 'px' : (field.unit ?? '')}
         bind:value={values[field.key]}
         fieldClass="pe-number"
         fieldAttrs={{ 'data-pe-filter-field': field.key }}

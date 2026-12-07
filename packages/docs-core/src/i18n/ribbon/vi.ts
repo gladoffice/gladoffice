@@ -763,7 +763,7 @@ export const vi = {
   ribbonBulletSymbol: 'Ký hiệu',
   ribbonBulletPicture: 'Hình ảnh',
   ribbonBulletFont: 'Phông chữ',
-  ribbonMarkerSizePt: 'Cỡ',
+  ribbonMarkerSizePt: 'Cỡ (pt)',
   ribbonMarkerColor: 'Màu',
   ribbonMarkerBold: 'Đậm',
   ribbonMarkerItalic: 'Nghiêng',

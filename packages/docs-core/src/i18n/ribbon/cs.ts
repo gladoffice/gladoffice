@@ -762,7 +762,7 @@ export const cs = {
   ribbonBulletSymbol: 'Symbol',
   ribbonBulletPicture: 'Obrázek',
   ribbonBulletFont: 'Písmo',
-  ribbonMarkerSizePt: 'Velikost',
+  ribbonMarkerSizePt: 'Velikost (b.)',
   ribbonMarkerColor: 'Barva',
   ribbonMarkerBold: 'Tučné',
   ribbonMarkerItalic: 'Kurzíva',

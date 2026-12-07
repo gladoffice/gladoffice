@@ -255,7 +255,7 @@
           min={0}
           max={60}
           width={40}
-          unit="px"
+          suffix="px"
           onCommit={(v) => set({ strokeWidth: v })}
         />
       </div>
@@ -267,7 +267,7 @@
           min={0}
           max={100}
           width={40}
-          unit="%"
+          suffix="%"
           ariaLabel={t('Fade at end')}
           command="toolbar.shape.Fade at end"
           onCommit={(v) =>

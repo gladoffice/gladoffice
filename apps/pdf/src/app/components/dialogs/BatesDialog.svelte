@@ -92,12 +92,12 @@
       </div>
       <label class={field}>
         <span class="caption">{t('dialogs.headerFooter.margin')}</span>
-        <NumberInput min={0} max={200} unit="pt" bind:value={margin} />
+        <NumberInput min={0} max={200} bind:value={margin} />
       </label>
     </div>
     <label class={field}>
       <span class="caption">{t('dialogs.text.size')}</span>
-      <NumberInput min={4} max={72} unit="pt" bind:value={size} />
+      <NumberInput min={4} max={72} bind:value={size} />
     </label>
     <PageScopeField bind:value={scope} />
     <p class="preview" data-testid="bates-preview">

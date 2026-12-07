@@ -1253,7 +1253,7 @@ export const pl = {
   appColWidth: 'Szerokość kolumny',
   appAutoFitRowHeight: 'Autodopasowanie wysokości wierszy',
   appAutoFitColWidth: 'Autodopasowanie szerokości kolumn',
-  appRowHeightLabel: 'Wysokość wiersza',
+  appRowHeightLabel: 'Wysokość wiersza (punkty)',
   appColWidthLabel: 'Szerokość kolumny (znaki)',
   appDeleteRow: 'Usuń wiersz',
   appInsertCol: 'Wstaw kolumnę',

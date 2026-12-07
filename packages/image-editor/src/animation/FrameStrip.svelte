@@ -4,7 +4,6 @@
      delay, and the actions. Loaded with src/animation/ (Budgets). -->
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import Icon from '../Icon.svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { drawThumb } from '../thumb'
@@ -12,7 +11,7 @@
   import { Layers, Pause, Play, Repeat, Ungroup } from '../vendor/lucide/anim-icons'
   import { Eye, EyeOff, Plus, Trash2 } from '../vendor/lucide/icons'
   import { X } from '../vendor/lucide/late-icons'
-  import { DEFAULT_DELAY, MAX_DELAY, MAX_PLAYS, MIN_DELAY } from './frames'
+  import { DEFAULT_DELAY, delayOf, MAX_DELAY, MAX_PLAYS, MIN_DELAY } from './frames'
   import { SPEEDS, type Animator } from './strip.svelte'
 
   let { ed, anim }: { ed: EditorState; anim: Animator } = $props()
@@ -26,6 +25,14 @@
       void ed.version
       drawThumb(canvas, layer().pixels, 48)
     })
+  }
+
+  /** a delay field's Enter or leaving it: one undo step, when it changed */
+  function commitDelay(input: HTMLInputElement, frames: readonly Layer[]) {
+    const ms = Number(input.value)
+    if (input.value === '' || !Number.isFinite(ms)) return
+    anim.setDelay(frames, ms)
+    input.value = String(delayOf(frames[0]!))
   }
 
   // ---- dragging a thumbnail reorders the frames (one undo step) ----
@@ -170,18 +177,19 @@
         data-command="image.frames.delete"><Icon icon={Trash2} /></button
       >
       <span class="pe-frames-set">
-        <UnitField
-          unit="ms"
+        <input
+          type="number"
           class="pe-number"
           min={MIN_DELAY}
           max={MAX_DELAY}
-          step={10}
-          value={delayAll}
-          label={ed.t('delayMs')}
-          oninput={(ms) => (delayAll = ms)}
-          onCommit={(ms) => ms !== null && (delayAll = ms)}
-          onEnter={() => anim.setDelay(anim.selected, delayAll)}
-          attrs={{ title: ed.t('delayMs'), 'data-command': 'image.frames.set-delay-ms' }}
+          step="10"
+          bind:value={delayAll}
+          aria-label={ed.t('delayMs')}
+          title={ed.t('delayMs')}
+          onkeydown={(e) => {
+            if (e.key === 'Enter') anim.setDelay(anim.selected, delayAll)
+          }}
+          data-command="image.frames.set-delay-ms"
         />
         <button
           type="button"
@@ -245,16 +253,20 @@
             data-command="image.frames.skip"
             ><Icon icon={frame.visible ? Eye : EyeOff} size={12} /></button
           >
-          <UnitField
-            unit="ms"
+          <input
+            type="number"
             class="pe-frame-delay"
             min={MIN_DELAY}
             max={MAX_DELAY}
-            step={10}
+            step="10"
             value={frame.delay}
-            label={`${ed.t('frameNumber', { n: at + 1 })}: ${ed.t('delayMs')}`}
-            onCommit={(ms) => ms !== null && anim.setDelay([frame.layer], ms)}
-            attrs={{ title: ed.t('delayMs'), 'data-command': 'image.frames.delay' }}
+            aria-label={`${ed.t('frameNumber', { n: at + 1 })}: ${ed.t('delayMs')}`}
+            title={ed.t('delayMs')}
+            onkeydown={(e) => {
+              if (e.key === 'Enter') commitDelay(e.currentTarget, [frame.layer])
+            }}
+            onchange={(e) => commitDelay(e.currentTarget, [frame.layer])}
+            data-command="image.frames.delay"
           />
         </div>
       </li>
@@ -300,10 +312,9 @@
     gap: 4px;
     white-space: nowrap;
   }
-  /* a unit inside a field (UnitField) adds its own room */
-  .pe-frames-set :global(.pe-number),
+  .pe-frames-set .pe-number,
   .pe-frames-transport .pe-number {
-    width: calc(5em + var(--unit-room, 0px));
+    width: 5em;
   }
   .pe-frame-list {
     grid-area: list;
@@ -382,18 +393,14 @@
   .pe-frame-eye {
     padding: 0;
   }
-  /* the frame's delay field (UnitField): its digits keep their room, the unit adds its own */
-  .pe-frame-foot :global(.pe-frame-delay) {
+  .pe-frame-delay {
     box-sizing: border-box;
-    width: calc(4.2em + var(--unit-room, 0px) + 8px);
+    width: 4.2em;
     height: 28px;
     padding: 0 2px;
     font: inherit;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-  }
-  .pe-frame-foot :global(.gladoffice-unit) {
-    font-size: 11px;
   }
   /* on a phone: one row of the transport and the actions, the thumbnails under it */
   @media (max-width: 640px) {
@@ -423,14 +430,14 @@
     .pe-frames-times {
       display: none;
     }
-    .pe-frames-set :global(.pe-number),
+    .pe-frames-set .pe-number,
     .pe-frames-transport .pe-number {
-      width: calc(4em + var(--unit-room, 0px));
+      width: 4em;
     }
   }
   /* a touch screen: the frame's delay field as high as the other fields (44 px) */
   @media (pointer: coarse) {
-    .pe-frame-foot :global(.pe-frame-delay) {
+    .pe-frame-delay {
       height: 44px;
     }
   }

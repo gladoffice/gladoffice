@@ -107,7 +107,7 @@
         fieldKey="bone-rotation"
         label={t('props.rotation')}
         value={rounded(local.rotation)}
-        unit="°"
+        suffix="°"
         disabled={!design && driven}
         keyframe={design || driven ? undefined : keyframe('rotation')}
         onChange={(value, mergeKey) => editBone(editor, bone.id, { rotation: value }, { mergeKey })}

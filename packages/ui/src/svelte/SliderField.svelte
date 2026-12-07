@@ -11,8 +11,6 @@
   import { flushSync } from 'svelte'
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
-  import { parseUnitValue, type Unit } from '../units'
-  import UnitBox from './UnitBox.svelte'
 
   type Attrs = Record<string, string | number | boolean | undefined>
 
@@ -37,8 +35,8 @@
     min: number
     max: number
     step?: number
-    /** shown inside the field after the number (%, px, °); the same in every language */
-    unit?: Unit | ''
+    /** shown after the number (%, px, °); not translated */
+    unit?: string
     /** the visible label, and the field's and slider's accessible name */
     label: string
     /** keeps the label as the accessible name only */
@@ -66,6 +64,8 @@
   let field: HTMLInputElement | undefined = $state()
   let slider: HTMLInputElement | undefined = $state()
   let pop: HTMLDivElement | undefined = $state()
+  /** the unit's drawn width: the number's room ends before it */
+  let unitWidth = $state(0)
   /** a press is going on inside: WebKit moves the focus to the body for a press on the slider */
   let pressing = false
   /** the last press on the arrow was a finger: it takes no focus, so no on-screen keyboard rises */
@@ -76,11 +76,11 @@
   const shown = $derived(String(round(value)))
   const clamp = (n: number): number => Math.min(max, Math.max(min, n))
 
-  /** the number typed in the field (with a unit, converted to the field's), or null for an
-   *  empty or half-typed one */
+  /** the number typed in the field, or null for an empty or half-typed one */
   function parsed(input: HTMLInputElement): number | null {
-    const n = parseUnitValue(input.value, unit)
-    return n === null ? null : round(n)
+    const text = input.value.trim()
+    const n = Number(text)
+    return text !== '' && Number.isFinite(n) ? round(n) : null
   }
   function set(n: number): void {
     if (n === value) return
@@ -88,10 +88,8 @@
     oninput?.(n)
   }
   function typed(event: Event & { currentTarget: HTMLInputElement }): void {
-    // a value the step would round (`1.5` on the way to `1.5in`) waits for the commit, so the
-    // field never rewrites what is being typed
-    const n = parseUnitValue(event.currentTarget.value, unit)
-    if (n !== null && n === round(n) && n >= min && n <= max) set(n)
+    const n = parsed(event.currentTarget)
+    if (n !== null && n >= min && n <= max) set(n)
   }
   function committed(event: Event & { currentTarget: HTMLInputElement }): void {
     const n = parsed(event.currentTarget)
@@ -109,20 +107,12 @@
     if (pop?.contains(document.activeElement)) field?.focus()
     open = false
   }
-  function fieldKey(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
-    if (disabled || event.isComposing) return
-    if (event.key === 'ArrowDown' && event.altKey) {
+  function fieldKey(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' && event.altKey && !disabled) {
       event.preventDefault()
       open = true
       flushSync()
       slider?.focus()
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      // a text field (it takes `16px`): the arrows step it by `step`
-      event.preventDefault()
-      const base = parsed(event.currentTarget) ?? value
-      set(clamp(round(base + (event.key === 'ArrowUp' ? step : -step))))
-      onchange?.(value)
-      event.currentTarget.value = mixed ? '' : shown
     }
   }
   function sliderKey(event: KeyboardEvent): void {
@@ -145,6 +135,15 @@
     pressing = true
     window.addEventListener('pointerup', release, true)
     window.addEventListener('pointercancel', release, true)
+  }
+  /** the unit's width, again when it changes (a font loading) */
+  function measure(node: HTMLElement): (() => void) | void {
+    const read = (): void => void (unitWidth = node.offsetWidth)
+    read()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(read)
+    observer.observe(node)
+    return () => observer.disconnect()
   }
   const outside = (node: EventTarget | null): boolean => !wrap?.contains(node as Node | null)
 
@@ -173,28 +172,28 @@
   }}
 >
   {#if !hideLabel}<label for="{uid}-field">{label}</label>{/if}
-  <span bind:this={box} class="gladoffice-slider-box" class:gladoffice-slider-has-unit={!!unit}
-    ><UnitBox {unit}
-      >{#snippet children(unitId)}<input
-          bind:this={field}
-          id="{uid}-field"
-          type="text"
-          inputmode="decimal"
-          autocomplete="off"
-          class="gladoffice-slider-input {fieldClass}"
-          {disabled}
-          value={mixed ? '' : shown}
-          aria-label={label}
-          oninput={typed}
-          onchange={committed}
-          onkeydown={fieldKey}
-          onpointerdown={show}
-          {...fieldAttrs}
-          aria-describedby={[unitId, fieldAttrs['aria-describedby']].filter(Boolean).join(' ') ||
-            undefined}
-        />{/snippet}</UnitBox
-    ></span
-  ><button
+  <span bind:this={box} class="gladoffice-slider-box" class:gladoffice-slider-has-unit={!!unit}>
+    <input
+      bind:this={field}
+      id="{uid}-field"
+      type="number"
+      class="gladoffice-slider-input {fieldClass}"
+      style:--slider-unit-room={unit ? `${unitWidth}px` : undefined}
+      {min}
+      {max}
+      {step}
+      {disabled}
+      value={mixed ? '' : shown}
+      aria-label={label}
+      oninput={typed}
+      onchange={committed}
+      onkeydown={fieldKey}
+      onpointerdown={show}
+      {...fieldAttrs}
+    />{#if unit}<span class="gladoffice-slider-unit" aria-hidden="true" {@attach measure}
+        >{unit}</span
+      >{/if}
+  </span><button
     type="button"
     class="gladoffice-slider-arrow"
     tabindex="-1"
@@ -254,10 +253,20 @@
     width: var(--slider-field-width, 4.5em);
     font-variant-numeric: tabular-nums;
   }
-  /* with a unit the number ends right before it (UnitBox lays it over the field's end) */
+  /* the unit lies over the field's end and takes no pointer: a press there lands in the
+     number, which ends right before it */
   .gladoffice-slider-has-unit .gladoffice-slider-input {
-    padding-inline-start: 4px;
+    padding-inline: 4px calc(var(--slider-unit-room, 1em) + 10px);
     text-align: end;
+  }
+  .gladoffice-slider-unit {
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+    user-select: none;
   }
   .gladoffice-slider-field .gladoffice-slider-arrow {
     display: inline-flex;

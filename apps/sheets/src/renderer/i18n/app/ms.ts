@@ -1227,7 +1227,7 @@ export const ms = {
   appColWidth: 'Lebar lajur',
   appAutoFitRowHeight: 'Muat Automatik Tinggi Baris',
   appAutoFitColWidth: 'Muat Automatik Lebar Lajur',
-  appRowHeightLabel: 'Tinggi baris',
+  appRowHeightLabel: 'Tinggi baris (poin)',
   appColWidthLabel: 'Lebar lajur (aksara)',
   appDeleteRow: 'Padam baris',
   appInsertCol: 'Sisipkan lajur',

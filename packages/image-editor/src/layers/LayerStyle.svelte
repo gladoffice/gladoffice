@@ -35,28 +35,28 @@
     session.cancel()
   }
 
-  type Slider = { key: string; label: Key; min: number; max: number; unit: '%' | '°' | 'px' }
-  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100, unit: '%' }
+  type Slider = { key: string; label: Key; min: number; max: number }
+  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100 }
   const SECTIONS: { name: EffectName; title: Key; sliders: Slider[] }[] = [
     {
       name: 'dropShadow',
       title: 'dropShadow',
       sliders: [
         OPACITY,
-        { key: 'angle', label: 'angle', min: -180, max: 180, unit: '°' },
-        { key: 'distance', label: 'distance', min: 0, max: 200, unit: 'px' },
-        { key: 'size', label: 'size', min: 0, max: 100, unit: 'px' },
+        { key: 'angle', label: 'angle', min: -180, max: 180 },
+        { key: 'distance', label: 'distance', min: 0, max: 200 },
+        { key: 'size', label: 'size', min: 0, max: 100 },
       ],
     },
     {
       name: 'stroke',
       title: 'stroke',
-      sliders: [{ key: 'size', label: 'size', min: 1, max: 50, unit: 'px' }, OPACITY],
+      sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY],
     },
     {
       name: 'outerGlow',
       title: 'outerGlow',
-      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100, unit: 'px' }],
+      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }],
     },
     { name: 'colorOverlay', title: 'colorOverlay', sliders: [OPACITY] },
   ]
@@ -108,13 +108,12 @@
             />
           </div>
         {/if}
-        {#each section.sliders as { key, label, min, max, unit } (key)}
+        {#each section.sliders as { key, label, min, max } (key)}
           <SliderField
             class="pe-adjust-slider"
             label={ctx.t(label)}
             {min}
             {max}
-            {unit}
             bind:value={
               () => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)
             }

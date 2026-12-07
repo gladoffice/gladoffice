@@ -175,6 +175,7 @@
   min={0}
   max={20}
   width={28}
+  suffix="px"
   onCommit={(v) => change((t) => (t.borderWidth = v))}
 />
 

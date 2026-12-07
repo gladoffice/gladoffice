@@ -60,7 +60,7 @@
       </div>
       <label class={field}>
         <span class="caption">{t('dialogs.watermark.opacity')}</span>
-        <NumberInput min={1} max={100} unit="%" bind:value={opacity} />
+        <NumberInput min={1} max={100} bind:value={opacity} />
       </label>
     </div>
     <PageScopeField bind:value={scope} />

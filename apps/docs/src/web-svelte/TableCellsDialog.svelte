@@ -220,6 +220,7 @@
                 max={50 * TWIPS_PER_CM}
                 ariaLabel={t(label)}
                 live
+                {lang}
                 onCommit={(twips) => {
                   value[key] = (twips ?? 0) / TWIPS_PER_CM
                 }}

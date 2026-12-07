@@ -237,30 +237,6 @@ it('normalizes mixed sizes with typed, named and half-point values', async () =>
   key(view.size(), 'Enter')
   expect(attrs(editor).sizeHalfPoints).toBe(27)
 })
-it('docs: the font size field shows its unit', async () => {
-  const editor = editorWith([{ sizeHalfPoints: 21 }])
-  const view = ui({ editor, lang: 'zh' })
-  const unit = view.target.querySelector<HTMLElement>('.gladoffice-unit')!
-  expect(unit.textContent).toBe('pt')
-  expect(view.size().getAttribute('aria-describedby')).toBe(unit.id)
-  // the box shows the number; the list keeps the named sizes
-  expect(view.size().value).toBe('10.5')
-  await view.click('ribbonFontSizeTip', '.rb-combo-caret')
-  const names = [...view.target.querySelectorAll('.rb-font-size-menu button')].map(
-    (button) => button.textContent,
-  )
-  expect(names).toContain('五号')
-  view.size().focus()
-  await type(view.size(), '16px')
-  key(view.size(), 'Enter')
-  expect(attrs(editor).sizeHalfPoints).toBe(24)
-  await type(view.size(), '五号')
-  key(view.size(), 'Enter')
-  expect(attrs(editor).sizeHalfPoints).toBe(21)
-  await type(view.size(), '14磅')
-  key(view.size(), 'Enter')
-  expect(attrs(editor).sizeHalfPoints).toBe(28)
-})
 it('keeps inactive selection visible only while a combobox owns focus', async () => {
   const view = ui()
   view.font().focus()

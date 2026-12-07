@@ -145,9 +145,7 @@ describe('layers', () => {
     const { $, root } = mountEditor()
     const field = $<HTMLInputElement>('[data-pe-size-field]')!
     expect(field).toBe($('[data-pe-size]'))
-    // a text field that takes a size with its unit (`2cm`), the unit inside it
-    expect(field.type).toBe('text')
-    expect(field.inputMode).toBe('decimal')
+    expect(field.type).toBe('number')
     await fireEvent.input(field, { target: { value: '120' } })
     expect(field.value).toBe('120')
     // too large is held at 300 when committed; empty changes nothing

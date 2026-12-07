@@ -550,10 +550,9 @@
     width: 96px;
     height: 24px;
   }
-  /* a unit inside the field (UnitBox) adds its own room to the digits' */
   .pe-root :global(.pe-number) {
     box-sizing: border-box;
-    width: calc(4.5em + var(--unit-room, 0px));
+    width: 4.5em;
     height: 28px;
   }
   /* a slider field in a dialog row: its name takes the room, the field ends the row

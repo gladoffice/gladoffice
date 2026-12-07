@@ -12,7 +12,6 @@
   import { controlId } from './ribbon/model'
   import { getChrome } from './context'
   import FontFamilyBox from './controls/FontFamilyBox.svelte'
-  import { typedFontSize } from './font-family'
   import Glyph from './controls/Glyph.svelte'
   import ShapeGallery from './controls/ShapeGallery.svelte'
   import type { ChromeKey } from './i18n'
@@ -225,10 +224,10 @@
       value={String(echoSize)}
       options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
       onPick={(value) => chrome.run(`font-size:${value}`)}
-      unit="pt"
       commit={(value) => {
-        const size = typedFontSize(value)
-        if (size !== null) chrome.run(`font-size:${size}`)
+        const size = Number(value.replace(',', '.'))
+        // Excel's font-size bounds
+        if (Number.isFinite(size) && size >= 1 && size <= 409) chrome.run(`font-size:${size}`)
       }}
     />
   {:else if item.widget === 'font-color'}

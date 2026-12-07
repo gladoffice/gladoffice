@@ -91,7 +91,7 @@ it('Space plays and pauses, but not on a button or while typing', async () => {
   await space(view.getByRole('button', { name: 'Back to start' }))
   expect(timeline.playing).toBe(false)
   // Space in a field types a space
-  const field = view.getByRole('textbox', { name: 'Scene length' })
+  const field = view.getByRole('textbox', { name: 'Scene length (s)' })
   await space(field)
   expect(timeline.playing).toBe(false)
   view.unmount()

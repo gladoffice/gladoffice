@@ -25,7 +25,6 @@ import '@univerjs/preset-sheets-core/lib/index.css'
 import { linkHost } from '../renderer/link-host'
 import { frontHost } from '../renderer/rest-behind'
 import '../renderer/styles.css'
-import '../renderer/unit-fields.css'
 import '@gladoffice/ui/fonts/office.css'
 
 /** Executed in the shell's per-tab iframe; no global styles/API leak to another tab. */

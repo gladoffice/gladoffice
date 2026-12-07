@@ -2,8 +2,6 @@
 <!-- Modified by GladOffice. Svelte port of the chart text, row height / column width and
      link dialogs (ExcelShell.tsx), which share one single-field layout. -->
 <script lang="ts">
-  import { formatUnitValue, parseUnitValue, type Unit } from '@gladoffice/ui/units'
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { getChrome } from '../context'
   import type { ChromeDialog } from '../types'
   import Dialog from './Dialog.svelte'
@@ -51,14 +49,8 @@
         ? t(dialog.axis === 'row' ? 'appRowHeightLabel' : 'appColWidthLabel')
         : t('appLinkAddressLabel'),
   )
-  // A row height is in points (a typed unit converts; shell.md, Units inside number fields);
-  // a column width is in characters, which has no unit symbol.
-  const unit: Unit | '' = $derived(dialog.kind === 'axis-size' && dialog.axis === 'row' ? 'pt' : '')
-  const typed = $derived(
-    unit ? parseUnitValue(value, unit) : Number(value.trim().replace(',', '.')),
-  )
-  const size = $derived(typed === null ? NaN : Number(formatUnitValue(typed)))
   // Excel's limits: 409.5 points per row, 255 characters per column.
+  const size = $derived(Number(value.trim().replace(',', '.')))
   const valid = $derived(
     dialog.kind === 'axis-size'
       ? value.trim() !== '' &&
@@ -91,22 +83,17 @@
   <div class="dialog-body">
     <label>
       {fieldLabel}
-      <UnitBox {unit}>
-        {#snippet children(unitId)}
-          <input
-            data-autofocus
-            type="text"
-            inputmode={dialog.kind === 'axis-size' ? 'decimal' : undefined}
-            maxlength={dialog.kind === 'chart-text' ? 255 : undefined}
-            placeholder={dialog.kind === 'link' ? t('appLinkPlaceholder') : undefined}
-            aria-describedby={unitId}
-            bind:value
-            onkeydown={(event) => {
-              if (event.key === 'Enter') apply()
-            }}
-          />
-        {/snippet}
-      </UnitBox>
+      <input
+        data-autofocus
+        type="text"
+        inputmode={dialog.kind === 'axis-size' ? 'decimal' : undefined}
+        maxlength={dialog.kind === 'chart-text' ? 255 : undefined}
+        placeholder={dialog.kind === 'link' ? t('appLinkPlaceholder') : undefined}
+        bind:value
+        onkeydown={(event) => {
+          if (event.key === 'Enter') apply()
+        }}
+      />
     </label>
   </div>
   <footer class="gladoffice-dialog-actions">

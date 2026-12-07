@@ -764,7 +764,7 @@ export const en = {
   ribbonBulletSymbol: 'Symbol',
   ribbonBulletPicture: 'Image',
   ribbonBulletFont: 'Font',
-  ribbonMarkerSizePt: 'Size',
+  ribbonMarkerSizePt: 'Size (pt)',
   ribbonMarkerColor: 'Color',
   ribbonMarkerBold: 'Bold',
   ribbonMarkerItalic: 'Italic',

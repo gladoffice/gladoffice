@@ -28,23 +28,7 @@ commits on blur/Enter. Active textbox formatting targets its own schema and Undo
 history. Changing the live selection before blur does not retarget a pending
 field edit; changing its document or editing permission rejects the stale draft.
 Mixed table selections affect only their selected cells. A Layout indent or spacing
-field set to zero writes an explicit zero, which overrides the paragraph style.
-
-Every Docs length, size, spacing, percentage and factor field shows its unit inside
-the field (docs/spec/shell.md, UI consistency › Units inside number fields): lengths
-(indents, margins, page, picture and table sizes) as a bare number with the
-measurement-unit preference's symbol (in, cm, mm, pt, pi, the same in every language);
-font sizes, paragraph and character spacing and kerning in pt; line spacing "Multiple"
-in ×; character scale and the Zoom dialog in %. Typed units convert (`1 in`, `16px`,
-the localized unit words of `@gladoffice/ui/units`). The font size boxes show the number;
-the Chinese named sizes stay in the size list and can still be typed. Captions and tooltips (paper sizes,
-margin presets, ruler tab stops) write `2.54 cm`, `1 in` with the same symbols.
-Acceptance: `docs: the font size field shows its unit`,
-`docs: a length field shows its unit inside and takes typed units`,
-`docs: space before/after shows pt and the indents their length unit, inside the fields`,
-`docs: the Paragraph dialog shows pt in space before/after and × or pt in line spacing`.
-
-Arrange retains inline
+field set to zero writes an explicit zero, which overrides the paragraph style. Arrange retains inline
 position, all nine floating image positions and all six wrap modes for supported
 images/textboxes, including original-document position restrictions.
 

@@ -162,7 +162,7 @@
     value={typeof img.radius === 'number' ? img.radius : 0}
     min={0}
     max={200}
-    width={28}
+    width={32}
     onCommit={(v) =>
       update((el) => {
         el.radius = v

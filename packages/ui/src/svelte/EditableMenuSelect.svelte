@@ -10,8 +10,6 @@
   import { dismissPopover } from '../popover-dismiss'
   import { CARET_SVG } from '../caret'
   import type { EditableMenuOption } from './menu'
-  import type { Unit } from '../units'
-  import UnitBox from './UnitBox.svelte'
 
   let {
     label,
@@ -25,7 +23,6 @@
     onPick,
     commit,
     command,
-    unit,
   }: {
     label: string
     tip?: string | undefined
@@ -42,8 +39,6 @@
     commit: (text: string) => void
     /** the text box's command id (`data-command`) */
     command?: string | undefined
-    /** the unit drawn inside the text box (the font size's pt); see UnitBox */
-    unit?: Unit | undefined
   } = $props()
 
   let open = $state(false)
@@ -85,25 +80,20 @@
 
 <div bind:this={wrap} class="menu-select">
   <span class="{className} menu-select-edit" data-tip={tip}>
-    <UnitBox unit={unit ?? ''} class="menu-select-unit">
-      {#snippet children(unitId)}
-        <input
-          value={draft ?? value}
-          data-command={command}
-          aria-label={label}
-          aria-describedby={unitId}
-          {inputmode}
-          {disabled}
-          onfocus={(event) => event.currentTarget.select()}
-          oninput={(event) => (draft = event.currentTarget.value)}
-          onkeydown={keydown}
-          onblur={(event) => {
-            // focus moved into the list: the option click wins
-            if (!wrap?.contains(event.relatedTarget as Node | null)) commitDraft()
-          }}
-        />
-      {/snippet}
-    </UnitBox>
+    <input
+      value={draft ?? value}
+      data-command={command}
+      aria-label={label}
+      {inputmode}
+      {disabled}
+      onfocus={(event) => event.currentTarget.select()}
+      oninput={(event) => (draft = event.currentTarget.value)}
+      onkeydown={keydown}
+      onblur={(event) => {
+        // focus moved into the list: the option click wins
+        if (!wrap?.contains(event.relatedTarget as Node | null)) commitDraft()
+      }}
+    />
     <button
       type="button"
       class="menu-select-caret"

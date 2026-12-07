@@ -495,9 +495,9 @@
     {/if}
     <div class="transport-end">
       <NumberField
-        label={narrow ? undefined : t('Scene length')}
-        unit="s"
-        ariaLabel={t('Scene length')}
+        label={narrow ? undefined : t('Scene length (s)')}
+        suffix={narrow ? t('{n} s', { n: '' }).trim() : undefined}
+        ariaLabel={t('Scene length (s)')}
         command="timeline.scene-length-field"
         value={scene / 1000}
         min={SCENE_MIN / 1000}

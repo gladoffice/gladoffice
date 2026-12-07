@@ -65,10 +65,8 @@ it("the Turn speed field sets a 3D clip's turn in one undo step and only in a vi
   expect(input.value).toBe('360')
   expect(model().turn).toBe(360)
   // the field's name is its label's text
-  expect(input.closest('label')!.textContent).toContain('Turn speed')
+  expect(input.closest('label')!.textContent).toContain('Turn speed (°/s)')
   expect(input.hasAttribute('aria-label')).toBe(false)
-  // its unit is inside the field and describes it (docs/spec/shell.md, Units inside number fields)
-  expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('°/s')
   // 0 is no turn: the field removes it
   await fireEvent.change(input, { target: { value: '0' } })
   await vi.waitFor(() => expect(model().turn).toBeUndefined())

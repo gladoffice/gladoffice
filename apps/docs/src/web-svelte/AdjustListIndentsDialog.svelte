@@ -55,6 +55,7 @@
         max={MAX_LIST_TWIPS}
         ariaLabel={t('ribbonNumberPosition')}
         live
+        {lang}
         onCommit={(twips) => {
           markerTwips = twips ?? 0
         }}
@@ -68,6 +69,7 @@
         max={MAX_LIST_TWIPS}
         ariaLabel={t('ribbonTextIndent')}
         live
+        {lang}
         onCommit={(twips) => {
           textTwips = twips ?? 0
         }}
@@ -101,6 +103,7 @@
           max={MAX_LIST_TWIPS}
           ariaLabel={t('ribbonAddTabStopAt')}
           live
+          {lang}
           onCommit={(twips) => {
             tabTwips = twips ?? 0
           }}

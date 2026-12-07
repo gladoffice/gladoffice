@@ -1213,7 +1213,7 @@ export const en = {
   appColWidth: 'Column Width',
   appAutoFitRowHeight: 'AutoFit Row Height',
   appAutoFitColWidth: 'AutoFit Column Width',
-  appRowHeightLabel: 'Row height',
+  appRowHeightLabel: 'Row height (points)',
   appColWidthLabel: 'Column width (characters)',
   appDeleteRow: 'Delete row',
   appInsertCol: 'Insert column',

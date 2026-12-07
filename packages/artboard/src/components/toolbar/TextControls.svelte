@@ -37,7 +37,6 @@
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import FontPickerPopover from '../pickers/FontPickerPopover.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -57,10 +56,6 @@
     FONT_SIZE_LIST,
     fontSizeShown,
     fontSizeTyped,
-    parseTextLength,
-    textLengthPx,
-    textLengthShown,
-    textUnit,
   } from '../../utils/fontSteps'
   import {
     alignText,
@@ -139,11 +134,6 @@
   const deck = $derived(resolveKind(editor.doc) === 'deck')
   const sizePx = $derived(shown.fontSize ?? tx.fontSize)
   const setSize = (value: number) => styleText(ids, { fontSize: fontSizeTyped(value, deck) })
-  /** paragraph spacing and the column gap, stored in px: points in a deck (2 px each, up to
-   *  72 pt as PowerPoint's), px elsewhere (up to 144 px) */
-  const spacingUnit = $derived(textUnit(deck))
-  const spacingShown = (px: number | undefined) => Math.round(textLengthShown(px ?? 0, deck))
-  const spacingMax = $derived(textLengthShown(144, deck))
 
   const update = (fn: (el: TextElement) => void, transient = false) =>
     editor.updateElements(
@@ -170,7 +160,6 @@
   >
     <Icon icon={Minus} size={14} />
   </IconBtn>
-  <!-- pt in a deck, px elsewhere; a deck's typed px is a deck px (design-slides-more.md) -->
   <NumberField
     label=""
     ariaLabel={t('Font size')}
@@ -178,9 +167,7 @@
     value={fontSizeShown(sizePx, deck)}
     min={fontSizeShown(FONT_PX_MIN, deck)}
     max={fontSizeShown(FONT_PX_MAX, deck)}
-    unit={textUnit(deck)}
-    parse={(text) => parseTextLength(text, deck)}
-    width={28}
+    width={32}
     onCommit={setSize}
   />
   {#if deck}
@@ -492,11 +479,11 @@
         <SliderRow
           label={t('Spacing')}
           command="toolbar.text.Spacing"
-          display="{spacingShown(tx.columnGap)} {spacingUnit}"
-          value={spacingShown(tx.columnGap)}
+          display="{Math.round((tx.columnGap ?? 0) / 2)} pt"
+          value={Math.round((tx.columnGap ?? 0) / 2)}
           min={0}
-          max={spacingMax}
-          onChange={(v) => update((el) => (el.columnGap = textLengthPx(v, deck)), true)}
+          max={72}
+          onChange={(v) => update((el) => (el.columnGap = v * 2), true)}
         />
       {/if}
     </div>
@@ -520,7 +507,7 @@
       <SliderRow
         label={t('Line height')}
         command="toolbar.text.Line height"
-        display="{tx.lineHeight.toFixed(2)}×"
+        display={tx.lineHeight.toFixed(2)}
         value={tx.lineHeight}
         min={0.7}
         max={3}
@@ -530,37 +517,32 @@
       <SliderRow
         label={t('Letter spacing')}
         command="toolbar.text.Letter spacing"
-        display="{(shown.letterSpacing ?? tx.letterSpacing).toFixed(3)} em"
+        display="{(shown.letterSpacing ?? tx.letterSpacing).toFixed(3)}em"
         value={shown.letterSpacing ?? tx.letterSpacing}
         min={-0.05}
         max={0.5}
         step={0.005}
         onChange={(v) => styleText(ids, { letterSpacing: v }, { transient: true })}
       />
-      <!-- PowerPoint's paragraph spacing: points in a deck (2 px a point), px elsewhere -->
+      <!-- PowerPoint's paragraph spacing, in points (2 px a point) -->
       <SliderRow
         label={t('Space before')}
         command="toolbar.text.Space before"
-        display="{spacingShown(para.spaceBefore)} {spacingUnit}"
-        value={spacingShown(para.spaceBefore)}
+        display="{Math.round((para.spaceBefore ?? 0) / 2)} pt"
+        value={Math.round((para.spaceBefore ?? 0) / 2)}
         min={0}
-        max={spacingMax}
+        max={72}
         onChange={(v) =>
-          formatText(ids, (p) => ({ ...p, spaceBefore: textLengthPx(v, deck) }), {
-            transient: true,
-          })}
+          formatText(ids, (p) => ({ ...p, spaceBefore: v * 2 }), { transient: true })}
       />
       <SliderRow
         label={t('Space after')}
         command="toolbar.text.Space after"
-        display="{spacingShown(para.spaceAfter)} {spacingUnit}"
-        value={spacingShown(para.spaceAfter)}
+        display="{Math.round((para.spaceAfter ?? 0) / 2)} pt"
+        value={Math.round((para.spaceAfter ?? 0) / 2)}
         min={0}
-        max={spacingMax}
-        onChange={(v) =>
-          formatText(ids, (p) => ({ ...p, spaceAfter: textLengthPx(v, deck) }), {
-            transient: true,
-          })}
+        max={72}
+        onChange={(v) => formatText(ids, (p) => ({ ...p, spaceAfter: v * 2 }), { transient: true })}
       />
     </div>
   {/snippet}
@@ -663,29 +645,24 @@
           />
         </div>
         <label class="list-field"
-          >{t('Size')}
-          <UnitBox unit="%">
-            {#snippet children(unitId)}
-              <input
-                type="number"
-                min="25"
-                max="400"
-                step="5"
-                class="number-input artboard-number"
-                data-command="toolbar.text.Bullets and numbering"
-                data-list-field="size"
-                aria-describedby={unitId}
-                value={tx.bulletSize ?? 100}
-                onchange={(e) =>
-                  set({
-                    bulletSize: Math.min(
-                      400,
-                      Math.max(25, Math.round(Number(e.currentTarget.value) || 100)),
-                    ),
-                  })}
-              />
-            {/snippet}
-          </UnitBox></label
+          >{t('Size')} (%)
+          <input
+            type="number"
+            min="25"
+            max="400"
+            step="5"
+            class="number-input artboard-number"
+            data-command="toolbar.text.Bullets and numbering"
+            data-list-field="size"
+            value={tx.bulletSize ?? 100}
+            onchange={(e) =>
+              set({
+                bulletSize: Math.min(
+                  400,
+                  Math.max(25, Math.round(Number(e.currentTarget.value) || 100)),
+                ),
+              })}
+          /></label
         >
       {/if}
     </div>

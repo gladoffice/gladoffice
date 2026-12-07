@@ -682,9 +682,8 @@ body {
   width: 128px;
 }
 
-/* room for the pt drawn inside (UnitBox) */
 .rb-font-size {
-  width: 56px;
+  width: 44px;
 }
 
 /* hide the native number spinner: the grow/shrink font buttons next to the
@@ -1711,14 +1710,18 @@ th.cell-rev-del {
   color: var(--text-dim);
 }
 
-/* room for the unit drawn inside (UnitBox) */
 .layout-num input {
-  width: 64px;
+  width: 56px;
   height: 24px;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   padding: 0 4px;
   font-size: 12px;
+}
+
+.layout-unit {
+  color: var(--text-dim);
+  font-size: 11px;
 }
 
 /* ---- Review: word count ---- */
@@ -8684,6 +8687,11 @@ ruby.doc-ruby rt {
   padding-bottom: 0;
 }
 
+.font-kern input[type='number'] {
+  width: 72px;
+  margin-top: 0;
+}
+
 .font-preview {
   margin: 4px 0 14px;
   padding: 14px 10px;
@@ -8740,6 +8748,11 @@ ruby.doc-ruby rt {
 
 .para-num input {
   margin-top: 0 !important;
+}
+
+.para-unit {
+  color: var(--text-dim);
+  font-size: 12px;
 }
 
 .len-input {

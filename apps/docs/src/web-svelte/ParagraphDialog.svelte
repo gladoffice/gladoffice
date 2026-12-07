@@ -24,7 +24,6 @@
   import Dialog from './Dialog.svelte'
   import Dropdown from './DialogDropdown.svelte'
   import LengthInput from './LengthInput.svelte'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   let {
     editor,
@@ -85,17 +84,9 @@
     applyParagraphDraft(session.target, draft, touched)
     onClose()
   }
-  function setLinePt(pt: number) {
-    draft.line.pt = pt
-    touched.add('line')
-  }
-  function setLineMultiple(multiple: number) {
-    draft.line.multiple = Math.round(multiple * 100) / 100
-    touched.add('line')
-  }
-  function setSpace(key: (typeof spaces)[number][0], pt: number) {
-    draft[key] = pt
-    touched.add(key)
+  function number(raw: string, min: number, max: number, fallback: number) {
+    const value = Number(raw)
+    return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
   }
 </script>
 
@@ -183,32 +174,34 @@
         <label
           >{t('appLineValue')}<span class="para-num">
             {#if draft.line.choice === 'exact' || draft.line.choice === 'atLeast'}
-              <UnitField
-                value={draft.line.pt}
-                unit="pt"
-                min={1}
-                max={1584}
-                step={0.5}
-                decimals={1}
+              <input
+                type="number"
+                min="1"
+                max="1584"
+                step="0.5"
                 {disabled}
-                label={t('appLineValue')}
-                oninput={(value) => setLinePt(value)}
-                onCommit={(value) => setLinePt(value ?? 12)}
-                onEnter={apply}
+                value={draft.line.pt}
+                oninput={(event) => {
+                  draft.line.pt = number(event.currentTarget.value, 1, 1584, 12)
+                  touched.add('line')
+                }}
               />
+              <span class="para-unit">pt</span>
             {:else}
-              <UnitField
-                value={draft.line.choice === 'multiple' ? draft.line.multiple : null}
-                unit="×"
-                min={0.06}
-                max={132}
-                step={0.01}
+              <input
+                type="number"
+                min="0.06"
+                max="132"
+                step="0.01"
                 disabled={disabled || draft.line.choice !== 'multiple'}
-                label={t('appLineValue')}
-                oninput={(value) => setLineMultiple(value)}
-                onCommit={(value) => setLineMultiple(value ?? 1)}
-                onEnter={apply}
+                value={draft.line.choice === 'multiple' ? draft.line.multiple : ''}
+                oninput={(event) => {
+                  draft.line.multiple =
+                    Math.round(number(event.currentTarget.value, 0.06, 132, 1) * 100) / 100
+                  touched.add('line')
+                }}
               />
+              <span class="para-unit">×</span>
             {/if}
           </span></label
         >
@@ -222,6 +215,7 @@
                 min={-pageWidth}
                 max={pageWidth}
                 {disabled}
+                {lang}
                 ariaLabel={t(label)}
                 live
                 onCommit={(value) => {
@@ -254,6 +248,7 @@
               min={0}
               max={pageWidth}
               disabled={disabled || draft.special.special === 'none'}
+              {lang}
               ariaLabel={t('appParaBy')}
               live
               onCommit={(value) => {
@@ -269,18 +264,17 @@
         {#each spaces as [key, label]}
           <label
             >{t(label)}<span class="para-num"
-              ><UnitField
-                value={draft[key]}
-                unit="pt"
-                min={0}
-                max={400}
-                decimals={1}
+              ><input
+                type="number"
+                min="0"
+                max="400"
                 {disabled}
-                label={t(label)}
-                oninput={(value) => setSpace(key, value)}
-                onCommit={(value) => setSpace(key, value ?? 0)}
-                onEnter={apply}
-              /></span
+                value={draft[key]}
+                oninput={(event) => {
+                  draft[key] = number(event.currentTarget.value, 0, 400, 0)
+                  touched.add(key)
+                }}
+              /><span class="para-unit">pt</span></span
             ></label
           >
         {/each}
@@ -345,6 +339,11 @@
 
   .para-num :global(input) {
     min-width: 0;
+  }
+
+  .para-unit {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   :global(.paragraph-dialog .gs-dd-btn) {

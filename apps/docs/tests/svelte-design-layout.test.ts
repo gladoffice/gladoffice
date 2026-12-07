@@ -481,24 +481,6 @@ it('Svelte Layout fields preserve captured selections, units and isolated Undo',
   expect(editor.state.doc.child(0).attrs.spaceBefore).toBeNull()
 })
 
-it('docs: space before/after shows pt and the indents their length unit, inside the fields', () => {
-  setMeasurementUnit('cm')
-  const editor = makeEditor()
-  editor.commands.setTextSelection(2)
-  const view = layout(editor)
-  const unitOf = (field: HTMLInputElement) =>
-    field.ownerDocument.getElementById(field.getAttribute('aria-describedby')!)?.textContent
-  const before = input(view.target, translate('en', 'ribbonSpaceBefore'))
-  expect(unitOf(before)).toBe('pt')
-  expect(unitOf(input(view.target, translate('en', 'ribbonSpaceAfter')))).toBe('pt')
-  expect(unitOf(input(view.target, 'Indent Left'))).toBe('cm')
-  expect(view.target.querySelector('.layout-unit')).toBeNull()
-  type(before, '16px')
-  blur(before)
-  expect(editor.state.doc.child(0).attrs.spaceBefore).toBe(240)
-  expect(before.value).toBe('12')
-})
-
 it('Svelte Layout writes an explicit zero indent and spacing instead of inheriting', () => {
   setMeasurementUnit('in')
   const editor = makeEditor({

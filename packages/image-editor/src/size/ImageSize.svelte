@@ -4,7 +4,6 @@
      undo step. Loaded when the command is first chosen. -->
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { MAX_SIDE } from '../doc'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
@@ -47,6 +46,12 @@
     height = side(ofRatio(start.height, ratio))
   }
 
+  /** a number typed in a field (an empty or half-typed field changes nothing) */
+  function typed(e: Event & { currentTarget: HTMLInputElement }, set: (n: number) => void) {
+    const n = e.currentTarget.valueAsNumber
+    if (Number.isFinite(n) && n > 0) set(n)
+  }
+
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
     // the values at the click, applied in the command's own turn (Busy)
@@ -77,43 +82,39 @@
   <div class="pe-size-body">
     <label
       ><span>{ctx.t('width')}</span>
-      <UnitField
-        unit="px"
+      <input
+        type="number"
         class="pe-number"
-        min={1}
+        min="1"
         max={MAX_SIDE}
         value={width}
-        oninput={setWidth}
-        onCommit={(n) => n !== null && setWidth(n)}
-        attrs={{ 'data-pe-size-width': '' }}
-      /></label
+        oninput={(e) => typed(e, setWidth)}
+        data-pe-size-width
+      /> px</label
     >
     <label
       ><span>{ctx.t('height')}</span>
-      <UnitField
-        unit="px"
+      <input
+        type="number"
         class="pe-number"
-        min={1}
+        min="1"
         max={MAX_SIDE}
         value={height}
-        oninput={setHeight}
-        onCommit={(n) => n !== null && setHeight(n)}
-        attrs={{ 'data-pe-size-height': '' }}
-      /></label
+        oninput={(e) => typed(e, setHeight)}
+        data-pe-size-height
+      /> px</label
     >
     <label
       ><span>{ctx.t('percent')}</span>
-      <UnitField
-        unit="%"
+      <input
+        type="number"
         class="pe-number"
-        min={0.1}
-        step={0.1}
-        decimals={1}
+        min="0.1"
+        step="0.1"
         value={percent}
-        oninput={setPercent}
-        onCommit={(n) => n !== null && setPercent(n)}
-        attrs={{ 'data-pe-size-percent': '' }}
-      /></label
+        oninput={(e) => typed(e, setPercent)}
+        data-pe-size-percent
+      /> %</label
     >
     <label
       ><input type="checkbox" bind:checked={keep} data-pe-size-keep />

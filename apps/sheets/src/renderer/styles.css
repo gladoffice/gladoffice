@@ -816,14 +816,14 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 
 /* font family / size dropdowns share the slides ribbon's fixed widths
    (.rb-font-name 178px / .rb-font-size 68px) instead of sizing to the
-   longest option; the size box is 8px wider for the pt inside it */
+   longest option */
 .select-like.font-name {
   width: 178px;
   min-width: 0;
 }
 
 .select-like.font-size {
-  width: 76px;
+  width: 68px;
   min-width: 0;
 }
 
@@ -1546,6 +1546,11 @@ button.check-item:hover {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.zoom-dialog .zoom-custom input[type='number'] {
+  width: 64px;
+  margin-left: 6px;
 }
 
 .sheet-main {

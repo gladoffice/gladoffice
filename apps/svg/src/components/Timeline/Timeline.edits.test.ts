@@ -110,13 +110,6 @@ describe('Timeline edits', () => {
     expect(editor.document.project.fps).toBe(24)
     editor.document.undo()
     expect(editor.document.project.fps).toBe(30)
-    // the unit inside the field, never translated; a typed time unit converts
-    const unit = (input: HTMLInputElement) =>
-      document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent
-    expect(unit(field('Duration'))).toBe('s')
-    expect(unit(field('Frame rate'))).toBe('fps')
-    commit(field('Duration'), '500ms')
-    expect(editor.document.project.duration).toBe(500)
   })
 
   it('dragging a keyframe retimes it to a frame; Alt leaves the frame grid', () => {

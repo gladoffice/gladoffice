@@ -9,7 +9,6 @@
   import { formStore } from '@/app/forms/formActions';
   import { t, watch } from '@/web-svelte/reactive';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
   import AnnotationProperties from './AnnotationProperties.svelte';
   import FieldProperties from './FieldProperties.svelte';
 
@@ -138,29 +137,35 @@
                 >{k === 'x' ? 'X' : k === 'y' ? 'Y' : t(`edit.properties.${k}`)}</span
               >
               <span class="value">
-                <UnitField
-                  value={image.bounds[key]}
-                  unit="pt"
-                  step={0.5}
-                  blurOnEnter
-                  class="number-input"
-                  attrs={{
-                    'data-testid': `prop-${k}`,
-                    'data-command': `properties-panel.image-geometry.${k}`,
-                  }}
-                  onCommit={(n) => {
-                    // a non-positive size is refused: the field shows the value again
-                    if (n === null || ((key === 'width' || key === 'height') && n <= 0)) return;
-                    if (Math.abs(n - image.bounds[key]) > 1e-3)
-                      editorStore.dispatch(
-                        new SetImageTransformCommand({
-                          pageIndex,
-                          imageId: image.id,
-                          nextBounds: { ...image.bounds, [key]: n },
-                        }),
-                      );
-                  }}
-                />
+                {#key image.bounds[key]}
+                  <input
+                    type="number"
+                    step="0.5"
+                    data-testid={`prop-${k}`}
+                    data-command={`properties-panel.image-geometry.${k}`}
+                    class="number-input"
+                    defaultValue={Math.round(image.bounds[key] * 100) / 100}
+                    onblur={(event) => {
+                      const field = event.currentTarget;
+                      const n = field.value.trim() === '' ? NaN : Number(field.value);
+                      const size = key === 'width' || key === 'height';
+                      // empty, non-numeric or a non-positive size: show the value again
+                      if (!Number.isFinite(n) || (size && n <= 0)) {
+                        field.value = String(Math.round(image.bounds[key] * 100) / 100);
+                        return;
+                      }
+                      if (Math.abs(n - image.bounds[key]) > 1e-3)
+                        editorStore.dispatch(
+                          new SetImageTransformCommand({
+                            pageIndex,
+                            imageId: image.id,
+                            nextBounds: { ...image.bounds, [key]: n },
+                          }),
+                        );
+                    }}
+                    onkeydown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+                  />
+                {/key}
               </span>
             </div>
           {/each}
@@ -284,10 +289,9 @@
     word-break: break-all;
   }
 
-  /* a UnitField's input (a child component's) */
-  .value :global(.number-input) {
+  .number-input {
     height: 1.5rem;
-    width: 88px;
+    width: 76px;
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;

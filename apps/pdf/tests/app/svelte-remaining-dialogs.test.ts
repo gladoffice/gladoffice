@@ -153,10 +153,7 @@ it('PDF measure dialog calibrates points and saves an undoable measurement', asy
   );
   expect(canvas.querySelector('circle')).toHaveAttribute('fill', 'var(--pdf-selection-outline)');
   expect(canvas.querySelector('circle')).toHaveAttribute('stroke', 'var(--surface)');
-  // the known length shows the measuring unit (mm) inside the field
-  const known = screen.getByRole('textbox', { name: /Known/ });
-  expect(document.getElementById(known.getAttribute('aria-describedby')!)).toHaveTextContent('mm');
-  input(known, '50');
+  input(screen.getByRole('spinbutton', { name: /Known/ }), '50');
   click(screen.getByRole('button', { name: 'Apply' }));
   point(100);
   point(200);

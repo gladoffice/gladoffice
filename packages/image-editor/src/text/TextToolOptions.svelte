@@ -103,7 +103,6 @@
   label={ed.t('fontSize')}
   min={4}
   max={1000}
-  unit="px"
   value={shown.size ?? ed.fontSize}
   mixed={shown.size === undefined}
   oninput={(size) => void apply({ size })}

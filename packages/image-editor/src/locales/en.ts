@@ -342,7 +342,7 @@ export const en = {
   dithering: 'Dithering',
   lossless: 'Lossless',
   originalTiming: 'Use original timing',
-  frameDelay: 'Frame delay',
+  frameDelay: 'Frame delay (ms)',
   compression: 'Compression',
   compressionNone: 'None',
   exportLayers: 'Export layers as images',
@@ -434,7 +434,7 @@ export const en = {
   deleteFrame: 'Delete frame',
   setDelay: 'Set delay',
   // a frame's delay field, in milliseconds
-  delayMs: 'Delay',
+  delayMs: 'Delay (ms)',
   frameNumber: 'Frame {n}',
   skipFrame: 'Skip frame',
   playFrame: 'Play frame',

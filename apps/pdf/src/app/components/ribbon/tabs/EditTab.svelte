@@ -46,7 +46,6 @@
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import FontFamilySelect from '../FontFamilySelect.svelte';
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte';
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte';
   import ColorButton from '../ColorButton.svelte';
   import { editorStore } from '@/app/editor/editorSession';
   import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
@@ -101,34 +100,27 @@
         disabled={noRuns}
         onChange={c.onChangeFontFamily}
       />
-      <!-- the unit sits before the select's chevron; a mixed size ("Mixed") shows none -->
-      <UnitBox unit={ts.mixed.fontSize ? '' : 'pt'} class="font-size-box">
-        {#snippet children(unitId)}
-          <LazySelect
-            aria-label={t('edit.font.size')}
-            aria-describedby={unitId}
-            data-command="ribbon.edit.font.size"
-            data-testid="font-size"
-            class="font-size"
-            value={ts.mixed.fontSize || ts.fontSize === null
-              ? ''
-              : String(Math.round(ts.fontSize * 10) / 10)}
-            options={[
-              { value: '', label: ts.mixed.fontSize ? t('edit.font.mixed') : '' },
-              ...(ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize)
-                ? [ts.fontSize, ...FONT_SIZES]
-                : FONT_SIZES
-              ).map((s) => ({
-                value: String(Math.round(s * 10) / 10),
-                label: String(Math.round(s * 10) / 10),
-              })),
-            ]}
-            disabled={noRuns}
-            onchange={(e) =>
-              e.currentTarget.value && c.onChangeFontSize(Number(e.currentTarget.value))}
-          />
-        {/snippet}
-      </UnitBox>
+      <LazySelect
+        aria-label={t('edit.font.size')}
+        data-command="ribbon.edit.font.size"
+        data-testid="font-size"
+        class="font-size"
+        value={ts.mixed.fontSize || ts.fontSize === null
+          ? ''
+          : String(Math.round(ts.fontSize * 10) / 10)}
+        options={[
+          { value: '', label: ts.mixed.fontSize ? t('edit.font.mixed') : '' },
+          ...(ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize)
+            ? [ts.fontSize, ...FONT_SIZES]
+            : FONT_SIZES
+          ).map((s) => ({
+            value: String(Math.round(s * 10) / 10),
+            label: String(Math.round(s * 10) / 10),
+          })),
+        ]}
+        disabled={noRuns}
+        onchange={(e) => e.currentTarget.value && c.onChangeFontSize(Number(e.currentTarget.value))}
+      />
     </div>
     <div class="format-row">
       <RibbonButton
@@ -458,20 +450,10 @@
   .font-row :global(.font-size) {
     height: 1.5rem;
     min-height: 1.5rem;
-    /* room for the unit, drawn between the size and the chevron */
-    width: calc(62px + var(--unit-room, 0px));
+    width: 62px;
     border-radius: 0.25rem;
     padding-inline: 0.25rem;
     font-size: 12px;
-  }
-
-  .font-row :global(.font-size-box) {
-    font-size: 12px;
-  }
-
-  /* the unit before the select's chevron, not over it (UnitBox draws it at the field's end) */
-  .font-row :global(.font-size-box .gladoffice-unit) {
-    inset-inline-end: 22px;
   }
 
   .format-row {

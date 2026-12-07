@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { transitionRow, transitionsFor, type MotionCategory } from '../../../animation/catalogue'
   import { setTransition, setTransitionParam, transitionToAll } from '../../../animation/effects'
   import { TRANSITIONS } from '../../../animation/effects/transitions'
@@ -90,7 +89,7 @@
   <NumberField
     label={t('Duration')}
     command="panel.animate.transition.Duration"
-    unit="ms"
+    suffix="ms"
     min={100}
     max={3000}
     step={100}
@@ -120,27 +119,22 @@
      scene length is the timeline's (docs/spec/video.md, 1) -->
 {#if !isVideo(editor.doc)}
   <label class="advance-after" data-advance-after>
-    <span class="advance-after-text">{t('Advance after')}</span>
-    <UnitBox unit="s">
-      {#snippet children(unitId)}
-        <input
-          type="number"
-          min="0"
-          step="0.5"
-          data-command="panel.animate.Advance after (seconds)"
-          class="advance-input artboard-number"
-          aria-describedby={unitId}
-          value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
-          onchange={(e) => {
-            const v = e.currentTarget.value.trim()
-            editPage((p) => {
-              if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
-              else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
-            })
-          }}
-        />
-      {/snippet}
-    </UnitBox>
+    <span class="advance-after-text">{t('Advance after (seconds)')}</span>
+    <input
+      type="number"
+      min="0"
+      step="0.5"
+      data-command="panel.animate.Advance after (seconds)"
+      class="advance-input artboard-number"
+      value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
+      onchange={(e) => {
+        const v = e.currentTarget.value.trim()
+        editPage((p) => {
+          if (v === '' || !Number.isFinite(Number(v))) delete p.advanceAfter
+          else p.advanceAfter = Math.max(0, Math.round(Number(v) * 1000))
+        })
+      }}
+    />
   </label>
 {/if}
 <button

@@ -28,10 +28,9 @@
   } from '../../renderer/numfmt-dialog'
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
   import { getChrome } from '../context'
-  import { loadPickedFont, pickerTranslate, typedFontSize } from '../font-family'
+  import { loadPickedFont, pickerTranslate } from '../font-family'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
-  import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
   import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
 
@@ -400,19 +399,11 @@
       <div class="dialog-grid">
         <label>
           {t('dlgFcSize')}
-          <!-- Excel's editable size box; a typed unit converts to points -->
-          <EditableMenuSelect
-            className="select-like format-cells-size"
-            label={t('dlgFcSize')}
+          <Dropdown
+            ariaLabel={t('dlgFcSize')}
             value={draft.size}
-            unit="pt"
-            inputmode="decimal"
             options={[unchanged, ...sizeOptions.map((size) => ({ value: size, label: size }))]}
             onPick={(value) => (draft.size = value)}
-            commit={(text) => {
-              const size = typedFontSize(text)
-              if (size !== null) draft.size = String(size)
-            }}
           />
         </label>
         {#each [['dlgFcBold', 'bold'], ['dlgFcItalic', 'italic'], ['dlgFcUnderline', 'underline'], ['dlgFcStrikethrough', 'strike']] as const as [label, key] (key)}
