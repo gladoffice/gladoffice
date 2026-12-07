@@ -45,12 +45,15 @@ describe('templates open as new documents', () => {
     await expect(fromTemplate(file)).rejects.toThrow(/zip rejected/)
   })
 
-  it('a .ppsm or .potm opens as a new .pptm, its macros kept', async () => {
-    for (const [ext, from] of [
-      ['ppsm', 'slideshow'],
-      ['potm', 'template'],
-    ]) {
+  it('a .ppsm or .potm opens as a new .pptm, its macros kept, or as a .pptx without any', async () => {
+    for (const [ext, from, vba] of [
+      ['ppsm', 'slideshow', true],
+      ['potm', 'template', true],
+      ['ppsm', 'slideshow', false],
+      ['potm', 'template', false],
+    ] as const) {
       const parts = unzipSync(blank)
+      if (vba) parts['ppt/vbaProject.bin'] = new Uint8Array([1, 2, 3])
       parts['[Content_Types].xml'] = strToU8(
         strFromU8(parts['[Content_Types].xml']!).replace(
           `application/vnd.openxmlformats-officedocument.${PRESENTATION}`,
@@ -66,10 +69,18 @@ describe('templates open as new documents', () => {
         mimeType: '',
         lastModified: 1,
       })
-      expect(doc.name).toBe('Show.pptm')
-      expect(doc.mimeType).toBe('application/vnd.ms-powerpoint.presentation.macroEnabled.12')
-      const types = strFromU8(unzipSync(doc.bytes)['[Content_Types].xml']!)
-      expect(types).toContain('application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml')
+      const opened = unzipSync(doc.bytes)
+      const types = strFromU8(opened['[Content_Types].xml']!)
+      if (vba) {
+        expect(doc.name).toBe('Show.pptm')
+        expect(doc.mimeType).toBe('application/vnd.ms-powerpoint.presentation.macroEnabled.12')
+        expect(types).toContain('application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml')
+        expect(opened['ppt/vbaProject.bin']).toEqual(new Uint8Array([1, 2, 3]))
+      } else {
+        expect(doc.name).toBe('Show.pptx')
+        expect(types).toContain(`application/vnd.openxmlformats-officedocument.${PRESENTATION}`)
+        expect(types).not.toContain('macroEnabled')
+      }
     }
   })
 
