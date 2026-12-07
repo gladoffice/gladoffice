@@ -213,10 +213,12 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
   expect(workspace.workspace.tabs[0]).toMatchObject({ kind: 'code' })
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('code')
-  // already open: it reopens in that tab's place
+  // already open: it reopens in that tab's place, in front, though Home was showing
+  workspace.activate('home')
   await workspace.openFileWith(csv, 'sheets')
   await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.kind).toBe('sheets'))
   expect(workspace.workspace.tabs).toHaveLength(1)
+  expect(workspace.workspace.active).toBe(workspace.workspace.tabs[0]!.id)
   // an editor the format has no place for is never used
   await workspace.openFileWith(csv, 'docs')
   expect(workspace.workspace.tabs).toHaveLength(1)

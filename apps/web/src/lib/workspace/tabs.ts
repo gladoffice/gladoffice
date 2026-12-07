@@ -329,8 +329,9 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) activate(open.id)
-    else await openWith(open, kind)
+    // in front first: a reopened tab takes the front only from a tab that had it
+    activate(open.id)
+    await openWith(open, kind)
     return
   }
   rememberEditor(choice, kind)
