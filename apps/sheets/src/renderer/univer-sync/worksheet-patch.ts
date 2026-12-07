@@ -374,16 +374,18 @@ export function applyJournalOverlay(
     // delta over the just-installed original reproduces the edited look. A
     // formula takes its delta in the same write (after any reset): a
     // style-only write after a formula makes Univer's formula controller
-    // drop the formula.
+    // drop the formula. A formula the reload just installed (a cell a row insert
+    // moved) gets only its style, so it keeps its cached value.
     const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
-    const formula = entry.hasValue && entry.formula ? entry.formula : null
     const { row, column } = entry
-    if (formula !== null) {
+    const installed =
+      !!entry.formula && worksheet.getSheet().getCellRaw(row, column)?.f === entry.formula
+    if (entry.hasValue && entry.formula && !installed) {
       if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
-      contents.set(row, column, { f: formula, ...style })
+      contents.set(row, column, { f: entry.formula, ...style })
       continue
     }
-    if (entry.hasValue) {
+    if (entry.hasValue && !entry.formula) {
       // Replayed rich/multiline docs need the same cell-font base as the
       // load path; the cell's composed style is already installed here.
       const baseFont = (): IStyleData =>

@@ -61,9 +61,8 @@ async function expectFormulaKept(
   // the reload after the structural edit: the file cell now sits at (row, column)
   install(f, row, column, WINDOW)
   const cell = () => f.sheet().getRange(address)
-  // under a style-only entry the file's cached value shows at once, without a
-  // recalculation (a moved cell is journaled as its formula and recomputes)
-  if (!moved) expect(cell().getValue()).toBe(6)
+  // the cached value shows at once, without a recalculation (Manual calculation)
+  expect(cell().getValue()).toBe(6)
   await new Promise((resolve) => setTimeout(resolve, 300))
   await vi.waitFor(() => expect(cell().getValue()).toBe(6))
   expect(cell().getFormula()).toBe(FORMULA)
