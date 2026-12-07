@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
   applySectionSettings,
@@ -30,6 +33,31 @@ const sectBreakPara = (
     '</w:sectPr></w:pPr></w:p>'
   )
 }
+
+describe('a section without w:pgSz', () => {
+  // owner decision 2026-12-07: A4, whatever the locale (docs-word-fidelity.md, Page size)
+  const withoutPageSize = async (strip: RegExp) => {
+    const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: P('a') }))
+    const xml = await zip.file('word/document.xml')!.async('string')
+    zip.file('word/document.xml', xml.replace(strip, ''))
+    return zip.generateAsync({ type: 'uint8array' })
+  }
+
+  it('opens as A4 portrait, and saving writes no page size for it', async () => {
+    for (const strip of [/<w:pgSz[^>]*\/>/, /<w:sectPr>[\s\S]*<\/w:sectPr>/]) {
+      const parsed = await parseDocx(await withoutPageSize(strip))
+      const [section] = readSections(parsed)
+      expect([section.settings.pageWidth, section.settings.pageHeight]).toEqual([11906, 16838])
+      expect(readSectionSettings(parsed).pageWidth).toBe(11906)
+      const blocks: SaveBlock[] = parsed.blocks.map((b) => ({
+        kind: 'original',
+        docxIndex: b.docxIndex!,
+      }))
+      const saved = await JSZip.loadAsync(await saveDocx(parsed, blocks))
+      expect(await saved.file('word/document.xml')!.async('string')).not.toContain('<w:pgSz')
+    }
+  })
+})
 
 describe('readSections enumerates all sections', () => {
   it('single-section document: one section covers all blocks, trailing sectPr provides settings', async () => {
