@@ -19,7 +19,7 @@ import StatusBar from '@/app/components/StatusBar.svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
 import ImageHandle from '@/app/editor/components/ImageHandle.svelte';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
-import { exitEditMode } from '@/app/editor/editorSession';
+import { editorStore, exitEditMode } from '@/app/editor/editorSession';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -442,8 +442,12 @@ describe('PDF command search', () => {
     const edit = await adapter!.reveal('image-menu.edit');
     expect(edit?.closest('[role="menu"]')).not.toBeNull();
     expect(edit?.getAttribute('data-command')).toBe('image-menu.edit');
+    expect(viewStore.getState().tab).toBe('edit');
     expect(uiStore.getState().dialog).toBeNull();
     press(edit!, 'Escape');
+    // another picture is selected, scrolled out of view: this one is not taken instead
+    editorStore.selection.selectImage('elsewhere');
+    expect(await adapter!.reveal('image-menu.edit')).toBeNull();
     exitEditMode();
   }, 120000);
 });

@@ -19,7 +19,7 @@ import {
 } from '@gladoffice/ui/command-search';
 import { currentStrings, lang, t } from '@/app/i18n.svelte';
 import { en as pdfEnglish } from '@/locales/en';
-import { openEditTab } from '@/app/editor/editorSession';
+import { editorStore, openEditTab } from '@/app/editor/editorSession';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
 import { shortcutStrings } from '@/app/shortcuts/strings';
@@ -82,15 +82,20 @@ async function thumbOfCurrentPage(app: Element): Promise<HTMLElement | null> {
   );
 }
 
-/** The selected picture being edited, else the first one drawn; the Edit tab opened first. */
+/**
+ * The selected picture, else with none selected the first one drawn: never another picture
+ * than the one selected (scrolled out of view, it is not drawn). The Edit tab opens first.
+ */
 async function pictureToEdit(app: Element): Promise<HTMLElement | null> {
-  const pictures = '[data-testid^="pdf-editor-image-"]:not([data-locked])';
+  const [selected] = editorStore.selection.value.imageIds;
   const picture = () =>
-    app.querySelector<HTMLElement>(`${pictures}[data-selected]`) ??
-    app.querySelector<HTMLElement>(pictures);
-  if (!picture() && viewStore.getState().tab !== 'edit') openEditTab();
-  // editing reads the page's objects first
-  return waitForElement(picture, 4000);
+    [
+      ...app.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-image-"]:not([data-locked])'),
+    ].find((handle) => !selected || handle.dataset.testid === `pdf-editor-image-${selected}`);
+  const editing = viewStore.getState().tab === 'edit';
+  if (!editing) openEditTab();
+  // starting to edit reads the page's objects first
+  return waitForElement(picture, editing ? undefined : 4000);
 }
 
 /**

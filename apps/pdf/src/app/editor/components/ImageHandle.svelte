@@ -143,9 +143,7 @@
     gesture = null;
   }}
   data-testid={`pdf-editor-image-${image.id}`}
-  data-locked={locked ? 'true' : undefined}
-  data-selected={selected ? 'true' : undefined}
-  onpointerdown={start}
+  data-locked={locked ? 'true' : undefined}  onpointerdown={start}
   onpointermove={move}
   onpointerup={(e) => finish(e, true)}
   onpointercancel={(e) => finish(e, false)}

@@ -175,7 +175,7 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   for (const command of commands) {
     if (command.place === 'shortcut' || command.place === 'context') continue
     const family =
-      /^(panel\..+\.(?:shape|wordart|color|colour|policy|trigger|sequence|scheme|item|param|smartart|chart|width))\./.exec(
+      /^(panel\..+\.(?:shape|wordart|color|colour|policy|trigger|sequence|scheme|item|param))\./.exec(
         command.id,
       )?.[1]
     if (family) {
@@ -580,7 +580,6 @@ it('the side panels’ galleries, design items, colours and motion controls are 
     ['panel.design.colour.accent', 'Accent color', 'Design'],
     ['panel.draw.color.Blue', 'Blue', 'Draw'],
     ['panel.animate.policy.always', 'Always animate', 'Animate'],
-    ['panel.animate.trigger.click', 'On click', 'Animate'],
     ['panel.animate.sequence.paragraph', 'By paragraph', 'Animate'],
   ])
     expect(closed, id).toContainEqual(expect.objectContaining({ id, name, path: [panel] }))
@@ -594,8 +593,19 @@ it('the side panels’ galleries, design items, colours and motion controls are 
   // nothing ran: no shape was added
   expect(editor.page.elements).toHaveLength(1)
 
-  // drawn: the selected text's effect, with its starts, sequence and parameters
+  // with something selected, the starts a deck offers (not a website's On hover)
   editor.select(['text'])
+  await settle()
+  const starts = (await search.commands())
+    .map((command) => command.id)
+    .filter((id) => id.startsWith('panel.animate.trigger.'))
+  expect(starts.sort()).toEqual([
+    'panel.animate.trigger.auto',
+    'panel.animate.trigger.click',
+    'panel.animate.trigger.loop',
+  ])
+
+  // drawn: the selected text's effect, with its starts and parameters
   editor.activePanel = 'animate'
   await settle()
   const add = await vi.waitFor(() => {
@@ -614,9 +624,9 @@ it('the side panels’ galleries, design items, colours and motion controls are 
     })
     return commands
   })
-  expect(drawn.find((command) => command.id === 'panel.animate.trigger.click')).toMatchObject({
-    name: 'On click',
-    direct: true,
-  })
+  // a start is a value chosen in place: shown, never run
+  const click = drawn.find((command) => command.id === 'panel.animate.trigger.click')
+  expect(click).toMatchObject({ name: 'On click' })
+  expect(click?.direct).toBeUndefined()
   expect(drawn.find((command) => command.id === 'panel.animate.effect.Search')).toBeUndefined()
 })

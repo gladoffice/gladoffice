@@ -4,6 +4,7 @@
 // `data-command`), its name (a translation key), its panel, and when it is drawn. Nothing is
 // mounted to read them; the open panel is read as drawn. `commands.test.ts` checks that every
 // `data-command` in the panels' markup is here or is a library item, so the list cannot drift.
+import { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from '../../animation/motion-category'
 import { CHART_TYPES } from '../../chart/data'
 import { CHART_TYPE_UI } from '../../chart/types-ui'
 import { SHAPES } from '../../data/shapes'
@@ -13,7 +14,7 @@ import { offersModel3d } from '../../model3d/host'
 import { SMARTART_LAYOUTS } from '../../smartart/smartart'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
 import { WORDART } from '../../text/wordArt'
-import { DESIGN_ITEMS, SCHEME_ROLES } from '../../types'
+import { DESIGN_ITEMS, SCHEME_ROLES, type ElementAnimation } from '../../types'
 import { HIGHLIGHTER_WIDTHS, PEN_COLORS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
 import { isVideo } from '../../video/model'
 import { POLICIES } from './animate/policies'
@@ -62,17 +63,12 @@ const TEXT_PRESETS = [
   ['subheading', 'Add a subheading'],
   ['body', 'Add a little body text'],
 ] as const
-/**
- * an effect's starts (Segmented in AnimatePanel.svelte), named as `triggerLabel` names them
- * (animation/catalogue.ts, not loaded here: commands.test.ts checks the names match)
- */
-export const TRIGGER_LABELS = {
-  auto: () => (kind() === 'site' ? 'When scrolled into view' : 'With the page'),
-  click: () => 'On click',
-  loop: () => 'Loop',
-  hover: () => 'On hover',
-  scroll: () => 'On scroll',
-} as const
+const category = () => motionCategory(editor.doc)
+/** the starts the Animate panel offers a selection's effect (more than one: a choice) */
+const offersTrigger = (trigger: ElementAnimation['trigger']) =>
+  !nothingSelected() &&
+  CATEGORY_TRIGGERS[category()].length > 1 &&
+  CATEGORY_TRIGGERS[category()].includes(trigger)
 
 export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Design
@@ -319,10 +315,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // the starts the effect offers, and a text's sequence; an effect's own parameters
   // (`panel.animate.effect.param.<key>`, motion/MotionParams.svelte) differ by effect and are
   // read only as drawn
-  ...Object.entries(TRIGGER_LABELS).map(([trigger, label]) => ({
+  ...(['auto', 'click', 'loop', 'hover', 'scroll'] as const).map((trigger) => ({
     id: `panel.animate.trigger.${trigger}`,
-    label,
+    label: () => triggerLabel(trigger, category()),
     panel: 'animate' as const,
+    when: () => offersTrigger(trigger),
     stateful: true as const,
   })),
   {

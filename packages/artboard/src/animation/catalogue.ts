@@ -14,7 +14,7 @@ import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type { ElementAnimation, ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
-import type { MotionCategory } from './motion-category'
+import { CATEGORY_TRIGGERS, type MotionCategory } from './motion-category'
 import type { MotionKind } from './registry'
 import {
   DRAW_WAYS,
@@ -57,7 +57,7 @@ export type MotionGroup =
 
 /** what a document is for, as far as motion goes */
 export type { MotionCategory } from './motion-category'
-export { motionCategory } from './motion-category'
+export { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from './motion-category'
 
 export type Trigger = ElementAnimation['trigger']
 
@@ -1342,22 +1342,6 @@ export const GROUP_LABEL: Readonly<Record<MotionGroup, string>> = {
   transition: 'Page transition',
 }
 
-/** the triggers a category offers, in the order the panel shows them */
-export const CATEGORY_TRIGGERS: Readonly<Record<MotionCategory, readonly Trigger[]>> = {
-  presentation: ['auto', 'click', 'loop'],
-  website: ['auto', 'loop', 'hover', 'scroll'],
-  app: ['auto', 'hover'],
-  video: ['auto', 'loop'],
-  design: ['auto', 'loop'],
-  print: [],
-}
-
-/** a trigger's English label (websites play `auto` entrances as they scroll into view) */
-export function triggerLabel(trigger: Trigger, category: MotionCategory): string {
-  if (trigger === 'auto')
-    return category === 'website' ? 'When scrolled into view' : 'With the page'
-  return { click: 'On click', loop: 'Loop', hover: 'On hover', scroll: 'On scroll' }[trigger]
-}
 
 const ANIMATED: readonly MotionCategory[] = ['presentation', 'website', 'app', 'video', 'design']
 const STAGED: readonly MotionCategory[] = ['presentation', 'video', 'design']

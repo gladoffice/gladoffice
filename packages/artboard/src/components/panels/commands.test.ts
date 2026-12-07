@@ -6,9 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { triggerLabel } from '../../animation/catalogue'
-import { editor } from '../../store/editorStore.svelte'
-import { PANEL_COMMANDS, TRIGGER_LABELS } from './commands'
+import { PANEL_COMMANDS } from './commands'
 
 /** each side panel's markup: the panel and the parts it draws */
 const FILES: Record<string, string[]> = {
@@ -91,19 +89,6 @@ describe('the side panels’ command list', () => {
       return !markup.includes(command.id) && !markup.includes(stem)
     }).map((command) => command.id)
     expect(absent).toEqual([])
-  })
-
-  it('an effect’s starts are named as the Animate panel names them', () => {
-    for (const [category, kind] of [
-      ['website', 'site'],
-      ['presentation', 'deck'],
-    ] as const) {
-      editor.doc.kind = kind
-      for (const [trigger, label] of Object.entries(TRIGGER_LABELS))
-        expect(label(), `${category} ${trigger}`).toBe(
-          triggerLabel(trigger as keyof typeof TRIGGER_LABELS, category),
-        )
-    }
   })
 
   it('ids are unique', () => {

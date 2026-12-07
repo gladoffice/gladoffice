@@ -337,6 +337,7 @@
         <Segmented
           value={listTrigger}
           onChange={setTrigger}
+          picker
           options={offered.map((v) => ({
             value: v,
             label: t(triggerLabel(v, category)),
@@ -353,6 +354,7 @@
           <span class="stack-label">{t('Sequence')}</span>
           <Segmented
             value={anim.byParagraph ? 'paragraph' : 'one'}
+            picker
             onChange={(v) =>
               editEffects((effects) => {
                 const e = effects[at]

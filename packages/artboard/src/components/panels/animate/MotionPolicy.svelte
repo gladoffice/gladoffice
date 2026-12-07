@@ -34,6 +34,7 @@
       aria-label={t(o.label)}
       aria-describedby="motion-policy-hint-{o.value}"
       data-command="panel.animate.policy.{o.value}"
+      data-picker
       class="policy-radio"
     />
     <span class="policy-text">

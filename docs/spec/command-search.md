@@ -363,9 +363,10 @@ Closed 2026-12-07:
   when it is drawn, when it is disabled), which their `ActionMenu`s draw and the adapter lists:
   `pages-menu.*` under Pages, `image-menu.*` under Edit, place `panel`. Showing a row opens
   the menu as a right-click does, on its target: the Pages panel opens and the menu opens on
-  the current page's thumbnail; the picture menu opens on the selected picture being edited,
-  else the first one drawn (the Edit tab opens first, which starts editing, as the tab does).
-  With no picture the note "Not available here right now" shows. Run is the row's click; Delete
+  the current page's thumbnail; the picture menu opens on the selected picture, or with none
+  selected the first one drawn, never on another than the one selected (the Edit tab opens
+  first, which starts editing, as the tab does). With no such picture drawn the note "Not
+  available here right now" shows. Run is the row's click; Delete
   (pages) acts at once and has none. Test: `pdf: the page thumbnail menu and the picture menu
 are commands, shown open on the current page and on a picture`
   (`apps/pdf/tests/app/command-search.test.ts`).
@@ -375,8 +376,10 @@ are commands, shown open on the current page and on a picture`
   the Draw panel's pen colours (`panel.draw.color.<name>`); the shapes and the WordArt looks
   (above); Insert 3D model and From the model library; the motion policy's choices
   (`panel.animate.policy.<policy>`); an effect's starts (`panel.animate.trigger.<trigger>`,
-  named as the panel names them) and its sequence (`panel.animate.sequence.one`,
-  `.paragraph`); the motion pickers' search fields (`panel.animate.<effect|transition|camera>.Search`)
+  named as the panel names them, listed with something selected and only those the document's
+  motion category offers) and its sequence (`panel.animate.sequence.one`, `.paragraph`); the
+  policy's, the starts', the sequence's and a parameter's choices are value pickers
+  (`data-picker`): no Run; the motion pickers' search fields (`panel.animate.<effect|transition|camera>.Search`)
   and the effects', transitions' and camera moves' parameters
   (`panel.animate.<effect|transition|camera>.param.<key>`, a choice's options
   `….param.<key>.<value>`). Parameters differ by effect, so they are listed only while drawn

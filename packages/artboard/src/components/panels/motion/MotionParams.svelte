@@ -81,12 +81,14 @@
         />
       </label>
     {:else if p.control === 'choice'}
-      <div class="param" data-param={p.key}>
+      <!-- a group named as the parameter: its options' path in command search -->
+      <div class="param" data-param={p.key} role="group" aria-label={t(p.label)}>
         <span class="param-label">{t(p.label)}</span>
         {#if p.options.length <= 3}
           <Segmented
             value={String(v)}
             onChange={(o) => commit(p, o)}
+            picker
             options={p.options.map((o) => ({
               value: o.value,
               label: t(o.label),
