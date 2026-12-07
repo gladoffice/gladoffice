@@ -942,13 +942,12 @@ against the viewport`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
-    `!important`. In a stroke part the model holds as a number (width, dash, offset;
-    declared or a presentation attribute) a `var(--x, fallback)` reads the custom property
-    where the element or its nearest ancestor sets it, computed there, else the fallback;
-    one that resolves to nothing is `inherit`. A paint keeps its `var()` as written: a kept
-    paint the browser resolves live, so a theme, a `:root` palette or a hover rule still
-    works in the saved file (`io/svg-stroke-import.test.ts`: `the stroke cascade follows
-CSS`).
+    `!important`. A paint keeps a `var()` as written: a kept paint the browser resolves
+    live, so a theme, a `:root` palette or a hover rule still works in the saved file; an
+    inherited one is not copied onto a layer that sets custom properties itself (a `var()`
+    computes where it is declared). A `var()` in a width, dash or offset is not resolved:
+    the model holds numbers, so the inherited value is used, with a warning
+    (`io/svg-stroke-import.test.ts`: `the stroke cascade follows CSS`).
   - **Inheritance:** the importer resolves every paint per layer, as it does for a
     modelled paint: a layer (a group too) keeps the fill or stroke it inherits from a group
     or the root, when the model cannot hold it, as its own kept attribute, with its stroke
@@ -965,7 +964,10 @@ refused as for its own`).
     layers, which draw as in the source; kept markup inside the group (a `<text>` with
     positioned `<tspan>`s, a `<use>`) loses them. Writing them on the `<g>` instead makes
     the layers below write resets (`stroke="none"`, `stroke-dasharray="none"`) that block a
-    `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke).
+    `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke). A
+    `rem` width is of 16 px whatever the root's font size, an `em` one of the font size as
+    the importer reads it (a percentage font size is taken as a number), and an inline
+    custom property loses its `!important` on save (Codex r2–r3).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
 of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke

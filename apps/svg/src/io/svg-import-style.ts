@@ -28,20 +28,15 @@ export const SUPPORTED_ELEMENTS = new Set([
   'image',
 ])
 
-/** The stroke's parts the model holds besides its paint. */
-export const STROKE_PARTS = [
+const PRESENTATION_ATTRIBUTES = new Set([
+  'fill',
+  'stroke',
   'stroke-width',
+  'opacity',
   'stroke-linecap',
   'stroke-linejoin',
   'stroke-dasharray',
   'stroke-dashoffset',
-]
-
-const PRESENTATION_ATTRIBUTES = new Set([
-  'fill',
-  'stroke',
-  ...STROKE_PARTS,
-  'opacity',
   'font-family',
   'font-size',
   'font-weight',
@@ -492,54 +487,17 @@ export function inlineDeclarations(element: Element, warnings: WarningList): Dec
   )
 }
 
-/** CSS's cascade (spec §6.2.1): stylesheet < inline `style` < stylesheet `!important` < inline `!important`. */
-function cascaded(element: Element, context: ImportContext, warnings: WarningList) {
+/**
+ * The declarations that win over the presentation attributes, in CSS's cascade (spec
+ * §6.2.1): stylesheet < inline `style` < stylesheet `!important` < inline `!important`.
+ */
+export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
   const matched = resolveMatchedStyle(element, context.cssRules)
-  const inline = inlineDeclarations(element, warnings)
+  const inline = inlineDeclarations(element, context.warnings)
   const declarations = new Map(Object.entries(matched.declarations))
   for (const [property, value] of Object.entries(inline.declarations)) {
     if (inline.important.has(property) || !matched.important.has(property))
       declarations.set(property, value)
-  }
-  return declarations
-}
-
-const VARIABLE = /var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g
-
-const ancestorStyles = new WeakMap<Element, Map<string, string>>()
-
-/**
- * The declarations that win over the presentation attributes. In a stroke part the model
- * holds as a number (declared or a presentation attribute) a `var()` reads the custom
- * property where the element or its nearest ancestor sets it, computed there, else its
- * fallback; one that resolves to nothing is `inherit`, as for any inherited property. A
- * paint keeps its `var()` as written, a kept paint the browser resolves live (a theme, a
- * `:root` palette, a hover rule).
- */
-export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
-  const declarations = cascaded(element, context, context.warnings)
-  const styleOf = (node: Element) => {
-    if (node === element) return declarations
-    let style = ancestorStyles.get(node)
-    if (!style) ancestorStyles.set(node, (style = cascaded(node, context, createWarningList())))
-    return style
-  }
-  const resolve = (value: string, at: Element, depth: number): string | null => {
-    let missing = depth > 8
-    const result = value.replace(VARIABLE, (_, name: string, fallback?: string) => {
-      let node: Element | null = at
-      while (node && !styleOf(node).has(name)) node = node.parentElement
-      const found = node && !missing ? resolve(styleOf(node).get(name)!, node, depth + 1) : null
-      const used = found ?? (fallback === undefined ? null : resolve(fallback, at, depth + 1))
-      if (used === null) missing = true
-      return used?.trim() ?? ''
-    })
-    return missing || result.includes('var(') ? null : result
-  }
-  for (const property of STROKE_PARTS) {
-    const written = declarations.get(property) ?? element.getAttribute(property)
-    if (written?.includes('var('))
-      declarations.set(property, resolve(written, element, 0) ?? 'inherit')
   }
   return declarations
 }

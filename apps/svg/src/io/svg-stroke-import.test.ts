@@ -36,26 +36,19 @@ describe('stroke cascade', () => {
     expect(sheet('stroke: red', 'style="stroke:blue"')).toBe(blue)
     expect(sheet('stroke: red !important', 'style="stroke:blue"')).toBe(red)
     expect(sheet('stroke: red !important', 'style="stroke:blue !important"')).toBe(blue)
-    // in a numeric part, declared or an attribute, var() reads a custom property of the layer
-    // or an ancestor (computed where it is set), else its fallback; nothing found inherits
-    const width = (body: string) => strokeOf(body).stroke?.width
-    expect(width(`<path id="p" d="M0 0H9" stroke="red" style="stroke-width:var(--w, 3)"/>`)).toBe(3)
-    expect(width(`<path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w, 3)"/>`)).toBe(3)
-    expect(
-      width(
-        `<g style="--base:2; --w:var(--base)"><path id="p" d="M0 0H9" stroke="red" style="--base:9; stroke-width:var(--w)"/></g>`,
-      ),
-    ).toBe(2)
-    expect(
-      width(
-        `<g stroke-width="4"><path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w)"/></g>`,
-      ),
-    ).toBe(4)
-    // a paint keeps its var() as written, for the browser to resolve live (themes, :root)
+    // a paint keeps its var() as written, for the browser to resolve live (themes, :root);
+    // a width the model cannot hold as a number takes the inherited one
     const { project } = importSvg(
-      `<svg xmlns="http://www.w3.org/2000/svg"><style>:root { --ink: blue } .line { stroke: var(--ink) }</style><path id="p" class="line" d="M0 0H9"/></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg"><style>:root { --ink: blue } .line { stroke: var(--ink) }</style>
+        <path id="p" class="line" d="M0 0H9"/>
+        <g stroke="var(--accent, none)"><rect id="r" width="9" height="9" style="--accent: blue" fill="var(--accent)"/></g>
+        <g stroke-width="4"><path id="w" d="M0 0H9" stroke="red" stroke-width="var(--w)"/></g></svg>`,
     )
     expect(project.nodes.p?.attrs?.stroke).toBe('var(--ink)')
+    expect(project.nodes.w?.stroke?.width).toBe(4)
+    // an inherited var() is computed where it is declared: not copied onto a layer that
+    // sets its own custom properties, where it would read them
+    expect(project.nodes.r?.attrs?.stroke).toBeUndefined()
   })
 })
 

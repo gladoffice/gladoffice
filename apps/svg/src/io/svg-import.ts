@@ -248,7 +248,12 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
+  const setsCustom = [...declarations.keys()].some((property) => property.startsWith('--'))
   for (const name of ['fill', 'stroke'] as const) {
+    // a var() computes where it is declared: an inherited one is not copied where it would
+    // read this layer's own custom properties
+    const inherited = propertyValue(element, declarations, name) === null
+    if (inherited && setsCustom && resolved[name].includes('var(')) continue
     const paint = preservedPaint(resolved[name], context)
     if (paint !== null) keep(name, paint)
   }
