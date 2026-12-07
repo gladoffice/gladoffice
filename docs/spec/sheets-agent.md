@@ -460,43 +460,40 @@ the older forms stay valid.
   from a file).
 - **formatRange.locked / hidden** set the cell's protection (`<protection locked hidden>`).
   The editor journals them as Format Cells › Protection does, and the AI's change takes an
-  undo step of its own; at most 10,000 cells per op, as in the dialog.
+  undo step of its own; at most 10,000 cells per op, as in the dialog, checked by the DSL
+  before anything applies (dock, CLI and MCP alike).
 - **formatRange.underlineStyle** `"single"` or `"double"` sets the underline in that style
   (`<u val="double"/>`, the ribbon's double underline); `underline` stays a boolean, so the
   API change is additive, and `underlineStyle` with `underline: false` or `null` is refused.
+  `underline: true` is single, also over a double underline set earlier in the batch.
 - **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
   the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
   their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
   full rewrite does). Editing one rule is a ranged clear and an `addConditionalFormat` in the
-  same batch. Like the other rule payloads, a ranged clear must follow any row or column
-  shift of its sheet in the batch.
-- **editChart.switchRowColumn: true** is the chart ribbon's Switch Row/Column: categories
-  become series and the series names categories, from the chart's cached values
-  (`transposeChartSeries`), written as a whole new series set. One plot only (not a combo
-  chart), the chart needs categories, and it does not combine with `seriesData`; the check is
-  `switchRowColumnSet` in `@gladoffice/sheets-core/chart-series`, shared by the dock and the
-  CLI.
+  same batch; the guides tell the agent to read the rules first and add back every other rule
+  the clear removes. Like the other rule payloads, a ranged clear must follow any row or
+  column shift of its sheet in the batch.
+- Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
+  (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
 
 Acceptance (test names):
 
 - `apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange draws an outline in the
 chosen line style and leaves the inside alone`, `formatRange sets justify, distributed and a
-double underline and keeps formulas`, `formatRange records cell protection for the save and
-its undo takes it back`.
+double underline and keeps formulas`, `formatRange refuses cell protection over 10,000 cells
+before anything changes`, `formatRange records cell protection for the save and its undo
+takes it back`.
 - `apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes
 only the rules touching it`.
 - `packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen
 line style and keeps the inside free`, `sheet apply keeps the old border form: all edges,
 thin`, `sheet apply writes alignment variants and cell protection`, `sheet apply refuses
 justifyLastLine without distributed alignment`, `sheet apply writes a double underline and
-the boolean still means single`.
+the boolean still means single`, `sheet apply lets a later boolean underline in the batch turn
+a double one single`, `sheet apply refuses cell protection over more than 10,000 cells`.
 - `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
 formats touching a range, and edits one rule`, `sheet apply drops a rule of the same batch
 that a later ranged clear touches`.
-- `apps/sheets/tests/ai-chart-switch.test.ts › editChart switchRowColumn swaps series and
-categories`, `editChart switchRowColumn refuses a combo chart`;
-  `packages/cli/tests/xlsx-chart-series.test.ts › editChart switchRowColumn makes the
-categories series, as the ribbon does`.
 
 ## CSV output
 

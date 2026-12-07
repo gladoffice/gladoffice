@@ -13,7 +13,6 @@ import {
   absRangeRef,
   seriesDataEdit,
   seriesDataProblem,
-  switchRowColumnSet,
 } from '@gladoffice/sheets-core/chart-series'
 import type {
   WorkbookSnapshot,
@@ -504,21 +503,6 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           Object.assign(edit, made)
           const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
           editedCharts.set(op.chartPath, { ...chart!, series })
-        }
-        if (op.switchRowColumn) {
-          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
-          if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
-          const seriesSet = switchRowColumnSet(
-            chart!.chartTypes,
-            chart!.series,
-            (n) => `Series${n}`,
-          )
-          if (typeof seriesSet === 'string') reject(i, op.op, seriesSet)
-          else {
-            edit.seriesSet = seriesSet
-            const { series } = applyChartStateEdit({ title: '', ...chart! }, { seriesSet })
-            editedCharts.set(op.chartPath, { ...chart!, series })
-          }
         }
         for (const k of [
           'title',

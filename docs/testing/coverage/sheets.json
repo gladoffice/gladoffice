@@ -2175,9 +2175,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps editChart to file charts",
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › editChart takes the chart id sheet read lists, and read lists the chart path",
-        "packages/cli/tests/xlsx-chart-series.test.ts › editChart switchRowColumn makes the categories series, as the ribbon does",
-        "apps/sheets/tests/ai-chart-switch.test.ts › editChart switchRowColumn swaps series and categories"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › editChart takes the chart id sheet read lists, and read lists the chart path"
       ],
       "status": "covered"
     },

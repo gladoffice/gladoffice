@@ -332,9 +332,10 @@ export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): Workboo
   for (const k of ['bold', 'italic', 'underline', 'strikethrough', 'wrapText'] as const) {
     if (p[k] !== undefined) out[k] = p[k] ?? false
   }
-  if (p.underlineStyle !== undefined) {
+  // a plain underline: true is single, also over a double one set earlier in the batch
+  if (p.underline || p.underlineStyle !== undefined) {
     out.underline = true
-    out.underlineStyle = p.underlineStyle
+    out.underlineStyle = p.underlineStyle ?? 'single'
   }
   if (p.justifyLastLine !== undefined) out.justifyLastLine = p.justifyLastLine
   if (p.locked !== undefined) out.protectionLocked = p.locked
