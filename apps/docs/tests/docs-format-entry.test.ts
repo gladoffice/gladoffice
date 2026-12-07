@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
-import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { buildBlankDocx, parseDocx, readDocxPartBase64, saveDocx } from '@gladoffice/docx-engine'
+
+// a pass-through spy: the tests count the archive reads validation makes
+vi.mock('@gladoffice/docx-engine', async (importOriginal) => {
+  const engine = await importOriginal<typeof import('@gladoffice/docx-engine')>()
+  return { ...engine, readDocxPartBase64: vi.fn(engine.readDocxPartBase64) }
+})
 import {
   docsFormatForName,
   docsMimeType,
@@ -135,6 +141,16 @@ it('Docs formats type a main part without an Override by the Default for its ext
   await expect(validateDocsFamily(await pack(typed(workbook)), 'docx')).rejects.toMatchObject({
     key: 'appDocsFormatMismatch',
   })
+})
+it('Docs formats read only the content types when the main part has its usual Override', async () => {
+  const read = vi.mocked(readDocxPartBase64)
+  const types = await blankTypes()
+  read.mockClear()
+  await validateDocsFamily(await pack(types), 'docx')
+  expect(read.mock.calls.map(([, path]) => path)).toEqual(['[Content_Types].xml'])
+  read.mockClear()
+  await validateDocsFamily(await pack(withoutMainOverride(types)), 'docx')
+  expect(read.mock.calls.map(([, path]) => path)).toEqual(['[Content_Types].xml', '_rels/.rels'])
 })
 it('Docs formats refuse a content-types part that is not a Types manifest', async () => {
   for (const manifest of ['', '<not-closed', '<Other/>'])

@@ -117,20 +117,19 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
       { cause: error },
     )
   }
-  let types: Document | null
-  let rels: Document | null
+  let main: ReturnType<typeof wordMainPart>
   try {
-    ;[types, rels] = await Promise.all([
-      readXmlPart(bytes, '[Content_Types].xml'),
-      readXmlPart(bytes, '_rels/.rels'),
-    ])
+    const types = await readXmlPart(bytes, '[Content_Types].xml')
+    main = types && wordMainPart(types, null)
+    // each read verifies the whole archive: the relationships only when the usual part is untyped
+    if (types && main && !main.override)
+      main = wordMainPart(types, await readXmlPart(bytes, '_rels/.rels'))
   } catch (error) {
     throw Object.assign(
       new DocsFormatError('The Word package cannot be read.', 'appDocsInvalidPackage'),
       { cause: error },
     )
   }
-  const main = types && wordMainPart(types, rels)
   if (!main)
     throw new DocsFormatError('The Word package has no main document.', 'appDocsInvalidPackage')
   // a generic XML type (a Default for .xml) names no family, so it cannot conflict
