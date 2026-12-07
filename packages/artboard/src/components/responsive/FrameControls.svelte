@@ -67,7 +67,8 @@
         value={radius}
         min={0}
         max={500}
-        width={36}
+        unit="px"
+        width={28}
         onCommit={(v) => editGround(group.id, (g) => setCornerRadius(g, v))}
       />
     {/if}
@@ -97,7 +98,7 @@
                 min={0}
                 max={60}
                 width={40}
-                suffix="px"
+                unit="px"
                 onCommit={(v) => editGround(group.id, (g) => setBorder(g, { width: v }))}
               />
             </div>

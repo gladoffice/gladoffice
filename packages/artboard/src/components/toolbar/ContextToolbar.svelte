@@ -350,16 +350,19 @@
             {#if single}
               <div class="{SECTION} spaced">{t('Transform')}</div>
               <div class="transform-grid">
+                <!-- px in every kind, a deck's too for now (design-slides-more.md, Units in the fields) -->
                 <NumberField
                   label="X"
                   value={shownBox!.x}
-                  width={56}
+                  unit="px"
+                  width={48}
                   onCommit={(v) => setBox(first.id, { x: v })}
                 />
                 <NumberField
                   label="Y"
                   value={shownBox!.y}
-                  width={56}
+                  unit="px"
+                  width={48}
                   onCommit={(v) => setBox(first.id, { y: v })}
                 />
                 <NumberField
@@ -367,7 +370,8 @@
                   command="toolbar.context.W"
                   value={shownBox!.width}
                   min={1}
-                  width={56}
+                  unit="px"
+                  width={48}
                   onCommit={(v) => setBox(first.id, { width: v })}
                 />
                 <NumberField
@@ -375,7 +379,8 @@
                   command="toolbar.context.H"
                   value={shownBox!.height}
                   min={1}
-                  width={56}
+                  unit="px"
+                  width={48}
                   onCommit={(v) => setBox(first.id, { height: v })}
                 />
                 <NumberField
@@ -384,8 +389,8 @@
                   value={first.rotation}
                   min={-360}
                   max={360}
-                  suffix="°"
-                  width={40}
+                  unit="°"
+                  width={32}
                   onCommit={(v) => editor.updateElements([first.id], { rotation: v })}
                 />
               </div>

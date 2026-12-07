@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { t } from '../../i18n'
   import type { MediaElement } from '../../types'
   import { clipSettings } from '../../video/model'
@@ -47,28 +48,38 @@
     </label>
   {/if}
   <label class="field">
-    <span class="field-label">{t('Fade in (s)')}</span>
-    <input
-      type="number"
-      min="0"
-      step="0.1"
-      value={seconds(clip.fadeIn)}
-      class="fade artboard-number"
-      data-clip-fade-in
-      onchange={(e) => setMediaClip(el.id, { fadeIn: ms(e.currentTarget.value) })}
-    />
+    <span class="field-label">{t('Fade in')}</span>
+    <UnitBox unit="s">
+      {#snippet children(unitId)}
+        <input
+          type="number"
+          min="0"
+          step="0.1"
+          value={seconds(clip.fadeIn)}
+          class="fade artboard-number"
+          data-clip-fade-in
+          aria-describedby={unitId}
+          onchange={(e) => setMediaClip(el.id, { fadeIn: ms(e.currentTarget.value) })}
+        />
+      {/snippet}
+    </UnitBox>
   </label>
   <label class="field">
-    <span class="field-label">{t('Fade out (s)')}</span>
-    <input
-      type="number"
-      min="0"
-      step="0.1"
-      value={seconds(clip.fadeOut)}
-      class="fade artboard-number"
-      data-clip-fade-out
-      onchange={(e) => setMediaClip(el.id, { fadeOut: ms(e.currentTarget.value) })}
-    />
+    <span class="field-label">{t('Fade out')}</span>
+    <UnitBox unit="s">
+      {#snippet children(unitId)}
+        <input
+          type="number"
+          min="0"
+          step="0.1"
+          value={seconds(clip.fadeOut)}
+          class="fade artboard-number"
+          data-clip-fade-out
+          aria-describedby={unitId}
+          onchange={(e) => setMediaClip(el.id, { fadeOut: ms(e.currentTarget.value) })}
+        />
+      {/snippet}
+    </UnitBox>
   </label>
   {#if full}
     <label class="check field">
@@ -103,8 +114,9 @@
     color: var(--color-ink-500);
   }
 
+  /* the number and its unit inside */
   .fade {
-    width: 3rem;
+    width: 3.75rem;
   }
 
   .volume {

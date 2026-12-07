@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FONT_SIZES, stepFontSizePt } from '@gladoffice/pptx-ops/font-size'
+import { parseUnitValue, unitOf } from '@gladoffice/ui/units'
 
 /** the editor's font size limits, px */
 export const FONT_PX_MIN = 4
@@ -21,8 +22,34 @@ export function stepFontPx(px: number, dir: 1 | -1, deck: boolean, fine = false)
 /** the size list of a deck's size field: PowerPoint's sizes, the ones grow and shrink stop at (pt) */
 export const FONT_SIZE_LIST: readonly number[] = FONT_SIZES
 
+/**
+ * The unit of a text length field (font size, paragraph spacing, column gap, margins): points
+ * in a deck, px elsewhere (docs/spec/editors/design-slides-more.md, Units in the fields).
+ */
+export const textUnit = (deck: boolean): 'pt' | 'px' => (deck ? 'pt' : 'px')
+
+/** A stored text length (px) as its field shows it: points in a deck (2 px each), px elsewhere. */
+export const textLengthShown = (px: number, deck: boolean): number => (deck ? px / 2 : px)
+
+/** A text length in its field's unit as stored px. */
+export const textLengthPx = (value: number, deck: boolean): number => (deck ? value * 2 : value)
+
+/**
+ * A typed text length in its field's unit, or null. A deck stores px and shows points of
+ * 2 px each, so a typed px there is a deck px (`24px` = 12 pt); other lengths convert by
+ * their size (`1in` = 72 pt). A design's field is in px (`12pt` = 16 px).
+ */
+export function parseTextLength(text: string, deck: boolean): number | null {
+  const word = /^\s*[+-]?[\d.,]+\s*(.*?)\s*$/.exec(text)?.[1] ?? ''
+  if (deck && word && unitOf(word) === 'px') {
+    const px = parseUnitValue(text, 'px')
+    return px === null ? null : px / 2
+  }
+  return parseUnitValue(text, textUnit(deck))
+}
+
 /** What the size field shows: points in a deck (2 px each), px in a design. */
-export const fontSizeShown = (px: number, deck: boolean): number => (deck ? px / 2 : px)
+export const fontSizeShown = textLengthShown
 
 /** A typed size as px: a deck's points to the nearest half point (docs/spec/editors.md). */
 export function fontSizeTyped(value: number, deck: boolean): number {

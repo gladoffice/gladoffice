@@ -59,7 +59,10 @@ describe('the fixed camera panel', () => {
     )!
     expect(x.value).toBe('400')
     const past = editor.past.length
-    await fireEvent.blur(x, { target: { value: '500' } })
+    // the field shows its unit (docs/spec/shell.md, Units inside number fields)
+    expect(document.getElementById(x.getAttribute('aria-describedby')!)!.textContent).toBe('px')
+    await fireEvent.input(x, { target: { value: '500' } })
+    await fireEvent.blur(x)
     expect(editor.past.length).toBe(past + 1)
     expect(scene().objects![0]!.states!.b).toMatchObject({ x: 500, y: 0, width: 100 })
     // In between clears the key again

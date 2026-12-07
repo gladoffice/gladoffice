@@ -2,6 +2,8 @@
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import type { Unit } from '@gladoffice/ui/units'
   import { Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -51,16 +53,17 @@
   })
 
   type NumberProp = Exclude<keyof KeyframeValues, 'inset'>
-  /** the fields: the property, its label, and the factor from the stored value to the shown */
-  const FIELDS: { prop: NumberProp; label: string; scale: number; step: number }[] = [
-    { prop: 'x', label: 'X (px)', scale: 1, step: 1 },
-    { prop: 'y', label: 'Y (px)', scale: 1, step: 1 },
-    { prop: 'scale', label: 'Scale (%)', scale: 100, step: 1 },
-    { prop: 'rotate', label: 'Rotation (°)', scale: 1, step: 1 },
-    { prop: 'opacity', label: 'Opacity (%)', scale: 100, step: 1 },
-    { prop: 'blur', label: 'Blur (px)', scale: 1, step: 1 },
-    { prop: 'skewX', label: 'Skew X (°)', scale: 1, step: 1 },
-    { prop: 'skewY', label: 'Skew Y (°)', scale: 1, step: 1 },
+  /** the fields: the property, its label, the factor from the stored value to the shown, and
+   *  the unit inside the field */
+  const FIELDS: { prop: NumberProp; label: string; scale: number; step: number; unit: Unit }[] = [
+    { prop: 'x', label: 'X', scale: 1, step: 1, unit: 'px' },
+    { prop: 'y', label: 'Y', scale: 1, step: 1, unit: 'px' },
+    { prop: 'scale', label: 'Scale', scale: 100, step: 1, unit: '%' },
+    { prop: 'rotate', label: 'Rotation', scale: 1, step: 1, unit: '°' },
+    { prop: 'opacity', label: 'Opacity', scale: 100, step: 1, unit: '%' },
+    { prop: 'blur', label: 'Blur', scale: 1, step: 1, unit: 'px' },
+    { prop: 'skewX', label: 'Skew X', scale: 1, step: 1, unit: '°' },
+    { prop: 'skewY', label: 'Skew Y', scale: 1, step: 1, unit: '°' },
   ]
   const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const
 
@@ -189,35 +192,45 @@
       {#each FIELDS as f (f.prop)}
         <label class="field">
           <span class="field-label">{t(f.label)}</span>
-          <input
-            class="artboard-number"
-            type="number"
-            step={f.step}
-            value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
-            placeholder={shown(values[f.prop] * f.scale)}
-            data-kf-field={f.prop}
-            onchange={(e) => setNumber(f.prop, f.scale, e.currentTarget)}
-            onkeydown={(e) => enter(e, () => setNumber(f.prop, f.scale, e.currentTarget))}
-          />
+          <UnitBox unit={f.unit}>
+            {#snippet children(unitId)}
+              <input
+                class="artboard-number"
+                type="number"
+                step={f.step}
+                value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
+                placeholder={shown(values[f.prop] * f.scale)}
+                data-kf-field={f.prop}
+                aria-describedby={unitId}
+                onchange={(e) => setNumber(f.prop, f.scale, e.currentTarget)}
+                onkeydown={(e) => enter(e, () => setNumber(f.prop, f.scale, e.currentTarget))}
+              />
+            {/snippet}
+          </UnitBox>
         </label>
       {/each}
       <fieldset class="clip wide">
-        <legend class="field-label">{t('Clip (%)')}</legend>
+        <legend class="field-label">{t('Clip')}</legend>
         {#each SIDES as side, i (side)}
-          <input
-            class="artboard-number"
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            value={kf.inset ? shown(kf.inset[i]!) : ''}
-            placeholder={shown(values.inset[i]!)}
-            aria-label={t(side)}
-            title={t(side)}
-            data-kf-clip={i}
-            onchange={() => setSide()}
-            onkeydown={(e) => enter(e, setSide)}
-          />
+          <UnitBox unit="%">
+            {#snippet children(unitId)}
+              <input
+                class="artboard-number"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value={kf.inset ? shown(kf.inset[i]!) : ''}
+                placeholder={shown(values.inset[i]!)}
+                aria-label={t(side)}
+                aria-describedby={unitId}
+                title={t(side)}
+                data-kf-clip={i}
+                onchange={() => setSide()}
+                onkeydown={(e) => enter(e, setSide)}
+              />
+            {/snippet}
+          </UnitBox>
         {/each}
       </fieldset>
       <label class="field wide">
@@ -303,6 +316,18 @@
     margin: 0;
     border: 0;
     padding: 0;
+  }
+
+  /* a number field with its unit fills its cell */
+  .field > :global(.gladoffice-unit-box),
+  .clip > :global(.gladoffice-unit-box) {
+    display: flex;
+  }
+
+  .field > :global(.gladoffice-unit-box > input),
+  .clip > :global(.gladoffice-unit-box > input) {
+    width: 100%;
+    min-width: 0;
   }
 
   .clip legend {

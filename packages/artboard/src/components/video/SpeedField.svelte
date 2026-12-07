@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { t } from '../../i18n'
   import { RATE_MAX, RATE_MIN, SPEEDS } from '../../video/media-clip'
 
@@ -32,17 +33,22 @@
       <option value={String(s)}>{s}×</option>
     {/each}
   </select>
-  <input
-    type="number"
-    min={RATE_MIN}
-    max={RATE_MAX}
-    step="0.05"
-    value={rate}
-    class="rate artboard-number"
-    aria-label={t('Speed (×)')}
-    data-clip-rate
-    onchange={(e) => commit(e.currentTarget.value)}
-  />
+  <UnitBox unit="×">
+    {#snippet children(unitId)}
+      <input
+        type="number"
+        min={RATE_MIN}
+        max={RATE_MAX}
+        step="0.05"
+        value={rate}
+        class="rate artboard-number"
+        aria-label={t('Speed')}
+        aria-describedby={unitId}
+        data-clip-rate
+        onchange={(e) => commit(e.currentTarget.value)}
+      />
+    {/snippet}
+  </UnitBox>
 </label>
 
 <style>
@@ -57,7 +63,7 @@
   }
 
   .rate {
-    width: 3.5rem;
+    width: 4.25rem;
   }
 
   /* the menu and the field 28 px high, as the clip fields beside them */

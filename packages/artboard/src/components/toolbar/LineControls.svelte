@@ -70,7 +70,7 @@
   min={1}
   max={40}
   width={28}
-  suffix="px"
+  unit="px"
   onCommit={(v) => set({ strokeWidth: v })}
 />
 <Segmented

@@ -3,6 +3,7 @@
   import { glbBounds } from '@gladoffice/scene3d-core/embed'
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
+  import type { Unit } from '@gladoffice/ui/units'
   import { model3dHost } from '../../../model3d/host'
   import {
     setFlyThrough,
@@ -161,17 +162,16 @@
   max: number,
   update: (next: number) => void,
   step = 1,
-  suffix?: string,
+  unit?: Unit,
 )}
   <NumberField
     label={t(label)}
-    ariaLabel={suffix ? t(label) : undefined}
     {value}
     {min}
     {max}
     {step}
-    {suffix}
-    width={84}
+    {unit}
+    width={unit ? 64 : 84}
     blurOnEnter
     onCommit={(next) => {
       if (next !== Math.round(value * 100) / 100) update(next)
@@ -181,11 +181,20 @@
 
 {#snippet vector(labels: readonly MessageKey[], value: Vec3, limit: number, field: 'at' | 'turn')}
   {#each labels as label, axis (label)}
-    {@render number(label, value[axis]!, -limit, limit, (next) => {
-      const vector: Vec3 = [...value]
-      vector[axis] = next
-      setPose({ [field]: vector })
-    })}
+    {@render number(
+      label,
+      value[axis]!,
+      -limit,
+      limit,
+      (next) => {
+        const vector: Vec3 = [...value]
+        vector[axis] = next
+        setPose({ [field]: vector })
+      },
+      1,
+      // a turn in degrees; a place in the scene's own units, which have no symbol
+      field === 'turn' ? '°' : undefined,
+    )}
   {/each}
 {/snippet}
 
@@ -216,6 +225,7 @@
         100,
         (scale) => setPose({ scale }),
         0.01,
+        '×',
       )}
       {#if index > 0}
         <button
