@@ -115,4 +115,43 @@ front` (`packages/ebook/tests/reader-ui.test.ts`).
   panel does not run.
 
 Browser acceptance (`e2e/web/background-tabs.spec.ts`, Chromium): `a hidden tab's editor
-runs almost no animation frames`, a workbook and a playing score behind Home.
+runs almost no animation frames`, a workbook (idle in front too, and a changed cell is
+drawn) and a playing score behind Home.
+
+## In front: Sheets idle, Music playing (2026-12-07)
+
+The same script, front and behind, against build 32 (A, before) and branch
+`perf/front-idle` (B, after), run A B A B four times each with the same `nice`, so the
+machine's load (13 to 17 on 20 threads) hit both alike; medians. Frames and timers are
+counts; the main-thread share is still noisy.
+
+| Case                       | rAF/s     | timers/s | main-thread busy | script / layout+style per 10 s |
+| -------------------------- | --------- | -------- | ---------------- | ------------------------------ |
+| Sheets, idle in front      | 180.4 → 4 | 115      | 17.1 % → 11.2 %  | 309 → 151 ms / 0               |
+| Sheets, behind Home        | 0         | 116      | 4.3 %            | 138 → 142 ms / 0               |
+| Music playing, in front    | 37 → 0    | 11 → 22  | 99.2 % → 34.0 %  | 286 → 125 ms / 402 → 351 ms    |
+| Music playing, behind Home | 0         | 8        | 50.3 % → 3.6 %   | 26 → 23 ms / 354 → 53 ms       |
+
+- **Sheets**: each Univer engine (the grid and the cell editors) asked for a frame every
+  frame while it had a render task, although its only task, `scene.render()`, draws nothing
+  unless a layer is dirty. Now an engine whose scenes are clean stops asking, and
+  `Layer.makeDirty(true)`, where every change to a scene ends, asks again
+  (`apps/sheets/src/renderer/draw-on-change.ts`). The 115 timers/s are Univer's
+  `bufferTime(16 | 33 | 100)` streams (conditional formatting, data validation, drawings,
+  the doc editor), which tick whatever happens; third-party, they stay. Tests: `an idle
+Univer engine asks for no frames, and a change draws once`, `a change behind (no render
+task) asks for no frame and draws on return` (`apps/sheets/tests/draw-on-change.test.ts`).
+- **Music, playing**: a CDP trace showed little script; the main thread went to
+  re-layering the page (`PaintArtifactCompositor::Update`, 2.7 s of 5 s), for two reasons.
+  The tab's progress line had an `inline-size` transition restarted every 250 ms, so the
+  page laid out and re-layered every frame while anything played, whichever tab was in
+  front (the whole of the 50 % behind Home); it is now a `scaleX` transform the compositor
+  animates. And the score cursor was placed every frame; with about 7,000 SVG nodes in the
+  score every placement re-layered it, even as a transform on its own layer (hiding the
+  cursor alone brought the share from 98 % to 19 %). It is now placed ten times a second
+  where the music will be by the next placement and glides there on the compositor
+  (`GLIDE_MS` in `apps/music/src/ScoreView.svelte`). Tests: `music rests behind: the score
+cursor stops while the song keeps sounding` (`apps/music/tests/mount.test.ts`), `the
+playing cursor moves on its own layer: a transform, never left`
+  (`apps/music/tests/theme.test.ts`), `the tab's progress line follows the position`
+  (`apps/web/tests/components/tab-playback.test.ts`).

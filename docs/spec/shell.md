@@ -732,7 +732,11 @@ music without switching tabs`.
     puts every tab behind. A new tab opened in the background starts behind.
     Behind, an editor stops what only the eye needs: its rendering and animation loops,
     re-layout driven by resize or intersection observers, live previews, meters and idle
-    prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
+    prefetch; in front again it resumes and draws what changed meanwhile. In front and idle,
+    an editor draws on change only: Sheets' grid and cell editors ask for no frames until
+    something on them changes; while a song plays, Music places its score cursor ten times a
+    second and the compositor glides it between places, and a tab's progress line moves the
+    same way (2026-12-07). It keeps what
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music and Audio keep sounding while the score
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its

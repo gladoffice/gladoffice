@@ -110,11 +110,13 @@ it("the tab's progress line follows the position", () => {
   const { tab } = playingTab()
   const line = () =>
     document.getElementById(`tab-${tab.id}`)!.querySelector<HTMLElement>('.tab-progress')
-  expect(line()?.style.inlineSize).toBe('25%')
+  // a scale, which the compositor animates without laying the page out again
+  expect(line()?.style.transform).toBe('scaleX(0.25)')
+  expect(line()?.style.inlineSize).toBe('')
   expect(line()?.getAttribute('aria-hidden')).toBe('true')
   tab.playback = { paused: false, position: 12, length: 12 }
   flushSync()
-  expect(line()?.style.inlineSize).toBe('100%')
+  expect(line()?.style.transform).toBe('scaleX(1)')
   // no length, no line
   tab.playback = { paused: false, position: 4 }
   flushSync()

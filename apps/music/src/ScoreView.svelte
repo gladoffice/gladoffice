@@ -946,6 +946,7 @@
 
   // The cursor follows the music and stays visible where Play will resume.
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
+  const GLIDE = 0.1 // seconds: the .gliding transition in cursor.css
   const arrangement = $derived(arrange(controller.doc))
   /** the cursor being dragged: its system and x, until release seeks there */
   let grab = $state<{ system: number; x: number; pointer: { x: number; y: number } } | null>(null)
@@ -1003,14 +1004,13 @@
       cursor = player.cursorVisible ? cursorAt(at) : null
       return
     }
-    let frame = 0
-    const tick = () => {
-      cursor = cursorAt(player.position())
-      frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    // placed where the music will be by the next placement, it glides there (cursor.css)
+    const place = () => (cursor = cursorAt(player.clampPosition(player.position() + GLIDE)))
+    untrack(place)
+    const timer = setInterval(place, GLIDE * 1000)
+    return () => clearInterval(timer)
   })
+  const gliding = $derived(player.playing && !player.waiting && player.front && !grab)
 
   /** The time under x in a system: the bar and beat there (docs/spec/music.md, Seeking). */
   function secondsAtX(system: number, x: number): number | null {
@@ -1313,17 +1313,16 @@
           {/if}
           {#if cursor?.system === index}
             <span
-              class="music-cursor"
-              style:left="{cursor.x}px"
+              class={['music-cursor', { gliding }]}
+              style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"
             ></span>
             <!-- dragging the cursor seeks; the transport's slider is the keyboard way -->
             <span
-              class="music-cursor-handle"
-              class:grabbed={!!grab}
+              class={['music-cursor-handle', { grabbed: !!grab, gliding }]}
               aria-hidden="true"
-              style:left="{cursor.x}px"
+              style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"
               onpointerdown={(event) => grabCursor(event, index)}
