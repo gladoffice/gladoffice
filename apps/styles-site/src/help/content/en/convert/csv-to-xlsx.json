@@ -32,7 +32,7 @@
     },
     {
       "title": "Save the workbook",
-      "text": "Pick where to save. The tab reopens on the new `.xlsx`, and later saves go there.",
+      "text": "Pick where to save. The new `.xlsx` is a copy: the tab stays on your CSV, and Save still writes the CSV. Open the `.xlsx` to go on in the workbook.",
       "src": ["docs/spec/shell.md › Save as type"]
     }
   ],

@@ -106,7 +106,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         kind: tab.kind,
         title: tab.title,
         dirty: tab.dirty,
-        named: tab.named && !!tab.file,
+        named: tab.named && !!tab.file && !tab.saveAsFirst,
         ready: tab.mounted,
         ai: tab.agentMount?.available === true,
         saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],

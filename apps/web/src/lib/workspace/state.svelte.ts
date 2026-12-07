@@ -518,7 +518,9 @@ const withCopiesLimit = (text: string): string =>
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
  * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
  */
-function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]): void {
+function offerRecovery(
+  unclaimed: { recovery: OfficeFile; kind: EditorKind; named: boolean }[],
+): void {
   const [first] = unclaimed
   notify(
     () =>
@@ -532,17 +534,17 @@ function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]):
       {
         label: () => t('restore'),
         run: () => {
-          for (const { recovery, kind } of unclaimed)
-            restoredFrom(
-              createTab(kind, recovery, {
-                id: crypto.randomUUID(),
-                kind,
-                fileId: recovery.id,
-                title: recovery.name,
-                dirty: true,
-              }),
-              recovery,
-            )
+          for (const { recovery, kind, named } of unclaimed) {
+            const tab = createTab(kind, recovery, {
+              id: crypto.randomUUID(),
+              kind,
+              fileId: recovery.id,
+              title: recovery.name,
+              dirty: true,
+            })
+            tab.named = named
+            restoredFrom(tab, recovery)
+          }
         },
       },
       {
@@ -590,14 +592,14 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }
-    const unclaimed: { recovery: OfficeFile; kind: EditorKind }[] = []
+    const unclaimed: { recovery: OfficeFile; kind: EditorKind; named: boolean }[] = []
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      unclaimed.push({ recovery, kind })
+      unclaimed.push({ recovery, kind, named: !!original })
     }
     if (unclaimed.length) offerRecovery(unclaimed)
     if (navigationVersion === navigationAtStart)

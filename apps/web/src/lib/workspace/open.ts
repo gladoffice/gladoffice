@@ -139,6 +139,8 @@ export async function openFile(
           show,
         )
         restoredFrom(restored, recovery!)
+        // the file it opened is its own; the recovery copy only holds its edits
+        restored.named = true
         return restored
       }
       // declined: the copy goes, unless another window has replaced it meanwhile

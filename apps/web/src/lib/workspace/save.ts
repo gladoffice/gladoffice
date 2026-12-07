@@ -550,6 +550,8 @@ export async function saveTab(
   } catch (error) {
     if (error instanceof SavePersistenceError) {
       const { method } = error.result
+      // the platform's kept result for this write is not read on this path: drop it
+      platform.files.lastSaveResult(error.result.file.id)
       notify(
         () =>
           t(method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {

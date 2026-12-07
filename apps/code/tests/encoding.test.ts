@@ -77,21 +77,26 @@ describe('encodings and line endings in Code & Text', () => {
   })
 
   it('a Save in an encoding that cannot hold a character is refused and writes nothing', async () => {
-    const { handle, editor, choose, picker, host } = await open(file('cities.txt', gbk()), 'en')
-    choose('encoding', 'save', 'gb18030')
+    const western = 'Café crème, déjà vu.\n'
+    const { handle, editor, choose, picker, host } = await open(
+      file('notes.txt', encodeText(western, 'windows-1252', false)!),
+      'en',
+    )
+    choose('encoding', 'save', 'windows-1252')
+    // Windows-1252 has no emoji
     editor.dispatch({ changes: { from: 0, insert: '😀' } })
     flushSync()
-    await expect(handle.save()).rejects.toThrow(/Not saved: .*GBK/)
+    await expect(handle.save()).rejects.toThrow(/Not saved: .*Windows-1252/)
     flushSync()
     expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
     // the encoding stays the one chosen: nothing switched to UTF-8 behind the user's back
-    expect(picker('encoding').textContent?.trim()).toBe('GBK')
+    expect(picker('encoding').textContent?.trim()).toBe('Western')
     // nor through a recovery copy a restored tab would save over the file: recovery waits
     await expect(handle.save({ background: true })).rejects.toThrow(EditorNotReadyError)
     expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
     // choosing an encoding that holds it saves, and the notice goes
     choose('encoding', 'save', 'utf-8')
-    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`😀${chinese}`)
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`😀${western}`)
     flushSync()
     expect(host.querySelector('.code-notice')).toBeNull()
     handle.dispose()

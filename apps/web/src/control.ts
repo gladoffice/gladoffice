@@ -55,7 +55,7 @@ export interface ControlTabInfo {
   kind: EditorKind
   title: string
   dirty: boolean
-  /** Opened from or saved to a file (not a new, never-saved document). */
+  /** Has a file of its own its Save writes back to (not a new document, nor a seeded copy). */
   named: boolean
   /** The editor has started. */
   ready: boolean
