@@ -3571,11 +3571,7 @@ describe('computeSectionedSlicesF2 — multi-column flow', () => {
       260,
       out,
     )
-    expect(out.colWrapRequests).toContainEqual({
-      blockTop: 180,
-      headWidthPx: 100,
-      tailWidthPx: 300,
-    })
+    expect(out.colWrapRequests).toContainEqual({ blockTop: 180, headWidthPx: 100, tailWidthPx: 300 })
   })
 
   it('a region opened on a shorter host page is bounded by the host capacity (prod-sas 043)', () => {

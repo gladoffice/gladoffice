@@ -133,6 +133,10 @@
   class="menu-select"
   class:color-split={split}
   onclick={(event) => event.preventDefault()}
+  onchange={(event) => {
+    // the hex field's own change on blur is not a pick: only the close reports one
+    if (event.target !== wrap) event.stopPropagation()
+  }}
 >
   <button
     {...rest}

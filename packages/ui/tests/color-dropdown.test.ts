@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The suite's colour field (docs/spec/shell.md, Colours are the shared picker).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import ColorDropdown from '../src/svelte/ColorDropdown.svelte'
 
 let app: ReturnType<typeof mount> | null = null
@@ -42,6 +42,9 @@ function field(extra: Record<string, unknown> = {}) {
   }
   return { target, onPick, well, click, open, typeHex }
 }
+
+// the palette compiles on its first import, which under load outlasts the first test
+beforeAll(() => import('../src/svelte/ColorPicker.svelte'))
 
 afterEach(() => {
   if (app) void unmount(app)
@@ -95,7 +98,8 @@ describe('ColorDropdown colour field', () => {
   it('a pick reports one bubbling change when the palette closes, as a colour input did', async () => {
     const { target, click, open, typeHex, well } = field()
     const change = vi.fn()
-    target.addEventListener('change', change)
+    // above the mount root, where Svelte's delegated handlers run
+    document.body.addEventListener('change', change)
     await open()
     click(target.querySelector('.gcp-swatch')!)
     expect(change).toHaveBeenCalledTimes(1)
@@ -108,6 +112,12 @@ describe('ColorDropdown colour field', () => {
     await open()
     click(well)
     expect(change).toHaveBeenCalledTimes(2)
+    // the hex field's own change on blur stays inside the open field
+    await open()
+    await typeHex('#654321')
+    target.querySelector('.gcp-hex')!.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(change).toHaveBeenCalledTimes(2)
+    document.body.removeEventListener('change', change)
   })
 
   it('a held colour is picked when an outer popover unmounts the open field', async () => {
