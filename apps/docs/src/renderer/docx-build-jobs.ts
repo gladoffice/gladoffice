@@ -16,6 +16,8 @@ export interface DocxBuildInput {
   pmJson: PmNode
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
+  /** the file as this tab last saved it, when it did: the field check compares with it */
+  baseline?: Uint8Array
 }
 
 export interface DocxBuildRequest extends DocxBuildInput {
@@ -45,7 +47,7 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
   // a field the editor does not model, lost, refuses the save (docs-source-roundtrip.md)
   const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-  checkFields(request.parsed.internal.originalBytes, bytes)
+  checkFields(request.baseline ?? request.parsed.internal.originalBytes, bytes)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   const fixed = await repairPackage(withModels, 'docx')

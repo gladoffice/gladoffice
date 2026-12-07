@@ -12,9 +12,9 @@ import { strFromU8, unzipSync } from 'fflate'
 import { fieldRefusal } from './field-refusal'
 
 /** the fields the body reader turns into something the editor shows and the writer remakes */
-const BODY_MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/
+const BODY_MODELED = /^(?:XE|REF|STYLEREF|EQ|TOC)\b/i
 /** the header and footer reader keeps page numbers and running heads; any other field is text */
-const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF)\b/
+const HF_MODELED = /^(?:PAGE|NUMPAGES|STYLEREF)\b/i
 
 const MARK =
   /<(?:[\w.-]+:)?instrText\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?instrText>)|<(\/?)(?:[\w.-]+:)?(fldChar|fldSimple)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/g
@@ -39,7 +39,10 @@ interface Open {
  * reader folds into a link as its target, so a `w:hyperlink` to it written instead counts too.
  */
 function keyOf(f: Open, hf: boolean): string | null {
-  const instr = decode(f.instr).trim().replace(/\s+/g, ' ')
+  // white space collapsed outside quotes only: a quoted target keeps its own
+  const instr = decode(f.instr)
+    .trim()
+    .replace(/("[^"]*")|\s+/g, (_, quoted?: string) => quoted ?? ' ')
   if (!instr) return null
   if (f.locked) return `locked ${instr}`
   if (hf) return HF_MODELED.test(instr) ? null : instr
@@ -103,19 +106,29 @@ function writtenLinks(xml: string, rels: string): string[] {
   for (const [tag] of rels.matchAll(/<(?:[\w.-]+:)?Relationship\b[^>]*>/g))
     targets.set(valueOf(tag, 'Id') ?? '', valueOf(tag, 'Target') ?? '')
   return [...xml.matchAll(/<(?:[\w.-]+:)?hyperlink\b([^>]*)>/g)].flatMap(([, attrs]) => {
-    const target = targets.get(valueOf(attrs!, 'id') ?? '')
-    return target === undefined ? [] : [`HYPERLINK "${target}"`]
+    // a link within the document (`HYPERLINK "#x"`) is written as `w:anchor="x"`
+    const anchor = valueOf(attrs!, 'anchor')
+    const target =
+      targets.get(valueOf(attrs!, 'id') ?? '') ?? (anchor === undefined ? undefined : '')
+    if (target === undefined) return []
+    return [`HYPERLINK "${target}${anchor === undefined ? '' : `#${anchor}`}"`]
   })
 }
 
 const FIELD_MARKUP = ['fldChar', 'fldSimple', 'instrText']
 const relsOf = (part: string) => part.replace(/([^/]*)$/, '_rels/$1.rels')
 
+const same = (a: Uint8Array, b: Uint8Array) =>
+  a === b || (a.length === b.length && a.every((byte, i) => byte === b[i]))
+
 /**
- * Refuses `written` (the writer's bytes for a save of the file `source`) when a part of it
- * holds fewer of the fields the editor does not model than the file's part of that name did.
+ * Refuses `written` (the writer's bytes for a save of the file `source`: the file as last
+ * saved, else as opened) when a part of it holds fewer of the fields the editor does not
+ * model than the file's part of that name did.
  */
 export function checkFields(source: Uint8Array, written: Uint8Array): void {
+  // the writer's unchanged-file path returns the file as it was
+  if (same(source, written)) return
   const before = unzipSync(source, { filter: (f) => /\.xml$/i.test(f.name) })
   const parts = new Map<string, string>()
   for (const [name, bytes] of Object.entries(before)) {

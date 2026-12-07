@@ -189,6 +189,19 @@ describe('joining records into one document', () => {
     )
   })
 
+  it('a bookmark in a text box and in its fallback copy is read once', () => {
+    const box = (name: string, id: number) =>
+      `<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps">${mark(name, id)}</mc:Choice><mc:Fallback>${mark(name, id)}</mc:Fallback></mc:AlternateContent></w:r></w:p>`
+    expect(() =>
+      joinDocx([copy(box('BillingAddress', 1)), copy(box('BillingAddress', 1))]),
+    ).not.toThrow()
+  })
+
+  it('bookmarks written with single quotes are read by their names and ids', () => {
+    const single = (name: string, id: number) => mark(name, id).replaceAll('"', "'")
+    expect(() => joinDocx([copy(`${single('Party', 1)}${single('Amount', 2)}`)])).not.toThrow()
+  })
+
   it('each record keeps its own _GoBack, written as before', () => {
     const joined = joinDocx([copy(mark('_GoBack', 0)), copy(mark('_GoBack', 0))])
     const xml = strFromU8(unzipSync(joined)['word/document.xml']!)

@@ -2,13 +2,21 @@
 // The save's field check (docs/spec/docs-source-roundtrip.md, Every field written once): the
 // writer is next's; after it, no part holds fewer of the fields the editor does not model
 // than the file did. Else the save refuses.
-import { PAGE_MARK } from '@gladoffice/docx-engine'
+import { PAGE_MARK, parseDocx, readSections } from '@gladoffice/docx-engine'
+import {
+  blocksToPmDoc,
+  pmDocOptions,
+  pmDocToSavePlan,
+  type PmNode,
+} from '@gladoffice/docs-core/editor/convert'
 import { checkFields, unmodeledFields } from '@gladoffice/docs-core/editor/convert/field-check'
-import type { Editor } from '@tiptap/core'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { Editor } from '@tiptap/core'
 import { deleteColumn, deleteRow } from '@tiptap/pm/tables'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { runDocxBuild } from '../src/renderer/docx-build-jobs'
 import { insertTableAt } from '../src/renderer/insert-actions'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
 
@@ -326,5 +334,59 @@ describe('edits that keep every field save (review round 3)', () => {
       finisher((xml) => frozen(xml).replace('Ship </w:t></w:r>', `Ship </w:t></w:r>${merge}`)),
     )
     saved(outcome)
+  })
+})
+
+describe('edits that keep every field save (review round 4)', () => {
+  it('a link to a bookmark, its paragraph centred, saves as a link within the document', async () => {
+    const link = field('HYPERLINK "#Appendix"', 'Appendix')
+    const out = saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'Appendix')))
+    expect(out.xml).toMatch(/w:anchor="Appendix"/)
+  })
+
+  it('a lowercase equation in a table cell, its paragraph centred, saves', async () => {
+    saved(await editAndSave(table([[field('eq \\f(1,2)', '½'), run('x')]]), (e) => align(e, 'x')))
+  })
+
+  it('a link whose quoted target holds two spaces, its paragraph centred, saves', async () => {
+    const link = field('HYPERLINK "file:///Shared/Budget  Final.docx"', 'Budget')
+    saved(await editAndSave(`<w:p>${link}</w:p>`, (e) => align(e, 'Budget')))
+    expect(unmodeledFields(field('MERGEFIELD  "A  B"', 'x'))).toEqual(['MERGEFIELD "A  B"'])
+  })
+
+  it('a link edited after a save compares with the file as saved, not as opened', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: `<w:p>${field('HYPERLINK "https://example.com/old"', 'Guide')}</w:p>`,
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
+    })
+    const build = (baseline?: Uint8Array) => {
+      const pmJson = editor.getJSON() as PmNode
+      const { saveBlocks } = pmDocToSavePlan(pmJson, parsed.blocks, parsed.extras.elements)
+      return runDocxBuild({ parsed, saveBlocks, options: {}, pmJson, chartPatches: [], baseline })
+    }
+    try {
+      align(editor, 'Guide')
+      const first = await build()
+      editor.commands.setTextSelection({
+        from: after(editor, 'Guide', 0),
+        to: after(editor, 'Guide'),
+      })
+      editor.commands.setMark('link', { href: 'https://example.com/new' })
+      await expect(build()).rejects.toMatchObject(refusal)
+      await expect(build(first)).resolves.toBeInstanceOf(Uint8Array)
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('bytes written as read are not unpacked', () => {
+    const notAZip = strToU8('fldChar')
+    expect(() => checkFields(notAZip, notAZip.slice())).not.toThrow()
   })
 })
