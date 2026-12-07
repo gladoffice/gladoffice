@@ -88,6 +88,7 @@ import {
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
+  STROKE_PARTS,
   strokeFromStyle,
   withKeptStroke,
 } from './svg-import-style'
@@ -211,16 +212,11 @@ function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContex
   return { fill, stroke }
 }
 
-/** A paint the model cannot represent keeps its original value in `attrs`. */
-function preservedPaint(
-  element: Element,
-  declarations: Map<string, string>,
-  name: 'fill' | 'stroke',
-  context: ImportContext,
-): string | null {
-  const raw = propertyValue(element, declarations, name)
-  if (raw === null) return null
-  const value = raw.trim()
+/**
+ * A paint the model cannot represent keeps its value in `attrs`: the resolved one, own or
+ * inherited, so a layer never depends on its group for it (svg-editor.md, Kept paints).
+ */
+function preservedPaint(value: string, context: ImportContext): string | null {
   const lower = value.toLowerCase()
   if (lower === 'none' || lower === 'inherit') return null
   const reference = value.match(URL_REFERENCE)
@@ -234,6 +230,7 @@ function collectAttrs(
   declarations: Map<string, string>,
   geometry: Set<string>,
   context: ImportContext,
+  resolved: StyleState,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
   // Declarations whose property is not a valid XML name (`-inkscape-…`) cannot become
@@ -264,9 +261,11 @@ function collectAttrs(
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
   for (const name of ['fill', 'stroke'] as const) {
-    const paint = preservedPaint(element, declarations, name, context)
+    const paint = preservedPaint(resolved[name], context)
     if (paint !== null) keep(name, paint)
   }
+  const usesColor = [attrs.fill, attrs.stroke].some((paint) => /currentcolor/i.test(paint ?? ''))
+  if (usesColor && attrs.color === undefined && resolved.color) keep('color', resolved.color)
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
@@ -550,7 +549,7 @@ function importElement(
     context.viewport,
   )
   const preservedChildren = preservedChildrenOf(context.preservation, element)
-  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context)
+  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context, style)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
   const fallbackName = fallbackLayerName(tag)
   const common = {
@@ -570,11 +569,16 @@ function importElement(
       context,
       '<g>',
     )
+    // stroke parts without a paint hold for the kept markup inside (Kept paints, Inheritance)
+    const setsParts = STROKE_PARTS.some((name) => propertyValue(element, declarations, name))
     const group = createGroup({
       ...common,
       children,
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paint,
+      ...(!paint.stroke && !attrs?.stroke && setsParts
+        ? { stroke: strokeFromStyle({ kind: 'none' }, style) }
+        : {}),
     })
     return register(withKeptStroke(group, style), context)
   }

@@ -945,9 +945,21 @@ against the viewport`).
     `!important`. A `var(--x, fallback)` reads the custom property from the element or its
     nearest ancestor that sets one, else the fallback; one that resolves to nothing is
     `inherit` (`io/svg-stroke-import.test.ts`: `the stroke cascade follows CSS`).
-  - An inherited
-    kept paint, and stroke parts set by a group, follow the editor's model as before
-    (TODO.md, SVG kept paint inheritance).
+  - **Inheritance:** the importer resolves every paint per layer, as it does for a
+    modelled paint: a layer (a group too) keeps the fill or stroke it inherits from a group
+    or the root, when the model cannot hold it, as its own kept attribute, with its stroke
+    parts as above; a kept paint that uses `currentColor` keeps the `color` it resolves to
+    (its own or an ancestor's) as its own `color`. A layer therefore never depends on its
+    group for a paint, so Group, Ungroup, moves and Copy need nothing more, and a boolean on
+    a layer that inherited a kept paint is refused as for its own (Basic shapes). A group
+    that sets stroke parts (width, cap, join, dash, offset) but resolves no stroke paint has
+    a stroke with paint none holding them, written on the `<g>` for the kept markup inside
+    it (`stroke="none"` there changes nothing). Saved files repeat the inherited paint on
+    each layer; a browser draws them the same (`io/svg-kept-stroke.test.ts`: `a child
+inheriting a kept stroke gets no stroke="none"`, `a group that sets only stroke parts
+keeps them`, `a layer leaving its group takes the kept paint it inherited`,
+    `agent/boolean.test.ts`: `a boolean on a layer inheriting a kept paint is refused as
+for its own`).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
 of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke

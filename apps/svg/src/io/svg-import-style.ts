@@ -28,15 +28,20 @@ export const SUPPORTED_ELEMENTS = new Set([
   'image',
 ])
 
-const PRESENTATION_ATTRIBUTES = new Set([
-  'fill',
-  'stroke',
+/** The stroke's parts the model holds besides its paint. */
+export const STROKE_PARTS = [
   'stroke-width',
-  'opacity',
   'stroke-linecap',
   'stroke-linejoin',
   'stroke-dasharray',
   'stroke-dashoffset',
+]
+
+const PRESENTATION_ATTRIBUTES = new Set([
+  'fill',
+  'stroke',
+  ...STROKE_PARTS,
+  'opacity',
   'font-family',
   'font-size',
   'font-weight',
@@ -149,6 +154,8 @@ export function pushWarning(
 export interface StyleState {
   fill: string
   stroke: string
+  /** `color` as resolved, for a kept `currentColor` paint; empty when nothing sets it */
+  color: string
   strokeWidth: number
   cap: Stroke['cap']
   join: Stroke['join']
@@ -216,6 +223,7 @@ export function withKeptStroke<T extends SceneNode>(node: T, style: StyleState):
 export const DEFAULT_STYLE: StyleState = {
   fill: '#000000',
   stroke: 'none',
+  color: '',
   strokeWidth: 1,
   cap: 'butt',
   join: 'miter',
@@ -611,6 +619,7 @@ export function readStyle(
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
+      color: inheritedValue(propertyValue(element, declarations, 'color'), inherited.color),
       strokeWidth: lengthValue(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
