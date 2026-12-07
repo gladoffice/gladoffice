@@ -18,6 +18,7 @@ export {
   nextSessionPivotName,
   nextSessionTableName,
   applyFormatPatchToRange,
+  setRangeStyle,
   toUniverFreeze,
   loadWorkbookSkeleton,
   characterWidthToPixels,

@@ -39,6 +39,7 @@ import {
   absRangeRef,
   queueSparklineInstall,
   pushVisualUndo,
+  setRangeStyle,
 } from '../univer-sync'
 import { type ActiveWorkbook, type UniverRuntime, BORDER_COMMAND_TYPES } from '../univer-state'
 import { ensureTextToColumns, SPLIT_TEXT_TO_COLUMNS_ID } from '../text-to-columns'
@@ -87,28 +88,6 @@ export function parseStyleCommand(command: string): {
 }
 
 /** The dispatcher's last part: style commands on the active range (handleRibbonCommand). */
-/**
- * Sets one raw style key on the range through Univer's set-style command: only the style
- * changes, as with the facade's own style setters. FRange.setValue({ s }) would rewrite
- * each cell and drop its formula.
- */
-function setRangeStyle(
-  runtime: UniverRuntime,
-  range: NonNullable<ReturnType<ActiveWorkbook['getActiveRange']>>,
-  type: string,
-  value: unknown,
-): void {
-  runtime.univer
-    .__getInjector()
-    .get(ICommandService)
-    .syncExecuteCommand('sheet.command.set-style', {
-      unitId: range.getUnitId(),
-      subUnitId: range.getSheetId(),
-      range: range.getRange(),
-      style: { type, value },
-    })
-}
-
 export function handleStyleCommand(
   ctx: RibbonCommandContext,
   command: string,
@@ -193,12 +172,11 @@ export function handleStyleCommand(
           // double underline. setValue merges the style patch range-wide.
           const current = style.ul as { s?: number; t?: number } | undefined
           const isDouble = current?.s === BooleanNumber.TRUE && current.t === 10
-          setRangeStyle(runtime, range, 'ul', isDouble ? null : { s: BooleanNumber.TRUE, t: 10 })
+          setRangeStyle(range, 'ul', isDouble ? null : { s: BooleanNumber.TRUE, t: 10 })
           break
         }
         // one key, one undo step: the facade's setFontLine(null) clears strikethrough too
         setRangeStyle(
-          runtime,
           range,
           'ul',
           (argument ? argument === 'on' : style.ul?.s !== BooleanNumber.TRUE)
@@ -210,7 +188,6 @@ export function handleStyleCommand(
       case 'strike':
         // one key, one undo step: the facade's setFontLine(null) clears the underline too
         setRangeStyle(
-          runtime,
           range,
           'st',
           (argument ? argument === 'on' : style.st?.s !== BooleanNumber.TRUE)
@@ -225,7 +202,7 @@ export function handleStyleCommand(
         // RIGHT — so translate 'right' before calling it; anything else
         // would hit its throwing default branch.
         if (argument === 'justify' || argument === 'distributed') {
-          setRangeStyle(runtime, range, 'ht', argument === 'justify' ? 4 : 6)
+          setRangeStyle(range, 'ht', argument === 'justify' ? 4 : 6)
         } else {
           range.setHorizontalAlignment(
             argument === 'right' ? 'normal' : (argument as 'left' | 'center'),
@@ -235,17 +212,12 @@ export function handleStyleCommand(
       case 'valign':
         // the facade knows only top/middle/bottom; distributed is GladOffice's vt
         if (argument === 'distributed') {
-          setRangeStyle(runtime, range, 'vt', VT_DISTRIBUTED)
+          setRangeStyle(range, 'vt', VT_DISTRIBUTED)
         } else range.setVerticalAlignment(argument as 'top' | 'middle' | 'bottom')
         break
       case 'justify-distributed':
         // Excel's "Justify distributed" is justifyLastLine on distributed text
-        setRangeStyle(
-          runtime,
-          range,
-          'ht',
-          argument === 'on' ? HT_DISTRIBUTED_LAST : HT_DISTRIBUTED,
-        )
+        setRangeStyle(range, 'ht', argument === 'on' ? HT_DISTRIBUTED_LAST : HT_DISTRIBUTED)
         break
       case 'wrap':
         // An explicit :on/:off sets absolutely (Format Cells dialog).
@@ -256,7 +228,7 @@ export function handleStyleCommand(
         // set-range-values channel, so it is visible and undoable.
         const steps = Number(argument)
         if (!Number.isInteger(steps) || steps < 0 || steps > 250) return
-        setRangeStyle(runtime, range, 'pd', steps === 0 ? null : { l: steps * INDENT_STEP_PX })
+        setRangeStyle(range, 'pd', steps === 0 ? null : { l: steps * INDENT_STEP_PX })
         break
       }
       case 'cellprot': {

@@ -3,8 +3,8 @@
 import {
   IUndoRedoService,
   BooleanNumber,
-  type ICellData,
   BorderStyleTypes,
+  type ICommandService,
   type IStyleData,
 } from '@univerjs/core'
 import type { CellFormatPatch, StyleColorInput } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -184,20 +184,11 @@ export function applyFormatPatchToRange(
   if (patch.bold !== undefined) range.setFontWeight(patch.bold ? 'bold' : null)
   if (patch.italic !== undefined) range.setFontStyle(patch.italic ? 'italic' : null)
   if (patch.underline !== undefined) range.setFontLine(patch.underline ? 'underline' : null)
-  if (patch.strikethrough !== undefined) {
-    // setFontLine would overwrite the underline key; patch st directly.
-    range.setValue({
-      s: { st: patch.strikethrough ? { s: BooleanNumber.TRUE } : null },
-    } as unknown as ICellData)
-  }
-  if (patch.fontFamily !== undefined) {
-    if (patch.fontFamily === null) range.setValue({ s: { ff: null } } as unknown as ICellData)
-    else range.setFontFamily(patch.fontFamily)
-  }
-  if (patch.fontSize !== undefined) {
-    if (patch.fontSize === null) range.setValue({ s: { fs: null } } as unknown as ICellData)
-    else range.setFontSize(patch.fontSize)
-  }
+  // setFontLine would overwrite the underline key; patch st directly.
+  if (patch.strikethrough !== undefined)
+    setRangeStyle(range, 'st', patch.strikethrough ? { s: BooleanNumber.TRUE } : null)
+  if (patch.fontFamily !== undefined) range.setFontFamily(patch.fontFamily)
+  if (patch.fontSize !== undefined) range.setFontSize(patch.fontSize)
   if (patch.fontColor !== undefined) range.setFontColor(displayColor(patch.fontColor))
   if (patch.fill !== undefined) {
     const display =
@@ -214,19 +205,19 @@ export function applyFormatPatchToRange(
   if (patch.horizontalAlign !== undefined) {
     // The facade takes 'left' | 'center' | 'normal', and 'normal' is RIGHT (it throws
     // on 'right'); no alignment clears the key, as the other null patches do.
-    if (patch.horizontalAlign === null) range.setValue({ s: { ht: null } } as unknown as ICellData)
+    if (patch.horizontalAlign === null) setRangeStyle(range, 'ht', null)
     else
       range.setHorizontalAlignment(
         patch.horizontalAlign === 'right' ? 'normal' : patch.horizontalAlign,
       )
   }
   if (patch.verticalAlign !== undefined) {
-    if (patch.verticalAlign === null) range.setValue({ s: { vt: null } } as unknown as ICellData)
+    if (patch.verticalAlign === null) setRangeStyle(range, 'vt', null)
     else
       range.setVerticalAlignment(patch.verticalAlign === 'center' ? 'middle' : patch.verticalAlign)
   }
   if (patch.wrapText !== undefined) {
-    if (patch.wrapText === null) range.setValue({ s: { tb: null } } as unknown as ICellData)
+    if (patch.wrapText === null) setRangeStyle(range, 'tb', null)
     else range.setWrap(patch.wrapText)
   }
   if (patch.textRotation !== undefined) {
@@ -236,21 +227,37 @@ export function applyFormatPatchToRange(
         : patch.textRotation === 'vertical'
           ? { v: BooleanNumber.TRUE }
           : { a: patch.textRotation }
-    range.setValue({ s: { tr: rotation } } as unknown as ICellData)
+    setRangeStyle(range, 'tr', rotation)
   }
-  if (patch.indent !== undefined) {
-    // Indent renders as left padding (INDENT_STEP_PX per step); the journal
-    // converts the padding back to OOXML indent steps on save.
-    range.setValue({
-      s: { pd: patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null },
-    } as unknown as ICellData)
-  }
+  // Indent renders as left padding (INDENT_STEP_PX per step); the journal
+  // converts the padding back to OOXML indent steps on save.
+  if (patch.indent !== undefined)
+    setRangeStyle(range, 'pd', patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null)
   if (patch.border !== undefined && patch.border !== null) {
     const type = BORDER_COMMAND_TYPES[patch.border.type]
     if (type) {
       range.setBorder(type, BorderStyleTypes.THIN, displayColor(patch.border.color ?? '#000000')!)
     }
   }
+}
+
+/**
+ * Sets one raw style key through Univer's set-style command, as the facade's own style
+ * setters do: FRange.setValue({ s }) would rewrite each cell and drop its formula.
+ */
+export function setRangeStyle(
+  range: ReturnType<UniverWorksheet['getRange']>,
+  type: keyof IStyleData,
+  value: unknown,
+): void {
+  // The facade has no setter for an arbitrary key; its setters use this same service.
+  const { _commandService: commands } = range as unknown as { _commandService: ICommandService }
+  commands.syncExecuteCommand('sheet.command.set-style', {
+    unitId: range.getUnitId(),
+    subUnitId: range.getSheetId(),
+    range: range.getRange(),
+    style: { type, value },
+  })
 }
 
 /** Univer paints rgb only; theme slots resolve through the default palette here */
