@@ -223,6 +223,30 @@ it("Home's Open with opens a recent file in the chosen editor and remembers it",
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('sheets')
 })
 
+it("Home's Open with on a file open in a tab brings the reopened tab to the front in one step", async () => {
+  const open = workspace.createTab('code', csv)
+  const notes = workspace.createTab('code', { ...csv, id: 'notes', name: 'notes.txt' })
+  await mount(open)
+  open.dirty = true
+  workspace.activate('home')
+  await vi.waitFor(() => expect(location.hash).toBe('#/home'))
+  // a cancelled close leaves Home in front and the tab as it was
+  f.askClose.mockResolvedValueOnce('cancel')
+  await workspace.openFileWith(csv, 'sheets')
+  expect(open.closed).toBeFalsy()
+  expect(workspace.workspace.active).toBe('home')
+  const push = vi.spyOn(history, 'pushState')
+  await workspace.openFileWith(csv, 'sheets')
+  const sheets = workspace.workspace.tabs.find((tab) => tab.kind === 'sheets')!
+  expect(workspace.workspace.tabs.map((tab) => tab.kind)).toEqual(['sheets', 'code'])
+  expect(workspace.workspace.active).toBe(sheets.id)
+  // one history entry over Home: Back goes Home, never to the other tab
+  await vi.waitFor(() => expect(location.hash).toBe(`#/${sheets.id}`))
+  expect(push).toHaveBeenCalledOnce()
+  expect(notes.closed).toBeFalsy()
+  push.mockRestore()
+})
+
 it('File New from template opens the scene list in a new 3D tab', async () => {
   // a 3D tab's File menu offers New from template… (docs/spec/scene3d.md, New from template)
   const scene = workspace.createTab('scene3d')
