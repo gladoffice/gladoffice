@@ -397,7 +397,8 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     }
     if (grab.corner >= 0 || grab.edge >= 0) moving.quad = mover.code!.dragHandle(grab, px, py, e)
     else {
-      ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
+      // whole pixels: half a pixel would resample the moved pixels soft (Move › Live pixels)
+      ;[dx, dy] = dragOffset(dx, dy, e.shiftKey).map(Math.round) as [number, number]
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
     }
     // the moved pixels follow the pointer (Move › Live pixels)

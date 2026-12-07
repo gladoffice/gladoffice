@@ -221,6 +221,29 @@ describe('Move live pixels', () => {
     expect(showing(canvas, 22, 15)).toEqual(WHITE)
   })
 
+  it('a Move drag moves by whole pixels, live and at the release', async () => {
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [25, 15], [29.4, 15.6])
+    // live: every image lands on whole screen pixels at 100 % (the sampler above can't see half a pixel)
+    const offsets = drawn.get(canvas)!.flatMap(({ m }) => [m[4], m[5]])
+    expect(offsets.length).toBeGreaterThan(0)
+    expect(offsets.filter((o) => !Number.isInteger(o))).toEqual([])
+    await fireEvent.pointerUp(canvas, { clientX: 209.4, clientY: 150.6, button: 0, pointerId: 1 })
+    flush()
+    // the red square, 20–30 × 10–20, now at 24–34 × 11–21 with crisp edges
+    const red = doc.layers[1]!.pixels
+    const at = (x: number, y: number) => [...red.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4)]
+    expect(at(24, 11)).toEqual(RED)
+    expect(at(33, 20)).toEqual(RED)
+    expect(at(23, 15)[3]).toBe(0)
+    expect(at(34, 15)[3]).toBe(0)
+    expect(at(28, 10)[3]).toBe(0)
+    expect(at(28, 21)[3]).toBe(0)
+  })
+
   it("a Move drag shows a selection's pixels at the pointer and what is beneath at their place", async () => {
     const doc = picture()
     doc.active = 1
