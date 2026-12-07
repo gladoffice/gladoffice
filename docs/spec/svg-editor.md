@@ -758,7 +758,8 @@ artboard into the view`.
   never symbols or cut words.
 - **Several layers selected:** an edit changes the one value edited on each layer and
   keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
-  dash, cap or join changes only the layers with a stroke, and Add shadow or Add stroke
+  dash, cap or join changes only the layers with a stroke (leaving Dash without typing
+  sends nothing: `PropertiesPanel.multi.test.ts`, `tabbing out of Dash edits nothing`), and Add shadow or Add stroke
   leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
   `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
   as it came; the panel shows the paint read-only: Mixed, with only None and Solid, which

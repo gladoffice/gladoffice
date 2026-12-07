@@ -263,6 +263,8 @@
    * A stroke edit changes the layers that have a stroke (a kept `url()` paint is one, its
    * width, cap and join modelled): a paint edit replaces only the paint.
    */
+  let dashTyped = false
+
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
       eachNode(nodes, (node) =>
@@ -740,7 +742,12 @@
             <input
               value={stroke.dash.join(' ')}
               placeholder={t('props.dashExample')}
+              oninput={() => (dashTyped = true)}
+              onfocus={() => (dashTyped = false)}
               onblur={(event) => {
+                // the field shows the first layer's dash: leaving it untyped must not copy it
+                if (!dashTyped) return
+                dashTyped = false
                 const dash = event.currentTarget.value
                   .split(/[ ,]+/)
                   .filter(Boolean)
