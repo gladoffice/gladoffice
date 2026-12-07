@@ -520,6 +520,7 @@ export async function mountEditor(
   let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
   let lastEdit: number | null = null
+  let lastDirty = false
   // the design's revision for the shell: one more each time its edit stamp moves, an undo and a
   // redo included (docs/spec/shell.md, Save state)
   let rev = 0
@@ -606,7 +607,11 @@ export async function mountEditor(
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
       const opening = lastEdit === null
-      if (stamp === lastEdit) return
+      // a change with no stamp of its own (a clip that arrives late, a font choice) counts
+      // when it makes the document unsaved
+      const unsaved = dirty && !lastDirty
+      lastDirty = dirty
+      if (stamp === lastEdit && !unsaved) return
       lastEdit = stamp
       // the document as it opened is revision 0, unless it opened unsaved
       if (opening && !dirty) return

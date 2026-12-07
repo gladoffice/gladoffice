@@ -86,7 +86,7 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
 /** Edit here: take the file's lock from the window that holds it, without waiting. */
 export function takeOver(tab: Tab): void {
   const locks = lockManager()
-  const id = tab.file?.id
+  const id = tab.docId
   const claim = id ? claims.get(id) : undefined
   if (locks && id && claim?.tab === tab) ask(locks, id, claim, true)
 }

@@ -10,7 +10,7 @@
 
   let { tab }: { tab: Tab } = $props()
   // the format as opened: Sheets keeps a CSV as a workbook once it has autosaved
-  const opened = $derived(tab.source ?? tab.file)
+  const opened = $derived(tab.source ?? tab.file ?? tab.seed)
   const choice = $derived(opened ? editorChoiceFor(opened.name) : undefined)
   const other = $derived(choice?.editors.find((kind) => kind !== tab.kind))
   const shown = $derived(!!choice && !!other && choice.editors.includes(tab.kind))

@@ -372,7 +372,7 @@ it("an editor's late new document follows the refused items' rule: behind Settin
   history.pushState(null, '', '#/settings')
   context.openNew!(file, { untitled: true, late: true })
   const late = await vi.waitFor(() => {
-    const tab = workspace.workspace.tabs.find((open) => open.file?.id === 'late')
+    const tab = workspace.workspace.tabs.find((open) => open.docId === 'late')
     expect(tab).toBeDefined()
     return tab!
   })
@@ -382,7 +382,7 @@ it("an editor's late new document follows the refused items' rule: behind Settin
   history.replaceState(null, '', `#/${design.id}`)
   context.openNew!({ ...file, id: 'late-2' }, { untitled: true, late: true })
   await vi.waitFor(() =>
-    expect(workspace.workspace.tabs.find((open) => open.file?.id === 'late-2')?.id).toBe(
+    expect(workspace.workspace.tabs.find((open) => open.docId === 'late-2')?.id).toBe(
       workspace.workspace.active,
     ),
   )

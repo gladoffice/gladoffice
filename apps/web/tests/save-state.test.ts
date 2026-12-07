@@ -373,6 +373,15 @@ it("a loss warning's choice of the document's own type writes its own file, not 
   expect([tab.file?.id, tab.dirty]).toEqual(['new', false])
 })
 
+it('a seeded tab offers Open with and Inspect document on the file it started from', async () => {
+  const notes = await mounted(file('notes', 'Notes.md'), { kind: 'code', seed: true })
+  expect(workspace.fileMenuState(notes.tab).openWith.length).toBeGreaterThan(1)
+  const deck = await mounted(file('deck', 'Deck.pptx'), { kind: 'slides', seed: true })
+  deck.tab.fromFile = true
+  const { hiddenDataKind } = await import('../src/lib/workspace/tabs')
+  expect(hiddenDataKind(deck.tab)).toBe('pptx')
+})
+
 it("an import whose editor gives the document a new id goes by its recovery copy's id", async () => {
   const { tab, editor } = await mounted(file('song', 'Song.mid'), { kind: 'music' })
   editor.edit()

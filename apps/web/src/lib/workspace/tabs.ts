@@ -244,7 +244,7 @@ export async function reopenUnsaved(
 export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
   // the format is the file's as opened: an editor may keep it as something else (Sheets
   // keeps a CSV as a workbook), and the other editor gets the file as it was opened
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const choice = opened && editorChoiceFor(opened.name)
   const keptAs = tab.file && choice && !choice.test(tab.file.name)
   const file = keptAs ? opened : tab.file
@@ -261,7 +261,7 @@ export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
 export function fileMenuState(
   tab: Tab,
 ): Omit<Extract<ShellToEditor, { type: 'file-menu' }>, 'type'> {
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
     fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
@@ -308,7 +308,8 @@ const OFFICE_PACKAGES = {
 export function hiddenDataKind(tab: Tab): 'docx' | 'xlsx' | 'pptx' | undefined {
   const entry = OFFICE_PACKAGES[tab.kind as keyof typeof OFFICE_PACKAGES]
   const real = tab.named || tab.fromFile
-  return entry && real && tab.file && entry[1].test(tab.file.name) ? entry[0] : undefined
+  const file = tab.file ?? tab.seed
+  return entry && real && file && entry[1].test(file.name) ? entry[0] : undefined
 }
 
 /** File › Inspect document…: the shell's dialog for the tab, loaded on its first open. */
@@ -320,7 +321,7 @@ export function openInspectDocument(tab: Tab): void {
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */
 export async function openWith(tab: Tab, kind: EditorKind): Promise<void> {
-  const opened = tab.source ?? tab.file
+  const opened = tab.source ?? tab.file ?? tab.seed
   const choice = opened && editorChoiceFor(opened.name)
   if (!choice?.editors.includes(kind) || kind === tab.kind) return
   await reopenIn(tab, kind)
