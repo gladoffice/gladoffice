@@ -5,8 +5,6 @@ import { version } from '../brand'
 import type { DeliverEnvelope, DeliverMail, DesktopChannel } from '../page-bridge-listener'
 import type { BridgeTransport, BridgeWindow, PageBridge } from '../page-bridge'
 import { askBridgeApproval } from './dialogs.svelte'
-import { aiInUse, chooseAi, onAppChosen } from './ai-in-use.svelte'
-import { ai, workspace } from './workspace/state.svelte'
 
 /** The clients connected now, for the header's "Outside AI connected" indicator. */
 export const pageBridge = $state<{ clients: string[] }>({ clients: [] })
@@ -28,10 +26,20 @@ export function disconnectPageBridge(): void {
  * endpoint in the desktop app (`loadDesktopBridge`).
  */
 async function startPageBridge(transport: BridgeTransport): Promise<PageBridge> {
-  const [{ createPageBridge, panelRuns }, { CONTROL_VERSION }, { platform }] = await Promise.all([
+  const [
+    { createPageBridge, panelRuns },
+    { CONTROL_VERSION },
+    { ai, workspace },
+    { platform },
+    { aiInUse, chooseAi, onAppChosen },
+  ] = await Promise.all([
     import('../page-bridge'),
     import('../control'),
+    // its part, not the workspace barrel (music-library.svelte.ts, `openLibraryPiece`); static,
+    // it pulled the version into a chunk every first open loads
+    import('./workspace/state.svelte'),
     import('@gladoffice/platform'),
+    import('./ai-in-use.svelte'),
   ])
   const bridge: PageBridge = createPageBridge({
     transport,
