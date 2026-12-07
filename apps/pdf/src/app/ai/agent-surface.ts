@@ -166,17 +166,20 @@ export const pdfAgentToolNames = (): string[] =>
  * Calls the dock confirms first (docs/spec/ai.md, Confirming destructive actions):
  * deleting pages, redaction, flattening a form and compression.
  */
+const deletesPages = (input: Record<string, unknown>): DestructiveNotice | null =>
+  Array.isArray(input.pages)
+    ? {
+        kind: 'delete-pages',
+        count: new Set(input.pages).size,
+        name: pageList(input.pages) ?? '',
+      }
+    : null;
 const DESTRUCTIVE: Partial<
   Record<string, (input: Record<string, unknown>) => DestructiveNotice | null>
 > = {
-  pdf_pages_delete: (input) =>
-    Array.isArray(input.pages)
-      ? {
-          kind: 'delete-pages',
-          count: new Set(input.pages).size,
-          name: pageList(input.pages) ?? '',
-        }
-      : null,
+  pdf_pages_delete: deletesPages,
+  // replacing deletes the listed pages
+  pdf_pages_replace: deletesPages,
   pdf_redact_text: (input) => {
     const [name, count] = redactionTargets(input);
     return { kind: 'redact', count, name };

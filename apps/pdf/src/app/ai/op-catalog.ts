@@ -50,7 +50,7 @@ export const PDF_OP_TOPICS: readonly {
   },
   {
     name: 'page-files',
-    summary: 'insert pages from an attached PDF, extract, split, crop',
+    summary: 'insert or replace pages from an attached PDF, extract, split, crop',
     ops: PDF_PAGE_FILE_OPS,
   },
   {
@@ -63,7 +63,11 @@ export const PDF_OP_TOPICS: readonly {
     summary: 'watermarks, headers and footers, page numbers, Bates numbers, backgrounds',
     ops: PDF_DECORATION_OPS,
   },
-  { name: 'file', summary: 'bookmarks, metadata, compress, OCR', ops: PDF_FILE_OPS },
+  {
+    name: 'file',
+    summary: 'bookmarks, links, attachments, security and signatures, metadata, compress, OCR',
+    ops: PDF_FILE_OPS,
+  },
 ];
 
 export const PDF_OPS: readonly PdfOpDefinition[] = PDF_OP_TOPICS.flatMap((topic) => topic.ops);

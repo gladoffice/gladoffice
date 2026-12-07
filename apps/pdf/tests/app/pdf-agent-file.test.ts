@@ -8,6 +8,10 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { readBookmarks } from '@/engine/pdfium/bookmarks';
 import { readMetadata } from '@/engine/pdfium/metadata';
+import { addAttachment } from '@/engine/pdfium/attachments';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { addLink } from '@/engine/pdfium/links';
+import { readPdfSections } from '@/headless/read-sections';
 import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
 
 let agent: PdfAgentSurface | undefined;
@@ -51,6 +55,49 @@ it('PDF agent reads and replaces the bookmark outline through the bookmark comma
   expect(list!.ok && JSON.parse(list!.value.output).items).toMatchObject(items);
   expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(await saved(readBookmarks)).toEqual([]);
+});
+
+it('PDF agent reads links, attachments and security as pdf read does', async () => {
+  const fixture = await PdfDocument.open(await textPdf());
+  addLink(
+    fixture,
+    0,
+    { left: 72, bottom: 90, right: 220, top: 110 },
+    { uri: 'https://example.com' },
+  );
+  addLink(fixture, 1, { left: 72, bottom: 90, right: 220, top: 110 }, { pageIndex: 0 });
+  addAttachment(fixture, 'data.csv', new TextEncoder().encode('a,b\n'), 'Figures', 'text/csv');
+  const bytes = fixture.save();
+  fixture.dispose();
+  agent = await openAgent(bytes);
+  const [links, files, security, past] = await send(agent, 'read', [
+    call('pdf_links_list', { pages: [1, 2] }),
+    call('pdf_attachments_list'),
+    call('pdf_security_read'),
+    call('pdf_links_list', { pages: [3] }),
+  ]);
+  const output = (reply: typeof links) => reply!.ok && JSON.parse(reply!.value.output);
+  expect(output(links).items).toMatchObject([
+    { page: 1, uri: 'https://example.com' },
+    { page: 2, target: 1 },
+  ]);
+  expect(output(files).items).toEqual([
+    { name: 'data.csv', description: 'Figures', mimeType: 'text/csv', size: 4 },
+  ]);
+  expect(output(security)).toMatchObject({
+    encrypted: false,
+    permissions: { modify: true, copy: true },
+    signatures: [],
+  });
+  expect(past).toMatchObject({ ok: false, code: 'invalid' });
+  // the same items as `pdf read --with links,attachments,security`
+  expect(
+    await readPdfSections(bytes, { pages: [1, 2], sections: ['links', 'attachments', 'security'] }),
+  ).toEqual({
+    links: output(links).items,
+    attachments: output(files).items,
+    security: output(security),
+  });
 });
 
 it('PDF agent removes metadata and compresses through the Protect and Compress commands', async () => {
