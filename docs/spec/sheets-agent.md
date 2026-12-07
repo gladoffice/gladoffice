@@ -442,6 +442,62 @@ number of thresholds`.
 - E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
 and survives Save As`.
 
+### Format Cells parity
+
+Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens
+existing ops. The dock and `sheet apply` (CLI, MCP) set what Format Cells and the ribbon set;
+the older forms stay valid.
+
+- **formatRange.border** gains `type: "outline"` (only the outer edges of the range, the
+  dialog's Outline preset; inner edges unchanged) and `style` (`thin` default, `medium`,
+  `thick`, `double`, `hair`, `dashed`, `dotted`, the dialog's line styles). The ribbon's
+  Thick Box Border is `outline` with `medium`. The editor draws it with the ribbon's
+  `setBorder`; the CLI writes each edge cell's sides.
+- **formatRange.horizontalAlign** gains `justify` and `distributed`, **verticalAlign**
+  `distributed`, and **justifyLastLine** (Excel's Justify distributed, only together with
+  `horizontalAlign: "distributed"`), as the ribbon's raw style values (`distributed-align.ts`).
+  Center Across Selection is not offered: no editor command sets it (the grid only shows it
+  from a file).
+- **formatRange.locked / hidden** set the cell's protection (`<protection locked hidden>`).
+  The editor journals them as Format Cells › Protection does, and the AI's change takes an
+  undo step of its own; at most 10,000 cells per op, as in the dialog.
+- **formatRange.underlineStyle** `"single"` or `"double"` sets the underline in that style
+  (`<u val="double"/>`, the ribbon's double underline); `underline` stays a boolean, so the
+  API change is additive, and `underlineStyle` with `underline: false` or `null` is refused.
+- **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
+  the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
+  their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
+  full rewrite does). Editing one rule is a ranged clear and an `addConditionalFormat` in the
+  same batch. Like the other rule payloads, a ranged clear must follow any row or column
+  shift of its sheet in the batch.
+- **editChart.switchRowColumn: true** is the chart ribbon's Switch Row/Column: categories
+  become series and the series names categories, from the chart's cached values
+  (`transposeChartSeries`), written as a whole new series set. One plot only (not a combo
+  chart), the chart needs categories, and it does not combine with `seriesData`; the check is
+  `switchRowColumnSet` in `@gladoffice/sheets-core/chart-series`, shared by the dock and the
+  CLI.
+
+Acceptance (test names):
+
+- `apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange draws an outline in the
+chosen line style and leaves the inside alone`, `formatRange sets justify, distributed and a
+double underline and keeps formulas`, `formatRange records cell protection for the save and
+its undo takes it back`.
+- `apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes
+only the rules touching it`.
+- `packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen
+line style and keeps the inside free`, `sheet apply keeps the old border form: all edges,
+thin`, `sheet apply writes alignment variants and cell protection`, `sheet apply refuses
+justifyLastLine without distributed alignment`, `sheet apply writes a double underline and
+the boolean still means single`.
+- `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
+formats touching a range, and edits one rule`, `sheet apply drops a rule of the same batch
+that a later ranged clear touches`.
+- `apps/sheets/tests/ai-chart-switch.test.ts › editChart switchRowColumn swaps series and
+categories`, `editChart switchRowColumn refuses a combo chart`;
+  `packages/cli/tests/xlsx-chart-series.test.ts › editChart switchRowColumn makes the
+categories series, as the ribbon does`.
+
 ## CSV output
 
 `create_document {type: 'csv', sheetId?, title?}` copies one worksheet's displayed

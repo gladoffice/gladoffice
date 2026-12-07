@@ -76,7 +76,8 @@ export const OP_REJECTED: ErrorHints = {
 /**
  * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
  * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
- * charts by part come back too when an editChart changes series (seriesData reads them), and
+ * charts by part come back too when an editChart changes series (seriesData and
+ * switchRowColumn read them), and
  * its visuals by id when editShape or deleteVisual address them.
  */
 async function resolveChartIds(
@@ -97,7 +98,9 @@ async function resolveChartIds(
   const needed = rawOps.some(
     (op) =>
       byId(op) ||
-      (editChart(op) && (op as { seriesData?: unknown }).seriesData) ||
+      (editChart(op) &&
+        ((op as { seriesData?: unknown }).seriesData ||
+          (op as { switchRowColumn?: unknown }).switchRowColumn)) ||
       VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
   )
   const visuals =
@@ -548,7 +551,13 @@ export async function runWorkbookDsl(
       )
     }
   }
-  assertPayloadsFollowShifts(ops, PAYLOAD_OPS, sheetNameOf)
+  assertPayloadsFollowShifts(
+    ops,
+    // a ranged clear names the rules it removes by their final addresses
+    (op) =>
+      PAYLOAD_OPS.has(op.op) || (op.op === 'clearConditionalFormats' && op.range !== undefined),
+    sheetNameOf,
+  )
   assertDuplicateSourceUntouched(
     ops,
     (op) => !STRUCTURAL.has(op.op) && !TAB_ONLY.has(op.op),
@@ -567,13 +576,24 @@ export async function runWorkbookDsl(
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId
-    const style = patchToStyleEdit(change.format)
     const bounds = shiftBounds(parseRange(change.range), shiftsAfter(ops, position, change.sheetId))
     if (!bounds) continue
+    const outline = change.format.border?.type === 'outline'
+    const whole = patchToStyleEdit(change.format)
     for (const address of rangeAddresses(bounds)) {
       const { row, column } = parseAddress(address)
+      const style = outline
+        ? patchToStyleEdit(change.format, {
+            Top: row === bounds.startRow,
+            Bottom: row === bounds.endRow,
+            Left: column === bounds.startColumn,
+            Right: column === bounds.endColumn,
+          })
+        : whole
       const k = `${sheetName}|${row}|${column}`
       const existing = edits.get(k)
+      // an outline leaves the cells inside the range alone
+      if (!existing && Object.keys(style).length === 0) continue
       edits.set(
         k,
         existing

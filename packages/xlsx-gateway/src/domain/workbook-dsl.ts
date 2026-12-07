@@ -348,6 +348,8 @@ const editChartSchema = z.object({
     .min(1)
     .max(24)
     .optional(),
+  /** Switch Row/Column: categories become series and series categories (sheets-core chart-series) */
+  switchRowColumn: z.literal(true).optional(),
 })
 
 // Creates a NEW chart from a data range (imported workbooks only). The range
@@ -823,6 +825,8 @@ const addConditionalFormatSchema = z.object({
 const clearConditionalFormatsSchema = z.object({
   op: z.literal('clear_conditional_formats'),
   sheetId: z.string().min(1),
+  /** removes only the rules that touch this range, each with all its ranges */
+  range: cellRangeSchema.optional().describe('default: every rule of the sheet'),
 })
 
 export const dvRuleSchema = z.discriminatedUnion('kind', [
@@ -999,10 +1003,16 @@ const deleteDefinedNameSchema = z.object({
 })
 
 // Per-cell edge semantics: every cell in the range gets the named edge(s);
-// 'none' removes all borders. Clearing is 'none', so null is not accepted.
+// 'outline' draws only the range's outer edges; 'none' removes all borders.
+// Clearing is 'none', so null is not accepted.
 const borderPatchSchema = z.object({
-  type: z.enum(['all', 'top', 'bottom', 'left', 'right', 'none']),
+  type: z.enum(['all', 'outline', 'top', 'bottom', 'left', 'right', 'none']),
   color: styleColorSchema.optional(),
+  /** the Format Cells line styles; Excel's Thick Box Border is outline + medium */
+  style: z
+    .enum(['thin', 'medium', 'thick', 'double', 'hair', 'dashed', 'dotted'])
+    .optional()
+    .describe('line style, default thin'),
 })
 
 // Every field optional; null clears that property back to the default.
@@ -1011,6 +1021,8 @@ const formatPatchSchema = z
     bold: z.boolean().nullable().optional(),
     italic: z.boolean().nullable().optional(),
     underline: z.boolean().nullable().optional(),
+    /** sets the underline in this style */
+    underlineStyle: z.enum(['single', 'double']).optional(),
     strikethrough: z.boolean().nullable().optional(),
     fontFamily: z.string().min(1).max(128).nullable().optional(),
     fontSize: z.number().min(1).max(409).nullable().optional().describe('pt'),
@@ -1018,8 +1030,16 @@ const formatPatchSchema = z
     fillColor: styleColorSchema.nullable().optional(),
     fill: fillPatchSchema.nullable().optional(),
     numberFormat: z.string().min(1).max(255).nullable().optional(),
-    horizontalAlign: z.enum(['left', 'center', 'right']).nullable().optional(),
-    verticalAlign: z.enum(['top', 'center', 'bottom']).nullable().optional(),
+    horizontalAlign: z
+      .enum(['left', 'center', 'right', 'justify', 'distributed'])
+      .nullable()
+      .optional(),
+    verticalAlign: z.enum(['top', 'center', 'bottom', 'distributed']).nullable().optional(),
+    /** Excel's "Justify distributed" */
+    justifyLastLine: z
+      .boolean()
+      .optional()
+      .describe("only with horizontalAlign 'distributed' in the same format"),
     wrapText: z.boolean().nullable().optional(),
     /** degrees, -90 (clockwise) to 90 (counterclockwise), or 'vertical' (stacked) */
     textRotation: z
@@ -1036,10 +1056,25 @@ const formatPatchSchema = z
       .optional()
       .describe('OOXML indent steps, 0 or null clears'),
     border: borderPatchSchema.optional(),
+    /** cell protection; takes effect once the sheet is protected (protectSheet) */
+    locked: z.boolean().optional(),
+    hidden: z.boolean().optional().describe('hides the formula while the sheet is protected'),
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message: 'format must set at least one property',
   })
+  .refine(
+    (patch) => patch.justifyLastLine === undefined || patch.horizontalAlign === 'distributed',
+    { message: "justifyLastLine needs horizontalAlign 'distributed' in the same format" },
+  )
+  .refine(
+    (patch) =>
+      patch.underlineStyle === undefined ||
+      !(patch.underline === false || patch.underline === null),
+    {
+      message: 'underlineStyle sets an underline; it does not go with underline false or null',
+    },
+  )
 
 const formatRangeSchema = z.object({
   op: z.literal('format_range'),
@@ -2413,11 +2448,15 @@ export function expandToPrimitiveOps(
         operation.valueAxis === undefined &&
         (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
         (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
-        (!operation.seriesData || operation.seriesData.length === 0)
+        (!operation.seriesData || operation.seriesData.length === 0) &&
+        operation.switchRowColumn === undefined
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData / switchRowColumn.',
         )
+      }
+      if (operation.switchRowColumn && operation.seriesData) {
+        throw new Error('edit_chart takes seriesData or switchRowColumn, not both.')
       }
       const bounds = operation.valueAxis
       if (
@@ -2529,7 +2568,7 @@ export function formatOpLabel(op: FormatRangeOperation): string {
           border.color === undefined
             ? ''
             : ` ${describeStyleColor(normalizeStyleColor(border.color))}`
-        return `border ${border.type}${color}`
+        return `border ${border.type}${border.style ? ` ${border.style}` : ''}${color}`
       }
       if (value === null) return `clear ${name}`
       if (key === 'fontColor' || key === 'fillColor') {
@@ -2616,6 +2655,7 @@ export function layoutOpLabel(op: LayoutOperation): string {
       if (op.legend !== undefined) {
         parts.push(op.legend === 'none' ? 'hide legend' : `legend ${op.legend}`)
       }
+      if (op.switchRowColumn) parts.push('switch rows and columns')
       if (op.axisTitles?.category !== undefined) {
         parts.push(
           op.axisTitles.category === null
@@ -2744,7 +2784,7 @@ export function layoutOpLabel(op: LayoutOperation): string {
     case 'add_conditional_format':
       return `Conditional format ${op.range}: ${cfRuleLabel(op.rule)}`
     case 'clear_conditional_formats':
-      return 'Clear conditional formats'
+      return op.range ? `Clear conditional formats on ${op.range}` : 'Clear conditional formats'
     case 'set_data_validation':
       return op.validation === null
         ? `Clear data validation on ${op.range}`

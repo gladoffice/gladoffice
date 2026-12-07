@@ -12,7 +12,8 @@ import { beginUndoBatch } from './undo-batch'
 import { columnLabel, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ChangePlan, ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { journalSize } from './edit-journal'
+import { journalSize, recordNeutralStyleRange } from './edit-journal'
+import type { WorkbookStyleEdit } from '../shared/desktop-api'
 import { buildLazyChangePlan } from './lazy-plan'
 import { t } from './i18n/locale'
 import {
@@ -33,6 +34,7 @@ import {
   workbookStructureLocked,
   pinStreamedPrecedents,
   applyFormatPatchToRange,
+  pushVisualUndo,
 } from './univer-sync'
 import type {
   PlannedOp,
@@ -163,6 +165,37 @@ export function planFromOps(
       return sheet.getSheetName()
     },
   )
+}
+
+/** Cell protection has no Univer model: it goes to the journal, with an undo step of its own. */
+function journalCellProtection(
+  ctx: OpExecutorContext,
+  change: ChangePlan['formatChanges'][number],
+): void {
+  const { locked, hidden } = change.format
+  if (locked === undefined && hidden === undefined) return
+  const bounds = parseRange(change.range)
+  if ((bounds.endRow - bounds.startRow + 1) * (bounds.endColumn - bounds.startColumn + 1) > 10_000)
+    throw new Error(t('appTooManyCellsForSetting'))
+  const delta: WorkbookStyleEdit = {
+    ...(locked === undefined ? {} : { protectionLocked: locked }),
+    ...(hidden === undefined ? {} : { protectionHidden: hidden }),
+  }
+  const { state, runtime, setPendingEdits } = ctx
+  const record = () => recordNeutralStyleRange(state.editJournal, change.sheetId, bounds, delta)
+  const restore = record()
+  const settle = () => setPendingEdits(journalSize(state.editJournal))
+  pushVisualUndo(runtime, {
+    undo: () => {
+      restore()
+      settle()
+    },
+    redo: () => {
+      record()
+      settle()
+    },
+  })
+  settle()
 }
 
 /**
@@ -318,6 +351,7 @@ async function applyChangePlanNow(
       run.assertCurrent()
       const range = sheetById(formatChange.sheetId).getRange(formatChange.range)
       applyFormatPatchToRange(range, formatChange.format)
+      journalCellProtection(ctx, formatChange)
       run.markApplied()
     }
     for (const rename of plan.sheetRenames) {

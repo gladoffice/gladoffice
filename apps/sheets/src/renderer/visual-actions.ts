@@ -14,7 +14,7 @@ import {
 import { buildChartVisual, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { buildPivotChartData } from '@gladoffice/xlsx-gateway/domain/pivot-chart'
-import { seriesDataEdit } from '@gladoffice/sheets-core/chart-series'
+import { seriesDataEdit, switchRowColumnSet } from '@gladoffice/sheets-core/chart-series'
 import type {
   AddChartOperation,
   AddImageOperation,
@@ -498,11 +498,20 @@ export async function buildAiChartEdit(
     ...(op.seriesAxis !== undefined ? { seriesAxis: op.seriesAxis } : {}),
     ...(op.trendlines !== undefined ? { trendlines: op.trendlines } : {}),
   }
-  if (!op.seriesData || op.seriesData.length === 0) return edit
-  const runtime = ctx.univerRef.current
   const chart = [...state.file.visuals, ...state.editJournal.visualAdds].find(
     (candidate) => candidate.chartPath === op.chartPath || candidate.id === op.chartPath,
   )
+  if (op.switchRowColumn) {
+    const seriesSet = switchRowColumnSet(
+      chart?.chart?.chartTypes ?? [],
+      chart?.chart?.series ?? [],
+      (n) => t('appSeriesN', { n }),
+    )
+    if (typeof seriesSet === 'string') throw new Error(seriesSet)
+    return { ...edit, seriesSet }
+  }
+  if (!op.seriesData || op.seriesData.length === 0) return edit
+  const runtime = ctx.univerRef.current
   // renames and repoints, or the whole set when a series is added or removed (sheets-core)
   const seriesEdit = await seriesDataEdit(
     chart?.chart?.series ?? [],

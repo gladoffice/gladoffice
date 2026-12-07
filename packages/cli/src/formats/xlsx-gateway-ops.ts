@@ -13,6 +13,7 @@ import {
   absRangeRef,
   seriesDataEdit,
   seriesDataProblem,
+  switchRowColumnSet,
 } from '@gladoffice/sheets-core/chart-series'
 import type {
   WorkbookSnapshot,
@@ -150,7 +151,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   }
   const pageSetup = new Map<string, PageSetupPatch>()
   const filters = new Map<string, FilterDraft>()
-  const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean }>()
+  const cf = new Map<string, { rules: CfWireRule[]; cleared: boolean; remove: RangeBounds[] }>()
   const dv = new Map<string, { rules: DvWireRule[]; remove: RangeBounds[] }>()
   const protections = new Map<string, boolean>()
   let workbookProtection: { lockStructure: boolean } | null = null
@@ -388,14 +389,25 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       }
       case 'addConditionalFormat': {
         const sheet = name(op.sheetId)
-        const state = cf.get(sheet) ?? { rules: [], cleared: false }
+        const state = cf.get(sheet) ?? { rules: [], cleared: false, remove: [] }
         state.rules.push(cfWireRule(op.rule, parseRange(op.range)))
         cf.set(sheet, state)
         break
       }
-      case 'clearConditionalFormats':
-        cf.set(name(op.sheetId), { rules: [], cleared: true })
+      case 'clearConditionalFormats': {
+        const sheet = name(op.sheetId)
+        if (op.range === undefined) {
+          cf.set(sheet, { rules: [], cleared: true, remove: [] })
+          break
+        }
+        // the batch's own rules go here; the file's go when the save rewrites the sheet
+        const area = parseRange(op.range)
+        const state = cf.get(sheet) ?? { rules: [], cleared: false, remove: [] }
+        state.rules = state.rules.filter((rule) => !rule.ranges.some((r) => areasOverlap(r, area)))
+        if (!state.cleared) state.remove.push(area)
+        cf.set(sheet, state)
         break
+      }
       case 'setDataValidation': {
         const sheet = name(op.sheetId)
         const bounds = parseRange(op.range)
@@ -492,6 +504,21 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           Object.assign(edit, made)
           const { series } = applyChartStateEdit({ title: '', ...chart! }, made)
           editedCharts.set(op.chartPath, { ...chart!, series })
+        }
+        if (op.switchRowColumn) {
+          const chart = editedCharts.get(op.chartPath) ?? input.charts.get(op.chartPath)
+          if (!chart) reject(i, op.op, `no chart ${op.chartPath} in the file`)
+          const seriesSet = switchRowColumnSet(
+            chart!.chartTypes,
+            chart!.series,
+            (n) => `Series${n}`,
+          )
+          if (typeof seriesSet === 'string') reject(i, op.op, seriesSet)
+          else {
+            edit.seriesSet = seriesSet
+            const { series } = applyChartStateEdit({ title: '', ...chart! }, { seriesSet })
+            editedCharts.set(op.chartPath, { ...chart!, series })
+          }
         }
         for (const k of [
           'title',
@@ -805,7 +832,12 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
     noteStates: [...notes].map(([sheetName, list]) => ({ sheetName, notes: list })),
     pageSetupStates: [...pageSetup].map(([sheetName, s]) => ({ sheetName, ...s })),
     filterStates,
-    cfStates: [...cf].map(([sheetName, s]) => ({ sheetName, rules: s.rules, append: !s.cleared })),
+    cfStates: [...cf].map(([sheetName, s]) => ({
+      sheetName,
+      rules: s.rules,
+      append: !s.cleared,
+      ...(s.remove.length > 0 ? { remove: s.remove } : {}),
+    })),
     dvStates: [...dv].map(([sheetName, d]) => ({
       sheetName,
       rules: d.rules,

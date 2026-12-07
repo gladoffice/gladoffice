@@ -415,6 +415,21 @@ it('clear_conditional_formats removes every rule from grid and save and undo res
   expect(collectCfStates(f.runtime, f.state)).toEqual(before)
 })
 
+it('clear_conditional_formats with a range removes only the rules touching it', async () => {
+  const f = fixture()
+  const rule = cfCases[0]!
+  await apply(
+    f,
+    { op: 'add_conditional_format', sheetId: 'data', range: 'A1:A4', rule },
+    { op: 'add_conditional_format', sheetId: 'data', range: 'C1:C4', rule },
+  )
+  await apply(f, { op: 'clear_conditional_formats', sheetId: 'data', range: 'A2' })
+  const left = f.sheet().getConditionalFormattingRules()
+  expect(left.map((entry) => entry.ranges[0]?.startColumn)).toEqual([2])
+  await undo(f)
+  expect(f.sheet().getConditionalFormattingRules()).toHaveLength(2)
+})
+
 it.each([
   {
     validation: { kind: 'list' as const, values: ['West', 'East'] },

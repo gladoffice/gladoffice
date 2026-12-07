@@ -109,12 +109,12 @@ const NOTES: Record<string, string> = {
     'a string value starting with "=" is written as a formula; type: "text" keeps such a string as literal cell text',
   setRange: 'start is the top-left cell; range, when given instead, must match the values grid',
   formatRange:
-    'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
+    'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type outline draws only the outer edges of the range (Thick Box Border = outline + style medium), none removes all borders; underlineStyle single or double sets the underline in that style; justifyLastLine only with horizontalAlign distributed; locked / hidden act once the sheet is protected',
   applyCellStyle: 'a Cell Styles gallery style, as formatRange patches',
   addConditionalFormat:
     'adds to the rules the sheet already has (clearConditionalFormats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
   clearConditionalFormats:
-    'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch',
+    'removes every rule of the sheet; later addConditionalFormat ops in the batch rebuild from scratch. With range: removes only the rules touching it (each with all its ranges); clear one rule and add its replacement to edit it',
   setDataValidation:
     'adds to the rules the sheet already has; on a range that has one it replaces it, null removes it',
   setFreeze: '0/0 unfreezes',
@@ -138,7 +138,7 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index; switchRowColumn: true swaps series and categories (Switch Row/Column, from the cached values; not with seriesData)',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
   editShape:

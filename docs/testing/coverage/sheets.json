@@ -938,7 +938,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them"
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats removes every rule from grid and save and undo restores them",
+        "apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes only the rules touching it"
       ],
       "status": "covered"
     },
@@ -2023,7 +2024,8 @@
       "surface": "ai-op",
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › writes conditional formats and data validation, adding to the rules a sheet already has"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › writes conditional formats and data validation, adding to the rules a sheet already has",
+        "packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional formats touching a range, and edits one rule"
       ],
       "status": "covered"
     },
@@ -2173,7 +2175,9 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › refuses editor-only ops with the reason and keeps editChart to file charts",
-        "packages/cli/tests/xlsx-gateway-ops.test.ts › editChart takes the chart id sheet read lists, and read lists the chart path"
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › editChart takes the chart id sheet read lists, and read lists the chart path",
+        "packages/cli/tests/xlsx-chart-series.test.ts › editChart switchRowColumn makes the categories series, as the ribbon does",
+        "apps/sheets/tests/ai-chart-switch.test.ts › editChart switchRowColumn swaps series and categories"
       ],
       "status": "covered"
     },
@@ -2226,7 +2230,13 @@
       "tests": [
         "packages/cli/tests/xlsx-dsl.test.ts › runs content, format and layout ops through the in-memory workbook and saves them",
         "packages/cli/tests/xlsx.test.ts › writes theme colors and pattern fills and reads them back",
-        "packages/cli/tests/xlsx-dsl.test.ts › lets a later fillColor replace an earlier pattern or gradient fill on the same cell"
+        "packages/cli/tests/xlsx-dsl.test.ts › lets a later fillColor replace an earlier pattern or gradient fill on the same cell",
+        "packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen line style and keeps the inside free",
+        "packages/cli/tests/xlsx-format-cells.test.ts › sheet apply writes alignment variants and cell protection",
+        "packages/cli/tests/xlsx-format-cells.test.ts › sheet apply writes a double underline and the boolean still means single",
+        "apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange draws an outline in the chosen line style and leaves the inside alone",
+        "apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange sets justify, distributed and a double underline and keeps formulas",
+        "apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange records cell protection for the save and its undo takes it back"
       ],
       "status": "covered"
     },

@@ -17,7 +17,7 @@ import {
   parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
+import { seriesDataProblem, switchRowColumnSet } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import {
@@ -209,6 +209,11 @@ export function proposeOperations(
           )
           if (seriesProblem)
             return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }
+          const switched =
+            operation.switchRowColumn &&
+            switchRowColumnSet(visual.chart?.chartTypes ?? [], visual.chart?.series ?? [], String)
+          if (typeof switched === 'string')
+            return { ok: false, error: `Chart ${operation.chartPath}: ${switched}` }
           for (const entry of operation.seriesData ?? []) {
             if (entry.sheetId !== undefined && !workbook?.getSheetBySheetId(entry.sheetId)) {
               return { ok: false, error: `Unknown sheet: ${entry.sheetId}` }

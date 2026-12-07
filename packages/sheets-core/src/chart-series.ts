@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   chartSupportsSeriesReplace,
+  transposeChartSeries,
   type ChartGridValue,
   type ChartSeriesVisualState,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
@@ -145,6 +146,18 @@ export function seriesDataProblem(
   if (removed.size >= count && !entries.some((e) => e.index >= count))
     return 'a chart keeps at least one series'
   return undefined
+}
+
+/// editChart.switchRowColumn: the ribbon's Switch Row/Column (transposeChartSeries) as the new
+/// series set, or why it cannot apply.
+export function switchRowColumnSet(
+  chartTypes: readonly string[],
+  current: readonly ChartSeriesVisualState[],
+  seriesName: (n: number) => string,
+): SeriesSet | string {
+  if (!chartSupportsSeriesReplace(chartTypes))
+    return 'switching rows and columns needs a chart with one plot (not a combo chart)'
+  return transposeChartSeries(current, seriesName) ?? 'the chart has no categories to switch'
 }
 
 /// editChart.seriesData as a chart edit: renames and repoints are per-series edits; an added
