@@ -632,22 +632,35 @@ window refuses edits, Undo and Redo`.
 New Score opens a starter, not an empty page (owner, 2026-10-23): eight bars in C major,
 4/4, chords C – G – Am – F twice, the default pad, arpeggio, bass and drum tracks
 playing, and an empty melody track, so Play makes music at once and only the melody is
-left to write (`apps/music/src/starter.ts`). While no notes track has a note, a banner
-says so and offers **Open the example song** and **Music library…**. This banner and
-the Suggest chords banner lie over the top edge of the score area instead of taking a
-row above it, so the staff never moves under the pointer when one appears or goes (the
-first note written removes the empty-melody banner). Each banner ends with a × button
-(owner, 2026-11-24): the shared dialog close button (`gladoffice-dialog-close`,
-`@gladoffice/ui/dialog-frame.css`) named Close (`close`), a real button in the tab order.
-The × on the empty-melody banner hides it for as long as the editor stays open; the
-dismissal is not stored, as the shell's notices are not, so the banner shows again the
-next time an empty song is opened. The × on the Suggest chords banner is Cancel: it drops
-the preview with the banner. Tests: `starts a
-new song from a starter that plays: chords and accompaniment, no melody`
-(`apps/music/tests/mount.test.ts`), `the melody and suggestion banners overlay the score
-instead of pushing it down`, `each banner closes with its × button`
-(`apps/music/tests/ui2.test.ts`). E2E (`e2e/web/music-entry.spec.ts`): `the empty-melody
-banner closes with its × button and the staff stays put`.
+left to write (`apps/music/src/starter.ts`). Test: `starts a new song from a starter
+that plays: chords and accompaniment, no melody` (`apps/music/tests/mount.test.ts`).
+
+- **New-song card** (owner, 2026-12-07; it replaces the empty-melody banner): a new song
+  (the starter; never an opened file, an import, a library piece or the example song)
+  opens with a small card over the middle of the score area, in the pattern of the Image
+  editor's start card (image-editor.md, Start card and canvas size). It holds a heading
+  "New song" (`newSong`); the accompaniment choices as buttons, "No accompaniment"
+  (`style_none`) and each style that fits the meter (Accompaniment styles), Pop marked
+  chosen (`aria-pressed`) as the starter's own band; then "This song has no melody yet.
+  Click on the staff to write one, or type A–G." (`emptyMelody`) with **Open the example
+  song** and **Music library…**; and the shared dialog close button
+  (`gladoffice-dialog-close`, `@gladoffice/ui/dialog-frame.css`) named Close (`close`).
+  Choosing a style runs `setAccompanimentStyle` (one undo step; the chosen one, already
+  in place, runs nothing) and closes the card; ×, Escape, Open the example song, Music
+  library… and the first note written close it too, leaving the song as it is. Focus
+  moves to the chosen style when the card opens and back to the score when it closes.
+  Whether it shows is the editor's state, never stored. Tests
+  (`apps/music/tests/new-song.test.ts`): `a new song opens with the new-song card, an
+opened file never`, `a style chosen on the new-song card applies in one undo step and
+closes the card`, `the new-song card closes with ×, Escape and the first note, focus
+back on the score`. E2E (`e2e/web/music-entry.spec.ts`): `the new-song card offers the
+accompaniment, closes with Escape and the staff stays put`.
+- **Suggest chords banner**: it lies over the top edge of the score area instead of
+  taking a row above it, so the staff never moves under the pointer when it appears or
+  goes, and ends with the shared × (owner, 2026-11-24), which is Cancel: it drops the
+  preview with the banner. Tests (`apps/music/tests/ui2.test.ts`): `the suggestion banner
+overlays the score instead of pushing it down`, `the suggestion banner closes with its ×
+button`.
 
 - **One name** (owner decision #38, 2026-11-14): a new document is "Untitled song" in
   the tab (the shell's `untitled_music`), the page title and the saved file
@@ -752,7 +765,11 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   Disco and Bossa nova, written for four quarter beats, and Waltz for three. A style is
   offered when the song counts quarter notes and its beats divide the style's or the
   style's divide them (Pop … Bossa nova in 2/4 and 4/4, Waltz in 3/4 and 6/4); with no style
-  that fits (6/8, 5/4) the control is hidden.
+  that fits (6/8, 5/4) only No accompaniment is offered.
+- **No accompaniment** (owner, 2026-12-07): the choice `none` deletes every auto track in
+  one undoable step (each as `deleteTrack` does), keeping the notes tracks and the chord
+  symbols. It fits every meter; a score of auto tracks alone is refused, as a score keeps
+  one track.
 - **What changes**: every auto track's default pattern by its role (arpeggio order, rate and
   accents; bass hits; pad patterns have nothing but their register and stay), drum rows by
   the drum track's part (its preset `kick`, `snare` or `hat`; other drum voices keep
@@ -760,16 +777,18 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   row is the style's row repeated or cut to the bar's 16ths (`barSteps`). Section and bar
   overrides, instruments and the mix are kept.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
-  its first option "Choose a style…" (`chooseStyle`), then the styles that fit
-  (`style_<id>`); choosing one
+  its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
+  and the styles that fit (`style_<id>`); choosing one
   runs the op `setAccompanimentStyle {style}` (format-ops.md, Op catalog), which the agent
-  and `music apply` share, and the select goes back to its first option. It is hidden while
-  the score has no auto track.
+  and `music apply` share, and the select goes back to its first option. It is shown
+  whenever the score has an auto track, whatever the meter.
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
 band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
 by meter and their drum rows fit the bar`, `setAccompanimentStyle sets a style's patterns and
-refuses one that does not fit`; (`apps/music/tests/ui2.test.ts`): `an
-accompaniment style sets the band's patterns in one undoable step`.
+refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
+keeps the notes and chords`; (`apps/music/tests/ui2.test.ts`): `an
+accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
+Tracks tab removes the band in one undoable step`.
 
 ### Suggest chords
 

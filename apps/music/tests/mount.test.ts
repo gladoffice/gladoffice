@@ -272,8 +272,7 @@ describe('music editor', () => {
     // the melody is empty: every bar a rest
     expect(bars.every((b) => (b.notes.melody ?? []).every((e) => e.pitch === null))).toBe(true)
     // and the editor says so, with the example song a click away
-    expect(host.querySelector('.music-banner')?.textContent).toContain(en.emptyMelody)
-    expect(host.querySelector('.music-banner button')?.textContent?.trim()).toBe(en.openExample)
+    expect(host.querySelector('.music-new-song')?.textContent).toContain(en.emptyMelody)
     handle.dispose()
   })
 

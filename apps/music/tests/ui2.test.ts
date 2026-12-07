@@ -377,6 +377,7 @@ describe('music accompaniment styles', () => {
     )!
     expect(entries(style).map((o) => o.label)).toEqual([
       en.chooseStyle,
+      en.style_none,
       en.style_pop,
       en.style_ballad,
       en.style_rock,
@@ -393,6 +394,31 @@ describe('music accompaniment styles', () => {
     await ui.handle.undo!()
     const undone = await ui.saved()
     expect(undone.tracks.map((t) => t.pattern)).toEqual(before.tracks.map((t) => t.pattern))
+    ui.handle.dispose()
+  })
+
+  it('No accompaniment in the Tracks tab removes the band in one undoable step', async () => {
+    // 6/8: no style fits, No accompaniment is still offered
+    const doc = starterScore('Song')
+    doc.global = { ...doc.global, timeSig: [6, 8] }
+    const ui = await open(doc)
+    const style = ui.host.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${en.accompanimentStyle}"]`,
+    )!
+    expect(entries(style).map((o) => o.label)).toEqual([en.chooseStyle, en.style_none])
+    const before = await ui.saved()
+    ui.choose(style, 'none')
+    const after = await ui.saved()
+    expect(after.tracks.map((t) => t.id)).toEqual(['melody'])
+    expect(after.sections.map((s) => s.bars.map((b) => b.chords))).toEqual(
+      before.sections.map((s) => s.bars.map((b) => b.chords)),
+    )
+    // nothing left to restyle: the select goes
+    expect(
+      ui.host.querySelector(`[role="combobox"][aria-label="${en.accompanimentStyle}"]`),
+    ).toBeNull()
+    await ui.handle.undo!()
+    expect((await ui.saved()).tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id))
     ui.handle.dispose()
   })
 })
@@ -819,13 +845,9 @@ describe('music example and library', () => {
     const request = vi.fn()
     const doc = starterScore('Song')
     const ui = await open(doc, { request })
-    // the File menu item, the toolbar control and the empty-melody banner's
+    // the File menu item and the toolbar control (the new-song card's: new-song.test.ts)
     const links = [...document.querySelectorAll<HTMLAnchorElement>('a[href="#/music-lib"]')]
-    expect(links.map((a) => a.textContent?.trim())).toEqual([
-      en.musicLibrary,
-      en.libraryShort,
-      en.musicLibrary,
-    ])
+    expect(links.map((a) => a.textContent?.trim())).toEqual([en.musicLibrary, en.libraryShort])
     const toolbar = links[1]!
     // the name starts with the label it shows (accessibility.md, Label in name)
     expect(toolbar.getAttribute('aria-label')).toBe(`${en.libraryShort}: ${en.libraryTooltip}`)
@@ -895,7 +917,7 @@ describe('music view follows the selection', () => {
 })
 
 describe('music banners', () => {
-  it('the melody and suggestion banners overlay the score instead of pushing it down', async () => {
+  it('the suggestion banner overlays the score instead of pushing it down', async () => {
     const css = readFileSync(
       resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'),
       'utf8',
@@ -903,37 +925,27 @@ describe('music banners', () => {
     const rule = /\.music-banners\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
     expect(rule).toMatch(/position:\s*absolute/)
     expect(/\.music-score-area\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/position:\s*relative/)
-    const ui = await open(starterScore('Song'))
+    const ui = await open(twinkle())
+    ui.click(en.suggestChords)
     const area = ui.host.querySelector('.music-score-area')!
-    // the empty-melody banner sits in the overlay, beside the score, not above it
-    expect(area.querySelector('.music-banners .music-banner')?.textContent).toContain(
-      en.emptyMelody,
-    )
+    // the banner sits in the overlay, beside the score, not above it
+    expect(area.querySelector('.music-banners .music-suggestion')).not.toBeNull()
     expect(area.querySelector(':scope > .music-score')).not.toBeNull()
     ui.handle.dispose()
   })
 
-  it('each banner closes with its × button', async () => {
-    const ui = await open(starterScore('Song'))
-    const close = (banner: Element) =>
-      banner.querySelector<HTMLButtonElement>(
-        `button.gladoffice-dialog-close[aria-label="${en.close}"]`,
-      )
-    // the empty-melody banner: a real, focusable button named Close, the banner's last
-    const melody = ui.host.querySelector('.music-banners .music-banner')!
-    const x = close(melody)!
-    expect(x).not.toBeNull()
-    expect(x.type).toBe('button')
-    expect(x.tabIndex).toBe(0)
-    expect(melody.lastElementChild).toBe(x)
-    flushSync(() => x.click())
-    expect(ui.host.querySelector('.music-banner')).toBeNull()
-    ui.handle.dispose()
-    // the suggestion banner's × drops the preview, like Cancel
+  it('the suggestion banner closes with its × button', async () => {
+    // a real, focusable button named Close, the banner's last; it drops the preview, like Cancel
     const song = await open(twinkle())
     song.click(en.suggestChords)
     const suggestion = song.host.querySelector('.music-suggestion')!
-    flushSync(() => close(suggestion)!.click())
+    const x = suggestion.querySelector<HTMLButtonElement>(
+      `button.gladoffice-dialog-close[aria-label="${en.close}"]`,
+    )!
+    expect(x.type).toBe('button')
+    expect(x.tabIndex).toBe(0)
+    expect(suggestion.lastElementChild).toBe(x)
+    flushSync(() => x.click())
     expect(song.host.querySelector('.music-suggestion')).toBeNull()
     expect(song.host.querySelector('.music-chord.preview')).toBeNull()
     song.handle.dispose()

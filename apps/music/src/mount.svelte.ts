@@ -307,6 +307,7 @@ export async function mountEditor(
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
     showTempo: storedTempo,
+    newSong: !context.file,
     onShowTempo(show: boolean) {
       props.showTempo = show
       writeLocalPref(tempoKey, show ? 'on' : 'off')

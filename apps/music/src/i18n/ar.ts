@@ -176,6 +176,8 @@ export default {
   style_disco: 'ديسكو',
   style_bossa: 'بوسا نوفا',
   style_waltz: 'فالس',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'تحرير',
   reverb: 'الصدى',
   reverbDecay: 'الاضمحلال',

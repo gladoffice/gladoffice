@@ -266,6 +266,14 @@ export function applyStructureOp(
       return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}${entry.cutTails ? ', tails cut at its start' : ''}`
     }
     case 'setAccompanimentStyle': {
+      if (op.style === 'none') {
+        const band = doc.tracks.filter((t) => t.kind === 'auto')
+        if (!band.length) throw rejected('the song has no auto tracks to remove', op.op)
+        if (band.length === doc.tracks.length)
+          throw rejected('a score keeps at least one track; add a notes track first', op.op)
+        for (const track of band) applyStructureOp(doc, { op: 'deleteTrack', track: track.id })
+        return `No accompaniment: ${band.length} auto track(s) removed`
+      }
       const fitting = fittingStyles(doc).map((s) => s.id)
       if (!fitting.includes(op.style))
         throw rejected(

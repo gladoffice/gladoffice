@@ -185,6 +185,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Valsa',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Editar',
   reverb: 'Reverberação',
   reverbDecay: 'Decaimento',

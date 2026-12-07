@@ -178,6 +178,8 @@ export default {
   style_disco: 'डिस्को',
   style_bossa: 'बोसा नोवा',
   style_waltz: 'वॉल्ट्ज़',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'संपादित करें',
   reverb: 'रीवर्ब',
   reverbDecay: 'डिके',

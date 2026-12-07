@@ -181,6 +181,8 @@ export default {
   style_disco: 'ディスコ',
   style_bossa: 'ボサノバ',
   style_waltz: 'ワルツ',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: '編集',
   reverb: 'リバーブ',
   reverbDecay: 'ディケイ',

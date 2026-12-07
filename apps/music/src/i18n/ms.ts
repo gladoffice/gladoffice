@@ -179,6 +179,8 @@ export default {
   style_disco: 'Disko',
   style_bossa: 'Bossa nova',
   style_waltz: 'Waltz',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Sunting',
   reverb: 'Reverb',
   reverbDecay: 'Susutan',

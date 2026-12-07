@@ -107,4 +107,27 @@ describe('accompaniment styles', () => {
       failure: { index: 0 },
     })
   })
+
+  it('setAccompanimentStyle none deletes every auto track and keeps the notes and chords', () => {
+    const start = newScore('Song')
+    const doc = applied(start, [
+      { op: 'setGlobal', timeSig: [6, 8] },
+      { op: 'setChord', section: start.sections[0]!.id, bar: 1, symbol: 'Am' },
+    ])
+    const none = applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'none' }])
+    if ('failure' in none) throw new Error(JSON.stringify(none.failure))
+    expect(none.doc.tracks.map((t) => t.kind)).toEqual(
+      doc.tracks.filter((t) => t.kind === 'notes').map(() => 'notes'),
+    )
+    expect(none.doc.sections).toEqual(doc.sections)
+    expect(none.summary[0]).toMatch(/no accompaniment/i)
+    // nothing left to remove, or nothing but the band: refused
+    expect(applyMusicOps(none.doc, [{ op: 'setAccompanimentStyle', style: 'none' }])).toMatchObject(
+      { failure: { reason: 'op_rejected' } },
+    )
+    const bandOnly = { ...doc, tracks: doc.tracks.filter((t) => t.kind === 'auto') }
+    expect(applyMusicOps(bandOnly, [{ op: 'setAccompanimentStyle', style: 'none' }])).toMatchObject(
+      { failure: { reason: 'op_rejected' } },
+    )
+  })
 })

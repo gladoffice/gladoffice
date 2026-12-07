@@ -184,6 +184,8 @@ export default {
   style_disco: 'Диско',
   style_bossa: 'Босса-нова',
   style_waltz: 'Вальс',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Изменить',
   reverb: 'Реверберация',
   reverbDecay: 'Затухание',

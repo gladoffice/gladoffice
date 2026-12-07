@@ -170,6 +170,8 @@ export default {
   style_disco: '迪斯科',
   style_bossa: '波萨诺瓦',
   style_waltz: '华尔兹',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: '编辑',
   reverb: '混响',
   reverbDecay: '衰减',

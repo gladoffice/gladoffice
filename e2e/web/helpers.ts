@@ -181,6 +181,15 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
     await draw.click()
     await expect(draw).toHaveCount(0)
   }
+  // a new song opens with its card (docs/spec/music/editor.md, New song), which holds the
+  // focus and covers the staff; its × leaves the starter as it was
+  if (kind === 'music') {
+    const card = (frame as Locator).locator('.music-new-song')
+    if (await card.count()) {
+      await card.getByRole('button', { name: 'Close', exact: true }).click()
+      await expect(card).toHaveCount(0)
+    }
+  }
   return frame
 }
 
