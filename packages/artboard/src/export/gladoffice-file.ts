@@ -8,8 +8,6 @@ import {
   ICON_LIBRARIES,
   ICON_WEIGHTS,
   NAV_STYLES,
-  STROKE_KINDS,
-  STROKE_PARAMS,
   DESIGN_ITEMS,
   SCHEME_ROLES,
   TEXTURE_KINDS,
@@ -61,6 +59,7 @@ import { sanitizeChart } from './glad-chart'
 import { validCamera } from './glad-transitions'
 import { layoutOfPage } from '../masters/masters'
 import { sanitizeMarks } from './glad-names'
+import { sanitizeStroke } from './glad-stroke'
 import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
@@ -70,8 +69,6 @@ import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
 
-const STROKE_KIND_SET = new Set<unknown>(STROKE_KINDS)
-const COMPOUNDS = new Set<unknown>(['dbl', 'thickThin', 'thinThick', 'tri'])
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
 
@@ -538,13 +535,6 @@ function sanitizeCustom(target: { custom?: string[] }) {
   else delete target.custom
 }
 
-/** a drawn line's parameters: all five, each 0–1 */
-function validStrokeParams(v: unknown): boolean {
-  if (typeof v !== 'object' || v === null) return false
-  const p = v as Record<string, unknown>
-  return STROKE_PARAMS.every((k) => isFiniteNumber(p[k]) && p[k] >= 0 && p[k] <= 1)
-}
-
 function validShadow(v: unknown): boolean {
   const s = v as Record<string, unknown> | null
   return !!s && isPlainColor(s.color) && [s.x, s.y, s.blur].every(isFiniteNumber)
@@ -713,12 +703,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       sanitizeMarks(el) // its role, decoration and library ids (glad-names.ts)
       sanitizeCustom(el)
       if (el.type === 'shape' || el.type === 'line') {
-        if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
-          delete el.strokeCompound
-        if (el.strokeKind !== undefined && !STROKE_KIND_SET.has(el.strokeKind)) delete el.strokeKind
-        if (el.strokeParams !== undefined && !validStrokeParams(el.strokeParams))
-          delete el.strokeParams
-        if (el.strokePasses !== undefined && el.strokePasses !== 2) delete el.strokePasses
+        sanitizeStroke(el)
       }
       const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
       if (more.length) el.animations = more
