@@ -887,7 +887,9 @@ pdf-lib in the chunk`; `tools/tests/check-web-build-lazy.test.mjs`: `no pdf-lib 
 docs-text's static closure`, `Docs fails the build when its navigation pane, text-file or
 chart parts enter the opening`).
 - Docs first open: the JavaScript and CSS of `firstOpen.docs` (`gladoffice-build.json`) is
-  at most 946 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size rounded up to the KiB; 946 KiB
+  at most 947 KiB Brotli (`DOCS_FIRST_OPEN_BROTLI`: the measured size rounded up to the KiB;
+  947 KiB once since build 34, Settings › Region and the Docs agent parity ops with the rest
+  moved to on-use loading, until the Docs agent surface loads lazily (TODO); 946 KiB
   until command search's button, key and ribbon command ids, owner, 2026-11-20; 947.5 KiB
   until the math-latex converters, 2026-11-26; 956.5 KiB until batch37's merge composition,
   Word r3 style CSS and the gladdoc/gladsheet version notice, measured 980,525 B,

@@ -30,7 +30,11 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // 1.5 KiB over 947.5 is batch37's merges and the OMML → MathML reader's growth (0.8 KB).
 // coordinator 2026-11-27: batch38 loads the HTML export on use, out of Docs' first open
 // (949 → 946 KiB: measured 968,323 B, rounded up).
-export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+// coordinator 2026-12-07, once (pitfall 9): region + Docs agent parity, rest moved lazy; full
+// lazy agent surface follows (946 → 947 KiB: build 34 measured MEASURED B; region.js 685 B and
+// parity-docs' ops, tools and guide, with setCoverPage, arrangeObject, deleteBookmark and the
+// Design presets on use; TODO › Docs: a lazy agent surface, then back down).
+export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
