@@ -83,7 +83,9 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     const readme = text(files, 'README.md')
     for (const words of ['npm install', 'npm run dev', 'npm run build', 'src/content/', 'dist/'])
       expect(readme).toContain(words)
+    expect(readme).toContain('exported from [GladOffice](https://gladoffice.com/).')
     expect(text(files, 'DESIGN.md')).toContain('Chair Studio')
+    expect(text(files, 'DESIGN.md')).toContain('[GladOffice](https://gladoffice.com/)')
   })
 
   it("a page's texts move to its content JSON and the page reads them", () => {

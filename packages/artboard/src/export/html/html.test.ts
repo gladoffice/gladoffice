@@ -574,6 +574,8 @@ describe('buildHtmlFiles', () => {
     expect(readme).toContain('Inter')
     expect(readme).toMatch(/Page 1/)
     expect(readme).toMatch(/agent/i)
+    expect(readme).toContain('Exported from [GladOffice](https://gladoffice.com/) as')
+    expect(text(files, 'tokens.css')).toContain('GladOffice (https://gladoffice.com/)')
   })
 
   it('a hostile font family cannot break out of tokens.css', () => {

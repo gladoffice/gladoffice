@@ -175,7 +175,16 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   data URL in its `<img>` (where it runs no script) and is never a file of the folder: as
   `assets/n.svg`, opened by its address, it would run its own script in the site's
   origin. The README.md writes the document's names and text with `<`, `>` and `&` as
-  entities, so a code host that shows it as Markdown shows them as text. The single file
+  entities, so a code host that shows it as Markdown shows them as text. **Credit link**
+  (owner, 2026-12-07): every README or notice an export writes (this README, the Astro
+  project's README and its `DESIGN.md`, the Remotion project's README, the `tokens.css`
+  header) names GladOffice as a link to `https://gladoffice.com/`:
+  `[GladOffice](https://gladoffice.com/)` in Markdown, `GladOffice (https://gladoffice.com/)`
+  in plain text. The exported pages carry no credit beyond
+  `<meta name="generator" content="GladOffice">`. Acceptance: `tokens.css and README describe
+colors, fonts and pages` (`html.test.ts`), `an Astro project has package.json with astro
+pinned, a static config, a layout and a page per page file` (`astro.test.ts`), `a video
+exports a Remotion project with its files` (`remotion/write.test.ts`). The single file
   carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
   large files. It reuses Present's inlining, while keeping live embeds as exports do.
   Multiple website, app or design pages become sections of one HTML document, with

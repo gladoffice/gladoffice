@@ -62,7 +62,7 @@ export function buildReadme({
   const lines: string[] = []
   lines.push(`# ${md(doc.name)}`, '')
   lines.push(
-    `Exported from GladOffice as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
+    `Exported from [GladOffice](https://gladoffice.com/) as ${KIND_LABEL[kind]}. Open \`index.html\` in a browser.`,
     '',
   )
 
