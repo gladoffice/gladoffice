@@ -106,6 +106,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
   '@gladoffice/platform/sha256',
+  // the byte comparison of the Word field guard (docs-core field-check): byte code only
+  '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
   // the format a file's first bytes name, and the encrypted-Office test: byte code only
