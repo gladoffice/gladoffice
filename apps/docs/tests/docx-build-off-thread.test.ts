@@ -158,6 +158,9 @@ it('the parsed document goes to the save worker once', async () => {
 })
 
 it('the Docs save build on the page only posts to the worker', async () => {
+  // the two builds compared are made at one time (a zip entry's time is the save's)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-29T12:00:00Z'))
   const request = await requestFor()
   request.saveBlocks = [{ kind: 'original', docxIndex: -1 }]
   const { buildDocxOffThread } = await onPage()
