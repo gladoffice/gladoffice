@@ -51,6 +51,16 @@ export const MORE_OP_INFO = {
     keys: ['height', 'rule', 'rows'],
     target: 'required',
   },
+  deleteTableCells: {
+    name: 'deleteTableCells',
+    keys: ['range', 'shift'],
+    target: 'required',
+  },
+  setTableProperties: {
+    name: 'setTableProperties',
+    keys: ['align', 'cellMargins', 'allowRowBreak'],
+    target: 'required',
+  },
 } satisfies Record<string, MoreOpInfo>
 
 let loaded: typeof import('./more-ops') | null = null

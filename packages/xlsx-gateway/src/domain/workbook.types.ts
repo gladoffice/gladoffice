@@ -39,8 +39,8 @@ export interface CellFormatState {
   readonly fontColor?: string | undefined
   readonly fillColor?: string | undefined
   readonly numberFormat?: string | undefined
-  readonly horizontalAlign?: 'left' | 'center' | 'right' | undefined
-  readonly verticalAlign?: 'top' | 'center' | 'bottom' | undefined
+  readonly horizontalAlign?: NonNullable<CellFormatPatch['horizontalAlign']> | undefined
+  readonly verticalAlign?: NonNullable<CellFormatPatch['verticalAlign']> | undefined
   readonly wrapText?: boolean | undefined
   readonly textRotation?: number | 'vertical' | undefined
   readonly indent?: number | undefined

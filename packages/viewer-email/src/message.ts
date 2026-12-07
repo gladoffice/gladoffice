@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** A message as the Email viewer shows it, whether it came from an eml or a msg file. */
+import type { OfficeFile } from '@gladoffice/platform'
 
 export interface Attachment {
   name: string
@@ -27,6 +28,15 @@ export interface Message {
   /** pictures the HTML body shows through `cid:` (not listed as attachments) */
   inline: Attachment[]
 }
+
+/** an attachment as a file to open or save, dated when the message was sent */
+export const attachmentFile = (message: Message, attachment: Attachment): OfficeFile => ({
+  id: crypto.randomUUID(),
+  name: attachment.name,
+  bytes: attachment.bytes.slice(),
+  mimeType: attachment.mimeType,
+  lastModified: message.sent?.getTime() ?? Date.now(),
+})
 
 /** the date as the reader's language writes it */
 export function formatDate(message: Message, lang: string): string {

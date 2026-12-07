@@ -96,8 +96,8 @@ function isBoundedIndex(value: unknown): boolean {
 
 /// Journals a neutral style delta directly — for attributes Univer cannot
 /// represent (cell protection). They save to the file but have no on-screen
-/// rendering and no undo entry.
-export function recordNeutralStyleEdit(
+/// rendering and no undo entry of their own.
+function recordNeutralStyleEdit(
   journal: EditJournal,
   sheetId: string,
   row: number,
@@ -114,6 +114,40 @@ export function recordNeutralStyleEdit(
     journal.cells.set(sheetId, sheetEntries)
   }
   sheetEntries.set(`${row}:${column}`, entry)
+}
+
+/// recordNeutralStyleEdit over a block of cells; returns what puts the entries back
+/// (the AI's formatRange makes it an undo step).
+export function recordNeutralStyleRange(
+  journal: EditJournal,
+  sheetId: string,
+  bounds: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+  delta: WorkbookStyleEdit,
+): () => void {
+  const before = new Map<string, JournalEntry | undefined>()
+  for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+    for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
+      before.set(`${row}:${column}`, journal.cells.get(sheetId)?.get(`${row}:${column}`))
+      recordNeutralStyleEdit(journal, sheetId, row, column, delta)
+    }
+  }
+  // undo puts back only the delta's keys: Format Cells writes protection without an undo step,
+  // and a later write of another key must survive
+  return () => {
+    const entries = journal.cells.get(sheetId)
+    for (const [key, entry] of before) {
+      const current = entries?.get(key)
+      if (!current) continue
+      const style: WorkbookStyleEdit = { ...current.style }
+      for (const name of Object.keys(delta) as (keyof WorkbookStyleEdit)[]) {
+        if (entry?.style && name in entry.style) Object.assign(style, { [name]: entry.style[name] })
+        else delete style[name]
+      }
+      if (!entry && !current.hasValue && !current.styleReset && Object.keys(style).length === 0) {
+        entries?.delete(key)
+      } else entries?.set(key, { ...current, style })
+    }
+  }
 }
 
 function mergeIntoJournal(

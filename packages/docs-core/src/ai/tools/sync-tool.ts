@@ -499,24 +499,34 @@ export function executeSyncTool(
       }
     }
 
-    case 'resolve_comment': {
-      if (!comments) return fail(t('aiSumResolveComment'), 'comments are not available here')
+    case 'resolve_comment':
+    case 'edit_comment': {
+      const edit = call.name === 'edit_comment'
+      const reopen = call.input.reopen === true
+      const summary = t(
+        edit ? 'appCommentEdited' : reopen ? 'appCommentReopenedMsg' : 'aiSumResolveComment',
+      )
+      if (!comments || (edit && !comments.edit))
+        return fail(summary, 'comments are not available here')
       const id = String(call.input.id ?? '').trim()
       const target = comments.list().find((c) => c.id === id)
-      if (!target) {
-        return fail(
-          t('aiSumResolveComment'),
-          `no comment with id ${id}; call read_comments for the current ids`,
-        )
+      if (!target)
+        return fail(summary, `no comment with id ${id}; call read_comments for the current ids`)
+      if (edit) {
+        const text = String(call.input.text ?? '').trim()
+        if (!text) return fail(summary, 'text must not be empty')
+        if (!comments.edit!(id, text)) return fail(summary, `comment ${id} could not be edited`)
+        return { output: `Comment ${id} edited.`, mutated: false, summary }
       }
+      if (call.input.reopen !== undefined && typeof call.input.reopen !== 'boolean')
+        return fail(summary, 'reopen must be a boolean')
       const rootId = target.parentId ?? target.id
-      if (!comments.resolve(rootId)) {
-        return fail(t('aiSumResolveComment'), `comment ${rootId} could not be resolved`)
-      }
+      if (!comments.resolve(rootId, !reopen))
+        return fail(summary, `comment ${rootId} could not be ${reopen ? 'reopened' : 'resolved'}`)
       return {
-        output: `Comment ${rootId} marked as resolved.`,
+        output: `Comment ${rootId} ${reopen ? 'reopened' : 'marked as resolved'}.`,
         mutated: false, // app state only; the document content is untouched
-        summary: t('aiSumResolveComment'),
+        summary,
       }
     }
 

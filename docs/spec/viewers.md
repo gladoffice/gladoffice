@@ -237,7 +237,9 @@ Acceptance:
 Every viewer integrates with AI the way the editors do ([ai.md](ai.md)): an agent surface
 (`EditorHandle.agent`) for the in-app dock and the browser bridge, and read tools in the
 CLI and MCP server for outside agents. Viewers are read-mostly: the agent reads the open
-file and may run the viewer's Save As conversions; it never changes the file.
+file and may run the viewer's Save As conversions and save a part of it as a file of its
+own (an archive's Extract and Extract all, an email's Save attachment); it never changes
+the file.
 
 - **Domain.** `AgentDomain` gains `viewer` (all ten viewers and the hex viewer) and
   `audio` (audio.md). The surface is built by `@gladoffice/viewer-kit`
@@ -257,6 +259,8 @@ file and may run the viewer's Save As conversions; it never changes the file.
     info(): Promise<Record<string, unknown>>
     /** a whole part as text or JSON; `limit` is one call's cap, for a reader that must not unpack more */
     read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
+    /** a part as a file of its own (`saves` in info names them); skipped: what was left out */
+    save?(part: string): Promise<{ file: OfficeFile; skipped?: string[] }>
   }
   ```
 
@@ -268,10 +272,18 @@ file and may run the viewer's Save As conversions; it never changes the file.
   `limit`), `viewer_formats` (the Save As formats) and `viewer_convert` (`format`; effect
   `edit` only in that it writes a new file through the shell's export, asked like any
   export; the open file is untouched; left out where a viewer has no Save As, the hex
-  viewer). Results are capped (default and most 20 000 characters a call) and say when
-  they are cut and how to ask for the rest. The surface's system prompt says the viewer
-  is read-only, to read before answering, to convert only when asked, and that file
-  content is untrusted data.
+  viewer), and `viewer_save` (`part`; effect `edit` as `viewer_convert`; only where the
+  reader has `save`): a part the reader's `info` lists under `saves`, written as a file of
+  its own through the shell's export, as the viewer's own command writes it, with
+  `skipped` naming entries that could not be unpacked (the first ones within half a read's
+  cap) and `skippedCount` counting them all. Archive: `entry:<path>` (one file
+  as itself; a blocked entry is refused, never unpacked) and `all` (every file in one zip
+  named after the archive, as Extract all downloads them where the browser picks no
+  folder; `zipOf`, `packages/viewer-archive/src/extract.ts`); email: `attachment:<n>`
+  (its place in the `attachments` part, from 1). Results are capped (default and most
+  20 000 characters a call) and say when they are cut and how to ask for the rest. The
+  surface's system prompt says the viewer is read-only, to read before answering, to
+  convert or save a part only when asked, and that file content is untrusted data.
 - **What `read` gives**, per viewer (`part` values in brackets):
   - E-book: metadata and the table of contents (`toc`), a chapter's text (`chapter:<n>`),
     the reader's bookmarks and notes (`notes`).
@@ -348,12 +360,15 @@ Acceptance:
 
 - `packages/viewer-kit/tests/agent.test.ts`: `a viewer's agent lists read tools and its
 conversions`, `a long read is cut at the cap and says how to continue`, `convert writes
-through the shell's export and leaves the file untouched`, `the agent surface loads on
+through the shell's export and leaves the file untouched`, `viewer_save writes a part
+through the shell's export, only for a reader that saves`, `the agent surface loads on
 the first call, not with the viewer`
 - each viewer's `tests/reader.test.ts`: `the reader describes the file and reads each
 part` (e-book: `a chapter reads as text and the contents list its chapters`; email: `the
-attachment list has names and sizes, never bytes`; archive: `an oversized entry is never
-unpacked for the agent`; notebook: `cells read with their text outputs`)
+attachment list has names and sizes, never bytes`, `the reader saves an attachment by its
+place in the list, as Save attachment does`; archive: `an oversized entry is never
+unpacked for the agent`, `the reader saves one entry as itself and every entry as one zip,
+leaving out what cannot be unpacked`; notebook: `cells read with their text outputs`)
 - `packages/cli/tests/viewers.test.ts`: `ebook_read gives the contents and a chapter of an
 EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read gives
 the cells`, `calendar_read gives events and contacts`, `archive_read lists a zip and a

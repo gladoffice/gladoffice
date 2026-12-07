@@ -120,7 +120,30 @@ budget, MCP coverage below).
   target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
   with its reason: Alpha (closed in this release), Beta, owner decision, switched off, or
   no op in the app. The text, design, music, SVG, audio and 3D catalogues have the stricter
-  catalog parity above.
+  catalog parity above. A target in a kind's own format counts when the kind opens other
+  formats of its own (FB2 → EPUB, WebM → MP4). An op a domain's apply refuses is a listed
+  gap or twin in every guide domain, since the name checks see its name in the catalogue:
+  `available: false` in the catalogue (the image editor's model and frames ops), and the
+  design ops the app draws before a batch (`needsPictures`: `addEquation`, `setEquation`,
+  `removeBackground`, which the catalogue keeps unmarked so the API contract stays as it is).
+- **Live connection.** Each reason says whether an outside agent connected to the running
+  app (`live_connect`, then `live_tab_execute` with the tab's in-app tool) can still do it:
+  "headless only; offered through the live connection" when the in-app assistant has it,
+  else why not (secrets are by design never offered through an AI; owner decision,
+  2026-12-07).
+- **The other direction** (`appGaps`): every op of the Docs, Sheets and Image catalogues
+  and every PDF headless op is the in-app assistant's (its tools, the ops `apply_ops` names
+  in its description, `propose_operations`' ops, `image_apply`'s ops), or listed with its
+  reason.
+- **Not offered** (`notOffered`, owner decision 2026-12-07): a UI command that an AI
+  surface does not offer, as `<coverage area>:<command id>` (`<prefix>*` for a group) of
+  `docs/testing/coverage/`, with its reason: secrets (Docs protection and passwords; PDF
+  passwords, signing and certificates), reading state the app keeps outside the file
+  (e-book highlights, notes and bookmarks), session or view state (PDF object lock, the
+  Code syntax menu, Save with note, the history folder, rename), low value or composable
+  from existing ops (Docs shapes and WordArt, Distribute Rows, Sheets Consolidate, the hex
+  dump on the command line), and the switched-off 3D and Living Photo commands. Every key
+  must name a command of its coverage map.
 - **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
   (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
   file (the user's selection, the editor's view, the app's web search). A twin that is an
@@ -138,16 +161,24 @@ budget, MCP coverage below).
   it). Without it: `next`'s list, or, before the list reaches `next`, the list as first
   committed (never in a shallow clone). A checkout with no baseline fails the guard unless
   `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it only for a root commit). A gap added after the baseline is named in the test with its decision
-  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
+  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06; the refused design
+  ops and four own-format conversion targets, listed when the guard began seeing them,
+  2026-12-07; `sheets:merge_attached_workbooks` is `n/a`: it needs chat attachments, so it
+  stays with the in-app assistant, owner decision 2026-12-07). `appGaps` and `notOffered`
+  only shrink the same way.
 
 Acceptance (`packages/cli/tests/headless-parity.test.ts`):
 `every in-app tool and op runs headless, has a headless twin or is a listed gap`,
 `every conversion-table target has a CLI route or is a listed gap`,
 `every twin is a headless tool or op, and every listed gap is still a gap`,
+`every op an apply refuses is a listed gap, and every listed one is still refused`,
+`every headless op is in the in-app assistant or a listed app gap`,
+`every command no AI surface offers names a command of the coverage map`,
 `a twin is one of the domain's own tools or a shared one`,
 `the baseline is the list at GLADOFFICE_PARITY_BASE, and an unreadable base fails`,
 `the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
-`every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
+`every PDF assistant tool runs headless, has a headless twin or is a listed gap`,
+`every headless PDF op is a PDF assistant tool or a listed app gap`.
 
 ### New files
 
@@ -235,6 +266,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
+  | Docs with the Word dialog ops (2026-12-07)      |          | 37.7 KB | 37,700     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |

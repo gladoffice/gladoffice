@@ -148,7 +148,7 @@ export function readSheetFeatures(ctx: WorkbookReadContext, sheetIdInput?: strin
       lines.push('Conditional formatting: none')
     } else {
       lines.push(
-        `Conditional formatting: ${rules.length} rule(s) (clearConditionalFormats removes them all):`,
+        `Conditional formatting: ${rules.length} rule(s) (clearConditionalFormats removes them all, or with a range the ones touching it):`,
       )
       for (const rule of rules.slice(0, 20)) {
         const detail = rule.rule as unknown as Record<string, unknown>

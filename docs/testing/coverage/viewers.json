@@ -340,6 +340,17 @@
       "status": "covered"
     },
     {
+      "id": "kit.agent.viewer_save",
+      "surface": "ai-op",
+      "defined": "packages/viewer-kit/src/agent.ts",
+      "tests": [
+        "packages/viewer-kit/tests/agent.test.ts › viewer_save writes a part through the shell's export, only for a reader that saves",
+        "packages/viewer-archive/tests/reader.test.ts › the reader saves one entry as itself and every entry as one zip, leaving out what cannot be unpacked",
+        "packages/viewer-email/tests/reader.test.ts › the reader saves an attachment by its place in the list, as Save attachment does"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "page.choose.ebook",
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",

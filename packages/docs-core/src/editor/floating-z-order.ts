@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ImageWrap, TextboxDisplay } from '@gladoffice/docx-engine'
 
 const EMU_PER_PX = 9525
@@ -130,17 +131,21 @@ export function setFloatingWrap(editor: Editor, wrap: string | null): void {
     .run()
 }
 
-/** Rank of the selection: the shape's box rank, or imageZOrder for an image anchor. */
-function currentZOrder(editor: Editor): number {
-  const boxes = selectedShapeBoxes(editor)
-  if (boxes) return Number(boxes[0].z ?? 0)
-  return Number(editor.getAttributes('docProtected').imageZOrder ?? 0)
+const shapeBoxesOf = (attrs: Record<string, unknown>): TextboxDisplay[] | null =>
+  Array.isArray(attrs.textboxes) && attrs.textboxes.length > 0
+    ? (attrs.textboxes as TextboxDisplay[])
+    : null
+
+/** Rank of an anchor: the shape's box rank, or imageZOrder for an image anchor. */
+function zOrderOf(attrs: Record<string, unknown>): number {
+  const boxes = shapeBoxesOf(attrs)
+  return Number((boxes ? boxes[0]!.z : attrs.imageZOrder) ?? 0)
 }
 
-/** Ranks of every anchor in the document plus the selection's own; Word's to-front/to-back are document-global. */
-function documentZOrders(editor: Editor, rank: number): number[] {
+/** Ranks of every anchor in the document plus this one's; Word's to-front/to-back are document-global. */
+function documentZOrders(doc: PmNode, rank: number): number[] {
   const zs: number[] = [rank]
-  editor.state.doc.descendants((n) => {
+  doc.descendants((n) => {
     if (n.type.name !== 'docProtected') return
     const boxes = n.attrs.textboxes as TextboxDisplay[] | undefined
     if (Array.isArray(boxes) && boxes.length > 0) {
@@ -160,31 +165,58 @@ function documentZOrders(editor: Editor, rank: number): number[] {
   return zs
 }
 
-function setZOrder(editor: Editor, z: number): void {
-  const boxes = selectedShapeBoxes(editor)
+export const Z_ORDER_STEPS = ['front', 'forward', 'backward', 'back'] as const
+export type ZOrderStep = (typeof Z_ORDER_STEPS)[number]
+
+/**
+ * The attrs Arrange writes on a picture or shape anchor of `doc` (the ribbon, the context
+ * menu and the arrangeObject op): a shape's first box takes the rank, and an inline
+ * picture becomes a front float so the new order shows.
+ */
+export function zOrderAttrs(
+  doc: PmNode,
+  attrs: Record<string, unknown>,
+  step: ZOrderStep,
+): Record<string, unknown> {
+  const rank = zOrderOf(attrs)
+  const zs = documentZOrders(doc, rank)
+  // forward and backward pass the nearest object above or below, whatever the gap; with
+  // none, one step still passes an object of the same rank (a new picture starts at 0)
+  const above = zs.filter((z) => z > rank)
+  const below = zs.filter((z) => z < rank)
+  const z =
+    step === 'front'
+      ? Math.max(...zs) + 1
+      : step === 'back'
+        ? Math.min(...zs) - 1
+        : step === 'forward'
+          ? above.length
+            ? Math.min(...above) + 1
+            : rank + 1
+          : below.length
+            ? Math.max(...below) - 1
+            : rank - 1
+  const boxes = shapeBoxesOf(attrs)
   if (boxes) {
-    const next = boxWithZ(boxes[0], z)
-    writeFirstBox(editor, next, { imageWrap: shapeWrapOf(next), imageZOrder: z })
-    return
+    const next = boxWithZ(boxes[0]!, z)
+    return { imageWrap: shapeWrapOf(next), imageZOrder: z, textboxes: [next, ...boxes.slice(1)] }
   }
-  const attrs: Record<string, unknown> = { imageZOrder: z }
-  const wrap = editor.getAttributes('docProtected').imageWrap as string | null | undefined
-  if (wrap !== 'front' && wrap !== 'behind') attrs.imageWrap = 'front'
-  editor.chain().focus().updateAttributes('docProtected', attrs).run()
+  const wrap = attrs.imageWrap
+  return wrap === 'front' || wrap === 'behind'
+    ? { imageZOrder: z }
+    : { imageZOrder: z, imageWrap: 'front' }
 }
 
-export function bringToFront(editor: Editor): void {
-  setZOrder(editor, Math.max(...documentZOrders(editor, currentZOrder(editor))) + 1)
+function arrange(editor: Editor, step: ZOrderStep): void {
+  const attrs = editor.getAttributes('docProtected')
+  editor
+    .chain()
+    .focus()
+    .updateAttributes('docProtected', zOrderAttrs(editor.state.doc, attrs, step))
+    .run()
 }
 
-export function bringForward(editor: Editor): void {
-  setZOrder(editor, currentZOrder(editor) + 1)
-}
-
-export function sendBackward(editor: Editor): void {
-  setZOrder(editor, currentZOrder(editor) - 1)
-}
-
-export function sendToBack(editor: Editor): void {
-  setZOrder(editor, Math.min(...documentZOrders(editor, currentZOrder(editor))) - 1)
-}
+export const bringToFront = (editor: Editor): void => arrange(editor, 'front')
+export const bringForward = (editor: Editor): void => arrange(editor, 'forward')
+export const sendBackward = (editor: Editor): void => arrange(editor, 'backward')
+export const sendToBack = (editor: Editor): void => arrange(editor, 'back')

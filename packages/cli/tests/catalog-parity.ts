@@ -12,6 +12,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { FEATURE_3D } from '@gladoffice/platform/features'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { textTools } from '@gladoffice/code/agent/tools'
+import { TEXT_RENDER } from '@gladoffice/code/agent/render'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { VIDEO_MOTION_NEUTRAL } from '@gladoffice/artboard/agent/video-motion-guide'
 import { musicTools } from '@gladoffice/music/agent/surface'
@@ -103,9 +104,12 @@ const NO_FILE = ['design_templates', 'style_prompt', 'model3d_library_search']
  * domain; the in-app picture_search ranks for a frame of the open document, the MCP
  * design_pictures keeps an orientation and returns file paths (docs/spec/ai.md, Outside
  * agents, Library pictures); the MCP SVG asset tools read the library from disk and take
- * the file, a page and a language (ai.md, Outside agents, Library SVG assets)
+ * the file, a page and a language (ai.md, Outside agents, Library SVG assets); Code & Text's
+ * render draws its preview pane, which the MCP render of a file does not draw for Markdown,
+ * HTML, CSV or SVG text (agent-editors.md, Render): headless only, offered through the live
+ * connection
  */
-const OWN_INPUT = ['guide', 'picture_search', 'svg_asset_search', 'svg_asset_insert']
+const OWN_INPUT = ['guide', 'picture_search', 'svg_asset_search', 'svg_asset_insert', 'render']
 
 /** The SVG editor's tools, from its surface over a blank drawing (the tools need no live editor). */
 async function svgTools(): Promise<{ tool: { name: string; inputSchema: unknown } }[]> {
@@ -153,7 +157,7 @@ export function describeCatalogParity(): void {
 
     it('the MCP server lists the same tools as the in-app catalog', async () => {
       const domains = {
-        text: { prefix: 'text_', tools: textTools() },
+        text: { prefix: 'text_', tools: [...textTools(), TEXT_RENDER] },
         design: {
           prefix: 'design_',
           tools: Object.values(artboardTools()).flat(),

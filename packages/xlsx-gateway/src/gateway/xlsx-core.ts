@@ -112,7 +112,7 @@ import {
   worksheetReferencesSheet,
 } from './xlsx-sheets'
 import type { StructuralOp } from './xlsx-structure'
-import { applyCfRules, type CfWireRule } from './xlsx-cf'
+import { applyCfRules, type CfCellArea, type CfWireRule } from './xlsx-cf'
 import {
   applyDefinedNamesState,
   DefinedNameError,
@@ -197,6 +197,8 @@ export interface SheetCfState {
   readonly rules: readonly CfWireRule[]
   /** add to the sheet's existing rules instead of replacing them */
   readonly append?: boolean
+  /** append mode: the existing rules touching these areas go away */
+  readonly remove?: readonly CfCellArea[]
 }
 
 export interface SheetDvState {
@@ -1372,7 +1374,10 @@ export async function planCellEditsToXlsx(
     if (worksheetXml === undefined || stylesheet === null) continue
     worksheetXmls.set(
       state.sheetName,
-      applyCfRules(worksheetXml, state.rules, stylesheet, { append: state.append }),
+      applyCfRules(worksheetXml, state.rules, stylesheet, {
+        append: state.append,
+        remove: state.remove,
+      }),
     )
   }
 

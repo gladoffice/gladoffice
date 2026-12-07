@@ -6,7 +6,7 @@ import type { Viewer } from '@gladoffice/viewer-kit'
 import { ARCHIVE_FORMATS } from './formats'
 import { ArchiveError, readArchive, safePath, type Entry, type Reason } from './archive'
 import ArchiveView from './ArchiveView.svelte'
-import { extractTo, folderPicker, officeFile, saveAsZip, zipOf } from './extract'
+import { entryFile, extractTo, folderPicker, officeFile, saveAsZip, stem, zipOf } from './extract'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 
 const REASONS: Record<Reason, Key> = {
@@ -17,9 +17,6 @@ const REASONS: Record<Reason, Key> = {
   method: 'method',
   tooLarge: 'tooLargeEntry',
 }
-
-/** the archive's name without its archive extensions (`pack.tar.gz` → `pack`) */
-const stem = (name: string) => name.replace(/(\.tar)?\.(zip|7z|tar|gz|tgz)$/i, '') || name
 
 export async function openArchive(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   let lang = uiLang(context.lang)
@@ -80,9 +77,7 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
           .filter(Boolean)
           .join(' ')
       } else if (files.length === 1) {
-        const [entry] = files as [Entry]
-        const name = safePath(entry.path).pop() ?? 'file'
-        await context.exportFile(officeFile(name, await entry.read(), entry.modified?.getTime()))
+        await context.exportFile(await entryFile(files[0]!))
       } else {
         const { bytes, skipped } = await zipOf(files)
         props.status = skippedNote(skipped)
@@ -129,6 +124,6 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
       props.strings = strings
     },
     focus: () => host?.querySelector<HTMLElement>('.va-list')?.focus(),
-    reader: () => import('./reader').then((m) => m.archiveReader(archive)),
+    reader: () => import('./reader').then((m) => m.archiveReader(archive, file.name)),
   }
 }

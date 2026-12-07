@@ -47,7 +47,7 @@ export {
 export {
   recordSetRangeValues,
   recordSetNumfmt,
-  recordNeutralStyleEdit,
+  recordNeutralStyleRange,
   plainCellValue,
   journalEntriesInRange,
   journalSize,

@@ -212,13 +212,14 @@
       "min": 2
     },
     {
-      "id": "version-history-agent",
+      "id": "workspace-tools",
       "files": [
         "apps/web/src/control-catalog.ts"
       ],
-      "pattern": "name: '(document_version_history)'",
+      "pattern": "^    name: '([a-z_]+)',",
+      "flags": "m",
       "prefix": "tool.",
-      "min": 1
+      "min": 24
     }
   ],
   "commands": [
@@ -3280,6 +3281,227 @@
       "defined": "apps/web/src/control-catalog.ts",
       "tests": [
         "apps/web/tests/workspace-versions.test.ts › the workspace agent lists this file's versions and restores the chosen version after confirmation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tabs_list",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control lists tabs and recent files as plain JSON"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_playback",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › tab_playback controls a tab's playback as its speaker does, and tabs_list shows it",
+        "apps/web/tests/control-host.test.ts › the shell control lists a tab's playback and drives the editor's own transport"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_activate",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › the Home conversation gets the workspace tools that need no tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_close",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control refuses to close a tab with unsaved changes unless told to discard",
+        "apps/web/tests/control.test.ts › control asks the dock before a destructive call and never asks a bridge caller"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.recent_list",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control lists tabs and recent files as plain JSON"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.templates_search",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control-host.test.ts › the shell control searches templates as Home does, by a name in any language, shown in the UI's"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.music_library_search",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › music_library_search finds pieces by words and facets",
+        "apps/web/tests/control.test.ts › music_library_search forwards sort and rejects an unknown sort"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.music_library_open",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › music_library_open opens a copy in a new music tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_new",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control creates and opens documents in the background for the dock",
+        "apps/web/tests/control.test.ts › document_new creates an SVG drawing, without a template or size",
+        "e2e/web/agent-workspace.spec.ts › the dock creates a document in the background and writes in it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.file_open",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control creates and opens documents in the background for the dock",
+        "apps/web/tests/control.test.ts › control opens a file from bytes for a bridge caller"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_save",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control saves through the shell flow with the chosen format and reports a closed prompt",
+        "apps/web/tests/control-host.test.ts › an AI save, Save As or export tells the editor it is the AI's"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_save_as",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control saves through the shell flow with the chosen format and reports a closed prompt",
+        "apps/web/tests/control.test.ts › control hands the bytes to a bridge caller and leaves the tab unsaved"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_export",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control converts and exports through the editor's formats",
+        "apps/web/tests/control-host.test.ts › an AI save, Save As or export tells the editor it is the AI's"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.document_mark_saved",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control marks a tab saved with the revision of the bytes it delivered",
+        "apps/web/tests/control.test.ts › control keeps a tab edited after the capture unsaved and refuses foreign revisions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.undo",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control runs the editor's own undo and refuses it during a dock run",
+        "apps/web/tests/control-host.test.ts › the shell control reaches an in-page editor's own undo and navigation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.redo",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control-host.test.ts › the shell control redoes what undo took back and says when nothing is left"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.navigate",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control routes navigation to the editor hook or its citation link",
+        "apps/web/tests/control-host.test.ts › the shell control reaches an in-page editor's own undo and navigation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_inspect",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control runs another tab's tools inside one run and ends it with the caller",
+        "apps/web/tests/control.test.ts › the dock asks once per run before reading or editing another tab"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_execute",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control runs another tab's tools inside one run and ends it with the caller",
+        "apps/web/tests/control.test.ts › a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_end_run",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control runs another tab's tools inside one run and ends it with the caller"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.tab_undo_run",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › control runs another tab's tools inside one run and ends it with the caller"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.find_control",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › find_control and show_control reach the tab's editor and the shell's controls"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.show_control",
+      "surface": "ai-op",
+      "defined": "apps/web/src/control-catalog.ts",
+      "tests": [
+        "apps/web/tests/control.test.ts › find_control and show_control reach the tab's editor and the shell's controls"
       ],
       "status": "covered"
     }
