@@ -10,6 +10,7 @@ import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
 import { fitInto, type Layer, type Pixels } from '../pixels'
+import { contentBox } from '../transform'
 
 export const READ_SECTIONS = ['layers', 'selection', 'history', 'pixels'] as const
 export type ReadSection = (typeof READ_SECTIONS)[number]
@@ -34,6 +35,7 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
   else if (layer.shape) parts.push(`shape ${layer.shape.geometry.kind}`)
   else parts.push('pixels')
   if (layer.kind !== 'group' && layer.blend && layer.blend !== 'normal') parts.push(layer.blend)
+  if (layer.locked) parts.push('locked')
   if (!layer.visible) parts.push('hidden')
   if (layer.opacity < 1) parts.push(`opacity ${pct(layer.opacity)}`)
   if (layer.mask) parts.push(layer.mask.visible ? 'mask' : 'mask off')
@@ -47,13 +49,21 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
     const group = doc.layers.findIndex((l) => l.id === layer.parent)
     if (group >= 0) parts.push(`in #${group}`)
   }
+  if (!layer.kind) {
+    // the content box, so that alignLayer, fitCanvas and crop can be measured
+    const box = layer.pixels.width ? contentBox(layer.pixels) : null
+    parts.push(box ? `box [${box.join(', ')}]` : 'empty')
+  }
   return parts.join(', ')
 }
 
 function layersText(doc: PictureDoc): string {
   const lines = doc.layers.map((layer, i) => `  ${layerLine(doc, layer, i)}`).reverse()
   const target = doc.target === 'mask' ? ' (painting on its mask)' : ''
-  return [`layers, top first (#0 is the bottom; * the active one${target}):`, ...lines].join('\n')
+  return [
+    `layers, top first (#0 is the bottom; * the active one${target}; box [x0, y0, x1, y1] round its opaque pixels):`,
+    ...lines,
+  ].join('\n')
 }
 
 /** the frames of an animation in play order (number, layer, delay, skipped) and its loop; '' for a still picture */

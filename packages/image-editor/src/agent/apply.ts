@@ -6,17 +6,6 @@
  * in the command line; what needs a browser or a model comes from `ApplyEnv`.
  */
 import { adjustmentDef, renderOf } from '../adjust/registry'
-import {
-  addFrame,
-  deleteFrames,
-  flattenFrames,
-  framesOf,
-  isAnimation,
-  makeAnimation,
-  reorderFrames,
-  setFrameDelay,
-  setLoop,
-} from '../animation/frames'
 import { bounds, masked, type Render } from '../adjust/maths'
 import { MAX_SIDE, shapeMoves, withShape, type PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
@@ -82,6 +71,8 @@ import { retouchOp } from './retouch'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
+import { LAYER_TOOL_OP_NAMES, layerToolOp } from './layer-tools'
+import { frameOp } from './frames'
 import { layerStyleOp } from './layer-style'
 import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
@@ -165,7 +156,8 @@ function rotateLabel(raw: Raw, env: ApplyEnv): Key {
 /** the history step's name of an op */
 function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
   if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
-  if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
+  if (def.op === 'flip' || def.op === 'flipLayer')
+    return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'shapeLayer') return shapeLabel(raw)
   if (def.op === 'rotate') return rotateLabel(raw, env)
   if (def.op === 'upscale') {
@@ -180,7 +172,9 @@ function labelOf(def: OpDef, raw: Raw, env: ApplyEnv): Key {
       ? 'blendMode'
       : raw.opacity !== undefined
         ? 'stepLayerOpacity'
-        : 'stepLayerVisibility'
+        : raw.visible === undefined && raw.locked !== undefined
+          ? 'stepLayerLock'
+          : 'stepLayerVisibility'
   return def.name
 }
 
@@ -304,15 +298,17 @@ async function run(
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
   if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (def.op === RECOGNIZE_TEXT_OP) return recognizeText(doc, raw, env, (m) => fail(m, def))
-  if (LAYER_EXTRA_OP_NAMES.has(def.op))
-    return layerExtraOp(doc, def, raw, {
+  const tool = LAYER_TOOL_OP_NAMES.has(def.op)
+  if (tool || LAYER_EXTRA_OP_NAMES.has(def.op))
+    return (tool ? layerToolOp : layerExtraOp)(doc, def, raw, {
       pick: () => pick(doc, def, raw),
       needPixels: (editing) => needPixels(doc, def, editing),
       needUnlocked: () => needUnlocked(doc, def),
       color: (color) => colorOf(env, color),
+      rgb: (color) => rgbOf(env, color),
       name,
       late: (key) => env.late?.(key) ?? late[key],
-      fail: (message) => fail(message, def),
+      fail: (message, reason) => fail(message, def, reason),
     })
   if (def.group === 'pixel')
     return pixelOp(doc, def, raw, {
@@ -374,7 +370,9 @@ async function run(
       return `${def.op} on ${at()}`
     }
     case 'frames':
-      return frameOp(doc, def, raw, name)
+      return frameOp(doc, def, raw, name, (message, reason, extra) =>
+        fail(message, def, reason, extra),
+      )
     case 'retouch':
       return retouchOp(doc, def, raw, {
         pick: () => pick(doc, def, raw),
@@ -392,65 +390,6 @@ async function run(
     default:
       return other(doc, def, raw, env, name, warn)
   }
-}
-
-/** a frames op (the frame strip's actions, src/animation/frames.ts); frames are numbered from 1 */
-function frameOp(doc: PictureDoc, def: OpDef, raw: Raw, name: (key: Key) => string): string {
-  if (def.op === 'makeAnimation') {
-    if (isAnimation(doc.layers))
-      throw fail('the picture is an animation already (image_read lists its frames)', def)
-    if (!doc.layers.some((l) => !l.kind && l.parent === undefined))
-      throw fail('no pixel layer at the top level to make frames of', def)
-    makeAnimation(doc, name('frames'))
-    return `animation made: ${framesOf(doc.layers).length} frame(s)`
-  }
-  if (!isAnimation(doc.layers))
-    throw fail(
-      'the picture is not an animation: run makeAnimation first (it makes frames of the layers)',
-      def,
-    )
-  const frames = framesOf(doc.layers)
-  const frame = (n: number) => {
-    if (n > frames.length)
-      throw fail(`frame ${n} does not exist`, def, 'target_not_found', {
-        valid_range: [1, frames.length],
-      })
-    return frames[n - 1]!
-  }
-  switch (def.op) {
-    case 'setFrameDelay': {
-      const chosen = raw.frames ? (raw.frames as number[]).map(frame) : frames
-      setFrameDelay(doc, chosen, raw.ms as number)
-      return `${chosen.length} frame(s) at ${raw.ms as number} ms`
-    }
-    case 'reorderFrames': {
-      const order = raw.order as number[]
-      if (order.length !== frames.length || new Set(order).size !== order.length)
-        throw fail(`order lists every frame number from 1 to ${frames.length} once`, def)
-      reorderFrames(doc, order.map(frame))
-      return 'frames reordered'
-    }
-    case 'addFrame': {
-      const n = raw.after as number
-      if (frame(n).kind) throw fail(`frame ${n} is a group: only a pixel frame is duplicated`, def)
-      addFrame(doc, frame(n))
-      return `frame ${n + 1} added (layer #${doc.active})`
-    }
-    case 'deleteFrame': {
-      const n = raw.frame as number
-      const gone = frame(n)
-      if (frames.length < 2) throw fail('the last frame stays', def)
-      deleteFrames(doc, [gone])
-      return `frame ${n} deleted, ${frames.length - 1} left`
-    }
-    case 'setLoop':
-      setLoop(doc, raw.plays as number)
-      return raw.plays ? `plays ${raw.plays as number} time(s)` : 'plays forever'
-    case 'flattenFrames':
-      flattenFrames(doc)
-      return 'frames flattened to layers'
-  }
-  throw fail(`op ${def.op} is not supported`, def)
 }
 
 async function other(
@@ -693,6 +632,8 @@ async function other(
     case 'setLayer': {
       const i = pick(doc, def, raw)
       const layer = doc.layers[i]!
+      // unlocked before the other changes, locked after them: one op may do both
+      if (raw.locked === false) doc.setLayer(i, { locked: false })
       if (raw.visible !== undefined) doc.setLayer(i, { visible: raw.visible as boolean })
       if (raw.opacity !== undefined) {
         const percent = raw.opacity as number
@@ -710,6 +651,7 @@ async function other(
         install(doc)
         setBlend(doc, i, raw.blend as BlendMode | 'passThrough')
       }
+      if (raw.locked === true) doc.setLayer(i, { locked: true })
       return `layer #${i} set`
     }
     case 'groupLayer': {

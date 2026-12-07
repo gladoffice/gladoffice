@@ -457,6 +457,38 @@ describe('image command', () => {
     })
   })
 
+  it('image apply runs the layer tools on a PSD without a browser', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'tools.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'removeColor', color: '#0000ff' },
+        { op: 'fitCanvas' },
+        { op: 'shapeLayer', shape: 'star', x: 2, y: 2, width: 10, height: 10, fill: '#ffff00' },
+        { op: 'editShape', fill: '#00ff00' },
+        { op: 'alignLayer', align: 'right' },
+        { op: 'flipLayer', direction: 'horizontal' },
+        { op: 'pickColor', point: [15, 7] },
+        { op: 'selectFromLayer', layer: 1 },
+        { op: 'selectNone' },
+        { op: 'setLayer', layer: 1, locked: true },
+        { op: 'groupLayer', layer: 0 },
+        { op: 'ungroupLayer' },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops, '--out', 'tools.psd'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const records = JSON.parse(r.stdout).detail.records as string[]
+    expect(records[1]).toBe('canvas fitted: 20 × 30')
+    expect(records[6]).toBe('colour at 15, 7: #00ff00, alpha 255')
+    const back = decodePsd(new Uint8Array(readFileSync(join(dir, 'tools.psd'))))
+    expect(back.width).toBe(20)
+    expect(back.layers.map((l) => l.name)).toEqual(['Background', 'Star 1'])
+    expect(back.layers[1]).toMatchObject({ locked: true, shape: { fill: '#00ff00' } })
+  })
+
   it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {
     const dir = tempDir()
     const path = png(dir)

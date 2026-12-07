@@ -5,7 +5,7 @@
 // With a shape layer active, the options show and change its fill, stroke and geometry.
 import type { Step } from '../history'
 import { lateText } from '../late/strings.svelte'
-import { addShapeLayer, numbered, setShape } from '../shape/layer'
+import { addShapeLayer, changedShape, numbered, setShape, type ShapeState } from '../shape/layer'
 import { dragGeometry, outlines, type ShapeKind, type ShapeSource } from '../shape/model'
 import type { ToolContext, ToolFactory, ToolHandler } from './context'
 import ShapeOptions from './paint/ShapeOptions.svelte'
@@ -13,22 +13,7 @@ import { dragTool, snap45, square } from './paint/drag'
 
 export type { ShapeKind }
 
-export interface ShapeState {
-  /** a fill, in `fillColor` (the foreground colour until one is picked) */
-  fill: boolean
-  fillColor: string | null
-  /** a stroke inside the edge, in `strokeColor` */
-  stroke: boolean
-  strokeColor: string
-  /** the stroke's width, or the line's and the arrow's, 1–100 px */
-  width: number
-  /** the rounded rectangle's corner radius */
-  radius: number
-  /** the polygon's sides, 3–12 */
-  sides: number
-  /** the star's points, 3–12 */
-  points: number
-}
+export type { ShapeState }
 export interface ShapeHandler extends ToolHandler {
   kind: ShapeKind
   state: ShapeState
@@ -40,31 +25,6 @@ export interface ShapeHandler extends ToolHandler {
 
 /** whether the shape is a line (Width only, no Stroke) */
 const isLine = (kind: ShapeKind) => kind === 'shapeLine' || kind === 'shapeArrow'
-
-/** `src` with the options' change applied */
-function changed(
-  src: ShapeSource,
-  c: Partial<ShapeState>,
-  s: ShapeState,
-  foreground: string,
-): ShapeSource {
-  const g = src.geometry
-  let { fill, stroke } = src
-  let geometry = g
-  if (c.fillColor) fill = c.fillColor
-  if (c.fill !== undefined) fill = c.fill ? (fill ?? s.fillColor ?? foreground) : null
-  if (c.strokeColor) stroke = { width: stroke?.width ?? s.width, color: c.strokeColor }
-  if (c.stroke !== undefined)
-    stroke = c.stroke ? (stroke ?? { color: s.strokeColor, width: s.width }) : null
-  if (c.width !== undefined) {
-    if (g.kind === 'line' || g.kind === 'arrow') geometry = { ...g, width: c.width }
-    else if (stroke) stroke = { ...stroke, width: c.width }
-  }
-  if (c.radius !== undefined && g.kind === 'rounded') geometry = { ...g, radius: c.radius }
-  if (c.sides !== undefined && g.kind === 'polygon') geometry = { ...g, sides: c.sides }
-  if (c.points !== undefined && g.kind === 'star') geometry = { ...g, points: c.points }
-  return { geometry, fill, stroke }
-}
 
 /** the shape options, shared by the seven shapes of one editor */
 const options = new WeakMap<ToolContext, ShapeState>()
@@ -117,7 +77,7 @@ export function shape(kind: ShapeKind): ToolFactory {
           const step = setShape(
             doc,
             layer,
-            changed(layer.shape, change, settings, foreground),
+            changedShape(layer.shape, change, settings, foreground),
             'editShape',
             join,
           )
