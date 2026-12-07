@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { parseDocx, setAltChunkHtmlConverter } from '@gladoffice/docx-engine'
+import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import type { ParseWorkerRequest, ParseWorkerResponse } from './parse-off-thread'
 
 /** Worker entry: parse a .docx off the UI thread and hand the model back. */
@@ -25,7 +26,7 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
   )
   const parse = async (id: number, bytes: ArrayBuffer) => {
     try {
-      const parsed = await parseDocx(new Uint8Array(bytes))
+      const parsed = await parseDocx(new Uint8Array(bytes), { documentPass: refreshDataBindings })
       // the model keeps the source bytes for save patching and the embedded font
       // faces: move those buffers back instead of copying them
       const buffers = new Set<ArrayBuffer>([parsed.internal.originalBytes.buffer as ArrayBuffer])

@@ -804,6 +804,33 @@ Tests:
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs defers width follow-ups while the document tail is still streaming`
 
+## 16. Data-bound content controls
+
+A content control with `w:dataBinding` shows the text of the node it is bound to, in a custom XML
+part (`customXml/itemN.xml`, found by the `ds:itemID` of its `itemPropsN.xml`) or in the core or
+extended properties (their fixed store ids), not the text cached in `w:sdtContent`; Word refreshes
+it on open and saves the value (`paragraph-sdt`: "Android Security Final Design Report", the
+title, where the file caches "This is the contents of the SDT."; `tdf151912`, `tdf81507`).
+
+- `packages/docs-core/src/docx-data-binding.ts` refreshes the main document part before the
+  engine reads it (`parseDocx`'s `documentPass`, passed by the Docs parse, in the worker and
+  inline, and by the CLI). The save builds the body from the same text, so an edited save writes
+  the value; an unedited save keeps the file's bytes. Headers and footers keep their cached text
+  (the save patches them from the package as it is). The first text run takes the value in
+  its own formatting, a line break in the value becomes `w:br`, the other text runs go, and
+  `w:showingPlcHdr` is dropped.
+- Only plain paths (`/prefix:name[n]/…`) are read. A control keeps its cached text when the
+  path is anything else, the node is missing or empty, the control is a date, rich text, picture,
+  check box, building block or group, or its content holds a field, a drawing or object, a
+  nested control, a note reference, a tracked change or more than one paragraph.
+
+Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
+
+- `a plain-text control shows the value of its bound custom XML node`
+- `a control bound to the core properties shows the document title`
+- `a bound control keeps its cached text for a date, a field, an empty node or an unread path`
+- `a save keeps the binding and writes the bound value, as Word does`
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

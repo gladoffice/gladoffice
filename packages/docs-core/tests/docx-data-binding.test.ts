@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { parseDocx as parseEngine, saveDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
+import { refreshDataBindings } from '../src/docx-data-binding'
+
+const parseDocx = (bytes: Uint8Array) => parseEngine(bytes, { documentPass: refreshDataBindings })
+
+const STORE_ID = '{11111111-2222-3333-4444-555555555555}'
+const CORE_ID = '{6C3C8BC8-F283-45AE-878A-BAB7291924A1}'
+
+const customParts = (itemXml: string) => [
+  { path: 'customXml/item1.xml', xml: itemXml, contentType: 'application/xml' },
+  {
+    path: 'customXml/itemProps1.xml',
+    xml:
+      `<ds:datastoreItem ds:itemID="${STORE_ID.toLowerCase()}" ` +
+      'xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"/>',
+    contentType: 'application/vnd.openxmlformats-officedocument.customXmlProperties+xml',
+  },
+]
+
+const bound = (xpath: string, content: string, store = STORE_ID, prExtra = '') =>
+  `<w:sdt><w:sdtPr><w:showingPlcHdr/>${prExtra}` +
+  `<w:dataBinding w:prefixMappings="xmlns:ns0='urn:x'" w:xpath="${xpath}" w:storeItemID="${store}"/>` +
+  `<w:text/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+
+const para = (text: string) =>
+  `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${text}</w:t></w:r><w:r><w:t>more</w:t></w:r></w:p>`
+
+const textOf = (doc: Awaited<ReturnType<typeof parseDocx>>) =>
+  doc.blocks
+    .filter((b) => b.runs)
+    .map((b) => b.runs!.map((r) => r.text).join(''))
+    .join('|')
+
+describe('data-bound content controls', () => {
+  it('a plain-text control shows the value of its bound custom XML node', async () => {
+    const bytes = await buildDocx({
+      bodyXml: bound('/ns0:root[1]/ns0:title[1]', para('cached')),
+      extraParts: customParts(
+        '<ns0:root xmlns:ns0="urn:x"><ns0:title>Fish &amp; chips</ns0:title></ns0:root>',
+      ),
+    })
+    const doc = await parseDocx(bytes)
+    expect(textOf(doc)).toBe('Fish & chips')
+    expect(doc.blocks[0].runs?.[0].bold).toBe(true)
+  })
+
+  it('a control bound to the core properties shows the document title', async () => {
+    const bytes = await buildDocx({
+      bodyXml: `<w:p><w:r><w:t xml:space="preserve">Title: </w:t></w:r>${bound(
+        '/ns1:coreProperties[1]/ns0:title[1]',
+        '<w:r><w:t>Click here</w:t></w:r>',
+        CORE_ID,
+      )}</w:p>`,
+      extraParts: [
+        {
+          path: 'docProps/core.xml',
+          xml:
+            '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+            'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Annual report</dc:title></cp:coreProperties>',
+          contentType: 'application/vnd.openxmlformats-package.core-properties+xml',
+        },
+      ],
+    })
+    expect(textOf(await parseDocx(bytes))).toBe('Title: Annual report')
+  })
+
+  it('a bound control keeps its cached text for a date, a field, an empty node or an unread path', async () => {
+    const store = customParts('<ns0:root xmlns:ns0="urn:x"><ns0:a>value</ns0:a><ns0:e/></ns0:root>')
+    const field =
+      '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r>' +
+      '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>c2</w:t></w:r>' +
+      '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>'
+    const bodyXml =
+      bound('/ns0:root[1]/ns0:a[1]', para('c1'), STORE_ID, '<w:date/>') +
+      bound('/ns0:root[1]/ns0:a[1]', field) +
+      bound('/ns0:root[1]/ns0:e[1]', para('c3')) +
+      bound("/ns0:root[1]/ns0:a[@id='x']", para('c4')) +
+      bound('/ns0:root[1]/ns0:a[1]', para('c5'), '{00000000-0000-0000-0000-000000000000}')
+    const doc = await parseDocx(await buildDocx({ bodyXml, extraParts: store }))
+    expect(textOf(doc)).toBe('c1more|c2|c3more|c4more|c5more')
+  })
+
+  it('a save keeps the binding and writes the bound value, as Word does', async () => {
+    const bytes = await buildDocx({
+      bodyXml: bound('/ns0:root[1]/ns0:title[1]', para('cached')) + '<w:p/>',
+      extraParts: customParts(
+        '<ns0:root xmlns:ns0="urn:x"><ns0:title>Bound</ns0:title></ns0:root>',
+      ),
+    })
+    const doc = await parseDocx(bytes)
+    const saved = await saveDocx(doc, [
+      { kind: 'original', docxIndex: doc.blocks[0].docxIndex! },
+      { kind: 'generated', block: { type: 'paragraph', runs: [{ text: 'edited' }] } },
+    ])
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(xml).toContain('<w:dataBinding')
+    expect(xml).toContain('>Bound</w:t>')
+    expect(xml).not.toContain('cached')
+    expect(xml).not.toContain('<w:showingPlcHdr/>')
+  })
+})
