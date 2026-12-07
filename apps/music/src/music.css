@@ -670,20 +670,6 @@
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
-.music-toggle {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: 600 11px var(--font-ui);
-}
-.music-toggle[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--music-on-accent);
-}
 .music-field {
   display: grid;
   grid-template-columns: 96px 1fr 64px;

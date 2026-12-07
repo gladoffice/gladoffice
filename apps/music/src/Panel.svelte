@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { ArrowDown, ArrowUp, Copy, Trash2, User, VolumeOff } from 'lucide'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import {
     BPM_RANGE,
@@ -425,7 +427,7 @@
               aria-pressed={mutedIn(track)}
               aria-label={t('mute')}
               title={t('mute')}
-              onclick={() => toggleMute(track)}>{t('muteShort')}</button
+              onclick={() => toggleMute(track)}><Icon icon={VolumeOff} size={16} /></button
             >
             <button
               type="button"
@@ -435,7 +437,7 @@
               aria-label={t('solo')}
               title={t('solo')}
               onclick={() => apply([{ op: 'setTrackMix', track: track.id, solo: !track.mix.solo }])}
-              >{t('soloShort')}</button
+              ><Icon icon={User} size={16} /></button
             >
             <button
               type="button"
@@ -500,7 +502,8 @@
                   aria-label={t('moveTrackUp')}
                   title={t('moveTrackUp')}
                   disabled={index === 0}
-                  onclick={() => moveTrack(track.id, index)}>↑</button
+                  onclick={() => moveTrack(track.id, index)}
+                  ><Icon icon={ArrowUp} size={16} class="music-icon" /></button
                 >
                 <button
                   type="button"
@@ -509,7 +512,8 @@
                   aria-label={t('moveTrackDown')}
                   title={t('moveTrackDown')}
                   disabled={index === doc.tracks.length - 1}
-                  onclick={() => moveTrack(track.id, index + 2)}>↓</button
+                  onclick={() => moveTrack(track.id, index + 2)}
+                  ><Icon icon={ArrowDown} size={16} class="music-icon" /></button
                 >
                 <button
                   type="button"
@@ -517,7 +521,8 @@
                   data-command="music.track.duplicate"
                   aria-label={t('duplicateTrack')}
                   title={t('duplicateTrack')}
-                  onclick={() => apply([{ op: 'duplicateTrack', track: track.id }])}>⧉</button
+                  onclick={() => apply([{ op: 'duplicateTrack', track: track.id }])}
+                  ><Icon icon={Copy} size={16} class="music-icon" /></button
                 >
                 <button
                   type="button"
@@ -526,7 +531,8 @@
                   aria-label={t('deleteTrack')}
                   title={t('deleteTrack')}
                   disabled={doc.tracks.length < 2}
-                  onclick={() => deleteTrack(track)}>×</button
+                  onclick={() => deleteTrack(track)}
+                  ><Icon icon={Trash2} size={16} class="music-icon" /></button
                 >
               </div>
               <label class="music-field">

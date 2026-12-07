@@ -42,11 +42,15 @@ function rule(selector: string, source = css): string {
 }
 
 it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', () => {
-  const desktop: [string, RegExp][] = [
+  const trackControls = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/track-controls.css'),
+    'utf8',
+  )
+  const desktop: [string, RegExp, string?][] = [
     ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
     ['.music-chord', /min-width: 24px[\s\S]*min-height: 24px/],
     ['.music-track-name', /min-height: 24px/],
-    ['.music-toggle', /width: 28px[\s\S]*height: 28px/],
+    ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
     ['.music-step', /height: 24px/],
     ['.music-chip-button', /min-height: 28px/],
     ['.music-chip button', /min-width: 24px[\s\S]*min-height: 24px/],
@@ -56,7 +60,8 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     ['.music-scrubber', /height: 24px/],
     ['.music-cursor-handle', /width: 24px/],
   ]
-  for (const [selector, size] of desktop) expect(rule(selector), selector).toMatch(size)
+  for (const [selector, size, source] of desktop)
+    expect(rule(selector, source), selector).toMatch(size)
   // every select, field and slider (the Transpose popover's included) is the shared form
   // control: the root opts in and no local rule draws a select of its own
   const editor = readFileSync(

@@ -36,6 +36,7 @@ import { dropFinalStop, loadStrings, translate, type MusicMessage } from './stri
 import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS, SCORE_IMPORT_EXTENSIONS } from './formats'
 import './music.css'
 import './zoom.css'
+import './track-controls.css'
 
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = SCORE_IMPORT_EXTENSIONS.map((ext) => '.' + ext)

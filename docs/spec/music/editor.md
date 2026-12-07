@@ -689,7 +689,7 @@ Tracks tab, above the tracks`.
 - **Mixer rows** (owner, 2026-11-14, #27, M-N5: every setting of every track open made
   the tab about 1700 px long for the starter's seven tracks). Each track is one compact
   mixer row of two 28 px lines in the 300 px panel (one line cannot hold six usable
-  controls at that width): the grip, the name, Mute (M), Solo (S) and a **Track settings**
+  controls at that width): the grip, the name, Mute, Solo and a **Track settings**
   disclosure (aria-expanded); under them the instrument (a select), the level and the pan
   (sliders named Level and Pan, their value in the tooltip). The disclosure opens the
   rest: Move up, Move down, Duplicate, Delete, the Name field, the reverb send, the
@@ -698,7 +698,7 @@ Tracks tab, above the tracks`.
 track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest
 behind Track settings`.
 - **Mix for** (owner, 2026-11-14, #28): a select above the rows, Whole song (the default)
-  or a section by name. With a section chosen, each row's Level and M are that track's
+  or a section by name. With a section chosen, each row's Level and Mute are that track's
   level and mute in that section (`setSectionMix`; the level reads from −24 to +12 dB,
   0 = the track's own level); the instrument, pan, solo and the settings stay the song's,
   as solo is song-wide (Score model, Section mix). A deleted section falls back to Whole
@@ -713,10 +713,13 @@ and mute, one undoable step each`.
   choice under its Name: Automatic (chosen from the notes or the instrument,
   Tracks › Clef), Treble, Bass, Alto and Tenor (`setTrackClef`, one undo step). A
   drum voice's track has none.
-- **Mute and Solo** show M and S but are named Mute and Solo for assistive technology
-  (`aria-label`); a muted track's name on the score is dimmed (opacity, no colour of
-  its own). An accompaniment track's **Lowest note** shows the note's name ("A3")
-  beside its number. Test (`apps/music/tests/ui2.test.ts`): `mute and solo are named in
+- **Mute and Solo** show icons (owner, 2026-12-07): Mute Lucide's `volume-off` (a speaker
+  with a slash), Solo Lucide's `user`; they are named Mute and Solo for assistive
+  technology (`aria-label`), and a pressed one keeps its accent fill. Move up, Move down,
+  Duplicate and Delete in a track's settings show Lucide's `arrow-up`, `arrow-down`, `copy`
+  and `trash-2`, as in the design editors' panels. A muted track's name on the score is
+  dimmed (opacity, no colour of its own). An accompaniment track's **Lowest note** shows
+  the note's name ("A3") beside its number. Test (`apps/music/tests/ui2.test.ts`): `mute and solo are named in
 full, a muted staff is dimmed and the lowest note shows its name`.
 - **Rename** (owner, 2026-11-02): double-clicking a track's name in its header, or
   pressing Enter or F2 on the focused name, turns it into a text field holding the name

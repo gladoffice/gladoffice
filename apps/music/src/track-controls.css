@@ -1,0 +1,23 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* A track's icon buttons (docs/spec/music/editor.md, Tracks), split from music.css; loaded
+   after it, so the coarse-pointer 44 px minimums there still apply. */
+.music-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.music-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--music-on-accent);
+}
+/* Lucide's 24-unit drawings keep Lucide's weight, not the 16-unit toolbar's 1.4 */
+.music-tool svg.music-icon {
+  stroke-width: 2;
+}
