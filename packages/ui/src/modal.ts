@@ -103,6 +103,25 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
   }
 }
 
+/**
+ * A dialog over the whole window from an editor in a frame (docs/spec/shell.md, Editor
+ * dialogs over the whole window): its backdrop stops at the frame, so the frame is marked
+ * while it shows and the shell dims everything around it (apps/web/src/panels.css).
+ */
+export function wholeWindow(card: HTMLElement) {
+  const frame = card.ownerDocument.defaultView?.frameElement
+  frame?.setAttribute('data-editor-modal', '')
+  // a press on the dimmed shell would take the focus out of the dialog
+  const keepFocus = (event: Event) => event.preventDefault()
+  frame?.ownerDocument.addEventListener('mousedown', keepFocus, true)
+  return {
+    destroy() {
+      frame?.removeAttribute('data-editor-modal')
+      frame?.ownerDocument.removeEventListener('mousedown', keepFocus, true)
+    },
+  }
+}
+
 /** Whether a pointer event on a modal `<dialog>` landed on its backdrop (outside its box). */
 export function onBackdrop(dialog: HTMLDialogElement, event: MouseEvent): boolean {
   if (event.target !== dialog) return false

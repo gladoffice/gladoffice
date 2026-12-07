@@ -3776,6 +3776,17 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   (Image, Audio, Music, Code & Text, the viewers) follows the SVG editor's top toolbar.
   All three share the tokens of `packages/ui/src/tokens.css`, the File row and the rules
   below.
+- **Editor dialogs over the whole window** (owner report, 2026-12-07). A full-size dialog
+  an editor opens in its frame (the template library, Template library in the editor in
+  editors/design.md) shows as the shell's own dialogs do: centred on the editor's frame (a
+  frame's dialog reaches no further), its frame's backdrop dimming the editor, and the
+  shell dimming everything else, the top bar included, which takes no clicks meanwhile; F6
+  stays in an editor's open modal dialog instead of leaving for the top bar. Going Back to
+  Home with it open leaves Home undimmed (`wholeWindow` in `@gladoffice/ui/modal` marks the frame `data-editor-modal`;
+  `apps/web/src/panels.css`). Acceptance: `marks the frame of a whole-window dialog while
+it shows, so the page around it dims` (`packages/ui/tests/modal.test.ts`), `an empty
+design's Choose a template opens the library over the whole window`
+  (`e2e/web/editor-template-library.spec.ts`).
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
   `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
   first). Form controls take `font: inherit`, so none falls back to the browser's Arial.

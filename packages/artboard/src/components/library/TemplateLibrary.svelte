@@ -2,7 +2,7 @@
 <script lang="ts">
   import '@gladoffice/ui/dialog-frame.css'
   import '@gladoffice/ui/gallery-dialog.css'
-  import { modal } from '@gladoffice/ui/modal'
+  import { modal, wholeWindow } from '@gladoffice/ui/modal'
   import { untrack } from 'svelte'
   import TemplateGallery from '../../gallery/TemplateGallery.svelte'
   import { catalogCategories, loadCatalog } from '../../gallery/catalogSearch'
@@ -98,6 +98,7 @@
 {#if ui.templateLibrary && library}
   <dialog
     use:modal={close}
+    use:wholeWindow
     aria-label={t('Template library')}
     class="gladoffice-dialog gallery-dialog editor-template-library"
     data-template-library
