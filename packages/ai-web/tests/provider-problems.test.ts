@@ -184,10 +184,14 @@ describe('Test connection reports key, address and model problems in plain words
     ['a 404 that names the route', () => new Response('Cannot GET /v1/models', { status: 404 })],
     ['a 405', () => new Response('', { status: 405 })],
     ['a 403 for the model list only', () => new Response('', { status: 403 })],
+    [
+      'a model list the browser refused (no CORS headers)',
+      () => Promise.reject(new TypeError('Failed to fetch')),
+    ],
   ])('the completion decides after %s', async (_label, first) => {
     const fetch = vi
       .fn()
-      .mockResolvedValueOnce(first())
+      .mockImplementationOnce(first)
       .mockResolvedValueOnce(
         json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
       )

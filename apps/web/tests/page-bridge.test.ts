@@ -388,6 +388,32 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1))
   })
 
+  it('a released call keeps the bridge finishing until it settles, even after Disconnect', async () => {
+    let finish!: () => void
+    let finishing = false
+    const { transport, user, to, controls, bridge } = setup('web', 0, {
+      onClients: (_names, now) => void (finishing = now),
+    })
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+    transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+    await vi.waitFor(() => expect(controls).toHaveLength(1))
+    // a download that does not stop on the abort signal
+    controls[0]!.call.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ ok: true, value: 'done' }))),
+    )
+    transport.deliver({ type: 'call', id: 'c1', tool: 'open', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(1))
+    bridge.release('in-app-ai')
+    bridge.release('in-app-ai')
+    bridge.disconnect()
+    expect(finishing).toBe(true)
+    finish()
+    await vi.waitFor(() => expect(finishing).toBe(false))
+  })
+
   it('page bridge answers open_check whatever AI is in use', () => {
     const { transport, to } = setup('web', 0, {
       refuses: () => true,

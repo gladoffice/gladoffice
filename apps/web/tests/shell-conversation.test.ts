@@ -30,7 +30,7 @@ vi.mock('../src/lib/control-host.svelte', () => {
   return { dockWorkspace: () => ({}) }
 })
 
-it('the shell conversation loads its workspace tools on first use, so a failed load is tried again', async () => {
+it('the shell conversation loads its workspace tools only when a Send needs them', async () => {
   const mount = loadShellConversation({ where: () => 'Home', changed: () => {} })
   expect(loaded.controlHost).toBe(0)
   await mount.dispose()

@@ -7,6 +7,7 @@ import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
 import {
   forgetConfiguration,
+  gateProvider,
   getInstructions,
   instructionsPrompt,
   setConfiguration,
@@ -52,6 +53,23 @@ it('instructions are stored per editor apart from the key and empty text removes
   expect(await instructionsPrompt('slides')).toContain('Brand blue is #0055AA.')
   expect(await instructionsPrompt('docs')).toBe('')
   expect(await instructionsPrompt('anything')).toBe('')
+})
+
+it('the Instructions follow the agent access: they come back when this app’s AI is in use again', async () => {
+  await setConfiguration(config)
+  let open = false
+  const changed = gateProvider(() => open)
+  const container = document.body.appendChild(document.createElement('div'))
+  const panel = await mountAiPanel(container, { editor: 'pdf' })
+  disposers.push(() => {
+    panel.dispose()
+    gateProvider(() => true)
+  })
+  const section = container.firstElementChild!.shadowRoot!.getElementById('instructions')!
+  expect(section.hidden).toBe(true)
+  open = true
+  changed()
+  expect(section.hidden).toBe(false)
 })
 
 it("the settings dialog edits the active editor's instructions", async () => {

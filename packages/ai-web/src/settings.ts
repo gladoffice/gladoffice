@@ -522,12 +522,14 @@ export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
 /**
  * Another window's save or Forget takes effect when this window comes back to the front
- * (owner decision, 2026-12-07; docs/spec/ai.md, Other windows): it reads the remembered
- * settings again and takes them when they differ. A memory-only key is this window's own and
- * stays. `keyedFetch` reads the store before every keyed request anyway. The desktop and
- * mobile apps keep the key in the keychain and have one window; an editor frame asks the shell.
+ * (owner decision, 2026-12-07; docs/spec/ai.md, Other windows): the shell calls this then,
+ * and this window takes the remembered settings when they differ. A memory-only key is this
+ * window's own and stays. `keyedFetch` reads the store before every keyed request anyway. The
+ * desktop and mobile apps keep the key in the keychain and have one window; an editor frame
+ * asks the shell.
  */
-async function rereadStored(): Promise<void> {
+export async function rereadStored(): Promise<void> {
+  if (shellHost() || platform.keychain) return
   // undefined (nothing read yet, or nothing saved when read) still takes a first save elsewhere
   const held = session.configuration ?? null
   if (held?.remember === false) return
@@ -543,12 +545,6 @@ async function rereadStored(): Promise<void> {
   if (session.revision !== revision) return
   if (held && stored ? sameConfiguration(held, stored) : held === stored) return
   takeStored(stored)
-}
-if (typeof window !== 'undefined' && !shellHost() && !platform.keychain) {
-  window.addEventListener('focus', () => void rereadStored())
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void rereadStored()
-  })
 }
 /** This window takes `stored` (null drops its key): requests abort, the key form empties. */
 function takeStored(stored: AiConfiguration | null): void {

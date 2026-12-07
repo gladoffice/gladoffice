@@ -248,7 +248,8 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
       choice, by "Use these settings", by another window's choice or save once this window
       comes back) ends the outside sessions: they take no new call at once, a call already
       dispatched finishes normally (its edits are ordinary undoable steps), then the session
-      gets `bye { reason: 'in-app-ai' }`. Until then Send stays disabled.
+      gets `bye { reason: 'in-app-ai' }`. Send stays disabled until every such call has
+      settled, even if the header's Disconnect ended its session first.
     - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
       offers an AI action), and the provider gate (`appAiOpen`, handed to `gateProvider`) is
       closed until this app's AI is in use and no released outside call is still finishing:
@@ -261,7 +262,8 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
       (browser-bridge.md, Approval), and the MCP server never connects again by itself.
       Tests: `the AI in use is one saved value, and storage that cannot be read means none`,
       `another window's choice takes effect when this window comes back, and ends the outside
-sessions`, `a client admitted under Copy prompt is ended once another provider is in use`,
+sessions`, `Copy prompt saved in another window keeps this window's outside client when it
+comes back`, `a client admitted under Copy prompt is ended once another provider is in use`,
       `the provider stays closed while an outside call is still finishing`
       (`apps/web/tests/components/ai-in-use.test.ts`), `an outside AI in use sends no keyed
 request and reads no key, and the user's test still goes`, `the agent access every session
@@ -284,7 +286,9 @@ again by itself` (`packages/cli/tests/live.test.ts`); Chromium E2E
     shell's `ai.available` follows usability, not a saved configuration). The agent access
     every session, composer and transport checks (`getAgentAccess().available`) is usability
     too: a key that failed its test sends nothing, not even from a conversation kept from an
-    earlier key, and the Instructions show only with a usable configuration. Every keyed
+    earlier key, and the Instructions show only while that access is available, following
+    its changes (`the Instructions follow the agent access: they come back when this app’s AI
+is in use again`, `instructions.test.ts`). Every keyed
     request outside a conversation goes through one gate, `withUsableConfiguration`: it
     listens for settings changes first (loading the remembered settings is none), then reads
     the usable configuration, so a change during that read stops it before it starts, and
@@ -303,7 +307,11 @@ changed after the click`, artboard `island.test.ts`).
     page becomes visible, the window reads the remembered settings again and, when they
     differ from what it holds, takes them: a remembered key it held is dropped, which aborts
     its requests and empties the key form; a window that had nothing saved takes a first
-    save. It reads the AI in use again too. `keyedFetch` reads the store before every keyed
+    save. One function does it (`applyStoredOnReturn` in `ai-in-use.svelte.ts`, called on
+    focus and visibility only): it reads the remembered settings (`rereadStored`), then the AI
+    in use, and only then applies both as a save and a switch in this window would, even when
+    nothing differs from what the window holds; a settings change heard during the read waits
+    for the choice. `keyedFetch` reads the store before every keyed
     request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
 takes effect when this window comes back`, `a window opened before the first save takes that
 save when it comes back`, `a keyed request reads the remembered key from its
@@ -334,7 +342,8 @@ configuration`.
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
     says it is not listed); a custom endpoint whose `/models` answer is any error (a missing
-    route, or a gateway's 403 for a chat-only key) or whose answer is no model list (an ordinary web page, a JSON status
+    route, a gateway's 403 for a chat-only key, or no answer the browser may read, as without
+    CORS headers on that route) or whose answer is no model list (an ordinary web page, a JSON status
     page, a list naming no model id) is checked with one tiny completion instead, and a
     custom endpoint's model list is followed by that completion too: a list can be public,
     and only a completion shows the key itself works. A local
@@ -355,7 +364,8 @@ found is saved with the configuration`, `Forget during a pending test aborts it:
 further request carries the key`; (`provider-problems.test.ts`) `a /models answer that is not a model
 list is checked with one tiny completion`, `the completion decides after a list of entries
 with no model id`, `the completion decides after a 404 that names the route`, `the completion
-decides after a 405`, `the completion decides after a 403 for the model list only`, `a public model list with a key the completion refuses does not pass`;
+decides after a 405`, `the completion decides after a 403 for the model list only`, `the completion decides after a
+model list the browser refused (no CORS headers)`, `a public model list with a key the completion refuses does not pass`;
     (`acp-settings.test.ts`) `Use these settings verifies the agent it saves, not the one the menu
 falls back to`, `Use these settings never verifies an agent from an earlier probe`, `a local
 agent's test ends a key test still running before it`.

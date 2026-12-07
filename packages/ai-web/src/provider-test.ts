@@ -80,14 +80,16 @@ export async function testConnection(
             ]
           : [`${config.baseUrl}/models`, { authorization: `Bearer ${config.apiKey}` }]
   const response = await get(url, headers, signal)
-  if (!response) return { ok: false, problem: 'unreachable' }
-  if (!response.ok) {
+  if (!response?.ok) {
     // a custom endpoint without a model list route, or one that lists models to nobody (a
-    // gateway's 403 for a chat-only key): one tiny completion decides
-    if (config.provider === 'custom') {
-      await response.body?.cancel().catch(() => undefined)
+    // gateway's 403 for a chat-only key, or no CORS headers on that route): one tiny
+    // completion decides
+    // (a test aborted by Forget or a newer test sends nothing more)
+    if (config.provider === 'custom' && !signal?.aborted) {
+      await response?.body?.cancel().catch(() => undefined)
       return completionTest(config, signal)
     }
+    if (!response) return { ok: false, problem: 'unreachable' }
     return {
       ok: false,
       problem: classifyStatus(response.status, await readErrorBody(response), true),

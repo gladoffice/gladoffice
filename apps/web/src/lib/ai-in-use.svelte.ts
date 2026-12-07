@@ -68,22 +68,31 @@ const settle = () => {
   if (ai.available && !ai.prompt) endOutside()
 }
 
-// another window's choice takes effect when this one comes back (docs/spec/ai.md, Other windows)
-const reread = () => {
-  const now = saved()
-  if (now === state.chosen) return
-  state.chosen = now
-  settle()
+let returning = 0
+/**
+ * Another window's save, Forget or choice takes effect when this one comes back (docs/spec/ai.md,
+ * Other windows). `read` takes the remembered settings and answers whether they are usable; the
+ * choice is read after them, and only then both apply, as a save and a switch here would.
+ */
+export function applyStoredOnReturn(read: () => Promise<boolean>): void {
+  const applyStored = async () => {
+    returning += 1
+    const usable = await read().catch(() => false)
+    returning -= 1
+    state.chosen = saved()
+    setUsable(usable)
+  }
+  addEventListener('focus', () => void applyStored())
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void applyStored()
+  })
 }
-addEventListener('focus', reread)
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') reread()
-})
 
 /** Whether the AI settings hold a usable configuration (main.ts, on every settings change). */
 export function setUsable(usable: boolean): void {
   state.usable = usable
-  settle()
+  // a change heard while returning applies with the choice read after it
+  if (!returning) settle()
 }
 
 export function chooseAi(which: 'app' | 'outside'): void {

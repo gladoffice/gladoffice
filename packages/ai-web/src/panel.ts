@@ -22,7 +22,7 @@ import {
   KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
   modelReadsPictures,
-  onConfigurationChange,
+  onAgentAccessChange,
   onRevoked,
   providerOrigin,
   setConfiguration,
@@ -282,7 +282,7 @@ export async function mountAiPanel(
         instructionsStatus.textContent = t('instructionsFailed')
     }
   })
-  const stopListening = onConfigurationChange(showInstructionsSection)
+  const stopListening = onAgentAccessChange(showInstructionsSection)
   // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
   // docs/spec/ai-copy-prompt.md)
   for (const id of CHOICES) {

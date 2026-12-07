@@ -33,6 +33,7 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
   import { notify } from '../lib/notices.svelte'
+  import { messageForError } from '../lib/error-message'
   import { workspace, ai, activeTab } from '../lib/workspace.svelte'
   import {
     agentDock,
@@ -140,9 +141,14 @@
   let shellSession = $state.raw<AgentSession | undefined>()
   let shellMount: { dispose(): Promise<void> } | undefined
   let shellLoading = false
+  let shellFailed = $state<string>()
+  // reopening the dock (or Try again) loads a shell conversation that could not load
+  let shellTries = $state(0)
   $effect(() => {
+    void [agentDock.open, shellTries]
     if (!ai.available || shellMount || shellLoading) return
     shellLoading = true
+    shellFailed = undefined
     void import('../shell-conversation')
       .then(({ loadShellConversation }) => {
         shellMount = loadShellConversation({
@@ -150,9 +156,7 @@
           changed: (session) => (shellSession = session),
         })
       })
-      .catch(() => {
-        /* no shell conversation: Home's assistant tab says it is opening */
-      })
+      .catch((error: unknown) => (shellFailed = messageForError(error)))
       .finally(() => (shellLoading = false))
   })
   onDestroy(() => void shellMount?.dispose())
@@ -512,6 +516,11 @@
             onNavigate={(href) => controller.navigate(conversation, href)}
           />
         </div>
+      {:else if shellFailed && !shellSession}
+        <p class="agent-dock-note" role="alert">
+          {t('agentDockLoadFailed', { error: shellFailed })}
+          <button class="primary-button" onclick={() => shellTries++}>{t('tryAgain')}</button>
+        </p>
       {:else}
         <p class="agent-dock-note" role="status">{t('openingWorkspace')}</p>
       {/if}

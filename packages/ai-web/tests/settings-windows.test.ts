@@ -39,13 +39,13 @@ it("another window's Forget takes effect when this window comes back", async () 
   await b.forgetConfiguration()
   await new Promise((done) => setTimeout(done, 20))
   expect(a.getAgentAccess().available).toBe(true)
-  window.dispatchEvent(new Event('focus'))
-  await vi.waitFor(() => expect(a.getAgentAccess().available).toBe(false))
+  // the shell's return to the window (apps/web ai-in-use, applyStoredOnReturn)
+  await a.rereadStored()
+  expect(a.getAgentAccess().available).toBe(false)
   expect(await a.getConfiguration()).toBeNull()
-  // a save elsewhere comes in when the page becomes visible again
   stored.set('gladoffice.ai.configuration', { ...key, model: 'gpt-y' })
-  document.dispatchEvent(new Event('visibilitychange'))
-  await vi.waitFor(async () => expect((await a.getConfiguration())?.model).toBe('gpt-y'))
+  await a.rereadStored()
+  expect((await a.getConfiguration())?.model).toBe('gpt-y')
 })
 
 it('a window opened before the first save takes that save when it comes back', async () => {
@@ -53,8 +53,8 @@ it('a window opened before the first save takes that save when it comes back', a
   expect(await a.getConfiguration()).toBeNull()
   const b = await openWindow()
   await b.setConfiguration(key)
-  window.dispatchEvent(new Event('focus'))
-  await vi.waitFor(() => expect(a.getAgentAccess().available).toBe(true))
+  await a.rereadStored()
+  expect(a.getAgentAccess().available).toBe(true)
 })
 
 /** a keyed request as every caller builds it: the held key's placeholder in its header */
@@ -138,8 +138,7 @@ it("a memory-only key is this window's own: another window's Forget leaves it", 
   await a.setConfiguration({ ...key, remember: false })
   const b = await openWindow()
   await b.forgetConfiguration()
-  window.dispatchEvent(new Event('focus'))
-  await new Promise((done) => setTimeout(done, 20))
+  await a.rereadStored()
   expect(a.getAgentAccess().available).toBe(true)
 })
 

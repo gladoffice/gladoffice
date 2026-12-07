@@ -29,11 +29,15 @@ vi.mock('../../src/components/AiSettings.svelte', async () => ({
   default: (await import('./FakeAiSettings.svelte')).default,
 }))
 // the shell conversation (Home, tabs without an agent surface) is a fake session
-const shell = vi.hoisted(() => ({ current: undefined as unknown }))
+const shell = vi.hoisted(() => ({ current: undefined as unknown, failures: 0 }))
 vi.mock('../../src/shell-conversation', async () => {
   const { fakeSession } = await import('../agent-dock-fixtures')
   return {
     loadShellConversation: (options: { changed(session: unknown): void }) => {
+      if (shell.failures > 0) {
+        shell.failures -= 1
+        throw new Error('offline')
+      }
       const fake = fakeSession('shell')
       shell.current = fake
       options.changed(fake.session)
@@ -248,6 +252,21 @@ describe('AgentDock', () => {
     expect(assistantTab()).toBeNull()
     expect(keyTab().getAttribute('aria-selected')).toBe('true')
     expect(settings()!.closest('[hidden]')).toBeNull()
+  })
+
+  it('a shell conversation that could not load says so, and Try again or reopening loads it again', async () => {
+    shell.failures = 2
+    agentDock.open = true
+    render()
+    await vi.waitFor(() => expect(dock().textContent).toContain('shell:agentDockLoadFailed'))
+    agentDock.open = false
+    flushSync()
+    agentDock.open = true
+    flushSync()
+    await vi.waitFor(() => expect(shell.failures).toBe(0))
+    await vi.waitFor(() => expect(dock().textContent).toContain('shell:agentDockLoadFailed'))
+    within(dock()).getByRole('button', { name: 'shell:tryAgain' }).click()
+    await vi.waitFor(() => expect(composer()).toBeTruthy())
   })
 
   it('a tab whose editor has no agent session shows the shell conversation, and closing a tab removes its panel', async () => {

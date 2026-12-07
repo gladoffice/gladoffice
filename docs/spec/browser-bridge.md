@@ -266,7 +266,8 @@ Acceptance (`apps/web/tests/page-bridge.test.ts`, W2a), besides the four names b
 - `page bridge welcomes a desktop client over a transport without session ids`
 - `page bridge refuses outside clients while this app's AI is in use, and allowing one
 chooses the outside AI`, `choosing this app's AI lets a dispatched call finish, then closes
-the session`, `page bridge answers open_check whatever AI is in use` (One AI at a time)
+the session`, `a released call keeps the bridge finishing until it settles, even after
+Disconnect`, `page bridge answers open_check whatever AI is in use` (One AI at a time)
 - `page listener announces page_ready, answers ext_ready and loads the bridge on the first message`
 - `the page listens before its first await, so it hears the content script ext_ready`
 - `page listener ignores another window, another origin and the page's own envelopes`

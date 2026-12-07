@@ -139,6 +139,8 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
   const prompts = new Map<string, Prompt>()
   let queue: Promise<unknown> = Promise.resolve()
   let welcomes = 0
+  /** Calls of released sessions still running, Disconnect or not (`onClients`' `finishing`). */
+  let unsettled = 0
 
   const send = <M extends BridgeMessage>(key: string, fields: Unversioned<M>) =>
     transport.send(message<M>({ ...fields, ...(key ? { session: key } : {}) } as Unversioned<M>))
@@ -148,10 +150,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     const welcomed = [...sessions.values()]
       .filter((session) => session.welcomed !== undefined)
       .sort((a, b) => a.welcomed! - b.welcomed!)
-    options.onClients(
-      [...new Set(welcomed.map((session) => session.name!))],
-      welcomed.some((session) => session.closing !== undefined),
-    )
+    options.onClients([...new Set(welcomed.map((session) => session.name!))], unsettled > 0)
   }
 
   /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
@@ -288,6 +287,11 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
       reply = fail('invalid', 'The workspace could not answer.')
     } finally {
       if (session.calls.get(msg.id) === abort) session.calls.delete(msg.id)
+      // a released session takes no new call: this one was running when it was released
+      if (session.closing) {
+        unsettled -= 1
+        publish()
+      }
     }
     if (!current(session)) return
     answer(reply)
@@ -359,8 +363,9 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     },
     release(reason) {
       for (const session of [...sessions.values()])
-        if (session.run === undefined) {
+        if (session.run === undefined && !session.closing) {
           session.closing = reason
+          unsettled += session.calls.size
           if (!session.calls.size) bye(session, reason)
         }
       publish()

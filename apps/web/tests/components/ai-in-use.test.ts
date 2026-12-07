@@ -66,15 +66,37 @@ describe('the AI in use', () => {
   })
 
   it("another window's choice takes effect when this window comes back, and ends the outside sessions", async () => {
+    // A had no key and an outside client; B saved the first key, which chose this app's AI
+    const use = await load()
+    use.chooseAi('outside')
+    const endOutside = vi.fn()
+    use.onAppChosen(endOutside)
+    localStorage.setItem(KEY, 'app')
+    // the new key reached A before it came back (an editor read it): nothing differs on return
+    use.applyStoredOnReturn(async () => true)
+    window.dispatchEvent(new Event('focus'))
+    await vi.waitFor(() => expect([use.aiInUse(), use.ai.available]).toEqual(['app', true]))
+    expect(endOutside).toHaveBeenCalledTimes(1)
+  })
+
+  it("Copy prompt saved in another window keeps this window's outside client when it comes back", async () => {
     const use = await load()
     use.setUsable(true)
     use.chooseAi('outside')
     const endOutside = vi.fn()
     use.onAppChosen(endOutside)
     localStorage.setItem(KEY, 'app')
-    window.dispatchEvent(new Event('focus'))
-    expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
-    expect(endOutside).toHaveBeenCalledTimes(1)
+    use.applyStoredOnReturn(async () => {
+      // the settings change is heard while they are read, before the choice applies
+      use.setUsable(true)
+      await Promise.resolve()
+      Object.assign(use.ai, { prompt: true })
+      return true
+    })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect([use.aiInUse(), use.ai.available]).toEqual(['app', true]))
+    expect(endOutside).not.toHaveBeenCalled()
+    Object.assign(use.ai, { prompt: false })
   })
 
   it('a client admitted under Copy prompt is ended once another provider is in use', async () => {
