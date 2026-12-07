@@ -46,10 +46,6 @@
     "apps/pdf/src/app/components/ribbon/ColorButton.svelte": {
       "color": 1
     },
-    "apps/pdf/src/app/components/stage/FormFillControl.svelte": {
-      "select": 1,
-      "listbox": 1
-    },
     "apps/styles-site/src/components/Calendar.svelte": {
       "select": 2
     },
@@ -67,9 +63,6 @@
     },
     "apps/web/src/lib/workspace/state.svelte.ts": {
       "dialog": 1
-    },
-    "packages/artboard/src/components/canvas/FormBody.svelte": {
-      "select": 1
     },
     "packages/artboard/src/components/fly-through/fixed/Panel.svelte": {
       "color": 1

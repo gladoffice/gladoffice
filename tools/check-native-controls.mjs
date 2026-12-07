@@ -20,6 +20,7 @@
  * kind; the list may only shrink: a count above the list's fails, a count below it fails until
  * the list is lowered, and the list may not grow against the base (CI's computed base,
  * NATIVE_CONTROLS_BASE, `none` on a first push; by hand the merge base with `next`).
+ * Document content that stays native for good is in NATIVE, apart from the list.
  *
  * The check is a ratchet against new native controls, not a proof: a control built from a
  * computed tag name or type (`type={kind}`, `createElement(name)`), a dialog reached through
@@ -65,6 +66,18 @@ export const USE = {
   dialog: 'the shared toast, notice or confirm dialog (never the browser dialog)',
   listbox:
     'a list of several rows or choices (`multiple`, `size`): its own plan (MIGRATION-native-controls.md, Listboxes)',
+}
+
+/**
+ * Controls that stay native for good: document content, drawn as the file or the export ships
+ * it (owner decision, 2026-12-07). Never a place for chrome: those go on the pending list.
+ */
+export const NATIVE = {
+  // the PDF's combo and list fields lie transparent over the page picture and show their
+  // text only while focused; a styled closed select would draw the value twice
+  'apps/pdf/src/app/components/stage/FormFillControl.svelte': { select: 1, listbox: 1 },
+  // a design's form select, drawn on the canvas as the exported site writes it
+  'packages/artboard/src/components/canvas/FormBody.svelte': { select: 1 },
 }
 
 /** the opening tags `<name …>`, each read to its real end (quotes and `{…}` skipped) */
@@ -309,7 +322,7 @@ export function check(list, read, pending, base = null, { requireBase = false, r
   }
   for (const [file, kinds] of Object.entries(now))
     for (const [kind, count] of Object.entries(kinds)) {
-      const listed = pending[file]?.[kind] ?? 0
+      const listed = (pending[file]?.[kind] ?? 0) + (NATIVE[file]?.[kind] ?? 0)
       if (count > listed)
         problems.push(
           `${file}:${lines.get(`${file}|${kind}`)}  a native ${kind}${listed ? ` (${count}, the list allows ${listed})` : ''}: use ${USE[kind]}`,

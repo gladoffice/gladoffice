@@ -3941,7 +3941,12 @@ a month's grid has every day once in any time zone`.
   only one then; `none` on the repository's first push, when nothing is compared) fails, each
   kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
   how to fetch it, never comparing the list with itself; a merge base without the list means
-  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
+  the change brings it. It is empty before Alpha. Document content stays native for good, in
+  the check's own `NATIVE` list with its reason (owner decision, 2026-12-07): the PDF's combo
+  and list form fields (they lie transparent over the page picture and show their text only
+  while focused) and a design's form select on the canvas (the exported site writes it
+  native). Tests: `check-native-controls › document content on the native list stays native,
+one control more fails`, `check-native-controls › a
 native select, date input or colour input fails`, `check-native-controls › a Svelte
 expression with > in the tag does not hide its type`, `check-native-controls › a control
 built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
