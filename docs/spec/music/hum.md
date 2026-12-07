@@ -94,18 +94,20 @@ The measured accuracy (synthetic set and the CC0 voice recordings) is in the tes
 in the phase 1 report. Measured on 2026-12-07 through the product path (the heard notes with
 their cents, then writing):
 
-| set                                       | measure                                          | result               |
-| ----------------------------------------- | ------------------------------------------------ | -------------------- |
-| 18 synthetic takes                        | mean note F (onset within 50 ms, pitch)          | 91.3 %               |
-| 18 synthetic takes                        | mean notes written right (metronome grid, pitch) | 92.5 %               |
-| owner's 3 Happy Birthday takes (25 notes) | recall / precision / note F, in key              | 82.7 / 91.4 / 86.8 % |
+| set                                       | measure                                                                                                     | result               |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
+| 18 synthetic takes                        | mean note F (onset within 50 ms, pitch)                                                                     | 91.3 %               |
+| 18 synthetic takes                        | mean notes written right (metronome grid, pitch)                                                            | 92.5 %               |
+| owner's 3 Happy Birthday takes (25 notes) | recall / precision / F of the written pitch sequence, aligned at the best transposition, in key (no timing) | 82.7 / 91.4 / 86.8 % |
 
 The step 4 values were then swept one at a time (pitch split 0.6–1, its 20–80 ms, the
 150–500 ms centre, the 50–250 ms glide, the vibrato window, the 2.5–6 dB dip and its window,
 the shortest note, a least spacing between dips). None was taken: the synthetic set moved by
-at most 0.2 %, and every value that raised the owner's takes did so by one or two notes at one
-or two values only, with lower results right beside it (a 3 dB dip also split a held note in a
-CC0 scale).
+at most 0.2 %, and the values that raised the owner's takes did so at one or two values with
+lower results beside them (a 3 dB dip, 87.7 %, also split a held note in a CC0 scale), except
+a 200–220 ms glide (88.1 %: the same 62 notes right, 66 written instead of 68). That one stays
+at 150 ms: it folds every legato pitch piece under 200 ms, an eighth above 150 BPM, which the
+100 BPM synthetic set cannot check.
 
 ## Record melody
 
