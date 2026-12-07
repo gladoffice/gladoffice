@@ -41,6 +41,7 @@
     "check:licence-headers": "node tools/check-licence-headers.mjs",
     "check:duplicates": "node tools/check-duplicates.mjs",
     "check:native-controls": "node tools/check-native-controls.mjs",
+    "check:sheets-style-writes": "node tools/check-sheets-style-writes.mjs",
     "check:coverage-map": "node tools/check-coverage-map.mjs",
     "check:asset-sources": "node tools/check-asset-sources.mjs",
     "check:author-names": "node tools/check-author-names.mjs",
