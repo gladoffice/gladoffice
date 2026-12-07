@@ -244,7 +244,7 @@ const BLOG_README = `
 
 const readme = (name: string, blog: boolean) => `# ${name}
 
-An [Astro](https://astro.build) project of the website "${name}", exported from GladOffice.
+An [Astro](https://astro.build) project of the website "${name}", exported from [GladOffice](https://gladoffice.com/).
 Its pages are the website export's own pages, so the built site looks and moves as the
 exported website does.
 

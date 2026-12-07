@@ -195,6 +195,7 @@ describe('the Remotion project export', () => {
     expect(file(p, 'src/index.ts')).toContain('registerRoot(RemotionRoot)')
     const readme = file(p, 'README.md')
     expect(readme).toContain('https://www.remotion.dev/license')
+    expect(readme).toContain('project exported from [GladOffice](https://gladoffice.com/):')
     expect(readme).toContain('npx remotion studio src/index.ts')
     expect(readme).toContain('npx remotion render src/index.ts Video out/video.mp4')
     expect(readme).toContain('npm i')

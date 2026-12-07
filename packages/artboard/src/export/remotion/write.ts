@@ -272,8 +272,8 @@ function readme(doc: ArtboardDocument, leftOut: LeftOut[], missingFonts: string[
   const lines = [
     `# ${title}`,
     '',
-    'A [Remotion](https://www.remotion.dev) project exported from GladOffice: the video as React',
-    'components, one per scene, with its motion, sounds and captions. GladOffice wrote these',
+    'A [Remotion](https://www.remotion.dev) project exported from [GladOffice](https://gladoffice.com/):',
+    'the video as React components, one per scene, with its motion, sounds and captions. GladOffice wrote these',
     'files; it does not include or run Remotion.',
     '',
     '## Licence',
