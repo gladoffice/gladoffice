@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { fromBase64 } from '@gladoffice/platform/base64'
-import { resolveTarget } from '@gladoffice/ooxml-repair/opc'
+import type { resolveTarget } from '@gladoffice/ooxml-repair/opc'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { PartTooLargeError, assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 import { isGladdocPackage } from '@gladoffice/platform/zip-head'
@@ -78,7 +78,11 @@ async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | 
  * target (`/word/document.xml` without one), typed by its Override, else by the Default
  * for its extension. Null when the manifest is not a content-types document.
  */
-function wordMainPart(types: Document, rels: Document | null) {
+function wordMainPart(
+  types: Document,
+  rels: Document | null = null,
+  resolve?: typeof resolveTarget,
+) {
   // Chromium keeps the root of a cut-off manifest and adds a parsererror inside it
   if (
     types.documentElement?.localName !== 'Types' ||
@@ -88,7 +92,7 @@ function wordMainPart(types: Document, rels: Document | null) {
   const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
     .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
     ?.getAttribute('Target')
-  const path = `/${target ? resolveTarget('_rels/.rels', target) : 'word/document.xml'}`
+  const path = `/${target && resolve ? resolve('_rels/.rels', target) : 'word/document.xml'}`
   const override =
     [...types.getElementsByTagNameNS('*', 'Override')].find(
       (node) => node.getAttribute('PartName')?.toLowerCase() === path.toLowerCase(),
@@ -126,10 +130,13 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
   let main: ReturnType<typeof wordMainPart>
   try {
     const types = await readXmlPart(bytes, '[Content_Types].xml')
-    main = types && wordMainPart(types, null)
-    // each read verifies the whole archive: the relationships only when the usual part is untyped
-    if (types && main && !main.override)
-      main = wordMainPart(types, await readXmlPart(bytes, '_rels/.rels'))
+    main = types && wordMainPart(types)
+    // each read verifies the whole archive: the relationships only when the usual part is
+    // untyped, and their resolver loads only then (Docs first-open size budget)
+    if (types && main && !main.override) {
+      const { resolveTarget } = await import('@gladoffice/ooxml-repair/opc')
+      main = wordMainPart(types, await readXmlPart(bytes, '_rels/.rels'), resolveTarget)
+    }
   } catch (error) {
     throw Object.assign(
       new DocsFormatError('The Word package cannot be read.', 'appDocsInvalidPackage'),
