@@ -5,7 +5,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
 import { EMAIL_FORMATS } from './formats'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
-import { formatDate, type Attachment, type Message } from './message'
+import { attachmentFile, formatDate, type Attachment, type Message } from './message'
 import { parseEml } from './mime'
 import EmailView from './EmailView.svelte'
 
@@ -51,13 +51,7 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
   }
   void setLang(context.lang)
 
-  const asFile = (attachment: Attachment): OfficeFile => ({
-    id: crypto.randomUUID(),
-    name: attachment.name,
-    bytes: attachment.bytes.slice(),
-    mimeType: attachment.mimeType,
-    lastModified: message.sent?.getTime() ?? Date.now(),
-  })
+  const asFile = (attachment: Attachment) => attachmentFile(message, attachment)
 
   const converters: Converter[] = [
     {

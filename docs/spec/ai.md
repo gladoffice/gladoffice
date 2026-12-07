@@ -463,8 +463,9 @@ panel language, never as host text`.
 treats document and tool text as untrusted data, and the summary says so`).
 - **Viewers.** Every viewer's tab gets the same panel, hidden until a provider is
   configured, over the `viewer` domain: `viewer_info`, `viewer_read`, `viewer_formats`
-  and `viewer_convert`, read-only but for writing a converted copy through the shell's
-  export ([viewers.md](viewers.md#ai-owner-delegated-decision-2026-11-12)).
+  and `viewer_convert` (and `viewer_save` for an archive's entries and an email's
+  attachments), read-only but for writing a converted copy or a saved part through the
+  shell's export ([viewers.md](viewers.md#ai-owner-delegated-decision-2026-11-12)).
 - **Transcript.** The dock keeps its own transcript, apart from the model's history
   (`AgentDisplayEntry`; compaction, markers and repeated instructions never reach it).
   - The user's words show at once on Send and stay whatever happens to the run, with

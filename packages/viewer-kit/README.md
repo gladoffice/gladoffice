@@ -21,7 +21,7 @@ One entry, `.` (`src/index.ts`):
 
 - `src/frame.svelte.ts`, `src/ViewerTab.svelte`: the tab and its File row.
 - `src/agent.ts`: `viewerAgent` (`viewer_info`, `viewer_read`, `viewer_formats`,
-  `viewer_convert`), loaded with the first agent call, never with the viewer.
+  `viewer_convert`, and `viewer_save` where the reader saves parts), loaded with the first agent call, never with the viewer.
 - `tests/`: frame and agent tests.
 
 ## Tests
