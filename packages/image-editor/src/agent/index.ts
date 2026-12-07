@@ -3,6 +3,7 @@
 // apply and the catalogue, for the app's agent surface and the command line.
 export { applyImageOps, type ApplyEnv } from './apply'
 export { imageOpCatalogBody, imageOps, needText, type Need } from './catalog'
+export { subject } from './cut-out'
 export { previewOf, readImage, READ_SECTIONS } from './read'
 
 import type { Fill } from '../patch'

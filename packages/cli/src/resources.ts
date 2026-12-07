@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
+import { MODEL_FILE } from '@gladoffice/cutout/folder'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -298,6 +299,16 @@ export async function readSvgAsset(id: string): Promise<string | undefined> {
       }
   }
   return svgAssets.get(id)
+}
+
+/** Remove Background's cut-out model's folder: `dist/cutout/` beside the bundle, or `packages/cutout/assets`. */
+export function cutoutModelDir(): string | null {
+  const root = workspaceRoot()
+  const file = firstExisting([
+    join(scriptDir(), 'cutout', MODEL_FILE),
+    root ? join(root, 'packages', 'cutout', 'assets', MODEL_FILE) : null,
+  ])
+  return file && dirname(file)
 }
 
 /** The music synthesizer's data files: `dist/music-models/` beside the bundle, or `packages/music-core/models`. */

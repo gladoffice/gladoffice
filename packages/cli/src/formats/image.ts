@@ -5,7 +5,8 @@
  * validator uses (packages/image-editor/src/agent/catalog.ts).
  */
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
-import { pictureLibrary } from '../resources'
+import { APP_RUNTIME } from '../op-errors'
+import { cutoutModelDir, pictureLibrary } from '../resources'
 import {
   FIELD_NOTATION,
   groupExamples,
@@ -19,8 +20,11 @@ import {
 
 const cached = new Map<boolean, OpCatalog>()
 
-export const CUTOUT_GUIDANCE =
-  '`removeBackground` requires a connected GladOffice Image tab. Run `live_status` first. If it lists no Image tab, open the photo in GladOffice and connect with `live_connect` before using `live_tab_execute` with `image_apply`.'
+/** the ops the cut-out model runs here when this install has it (`@gladoffice/cutout/node`) */
+export const SUBJECT_OPS = new Set(['selectSubject', 'removeBackground'])
+
+const PICTURE_GUIDE =
+  '`removeBackground` runs the cut-out model here, on this machine. `recognizeText` (OCR) and `upscale` run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =
@@ -41,20 +45,17 @@ function catalogFor(pictures: boolean): OpCatalog {
   if (!catalog) {
     const all = imageOpCatalogBody()
     const needs = new Map(imageOps().flatMap((d) => (d.needs ? [[d.op, d.needs] as const] : [])))
+    const cutout = cutoutModelDir() !== null
     // the frames ops and the ops that need the app are the app's: the command line opens and
-    // saves no animation and runs no model, text drawing or image library
+    // saves no animation and runs no upscale model, text drawing or text recognition; the
+    // cut-out model runs here too
     const body = {
       ...all,
       ops: all.ops.map((e): OpEntry => {
         if (e.group === 'frames') return { ...e, available: false, reason: FRAMES_REFUSED }
         const need = needs.get(e.op)
-        return need
-          ? {
-              ...e,
-              available: false,
-              reason: e.op === 'removeBackground' ? CUTOUT_GUIDANCE : needRefused(need),
-            }
-          : e
+        if (!need || (cutout && SUBJECT_OPS.has(e.op))) return e
+        return { ...e, available: false, reason: need === 'ocr' ? APP_RUNTIME : needRefused(need) }
       }),
     }
     // insertPicture takes a picture file's path here, and a library picture's id only with the library
@@ -100,11 +101,11 @@ export function imageGuideText(group?: string, pictures = pictureLibrary() !== n
     lines.push('Groups (`gladoffice guide image <group>` prints one with its fields):')
     for (const g of catalog.groups)
       lines.push(
-        `  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})${g.name === 'picture' ? ` ${CUTOUT_GUIDANCE}` : ''}`,
+        `  ${g.name}: ${g.summary ?? ''} (${g.ops.join(', ')})${g.name === 'picture' ? ` ${PICTURE_GUIDE}` : ''}`,
       )
     return lines.join('\n')
   }
-  if (group === 'picture') lines.push(CUTOUT_GUIDANCE, '')
+  if (group === 'picture') lines.push(PICTURE_GUIDE, '')
   for (const line of renderGroups(typed, group)) {
     lines.push(line)
     // the ranges and choices of each field under its op (an op of the app only: its fields too,
