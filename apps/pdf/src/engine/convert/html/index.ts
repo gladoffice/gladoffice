@@ -7,6 +7,7 @@ import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
+import { untilAborted } from '@gladoffice/platform/worker-task';
 import { escapeMarkup } from '@gladoffice/platform/escape';
 interface HtmlOptions {
   pageSize: 'a4' | 'letter';
@@ -166,20 +167,25 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     for (let page = 0; page < slices.length; page++) {
       options.signal?.throwIfAborted();
       const slice = slices[page]!;
-      const canvas = await html2canvas(body, {
-        x: 0,
-        y: slice.start,
-        width: cssWidth,
-        height: slice.height,
-        scale: 1.5,
-        backgroundColor: '#ffffff',
-        logging: false,
-        allowTaint: false,
-        useCORS: false,
-        imageTimeout: 5000,
-        windowWidth: Math.ceil(cssWidth),
-        windowHeight: Math.ceil(height),
-      });
+      // html2canvas cannot be stopped and waits forever on a clone that never reports back
+      // (one removed from the page, say), so Cancel drops its answer instead.
+      const canvas = await untilAborted(
+        html2canvas(body, {
+          x: 0,
+          y: slice.start,
+          width: cssWidth,
+          height: slice.height,
+          scale: 1.5,
+          backgroundColor: '#ffffff',
+          logging: false,
+          allowTaint: false,
+          useCORS: false,
+          imageTimeout: 5000,
+          windowWidth: Math.ceil(cssWidth),
+          windowHeight: Math.ceil(height),
+        }),
+        options.signal,
+      );
       options.signal?.throwIfAborted();
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Cannot allocate HTML page image');
