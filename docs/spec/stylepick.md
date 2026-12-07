@@ -325,7 +325,8 @@ imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, ro
   `prof-saas` on `crisp`) that makes fifteen. `soft-large-faint` (2026-12-07) has
   `soft-large`'s corners under a 5 % shadow, for `soft-utility-ui`, whose definition asks for a
   2 to 6 % card shadow; it has no suits, so only that style's override chooses it (test:
-  `soft-utility-ui's cards take a 2 to 6 % shadow, and no other style's shadow moves`). The data version (`version.json`) is 2. Which other styles should
+  `soft-utility-ui's cards take a 2 to 6 % shadow, and no other style's shadow moves`). The data version (`version.json`) is 3 since the shadow and terminal-session's Japanese face
+  (2026-12-07). Which other styles should
   move to one of these options is bulk work for Codex (the `shapes` entry of
   `default-overrides.json`, `{ to, why }`).
 
