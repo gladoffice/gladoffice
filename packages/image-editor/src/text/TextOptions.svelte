@@ -2,6 +2,7 @@
 <!-- The text pack's Text options (docs/spec/image-editor.md, Full image editor → Text):
      orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
 <script lang="ts">
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ExtraOptionsProps } from '../tools/context'
@@ -46,13 +47,16 @@
     data-pe-text-stroke
   /></label
 >
-<input
-  type="color"
-  class="pe-text-color"
-  title={ctx.t('strokeColor')}
-  aria-label={ctx.t('strokeColor')}
-  bind:value={extra.strokeColor}
-/>
+<span class="pe-text-color">
+  <ColorDropdown
+    label={ctx.t('strokeColor')}
+    tip={ctx.t('strokeColor')}
+    value={extra.strokeColor}
+    onPick={(hex) => {
+      if (hex) text.extra.strokeColor = hex
+    }}
+  />
+</span>
 <label
   ><input type="checkbox" bind:checked={extra.shadow} data-pe-text-shadow />
   {ctx.t('shadow')}</label
@@ -83,13 +87,16 @@
     >{ctx.t('blur')}
     <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label
   >
-  <input
-    type="color"
-    class="pe-text-color"
-    title={ctx.t('shadowColor')}
-    aria-label={ctx.t('shadowColor')}
-    bind:value={extra.shadowColor}
-  />
+  <span class="pe-text-color">
+    <ColorDropdown
+      label={ctx.t('shadowColor')}
+      tip={ctx.t('shadowColor')}
+      value={extra.shadowColor}
+      onPick={(hex) => {
+        if (hex) text.extra.shadowColor = hex
+      }}
+    />
+  </span>
   <SliderField
     label={ctx.t('opacity')}
     min={0}
@@ -101,13 +108,9 @@
 {/if}
 
 <style>
-  .pe-text-color {
+  .pe-text-color :global(.color-well) {
     width: 28px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border);
+    border-color: var(--border);
     border-radius: var(--radius-6, 6px);
-    background: none;
-    cursor: pointer;
   }
 </style>

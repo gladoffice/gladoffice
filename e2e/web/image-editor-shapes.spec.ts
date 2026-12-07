@@ -3,6 +3,7 @@
 // each rectangle is its own shape layer with the shape badge; the options bar changes the
 // active one's fill, the Move tool moves it, and Layer › Rasterize layer makes it pixels.
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expectWellColor, pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -17,7 +18,9 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
   return canvas.evaluate(
     (node, [x, y]) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -34,10 +37,15 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
 async function chooseTool(root: Locator, group: string, tool: string) {
   await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
   await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
 }
 
-test("two rectangles make two shape layers; one's fill changes, it moves and is rasterized", async ({ page }) => {
+test("two rectangles make two shape layers; one's fill changes, it moves and is rasterized", async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -55,8 +63,8 @@ test("two rectangles make two shape layers; one's fill changes, it moves and is 
 
   // the second (active) one's fill changes in the options bar; the first keeps its colour
   const fill = root.locator('[data-pe-options] [data-pe-shape-fill-color]')
-  await expect(fill).toHaveValue('#000000')
-  await fill.fill('#00ff00')
+  await expectWellColor(fill, '#000000')
+  await pickColor(fill, '#00ff00')
   await expect.poll(() => colourAt(canvas, 0.625, 0.4)).toEqual([0, 255, 0])
   expect(await colourAt(canvas, 0.275, 0.4)).toEqual([0, 0, 0])
 

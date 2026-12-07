@@ -6,6 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import { expectWellColor } from './color-field'
 
 test.setTimeout(120_000)
 const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
@@ -225,9 +226,9 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   // X swaps the colours, D resets them to black on white
   const foreground = root.locator('[data-pe-foreground]')
   await page.keyboard.press('x')
-  await expect(foreground).toHaveValue('#ffffff')
+  await expectWellColor(foreground, '#ffffff')
   await page.keyboard.press('d')
-  await expect(foreground).toHaveValue('#000000')
+  await expectWellColor(foreground, '#000000')
   // Alt+Backspace fills the picture (there is no selection) with the foreground
   await expect.poll(() => pixel(canvas)).toEqual([255, 255, 255])
   await page.keyboard.press('Alt+Backspace')
