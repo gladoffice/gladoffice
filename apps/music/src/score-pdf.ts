@@ -5,6 +5,7 @@
  * its words real text in subset Source Serif 4 with the GladOffice script fallback.
  */
 import { parseHexColor } from '@gladoffice/ui/color'
+import { paperForRegion } from '@gladoffice/platform/region'
 import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
 import type { EmbeddedFace, Word } from '@gladoffice/pdf-text'
 import { TATWEEL } from './lyric-text'
@@ -13,8 +14,6 @@ import type { PrintedSystem, ScoreMeta } from './score-export'
 /** PDF points: A4 and US Letter */
 const PAPERS = { a4: [595.28, 841.89], letter: [612, 792] } as const
 type Paper = keyof typeof PAPERS
-/** regions that print on Letter */
-const LETTER_REGIONS = new Set(['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'PR'])
 /** 15 mm */
 const MARGIN_PT = 42.52
 const FOOTER_PT = 24
@@ -24,7 +23,7 @@ const TEXT_FAMILY = 'Source Serif 4'
 export function paperFor(locale: string): Paper {
   try {
     const region = new Intl.Locale(locale).maximize().region
-    return region && LETTER_REGIONS.has(region) ? 'letter' : 'a4'
+    return region && paperForRegion(region) === 'Letter' ? 'letter' : 'a4'
   } catch {
     return 'a4'
   }

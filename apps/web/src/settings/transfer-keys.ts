@@ -26,6 +26,7 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.home.heading',
     'gladoffice.home.descriptions',
     'gladoffice.ui.userName',
+    'gladoffice.ui.region',
     'gladoffice.ui.motion',
     'gladoffice.gitFolder.askNote',
   ],
@@ -121,6 +122,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'shell.thumbnails',
   // dismissed font notices, by this device's file ids (docs/spec/fonts.md, Font substitution notice)
   'shell.fontNotices',
+  // this machine's regional format, read at each start (shell.md, Settings › Region)
+  'gladoffice.desktop.systemRegion',
   // whether this browser was already asked for persistent storage (mobile.md)
   'gladoffice-persist-asked',
   'gladoffice.pdf.charcodeStrategy',

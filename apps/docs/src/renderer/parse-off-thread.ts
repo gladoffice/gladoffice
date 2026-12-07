@@ -5,13 +5,18 @@ import {
   setAltChunkHtmlConverter,
   type AltChunkHtmlConverter,
 } from '@gladoffice/docx-engine'
+import { paperForRegion, region } from '@gladoffice/platform/region'
 import { openPass } from './model3d-open'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
-/** page to worker: a parse, or the docx the page made from an altChunk's HTML */
+/**
+ * page to worker: a parse, with the Region's paper for a section without a size (the worker
+ * cannot read the setting), or the docx the page made from an altChunk's HTML
+ */
 export type ParseWorkerRequest =
-  { id: number; bytes: ArrayBuffer } | { altChunk: number; docx: ArrayBuffer | null }
+  | { id: number; bytes: ArrayBuffer; paper: 'A4' | 'Letter' }
+  | { altChunk: number; docx: ArrayBuffer | null }
 
 /** worker to page: a parse result, or an altChunk's HTML for the page to convert */
 export type ParseWorkerResponse =
@@ -110,10 +115,11 @@ export async function parseDocxOffThread(
 }
 
 async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
+  const paper = paperForRegion(region())
   const w = getWorker()
   if (!w) {
     parseStats.inline++
-    return parseDocx(bytes)
+    return parseDocx(bytes, { paper })
   }
   const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
   const owned =
@@ -121,7 +127,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   const id = ++nextId
   const response = await new Promise<ParseResult>((resolve) => {
     pending.set(id, resolve)
-    w.postMessage({ id, bytes: owned } satisfies ParseWorkerRequest, [owned])
+    w.postMessage({ id, bytes: owned, paper } satisfies ParseWorkerRequest, [owned])
   })
   if (response.ok) {
     parseStats.worker++
@@ -131,7 +137,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   // a lost buffer (worker crash) is the one case with nothing to retry on
   if (response.bytes.byteLength === 0) throw new Error(response.error)
   parseStats.inline++
-  return parseDocx(new Uint8Array(response.bytes))
+  return parseDocx(new Uint8Array(response.bytes), { paper })
 }
 if (typeof window !== 'undefined') {
   ;(window as unknown as Record<string, unknown>).__docsParseStats = parseStats

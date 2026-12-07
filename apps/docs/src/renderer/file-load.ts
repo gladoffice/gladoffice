@@ -5,7 +5,6 @@ import { focusDocumentStart } from './document-initial-focus'
 import { history } from '@tiptap/pm/history'
 import {
   buildBlankDocx,
-  paperSizeForLocale,
   readPageColor,
   readSections,
   readSectionSettings,
@@ -13,6 +12,7 @@ import {
   type CommentInfo,
   type ParsedDocFull,
 } from '@gladoffice/docx-engine'
+import { paperForRegion, region } from '@gladoffice/platform/region'
 import type { DocsOpenFile } from '../web/host'
 import { hfVariantsFromParsed } from './doc-state'
 import { parseDocxOffThread } from './parse-off-thread'
@@ -355,11 +355,11 @@ export async function loadFile(
   }
 }
 
-/** Word derives the new-document paper size from the regional locale. */
+/** A new document is on the Region's paper, as Word's follows the regional settings. */
 export function blankDocxBytes(): Promise<Uint8Array> {
   return buildBlankDocx({
     eastAsiaFont: defaultEastAsiaFontFor(getLang()),
-    paperSize: paperSizeForLocale(navigator.language),
+    paperSize: paperForRegion(region()),
   })
 }
 

@@ -3315,8 +3315,8 @@ keep their own controls in the top bar.
   closing returns to the address it was opened over. Opening the address (a cold load, an
   edited address, Back or Forward) shows it over Home, and closing it then leaves Home's
   address. Any other address closes it.
-- **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
-  Back up.
+- **Sections**, in this order (owner decisions, 2026-11-25 and 2026-12-07): Home, Links,
+  Comments, Region, Motion, Back up.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
@@ -3341,6 +3341,36 @@ keep their own controls in the top bar.
   name, then the PDF annotation author's name, in that order. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
+- **Region** (owner decision, 2026-12-07): the shared Select, named by the section's
+  heading, of every region `Intl.DisplayNames` names (the two-letter codes, less groupings
+  such as EU and UN), each by its name in the interface language and sorted by it, so we
+  translate no region name (`gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
+  By default nothing is stored and the region follows the system: in the desktop app the
+  operating system's regional format (the `system_region` command, read at startup:
+  Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
+  kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
+  browser's languages that names a region (`de-DE` → DE), else the interface language's
+  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. Editors
+  read the region when they need it (`region()`), so a change applies to what is made or
+  opened next. The region brings:
+  - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
+    CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
+    Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
+    (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
+    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
+    and a score PDF takes its locale's paper.
+  - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
+    region-dependent built-in formats are shown, and typed numbers, dates and CSV files
+    are read, with the region's date formats and decimal and group separators, from `Intl`
+    for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
+    digits.
+
+  Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
+then the browser's languages, then the interface language`, `a stored region wins and an
+unknown one is ignored`, `Letter regions print on Letter and the rest on A4`;
+  (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
+stores only a change from the default`.
+
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
   **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
@@ -3358,7 +3388,7 @@ keep their own controls in the top bar.
 "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
 "stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
     **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
-    name, Motion), **home** (the Home layout: card and section order and what is hidden, and
+    name, Region, Motion), **home** (the Home layout: card and section order and what is hidden, and
     the recent files' sort), **appearance** (theme and interface language), **ocr** (the
     text recognition language), **editors** (every editor's own preferences: Docs, Sheets,
     PDF, Design and Slides, Video, SVG, Music, Ebook; the 3D timeline's height lasts a tab
@@ -3408,8 +3438,8 @@ document reaches this one`; (`packages/artboard/src/components/panels/CommentsPa
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `settings sections are Home, Links, Comments, Motion,
-Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
+Home and applies each change at once`, `settings sections are Home, Links, Comments, Region,
+Motion, Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
 once and Follow the system stores nothing`, `motion is a select with the same choices`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card

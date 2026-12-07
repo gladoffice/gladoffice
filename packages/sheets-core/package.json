@@ -14,6 +14,8 @@
     "./table-edits": "./src/table-edits.ts",
     "./display-text": "./src/display-text.ts",
     "./number-format": "./src/number-format.ts",
+    "./region-formats": "./src/region-formats.ts",
+    "./region-input": "./src/region-input.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",
     "./formula-functions": "./src/formula-functions.ts"
   },

@@ -369,7 +369,7 @@ export function installSparklines(
         host = parseAddress(entry.cell.replace(/\$/g, ''))
         const grid = source
           .getRange((split?.range ?? entry.sourceRef).replace(/\$/g, ''))
-          .getValues() as (string | number | boolean | null | undefined)[][]
+          .getRawValues() as (string | number | boolean | null | undefined)[][]
         values = grid.flat().map((value) => {
           const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
           return Number.isFinite(numeric) ? numeric : 0

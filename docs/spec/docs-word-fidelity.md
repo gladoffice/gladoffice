@@ -96,12 +96,18 @@ Tests:
 
 ## 4. Page, column and section breaks
 
-- **A section without a page size is A4.** A section whose `w:sectPr` has no `w:pgSz` (or a
-  file with no `w:sectPr`) opens as A4 portrait, 11906 × 16838 twips, whatever the locale
-  (owner decision, 2026-12-07). Word takes its own default there, A4 on the machine that made
-  the corpus PDFs; 86 corpus files depend on it. Saving such a file unchanged writes no
-  `w:pgSz`. Test: `packages/docx-engine/tests/sections.test.ts`, `opens as A4 portrait, and
-saving writes no page size for it`.
+- **A section without a page size takes the Region's paper.** A section whose `w:sectPr` has
+  no `w:pgSz` (or a file with no `w:sectPr`) opens as A4 portrait, 11906 × 16838 twips, or
+  as Letter, 12240 × 15840, when Settings › Region is a Letter region (shell.md, Settings ›
+  Region; owner decisions, 2026-12-07). Word takes its own default there, A4 on the machine
+  that made the corpus PDFs; 86 corpus files depend on it. The app passes the paper to the
+  parse (`parseDocx(bytes, { paper })`, in the parse worker's request too); without it, as
+  in the CLI, it is A4. Saving such a file unchanged writes no `w:pgSz`. A new document is
+  made on the Region's paper too. Tests: `packages/docx-engine/tests/sections.test.ts`,
+  `opens as A4 portrait, and saving writes no page size for it`, `opens as Letter when the
+parse is given Letter, and a stated size stays`; `apps/docs/tests/default-paper.test.ts`,
+  `a new document and a file without a page size take the Region's paper, in the worker
+too`.
 - **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
   first cell (set directly or through the paragraph's style) breaks the page before the whole
   table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is
@@ -614,26 +620,14 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
-- Moves: text moved away (`w:moveFrom`) and moved here (`w:moveTo`) look like deleted and
-  inserted text in every view; the paragraph around them keeps its other text
-  (`redline-move`: Simple Markup hid "baseline" with the moved "move it", an empty page). A
-  paragraph mark moved away (`w:pPr/w:rPr/w:moveFrom`) is a deleted mark (`tdf149711`: an empty
-  item "2." stayed where "Item 2" moved away from).
-- Text boxes: the box editor knows every revision mark the body does (inserted, deleted, format
-  change), so a tracked change inside a box shows like one in the body (`Comment042`: a tracked
-  format change left both boxes empty).
 
 Tests:
 
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
-deleted paragraph mark are marked for the Markup views`, `a text box with tracked changes shows
-its text in the box editor`
+deleted paragraph mark are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
 and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
-view`
-- `packages/docx-engine/tests/numbering-defs.test.ts`: `a paragraph mark moved away reads as a
-removed mark, a mark moved here does not`
+next one in the final views`
 
 ## 11. Table of contents entries
 

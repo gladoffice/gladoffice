@@ -52,4 +52,5 @@ export default {
   settingsOpenH264ConfirmText:
     'O GladOffice vai se conectar a ciscobinary.openh264.org e baixar o codificador H.264 da Cisco (cerca de 0.6 MB) para exportar em MP4. Só o nome e a versão do aplicativo são enviados.',
   settingsOpenH264Download: 'Baixar',
+  settingsRegion: 'Region',
 } satisfies Record<keyof typeof en, string>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { XlsxEngineClient } from './xlsx-engine'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
@@ -181,7 +182,13 @@ export async function withOpenWorkbook<T>(
   fn: (client: XlsxEngineClient, wb: OpenedWorkbook) => Promise<T>,
 ): Promise<T> {
   return withSidecar(async (client) => {
-    const wb = (await client.open(path, 'en')) as OpenedWorkbook
+    // builtin formats 14 and 22 in the region's short date (convert --region)
+    const { locale, shortDate } = regionFormats()
+    const wb = (await client.open(
+      path,
+      'en',
+      locale === 'en-US' ? undefined : shortDate,
+    )) as OpenedWorkbook
     try {
       return await fn(client, wb)
     } finally {

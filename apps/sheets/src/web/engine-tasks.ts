@@ -18,6 +18,8 @@ export interface TextOpenOptions {
   sheet: string
   /** the legacy charset that breaks ties (the UI language's) */
   charset?: string | undefined
+  /** Settings › Region, which this worker cannot read (spreadsheet.md, Region formats) */
+  region?: string | undefined
 }
 /** A text file opened as a workbook: the engine's result and the package's SHA-256. */
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
@@ -56,6 +58,9 @@ export const sheetsTasks = {
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
       await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    const { regionFormats, useRegionFormats } =
+      await import('@gladoffice/sheets-core/region-formats')
+    useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
     if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
     if (text === null) return null
@@ -66,7 +71,7 @@ export const sheetsTasks = {
       options.name,
       'en',
       options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
-      undefined,
+      regionFormats().shortDate,
     )
     return { ...opened, sha256: await contentDigest(opened.bytes) }
   },
@@ -95,7 +100,11 @@ export const sheetsTasks = {
     sheetNames: [string, string][],
     request: WorkbookSaveRequest,
     generated: boolean,
+    shortDate: string,
   ): Promise<Uint8Array> {
+    // the short date the workbook opened with is written back as builtin 14 (spreadsheet.md,
+    // Region formats)
+    ;(await import('@gladoffice/xlsx-gateway/shared/short-date')).setSystemShortDate(shortDate)
     const { applyBrowserPlan, browserEntrySource } = await import('./archive-source')
     const client = archiveClient(context, generated)
     const source = await browserEntrySource(client, bytes)

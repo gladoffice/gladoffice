@@ -5,7 +5,8 @@
   import { platform } from '@gladoffice/platform'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
-  import { t } from '../i18n/runtime.svelte'
+  import { currentLang, t } from '../i18n/runtime.svelte'
+  import { chooseRegion, region, regionCodes } from '@gladoffice/platform/region'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
     MOTION_LEVELS,
@@ -30,10 +31,27 @@
   /** read from storage on each click, so it lives here, not in the shell's state */
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
-  let motion = $state(readMotion())
-  // the choice shown follows an import or another tab's change (shell.md, Icon hover motion)
+  let regionChoice = $state(region())
+  // read again each time the dialog opens: an import or another tab may have changed it
   $effect(() => {
-    const refresh = () => (motion = readMotion())
+    if (ui.settingsOpen) regionChoice = region()
+  })
+  // region names from Intl in the interface language, so none is ours to translate
+  const regions = $derived.by(() => {
+    const lang = currentLang()
+    const names = new Intl.DisplayNames([lang], { type: 'region' })
+    return regionCodes()
+      .map((code) => ({ value: code, label: names.of(code) ?? code }))
+      .sort((a, b) => a.label.localeCompare(b.label, lang))
+  })
+  let motion = $state(readMotion())
+  // the choices shown follow an import or another tab's change (shell.md, Icon hover motion):
+  // an import of the settings marks the motion level again, Region included
+  $effect(() => {
+    const refresh = () => {
+      motion = readMotion()
+      regionChoice = region()
+    }
     addEventListener(MOTION_CHANGE, refresh)
     return () => removeEventListener(MOTION_CHANGE, refresh)
   })
@@ -152,6 +170,21 @@
           oninput={() => writeUserName(name)}
         /></label
       >
+    </section>
+    <!-- dates, numbers and the default paper (shell.md, Settings › Region) -->
+    <section class="settings-section gladoffice-form" aria-labelledby="settings-region-title">
+      <h3 id="settings-region-title">{s('settingsRegion')}</h3>
+      <Select
+        id="settings-region"
+        class="settings-select"
+        aria-labelledby="settings-region-title"
+        value={regionChoice}
+        options={regions}
+        onchange={(event) => {
+          regionChoice = event.currentTarget.value
+          chooseRegion(regionChoice)
+        }}
+      />
     </section>
     <!-- the shared Select of the player's levels (shell.md, Settings › Motion) -->
     <section class="settings-section gladoffice-form" aria-labelledby="settings-motion-title">

@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet.md, Region formats (owner decision, 2026-12-07)
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
+import { expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+
+/** One row: a short date (builtin 14), 1234.5 under builtin 4, a [$-F800] long date. */
+async function workbook(path: string): Promise<void> {
+  const zip = new JSZip()
+  zip.file(
+    '[Content_Types].xml',
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+  )
+  zip.file(
+    '_rels/.rels',
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+  )
+  zip.file(
+    'xl/workbook.xml',
+    `<workbook xmlns="${NS}" xmlns:r="${REL}"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+  )
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
+  )
+  zip.file(
+    'xl/styles.xml',
+    `<styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="[$-F800]dddd, mmmm dd, yyyy"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf numFmtId="14" applyNumberFormat="1"/><xf numFmtId="4" applyNumberFormat="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+  )
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `<worksheet xmlns="${NS}"><sheetData><row r="1"><c r="A1" s="1"><v>42438</v></c><c r="B1" s="2"><v>1234.5</v></c><c r="C1" s="3"><v>42438</v></c></row></sheetData></worksheet>`,
+  )
+  writeFileSync(path, await zip.generateAsync({ type: 'nodebuffer' }))
+}
+
+it('convert --region shows dates and numbers as that region does', async () => {
+  const dir = tempDir()
+  const book = join(dir, 'book.xlsx')
+  await workbook(book)
+  const csv = async (...flags: string[]) => {
+    const out = join(dir, 'out.csv')
+    const r = await run(['convert', book, '--to', 'csv', '--out', out, '--force', ...flags])
+    expect(r.code, r.stderr).toBe(0)
+    return readFileSync(out, 'utf8').slice(1).trim()
+  }
+  expect(await csv()).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
+  expect(await csv('--region', 'DE')).toBe('9.3.2016,"1.234,50","Mittwoch, 9. März 2016"')
+  // the next run without the flag is en-US again (one MCP server runs many)
+  expect(await csv()).toBe('3/9/2016,"1,234.50","Wednesday, March 9, 2016"')
+  const bad = await run(['convert', book, '--to', 'csv', '--force', '--region', 'Germany'])
+  expect(bad.code).not.toBe(0)
+})

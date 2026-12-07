@@ -52,4 +52,5 @@ export default {
   settingsOpenH264ConfirmText:
     'سيتصل GladOffice بالموقع ciscobinary.openh264.org لتنزيل مُرمِّز H.264 من Cisco (نحو 0.6 MB) لتصدير MP4. لن يُرسل سوى اسم التطبيق وإصداره.',
   settingsOpenH264Download: 'تنزيل',
+  settingsRegion: 'Region',
 } satisfies Record<keyof typeof en, string>
