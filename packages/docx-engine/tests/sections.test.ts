@@ -57,6 +57,17 @@ describe('a section without w:pgSz', () => {
       expect(await saved.file('word/document.xml')!.async('string')).not.toContain('<w:pgSz')
     }
   })
+
+  it('opens as Letter when the parse is given Letter, and a stated size stays', async () => {
+    for (const strip of [/<w:pgSz[^>]*\/>/, /<w:sectPr>[\s\S]*<\/w:sectPr>/]) {
+      const parsed = await parseDocx(await withoutPageSize(strip), { paper: 'Letter' })
+      const [section] = readSections(parsed)
+      expect([section.settings.pageWidth, section.settings.pageHeight]).toEqual([12240, 15840])
+      expect(readSectionSettings(parsed).pageHeight).toBe(15840)
+    }
+    const stated = await parseDocx(await buildDocx({ bodyXml: P('a') }), { paper: 'Letter' })
+    expect(readSectionSettings(stated).pageWidth).toBe(11906)
+  })
 })
 
 describe('readSections enumerates all sections', () => {

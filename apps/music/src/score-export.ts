@@ -13,6 +13,7 @@ import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
 import { inherited, paperFor, scorePdf } from './score-pdf'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { region } from '@gladoffice/platform/region'
 import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
 import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -24,7 +25,7 @@ export { isRtlText } from './lyric-text'
 interface ScoreExportOptions {
   lang: string
   strings: MusicStrings
-  /** the reader's locale for the paper size, default the browser's language */
+  /** the reader's locale for the paper size (the CLI's), default Settings › Region */
   locale?: string
   /** the auto accompaniment tracks (pad, arpeggio, bass, drums) too; default on */
   accompaniment?: boolean
@@ -116,16 +117,10 @@ export async function exportScore(
     author: (doc.meta.authors ?? []).map((a) => a.name).join('; '),
   }
   if (format === 'pdf')
-    return scorePdf(
-      systems,
-      meta,
-      width,
-      paperFor(options.locale ?? globalThis.navigator?.language ?? options.lang),
-      {
-        standardText: options.standardText === true,
-        ...(options.missing ? { missing: options.missing } : {}),
-      },
-    )
+    return scorePdf(systems, meta, width, paperFor(options.locale ?? `und-${region()}`), {
+      standardText: options.standardText === true,
+      ...(options.missing ? { missing: options.missing } : {}),
+    })
   const svg = scoreSvg(systems, meta)
   return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
 }

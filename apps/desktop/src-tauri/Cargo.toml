@@ -69,7 +69,7 @@ keyring = { version = "3", features = ["windows-native"] }
 webview2-com = "0.39"
 windows-core = "0.62"
 # ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization"] }
 
 # Android: reqwest's certificate checks ask the system through the JVM, which
 # rustls-platform-verifier must be given once (src/mobile.rs).

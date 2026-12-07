@@ -52,4 +52,5 @@ export default {
   settingsOpenH264ConfirmText:
     'GladOffice sẽ kết nối với ciscobinary.openh264.org và tải bộ mã hóa H.264 của Cisco (khoảng 0.6 MB) để xuất MP4. Ứng dụng chỉ gửi tên và phiên bản của ứng dụng.',
   settingsOpenH264Download: 'Tải xuống',
+  settingsRegion: 'Region',
 } satisfies Record<keyof typeof en, string>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   ParsedDoc,
   SectionInfo,
@@ -6,9 +8,10 @@ import type {
   NoteProps,
   LineNumbering,
 } from './types'
+import type { BlankPaperSize } from './blank'
 import { onOffTagIn } from './parse-xml-text'
 
-/** A section without w:pgSz: A4 portrait whatever the locale (owner decision 2026-12-07), 1-inch margins */
+/** A section without w:pgSz: A4 portrait unless the parse was given Letter (docs-word-fidelity.md, 4), 1-inch margins */
 export const DEFAULT_SECTION: SectionSettings = {
   pageWidth: 11906,
   pageHeight: 16838,
@@ -129,9 +132,10 @@ function pageBorderPropsOf(xml: string): SectionSettings['pageBorderProps'] {
 /** Page setup from one w:sectPr XML slice. */
 export function sectionSettingsFromXml(
   xml: string,
-  opts: { gutterAtTop?: boolean } = {},
+  opts: { gutterAtTop?: boolean; paper?: BlankPaperSize } = {},
 ): SectionSettings {
   const pgSz = /<w:pgSz[^>]*\/?>/.exec(xml)?.[0] ?? ''
+  const letter = opts.paper === 'Letter'
   const pgMar = /<w:pgMar[^>]*\/?>/.exec(xml)?.[0] ?? ''
 
   // Parse docGrid (w:docGrid)
@@ -169,8 +173,8 @@ export function sectionSettingsFromXml(
   const gutterAtTop = gutter > 0 && !!opts.gutterAtTop
 
   return {
-    pageWidth: intAttr(pgSz, 'w:w', DEFAULT_SECTION.pageWidth),
-    pageHeight: intAttr(pgSz, 'w:h', DEFAULT_SECTION.pageHeight),
+    pageWidth: intAttr(pgSz, 'w:w', letter ? 12240 : DEFAULT_SECTION.pageWidth),
+    pageHeight: intAttr(pgSz, 'w:h', letter ? 15840 : DEFAULT_SECTION.pageHeight),
     orientation: strAttr(pgSz, 'w:orient') === 'landscape' ? 'landscape' : 'portrait',
     marginTop: Math.abs(marginTop) + (gutterAtTop ? gutter : 0),
     marginRight: intAttr(pgMar, 'w:right', DEFAULT_SECTION.marginRight),
@@ -251,7 +255,7 @@ function textDirectionOf(xml: string): string | undefined {
 /** Read page setup from the trailing (hidden) w:sectPr. */
 export function readSectionSettings(parsed: ParsedDoc): SectionSettings {
   const sectBlock = parsed.blocks.find((b) => b.hidden && b.originalXml?.includes('<w:sectPr'))
-  return sectionSettingsFromXml(sectBlock?.originalXml ?? '', { gutterAtTop: parsed.gutterAtTop })
+  return sectionSettingsFromXml(sectBlock?.originalXml ?? '', parsed)
 }
 
 const SECT_PR_RE = /<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/
@@ -309,7 +313,7 @@ export function sectionFromSectPr(
   sectPrXml: string,
   firstBlockIndex: number,
   lastBlockIndex: number,
-  gutterAtTop?: boolean,
+  opts: { gutterAtTop?: boolean; paper?: BlankPaperSize } = {},
 ): SectionInfo {
   const pgNumTag = /<w:pgNumType[^>]*\/?>/.exec(sectPrXml)?.[0] ?? ''
   const type = strAttr(/<w:type[^>]*\/?>/.exec(sectPrXml)?.[0] ?? '', 'w:val')
@@ -324,7 +328,7 @@ export function sectionFromSectPr(
   const pgNumStart = /w:start\s*=\s*["'](\d+)["']/.exec(pgNumTag)?.[1]
   const pgNumFmt = /w:fmt\s*=\s*["']([^"']+)["']/.exec(pgNumTag)?.[1]
   return {
-    settings: sectionSettingsFromXml(sectPrXml, { gutterAtTop }),
+    settings: sectionSettingsFromXml(sectPrXml, opts),
     startType,
     firstBlockIndex,
     lastBlockIndex,
@@ -399,12 +403,12 @@ export function readSections(parsed: ParsedDoc): SectionInfo[] {
     if (block.docxIndex == null || !xml.includes('<w:sectPr')) continue
     const sectPrXml = SECT_PR_RE.exec(xml)?.[0]
     if (!sectPrXml) continue
-    sections.push(sectionFromSectPr(sectPrXml, first, block.docxIndex, parsed.gutterAtTop))
+    sections.push(sectionFromSectPr(sectPrXml, first, block.docxIndex, parsed))
     first = block.docxIndex + 1
   }
   if (sections.length === 0) {
     const last = parsed.blocks[parsed.blocks.length - 1]?.docxIndex ?? 0
-    sections.push(sectionFromSectPr('', 0, last))
+    sections.push(sectionFromSectPr('', 0, last, parsed))
   }
   return sections
 }

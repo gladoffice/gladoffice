@@ -96,12 +96,18 @@ Tests:
 
 ## 4. Page, column and section breaks
 
-- **A section without a page size is A4.** A section whose `w:sectPr` has no `w:pgSz` (or a
-  file with no `w:sectPr`) opens as A4 portrait, 11906 × 16838 twips, whatever the locale
-  (owner decision, 2026-12-07). Word takes its own default there, A4 on the machine that made
-  the corpus PDFs; 86 corpus files depend on it. Saving such a file unchanged writes no
-  `w:pgSz`. Test: `packages/docx-engine/tests/sections.test.ts`, `opens as A4 portrait, and
-saving writes no page size for it`.
+- **A section without a page size takes the Region's paper.** A section whose `w:sectPr` has
+  no `w:pgSz` (or a file with no `w:sectPr`) opens as A4 portrait, 11906 × 16838 twips, or
+  as Letter, 12240 × 15840, when Settings › Region is a Letter region (shell.md, Settings ›
+  Region; owner decisions, 2026-12-07). Word takes its own default there, A4 on the machine
+  that made the corpus PDFs; 86 corpus files depend on it. The app passes the paper to the
+  parse (`parseDocx(bytes, { paper })`, in the parse worker's request too); without it, as
+  in the CLI, it is A4. Saving such a file unchanged writes no `w:pgSz`. A new document is
+  made on the Region's paper too. Tests: `packages/docx-engine/tests/sections.test.ts`,
+  `opens as A4 portrait, and saving writes no page size for it`, `opens as Letter when the
+parse is given Letter, and a stated size stays`; `apps/docs/tests/default-paper.test.ts`,
+  `a new document and a file without a page size take the Region's paper, in the worker
+too`.
 - **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
   first cell (set directly or through the paragraph's style) breaks the page before the whole
   table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is

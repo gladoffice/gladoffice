@@ -44,6 +44,7 @@ pub const COMMANDS: &[&str] = &[
     "app_storage",
     "clear_web_cache",
     "clear_app_data",
+    "system_region",
     "agent_probe",
     "agent_start",
     "agent_send",

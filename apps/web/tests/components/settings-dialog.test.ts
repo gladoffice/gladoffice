@@ -102,12 +102,13 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   expect(ui.settingsOpen).toBe(false)
 })
 
-it('settings sections are Home, Links, Comments, Motion, Back up', async () => {
+it('settings sections are Home, Links, Comments, Region, Motion, Back up', async () => {
   const dialog = await open()
   expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
     'Home',
     'Links',
     'Comments',
+    'Region',
     'Motion',
     'Back up',
   ])
@@ -120,6 +121,7 @@ it('the desktop app has no Links section', async () => {
   expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
     'Home',
     'Comments',
+    'Region',
     'Motion',
     'Back up',
   ])
@@ -160,6 +162,36 @@ it('motion is a select with the same choices', async () => {
   ])
   // the stored choice is the selected one
   expect(motion.value).toBe('off')
+})
+
+// docs/spec/shell.md, Settings › Region
+it('Region lists named regions and stores only a change from the default', async () => {
+  vi.stubGlobal('navigator', { ...navigator, languages: ['en-GB', 'en'] })
+  try {
+    await open()
+    const select = document.getElementById('settings-region') as HTMLButtonElement
+    expect(document.getElementById(select.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      'Region',
+    )
+    expect(select.value).toBe('GB')
+    select.click()
+    flushSync()
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+    const names = rows.map((row) => row.textContent?.trim() ?? '')
+    expect(names).toContain('Switzerland')
+    expect(names).not.toContain('European Union')
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')))
+    rows.find((row) => row.dataset.value === 'CH')!.click()
+    flushSync()
+    expect(localStorage.getItem('gladoffice.ui.region')).toBe('CH')
+    select.click()
+    flushSync()
+    document.querySelector<HTMLElement>('[role="option"][data-value="GB"]')!.click()
+    flushSync()
+    expect(localStorage.getItem('gladoffice.ui.region')).toBeNull()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 // docs/spec/shell.md, Icon hover motion

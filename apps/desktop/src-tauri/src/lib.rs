@@ -64,6 +64,7 @@ mod keychain;
 pub mod linux_webview;
 mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
+mod system_region;
 mod usercontent;
 pub mod updates;
 #[cfg(mobile)]
@@ -639,6 +640,7 @@ pub fn run() {
             app_storage,
             clear_web_cache,
             clear_app_data,
+            system_region::system_region,
             agents::agent_probe,
             agents::agent_start,
             agents::agent_send,

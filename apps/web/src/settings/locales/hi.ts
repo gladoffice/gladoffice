@@ -52,4 +52,5 @@ export default {
   settingsOpenH264ConfirmText:
     'MP4 एक्सपोर्ट करने के लिए GladOffice ciscobinary.openh264.org से जुड़कर Cisco का H.264 एनकोडर (लगभग 0.6 MB) डाउनलोड करेगा। ऐप का नाम और संस्करण ही भेजे जाएँगे।',
   settingsOpenH264Download: 'डाउनलोड करें',
+  settingsRegion: 'Region',
 } satisfies Record<keyof typeof en, string>
