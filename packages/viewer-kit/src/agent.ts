@@ -207,8 +207,12 @@ export function viewerAgent(
     }
     const { file, skipped } = saved
     const written = await host.exportFile(file)
+    // the first names within the result's cap (an archive can skip thousands), and the count
+    const left = skipped?.length
+      ? { skipped: page({ data: skipped }, 0, READ_CAP / 2).items, skippedCount: skipped.length }
+      : {}
     return {
-      output: JSON.stringify({ saved: written, name: file.name, ...(skipped ? { skipped } : {}) }),
+      output: JSON.stringify({ saved: written, name: file.name, ...left }),
       summary: written ? `Saved ${file.name}` : 'The save was cancelled',
     }
   }

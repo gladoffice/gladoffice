@@ -191,6 +191,11 @@ test("viewer_save writes a part through the shell's export, only for a reader th
     save: vi.fn(async (part: string) => {
       if (part === 'entry:notes.txt') return { file: entry }
       if (part === 'all') return { file: { ...entry, name: 'pack.zip' }, skipped: ['bomb.txt'] }
+      if (part === 'many')
+        return {
+          file: { ...entry, name: 'big.zip' },
+          skipped: Array.from({ length: 2000 }, (_, i) => `folder/${'x'.repeat(40)}-${i}.bin`),
+        }
       throw new Error(`There is no entry "${part}".`)
     }),
   }
@@ -207,11 +212,19 @@ test("viewer_save writes a part through the shell's export, only for a reader th
     saved: true,
     name: 'pack.zip',
     skipped: ['bomb.txt'],
+    skippedCount: 1,
   })
+  // a long list of skipped entries stays within one result's cap and says how many there are
+  const many = (await call(handle, 'viewer_save', { part: 'many' })).output
+  expect(many.length).toBeLessThanOrEqual(20_000)
+  const parsed = JSON.parse(many)
+  expect(parsed).toMatchObject({ saved: true, name: 'big.zip', skippedCount: 2000 })
+  expect(parsed.skipped[0]).toBe(`folder/${'x'.repeat(40)}-0.bin`)
+  expect(parsed.skipped.length).toBeLessThan(2000)
   const missing = await call(handle, 'viewer_save', { part: 'entry:gone.txt' })
   expect(missing.isError).toBe(true)
   expect(missing.output).toContain('There is no entry "entry:gone.txt".')
-  expect(exportFile).toHaveBeenCalledTimes(2)
+  expect(exportFile).toHaveBeenCalledTimes(3)
   expect(onDirty).not.toHaveBeenCalledWith(true)
   handle.dispose()
 
