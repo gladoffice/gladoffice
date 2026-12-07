@@ -621,11 +621,15 @@ the two corner decorations now span 878 to 897 of the 1,000 units (they spanned 
 padding rule, and the Great Sphinx and Easter Island icons that Dot had left out of SVG-J51 came with it. The
 SVG-STYLEPILOT1 delivery (the pilot of the `isometric` and `hand-drawn` styles, 2026-12-04; Dot,
 GPT-6.2 Astra xhigh, original artwork dedicated to CC0-1.0) added 16 more, none rejected: eight
-isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The library
-includes 315 drawings from the G series, 3,401 from the H series, 4,570 from the J series
-(3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1) and 16 from the style pilot, and
-preserves the accepted SVGs byte for byte, except for the changes named above (the pilot's 16
-went in unchanged).
+isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The
+SVG-STYLES1 delivery (the first full batch of the two styles, 2026-12-06; Dot, GPT-6.2 Astra xhigh,
+original artwork dedicated to CC0-1.0) added 239 of its 240 drawings: 119 `isometric` (34 buildings, 48 objects,
+16 vehicles, 11 nature blocks and 10 symbols) and 120 `hand-drawn` (40 objects, 30 nature, 30 symbols, 8 animals,
+6 buildings and 6 vehicles). `nature-swamp-block-isometric` was not imported: its two dead trees read as
+cacti or cross-shaped poles. The library includes 315 drawings from the G series, 3,401 from the H series,
+4,570 from the J series (3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1), 16 from the style pilot
+and 239 from SVG-STYLES1, and preserves the accepted SVGs byte for byte, except for the changes named
+above (the pilot's 16 and the 239 of SVG-STYLES1 went in unchanged).
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
 GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
