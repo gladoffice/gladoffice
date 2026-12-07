@@ -5,6 +5,7 @@ import './connect-meta'
 // next, before any editor module: zod must not probe for code from strings when an editor defines its schemas
 import './zod-jitless'
 import { isRegionKey } from '@gladoffice/ui/region-keys'
+import { inModal } from '@gladoffice/ui/modal'
 import {
   isBrowserLimit,
   platform,
@@ -509,10 +510,11 @@ window.addEventListener(
   (event) => {
     // F6 leaves the editor for the top bar (docs/spec/accessibility.md, No trap): at once, as
     // no editor takes F6 and a surface that keeps its keys (a sheet's cell editor) may stop
-    // the event before it bubbles
+    // the event before it bubbles. An open modal dialog keeps it: the shell behind is dimmed
+    // and must not take the keys (shell.md, Editor dialogs over the whole window)
     if (isRegionKey(event)) {
       event.preventDefault()
-      send({ type: 'command', command: 'leave-editor' })
+      if (!inModal(event)) send({ type: 'command', command: 'leave-editor' })
       return
     }
     // the shell's open popover closes too (shell.md, Playback control on the tab)

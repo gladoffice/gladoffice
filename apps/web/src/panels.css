@@ -417,8 +417,9 @@
 }
 /* An editor's whole-window dialog (`wholeWindow`, @gladoffice/ui/modal): the frame's own
    backdrop dims the editor, this dims and blocks the shell around it (shell.md, Editor
-   dialogs over the whole window). No ancestor of the frame makes a stacking context. */
-body:has(.editor-frame[data-editor-modal])::after {
+   dialogs over the whole window). No ancestor of the frame makes a stacking context. Only
+   the shown tab's: Back to Home keeps a hidden tab's frame, dialog and all. */
+body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after {
   content: '';
   position: fixed;
   inset: 0;

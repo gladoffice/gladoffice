@@ -73,6 +73,10 @@ async function expectOverWholeWindow(page: Page, library: Locator): Promise<void
       ].map(Math.abs)
     })
     .toEqual([0, 0])
+  // the editor half: the frame's own backdrop
+  expect(
+    await library.evaluate((dialog) => getComputedStyle(dialog, '::backdrop').backgroundColor),
+  ).not.toBe('rgba(0, 0, 0, 0)')
   await expect.poll(() => topBarDimmed(page)).toBe(true)
 }
 
@@ -179,4 +183,14 @@ test("an empty design's Choose a template opens the library over the whole windo
   const library = frame.locator('[data-template-library]')
   await expect(library).toBeVisible({ timeout: 30_000 })
   await expectOverWholeWindow(page, library)
+
+  // F6 stays in the dialog: the dimmed top bar never takes the keys
+  await page.keyboard.press('F6')
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME')
+  await expect(library).toBeVisible()
+
+  // Back to Home with the library still open in the hidden tab: Home is not dimmed
+  await page.goBack()
+  await expect(page.locator('.editor-panel:not([hidden])')).toHaveCount(0)
+  await expect.poll(() => topBarDimmed(page)).toBe(false)
 })

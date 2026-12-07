@@ -3745,8 +3745,9 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   an editor opens in its frame (the template library, Template library in the editor in
   editors/design.md) shows as the shell's own dialogs do: centred on the editor's frame (a
   frame's dialog reaches no further), its frame's backdrop dimming the editor, and the
-  shell dimming everything else, the top bar included, which takes no clicks meanwhile
-  (`wholeWindow` in `@gladoffice/ui/modal` marks the frame `data-editor-modal`;
+  shell dimming everything else, the top bar included, which takes no clicks meanwhile; F6
+  stays in an editor's open modal dialog instead of leaving for the top bar. Going Back to
+  Home with it open leaves Home undimmed (`wholeWindow` in `@gladoffice/ui/modal` marks the frame `data-editor-modal`;
   `apps/web/src/panels.css`). Acceptance: `marks the frame of a whole-window dialog while
 it shows, so the page around it dims` (`packages/ui/tests/modal.test.ts`), `an empty
 design's Choose a template opens the library over the whole window`
