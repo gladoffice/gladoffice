@@ -73,7 +73,6 @@ import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './li
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
-import { learnSystemRegion } from '@gladoffice/platform/region'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early
@@ -316,7 +315,13 @@ void restoreSession(
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
 // the default Region follows the system's regional format (shell.md, Settings › Region)
 if (platform.app === 'desktop')
-  void appCommand<string | null>('system_region').then(learnSystemRegion, () => undefined)
+  void Promise.all([
+    appCommand<string | null>('system_region'),
+    import('@gladoffice/platform/region'),
+  ]).then(
+    ([locale, { learnSystemRegion }]) => learnSystemRegion(locale),
+    () => undefined,
+  )
 // any close of the window waits for a git version a save is still making (git-folder.md, Saving)
 if (platform.app === 'desktop' && platform.gitFolder)
   void onWindowCloseRequested(() =>

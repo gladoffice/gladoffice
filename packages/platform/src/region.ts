@@ -85,10 +85,10 @@ function setMark(name: 'region' | 'systemRegion', code: string | undefined): voi
   else delete marks[name]
 }
 
-/** The region in use: the chosen one, else the default. */
+/** The region in use: the chosen one (a choice storage refused first), else the default. */
 export function region(): string {
   const stored = readLocalPref(REGION_KEY)
-  return isRegion(stored) ? stored : (shellMark('region') ?? defaultRegion())
+  return shellMark('region') ?? (isRegion(stored) ? stored : defaultRegion())
 }
 
 /** Keeps a region choice; the default region stores nothing, so it follows the system. */

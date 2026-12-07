@@ -57,13 +57,15 @@ it('a stored region wins and an unknown one is ignored', () => {
     expect(region()).toBe('US')
   }
   stored.delete(REGION_KEY)
-  // storage that refuses a choice keeps it for the visit (shell.md, Settings)
+  // storage that refuses a choice keeps it for the visit, over an older saved one (shell.md,
+  // Settings)
+  let saved: string | null = 'CA'
   vi.stubGlobal('localStorage', {
-    getItem: () => null,
+    getItem: () => saved,
     setItem: () => {
       throw new Error('blocked')
     },
-    removeItem: () => undefined,
+    removeItem: () => void (saved = null),
   })
   chooseRegion('DE')
   expect(region()).toBe('DE')
