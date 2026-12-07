@@ -436,7 +436,9 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * sound, out of its first open and preloaded while idle after it (likelyAfterOpen in
  * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
- * use, one request instead of two.
+ * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
+ * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
+ * chunk, which a WAV with cue points then loaded and the offline copy lacked.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/

@@ -887,6 +887,11 @@ export const kindBuild = {
           /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/,
         why: "a sound file's tag reader, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
       },
+      {
+        module:
+          /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
+        why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
+      },
     ],
     workersOnUse: [
       {

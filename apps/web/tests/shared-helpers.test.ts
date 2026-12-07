@@ -188,6 +188,8 @@ describe('the sound-tags chunk', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
     for (const file of ['tags-file.ts', 'sound-write.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
     // the Audio editor's use of them joins it: no request of its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.ts')).toBe('sound-tags')
     // every save of a sound loads the chunk before it encodes (build 27: Audio's first open
