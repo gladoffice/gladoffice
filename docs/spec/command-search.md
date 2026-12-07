@@ -363,10 +363,10 @@ Closed 2026-12-07:
   when it is drawn, when it is disabled), which their `ActionMenu`s draw and the adapter lists:
   `pages-menu.*` under Pages, `image-menu.*` under Edit, place `panel`. Showing a row opens
   the menu as a right-click does, on its target: the Pages panel opens and the menu opens on
-  the current page's thumbnail; the picture menu opens on the selected picture (selected while
-  editing, or with the Select tool), or with none selected the first one drawn, never on another than the one selected (the Edit tab opens
-  first, which starts editing, as the tab does). With no such picture drawn the note "Not
-  available here right now" shows. Run is the row's click; Delete
+  the current page's thumbnail; the picture menu opens on the picture selected while editing
+  (the Edit tab), as drawn. Its rows act on that picture alone, so nothing is guessed: not
+  editing, with no picture selected, or with the selected one scrolled out of view, the note
+  "Not available here right now" shows. Run is the row's click; Delete
   (pages) acts at once and has none. Test: `pdf: the page thumbnail menu and the picture menu
 are commands, shown open on the current page and on a picture`
   (`apps/pdf/tests/app/command-search.test.ts`).
@@ -382,8 +382,9 @@ are commands, shown open on the current page and on a picture`
   policy's, the starts', the sequence's and a parameter's choices are value pickers
   (`data-picker`): no Run; the motion pickers' search fields (`panel.animate.<effect|transition|camera>.Search`)
   and the effects', transitions' and camera moves' parameters
-  (`panel.animate.<effect|transition|camera>.param.<key>`, a choice's options
-  `….param.<key>.<value>`). Parameters differ by effect, so they are listed only while drawn
+  (`panel.animate.<effect|transition|camera>.param.<key>`; a choice of up to three options is
+  segmented and each option is a command, `….param.<key>.<value>`, in a group named as the
+  parameter; a longer choice is a list, one command whose rows are values, as a font list). Parameters differ by effect, so they are listed only while drawn
   (the open Animate panel), as is the camera picker's search; the rest are in the closed
   panels' list too.
 

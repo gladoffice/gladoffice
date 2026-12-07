@@ -19,12 +19,11 @@ import StatusBar from '@/app/components/StatusBar.svelte';
 import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
 import ImageHandle from '@/app/editor/components/ImageHandle.svelte';
 import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
-import { editorStore, exitEditMode } from '@/app/editor/editorSession';
+import { editorStore } from '@/app/editor/editorSession';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
-import { annotationStore } from '@/app/stores/annotationStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
 
 // the adapter the ribbon's quick access loads, kept for the test
@@ -417,8 +416,7 @@ describe('PDF command search', () => {
     // nothing ran
     expect(documentStore.getState().pages).toHaveLength(3);
 
-    // a picture being edited: its menu opens on it
-    expect(await adapter!.reveal('image-menu.edit')).toBeNull();
+    // the picture selected while editing: its menu opens on it alone
     /** a picture's handle; its right-click selects it */
     const picture = (id: string) => {
       const onSelect = vi.fn();
@@ -447,30 +445,23 @@ describe('PDF command search', () => {
     };
     const first = picture('p1-i0');
     const second = picture('p1-i1');
+    // nothing selected, or not editing: no picture is guessed
+    viewStore.setState({ tab: 'edit' });
+    expect(await adapter!.reveal('image-menu.edit')).toBeNull();
+    editorStore.selection.selectImage('p1-i1');
+    viewStore.setState({ tab: 'home' });
+    expect(await adapter!.reveal('image-menu.edit')).toBeNull();
+    viewStore.setState({ tab: 'edit' });
     const edit = await adapter!.reveal('image-menu.edit');
-    // none selected: the first one drawn
-    expect(first).toHaveBeenCalled();
-    expect(edit?.closest('[role="menu"]')).not.toBeNull();
-    expect(edit?.getAttribute('data-command')).toBe('image-menu.edit');
-    expect(viewStore.getState().tab).toBe('edit');
-    expect(uiStore.getState().dialog).toBeNull();
-    press(edit!, 'Escape');
-    // the Select tool's picture is the one shown
-    annotationStore.getState().setImageSelection({
-      pageIndex: 1,
-      objectIndex: 1,
-      bounds: { left: 45, bottom: 380, right: 135, top: 440 },
-      revision: 0,
-    });
-    first.mockClear();
-    const picked = await adapter!.reveal('image-menu.edit');
     expect(second).toHaveBeenCalled();
     expect(first).not.toHaveBeenCalled();
-    press(picked!, 'Escape');
-    annotationStore.getState().setImageSelection(null);
-    // another picture is selected, scrolled out of view: neither drawn one is taken instead
+    expect(edit?.closest('[role="menu"]')).not.toBeNull();
+    expect(edit?.getAttribute('data-command')).toBe('image-menu.edit');
+    expect(uiStore.getState().dialog).toBeNull();
+    press(edit!, 'Escape');
+    // the selected picture scrolled out of view: neither drawn one is taken instead
     editorStore.selection.selectImage('elsewhere');
     expect(await adapter!.reveal('image-menu.edit')).toBeNull();
-    exitEditMode();
+    editorStore.selection.clear();
   }, 120000);
 });

@@ -20,7 +20,6 @@ import {
 import { currentStrings, lang, t } from '@/app/i18n.svelte';
 import { en as pdfEnglish } from '@/locales/en';
 import { editorStore, openEditTab } from '@/app/editor/editorSession';
-import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
 import { shortcutStrings } from '@/app/shortcuts/strings';
@@ -84,23 +83,17 @@ async function thumbOfCurrentPage(app: Element): Promise<HTMLElement | null> {
 }
 
 /**
- * The selected picture, else with none selected the first one drawn: never another picture
- * than the one selected (scrolled out of view, it is not drawn). The Edit tab opens first.
+ * The picture selected while editing, as drawn: the menu acts on it alone, so with none (not
+ * editing, nothing selected, or scrolled out of view) nothing is guessed.
  */
 async function pictureToEdit(app: Element): Promise<HTMLElement | null> {
-  // the Select tool's picture is the edited one of the same object (PdfiumTextReader's ids)
-  const picked = annotationStore.getState().imageSelection;
-  const selected =
-    editorStore.selection.value.imageIds[0] ??
-    (picked && `p${picked.pageIndex}-i${picked.objectIndex}`);
-  const picture = () =>
+  const [selected] = editorStore.selection.value.imageIds;
+  if (viewStore.getState().tab !== 'edit' || !selected) return null;
+  return (
     [
       ...app.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-image-"]:not([data-locked])'),
-    ].find((handle) => !selected || handle.dataset.testid === `pdf-editor-image-${selected}`);
-  const editing = viewStore.getState().tab === 'edit';
-  if (!editing) openEditTab();
-  // starting to edit reads the page's objects first
-  return waitForElement(picture, editing ? undefined : 4000);
+    ].find((handle) => handle.dataset.testid === `pdf-editor-image-${selected}`) ?? null
+  );
 }
 
 /**
