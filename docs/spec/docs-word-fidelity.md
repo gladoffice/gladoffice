@@ -817,18 +817,28 @@ title, where the file caches "This is the contents of the SDT."; `tdf151912`, `t
   inline, and by the CLI). The save builds the body from the same text, so an edited save writes
   the value; an unedited save keeps the file's bytes. Headers and footers keep their cached text
   (the save patches them from the package as it is). The first text run takes the value in
-  its own formatting, a line break in the value becomes `w:br`, the other text runs go, and
-  `w:showingPlcHdr` is dropped.
-- Only plain paths (`/prefix:name[n]/…`) are read. A control keeps its cached text when the
-  path is anything else, the node is missing or empty, the control is a date, rich text, picture,
+  its own formatting, the other text runs go, and `w:showingPlcHdr` is dropped. A line break in
+  the value becomes `w:br` only in a `w:multiLine` control; Word runs the lines of any other
+  control together (`text-control-multiline`, `tdf81507`).
+- Only plain paths (`/prefix:name[n]/…`) are read, and each store is parsed once per open. A
+  control keeps its cached text when the path is anything else, the node is missing or empty,
+  the store holds CDATA, the control is a date, drop-down list, combo box, rich text, picture,
   check box, building block or group, or its content holds a field, a drawing or object, a
-  nested control, a note reference, a tracked change or more than one paragraph.
+  nested control, a note reference, a tracked change (format changes too), a comment range, an
+  `mc:AlternateContent` or more than one paragraph.
+- Not done: GladOffice does not write an edited value back to the bound node, so an edit inside
+  a bound control comes back as the store's value when the file is opened again, in GladOffice
+  as in Word. Path prefixes are not resolved through `w:prefixMappings` (only local names are
+  compared), and stores are paired with their `itemProps` part by file name, not by the item's
+  relationship.
 
 Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 
 - `a plain-text control shows the value of its bound custom XML node`
 - `a control bound to the core properties shows the document title`
 - `a bound control keeps its cached text for a date, a field, an empty node or an unread path`
+- `a bound control keeps its cached text for a drop-down, a format change, a comment range, an mc branch or CDATA`
+- `only a multi-line control breaks the bound value into lines, as Word does`
 - `a save keeps the binding and writes the bound value, as Word does`
 
 ## Harness results

@@ -84,6 +84,56 @@ describe('data-bound content controls', () => {
     expect(textOf(doc)).toBe('c1more|c2|c3more|c4more|c5more')
   })
 
+  it('a bound control keeps its cached text for a drop-down, a format change, a comment range, an mc branch or CDATA', async () => {
+    const a = '/ns0:root[1]/ns0:a[1]'
+    const mc =
+      '<w:p><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+      '<mc:Choice Requires="w14"><w:r><w:t>c4</w:t></w:r></mc:Choice>' +
+      '<mc:Fallback><w:r><w:t>c4</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p>'
+    const bodyXml =
+      bound(a, para('c1'), STORE_ID, '<w:dropDownList><w:listItem w:value="v"/></w:dropDownList>') +
+      bound(
+        a,
+        '<w:p><w:r><w:rPr><w:b/><w:rPrChange w:id="1"><w:rPr/></w:rPrChange></w:rPr><w:t>c2</w:t></w:r></w:p>',
+      ) +
+      bound(
+        a,
+        '<w:p><w:r><w:t xml:space="preserve">c3 </w:t></w:r><w:commentRangeStart w:id="0"/><w:r><w:t>x</w:t></w:r><w:commentRangeEnd w:id="0"/></w:p>',
+      ) +
+      bound(a, mc)
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml,
+        extraParts: customParts('<ns0:root xmlns:ns0="urn:x"><ns0:a>value</ns0:a></ns0:root>'),
+      }),
+    )
+    expect(textOf(doc)).not.toContain('value')
+    const cdata = await parseDocx(
+      await buildDocx({
+        bodyXml: bound(a, para('c5')),
+        extraParts: customParts(
+          '<ns0:root xmlns:ns0="urn:x"><ns0:a>Fish <![CDATA[& chips]]></ns0:a></ns0:root>',
+        ),
+      }),
+    )
+    expect(textOf(cdata)).toBe('c5more')
+  })
+
+  it('only a multi-line control breaks the bound value into lines, as Word does', async () => {
+    const a = '/ns0:root[1]/ns0:a[1]'
+    const bodyXml =
+      bound(a, para('c1')) + bound(a, para('c2'), STORE_ID, '<w:text w:multiLine="1"/>')
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml,
+        extraParts: customParts('<ns0:root xmlns:ns0="urn:x"><ns0:a>one\ntwo</ns0:a></ns0:root>'),
+      }),
+    )
+    expect(textOf(doc).split('|')[0]).toBe('onetwo')
+    expect(textOf(doc).split('|')[1]).not.toBe('onetwo')
+    expect(textOf(doc).split('|')[1]).toMatch(/^one.+two$/s)
+  })
+
   it('a save keeps the binding and writes the bound value, as Word does', async () => {
     const bytes = await buildDocx({
       bodyXml: bound('/ns0:root[1]/ns0:title[1]', para('cached')) + '<w:p/>',

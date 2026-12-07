@@ -22,21 +22,22 @@ const BUILT_IN_STORES: Record<string, string> = {
   '{6668398D-A668-4E3E-A5EB-62B293D839F1}': 'docProps/app.xml',
 }
 
-// controls whose shown text is not the node's text as it is (Word formats dates)
-const NOT_PLAIN = /<w:(?:date|richText|picture|docPartObj|group)[\s/>]|<w14:checkbox[\s/>]/
+// controls whose shown text is not the node's text as it is (Word formats dates; a list shows
+// the item's display text)
+const NOT_PLAIN =
+  /<w:(?:date|richText|picture|docPartObj|group|dropDownList|comboBox)[\s/>]|<w14:checkbox[\s/>]/
 
-// content a text refresh could damage: fields, objects, nested controls, tracked changes
+// content a text refresh could damage: fields, objects, nested controls, tracked changes,
+// comment ranges, mc branches
 const UNSAFE_CONTENT =
-  /<w:(?:fldChar|fldSimple|instrText|drawing|pict|object|sdt|ins|del|moveFrom|moveTo|footnoteReference|endnoteReference)[\s/>]/
+  /<(?:w:(?:fldChar|fldSimple|instrText|drawing|pict|object|sdt|ins|del|moveFrom|moveTo|rPrChange|commentRangeStart|commentRangeEnd|footnoteReference|endnoteReference)|mc:AlternateContent)[\s/>]/
 
 const RUN = /<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g
 const TEXT = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g
 
 /** The text of the element a plain /prefix:name[n]/… path selects; other paths are not read. */
-function boundValue(storeXml: string, xpath: string): string | undefined {
-  const doc = parse(storeXml)
-  if (!doc) return undefined
-  let nodes: El[] = [doc.root]
+function boundValue(store: El, xpath: string): string | undefined {
+  let nodes: El[] = [store]
   let node: El | undefined
   for (const step of xpath.split('/').filter(Boolean)) {
     const m = /^(?:[\w.-]+:)?([\w.-]+)(?:\[(\d+)\])?$/.exec(step)
@@ -61,7 +62,7 @@ function contentEnd(xml: string, from: number): number {
 }
 
 /** The first text run takes the value (in its own formatting); the other text runs go. */
-function refreshedContent(content: string, value: string): string | undefined {
+function refreshedContent(content: string, value: string, br: string): string | undefined {
   if (UNSAFE_CONTENT.test(content) || (content.match(/<w:p[\s>]/g) ?? []).length > 1) return
   const runs = [...content.matchAll(RUN)].filter((r) => /<w:t[\s>]/.test(r[0]))
   const cached = runs.map((r) => [...r[0].matchAll(TEXT)].map((t) => t[1]).join('')).join('')
@@ -69,7 +70,7 @@ function refreshedContent(content: string, value: string): string | undefined {
   const text = value
     .split(/\r?\n/)
     .map((line) => `<w:t xml:space="preserve">${escapeText(line)}</w:t>`)
-    .join('<w:br/>')
+    .join(br)
   let out = ''
   let at = 0
   runs.forEach((run, i) => {
@@ -83,7 +84,7 @@ function refreshedContent(content: string, value: string): string | undefined {
   return out + content.slice(at)
 }
 
-function refreshBoundControls(xml: string, stores: Map<string, string | undefined>): string {
+function refreshBoundControls(xml: string, stores: Map<string, El | undefined>): string {
   let out = ''
   let at = 0
   const sdtPr =
@@ -96,7 +97,9 @@ function refreshBoundControls(xml: string, stores: Map<string, string | undefine
     const value = store && boundValue(store, attr('xpath') ?? '')
     const close = contentEnd(xml, sdtPr.lastIndex - '<w:sdtContent>'.length)
     if (!value || close < 0) continue
-    const content = refreshedContent(xml.slice(sdtPr.lastIndex, close), value)
+    // Word runs the lines of a control that is not multi-line together
+    const br = /<w:text\b[^>]*\bw:multiLine\s*=\s*"(?:1|true|on)"/.test(m[1]) ? '<w:br/>' : ''
+    const content = refreshedContent(xml.slice(sdtPr.lastIndex, close), value, br)
     if (content === undefined) continue
     // the value replaces the placeholder text, so the control no longer shows it
     const shell = m[0].replace(/<w:showingPlcHdr\/>/, '')
@@ -109,12 +112,15 @@ function refreshBoundControls(xml: string, stores: Map<string, string | undefine
 
 export const refreshDataBindings: NonNullable<ParseOptions['documentPass']> = async (xml, pkg) => {
   if (!xml.includes('<w:dataBinding')) return xml
-  const stores = new Map<string, string | undefined>()
-  for (const [id, path] of Object.entries(BUILT_IN_STORES)) stores.set(id, await pkg.read(path))
+  // each store is parsed once per open; textOf drops CDATA, so a store holding some is not read
+  const tree = (x?: string) => (x && !x.includes('<![CDATA[') ? parse(x)?.root : undefined)
+  const stores = new Map<string, El | undefined>()
+  for (const [id, path] of Object.entries(BUILT_IN_STORES))
+    stores.set(id, tree(await pkg.read(path)))
   for (const name of pkg.names.filter((n) => /^customXml\/itemProps[^/]*\.xml$/i.test(n))) {
     const id = /\bds:itemID\s*=\s*["']([^"']+)["']/.exec((await pkg.read(name)) ?? '')?.[1]
     const item = await pkg.read(name.replace(/itemProps/i, 'item'))
-    if (id && item) stores.set(id.toUpperCase(), item)
+    if (id && item) stores.set(id.toUpperCase(), tree(item))
   }
   return refreshBoundControls(xml, stores)
 }
