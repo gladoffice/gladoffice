@@ -163,22 +163,11 @@ describe('Export dialog options', { timeout: 30_000 }, () => {
     expect(png.calls.at(-1)).toMatchObject({ background: null })
 
     await choose('custom')
-    // the shared colour field (docs/spec/shell.md, Colours are the shared picker)
-    const colour = dialog.getByLabelText('Custom background color')
-    expect(colour.tagName).toBe('BUTTON')
-    await fireEvent.click(colour)
-    // the palette loads on first open
-    const swatch = await vi.waitFor(() => {
-      const cell = colour
-        .closest('.menu-select')!
-        .querySelector('.gcp-standard-row [aria-label="Dark Blue"]')
-      expect(cell).not.toBeNull()
-      return cell!
-    })
-    await fireEvent.click(swatch)
+    const colour = dialog.getByLabelText('Custom background color') as HTMLInputElement
+    await fireEvent.input(colour, { target: { value: '#112233' } })
     await fireEvent.click(dialog.button('Download'))
     await dialog.saved()
-    expect(png.calls.at(-1)).toMatchObject({ background: '#002060' })
+    expect(png.calls.at(-1)).toMatchObject({ background: '#112233' })
   })
 
   it('Close, Escape and a press on the backdrop close the dialog', async () => {

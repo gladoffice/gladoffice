@@ -356,8 +356,7 @@ it.each(['button', 'escape', 'outside', 'backdrop', 'dispose'] as const)(
     const confirm = ok(view.target)
     // a native modal dialog keeps Tab inside (browser E2E covers it)
     expect(view.target.querySelector('dialog')!.open).toBe(true)
-    if (mode === 'button')
-      click(view.target.querySelector('.gladoffice-dialog-actions button:first-child')!)
+    if (mode === 'button') click(view.target.querySelector('.gladoffice-dialog-actions button:first-child')!)
     if (mode === 'escape') key(text, 'Escape')
     if (mode === 'outside') {
       text.blur()

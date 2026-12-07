@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { Orbit } from 'lucide'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import SliderRow from '../components/toolbar/SliderRow.svelte'
   import { GHOST_BTN } from '../components/toolbar/shared'
@@ -82,19 +81,16 @@
       </div>
       <div class="colors">
         {#each swatches as [label, command], i (label)}
-          <div class="color">
-            {t(label)}
-            <ColorDropdown
-              label={t(label)}
-              value={colors[i] ?? '#000000'}
-              live={false}
-              data-lightfield-color={String(i + 1)}
-              {command}
-              onPick={(hex) => {
-                if (hex) setColor(i, hex)
-              }}
+          <label
+            >{t(label)}
+            <input
+              type="color"
+              value={colors[i]}
+              data-lightfield-color={i + 1}
+              data-command={command}
+              onchange={(e) => setColor(i, e.currentTarget.value)}
             />
-          </div>
+          </label>
         {/each}
       </div>
       <SliderRow
@@ -141,12 +137,13 @@
   .colors {
     grid-template-columns: 1fr 1fr;
   }
-  .color {
+  .colors label {
     display: grid;
     gap: 0.25rem;
     font-size: 0.75rem;
   }
-  .color :global(.color-well) {
+  .colors input {
     width: 100%;
+    cursor: pointer;
   }
 </style>

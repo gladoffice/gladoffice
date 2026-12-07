@@ -87,13 +87,6 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
-/** the shared colour field's palette and More Colors square, loaded on its first open */
-export const colorField: AfterOpenRule = {
-  module:
-    /\/packages\/ui\/src\/(?:svelte\/(?:ColorPicker|MoreColorsPanel)\.svelte|strings-color-picker\.ts)$/,
-  why: "the colour field's palette and More Colors square, loaded on its first open",
-}
-
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -104,7 +97,6 @@ export const artboardOnUse: AfterOpenRule[] = [
       /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
-  colorField,
 ]
 
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
@@ -160,7 +152,6 @@ export const svgOnUse: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
     why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open, with its thumbnails and a gallery shape's yellow handles (svg-editor.md)",
   },
-  colorField,
 ]
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */

@@ -2,7 +2,6 @@
 // The image editor's text pack (docs/spec/image-editor.md, Full image editor → Text):
 // a vertical text with a stroke and a shadow, typed in the on-canvas box, becomes a layer.
 import { expect, test, type Locator } from '@playwright/test'
-import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -159,7 +158,7 @@ test('selected words take their own colour and size and undo brings the text bac
     getSelection()!.setBaseAndExtent(first, 4, last, last.data.length)
   })
   const options = root.locator('[data-pe-options]')
-  await pickColor(options.locator('[data-pe-text-color]'), '#ff0000')
+  await options.locator('[data-pe-text-color]').fill('#ff0000')
   const size = options.locator('[data-pe-font-size]')
   await size.fill('96')
   await size.press('Enter')

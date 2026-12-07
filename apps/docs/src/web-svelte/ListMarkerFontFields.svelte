@@ -6,7 +6,6 @@
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { documentFonts, loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import FontField from './FontField.svelte'
   let {
     level,
@@ -61,20 +60,21 @@
       }}
     /></label
   >
-  <div class="fld list-dialog-num">
-    <span>{t('ribbonMarkerColor')}</span><span class="list-dialog-color"
-      ><ColorDropdown
-        label={t('ribbonMarkerColor')}
+  <label class="fld list-dialog-num"
+    ><span>{t('ribbonMarkerColor')}</span><span class="list-dialog-color"
+      ><input
+        type="color"
+        aria-label={t('ribbonMarkerColor')}
         value={`#${level.color ?? '000000'}`}
-        onPick={(hex) => hex && onChange({ color: hex.slice(1).toUpperCase() })}
+        oninput={(event) => onChange({ color: event.currentTarget.value.slice(1).toUpperCase() })}
       /><button
         type="button"
         class="list-dialog-link"
         disabled={!level.color}
         onclick={() => onChange({ color: undefined })}>{t('ribbonAuto')}</button
       ></span
-    >
-  </div>
+    ></label
+  >
   <label class="font-check"
     ><input
       type="checkbox"
@@ -118,6 +118,9 @@
       min-width: 0;
       max-width: 100%;
       flex-wrap: wrap;
+    }
+    .list-dialog-color input[type='color'] {
+      flex: 0 0 32px;
     }
     .font-check {
       min-width: 0;

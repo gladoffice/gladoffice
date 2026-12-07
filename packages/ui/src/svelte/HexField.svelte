@@ -33,10 +33,8 @@
     return parsed ? clean(formatColor(parsed)) : clean(value)
   }
 
-  // what the user types stays as typed until the field loses focus: the colour fed back for
-  // `#123` would otherwise expand to `#112233` under the caret while `#123456` is typed
-  let typed: string | null = $state(null)
-  const text = $derived(typed ?? shown(color))
+  // writable: a half-typed value stays until the colour itself changes
+  let text = $derived(shown(color))
 </script>
 
 <input
@@ -48,11 +46,12 @@
   autocomplete="off"
   onfocus={() => onStart?.()}
   oninput={(event) => {
-    const digits = clean(event.currentTarget.value)
-    typed = digits
+    text = clean(event.currentTarget.value)
     // drop typed characters that are not hex digits
-    if (event.currentTarget.value !== `#${digits}`) event.currentTarget.value = `#${digits}`
-    if (valid(digits)) onChange(`#${digits}`)
+    if (event.currentTarget.value !== `#${text}`) event.currentTarget.value = `#${text}`
+    if (valid(text)) onChange(`#${text}`)
   }}
-  onblur={() => (typed = null)}
+  onblur={() => {
+    if (!valid(text)) text = shown(color)
+  }}
 />

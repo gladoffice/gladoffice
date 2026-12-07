@@ -51,26 +51,15 @@ it('a swatch picks the colour in lower case and closes the palette', () => {
   expect(document.querySelector('.gcp-palette')).toBeNull()
 })
 
-it('More Colors applies live and keeps the palette open', async () => {
+it('More Colors applies live and keeps the palette open', () => {
   const onPick = vi.fn()
   open(onPick, false)
-  // the square's parts compile on first import, which under load outlasts a short wait
-  await Promise.all([
-    import('@gladoffice/ui/svelte/HsvPicker.svelte'),
-    import('@gladoffice/ui/svelte/HexField.svelte'),
-  ])
-  act(() => document.querySelector<HTMLButtonElement>('.gcp-more')!.click())
-  // More Colors loads its square on first use
-  await vi.waitFor(() => {
-    flushSync()
-    expect(document.querySelector('.gcp-hex')).not.toBeNull()
-  })
-  const input = document.querySelector<HTMLInputElement>('.gcp-hex')!
+  const input = document.querySelector<HTMLInputElement>('.gcp-more input')!
   act(() => {
     input.value = '#ABCDEF'
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
   expect(onPick).toHaveBeenCalledWith('#abcdef')
-  // the same field stays, so typing goes on
-  expect(document.querySelector('.gcp-hex')).toBe(input)
+  // the same native input stays: the OS dialog it opened is not torn down
+  expect(document.querySelector('.gcp-more input')).toBe(input)
 })

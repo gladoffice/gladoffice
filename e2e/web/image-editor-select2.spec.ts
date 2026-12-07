@@ -3,7 +3,6 @@
 // selection tools): a short stroke inside a dark rectangle selects the rectangle and nothing
 // of the white around it; the fill with the foreground shows the selection.
 import { expect, test, type Locator } from '@playwright/test'
-import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -67,7 +66,9 @@ test('quick selection selects a part of a picture', async ({ page }) => {
   await drag([-100, 0], [-80, 10])
 
   // the fill with a red foreground lands on the rectangle only
-  await pickColor(root.locator('[data-pe-foreground]'), '#ff0000')
+  const input = root.locator('[data-pe-foreground]')
+  await input.fill('#ff0000')
+  await input.evaluate((node) => (node as HTMLInputElement).blur())
   await page.keyboard.press('Alt+Backspace')
   // the rectangle is a shape layer: a fill asks to rasterize it first and paints nothing
   // (Layer model › Rasterizing); the next fill paints

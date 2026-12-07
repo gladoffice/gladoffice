@@ -79,6 +79,6 @@ test('pdf: a colour picker has no Run and a click on its row shows it', async ({
   await stroke.locator('.gladoffice-command-search-name').click()
   const picker = root.locator('[data-command="ribbon.review.stroke"]')
   await expect(picker).toBeFocused()
-  // the colour field is its own button: the pulse shows there
-  await expectPulse(picker)
+  // the colour well is drawn by its button: the pulse shows there
+  await expectPulse(picker.locator('xpath=ancestor::*[self::button or self::label][1]'))
 })

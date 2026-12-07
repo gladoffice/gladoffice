@@ -1058,9 +1058,17 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 .sheets-color-pop-portal {
   position: fixed;
   z-index: 960;
-  /* More Colors' square makes it taller than a short window */
-  max-height: calc(100vh - 16px);
-  overflow-y: auto;
+}
+
+/* plain color-well trigger (dialog / task-pane color pickers); the current
+   color is painted as an inline background on the button */
+.color-well {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 /* invisible trigger stretched over the host tool (old cover-select markup) */

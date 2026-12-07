@@ -5,7 +5,6 @@ import { flushSync, mount, unmount, type ComponentProps } from 'svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { pickColor } from './helpers/commands';
 import { initI18n, changeLanguage, t } from '@/app/i18n.svelte';
 import QuickSignDialog from '@/app/components/dialogs/QuickSignDialog.svelte';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
@@ -278,8 +277,8 @@ describe('QuickSign image and field integration', () => {
       screen.getByTestId(`quicksign-tab-${mode}`).focus();
       click(screen.getByTestId(`quicksign-tab-${mode}`));
       if (mode === 'type') expect(screen.getByTestId('quicksign-typed')).toHaveFocus();
-      const color = document.querySelector<HTMLButtonElement>('.color-field .color-well')!;
-      await pickColor(color, 'Dark Blue');
+      const color = document.querySelector<HTMLInputElement>('input[type="color"]')!;
+      input(color, '#123456');
       if (mode === 'type') input(screen.getByTestId('quicksign-typed'), 'A. Signer');
       else {
         const canvas = screen.getByTestId('quicksign-canvas');
@@ -289,7 +288,7 @@ describe('QuickSign image and field integration', () => {
         fireEvent.pointerUp(canvas);
         flushSync();
       }
-      expect(color.style.background).toBe('rgb(0, 32, 96)');
+      expect(color.value).toBe('#123456');
       expect(screen.getByTestId('quicksign-place')).toBeEnabled();
       click(screen.getByTestId('quicksign-place'));
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());

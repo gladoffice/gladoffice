@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, it, expect, vi } from 'vitest'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { commonApi, createSession, exactBuffer, signal } from '../src/web/shared'
+import {
+  commonApi,
+  createSession,
+  exactBuffer,
+  signal,
+} from '../src/web/shared'
 
 function context(text?: string): EditorContext {
   const file: OfficeFile | undefined =

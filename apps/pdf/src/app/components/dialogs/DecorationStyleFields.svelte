@@ -3,7 +3,6 @@
      margin from the page edge, the first number and the pages it goes on. -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { field, selectField, BASE14_OPTIONS, type PageScopeValue } from './form';
   import PageScopeField from './PageScopeField.svelte';
@@ -37,16 +36,10 @@
     <span class="pdf-label">{t('dialogs.text.size')}</span>
     <NumberInput min={4} max={72} bind:value={size} />
   </label>
-  <div class={field}>
+  <label class={field}>
     <span class="pdf-label">{t('dialogs.text.color')}</span>
-    <ColorDropdown
-      label={t('dialogs.text.color')}
-      value={color}
-      onPick={(hex) => {
-        if (hex) color = hex;
-      }}
-    />
-  </div>
+    <input type="color" bind:value={color} class="color" />
+  </label>
   <label class={field}>
     <span class="pdf-label">{t('dialogs.headerFooter.margin')}</span>
     <NumberInput min={0} max={200} bind:value={margin} />
@@ -75,5 +68,17 @@
     .wide {
       grid-column: span 2 / span 2;
     }
+  }
+
+  .color {
+    height: 1.75rem;
+    width: 3.5rem;
+    cursor: pointer;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+    padding: 0.125rem;
   }
 </style>

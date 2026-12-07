@@ -16,7 +16,6 @@
     type StyleFormValues,
   } from '../renderer/style-form'
   import { LINE_SPACINGS } from '../renderer/paragraph-group'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import FontField from './FontField.svelte'
@@ -177,14 +176,15 @@
         onchange={(event) => set('italic', event.currentTarget.checked)}
       />{t('appFontItalic')}</label
     >
-    <div class="select-field style-dialog-color">
-      {t('appFontColor')}
-      <ColorDropdown
-        label={t('appFontColor')}
+    <label class="style-dialog-color"
+      >{t('appFontColor')}
+      <input
+        type="color"
+        class="font-color-input"
         value={`#${values.color || '000000'}`}
-        onPick={(hex) => hex && set('color', hex.slice(1).toUpperCase())}
+        oninput={(event) => set('color', event.currentTarget.value.slice(1).toUpperCase())}
       />
-    </div>
+    </label>
   </div>
   {#if values.type === 'paragraph'}
     <div class="font-dialog-row">

@@ -4,7 +4,7 @@
 // cancels the key, so the browser does not cancel the modal Sheets dialog around it;
 // focus goes back to the trigger.
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import { modal } from '@gladoffice/ui/modal'
@@ -41,11 +41,6 @@ it('Escape in an open palette inside a dialog closes only the palette', async ()
   click(tabs.find((tab) => tab.textContent?.trim() === 'Font')!)
   const well = card.querySelector<HTMLButtonElement>('.color-well')!
   click(well)
-  // the palette loads on first open
-  await vi.waitFor(() => {
-    flushSync()
-    expect(card.querySelector('.gcp-swatch')).not.toBeNull()
-  })
   expect(pressEscape(card.querySelector<HTMLButtonElement>('.gcp-swatch')!)).toBe(false)
   expect(mounted!.chrome.dialog).not.toBeNull()
   expect(card.querySelector('.gcp-swatch')).toBeNull()

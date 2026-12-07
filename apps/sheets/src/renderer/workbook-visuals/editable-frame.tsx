@@ -470,12 +470,8 @@ export function EditableShapeVisual({
       }}
       onPointerDown={(event) => {
         if (textEditing || event.button !== 0) return
-        // Chart editor buttons/inputs keep their own interactions, and so does its colour
-        // palette, whose body portal React still bubbles here.
-        if (
-          (event.target as HTMLElement).closest('button, .chart-editor, .sheets-color-pop-portal')
-        )
-          return
+        // Chart editor buttons/inputs keep their own interactions.
+        if ((event.target as HTMLElement).closest('button, .chart-editor')) return
         const handleCorner = (event.target as HTMLElement).dataset['corner'] as
           ResizeCorner | undefined
         const mode = handleCorner ? ('resize' as const) : ('move' as const)

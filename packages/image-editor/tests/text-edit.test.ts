@@ -18,7 +18,6 @@ import {
 } from '../src/text/commit'
 import { flipH, rotate, scale, transformPixels, type Quad } from '../src/transform'
 import type { ToolContext } from '../src/tools/context'
-import { wellColor } from './color-field'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 const spec = (value: string, x = 2, y = 2): TextSpec => ({
@@ -271,7 +270,7 @@ describe('the Text tool on a text layer', () => {
     const box = await found($, '[data-pe-text]', 10_000)
     expect(textOf(box)).toBe('Hello')
     expect(box.innerHTML).toContain('Georgia')
-    expect(wellColor($('[data-pe-foreground]')!)).toBe('#00ff00')
+    expect($<HTMLInputElement>('[data-pe-foreground]')!.value).toBe('#00ff00')
     // the old lettering hides while the box is open
     expect(layer.visible).toBe(false)
   })

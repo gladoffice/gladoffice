@@ -30,7 +30,6 @@ import {
   solid,
   stubBrowser,
 } from './harness'
-import { pickColor } from './color-field'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
 // the opened 40 × 30 pictures stay out of Pixel art mode, which a small opened picture starts
@@ -1187,10 +1186,8 @@ it.each(['size', 'color'])(
     )
     const values = field === 'size' ? ['6', '8', '12'] : ['#990000', '#009900', '#000099']
     for (const n of values) {
-      if (field === 'size') {
-        size.value = String(n)
-        await fireEvent.input(size)
-      } else await pickColor(size, n)
+      size.value = String(n)
+      await fireEvent.input(size)
       if (n === values[0]) await vi.waitFor(() => expect(loaded).toBeDefined())
     }
     const saving = handle.save()
@@ -1784,14 +1781,15 @@ it('a picture search takes no document turn', async () => {
 it('a shape fill changed after Save enters the next save', async () => {
   const { handle, canvas, $ } = await openTab()
   await press('u')
-  const color = await found($, '[data-pe-shape-fill-color]')
+  const color = await found<HTMLInputElement>($, '[data-pe-shape-fill-color]')
   pointer(canvas, 'pointerdown', 5, 5)
   pointer(canvas, 'pointermove', 20, 20)
   pointer(canvas, 'pointerup', 20, 20)
   await nextPaint()
   const finish = pendingCopy(canvas)
   const saving = handle.save()
-  await pickColor(color, '#ff0000')
+  color.value = '#ff0000'
+  await fireEvent.input(color)
   finish()
   expect(at(decodeTga((await saving).bytes), 10, 10)).toEqual(black)
   expect(at(decodeTga((await handle.save()).bytes), 10, 10)).toEqual(red)

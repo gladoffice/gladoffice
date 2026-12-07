@@ -4,7 +4,6 @@
 // step, and Edit › Paste does the same through the async Clipboard API; Edit › Undo and
 // Redo; a selection copied with Ctrl+C pastes back as a new layer.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -20,9 +19,7 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
   return canvas.evaluate(
     (node, [x, y]) => {
       const c = node as HTMLCanvasElement
-      const d = c
-        .getContext('2d')!
-        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
+      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -91,7 +88,9 @@ test('a selection copied with Ctrl+C pastes back as a new layer', async ({ page 
   // a green box away from the centre, still selected
   await page.keyboard.press('m')
   await drag(page, canvas, [0.25, 0.25], [0.35, 0.4])
-  await pickColor(root.locator('[data-pe-foreground]'), '#00ff00')
+  const input = root.locator('[data-pe-foreground]')
+  await input.fill('#00ff00')
+  await input.evaluate((node) => (node as HTMLInputElement).blur())
   await page.keyboard.press('Alt+Backspace')
   await expect.poll(() => colourAt(canvas, 0.3, 0.32)).toEqual([0, 255, 0])
 
@@ -99,9 +98,7 @@ test('a selection copied with Ctrl+C pastes back as a new layer', async ({ page 
   await page.evaluate(() => navigator.clipboard.writeText(''))
   await page.keyboard.press('ControlOrMeta+c')
   await expect
-    .poll(() =>
-      page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types)),
-    )
+    .poll(() => page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types)))
     .toContain('image/png')
   // without the selection the copy lands where it was copied from (the same picture), not centred
   await page.keyboard.press('ControlOrMeta+d')

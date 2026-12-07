@@ -7,7 +7,6 @@ import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import type { CustomNumberingLevel, StyleInfo } from '@gladoffice/docx-engine'
 import { createCustomListDef, type NumberingContext } from '../src/renderer/numbering-actions'
 import { EMPTY_PENDING_NUMBERING } from '../src/renderer/doc-state'
-import { typeMoreColor } from './helpers/more-colors'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -177,16 +176,7 @@ it('Svelte bullet dialog preserves symbols and marker formatting at the caret le
     )!,
   )
   type(field(view.target, 'ribbonMarkerSizePt'), '14.5')
-  click(
-    view.target.querySelector<HTMLButtonElement>(
-      `.color-well[aria-label="${translate('en', 'ribbonMarkerColor')}"]`,
-    )!,
-  )
-  await vi.waitFor(() => {
-    flushSync()
-    expect(view.target.querySelector('.gcp-more')).not.toBeNull()
-  })
-  await typeMoreColor(view.target, '#aabbcc')
+  type(field(view.target, 'ribbonMarkerColor'), '#aabbcc')
   click(field(view.target, 'ribbonMarkerBold'))
   click(field(view.target, 'ribbonMarkerItalic'))
   pick(view.target, 'ribbonListAlignment', 'right')

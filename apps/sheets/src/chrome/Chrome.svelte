@@ -125,11 +125,10 @@
     openGroup = index
   }
 
-  // A command closes the group; a button that opens a menu or expands a part (a palette's
-  // More Colors) keeps it open.
+  // A command closes the group; a button that opens a menu keeps it open.
   function closeAfterCommand(event: MouseEvent): void {
     const button = (event.target as Element).closest('button')
-    if (button && !button.matches('[aria-haspopup], [aria-expanded]')) openGroup = null
+    if (button && !button.hasAttribute('aria-haspopup')) openGroup = null
   }
 
   // Deselecting the chart while on its contextual tab lands back on Home.

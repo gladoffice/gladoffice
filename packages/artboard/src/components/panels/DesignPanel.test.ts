@@ -12,7 +12,6 @@ import { createText } from '../../utils/factory'
 import { DESIGN_ITEMS, type Template, type TextElement } from '../../types'
 import { loadLazyParts } from '../lazy-parts'
 import { ui } from '../uiState.svelte'
-import { pickColour, wellColour } from '../../../tests/color'
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -297,7 +296,8 @@ describe("Back to the template's design", () => {
     expect(editor.doc).toBe(before)
     expect(editor.past.length).toBe(history)
     // the swatches show the previewed set
-    expect(wellColour(host.querySelector('[data-scheme-role="text"]')!)).toBe('#eeeeee')
+    const text = host.querySelector<HTMLInputElement>('[data-scheme-role="text"]')!
+    expect(text.value).toBe('#eeeeee')
     host.querySelector<HTMLButtonElement>('[data-scheme="light"]')!.click()
     await settle()
     expect(editor.schemePreview).toBeNull()
@@ -311,12 +311,14 @@ describe("Back to the template's design", () => {
     host.querySelector<HTMLButtonElement>('[data-scheme="dark"]')!.click()
     await settle()
     const history = editor.past.length
-    await pickColour(host.querySelector('[data-scheme-role="text"]')!, 'Yellow')
+    const text = host.querySelector<HTMLInputElement>('[data-scheme-role="text"]')!
+    text.value = '#ffffee'
+    text.dispatchEvent(new Event('change', { bubbles: true }))
     await settle()
-    expect(editor.doc.colorScheme?.dark.text).toBe('#ffff00')
+    expect(editor.doc.colorScheme?.dark.text).toBe('#ffffee')
     expect(editor.doc.colorScheme?.light.text).toBe('#111111')
     expect(inkColour()).toBe('#111111')
-    expect((editor.displayPage.elements[0] as TextElement).color).toBe('#ffff00')
+    expect((editor.displayPage.elements[0] as TextElement).color).toBe('#ffffee')
     expect(editor.past.length).toBe(history + 1)
     editor.undo()
     expect(editor.doc.colorScheme).toBeUndefined()

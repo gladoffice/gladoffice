@@ -175,7 +175,7 @@
     )
       return
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || !enabled(name)) return
-    if ((event.target as HTMLElement).closest('input, [role="grid"], [role="slider"]')) return
+    if ((event.target as HTMLElement).closest('input, [role="grid"]')) return
     event.preventDefault()
     event.stopPropagation()
     if (props.dropdown !== name) {

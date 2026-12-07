@@ -30,7 +30,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import Chrome from '../src/chrome/Chrome.svelte'
 import { click, dialogCard, mountChromePart, type Mounted } from './chrome-harness'
@@ -96,7 +96,7 @@ function frame(): Mounted {
 const header = (): Element => document.querySelector('.excel-header')!
 
 describe('ribbon header z-order lift', () => {
-  it('lifts the header for a popover hosted by the ribbon header', async () => {
+  it('lifts the header for a popover hosted by the ribbon header', () => {
     // The ribbon's colour tools open the palette inline in the header as
     // .sheets-color-pop. That popover rolls its own dismissal and never joins the
     // installPopoverDismiss refcount, so html.gladoffice-popover-open is NOT set:
@@ -106,11 +106,7 @@ describe('ribbon header z-order lift', () => {
     frame()
     click(header().querySelector('button.color-tool-caret')!)
 
-    // the palette loads on first open
-    await vi.waitFor(() => {
-      flushSync()
-      expect(document.querySelector('.excel-header .sheets-color-pop')).not.toBeNull()
-    })
+    expect(document.querySelector('.excel-header .sheets-color-pop')).not.toBeNull()
     expect(isLifted(header())).toBe(true)
   })
 

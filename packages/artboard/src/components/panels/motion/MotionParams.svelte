@@ -6,7 +6,6 @@
   import type { EffectContext, ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import Segmented from '../../ui/Segmented.svelte'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
@@ -101,17 +100,15 @@
         />
       </label>
     {:else if p.control === 'color'}
-      <div class="inline-param" data-param={p.key}>
+      <label class="inline-param" data-param={p.key}>
         <span>{t(p.label)}</span>
-        <ColorDropdown
-          label={t(p.label)}
+        <input
+          type="color"
+          class="colour"
           value={typeof v === 'string' && HEX.test(v) ? v : '#000000'}
-          live={false}
-          onPick={(hex) => {
-            if (hex) commit(p, hex)
-          }}
+          onchange={(e) => commit(p, e.currentTarget.value)}
         />
-      </div>
+      </label>
     {:else}
       <label class="stacked" data-param={p.key}>
         <span class="param-label">{t(p.label)}</span>
@@ -192,5 +189,15 @@
 
   .check {
     accent-color: var(--color-brand-600);
+  }
+
+  .colour {
+    height: 1.5rem;
+    width: 2.5rem;
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    background-color: var(--color-surface);
   }
 </style>

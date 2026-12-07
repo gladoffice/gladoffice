@@ -547,15 +547,10 @@ it('Svelte table menus retain their target when the same raw document key is rea
   }
 })
 
-it('Svelte table palette inputs retain native keyboard handling', async () => {
+it('Svelte table palette inputs retain native keyboard handling', () => {
   const view = setup('design')
   menu(view.target, 'tableShading')
-  flushSync(() => view.target.querySelector<HTMLButtonElement>('.gcp-more')!.click())
-  await vi.waitFor(() => {
-    flushSync()
-    expect(view.target.querySelector('.gcp-hex')).not.toBeNull()
-  })
-  const input = view.target.querySelector<HTMLInputElement>('.gcp-hex')!
+  const input = view.target.querySelector<HTMLInputElement>('input[type="color"]')!
   input.focus()
   for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })

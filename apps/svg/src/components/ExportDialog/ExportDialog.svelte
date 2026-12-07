@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
@@ -688,13 +687,11 @@
                 ]}
               />
               {#if backgroundMode === 'custom'}
-                <ColorDropdown
-                  label={t('export.png.backgroundColorAria')}
-                  value={customBackground}
+                <input
+                  type="color"
+                  aria-label={t('export.png.backgroundColorAria')}
+                  bind:value={customBackground}
                   disabled={busy}
-                  onPick={(hex) => {
-                    if (hex) customBackground = hex
-                  }}
                 />
               {/if}
             </div>

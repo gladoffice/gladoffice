@@ -53,14 +53,9 @@
       aria-label={label}
       ontoggle={(event) => (open = event.newState === 'open')}
       onclick={(event) => {
-        // a command closes the group's menu; one that opens its own menu or expands a part
-        // (a palette's More Colors) keeps it
+        // a command closes the group's menu; a command that opens its own menu keeps it
         const button = (event.target as Element).closest('button');
-        if (
-          button &&
-          !button.matches('[aria-haspopup], [aria-expanded]') &&
-          panel?.contains(button)
-        )
+        if (button && !button.hasAttribute('aria-haspopup') && panel?.contains(button))
           panel.hidePopover();
       }}
       class="fold-panel"

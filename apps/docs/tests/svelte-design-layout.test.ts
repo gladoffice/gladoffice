@@ -27,7 +27,6 @@ import Design from '../src/web-svelte/Design.svelte'
 import Layout from '../src/web-svelte/Layout.svelte'
 import Palette from '../src/web-svelte/RibbonColorPalette.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
-import { pickMoreColor } from './helpers/more-colors'
 import { pickOption } from './helpers/select'
 vi.mock('react', () => {
   throw new Error('Svelte Design and Layout must not load React')
@@ -157,7 +156,7 @@ function key(target: EventTarget, value: string) {
   )
 }
 
-it('Svelte Design retains every theme, font, palette and page-background option', async () => {
+it('Svelte Design retains every theme, font, palette and page-background option', () => {
   const view = design()
   for (const [index, preset] of THEME_PRESETS.entries()) {
     menu(view.target, 'theme')
@@ -203,7 +202,11 @@ it('Svelte Design retains every theme, font, palette and page-background option'
   click(view.target.querySelector('.gcp-auto')!)
   expect(view.props.onPageColor).toHaveBeenLastCalledWith(null)
   menu(view.target, 'pagecolor')
-  await pickMoreColor(view.target, '#123abc')
+  const color = view.target.querySelector<HTMLInputElement>('input[type="color"]')!
+  flushSync(() => {
+    color.value = '#123abc'
+    color.dispatchEvent(new Event('change', { bubbles: true }))
+  })
   expect(view.props.onPageColor).toHaveBeenLastCalledWith('123ABC')
 })
 

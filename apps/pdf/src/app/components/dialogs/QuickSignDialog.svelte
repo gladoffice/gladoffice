@@ -16,7 +16,6 @@
   import { decodeImageForEmbed, pickImageFile } from '@/engine/text/util/imagePicking';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { field, input } from './form';
@@ -242,19 +241,6 @@
   };
 </script>
 
-{#snippet colorField()}
-  <div class="color-field">
-    <span>{t('dialogs.text.color')}</span>
-    <ColorDropdown
-      label={t('dialogs.text.color')}
-      value={color}
-      onPick={(hex) => {
-        if (hex) color = hex;
-      }}
-    />
-  </div>
-{/snippet}
-
 <Modal
   onClose={close}
   title={t('quickSign.title')}
@@ -310,7 +296,10 @@
           }}
         ></canvas>
         <div class="pad-tools">
-          {@render colorField()}
+          <label class="color-field">
+            {t('dialogs.text.color')}
+            <input type="color" bind:value={color} class="color" />
+          </label>
           <Button
             onclick={() => {
               canvas?.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
@@ -347,7 +336,10 @@
             </span>
           {/if}
         </div>
-        {@render colorField()}
+        <label class="color-field">
+          {t('dialogs.text.color')}
+          <input type="color" bind:value={color} class="color" />
+        </label>
       </div>
     {/if}
     {#if tab === 'image'}
@@ -490,6 +482,11 @@
     gap: 0.25rem;
     font-size: 12px;
     color: var(--text-secondary);
+  }
+
+  .color {
+    height: 1.5rem;
+    width: 2rem;
   }
 
   .typed {

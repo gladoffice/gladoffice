@@ -2,7 +2,6 @@
 <!-- Gradient map: the foreground-to-background gradient or two colours of its own, the
      gradient shown, and Reverse (docs/spec/image-editor.md, More adjustments). -->
 <script lang="ts">
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Buttons from './Buttons.svelte'
   import { rgbHex } from './maths'
@@ -58,14 +57,12 @@
     data-pe-gradient-colors=""
   />
   <span class="pe-gradient-row">
-    <ColorDropdown
-      label={ctx.t('gradientColors')}
-      value={values.from}
+    <input
+      type="color"
+      bind:value={values.from}
       disabled={values.colors !== 'twoColors'}
-      onPick={(hex) => {
-        if (hex) values.from = hex
-      }}
-      data-pe-gradient-from=""
+      aria-label={ctx.t('gradientColors')}
+      data-pe-gradient-from
     />
     <span
       class="pe-gradient-bar"
@@ -73,14 +70,12 @@
         ? values.from
         : values.to})"
     ></span>
-    <ColorDropdown
-      label={ctx.t('gradientColors')}
-      value={values.to}
+    <input
+      type="color"
+      bind:value={values.to}
       disabled={values.colors !== 'twoColors'}
-      onPick={(hex) => {
-        if (hex) values.to = hex
-      }}
-      data-pe-gradient-to=""
+      aria-label={ctx.t('gradientColors')}
+      data-pe-gradient-to
     />
   </span>
   <label

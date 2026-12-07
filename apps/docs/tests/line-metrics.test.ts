@@ -1208,7 +1208,7 @@ describe('Korean line metrics', () => {
     expect(pitchPt).toBeCloseTo(17.9, 1)
     // A4 less two 1-inch margins: 13,958 twips, laid out in 1/64 px like Chromium
     const linePx = Math.round(((pitchPt * 96) / 72) * 64) / 64
-    expect(Math.floor(13958 / 15 / linePx)).toBe(39)
+    expect(Math.floor((13958 / 15) / linePx)).toBe(39)
   })
 
   it('Chinese/Japanese factors follow the Word probe (unprobed names keep LO values)', () => {

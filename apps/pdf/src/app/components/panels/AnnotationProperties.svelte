@@ -10,7 +10,6 @@
     rgbToHex,
   } from '@/app/annotations/annotationActions';
   import { t } from '@/web-svelte/reactive';
-  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
 
   const document = documentStore;
   const annotation = annotationStore;
@@ -45,26 +44,28 @@
       {/key}
     </label>
     {#if ![ANNOT.TEXT, ANNOT.STAMP].includes(info.subtype as 1)}
-      <div class="prop">
+      <label class="prop">
         <span class="key">{t('review.stroke')}</span>
-        <ColorDropdown
-          label={t('review.stroke')}
+        <input
+          type="color"
           value={rgbToHex(info.color) ?? '#000000'}
-          onPick={(hex) => hex && update({ color: hexToRgb(hex) })}
+          oninput={(e) => update({ color: hexToRgb(e.currentTarget.value) })}
+          class="color-input"
           data-testid="prop-stroke"
-          command="annot-props.color"
+          data-command="annot-props.color"
         />
-      </div>
+      </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.POLYGON, ANNOT.FREETEXT, ANNOT.LINE].includes(info.subtype as 5)}
-      <div class="prop">
+      <label class="prop">
         <span class="key">{t('review.fill')}</span>
         <span class="swatches">
-          <ColorDropdown
-            label={t('review.fill')}
+          <input
+            type="color"
             value={rgbToHex(info.interiorColor) ?? '#ffffff'}
-            onPick={(hex) => hex && update({ interiorColor: hexToRgb(hex) })}
-            command="annot-props.fill"
+            oninput={(e) => update({ interiorColor: hexToRgb(e.currentTarget.value) })}
+            class="color-input"
+            data-command="annot-props.fill"
           />
           {#if info.interiorColor}
             <button type="button" class="clear" onclick={() => update({ interiorColor: null })}
@@ -73,7 +74,7 @@
             </button>
           {/if}
         </span>
-      </div>
+      </label>
     {/if}
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.LINE, ANNOT.POLYGON, ANNOT.POLYLINE, ANNOT.INK, ANNOT.FREETEXT].includes(info.subtype as 5)}
       <label class="prop">
@@ -183,6 +184,11 @@
     border-color: var(--border-strong);
     padding-inline: 0.25rem;
     font-size: 12px;
+  }
+
+  .color-input {
+    height: 1.5rem;
+    width: 2.5rem;
   }
 
   .swatches {

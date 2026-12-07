@@ -52,7 +52,7 @@
       disabled ||
       !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) ||
       (event.target as HTMLElement).matches('input, textarea, select') ||
-      (event.target as HTMLElement).closest('[role="grid"], [role="slider"]')
+      (event.target as HTMLElement).closest('[role="grid"]')
     )
       return
     event.preventDefault()

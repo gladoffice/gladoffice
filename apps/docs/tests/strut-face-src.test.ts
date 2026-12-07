@@ -41,7 +41,9 @@ function linkBuiltFontsCss() {
     },
   }
   const sheet = { href: 'https://gladoffice.test/app/assets/fonts-BirOjFN4.css', cssRules: [blank] }
-  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([sheet] as unknown as StyleSheetList)
+  vi.spyOn(document, 'styleSheets', 'get').mockReturnValue([
+    sheet,
+  ] as unknown as StyleSheetList)
 }
 
 describe('strut face source', () => {

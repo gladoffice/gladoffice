@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { command, pickColor, queryCommand } from './helpers/commands';
+import { command, queryCommand } from './helpers/commands';
 import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import FieldProperties from '@/app/components/panels/FieldProperties.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
@@ -194,18 +194,20 @@ it('field properties set a tooltip, max length, font size and text colour with u
   commitInput(command<HTMLInputElement>('field-props.fontSize'), '16');
   await committed(3);
   expect(city().fontSize).toBeCloseTo(16, 0);
-  await pickColor(command('field-props.textColor'), 'Blue');
+  flushSync(() =>
+    fireEvent.input(command('field-props.textColor'), { target: { value: '#0055aa' } }),
+  );
   await committed(4);
-  expect(rgbToHex(city().textColor ?? null)).toBe('#0070c0');
+  expect(rgbToHex(city().textColor ?? null)).toBe('#0055aa');
 
   const [stored] = await saved();
   expect(stored!.alternateName).toBe('Your city');
   expect(stored!.maxLen).toBe(8);
   expect(stored!.fontSize).toBeCloseTo(16, 0);
-  expect(rgbToHex(stored!.textColor ?? null)).toBe('#0070c0');
+  expect(rgbToHex(stored!.textColor ?? null)).toBe('#0055aa');
 
   expect(await undoDocumentOp()).toBe(true);
-  expect(rgbToHex(city().textColor ?? null)).not.toBe('#0070c0');
+  expect(rgbToHex(city().textColor ?? null)).not.toBe('#0055aa');
   expect(await undoDocumentOp()).toBe(true);
   expect(city().fontSize).toBeCloseTo(12, 0);
   expect(await undoDocumentOp()).toBe(true);
@@ -218,15 +220,17 @@ it('field properties set and clear the border and background colours with undo',
   await openTextAndCombo();
   selectField(0);
   const city = () => live()[0]!;
-  await pickColor(command('field-props.border'), 'Dark Blue');
+  flushSync(() => fireEvent.input(command('field-props.border'), { target: { value: '#112233' } }));
   await committed(1);
-  expect(rgbToHex(city().borderColor)).toBe('#002060');
-  await pickColor(command('field-props.background'), 'Light Green');
+  expect(rgbToHex(city().borderColor)).toBe('#112233');
+  flushSync(() =>
+    fireEvent.input(command('field-props.background'), { target: { value: '#eeffdd' } }),
+  );
   await committed(2);
-  expect(rgbToHex(city().backgroundColor)).toBe('#92d050');
+  expect(rgbToHex(city().backgroundColor)).toBe('#eeffdd');
   let stored = (await saved())[0]!;
-  expect(rgbToHex(stored.borderColor)).toBe('#002060');
-  expect(rgbToHex(stored.backgroundColor)).toBe('#92d050');
+  expect(rgbToHex(stored.borderColor)).toBe('#112233');
+  expect(rgbToHex(stored.backgroundColor)).toBe('#eeffdd');
 
   flushSync(() => fireEvent.click(command('field-props.border.clear')));
   await committed(3);
@@ -241,9 +245,9 @@ it('field properties set and clear the border and background colours with undo',
   expect(stored.backgroundColor).toBeNull();
 
   expect(await undoDocumentOp()).toBe(true);
-  expect(rgbToHex(city().backgroundColor)).toBe('#92d050');
+  expect(rgbToHex(city().backgroundColor)).toBe('#eeffdd');
   expect(await undoDocumentOp()).toBe(true);
-  expect(rgbToHex(city().borderColor)).toBe('#002060');
+  expect(rgbToHex(city().borderColor)).toBe('#112233');
 });
 
 it('field properties replace a choice field options list, one per line, with undo', async () => {

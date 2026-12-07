@@ -3,7 +3,6 @@
 // model): a layer with a mask from the selection and a blend mode, put into a group, saves as
 // PSD and opens again with its group, mask and blend mode, looking the same.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { pickColor } from './color-field'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.setTimeout(180_000)
@@ -28,7 +27,9 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
 
 /** sets the foreground colour; the editor's keys work again once the colour input lets go of the focus */
 async function foreground(root: Locator, hex: string) {
-  await pickColor(root.locator('[data-pe-foreground]'), hex)
+  const input = root.locator('[data-pe-foreground]')
+  await input.fill(hex)
+  await input.evaluate((node) => (node as HTMLInputElement).blur())
 }
 
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
