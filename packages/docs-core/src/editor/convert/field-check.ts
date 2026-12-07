@@ -100,13 +100,15 @@ export async function checkBodyFields(
     return el ? source.slice(el.start, el.end) : ''
   }
   // the blocks the editor holds as their markup: one kept keeps its fields (they are compared
-  // as any other); one made or made again (a table of contents updated) writes its markup's
-  const made: string[] = []
+  // as any other); one made or made again (a table of contents updated) writes its markup's,
+  // read together: a table of contents is one field over one block per line
+  const madeXml: string[] = []
   const kept = new Set<number>()
   const modelAfter = modelFields(doc, (node) => {
-    if (typeof node.attrs?.genXml === 'string') made.push(...fieldSignature(node.attrs.genXml))
+    if (typeof node.attrs?.genXml === 'string') madeXml.push(node.attrs.genXml)
     else if (typeof node.attrs?.docxIndex === 'number') kept.add(node.attrs.docxIndex)
   })
+  const made = fieldSignature(madeXml.join(''))
   // the blocks the editor no longer holds (deleted, or joined into another) and the tables it
   // took rows or columns from: their fields may go with them
   const held = new Map<number, PmNode>()
@@ -114,7 +116,8 @@ export async function checkBodyFields(
     if (typeof node.attrs?.docxIndex === 'number') held.set(node.attrs.docxIndex, node)
   }
   ;(doc.content ?? []).forEach(collect)
-  const gone: string[] = []
+  // read together, in the file's order: a field over several blocks is one
+  const goneAt = new Set<number>()
   for (const block of parsed.blocks) {
     if (block.hidden || block.docxIndex === null) continue
     const now = held.get(block.docxIndex)
@@ -125,15 +128,20 @@ export async function checkBodyFields(
         (now.content ?? []).some(
           (row, r) => (row.content?.length ?? 0) < (block.table?.rows[r]?.length ?? 0),
         ))
-    if (!now || narrowed) gone.push(...fieldSignature(xmlOf(block.docxIndex)))
+    if (!now || narrowed) goneAt.add(block.docxIndex)
   }
   // a block the file holds as its markup and the editor made again: its fields may go
   const opened = blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))
   const modelBefore = modelFields(opened, (node) => {
     const index = node.attrs?.docxIndex
-    if (typeof index === 'number' && !kept.has(index) && held.has(index))
-      gone.push(...fieldSignature(xmlOf(index)))
+    if (typeof index === 'number' && !kept.has(index) && held.has(index)) goneAt.add(index)
   })
+  const gone = fieldSignature(
+    [...goneAt]
+      .sort((a, b) => a - b)
+      .map(xmlOf)
+      .join(''),
+  )
   const change = fieldChange(before, minus(after, made), modelBefore, modelAfter, gone)
   if (change) throw fieldRefusal(`document: ${change}`)
 }

@@ -330,7 +330,8 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
         }),
       ]),
     )
-    // a field result split by character formatting is still one field
+    // part of a field's result made bold: the writer would write the field twice (an update in
+    // Word shows the year twice), so the save's field check refuses and the file stays one field
     const bold = join(dir, 'bold.json')
     writeFileSync(
       bold,
@@ -338,7 +339,9 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
         { op: 'setMatchedFont', text: '202', target: { blockIndexes: [c.index] }, bold: true },
       ]),
     )
-    expect((await run(['docs', 'apply', copy, '--ops', bold, '--json'])).code).toBe(0)
+    const boldRun = await run(['docs', 'apply', copy, '--ops', bold, '--json'])
+    expect(boldRun.code).toBe(3)
+    expect(boldRun.json().detail.check).toMatch(/^document: a field written that the editor/)
     const dates = (
       (await run(['docs', 'read', copy, '--fields', '--json'])).json().detail.fields as Array<
         Record<string, unknown>
