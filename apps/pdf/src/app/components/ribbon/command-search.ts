@@ -20,6 +20,7 @@ import {
 import { currentStrings, lang, t } from '@/app/i18n.svelte';
 import { en as pdfEnglish } from '@/locales/en';
 import { editorStore, openEditTab } from '@/app/editor/editorSession';
+import { annotationStore } from '@/app/stores/annotationStore';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
 import { shortcutStrings } from '@/app/shortcuts/strings';
@@ -87,7 +88,11 @@ async function thumbOfCurrentPage(app: Element): Promise<HTMLElement | null> {
  * than the one selected (scrolled out of view, it is not drawn). The Edit tab opens first.
  */
 async function pictureToEdit(app: Element): Promise<HTMLElement | null> {
-  const [selected] = editorStore.selection.value.imageIds;
+  // the Select tool's picture is the edited one of the same object (PdfiumTextReader's ids)
+  const picked = annotationStore.getState().imageSelection;
+  const selected =
+    editorStore.selection.value.imageIds[0] ??
+    (picked && `p${picked.pageIndex}-i${picked.objectIndex}`);
   const picture = () =>
     [
       ...app.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-image-"]:not([data-locked])'),

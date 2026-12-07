@@ -134,7 +134,14 @@
     onRedo={() => editor.redo()}
     search={() =>
       import('../command-search').then((m) =>
-        m.source({ bar: () => bar, toPptx: () => !!config.toPptx }),
+        m.source({
+          bar: () => bar,
+          toPptx: () => !!config.toPptx,
+          templateCategory: () =>
+            editor.doc.template
+              ? config.templates?.index.find((s) => s.id === editor.doc.template)?.category
+              : undefined,
+        }),
       )}
   />
 

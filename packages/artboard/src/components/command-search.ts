@@ -22,7 +22,8 @@ import { isVideo } from '../video/model'
 import { elementItems, pageItems } from './canvas/contextMenu'
 import { exportTiles, type FormatTile } from './dialogs/export-formats'
 import { shortcutGroups } from './dialogs/shortcut-groups'
-import { PANEL_COMMANDS } from './panels/commands'
+import { motionCategory } from '../animation/motion-category'
+import { PANEL_COMMANDS, type PanelContext } from './panels/commands'
 import { shownTabs } from './panels/tabs'
 import { ui } from './uiState.svelte'
 
@@ -162,13 +163,15 @@ async function revealExport(id: string, toPptx: boolean): Promise<Element | null
  * The closed side panels' commands, from their list (panels/commands.ts; command-search.md,
  * Artboard side panels): nothing is drawn to read them. The open panel is read as drawn.
  */
-function closedPanels(): SearchCommand[] {
+function closedPanels(context: PanelContext): SearchCommand[] {
   const tabs = new Map(shownTabs().map((tab) => [tab.id, t(tab.label)]))
   return PANEL_COMMANDS.filter(
     (command) =>
-      tabs.has(command.panel) && command.panel !== editor.activePanel && command.when?.() !== false,
+      tabs.has(command.panel) &&
+      command.panel !== editor.activePanel &&
+      command.when?.(context) !== false,
   ).map((command) => {
-    const key = typeof command.label === 'function' ? command.label() : command.label
+    const key = typeof command.label === 'function' ? command.label(context) : command.label
     const name = t(key)
     // a key's context after "|" is no part of its English name
     const nameEn = key.split('|')[0]!
@@ -198,11 +201,13 @@ async function revealInPanel(root: Element | null | undefined, id: string) {
 
 /**
  * The adapter for the artboard editor whose top bar (the File row) is `bar()`; `toPptx`: the
- * host writes PowerPoint (a tile of the Export dialog).
+ * host writes PowerPoint (a tile of the Export dialog); `templateCategory`: the document's
+ * template's gallery category, which sets what the Animate panel offers (motion-category.ts).
  */
 export function source(context: {
   bar: () => HTMLElement | undefined
   toPptx: () => boolean
+  templateCategory?: () => string | undefined
 }): CommandSearchSource {
   const root = () => context.bar()?.closest('.gladoffice-artboard')
   return domSource({
@@ -215,7 +220,9 @@ export function source(context: {
     noRun: DESTRUCTIVE,
     skip: SKIP,
     more: () => {
-      const panels = closedPanels()
+      const panels = closedPanels({
+        motion: motionCategory(editor.doc, context.templateCategory?.()),
+      })
       return [...panels, ...more(root(), panels), ...exportEntries(root(), context.toPptx())]
     },
     reveal: (id) =>

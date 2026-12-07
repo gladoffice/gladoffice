@@ -4,7 +4,11 @@
 // `data-command`), its name (a translation key), its panel, and when it is drawn. Nothing is
 // mounted to read them; the open panel is read as drawn. `commands.test.ts` checks that every
 // `data-command` in the panels' markup is here or is a library item, so the list cannot drift.
-import { CATEGORY_TRIGGERS, motionCategory, triggerLabel } from '../../animation/motion-category'
+import {
+  CATEGORY_TRIGGERS,
+  triggerLabel,
+  type MotionCategory,
+} from '../../animation/motion-category'
 import { CHART_TYPES } from '../../chart/data'
 import { CHART_TYPE_UI } from '../../chart/types-ui'
 import { SHAPES } from '../../data/shapes'
@@ -20,6 +24,11 @@ import { isVideo } from '../../video/model'
 import { POLICIES } from './animate/policies'
 import { ITEM_LABELS, ROLE_LABELS } from './design-labels'
 
+/** what the panels know from the editor's host: the document's motion category (its template's) */
+export interface PanelContext {
+  motion: MotionCategory
+}
+
 interface PanelCommand {
   /** the control's `data-command` */
   id: string
@@ -27,10 +36,10 @@ interface PanelCommand {
    * its name, a translation key (a video's may differ: scenes for pages), or the name itself
    * where it is made of two (a pen width: "Thickness 4 px")
    */
-  label: string | (() => string)
+  label: string | ((context: PanelContext) => string)
   panel: PanelId
   /** drawn only when this holds (the document's kind, nothing selected) */
-  when?: () => boolean
+  when?: (context: PanelContext) => boolean
   /**
    * drawn only in some states the list does not follow (a catalogue loaded, a choice made):
    * showing it opens the panel, and it may then be "not available here right now"
@@ -63,12 +72,11 @@ const TEXT_PRESETS = [
   ['subheading', 'Add a subheading'],
   ['body', 'Add a little body text'],
 ] as const
-const category = () => motionCategory(editor.doc)
 /** the starts the Animate panel offers a selection's effect (more than one: a choice) */
-const offersTrigger = (trigger: ElementAnimation['trigger']) =>
+const offersTrigger = (trigger: ElementAnimation['trigger'], { motion }: PanelContext) =>
   !nothingSelected() &&
-  CATEGORY_TRIGGERS[category()].length > 1 &&
-  CATEGORY_TRIGGERS[category()].includes(trigger)
+  CATEGORY_TRIGGERS[motion].length > 1 &&
+  CATEGORY_TRIGGERS[motion].includes(trigger)
 
 export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Design
@@ -317,9 +325,9 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // read only as drawn
   ...(['auto', 'click', 'loop', 'hover', 'scroll'] as const).map((trigger) => ({
     id: `panel.animate.trigger.${trigger}`,
-    label: () => triggerLabel(trigger, category()),
+    label: ({ motion }: PanelContext) => triggerLabel(trigger, motion),
     panel: 'animate' as const,
-    when: () => offersTrigger(trigger),
+    when: (context: PanelContext) => offersTrigger(trigger, context),
     stateful: true as const,
   })),
   {

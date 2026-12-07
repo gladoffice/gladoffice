@@ -604,6 +604,15 @@ it('the side panels’ galleries, design items, colours and motion controls are 
     'panel.animate.trigger.click',
     'panel.animate.trigger.loop',
   ])
+  // a print-first template's document offers none (Animate shows "Show effects anyway")
+  const printed = source({
+    bar: () => document.querySelector<HTMLElement>('.gladoffice-file-row')!,
+    toPptx: () => true,
+    templateCategory: () => 'menu',
+  })
+  expect(
+    (await printed.commands()).filter((command) => command.id.startsWith('panel.animate.trigger.')),
+  ).toEqual([])
 
   // drawn: the selected text's effect, with its starts and parameters
   editor.activePanel = 'animate'
