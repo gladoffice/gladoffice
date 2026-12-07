@@ -68,6 +68,16 @@ it('formatRange sets justify, distributed and a double underline and keeps formu
   expect(data.getRange('C1').getCellStyleData()?.ht).toBe(6)
 })
 
+it('formatRange refuses cell protection over 10,000 cells before anything changes', async () => {
+  const f = fixture()
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  await f.begin()
+  const result = value(await f.execute(run([format('A1:Z400', { bold: true, locked: false })])))
+  expect(result.isError).toBe(true)
+  expect(result.output).toContain('10,000')
+  expect(sheet.getRange('A1').getCellStyleData()?.bl ?? null).toBeNull()
+})
+
 it('formatRange records cell protection for the save and its undo takes it back', async () => {
   const f = fixture()
   await f.begin()

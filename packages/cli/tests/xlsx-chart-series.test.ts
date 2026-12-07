@@ -150,25 +150,3 @@ describe('editChart seriesData', () => {
     expect(chartXml(out)).not.toContain('$E$2')
   })
 })
-
-it('editChart switchRowColumn makes the categories series, as the ribbon does', async () => {
-  const out = await book(tempDir())
-  expect(
-    (await apply(out, [{ op: 'addChart', chartType: 'column', dataRange: 'A1:C4' }])).code,
-  ).toBe(0)
-  const r = await apply(out, [{ op: 'editChart', chartPath: 'visual-1', switchRowColumn: true }])
-  expect(r.code, r.stdout).toBe(0)
-  const xml = chartXml(out)
-  expect(seriesNames(xml)).toEqual(['North', 'South', 'West'])
-  expect(xml).toContain('<c:v>q2</c:v>')
-  const both = await apply(out, [
-    {
-      op: 'editChart',
-      chartPath: 'visual-1',
-      switchRowColumn: true,
-      seriesData: [{ index: 0, name: 'X' }],
-    },
-  ])
-  expect(both.code).toBe(1)
-  expect(both.json().message).toContain('not both')
-})

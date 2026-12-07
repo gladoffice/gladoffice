@@ -140,3 +140,23 @@ it('sheet apply writes a double underline and the boolean still means single', a
   ])
   expect(refused.code).not.toBe(0)
 })
+
+it('sheet apply lets a later boolean underline in the batch turn a double one single', async () => {
+  const file = await book(tempDir(), [['a'], ['b']])
+  const result = await apply(file, [
+    { op: 'formatRange', sheet: 'table', range: 'A1:A2', format: { underlineStyle: 'double' } },
+    { op: 'formatRange', sheet: 'table', range: 'A1', format: { underline: true } },
+  ])
+  expect(result.code).toBe(0)
+  expect((await cellFormat(file, 'A1')).font).toContain('<u/>')
+  expect((await cellFormat(file, 'A2')).font).toContain('<u val="double"/>')
+})
+
+it('sheet apply refuses cell protection over more than 10,000 cells', async () => {
+  const file = await book(tempDir(), [['a']])
+  const result = await apply(file, [
+    { op: 'formatRange', sheet: 'table', range: 'A1:Z400', format: { bold: true, locked: false } },
+  ])
+  expect(result.code).not.toBe(0)
+  expect(result.stdout + result.stderr).toContain('10,000')
+})

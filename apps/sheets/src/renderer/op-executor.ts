@@ -174,9 +174,8 @@ function journalCellProtection(
 ): void {
   const { locked, hidden } = change.format
   if (locked === undefined && hidden === undefined) return
+  // the DSL caps the range at 10,000 cells before anything applies
   const bounds = parseRange(change.range)
-  if ((bounds.endRow - bounds.startRow + 1) * (bounds.endColumn - bounds.startColumn + 1) > 10_000)
-    throw new Error(t('appTooManyCellsForSetting'))
   const delta: WorkbookStyleEdit = {
     ...(locked === undefined ? {} : { protectionLocked: locked }),
     ...(hidden === undefined ? {} : { protectionHidden: hidden }),

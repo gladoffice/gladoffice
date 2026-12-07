@@ -16,7 +16,7 @@
 
 ## Editing an existing chart
 
-`{op:"editChart", chartPath:"xl/charts/chart1.xml", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?, switchRowColumn?}` — at least one property:
+`{op:"editChart", chartPath:"xl/charts/chart1.xml", title?, chartType?, seriesColors?, legend?, dataLabels?, grouping?, axisTitles?, valueAxis?, seriesAxis?, trendlines?, seriesData?}` — at least one property:
 
 - To see which charts the workbook has, check the "Charts in the workbook" list from get_workbook_context: each entry gives the chartPath, current title, type, and owning sheetId. **chartPath must come from that list** — never invent one.
 - Charts that came with the file have chartPaths like `xl/charts/chart1.xml`; charts added this session and demo-workbook charts use the visual id from the list (like `added-chart-…` / `demo-chart-…`) as the chartPath and are equally editable.
@@ -31,7 +31,6 @@
 - `seriesAxis`: {"1": "secondary"} — plot a series on a secondary value axis (right side); "primary" moves it back; at least one series stays on the primary axis
 - `trendlines`: {"0": "linear"} — a linear trendline on a bar, column, line or scatter series; "none" removes it. The file gets them; the chart on screen does not draw a secondary axis or trendline yet
 - `seriesData`: [{index, name?, valuesRange?:"B2:B13", categoriesRange?:"A2:A13", sheetId?}] — rename a series or **repoint its data ranges** (single row or single column; sheetId defaults to the chart's sheet). On apply, the current worksheet values are synced into the chart cache, and reference formulas are written into the file as well.
-- `switchRowColumn: true`: Switch Row/Column — the categories become the series and the series names the categories (from the chart's current values; the new series no longer follow cell references); single-plot charts with categories only, not together with seriesData
 - Change series colors as a whole set (keep one palette) — recoloring a single series breaks visual consistency; follow a high-contrast, low-saturation palette.
 
 ## Inserting a shape/text box

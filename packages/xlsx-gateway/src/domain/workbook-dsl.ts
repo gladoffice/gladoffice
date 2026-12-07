@@ -348,8 +348,6 @@ const editChartSchema = z.object({
     .min(1)
     .max(24)
     .optional(),
-  /** Switch Row/Column: categories become series and series categories (sheets-core chart-series) */
-  switchRowColumn: z.literal(true).optional(),
 })
 
 // Creates a NEW chart from a data range (imported workbooks only). The range
@@ -2247,10 +2245,16 @@ export function expandToPrimitiveOps(
     } else if (operation.op === 'format_range') {
       // Range-level all the way through (never expanded per cell), so whole
       // columns of large files are fine up to the range-op cap.
-      if (rangeCellCount(parseRange(operation.range)) > MAX_RANGE_OP_CELLS) {
+      const cells = rangeCellCount(parseRange(operation.range))
+      if (cells > MAX_RANGE_OP_CELLS) {
         throw new Error(
           `format_range covers more than ${MAX_RANGE_OP_CELLS.toLocaleString('en-US')} cells.`,
         )
+      }
+      // protection is journaled per cell, as Format Cells › Protection caps it
+      const { locked, hidden } = operation.format
+      if ((locked !== undefined || hidden !== undefined) && cells > 10_000) {
+        throw new Error('format_range locked / hidden covers more than 10,000 cells.')
       }
       expanded.push(operation)
     } else if (operation.op === 'find_replace') {
@@ -2448,15 +2452,11 @@ export function expandToPrimitiveOps(
         operation.valueAxis === undefined &&
         (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
         (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
-        (!operation.seriesData || operation.seriesData.length === 0) &&
-        operation.switchRowColumn === undefined
+        (!operation.seriesData || operation.seriesData.length === 0)
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData / switchRowColumn.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
         )
-      }
-      if (operation.switchRowColumn && operation.seriesData) {
-        throw new Error('edit_chart takes seriesData or switchRowColumn, not both.')
       }
       const bounds = operation.valueAxis
       if (
@@ -2655,7 +2655,6 @@ export function layoutOpLabel(op: LayoutOperation): string {
       if (op.legend !== undefined) {
         parts.push(op.legend === 'none' ? 'hide legend' : `legend ${op.legend}`)
       }
-      if (op.switchRowColumn) parts.push('switch rows and columns')
       if (op.axisTitles?.category !== undefined) {
         parts.push(
           op.axisTitles.category === null
