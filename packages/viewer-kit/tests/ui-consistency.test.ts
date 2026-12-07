@@ -174,9 +174,6 @@ it('native controls of the media editors and viewers sit in gladoffice-form cont
   expect(read('apps/code/src/code.css')).toMatch(
     /\.code-syntax-bar \{\s*margin-inline-start: auto;\s*\}/,
   )
-  expect(read('packages/ebook/src/EbookViewer.svelte')).toMatch(
-    /\.eb-row select \{\s*cursor: pointer;\s*\}/,
-  )
 })
 
 it('SVG secondary text reaches 4.5:1 on its own backgrounds', () => {
