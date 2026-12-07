@@ -353,3 +353,27 @@ it('an item that cannot be read is refused for the shell to open apart, never a 
   expect(await insertLibraryItem({ ...broken, into: 'background' })).toBe(false)
   expect(editor.page.backgroundImage).toBe(before)
 })
+
+it('a library background picture is decoded to check it, never scaled and encoded again', async () => {
+  // Codex r6 P3: the check used to scale and encode a large picture only to throw it away
+  const close = vi.fn()
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({ width: 8000, height: 4000, close })),
+  )
+  const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+  try {
+    const item: LibraryInsertItem = {
+      library: 'pictures',
+      file: file('Wide.webp', 'RIFF....WEBP', 'image/webp'),
+      into: 'background',
+    }
+    expect(await insertLibraryItem(item)).not.toBe(false)
+    expect(close).toHaveBeenCalled()
+    expect(encode).not.toHaveBeenCalled()
+    expect(editor.page.backgroundImage?.src).toMatch(/^data:image\/webp/)
+  } finally {
+    encode.mockRestore()
+    vi.unstubAllGlobals()
+  }
+})

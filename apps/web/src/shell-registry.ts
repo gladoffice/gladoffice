@@ -124,21 +124,24 @@ export const kindRegistry = {
       'application/vnd.gladoffice.spreadsheet+zip',
     ],
   },
-  // pptm keeps its macros and ppsx stays a show when saved
+  // pptm keeps its macros and ppsx stays a show when saved; potm and ppsm open as a new
+  // pptm (templates.ts)
   // ppt and odp open through the office converter (docs/spec/editors.md)
   // a new deck is a design document and saves as .glad (docs/spec/editors.md)
   // Apple Keynote opens through the office converter as a new .pptx copy
   // (docs/spec/viewers.md, More formats)
   slides: {
-    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'odp', 'key'],
+    extensions: ['pptx', 'pptm', 'ppsx', 'ppt', 'potx', 'potm', 'ppsm', 'odp', 'key'],
     typical: 1,
     saves: 'glad',
-    openOnly: ['potx', 'key'],
+    openOnly: ['potx', 'potm', 'ppsm', 'key'],
     mimeTypes: [
       'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       'application/vnd.ms-powerpoint.presentation.macroenabled.12',
       'application/vnd.openxmlformats-officedocument.presentationml.slideshow',
       'application/vnd.openxmlformats-officedocument.presentationml.template',
+      'application/vnd.ms-powerpoint.slideshow.macroenabled.12',
+      'application/vnd.ms-powerpoint.template.macroenabled.12',
       'application/vnd.apple.keynote',
     ],
   },

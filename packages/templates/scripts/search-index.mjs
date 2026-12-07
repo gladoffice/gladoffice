@@ -47,6 +47,11 @@ export function buildSearchIndexFiles(srcDir, { categories } = {}) {
       category + '.cjk',
       gzipSync(encodeStaged(stager.packCjk(), { docs, build }), { level: 9 }),
     )
+    // the tag filter's translated tags, without the rest of the text (design.md, Prebuilt)
+    const tags = Object.entries(resources.extras ?? {}).flatMap(([id, extra]) =>
+      extra.t ? [[id, extra.t]] : [],
+    )
+    files.set(category + '.tags.json', Buffer.from(JSON.stringify(Object.fromEntries(tags))))
   }
   return files
 }

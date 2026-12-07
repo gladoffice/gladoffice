@@ -89,6 +89,8 @@ export const OFFICE_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> =
   xltx: 'xlsx',
   pptm: 'pptx',
   potx: 'pptx',
+  potm: 'pptx',
+  ppsm: 'pptx',
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */

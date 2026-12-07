@@ -89,13 +89,13 @@
   /** the rows as the list draws them, read again at each pick */
   const rows = (): MenuOption[] =>
     options.map((option) => {
-      const row = {
+      const row: MenuOption = {
         value: String(option.value),
         key: `${typeof option.value}:${option.value}`,
         label: option.label,
-        disabled: option.disabled,
-        group: option.group,
-        lang: option.lang,
+        ...(option.disabled === undefined ? {} : { disabled: option.disabled }),
+        ...(option.group === undefined ? {} : { group: option.group }),
+        ...(option.lang === undefined ? {} : { lang: option.lang }),
       }
       source.set(row, option.value)
       return row

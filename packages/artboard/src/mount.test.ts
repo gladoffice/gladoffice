@@ -379,6 +379,35 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('creates a design with every page of a multi-page template', async () => {
+    const page = (id: string, text: string) => ({
+      id,
+      background: '#fff',
+      elements: [createText({ text })],
+    })
+    const template: Template = {
+      id: 'deck-multi',
+      name: 'Pitch',
+      category: 'presentation',
+      tags: [],
+      width: 1920,
+      height: 1080,
+      palette: ['#000'],
+      pages: [page('p1', 'Cover'), page('p2', 'Agenda'), page('p3', 'Thanks')],
+    }
+    const templates = {
+      index: [template],
+      loadCategory: async () => [template],
+      load: async () => template,
+    }
+    const handle = await mountEditor(container(), context({ template: 'deck-multi', templates }))
+    expect(
+      editor.doc.pages.map((p) => (p.elements[0] as { text?: string } | undefined)?.text),
+    ).toEqual(['Cover', 'Agenda', 'Thanks'])
+    expect(editor.doc.pages.map((p) => p.id)).not.toContain('p2')
+    handle.dispose()
+  })
+
   it('a design from a template is unsaved until its first save, a plain blank is not', async () => {
     // docs/spec/shell.md, Quick access: a never-saved document with content counts as unsaved
     const template: Template = {

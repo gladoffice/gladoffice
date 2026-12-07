@@ -1168,6 +1168,7 @@ E2E (`e2e/web/slides-fly-through.spec.ts`, Chromium; Firefox and WebKit at the e
 - `a 3D object fly-through poses per slide and exports to pptx`
 - `a depth road deck exports to HTML and the next slide flies in`
 - `an exported website's fly-through follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-fly-through.spec.ts`)
+- `a landscape preset adds background layers that Present draws`, `a board's shape is chosen in the canvas panel and undone as one step` (`e2e/web/fly-through-layers.spec.ts`; 12, 10.1)
 
 ## 9. Space (`space`)
 

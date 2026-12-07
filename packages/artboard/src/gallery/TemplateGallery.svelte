@@ -239,12 +239,19 @@
     }
   })
 
-  // a tag matches translated tags too, which the categories' search data carries
+  // a tag matches translated tags too: the library's tags files, else its search data
   let translatedTags = $state.raw<Record<string, string[] | undefined>>({})
   let tagsPending = $state(false)
   $effect(() => {
     const tag = filters.tag
-    const load = library.loadSearchResources
+    const text = library.loadSearchResources
+    const load =
+      library.loadTranslatedTags ??
+      (text &&
+        ((id: string) =>
+          text(id).then((part) =>
+            Object.fromEntries(Object.entries(part.extras ?? {}).map(([k, e]) => [k, e.t])),
+          )))
     const categories = scope ?? catalogCategories(library)
     void retry
     if (!tag || !load) {
@@ -256,10 +263,7 @@
     void Promise.all(categories.map((id) => load(id)))
       .then((parts) => {
         if (!alive) return
-        const tags: Record<string, string[] | undefined> = {}
-        for (const part of parts)
-          for (const [id, extra] of Object.entries(part.extras ?? {})) tags[id] = extra.t
-        translatedTags = tags
+        translatedTags = Object.assign({}, ...parts)
         tagsPending = false
       })
       .catch(() => {

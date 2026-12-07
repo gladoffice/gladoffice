@@ -139,6 +139,26 @@ describe('dropMacros', () => {
     }
   })
 
+  it('dropMacros with asDocument makes a ppsm or potm a pptx', async () => {
+    const part = 'ppt/presentation.xml'
+    for (const main of [
+      'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml',
+      'application/vnd.ms-powerpoint.template.macroEnabled.main+xml',
+    ]) {
+      const bytes = zipSync({
+        '[Content_Types].xml': strToU8(types(main, part)),
+        [part]: strToU8('<x/>'),
+      })
+      const ct = strFromU8(
+        unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!,
+      )
+      expect(ct).toContain(
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
+      )
+      expect(ct).not.toMatch(/macroEnabled|slideshow|template/)
+    }
+  })
+
   it('dropMacros reads a prefixed ct:Override as an Override', async () => {
     const OOXML = 'application/vnd.openxmlformats-officedocument'
     const bytes = zipSync({

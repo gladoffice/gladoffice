@@ -32,7 +32,7 @@ export function categoryFileBudget(path) {
   if (/^catalog\/[a-z-]+(\.[a-zA-Z-]+)?\.json$/.test(path)) return CATALOGUE_BUDGETS.catalogue
   if (/^search\/(lexicon\.[a-zA-Z-]+\.\d+|(?:looks|uses)\.[a-zA-Z-]+)\.json$/.test(path))
     return CATALOGUE_BUDGETS.shard
-  if (/^search\/[a-z-]+\.(json|idx|cjk)$/.test(path)) return CATALOGUE_BUDGETS.search
+  if (/^search\/[a-z-]+\.(json|tags\.json|idx|cjk)$/.test(path)) return CATALOGUE_BUDGETS.search
   return undefined
 }
 

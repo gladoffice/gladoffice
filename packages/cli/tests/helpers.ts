@@ -170,6 +170,8 @@ const MACRO_TYPES = {
     'application/vnd.ms-excel.template.macroEnabled.main+xml',
   ],
   pptm: [DECK_TYPES.pptx, DECK_TYPES.pptm],
+  ppsm: [DECK_TYPES.pptx, 'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml'],
+  potm: [DECK_TYPES.pptx, 'application/vnd.ms-powerpoint.template.macroEnabled.main+xml'],
 } as const
 
 /**

@@ -39,6 +39,8 @@ export interface TemplateLibrary {
   loadSearchIndex?: (category: string) => Promise<SearchResources['staged']>
   /** heavy multilingual search data, loaded on first search */
   loadSearchResources?: (category: string) => Promise<SearchResources>
+  /** template id → its translated tags, for the tag filter; else read from the search data */
+  loadTranslatedTags?: (category: string) => Promise<Record<string, string[] | undefined>>
   /**
    * look id → its name in `lang` (English where it has none), for the gallery's Looks
    * filter; the filter is hidden without it
