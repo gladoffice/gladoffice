@@ -19,7 +19,7 @@ interface PrefetchManifest {
   likely?: Partial<Record<EditorKind, string[]>>
   /** what an open editor loads on first use, fetched first by the idle preload (same section) */
   onUse?: Partial<Record<EditorKind, string[]>>
-  /** each listed file's size as the browser decodes it */
+  /** each listed file's size as the browser decodes it, in KiB rounded up */
   sizes?: Record<string, number>
 }
 /** One file's fetch, shared by the prefetch and every opening tab. */
@@ -188,6 +188,8 @@ function fetchOnce(href: string, priority: 'auto' | 'low', signal?: AbortSignal)
         download.received += bytes
         watchers.forEach((watch) => watch())
       })
+      // whole: its recorded size is rounded up to the KiB
+      download.received = Infinity
       if (container && !controlled) cacheOnControl(href, container)
       // fetched (by an opening too): the idle preload may ask for it again later
       idleFailed.delete(href)
@@ -349,7 +351,7 @@ export function downloadShare(
   let total = 0
   let loaded = 0
   for (const file of files) {
-    const size = sizes[file]
+    const size = (sizes[file] ?? 0) * 1024
     if (!size) continue
     total += size
     loaded += Math.min(received(file), size)

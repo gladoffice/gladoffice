@@ -212,7 +212,8 @@ export function checkModuleGraph(report) {
  * sizes match the files (the shell's download progress counts against them), and an editor's
  * opening files are among its prefetched ones, and so are its likely and on-use files
  * (shell.md, No editor before the first open), which its opening does not download, nor a
- * worker it starts only on use (`workersOnUse`). `sizeOf` gives a file's size, or undefined.
+ * worker it starts only on use (`workersOnUse`). `sizeOf` gives a file's size in bytes, or
+ * undefined; the list records KiB, rounded up.
  */
 export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
   const errors = []
@@ -221,8 +222,8 @@ export function preloadErrors(preload, sizeOf, workersOnUse = WORKERS_ON_USE) {
     for (const file of files) {
       const size = sizeOf(file)
       if (size === undefined) errors.push(`Preload for ${kind} names missing ${file}`)
-      else if (openingFiles.has(file) && preload.sizes?.[file] !== size)
-        errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]}`)
+      else if (openingFiles.has(file) && preload.sizes?.[file] !== Math.ceil(size / 1024))
+        errors.push(`${file} is ${size} bytes, recorded as ${preload.sizes?.[file]} KiB`)
     }
   for (const file of Object.keys(preload.sizes ?? {}))
     if (!openingFiles.has(file))

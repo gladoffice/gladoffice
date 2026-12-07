@@ -2703,7 +2703,8 @@ saves`, `a late mounted report never clears an editor failure message`.
     `<progress max="100">` drawn with theme tokens, so its role and value come from the
     element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
     and number format) that grows as the bytes arrive, counted against the sizes the
-    build recorded. The bar appears only once a download has run
+    build recorded (in whole KiB, rounded up: every first open reads the list, and
+    byte counts made it longer). The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred

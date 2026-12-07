@@ -5,6 +5,7 @@
  * what it can, re-encoding the rest), else MediaRecorder recording the part as it plays;
  * GIF with gifenc from frames taken by seeking.
  */
+import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
 import {
@@ -44,6 +45,8 @@ export async function encodeRange(
   if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress, stop), notices: [] }
   if (route.kind === 'recorder') {
     const { bytes, sound } = await record(url, route.mime, range, onProgress, stop)
+    // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
+    if (route.mime.startsWith('video/mp4')) unstampMp4(bytes)
     return { bytes, notices: recorderNotices(route.mime, sound) }
   }
   return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)
@@ -136,8 +139,10 @@ async function convert(
       stop?.removeEventListener('abort', cancel)
     }
     const soundDropped = lost.some((t) => t.isAudioTrack())
+    const bytes = new Uint8Array(target.buffer!)
     return {
-      bytes: new Uint8Array(target.buffer!),
+      // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+      bytes: container === 'mp4' ? unstampMp4(bytes) : bytes,
       notices: saveNotices(container, { scaled, soundDropped, opus }),
     }
   } finally {

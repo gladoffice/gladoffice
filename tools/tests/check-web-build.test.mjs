@@ -824,25 +824,26 @@ test('font files in a chunk fail the build check', () => {
   assert.deepEqual(checkModuleGraph(build), [])
 })
 
-test("the preload list records exactly the opening files' sizes", () => {
-  const disk = { 'assets/a.js': 10, 'assets/b.wasm': 20 }
+test("the preload list records the opening files' sizes in KiB", () => {
+  const disk = { 'assets/a.js': 2049, 'assets/b.wasm': 20 }
   const sizeOf = (file) => disk[file]
   const preload = (sizes, opening = { sheets: ['assets/a.js'] }) => ({
     editors: { sheets: ['assets/a.js', 'assets/b.wasm'] },
     opening,
     sizes,
   })
-  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 10 }), sizeOf), [])
+  // rounded up
+  assert.deepEqual(preloadErrors(preload({ 'assets/a.js': 3 }), sizeOf), [])
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 9 }), sizeOf).join(),
-    /assets\/a\.js is 10 bytes, recorded as 9/,
+    preloadErrors(preload({ 'assets/a.js': 2 }), sizeOf).join(),
+    /assets\/a\.js is 2049 bytes, recorded as 2 KiB/,
   )
   assert.match(
     preloadErrors(preload({}), sizeOf).join(),
-    /assets\/a\.js is 10 bytes, recorded as undefined/,
+    /assets\/a\.js is 2049 bytes, recorded as undefined/,
   )
   assert.match(
-    preloadErrors(preload({ 'assets/a.js': 10, 'assets/b.wasm': 20 }), sizeOf).join(),
+    preloadErrors(preload({ 'assets/a.js': 3, 'assets/b.wasm': 1 }), sizeOf).join(),
     /Size recorded for assets\/b\.wasm, which no opening downloads/,
   )
   // a missing file, and an opening file the prefetch does not list

@@ -140,17 +140,18 @@ describe('editor prefetch', () => {
         end = () => controller.close()
       },
     })
+    // 100 KiB recorded, 99.5 KiB sent: the size is rounded up, and a whole file counts in full
     installBrowser({ sheets: ['assets/big.js'] }, undefined, { 'assets/big.js': 100 }, () => body)
     const { downloadEditor, startIdlePrefetch } = await import('../src/prefetch')
     startIdlePrefetch(false)
     const shares: number[] = []
     const download = downloadEditor('sheets', (share) => shares.push(share))
     await vi.waitFor(() => expect(shares).toEqual([0]))
-    push(25)
+    push(25 * 1024)
     await vi.waitFor(() => expect(shares.at(-1)).toBe(0.25))
-    push(50)
+    push(50 * 1024)
     await vi.waitFor(() => expect(shares.at(-1)).toBe(0.75))
-    push(25)
+    push(24.5 * 1024)
     end()
     await download
     expect(shares.at(-1)).toBe(1)
@@ -168,18 +169,19 @@ describe('editor prefetch', () => {
 
   it('the opening download share counts each listed file up to its recorded size', async () => {
     const { downloadShare } = await import('../src/prefetch')
+    // recorded in KiB, received in bytes
     const sizes = { 'a.js': 100, 'b.wasm': 300 }
-    const received: Record<string, number> = { 'a.js': 50, 'b.wasm': 0 }
+    const received: Record<string, number> = { 'a.js': 50 * 1024, 'b.wasm': 0 }
     const share = () =>
       downloadShare(['a.js', 'b.wasm', 'c.js'], sizes, (file) => received[file] ?? 0)
     expect(share()).toBe(50 / 400)
-    received['b.wasm'] = 150
+    received['b.wasm'] = 150 * 1024
     expect(share()).toBe(200 / 400)
     // more bytes than recorded never pass the file's size; a file without a size counts nothing
-    received['a.js'] = 999
-    received['c.js'] = 999
+    received['a.js'] = 999 * 1024
+    received['c.js'] = 999 * 1024
     expect(share()).toBe(250 / 400)
-    received['b.wasm'] = 300
+    received['b.wasm'] = 300 * 1024
     expect(share()).toBe(1)
     // nothing to download is done
     expect(downloadShare([], sizes, () => 0)).toBe(1)

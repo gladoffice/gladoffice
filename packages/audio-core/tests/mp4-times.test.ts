@@ -8,7 +8,7 @@ import {
   Mp4OutputFormat,
   Output,
 } from 'mediabunny'
-import { unstampMp4 } from './mp4-times'
+import { unstampMp4 } from '../src/encoders/mp4-times'
 
 afterEach(() => void vi.useRealTimers())
 

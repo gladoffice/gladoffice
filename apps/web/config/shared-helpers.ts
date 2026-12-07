@@ -456,3 +456,10 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  */
 export const soundTags =
   /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/
+
+/**
+ * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner
+ * every MP4 writer runs (`mp4-times.ts`, about 0.5 KB, which Rollup left in a chunk of its
+ * own); one request on export, never in a first open.
+ */
+export const mp4Helpers = /\/packages\/audio-core\/src\/encoders\/(?:aac-choice|mp4-times)\.ts$/

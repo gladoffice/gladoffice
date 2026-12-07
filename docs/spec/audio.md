@@ -1082,9 +1082,13 @@ chunk of its own) stays out of the first open as well: an empty document never n
 opened file loads it beside the tag reader, and Import, Join and a recording before they
 decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), with what
 those first uses also load (the recorder, an import's kept source; a WAV's cue-point reader
-is in `sound-tags`), so the installed app's offline copy holds them. The `.gladaudio`
-project reader is not in that list yet: its dozen files in every editor's preload list put
-the SVG editor's first open over its budget (TODO.md). A failed load fails the opening with
+is in `sound-tags`), so the installed app's offline copy holds them. So does the
+`.gladaudio` project reader and writer (`project.ts` with its ZIP reader) with the FLAC
+encoder a save of an edited clip's source needs, fetched the same way, so a project never
+opened online opens and saves offline (`apps/web/tests/shared-helpers.test.ts`:
+`the Audio editor preloads the project reader after its opening, so a project opens
+offline`); to make room in every editor's first open, the preload list records its sizes
+in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
 loads the decoder before it asks for the microphone, so a take is never lost to a decoder
 that cannot load, and a Cancel while the decoder loads reads and decodes nothing

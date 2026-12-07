@@ -28,6 +28,7 @@ import {
   sharedHelpers,
   shellEditorShared,
   soundTags,
+  mp4Helpers,
   menuSelect,
   synthPrng,
   uiShapes,
@@ -100,6 +101,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (audioModelParts.test(path)) return 'peaks'
   // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)
   if (soundTags.test(path)) return 'sound-tags'
+  // the MP4 writers' AAC choice and export-time cleaner, one request on export (config/shared-helpers.ts)
+  if (mp4Helpers.test(path)) return 'aac-choice'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

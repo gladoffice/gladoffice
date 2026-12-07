@@ -13,7 +13,7 @@ import { aacWritable, nativeAac } from '@gladoffice/audio-core/encoders/aac-choi
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
-import { unstampMp4 } from './mp4-times'
+import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { VideoTags } from './tags'
 // a type alone: the desktop app's OpenH264 (openh264.ts, `@gladoffice/artboard/video-openh264`)
 // talks to the app, so it stays out of this environment-free module (architecture.md,
@@ -434,8 +434,13 @@ export function recorderSink(
       await until(((last + 1) * 1000) / fps)
       end()
       await stopped
+      const type = choice.mime.split(';')[0]
+      let blob = new Blob(chunks, { type })
+      // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
+      if (choice.container === 'mp4')
+        blob = new Blob([unstampMp4(new Uint8Array(await blob.arrayBuffer()))], { type })
       return {
-        blob: new Blob(chunks, { type: choice.mime.split(';')[0] }),
+        blob,
         ext: choice.container,
       }
     },

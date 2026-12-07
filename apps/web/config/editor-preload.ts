@@ -256,14 +256,15 @@ export function editorPreload(
       likely: likelyAssets,
       // what an open editor loads on first use, fetched first by the idle preload
       onUse: onUseAssets,
+      // in KiB, rounded up: every editor's first open downloads this list (quality.md, Budgets,
+      // First-open time), and byte counts made it about 0.8 KiB longer in Brotli
       sizes: Object.fromEntries(
         [...new Set(Object.values(openingAssets).flat())].map((file) => {
           const entry = bundle[file]!
           const content = entry.type === 'chunk' ? entry.code : entry.source
-          return [
-            file,
-            typeof content === 'string' ? Buffer.byteLength(content) : content.byteLength,
-          ]
+          const bytes =
+            typeof content === 'string' ? Buffer.byteLength(content) : content.byteLength
+          return [file, Math.ceil(bytes / 1024)]
         }),
       ),
     }),

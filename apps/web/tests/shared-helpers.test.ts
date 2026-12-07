@@ -11,6 +11,7 @@ import {
   uiShapes,
 } from '../config/shared-helpers'
 import { sharedLibraryChunk } from '../config/shared-library-chunk'
+import { audioLikely } from '../src/kind-build-rules'
 
 const repo = resolve(__dirname, '../../..')
 
@@ -177,6 +178,14 @@ describe("the editors' shared helpers", () => {
 })
 
 describe("Audio's effect chunk", () => {
+  it('the Audio editor preloads the project reader after its opening, so a project opens offline', () => {
+    const likely = (id: string) => audioLikely.some(({ module }) => module.test(id))
+    expect(likely('/repo/apps/audio/src/project.ts')).toBe(true)
+    // a save re-encodes an edited clip's source as FLAC (project-media.ts)
+    expect(likely('/repo/packages/audio-core/src/flac.ts')).toBe(true)
+    expect(likely('/repo/apps/audio/src/project.test.ts')).toBe(false)
+  })
+
   it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
     for (const file of [
       'apps/audio/src/EffectDialog.svelte',

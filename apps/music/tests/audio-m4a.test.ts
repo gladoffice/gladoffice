@@ -80,6 +80,9 @@ it('music m4a writes AAC in an MP4 container through Mediabunny', async () => {
   for (const box of ['moov', 'mdat', 'mp4a', 'esds']) expect(text).toContain(box)
   // the movie box comes first, so players start without reading the whole file
   expect(text.indexOf('moov')).toBeLessThan(text.indexOf('mdat'))
+  // no export time (video.md, 4, No export time in the MP4): version 0 times after version and flags
+  for (const box of ['mvhd', 'tkhd', 'mdhd'])
+    expect(Buffer.from(bytes).readBigUInt64BE(text.indexOf(box) + 8), box).toBe(0n)
   expect(frames).toBe(n)
   expect(configs.at(-1)).toMatchObject({ sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })
   await expect(

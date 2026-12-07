@@ -12,6 +12,7 @@ import type {
   RenderSource,
 } from '@gladoffice/scene3d-core/render'
 import { CONTAINERS, type EncodeEnv } from '@gladoffice/viewer-video/formats'
+import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { ExportFormat } from './plan'
 
 export interface VideoRequest {
@@ -122,7 +123,9 @@ async function writeVideo(
       }
     }
     await output.finalize()
-    return new Uint8Array(target.buffer!)
+    const bytes = new Uint8Array(target.buffer!)
+    // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+    return container === 'mp4' ? unstampMp4(bytes) : bytes
   } catch (error) {
     if (started) await output.cancel().catch(() => {})
     throw error
