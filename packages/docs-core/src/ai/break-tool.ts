@@ -14,7 +14,7 @@ export const INSERT_BREAK_TOOL: AgentToolDef = {
   inputSchema: {
     type: 'object',
     properties: {
-      blockIndex: { type: 'integer', description: 'block that gets the break' },
+      blockIndex: { type: 'integer', minimum: 0, description: 'block that gets the break' },
       kind: { type: 'string', enum: [...BREAK_KINDS] },
       afterText: {
         type: 'string',

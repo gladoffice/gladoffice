@@ -50,7 +50,7 @@ function withTexts(preset: CoverPreset, op: Record<string, unknown>): CoverPrese
 
 export const COVER_PAGE_OP: OpDef = {
   name: 'setCoverPage',
-  signature: `{ op: "setCoverPage", preset: "${presetIds().join('"|"')}"|null, title?, subtitle?, author? }  // Insert › Cover Page: the gallery cover at the start of the document, then a page break; it replaces an earlier gallery cover; title, subtitle and author replace its placeholder text where the preset has that line (the date is today's); preset null = Remove Current Cover Page`,
+  signature: `{ op: "setCoverPage", preset: "${presetIds().join('"|"')}"|null, title?, subtitle?, author?: text }  // Insert › Cover Page: the gallery cover at the start of the document, then a page break; it replaces an earlier gallery cover; title, subtitle and author replace its placeholder text where the preset has that line (the date is today's); preset null = Remove Current Cover Page`,
   keys: ['preset', ...Object.keys(TEXT_FIELDS)],
   target: 'none',
   validate(op, where) {
