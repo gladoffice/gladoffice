@@ -525,7 +525,7 @@ it('a recovery question a newer question replaced keeps the copy', async () => {
   } finally {
     confirmAnswer = true
   }
-  expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
+  expect(workspace.workspace.tabs).toHaveLength(0)
   expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
 })
 

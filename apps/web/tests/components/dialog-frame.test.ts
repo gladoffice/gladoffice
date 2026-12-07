@@ -168,8 +168,7 @@ it("a question without a title, like the browser's confirm, opens on its primary
   void askConfirm({ title: 'Close', message: 'M', confirm: 'Close anyway' })
   flushSync()
   expect(document.activeElement).not.toBe(primary)
-  dialogs.confirm?.answer(false)
-  dialog.close()
+  // it replaces the titled question while the dialog stays open
   void askConfirm({ message: 'A newer copy', confirm: 'Restore' })
   flushSync()
   expect(document.activeElement).toBe(primary)

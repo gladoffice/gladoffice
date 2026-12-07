@@ -145,9 +145,10 @@ export async function openFile(
         restoredFrom(restored, recovery!)
         return restored
       }
-      // declined: the copy goes, unless another window has replaced it meanwhile; a question
-      // a newer one replaced was never answered and keeps it
-      if (recover === false) await platform.autosave.remove(file.id, recovery)
+      // a question a newer one replaced was never answered: nothing opens and the copy stays
+      if (recover === undefined) return
+      // declined: the copy goes, unless another window has replaced it meanwhile
+      await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file, undefined, show)
     if (chosen) tab.chosen = true

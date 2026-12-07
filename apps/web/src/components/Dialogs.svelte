@@ -20,13 +20,11 @@
   // Escape closes without a value: it answers Cancel, never the previous answer
   $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
   $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
-  // an untitled question stands for the browser's confirm, whose OK takes Enter
+  // an untitled question stands for the browser's confirm, whose OK takes Enter, also when it
+  // replaces a question the dialog still shows
   $effect(() => {
-    if (
-      showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' }) &&
-      !dialogs.confirm?.title
-    )
-      confirmPrimary?.focus()
+    showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
+    if (dialogs.confirm && !dialogs.confirm.title) confirmPrimary?.focus()
   })
   $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
   // Deny; closed unanswered when every client waiting for it left

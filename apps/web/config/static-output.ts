@@ -76,9 +76,12 @@ export function staticOutput(): Plugin {
         runtimeAssets = [...chunksFor(bundle, runtime.fileName)]
         const shelf = findSourceChunk(chunks, '/apps/web/src/components/TemplateShelf.svelte')
         if (!shelf) this.error('The lazy template shelf entry is missing.')
-        homeAssets = [...chunksFor(bundle, shelf.fileName)].filter((file) =>
-          /\.(?:js|css)$/.test(file),
-        )
+        // and the list of Home's recent sort (a LazySelect), so it opens offline after an update
+        const select = findSourceChunk(chunks, '/packages/ui/src/svelte/Select.svelte')
+        if (!select) this.error('The lazy Select list is missing.')
+        homeAssets = [shelf, select]
+          .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
+          .filter((file) => /\.(?:js|css)$/.test(file))
         const playback = findSourceChunk(chunks, '/apps/web/src/components/TabPlaybackPanel.svelte')
         if (!playback) this.error("The tab's lazy playback popover is missing.")
         playbackAssets = [...chunksFor(bundle, playback.fileName)].filter((file) =>
