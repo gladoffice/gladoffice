@@ -627,13 +627,15 @@ test('the floor pass grows every value of the shared style and joins the sets th
     text('l2', 200, 400, 360, 30, 20, 'Days', { role: 'label', color: '#555555' }),
     text('v2', 600, 388, 200, 50, 36, '78', { role: 'stat' }),
     text('v3', 1400, 800, 200, 50, 36, '14 q', { role: 'stat' }),
+    // a word in the figures' style is one of them
+    text('v4', 1400, 900, 200, 50, 36, 'Kharif', { role: 'stat' }),
   ])
   const clusters = floorPlan(t, scanTemplate(t).sets)
   assert.equal(clusters.length, 1)
   assert.deepEqual(clusters[0].labels.map((l) => l.id).sort(), ['l1', 'l2'])
   assert.deepEqual(
     clusters[0].values.map((v) => v.id),
-    ['v1', 'v2', 'v3'],
+    ['v1', 'v2', 'v3', 'v4'],
   )
 })
 

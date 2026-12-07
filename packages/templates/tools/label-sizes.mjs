@@ -564,7 +564,7 @@ const gapBetween = (ls, ms) => Math.min(Infinity, ...ls.flatMap((l) => ms.map((m
 const inside = (a, o) =>
   a[0] >= o[0] - 1 && a[1] <= o[1] + 1 && a[2] >= o[2] - 1 && a[3] <= o[3] + 1
 /** the least clear space a grown text keeps from its neighbours, times the smaller font size */
-const CLEAR = 0.3
+const CLEAR = 0.5
 
 /**
  * What the change of the texts `ids` broke between the facts `b` and `a` of one page, or

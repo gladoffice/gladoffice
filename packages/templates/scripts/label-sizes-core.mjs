@@ -541,8 +541,8 @@ export const applyProposals = (t, sets) => withEdits(t, proposalEdits(sets))
 /**
  * The floor pass (TASTE.md, Labels beside a value; owner decision 2026-12-07): every label of a
  * set at the page's floor, and every value beside one at least 1.4 times that, whole px. A value
- * grows with every text of its style on the page that reads as a value, so a row of figures
- * keeps one size; sets whose values share a style are one cluster, kept or dropped together
+ * grows with every text of its style on the page ("3,5 Zimmer" or "Difficile" beside "98 m²"),
+ * so a row of figures keeps one size; sets whose values share a style are one cluster, kept or dropped together
  * (tools/label-sizes.mjs floor renders each and drops the ones that break the page). A value
  * stacked with its label grows away from it; every other box grows about its centre.
  * Returns `[{ page, size, valueSize, labels, values, edits }]`, `labels` and `values` as
@@ -565,9 +565,7 @@ export function floorPlan(t, sets) {
       }
       parts.splice(0, parts.length, ...parts.filter((p) => !joined.includes(p)), part)
     }
-    const texts = flatten(t.pages[pi]).filter(
-      (l) => l.el.type === 'text' && !l.rot && !l.skip && isValueText(l.el.text),
-    )
+    const texts = flatten(t.pages[pi]).filter((l) => l.el.type === 'text' && !l.rot && !l.skip)
     for (const { sets: mine, styles } of parts) {
       const members = mine.flatMap((s) => s.members)
       const edits = members.flatMap((m) => sizeEdits(pi, m, size, grownBox(m, size)))
