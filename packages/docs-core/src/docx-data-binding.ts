@@ -61,14 +61,14 @@ function contentEnd(xml: string, from: number): number {
   return -1
 }
 
-/** The first text run takes the value (in its own formatting); the other text runs go. */
+/** The first text run takes the value (in its own formatting); the other text and break runs go. */
 function refreshedContent(content: string, value: string, br: string): string | undefined {
   if (UNSAFE_CONTENT.test(content) || (content.match(/<w:p[\s>]/g) ?? []).length > 1) return
-  const runs = [...content.matchAll(RUN)].filter((r) => /<w:t[\s>]/.test(r[0]))
+  const runs = [...content.matchAll(RUN)].filter((r) => /<w:(?:t|br|cr)[\s/>]/.test(r[0]))
   const cached = runs.map((r) => [...r[0].matchAll(TEXT)].map((t) => t[1]).join('')).join('')
   if (runs.length === 0 || cached === escapeText(value)) return
   const text = value
-    .split(/\r?\n/)
+    .split(/\r\n?|\n/)
     .map((line) => `<w:t xml:space="preserve">${escapeText(line)}</w:t>`)
     .join(br)
   let out = ''
@@ -84,7 +84,7 @@ function refreshedContent(content: string, value: string, br: string): string | 
   return out + content.slice(at)
 }
 
-function refreshBoundControls(xml: string, stores: Map<string, El | undefined>): string {
+function refreshBoundControls(xml: string, stores: Map<string, () => El | undefined>): string {
   let out = ''
   let at = 0
   const sdtPr =
@@ -93,12 +93,12 @@ function refreshBoundControls(xml: string, stores: Map<string, El | undefined>):
     const binding = /<w:dataBinding\b[^>]*>/.exec(m[1])?.[0]
     if (!binding || NOT_PLAIN.test(m[1])) continue
     const attr = (name: string) => new RegExp(`\\bw:${name}\\s*=\\s*"([^"]*)"`).exec(binding)?.[1]
-    const store = stores.get(attr('storeItemID')?.toUpperCase() ?? '')
+    const store = stores.get(attr('storeItemID')?.toUpperCase() ?? '')?.()
     const value = store && boundValue(store, attr('xpath') ?? '')
     const close = contentEnd(xml, sdtPr.lastIndex - '<w:sdtContent>'.length)
     if (!value || close < 0) continue
     // Word runs the lines of a control that is not multi-line together
-    const br = /<w:text\b[^>]*\bw:multiLine\s*=\s*"(?:1|true|on)"/.test(m[1]) ? '<w:br/>' : ''
+    const br = /<w:text\b[^>]*\bw:multiLine\s*=\s*["'](?:1|true|on)["']/.test(m[1]) ? '<w:br/>' : ''
     const content = refreshedContent(xml.slice(sdtPr.lastIndex, close), value, br)
     if (content === undefined) continue
     // the value replaces the placeholder text, so the control no longer shows it
@@ -112,9 +112,13 @@ function refreshBoundControls(xml: string, stores: Map<string, El | undefined>):
 
 export const refreshDataBindings: NonNullable<ParseOptions['documentPass']> = async (xml, pkg) => {
   if (!xml.includes('<w:dataBinding')) return xml
-  // each store is parsed once per open; textOf drops CDATA, so a store holding some is not read
-  const tree = (x?: string) => (x && !x.includes('<![CDATA[') ? parse(x)?.root : undefined)
-  const stores = new Map<string, El | undefined>()
+  // a store is parsed on first use, once per open; textOf drops CDATA, so a store holding some
+  // is not read
+  const tree = (x?: string) => {
+    let t: El | undefined
+    return () => (t ??= x?.includes('<![CDATA[') === false ? parse(x)?.root : undefined)
+  }
+  const stores = new Map<string, () => El | undefined>()
   for (const [id, path] of Object.entries(BUILT_IN_STORES))
     stores.set(id, tree(await pkg.read(path)))
   for (const name of pkg.names.filter((n) => /^customXml\/itemProps[^/]*\.xml$/i.test(n))) {

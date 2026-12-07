@@ -21,10 +21,10 @@ const customParts = (itemXml: string) => [
   },
 ]
 
-const bound = (xpath: string, content: string, store = STORE_ID, prExtra = '') =>
-  `<w:sdt><w:sdtPr><w:showingPlcHdr/>${prExtra}` +
+const bound = (xpath: string, content: string, store = STORE_ID, type = '<w:text/>') =>
+  `<w:sdt><w:sdtPr><w:showingPlcHdr/>` +
   `<w:dataBinding w:prefixMappings="xmlns:ns0='urn:x'" w:xpath="${xpath}" w:storeItemID="${store}"/>` +
-  `<w:text/></w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
+  `${type}</w:sdtPr><w:sdtContent>${content}</w:sdtContent></w:sdt>`
 
 const para = (text: string) =>
   `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${text}</w:t></w:r><w:r><w:t>more</w:t></w:r></w:p>`
@@ -90,8 +90,10 @@ describe('data-bound content controls', () => {
       '<w:p><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
       '<mc:Choice Requires="w14"><w:r><w:t>c4</w:t></w:r></mc:Choice>' +
       '<mc:Fallback><w:r><w:t>c4</w:t></w:r></mc:Fallback></mc:AlternateContent></w:p>'
+    const item = '<w:listItem w:displayText="Shown" w:value="value"/>'
     const bodyXml =
-      bound(a, para('c1'), STORE_ID, '<w:dropDownList><w:listItem w:value="v"/></w:dropDownList>') +
+      bound(a, para('c1'), STORE_ID, `<w:dropDownList>${item}</w:dropDownList>`) +
+      bound(a, para('c6'), STORE_ID, `<w:comboBox>${item}</w:comboBox>`) +
       bound(
         a,
         '<w:p><w:r><w:rPr><w:b/><w:rPrChange w:id="1"><w:rPr/></w:rPrChange></w:rPr><w:t>c2</w:t></w:r></w:p>',
@@ -107,7 +109,10 @@ describe('data-bound content controls', () => {
         extraParts: customParts('<ns0:root xmlns:ns0="urn:x"><ns0:a>value</ns0:a></ns0:root>'),
       }),
     )
-    expect(textOf(doc)).not.toContain('value')
+    // the editor reads no mc branch inside a control, so the fourth shows nothing
+    expect(textOf(doc)).toBe('c1more|c6more|c2|c3 x|')
+    expect(doc.internal.documentXml).not.toContain('>value<')
+    expect(doc.internal.documentXml.match(/>c4</g)).toHaveLength(2)
     const cdata = await parseDocx(
       await buildDocx({
         bodyXml: bound(a, para('c5')),
@@ -121,17 +126,24 @@ describe('data-bound content controls', () => {
 
   it('only a multi-line control breaks the bound value into lines, as Word does', async () => {
     const a = '/ns0:root[1]/ns0:a[1]'
+    const b = '/ns0:root[1]/ns0:b[1]'
+    const multi = "<w:text w:multiLine='1'/>"
+    const withBreakRun = '<w:p><w:r><w:t>c</w:t></w:r><w:r><w:br/></w:r></w:p>'
     const bodyXml =
-      bound(a, para('c1')) + bound(a, para('c2'), STORE_ID, '<w:text w:multiLine="1"/>')
+      bound(a, para('c1')) +
+      bound(a, para('c2'), STORE_ID, multi) +
+      bound(b, para('c3')) +
+      bound(b, para('c4'), STORE_ID, multi) +
+      bound(a, withBreakRun, STORE_ID, multi)
     const doc = await parseDocx(
       await buildDocx({
         bodyXml,
-        extraParts: customParts('<ns0:root xmlns:ns0="urn:x"><ns0:a>one\ntwo</ns0:a></ns0:root>'),
+        extraParts: customParts(
+          '<ns0:root xmlns:ns0="urn:x"><ns0:a>one\ntwo</ns0:a><ns0:b>one&#13;two</ns0:b></ns0:root>',
+        ),
       }),
     )
-    expect(textOf(doc).split('|')[0]).toBe('onetwo')
-    expect(textOf(doc).split('|')[1]).not.toBe('onetwo')
-    expect(textOf(doc).split('|')[1]).toMatch(/^one.+two$/s)
+    expect(textOf(doc)).toBe('onetwo|one\ntwo|onetwo|one\ntwo|one\ntwo')
   })
 
   it('a save keeps the binding and writes the bound value, as Word does', async () => {
