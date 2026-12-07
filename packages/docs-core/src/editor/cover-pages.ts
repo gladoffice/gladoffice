@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import { htmlLang } from '@gladoffice/i18n'
 import { getLang, t, type StringKey } from '../i18n/locale'
 import type { PmNode } from './convert'
@@ -362,16 +363,38 @@ export function coverPageRange(doc: ProseMirrorNode): { from: number; to: number
   return from >= 0 && to > from ? { from, to } : null
 }
 
-/** Insert the cover at the very start of the document (Word behavior: cover is always page 1, a previous gallery cover is replaced) */
+/**
+ * The cover on a transaction, shared by the gallery and the setCoverPage op: it goes at the
+ * very start (Word behavior: the cover is always page 1, a previous gallery cover is
+ * replaced); null removes it. False when there is no cover to remove.
+ */
+export function setCoverPageTr(tr: Transaction, preset: CoverPreset | null): boolean {
+  const existing = coverPageRange(tr.doc)
+  if (!preset && !existing) return false
+  if (existing) tr.delete(existing.from, existing.to)
+  if (preset) {
+    const schema = tr.doc.type.schema
+    tr.insert(
+      0,
+      buildCoverNodes(preset).map((json) => schema.nodeFromJSON(json)),
+    )
+  }
+  return true
+}
+
 export function insertCoverPage(editor: Editor, preset: CoverPreset): void {
-  const existing = coverPageRange(editor.state.doc)
-  const chain = editor.chain().focus()
-  if (existing) chain.deleteRange(existing)
-  chain.insertContentAt(0, buildCoverNodes(preset)).run()
+  editor
+    .chain()
+    .focus()
+    .command(({ tr }) => setCoverPageTr(tr, preset))
+    .run()
 }
 
 export function removeCoverPage(editor: Editor): boolean {
-  const range = coverPageRange(editor.state.doc)
-  if (!range) return false
-  return editor.chain().focus().deleteRange(range).run()
+  if (!coverPageRange(editor.state.doc)) return false
+  return editor
+    .chain()
+    .focus()
+    .command(({ tr }) => setCoverPageTr(tr, null))
+    .run()
 }

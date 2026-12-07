@@ -30,6 +30,7 @@ const CONTENT_OPS = [
   'add_comment',
   'reply_comment',
   'resolve_comment',
+  'edit_comment',
   'accept_changes',
   'reject_changes',
   'insert_footnote',
@@ -37,9 +38,16 @@ const CONTENT_OPS = [
   'edit_note',
   'delete_note',
   'delete_comment',
+  'find_text',
+  'insert_break',
+  'set_design',
+  'replace_picture',
 ] as const
 
 type ContentTool = (typeof CONTENT_OPS)[number]
+
+/** the ops that only read: a batch of these writes no file back */
+export const READING_OPS: ReadonlySet<string> = new Set(['listSources', 'findText'])
 
 /**
  * The content ops are the in-app tools, named in camelCase like the block ops
@@ -85,7 +93,10 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   add_comment:
     'new thread on a block, or on an exact text span inside it (occurrence picks one of several matches); the document text is untouched; author defaults to "AI Assistant"',
   reply_comment: 'ids from `gladoffice docs read --comments`; replies attach to the thread root',
-  resolve_comment: 'ids from `gladoffice docs read --comments`',
+  resolve_comment:
+    'ids from `gladoffice docs read --comments`; reopen: true opens a resolved thread again',
+  edit_comment:
+    'new text for a comment or reply (id from `gladoffice docs read --comments`); author, anchor and replies stay',
   accept_changes:
     'selector: all: true, ids from `gladoffice docs read --revisions` (positional, re-read after every edit), or author / type / blockIndex / blockRange / before; insertions become plain text, deleted text goes',
   reject_changes:
@@ -99,6 +110,14 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
     'kind footnote|endnote and an id from `gladoffice docs read --notes`; removes the reference mark too',
   delete_comment:
     'removes the comment and its anchor; a thread root with replies needs withReplies: true, a reply id removes just that reply',
+  find_text:
+    'lists the matches of a text or pattern with their block index, table cell, offset and occurrence, as the Find panel searches; changes nothing, and a batch of only findText writes no file back',
+  insert_break:
+    'Layout › Breaks inside a block: page, column, textWrapping or line, after afterText or at the block end',
+  set_design:
+    'Design tab: page color ("#RRGGBB", null = none) and theme presets by English name (theme, or themeFonts / themeColors); an unknown name lists the presets',
+  replace_picture:
+    'Change Picture: new bytes for the picture block at blockIndex (url = local path, data: URL or http(s) URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
 }
 
 /** Worked examples per op (docs/spec/agent-editors.md, Guide completeness), shown in the guide. */
@@ -198,7 +217,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     const schema =
       op === 'insert_image'
         ? INSERT_IMAGE_SCHEMA
-        : op === 'insert_picture'
+        : op === 'insert_picture' || op === 'replace_picture'
           ? insertPictureSchema(tool!.inputSchema as JsonSchema)
           : op === 'set_watermark'
             ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
@@ -261,7 +280,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     {
       name: 'content',
       summary:
-        'new content, pictures, text boxes, charts, header/footer, page setup, watermark, styles, comments, tracked changes, footnotes',
+        'new content, pictures, text boxes, charts, header/footer, page setup, breaks, design, watermark, styles, comments, tracked changes, footnotes, find',
       ops: [...CONTENT_OPS.map(camelCase), 'importDesignMd', DOC_INFO_OP],
     },
     {

@@ -3,8 +3,35 @@
 import { parseTwips } from '../lengths'
 import type { Target, Op, OpDef } from '../ops'
 import { targetIdList } from '../block-ids'
+import { compileFind, expandReplacement, type FindMode, type FindOptions } from '../../editor/find'
 
 // ---- validation ----
+
+const FIND_MODES: readonly FindMode[] = ['literal', 'wildcard', 'regex']
+
+/** findReplace runs the Find panel's engine once it names a mode or wholeWord; else plain text */
+export const usesFindEngine = (op: Op): boolean =>
+  op.mode !== undefined || op.wholeWord !== undefined
+
+export const findOptions = (op: Op): FindOptions => ({
+  matchCase: op.matchCase !== false,
+  wholeWord: op.wholeWord === true,
+  mode: (op.mode ?? 'literal') as FindMode,
+})
+
+export function validateFindPattern(op: Op, where: string): string | null {
+  if (!usesFindEngine(op)) return null
+  if (op.mode !== undefined && !FIND_MODES.includes(op.mode as FindMode))
+    return `${where}: mode must be literal, wildcard or regex`
+  const options = findOptions(op)
+  const compiled = compileFind(String(op.find), options)
+  if (!compiled.ok)
+    return `${where}: find is not a valid ${options.mode} pattern (${compiled.error})`
+  const probe = { from: 0, to: 0, text: '', groups: null, blockText: '', offset: 0 }
+  if (expandReplacement(String(op.replace), probe, options.mode!).length > 1)
+    return `${where}: replace cannot hold ^p (a paragraph mark): findReplace edits within one paragraph`
+  return null
+}
 
 const NODE_TYPES = ['docHeading', 'docParagraph', 'docListItem', 'image', 'table'] as const
 const BASELINES = ['superscript', 'subscript', 'none'] as const
@@ -33,7 +60,25 @@ export const PARA_KEYS = [
   'shadingFill',
   'borders',
   'dropCap',
+  'direction',
+  'lineExact',
+  'lineAtLeast',
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+  'outlineLevel',
 ] as const
+/** the Paragraph dialog's Line and Page Breaks checkboxes: null = the style's value */
+export const PARA_FLAG_KEYS = [
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+] as const
+/** Word's line-height bounds for exact and at-least spacing, in twips (1 pt to 1584 pt) */
+export const LINE_TWIPS_MIN = 20
+export const LINE_TWIPS_MAX = 31680
 /** paragraph lengths: twips, or a string with a unit (docs-core lengths.ts) */
 export const PARA_LENGTH_KEYS = [
   'indentLeft',
@@ -204,6 +249,31 @@ export function validateParagraphFields(op: Op, where: string): string | null {
   }
   if (op.lineSpacing !== undefined && !isPositiveOrNull(op.lineSpacing))
     return `${where}: lineSpacing must be a multiple of single spacing above 0, or null`
+  const lineFields = (['lineSpacing', 'lineExact', 'lineAtLeast'] as const).filter(
+    (k) => op[k] !== undefined,
+  )
+  if (lineFields.length > 1)
+    return `${where}: give one of lineSpacing, lineExact and lineAtLeast, not ${lineFields.join(' and ')}`
+  for (const k of ['lineExact', 'lineAtLeast'] as const) {
+    if (op[k] === undefined) continue
+    const twips = parseTwips(op[k])
+    if (twips === undefined || twips < LINE_TWIPS_MIN || twips > LINE_TWIPS_MAX)
+      return `${where}: ${k} must be a line height from 1pt to 1584pt: twips (a number) or a length such as "18pt" (lineSpacing null goes back to single)`
+  }
+  if (op.direction !== undefined && op.direction !== 'ltr' && op.direction !== 'rtl')
+    return `${where}: direction must be "ltr" or "rtl"`
+  for (const k of PARA_FLAG_KEYS)
+    if (op[k] !== undefined && op[k] !== null && typeof op[k] !== 'boolean')
+      return `${where}: ${k} must be a boolean, or null for the style's value`
+  if (
+    op.outlineLevel !== undefined &&
+    !(
+      Number.isInteger(op.outlineLevel) &&
+      Number(op.outlineLevel) >= 0 &&
+      Number(op.outlineLevel) <= 9
+    )
+  )
+    return `${where}: outlineLevel must be an integer from 0 (body text) to 9`
   for (const k of PARA_LENGTH_KEYS) {
     if (op[k] === undefined || op[k] === null) continue
     const twips = parseTwips(op[k])

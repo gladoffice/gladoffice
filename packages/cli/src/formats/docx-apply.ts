@@ -14,6 +14,7 @@ import {
   notesAccess,
   headerFooterAccess,
   insertImage,
+  replacePicture,
   setPictureWatermark,
   docExtras,
   blockFieldSpans,
@@ -47,6 +48,7 @@ const SIDE_TOOLS = new Set([
   'insert_section_break',
   'reply_comment',
   'resolve_comment',
+  'edit_comment',
   'add_comment',
   'delete_comment',
   'read_comments',
@@ -62,6 +64,9 @@ const SIDE_TOOLS = new Set([
   'delete_note',
   'edit_note',
   'read_notes',
+  'find_text',
+  'insert_break',
+  'set_design',
 ])
 
 /**
@@ -148,11 +153,18 @@ export async function applyDocOps(
       failures.push(failure)
     }
     const blocksBefore = doc.editor.state.doc
+    // headless, every change is the batch's own: no op may look like a user edit to the
+    // in-app stale-document guard (a References op or a picture swap runs outside executeTool)
+    doc.mods.tools.markDocSeen(doc.editor)
     const fieldError = unknownFieldError(name, op, fields.get(name)) ?? insideFieldError(doc, op)
     if (fieldError) {
       rejected(fieldError)
     } else if (tool === 'insert_image' || tool === 'insert_picture') {
       const r = await insertImage(doc, op, opts, tool === 'insert_picture')
+      if (r.error) rejected(r.error)
+      else results.push({ index, op: name, output: r.output! })
+    } else if (tool === 'replace_picture') {
+      const r = await replacePicture(doc, op, opts)
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === DOC_INFO_OP) {

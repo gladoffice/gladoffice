@@ -21,7 +21,7 @@ import {
 } from '../formats/docx'
 import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
-import { READING_OPS } from '../formats/docx-references'
+import { READING_OPS } from '../formats/docx-catalog'
 import { listSections } from '../formats/docx-sections'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
@@ -226,7 +226,7 @@ async function apply(
       )
     }
     const out = flagString(args, 'out')
-    // ops that only read (listSources) leave the file as it is
+    // ops that only read (listSources, findText) leave the file as it is
     if (out === undefined && results.every((r) => READING_OPS.has(r.op)))
       return batchResult(
         {

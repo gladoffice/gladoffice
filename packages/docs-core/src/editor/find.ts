@@ -474,6 +474,18 @@ export function findInDoc(doc: PmNode, q: CompiledQuery, opts: FindOptions): Fin
   return out
 }
 
+/** matches in one textblock at document position `pos` (findReplace scans paragraph by paragraph) */
+export function findInTextblock(
+  node: PmNode,
+  pos: number,
+  q: CompiledQuery,
+  opts: FindOptions,
+): FindMatch[] {
+  const out: FindMatch[] = []
+  scanBlock(flattenBlock(node, pos), q, opts, out)
+  return out
+}
+
 /** documents above this node size scan in time-sliced chunks so typing stays responsive (tests lower it) */
 export const SCAN_THRESHOLD = { nodeSize: 400_000 }
 

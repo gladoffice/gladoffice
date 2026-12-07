@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+// setCoverPage (docs/spec/docs-shared-agent.md, Editor commands as tools): Insert › Cover Page
+// and Remove Current Cover Page, the gallery's own cover blocks.
+import { expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { editorExtensions } from '../src/editor/extensions'
+import { executeOps } from '../src/ai/ops'
+import { coverPageRange } from '../src/editor/cover-pages'
+import { setModuleLang } from '../src/i18n/locale'
+
+// the gallery's placeholders follow the UI language
+setModuleLang('en')
+
+function editorWith(html: string): Editor {
+  return new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: html,
+  })
+}
+const texts = (editor: Editor) => {
+  const out: string[] = []
+  editor.state.doc.forEach((node) => out.push(node.textContent))
+  return out
+}
+
+it('setCoverPage inserts a gallery cover with the given texts, replaces it and removes it', () => {
+  const editor = editorWith('<p>Body text.</p>')
+  const done = executeOps(editor, [
+    { op: 'setCoverPage', preset: 'classic', title: 'Tidal Report', author: 'Ana Lee' },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  expect(coverPageRange(editor.state.doc)?.from).toBe(0)
+  const withCover = texts(editor)
+  expect(withCover).toContain('Tidal Report')
+  expect(withCover).toContain('Ana Lee')
+  expect(withCover.at(-1)).toBe('Body text.')
+  expect(executeOps(editor, [{ op: 'setCoverPage', preset: 'dark' }]).ok).toBe(true)
+  expect(texts(editor).filter((text) => text === 'Body text.')).toHaveLength(1)
+  expect(texts(editor)).not.toContain('Tidal Report')
+  expect(texts(editor)).toContain('Document title')
+  expect(executeOps(editor, [{ op: 'setCoverPage', preset: null }]).ok).toBe(true)
+  expect(texts(editor)).toEqual(['Body text.'])
+  editor.destroy()
+})
+
+it('setCoverPage refuses an unknown preset and a removal without a cover', () => {
+  const editor = editorWith('<p>Body text.</p>')
+  const unknown = executeOps(editor, [{ op: 'setCoverPage', preset: 'fancy' }])
+  expect(unknown.ok).toBe(false)
+  expect(unknown.error).toContain('classic')
+  expect(executeOps(editor, [{ op: 'setCoverPage', preset: null }]).ok).toBe(false)
+  expect(texts(editor)).toEqual(['Body text.'])
+  editor.destroy()
+})

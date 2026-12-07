@@ -72,8 +72,10 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
-    references,
     referenceTools,
+    themePresets,
+    pictureTools,
+    imageActions,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -91,8 +93,10 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
-    import('@gladoffice/docs-core/editor/references'),
     import('@gladoffice/docs-core/ai/reference-tools'),
+    import('@gladoffice/docs-core/editor/theme-presets'),
+    import('@gladoffice/docs-core/ai/picture-tools'),
+    import('@gladoffice/docs-core/editor/image-actions'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   await (
@@ -117,9 +121,10 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
-    references,
     referenceTools,
-    locale,
+    themePresets,
+    pictureTools,
+    imageActions,
   }
 }
 
@@ -148,6 +153,8 @@ interface SideState {
   /** importDesignMd: the theme part's fonts and colours, written on save */
   themeFonts?: ThemeFonts
   themeColors?: ThemeColors
+  /** setDesign's page color (hex, null = none); undefined = the file's, untouched */
+  pageColor?: string | null
   watermarkText: string | null
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
@@ -300,6 +307,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     watermark: side.watermark,
     ...(side.themeFonts ? { themeFonts: side.themeFonts } : {}),
     ...(side.themeColors ? { themeColors: side.themeColors } : {}),
+    ...(side.pageColor !== undefined ? { pageColor: side.pageColor } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
     sources: side.sourcesDirty ? side.sources : undefined,

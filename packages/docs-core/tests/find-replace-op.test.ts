@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: Apache-2.0
+// findReplace with the Replace dialog's options (docs/spec/docs-shared-agent.md, Find and
+// replace): whole words, Word wildcards and regular expressions, matched by the engine
+// find_text and the Find panel use (editor/find.ts).
+import { expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { editorExtensions } from '../src/editor/extensions'
+import { executeOps } from '../src/ai/ops'
+
+function editorWith(html: string): Editor {
+  return new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: html,
+  })
+}
+const texts = (editor: Editor) => {
+  const out: string[] = []
+  editor.state.doc.forEach((node) => out.push(node.textContent))
+  return out
+}
+
+it('findReplace wholeWord replaces only whole words', () => {
+  const editor = editorWith('<p>cat catalog cat.</p>')
+  const done = executeOps(editor, [
+    { op: 'findReplace', find: 'cat', replace: 'dog', wholeWord: true },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  expect(texts(editor)).toEqual(['dog catalog dog.'])
+  editor.destroy()
+})
+
+it('findReplace runs Word wildcards and regular expressions with their groups', () => {
+  const editor = editorWith('<p>Lee, Ana and Kim, Bo</p><p>2024-12-07</p>')
+  const done = executeOps(editor, [
+    {
+      op: 'findReplace',
+      find: '(<[A-Z][a-z]@), ([A-Z][a-z]@>)',
+      replace: '\\2 \\1',
+      mode: 'wildcard',
+      target: { blockIndexes: [0] },
+    },
+    { op: 'findReplace', find: '(\\d+)-(\\d+)-(\\d+)', replace: '$3.$2.$1', mode: 'regex' },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  expect(texts(editor)).toEqual(['Ana Lee and Bo Kim', '07.12.2024'])
+  editor.destroy()
+})
+
+it('findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused', () => {
+  const editor = editorWith('<p>a.b and axb</p>')
+  expect(executeOps(editor, [{ op: 'findReplace', find: 'a.b', replace: 'X' }]).ok).toBe(true)
+  expect(texts(editor)).toEqual(['X and axb'])
+  for (const wrong of [
+    { find: '(', replace: 'y', mode: 'regex' },
+    { find: 'x', replace: 'y', mode: 'fuzzy' },
+    { find: 'x', replace: 'y', wholeWord: 'yes' },
+    { find: 'x', replace: 'a^pb', mode: 'literal' },
+  ]) {
+    const refused = executeOps(editor, [{ op: 'findReplace', ...wrong }])
+    expect(refused.ok, JSON.stringify(wrong)).toBe(false)
+  }
+  expect(texts(editor)).toEqual(['X and axb'])
+  editor.destroy()
+})

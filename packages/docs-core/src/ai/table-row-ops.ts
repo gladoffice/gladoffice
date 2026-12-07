@@ -3,16 +3,24 @@ import type { Op, OpResult, RunEnv } from './ops'
 import type { MoreOpRun } from './more-op-catalog'
 import { checkHex, normalizeHex, validateShape } from './ops/validate'
 import { markChanged, matchTarget } from './ops/targets'
-import { parseTableLength, resolveTable, type TableOpHelpers } from './table-ops'
+import {
+  checkRange,
+  parseMargin,
+  parseTableLength,
+  rectOf,
+  resolveTable,
+  type CellRange,
+  type TableOpHelpers,
+} from './table-ops'
 import { runCellCommand } from './table-cells'
-import { setRowProps } from '../editor/table-ops'
+import { deleteCells, setRowProps } from '../editor/table-ops'
 
 const helpers: TableOpHelpers = { validateShape, matchTarget, markChanged, normalizeHex, checkHex }
 
 /**
- * Row height for apply_ops (docs/spec/docs-shared-agent.md, Editor commands as tools): Table
- * Properties › Row › Specify height, the same `setRowProps` patch the dialog writes. Loaded on
- * use, like the list ops.
+ * Table Properties for apply_ops (docs/spec/docs-shared-agent.md, Editor commands as tools):
+ * Row › Specify height, and the table's alignment, default cell margins and row breaking, the
+ * same patches the dialog writes. Loaded on use, like the list ops.
  */
 
 const RULES = ['atLeast', 'exact'] as const
@@ -57,11 +65,97 @@ function runSetTableRowHeight(op: Op, env: RunEnv): OpResult {
 }
 
 /** checks and changes of setTableRowHeight (its catalog entry: more-op-catalog.ts) */
+const TABLE_ALIGNS = ['left', 'center', 'right']
+const MARGIN_SIDES = ['top', 'right', 'bottom', 'left'] as const
+/** Word's default cell margins (twips) when the table names none */
+const DEFAULT_MARGINS = { top: 0, right: 108, bottom: 0, left: 108 }
+
+function validateProperties(op: Op, where: string): string | null {
+  if (op.align !== undefined && !TABLE_ALIGNS.includes(op.align as string))
+    return `${where}: align must be left, center or right`
+  if (op.cellMargins !== undefined) {
+    const margins = op.cellMargins as Record<string, unknown> | null
+    if (!margins || typeof margins !== 'object' || !Object.keys(margins).length)
+      return `${where}: cellMargins must be { top?, right?, bottom?, left? }`
+    for (const [side, value] of Object.entries(margins)) {
+      if (!MARGIN_SIDES.includes(side as never))
+        return `${where}: unknown cellMargins side "${side}"; allowed: ${MARGIN_SIDES.join(', ')}`
+      if (Number.isNaN(parseMargin(value)))
+        return `${where}: cellMargins.${side} must be 0 or more twips, or a length like "0.2cm"`
+    }
+  }
+  if (op.allowRowBreak !== undefined && typeof op.allowRowBreak !== 'boolean')
+    return `${where}: allowRowBreak must be a boolean`
+  if (['align', 'cellMargins', 'allowRowBreak'].every((k) => op[k] === undefined))
+    return `${where}: give at least one of align, cellMargins, allowRowBreak`
+  return null
+}
+
+function runSetTableProperties(op: Op, env: RunEnv): OpResult {
+  const hit = resolveTable(op, env, helpers)
+  if (!hit) return { op: op.op, matched: 0, changed: 0, skippedProtected: 0 }
+  const { pos, map } = hit
+  const before = env.tr.doc.nodeAt(pos)!
+  const patch: Record<string, unknown> = {}
+  if (op.align !== undefined) patch.tblAlign = op.align
+  if (op.cellMargins !== undefined) {
+    const given = op.cellMargins as Record<string, unknown>
+    const margins = { ...DEFAULT_MARGINS, ...(before.attrs.cellMar ?? {}) }
+    for (const side of MARGIN_SIDES)
+      if (given[side] !== undefined) margins[side] = Math.round(parseMargin(given[side]))
+    Object.assign(patch, { cellMar: margins, cellMarEdited: true })
+  }
+  if (Object.keys(patch).length) env.tr.setNodeMarkup(pos, undefined, { ...before.attrs, ...patch })
+  if (op.allowRowBreak !== undefined) {
+    const rect = { left: 0, right: map.width, top: 0, bottom: map.height }
+    runCellCommand(
+      env,
+      pos,
+      rect,
+      setRowProps({ cantSplit: op.allowRowBreak === false, cantSplitEdited: true }),
+    )
+  }
+  const changed = !env.tr.doc.nodeAt(pos)!.eq(before)
+  if (changed) markChanged(env.tr, pos, env.ctx)
+  return { op: op.op, matched: 1, changed: changed ? 1 : 0, skippedProtected: 0 }
+}
+
+const SHIFTS = { left: 'shiftLeft', up: 'shiftUp' } as const
+
+function runDeleteTableCells(op: Op, env: RunEnv): OpResult {
+  const hit = resolveTable(op, env, helpers)
+  if (!hit) return { op: op.op, matched: 0, changed: 0, skippedProtected: 0 }
+  const rect = rectOf(op.range as CellRange, hit.map, op.op)
+  const mode = SHIFTS[op.shift as keyof typeof SHIFTS]
+  if (!runCellCommand(env, hit.pos, rect, deleteCells(mode)))
+    throw new Error(
+      `${op.op}: Delete Cells shifts cells only in a table without merged cells; delete whole rows or columns with deleteTableRow / deleteTableColumn`,
+    )
+  markChanged(env.tr, hit.pos, env.ctx)
+  return { op: op.op, matched: 1, changed: 1, skippedProtected: 0 }
+}
+
 export const TABLE_ROW_OP_RUNS: Record<string, MoreOpRun> = {
+  deleteTableCells: {
+    validate(op, where) {
+      const shape = validateShape(op, this, where) ?? checkRange(op.range, where, 'range')
+      if (shape) return shape
+      return Object.hasOwn(SHIFTS, op.shift as string)
+        ? null
+        : `${where}: shift must be "left" or "up"`
+    },
+    apply: runDeleteTableCells,
+  },
   setTableRowHeight: {
     validate(op, where) {
       return validateShape(op, this, where) ?? validate(op, where)
     },
     apply: runSetTableRowHeight,
+  },
+  setTableProperties: {
+    validate(op, where) {
+      return validateShape(op, this, where) ?? validateProperties(op, where)
+    },
+    apply: runSetTableProperties,
   },
 }
