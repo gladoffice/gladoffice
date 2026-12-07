@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // arrangeObject (docs/spec/docs-shared-agent.md, Editor commands as tools): Bring to Front,
 // Bring Forward, Send Backward and Send to Back on pictures and text boxes addressed by
-// block, through the ribbon's own attrs (editor/floating-z-order.ts).
-import type { OpDef } from './ops'
+// block, through the ribbon's own attrs (editor/floating-z-order.ts). Loaded on use with the
+// other more-ops (more-op-catalog.ts).
+import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
 import { markChanged, matchTarget, targetOf } from './ops/targets'
 import { Z_ORDER_STEPS, zOrderAttrs, type ZOrderStep } from '../editor/floating-z-order'
@@ -10,12 +11,10 @@ import { Z_ORDER_STEPS, zOrderAttrs, type ZOrderStep } from '../editor/floating-
 const arrangeable = (attrs: Record<string, unknown>) =>
   attrs.blockType === 'image' || (Array.isArray(attrs.textboxes) && attrs.textboxes.length > 0)
 
-export const ARRANGE_OP: OpDef = {
-  name: 'arrangeObject',
-  signature:
-    '{ op: "arrangeObject", target, order: "front"|"forward"|"backward"|"back" }  // Arrange on the targeted pictures and text boxes: front / back = Bring to Front / Send to Back among all floating objects, forward / backward = one step; an inline picture becomes a floating one in front of the text, as in Word',
-  keys: ['order'],
-  target: 'required',
+export const ARRANGE_SIGNATURE =
+  '{ op: "arrangeObject", target, order: "front"|"forward"|"backward"|"back" }  // Arrange on the targeted pictures and text boxes: front / back = Bring to Front / Send to Back among all floating objects, forward / backward = one step; an inline picture becomes a floating one in front of the text, as in Word'
+
+export const ARRANGE_RUN: MoreOpRun = {
   validate(op, where) {
     const shape = validateShape(op, this, where)
     if (shape) return shape

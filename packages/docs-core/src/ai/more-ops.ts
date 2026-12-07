@@ -1,14 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop and row-height ops' signatures, guide recipes, checks and changes, loaded
- * on use as one module (`docs-text`; more-op-catalog.ts lists their names and keys from first
- * open; docs/spec/docs-shared-agent.md, List numbering).
+ * The list, tab-stop, row-height, cover-page and arrange ops' signatures, guide recipes, checks
+ * and changes, loaded on use as one module (`docs-text`; more-op-catalog.ts lists their names
+ * and keys from first open; docs/spec/docs-shared-agent.md, List numbering).
  */
+import type { MoreOpRun } from './more-op-catalog'
 import { LIST_OP_RUNS } from './list-ops'
 import { TAB_OP_RUNS } from './tab-ops'
 import { TABLE_ROW_OP_RUNS } from './table-row-ops'
+import { COVER_PAGE_RUN, COVER_PAGE_SIGNATURE } from './cover-op'
+import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
 
-export const MORE_OP_RUNS = { ...LIST_OP_RUNS, ...TAB_OP_RUNS, ...TABLE_ROW_OP_RUNS }
+export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
+  ...LIST_OP_RUNS,
+  ...TAB_OP_RUNS,
+  ...TABLE_ROW_OP_RUNS,
+  setCoverPage: COVER_PAGE_RUN,
+  arrangeObject: ARRANGE_RUN,
+}
 
 const LEVEL_SIGNATURE =
   'format?: "decimal"|"upperRoman"|"lowerLetter"|"bullet"|… (the number style of the list level: any of the define dialogs\'), text?: "%1." (any level text; %1…%9 = level counters; a bullet\'s symbol), start?: n(count ≥0), indentLeft?, hanging?: twips(any)|"0.5in"'
@@ -28,6 +37,8 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
     '{ op: "deleteTableCells", target, range: { row, col, rowEnd?, colEnd?: n(0-based) }, shift: "left"|"up" }  // Delete Cells: the cells of the rectangle go; left = the cells to their right move left (the row ends short), up = the cells below move up (empty cells fill the bottom); only in a table without merged cells; whole rows and columns are deleteTableRow / deleteTableColumn',
   setTableProperties:
     '{ op: "setTableProperties", target, align?: "left"|"center"|"right", cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
+  setCoverPage: COVER_PAGE_SIGNATURE,
+  arrangeObject: ARRANGE_SIGNATURE,
 }
 
 /** the ops guide's recipes, after the setList one */

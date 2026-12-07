@@ -16,7 +16,7 @@ import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/a
 import { protectedNoteMarkBlock } from '@gladoffice/docs-core/ai/note-ops'
 import { type AiStyleInfo } from '@gladoffice/docs-core/ai/style-ops'
 import { paraIdLookup, type ParaIdLookup } from '@gladoffice/docs-core/ai/block-ids'
-import { englishDesignPresets } from '@gladoffice/docs-core/editor/theme-presets'
+import type { englishDesignPresets } from '@gladoffice/docs-core/editor/theme-presets'
 import type { AiInfoAccess } from '@gladoffice/docs-core/ai/info-tool'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { openedGitFileInfo } from '../../web/git-file-info'
@@ -43,6 +43,8 @@ import {
 /** one id lookup per parsed file: a save or reload parses again and gets its own */
 const paraIdLookups = new WeakMap<object, ParaIdLookup>()
 const noIds: ParaIdLookup = () => undefined
+// the Design tab's presets stay out of Docs' first open; set_design waits for them
+let presets: ReturnType<typeof englishDesignPresets> | null = null
 function paraIdsOf(blocks: Parameters<typeof paraIdLookup>[0] | undefined): ParaIdLookup {
   if (!blocks) return noIds
   let lookup = paraIdLookups.get(blocks)
@@ -313,7 +315,15 @@ function accesses(
       // the Design tab's Page Color and Themes menus, by their English names
       design: {
         pageColor: () => file.pageColor,
-        ...englishDesignPresets(),
+        themes: () => presets?.themes() ?? [],
+        fontPresets: () => presets?.fontPresets() ?? [],
+        colorPresets: () => presets?.colorPresets() ?? [],
+        presetsReady: () =>
+          presets
+            ? null
+            : import('@gladoffice/docs-core/editor/theme-presets').then((m) => {
+                presets = m.englishDesignPresets()
+              }),
         // Themes › Import DESIGN.md…, as the controller's onImportDesignMd: theme colours and
         // fonts and the heading sizes; the parser loads on use (stylepick.md 8.1)
         async importDesignMd(markdown) {

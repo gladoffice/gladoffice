@@ -6,8 +6,6 @@ import type { Transaction } from '@tiptap/pm/state'
 import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
-import { COVER_PAGE_OP } from './cover-op'
-import { ARRANGE_OP } from './arrange-op'
 import { tableOpDefs } from './table-ops'
 import { moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
@@ -529,9 +527,6 @@ register({
   },
   apply: runInsertToc,
 })
-
-register(COVER_PAGE_OP)
-register(ARRANGE_OP)
 
 for (const def of fieldOpDefs({ validateShape, matchTarget, markChanged })) {
   register(def)

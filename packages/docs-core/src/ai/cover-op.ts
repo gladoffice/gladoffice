@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // setCoverPage (docs/spec/docs-shared-agent.md, Editor commands as tools): Insert › Cover Page
 // and Remove Current Cover Page, through the gallery's own blocks (editor/cover-pages.ts).
-import type { OpDef } from './ops'
+// Loaded on use with the other more-ops (more-op-catalog.ts): the gallery stays out of first open.
+import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
 import { COVER_PRESETS, setCoverPageTr, type CoverPreset } from '../editor/cover-pages'
 import { t } from '../i18n/locale'
@@ -48,11 +49,9 @@ function withTexts(preset: CoverPreset, op: Record<string, unknown>): CoverPrese
   }
 }
 
-export const COVER_PAGE_OP: OpDef = {
-  name: 'setCoverPage',
-  signature: `{ op: "setCoverPage", preset: "${presetIds().join('"|"')}"|null, title?, subtitle?, author?: text }  // Insert › Cover Page: the gallery cover at the start of the document, then a page break; it replaces an earlier gallery cover; title, subtitle and author replace its placeholder text where the preset has that line (the date is today's); preset null = Remove Current Cover Page`,
-  keys: ['preset', ...Object.keys(TEXT_FIELDS)],
-  target: 'none',
+export const COVER_PAGE_SIGNATURE = `{ op: "setCoverPage", preset: "${presetIds().join('"|"')}"|null, title?, subtitle?, author?: text }  // Insert › Cover Page: the gallery cover at the start of the document, then a page break; it replaces an earlier gallery cover; title, subtitle and author replace its placeholder text where the preset has that line (the date is today's); preset null = Remove Current Cover Page`
+
+export const COVER_PAGE_RUN: MoreOpRun = {
   validate(op, where) {
     const shape = validateShape(op, this, where)
     if (shape) return shape

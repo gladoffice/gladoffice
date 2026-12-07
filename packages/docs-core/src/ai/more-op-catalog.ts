@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop and row-height ops in the op catalog (docs/spec/docs-shared-agent.md,
- * List numbering, Laziness and budget): their names and keys from Docs' first open, for the
- * op list and the field checks. Their signatures, guide recipes, checks and changes
- * (`./more-ops`: list-ops, tab-ops, table-row-ops) load on use: `executeTool` calls
+ * The list, tab-stop, row-height, cover-page and arrange ops in the op catalog
+ * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
+ * from Docs' first open, for the op list and the field checks. Their signatures, guide
+ * recipes, checks and changes (`./more-ops`: list-ops, tab-ops, table-row-ops, cover-op,
+ * arrange-op) load on use: `executeTool` calls
  * `loadMoreOps` before an `apply_ops` call that holds one, as for the 3D ops
  * (model3d-op-catalog.ts), and the guide loads them before it answers.
  */
@@ -59,6 +60,16 @@ export const MORE_OP_INFO = {
   setTableProperties: {
     name: 'setTableProperties',
     keys: ['align', 'cellMargins', 'allowRowBreak'],
+    target: 'required',
+  },
+  setCoverPage: {
+    name: 'setCoverPage',
+    keys: ['preset', 'subtitle', 'title', 'author'],
+    target: 'none',
+  },
+  arrangeObject: {
+    name: 'arrangeObject',
+    keys: ['order'],
     target: 'required',
   },
 } satisfies Record<string, MoreOpInfo>

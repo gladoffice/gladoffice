@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // setCoverPage (docs/spec/docs-shared-agent.md, Editor commands as tools): Insert › Cover Page
 // and Remove Current Cover Page, the gallery's own cover blocks.
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { coverPageRange } from '../src/editor/cover-pages'
 import { setModuleLang } from '../src/i18n/locale'
 
 // the gallery's placeholders follow the UI language
 setModuleLang('en')
+beforeAll(() => loadMoreOps())
 
 function editorWith(html: string): Editor {
   return new Editor({

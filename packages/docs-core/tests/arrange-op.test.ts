@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // arrangeObject (docs/spec/docs-shared-agent.md, Editor commands as tools): the Arrange
 // commands on pictures and text boxes addressed by block, the ribbon's own ranks.
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { Editor, type JSONContent } from '@tiptap/core'
 import type { TextboxDisplay } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
 import { pictureNode, textBoxNode } from '../src/ai/floating-ops'
+
+beforeAll(() => loadMoreOps())
 
 const PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg=='
