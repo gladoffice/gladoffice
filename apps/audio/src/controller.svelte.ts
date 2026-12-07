@@ -30,7 +30,6 @@ import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { decodeAudio, decodeFailure } from './decode'
 import { effectOp, type Effect } from './effects'
 import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
@@ -394,12 +393,15 @@ export class AudioController {
   async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {
     this.message = ''
     let bytes = new Uint8Array()
+    // out of the first open (docs/spec/audio.md, Budgets)
+    let decoder: typeof import('./decode') | undefined
     try {
       return await this.runTask(
         () => this.t('decoding'),
         async (signal) => {
+          decoder = await import('./decode')
           bytes = new Uint8Array(await file.arrayBuffer())
-          const decoded = await decodeAudio(bytes, { signal })
+          const decoded = await decoder.decodeAudio(bytes, { signal })
           signal.throwIfAborted()
           // only the fewer channels are resampled: mixed down first, spread after
           const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
@@ -425,7 +427,12 @@ export class AudioController {
       // a project imported as its mix may be too long to mix in memory
       if (error instanceof MixTooLongError) this.message = this.t('mixTooLong')
       else if (!cancelled(error))
-        this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
+        // a decoder that did not load says why, and the next try loads it again
+        this.message = decoder
+          ? this.t(decoder.decodeFailure(bytes), { name: (file as File).name ?? '' })
+          : error instanceof Error
+            ? error.message
+            : String(error)
       return undefined
     }
   }

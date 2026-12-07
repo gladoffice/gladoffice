@@ -1074,6 +1074,13 @@ The Save As bitrate dialog with its asking (`ask-bitrate.ts`, one chunk with
 effects do, and the next try loads again (`apps/audio/tests/on-use-load.test.ts`: `the
 bitrate dialog and the label export are no static import of the editor`, `a failed load of
 the label export says why and the next try exports`).
+An opened file's decoding (`decode.ts` with the WAV reader and the header sniffers, one
+chunk of its own) stays out of the first open as well: an empty document never needs it, an
+opened file loads it beside the tag reader, and Import, Join and a recording before they
+decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), so the
+installed app's offline copy holds it. A failed load fails the opening with the shell's Try
+again, or says why in the toolbar for an Import (`apps/audio/tests/on-use-load.test.ts`:
+`the decoder is no static import of the editor`).
 
 ## Acceptance
 

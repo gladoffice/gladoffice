@@ -26,6 +26,14 @@ describe("Audio's parts loaded on use", () => {
     expect(mount).toMatch(/import\('\.\/label-export'\)/)
   })
 
+  it('the decoder is no static import of the editor', () => {
+    for (const file of ['mount.svelte.ts', 'controller.svelte.ts']) {
+      const source = readFileSync(resolve(__dirname, '../src', file), 'utf8')
+      expect(source).not.toMatch(/^import [^;]*['"]\.\/decode['"]/m)
+      expect(source).toMatch(/import\('\.\/decode'\)/)
+    }
+  })
+
   it('a failed load of the label export says why and the next try exports', async () => {
     const ctx = await open(soundFile([ramp(2), ramp(2)]))
     press('Escape')

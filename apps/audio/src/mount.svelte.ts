@@ -13,13 +13,13 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
   BITRATES,
   FORMATS,
   formatOf,
+  isProject,
   isProjectFormat,
   WRITES,
   type FormatId,
@@ -146,7 +146,9 @@ export async function mountEditor(
           text(strings, lang, 'openCancelled', { name: file.name }),
           'AbortError',
         )
-      // a project of a newer major: the shell's newer-file panel finds it as the cause
+      // a project of a newer major: the shell's newer-file panel finds it as the cause; a
+      // decoder that does not load fails the opening with its own error (Try again)
+      const { decodeFailure } = await import('./decode')
       throw new Error(text(strings, lang, decodeFailure(file.bytes), { name: file.name }), {
         cause: error,
       })
@@ -171,9 +173,12 @@ export async function mountEditor(
     bits = info.bits
   } else if (original) {
     const file = original
-    // the tag reader loads beside the decoding (loadTagParts)
+    // the decoder and the tag reader load together, out of the first open (loadTagParts;
+    // docs/spec/audio.md, Budgets)
     const [decoded, { soundInfo, soundEncoding }] = await Promise.all([
-      opening(file, (signal, decoding) => decodeAudio(file.bytes, { signal, decoding })),
+      opening(file, async (signal, decoding) =>
+        (await import('./decode')).decodeAudio(file.bytes, { signal, decoding }),
+      ),
       loadTagParts(),
     ])
     bits = decoded.bits
