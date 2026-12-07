@@ -101,6 +101,13 @@ export const AUTHORING_FAMILIES = {
   'Zen Kurenaido': [400],
 }
 /**
+ * Families the style library pairs (packages/stylepick, data/items/fonts.json) before any
+ * template uses them: BIZ UDGothic is terminal-session's fixed-width Japanese face.
+ */
+export const STYLE_FAMILIES = {
+  'BIZ UDGothic': [400, 700],
+}
+/**
  * Families hosted with their italics even where no template text is italic yet (since the
  * 2026-10-22 refresh, docs/spec/fonts.md), so a refresh keeps those faces.
  */
@@ -180,7 +187,7 @@ function usage() {
     const t = JSON.parse(readFileSync(join(TEMPLATES, file), 'utf8'))
     for (const p of t.pages) visit(p.elements)
   }
-  for (const [family, weights] of Object.entries(EDITOR_FAMILIES))
+  for (const [family, weights] of Object.entries({ ...EDITOR_FAMILIES, ...STYLE_FAMILIES }))
     for (const w of weights) add(family, w)
   for (const [family, weights] of Object.entries(AUTHORING_FAMILIES)) {
     for (const w of weights) add(family, w)

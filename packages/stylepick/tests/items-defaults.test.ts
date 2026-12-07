@@ -8,6 +8,7 @@ import { loadItem } from '../tools/lib/items'
 import { readNever } from '../tools/lib/never'
 import { NEVER_HUES } from '@gladoffice/artboard/agent/style-never'
 
+type Face = { family: string; weight: number }
 const styles = readJson<{ id: string }[]>('data/styles.json')
 const defaults = readJson<Record<string, Partial<Record<Item, string[]>>>>('data/defaults.json')
 /** the styles whose never list rules out every hue (4.5) */
@@ -200,6 +201,29 @@ describe('reviewed overrides', () => {
       'de-stijl': { layout: { to: 'gallery', alts: ['type-led', 'airy-centred'], why: 'test' } },
     })
     expect(built['de-stijl']!.layout!.slice(0, 3)).toEqual(['gallery', 'type-led', 'airy-centred'])
+  })
+
+  test("soft-utility-ui's cards take a 2 to 6 % shadow, and no other style's shadow moves", () => {
+    const shapes = loadItem<{ shadow?: { alpha: number } }>('shapes', ROOT)!
+    const id = defaults['soft-utility-ui']!.shapes![0]
+    const alpha = shapes.find((o) => o.id === id)!.values.shadow!.alpha
+    expect(alpha).toBeGreaterThanOrEqual(0.02)
+    expect(alpha).toBeLessThanOrEqual(0.06)
+    const others = Object.entries(defaults).filter(
+      ([style, d]) => style !== 'soft-utility-ui' && d.shapes?.includes(id!),
+    )
+    expect(others).toEqual([])
+  })
+
+  test('terminal-session writes Japanese in a fixed-width face, so padded columns line up', () => {
+    const fonts = loadItem<{ scripts: Record<string, { heading: Face; body: Face }> }>(
+      'fonts',
+      ROOT,
+    )!
+    const pairing = fonts.find((o) => o.id === defaults['terminal-session']!.fonts![0])!
+    const { heading, body } = pairing.values.scripts.ja!
+    // BIZ UDGothic is the fixed-width one; BIZ UDPGothic is its proportional sibling
+    expect([heading.family, body.family]).toEqual(['BIZ UDGothic', 'BIZ UDGothic'])
   })
 
   test('are applied by the builder', () => {

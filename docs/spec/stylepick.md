@@ -282,7 +282,10 @@ the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/it
   hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
   subset its script needs. Built from the twelve byeskills voices (Latin and CJK families),
   the catalogue categories and the CJK style classes (`cjkStyles.ts`), proposed by script
-  and reviewed by a model.
+  and reviewed by a model. A mono-on-mono pairing keeps its Japanese fixed-width too:
+  `jetbrains-mono-jetbrains-mono` (terminal-session, beige-electronics, e-ink) sets `ja` in BIZ
+  UDGothic, so space-padded output keeps its columns (2026-12-07; test: `terminal-session
+writes Japanese in a fixed-width face, so padded columns line up`).
 - **Lines and borders**: `{ strokeKind?, strokeStyle, strokeCompound?, strokeParams?,
 width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, written to lines
   and shape outlines by `deco` kind (§5.7 fields). `caps` (butt, round, square) goes to
@@ -319,7 +322,10 @@ imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, ro
   reviewed or scored default already is one of them (`de-stijl`, `pop-art` on
   `square-outline`; `swiss`, `jp-modernist`, `neo-geo`, `brutalist`, `editorial`,
   `minimalism`, `flat-tile-ui`, `lit-modernism` on `square`; `neo-brutalism` on `brutal`;
-  `prof-saas` on `crisp`) that makes fifteen. The data version (`version.json`) is 2. Which other styles should
+  `prof-saas` on `crisp`) that makes fifteen. `soft-large-faint` (2026-12-07) has
+  `soft-large`'s corners under a 5 % shadow, for `soft-utility-ui`, whose definition asks for a
+  2 to 6 % card shadow; it has no suits, so only that style's override chooses it (test:
+  `soft-utility-ui's cards take a 2 to 6 % shadow, and no other style's shadow moves`). The data version (`version.json`) is 2. Which other styles should
   move to one of these options is bulk work for Codex (the `shapes` entry of
   `default-overrides.json`, `{ to, why }`).
 

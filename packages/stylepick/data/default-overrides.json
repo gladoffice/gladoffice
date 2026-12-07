@@ -24543,8 +24543,8 @@
         "why": "Clean, bright pictures."
       },
       "shapes": {
-        "to": "soft-large",
-        "why": "Large rounded corners on cards."
+        "to": "soft-large-faint",
+        "why": "Large rounded corners on cards under a faint shadow (2 to 6 %)."
       },
       "texture": {
         "to": "none",

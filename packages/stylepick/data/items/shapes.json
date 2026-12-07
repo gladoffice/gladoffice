@@ -213,6 +213,43 @@
   }
  },
  {
+  "id": "soft-large-faint",
+  "name": {
+   "en": "Very soft, faint shadow",
+   "zh": "极柔和，淡淡的阴影",
+   "fr": "Très doux, avec une ombre discrète",
+   "de": "Sehr weich, mit dezentem Schatten",
+   "es": "Muy suave, con sombra tenue",
+   "ja": "とてもソフト、淡い影",
+   "ko": "매우 부드러움, 옅은 그림자",
+   "pt": "Muito suave, com sombra discreta",
+   "it": "Molto morbido, con ombra tenue",
+   "ru": "Очень мягкий, с едва заметной тенью",
+   "ar": "ناعم جدًا، بظل خفيف",
+   "hi": "बहुत मुलायम, हल्की छाया",
+   "id": "Sangat lembut, dengan bayangan tipis",
+   "vi": "Rất mềm mại, có bóng mờ nhẹ",
+   "th": "นุ่มนวลมาก มีเงาจาง ๆ",
+   "nl": "Zeer zacht, met subtiele schaduw",
+   "pl": "Bardzo łagodny, z delikatnym cieniem",
+   "cs": "Velmi jemný, s nepatrným stínem",
+   "ms": "Sangat lembut, dengan bayang samar",
+   "he": "רך מאוד, עם צל עדין"
+  },
+  "suits": {},
+  "values": {
+   "radius": 0.16,
+   "mask": "rounded-rect",
+   "shadow": {
+    "x": 0,
+    "y": 6,
+    "blur": 24,
+    "role": "text",
+    "alpha": 0.05
+   }
+  }
+ },
+ {
   "id": "pill",
   "name": {
    "en": "Pill",
