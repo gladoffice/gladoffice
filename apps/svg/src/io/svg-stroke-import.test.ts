@@ -36,34 +36,26 @@ describe('stroke cascade', () => {
     expect(sheet('stroke: red', 'style="stroke:blue"')).toBe(blue)
     expect(sheet('stroke: red !important', 'style="stroke:blue"')).toBe(red)
     expect(sheet('stroke: red !important', 'style="stroke:blue !important"')).toBe(blue)
-    // var() reads a custom property of the layer or an ancestor, else its fallback; one
-    // that resolves to nothing inherits
-    expect(paint(`<g style="--c: red"><path id="p" d="M0 0H9" style="stroke:var(--c)"/></g>`)).toBe(
-      red,
+    // in a numeric part, declared or an attribute, var() reads a custom property of the layer
+    // or an ancestor (computed where it is set), else its fallback; nothing found inherits
+    const width = (body: string) => strokeOf(body).stroke?.width
+    expect(width(`<path id="p" d="M0 0H9" stroke="red" style="stroke-width:var(--w, 3)"/>`)).toBe(3)
+    expect(width(`<path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w, 3)"/>`)).toBe(3)
+    expect(
+      width(
+        `<g style="--base:2; --w:var(--base)"><path id="p" d="M0 0H9" stroke="red" style="--base:9; stroke-width:var(--w)"/></g>`,
+      ),
+    ).toBe(2)
+    expect(
+      width(
+        `<g stroke-width="4"><path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w)"/></g>`,
+      ),
+    ).toBe(4)
+    // a paint keeps its var() as written, for the browser to resolve live (themes, :root)
+    const { project } = importSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg"><style>:root { --ink: blue } .line { stroke: var(--ink) }</style><path id="p" class="line" d="M0 0H9"/></svg>`,
     )
-    expect(paint(`<path id="p" d="M0 0H9" style="stroke:var(--c, blue)"/>`)).toBe(blue)
-    expect(
-      paint(`<g stroke="blue"><path id="p" d="M0 0H9" stroke="red" style="stroke:var(--c)"/></g>`),
-    ).toBe(blue)
-    expect(
-      strokeOf(`<path id="p" d="M0 0H9" stroke="red" style="stroke-width:var(--w, 3)"/>`).stroke
-        ?.width,
-    ).toBe(3)
-    // a presentation attribute takes var() too; a :root palette reaches every layer
-    expect(
-      strokeOf(`<path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w, 3)"/>`).stroke?.width,
-    ).toBe(3)
-    expect(
-      paint(
-        `<style>:root { --ink: blue } .line { stroke: var(--ink) }</style><path id="p" class="line" d="M0 0H9"/>`,
-      ),
-    ).toBe(blue)
-    // a custom property holding a var() is computed where it is set
-    expect(
-      paint(
-        `<g style="--base:red; --ink:var(--base)"><path id="p" d="M0 0H9" style="--base:blue; stroke:var(--ink)"/></g>`,
-      ),
-    ).toBe(red)
+    expect(project.nodes.p?.attrs?.stroke).toBe('var(--ink)')
   })
 })
 

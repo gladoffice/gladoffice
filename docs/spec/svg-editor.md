@@ -942,27 +942,30 @@ against the viewport`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
-    `!important`; `:root` is the root element. In a property the importer maps (declared or
-    a presentation attribute) a `var(--x, fallback)` reads the custom property where the
-    element or its nearest ancestor sets it, computed there, else the fallback; one that
-    resolves to nothing is `inherit`; other properties keep their `var()` as written
-    (`io/svg-stroke-import.test.ts`: `the stroke cascade follows CSS`).
+    `!important`. In a stroke part the model holds as a number (width, dash, offset;
+    declared or a presentation attribute) a `var(--x, fallback)` reads the custom property
+    where the element or its nearest ancestor sets it, computed there, else the fallback;
+    one that resolves to nothing is `inherit`. A paint keeps its `var()` as written: a kept
+    paint the browser resolves live, so a theme, a `:root` palette or a hover rule still
+    works in the saved file (`io/svg-stroke-import.test.ts`: `the stroke cascade follows
+CSS`).
   - **Inheritance:** the importer resolves every paint per layer, as it does for a
     modelled paint: a layer (a group too) keeps the fill or stroke it inherits from a group
     or the root, when the model cannot hold it, as its own kept attribute, with its stroke
-    parts as above; a kept paint that uses `currentColor` keeps the `color` it resolves to
-    (its own or an ancestor's) as its own `color`. A layer therefore never depends on its
-    group for a paint, so Group, Ungroup, moves and Copy need nothing more, and a boolean on
-    a layer that inherited a kept paint is refused as for its own (Basic shapes). A group
-    that sets stroke parts (width, cap, join, dash, offset) but resolves no stroke paint has
-    a stroke with paint none holding them, written on the `<g>` for the kept markup inside
-    it (`stroke="none"` there changes nothing); below it a layer without a dash writes
-    `stroke-dasharray="none"`, as it writes its other initial parts. Saved files repeat the inherited paint on
-    each layer; a browser draws them the same (`io/svg-kept-stroke.test.ts`: `a child
-inheriting a kept stroke gets no stroke="none"`, `a group that sets only stroke parts
-keeps them`, `a layer leaving its group takes the kept paint it inherited`,
-    `agent/boolean.test.ts`: `a boolean on a layer inheriting a kept paint is refused as
-for its own`).
+    parts as above. A layer therefore never depends on its group for a paint, so Group,
+    Ungroup, moves and Copy need nothing more, and a boolean on a layer that inherited a
+    kept paint is refused as for its own (Basic shapes). `color` is not copied: a
+    `currentColor` paint follows the colour where the layer is, as CSS means it (a hover
+    rule on a group keeps working). Saved files repeat the inherited paint on each layer; a
+    browser draws them the same (`io/svg-kept-stroke.test.ts`: `a child inheriting a kept
+stroke gets no stroke="none"`, `a layer leaving its group takes the kept paint it
+inherited`; `agent/boolean.test.ts`: `a boolean on a layer inheriting a kept paint is
+refused as for its own`).
+  - Limit: stroke parts a group sets without a stroke paint are resolved onto its modelled
+    layers, which draw as in the source; kept markup inside the group (a `<text>` with
+    positioned `<tspan>`s, a `<use>`) loses them. Writing them on the `<g>` instead makes
+    the layers below write resets (`stroke="none"`, `stroke-dasharray="none"`) that block a
+    `<use>`'s stroke and an inherited dash animation (Codex r1–r2 of fix/svg-stroke).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
 of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke

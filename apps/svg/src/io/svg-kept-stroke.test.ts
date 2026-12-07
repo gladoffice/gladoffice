@@ -187,32 +187,18 @@ describe('an inherited kept paint is the layer’s own (Kept paints, Inheritance
     expect(attributesOf(project, 'p').fill).toBe('url(#dots)')
   })
 
-  it('a group that sets only stroke parts keeps them', () => {
-    const { project } = importSvg(
-      svg(`<g id="g" stroke-width="5" stroke-dasharray="4 2" stroke-linecap="round">
-        <path id="p" d="M0 0H9" stroke="red"/><text stroke="blue">x<tspan dx="1">y</tspan></text>
-        <path id="solid" d="M0 0H9" stroke="red" stroke-dasharray="none"/>
-      </g>`),
-    )
-    expect(attributesOf(project, 'g')).toMatchObject({
-      stroke: 'none',
-      'stroke-width': '5',
-      'stroke-dasharray': '4 2',
-      'stroke-linecap': 'round',
-    })
-    expect(attributesOf(project, 'p')).toMatchObject({ stroke: '#ff0000', 'stroke-width': '5' })
-    // a child's own reset stays, or it would take the group's dash
-    expect(attributesOf(project, 'solid')['stroke-dasharray']).toBe('none')
-  })
-
   it('a layer leaving its group takes the kept paint it inherited', () => {
     const { project } = importSvg(
-      svg(`<g id="g" color="red" stroke="currentColor"><path id="p" d="M0 0H9"/></g>
-        <g id="h" color="blue"><path id="q" d="M0 0H9" fill="currentColor"/></g>`),
+      svg(`<g id="g" stroke="url(#dots)" stroke-width="3" fill="currentColor">
+        <path id="p" d="M0 0H9V9Z"/></g>`),
     )
-    const ungrouped = UngroupCommand(['g', 'h']).apply(project)
+    const ungrouped = UngroupCommand(['g']).apply(project)
     expect(ungrouped.nodes.g).toBeUndefined()
-    expect(attributesOf(ungrouped, 'p')).toMatchObject({ stroke: 'currentColor', color: 'red' })
-    expect(attributesOf(ungrouped, 'q')).toMatchObject({ fill: 'currentColor', color: 'blue' })
+    // currentColor then follows the colour where the layer lands, as CSS means it
+    expect(attributesOf(ungrouped, 'p')).toMatchObject({
+      stroke: 'url(#dots)',
+      'stroke-width': '3',
+      fill: 'currentColor',
+    })
   })
 })

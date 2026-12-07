@@ -154,8 +154,6 @@ export function pushWarning(
 export interface StyleState {
   fill: string
   stroke: string
-  /** `color` as resolved, for a kept `currentColor` paint; empty when nothing sets it */
-  color: string
   strokeWidth: number
   cap: Stroke['cap']
   join: Stroke['join']
@@ -223,7 +221,6 @@ export function withKeptStroke<T extends SceneNode>(node: T, style: StyleState):
 export const DEFAULT_STYLE: StyleState = {
   fill: '#000000',
   stroke: 'none',
-  color: '',
   strokeWidth: 1,
   cap: 'butt',
   join: 'miter',
@@ -512,11 +509,12 @@ const VARIABLE = /var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g
 const ancestorStyles = new WeakMap<Element, Map<string, string>>()
 
 /**
- * The declarations that win over the presentation attributes. In a property the importer
- * maps (declared or a presentation attribute) a `var()` reads the custom property where the
- * element or its nearest ancestor sets it, computed there, else its fallback; one that
- * resolves to nothing is `inherit`, as a browser treats it for the inherited paint and
- * stroke properties. Other properties keep their `var()` as written.
+ * The declarations that win over the presentation attributes. In a stroke part the model
+ * holds as a number (declared or a presentation attribute) a `var()` reads the custom
+ * property where the element or its nearest ancestor sets it, computed there, else its
+ * fallback; one that resolves to nothing is `inherit`, as for any inherited property. A
+ * paint keeps its `var()` as written, a kept paint the browser resolves live (a theme, a
+ * `:root` palette, a hover rule).
  */
 export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
   const declarations = cascaded(element, context, context.warnings)
@@ -538,7 +536,7 @@ export function elementDeclarations(element: Element, context: ImportContext): M
     })
     return missing || result.includes('var(') ? null : result
   }
-  for (const property of [...MAPPED_PROPERTIES, 'color']) {
+  for (const property of STROKE_PARTS) {
     const written = declarations.get(property) ?? element.getAttribute(property)
     if (written?.includes('var('))
       declarations.set(property, resolve(written, element, 0) ?? 'inherit')
@@ -646,7 +644,6 @@ export function readStyle(
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
-      color: inheritedValue(propertyValue(element, declarations, 'color'), inherited.color),
       strokeWidth: lengthValue(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The `<style>` subset the importer understands (spec §6.2.1): simple selectors
- * (`tag`, `.class`, `#id`, `tag.class`, `tag#id`, `*`, `:root` and comma-separated lists of
+ * (`tag`, `.class`, `#id`, `tag.class`, `tag#id`, `*` and comma-separated lists of
  * those) with the usual specificity cascade. Everything else — combinators,
  * attribute selectors, pseudo-classes and at-rules — is kept as raw text so the
  * exporter can re-emit it untouched.
@@ -27,8 +27,6 @@ interface ParsedSelector {
 }
 
 function parseSelector(selector: string): ParsedSelector | null {
-  // `:root` (where web SVGs keep a custom-property palette) is the root element
-  if (selector.trim() === ':root') return { tag: ':root', ids: [], classes: [], specificity: 10 }
   const match = SIMPLE_SELECTOR.exec(selector.trim())
   if (!match) return null
   const [, head, rest] = match
@@ -155,7 +153,6 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
 export function matchesSelector(element: Element, selector: string): boolean {
   const parsed = parseSelector(selector)
   if (!parsed) return false
-  if (parsed.tag === ':root') return element === element.ownerDocument.documentElement
   if (parsed.tag !== null && parsed.tag !== element.localName) return false
   if (parsed.ids.some((id) => element.getAttribute('id') !== id)) return false
   if (parsed.classes.length > 0) {

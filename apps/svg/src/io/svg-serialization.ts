@@ -196,9 +196,7 @@ function paintAttributes(
     result['stroke-linecap'] = part(node.stroke.cap, 'butt')
     result['stroke-linejoin'] = part(node.stroke.join, 'miter')
     result['stroke-dasharray'] =
-      node.stroke.dash.length > 0
-        ? node.stroke.dash.map(formatSvgNumber).join(' ')
-        : part('none', 'none')
+      node.stroke.dash.length > 0 ? node.stroke.dash.map(formatSvgNumber).join(' ') : undefined
     result['stroke-dashoffset'] = part(formatSvgNumber(node.stroke.dashOffset), '0')
   }
   return result

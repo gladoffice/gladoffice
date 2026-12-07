@@ -89,7 +89,6 @@ import {
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
-  STROKE_PARTS,
   strokeFromStyle,
   withKeptStroke,
 } from './svg-import-style'
@@ -253,8 +252,6 @@ function collectAttrs(
     const paint = preservedPaint(resolved[name], context)
     if (paint !== null) keep(name, paint)
   }
-  const usesColor = [attrs.fill, attrs.stroke].some((paint) => /currentcolor/i.test(paint ?? ''))
-  if (usesColor && attrs.color === undefined && resolved.color) keep('color', resolved.color)
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
@@ -558,16 +555,11 @@ function importElement(
       context,
       '<g>',
     )
-    // stroke parts without a paint hold for the kept markup inside (Kept paints, Inheritance)
-    const setsParts = STROKE_PARTS.some((name) => propertyValue(element, declarations, name))
     const group = createGroup({
       ...common,
       children,
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paint,
-      ...(!paint.stroke && !attrs?.stroke && setsParts
-        ? { stroke: strokeFromStyle({ kind: 'none' }, style) }
-        : {}),
     })
     return register(withKeptStroke(group, style), context)
   }
