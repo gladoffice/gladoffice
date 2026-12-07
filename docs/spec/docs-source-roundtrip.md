@@ -203,8 +203,9 @@ The Alpha Word save checks the writer's output and does not change the writer (o
 decision, 2026-12-07: the checker-only field guard; simplified after review round 3). After
 the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the corpus round
 trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`) counts the
-fields the editor does not model, part by part, in the file read and in the bytes written. The
-written bytes are next's, byte for byte.
+fields the editor does not model, part by part, in the file as this tab last saved it (as
+opened, before the first save; the CLI: as opened) and in the bytes written. The written bytes
+are next's, byte for byte. Keywords are read case-insensitively (`eq` is EQ).
 
 - **Only fields the editor does not model.** The editor shows and remakes page numbers and
   counts, DATE, TIME, CREATEDATE, SAVEDATE, FILENAME, AUTHOR, PAGEREF, REF, XE, STYLEREF,
@@ -215,16 +216,16 @@ written bytes are next's, byte for byte.
   a header or footer only page numbers, counts and running heads are modeled (the header
   reader keeps any other field as its text).
 - **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
-  written part a `w:hyperlink` to the same target counts for it, so a link field written as a
-  link saves, and one written as plain text refuses.
+  written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
+  so a link field written as a link saves, and one written as plain text refuses.
 - **Per part, as multisets.** For the main part and every other XML part holding field
   markup (headers, footers, footnotes, endnotes, comments), each field is counted by its
-  instruction (white space collapsed) and lock. A save refuses when a part of that name holds
+  instruction (white space collapsed outside quotes) and lock. A save refuses when a part of that name holds
   fewer of any of them than the file's did. More (a field copied or made) never refuses. No
   block, row or note mapping, and no layout comparison.
 - **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
-  read further; a file with none of them is not compared at all, and a part written byte for
-  byte as read is passed over.
+  read further; a file with none of them is not compared at all, bytes written as read are
+  not unpacked, and a part written byte for byte as read is passed over.
 
 Known limits (accepted, 2026-12-07):
 
@@ -263,5 +264,10 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a plain row deleted above a total row, its formula kept, saves`
 - `notes renumbered, a MERGEFIELD kept in its note, save`
 - `a field lost in one place and the same written twice elsewhere passes (a known limit)`
+- `a link to a bookmark, its paragraph centred, saves as a link within the document`
+- `a lowercase equation in a table cell, its paragraph centred, saves`
+- `a link whose quoted target holds two spaces, its paragraph centred, saves`
+- `a link edited after a save compares with the file as saved, not as opened`
+- `bytes written as read are not unpacked`
 - `deleting the paragraph with the field begin keeps one balanced field`
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)

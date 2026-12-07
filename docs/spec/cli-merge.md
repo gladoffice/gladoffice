@@ -59,6 +59,8 @@ picker in Docs is not part of it) and no feature switch.
 per record`, `--split writes one file per record named by {n} or a field`, `a table row naming
 an array field repeats once per entry`, `records merge into one file for docx only`, `two
 records sharing a bookmark name are refused`, `two records sharing a bookmark id are refused`,
-`each record keeps its own _GoBack, written as before`; the
+`a bookmark in a text box and in its fallback copy is read once`, `bookmarks written with
+single quotes are read by their names and ids`, `each record keeps its own _GoBack, written
+as before`; the
 single-record tests in `packages/cli/tests/merge.test.ts` keep passing. No E2E: there is no
 app part.
