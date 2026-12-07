@@ -180,8 +180,9 @@
   /** The address bar stops naming a template once its preview or the gallery closes. */
   function leaveLink(): void {
     if (!templateRoute(readHashRoute(location.hash))) return
-    // the gallery added this entry: Back returns to where it was opened
-    if (galleryEntry) void historyBack()
+    // the gallery added this entry (its depth says so, after a Back and Forward too): Back
+    // returns to where it was opened
+    if (templateDepth() > 0) void historyBack()
     else historyReplace('#/home', null)
   }
   /**
@@ -190,8 +191,6 @@
    */
   const templateDepth = (): number =>
     (history.state as { templateDepth?: number } | null)?.templateDepth ?? 0
-  /** whether opening the gallery added the history entry its address is in */
-  let galleryEntry = false
 
   /** an address's filters; an unknown category is the Template library */
   function knownFilters(params = ''): GalleryFilters {
@@ -213,7 +212,6 @@
       else {
         // its depth from the entry it is pushed over, once a pending Back has landed
         historyPush(address, () => ({ templateDepth: templateDepth() + 1 }))
-        galleryEntry = true
       }
     })
   })
@@ -238,7 +236,6 @@
       left()
     }
     if (dialog?.open && !link) {
-      galleryEntry = false
       dialog.close()
       left()
     }
@@ -309,9 +306,6 @@
       await historyStep(() => (steps = templateDepth()))
       // a card chosen while that step waited (a newer opening): this choice touches nothing
       if (!ticket()) return
-      // the gallery's entry is gone only now: a cancelled choice leaves its return address
-      // (review r8)
-      galleryEntry = false
       if (steps) await historyBack(steps)
       else {
         // opened by its address: no entry of its own, the empty tab's address takes it
@@ -447,7 +441,6 @@
     galleryOpen = false
     left()
     leaveLink()
-    galleryEntry = false
     origin = {}
   }}
 >
