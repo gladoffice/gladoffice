@@ -219,7 +219,10 @@ it`. A template applied to a document with content keeps the content when the
     (`TemplateGallery` and its preview, `@gladoffice/artboard/gallery`), in a full-size
     overlay over the editor (`packages/artboard/src/components/library/`, a lazy part:
     it loads on first use, `onUseAfterOpen`, never in first open). The overlay is the
-    editor's own (no address of its own; Escape or Close returns to the editor); the
+    editor's own (no address of its own; Escape or Close returns to the editor), and every
+    way in (the rail, Slides' Choose a template pill, an empty page's Choose a template)
+    shows it over the whole window, centred, like File › New from template's (shell.md,
+    Editor dialogs over the whole window); the
     gallery's rail and the preview's facts (size, style, use, author, tags) filter it in
     place. The library is scoped to the editor's kinds exactly as the panel was
     (`editorLibrary`, `components/library/scope.ts`), in every language:

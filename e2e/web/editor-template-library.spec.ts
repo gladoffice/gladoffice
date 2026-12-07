@@ -58,6 +58,33 @@ async function pillClear(pill: Locator, placeholders: Locator): Promise<boolean>
   return true
 }
 
+/**
+ * The library shows as File › New from template's does: centred (on the editor's frame, the
+ * most a frame's dialog can reach) and the whole window dimmed, the shell's top bar included
+ */
+async function expectOverWholeWindow(page: Page, library: Locator): Promise<void> {
+  const frameBox = (await page.locator('.editor-panel:not([hidden]) iframe').boundingBox())!
+  await expect
+    .poll(async () => {
+      const box = (await library.boundingBox())!
+      return [
+        Math.round(box.x + box.width / 2 - (frameBox.x + frameBox.width / 2)),
+        Math.round(box.y + box.height / 2 - (frameBox.y + frameBox.height / 2)),
+      ].map(Math.abs)
+    })
+    .toEqual([0, 0])
+  await expect.poll(() => topBarDimmed(page)).toBe(true)
+}
+
+/** whether the shell's top bar is under the dim: its middle is not the bar's, and not clear */
+const topBarDimmed = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector('.shell-bar')!.getBoundingClientRect()
+    const hit = document.elementFromPoint(bar.x + bar.width / 2, bar.y + bar.height / 2)
+    const dim = getComputedStyle(document.body, '::after').backgroundColor
+    return !hit?.closest('.shell-bar') && dim !== 'rgba(0, 0, 0, 0)'
+  })
+
 test("the rail's Templates button opens the library over the editor", async ({ page }) => {
   const frame = await newDeck(page)
   // content: a title typed into the title placeholder
@@ -73,6 +100,7 @@ test("the rail's Templates button opens the library over the editor", async ({ p
   await title.click()
 
   const library = await openEditorTemplateLibrary(frame)
+  await expectOverWholeWindow(page, library)
   // a deck's library: presentations only
   const cards = library.getByTestId('template-card')
   await expect(cards.first()).toBeVisible({ timeout: 30_000 })
@@ -124,8 +152,10 @@ test("the empty deck's Choose a template pill never covers the slide's placehold
   await pill.locator('[data-command="canvas.Choose a template"]').click()
   const library = frame.locator('[data-template-library]')
   await expect(library).toBeVisible({ timeout: 30_000 })
+  await expectOverWholeWindow(page, library)
   await frame.locator('[data-command="library.Close"]').click()
   await expect(library).toBeHidden()
+  expect(await topBarDimmed(page)).toBe(false)
 
   // a phone: once the canvas has fitted the slide to the new size, the pill still covers no
   // placeholder, or is not shown at all
@@ -135,4 +165,18 @@ test("the empty deck's Choose a template pill never covers the slide's placehold
     .poll(async () => (await placeholders.first().boundingBox())?.width ?? wide)
     .toBeLessThan(wide)
   await expect.poll(() => pillClear(pill, placeholders)).toBe(true)
+})
+
+test("an empty design's Choose a template opens the library over the whole window", async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  await frame
+    .locator('.artboard-empty-hint [data-command="canvas.Choose a template"]')
+    .click({ timeout: 30_000 })
+  const library = frame.locator('[data-template-library]')
+  await expect(library).toBeVisible({ timeout: 30_000 })
+  await expectOverWholeWindow(page, library)
 })

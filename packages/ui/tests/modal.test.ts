@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { inModal, modal, onBackdrop } from '../src/modal'
+import { inModal, modal, onBackdrop, wholeWindow } from '../src/modal'
 
 beforeAll(() => {
   // jsdom has <dialog> but not its modal methods
@@ -158,4 +158,20 @@ it('tells a press on the backdrop from one on the card or its padding', () => {
   expect(at(node, 20, 20)).toBe(true)
   expect(at(node, 105, 105)).toBe(false)
   expect(at(node.querySelector('input')!, 20, 20)).toBe(false)
+})
+
+it('marks the frame of a whole-window dialog while it shows, so the page around it dims', () => {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  const inner = frame.contentDocument!
+  const node = inner.body.appendChild(inner.createElement('dialog'))
+  const action = wholeWindow(node)
+  expect(frame.hasAttribute('data-editor-modal')).toBe(true)
+  action.destroy()
+  expect(frame.hasAttribute('data-editor-modal')).toBe(false)
+})
+
+it('marks nothing for a whole-window dialog in the page itself', () => {
+  const node = card('<input aria-label="a">')
+  wholeWindow(node).destroy()
+  expect(document.querySelector('[data-editor-modal]')).toBeNull()
 })

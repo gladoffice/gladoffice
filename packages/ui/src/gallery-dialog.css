@@ -10,6 +10,8 @@ dialog.gallery-dialog {
   max-width: none;
   height: min(1000px, calc(100vh - 48px));
   max-height: calc(100dvh - 32px);
+  /* centred in the top layer: an editor's reset zeroes the browser's own auto margin */
+  margin: auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
