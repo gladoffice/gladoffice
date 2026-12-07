@@ -180,7 +180,8 @@ export function zOrderAttrs(
 ): Record<string, unknown> {
   const rank = zOrderOf(attrs)
   const zs = documentZOrders(doc, rank)
-  // forward and backward pass the nearest object above or below, whatever the gap
+  // forward and backward pass the nearest object above or below, whatever the gap; with
+  // none, one step still passes an object of the same rank (a new picture starts at 0)
   const above = zs.filter((z) => z > rank)
   const below = zs.filter((z) => z < rank)
   const z =
@@ -191,10 +192,10 @@ export function zOrderAttrs(
         : step === 'forward'
           ? above.length
             ? Math.min(...above) + 1
-            : rank
+            : rank + 1
           : below.length
             ? Math.max(...below) - 1
-            : rank
+            : rank - 1
   const boxes = shapeBoxesOf(attrs)
   if (boxes) {
     const next = boxWithZ(boxes[0]!, z)

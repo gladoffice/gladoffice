@@ -11008,8 +11008,7 @@
           },
           "url": {
             "required": true,
-            "type": "string",
-            "unit": "s"
+            "type": "string"
           }
         },
         "group": "content"

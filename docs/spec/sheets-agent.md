@@ -493,8 +493,8 @@ justifyLastLine without distributed alignment`, `sheet apply writes a double und
 the boolean still means single`, `sheet apply lets a later boolean underline in the batch turn
 a double one single`, `sheet apply refuses cell protection over more than 10,000 cells`.
 - `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
-formats touching a range, and edits one rule`, `sheet apply drops a rule of the same batch
-that a later ranged clear touches`.
+formats touching a range`, `sheet apply drops a rule of the same batch that a later ranged
+clear touches`, `sheet apply refuses a ranged clear before duplicateSheet of the same sheet`.
 
 ## CSV output
 

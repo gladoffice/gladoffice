@@ -164,14 +164,16 @@ const INSERT_IMAGE_SCHEMA: JsonSchema = {
 }
 
 /** insert_picture / set_watermark headless: the in-app schema, with the image source widened to local paths */
-function insertPictureSchema(tool: JsonSchema, key: 'url' | 'image' = 'url'): JsonSchema {
+function insertPictureSchema(tool: JsonSchema, key: 'url' | 'local' | 'image' = 'url'): JsonSchema {
   const copy = cliToolSchema(tool)
-  const src = copy.properties?.[key]
+  const src = copy.properties?.[key === 'local' ? 'url' : key]
   if (src)
     src.description =
       key === 'url'
         ? 'local path, data: URL or http(s) URL of a png/jpg/gif'
-        : 'picture watermark: local path, data: URL or http(s) URL of a png/jpg/gif, centered behind the body; null removes the watermark'
+        : key === 'local'
+          ? 'local path or data: URL of a png/jpg/gif'
+          : 'picture watermark: local path, data: URL or http(s) URL of a png/jpg/gif, centered behind the body; null removes the watermark'
   return copy
 }
 
@@ -217,13 +219,15 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     const schema =
       op === 'insert_image'
         ? INSERT_IMAGE_SCHEMA
-        : op === 'insert_picture' || op === 'replace_picture'
+        : op === 'insert_picture'
           ? insertPictureSchema(tool!.inputSchema as JsonSchema)
-          : op === 'set_watermark'
-            ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
-            : op === 'reply_comment'
-              ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
-              : cliToolSchema(tool!.inputSchema as JsonSchema)
+          : op === 'replace_picture'
+            ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'local')
+            : op === 'set_watermark'
+              ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
+              : op === 'reply_comment'
+                ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
+                : cliToolSchema(tool!.inputSchema as JsonSchema)
     const fieldAliases = CONTENT_FIELD_ALIASES[op]
     return {
       op: camelCase(op),

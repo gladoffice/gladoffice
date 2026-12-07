@@ -2025,7 +2025,7 @@
       "defined": "packages/xlsx-gateway/src/domain/workbook-dsl.ts",
       "tests": [
         "packages/cli/tests/xlsx-gateway-ops.test.ts › writes conditional formats and data validation, adding to the rules a sheet already has",
-        "packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional formats touching a range, and edits one rule"
+        "packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional formats touching a range"
       ],
       "status": "covered"
     },
