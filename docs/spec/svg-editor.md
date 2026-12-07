@@ -504,8 +504,10 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   anywhere. An agent run stopped while it
   loads changes nothing: every agent commit checks the run after its last wait. The flyout closes
   on Escape, on a click outside and when a shape is picked. Shape and group names are the
-  gallery's English names (their translations are the Design editor's, not loaded here;
-  TODO.md).
+  Design editor's translations, read from its dictionary of the UI language
+  (`@gladoffice/artboard/strings-in`, which fetches only that language's artboard locale
+  chunk, the one the Design editor loads, when the flyout opens; never a copy) and
+  following a language switch live; English until it has arrived or where it has none.
   - Picking a shape chooses the **Shape** tool with it (the button shows as active). A drag
     on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
     it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
@@ -538,7 +540,9 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   - **Yellow adjust handles** on a single selected shape layer whose shape has adjustments
     (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
     corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
-    editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
+    editor's own formulas, one undo step. The 10 px diamond sits on the hit target of the
+    other handles (a 24 px square, 44 px with a coarse pointer; Look, Hit areas), drawn above
+    the scale handles, so it wins where they overlap. None on a shape in a locked or hidden group. In
     Animate mode the drag changes the base shape (an outline is never keyed). A file keeps
     the `d` it was saved with (formats need no backward compatibility before the release).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
@@ -574,7 +578,8 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
     separate filled paths; TODO.md).
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
-shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
+shapes, and picking a shape chooses the shape tool`, `the flyout's shape and group names are
+the Design editor's translations`, `a drag draws the shape at the
 dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
 default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
 the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
@@ -1656,7 +1661,7 @@ Shift+Tab back shows the focus ring`.
   a coarse pointer (`pointer: coarse`), as the suite's rows (editors.md). Canvas handles keep
   their drawn size and sit on a larger transparent target with the same data attribute,
   sized in screen pixels: selection resize handles a 24 px square and the rotate handle a
-  24 px circle; path anchors (drawn 9 px) r 11, Bézier handles (drawn 7 px) r 10, a path
+  24 px circle, a gallery shape's yellow handle (drawn 10 px) a 24 px square; path anchors (drawn 9 px) r 11, Bézier handles (drawn 7 px) r 10, a path
   segment a 16 px stroke (a double click within 8 px inserts a point); bone joint, tip and
   IK target r 12, a bone body a 10 px stroke. With a coarse pointer every canvas target is
   44 px (r 22, strokes 44 px). A selection under 40 px on a side hides the two edge handles
@@ -2205,6 +2210,7 @@ colour in both themes`, `the canvas hints take secondary text that reaches 4.5:1
 canvas`, `the timing fields take the number field look, with no spin buttons`
   (`styles/contrast.test.ts`)
 - `a coarse pointer raises the canvas hit targets to 44 px`
+- `a yellow handle has the hit target of the other handles` (`HitAreas.test.ts`)
 - `a small selection hides the edge handles of its short side`
 - `panel and timeline controls are 24 to 28 px`
 - `a coarse pointer raises buttons and rows to 44 px`
@@ -2250,6 +2256,13 @@ Exclude for two shapes`
 - `the zoom bar has Hand and Zoom before Zoom out and the rail has no Hand` (`hooks/edit-commands.test.ts`)
 - `the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out` (`hooks/tools-and-keys.test.ts`)
 - `H chooses Hand and Z the Zoom tool` (`hooks/tools-and-keys.test.ts`); E2E (`e2e/web/svg-view-tools.spec.ts`): `the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do`
+- The Inkscape-style handles in a browser (Rotate handle, Shape handles, Canvas focus, Pen,
+  Basic shapes), E2E (`e2e/web/svg-handles.spec.ts`): `the rotate handle shows the rotate
+cursor`, `a rectangle's size and corner handles resize and round it`, `an ellipse's radius
+handles and its arc handles make an arc and a slice`, `Escape after a press on the canvas
+leaves the focus ring off`, `a double-click with the Pen adds its point and closes the shape`,
+  `a Basic shape is inserted and its yellow handle changes it, also when pressed beside the
+diamond`
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen point`
 - `the active drawing tool shows its hint`

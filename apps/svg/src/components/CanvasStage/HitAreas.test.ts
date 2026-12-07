@@ -4,12 +4,15 @@
 import { render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parseEditablePath } from '../../engine/path-edit'
+import { createBlankProject, createShape } from '../../model/factories'
 import type { Matrix } from '../../model/geometry'
+import { loadShapeKit } from '../../shapes/lazy.svelte'
 import type { DisplayedBone } from '../../store/editor.svelte'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import BoneOverlay from './BoneOverlay.svelte'
 import NodeEditOverlay from './NodeEditOverlay.svelte'
 import SelectionOverlay from './SelectionOverlay.svelte'
+import ShapeAdjustHandles from './ShapeAdjustHandles.svelte'
 
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 const ZOOM = 2
@@ -53,6 +56,23 @@ function bone(id: string, ikTarget = false): DisplayedBone {
 function bones(coarse = false) {
   const { container } = render(BoneOverlay, {
     props: { bones: [bone('arm'), bone('goal', true)], accentIds: [], zoom: ZOOM, coarse },
+  })
+  return container
+}
+
+/** A selected rounded rectangle's yellow handles, once the gallery has loaded. */
+async function adjustHandles(coarse: boolean) {
+  const kit = await loadShapeKit()
+  const { d } = kit.shapeOutline('rounded-rect', 100, 60)
+  const project = createBlankProject()
+  project.nodes.s = createShape({ id: 's', shapeId: 'rounded-rect', width: 100, height: 60, d })
+  project.rootIds = ['s']
+  const editor = new Editor()
+  editor.document.replaceProject(project, true)
+  editor.selection.select(['s'])
+  const { container } = render(ShapeAdjustHandles, {
+    props: { project, zoom: ZOOM, coarse, toProjectPoint: (x: number, y: number) => ({ x, y }) },
+    context: editorContext(editor),
   })
   return container
 }
@@ -137,6 +157,21 @@ describe('canvas hit areas', () => {
     ])
       expect(number(boneHit(rig, id, part), 'r')).toBe(22 / ZOOM)
     expect(number(boneHit(rig, 'arm', 'body'), 'stroke-width')).toBe(44 / ZOOM)
+  })
+
+  it('a yellow handle has the hit target of the other handles', async () => {
+    for (const [coarse, side] of [
+      [false, 24],
+      [true, 44],
+    ] as const) {
+      const handle = (await adjustHandles(coarse)).querySelector('[data-adjust]')
+      // the target and the drawn diamond are one handle: a press on either starts its drag
+      const hit = handle?.querySelector('rect.canvas-hit')
+      expect(number(hit ?? null, 'width')).toBe(side / ZOOM)
+      expect(number(hit ?? null, 'height')).toBe(side / ZOOM)
+      expect(number(handle?.querySelector('.shape-adjust-handle') ?? null, 'width')).toBe(10 / ZOOM)
+      document.body.replaceChildren()
+    }
   })
 
   it('a small selection hides the edge handles of its short side', () => {

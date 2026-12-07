@@ -154,6 +154,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'shape-path'
+  // The Design editor's strings for another editor (svg-editor.md, Basic shapes) stay in the
+  // chunk of their first user, Audio's sound names, as one chunk before they were shared.
+  if (/\/packages\/artboard\/src\/(?:i18n\/strings-in|sound\/label-names)\.ts$/.test(path))
+    return 'label-names'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(

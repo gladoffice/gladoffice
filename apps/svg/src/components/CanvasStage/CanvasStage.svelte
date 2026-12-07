@@ -422,6 +422,7 @@
           <ShapeAdjustHandles
             project={displayProject}
             {zoom}
+            {coarse}
             toProjectPoint={interaction.toProjectPoint}
           />
         {/if}

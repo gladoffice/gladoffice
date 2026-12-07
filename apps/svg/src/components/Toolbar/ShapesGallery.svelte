@@ -7,27 +7,43 @@
 </script>
 
 <script lang="ts">
+  import { artboardStringsIn } from '@gladoffice/artboard/strings-in'
   import { getEditor } from '../../store/editor.svelte'
 
   /**
    * The Basic shapes flyout's groups and thumbnails (docs/spec/svg-editor.md, Basic shapes),
-   * in the gallery's own chunk: it loads with the flyout's first open (lazy-parts.ts).
+   * in the gallery's own chunk: it loads with the flyout's first open (lazy-parts.ts). The
+   * names are the Design editor's translations.
    */
   let { onPick }: { onPick: (shapeId: string) => void } = $props()
 
   const editor = getEditor()
+
+  let name = $state.raw((english: string) => english)
+  $effect(() => {
+    let current = true
+    artboardStringsIn(editor.lang).then(
+      (lookup) => {
+        if (current) name = lookup
+      },
+      () => undefined,
+    )
+    return () => {
+      current = false
+    }
+  })
 </script>
 
 {#each groups as group (group.id)}
-  <div class="shapes-flyout-group">{group.label}</div>
+  <div class="shapes-flyout-group">{name(group.label)}</div>
   <div class="shapes-flyout-grid">
     {#each group.shapes as shape (shape.id)}
       <button
         type="button"
         class="shapes-flyout-shape"
         data-shape={shape.id}
-        title={shape.name}
-        aria-label={shape.name}
+        title={name(shape.name)}
+        aria-label={name(shape.name)}
         aria-pressed={editor.tool.active === 'shape' && editor.tool.shapeId === shape.id}
         onclick={() => onPick(shape.id)}
       >

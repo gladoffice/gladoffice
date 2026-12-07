@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Basic shapes tool on the canvas: the flyout, drawing, resizing and the yellow handles
 // (docs/spec/svg-editor.md, Basic shapes).
+import { artboardStringsIn } from '@gladoffice/artboard/strings-in'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -71,6 +72,31 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     fireEvent.keyDown(document.querySelector('.shapes-flyout')!, { key: 'Escape' })
     flushSync()
     expect(document.querySelector('.shapes-flyout')).toBeNull()
+  })
+
+  it("the flyout's shape and group names are the Design editor's translations", async () => {
+    const app = mountApp()
+    await app.editor.setLang('de')
+    const de = await artboardStringsIn('de')
+    expect(de('Rectangles')).not.toBe('Rectangles')
+    const names = () => ({
+      group: document.querySelector('.shapes-flyout-group')?.textContent,
+      shape: document.querySelector('.shapes-flyout [data-shape="rect"]')?.getAttribute('title'),
+    })
+    document.querySelector<HTMLButtonElement>('[data-command="svg.tool.shapes"]')!.click()
+    await vi.waitFor(
+      () => {
+        flushSync()
+        expect(names()).toEqual({ group: de('Rectangles'), shape: de('Rectangle') })
+      },
+      { timeout: 20_000 },
+    )
+    // a switch of language while it is open follows live
+    await app.editor.setLang('en')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(names()).toEqual({ group: 'Rectangles', shape: 'Rectangle' })
+    })
   })
 
   it('a drag draws the shape at the dragged size and shift keeps a dragged shape square', async () => {

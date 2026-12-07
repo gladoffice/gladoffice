@@ -15,10 +15,13 @@
     project,
     zoom,
     toProjectPoint,
+    coarse = false,
   }: {
     project: Project
     zoom: number
     toProjectPoint: (clientX: number, clientY: number) => Vec2
+    /** a coarse pointer: every hit target is 44 px (docs/spec/svg-editor.md, Look) */
+    coarse?: boolean
   } = $props()
 
   const editor = getEditor()
@@ -47,6 +50,7 @@
       : [],
   )
   const size = $derived(10 / zoom)
+  const hit = $derived((coarse ? 44 : 24) / zoom)
 
   let drag: { name: string; start: ShapeNode; mergeKey: string } | null = null
 
@@ -82,28 +86,42 @@
 </script>
 
 {#each handles as handle (handle.name)}
-  <rect
-    class="shape-adjust-handle"
+  <g
+    class="shape-adjust"
     data-adjust={handle.name}
-    x={handle.x - size / 2}
-    y={handle.y - size / 2}
-    width={size}
-    height={size}
-    transform="rotate(45 {handle.x} {handle.y})"
-    vector-effect="non-scaling-stroke"
     role="presentation"
     onpointerdown={(event) => begin(handle.name, event)}
     onpointermove={move}
     onpointerup={end}
     onpointercancel={end}
-  />
+  >
+    <rect
+      class="canvas-hit"
+      x={handle.x - hit / 2}
+      y={handle.y - hit / 2}
+      width={hit}
+      height={hit}
+    />
+    <rect
+      class="shape-adjust-handle"
+      x={handle.x - size / 2}
+      y={handle.y - size / 2}
+      width={size}
+      height={size}
+      transform="rotate(45 {handle.x} {handle.y})"
+      vector-effect="non-scaling-stroke"
+    />
+  </g>
 {/each}
 
 <style>
+  .shape-adjust {
+    cursor: pointer;
+  }
+
   .shape-adjust-handle {
     fill: var(--svg-adjust);
     stroke: var(--svg-shadow);
     stroke-width: 1;
-    cursor: pointer;
   }
 </style>
