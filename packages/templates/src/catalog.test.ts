@@ -184,7 +184,9 @@ describe('category catalogue', () => {
     }
   })
 
-  it('catalogue payloads stay within their Brotli budgets', { timeout: 180_000 }, async () => {
+  // 351 files at quality 11 take about 480 s of one core (2026-12-07), so four pool threads need
+  // more than 180 s on a loaded machine; the sizes keep their budgets
+  it('catalogue payloads stay within their Brotli budgets', { timeout: 600_000 }, async () => {
     // docs/spec/quality.md (Budgets): per category, each file alone, no ceiling over all;
     // compressed on the thread pool, several files at once, as check-web-build does
     const bytes = async (file: string) => {
