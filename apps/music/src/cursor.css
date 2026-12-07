@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* The score's play cursor, its drag handle and the seek hint (docs/spec/music.md, Seeking),
    split from music.css. The cursor is a transform on its own layer. Playing, it is placed
-   ten times a second and glides forward to each place on the compositor (GLIDE, in seconds,
-   in ScoreView.svelte; the transition below lasts as long): placed every frame, it
-   re-layered the whole score each frame (docs/testing/background-tabs.md). */
+   where the music is ten times a second and glides forward to each place on the compositor,
+   at most that long behind (GLIDE, in seconds, in ScoreView.svelte; the transition below
+   lasts as long): placed every frame, it re-layered the whole score each frame
+   (docs/testing/background-tabs.md). */
 .music-cursor {
   position: absolute;
   left: 0;

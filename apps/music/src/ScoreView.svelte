@@ -985,16 +985,20 @@
       cursor = player.cursorVisible ? cursorAt(drawn, arrangement, at) : null
       return
     }
-    // placed where the music will be by the next placement (a count-in waits) (score-hit.ts)
-    const place = () => {
-      const ahead = player.clampPosition(player.position() + (player.sounding() ? GLIDE : 0))
-      const next = cursorAt(drawn, arrangement, ahead)
-      glide = glides(cursor, next)
-      cursor = next
+    // placed where the music is every GLIDE, it glides to the next place (cursor.css)
+    let frame = 0
+    let placed = -Infinity
+    const tick = (time: number) => {
+      if (time - placed >= GLIDE * 1000) {
+        placed = time
+        const next = cursorAt(drawn, arrangement, player.position())
+        glide = glides(cursor, next)
+        cursor = next
+      }
+      frame = requestAnimationFrame(tick)
     }
-    untrack(place)
-    const timer = setInterval(place, GLIDE * 1000)
-    return () => clearInterval(timer)
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   })
   const gliding = $derived(glide && player.playing && !player.waiting && player.front && !grab)
 

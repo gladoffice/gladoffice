@@ -407,12 +407,6 @@ export class Player {
     return Math.min(at, playback.end / sr)
   }
 
-  /** The song sounds: playing, and past any count-in (until then `position()` stands still). */
-  sounding(): boolean {
-    const playback = this.playback
-    return this.playing && !!this.context && !!playback && this.context.currentTime >= playback.at
-  }
-
   async play(from?: number): Promise<void> {
     if (this.disposed || typeof AudioContext === 'undefined') return
     const request = ++this.playRequest

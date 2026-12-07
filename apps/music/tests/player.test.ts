@@ -238,11 +238,6 @@ describe('music metronome in the transport', () => {
     expect(times.slice(0, 4).map((t) => +(t - first).toFixed(3))).toEqual([0, 0.5, 1, 1.5])
     expect(times.slice(4).map((t) => +(t - first).toFixed(3))).toContain(2)
     expect(subject.position()).toBe(0)
-    // the score cursor waits through the count-in (ScoreView.svelte places it no further ahead)
-    expect(subject.sounding()).toBe(false)
-    const context = (subject as unknown as { context: TestAudioContext }).context
-    context.currentTime = first + 2.1
-    expect(subject.sounding()).toBe(true)
   })
 
   it('music metronome schedules clicks inside a loop as it wraps', async () => {

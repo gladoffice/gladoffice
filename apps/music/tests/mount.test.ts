@@ -442,19 +442,6 @@ describe('music editor', () => {
       for (const callback of due) callback(0)
       flushSync()
     }
-    // playing, the cursor is placed by a 100 ms timer (ScoreView.svelte, GLIDE)
-    const placing = new Set<unknown>()
-    const setTimer = globalThis.setInterval
-    const clearTimer = globalThis.clearInterval
-    vi.spyOn(globalThis, 'setInterval').mockImplementation(((callback: () => void, ms?: number) => {
-      const id = setTimer(callback, ms)
-      if (ms === 100) placing.add(id)
-      return id
-    }) as typeof setInterval)
-    vi.spyOn(globalThis, 'clearInterval').mockImplementation((id) => {
-      placing.delete(id)
-      clearTimer(id)
-    })
     const players: Player[] = []
     const render = Player.prototype.render
     const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
@@ -477,12 +464,11 @@ describe('music editor', () => {
       player.waiting = false
       flushSync()
       runFrames()
-      expect(placing.size).toBe(1)
-      // behind: the cursor is not placed and no frame is asked for, the song still sounds
+      expect(frames.size).toBeGreaterThan(0)
+      // behind: no frame is asked for, the song still sounds
       front.set(false)
       flushSync()
       runFrames()
-      expect(placing.size).toBe(0)
       expect(frames.size).toBe(0)
       expect(player.playing).toBe(true)
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(
@@ -492,7 +478,7 @@ describe('music editor', () => {
       // in front again, the cursor follows the song once more
       front.set(true)
       flushSync()
-      expect(placing.size).toBe(1)
+      expect(frames.size).toBeGreaterThan(0)
     } finally {
       handle.dispose()
       vi.restoreAllMocks()
