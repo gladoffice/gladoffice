@@ -174,27 +174,30 @@ function removeTab(tab: Tab): void {
 
 /**
  * Close a tab (asking about unsaved changes) and open its file again in its place;
- * `saved` when `from` is the file the tab just saved in another format.
+ * `saved` when `from` is the file the tab just saved in another format. The new tab takes
+ * the front when the old one had it, or with `front` (Home's Open with) when nothing else
+ * was chosen meanwhile.
  */
 export async function reopenTab(
   tab: Tab,
   kind: EditorKind,
   from?: OfficeFile,
   saved = false,
-  options: CloseOptions = {},
+  options: CloseOptions & { front?: boolean } = {},
 ): Promise<Tab | undefined> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   const wasActive = await closeTab(tab, options)
   if (wasActive === undefined) return
+  const shown = workspace.active
   // after Discard the tab's file is its last recovery capture; the stored file wins
   const current = tab.file ?? file
   const next = createTab(
     kind,
     from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
     undefined,
-    wasActive,
+    wasActive || (!!options.front && workspace.active === shown),
   )
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
@@ -235,14 +238,14 @@ export async function reopenUnsaved(
 }
 
 /** Open a file in its format's other editor, and open that format there from now on. */
-export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
+export async function reopenIn(tab: Tab, kind: EditorKind, front = false): Promise<void> {
   // the format is the file's as opened: an editor may keep it as something else (Sheets
   // keeps a CSV as a workbook), and the other editor gets the file as it was opened
   const opened = tab.source ?? tab.file
   const choice = opened && editorChoiceFor(opened.name)
   const keptAs = tab.file && choice && !choice.test(tab.file.name)
   const file = keptAs ? opened : tab.file
-  await reopenTab(tab, kind, keptAs ? opened : undefined)
+  await reopenTab(tab, kind, keptAs ? opened : undefined, false, { front })
   if (choice && workspace.tabs.some((other) => other.kind === kind && other.file?.id === file?.id))
     rememberEditor(choice, kind)
 }
@@ -313,11 +316,11 @@ export function openInspectDocument(tab: Tab): void {
 }
 
 /** File › Open with: the tab's document in another editor of its format, remembered. */
-export async function openWith(tab: Tab, kind: EditorKind): Promise<void> {
+export async function openWith(tab: Tab, kind: EditorKind, front = false): Promise<void> {
   const opened = tab.source ?? tab.file
   const choice = opened && editorChoiceFor(opened.name)
   if (!choice?.editors.includes(kind) || kind === tab.kind) return
-  await reopenIn(tab, kind)
+  await reopenIn(tab, kind, front)
 }
 
 /**
@@ -330,7 +333,7 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
     if (open.kind === kind) activate(open.id)
-    else await openWith(open, kind)
+    else await openWith(open, kind, true)
     return
   }
   rememberEditor(choice, kind)

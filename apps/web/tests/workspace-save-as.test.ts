@@ -571,6 +571,10 @@ it('Save never asks for a type and a closed chooser cancels without serializing'
 
 it('a document edited during a cross-format save stays mounted and asks where next time', async () => {
   const tab = await mounted()
+  // the edit starts the 3 s input-rest timer; a real one would fire in whatever file this
+  // worker runs next, where a node environment has no window for its idle callback; fake
+  // timers that keep pace with the clock end with the test
+  vi.useFakeTimers({ shouldAdvanceTime: true })
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   save.mockImplementationOnce(async (options) => {
     contexts[0].onDirty(true)

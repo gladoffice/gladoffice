@@ -4487,7 +4487,7 @@ Home's recent files offer the same choice: a right click on a recent file whose 
 more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the
 tab menu's look with **Open with <editor>** for each editor, the default first. Choosing
 one remembers it for the format and opens the file there; a file already open in a tab
-reopens in that tab's place. A recent file of a one-editor format keeps the browser's
+reopens in that tab's place and comes to the front. A recent file of a one-editor format keeps the browser's
 own context menu. The file picker (Open…) is the platform's own dialog: the editor is
 chosen afterwards, through Open with or the strip.
 
