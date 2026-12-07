@@ -176,4 +176,16 @@ export const en = {
   mixTooLong: 'This project is too long to mix in memory.',
   infoNotWritten: 'The Info could not be written into this file: {reason}',
   infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
+  // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
+  shortcuts: 'Keyboard shortcuts',
+  scPlayPause: 'Play or pause',
+  scMoveCursor: 'Move the cursor',
+  scTrackEdges: 'Go to the start or end of the track',
+  scExtend: 'Extend the selection',
+  scCursorOnly: 'Leave only the cursor',
+  scSelectAll: 'Select all',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 } as const

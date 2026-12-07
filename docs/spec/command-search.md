@@ -331,8 +331,8 @@ Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 | Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table                                   | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                                                      |
 | SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                                                   | menu row, toolbar, inspector tab                                                                                                    |
 | Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                                                           | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                                                    |
-| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                                                               | toolbar, More menu row, menu row                                                                                                    |
-| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                                                    | toolbar, syntax menu row, status bar                                                                                                |
+| Audio                                | 31                           | toolbar (More menu when folded), Edit and Effects menus, transport, track; shortcut list (`shortcut-rows.ts`)                                                           | toolbar (Keyboard shortcuts before Zoom out), More menu row, menu row                                                               |
+| Code & Text                          | 39                           | toolbar, syntax menu, status pickers and Keyboard shortcuts; shortcut list (`shortcut-rows.ts`)                                                                         | toolbar, syntax menu row, status bar                                                                                                |
 
 Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
 
@@ -385,6 +385,11 @@ are commands, shown open on the current page and on a picture`
   `….param.<key>.<value>`). Parameters differ by effect, so they are listed only while drawn
   (the open Animate panel), as is the camera picker's search; the rest are in the closed
   panels' list too.
+
+- **Code & Text and Audio** (owner decision 2026-12-07): each has a Keyboard shortcuts button
+  and list like the other editors (editors.md › Keyboard shortcuts button), from its
+  `shortcut-rows.ts`; its shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys)
+  are `shortcut.<id>` commands from that list.
 
 Known gap (Alpha): the 3D picture group is not listed (3D is off).
 

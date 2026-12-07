@@ -162,4 +162,15 @@ export default {
   infoNotWritten: 'Impossibile scrivere le informazioni nel file: {reason}',
   infoDropped:
     'Questo formato non può contenere {fields}. Il file è stato salvato senza questi dati.',
+  shortcuts: 'Keyboard shortcuts',
+  scPlayPause: 'Play or pause',
+  scMoveCursor: 'Move the cursor',
+  scTrackEdges: 'Go to the start or end of the track',
+  scExtend: 'Extend the selection',
+  scCursorOnly: 'Leave only the cursor',
+  scSelectAll: 'Select all',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

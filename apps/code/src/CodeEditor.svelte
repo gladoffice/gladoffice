@@ -35,6 +35,7 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { contentFrame } from '@gladoffice/ui/content-frame'
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { TEXT_ENCODING_LABELS, TEXT_ENCODINGS, type TextEncodingName } from '@gladoffice/platform'
   import { canCopyEditorError, copyEditorError } from '@gladoffice/platform/error-report'
@@ -155,6 +156,8 @@
       (saveEncoding === encoding ? '' : ` → ${shortName(saveEncoding)}`),
   )
   let statusMenu = $state<'encoding' | 'eol' | null>(null)
+  /** the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button) */
+  let shortcutsOpen = $state(false)
   // a reopen replaces the text without counting as an edit
   let reopening = false
   let host: HTMLDivElement
@@ -654,6 +657,14 @@
         aria-expanded={statusMenu === 'eol'}
         onclick={() => (statusMenu = statusMenu === 'eol' ? null : 'eol')}>{lineEnding}</button
       >
+      <!-- the bar's last control, as there is no zoom (docs/spec/editors.md, Keyboard shortcuts
+           button); `?` is typed text here, so no key opens the list -->
+      <ShortcutsButton
+        label={t('shortcuts')}
+        keys=""
+        class="code-shortcuts"
+        onclick={() => (shortcutsOpen = true)}
+      />
     </span>
     {#if statusMenu === 'encoding'}
       <div class="code-status-menu" role="menu" aria-label={t('encodingPicker')} use:focusFirst>
@@ -691,6 +702,11 @@
     {/if}
   </div>
 </div>
+{#if shortcutsOpen}
+  {#await import('./ShortcutsList.svelte') then { default: ShortcutsList }}
+    <ShortcutsList {lang} {strings} onClose={() => (shortcutsOpen = false)} />
+  {/await}
+{/if}
 
 <!-- the Outline menu's rows: a Markdown file's headings, indented by level -->
 {#snippet outlineRows()}

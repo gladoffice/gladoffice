@@ -177,6 +177,14 @@
 .code-status-picker[aria-expanded='true'] {
   background: var(--hover);
 }
+/* the shared Keyboard shortcuts button in the 26 px bar's size, as PDF's 28 px bar takes it */
+.code-status-end .gladoffice-shortcuts-button.code-shortcuts {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+}
 .code-status-menu {
   position: absolute;
   bottom: calc(100% + 4px);
