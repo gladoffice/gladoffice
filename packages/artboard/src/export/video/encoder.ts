@@ -434,8 +434,11 @@ export function recorderSink(
       await until(((last + 1) * 1000) / fps)
       end()
       await stopped
+      // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
+      const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer())
+      if (choice.container === 'mp4') unstampMp4(bytes)
       return {
-        blob: new Blob(chunks, { type: choice.mime.split(';')[0] }),
+        blob: new Blob([bytes], { type: choice.mime.split(';')[0] }),
         ext: choice.container,
       }
     },

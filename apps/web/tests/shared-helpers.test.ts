@@ -181,6 +181,8 @@ describe("Audio's effect chunk", () => {
   it('the Audio editor preloads the project reader after its opening, so a project opens offline', () => {
     const likely = (id: string) => audioLikely.some(({ module }) => module.test(id))
     expect(likely('/repo/apps/audio/src/project.ts')).toBe(true)
+    // a save re-encodes an edited clip's source as FLAC (project-media.ts)
+    expect(likely('/repo/packages/audio-core/src/flac.ts')).toBe(true)
     expect(likely('/repo/apps/audio/src/project.test.ts')).toBe(false)
   })
 

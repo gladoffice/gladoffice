@@ -45,6 +45,8 @@ export async function encodeRange(
   if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress, stop), notices: [] }
   if (route.kind === 'recorder') {
     const { bytes, sound } = await record(url, route.mime, range, onProgress, stop)
+    // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
+    if (route.mime.startsWith('video/mp4')) unstampMp4(bytes)
     return { bytes, notices: recorderNotices(route.mime, sound) }
   }
   return convert(blob, format === 'mp4' ? 'mp4' : 'webm', range, onProgress, stop)

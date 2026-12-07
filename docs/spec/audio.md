@@ -1080,8 +1080,9 @@ opened file loads it beside the tag reader, and Import, Join and a recording bef
 decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), with what
 those first uses also load (the recorder, an import's kept source; a WAV's cue-point reader
 is in `sound-tags`), so the installed app's offline copy holds them. So does the
-`.gladaudio` project reader and writer (`project.ts` with its ZIP reader), fetched the same
-way, so a project never opened online opens offline (`apps/web/tests/shared-helpers.test.ts`:
+`.gladaudio` project reader and writer (`project.ts` with its ZIP reader) with the FLAC
+encoder a save of an edited clip's source needs, fetched the same way, so a project never
+opened online opens and saves offline (`apps/web/tests/shared-helpers.test.ts`:
 `the Audio editor preloads the project reader after its opening, so a project opens
 offline`); to make room in every editor's first open, the preload list records its sizes
 in KiB (architecture.md, Build and hosting). A failed load fails the opening with
