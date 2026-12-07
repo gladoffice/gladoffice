@@ -21,6 +21,7 @@
     type SpacingMode,
     type PositionMode,
   } from '../renderer/font-dialog-model'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Dialog from './Dialog.svelte'
   import Dropdown from './DialogDropdown.svelte'
   import FontField from './FontField.svelte'
@@ -295,18 +296,18 @@
         >
       </div>
       <div class="font-dialog-row font-options">
-        <label
-          >{t('appFontColor')}<input
-            type="color"
-            class="font-color-input"
+        <div class="select-field font-color-field">
+          {t('appFontColor')}<ColorDropdown
+            label={t('appFontColor')}
             {disabled}
             value={color}
-            oninput={(event) => {
-              color = event.currentTarget.value
+            onPick={(hex) => {
+              if (!hex) return
+              color = hex
               touch('color')
             }}
-          /></label
-        >
+          />
+        </div>
         {#each checks.slice(0, 4) as key}
           <label class="font-check"
             ><input
@@ -465,7 +466,7 @@
     .font-kern {
       flex-wrap: wrap;
     }
-    .font-options > label:not(.font-check) {
+    .font-options > .font-color-field {
       flex: 0 0 64px;
     }
     .font-check {
