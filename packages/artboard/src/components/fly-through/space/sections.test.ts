@@ -13,6 +13,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceFlyThrough } from '../../../types-fly-through'
 import { createDocument } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { pickColour } from '../../../../tests/color'
 import { pick, shown } from '../../../../tests/select'
 
 const space = () => editor.doc.flyThrough as SpaceFlyThrough
@@ -155,13 +156,13 @@ it('the sky, stars, fog and clouds write the environment and keep its other fiel
   pick(sky, 'space')
   await fireEvent.click(fog)
   expect(space().environment?.fog).toEqual({ near: 2000, far: 20000 })
-  await fireEvent.change(getByLabelText('Fog colour'), { target: { value: '#123456' } })
+  await pickColour(getByLabelText('Fog colour'), 'Dark Blue')
   pick(clouds, 'particles')
   expect(space().environment).toEqual({
     ...preserved,
     sky: 'space',
     stars: 0.6,
-    fog: { near: 2000, far: 20000, color: '#123456' },
+    fog: { near: 2000, far: 20000, color: '#002060' },
     clouds: [{ kind: 'particles', at: [400, 500, -600], spread: [8000, 1500, 8000] }],
   })
   expect(editor.past.length).toBe(past + 5)

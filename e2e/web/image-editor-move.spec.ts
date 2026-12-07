@@ -2,6 +2,7 @@
 // The image editor's Move tool as Photoshop's and Photopea's (docs/spec/image-editor.md, Tools ›
 // Move: Transform handles, Hover outline, Align).
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -41,9 +42,7 @@ async function openWithBox(page: Page, from: [number, number], to: [number, numb
   await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
   await page.keyboard.press('m')
   await drag(page, canvas, from, to)
-  const input = root.locator('[data-pe-foreground]')
-  await input.fill('#ff0000')
-  await input.evaluate((node) => (node as HTMLInputElement).blur())
+  await pickColor(root.locator('[data-pe-foreground]'), '#ff0000')
   await page.keyboard.press('Alt+Backspace')
   await page.keyboard.press('ControlOrMeta+d')
   await expect

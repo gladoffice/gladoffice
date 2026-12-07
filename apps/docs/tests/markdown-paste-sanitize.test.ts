@@ -32,7 +32,11 @@ describe('markdownPasteHtml strips script-carrying markup', () => {
   })
 
   it('drops a data: URL that could smuggle a document', async () => {
-    const html = await md('## T', '', '[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)')
+    const html = await md(
+      '## T',
+      '',
+      '[x](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)',
+    )
     expect(html).not.toContain('data:text/html')
   })
 

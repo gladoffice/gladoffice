@@ -196,8 +196,9 @@ it('the PDF dialogs and the page-tools dialog take the shared form look and no l
 
 it('a disabled PDF colour button marks its state and draws its caption with no grey of its own', () => {
   const source = read('app/components/ribbon/ColorButton.svelte');
-  // the dimmed caption is a disabled control's, like the native disabled buttons beside it
-  expect(source).toContain('data-disabled={disabled || undefined}');
+  // a disabled button, dimmed by the shared rule like the native disabled buttons beside it
+  expect(source).toContain('disabled={disabled ?? false}');
+  expect(source).not.toContain(':disabled');
   const css = source.slice(source.indexOf('<style>'));
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   for (const body of rulesFor(css, /\.caption/)) expect(body).not.toContain('color');

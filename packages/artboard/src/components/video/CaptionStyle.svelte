@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { t } from '../../i18n'
   import { editor } from '../../store/editorStore.svelte'
   import type { CaptionStyle } from '../../types'
@@ -51,30 +52,32 @@
       <span class="size-value">{percent(style.size)}%</span>
     </span>
   </label>
-  <label class="style-row">
+  <div class="style-row">
     <span class="style-label">{t('Text color')}</span>
-    <input
-      type="color"
+    <ColorDropdown
+      label={t('Text color')}
       value={hex(style.color)}
-      class="caption-color"
-      aria-label={t('Text color')}
-      data-caption-color
-      onchange={(e) => set({ color: e.currentTarget.value.toUpperCase() })}
+      live={false}
+      data-caption-color=""
+      onPick={(c) => {
+        if (c) set({ color: c.toUpperCase() })
+      }}
     />
-  </label>
+  </div>
   <!-- word-timed cues: the words already spoken and the rest (absent: the text colour) -->
   {#each KARAOKE as k (k.key)}
-    <label class="style-row">
+    <div class="style-row">
       <span class="style-label">{t(k.label)}</span>
-      <input
-        type="color"
+      <ColorDropdown
+        label={t(k.label)}
         value={hex(style[k.key] ?? style.color)}
-        class="caption-color"
-        aria-label={t(k.label)}
+        live={false}
         {...{ [k.data]: '' }}
-        onchange={(e) => set({ [k.key]: e.currentTarget.value.toUpperCase() })}
+        onPick={(c) => {
+          if (c) set({ [k.key]: c.toUpperCase() })
+        }}
       />
-    </label>
+    </div>
   {/each}
   <div class="style-row">
     <span class="style-label">{t('Behind the text')}</span>
@@ -128,16 +131,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .caption-color {
-    height: 1.75rem;
-    width: 2.5rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-  }
-
   .style-row {
     display: flex;
     align-items: center;
@@ -155,8 +148,7 @@
   input[type='range'] {
     height: 24px;
   }
-  input[type='range'],
-  input[type='color'] {
+  input[type='range'] {
     cursor: pointer;
   }
 </style>

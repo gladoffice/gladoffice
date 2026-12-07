@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { formatColor, parseColor } from '@gladoffice/ui/color'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
   import { editor } from '../../../store/editorStore.svelte'
@@ -190,15 +191,18 @@
       {/each}
     </div>
     {#if colourField}
-      <label class="row">
+      <div class="row">
         <span>{t('Color|fixed camera')}</span>
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('Color|fixed camera')}
           value={colour}
-          data-fixed-colour
-          onchange={(e) => setHere({ [colourField]: e.currentTarget.value })}
+          live={false}
+          data-fixed-colour=""
+          onPick={(hex) => {
+            if (hex) setHere({ [colourField]: hex })
+          }}
         />
-      </label>
+      </div>
     {/if}
     <div class="adds">
       <button
@@ -269,9 +273,6 @@
     display: flex;
     align-items: center;
     gap: 0.375rem;
-  }
-  .row input {
-    cursor: pointer;
   }
   .hint {
     margin: 0;

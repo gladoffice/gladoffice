@@ -86,7 +86,7 @@
     if (disabled || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const target = event.target as HTMLElement
     if (
-      target.closest('[role="grid"]') ||
+      target.closest('[role="grid"], [role="slider"]') ||
       target instanceof HTMLInputElement ||
       target.getAttribute('role') === 'combobox'
     )

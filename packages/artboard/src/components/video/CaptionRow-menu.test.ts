@@ -10,6 +10,7 @@ import type { CaptionCue } from '../../types'
 import { createDocument } from '../../utils/factory'
 import { captionLayout, captionStyle } from '../../video/captions'
 import { overlays, type MenuItem } from '../overlays.svelte'
+import { pickColour, wellColour } from '../../../tests/color'
 import CaptionRow from './CaptionRow.svelte'
 import { timeline } from './state.svelte'
 
@@ -144,11 +145,9 @@ it('each style control changes the style, one undo step each, and the caption dr
   expect(drawn().fontSize).not.toBe(before.fontSize)
 
   // Text color
-  const color = pop.querySelector<HTMLInputElement>('[data-caption-color]')!
-  color.value = '#ffcc00'
-  await fireEvent.change(color)
-  expect(captionStyle(editor.doc).color).toBe('#FFCC00')
-  expect(drawn().color).toBe('#FFCC00')
+  await pickColour(pop.querySelector('[data-caption-color]')!, 'Orange')
+  expect(captionStyle(editor.doc).color).toBe('#FFC000')
+  expect(drawn().color).toBe('#FFC000')
 
   // Behind the text: a plate is a box colour, an outline a stroke, None neither
   const pick = async (label: string) => {
@@ -207,17 +206,15 @@ it('Spoken words and Words to come set readColor and unreadColor', async () => {
   await menu(view, 'Caption style…')
   await tick()
   const pop = document.querySelector<HTMLElement>('[data-caption-style]')!
-  const read = pop.querySelector<HTMLInputElement>('[data-caption-read-color]')!
-  const unread = pop.querySelector<HTMLInputElement>('[data-caption-unread-color]')!
+  const read = pop.querySelector('[data-caption-read-color]')!
+  const unread = pop.querySelector('[data-caption-unread-color]')!
   // absent: both show the text colour, and the style has neither
-  expect([read.value, unread.value]).toEqual(['#ffffff', '#ffffff'])
+  expect([wellColour(read), wellColour(unread)]).toEqual(['#ffffff', '#ffffff'])
   expect(captionStyle(editor.doc).readColor).toBeUndefined()
   const steps = editor.past.length
-  read.value = '#ffcc00'
-  await fireEvent.change(read)
-  unread.value = '#808080'
-  await fireEvent.change(unread)
-  expect(captionStyle(editor.doc)).toMatchObject({ readColor: '#FFCC00', unreadColor: '#808080' })
+  await pickColour(read, 'Orange')
+  await pickColour(unread, 'Blue')
+  expect(captionStyle(editor.doc)).toMatchObject({ readColor: '#FFC000', unreadColor: '#0070C0' })
   expect(editor.past.length - steps).toBe(2)
   editor.undo()
   expect(captionStyle(editor.doc).unreadColor).toBeUndefined()

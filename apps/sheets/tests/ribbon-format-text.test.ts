@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
+import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WrapStrategy } from '@univerjs/core'
 import Chrome from '../src/chrome/Chrome.svelte'
@@ -305,8 +306,13 @@ describe('Ribbon formatting widgets reach the workbook', () => {
       },
     )
     click(mounted.target.querySelector('[aria-label="Border Color"]')!)
-    const swatch = mounted.target.querySelector('.gcp-standard-row button[title="Red"]')!
-    expect(swatch).not.toBeNull()
+    // the palette loads on first open
+    const swatch = await vi.waitFor(() => {
+      flushSync()
+      const red = mounted!.target.querySelector('.gcp-standard-row button[title="Red"]')
+      expect(red).not.toBeNull()
+      return red!
+    })
     click(swatch)
     expect(mounted.chrome.colors.border).toBe('#ff0000')
     expect(styles(b)).toEqual(before)

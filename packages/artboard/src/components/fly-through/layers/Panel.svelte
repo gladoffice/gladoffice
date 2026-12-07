@@ -2,6 +2,7 @@
 <script lang="ts">
   import { X } from 'lucide'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { queryPositions } from '@gladoffice/platform/search-lexicon'
   import { svgSamples } from '../../../host/capabilities'
@@ -386,8 +387,16 @@
     </div>
   {:else if menu === 'gradient'}
     <div class="colours">
-      <input type="color" aria-label={t('Colour|fly-through layer')} bind:value={first} />
-      <input type="color" aria-label={t('Colour|fly-through layer')} bind:value={second} />
+      <ColorDropdown
+        label={t('Colour|fly-through layer')}
+        value={first}
+        onPick={(hex) => (first = hex ?? first)}
+      />
+      <ColorDropdown
+        label={t('Colour|fly-through layer')}
+        value={second}
+        onPick={(hex) => (second = hex ?? second)}
+      />
       <button type="button" onclick={() => add({ colors: [first, second], depth: 0 })}
         >{t('Gradient|fly-through layer')}</button
       >

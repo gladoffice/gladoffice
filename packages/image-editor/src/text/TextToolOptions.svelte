@@ -5,6 +5,7 @@
      text layer) all its characters, else the defaults of the next text. Loaded when the Text
      tool is first chosen. -->
 <script lang="ts">
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { EditorState } from '../editor/state.svelte'
   import Icon from '../Icon.svelte'
@@ -122,16 +123,17 @@
     >
   {/each}
 </span>
-<input
-  type="color"
-  class="pe-text-swatch"
-  class:pe-mixed={shown.color === undefined}
-  title={lateText(ed.code, 'textColor')}
-  aria-label={lateText(ed.code, 'textColor')}
-  value={shown.color ?? '#000000'}
-  oninput={(e) => void apply({ color: e.currentTarget.value })}
-  data-pe-text-color
-/>
+<span class="pe-text-swatch" class:pe-mixed={shown.color === undefined}>
+  <ColorDropdown
+    label={lateText(ed.code, 'textColor')}
+    tip={lateText(ed.code, 'textColor')}
+    value={shown.color ?? '#000000'}
+    onPick={(hex) => {
+      if (hex) void apply({ color: hex })
+    }}
+    data-pe-text-color=""
+  />
+</span>
 
 <style>
   .pe-text-toggles {
@@ -159,24 +161,14 @@
     border-color: var(--border);
     border-style: dashed;
   }
-  .pe-text-swatch {
+  .pe-text-swatch :global(.color-well) {
     width: 28px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border);
+    border-color: var(--border);
     border-radius: var(--radius-6, 6px);
-    background: none;
-    cursor: pointer;
   }
-  /* the selected characters have several colours: a striped swatch */
-  .pe-text-swatch.pe-mixed::-webkit-color-swatch {
-    background: repeating-linear-gradient(
-      45deg,
-      var(--text-primary) 0 3px,
-      var(--surface) 3px 6px
-    ) !important;
-  }
-  .pe-text-swatch.pe-mixed::-moz-color-swatch {
+  /* the selected characters have several colours: a striped swatch (over the well's own
+     inline colour) */
+  .pe-text-swatch.pe-mixed :global(.color-well) {
     background: repeating-linear-gradient(
       45deg,
       var(--text-primary) 0 3px,

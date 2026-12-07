@@ -5,6 +5,7 @@
   import { formActions, pageFields, formStore } from '@/app/forms/formActions';
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t } from '@/web-svelte/reactive';
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
 
   const document = documentStore;
   const form = formStore;
@@ -178,26 +179,24 @@
           />
         {/key}
       </label>
-      <label class="prop">
+      <div class="prop">
         <span class="key">{t('dialogs.text.color')}</span>
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('dialogs.text.color')}
           value={rgbToHex(f.textColor ?? null) ?? '#000000'}
-          oninput={(e) => update({ textColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.textColor"
-          class="color-input"
+          onPick={(hex) => hex && update({ textColor: hexToRgb(hex) })}
+          command="field-props.textColor"
         />
-      </label>
+      </div>
     {/if}
-    <label class="prop">
+    <div class="prop">
       <span class="key">{t('forms.border')}</span>
       <span class="swatches">
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('forms.border')}
           value={rgbToHex(f.borderColor) ?? '#000000'}
-          oninput={(e) => update({ borderColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.border"
-          class="color-input"
+          onPick={(hex) => hex && update({ borderColor: hexToRgb(hex) })}
+          command="field-props.border"
         />
         {#if f.borderColor}
           <button type="button" class="clear" onclick={() => update({ borderColor: null })}
@@ -206,16 +205,15 @@
           </button>
         {/if}
       </span>
-    </label>
-    <label class="prop">
+    </div>
+    <div class="prop">
       <span class="key">{t('forms.background')}</span>
       <span class="swatches">
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('forms.background')}
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
-          oninput={(e) => update({ backgroundColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.background"
-          class="color-input"
+          onPick={(hex) => hex && update({ backgroundColor: hexToRgb(hex) })}
+          command="field-props.background"
         />
         {#if f.backgroundColor}
           <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}
@@ -224,7 +222,7 @@
           </button>
         {/if}
       </span>
-    </label><button
+    </div><button
       type="button"
       class="field-delete"
       data-testid="field-delete"
@@ -315,11 +313,6 @@
     padding-inline: 0.25rem;
     text-align: right;
     font-size: 12px;
-  }
-
-  .color-input {
-    height: 1.5rem;
-    width: 2.5rem;
   }
 
   .swatches {

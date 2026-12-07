@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { field, selectField, defaultScope, hexToRgba, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
@@ -40,10 +41,16 @@
         <input type="checkbox" bind:checked={useColor} class="checkbox" />
         {t('dialogs.background.useColor')}
       </label>
-      <label class={field}>
+      <div class={field}>
         <span class="caption">{t('dialogs.text.color')}</span>
-        <input type="color" bind:value={color} class="swatch" />
-      </label>
+        <ColorDropdown
+          label={t('dialogs.text.color')}
+          value={color}
+          onPick={(hex) => {
+            if (hex) color = hex;
+          }}
+        />
+      </div>
     </div>
     <ImagePicker label={t('dialogs.background.image')} bind:value={image} />
     <div class="pdf-pair">
@@ -90,17 +97,5 @@
   .caption {
     margin-bottom: 0.25rem;
     display: block;
-  }
-
-  .swatch {
-    height: 1.75rem;
-    width: 3.5rem;
-    cursor: pointer;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-strong);
-    background-color: var(--surface);
-    padding: 0.125rem;
   }
 </style>

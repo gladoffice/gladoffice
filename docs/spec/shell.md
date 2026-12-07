@@ -3950,7 +3950,17 @@ order`, `calendar › reads a date typed as digits only, in the language's order
 a month's grid has every day once in any time zone`.
 - **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
   native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
-  the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
+  the shared `ColorDropdown` or `ColorPicker`. A colour field is `ColorDropdown`'s well: its
+  palette's More Colors opens our own colour square and hex field in the panel; a field with a
+  live preview picks as the colour moves, one without (`live={false}`) shows it in the well and
+  picks once when the palette closes, one undo step, as the native input's `change` did; the
+  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
+  A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
+  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square on More Colors' first press, so a field costs only its well when an editor opens.
+  Tests: `ColorPicker keyboard grid › More Colors opens our own colour square and hex field,
+never a native picker`, `ColorDropdown colour field › without live, More Colors shows in the well
+and picks once when the palette closes`. `alert`, `window.confirm` and `window.prompt` are
   an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
   are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
