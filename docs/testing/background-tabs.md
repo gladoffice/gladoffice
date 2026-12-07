@@ -123,7 +123,10 @@ drawn) and a playing score behind Home.
 The same script, front and behind, against build 32 (A, before) and branch
 `perf/front-idle` (B, after), run A B A B four times each with the same `nice`, so the
 machine's load (13 to 17 on 20 threads) hit both alike; medians. Frames and timers are
-counts; the main-thread share is still noisy.
+counts; the main-thread share is still noisy. The Music rows were measured on the branch's
+first version (d57b83b1f1), whose cursor moved on a 0.1 s timer; the final cursor runs a
+frame loop, so in front it asks for about 60 frames/s with cheap callbacks, and its
+main-thread share was not measured again.
 
 | Case                       | rAF/s     | timers/s | main-thread busy | script / layout+style per 10 s |
 | -------------------------- | --------- | -------- | ---------------- | ------------------------------ |
