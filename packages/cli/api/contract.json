@@ -170,6 +170,7 @@
         "out": "value",
         "password": "value",
         "quality": "value",
+        "region": "value",
         "resolution": "value",
         "scale": "value",
         "sheet": "value",
@@ -301,6 +302,7 @@
         "page": "value",
         "password": "value",
         "quality": "value",
+        "region": "value",
         "resolution": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
@@ -28668,6 +28670,9 @@
           "maximum": 100,
           "minimum": 1,
           "type": "integer"
+        },
+        "region": {
+          "type": "string"
         },
         "resolution": {
           "type": "string"

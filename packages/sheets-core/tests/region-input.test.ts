@@ -61,6 +61,11 @@ it('the region reads numbers and dates as it writes them', () => {
   useRegionFormats('JP')
   expect(regionValue('2016/3/9')).toMatchObject({ v: 42438 })
   expect(regionValue('16/3/9')).toBeNull()
+  useRegionFormats('KG')
+  // its short date is `yyyy-dd-mm`
+  expect(regionValue(displayText(42438, regionFormats().shortDate, false))).toMatchObject({
+    v: 42438,
+  })
 })
 
 it('Mexico reads a decimal point', () => {

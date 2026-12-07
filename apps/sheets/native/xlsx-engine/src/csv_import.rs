@@ -152,7 +152,8 @@ pub(crate) fn sniff_delimiter(input: &str) -> char {
 }
 
 /// `decimal_comma`: where the region's decimal is a comma, a comma between two digits is a
-/// decimal (`1,50;1,79`), not a delimiter.
+/// decimal (`1,50;1,79`), not a delimiter, and ties favour the semicolon (Excel's list
+/// separator there), so a single column of `1,50` stays one column.
 fn sniff(input: &str, decimal_comma: bool) -> char {
     let (text, declared) = split_sep_declaration(input);
     if let Some(delimiter) = declared {
@@ -185,7 +186,7 @@ fn sniff(input: &str, decimal_comma: bool) -> char {
             index += 1;
         }
     }
-    let mut best = 0;
+    let mut best = usize::from(decimal_comma);
     for (index, count) in counts.iter().enumerate() {
         if *count > counts[best] {
             best = index;
@@ -403,8 +404,14 @@ impl CsvRegion {
         if !digits(a, 4) || !digits(b, 2) || !digits(c, 4) {
             return None;
         }
+        // year first: the region's day and month order where its short date starts with the
+        // year (`yyyy-dd-mm` in Kyrgyzstan), else ISO's
         let (year, month, day) = if a.len() == 4 {
-            (a, b, c)
+            if self.year_first && self.day_first {
+                (a, c, b)
+            } else {
+                (a, b, c)
+            }
         } else if a.len() > 2 || self.year_first || c.len() == 3 {
             return None;
         } else if self.day_first {

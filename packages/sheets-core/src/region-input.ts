@@ -63,7 +63,9 @@ export function regionValue(text: string, typed = false): RegionValue | null {
   if (!date) return null
   const [, a = '', , b = '', c] = date
   let day: string, month: string, year: string | undefined
-  if (a.length === 4) [year, month, day] = [a, b, c ?? '']
+  // year first: the region's order where its short date starts so (`yyyy-dd-mm` in
+  // Kyrgyzstan), else ISO's
+  if (a.length === 4) [year, month, day] = yearFirst && dayFirst ? [a, c ?? '', b] : [a, b, c ?? '']
   else if (a.length > 2 || (c === undefined ? !typed : yearFirst || c.length === 3)) return null
   else [day, month, year] = dayFirst ? [a, b, c] : [b, a, c]
   let y = year === undefined ? new Date().getFullYear() : Number(year)

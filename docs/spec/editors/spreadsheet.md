@@ -612,7 +612,8 @@ last column (XFD) are LET names, not a column range`.
     exponent; a typed one may end in `%`. A space-like group separator accepts any space, the
     Swiss `’` also `'`. `+`, a leading `0` (`007`) and integers past 15 digits are not read;
   - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
-    `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`); two-digit
+    `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
+    has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
     years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
     leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`).
 
@@ -622,12 +623,14 @@ last column (XFD) are LET names, not a column range`.
   Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
   as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
   Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
-  column formatted as Text keeps the text; formulas keep en-US syntax (`=1.5*2`); a date in a
+  column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
+  format only); formulas keep en-US syntax (`=1.5*2`); a date in a
   1904 date system workbook is 1,462 days less.
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
   found as before, except that where the region's decimal is a comma, a comma between two
-  digits is not counted (`1,50;1,79` splits at the semicolon). Each field, quoted or not (Save
+  digits is not counted (`1,50;1,79` splits at the semicolon) and a tie goes to the semicolon
+  (a single column of `1,50` stays one column). Each field, quoted or not (Save
   as CSV quotes `"1,5"`, as Excel does), is then read by the region's reader (the engine's
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
   Dates take format 14 (the CSV

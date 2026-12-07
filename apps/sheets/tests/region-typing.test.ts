@@ -29,11 +29,8 @@ it('a typed value is read as the Region writes it', () => {
   // Univer's own reading goes on for the rest, a Text format and formulas keep the text
   const kept = [{ v: 'Apfel' }, { v: '14:30' }, { v: '007' }, { v: '=1.5*2' }, { f: '=A1' }]
   for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
-  // also where the Text format is the row's or column's, which Univer does not check
-  expect(regionTypedCell({ v: '12/03/2016' }, '@', false)).toEqual({
-    v: '12/03/2016',
-    t: CellValueType.FORCE_STRING,
-  })
+  const text = { v: '1,5' }
+  expect(regionTypedCell(text, '@', false)).toBe(text)
 
   useRegionFormats(undefined)
   const typed = { v: '3/9/2016' }

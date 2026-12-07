@@ -531,6 +531,11 @@ fn region_csv_reads_numbers_and_dates_and_keeps_the_rest_text() {
     assert_eq!(mexico.value("9/3/2016").map(|(v, _)| v), Some(42438.0));
     let japan = region(".,", "yyyy/m/d");
     assert_eq!(japan.value("16/3/9"), None);
+    let kyrgyzstan = region(",\u{a0}", "yyyy-dd-mm");
+    assert_eq!(
+        kyrgyzstan.value("2016-09-03").map(|(v, _)| v),
+        Some(42438.0)
+    );
 }
 
 #[test]
@@ -542,6 +547,10 @@ fn region_csv_does_not_split_at_a_decimal_comma() {
     let cells = german_cells("Name,Note,Preis\nAda,paid; receipt sent,\"1,5\"\nBob,pending,2\n");
     assert_eq!(cells.len(), 9);
     assert_eq!(cells[5].0, serde_json::json!(1.5));
+    // a single column of decimals stays one column
+    let cells = german_cells("Preis\n1,50\n2,75\n");
+    assert_eq!(cells.len(), 3);
+    assert_eq!(cells[2].0, serde_json::json!(2.75));
     // a `sep=` line still names the delimiter
     let cells = german_cells("sep=|\nName|Preis\nApfel|1,50\n");
     assert_eq!(cells[3].0, serde_json::json!(1.5));
