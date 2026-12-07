@@ -31,6 +31,8 @@ export const isSilent = (doc: MusicDoc): boolean =>
   !doc.tracks.some(
     (t) =>
       t.kind === 'auto' &&
+      // a track No accompaniment silenced in every section plays nothing
+      !doc.sections.every((s) => s.patterns?.[t.id] === null) &&
       (t.role === 'drums' || doc.sections.some((s) => s.bars.some((b) => b.chords?.length))),
   )
 

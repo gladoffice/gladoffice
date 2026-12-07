@@ -183,6 +183,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Valse',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Modifier',
   reverb: 'Réverbération',
   reverbDecay: 'Déclin',

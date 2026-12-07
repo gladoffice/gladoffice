@@ -323,7 +323,7 @@
           >{t('addTrack')}</button
         >
       </form>
-      {#if styles.length && doc.tracks.some((track) => track.kind === 'auto')}
+      {#if doc.tracks.some((track) => track.kind === 'auto')}
         <div class="music-mix-for">
           <span>{t('accompanimentStyle')}</span>
           <!-- pick-to-run: a pick applies the style and the list shows "Choose…" again -->
@@ -333,14 +333,22 @@
             value=""
             options={[
               { value: '', label: t('chooseStyle') },
+              { value: 'none', label: t('style_none') },
               ...styles.map((style) => ({
                 value: style.id as string,
                 label: t(`style_${style.id}`),
               })),
             ]}
             onchange={(event) => {
-              const id = event.currentTarget.value as AccompanimentStyleId
-              if (id) apply([{ op: 'setAccompanimentStyle', style: id }])
+              const id = event.currentTarget.value as AccompanimentStyleId | 'none'
+              if (id)
+                apply([
+                  {
+                    op: 'setAccompanimentStyle',
+                    style: id,
+                    ...(scopeSection ? { section: scopeSection.id } : {}),
+                  },
+                ])
             }}
           />
         </div>

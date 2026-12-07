@@ -640,11 +640,17 @@ trem?, orn?, tech?, ottava?, words?, rehearsal?}`: `null` removes a mark; `art` 
 - `setTrackPattern {track, pattern, section?, bar?}`: without `section` it sets the
   track's default; with it an override; `pattern: null` silences, `"inherit"` removes the
   override.
-- `setAccompanimentStyle {style}` (2026-12-06, CLI parity M1): the Tracks tab's Accompaniment
+- `setAccompanimentStyle {style, section?}` (2026-12-06, CLI parity M1): the Tracks tab's Accompaniment
   style (editor.md, Accompaniment styles) as one op: `pop`, `ballad`, `rock`, `disco`,
   `bossa` or `waltz` sets every auto track's default pattern by `accompanimentStyleOps`. A
   style that does not fit the song's meter, or a song without auto tracks, is refused,
-  naming the styles that fit. The editor's select runs this op.
+  naming the styles that fit. The editor's select runs this op. `none` (owner, 2026-12-07)
+  deletes every auto track, keeping the notes tracks and the chords; it fits every meter
+  and is refused for a score without auto tracks or with nothing else. With `section`
+  (owner, 2026-12-07) the style is written as that section's pattern overrides, and
+  `none` silences every auto track there (`null` overrides) instead of deleting it; a
+  style for the section lifts those silences (editor.md, Accompaniment styles › One
+  section).
 - `setSectionMix {section, track?, gainDb?, mute?, cutTails?}` sets a track's level and mute in one
   section (Score model, Section mix): `gainDb` −24 to +12 dB, added to the track's level,
   `0` removes it; `mute: false` removes the mute; at least one of the three is given.

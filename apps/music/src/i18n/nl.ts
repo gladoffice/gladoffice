@@ -181,6 +181,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossanova',
   style_waltz: 'Wals',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Bewerken',
   reverb: 'Galm',
   reverbDecay: 'Uitsterftijd',

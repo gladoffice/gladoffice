@@ -175,6 +175,8 @@ export default {
   style_disco: '디스코',
   style_bossa: '보사노바',
   style_waltz: '왈츠',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: '편집',
   reverb: '리버브',
   reverbDecay: '디케이',

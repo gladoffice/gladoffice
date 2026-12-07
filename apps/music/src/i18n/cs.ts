@@ -180,6 +180,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Valčík',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'Upravit',
   reverb: 'Dozvuk',
   reverbDecay: 'Doba dozvuku',

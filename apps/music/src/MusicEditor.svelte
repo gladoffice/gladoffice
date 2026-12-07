@@ -61,6 +61,7 @@
   import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
+  import NewSongCard from './NewSongCard.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
   import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
@@ -106,6 +107,7 @@
     musicLibrary,
     failure = null,
     busy = null,
+    newSong = false,
   }: {
     controller: MusicController
     player: Player
@@ -137,6 +139,8 @@
     failure?: MusicMessage | null
     /** an export or import in progress: the status line shows it until it ends (shell.md, Long actions) */
     busy?: MusicMessage | null
+    /** the starter of a new song: the new-song card shows (docs/spec/music/editor.md, New song) */
+    newSong?: boolean
   } = $props()
   /** an accompaniment note was clicked: its track ("drums" for the kit) */
   let hint = $state<{ track: string } | null>(null)
@@ -1330,14 +1334,16 @@
     <div class="music-score-area">
       <MusicBanners
         {strings}
-        emptyMelody={notesTracks(controller.doc).length > 0 && melodyIsEmpty(controller.doc)}
-        {musicLibrary}
-        {onOpenExample}
-        onMusicLibrary={openMusicLibrary}
         suggesting={!!suggestion}
         onAccept={acceptSuggestion}
         onCancel={() => (suggestion = null)}
       />
+      {#if newSong}
+        <NewSongCard
+          {...{ strings, controller, apply, musicLibrary, onOpenExample }}
+          onMusicLibrary={openMusicLibrary}
+        />
+      {/if}
       <ScoreView
         {controller}
         {player}

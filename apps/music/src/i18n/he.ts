@@ -173,6 +173,8 @@ export default {
   style_disco: 'דיסקו',
   style_bossa: 'בוסה נובה',
   style_waltz: 'ואלס',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'עריכה',
   reverb: 'הדהוד',
   reverbDecay: 'דעיכה',

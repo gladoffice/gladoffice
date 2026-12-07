@@ -173,6 +173,8 @@ export default {
   style_disco: 'ดิสโก้',
   style_bossa: 'บอสซาโนวา',
   style_waltz: 'วอลตซ์',
+  style_none: 'No accompaniment',
+  newSong: 'New song',
   editScore: 'แก้ไข',
   reverb: 'รีเวิร์บ',
   reverbDecay: 'ดีเคย์',

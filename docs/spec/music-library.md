@@ -716,7 +716,7 @@ the address and the view` (`apps/web/tests/components/music-library.test.ts`).
   whatever is shown; closing it returns to the address before. A page loaded at that address opens Home with the view.
 - The music editor's File menu has **Music library…**, which asks the shell
   (`context.request('music-library')`). It, the toolbar's Library control and the
-  empty-melody banner's Music library… are links to `#/music-lib` (quality.md, Links
+  new-song card's Music library… are links to `#/music-lib` (quality.md, Links
   to addresses): a plain click asks the shell, a middle, Ctrl or ⌘ click opens the library
   in a new tab. Acceptance: `music library controls are links to the library route that
 handle only a plain click` (`apps/music/tests/ui2.test.ts`).

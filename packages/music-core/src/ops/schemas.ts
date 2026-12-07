@@ -601,11 +601,18 @@ export const OP_SCHEMAS = {
     .strictObject({
       op: z.literal('setAccompanimentStyle'),
       style: z
-        .enum(ACCOMPANIMENT_STYLE_IDS)
-        .describe('waltz is for 3/4 and 6/4, the rest 2/4 and 4/4'),
+        .enum(['none', ...ACCOMPANIMENT_STYLE_IDS])
+        .describe(
+          'none deletes every auto track (any meter); waltz is for 3/4 and 6/4, the rest 2/4 and 4/4',
+        ),
+      section: sectionRef
+        .optional()
+        .describe(
+          'this section only: the style as its pattern overrides; none silences the auto tracks there (they stay)',
+        ),
     })
     .describe(
-      "The band in a style, as the Tracks tab's Accompaniment style: every auto track's default pattern (arpeggio, bass, kick, snare, hat); registers, overrides, instruments and mix stay",
+      "The band in a style, as the Tracks tab's Accompaniment style: every auto track's default pattern (arpeggio, bass, kick, snare, hat); registers, overrides, instruments and mix stay. none: no accompaniment, the notes tracks and chords stay",
     ),
   setMaster: z
     .strictObject({

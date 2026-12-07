@@ -308,6 +308,7 @@ export async function mountEditor(
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
     showTempo: storedTempo,
+    newSong: !context.file,
     onShowTempo(show: boolean) {
       props.showTempo = show
       writeLocalPref(tempoKey, show ? 'on' : 'off')
@@ -575,7 +576,12 @@ export async function mountEditor(
     },
     exportFormats: () => exportFormats,
     exportAs: (format: string) => exportAs(format),
-    focus: () => container.querySelector<HTMLElement>('.music-score')?.focus(),
+    // the new-song card, while it shows, keeps the focus the shell hands over
+    focus: () =>
+      (
+        container.querySelector<HTMLElement>('.music-new-song [aria-pressed="true"]') ??
+        container.querySelector<HTMLElement>('.music-score')
+      )?.focus(),
     undo: () => controller.undo(),
     redo: () => controller.redo(),
     // the file is edited in another window (docs/spec/shell.md, Same file in several windows)

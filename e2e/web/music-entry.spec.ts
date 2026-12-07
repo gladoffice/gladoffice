@@ -52,26 +52,29 @@ test.beforeEach(async ({ page, context }) => {
   await page.goto('/')
 })
 
-// docs/spec/music/editor.md, New song: each banner ends with a × that closes it
-test('the empty-melody banner closes with its × button and the staff stays put', async ({
+// docs/spec/music/editor.md, New song: the new-song card (the editor() helper closes it)
+test('the new-song card offers the accompaniment, closes with Escape and the staff stays put', async ({
   page,
-}, testInfo) => {
-  const path = testInfo.outputPath('banner.gladmusic')
-  await emptySong(path)
-  await openFile(page, path)
-  const music = await editor(page, 'music')
+}) => {
+  await page.goto('/new/music')
+  const music = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="music"]')
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
-  const banner = music.locator('.music-banner')
-  await expect(banner).toHaveCount(1)
+  const card = music.locator('.music-new-song')
+  await expect(card.getByRole('heading', { name: 'New song' })).toBeVisible()
+  // the focus starts on Pop, the starter's own band; No accompaniment comes first
+  const pop = card.getByRole('button', { name: 'Pop', exact: true })
+  await expect(pop).toBeFocused()
+  await expect(pop).toHaveAttribute('aria-pressed', 'true')
+  await expect(card.getByRole('button', { name: 'No accompaniment', exact: true })).toBeVisible()
+  await expect(card.getByRole('button', { name: 'Close', exact: true })).toHaveCSS(
+    'cursor',
+    'pointer',
+  )
   const before = await staff(music)
-  const close = banner.getByRole('button', { name: 'Close', exact: true })
-  // a real button: reached with the keyboard and pressed with Enter
-  await close.focus()
-  await expect(close).toBeFocused()
-  await expect(close).toHaveCSS('cursor', 'pointer')
-  await page.keyboard.press('Enter')
-  await expect(banner).toHaveCount(0)
-  // the banner lay over the score, so the staff did not move when it went
+  await page.keyboard.press('Escape')
+  await expect(card).toHaveCount(0)
+  await expect(music.locator('.music-score')).toBeFocused()
+  // the card lay over the score, so the staff did not move when it went
   expect((await staff(music)).top).toBeCloseTo(before.top, 0)
 })
 
@@ -128,7 +131,6 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
 
   // drag the first note (E5) up two steps without selecting it first: G5
   await page.keyboard.press('Escape')
-  // the empty-melody banner went away: measure the staff again
   const { top, half } = await staff(music)
   const head = music
     .locator('.music-system-svg')
@@ -297,6 +299,5 @@ test.describe('on touch', () => {
     await tap(1, 'E5')
     await expect(status).not.toContainText('bar 2, note 1: Rest')
     await expect(notes.nth(1)).toBeAttached()
-    await expect(music.locator('.music-banner')).toHaveCount(0)
   })
 })
