@@ -6089,9 +6089,20 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   border-radius: 2px;
 }
 
+/* Word lays a display equation out as a paragraph line: no chip box, and the hover
+   and selection frames are outlines so they take no room (docs/spec/equations.md, 3) */
 .doc-protected-formula {
-  padding: 5px 8px;
+  border: 0;
+  padding: 0;
   background: transparent;
+}
+
+.doc-protected-formula:hover {
+  outline: 1px dashed var(--border-strong);
+}
+
+.ProseMirror-focused .doc-protected.doc-protected-formula.ProseMirror-selectednode {
+  border: 0;
 }
 
 .doc-formula {

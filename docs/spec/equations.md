@@ -88,6 +88,9 @@ MathML Core, with Word's look where Core leaves a choice:
   (`formulaDisplay.sizeHalfPoints`, set when the file is read). A display equation the
   editor inserted is drawn at 12 pt until the document is read again (then at Normal's size).
 - Delimiters (`m:d`) stretch unless `m:grow` is off; a bracket typed in a run does not.
+- A display equation is laid out as a paragraph line, as in Word: it takes the document's
+  paragraph spacing, like a picture, and has no chip box (border or padding) around it; its
+  hover and selection frames are outlines, which take no room.
 
 ## 4. Error messages
 
@@ -144,7 +147,9 @@ LaTeX`, `a display equation takes its paragraph style's size`.
 - `packages/docs-core/tests/equation-latex.test.ts`: `a formula from a file gives its LaTeX
 on demand`, `an editor-made formula keeps the LaTeX it was typed with`.
 - `apps/docs/tests/math-display-align.test.ts`: `a display equation is drawn at its
-paragraph's size`.
+paragraph's size`, `a display equation has no chip box around it`.
+- `apps/docs/tests/grid-object-snap.test.ts`: `in-flow picture, chart and display equation
+blocks take the document paragraph spacing`.
 - `packages/ui/tests/latex-errors.test.ts`: `every LaTeX error code has a message with its
 place`, `counts characters as the user sees them, and falls back without a place`.
 - `packages/artboard/src/components/dialogs/EquationDialog.test.ts`: `a formula the parser

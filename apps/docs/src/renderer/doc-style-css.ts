@@ -694,9 +694,10 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     rules.push(`${blockSel} { ${blockDecls.join(';')} }`)
     // a picture or chart paragraph spaces like any paragraph; the static 8pt
     // chip margin put every in-flow picture 8pt too low in documents whose
-    // default after-spacing is 0 (their strut and line-height stay untouched)
+    // default after-spacing is 0 (their strut and line-height stay untouched); so does
+    // a display equation's paragraph
     rules.push(
-      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
+      `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
     )
     // so do the paragraph an inline text box sits in (the next paragraph overlapped it)
     // and the text of a paragraph beside its side-wrapped box (its own line)
