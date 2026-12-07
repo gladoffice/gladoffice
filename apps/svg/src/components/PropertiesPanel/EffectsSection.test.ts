@@ -2,7 +2,8 @@
 // Properties › Effects: blur and drop shadow (docs/spec/svg-effects.md, Filters).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../../lazy-parts'
 import { makeProject, rect } from '../../bones/testing'
 import type { BoneNode } from '../../bones/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
@@ -10,6 +11,8 @@ import { editorCss, last } from '../../styles/testing'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
 import { pickOption } from './select-testing'
+
+beforeAll(loadLazyParts)
 
 afterEach(() => {
   document.body.replaceChildren()

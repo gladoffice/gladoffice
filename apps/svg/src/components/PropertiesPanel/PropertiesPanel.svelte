@@ -26,7 +26,6 @@
   import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
-  import EffectsSection from './EffectsSection.svelte'
   import { takesMarkers } from '../../model/markers'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
@@ -601,7 +600,11 @@
       </div>
     </section>
 
-    <EffectsSection {nodes} />
+    <!-- Effects loads with the layer-kind parts (lazy-parts.ts, handleKit) -->
+    {#if nodes.length}
+      {@const EffectsSection = handleKit.need(() => {})?.EffectsSection}
+      {#if EffectsSection}<EffectsSection {nodes} />{/if}
+    {/if}
 
     {#if paintable}
       <section class="property-section paint-section" aria-labelledby="fill-properties-heading">

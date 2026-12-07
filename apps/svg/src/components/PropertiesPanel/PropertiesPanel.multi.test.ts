@@ -3,13 +3,16 @@
 // own others (docs/spec/svg-editor.md, Properties).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../../lazy-parts'
 import { makeProject } from '../../bones/testing'
 import { createRect, DEFAULT_STROKE } from '../../model/factories'
 import type { DropShadow, Paint, RectNode, SceneNode, Stroke } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
+
+beforeAll(loadLazyParts)
 
 afterEach(() => document.body.replaceChildren())
 
