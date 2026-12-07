@@ -41,7 +41,6 @@
   let stop: AbortController | null = null
 
   async function recognize() {
-    if (ctx.busy) return
     phase = 'running'
     copied = false
     ctx.hold('ocr')
@@ -83,7 +82,7 @@
 
   /** one text layer a line, as one undo step named as the Text tool's */
   async function addLayers() {
-    if (ctx.busy || !lines.length) return
+    if (!lines.length) return
     const specs = lines.map((line) => lineSpec(line, style))
     await ctx.enqueue(async () => {
       const { commitText } = await import('../text/commit')
