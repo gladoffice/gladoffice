@@ -128,4 +128,5 @@ export default {
     'impostazioni sito, titolo, descrizione, immagine di condivisione, favicon, lingua, seo',
   'panel.status.fly-through':
     'modalità palco, scena continua, movimento di camera, movimento della telecamera, scena dietro le diapositive, oggetti 3d, gioco a piattaforme',
+  'export.astro': 'Astro, sito statico, progetto web, sviluppo web',
 }

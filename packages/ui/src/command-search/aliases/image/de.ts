@@ -143,4 +143,6 @@ export default {
   'image.key.ungroupLayers':
     'ebenengruppe auflösen, gruppierung aufheben, ebenen aus ordner nehmen',
   'image.key.nudge': 'mit pfeiltasten verschieben, verschieben per tastatur',
+  'image.image.upscale':
+    'bild vergrößern, auflösung erhöhen, bild schärfen, ki hochskalieren, superauflösung, unschärfe reduzieren, verpixelung reduzieren, bildqualität verbessern',
 }

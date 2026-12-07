@@ -494,7 +494,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'Tải ảnh lên…',
   'edit.image.imageLibrary': 'Thư viện ảnh…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'Thư viện tài nguyên SVG…',
   'edit.image.replace': 'Thay thế',
   'edit.image.extract': 'Trích xuất',
   'edit.image.rotateCw': 'Xoay phải',

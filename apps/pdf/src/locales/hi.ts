@@ -496,7 +496,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'इमेज अपलोड करें…',
   'edit.image.imageLibrary': 'इमेज लाइब्रेरी…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'SVG एसेट लाइब्रेरी…',
   'edit.image.replace': 'बदलें',
   'edit.image.extract': 'निकालें',
   'edit.image.rotateCw': 'दाएँ घुमाएँ',

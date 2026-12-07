@@ -121,4 +121,5 @@ export default {
     'nastavení webu, název stránky, popis, náhledový obrázek, favicon, jazyk, seo',
   'panel.status.fly-through':
     'režim scény, souvislá scéna, pohyb kamery, scéna za snímky, 3d objekty, plošinovka',
+  'export.astro': 'Astro, export do Astro, statický web, projekt webu, pro vývojáře',
 }

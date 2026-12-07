@@ -143,4 +143,6 @@ export default {
   'image.key.groupLayers': 'složka vrstev, seskupit vrstvy, vytvořit skupinu vrstev',
   'image.key.ungroupLayers': 'zrušit skupinu vrstev, oddělit vrstvy, vysunout ze složky',
   'image.key.nudge': 'posunout šipkami, posun o pixel, jemně posunout',
+  'image.image.upscale':
+    'zvětšit obrázek, vylepšit obrázek, zvětšení pomocí AI, zvýšit rozlišení, superrozlišení, doostřit, odstranit rozmazání, vyhladit pixely, obrázek v HD',
 }

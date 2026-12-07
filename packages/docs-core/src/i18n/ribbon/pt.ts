@@ -260,7 +260,7 @@ export const pt = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Enviar imagem…',
   ribbonPictureImageLibrary: 'Biblioteca de imagens…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'Biblioteca de recursos SVG…',
   ribbonChart: 'Gráfico',
   ribbonChartTip: 'Inserir um gráfico (de colunas, de linhas ou de pizza)',
   ribbonShapes: 'Formas',

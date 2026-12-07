@@ -147,4 +147,6 @@ export default {
   'image.key.groupLayers': 'lagen groeperen, lagengroep, lagen in map',
   'image.key.ungroupLayers': 'lagen uit groep halen, lagengroep opheffen, lagen losmaken',
   'image.key.nudge': 'met pijltjestoetsen verplaatsen, positie fijn afstellen',
+  'image.image.upscale':
+    'vergroten met AI, foto verbeteren, resolutie verhogen, superresolutie, verscherpen, afbeelding in HD, onscherpte verminderen, pixelvorming verminderen',
 }

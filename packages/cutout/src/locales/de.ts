@@ -20,7 +20,7 @@ export default {
   apply: 'Anwenden',
   cancel: 'Abbrechen',
   close: 'Schließen',
-  upscaleTitle: 'Smart Upscale & Enhance',
+  upscaleTitle: 'Intelligent vergrößern und verbessern',
   upscaleScale: 'Modus',
   upscale2x: '2× vergrößern',
   upscale4x: '4× vergrößern',
@@ -35,10 +35,11 @@ export default {
   upscalePreviewing: 'Vorschau wird erstellt…',
   upscaleWorking: 'Wird vergrößert… {done} von {total}',
   upscaleFailed: 'Das Vergrößern funktioniert auf diesem Gerät nicht.',
-  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
-  upscaleEstimate: 'About {time} on this device',
-  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
-  retry: 'Try again',
+  upscaleProgress: 'Wird vergrößert… {done} von {total}, noch etwa {time}',
+  upscaleEstimate: 'Etwa {time} auf diesem Gerät',
+  upscaleDownloadFailed:
+    'Das Modell konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuche es erneut.',
+  retry: 'Erneut versuchen',
   upscaleCloseStops:
-    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
+    '„Intelligent vergrößern und verbessern“ läuft noch. Wenn du den Tab schließt, wird der Vorgang abgebrochen und das Bild bleibt unverändert.',
 } satisfies Record<keyof typeof en, string>

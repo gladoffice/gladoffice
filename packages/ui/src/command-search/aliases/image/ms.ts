@@ -151,4 +151,6 @@ export default {
   'image.key.groupLayers': 'kumpulkan lapisan, folder lapisan, kelompokkan lapisan',
   'image.key.ungroupLayers': 'nyahkumpul lapisan, pecahkan kumpulan lapisan, asingkan lapisan',
   'image.key.nudge': 'alih dengan kekunci anak panah, anjak sedikit, gerak halus',
+  'image.image.upscale':
+    'tingkatkan resolusi, tajamkan imej, besarkan gambar, gambar kabur, imej pecah, upscale AI, imej hd, naikkan resolusi',
 }

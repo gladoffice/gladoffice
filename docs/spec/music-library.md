@@ -303,8 +303,8 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   names the owner decision. Key G major (the print's), 112 BPM for "Brightly". The words are
   traditional (Marya v. Warner/Chappell, 2015, settled 2016); a few countries with terms longer
   than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046, which
-  the owner accepted. Tags `birthday` and `party`. Its name, description and composer name show in
-  English until the translators' next package (`tests/awaiting-translators.ts`). Acceptance
+  the owner accepted. Tags `birthday` and `party`. Its name and description are translated into
+  zh, fr, es, ja and ko, and the composer name into the 19 languages (TR39, 2026-12-07). Acceptance
   (`tests/classical.test.ts`): `Happy Birthday is the 1896 print's melody and piano part, split
 only at the upbeats (owner, 2026-12-03)`.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four

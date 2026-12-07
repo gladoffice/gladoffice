@@ -161,4 +161,6 @@ export default {
   'image.key.groupLayers': 'raggruppa livelli, crea gruppo livelli, cartella livelli',
   'image.key.ungroupLayers': 'separa livelli, sciogli gruppo livelli, rimuovi gruppo livelli',
   'image.key.nudge': 'sposta di un pixel, spostamento preciso, sposta con frecce',
+  'image.image.upscale':
+    'ingrandire con AI, migliorare immagine, aumentare risoluzione, super risoluzione, aumentare nitidezza, alta definizione, togliere sfocatura, ridurre pixelatura',
 }

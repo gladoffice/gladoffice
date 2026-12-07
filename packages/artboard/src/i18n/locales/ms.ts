@@ -873,7 +873,7 @@ export default {
   'Pick the effect to add.': 'Pilih kesan untuk ditambahkan.',
   // ── slide show tools
   Pen: 'Pen',
-  'Pen (⌘P)': 'Pen (Ctrl+P)',
+  'Pen (⌘P)': 'Pen (⌘P)',
   'Laser pointer': 'Penuding laser',
   'Laser pointer (⌘L)': 'Penuding laser (⌘L)',
   'Black screen': 'Skrin hitam',

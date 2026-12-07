@@ -259,7 +259,7 @@ export const ar = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'رفع صورة…',
   ribbonPictureImageLibrary: 'مكتبة الصور…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'مكتبة موارد SVG…',
   ribbonChart: 'مخطط',
   ribbonChartTip: 'إدراج مخطط (عمودي أو خطي أو دائري)',
   ribbonShapes: 'أشكال',

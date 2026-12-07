@@ -491,7 +491,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'อัปโหลดรูปภาพ…',
   'edit.image.imageLibrary': 'คลังรูปภาพ…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'คลังแอสเซ็ต SVG…',
   'edit.image.replace': 'แทนที่',
   'edit.image.extract': 'แยก',
   'edit.image.rotateCw': 'หมุนไปทางขวา',

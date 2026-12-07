@@ -161,4 +161,6 @@ export default {
     'dégrouper les calques, dissocier les calques, retirer le dossier de calques',
   'image.key.nudge':
     'déplacer avec les flèches, décaler d’un pixel, déplacer la sélection d’un cran',
+  'image.image.upscale':
+    'agrandir une image, augmenter la résolution, améliorer la netteté, agrandissement par IA, super-résolution, réduire le flou, dépixelliser',
 }

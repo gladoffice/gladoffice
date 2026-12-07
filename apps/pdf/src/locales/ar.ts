@@ -490,7 +490,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'رفع صورة…',
   'edit.image.imageLibrary': 'مكتبة الصور…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'مكتبة موارد SVG…',
   'edit.image.replace': 'استبدال',
   'edit.image.extract': 'استخراج',
   'edit.image.rotateCw': 'تدوير لليمين',
