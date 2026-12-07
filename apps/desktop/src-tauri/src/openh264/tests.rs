@@ -368,3 +368,27 @@ fn a_failed_download_is_remembered_and_not_retried_by_itself_after_a_restart() {
     assert_eq!(status(&mut fresh, &folder, Some(&HELLO), |_| unreachable!()).error, None);
     folder.turn_off().unwrap();
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_second_download_keeps_a_verified_library_as_it_is() {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = temp("second");
+    folder.turn_on().unwrap();
+    assert_eq!(folder.install_with_consent(&HELLO, &bz2::HELLO_BZ2, unpacked), Ok(true));
+    // read-only, so a rewrite would fail
+    fs::set_permissions(folder.library(&HELLO), fs::Permissions::from_mode(0o444)).unwrap();
+    assert_eq!(folder.install_with_consent(&HELLO, &bz2::HELLO_BZ2, unpacked), Ok(true));
+    folder.turn_off().unwrap();
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn an_empty_failure_note_is_no_failure() {
+    let folder = temp("empty-note");
+    folder.turn_on().unwrap();
+    fs::write(folder.note(), b"").unwrap();
+    assert_eq!(folder.failure(), None);
+    assert_eq!(refresh_from(&Inner::default(), &folder), Some(0));
+    folder.turn_off().unwrap();
+}

@@ -163,7 +163,8 @@ impl Folder {
     }
 
     fn failure(&self) -> Option<String> {
-        fs::read_to_string(self.note()).ok()
+        // an empty note (a full disk once the file was made) is no failure, or Try again hides
+        fs::read_to_string(self.note()).ok().filter(|reason| !reason.is_empty())
     }
 
     /// Deletes the consent first, so nothing counts as on once any of this has run, then the
@@ -215,8 +216,12 @@ impl Folder {
         on
     }
 
-    /// Writes the library; an earlier version's file goes.
+    /// Writes the library; an earlier version's file goes. A verified copy is kept as it is:
+    /// a second download (Settings and an export at once) must not truncate a good install.
     fn write_library(&self, pin: &Pin, library: &[u8]) -> Result<(), String> {
+        if self.verified(pin).is_some() {
+            return Ok(());
+        }
         for entry in fs::read_dir(&self.0).map_err(|e| e.to_string())?.flatten() {
             let name = entry.file_name();
             let name = name.to_string_lossy();
