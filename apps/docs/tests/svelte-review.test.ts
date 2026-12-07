@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
+import { platform } from '@gladoffice/platform'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -223,10 +224,10 @@ it('Docs Svelte Review retains menu focus across all UI languages', async () => 
 
 it('Docs Svelte Review preserves selection and whole-document AI consent', async () => {
   const ui = review()
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const confirm = vi.spyOn(platform.dialogs, 'confirm').mockResolvedValue(false)
   await ui.click('ribbonEditorBtn')
   expect(ui.props.onAiPreset).not.toHaveBeenCalled()
-  confirm.mockReturnValue(true)
+  confirm.mockResolvedValue(true)
   await ui.click('ribbonEditorBtn')
   expect(ui.props.onAiPreset).toHaveBeenCalledWith('docs.proofread')
   expect(await presetPrompt('docs.proofread')).toBe(translate('en', 'ribbonEditorPrompt'))

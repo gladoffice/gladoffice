@@ -24,9 +24,10 @@ vi.mock('@gladoffice/platform', async (original) => ({
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
-let confirmAnswer = true
+let confirmAnswer: boolean | undefined = true
 vi.mock('../src/lib/dialogs.svelte', () => ({
   askConfirm: vi.fn(async () => confirmAnswer),
+  askConfirmAnswer: vi.fn(async () => confirmAnswer),
   askClose: vi.fn(async () => 'discard'),
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
@@ -502,19 +503,30 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
 })
 
 it('a declined recovery copy is not restored after a reload', async () => {
-  const declined = vi.fn(async () => false)
-  const { createPlatform } = await import('@gladoffice/platform/platform')
-  platform = createPlatform({ storage, pickers: () => ({}), confirm: declined })
-  f.platform = platform
-  await loadShell()
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
-  await workspace.openFile((await platform.files.get('report'))!)
-  expect(declined).toHaveBeenCalled()
+  confirmAnswer = false
+  try {
+    await workspace.openFile((await platform.files.get('report'))!)
+  } finally {
+    confirmAnswer = true
+  }
   const tab = workspace.workspace.tabs[0]!
   expect(text(tab.file)).toBe('v0')
   await reload([{ id: tab.id, kind: 'docs', fileId: 'report', dirty: false }])
   expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
   expect(workspace.workspace.tabs[0]!.dirty).toBe(false)
+})
+
+it('a recovery question a newer question replaced keeps the copy', async () => {
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'unanswered work'))
+  confirmAnswer = undefined
+  try {
+    await workspace.openFile((await platform.files.get('report'))!)
+  } finally {
+    confirmAnswer = true
+  }
+  expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
+  expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {

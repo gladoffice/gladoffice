@@ -160,6 +160,22 @@ it("Enter in a note's field saves the note; the header's close and Cancel cancel
   }
 })
 
+it("a question without a title, like the browser's confirm, opens on its primary button", () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const dialog = target.querySelector<HTMLDialogElement>('#confirm-dialog')!
+  const primary = dialog.querySelector('.gladoffice-dialog-primary')
+  void askConfirm({ title: 'Close', message: 'M', confirm: 'Close anyway' })
+  flushSync()
+  expect(document.activeElement).not.toBe(primary)
+  dialogs.confirm?.answer(false)
+  dialog.close()
+  void askConfirm({ message: 'A newer copy', confirm: 'Restore' })
+  flushSync()
+  expect(document.activeElement).toBe(primary)
+  dialogs.confirm?.answer(false)
+})
+
 it('shell: the shell dialog CSS carries no rule that fights the frame', () => {
   const dialog = src('dialog.css')
   const shell = rules(dialog, '.shell-dialog')

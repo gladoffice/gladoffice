@@ -5,7 +5,7 @@ import { flushSync, mount, tick, unmount } from 'svelte'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import { unzipSync } from 'fflate'
 import { LANGS, htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
-import type { EditorContext } from '@gladoffice/platform'
+import { platform, type EditorContext } from '@gladoffice/platform'
 import { getLang, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
@@ -352,7 +352,7 @@ it('Docs native F7 requires provider and permission and honors rewrite confirmat
   // The mount's dock launcher; F7 launches the trusted proofread preset through it.
   const launch = vi.fn(() => true)
   view.controller.setAgentLauncher(launch)
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const confirm = vi.spyOn(platform.dialogs, 'confirm').mockResolvedValue(false)
   view.key('F7', 'F7')
   expect(launch).not.toHaveBeenCalled()
   expect(confirm).not.toHaveBeenCalled()
@@ -375,8 +375,9 @@ it('Docs native F7 requires provider and permission and honors rewrite confirmat
   view.key('F7', 'F7')
   expect(confirm).toHaveBeenCalledOnce()
   expect(launch).not.toHaveBeenCalled()
+  await settle()
   expect(localStorage.getItem(AI_REWRITE_ACK_KEY)).toBeNull()
-  confirm.mockReturnValue(true)
+  confirm.mockResolvedValue(true)
   view.key('F7', 'F7')
   await settle()
   expect(launch).toHaveBeenCalledExactlyOnceWith('send-preset', { presetId: 'docs.proofread' })

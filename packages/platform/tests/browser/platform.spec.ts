@@ -119,13 +119,23 @@ test('native FileSystemHandle writes and persists through IndexedDB when support
   expect(result).toEqual({ bytes: [1, 2, 0, 255], method: 'file-system' })
 })
 
-test('a declined confirmation stays declined', async ({ page }) => {
-  page.once('dialog', (dialog) => dialog.dismiss())
+test('with no app dialog host a confirmation is unsupported, never the browser dialog', async ({
+  page,
+}) => {
+  const shown: string[] = []
+  page.on('dialog', (dialog) => {
+    shown.push(dialog.type())
+    void dialog.dismiss()
+  })
   expect(
     await page.evaluate(() =>
-      window.gladofficeTest.state.platform.dialogs.confirm('Discard changes?'),
+      window.gladofficeTest.state.platform.dialogs.confirm('Discard changes?').then(
+        () => 'answered',
+        (error: Error) => error.name,
+      ),
     ),
-  ).toBe(false)
+  ).toBe('UnsupportedCapabilityError')
+  expect(shown).toEqual([])
 })
 
 test('cancelled input can be reopened without leaving pending DOM pickers', async ({ page }) => {

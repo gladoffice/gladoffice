@@ -161,7 +161,7 @@
           disabled={year === FIRST && month === 0}
           onclick={() => goTo(year, month - 1)}>‹</button
         >
-        <h2 class="calendar-heading">
+        <h2 class="calendar-heading" aria-label={heading}>
           {#each headingParts as part, k (k)}
             {#if part.type === 'month'}
               <span class="calendar-part"

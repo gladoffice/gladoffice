@@ -901,5 +901,8 @@ test('a recent file can be starred, sorted by name and removed on its own', asyn
   await page.reload()
   await expect(page.locator('.recent-file-name')).toHaveCount(2)
   expect(await names()).toEqual(['c-notes.txt', 'b-notes.txt'])
-  await expect(page.getByRole('combobox', { name: 'Sort recent files' })).toHaveValue('name')
+  await expect(page.getByRole('combobox', { name: 'Sort recent files' })).toHaveAttribute(
+    'value',
+    'name',
+  )
 })

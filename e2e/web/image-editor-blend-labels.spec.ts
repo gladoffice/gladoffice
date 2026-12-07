@@ -63,8 +63,8 @@ test("every blend mode's name fits the Layers header's blend field in every lang
     return values
   }
   /**
-   * picks `value` and notes its name when it overflows the closed field: the name's width in
-   * the field's font against the value's box beside the chevron (it would end in an ellipsis)
+   * picks `value` and notes its name when the closed field clips it: the value's box beside
+   * the chevron is narrower than its text (it ends in an ellipsis)
    */
   async function measure(lang: string, value: string) {
     await blend.click()
@@ -72,14 +72,7 @@ test("every blend mode's name fits the Layers header's blend field in every lang
     await expect(blend).toHaveAttribute('value', value)
     const [need, room, text] = await blend.evaluate((field) => {
       const shown = field.querySelector<HTMLElement>('.menu-select-value')!
-      const pen = document.createElement('canvas').getContext('2d')!
-      pen.font = getComputedStyle(shown).font
-      const name = shown.textContent!
-      return [
-        Math.ceil(pen.measureText(name).width),
-        Math.floor(shown.getBoundingClientRect().width),
-        name,
-      ] as const
+      return [shown.scrollWidth, shown.clientWidth, shown.textContent!] as const
     })
     if (need > room) overflows.push(`${lang} ${value} "${text}": ${need} > ${room} px`)
   }

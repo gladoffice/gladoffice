@@ -51,8 +51,10 @@ it('answering a confirm question clears it from the dialog store', async () => {
   expect(dialogs.dialogs.confirm).toBeUndefined()
 })
 
-it('a newer confirm question answers the older one with no', async () => {
+it('a newer confirm question answers the older one with no, or unanswered when asked so', async () => {
+  const unanswered = dialogs.askConfirmAnswer({ title: 'A', message: 'M', confirm: 'OK' })
   const first = dialogs.askConfirm({ title: 'A', message: 'M', confirm: 'OK' })
+  await expect(unanswered).resolves.toBeUndefined()
   const second = dialogs.askConfirm({ title: 'B', message: 'M', confirm: 'OK' })
   await expect(first).resolves.toBe(false)
   expect(dialogs.dialogs.confirm?.title).toBe('B')

@@ -3372,7 +3372,7 @@ code {
   border-top: 0.22em solid var(--m);
   border-inline: 0.16em solid transparent;
 }
-.calendar-part > .menu-select {
+.calendar-part .menu-select {
   position: absolute;
   inset: 0;
   font-size: 16px;

@@ -24,7 +24,7 @@ import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
-import { askConfirm } from '../dialogs.svelte'
+import { askConfirmAnswer } from '../dialogs.svelte'
 import { refreshRecent } from './recent'
 import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
@@ -125,7 +125,7 @@ export async function openFile(
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
-      const recover = await askConfirm({
+      const recover = await askConfirmAnswer({
         message: t('newerRecovery', { name: file.name }),
         confirm: t('restore'),
       })
@@ -145,8 +145,9 @@ export async function openFile(
         restoredFrom(restored, recovery!)
         return restored
       }
-      // declined: the copy goes, unless another window has replaced it meanwhile
-      await platform.autosave.remove(file.id, recovery)
+      // declined: the copy goes, unless another window has replaced it meanwhile; a question
+      // a newer one replaced was never answered and keeps it
+      if (recover === false) await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file, undefined, show)
     if (chosen) tab.chosen = true
