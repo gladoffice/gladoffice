@@ -136,7 +136,7 @@ describe('menus beside File', () => {
       return found!
     })
     expect(select.classList.contains('gladoffice-menu')).toBe(true)
-    expect(select.querySelector('.pe-menu-feather input[type="number"]')).not.toBeNull()
+    expect(select.querySelector('.pe-menu-feather input[data-unit="px"]')).not.toBeNull()
     // every row names its command for tests, as image.<menu>.<id> (shell.md, Editor families)
     expect(select.querySelector('[data-command="image.select.feather"]')).not.toBeNull()
     expect(select.querySelector('[data-command="image.select.select-all"]')).not.toBeNull()

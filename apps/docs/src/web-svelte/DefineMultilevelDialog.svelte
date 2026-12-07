@@ -147,7 +147,6 @@
                 max={MAX_LIST_TWIPS}
                 ariaLabel={t('ribbonNumberPosition')}
                 live
-                {lang}
                 onCommit={(twips) => {
                   const marker = Math.min(twips ?? 0, level.indentLeft)
                   update({ hanging: level.indentLeft - marker })
@@ -162,7 +161,6 @@
                 max={MAX_LIST_TWIPS}
                 ariaLabel={t('ribbonTextIndent')}
                 live
-                {lang}
                 onCommit={(twips) => {
                   const marker = Math.max(0, level.indentLeft - (level.hanging ?? 0))
                   const indentLeft = twips ?? 0
@@ -247,6 +245,8 @@
       overflow-wrap: anywhere;
     }
     .list-define-fields :global(.fld > input:not([type='color'])),
+    .list-define-fields :global(.fld > .len-box),
+    .list-define-fields :global(.len-box > .len-input),
     .list-define-fields :global(.list-dialog-fmt),
     .list-define-fields :global(.list-dialog-fontname),
     .list-define-fields :global(.gs-dd) {

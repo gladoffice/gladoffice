@@ -261,7 +261,6 @@ export default {
   'timeline.currentTimeDuration': 'Thời gian hiện tại và thời lượng',
   'timeline.duration': 'Thời lượng',
   'timeline.frameRate': 'Tốc độ khung hình',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Bật căn khớp khung hình',
   'timeline.snapHint': 'Căn khớp khung hình đang bật; giữ Alt để bỏ qua',

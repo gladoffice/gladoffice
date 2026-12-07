@@ -259,16 +259,15 @@ describe('retouch pack', () => {
     await press('j')
     expect(shown()).toBe('spotHeal')
     // each tool loads when first chosen
-    // the size: its slider field (owner decisions 2026-11-14, #24, and 2026-11-23); the AI option
-    await waitFor(() => expect(fields()).toEqual(['number', 'checkbox']))
+    // the size: its slider field (owner decisions 2026-11-14, #24, and 2026-11-23), a text
+    // field that takes a value with its unit; the AI option
+    await waitFor(() => expect(fields()).toEqual(['text', 'checkbox']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    await waitFor(() => expect(fields()).toEqual(['number', 'number', 'checkbox', 'combobox']))
+    await waitFor(() => expect(fields()).toEqual(['text', 'text', 'checkbox', 'combobox']))
     await press('s')
     expect(shown()).toBe('stamp')
-    await waitFor(() =>
-      expect(fields()).toEqual(['number', 'number', 'number', 'checkbox', 'combobox']),
-    )
+    await waitFor(() => expect(fields()).toEqual(['text', 'text', 'text', 'checkbox', 'combobox']))
     // one row (the shared Select's own box aside)
     expect(
       bar.querySelector(':is(div, p, ul, ol, section, table, br):not(.gladoffice-select)'),

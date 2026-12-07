@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The units number fields show and the values typed into them (docs/spec/shell.md, UI
+ * consistency › Units inside number fields). The symbols are the same in every UI language;
+ * typing a value with a unit (also a localized word, such as the Chinese for point) converts it to the
+ * field's unit.
+ */
+
+/** A field's unit, as shown inside it. */
+export type Unit =
+  'pt' | 'px' | 'cm' | 'mm' | 'in' | 'pi' | 'em' | '°' | '°/s' | '%' | 's' | 'ms' | '×'
+
+/** Lengths per inch (CSS: 96 px, 72 pt to the inch). */
+const PER_INCH: Partial<Record<Unit, number>> = { in: 1, cm: 2.54, mm: 25.4, pt: 72, pi: 6, px: 96 }
+/** Times per second. */
+const PER_SECOND: Partial<Record<Unit, number>> = { s: 1, ms: 1000 }
+
+/** What a user may type after a number, lower case, with the unit it means. */
+const WORDS: Record<string, Unit> = {
+  pt: 'pt',
+  pts: 'pt',
+  point: 'pt',
+  points: 'pt',
+  磅: 'pt',
+  点: 'pt',
+  ポイント: 'pt',
+  포인트: 'pt',
+  'b.': 'pt',
+  pkt: 'pt',
+  pto: 'pt',
+  пт: 'pt',
+  "נק'": 'pt',
+  نقطة: 'pt',
+  px: 'px',
+  pixel: 'px',
+  pixels: 'px',
+  像素: 'px',
+  ピクセル: 'px',
+  픽셀: 'px',
+  пикс: 'px',
+  cm: 'cm',
+  厘米: 'cm',
+  釐米: 'cm',
+  公分: 'cm',
+  センチ: 'cm',
+  см: 'cm',
+  'ס"מ': 'cm',
+  سم: 'cm',
+  सेमी: 'cm',
+  'ซม.': 'cm',
+  mm: 'mm',
+  毫米: 'mm',
+  公厘: 'mm',
+  ミリ: 'mm',
+  мм: 'mm',
+  'מ"מ': 'mm',
+  مم: 'mm',
+  मिमी: 'mm',
+  'มม.': 'mm',
+  in: 'in',
+  inch: 'in',
+  inches: 'in',
+  '"': 'in',
+  '″': 'in',
+  英寸: 'in',
+  吋: 'in',
+  インチ: 'in',
+  인치: 'in',
+  дюйм: 'in',
+  pi: 'pi',
+  pica: 'pi',
+  picas: 'pi',
+  派卡: 'pi',
+  пк: 'pi',
+  פיקה: 'pi',
+  بيكا: 'pi',
+  ไพกา: 'pi',
+  em: 'em',
+  '°': '°',
+  deg: '°',
+  度: '°',
+  '%': '%',
+  '％': '%',
+  s: 's',
+  sec: 's',
+  秒: 's',
+  ms: 'ms',
+  毫秒: 'ms',
+  '°/s': '°/s',
+  'deg/s': '°/s',
+  '×': '×',
+  x: '×',
+}
+
+/** The unit a typed word stands for, or null. */
+export function unitOf(word: string): Unit | null {
+  return WORDS[word.trim().toLowerCase()] ?? null
+}
+
+/** `value` in `from` as `to`, or null when the two do not convert (em to pt). */
+export function convertUnit(value: number, from: Unit, to: Unit): number | null {
+  if (from === to) return value
+  for (const table of [PER_INCH, PER_SECOND]) {
+    const a = table[from]
+    const b = table[to]
+    if (a !== undefined && b !== undefined) return (value / a) * b
+  }
+  return null
+}
+
+/**
+ * A typed value in the field's `unit`: a bare number is in that unit, a number with a unit
+ * (`16px`, `2,5 cm`, a localized word) converts to it; null for text that is no value or a unit that does
+ * not convert. A field with no unit (`''`) takes a bare number only.
+ */
+export function parseUnitValue(text: string, unit: Unit | ''): number | null {
+  const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*(.*?)\s*$/.exec(text)
+  if (!m) return null
+  const value = Number(m[1]!.replace(',', '.'))
+  if (!Number.isFinite(value)) return null
+  if (m[2] === '') return value
+  const from = unitOf(m[2]!)
+  if (!from || !unit) return null
+  const converted = convertUnit(value, from, unit)
+  return converted === null ? null : Number(converted.toFixed(6))
+}
+
+/** A value as the field shows it: at most `decimals` places, trailing zeros dropped. */
+export function formatUnitValue(value: number, decimals = 2): string {
+  const fixed = value.toFixed(decimals)
+  const text = fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed
+  return text === '-0' || text === '' ? '0' : text
+}

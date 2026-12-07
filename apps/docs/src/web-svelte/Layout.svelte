@@ -32,7 +32,7 @@
   import { marginsFitPage, type PageMargins } from '../renderer/page-setup'
   import Menu from './PageRibbonMenu.svelte'
   import LengthInput from './LengthInput.svelte'
-  import SpacingInput from './LayoutSpacingInput.svelte'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { docsDialogs } from './docs-dialogs'
 
   let {
@@ -50,7 +50,7 @@
     lang,
   }: LayoutTabProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
-  const measure = createLengthMeasurement(() => lang)
+  const measure = createLengthMeasurement()
   // the page setup dialogs load when they first open (docs-dialogs.ts)
   const MarginDialog = $derived(docsDialogs.margins.component)
   const PaperSizeDialog = $derived(docsDialogs.paperSize.component)
@@ -252,7 +252,7 @@
       ranges.map((range) => ({
         op: 'setParagraphAttrs',
         target: { range },
-        // an explicit zero overrides the style; only an emptied field inherits
+        // an explicit zero overrides the style
         attrs: { [attr]: twips },
       })),
       { focus: false },
@@ -466,7 +466,6 @@
             disabled={!paraEnabled}
             ariaLabel={t(label)}
             command={`layout.${attr}`}
-            {lang}
             onCommit={(value) => commitPara(attr, value)}
             onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
             onFocus={captureField}
@@ -477,16 +476,23 @@
     </div>
     <div class="layout-col">
       {#each spaces as [attr, label]}
-        <label class="layout-num" data-tip={t(label)}
-          ><span>{t(label)}</span><SpacingInput
-            value={Number(paraAttrs[attr]) || 0}
+        <label
+          class="layout-num"
+          data-tip={t(label)}
+          onfocusin={captureField}
+          onfocusout={releaseField}
+          ><span>{t(label)}</span><UnitField
+            value={(Number(paraAttrs[attr]) || 0) / 20}
+            unit="pt"
+            allowEmpty
+            min={0}
+            max={400}
             disabled={!paraEnabled}
             label={t(label)}
-            command={`layout.${attr}`}
-            onFocus={captureField}
-            onBlur={releaseField}
-            onCommit={(value) => commitPara(attr, value)}
-          /><span class="layout-unit">pt</span></label
+            blurOnEnter
+            attrs={{ 'data-command': `layout.${attr}` }}
+            onCommit={(value) => commitPara(attr, Math.round((value ?? 0) * 20))}
+          /></label
         >
       {/each}
     </div>

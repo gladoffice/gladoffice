@@ -262,7 +262,6 @@ export default {
   'timeline.currentTimeDuration': 'Tempo atual e duração',
   'timeline.duration': 'Duração',
   'timeline.frameRate': 'Taxa de quadros',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Ajuste aos quadros ativado',
   'timeline.snapHint': 'O ajuste aos quadros está ativado; mantenha Alt pressionada para ignorá-lo',

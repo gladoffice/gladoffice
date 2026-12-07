@@ -239,7 +239,8 @@
         <NumberField
           value={al.gap}
           min={0}
-          width={48}
+          unit="px"
+          width={40}
           ariaLabel={t('Gap')}
           onCommit={(gap) => setAl({ gap })}
         />
@@ -251,7 +252,8 @@
             <NumberField
               value={al.padding.t}
               min={0}
-              width={48}
+              unit="px"
+              width={40}
               label={t('All')}
               command="responsive.layout.All"
               onCommit={padAll}
@@ -274,7 +276,8 @@
             command="responsive.layout.Top"
             value={al.padding.t}
             min={0}
-            width={40}
+            unit="px"
+            width={32}
             onCommit={(v) => padSide('t', v)}
           />
           <NumberField
@@ -282,7 +285,8 @@
             command="responsive.layout.Right"
             value={al.padding[right]}
             min={0}
-            width={40}
+            unit="px"
+            width={32}
             onCommit={(v) => padSide(right, v)}
           />
           <NumberField
@@ -290,7 +294,8 @@
             command="responsive.layout.Bottom"
             value={al.padding.b}
             min={0}
-            width={40}
+            unit="px"
+            width={32}
             onCommit={(v) => padSide('b', v)}
           />
           <NumberField
@@ -298,7 +303,8 @@
             command="responsive.layout.Left"
             value={al.padding[left]}
             min={0}
-            width={40}
+            unit="px"
+            width={32}
             onCommit={(v) => padSide(left, v)}
           />
         </div>
@@ -486,7 +492,8 @@
           value={text.fontSize}
           min={1}
           max={999}
-          width={48}
+          unit="px"
+          width={40}
           ariaLabel={t('Font size')}
           onCommit={(fontSize) => writeLayout(el.id, { fontSize })}
         />
@@ -568,7 +575,8 @@
           min={0.5}
           max={4}
           step={0.05}
-          width={48}
+          unit="×"
+          width={40}
           ariaLabel={t('Line height')}
           onCommit={(lineHeight) => writePattern({ lineHeight })}
         />

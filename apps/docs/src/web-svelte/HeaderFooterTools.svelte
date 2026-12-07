@@ -253,7 +253,6 @@
           <label class="layout-num hf-distance" data-tip={label}
             ><span>{label}</span>
             <LengthInput
-              {lang}
               value={kind === 'header' ? info.headerDistTwips : info.footerDistTwips}
               min={0}
               max={31680}

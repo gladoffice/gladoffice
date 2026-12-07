@@ -17,6 +17,7 @@
   label={ctx.t('hardness')}
   min={0}
   max={100}
+  unit="%"
   bind:value={ctx.brush.hardness}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-hardness': '' }}
@@ -39,6 +40,7 @@
     label={ctx.t('exposure')}
     min={1}
     max={100}
+    unit="%"
     bind:value={state.exposure}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-exposure': '' }}
@@ -48,6 +50,7 @@
     label={ctx.t('strength')}
     min={1}
     max={100}
+    unit="%"
     bind:value={state.strength}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-strength': '' }}

@@ -83,7 +83,7 @@
         </div>
         <label class={field}>
           <span class="pdf-label">{t('dialogs.text.size')}</span>
-          <NumberInput min={6} max={300} bind:value={size} />
+          <NumberInput min={6} max={300} unit="pt" bind:value={size} />
         </label>
         <label class={field}>
           <span class="pdf-label">{t('dialogs.text.color')}</span>
@@ -94,17 +94,17 @@
       <ImagePicker label={t('dialogs.watermark.imageFile')} bind:value={image} />
       <label class={field}>
         <span class="pdf-label">{t('dialogs.watermark.scale')}</span>
-        <NumberInput min={5} max={100} bind:value={scale} />
+        <NumberInput min={5} max={100} unit="%" bind:value={scale} />
       </label>
     {/if}
     <div class="placement">
       <label class={field}>
         <span class="pdf-label">{t('dialogs.watermark.opacity')}</span>
-        <NumberInput min={1} max={100} bind:value={opacity} />
+        <NumberInput min={1} max={100} unit="%" bind:value={opacity} />
       </label>
       <label class={field}>
         <span class="pdf-label">{t('dialogs.watermark.rotation')}</span>
-        <NumberInput min={-180} max={180} bind:value={rotation} />
+        <NumberInput min={-180} max={180} unit="°" bind:value={rotation} />
       </label>
       <div class={selectField}>
         <span class="pdf-label" id="{id}-position">{t('dialogs.watermark.position')}</span>

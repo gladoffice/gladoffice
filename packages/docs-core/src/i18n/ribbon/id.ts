@@ -766,7 +766,7 @@ export const id = {
   ribbonBulletSymbol: 'Simbol',
   ribbonBulletPicture: 'Gambar',
   ribbonBulletFont: 'Font',
-  ribbonMarkerSizePt: 'Ukuran (pt)',
+  ribbonMarkerSizePt: 'Ukuran',
   ribbonMarkerColor: 'Warna',
   ribbonMarkerBold: 'Tebal',
   ribbonMarkerItalic: 'Miring',

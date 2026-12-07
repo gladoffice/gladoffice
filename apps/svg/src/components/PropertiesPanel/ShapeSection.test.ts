@@ -24,7 +24,7 @@ function setup(node: BoneNode) {
   const view = render(PropertiesPanel, { context: editorContext(editor) })
   flushSync()
   const type = (name: string, value: string) => {
-    const input = view.getByRole('spinbutton', { name }) as HTMLInputElement
+    const input = view.getByRole('textbox', { name }) as HTMLInputElement
     fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
@@ -52,9 +52,7 @@ describe('Properties › Rectangle and Ellipse', () => {
 
     const oval = setup(createEllipse({ id: 'o', name: 'o', rx: 40, ry: 20 }))
     // a whole ellipse: 0° to 360°, no arc type to pick
-    expect((oval.view.getByRole('spinbutton', { name: 'End' }) as HTMLInputElement).value).toBe(
-      '360',
-    )
+    expect((oval.view.getByRole('textbox', { name: 'End' }) as HTMLInputElement).value).toBe('360')
     expect(oval.button('Slice').disabled).toBe(true)
     oval.type('End', '270')
     expect(oval.current<EllipseNode>()).toMatchObject({
@@ -83,7 +81,7 @@ describe('Properties › Rectangle and Ellipse', () => {
 
   it('typing Radius X digit by digit keeps a differing Radius Y', () => {
     const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1, ry: 3 } as RectNode)
-    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    const input = box.view.getByRole('textbox', { name: 'Radius X' }) as HTMLInputElement
     fireEvent.focus(input)
     input.value = ''
     for (const key of ['3', '0']) {
@@ -104,7 +102,7 @@ describe('Properties › Rectangle and Ellipse', () => {
 
   it('an empty or invalid field left sends nothing and shows the value again', () => {
     const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1 } as RectNode)
-    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    const input = box.view.getByRole('textbox', { name: 'Radius X' }) as HTMLInputElement
     fireEvent.focus(input)
     input.value = '9'
     fireEvent.input(input)
@@ -119,7 +117,7 @@ describe('Properties › Rectangle and Ellipse', () => {
 
   it('Enter ends an undo step: the next typing in the field is one of its own', () => {
     const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1 } as RectNode)
-    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    const input = box.view.getByRole('textbox', { name: 'Radius X' }) as HTMLInputElement
     fireEvent.focus(input)
     for (const value of ['5', '8']) {
       input.value = value
@@ -136,7 +134,7 @@ describe('Properties › Rectangle and Ellipse', () => {
     const oval = setup(
       createEllipse({ id: 'o', rx: 40, ry: 20, startAngle: 3, endAngle: 90, arcType: 'chord' }),
     )
-    const input = oval.view.getByRole('spinbutton', { name: 'End' }) as HTMLInputElement
+    const input = oval.view.getByRole('textbox', { name: 'End' }) as HTMLInputElement
     fireEvent.focus(input)
     input.value = ''
     // each key adds to what the field shows, as a keyboard does

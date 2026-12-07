@@ -21,7 +21,7 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
   editor.selection.select([node.id])
   const view = render(PropertiesPanel, { context: editorContext(editor) })
   flushSync()
-  const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+  const number = (name: string) => view.getByRole('textbox', { name }) as HTMLInputElement
   const type = (input: HTMLInputElement, value: string) => {
     fireEvent.focus(input)
     input.value = value
@@ -61,7 +61,7 @@ describe('Effects section', () => {
     expect(node().shadow).toMatchObject({ x: 3, opacity: 0.5 })
     click('Remove drop shadow')
     expect(node().shadow).toBeUndefined()
-    expect(view.queryByRole('spinbutton', { name: 'Offset X' })).toBeNull()
+    expect(view.queryByRole('textbox', { name: 'Offset X' })).toBeNull()
     undo()
     expect(node().shadow).toMatchObject({ x: 3, opacity: 0.5 })
     undo()

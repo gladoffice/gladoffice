@@ -6,6 +6,8 @@
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { documentFonts, loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
+  import { parseUnitValue } from '@gladoffice/ui/units'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import FontField from './FontField.svelte'
   let {
     level,
@@ -47,18 +49,24 @@
     ></label
   >
   <label class="fld list-dialog-num"
-    ><span>{t('ribbonMarkerSizePt')}</span><input
-      type="number"
-      min={1}
-      max={400}
-      step={0.5}
-      placeholder={t('ribbonAuto')}
-      value={level.szHalfPoints ? level.szHalfPoints / 2 : ''}
-      oninput={(event) => {
-        const v = parseFloat(event.currentTarget.value)
-        onChange({ szHalfPoints: Number.isFinite(v) && v > 0 ? Math.round(v * 2) : undefined })
-      }}
-    /></label
+    ><span>{t('ribbonMarkerSizePt')}</span><UnitBox unit="pt"
+      >{#snippet children(unitId)}<input
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder={t('ribbonAuto')}
+          aria-describedby={unitId}
+          value={level.szHalfPoints ? level.szHalfPoints / 2 : ''}
+          oninput={(event) => {
+            // an emptied field is Auto; text that is no size yet (`16p`) waits for more
+            const text = event.currentTarget.value
+            const v = parseUnitValue(text, 'pt')
+            if (text.trim() === '') onChange({ szHalfPoints: undefined })
+            else if (v !== null && v > 0)
+              onChange({ szHalfPoints: Math.round(Math.min(400, v) * 2) })
+          }}
+        />{/snippet}</UnitBox
+    ></label
   >
   <label class="fld list-dialog-num"
     ><span>{t('ribbonMarkerColor')}</span><span class="list-dialog-color"
@@ -108,6 +116,7 @@
       overflow-wrap: anywhere;
     }
     .list-dialog-fontname,
+    .list-dialog-font .fld > :global(.gladoffice-unit-box),
     .list-dialog-font .fld > input:not([type='color']) {
       flex: 1 1 auto;
       width: 100%;

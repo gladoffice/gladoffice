@@ -4,12 +4,9 @@
   import { untrack } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
-  import {
-    clampDocsZoom,
-    DOCS_ZOOM_MAX,
-    DOCS_ZOOM_MIN,
-    type ZoomFitMode,
-  } from '../renderer/wheel-zoom'
+  import { parseUnitValue } from '@gladoffice/ui/units'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { clampDocsZoom, type ZoomFitMode } from '../renderer/wheel-zoom'
   import Dialog from './Dialog.svelte'
   let {
     zoom,
@@ -39,8 +36,8 @@
     }
   }
   function commitPercent() {
-    const value = percent.trim() === '' ? NaN : Number(percent)
-    const next = clampDocsZoom(Number.isFinite(value) ? Math.round(value) : start)
+    const value = parseUnitValue(percent, '%')
+    const next = clampDocsZoom(value === null ? start : Math.round(value))
     percent = String(next)
     return next
   }
@@ -78,20 +75,23 @@
     </fieldset>
     <label class="zoom-dialog-percent">
       <span>{t('ribbonZoomPercent')}</span>
-      <input
-        type="number"
-        min={DOCS_ZOOM_MIN}
-        max={DOCS_ZOOM_MAX}
-        step={1}
-        value={percent}
-        oninput={(event) => {
-          percent = event.currentTarget.value
-          const number = Number(percent)
-          choice = presets.includes(number) ? number : 'custom'
-        }}
-        onblur={commitPercent}
-      />
-      <span>%</span>
+      <UnitBox unit="%">
+        {#snippet children(unitId)}
+          <input
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value={percent}
+            aria-describedby={unitId}
+            oninput={(event) => {
+              percent = event.currentTarget.value
+              const number = parseUnitValue(percent, '%')
+              choice = number !== null && presets.includes(number) ? number : 'custom'
+            }}
+            onblur={commitPercent}
+          />
+        {/snippet}
+      </UnitBox>
     </label>
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={onClose}>{t('ribbonCancel')}</button>

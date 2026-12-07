@@ -259,7 +259,6 @@ export default {
   'timeline.currentTimeDuration': 'الوقت الحالي والمدة',
   'timeline.duration': 'المدة',
   'timeline.frameRate': 'معدل الإطارات',
-  'timeline.secondsShort': 'ث',
   'timeline.fpsShort': 'إطار/ث',
   'timeline.snapOn': 'الالتصاق بالإطارات مفعّل',
   'timeline.snapHint': 'الالتصاق بالإطارات مفعّل؛ اضغط Alt لتجاوزه',

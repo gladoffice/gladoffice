@@ -3,6 +3,7 @@
      Polygon: Sides; Star: Points; Line and Arrow: Fill and Width. With a shape layer active the
      fields show its values and change it (docs/spec/image-editor.md, Layer model › Shape layers). -->
 <script lang="ts">
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { lateText } from '../../late/strings.svelte'
   import { KINDS } from '../../shape/model'
   import type { ToolOptionsProps } from '../context'
@@ -23,20 +24,49 @@
   const fillColor = $derived(shape?.fill ?? s.fillColor ?? ctx.colors.foreground)
   const stroke = $derived(shape ? !!shape.stroke : s.stroke)
   const strokeColor = $derived(shape?.stroke?.color ?? s.strokeColor)
-  const width = $derived(g?.kind === 'line' || g?.kind === 'arrow' ? g.width : (shape?.stroke?.width ?? s.width))
+  const width = $derived(
+    g?.kind === 'line' || g?.kind === 'arrow' ? g.width : (shape?.stroke?.width ?? s.width),
+  )
   const radius = $derived(g?.kind === 'rounded' ? g.radius : s.radius)
   const sides = $derived(g?.kind === 'polygon' ? g.sides : s.sides)
   const points = $derived(g?.kind === 'star' ? g.points : s.points)
 
-  /** a number field's value, clamped; nothing while it is not a number */
-  function number(key: 'width' | 'radius' | 'sides' | 'points', input: HTMLInputElement, min: number, max: number) {
-    const v = input.valueAsNumber
-    if (Number.isFinite(v)) tool.set({ [key]: Math.min(max, Math.max(min, Math.round(v))) } as Partial<ShapeState>)
+  /** a number field's value, clamped and whole */
+  function set(key: 'width' | 'radius' | 'sides' | 'points', v: number, min: number, max: number) {
+    tool.set({ [key]: Math.min(max, Math.max(min, Math.round(v))) } as Partial<ShapeState>)
+  }
+  /** a count field's value; nothing while it is not a number */
+  function number(key: 'sides' | 'points', input: HTMLInputElement, min: number, max: number) {
+    if (Number.isFinite(input.valueAsNumber)) set(key, input.valueAsNumber, min, max)
   }
 </script>
 
+{#snippet px(
+  key: 'width' | 'radius',
+  value: number,
+  min: number,
+  max: number,
+  attrs: Record<string, string>,
+)}
+  <UnitField
+    unit=""
+    {min}
+    {max}
+    {value}
+    oninput={(n) => set(key, n, min, max)}
+    onCommit={(n) => n !== null && set(key, n, min, max)}
+    class="pe-number"
+    {attrs}
+  />
+{/snippet}
+
 <label
-  ><input type="checkbox" checked={fill} onchange={(e) => tool.set({ fill: e.currentTarget.checked })} data-pe-shape-fill />
+  ><input
+    type="checkbox"
+    checked={fill}
+    onchange={(e) => tool.set({ fill: e.currentTarget.checked })}
+    data-pe-shape-fill
+  />
   {ctx.t('fill')}</label
 >
 <input
@@ -49,7 +79,12 @@
 />
 {#if !line}
   <label
-    ><input type="checkbox" checked={stroke} onchange={(e) => tool.set({ stroke: e.currentTarget.checked })} data-pe-shape-stroke />
+    ><input
+      type="checkbox"
+      checked={stroke}
+      onchange={(e) => tool.set({ stroke: e.currentTarget.checked })}
+      data-pe-shape-stroke
+    />
     {ctx.t('stroke')}</label
   >
   <input
@@ -64,22 +99,38 @@
 {#if line || stroke}
   <label
     >{ctx.t('width')}
-    <input type="number" min="1" max="100" value={width} oninput={(e) => number('width', e.currentTarget, 1, 100)} class="pe-number" data-pe-shape-width /></label
+    {@render px('width', width, 1, 100, { 'data-pe-shape-width': '' })}</label
   >
 {/if}
 {#if kind === 'rounded'}
   <label
     >{ctx.t('radius')}
-    <input type="number" min="0" max="1000" value={radius} oninput={(e) => number('radius', e.currentTarget, 0, 1000)} class="pe-number" data-pe-shape-radius /></label
+    {@render px('radius', radius, 0, 1000, { 'data-pe-shape-radius': '' })}</label
   >
 {:else if kind === 'polygon'}
   <label
     >{ctx.t('sides')}
-    <input type="number" min="3" max="12" value={sides} oninput={(e) => number('sides', e.currentTarget, 3, 12)} class="pe-number" data-pe-shape-sides /></label
+    <input
+      type="number"
+      min="3"
+      max="12"
+      value={sides}
+      oninput={(e) => number('sides', e.currentTarget, 3, 12)}
+      class="pe-number"
+      data-pe-shape-sides
+    /></label
   >
 {:else if kind === 'star'}
   <label
     >{ctx.t('points')}
-    <input type="number" min="3" max="12" value={points} oninput={(e) => number('points', e.currentTarget, 3, 12)} class="pe-number" data-pe-shape-points /></label
+    <input
+      type="number"
+      min="3"
+      max="12"
+      value={points}
+      oninput={(e) => number('points', e.currentTarget, 3, 12)}
+      class="pe-number"
+      data-pe-shape-points
+    /></label
   >
 {/if}

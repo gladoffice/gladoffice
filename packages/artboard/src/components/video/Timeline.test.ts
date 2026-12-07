@@ -70,7 +70,9 @@ it('Enter in the Scene length field leaves it, so Ctrl+Z undoes the edit', async
   loadVideo()
   const view = render(Timeline)
   flushSync()
-  const field = view.getByRole('textbox', { name: 'Scene length (s)' }) as HTMLInputElement
+  const field = view.getByRole('textbox', { name: 'Scene length' }) as HTMLInputElement
+  // the unit is inside the field (docs/spec/shell.md, Units inside number fields)
+  expect(document.getElementById(field.getAttribute('aria-describedby')!)!.textContent).toBe('s')
   field.focus()
   await fireEvent.input(field, { target: { value: '4' } })
   await fireEvent.keyDown(field, { key: 'Enter' })

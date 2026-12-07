@@ -258,7 +258,6 @@ export default {
   'timeline.currentTimeDuration': 'הזמן הנוכחי והמשך',
   'timeline.duration': 'משך',
   'timeline.frameRate': 'קצב פריימים',
-  'timeline.secondsShort': 'ש׳',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'הצמדה לפריימים פעילה',
   'timeline.snapHint': 'ההצמדה לפריימים פעילה; החזק Alt כדי לעקוף',

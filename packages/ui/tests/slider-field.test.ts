@@ -21,7 +21,7 @@ function render(props: Record<string, unknown> = {}) {
   })
   dispose.push(() => void unmount(component))
   flushSync()
-  const field = target.querySelector<HTMLInputElement>('input[type="number"]')!
+  const field = target.querySelector<HTMLInputElement>('input.gladoffice-slider-input')!
   const arrow = target.querySelector<HTMLButtonElement>('.gladoffice-slider-arrow')!
   const slider = () => document.querySelector<HTMLInputElement>('input[type="range"]')
   return { target, field, arrow, slider, oninput, onchange }
@@ -37,12 +37,17 @@ function commit(field: HTMLInputElement) {
   flushSync()
 }
 function key(target: Element, key: string, init: KeyboardEventInit = {}) {
-  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }))
+  target.dispatchEvent(
+    new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+  )
   flushSync()
 }
 
 it('the slider field takes a typed value and ignores a half-typed one', () => {
-  const { field, oninput, target } = render({ fieldAttrs: { 'data-pe-opacity-field': '' }, unit: '%' })
+  const { field, oninput, target } = render({
+    fieldAttrs: { 'data-pe-opacity-field': '' },
+    unit: '%',
+  })
   expect(field.value).toBe('50')
   expect(field.hasAttribute('data-pe-opacity-field')).toBe(true)
   expect(field.getAttribute('aria-label')).toBe('Opacity')
@@ -70,11 +75,19 @@ it('the slider field clamps on Enter and steps with the arrow keys', () => {
   commit(field)
   expect(onchange).not.toHaveBeenCalled()
   expect(field.value).toBe('100')
-  // the number field steps natively (min and max on it), by its step
-  const stepped = render({ value: 2, step: 0.5 }).field
-  expect(stepped.step).toBe('0.5')
-  expect(stepped.min).toBe('0')
-  expect(stepped.max).toBe('100')
+  // the arrow keys step the field by its step, within the range
+  const stepped = render({ value: 2, step: 0.5 })
+  key(stepped.field, 'ArrowUp')
+  expect(stepped.onchange).toHaveBeenLastCalledWith(2.5)
+  expect(stepped.field.value).toBe('2.5')
+  const low = render({ value: 0 })
+  key(low.field, 'ArrowDown')
+  expect(low.field.value).toBe('0')
+  // a typed value with a unit converts to the field's unit
+  const px = render({ value: 10, unit: 'px', max: 500 })
+  type(px.field, '12pt')
+  commit(px.field)
+  expect(px.onchange).toHaveBeenLastCalledWith(16)
 })
 
 it('the slider shows while the focus is in the field and Escape hides it', () => {
@@ -136,7 +149,9 @@ it('the slider shows while the focus is in the field and Escape hides it', () =>
     expect(slider()).toBeNull()
     // a finger on the arrow shows it without focusing the number (no on-screen keyboard)
     before.focus()
-    arrow.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }))
+    arrow.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch' }),
+    )
     arrow.click()
     flushSync()
     expect(slider()).not.toBeNull()
@@ -155,22 +170,32 @@ it('a disabled slider field never shows its slider', () => {
 
 it('the unit sits inside the field and only the number is text', () => {
   const { field, target } = render({ unit: '%' })
-  const unit = target.querySelector<HTMLElement>('.gladoffice-slider-unit')!
+  const unit = target.querySelector<HTMLElement>('.gladoffice-unit')!
   // inside the field's box, after the number, and not text of the field
   expect(unit.textContent).toBe('%')
   expect(unit.parentElement).toBe(field.parentElement)
   expect(field.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(field.value).toBe('50')
+  // hidden from reading on its own, it is the field's description
   expect(unit.getAttribute('aria-hidden')).toBe('true')
+  expect(field.getAttribute('aria-describedby')).toBe(unit.id)
   // the arrow is outside the box
   expect(field.parentElement!.querySelector('.gladoffice-slider-arrow')).toBeNull()
   // the unit lies over the field and takes no pointer, so a press lands in the number
-  const css = Object.values(import.meta.glob<string>('../src/svelte/SliderField.svelte', { query: '?raw', import: 'default', eager: true }))[0]!
-  expect(css).toMatch(/\.gladoffice-slider-unit\s*\{[^}]*pointer-events:\s*none/)
-  expect(css).toMatch(/\.gladoffice-slider-unit\s*\{[^}]*position:\s*absolute/)
+  const css = Object.values(
+    import.meta.glob<string>('../src/svelte/UnitBox.svelte', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }),
+  )[0]!
+  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*pointer-events:\s*none/)
+  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*position:\s*absolute/)
+  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*user-select:\s*none/)
+  expect(css).toMatch(/\.gladoffice-unit\s*\{[^}]*color:\s*var\(--text-secondary\)/)
   // without a unit there is no unit element
   const plain = render().target
-  expect(plain.querySelector('.gladoffice-slider-unit')).toBeNull()
+  expect(plain.querySelector('.gladoffice-unit')).toBeNull()
 })
 
 it('a slider drag sets the value live and changes once at the end', () => {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  fontSizeLabel,
   fontSizeList,
   fontSizeOptions,
   namedFontSizes,
@@ -33,12 +32,13 @@ describe('font size list per UI language', () => {
     expect(fontSizeOptions('zh').slice(0, 16)).toEqual(named)
     expect(fontSizeOptions('zh')[16]).toEqual({ name: '5', pt: 5 })
   })
-  it('labels a size by its CJK name only in a CJK UI and parses both forms', () => {
-    expect(fontSizeLabel(12, 'zh')).toBe('\u5c0f\u56db')
-    expect(fontSizeLabel(12, 'zh-TW')).toBe('\u5c0f\u56db')
-    expect(fontSizeLabel(12, 'en')).toBe('12')
-    expect(fontSizeLabel(13, 'zh')).toBe('13')
+  it('parses CJK size names in a CJK UI, numbers and typed units', () => {
     expect(parseFontSize('\u5c0f\u56db', 'zh')).toBe(12)
+    expect(parseFontSize('12\u78c5', 'zh')).toBe(12)
+    expect(parseFontSize('16px', 'en')).toBe(12)
+    expect(parseFontSize('0.5 in', 'en')).toBe(36)
+    expect(parseFontSize('1cm', 'en')).toBe(28.5)
+    expect(parseFontSize('2em', 'en')).toBeNull()
     expect(parseFontSize('\u4e94\u865f', 'zh-TW')).toBe(10.5)
     expect(parseFontSize('\u5c0f\u56db', 'en')).toBeNull()
     expect(parseFontSize(' 13.3 ', 'en')).toBe(13.5)

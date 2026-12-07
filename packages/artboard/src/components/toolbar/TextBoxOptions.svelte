@@ -10,6 +10,8 @@
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
   import { fitHeightToText } from '../canvas/textResize'
+  import { resolveKind } from '../../export/html/kind'
+  import { parseTextLength, textLengthPx, textLengthShown, textUnit } from '../../utils/fontSteps'
 
   /** PowerPoint's Format Shape › Text Options › Text Box (docs/spec/editors.md) */
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
@@ -31,7 +33,9 @@
       if (el.type === 'text') fn(el)
     })
 
-  /** PowerPoint's margins, set in points (2 px a point) */
+  /** PowerPoint's margins, stored in px: set in points in a deck (2 px a point), in px
+   *  elsewhere (design-slides-more.md, Units in the fields) */
+  const deck = $derived(resolveKind(editor.doc) === 'deck')
   const SIDES = [
     { key: 'l', label: 'Left margin' },
     { key: 'r', label: 'Right margin' },
@@ -40,9 +44,10 @@
   ] as const
   const insets = $derived(tx.insets ?? { l: 0, t: 0, r: 0, b: 0 })
 
-  function setInset(side: 'l' | 't' | 'r' | 'b', pt: number) {
+  function setInset(side: 'l' | 't' | 'r' | 'b', value: number) {
     update((el) => {
-      const next = { ...(el.insets ?? { l: 0, t: 0, r: 0, b: 0 }), [side]: Math.max(0, pt * 2) }
+      const px = Math.max(0, textLengthPx(value, deck))
+      const next = { ...(el.insets ?? { l: 0, t: 0, r: 0, b: 0 }), [side]: px }
       if (next.l || next.t || next.r || next.b) el.insets = next
       else delete el.insets
     })
@@ -93,12 +98,13 @@
           <div class="margin" data-inset={side.key}>
             <span class="margin-label">{t(side.label)}</span>
             <NumberField
-              value={insets[side.key] / 2}
+              value={textLengthShown(insets[side.key], deck)}
               min={0}
-              max={500}
-              step={0.5}
-              width={44}
-              suffix="pt"
+              max={textLengthShown(1000, deck)}
+              step={deck ? 0.5 : 1}
+              unit={textUnit(deck)}
+              parse={(text) => parseTextLength(text, deck)}
+              width={36}
               onCommit={(v) => setInset(side.key, v)}
             />
           </div>

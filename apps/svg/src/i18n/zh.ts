@@ -258,7 +258,6 @@ export default {
   'timeline.currentTimeDuration': '当前时间与时长',
   'timeline.duration': '时长',
   'timeline.frameRate': '帧率',
-  'timeline.secondsShort': '秒',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': '已开启吸附到帧',
   'timeline.snapHint': '已开启吸附到帧；按住Alt键可跳过吸附',

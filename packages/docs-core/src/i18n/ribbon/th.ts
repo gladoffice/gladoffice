@@ -757,7 +757,7 @@ export const th = {
   ribbonBulletSymbol: 'สัญลักษณ์',
   ribbonBulletPicture: 'รูปภาพ',
   ribbonBulletFont: 'แบบอักษร',
-  ribbonMarkerSizePt: 'ขนาด (pt)',
+  ribbonMarkerSizePt: 'ขนาด',
   ribbonMarkerColor: 'สี',
   ribbonMarkerBold: 'ตัวหนา',
   ribbonMarkerItalic: 'ตัวเอียง',

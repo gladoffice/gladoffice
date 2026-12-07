@@ -2,6 +2,8 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { clampZoomPercent, SHEET_ZOOM_MAX, SHEET_ZOOM_MIN } from '../../renderer/zoom-range'
+  import { parseUnitValue } from '@gladoffice/ui/units'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { getChrome } from '../context'
   import Dialog from './Dialog.svelte'
 
@@ -18,8 +20,8 @@
   function apply(): void {
     if (choice === 'fit') chrome.run('zoom-to-selection')
     else if (choice === 'custom') {
-      const value = Number(custom.trim().replace(/%$/, ''))
-      if (!Number.isFinite(value) || value !== clampZoomPercent(value)) {
+      const value = parseUnitValue(custom, '%')
+      if (value === null || value !== clampZoomPercent(value)) {
         error = true
         return
       }
@@ -77,20 +79,23 @@
           onchange={() => (choice = 'custom')}
         />
         {t('dlgZoomCustom')}
-        <input
-          type="number"
-          min={SHEET_ZOOM_MIN}
-          max={SHEET_ZOOM_MAX}
-          data-command="dialog.zoom.percent"
-          data-autofocus={choice === 'custom' ? '' : undefined}
-          value={custom}
-          onfocus={() => (choice = 'custom')}
-          oninput={(event) => {
-            custom = event.currentTarget.value
-            error = false
-          }}
-        />
-        %
+        <UnitBox unit="%" class="zoom-percent">
+          {#snippet children(unitId)}
+            <input
+              type="text"
+              inputmode="decimal"
+              data-command="dialog.zoom.percent"
+              data-autofocus={choice === 'custom' ? '' : undefined}
+              aria-describedby={unitId}
+              value={custom}
+              onfocus={() => (choice = 'custom')}
+              oninput={(event) => {
+                custom = event.currentTarget.value
+                error = false
+              }}
+            />
+          {/snippet}
+        </UnitBox>
       </label>
     </fieldset>
     {#if error}

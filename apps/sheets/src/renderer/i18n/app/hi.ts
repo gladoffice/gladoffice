@@ -1227,7 +1227,7 @@ export const hi = {
   appColWidth: 'स्तंभ चौड़ाई',
   appAutoFitRowHeight: 'पंक्ति ऊँचाई स्वतः फ़िट करें',
   appAutoFitColWidth: 'स्तंभ चौड़ाई स्वतः फ़िट करें',
-  appRowHeightLabel: 'पंक्ति ऊँचाई (पॉइंट)',
+  appRowHeightLabel: 'पंक्ति ऊँचाई',
   appColWidthLabel: 'स्तंभ चौड़ाई (वर्ण)',
   appDeleteRow: 'पंक्ति हटाएँ',
   appInsertCol: 'स्तंभ सम्मिलित करें',
