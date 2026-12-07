@@ -17,7 +17,7 @@ import {
   writeChecked,
 } from '../fs'
 import { runApplyBatch } from '../batch'
-import { APP_RUNTIME, opSuggestion } from '../op-errors'
+import { APP_RUNTIME, opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
@@ -56,8 +56,11 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-/** the PDF assistant's ops that run only in the app (tests/headless-parity.json) */
-const APP_OPS = new Set(['pdf_ocr', 'pdf_image_cutout'])
+/** the PDF assistant's ops that run only in the app, with the reason tests/headless-parity.json gives */
+const APP_OPS = new Map([
+  ['pdf_ocr', APP_RUNTIME],
+  ['pdf_image_cutout', PAGE_IMAGE_SESSION],
+])
 
 async function read(
   file: string | undefined,
@@ -239,7 +242,7 @@ async function apply(
             index,
             op,
             code: 'unavailable',
-            message: `${op}: ${APP_RUNTIME}`,
+            message: `${op}: ${APP_OPS.get(op)!}`,
             needs: 'app',
             run_in: 'live_tab_execute',
           },

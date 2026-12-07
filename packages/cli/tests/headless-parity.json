@@ -93,7 +93,7 @@
     "pdf:pdf_image_replace": "Beta: page images need the editor's session (P4)",
     "pdf:pdf_image_opacity": "Beta: page images need the editor's session (P4)",
     "pdf:pdf_image_crop": "Beta: page images need the editor's session (P4)",
-    "pdf:pdf_image_cutout": "needs the app's browser runtime; offered through the live connection",
+    "pdf:pdf_image_cutout": "needs the editor's page-image session (P4); offered through the live connection",
     "pdf:pdf_field_create": "Beta: form field authoring (P12)",
     "pdf:pdf_field_update": "Beta: form field authoring (P12)",
     "pdf:pdf_field_delete": "Beta: form field authoring (P12)",

@@ -83,13 +83,19 @@ describe('models on the command line', () => {
     doc.addPage([200, 200])
     const path = join(dir, 'scan.pdf')
     writeFileSync(path, await doc.save())
-    for (const op of ['pdf_ocr', 'pdf_image_cutout']) {
+    for (const [op, reason] of [
+      ['pdf_ocr', APP_RUNTIME],
+      [
+        'pdf_image_cutout',
+        "needs the editor's page-image session (P4); offered through the live connection",
+      ],
+    ]) {
       const r = await cli(['pdf', 'apply', path, '--ops', opsFile(dir, [{ op }])], dir)
       expect(r.code).toBe(4)
       expect(JSON.parse(r.stdout || r.stderr).detail.failures[0]).toMatchObject({
         op,
         code: 'unavailable',
-        message: `${op}: ${APP_RUNTIME}`,
+        message: `${op}: ${reason}`,
         run_in: 'live_tab_execute',
       })
     }

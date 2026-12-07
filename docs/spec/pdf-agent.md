@@ -482,7 +482,9 @@ edit, which the app runs through the user's own command (`annotationActions`,
   are offered to AI) run in the app and through the live connection (`live_tab_execute` with
   the tool `pdf_ocr` or `pdf_image_cutout`); `pdf apply` refuses them as `unavailable`
   (`detail.needs: "app"`, `run_in: "live_tab_execute"`) with "needs the app's browser
-  runtime; offered through the live connection", and the guide says where they run
+  runtime; offered through the live connection" for OCR and "needs the editor's page-image
+  session (P4); offered through the live connection" for the cut-out (a colour edit of a page
+  image, like opacity and crop), and the guide says where they run
   (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
   `packages/cli/tests/image-ml.test.ts`).
 
