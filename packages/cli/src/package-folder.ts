@@ -21,6 +21,7 @@ import {
   rmdirSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import {
@@ -677,7 +678,7 @@ export async function writePackageFolder(
     if (kind === 'file') throw anotherName(folder, 'the file would become a folder')
     if (kind === 'other') throw conflict(folder, 'a link or special file is in its place')
   }
-  const writes: { name: string; out: Uint8Array }[] = []
+  const writes: { name: string; out: Uint8Array; fresh: boolean }[] = []
   // every file of the folder as it will be, by its size then
   const sizes = new Map<string, number>()
   for (const name of writeOrder(entries.keys())) {
@@ -708,7 +709,7 @@ export async function writePackageFolder(
     if (size > limits.maxPartBytes)
       throw notPackage(root, `${name} would be ${size} bytes (limit ${limits.maxPartBytes} a file)`)
     sizes.set(name, size)
-    if (out) writes.push({ name, out })
+    if (out) writes.push({ name, out, fresh: !there })
   }
   // removals: the owned files the package no longer has
   const removals = listing.files.filter((name) => !entries.has(name) && owns(name)).sort()
@@ -739,10 +740,19 @@ export async function writePackageFolder(
   // the folder is not re-checked between the plan and the writes: another program changing
   // it during a save is out of scope (docs/spec/gladdoc.md, Known limits)
   const written: string[] = []
-  for (const { name, out } of writes) {
+  for (const { name, out, fresh } of writes) {
     const path = at(name)
     mkdirSync(dirname(path), { recursive: true })
-    writeOutput(path, out)
+    // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
+    // short name of another file may already be there
+    if (fresh) {
+      try {
+        writeFileSync(path, out, { flag: 'wx' })
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
+        throw anotherName(name, 'a file the folder listing did not show is in its place')
+      }
+    } else writeOutput(path, out)
     written.push(name)
   }
   // then the removals, one by one, never recursive; their folders only when left empty

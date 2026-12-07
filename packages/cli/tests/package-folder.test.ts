@@ -632,6 +632,24 @@ describe('package folders', () => {
     },
   )
 
+  it('a new file whose name the walk skips is never written over: save under another name', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    writeFileSync(join(dir, 'desktop.ini'), 'theirs')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['desktop.ini', bytes('ours')],
+        ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/desktop\.ini.*save under another name/)
+    expect(readFileSync(join(dir, 'desktop.ini'), 'utf-8')).toBe('theirs')
+  })
+
   it('a package file another editor replaced after the plan is never written over', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     await writePackageFolder(
