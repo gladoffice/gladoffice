@@ -32,8 +32,8 @@ export function mainCheckoutParent() {
 
 /**
  * Files under `dirs` whose name matches `pattern`, sorted and capped at CORPUS_LIMIT.
- * Follow links to individual files in a sample. Skip linked directories and word-pdf
- * folders (Word's reference PDFs, see fixtures/corpus/README.md).
+ * Follow links to individual files in a sample. Skip linked directories and the word-pdf and
+ * office-pdf folders (Office's reference PDFs, see fixtures/corpus/README.md).
  */
 export function corpusFiles(pattern, dirs = corpusDirs) {
   const out = []
@@ -46,7 +46,8 @@ export function corpusFiles(pattern, dirs = corpusDirs) {
     }
     for (const entry of names) {
       const path = join(dir, entry.name)
-      if (entry.isDirectory() && entry.name === 'word-pdf') continue
+      if (entry.isDirectory() && (entry.name === 'word-pdf' || entry.name === 'office-pdf'))
+        continue
       if (entry.isDirectory()) walk(path)
       // ._name (macOS resource forks) and ~$name (Office lock files) are not documents
       else if (

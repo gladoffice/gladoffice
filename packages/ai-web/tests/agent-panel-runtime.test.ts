@@ -18,6 +18,7 @@ const config = {
   apiKey: 'PRIVATE_PANEL_KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const mounted: ReturnType<typeof mount>[] = []
 const sessions: AgentSession[] = []

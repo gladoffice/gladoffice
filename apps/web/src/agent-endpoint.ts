@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
+import type { CommandSearchHost } from '@gladoffice/ui/command-search'
 import type { EditorToShell } from './protocol'
 import { createEditQueueServer, isSelectionRelease } from './agent-queue-rpc'
 import {
@@ -21,6 +22,8 @@ import {
 interface EditorAgentEndpointOptions {
   sessionId: string
   handle(): EditorHandle | undefined
+  /** where the editor draws: its command search answers find_control (command-search.md) */
+  root?(): Node | undefined
   send(message: EditorToShell): void
   setAvailability(available: boolean): void
 }
@@ -50,11 +53,32 @@ function navigateTarget(request: unknown): NavigateTarget | undefined {
 }
 
 /**
+ * `findControls` and `showControl` (command-search.md, The assistant asks where): the quick
+ * access drawn in `root` keeps the editor's search and loads the assistant's entry, with the
+ * checks of the requests, in the search's own lazy chunk; an editor without one is
+ * unsupported (the shell words that answer).
+ */
+const viaSearch =
+  (method: 'findControls' | 'showControl', root?: () => Node | undefined) =>
+  async (request: unknown) => {
+    const at = root?.()
+    const search = (at as ParentNode | undefined)?.querySelector?.<CommandSearchHost>(
+      '.gladoffice-quick-access',
+    )?.commandSearch
+    return search ? (await search.assistant())[method](at, request) : unsupported()
+  }
+
+/**
  * The workspace control's editor actions over `EditorHandle` hooks
  * (docs/spec/agent-rpc.md, Workspace control). Docs and Sheets cells and blocks go
- * through their citation links when the editor has no `navigate` of its own.
+ * through their citation links when the editor has no `navigate` of its own. `root` is
+ * where the editor draws (the frame's document, an in-page editor's container): its quick
+ * access's command search answers `findControls` and `showControl`.
  */
-export function editorControlFor(handle: () => EditorHandle | undefined): EditorControlPort {
+export function editorControlFor(
+  handle: () => EditorHandle | undefined,
+  root?: () => Node | undefined,
+): EditorControlPort {
   const history = async (direction: 'undo' | 'redo') => {
     const editor = handle()
     const run = editor?.[direction]
@@ -104,6 +128,8 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
         throw error
       }
     },
+    findControls: viaSearch('findControls', root) as EditorControlPort['findControls'],
+    showControl: viaSearch('showControl', root) as EditorControlPort['showControl'],
   }
 }
 
@@ -113,7 +139,7 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
   let available = false
   let pictures = true
   const { sessionId } = options
-  const control = editorControlFor(options.handle)
+  const control = editorControlFor(options.handle, options.root)
   const server = createAgentRpcServer({
     sessionId,
     surface: () => options.handle()?.agent,

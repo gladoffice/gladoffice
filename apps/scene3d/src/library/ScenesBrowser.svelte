@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { thumbUrl } from '@gladoffice/model-library'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
@@ -165,20 +166,26 @@
         disabled={phase !== 'ready'}
         data-scenes-search
       />
-      <label
-        >{strings.libraryCategory}
-        <select bind:value={category} disabled={phase !== 'ready'} data-scenes-category>
-          <option value="">{t('libraryAll', { count: found.length })}</option>
-          {#each categories as id (id)}
-            <option value={id} disabled={!byCategory.get(id) && category !== id}
-              >{t('libraryCount', {
+      <div class="s3l-field">
+        <span id="s3l-category">{strings.libraryCategory}</span>
+        <Select
+          bind:value={category}
+          labelledby="s3l-category"
+          disabled={phase !== 'ready'}
+          data-scenes-category=""
+          options={[
+            { value: '' as const, label: t('libraryAll', { count: found.length }) },
+            ...categories.map((id) => ({
+              value: id,
+              label: t('libraryCount', {
                 name: strings[`scenesCategory_${id}`],
                 count: byCategory.get(id) ?? 0,
-              })}</option
-            >
-          {/each}
-        </select></label
-      >
+              }),
+              disabled: !byCategory.get(id) && category !== id,
+            })),
+          ]}
+        />
+      </div>
     </div>
     {#if phase === 'ready'}
       <div
@@ -323,19 +330,10 @@
     color: var(--text);
     font: inherit;
   }
-  .s3l-filters label {
+  .s3l-field {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-  .s3l-filters select {
-    padding: 3px 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
   }
   .s3l-grid {
     flex: 1;

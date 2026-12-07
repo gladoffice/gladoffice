@@ -4,6 +4,7 @@
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import type { PictureDoc } from './doc'
   import ImageEditor from './ImageEditor.svelte'
   import { PACKS } from './packs'
@@ -27,6 +28,7 @@
     fileItems = [],
     library,
     openLibrary,
+    libraryHref,
     start,
     onBusy,
     editor = $bindable(),
@@ -52,6 +54,8 @@
      * button; docs/spec/image-editor.md, Image library); without it neither shows
      */
     openLibrary?: () => void
+    /** the library button's address, so it is a link (docs/spec/shell.md, Links to routes) */
+    libraryHref?: string | undefined
     /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
     start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop (`EditorContext.onBusy`) */
@@ -97,7 +101,15 @@
         tooltip={library.tooltip}
         data="pe-library-button"
         command="image.library"
-        onclick={() => editor?.command('libraryInsert')}
+        href={libraryHref}
+        onclick={(event) => {
+          // a modified click on the link is the browser's (a new tab)
+          if (libraryHref) {
+            if (!plainClick(event)) return
+            event.preventDefault()
+          }
+          editor?.command('libraryInsert')
+        }}
       >
         {#snippet icon()}<path d="M18 22H4a2 2 0 0 1-2-2V6" /><path
             d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18"

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from '../../i18n'
   import { RATE_MAX, RATE_MIN, SPEEDS } from '../../video/media-clip'
 
@@ -19,19 +20,15 @@
   }
 </script>
 
-<label class="speed-field">
-  <span class="speed-label">{t('Speed')}</span>
-  <select
-    class="artboard-select"
+<div class="speed-field">
+  <span class="speed-label" aria-hidden="true">{t('Speed')}</span>
+  <Select
     value={String(rate)}
+    options={speeds.map((s) => ({ value: String(s), label: `${s}×` }))}
     aria-label={t('Speed')}
-    data-clip-speed
+    data-clip-speed=""
     onchange={(e) => commit(e.currentTarget.value)}
-  >
-    {#each speeds as s (s)}
-      <option value={String(s)}>{s}×</option>
-    {/each}
-  </select>
+  />
   <input
     type="number"
     min={RATE_MIN}
@@ -43,7 +40,7 @@
     data-clip-rate
     onchange={(e) => commit(e.currentTarget.value)}
   />
-</label>
+</div>
 
 <style>
   .speed-field {
@@ -60,13 +57,8 @@
     width: 3.5rem;
   }
 
-  /* the menu and the field 28 px high, as the clip fields beside them */
-  select,
+  /* the field 28 px high, as the clip fields beside it (the Select's trigger is 28 px too) */
   input {
     height: 28px;
-  }
-
-  select {
-    cursor: pointer;
   }
 </style>

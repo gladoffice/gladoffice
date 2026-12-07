@@ -4,7 +4,7 @@
 
   import { findParentId } from '../../model/geometry'
   import type { NodeId, Project, SceneNode } from '../../model/types'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { ReorderCommand } from '../../store/structure-commands'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import LayerContextMenu from './LayerContextMenu.svelte'
@@ -66,7 +66,7 @@
     if (!renaming) return
     const value = renaming.value.trim()
     if (value && project.nodes[renaming.id]?.name !== value) {
-      execute(SetNodePropsCommand([renaming.id], { name: value }), 'Rename layer')
+      execute(SetNodePropsCommand([renaming.id], forAll({ name: value })), 'Rename layer')
     }
     renaming = null
   }
@@ -207,7 +207,7 @@
           onclick={(event) => {
             event.stopPropagation()
             execute(
-              SetNodePropsCommand([id], { visible: !node.visible }),
+              SetNodePropsCommand([id], forAll({ visible: !node.visible })),
               node.visible ? 'Hide layer' : 'Show layer',
             )
           }}><Icon name={node.visible ? 'eye' : 'eyeOff'} /></button
@@ -222,7 +222,7 @@
           onclick={(event) => {
             event.stopPropagation()
             execute(
-              SetNodePropsCommand([id], { locked: !node.locked }),
+              SetNodePropsCommand([id], forAll({ locked: !node.locked })),
               node.locked ? 'Unlock layer' : 'Lock layer',
             )
           }}><Icon name={node.locked ? 'lock' : 'unlock'} /></button

@@ -2,6 +2,7 @@
 // The SVG editor's samples (docs/spec/svg-editor.md, Samples): the contract every sample
 // keeps, their URLs and their gallery entries. The samples line runs this file before
 // every commit: `bunx vitest run src/samples.test.ts` in apps/svg.
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +24,7 @@ import {
 } from './samples-contract'
 import {
   SAMPLES,
+  SAMPLE_TRANSLATIONS,
   SVG_ASSET_CATEGORIES,
   fetchSvgAsset,
   filterSvgAssets,
@@ -345,6 +347,24 @@ describe('samples contract checks', () => {
 })
 
 describe('sample files and gallery entries', () => {
+  it("every language's sample translations load as a plain import, the CLI's bundle too", async () => {
+    const folder = join(ROOT, 'apps/svg/samples/translations')
+    const langs = readdirSync(folder)
+      .filter((name) => name.endsWith('.json') && name !== 'pending.json')
+      .map((name) => name.slice(0, -'.json'.length))
+      .sort()
+    expect(Object.keys(SAMPLE_TRANSLATIONS).sort()).toEqual(langs)
+    const [ball] = await loadSvgAssets(
+      'fr',
+      SAMPLES,
+      sampleFilesBase(),
+      'https://x.invalid/',
+      async () => new Response('', { status: 404 }),
+    )
+    expect(ball).toMatchObject({ id: SAMPLES[0]!.id })
+    expect((await SAMPLE_TRANSLATIONS.fr!()).default.names[SAMPLES[0]!.id]).toBe(ball!.name)
+  })
+
   it('sample URLs follow the template files in a build and the package otherwise', () => {
     // a build: the template site, or its own templates/ folder
     expect(sampleFilesBase('https://tmpl0.gladoffice.com/')).toBe(
@@ -659,6 +679,13 @@ describe('sample files and gallery entries', () => {
       counts: { objects: 1, people: 0 },
       total: 1,
     })
+    // a colour keeps the assets whose colours have its bit; without colours, none
+    const blueLamp = { ...lamp, colours: 32 | 512 }
+    expect(filterSvgAssets([ball, blueLamp], { colour: 'blue' })).toMatchObject({
+      shown: [blueLamp],
+      total: 1,
+    })
+    expect(filterSvgAssets([ball, blueLamp], { colour: 'red' }).total).toBe(0)
     // animated or rigged: a rig other than none counts, an unrigged still does not
     expect(svgAssetMoves(ball)).toBe(true)
     expect(svgAssetMoves(lamp)).toBe(false)
@@ -750,7 +777,10 @@ describe('the library in the SVG assets source', () => {
 
   it('loads the library index with format and schema', async () => {
     const lib = folder()
-    const { fetcher } = server({ [`${lib}index.json`]: index([entry(), lamp]) })
+    // the worker has its colours (red and blue); the lamp, as in an older pack, has none
+    const { fetcher } = server({
+      [`${lib}index.json`]: index([entry({ colours: 1 | 32 }), lamp]),
+    })
     const one = sample()
     const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
     expect(assets.map((a) => a.id)).toEqual([one.id, entry().id, lamp.id])
@@ -770,13 +800,33 @@ describe('the library in the SVG assets source', () => {
       category: 'people',
       style: 'flat-cut',
       rig: 'humanoid-v1',
+      colours: 33,
       library: true,
       browse: 0,
     })
     expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
+    expect(assets[2]!.colours).toBeUndefined()
   })
 
   const packedIndex = join(ROOT, 'apps/svg/library/index.json')
+  // the Color filter reads `colours`: an index packed without it finds nothing for a colour
+  // (svg-asset-library.md, 14)
+  it.skipIf(!existsSync(packedIndex))(
+    'every entry of the pinned library index has its colours',
+    () => {
+      // the local file is the pinned one: its digest is the pin's (a stale fetch or an edit fails)
+      const bytes = readFileSync(packedIndex)
+      const pins = JSON.parse(readFileSync(join(ROOT, 'packs.json'), 'utf8')) as {
+        files: Record<string, [string, number, string]>
+      }
+      const [sha256] = pins.files['apps/svg/library/index.json']!
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256)
+      const { assets } = JSON.parse(bytes.toString('utf8')) as { assets: SvgLibraryEntry[] }
+      expect(assets.length).toBeGreaterThan(0)
+      const without = assets.filter((entry) => typeof entry.colours !== 'number')
+      expect(without.map((entry) => entry.id).slice(0, 5)).toEqual([])
+    },
+  )
   it.skipIf(!existsSync(packedIndex))(
     'search finds the forest trail snow lip by cross-country',
     async () => {

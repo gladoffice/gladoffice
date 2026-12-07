@@ -14,7 +14,8 @@ import {
 } from './model'
 import { DRUM_PARTS } from './tracks'
 
-export type AccompanimentStyleId = 'pop' | 'ballad' | 'rock' | 'disco' | 'bossa' | 'waltz'
+export const ACCOMPANIMENT_STYLE_IDS = ['pop', 'ballad', 'rock', 'disco', 'bossa', 'waltz'] as const
+export type AccompanimentStyleId = (typeof ACCOMPANIMENT_STYLE_IDS)[number]
 
 interface StyleBand {
   arp: Pick<ArpPattern, 'order' | 'rate' | 'velocities'>

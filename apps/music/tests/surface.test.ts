@@ -155,6 +155,24 @@ describe('music agent surface', () => {
     handle.dispose()
   })
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the score is already unsaved
+    const { run, handle, context } = await open()
+    const edit = (pitch: string) =>
+      run('edit', [
+        {
+          name: 'music_apply',
+          input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch }] },
+        },
+      ])
+    await edit('G5')
+    await handle.save()
+    vi.mocked(context.onDirty).mockClear()
+    await edit('A5')
+    expect(context.onDirty).toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
   it('music surface applies ops as one undoable step', async () => {
     const { run, handle, score, context } = await open()
     const [result] = await run('edit', [

@@ -88,7 +88,12 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/picture-mediums.mjs',
   // picture_search's and svg_asset_search's definitions: data only, no search code
   '@gladoffice/platform/library-search-tools',
+  // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
+  '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
+  // the XML tag reader and PNG writer the xlsx gateway's package reader uses: string and byte code only
+  '@gladoffice/platform/xml-tag',
+  '@gladoffice/platform/png',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',
   '@gladoffice/platform/trusted-types',
@@ -101,8 +106,12 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/expression',
   '@gladoffice/platform/part-path',
   '@gladoffice/platform/sha256',
+  // the byte comparison of the Word field guard (docs-core field-check): byte code only
+  '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',
   '@gladoffice/platform/zip-head',
+  // the format a file's first bytes name, and the encrypted-Office test: byte code only
+  '@gladoffice/platform/magic',
   // the .gladaudio package's limits and ZIP reader, one for every reader (gladaudio.md, Limits)
   '@gladoffice/platform/audio-package',
   // the font-embedding types and their setting comparison (docs/spec/font-embedding.md)
@@ -135,6 +144,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/yield-to-main',
   // the stored Motion setting the player reads (motion.md, 1.5); no storage reads as unset
   '@gladoffice/platform/local-pref',
+  '@gladoffice/platform/motion-level',
   // Living Photo's environment-free data model (types, clean, plan); runtime, analyse and
   // brush stay out
   '@gladoffice/living-photo',
@@ -237,6 +247,11 @@ const ALLOWED = {
       reason: `reads a picture's size: ${EDITOR_DOM}`,
     },
     { path: 'src/dom-range.ts', names: ['document'], reason: `probe ranges: ${EDITOR_DOM}` },
+    {
+      path: 'src/docx-crypto.ts',
+      names: ['DOMParser', 'XMLSerializer'],
+      reason: 'reads and writes the EncryptionInfo XML: needs a DOM; jsdom in Node',
+    },
     {
       path: 'src/font-check.ts',
       names: ['document'],

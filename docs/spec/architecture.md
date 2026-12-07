@@ -1785,7 +1785,7 @@ outside the fixed shards fail the build check`.
   - Category loading acceptance: `Home loads shelf candidates without category catalogues`,
     `a category gallery searches and opens a template without other categories`,
     `a search in All fetches each category's own index file and no combined file`,
-    `editor template panels load only their category scope`,
+    `editor template libraries load only their category scope`,
     `a loaded category can be searched again offline`,
     `a failed category load can be retried`, and
     `CLI category search reads only its category files`.
@@ -2042,6 +2042,33 @@ the picture site`, `a picture's name gives its picture site`).
     a differing file is refused; `writing into fetched folders`, and a re-import over links in
     `tools/svg-assets/tests/import.test.mjs`, `tools/model-library/tests/translate.test.mjs`,
     `packages/templates/src/images-lib.test.ts` and `packages/fonts/tools/test_slice.py`).
+  - `node tools/check-web-build.mjs` checks the built copies against the pins too (coordinator,
+    2026-12-06, after build 26 shipped a stale SVG asset library: an optional group's files
+    of other bytes only warn at build start, and `fetch` keeps them without `--replace`). Each
+    packed folder the build copies as it is has its place in the output: the SVG asset
+    library in the template files' `svg/library/`, the model library in their `models/`, the
+    motion previews in their `motion/`, the template pictures in their `img/` or the picture
+    sites, the hosted fonts in `dist/fonts/` or the font sites (the template files are
+    `dist/templates/`, or `dist-tmpl/` with a template site). Every pinned file of such a
+    folder must be there with its pinned size, and with its pinned SHA-256 where it is
+    hashed: every file of the SVG asset library, the model library and the motion previews
+    (about 150 MB) and every JSON file of the other folders (the font manifest); the
+    pictures and font files (about 7 GB) are compared by size only. A copy that differs or
+    is missing fails the check, naming the files and saying to run
+    `node tools/packs/packs.mjs fetch --replace --group <groups>` (with
+    `--from $GLADOFFICE_ASSET_PACKS` when set, else a hint to add `--from <dir>` for a local
+    copy of the release packs) and rebuild. An optional group is checked as strictly as the
+    others once the build wrote its output folder. Skipped: an optional group
+    (`tools/packs/optional.mjs`) whose output folder the build did not write at all (its pack
+    is not fetched, as in CI before the pack is published; the build warned already), the
+    pictures of a sparse build, and the speech files and the AI
+    fill model, which the build renames or gzips into hashed folders. The pins are the
+    `packs.json` beside the checked `dist`, else the repository's. Tests
+    (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
+differs from its pin fails the build check`, `a pinned file missing from the build fails
+the build check`, `an optional packed folder the build left out is not checked`, `a
+sparse build skips the pinned pictures`, `pinned files are found on the font and
+picture sites`.
   - `bun run check:binaries` (`tools/check-binaries.mjs`, in CI on every push and pull
     request) rejects a commit that adds or changes a file in the packed folders or in
     `assets/src/`, a font file outside the editor-bundled font folders, or a raster picture

@@ -118,7 +118,7 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
 test("Export PDF prints fixture 02's overflowing text on a second page across", async ({
   page,
 }, testInfo) => {
-  // docs/spec/editors.md, Text running past the last column: the Fonts sheet has text in
+  // docs/spec/editors/spreadsheet.md, Text running past the last column: the Fonts sheet has text in
   // A and B only, but its long rows run on past B, so the printed range covers them and
   // A4 cuts it in two pages across: A to C, then the columns with the rows' tails.
   await openFile(page, resolve(repoRoot, 'fixtures/sheets/02-fonts-fills-borders.xlsx'))

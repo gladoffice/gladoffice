@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // English defines the panel's key set; other languages load on demand.
 export const en = {
-  settingsSummary: 'AI provider and local key settings',
-  statusKeyRemembered: 'key remembered',
-  statusKeySession: 'key for this session only',
-  byokTitle: 'Bring your own key',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice has no AI server, account, or credits. Only Send and Test connection contact your chosen provider, which may charge for its use.',
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'Provider',
   customProvider: 'Custom OpenAI-compatible',
   customBaseUrl: 'Custom API base URL',

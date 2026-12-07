@@ -14,23 +14,28 @@ const names = new SvelteMap<string, Record<string, string>>()
 /** the UI language, as setLang last set it (no import of the runes module: see above) */
 let current = 'en'
 
-/** each library's loaded categories, and the `<lang>/<category>` names it has fetched */
-const libraries = new Map<TemplateCatalog, { categories: Set<string>; fetched: Set<string> }>()
+type LoadNames = NonNullable<TemplateCatalog['loadNames']>
+
+/**
+ * each library's loaded categories, and the `<lang>/<category>` names it has fetched, by
+ * its `loadNames` (the host's, which every scoped copy of its library shares): one entry
+ * per host, holding no library, so a replaced copy (and the templates it closes over) goes
+ */
+const libraries = new Map<LoadNames, { categories: Set<string>; fetched: Set<string> }>()
 
 /** A template's name in `lang` from the names files, if one has arrived */
 export function templateName(id: string, lang: string): string | undefined {
   return names.get(lang)?.[id]
 }
 
-function fetchNames(library: TemplateCatalog, lang: string): void {
-  const state = libraries.get(library)
-  if (!state || !library.loadNames) return
+function fetchNames(loadNames: LoadNames, lang: string): void {
+  const state = libraries.get(loadNames)
+  if (!state) return
   for (const category of state.categories) {
     const key = `${lang}/${category}`
     if (state.fetched.has(key)) continue
     state.fetched.add(key)
-    library
-      .loadNames(category, lang)
+    loadNames(category, lang)
       .then((loaded) => {
         if (Object.keys(loaded).length) names.set(lang, { ...names.get(lang), ...loaded })
       })
@@ -41,11 +46,12 @@ function fetchNames(library: TemplateCatalog, lang: string): void {
 
 /** Remember the categories a library loaded and fetch their names in the UI language. */
 export function trackCategories(library: TemplateCatalog, categories: string[]): void {
-  if (!library.loadNames) return
-  let state = libraries.get(library)
-  if (!state) libraries.set(library, (state = { categories: new Set(), fetched: new Set() }))
+  const loadNames = library.loadNames
+  if (!loadNames) return
+  let state = libraries.get(loadNames)
+  if (!state) libraries.set(loadNames, (state = { categories: new Set(), fetched: new Set() }))
   for (const category of categories) state.categories.add(category)
-  fetchNames(library, current)
+  fetchNames(loadNames, current)
 }
 
 /**
@@ -58,5 +64,5 @@ export const languageSwitches = { count: 0 }
 export function fetchNamesFor(lang: string): void {
   if (lang !== current) languageSwitches.count++
   current = lang
-  for (const library of libraries.keys()) fetchNames(library, lang)
+  for (const loadNames of libraries.keys()) fetchNames(loadNames, lang)
 }

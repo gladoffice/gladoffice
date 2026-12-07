@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import type { ArtboardDocument, Shadow } from '../types'
+import {
+  SLIDE_STEPS,
+  type ArtboardDocument,
+  type Shadow,
+  type SlideStep,
+  type TransitionEffect,
+} from '../types'
+import { GLAD_TRANSITIONS } from '../export/glad-transitions'
+import { resolveKind } from '../export/html/kind'
 import {
   alignElements,
   distributeElements,
@@ -232,13 +240,38 @@ export const ARRANGE_OP_SCHEMAS = {
       id: elementId,
       link: z
         .union([
+          // the first two choices as they were, the later ones added (an additive contract change)
           z.object({ url: z.string().min(1) }).strict(),
           z.object({ page: pageRef }).strict(),
+          z
+            .object({
+              page: pageRef,
+              element: elementId.optional().describe('an element of that page to scroll to'),
+              transition: z
+                .object({
+                  effect: z.enum([...GLAD_TRANSITIONS] as [
+                    TransitionEffect,
+                    ...TransitionEffect[],
+                  ]),
+                  duration: z.number().min(100).max(3000).optional().describe('ms'),
+                  params: z
+                    .record(z.string(), z.union([z.number(), z.string(), z.boolean()]))
+                    .optional()
+                    .describe("as a page transition's (guide animation)"),
+                })
+                .strict()
+                .optional()
+                .describe('the arrival an app screen plays when reached through this link'),
+            })
+            .strict(),
+          z.object({ show: z.enum(SLIDE_STEPS as [SlideStep, ...SlideStep[]]) }).strict(),
         ])
         .nullable()
-        .describe('{url} a web, mail or phone address; {page} another page; null removes it'),
+        .describe(
+          "{url} a web, mail or phone address; {page} another page; {show} a deck's slide step; null removes it",
+        ),
     })
-    .describe('Link an element to a web address or another page of the document'),
+    .describe('Link an element to a web address, another page or a section of it, or a slide step'),
 } as const
 
 /** the box around elements (their unrotated boxes) */
@@ -441,7 +474,21 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         const url = normalizeLinkUrl(op.link.url)
         if (!url) throw new OpError(`"${op.link.url}" is not a web, mail or phone address`)
         el.link = { url }
-      } else el.link = { page: doc.pages[pageIndex(doc, op.link.page)]!.id }
+      } else if ('show' in op.link) {
+        if (resolveKind(doc) !== 'deck') throw new OpError('a slide step link is for a deck')
+        el.link = { show: op.link.show }
+      } else {
+        const anchor = 'element' in op.link ? op.link.element : undefined
+        const transition = 'transition' in op.link ? op.link.transition : undefined
+        const page = doc.pages[pageIndex(doc, op.link.page)]!
+        if (anchor !== undefined && locate(doc, anchor)?.page !== page)
+          throw new OpError(`no element "${anchor}" on page ${op.link.page}`)
+        el.link = {
+          page: page.id,
+          ...(anchor !== undefined ? { element: anchor } : {}),
+          ...(transition ? { transition } : {}),
+        }
+      }
       return { op: op.op, id: el.id }
     }
   }

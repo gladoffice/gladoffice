@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { placePopover, type PopoverPlace } from './popover-place'
 
   let {
@@ -76,7 +76,8 @@
       () => close(),
     )
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // Escape in a Select's open list closes the list first (the next one the popover)
+      if (e.key === 'Escape' && !inOpenSelect(e)) {
         e.stopPropagation()
         // the focus goes back to the trigger, not to the page, when it was inside the panel
         // (docs/spec/accessibility.md, Keyboard › Escape)

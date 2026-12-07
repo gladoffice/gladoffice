@@ -453,7 +453,6 @@ export function durationFor(ticks: number): Duration | undefined {
   return found && { ...found }
 }
 
-/** Ticks in one bar of a time signature. */
 export function barTicks(timeSig: TimeSig): number {
   return (timeSig[0] * TICKS_PER_WHOLE) / timeSig[1]
 }

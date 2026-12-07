@@ -58,9 +58,10 @@ units (owner request, 2026-11-14).
 - The style pages' table-of-contents button: Lucide `list` (ISC, lucide 1.53.0), vendored the same way.
 - The Install dialog's offline marks: Lucide `check` and `cloud-check` (ISC, lucide 1.53.0), vendored the same way.
 - The image editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/image-editor/src/vendor/lucide/` with their license.
-- The SVG editor's tool, panel and menu icons: 45 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
+- The SVG editor's tool, panel and menu icons: Lucide icons (ISC, lucide 1.53.0; `shapes` for Basic shapes added 2026-12-04), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
 - The top bar's Settings button: Lucide `settings` (ISC, lucide 1.53.0), vendored the same way.
+- The agent dock's tabs and its Annotate button: Lucide `key-round` and `bot` (ISC, lucide 0.554.0) and `square-pen` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.
@@ -467,6 +468,73 @@ PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass 
 glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
 clear cap, a water bottle and a recovery cone.
 
+Dot's 2026-12-04 PX-E01 to PX-E16 and PX-E18 deliveries (wave 1 and 2 of the asset gap plan) added 90, 99, 80, 106, 104, 95,
+97, 97, 80, 100, 99, 100, 110, 102, 106, 109 and 103 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
+and the sidecar's tags (the PX-E briefs ask Dot to keep the suggested tags that are visible and add the
+missing ones; the meta tags of the brief are not kept). The img2 WebPs retain the source canvas
+and alpha. PX-E02-001, PX-E06-071, PX-E11-065, PX-E16-019, PX-E18-025, PX-E18-040, PX-E18-042,
+PX-E18-044, PX-E18-045, PX-E18-052 and PX-E18-056 were omitted because the glass of a light bulb, the
+windshield of a three-wheeler taxi, the walls of a glass storage jar, a glass bowl, two wine bottles, a frosted pump bottle,
+three frosted dropper bottles, a frosted serum bottle, a cosmetic jar, a honey jar and three sample jars kept a baked white haze that shows as a grey cloud or
+a milky band on a dark ground. PX-E15-059 and PX-E15-060 are not in Dot's partial PX-E15 delivery (106 of 108).
+Dot's 2026-12-05 PX-E19 to PX-E30 deliveries (wave 3 of the asset gap plan) added 100, 99, 108, 99, 110, 98, 102,
+98, 93, 90, 90 and 90 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
+and the sidecar's tags (the PX-E briefs ask Dot to keep the suggested tags that are visible and add the
+missing ones; the meta tags of the brief are not kept). The img2 WebPs retain the source canvas
+and alpha. PX-E20-089, PX-E22-005, PX-E22-010, PX-E22-049, PX-E26-065 and PX-E27-020 were omitted
+because the glass lid of a cold frame, the panes of a display cabinet, the two glass shelves of a drinks
+trolley, the clear plastic tiles of a magnetic tile house, the gaps between the sprays of a baby's-breath bunch and
+a glass pitcher kept a baked white haze that shows as a grey cloud on a dark ground. PX-E26-035 is not in Dot's
+partial PX-E26 delivery (99 of 100: the generating tool did not reach the eight petals the brief asks for), and
+PX-E29-001 to PX-E29-006 (lion-dance heads and tail, dragon-dance head and body) are not in Dot's partial PX-E29
+delivery (90 of 96: Dot excluded them as performance masks and procession costume, outside the owner's
+everyday-object limits).
+
+Dot's 2026-12-05 PX-ER1 delivery redid those 13 pictures under their original ids and added 13 native-alpha
+cut-outs, generated for GladOffice with OpenAI's built-in image generator and dedicated to CC0-1.0: the six
+glass and clear-plastic pictures that were omitted for baked white haze (a cold frame with a glass lid, a
+glass display cabinet, a two-tier bar cart with glass shelves, a magnetic tile house, a baby's-breath
+bunch and a glass pitcher), three cosmos blooms with eight petals each (PX-E26-035), and the six
+PX-E29-001 to PX-E29-006 pictures re-briefed by the owner on 2026-12-05 as handcrafted festival
+decorations (a lion head on a stand, a lion head on a shelf, a lion head with an open jaw, a ribbon tail
+ornament, a dragon head on a stand and a dragon body on low stands), with no person, hand or procession.
+The import measured baked haze on every picture (largest share of pale half-transparent pixels 4.9 percent, on the baby's-breath
+bunch; the six omitted pictures had 7.8 to 20.7 percent) and looked at all 13 on a light and a dark ground at
+native size. The delivered PNGs carry no metadata chunk; the WebPs are encoded from their pixels, so
+no provenance record travels with them.
+
+Dot's 2026-12-05 PX-E17 delivery (wave 2 of the asset gap plan; a partial delivery of 48 of the 110 briefed pictures,
+which arrived after the PX-E01 to PX-E16 and PX-E18 import) added 47 native-alpha cut-outs, generated for GladOffice
+with OpenAI's built-in image generator and dedicated to CC0-1.0: twelve cakes and tarts, eight sweets and candies,
+four pastries, twelve ice creams and frozen desserts, ten sewing machines and notions, and a leather patch. Each
+manifest record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the brief are not kept). The img2
+WebPs retain the source canvas and alpha. PX-E17-036 (a glass jar of gummy bears: pale half-transparent pixels over
+3.8 percent of the canvas, one blob of 52,448 pixels, a grey cloud in the glass above the sweets on a dark ground) was
+omitted because it is over the haze limit (5 percent of the canvas, or a blob of 30,000 pixels). PX-E17-042 (five
+caramels in clear twist wraps: 8.0 percent of the canvas, blob of 8,864 pixels) is over the same limit but was
+imported in a second, later pack on the owner's decision of 2026-12-06: the pale pixels are the cellophane of the
+twist wraps themselves, and on a dark ground the wraps read as clear plastic with no grey cloud. The other 62 PX-E17
+ids are not in Dot's delivery and are not imported. The delivered PNGs carry only the image chunks (no C2PA, EXIF, XMP or text chunk); the WebPs are
+encoded from their pixels, so no provenance record travels with them.
+
+Dot's 2026-12-06 PX-RD1 delivery (the redo package RD1 of the asset gap plan; a partial delivery of 67 of the 75 briefed
+pictures, with four SVG drawings) added 67 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in image
+generator and dedicated to CC0-1.0: the eleven pictures omitted for a baked white haze in waves 1 and 2, redone clear
+under their original ids (a light bulb, a three-wheeled taxi, a glass jar with a clip lid, a swirled glass bowl, a pair of
+wine bottles, a pump bottle, three dropper bottles, a serum bottle, a cosmetic jar, a honey jar and three sample jars),
+and 56 of the 62 PX-E17 pictures that the partial PX-E17 delivery of 2026-12-05 did not contain (creamy and cold desserts,
+chocolate and brownies, candy, pastry, yarn and knitting, embroidery and needlework, leather and fabric). Each manifest
+record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the brief are not kept). The import measured
+baked haze on every picture (largest share of pale half-transparent pixels 3.3 percent of the canvas, largest blob 18,832
+pixels, both under the limit of 5 percent and 30,000 pixels) and looked at all 67 on a light and a dark ground at native
+size; none was left out. The delivered PNGs carry only the image chunks (no C2PA, EXIF, XMP or text chunk); the WebPs are
+encoded from their pixels, so no provenance record travels with them. Eight briefed pictures are not in the delivery and
+are not imported: PX-E15-059 and PX-E15-060 (the generating tool refused them), PX-E17-017, PX-E17-022, PX-E17-053,
+PX-E17-092 and PX-E17-096 (an approval hold with no retry) and PX-E17-046 (three candidates left a milky lid or headspace
+on a dark ground).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
@@ -526,9 +594,23 @@ That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 f
 saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
 root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
 a copy of each delivery without that record was gated and imported. Removing the record is
-the only change to those 411 SVGs. The library includes 315 drawings from the G series and
-3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
-changes.
+the only change to those 411 SVGs. The SVG-J01 through SVG-J70 deliveries (waves 1 and 2 of the
+asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 3,116 more; four were not imported
+(SVG-J16 symbols-spiral-corner-ornament-mono-line and symbols-double-line-corner-curve-mono-line failed the
+padding rule, and SVG-J51 symbols-great-sphinx-mono-line and symbols-easter-island-stone-heads-flat-cut are
+missing from the delivery). The SVG-J71 through SVG-J103 deliveries (wave 3 of the
+asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 1,450 more, none rejected. The
+SVG-RD1 delivery (the redo package RD1 of the asset gap plan, 2026-12-06; Dot, GPT-6.2 Astra xhigh,
+original artwork dedicated to CC0-1.0) redrew those four drawings under their ids and added them, none rejected:
+the two corner decorations now span 878 to 897 of the 1,000 units (they spanned about 300) and pass the
+padding rule, and the Great Sphinx and Easter Island icons that Dot had left out of SVG-J51 came with it. The
+SVG-STYLEPILOT1 delivery (the pilot of the `isometric` and `hand-drawn` styles, 2026-12-04; Dot,
+GPT-6.2 Astra xhigh, original artwork dedicated to CC0-1.0) added 16 more, none rejected: eight
+isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The library
+includes 315 drawings from the G series, 3,401 from the H series, 4,570 from the J series
+(3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1) and 16 from the style pilot, and
+preserves the accepted SVGs byte for byte, except for the changes named above (the pilot's 16
+went in unchanged).
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
 GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures

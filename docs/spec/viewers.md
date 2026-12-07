@@ -319,6 +319,30 @@ file and may run the viewer's Save As conversions; it never changes the file.
   export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is
   embedded, one that cannot be read warns `pictures_dropped`; conversions.md, CLI matrix); an EPUB's WebP and AVIF pictures
   are left out of the AZW3 with a warning (no canvas to redraw them).
+  Since 2026-12-06 (CLI parity, V2 to V5) the rest of the viewers' Save As runs too, on the
+  same package code as the app: EML and MSG → PDF (`emailPdf`, in English, the HTML body
+  as text under the jsdom), ICS and VCF → XLSX (`writeXlsx`), IPYNB → PDF (`notebookPdf`),
+  and every font file (TTF, OTF, WOFF, WOFF2, TTC, OTC) → TTF, OTF and WOFF2 (`fontFile`,
+  `sfntToWoff2`). A font's TTF and OTF are the same bytes, the sfnt as it is (a
+  collection's first face, written out alone by `collectionFace`, with `faces_dropped`): the viewer names it by its outlines, the
+  CLI by the name asked, and `detail.outlines` says `truetype` or `cff`. The PDFs read the
+  GladOffice fonts from disk as the other CLI PDFs do, else the standard faces. `archive
+read` and `email read` take `--out` (MCP `out`, with `force`): an archive's files go into
+  that folder through the viewer's own `extractTo` (paths sanitized, an entry that cannot
+  be unpacked left out with `entries_skipped`), or with `--part entry:<path>` that one
+  entry, of any type and size within the unpacking limits, to that file; a message's
+  attachments go into the folder under their names. A folder that is not empty and a file
+  that exists need `--force`; the source is never changed. Every file goes through the CLI's
+  one write (`writeOutput`, created only while still missing unless `--force`) and is listed
+  in `detail.files` (so an HTTP client gets a link for each): it must land inside `--out`
+  after links are resolved (a link out of the folder is refused, nothing is made outside
+  it), a name this run already wrote gets its number (`a?.txt` and `a*.txt` are `a_.txt` and
+  `a_ (2).txt`; a second `photo.jpg` is `photo (2).jpg`, a real `photo (2).jpg` after it
+  `photo (2) (2).jpg`), the file being read is never written over (an entry of its name, or
+  `--out` naming it, is refused), an empty `--out` is refused, and a folder `--out` passes
+  the write guard (a project of a newer version is never written into). A zip entry whose
+  bytes do not match its CRC-32 is never unpacked (`@gladoffice/viewer-archive`, so the app
+  leaves it out of Extract too).
 
 Acceptance:
 
@@ -335,7 +359,12 @@ EPUB`, `email_read gives headers, body and the attachment list`, `notebook_read 
 the cells`, `calendar_read gives events and contacts`, `archive_read lists a zip and a
 tar.gz`, `font_read gives the names and the glyph count`, `convert makes an AZW3 from an
 EPUB`, `the viewers guide lists every viewer tool`, `every viewer reads with read;
-archive list and font info stay as the same reads`
+archive list and font info stay as the same reads`, `archive_read with out extracts every
+file, or one binary entry to a file`, `archive_read with out writes only inside the folder,
+never over the archive or its own files`, `email_read with out numbers a name that comes
+twice, past a real numbered name`, `email_read with out saves the attachments`, `convert
+makes a PDF of an email and a notebook and a workbook of a calendar`, `convert saves a font
+as TTF, OTF and WOFF2 as the Font viewer does`
 - E2E (`e2e/web/viewers-ai.spec.ts`): `the dock is hidden in a viewer until AI is
 configured`, `a viewer answers viewer_read over the browser bridge`.
 

@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./nbformat": "./src/nbformat.ts",
     "./py": "./src/py.ts",
+    "./pdf": "./src/pdf.ts",
     "./render": "./src/render.ts"
   },
   "scripts": {

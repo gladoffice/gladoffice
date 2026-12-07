@@ -10,6 +10,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   ensureRelationshipNamespace,
@@ -135,20 +136,18 @@ describe('saving a workbook with prefixed parts', () => {
     expect(saved.touchedEntries).toEqual([])
   })
 
-  it('writes a cell edit through the prefixed workbook and worksheet', async () => {
-    const mutation = await applyCellEditsToXlsx(await buildPrefixedFixture(), [
-      { sheetName: 'Sheet1', row: 0, column: 1, writeValue: true, cell: { value: 42 } },
-    ])
-    const zip = await JSZip.loadAsync(mutation.buffer)
-    const sheet = (await zip.file('xl/worksheets/sheet1.xml')?.async('text')) ?? ''
-    expect(sheet).toContain(`<worksheet xmlns="${MAIN_NS}"`)
-    expect(sheet).toContain('<v>one</v>')
-    expect(/<c r="B1"[^>]*><v>42<\/v><\/c>/.test(sheet)).toBe(true)
-    const workbook = (await zip.file('xl/workbook.xml')?.async('text')) ?? ''
-    expect(workbook).toContain('fullCalcOnLoad="1"')
-    // Untouched siblings keep their original bytes.
-    const sibling = (await zip.file('xl/worksheets/sheet2.xml')?.async('text')) ?? ''
-    expect(sibling).toBe(prefixedWorksheet('two'))
+  // GladOffice: the workbook is read as the namespace-aware writers read it, but a save that
+  // changes values reads the worksheet exactly (canonical-xml.ts; build-26 coordinator
+  // decision): a prefixed worksheet refuses with a message to re-save it from Excel.
+  it('refuses a cell edit through the prefixed worksheet', async () => {
+    const save = async () =>
+      applyCellEditsToXlsx(await buildPrefixedFixture(), [
+        { sheetName: 'Sheet1', row: 0, column: 1, writeValue: true, cell: { value: 42 } },
+      ])
+    await expect(save()).rejects.toThrow(NonCanonicalPart)
+    await expect(save()).rejects.toThrow(
+      'a prefixed element <x:worksheet> in xl/worksheets/sheet1.xml',
+    )
   })
 
   it('adds a sheet with a fresh rId and a root-level r binding', async () => {
@@ -225,6 +224,11 @@ describe('ensureRelationshipNamespace', () => {
     const xml = `<workbook xmlns="${MAIN_NS}" title="a > b"><sheets/></workbook>`
     expect(ensureRelationshipNamespace(xml)).toContain(`title="a > b"><sheets/>`)
     expect(ensureRelationshipNamespace(xml)).toContain('xmlns:r=')
+  })
+
+  it('refuses a part that binds r to another namespace', () => {
+    const xml = `<worksheet xmlns="${MAIN_NS}" xmlns:r="urn:foreign"><sheetData/></worksheet>`
+    expect(() => ensureRelationshipNamespace(xml)).toThrow(NonCanonicalPart)
   })
 })
 

@@ -13,6 +13,7 @@
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
 import { buildNamesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import { hasColour } from '@gladoffice/platform/picture-colours.mjs'
 import type { QueryPositions } from '@gladoffice/platform/search-lexicon'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import manifest from '../samples/samples.json'
@@ -104,18 +105,46 @@ export const sampleUrl = (id: string, base = sampleFilesBase()): string =>
 export const sampleThumbUrl = (id: string, base = sampleFilesBase()): string =>
   new URL(`thumbs/${encodeURIComponent(id)}.webp`, base).href
 
-const files = import.meta.glob<SampleTranslations>(
-  ['../samples/translations/*.json', '!../samples/translations/pending.json'],
-  { import: 'default' },
-)
+type TranslationsModule = { default: SampleTranslations }
+
+/**
+ * Each language's file, one chunk each: plain imports, so the CLI's bundle carries them too
+ * (a Vite glob is empty there). `samples.test.ts` checks the list against the folder.
+ */
+export const SAMPLE_TRANSLATIONS: Readonly<Record<string, () => Promise<TranslationsModule>>> = {
+  ar: () => import('../samples/translations/ar.json'),
+  cs: () => import('../samples/translations/cs.json'),
+  de: () => import('../samples/translations/de.json'),
+  es: () => import('../samples/translations/es.json'),
+  fr: () => import('../samples/translations/fr.json'),
+  he: () => import('../samples/translations/he.json'),
+  hi: () => import('../samples/translations/hi.json'),
+  id: () => import('../samples/translations/id.json'),
+  it: () => import('../samples/translations/it.json'),
+  ja: () => import('../samples/translations/ja.json'),
+  ko: () => import('../samples/translations/ko.json'),
+  ms: () => import('../samples/translations/ms.json'),
+  nl: () => import('../samples/translations/nl.json'),
+  pl: () => import('../samples/translations/pl.json'),
+  pt: () => import('../samples/translations/pt.json'),
+  ru: () => import('../samples/translations/ru.json'),
+  th: () => import('../samples/translations/th.json'),
+  vi: () => import('../samples/translations/vi.json'),
+  zh: () => import('../samples/translations/zh.json'),
+  'zh-TW': () => import('../samples/translations/zh-TW.json'),
+}
 
 /**
  * The names and tags in `lang` (an interface language code), or null for English, a
  * language without a file and a failed load.
  */
 async function loadSampleTranslations(lang: string): Promise<SampleTranslations | null> {
-  const load = lang === 'en' ? undefined : files[`../samples/translations/${lang}.json`]
-  return load ? load().catch(() => null) : null
+  const load = Object.hasOwn(SAMPLE_TRANSLATIONS, lang) ? SAMPLE_TRANSLATIONS[lang] : undefined
+  return load
+    ? load()
+        .then((module) => module.default)
+        .catch(() => null)
+    : null
 }
 
 const own = (record: Record<string, string> | undefined, key: string) =>
@@ -187,6 +216,8 @@ export interface SvgLibraryEntry {
   height: number
   /** how many swatches */
   swatches: number
+  /** the main colours, a bit per `COLOUR_NAMES` entry (svg-asset-library.md, 14); none in an older pack */
+  colours?: number
   /** the shipped pose ids */
   poses: string[]
   batch: string | null
@@ -216,6 +247,8 @@ export interface SvgAsset {
   library?: true
   style?: SvgAssetStyle
   rig?: string
+  /** a library asset's main colours, as its index entry has them (the Color filter) */
+  colours?: number
   /** a library asset's pack, from its bundle (svg-asset-library.md, 13 Provenance) */
   pack?: string
   /** a library asset's place in the browse order (libraries.md, 8); the samples come first */
@@ -285,6 +318,7 @@ function libraryAsset(
     category,
     style,
     rig,
+    ...(typeof entry.colours === 'number' ? { colours: entry.colours } : {}),
     library: true,
     ...(pack ? { pack } : {}),
     browse,
@@ -451,6 +485,8 @@ export interface SvgAssetFilter {
   style?: SvgAssetStyle | ''
   /** only the assets that are animated or rigged */
   moving?: boolean
+  /** only the assets with this main colour (a `COLOUR_NAMES` name) */
+  colour?: string
   /** the query's lexicon positions (`searchSvgAssets`) */
   positions?: QueryPositions
   /** the reader's language, for the query's function words (`searchSvgAssets`) */
@@ -464,14 +500,25 @@ export interface SvgAssetFilter {
  */
 export function filterSvgAssets(
   assets: readonly SvgAsset[],
-  { query = '', category = '', style = '', moving = false, positions, lang }: SvgAssetFilter,
+  {
+    query = '',
+    category = '',
+    style = '',
+    moving = false,
+    colour = '',
+    positions,
+    lang,
+  }: SvgAssetFilter,
 ): { shown: SvgAsset[]; counts: Record<SvgAssetCategory, number>; total: number } {
   const counts = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0])) as Record<
     SvgAssetCategory,
     number
   >
   const matching = searchSvgAssets(assets, query, positions, lang).filter(
-    (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
+    (asset) =>
+      (!style || asset.style === style) &&
+      (!moving || svgAssetMoves(asset)) &&
+      (!colour || hasColour(asset.colours, colour)),
   )
   for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++
   if (!query.trim()) matching.sort((a, b) => (a.browse ?? -1) - (b.browse ?? -1))

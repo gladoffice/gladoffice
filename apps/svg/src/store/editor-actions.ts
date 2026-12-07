@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
-import { findParentId } from '../model/geometry'
+import { findParentId, topLevelIds } from '../model/geometry'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { byNode, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { movePatches, transformSnapshots } from './move'
@@ -16,19 +16,7 @@ import {
   type ArrangeDirection,
 } from './structure-commands'
 
-export function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
-  const selected = new Set(ids.filter((id) => project.nodes[id]))
-  return [...selected].filter((id) => {
-    let parentId = findParentId(project, id)
-    const seen = new Set<NodeId>()
-    while (parentId && !seen.has(parentId)) {
-      if (selected.has(parentId)) return false
-      seen.add(parentId)
-      parentId = findParentId(project, parentId)
-    }
-    return true
-  })
-}
+export { topLevelIds }
 
 export function collectSubtrees(project: Project, roots: NodeId[]): Record<NodeId, SceneNode> {
   const nodes: Record<NodeId, SceneNode> = {}
@@ -226,7 +214,7 @@ export function nudgeSelection(editor: Editor, delta: Vec2): void {
   if (snapshots.length === 0) return
   const command = SetNodePropsCommand(
     snapshots.map((snapshot) => snapshot.id),
-    movePatches(snapshots, delta),
+    byNode(movePatches(snapshots, delta)),
   )
   command.label = 'Nudge selection'
   editor.document.execute(command)

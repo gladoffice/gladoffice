@@ -54,6 +54,15 @@ describe.skipIf(process.platform === 'win32')('deck tools stay inside the allowe
     expect(readFileSync(target, 'utf8')).toBe('keep me')
   })
 
+  it('creates nothing through a style sheet linked to a missing file', async () => {
+    const { outside, deck, ctx } = setup()
+    const target = join(outside, 'created.txt')
+    symlinkSync(target, join(deck, 'style.md'))
+    const result = await runDeckTool(tool('deck_start'), { dir: deck, style, outline }, ctx)
+    expect(result.error).toBeDefined()
+    expect(existsSync(target)).toBe(false)
+  })
+
   it('refuses a pages folder linked out of the roots', async () => {
     const { outside, deck, ctx } = setup()
     symlinkSync(outside, join(deck, 'pages'))

@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: '音效库',
+  title: '声音库',
   categories: '类别',
   all: '全部',
   search: '搜索音效',

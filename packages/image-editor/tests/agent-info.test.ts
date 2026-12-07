@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture's Info (docs/spec/image-editor.md, AI › document; Formats › Info;
 // docs/spec/document-info.md, Agents): the shared setDocumentInfo op and the PNG chunks.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { zlibSync } from 'fflate'
+
+// counts the inflaters made, so a test sees when the budget stops them
+const inflaters = vi.hoisted(() => ({ made: 0 }))
+vi.mock('fflate', async (original) => {
+  const real = await original<typeof import('fflate')>()
+  class Unzlib extends real.Unzlib {
+    constructor(...args: ConstructorParameters<typeof real.Unzlib>) {
+      super(...args)
+      inflaters.made++
+    }
+  }
+  return { ...real, Unzlib }
+})
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, readImage } from '../src/agent'
-import { readPngInfo, withPngInfo } from '../src/formats/png-info'
+import { PngTextError, readPngInfo, withPngInfo } from '../src/formats/png-info'
 import { solid } from './harness'
 
 const picture = () => new PictureDoc(4, 3, solid(4, 3, [0, 0, 255, 255]))
@@ -157,5 +170,98 @@ describe('the picture Info', () => {
     // the same Info again changes nothing; no Info removes every Info chunk
     expect(withPngInfo(saved, readPngInfo(saved))).toEqual(saved)
     expect(readPngInfo(withPngInfo(saved, undefined))).toBeUndefined()
+  })
+
+  it("a picture's compressed text inflates to a bounded total, the last text of each keyword read", () => {
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const at = (...chunks: Uint8Array[]) =>
+      concat([png.subarray(0, 33), ...chunks, png.subarray(33)])
+    const utf8 = (s: string) => new TextEncoder().encode(s)
+    const ztxt = (keyword: string, text: Uint8Array) =>
+      pngChunk('zTXt', concat([utf8(keyword), [0, 0], zlibSync(text)]))
+    // many long descriptions: only the last is read (the one the Info keeps)
+    const long = ztxt('Description', new Uint8Array(200_000).fill(0x61))
+    const many = Array.from({ length: 800 }, () => long)
+    expect(readPngInfo(at(...many, ztxt('Description', utf8('last'))))).toEqual({
+      description: 'last',
+    })
+    // texts past the per-text limit use up the picture's whole budget: the rest is not read
+    const over = ztxt('Description', new Uint8Array(300_000).fill(0x61))
+    const spent = at(ztxt('Title', utf8('Early')), ...Array.from({ length: 40 }, () => over))
+    // review r5: once the budget is spent, no further compressed text is inflated at all
+    inflaters.made = 0
+    expect(readPngInfo(spent)).toBeUndefined()
+    expect(inflaters.made).toBeLessThan(10)
+    // review r5: a text the budget left unread is kept by an edit of another field
+    const saved = withPngInfo(spent, { source: 'https://example.com' })
+    expect(Buffer.from(saved).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(true)
+    // and replaced when the edit sets it
+    const titled = withPngInfo(spent, { title: 'Late' })
+    expect(Buffer.from(titled).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(false)
+    // review r6: a save that encodes the pixels again keeps them too, from the opened file
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const again = withPngInfo(encoded, { source: 'https://example.com' }, spent)
+    expect(Buffer.from(again).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(true)
+    expect(Buffer.from(again).includes(Buffer.from(encoded.subarray(33)))).toBe(true)
+  })
+
+  it('a save that encodes the pixels again carries every whole text chunk and refuses a damaged one', () => {
+    // review r7: tEXt Software went; a short final tEXt broke the new file
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const software = pngChunk('tEXt', new TextEncoder().encode('Software\0Recorder'))
+    const title = pngChunk('tEXt', new TextEncoder().encode('Title\0Harbour'))
+    const opened = concat([png.subarray(0, 33), software, title, png.subarray(33)])
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const saved = Buffer.from(withPngInfo(encoded, readPngInfo(opened), opened))
+    expect(saved.includes(Buffer.from(software))).toBe(true)
+    expect(saved.includes(Buffer.from(title))).toBe(true)
+    expect(readPngInfo(saved)).toEqual({ title: 'Harbour' })
+    // a text chunk whose length runs past the file: the structure is damaged, refused
+    const iend = png.length - 12
+    const short = concat([png.subarray(0, iend), title.subarray(0, title.length - 1)])
+    expect(() => withPngInfo(encoded, undefined, short)).toThrow(/damaged PNG structure/)
+    // a whole chunk whose CRC is wrong: refused, named
+    const crc = concat([png.subarray(0, 33), title, png.subarray(33)])
+    const last = 33 + title.length - 1
+    crc[last] = crc[last]! ^ 1
+    expect(() => withPngInfo(encoded, undefined, crc)).toThrow(/tEXt chunk "Title" is damaged/)
+    expect(() => withPngInfo(encoded, undefined, crc)).toThrow(PngTextError)
+  })
+
+  it('a re-encode refuses a source whose chunks do not account for every byte up to IEND', () => {
+    // review r8: a final tEXt cut to 8-11 bytes was dropped without a word
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const title = pngChunk('tEXt', new TextEncoder().encode('Title\0Harbour'))
+    const body = png.subarray(0, png.length - 12)
+    for (const cut of [8, 9, 10, 11]) {
+      const damaged = concat([body, title.subarray(0, cut)])
+      expect(() => withPngInfo(encoded, undefined, damaged)).toThrow(/damaged PNG structure/)
+    }
+    // bytes after IEND, and no IEND at all
+    const trailing = concat([png, new Uint8Array([1, 2, 3])])
+    expect(() => withPngInfo(encoded, undefined, trailing)).toThrow(PngTextError)
+    expect(() => withPngInfo(encoded, undefined, body)).toThrow(/damaged PNG structure/)
+    // review r9: an IEND with bytes in it (its CRC right) was taken and the bytes lost
+    const fullEnd = concat([body, pngChunk('IEND', new Uint8Array(8).fill(7))])
+    expect(() => withPngInfo(encoded, undefined, fullEnd)).toThrow(/damaged PNG structure/)
+    // a whole file still saves
+    expect(() => withPngInfo(encoded, undefined, png)).not.toThrow()
+  })
+
+  it('a text that gives the Info no value is never read as none, so an edit of another field keeps it', () => {
+    // review r6: Author=Alice then Author=; both went when only the source changed
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const alice = pngChunk('tEXt', new TextEncoder().encode('Author\0Alice'))
+    const empty = pngChunk('tEXt', new TextEncoder().encode('Author\0;'))
+    const file = concat([png.subarray(0, 33), alice, empty, png.subarray(33)])
+    const saved = Buffer.from(withPngInfo(file, { ...readPngInfo(file), source: 'https://x.org' }))
+    expect(saved.includes(Buffer.from(alice))).toBe(true)
+    expect(saved.includes(Buffer.from(empty))).toBe(true)
+    // alone it is unread, and kept as well
+    const only = concat([png.subarray(0, 33), empty, png.subarray(33)])
+    expect(readPngInfo(only)).toBeUndefined()
+    const kept = Buffer.from(withPngInfo(only, { source: 'https://x.org' }))
+    expect(kept.includes(Buffer.from(empty))).toBe(true)
   })
 })

@@ -102,6 +102,77 @@ editor yet" state disappears for these editors because the handle now has a surf
   word times. The speech is made by the host before the batch runs (`@gladoffice/tts/client`
   in the app, `@gladoffice/tts/node` in the CLI), so the op catalogues stay synchronous.
 
+## Headless parity (owner decision, 2026-12-06)
+
+Every feature of an editor is also an op or tool an outside agent can run without the app
+(one core, thin shells: the logic sits in a package the editor and the CLI both call; the
+CLI and MCP only parse arguments). A gap closes as an op inside an existing `*_apply` tool
+or a route of an existing tool, not as a new MCP tool (the tool list is near its size
+budget, MCP coverage below).
+
+- **The guard.** Every tool and op of the Docs, Sheets and Image assistants (Image:
+  `image_read`, `image_apply` with its ops, `picture_search`, `guide`, read from its
+  surface), every tool of the Slides assistant (the artboard surface's tools for an open
+  deck; its design ops are `design_apply`'s, under the catalog parity above), every tool of
+  the PDF assistant, and every target of the conversion table
+  (`packages/platform/src/conversions.json`) runs headless: an MCP tool or an available op
+  of the domain's catalogue with the same name (or its camelCase form), a CLI route for the
+  target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
+  with its reason: Alpha (closed in this release), Beta, owner decision, switched off, or
+  no op in the app. The text, design, music, SVG, audio and 3D catalogues have the stricter
+  catalog parity above.
+- **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
+  (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
+  file (the user's selection, the editor's view, the app's web search). A twin that is an
+  MCP tool must open the domain's files (`docs_*` and `create_docx` for Docs, `sheet_*` and
+  `create_xlsx` for Sheets, `image_*`, `slides_*`, `deck_*`, `design_*` and `create_pptx`
+  for Slides, which edits a deck as a design, `pdf_*` for PDF) or be a tool for any file or
+  none (`render`, `convert`, `export`, `inspect`, `clean`, `info`, `guide`,
+  `design_pictures`, `svg_asset_search`).
+- **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
+  equals the number of gaps and comes down with them. A new gap needs the owner's reason:
+  the guard refuses a gap that the baseline list does not have, so raising `max` with it
+  does not pass. The baseline is the list at `GLADOFFICE_PARITY_BASE`, the change's base
+  revision (CI's test job sets it to a pull request's merge-commit first parent, the push's
+  previous tip, or else `HEAD^1`; an unreadable revision fails, and a base without the list means the change adds
+  it). Without it: `next`'s list, or, before the list reaches `next`, the list as first
+  committed (never in a shallow clone). A checkout with no baseline fails the guard unless
+  `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it only for a root commit). A gap added after the baseline is named in the test with its decision
+  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
+
+Acceptance (`packages/cli/tests/headless-parity.test.ts`):
+`every in-app tool and op runs headless, has a headless twin or is a listed gap`,
+`every conversion-table target has a CLI route or is a listed gap`,
+`every twin is a headless tool or op, and every listed gap is still a gap`,
+`a twin is one of the domain's own tools or a shared one`,
+`the baseline is the list at GLADOFFICE_PARITY_BASE, and an unreadable base fails`,
+`the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
+`every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
+
+### New files
+
+A blank document is an op, not a create tool: `*_apply` on a path that does not exist yet
+makes the file when the batch's first op creates the document; with any other first op a
+missing file is `file not found`, as before. The rest of the batch edits the new document,
+and the file is written as the apply writes any file (its format from its extension, or
+`--out`).
+
+- Image: `newImage {width, height, background?, transparent?}`, the start card's Start
+  drawing (image-editor.md, AI › document). The op itself refuses a picture opened from a
+  file (`image apply` on a file that exists, or an opened picture in the editor), so no
+  batch shape or best-effort retry replaces a picture with a blank one. On a new image in
+  the editor's assistant it is an undo step of the batch: a rejected batch keeps the
+  picture, and Undo brings it back.
+- Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
+  New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
+  (audio.md, Blank sounds).
+
+Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
+edits it in one batch`, `a missing file without a creating first op is not found, and newImage
+comes first`, `newImage on an existing picture is refused and the picture is kept` (and
+`packages/image-editor/tests/agent.test.ts › newImage is an undo step: a rejected batch keeps
+the picture, an applied one undoes`), `audio apply makes a blank sound and places sounds on it in one batch`.
+
 ## Guides and the token budget
 
 Every dock request carries the tab's tool definitions and system prompt, and every
@@ -442,7 +513,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   Every parameter that names a file takes an http(s) URL instead: `file`, convert's
   `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
-/files/<name>`.
+/files/<name>`. Only the files a call wrote come back as links (agent-connector.md,
+  Results and errors, Downloads over HTTP).
 
 Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
 path, internal package or build step`, `names every parameter in
@@ -1093,7 +1165,11 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `setGrain {id | page, grain}` (film grain or halftone dots over a picture or a page;
     editors/design-styles.md › Grain and halftone), `setImageFill {id, picture}` and
     `setLink {id, link}` (a URL is normalized as the Link box does; `{page}` links a page
-    by index or id).
+    by index or id, with `element` an element of that page to scroll to and `transition`
+    `{effect, duration?, params?}` the arrival an app screen plays (motion.md, 9.20);
+    `{show: first|last|next|previous}` a deck's slide step; the full `ElementLink` model,
+    test `setLink takes the whole link model: an in-page anchor, a link transition and a
+slide step`).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
@@ -1262,11 +1338,47 @@ readable`), and
   those design items as the Design panel does (editors/design-styles.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is
   `fillFields`.
-- With a template library (the app passes the one the Templates panel uses):
+- With a template library (the app passes the one the editor's template library uses):
   `template_search`, `apply_template` and, for decks, `write_content`
   ([ai.md](ai.md), Content first and template tools). Keeping content runs as in the
-  Templates panel: the template's fonts and Pretext load first, the result is one
-  `mapDocument`, and the canvas checks the shrinking boxes once.
+  template library's choices: the template's fonts and Pretext load first, the result is
+  one `mapDocument`, and the canvas checks the shrinking boxes once.
+- **One template page** (owner decision, 2026-12-05; the preview page's Add this page and
+  Use this layout on the current page, template-semantics.md, One template page):
+  `apply_template {id, templatePage, page?, layout?}` takes one page of the template.
+  `templatePage` counts from 1; `page` is a page index (default the current page).
+  Without `layout` the template page goes in with its sample content after `page`, laid
+  out for the document's size; an empty page (a slide with only empty placeholders, any
+  other page with no elements, never one with speaker notes or comments) is replaced
+  instead; that page's pictures are inlined as the editor's Add this page inlines them
+  (`inlineTemplatePage`), so a saved file keeps them; one that did not load is named in
+  the answer (`missingPictures`). A text editing, crop or Edit Points left open in the
+  editor is ended before the call is planned, as the editor's Add this page ends it
+  (`endGestures`), so the page is its own undo step; the answer and the page shown follow
+  what was done (a slide the ended edit left empty is replaced). With `layout: true` the page `page`
+  takes that template page's layout and keeps its own content, as Use this layout on the
+  current page does (only with a template of the document's kind, never in a video). Each
+  is one undo step and becomes the current page. It is never a destructive call: it does
+  not ask first. Errors name the problem: `templatePage: the template has pages 1 to N`,
+  `layout needs a template of the document's kind (…)`; `page` or `layout` without
+  `templatePage` is refused (`page and layout need templatePage`), never a whole-template
+  apply. The CLI is `gladoffice design
+apply-template <file> --template <id> --template-page n [--page n] [--layout]` (`--page`
+  0-based, default the last page; `--layout` needs `--page`; `--page` or `--layout` without
+  `--template-page` is refused); MCP `design_apply_template` takes `template_page` and
+  `page` (integers) and `layout`. One function does it everywhere
+  (`templatePageStep`, `packages/artboard/src/keep/template-page.ts`). Acceptance:
+  `apply_template with templatePage adds that page after a page or lays one out, one undo
+step each`, `an empty slide is replaced by the template page, and one template page never
+asks first`, `a template page from the agent has its pictures inlined, as the editor's Add
+this page`, `a template picture that did not load is named in the answer, never a silent
+success`, `a crop left open never swallows the agent's template page undo step`, `the agent ends a
+text edit before it plans, and answers with the page it really made`
+  (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
+without templatePage is refused, never a whole-template apply`
+  (`packages/artboard/src/keep/template-page.test.ts`), `apply-template
+--template-page adds one page of a template, or lays a page out with --layout`
+  (`packages/cli/tests/design-content.test.ts`).
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,
   `set_slide_notes {page, text}` writes speaker notes.
 - `measure_text {text | id, width?, fontFamily?, fontSize?, fontWeight?, lineHeight?,
@@ -1304,7 +1416,7 @@ another language`); `id` (an image element) ranks them for that frame as
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
 - **Library pictures and SVG assets in Docs and PDF** (owner rule, 2026-12-03: everything a
   user can do, AI can do; the Insert › Picture and Edit › Image menus' Image library… and
-  SVG library…, libraries.md, 5). Both agents offer, as read tools, the image editor's
+  SVG asset library…, libraries.md, 5). Both agents offer, as read tools, the image editor's
   `picture_search {query, kinds?, type?, limit?}` (one definition,
   `@gladoffice/image-editor/picture-search-tool`) and the SVG agent's
   `svg_asset_search {query, limit?}` (`@gladoffice/svg/asset-tools`), and their picture
@@ -1702,8 +1814,12 @@ pictures as tool-result images ([agent-rpc.md](agent-rpc.md#images-in-tool-resul
 The name matches the MCP server's `render` (which renders a file on disk, below); the
 helpers live in `@gladoffice/platform/agent-render` (`renderTool`, `renderScale`,
 `renderRatio`, `renderPages`, `canvasImage`, `pixelsImage`, `bytesImage`,
-`svgCanvas`). Each editor's renderer is the one its exports use; every executor is
-its own file.
+`svgCanvas`); the catalog entry alone (`renderTool`) is also
+`@gladoffice/platform/agent-render-tool`, for an editor that lists the tool in its first
+open (Docs) and leaves the rulers and the picture encoding to the first render
+(`packages/platform/tests/agent-render.test.ts`: `the render catalog entry comes without the
+drawing helpers, for a first open`). Each editor's renderer is the one its exports use;
+every executor is its own file.
 
 | Editor                        | Input                                                                  | Drawn by                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

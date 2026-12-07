@@ -33,16 +33,16 @@ describe('gestures and undo', () => {
 describe('fit', () => {
   it('the canvas is fitted until a zoom or pan moves it', () => {
     store().viewportSize = { width: 1200, height: 900 }
-    store().fit()
+    store().fit('page')
     expect(store().isFitted()).toBe(true)
     // the viewport shrinks (a side panel opens): fitting again keeps it fitted
     store().viewportSize = { width: 800, height: 900 }
-    store().fit()
+    store().fit('page')
     expect(store().isFitted()).toBe(true)
     expect(store().zoom * 1000).toBeLessThanOrEqual(800)
     store().zoomBy(1.5)
     expect(store().isFitted()).toBe(false)
-    store().fit()
+    store().fit('page')
     store().pan = { x: store().pan.x, y: store().pan.y - 40 }
     expect(store().isFitted()).toBe(false)
   })
@@ -50,7 +50,7 @@ describe('fit', () => {
   it('at 100 % the page sits on whole device pixels, as sharp as its export', () => {
     // an odd canvas height (a 45 px bar) centres the page half a pixel off
     store().viewportSize = { width: 1281, height: 675 }
-    store().fit()
+    store().fit('page')
     const { zoom, pan } = store()
     store().zoomTo(1)
     expect(store().zoom).toBe(1)
@@ -75,27 +75,22 @@ describe('fit', () => {
     expect(store().isFitted()).toBe(true)
     // a zoom before the canvas has a size drops the pending fit
     store().viewportSize = { width: 0, height: 0 }
-    store().fit()
+    store().fit('page')
     store().zoomTo(2)
     expect(store().isFitted()).toBe(false)
   })
 
-  it('slides fit width & height; a design keeps the fit it comes up with', () => {
-    // a long slide in a wide, short canvas: Slides show all of it
-    const deck = createDocument({ width: 1000, height: 3000 })
-    deck.kind = 'deck'
-    store().loadDoc(deck)
-    store().viewportSize = { width: 1112, height: 600 }
-    store().fit()
-    expect(store().zoom).toBeCloseTo((600 - 2 * 19) / 3000)
-    expect(store().fitMode).toBe('page')
-    expect(store().pan.x).toBeCloseTo((1112 - 1000 * store().zoom) / 2)
-    expect(store().pan.y).toBeCloseTo(19)
-    // the same page as a design fits its width, from the top
-    store().loadDoc(createDocument({ width: 1000, height: 3000 }))
-    store().fit()
-    expect(store().zoom).toBeCloseTo(1)
-    expect(store().fitMode).toBe('auto')
+  it('fit width & height shows a long page whole, a slide and a design alike', () => {
+    // a long page in a wide, short canvas: all of it, the tight margin along its height
+    for (const kind of ['deck', 'design'] as const) {
+      store().loadDoc({ ...createDocument({ width: 1000, height: 3000 }), kind })
+      store().viewportSize = { width: 1112, height: 600 }
+      store().fit('page')
+      expect(store().zoom).toBeCloseTo((600 - 2 * 19) / 3000)
+      expect(store().fitMode).toBe('page')
+      expect(store().pan.x).toBeCloseTo((1112 - 1000 * store().zoom) / 2)
+      expect(store().pan.y).toBeCloseTo(19)
+    }
   })
 
   it('fit width & height keeps a third of the margin along the limiting axis', () => {
@@ -124,7 +119,7 @@ describe('fit', () => {
     store().loadDoc(deck)
     store().addPage()
     store().viewportSize = { width: 1200, height: 800 }
-    store().fit()
+    store().fit('page')
     const fitted = store().zoom
     store().setPageIndex(0)
     store().showPage()
@@ -165,7 +160,7 @@ describe('fit', () => {
   it('a video frame is fitted with the preview stage margin, so Play does not resize it', () => {
     store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
     store().viewportSize = { width: 1072, height: 308 }
-    store().fit()
+    store().fit('page')
     // 24 px on each side, as the preview stage draws it: (308 - 48) / 1080
     expect(store().zoom).toBeCloseTo(260 / 1080)
     // a design keeps the page fit's margins: the tight one along the height that limits it
@@ -183,32 +178,22 @@ describe('fit', () => {
     expect(store().pan.x).toBeCloseTo((1712 - 1000 * store().zoom) / 2)
     expect(store().pan.y).toBeCloseTo(19)
     expect(store().isFitted()).toBe(true)
-    // a long page: Fit width & height shows all of it; the fit a page comes up with fits
-    // its width
+    // a long page: Fit width & height shows all of it
     store().loadDoc(createDocument({ width: 1000, height: 4000 }))
     store().fit('page')
     expect(store().zoom).toBeCloseTo(1074 / 4000)
-    store().fit()
-    expect(store().zoom).toBeCloseTo(1.6)
     // a video in a wide, short canvas (its frame above the timeline) shows all of it
     store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
     store().viewportSize = { width: 1072, height: 352 }
-    store().fit()
+    store().fit('page')
     // with the preview stage's 24 px margin
     expect(store().zoom).toBeCloseTo((352 - 48) / 1080)
-    // a deck always shows its whole slide, with the tight margin along the limiting height
-    store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
-    store().viewportSize = { width: 1072, height: 352 }
-    store().fit()
-    expect(store().zoom).toBeCloseTo((352 - 2 * FIT_TIGHT_MARGIN) / 1080)
-    // every other kind keeps the long-page rule there: a landscape design and a website
-    // page fit their width, from the top
-    for (const kind of [undefined, 'design', 'site'] as const) {
-      store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), ...(kind && { kind }) })
+    // a deck and a design show the whole page, with the tight margin along the limiting height
+    for (const kind of ['deck', 'design'] as const) {
+      store().loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind })
       store().viewportSize = { width: 1072, height: 352 }
-      store().fit()
-      expect(store().zoom).toBeCloseTo((1072 - 112) / 1920)
-      expect(store().pan.y).toBe(56)
+      store().fit('page')
+      expect(store().zoom).toBeCloseTo((352 - 2 * FIT_TIGHT_MARGIN) / 1080)
     }
     // the slider and the percentage zoom to a value, clamped to the editor's range
     store().zoomTo(1.5)

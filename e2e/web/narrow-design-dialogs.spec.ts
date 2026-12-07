@@ -8,6 +8,7 @@ import {
   clickReachable,
   expectChromeRegion,
   expectMobileShell,
+  expectReachable,
   startMobile,
 } from './mobile-reachability-helpers'
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
@@ -19,7 +20,7 @@ for (const kind of ['Design', 'Web'] as const) {
     await startMobile(page, 'en')
     await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
     const frame = await editor(page, 'design')
-    // a website or app has no Resize (docs/spec/editors.md, owner decision 2026-11-09)
+    // a website or app has no Resize (docs/spec/editors/presentation.md, Resize by kind)
     if (kind === 'Design') {
       await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
       await clickReachable(frame.getByRole('menuitem', { name: 'Resize design', exact: true }))
@@ -40,7 +41,7 @@ for (const kind of ['Design', 'Web'] as const) {
       await clickReachable(output.getByTitle(`Export as ${format}`, { exact: true }))
       await inspectPhoneDialog(output)
     }
-    // a design exports one HTML file by default, a website a zip folder (docs/spec/editors.md, HTML export formats)
+    // a design exports one HTML file by default, a website a zip folder (docs/spec/editors/design.md, HTML export formats)
     const next = page.waitForEvent('download')
     await clickReachable(output.getByRole('button', { name: 'Export', exact: true }))
     const download = await next
@@ -64,31 +65,41 @@ for (const kind of ['Design', 'Web'] as const) {
     await startMobile(page, 'en', { 'gladoffice.ui.theme': 'dark' })
     await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
     const frame = await editor(page, 'design')
-    await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())
-    const sheet = frame.locator('.artboard-sheet')
-    await expect(sheet).toBeVisible()
-    const search = sheet.getByPlaceholder(/Search/)
-    await expectChromeRegion(sheet)
-    const filters = search.locator('xpath=ancestor::div[1]')
-    await inspectPhoneDialog(filters)
+    // the bottom tab's Templates opens the template library over the editor
+    const templatesTab = frame.locator('[data-command="panel.tab.templates"]:visible').first()
+    await clickReachable(templatesTab)
+    const library = frame.locator('[data-template-library]')
+    await expectChromeRegion(library)
+    await expectReachable(library.locator('[data-gallery-search]'))
+    const chips = library.locator('[data-category-chips] .category-chip')
     if (kind === 'Design') {
-      await sheet.getByRole('combobox', { name: 'Category', exact: true }).selectOption('poster')
-      await sheet.getByRole('combobox', { name: 'Size', exact: true }).selectOption('all')
+      await clickReachable(chips.filter({ hasText: /^Poster/ }))
+      await clickReachable(library.locator('[data-filter-button="size"]'))
+      await clickReachable(library.locator('[data-filter-panel="size"] [data-size="all"]'))
     } else {
-      await clickReachable(sheet.getByRole('button', { name: /^Mobile App/ }))
-      await clickReachable(sheet.getByRole('button', { name: /^Website/ }))
+      await clickReachable(chips.filter({ hasText: /^Mobile App/ }))
+      await clickReachable(chips.filter({ hasText: /^Website/ }))
     }
-    const tile = sheet.locator('button.template-tile').first()
-    await clickReachable(tile)
+    const card = library.getByTestId('template-card').first()
+    await clickReachable(card)
+    // an empty document takes the template whole
+    const use = library.locator('[data-template-choice="use"]')
+    await expect(use).toBeEnabled({ timeout: 30_000 })
+    await clickReachable(use)
     const content = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type]')
     await expect.poll(() => content.count()).toBeGreaterThan(0)
-    await expect(sheet).toBeHidden()
-    await clickReachable(frame.getByRole('button', { name: 'Templates', exact: true }).first())
-    await clickReachable(tile)
-    const choice = frame.getByRole('alertdialog', { name: 'Use this template' })
-    await inspectPhoneDialog(choice)
-    await dismissPhoneDialog(choice)
-    await clickReachable(sheet.getByRole('button', { name: 'Close panel' }))
+    await expect(library).toBeHidden()
+    // with content, the preview offers the choices, each reachable
+    await clickReachable(templatesTab)
+    await clickReachable(card)
+    const preview = library.locator('.template-preview')
+    await expect(library.locator('[data-template-choice="design"]')).toBeEnabled({
+      timeout: 30_000,
+    })
+    await inspectPhoneDialog(preview)
+    await dismissPhoneDialog(preview, 'Close')
+    await clickReachable(library.locator('[data-command="library.Close"]'))
+    await expect(library).toBeHidden()
     // the Keyboard shortcuts list by its key (a phone's status bar has no room for its button);
     // a website has no Bulk create (bulk-create-alignment.spec.ts)
     await frame.locator('body').press('?')

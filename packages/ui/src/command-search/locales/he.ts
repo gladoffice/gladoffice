@@ -12,4 +12,5 @@ export default {
   runCommand: 'הפעלת פקודה',
   quickAccess: 'גישה מהירה',
   saveAsType: 'שמירה כ-{format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "Usuń etykietę.",
   "22b461e5fb60b4ef": "Dodaj ścieżkę pustą lub z plikiem dźwiękowym wstawionym w chwili `at` w sekundach (domyślnie 0). Nowa ścieżka zostaje zaznaczona bez zaznaczonego zakresu, więc kolejne operacje bez from i to dotyczą całej ścieżki.",
   "ba00859d20d328c2": "Usuń ścieżkę.",
-  "b34da2acb8738a67": "Zmienia ustawienia ścieżki (track): nazwę (name), głośność (volume, skala liniowa od 0 do 2; 1 zachowuje poziom nagrania), wyciszenie (mute), tryb solo (solo) i automatyczne ściszanie tła (ducking)."
+  "b34da2acb8738a67": "Zmienia ustawienia ścieżki (track): nazwę (name), głośność (volume, skala liniowa od 0 do 2; 1 zachowuje poziom nagrania), wyciszenie (mute), tryb solo (solo) i automatyczne ściszanie tła (ducking).",
+  "d9ed5f3a10fa9d68": "Znaczniki projektu: tytuł, autorzy, licencja, album, data i inne",
+  "4b0c76f18299e8f8": "Zmień parametry track: nazwę, volume (skala liniowa od 0 do 2; 1 odpowiada poziomowi nagrania), pan (od -1 po lewej do 1 po prawej), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "Ustaw znaczniki projektu (jego informacje): wspólne metadane wszystkich formatów GladOffice oraz album i date. Trafiają do znaczników pliku zapisanego lub wyrenderowanego. Podane pola są ustawiane; \"\" lub [] usuwa pole, pozostałe nie zmieniają się. authors to {name, role?} z jedną z ról: author (autor, domyślnie), composer (kompozytor), lyricist (autor tekstu), arranger (aranżer), artist (artysta), editor (redaktor), translator (tłumacz) lub illustrator (ilustrator). license to wyrażenie SPDX (licenseText dla innych warunków lub URL). language jest listą znaczników BCP 47 z językiem głównym na początku. audio_read zwraca je jako meta."
 }

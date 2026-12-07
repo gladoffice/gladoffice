@@ -25,6 +25,8 @@ import {
   bestFontPtrForText,
   applyParagraphEditPlan,
   applyPartialEditPlan,
+  cloneSlot,
+  objBoundsLR,
   planModifiesWhitespace,
   planParagraphEdit,
   planPartialEdit,
@@ -1332,14 +1334,14 @@ function buildSlotsFromOverlayEmit(
         const start = found >= 0 ? found : at;
         mergedFromPtrs.push(emit.ptrs[i]);
         mergedFromTexts.push(piece);
-        mergedFromBounds.push(boundsFromPtr(m, emit.ptrs[i], run.matrix.e));
+        mergedFromBounds.push(objBoundsLR(m, emit.ptrs[i], run.matrix.e));
         mergedFromCharStarts.push(start);
         at = start + piece.length;
       }
     } else if (emit.ptrs.length === 1) {
       mergedFromPtrs.push(emit.ptrs[0]);
       mergedFromTexts.push(text);
-      mergedFromBounds.push(boundsFromPtr(m, emit.ptrs[0], run.matrix.e));
+      mergedFromBounds.push(objBoundsLR(m, emit.ptrs[0], run.matrix.e));
       mergedFromCharStarts.push(0);
     } else {
       const words = text.split(/(\s+)/).filter((w) => w.length > 0);
@@ -1361,7 +1363,7 @@ function buildSlotsFromOverlayEmit(
         const ptr = emit.ptrs[wordIdx];
         mergedFromPtrs.push(ptr);
         mergedFromTexts.push(w);
-        mergedFromBounds.push(boundsFromPtr(m, ptr, run.matrix.e));
+        mergedFromBounds.push(objBoundsLR(m, ptr, run.matrix.e));
         mergedFromCharStarts.push(cur);
         cur += w.length;
         wordIdx += 1;
@@ -1384,31 +1386,6 @@ function buildSlotsFromOverlayEmit(
     cursor = endChar + 1; // +1 for the "\n" separator
   }
   return slots;
-}
-
-function boundsFromPtr(
-  m: import('@embedpdf/pdfium').WrappedPdfiumModule,
-  ptr: number,
-  fallbackX: number,
-): { x: number; right: number } {
-  const l = m.pdfium.wasmExports.malloc(4);
-  const b = m.pdfium.wasmExports.malloc(4);
-  const r = m.pdfium.wasmExports.malloc(4);
-  const t = m.pdfium.wasmExports.malloc(4);
-  try {
-    if (!m.FPDFPageObj_GetBounds(ptr, l, b, r, t)) {
-      return { x: fallbackX, right: fallbackX };
-    }
-    return {
-      x: m.pdfium.getValue(l, 'float'),
-      right: m.pdfium.getValue(r, 'float'),
-    };
-  } finally {
-    m.pdfium.wasmExports.free(l);
-    m.pdfium.wasmExports.free(b);
-    m.pdfium.wasmExports.free(r);
-    m.pdfium.wasmExports.free(t);
-  }
 }
 
 function keptLeadingBaselines(
@@ -1442,23 +1419,6 @@ function stepBetween(
   const delta = slots[above]?.baselineY - slots[here]?.baselineY;
   if (!Number.isFinite(delta)) return lineHeight;
   return delta >= MIN_REAL_LEADING * lineHeight ? delta : lineHeight;
-}
-
-function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
-  return {
-    startChar: s.startChar,
-    endChar: s.endChar,
-    baselineY: s.baselineY,
-    matrixE: s.matrixE,
-    containerPtr: s.containerPtr,
-    fontId: s.fontId,
-    fontSize: s.fontSize,
-    fontSubset: s.fontSubset,
-    mergedFromPtrs: [...s.mergedFromPtrs],
-    mergedFromTexts: [...s.mergedFromTexts],
-    mergedFromBounds: s.mergedFromBounds.map((b) => ({ ...b })),
-    mergedFromCharStarts: [...s.mergedFromCharStarts],
-  };
 }
 
 /**
@@ -1549,7 +1509,7 @@ function buildSlotForLine(
   const words = sliceLineAcrossPtrs(ptrs, text, emitted);
   for (let i = 0; i < ptrs.length; i++) {
     const w = words[i];
-    const b = boundsFromPtr(m, ptrs[i], leftX);
+    const b = objBoundsLR(m, ptrs[i], leftX);
     mergedFromPtrs.push(ptrs[i]);
     mergedFromTexts.push(w ? w.text : '');
     mergedFromBounds.push({ x: b.x, right: b.right });

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// the Caption and Source dialogs load on first open; the app preloads them while idle, as this does
+import './helpers/lazy-parts'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
@@ -14,8 +16,9 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import References from '../src/web-svelte/References.svelte'
 import type { ReferencesProps } from '../src/web-svelte/references-props'
-import { nextCaptionNumber } from '../src/renderer/references-actions'
+import { nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Svelte References must not load React')
@@ -92,16 +95,20 @@ function ui(overrides: Partial<ReferencesProps> = {}) {
   }
   const dialog = () => target.querySelector<HTMLElement>('[role="dialog"]')!
   const field = (key: StringKey) =>
-    [...dialog().querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select')].find(
-      (element) => element.getAttribute('aria-label') === translate(props.lang, key),
-    )!
+    [
+      ...dialog().querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+        'input, [role="combobox"]',
+      ),
+    ].find((element) => element.getAttribute('aria-label') === translate(props.lang, key))!
   return { props, target, button, click, dialog, field, dispose }
 }
-async function value(element: HTMLInputElement | HTMLSelectElement, text: string) {
-  element.value = text
-  element.dispatchEvent(
-    new Event(element instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
-  )
+async function value(element: HTMLInputElement | HTMLButtonElement, text: string) {
+  // the shared Select: pick the option, as the user does
+  if (element.getAttribute('role') === 'combobox') pickOption(element, text)
+  else {
+    element.value = text
+    element.dispatchEvent(new Event('input', { bubbles: true }))
+  }
   await tick()
 }
 function generated(editor: Editor) {

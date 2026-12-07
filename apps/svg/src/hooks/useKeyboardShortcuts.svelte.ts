@@ -271,6 +271,26 @@ function onZoomKey(editor: Editor, action: ZoomKey | undefined, event: KeyboardE
 }
 
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
+/**
+ * Ctrl or Cmd+S in a focused field leaves it first, so what was typed there (a number, a
+ * bone's new name) is in the document and counted as a change, then asks for the save
+ * itself: a field that keeps its keys to itself (the rename box) cannot swallow it. A key
+ * pressed while an input method composes is the composition's.
+ */
+function saveFromField(editor: Editor, event: KeyboardEvent): void {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
+  if (!isEditableTarget(event.target)) return
+  // nothing saves while an input method composes: the key is the composition's
+  if (event.isComposing) {
+    event.stopPropagation()
+    return
+  }
+  if (event.target instanceof HTMLElement) event.target.blur()
+  event.preventDefault()
+  event.stopPropagation()
+  editor.host.request(event.shiftKey ? 'save-as' : 'save')
+}
+
 export function useKeyboardShortcuts(editor: Editor): void {
   $effect(() => {
     let zoomKey: ((event: KeyboardEvent) => ZoomKey | undefined) | undefined
@@ -281,6 +301,14 @@ export function useKeyboardShortcuts(editor: Editor): void {
     const offZoom = on(window, 'keydown', (event) => onZoomKey(editor, zoomKey?.(event), event), {
       capture: true,
     })
+    const offSaveKey = on(
+      editor.keyTarget,
+      'keydown',
+      (event) => saveFromField(editor, event as KeyboardEvent),
+      {
+        capture: true,
+      },
+    )
     const offKeyDown = on(editor.keyTarget, 'keydown', (event) =>
       onKeyDown(editor, event as KeyboardEvent),
     )
@@ -289,6 +317,7 @@ export function useKeyboardShortcuts(editor: Editor): void {
     )
     return () => {
       offZoom()
+      offSaveKey()
       offKeyDown()
       offPaste()
     }

@@ -7,6 +7,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import StylePicker from './StylePicker.svelte'
 import { testCards, testPickerService } from './test-picker'
+import { pick, rows } from '../../tests/select'
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class {
@@ -139,9 +140,8 @@ it('Clear filters clears every facet and the category', async () => {
   expect(control(picker, 'stylepicker.filters.Clear filters')).toBeNull()
   picker.querySelector<HTMLButtonElement>('[data-category="design-movements"]')!.click()
   await settle()
-  const era = picker.querySelector<HTMLSelectElement>('[data-facet="era"]')!
-  era.value = [...era.options].find((o) => o.value.includes('1980'))!.value
-  era.dispatchEvent(new Event('change', { bubbles: true }))
+  const era = picker.querySelector<HTMLButtonElement>('[data-facet="era"]')!
+  pick(era, rows(era).find((o) => o.value.includes('1980'))!.value)
   await settle()
   expect(names()).toEqual(['memphis'])
   control(picker, 'stylepicker.filters.Clear filters')!.click()

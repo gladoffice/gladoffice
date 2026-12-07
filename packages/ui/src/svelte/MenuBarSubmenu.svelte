@@ -21,7 +21,9 @@
   let panel = $state<HTMLElement>()
 
   const rtl = () => !!row && getComputedStyle(row).direction === 'rtl'
-  const rows = () => [...(panel?.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)') ?? [])]
+  const rows = () => [
+    ...(panel?.querySelectorAll<HTMLButtonElement>(':scope > button:not(:disabled)') ?? []),
+  ]
 
   /** opens the submenu, its first row focused when the keyboard opened it */
   function show(focus: boolean) {
@@ -46,7 +48,11 @@
   })
 
   function rowKey(event: KeyboardEvent) {
-    if (event.key === (rtl() ? 'ArrowLeft' : 'ArrowRight') || event.key === 'Enter' || event.key === ' ') {
+    if (
+      event.key === (rtl() ? 'ArrowLeft' : 'ArrowRight') ||
+      event.key === 'Enter' ||
+      event.key === ' '
+    ) {
       event.preventDefault()
       show(true)
     }

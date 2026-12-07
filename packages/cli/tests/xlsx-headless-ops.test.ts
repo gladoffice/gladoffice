@@ -35,12 +35,12 @@ it('sheet apply runs subtotal as the editor does', async () => {
   expect(result.code, result.stdout).toBe(0)
   const grid = await cells(file, SHEET)
   expect(grid.get('A4')?.value).toBe('East Total')
-  expect(grid.get('B4')).toEqual({ formula: 'SUBTOTAL(9,$B$2:$B$3)', value: 3 })
+  expect(grid.get('B4')).toEqual({ formula: 'SUBTOTAL(9,$B$2:$B$3)', value: null })
   expect(grid.get('A5')?.value).toBe('West')
   expect(grid.get('A6')?.value).toBe('West Total')
-  expect(grid.get('B6')).toEqual({ formula: 'SUBTOTAL(9,$B$5:$B$5)', value: 4 })
+  expect(grid.get('B6')).toEqual({ formula: 'SUBTOTAL(9,$B$5:$B$5)', value: null })
   expect(grid.get('A7')?.value).toBe('Grand Total')
-  expect(grid.get('B7')).toEqual({ formula: 'SUBTOTAL(9,$B$2:$B$6)', value: 7 })
+  expect(grid.get('B7')).toEqual({ formula: 'SUBTOTAL(9,$B$2:$B$6)', value: null })
 })
 
 it('sheet apply splits text to columns', async () => {

@@ -170,8 +170,11 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   // unknown fields are refused, not dropped: checked on the ops as written
-  const fieldErrors = await slidesFieldErrors(parsed)
-  const ops = inlineLocalFiles(parsed, ctx)
+  const { ops, errors: fieldErrors } = await inlineLocalFiles(
+    parsed,
+    ctx,
+    await slidesFieldErrors(parsed),
+  )
   const bytes = readInput(path)
   const opened = await openDeck(bytes)
   const dryRun = flagBool(args, 'dry-run')

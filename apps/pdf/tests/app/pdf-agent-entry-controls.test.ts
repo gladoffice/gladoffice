@@ -120,30 +120,30 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });
-it('PDF ribbon has one-click document presets and follows live language and access', async () => {
+it('the PDF ribbon has no Ask AI or Suggested prompts', async () => {
+  // they moved into the agent dock (docs/spec/pdf-ai-entry.md; shell.md, Agent dock)
   renderSvelte(Ribbon, {});
-  expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
   flushSync(() => entry.setAvailable(true));
   flushSync();
-  await screen.findByTestId('pdf-ai-ribbon');
-  fireEvent.click(screen.getByText('Suggested prompts'));
+  await new Promise((resolve) => setTimeout(resolve, 50));
   flushSync();
-  fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
-  flushSync();
-  expect(requestAgent).toHaveBeenCalledTimes(1);
-  expect(requestAgent.mock.calls[0]![0]).toMatchObject({
-    presetId: 'pdf.summarize',
-    intent: 'send-preset',
-  });
-  expect(requestAgent.mock.calls[0]![0]).not.toHaveProperty('selectionId');
+  expect(screen.queryByText('Ask AI')).toBeNull();
+  expect(screen.queryByText('Suggested prompts')).toBeNull();
+  expect(document.querySelector('[data-testid^="pdf-ai-"]')).toBeNull();
+});
+it('PDF selection Ask AI follows live language and access', async () => {
+  entry.setAvailable(true);
+  renderSvelte(TextLayer, { pageIndex: 0, zoom: 1 });
+  dragSelection();
+  await screen.findByRole('button', { name: 'Ask AI' });
   await changeLanguage('de');
   flushSync();
-  await waitFor(() => expect(screen.getByTestId('pdf-ai-ribbon')).toHaveAttribute('lang', 'de'));
+  await waitFor(() => expect(screen.getByTestId('pdf-ai-selection')).toHaveAttribute('lang', 'de'));
   expect(screen.getByTestId('pdf-ai-preset-pdf.summarize')).toBeInTheDocument();
-  expect(requestAgent).toHaveBeenCalledTimes(1);
   flushSync(() => entry.dispose());
   flushSync();
-  expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
+  expect(screen.queryByTestId('pdf-ai-selection')).toBeNull();
+  expect(requestAgent).not.toHaveBeenCalled();
 });
 
 it('PDF cancelled native drags do not expose a captured AI action', async () => {

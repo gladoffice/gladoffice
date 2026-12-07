@@ -99,14 +99,20 @@
   aria-label={t('newTabMenu')}
   title={t('newTabMenu')}
   onclick={() => (open = !open)}
-  ><svg
+  ><!-- drawn by hand on hover, the horizontal stroke first (shell.md, Icon hover motion) --><svg
     class="icon"
+    data-icon-motion="plus"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     stroke-width="1.8"
     stroke-linecap="round"
-    aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg
+    aria-hidden="true"
+    ><path data-icon-part="stroke-1" pathLength="1" d="M5 12h14" /><path
+      data-icon-part="stroke-2"
+      pathLength="1"
+      d="M12 5v14"
+    /></svg
   ></button
 >
 {#if open}

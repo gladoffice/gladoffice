@@ -37,7 +37,7 @@ async function visibleAiLabels(frame: FrameLocator): Promise<string[]> {
   })
 }
 
-// Memory only and never sent: configuring makes no network request.
+// Memory only: the connection test of Use these settings is answered by a mock.
 const configureFakeProvider = configureProvider
 const aiButton = (page: Page) => page.locator('#ai-button')
 
@@ -115,26 +115,27 @@ test('sheets at phone width shows no AI group until a provider is configured', a
   await page.setViewportSize({ width: 390, height: 844 })
   await newDocument(page, 'New Sheet')
   const frame = await editor(page, 'sheets')
-  // the ribbon folds at this width; Home has no AI group any more
+  // the ribbon folds at this width; Home has no AI group
   await expect(frame.locator('.ribbon-group.folded').first()).toBeAttached()
   await page.waitForTimeout(1000)
   expect(await visibleAiLabels(frame)).toEqual([])
   await expect(frame.locator('.ribbon-group-fold', { hasText: 'AI assistant' })).toHaveCount(0)
 })
 
-test('one AI button: settings before a provider, the assistant under collapsed settings after', async ({
+test('one AI button: the key tab before a usable configuration, the assistant tab after', async ({
   page,
 }) => {
-  // Home: the AI button opens the dock as the AI settings, expanded; no modal
+  // Home: the AI button opens the dock on its key tab, the settings shown; no modal
   await expect(aiButton(page)).toHaveAttribute('aria-pressed', 'false')
   await aiButton(page).click()
   const dock = page.locator('#agent-dock')
   await expect(dock).toBeVisible()
   await expect(aiButton(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('#ai-panel #provider')).toBeVisible()
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveCount(0)
   await expect(page.locator('dialog#ai-dialog')).toHaveCount(0)
   await closeAiDock(page)
-  // a document without a provider: still the settings, no composer
+  // a document without a provider: still the key tab, no composer
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
   await aiButton(page).click()
@@ -142,20 +143,16 @@ test('one AI button: settings before a provider, the assistant under collapsed s
   await expect(dock.getByRole('textbox', { name: 'Your message' })).toHaveCount(0)
   await closeAiDock(page)
   await configureFakeProvider(page)
-  // with a provider: the assistant, the settings collapsed to one line at its top
+  // with a usable configuration: the assistant tab
   await aiButton(page).click()
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveAttribute('aria-selected', 'true')
   await expect(dock.getByRole('textbox', { name: 'Your message' })).toBeVisible()
-  const details = page.locator('#ai-panel #settings-details')
-  await expect(details).not.toHaveAttribute('open')
-  await expect(page.locator('#ai-panel #summary-status')).toHaveText(
-    'Anthropic · test-model · key for this session only',
-  )
   await expect(page.locator('#ai-panel #provider')).toBeHidden()
   // the Docs chips carry the whole-document actions
   const chips = dock.getByRole('group', { name: 'Suggested prompts' })
   await expect(chips.getByRole('button')).toHaveText(['AI Summarize', 'AI Polish', 'AI Format'])
-  // the summary expands the whole form in the panel
-  await details.locator('summary').click()
+  // the key tab shows the whole form
+  await page.locator('#agent-dock-key-tab').click()
   await expect(page.locator('#ai-panel #provider')).toBeVisible()
   await expect(page.locator('#ai-panel #instructions')).toBeVisible()
 })

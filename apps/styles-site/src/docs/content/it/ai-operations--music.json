@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Tempo, tonalità o indicazione di misura. Le battute vengono riempite nuovamente in base alla nuova durata.",
   "cb7a2b9067ab6544": "Titolo e compositore (composer).",
   "010cb96d7a13ebfb": "Traspone l’intero brano: tutte le note delle tracce di note (escluse le voci di batteria), tutte le sigle degli accordi e tutte le tonalità.",
-  "2183c28a08895f9b": "Sostituisce la partitura con un solo file MusicXML, MXL, MIDI o ABC (massimo 16 MiB). Invia questa operazione da sola."
+  "2183c28a08895f9b": "Sostituisce la partitura con un solo file MusicXML, MXL, MIDI o ABC (massimo 16 MiB). Invia questa operazione da sola.",
+  "751f131f585fb1d3": "sillabe cantate per nota e strofa e versioni del testo (lingue)",
+  "853c4ad4428090cb": "tempo (le indicazioni scritte si adeguano), tonalità, indicazione metrica, titolo, trasposizione dell’intero brano, raddoppio o dimezzamento dei valori delle note",
+  "d4cea21df165c175": "Aggiunge una versione del testo: il testo del brano in un’altra lingua o un testo alternativo. La prima versione diventa predefinita",
+  "d3a75a614b7a3220": "Modifica il nome o la lingua di una versione del testo",
+  "bb5a6b428b53d377": "Elimina una versione del testo e tutte le sue sillabe",
+  "322cb24ccf7a2437": "Imposta una versione del testo come predefinita: sarà quella mostrata nello spartito e usata nelle esportazioni",
+  "6acfc84591d94c38": "Trascrive una linea melodica canticchiata o cantata da un file audio in una traccia di note a partire da questa battuta, sovrascrivendo ciò che c’è. L’altezza viene rilevata sul dispositivo. Sono ammessi WAV o FLAC fino a 16 MiB e al massimo 3 minuti; converti prima MP3 e altri formati compressi. Invia questa operazione da sola.",
+  "171ae68a623a33c6": "Riverbero (reverb), saturazione, guadagno, limitatore morbido (limiter) e compressione leggera (compression) del master, e scelta se conservare nel file i suoni degli strumenti",
+  "9305ef6f3d50fb20": "Tempo, tonalità o indicazione metrica (le battute vengono riempite secondo la nuova durata; le indicazioni di tempo scritte si adeguano al tempo)",
+  "d0a1c8f49c10886c": "Titolo, autori (authors) e gli altri metadati del brano",
+  "d96ee8029fc60b9a": "Raddoppia o dimezza tutti i valori delle note nelle tracce di note, comprese pause, accordi, note ornamentali e gruppi irregolari, nell’intero brano o in un intervallo di battute. Il tempo e l’indicazione metrica restano invariati. La musica viene ridistribuita in battute e quelle successive si spostano"
 }

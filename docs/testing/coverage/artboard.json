@@ -599,22 +599,31 @@
       "min": 1
     },
     {
-      "id": "panel.my-templates",
+      "id": "library",
       "files": [
-        "packages/artboard/src/components/panels/MyTemplates.svelte"
+        "packages/artboard/src/components/library/*.svelte"
       ],
-      "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
-      "prefix": "panel.my-templates.",
-      "min": 1
+      "pattern": "data-command=\"library\\.([^\"]+)\"",
+      "prefix": "library.",
+      "min": 2
     },
     {
-      "id": "panel.my-templates:buttons",
+      "id": "library:attributes",
       "files": [
-        "packages/artboard/src/components/panels/MyTemplates.svelte"
+        "packages/artboard/src/components/library/LibraryPreview.svelte",
+        "packages/artboard/src/components/pickers/TemplatePages.svelte"
       ],
-      "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
-      "prefix": "panel.my-templates.",
-      "min": 1
+      "pattern": "\\bdata-(template-(?:choice|page-add|page-layout|preview|page))(?=[=\\s>])",
+      "prefix": "library.",
+      "min": 5
+    },
+    {
+      "id": "canvas.choose-template",
+      "files": [
+        "packages/artboard/src/components/canvas/EmptyPageHint.svelte",
+        "packages/artboard/src/components/canvas/ChooseTemplatePill.svelte"
+      ],
+      "pattern": "data-command=\"(canvas\\.Choose a template)\""
     },
     {
       "id": "panel.content",
@@ -641,25 +650,6 @@
       ],
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "panel.status.",
-      "min": 1
-    },
-    {
-      "id": "panel.templates",
-      "files": [
-        "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-        "packages/artboard/src/components/panels/OpenTemplateLibrary.svelte"
-      ],
-      "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
-      "prefix": "panel.templates.",
-      "min": 1
-    },
-    {
-      "id": "panel.templates:buttons",
-      "files": [
-        "packages/artboard/src/components/panels/TemplatesPanel.svelte"
-      ],
-      "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
-      "prefix": "panel.templates.",
       "min": 1
     },
     {
@@ -4669,6 +4659,18 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Open template file…",
+      "label": "Open template file…",
+      "surface": "file",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/myTemplates.test.ts › open template file adds it to My templates and opens it on the library preview",
+        "packages/artboard/src/components/panels/myTemplates.test.ts › a file that is not a deck is refused"
+      ],
+      "status": "covered",
+      "note": "File menu of a deck, command file.openTemplateFile; the tests drive applyTemplateFile, which the menu row calls"
+    },
+    {
       "id": "toolbar.top.Mark up this page for the AI",
       "label": "Mark up this page for the AI",
       "surface": "toolbar",
@@ -4683,7 +4685,7 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate button shows only while an AI is reachable"
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the top bar offers Annotate for AI only to an outside AI without an in-app provider"
       ],
       "status": "covered"
     },
@@ -5268,8 +5270,8 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/DesignPanel.svelte",
       "tests": [
-        "e2e/web/design-panel.spec.ts › change layout from the Design panel opens the templates",
-        "packages/artboard/src/components/panels/DesignPanel.test.ts › change layout opens the Templates panel"
+        "e2e/web/design-panel.spec.ts › change layout from the Design panel opens the template library",
+        "packages/artboard/src/components/panels/DesignPanel.test.ts › change layout opens the template library"
       ],
       "status": "covered"
     },
@@ -5338,8 +5340,8 @@
       "status": "covered"
     },
     {
-      "id": "panel.elements.SVG vector asset library",
-      "label": "SVG vector asset library",
+      "id": "panel.elements.SVG asset library",
+      "label": "SVG asset library",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
       "tests": [
@@ -5349,8 +5351,8 @@
       "status": "covered"
     },
     {
-      "id": "panel.elements.Sound effects library",
-      "label": "Sound effects library",
+      "id": "panel.elements.Sound library",
+      "label": "Sound library",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
       "tests": [
@@ -5605,66 +5607,93 @@
       "status": "covered"
     },
     {
-      "id": "panel.my-templates.Template name",
-      "label": "Template name",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
+      "id": "library.Close",
+      "label": "Close",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/TemplateLibrary.svelte",
       "tests": [
-        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone layouts and my templates apply and remove saved designs"
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the rail's Templates button opens the library over the editor, scoped to it"
       ],
       "status": "covered"
     },
     {
-      "id": "panel.my-templates.Save as template",
-      "label": "Save as template",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
-      "tests": [
-        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone layouts and my templates apply and remove saved designs",
-        "packages/artboard/src/components/panels/myTemplates.test.ts › a deck becomes a template of its visible slides",
-        "packages/artboard/src/components/panels/myTemplates.test.ts › save as template writes a template file"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.my-templates.Open template file…",
-      "label": "Open template file…",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
-      "tests": [
-        "e2e/web/my-templates-file.spec.ts › save as template, clear the browser copy, open the template file and apply it",
-        "packages/artboard/src/components/panels/myTemplates.test.ts › open template file applies it like a library template"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.my-templates.Save this presentation’s design as one of your templates",
-      "label": "Save this presentation’s design as one of your templates",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
-      "tests": [],
-      "status": "exempt",
-      "note": "tooltip of the Save as template button; see panel.my-templates.Save as template"
-    },
-    {
-      "id": "panel.my-templates.Delete template",
+      "id": "library.Delete template",
       "label": "Delete template",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/LibraryPreview.svelte",
       "tests": [
-        "e2e/web/narrow-slides-dialogs.spec.ts › Slides phone layouts and my templates apply and remove saved designs",
         "packages/artboard/src/components/panels/myTemplates.test.ts › my templates are stored newest first and deleted by id"
       ],
+      "status": "partial",
+      "note": "the test covers deleteMyTemplate, which the button calls; no test clicks the preview page's Delete template button yet"
+    },
+    {
+      "id": "library.template-choice",
+      "label": "The preview page's choices (data-template-choice)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/LibraryPreview.svelte",
+      "tests": [
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the preview page shows the choices instead of Use this template",
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › applies the template in the language the preview shows",
+        "packages/artboard/src/components/library/choices.test.ts › a deck with content sees the five choices on the preview page",
+        "packages/artboard/src/components/panels/templates.test.ts › applying a template is one undo step"
+      ],
       "status": "covered"
     },
     {
-      "id": "panel.my-templates.Save",
-      "label": "Save",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/MyTemplates.svelte",
-      "tests": [],
-      "status": "exempt",
-      "note": "visible text of the Save as template button; see panel.my-templates.Save as template"
+      "id": "library.template-page-add",
+      "label": "Add this page",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/LibraryPreview.svelte",
+      "tests": [
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › Add this page puts that template page after the current one, in one undo step",
+        "packages/artboard/src/keep/template-page.test.ts › Add this page inserts after the current page or replaces an empty one"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.template-page-layout",
+      "label": "Use this layout on the current page",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/LibraryPreview.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/templates.test.ts › each template page offers Add this page and Use this layout, one undo step each",
+        "packages/artboard/src/keep/template-page.test.ts › Use this layout on the current page keeps its content in the chosen template page"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "library.template-preview",
+      "label": "Preview: Template | My content",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/library/LibraryPreview.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/templates.test.ts › the preview page draws a template page with the page's own content",
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the preview page shows the choices instead of Use this template"
+      ],
+      "status": "partial",
+      "note": "the tests check that the switch is on the preview page and previewPage, which My content draws; none toggles the switch, checks when it hides or that the choice is remembered (TemplatesPanel.test.ts had those)"
+    },
+    {
+      "id": "library.template-page",
+      "label": "New slide menu › From this template",
+      "surface": "menu",
+      "defined": "packages/artboard/src/components/pickers/TemplatePages.svelte",
+      "tests": [
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the New slide menu's From this template adds a page of the deck's template"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "canvas.Choose a template",
+      "label": "Choose a template",
+      "surface": "canvas",
+      "defined": "packages/artboard/src/components/canvas/EmptyPageHint.svelte",
+      "tests": [
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the empty page's Choose a template opens the library",
+        "packages/artboard/src/components/library/TemplateLibrary.test.ts › the empty deck's Or Choose a template shows only while the deck is empty"
+      ],
+      "status": "covered"
     },
     {
       "id": "panel.content.Close panel",
@@ -5816,79 +5845,6 @@
       ],
       "status": "covered",
       "note": "the same button's tooltip, which names its keys (quality.md, Shortcut display)"
-    },
-    {
-      "id": "panel.templates.Preview",
-      "label": "Preview",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [],
-      "status": "exempt",
-      "note": "group label of the Template / My content switch; see those entries"
-    },
-    {
-      "id": "panel.templates.Template",
-      "label": "Template",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/TemplatesPanel.test.ts › tiles show the template as it is until the user switches to their content"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.templates.My content",
-      "label": "My content",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/TemplatesPanel.test.ts › tiles show the template as it is until the user switches to their content"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.templates.Category",
-      "label": "Category",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "e2e/web/catalog-split.spec.ts › template search applies a template from its category"
-      ],
-      "status": "covered",
-      "note": "asserts the poster search shard is loaded and a tile applies"
-    },
-    {
-      "id": "panel.templates.Size",
-      "label": "Size",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/templates-filters.test.ts › a design's Size menu keeps the templates of the size chosen",
-        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size dropdown shows one size's templates, and All sizes every one",
-        "packages/artboard/src/components/panels/libraries.test.ts › Slides' template sizes are a dropdown"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.templates.Open template library",
-      "label": "Open template library",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/OpenTemplateLibrary.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/libraries.test.ts › the Templates panel header has Open template library before Close"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.templates.Retry",
-      "label": "Retry",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/templates-filters.test.ts › a failed template load offers Retry, which loads them again"
-      ],
-      "status": "covered",
-      "note": "the button now reads Retry (was t('Search')): the entry id becomes panel.templates.Retry; data-command=\"panel.templates.Retry\""
     },
     {
       "id": "panel.uploads.Uploads",
@@ -7894,28 +7850,6 @@
       "status": "covered"
     },
     {
-      "id": "panel.templates.apply",
-      "label": "Apply a template (template tile)",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplateTile.svelte",
-      "manual": true,
-      "tests": [
-        "packages/artboard/src/components/panels/templates.test.ts › applying a template is one undo step",
-        "e2e/web/catalog-split.spec.ts › template search applies a template from its category"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.templates.Search templates",
-      "label": "Search templates",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "e2e/web/apply-template-language.spec.ts › Replace the whole design brings the template's text in the chosen language"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "dialog.remove-background.apply",
       "label": "Remove background (apply)",
       "surface": "dialog",
@@ -9232,6 +9166,60 @@
         "packages/artboard/src/stylepicker/controls.test.ts › the header Filters button opens and closes the filters drawer"
       ],
       "status": "covered"
+    },
+    {
+      "id": "dialog.chart-data.Column",
+      "label": "Column",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Chart type select (dialog.chart-data.Chart type)"
+    },
+    {
+      "id": "dialog.chart-data.Line",
+      "label": "Line",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Chart type select (dialog.chart-data.Chart type)"
+    },
+    {
+      "id": "toolbar.link.Top of the page",
+      "label": "Top of the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/LinkPopover.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the empty option of the link's place-on-page select"
+    },
+    {
+      "id": "panel.icons.Lucide",
+      "label": "Lucide",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Icon set select (panel.icons.Icon set)"
+    },
+    {
+      "id": "panel.icons.Phosphor",
+      "label": "Phosphor",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Icon set select (panel.icons.Icon set)"
+    },
+    {
+      "id": "stylepicker.filters.Any",
+      "label": "Any",
+      "surface": "stylepicker",
+      "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the empty option of every facet select; Clear filters resets them (stylepicker.filters.Clear filters)"
     }
   ]
 }

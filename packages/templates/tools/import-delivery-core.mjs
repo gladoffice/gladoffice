@@ -849,7 +849,6 @@ const applyTextEdits = (text, edits) => {
 const PAGE_MOTION = ['transition', 'camera', 'advanceAfter']
 const ELEMENT_MOTION = ['animation', 'animations', 'link']
 
-/** a page without its motion fields */
 function withoutMotion(page) {
   const strip = (el) => {
     const out = { ...el }

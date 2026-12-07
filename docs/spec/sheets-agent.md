@@ -246,9 +246,9 @@ editor's Data tools (`data-tools-actions.ts`) use too.
   hide/show detail hides or shows the span and marks the next row or column collapsed or not.
   A group at level 7 or an ungroup with nothing grouped is rejected.
 - Still refused headless: **insertCells** / **deleteCells** (shifting part of a row or
-  column needs the reference updates Univer makes) and the table row/column ops (they target a
-  table created in the same editor session; a file's tables are not addressable yet). Left for
-  a later round.
+  column needs the reference updates Univer makes). Left for a later round. The table, shape
+  and visual edits run headless on the file's own objects (below, A file's own tables, shapes
+  and visuals).
 
 Acceptance (test names):
 
@@ -303,6 +303,93 @@ bounds`, `editChart sets the major unit, a secondary-axis series and a linear tr
 - `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
 null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
 trendline goes before the series data and none removes it`.
+
+### Chart series
+
+Ships in Alpha (CLI/MCP parity, 2026-12-06); it widens an existing op.
+
+- **editChart.seriesData** renames, repoints, adds and removes series, as the editor's Select
+  Data dialog does. Each entry names a series `index` of the chart as it is: with `name`,
+  `valuesRange` or `categoriesRange` it renames or repoints that series; with `remove: true`
+  it drops it. An `index` at or past the chart's series count adds a series (in index order,
+  after the kept ones) and needs `valuesRange`. Ranges are on the chart's sheet unless the
+  entry gives `sheetId`; their values are read from the cells as the batch leaves them.
+  A range is one row or one column of at most 1,000 cells (the editor's rule, checked
+  before any cell is read). A formula cell without a result (set in the same batch) takes
+  the engine's result from the file on disk when the batch edits no cell, and is refused
+  otherwise: it is never plotted as 0. A formula error (`#DIV/0!`, `#N/A`…, stored or
+  computed) is refused as well, naming the cell and the error. A later `editChart` in the
+  batch sees the series an
+  earlier one left. The chart keeps at least one series.
+- Renames and repoints only are the engine's per-series edit (`series`); an add or a remove
+  is a full series replacement (`seriesSet`, what Select Data writes, single-plot charts
+  only), every kept series carrying its data, refs and colour.
+- **One core.** `@gladoffice/sheets-core/chart-series` builds both edits from the chart's
+  series and a range reader: the Select Data dialog, the editor's assistant
+  (`visual-actions.ts`) and the CLI (`xlsx-gateway-ops.ts`) call it.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/chart-series.test.ts › renames and repoints as series edits`,
+  `adds and removes series as a full replacement`, `refuses a new series without values and
+a chart without series`, `refuses a range that is not one row or column, or over 1,000 cells`.
+- `packages/cli/tests/xlsx-chart-series.test.ts › editChart repoints, adds and removes series
+headless`, `refuses a series range of two rows and columns, or a whole column`, `a later
+editChart sees a series added earlier in the batch`, `a formula set in the same batch is
+refused as a series value, never written as 0`, `a formula error is refused as a series value,
+never written as 0`.
+
+### A file's own tables, shapes and visuals
+
+Ships in Alpha (CLI/MCP parity SH2, 2026-12-06). `sheet apply` edits the Excel tables, shapes
+and visuals a workbook already holds, addressed by what `sheet read` lists: a table by its
+name (`features.tables`), a shape or picture by its id (`features.visuals`, `visual-3`), a
+chart by its id or part (`features.charts`).
+
+- **Table rows and columns** are whole sheet rows and columns, as the editor inserts them:
+  `addTableRow` inserts before data row `row` (1-based under the header; omitted, after the
+  last data row, above a totals row), `deleteTableRow` deletes data rows and keeps at least
+  one, `addTableColumn` inserts before table column `column` (omitted, after the last) and
+  writes `columnName` into the header (`Name2`, `Name3`… for more than one), and
+  `deleteTableColumn` deletes columns and keeps at least one. Later ops in the batch address
+  the shifted grid. The save reshapes the table as Excel does for rows and columns inside
+  it; rows or columns added after its end, or before its first row or column (`column: 1`,
+  where a plain sheet insert would move the table), grow the table by a table edit of the
+  save (`appendRows`, `appendColumns`, `prependRows`, `prependColumns`). A column name
+  already in the table is refused. A batch may not shift rows or columns on the sheet after
+  such a grow of one of its tables (two batches).
+- **deleteTable** turns a table back into a plain range: its cells, values and formats
+  stay; the table part, its relationship, its `tablePart` and its content type go. A table
+  that a formula or defined name names in any form (`Sales`, `Sales[Amount]`, `Sales[#All]`,
+  any case, outside string literals and quoted sheet names), or that a pivot table reads, is
+  refused, as is one with parts of its own (a query table).
+- **editShape** on a file shape replaces its text (one paragraph per line, keeping the first
+  paragraph's and run's properties), sets its fill to a solid colour, or moves it to
+  `anchorCell` keeping its size. Text and fill need a shape (`xdr:sp`), not a picture,
+  chart or group. **deleteVisual** removes a chart, picture or shape from its drawing, with
+  the parts only it used (the editor's own removal).
+- Tables, shapes and visuals added in the same batch are not addressable by these ops: run
+  them in a second batch (the gateway pins a new table's range).
+- **One core.** `@gladoffice/sheets-core/table-edits` places a table row or column edit
+  (the sheet index to insert before or delete, the table's new area, whether it is an
+  append); the editor's assistant (`workbook-ops.ts`) and the CLI call it. The gateway's
+  `xlsx-table-edit.ts` (table edits) and `xlsx-drawing-edit.ts` (visual edits with `text`
+  and `fillColor`) write the file for both.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/table-edits.test.ts › places row and column edits inside and
+after a table`, `refuses edits that would leave a table without data or columns`.
+- `packages/xlsx-gateway/tests/xlsx-table-edit.test.ts › appends rows and named columns to a
+table`, `grows a table over columns and rows inserted before it`, `removes a table and keeps
+its cells`, `refuses to remove a table that any formula or defined name names`.
+- `packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts › writes fill and text with the
+drawing's own DrawingML prefix`, `declares the DrawingML namespace where the drawing binds
+none`.
+- `packages/cli/tests/xlsx-file-objects.test.ts › sheet apply edits a file's own table rows and
+columns`, `sheet read finds a table by an absolute relationship target`, `sheet apply grows a
+table by a column at its left edge`, `sheet apply deletes a file's own table`, `sheet apply
+edits and deletes a file's own shape and visuals`.
 
 ### Icon sets and thresholds
 

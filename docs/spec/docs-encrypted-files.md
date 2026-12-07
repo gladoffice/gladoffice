@@ -64,8 +64,35 @@ The saved file keeps its password, as in Word:
   fields were dropped, owner decision 2026-10-12). Saving in another format, then
   back as docx, removes it.
 
+## CLI and MCP
+
+The code is store-free in `@gladoffice/docs-core/docx-crypto`; the Docs app and the CLI
+both call it. `docs read`, `docs apply`, `docs check`, `info`, `convert`, `export` and
+`render` take `--password <pw>` for an encrypted .docx (the MCP tools `docs_read`,
+`docs_apply`, `docs_check`, `info`, `convert` and `render` take `password`), as they do for a
+PDF:
+
+- Without `--password` an encrypted .docx is refused (`missing_argument`, "pass
+  --password <pw>"); a wrong password is `invalid_argument`; another scheme is
+  `unsupported`, a damaged package `invalid_file`. An .xlsx or .pptx with a password is still refused: save it without
+  one in Office first.
+- `docs apply` keeps the encryption: the edited package is encrypted under the same
+  password, as the app's save is. `--out` to a `.gladdoc` writes it unencrypted.
+- `convert` and `render` read the decrypted package in memory; nothing decrypted is
+  written to disk except the output asked for, which has no password. The decrypted bytes
+  belong to that one request: a concurrent MCP call on the same path reads the file as it is.
+- Telling an encrypted .docx from an ordinary one reads the file's first 8 bytes; only an
+  OLE compound file is read further.
+
 Acceptance criteria:
 
+- `docs read and apply open an encrypted docx with --password and keep it encrypted`
+- `an encrypted docx without --password or with a wrong one is refused`
+- `converts an encrypted docx with --password`
+- `a decrypted input is held for its own request only, never for a concurrent one`
+- `export --to md takes --password for an encrypted docx`
+- `MCP docs_check takes password for an encrypted docx`
+- `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
 - `decrypts a standard-encrypted docx`
 - `rejects a wrong password and accepts the right one afterwards`
@@ -81,7 +108,7 @@ Acceptance criteria:
 - `Docs browser entry rejects the open when the password dialog is cancelled`
 - Chromium `an encrypted docx opens after its password and saves encrypted`
 
-Fixtures are made by `apps/docs/tests/fixtures/encrypted/make-fixtures.py`, which
+Fixtures are made by `packages/docs-core/tests/fixtures/encrypted/make-fixtures.py`, which
 encrypts a docx with `msoffcrypto-tool` (agile) and writes a standard-encrypted copy
 with its own short implementation that `msoffcrypto-tool` then decrypts as a check.
 The script also decrypts Docs' own re-encrypted output when given one, as an

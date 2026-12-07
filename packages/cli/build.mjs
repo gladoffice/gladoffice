@@ -30,6 +30,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
+import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
@@ -197,6 +198,8 @@ export function assets(hosted = hostedFonts) {
       join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm'),
       'gladoffice_xlsx_wasm_bg.wasm',
     ],
+    // Trace image's curve tracer, for svg apply's traceImage (src/resources.ts)
+    [join(repo, 'packages/trace-wasm/generated/trace.wasm'), 'trace.wasm'],
     // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
     ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>
       readdirSync(join(repo, 'skills', skill)).map((name) => [
@@ -323,6 +326,9 @@ export function esbuildOptions() {
       'three-bvh-csg': 'three-bvh-csg/src/index.js',
       // the SVG boolean ops load it with import() (apps/svg/src/agent/boolean.ts)
       'polygon-clipping': 'polygon-clipping/dist/polygon-clipping.esm.js',
+      // Code & Text's data Save As loads it with import() (apps/code/src/convert/data.ts)
+      // (its `exports` give Node the CommonJS build and keep the ES one out of reach by name)
+      yaml: '../../node_modules/yaml/browser/index.js',
     },
     loader: {
       '.css': 'empty',
@@ -369,7 +375,7 @@ async function bundle() {
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
-        'run `bun run build:wasm` at the repository root for the spreadsheet engine',
+        'run `bun run build:wasm` at the repository root for the spreadsheet engine and the image tracer',
     )
   }
   // before the bundle: stylepick's build may write the data hash the bundle inlines
@@ -539,11 +545,55 @@ export function thirdPartyLicenses(metafile) {
     const text = texts.length ? texts.join('\n\n') : `License: ${pkg.license}`
     sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
   }
+  sections.push(ironcalcLicences(), ...wasmCrateLicences())
   return (
     'gladoffice bundles the following third-party packages.\n\n' +
     sections.join(`\n\n${'-'.repeat(72)}\n\n`) +
     '\n'
   )
+}
+
+/**
+ * The modified IronCalc crates inside gladoffice_xlsx_wasm_bg.wasm, which every package ships
+ * (assets()): NOTICE, Spreadsheet formula engine, points to their full licences. Both crates
+ * carry the same two texts in packages/xlsx-wasm/vendor.
+ */
+function ironcalcLicences() {
+  const vendor = join(repo, 'packages/xlsx-wasm/vendor')
+  const version = (crate) =>
+    /^version = "([^"]+)"/m.exec(readFileSync(join(vendor, crate, 'Cargo.toml'), 'utf8'))[1]
+  const texts = ['LICENSE-APACHE', 'LICENSE-Apache-2.0'].map((name) =>
+    readFileSync(join(vendor, 'ironcalc_base', name), 'utf8').trim(),
+  )
+  return (
+    `ironcalc@${version('ironcalc')} and ironcalc_base@${version('ironcalc_base')} (MIT OR Apache-2.0)\n\n` +
+    'In gladoffice_xlsx_wasm_bg.wasm, modified by GladOffice ' +
+    '(packages/xlsx-wasm/vendor/README.md in https://github.com/gladoffice/gladoffice).\n\n' +
+    texts.join('\n\n')
+  )
+}
+
+/**
+ * Every other crate in gladoffice_xlsx_wasm_bg.wasm and trace.wasm (the vendored curve tracer
+ * among them), and the Rust standard library, from the same locked wasm32 Cargo graphs the web
+ * build's notices read (tools/gen-web-notices.mjs); IronCalc is listed above with its
+ * modification note. A crate without its full licence text fails the build, as it fails the
+ * web build's notices.
+ */
+function wasmCrateLicences() {
+  const { components } = rustComponents(repo, [
+    'packages/xlsx-wasm/rust/Cargo.toml',
+    'packages/trace-wasm/rust/Cargo.toml',
+  ])
+  return components
+    .filter((c) => !/^Rust\/WASM: ironcalc(_base)?@/.test(c.name))
+    .map((c) => {
+      requireLicense(c.name, c.texts)
+      return (
+        `${c.name} (${c.license})\n\n${c.description}${c.source ? `\nSource: ${c.source}` : ''}\n\n` +
+        c.texts.map(({ file, text }) => `--- ${file} ---\n${text.trim()}`).join('\n\n')
+      )
+    })
 }
 
 /**

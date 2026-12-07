@@ -89,19 +89,18 @@ results`.
     own URL whatever the hidden field holds (picked before the settings loaded, it was
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
-    Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`). A saved key is different (owner decision,
-    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
-    points to another origin, the key field is cleared and the key must be typed again before
-    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
-once the address points to another origin`). Test connection and Save never send it to
-    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
-    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
-bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
-    is pressed, before the configuration is installed or storage answers, and gets its old
-    binding back if the save fails and no later save or test has started since (`a typed key
-is bound to its origin the moment Save is pressed, before storage answers`, `an older save
-that fails never unbinds the key a later save bound`).
+    A key belongs to the origin it was typed, loaded or saved for (owner decisions,
+    2026-12-03 and 2026-12-06): once the provider or the address points to another origin, the
+    key field is cleared, with the model, and the key must be typed again before Test
+    connection or Save; another path on the same origin keeps it (`changing the provider
+empties the key and the model`, `a saved key is cleared once the address points to another
+origin`, `another provider or address empties the key field, typed or saved`, `a key saved and
+then edited during the save never reaches another provider`). So Test connection and Save
+    never send it to another origin, whatever the dialog did since (a Copy prompt saved in
+    between, a pasted key whose spaces Save trimmed, a save still pending or failed)
+    (`a saved key is bound to its origin whatever path the dialog took`, `a typed key is bound
+to its origin the moment Save is pressed, before storage answers`, `an older save that fails
+never unbinds the key a later save bound`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
@@ -116,8 +115,9 @@ that fails never unbinds the key a later save bound`).
       data, coordinates and keyframes are numbers) and the viewers (the `viewer` domain:
       answers from a file's facts);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
-      with it off), Music (composition works either way, so the faster setting) and
-      Audio (its ops take numbers the read gives).
+      with it off), Music (composition works either way, so the faster setting),
+      Audio (its ops take numbers the read gives) and the shell conversation (the `shell`
+      domain: where things are and how to do them; shell.md, Agent dock).
 
     The dock passes its editor's domain to the transport (the Docs writer counts as
     Docs), which puts the Auto choice on the request; a request without one does not
@@ -167,16 +167,58 @@ them`).
   - **Keys stay in the shell** (owner decision, 2026-11-23; security audit of opened
     files). The key lives only in the top page (the shell), in a module-scoped object
     (`packages/ai-web/src/settings-session.ts`), never on a window global; only the shell
-    reads or writes the remembered configuration. An editor frame (same origin) gets the
-    configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
-    requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
-    nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. A frame that saves the
-    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
-    provider's origin stays the same; another provider or endpoint needs the key typed
-    again (`a frame cannot move the shell's key to another provider or endpoint`); the
-    shell checks and saves one plain copy of what the frame sent, read once. On the
-    desktop an editor frame's platform has no keychain. Limits, stated plainly:
+    reads or writes the remembered configuration. **No code holds a key across an await**
+    (Codex r4, 2026-12-06): `getConfiguration` gives every caller, the shell's own included,
+    the configuration without the key (`KEY_HELD_BY_SHELL` in its place), and one function,
+    `keyedFetch`, sends every keyed request (a conversation's, a connection test's step and
+    its follow-up, Design's template choice, Generate semantic code, a vision sibling's
+    review): right before the request it reads a remembered key from its store (IndexedDB,
+    or the desktop keychain) and a memory-only key from this window, checks the provider's
+    origin and that the configuration is usable (a connection test may try a held key that
+    has not passed yet), and puts the key into the headers (as it is: a key with `$&` in it
+    too). The headers are read once, so every check sees the same ones. A store that cannot
+    be read sends nothing this time and is read again at the next request; a store that
+    holds another configuration than this window (any field: provider, address, model, key,
+    verified) sends nothing, and this window takes what is stored (`another provider saved
+elsewhere with the same key: the old provider gets nothing`, `a key with replacement
+characters goes into the request as it is`). A memory-only key (Remember off) belongs to
+    its window by design: another window's Forget does not reach it. The key form never
+    holds a saved key either: its field shows the placeholder, after its own save too (a
+    save that commits swaps the field to the placeholder whatever started since, unless the
+    user edited the field since the save began, whose edit stays), and a save with the
+    placeholder keeps the stored key for the same provider origin only. Typing or pasting
+    into the placeholder starts a new key: the placeholder goes before the edit lands,
+    wherever the caret is, so only what was typed or pasted stays (an edit no `beforeinput`
+    announced leaves the field empty); Forget counts as an edit, so an older save never puts
+    the placeholder back (`a key pasted into the middle of the held key replaces it whole`,
+    `Forget while a remembered save waits on storage leaves the field empty`, `the held
+key never moves to another provider or endpoint`, `the form that saved a typed key holds only
+its placeholder afterwards`, `a save that commits while a Test started still leaves only the
+placeholder; a newer edit stays`, `typing into the held key starts a new key: the placeholder
+goes`). **Echo of the key: best effort** (owner decision via the coordinator, 2026-12-06): the
+    provider already holds the key and the user chose it, so a provider repeating it is
+    defense in depth, not a guarantee. The shell checks the assembled answer of its own
+    requests (a buffered `complete`, such as Generate semantic code, and a stream's text and
+    tool calls once complete) for the literal key in what the model sent (the answer, its
+    reasoning, its tool calls), never in field names or the app's own wording such as the
+    stop reason `max_tokens` (a local key such as `token` is in both); it does not chase keys split
+    or encoded in other ways. An editor frame's answer streams through unchanged, with only
+    its status and Content-Type: no other response header reaches the frame (`a frame gets an
+answer's body, status and Content-Type only`, `a buffered answer is checked for the key once
+assembled, never by its field names`). A model id that repeats the key is never
+    offered as a suggestion. **Frames never write settings**:
+    `window.__gladofficeAiShell` (frozen, neither replaceable nor removable) offers access,
+    the key-free configuration and `fetch` for requests that carry the placeholder, nothing
+    that saves or forgets. On the desktop the keychain's writes run one after another in the
+    order asked, so a Forget always lands after a save still in flight, and a save whose turn
+    comes after a Forget (or that read the held key while a Forget came) writes nothing
+    (`Forget always lands after a keychain write still in flight`, `remembering a memory-only
+key and Forget in the same turn leaves nothing in the keychain`, `desktop-ai.test.ts`).
+    **Clear all data** in the desktop app forgets the AI key through the same queue first and
+    says so in the desktop's own words when it could not ("The AI key could not be removed from
+    the system keychain…", `appClearAllKeyRemains`), before the app clears the rest (`Clear all data forgets the AI
+key through the settings first, and says when it could not`, `app-updates-dialog.test.ts`).
+    An editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
@@ -186,26 +228,176 @@ through the shell, which adds the key for the provider only`
     (`packages/ai-web/tests/key-in-shell.test.ts`); Chromium and Firefox
     `an editor frame cannot read the key: it is on no global and requests go through the
 shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
-  - Until a provider is configured, no AI control is visible anywhere. Document
-    content is never hidden with them: a Docs block an outside AI edited carries the AI
-    highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
-    visible (`a Docs block an outside client wrote shows at once with no AI provider
-set`).
-  - The settings (`panel.ts`) hold only the provider, model, key, Thinking,
-    Remember, Forget and Test connection, and, once a provider is configured, the
-    Instructions (below). They have no chat and send a request only when Test connection is
-    clicked; conversations run in the agent panel.
-  - **Where they show** (owner decision, 2026-11-30; shell.md, Header and Agent dock): there
-    is no settings modal. The shell's one AI button opens the agent dock; until a provider is
-    configured, and on Home, the dock is these settings, expanded. Once one is configured
-    they sit at the top of the dock over the assistant, collapsed to their summary: "AI
-    provider and local key settings" and one status line, provider · model · whether the
-    key is remembered ("key remembered") or kept for this session only ("key for this session
-    only"); a local agent shows its agent and Copy prompt only its name. Clicking the summary
-    expands the whole form in the dock (`mountAiPanel` option `open`; its handle's `setOpen`,
-    `open` and `focus`). Acceptance (`packages/ai-web/tests/panel-summary.test.ts`): `the
-collapsed AI settings say provider, model and whether the key is remembered`, `a remembered
-key says so`.
+  - **One AI at a time** (owner decisions, 2026-12-06/07). Exactly one AI is in use: this
+    app's AI (the configuration of the key tab), an outside AI over the live connection
+    ([browser-bridge.md](browser-bridge.md)), or none. The shell keeps that one value in
+    `localStorage['gladoffice.ai.inUse']` (`app` or `outside`;
+    `apps/web/src/lib/ai-in-use.svelte.ts`). Nothing saved means this app's AI when a usable
+    configuration exists, else none; storage that cannot be read means none, and the app
+    still opens.
+    - **Whichever was set up last.** "Use these settings" that passes its test chooses this
+      app's AI once the saved settings have applied (so Copy prompt is known); allowing an outside client in the approval prompt chooses the outside AI
+      (not with Copy prompt, which hands its work to an outside AI anyway). With both set
+      up (a usable configuration other than Copy prompt, and the outside AI chosen or the
+      GladOffice connector on this page: the extension said `ext_ready`, or the desktop
+      app) the key tab shows "AI in use" with "This app's AI" and "Outside AI". Choosing one
+      disconnects the other.
+    - **This app's AI in use.** The bridge refuses a `hello` with `denied { reason:
+'in-app-ai' }` without asking (an AI panel run's own agent and, with Copy prompt, every
+      client are still welcome). This app's AI coming into use other than Copy prompt (by the
+      choice, by "Use these settings", by another window's choice or save once this window
+      comes back) ends the outside sessions: they take no new call at once, a call already
+      dispatched finishes normally (its edits are ordinary undoable steps), then the session
+      gets `bye { reason: 'in-app-ai' }`. Send stays disabled until every such call has
+      settled, even if the header's Disconnect ended its session first.
+    - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
+      offers an AI action), and the gate of the panel's Send (`appAiOpen`, handed to
+      `gateProvider`) is closed until this app's AI is in use and no released outside call is
+      still finishing: the agent access every session checks per turn (`getAgentAccess`) is
+      unavailable, so a running local agent or API run stops.
+    - **Outside runs never use the key** (owner decision, 2026-12-06), whatever the gate
+      says: a run the bridge's control begins carries `outside: true` into the editor
+      (`BeginRequest`, `AgentSurfaceRun.outside`), and such a run asks the user's provider
+      nothing: a design's template choice and `write_content` decide locally (`a run the
+bridge begins is marked as an outside AI’s, so the editor never asks the user’s provider`,
+      `control.test.ts`; `a run an outside AI began never asks the user’s provider`,
+      `surface-templates.test.ts`).
+    - Approvals of outside clients are never remembered beyond the page load
+      (browser-bridge.md, Approval), and the MCP server never connects again by itself.
+      Tests: `the AI in use is one saved value, and storage that cannot be read means none`,
+      `another window's choice takes effect when this window comes back, and ends the outside
+sessions`, `Copy prompt saved in another window keeps this window's outside client when it
+comes back`, `a client admitted under Copy prompt is ended once another provider is in use`,
+      `the provider stays closed while an outside call is still finishing`
+      `Use these settings for Copy prompt chooses this app’s AI once the save applies, keeping
+the outside client` (`apps/web/tests/components/ai-in-use.test.ts`), `the agent access every session
+checks is closed while the gate is, and its change reaches them`
+      (`packages/ai-web/tests/settings-outside.test.ts`), `page bridge refuses outside clients
+while this app's AI is in use, and allowing one chooses the outside AI`, `choosing this app's
+AI lets a dispatched call finish, then closes the session`, `page bridge answers open_check
+whatever AI is in use`, `approvals last the page load: a new page asks again, and disconnect
+forgets them` (`apps/web/tests/page-bridge.test.ts`), `a session that ended never connects
+again by itself` (`packages/cli/tests/live.test.ts`); Chromium E2E
+      (`e2e/web/page-bridge.spec.ts`) `choosing this app's AI disconnects the outside client`.
+  - **Usable configuration** (owner decision, 2026-12-05). A configuration is _usable_ when
+    its key passed a connection test (`verified: true`, stored with the configuration and
+    remembered with it), when it is a local agent (ACP) whose command was found (also
+    `verified: true`), or when it is Copy prompt (`usableConfiguration` in
+    `packages/ai-web/src/settings.ts`). A saved configuration without `verified` (saved
+    before this decision) is not usable until "Use these settings" is pressed again. Until
+    a configuration is usable no assistant control is visible anywhere: the assistant tab,
+    the editors' AI controls behind the AI gate and every control with the AI mark (the
+    shell's `ai.available` follows usability, not a saved configuration). The agent access
+    every session, composer and transport checks (`getAgentAccess().available`) is usability
+    too: a key that failed its test sends nothing, not even from a conversation kept from an
+    earlier key, and the Instructions show only while that access is available, following
+    its changes (`the Instructions follow the agent access: they come back when this app’s AI
+is in use again`, `instructions.test.ts`). Every keyed
+    request outside a conversation goes through one gate, `withUsableConfiguration`: it
+    listens for settings changes first (loading the remembered settings is none), then reads
+    the usable configuration, so a change during that read stops it before it starts, and
+    its signal aborts when the settings change later (Design's template choice; Generate
+    semantic code, whose click takes the settings' generation (`aiGenerationNow`) and sends
+    nothing if it moved before the request, and which renders the page only once in the
+    gate). An editor frame's request through the shell is refused without a usable
+    configuration (`a keyed request runs only with a usable configuration, and a settings
+change aborts it`, `the first gated request after loading the remembered settings runs`; `a
+frame's request is refused while the saved configuration is not usable`,
+    `key-in-shell.test.ts`; `enters the provider at the click, before the page renders`,
+    artboard `semantic.test.ts`; `Generate semantic code sends nothing when the settings
+changed after the click`, artboard `island.test.ts`).
+    **Other windows** (`settings-windows.test.ts`; owner decision, 2026-12-07): a change in
+    another window takes effect when the user comes back to this one. On focus, or when the
+    page becomes visible, the window reads the remembered settings again and, when they
+    differ from what it holds, takes them: a remembered key it held is dropped, which aborts
+    its requests and empties the key form; a window that had nothing saved takes a first
+    save. One function does it (`applyStoredOnReturn` in `ai-in-use.svelte.ts`, called on
+    focus and visibility only): it reads the remembered settings (`rereadStored`), then the AI
+    in use, and only then applies both as a save and a switch in this window would, even when
+    nothing differs from what the window holds; a settings change heard during the read waits
+    for the choice. Storage that cannot be read or written never undoes this page's own
+    decision: a choice the storage could not keep stays, an unreadable choice or settings keep
+    what the window holds, and a Forget whose write failed stays forgotten for the page (`a
+Forget whose write failed stays forgotten for this page when the window comes back`). `keyedFetch` reads the store before every keyed
+    request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
+takes effect when this window comes back`, `a window opened before the first save takes that
+save when it comes back`, `a keyed request reads the remembered key from its
+store: a key forgotten elsewhere is not sent`, `a store that cannot be read sends no remembered
+key`, `a memory-only key is this window's own: another window's Forget leaves it`, `Forget
+in the same turn as a keyed request stops it before it starts`). The key form keeps one
+    abort signal for what it has running (a test, a save): a newer test or save, Forget here
+    or in another window, and closing the form abort it, and every step after an await
+    checks it before it shows, sends or stores anything (`the key field never holds a saved
+key, and Forget empties it`). The desktop and mobile apps keep the key in the keychain and
+    have one window. The top bar's AI
+    button is the exception: it is always shown (shell.md, Agent dock). Document content is
+    never hidden with them: a Docs block an outside AI edited carries the AI highlight class
+    `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
+an outside client wrote shows at once with no AI provider set`). Acceptance
+    (`packages/ai-web/tests/usable-configuration.test.ts`): `a key is usable only after it
+passed a connection test`, `a local agent and Copy prompt are usable`, `a configuration
+saved before verification is not usable`, `agent access is available only with a usable
+configuration`.
+  - **Use these settings runs the connection test** (owner decision, 2026-12-05; the request
+    goes only to the user's own provider). The form's values are tested first, as Test
+    connection tests them (a local agent: its command is looked up; Copy prompt: nothing to
+    test), then saved with `verified` set to whether the test passed. Passed: the saved line
+    and, when no usable configuration existed before, the shell's modal "The AI assistant is
+    ready" with **Go to AI assistant** (the dock switches to the assistant tab) and
+    **Cancel** (`mountAiPanel` option `onReady`). Failed: the provider problem in plain
+    words under the buttons, and the configuration is saved but not usable, so no check
+    mark and no assistant tab. Test connection stays: it tests without saving. A connected
+    provider that does not list the model passes (the model may still answer; the line
+    says it is not listed); a model lookup of any provider that is denied (401, 403: a key
+    with chat rights only) or that the browser may not read is checked with one tiny
+    completion instead (`a fixed provider’s completion decides after a 403 (a key without
+model read permission)`, `… after an unreadable answer`); a custom endpoint whose
+    `/models` answer is any error (a missing
+    route, a gateway's 403 for a chat-only key, or no answer the browser may read, as without
+    CORS headers on that route) or whose answer is no model list (an ordinary web page, a JSON status
+    page, a list naming no model id) is checked with one tiny completion instead, and a
+    custom endpoint's model list is followed by that completion too: a list can be public,
+    and only a completion shows the key itself works. A local
+    agent passes only on this test's own probe, and only when the agent being saved was
+    found, never the one the menu falls back to. The picture support the test found is saved
+    with the configuration. Forget (here, or in another window once this one comes back),
+    another save, a newer test of any kind (a local agent's too) and a closed form abort the
+    test and drop the save, so no later step sends the key. A forgotten key never comes
+    back. A key that
+    could not be cleared from storage is said whether or not the test passed. Acceptance
+    (`packages/ai-web/tests/panel-use-settings.test.ts`): `Use these settings tests first
+and saves a passing key as verified`, `a failing test saves the configuration unverified
+and names the problem`, `onReady fires on every pass, first only when no usable configuration
+existed before`,
+    `a connection test still pending in an old form never saves after Forget`, `a failing test
+still says when the key could not be cleared from storage`, `the picture support the test
+found is saved with the configuration`, `Forget during a pending test aborts it: no
+further request carries the key`; (`provider-problems.test.ts`) `a /models answer that is not a model
+list is checked with one tiny completion`, `the completion decides after a list of entries
+with no model id`, `the completion decides after a 404 that names the route`, `the completion
+decides after a 405`, `the completion decides after a 403 for the model list only`, `the completion decides after a
+model list the browser refused (no CORS headers)`, `a public model list with a key the completion refuses does not pass`;
+    (`acp-settings.test.ts`) `Use these settings verifies the agent it saves, not the one the menu
+falls back to`, `Use these settings never verifies an agent from an earlier probe`, `a local
+agent's test ends a key test still running before it`.
+  - **The check mark** (owner decisions, 2026-12-05 and 2026-12-06): with a usable
+    configuration the top-bar AI icon, its row in the narrow bar's Menu on a phone, and the
+    dock's key tab show the same small check on their star or key. Acceptance
+    (`apps/web/tests/components/bar-menu.test.ts`): `the Menu's AI row shows the check of a
+usable configuration`.
+  - The settings (`panel.ts`) hold only the provider, model, key, Thinking, Remember, Forget
+    and Test connection, and, once a provider is configured, the Instructions (below). They
+    have no chat; conversations run in the assistant.
+  - **Where they show** (owner decision, 2026-12-05, replacing the collapsed summary of
+    2026-11-30; shell.md, Agent dock): the settings are the dock's **key tab**, a plain form:
+    no disclosure, no summary line and no heading of their own ("AI provider and local key
+    settings", its status line and "Bring your own key" are gone). Long help texts sit
+    behind a small **?** toggle after their field, one pattern everywhere (a native
+    disclosure whose summary is a "?" named "About: {topic}"): the provider's help with the
+    no-server note, Thinking, pictures, Remember and the Instructions; short lines (the
+    added hosts note, the agent vendor's terms) stay as they are. Acceptance
+    (`packages/ai-web/tests/panel-help.test.ts`): `the settings show the form without a
+summary or a heading`, `long help texts open from a ? toggle after their field`.
   - **The AI mark** (owner decision, 2026-11-30). Every control that sends content to the
     user's AI provider shows one small star after its label: the AI button's star (lucide
     Astroid) filled, in `--color-brand-secondary`, with the tooltip "Uses your AI provider"
@@ -215,8 +407,10 @@ key says so`.
     no `ai-*` class, so the AI gate hides it only with its control. It is on Ask AI on a
     selection (Docs, Sheets, PDF), the right-click Synonyms and Translate (replacing Docs'
     "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
-    Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
-    Annotate for AI, Generate semantic code and Music's AI button. On-device features never
+    Summary, Sheets' Review › Translate, the presets of the PDF Ask AI on a selection, Slides'
+    AI review and Generate semantic code (the PDF ribbon's Ask AI and Suggested prompts, the
+    top bar's Annotate for AI and Music's AI button moved into the agent dock, owner design
+    2026-12-05; shell.md, Agent dock). On-device features never
     show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
     image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
@@ -236,8 +430,8 @@ key says so`.
     `data-tip` attribute meanwhile and fill it when the mark arrives.
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
-    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
-its presets appear without the AI mark when the mark cannot load`
+    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI on a
+selection and its presets appear without the AI mark when the mark cannot load`
     (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
@@ -373,6 +567,15 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     and `document_export`, never "Never save, export"
     (`the editor prompt sends saving and exporting to the workspace tools`,
     `packages/platform/tests/agent-surface.test.ts` and each editor's agent test).
+- **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do
+  I …" from the editor's command search: `find_control` finds the control by the search's
+  own ranking, `show_control` opens what holds it and spotlights it as the search does, and
+  the assistant explains the steps by the names shown, or does the work with the editor's
+  tools when the user asks for the result. On Home it finds the shell's own controls (the
+  top bar, Home's cards). Its guide is a short trusted paragraph passed as the session's
+  system suffix (`ASSISTANT_GUIDE`, `apps/web/src/assistant-guide.ts`).
+  [command-search.md](command-search.md), The assistant asks where;
+  [agent-rpc.md](agent-rpc.md#workspace-control).
 - **Confirming destructive actions** (learned from Claude for Excel and PowerPoint).
   Before a call that deletes or overwrites a lot, or that cannot be taken back in the
   saved file, the dock shows one inline prompt, "Allow this action?" with what the call
@@ -666,7 +869,9 @@ choice`).
     `ProviderError`: decisions run inside an editor tool call, which the dock waits 30
     seconds for, and every caller falls back to its rules on an error, so a slow model
     never ends the run (`a decision never thinks and gives up after its own deadline`).
-- **Network.** The only outgoing requests are the user's provider, after Send. The CLI
+- **Network.** The only outgoing requests are the user's own AI provider, and only after
+  they configure it and press Use these settings, Test connection or Send (owner decision,
+  2026-12-06). The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check
   (`e2e/web/ai-live-deepseek.spec.ts` drives every editor against DeepSeek; it runs only
@@ -726,9 +931,17 @@ rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.m
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
-  Otherwise the button is not there, like every AI control. The shell tells each editor
+  Otherwise no Annotate control is there, like every AI control. The shell tells each editor
   both (`ai` and `outside-ai { names }`; `EditorHandle.setAi`, `setOutsideAi`). When the
   last AI goes away, annotate mode closes and its marks are dropped.
+- **Where it starts** (owner design, 2026-12-05). With an in-app provider, from the agent
+  dock: the composer's Annotate tool button (shell.md, Agent dock, Composer tool buttons;
+  `EditorHandle.annotate`, and `EditorContext.onAnnotate` reports whether the editor offers
+  it and whether the mode is on). The editor's top bar has no Annotate for AI then. With only
+  an outside AI (no in-app provider, so no assistant), the top bar keeps "Annotate for AI",
+  the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
+bar offers Annotate for AI only to an outside AI without an in-app provider`, `the editor
+reports whether it offers annotate mode and whether it is on`.
 - **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it
@@ -785,8 +998,9 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
 - `marks never enter the document, its history or the saved file`
 - `the AI's first change clears sent marks` (also: `annotations_read` is listed only while a
   sent annotation exists)
-- `the annotate button shows only while an AI is reachable`, `the annotate bar arms tools,
-places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
+- `the top bar offers Annotate for AI only to an outside AI without an in-app provider`,
+  `the annotate bar arms tools, places pins with notes and leaves with Esc`
+  (`annotate/AnnotateBar.test.ts`)
 - `an annotation launch reaches the dock as text with inline pictures`
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
@@ -1307,13 +1521,16 @@ search steers to one blank page instead of a multi-page site template`; deepseek
     template's style (owner decision, 2026-10-25): the document records the template
     (`template`) and drops the design items chosen for its old design (`design`, and in a
     deck the theme they wrote), as "Back to the template's design" does; the CLI's
-    `design apply-template` and the Templates panel's "Apply to every page" (or slide)
+    `design apply-template` and the template library's "Apply to every page" (or slide)
     keeping content do the same, through one shared function (`keepInTemplate`,
     [template-semantics.md](template-semantics.md), The template's style). An empty
     document, or `sampleContent: true`, takes the template whole (its pages, size and
-    kind, as the Templates panel's "Use the template's sample content"). Keeping content
+    kind, as the template library's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works
-    there.
+    there. `templatePage` (from 1) takes one page of the template instead: added with its
+    sample content after `page` (default the current page; an empty page is replaced), or
+    with `layout: true` its layout on `page`, keeping that page's content
+    ([agent-editors.md](agent-editors.md), One template page).
   - **Sample text is never the result** (2026-11-05, after a DeepSeek run that left a
     product-launch brief as the template's French watch deck, and one that applied 12
     templates in a row to a guesthouse site, carrying the first one's sample text from
@@ -1582,7 +1799,10 @@ limit?}` find the GladOffice SVG assets (icons, illustrations, characters, loade
     `style`, `animated`, `aspect`) with `path`, the sample's `.svg` file, or for a library
     asset (kept in a bundle of its category and style, no file of its own) `bundle`, the
     bundle's JSON whose `assets[id]` is the SVG text (`svg assets finds assets by words in
-another language`, `svg assets without the library answers unavailable`).
+another language`, `svg assets without the library answers unavailable`). The samples' names
+    in `lang` are bundled with the CLI (one plain import per language, `SAMPLE_TRANSLATIONS`,
+    never a Vite glob, which the CLI bundle empties) (`packages/cli/tests/dist.test.ts`,
+    `names a built-in SVG sample in the reader's language from the built dist`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
 code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
 page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
@@ -1640,7 +1860,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
     `design_pictures`, the server's instructions say only that pictures come from the
     user's own files, the design guide's `src` line names only a local image file path,
-    and the image guide leaves out `insertPicture` (a library picture by name). With the
+    and the image guide's `insertPicture` takes only a picture file's path (with the library
+    it also takes a library picture's id). With the
     library the guides name `design pictures` (`design_pictures` over MCP) as above (test
     `the design and image guides name the image library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
@@ -1681,7 +1902,10 @@ path goes into a deck with addPicture and into a design as an image src`).
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
-  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
+  - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`
+    (exact text, or with `regex: true` a JavaScript regular expression, flags `gmu` as Code
+    & Text's search panel, `$1`, `$<name>`, `$&` and `$$` in `replace`; 2026-12-06, CLI
+    parity C4; `replaceText with regex replaces matches with their groups, line by line`),
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
@@ -1716,8 +1940,8 @@ path goes into a deck with addPicture and into a design as an image src`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
-    and `create --render`. They answer `unsupported`. Design export (PNG, PDF, HTML)
-    needs the artboard renderer in a browser and is not in the CLI.
+    and `create --render`. They answer `unsupported`. (Design export has since come back as
+    headless routes drawn in a local browser: `packages/cli/src/exports/design-routes.ts`.)
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)). The design skill
@@ -1731,49 +1955,42 @@ path goes into a deck with addPicture and into a design as an image src`).
   (`refuses an unknown parameter with did-you-mean and leaves the file alone`). The
   command line already refuses an unknown option (`unknown_option`); a boolean flag
   given a value (`--full=true`) is a usage error in the same JSON envelope, never a
-  stack trace (`answers a JSON usage error, not a stack trace`).
+  stack trace (`answers a JSON usage error, not a stack trace`). A value option given
+  without its value (`--template-page` last, or before another option) is refused before
+  the command does anything (`missing_argument`, "--<name> needs a value"; an option whose
+  value may be left out says so, `OptionDef.optional`: `--embed-fonts` alone is `all`),
+  never read as not given, which could turn
+  a one-page call into a whole-document one (`a value flag given without its value is refused,
+never read as not given`, `packages/cli/tests/args.test.ts`; `names the reason for
+command-line mistakes`, `packages/cli/tests/errors.test.ts`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
-- **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
-  workbook, including existing formulas dependent on edited values and formulas on
-  other sheets. Refresh their stored OOXML values in final row/column positions while
-  preserving formulas, styles and unrelated members. The reported `formulas` count
-  remains the number explicitly written by the batch. A formula is _dirty_ when the
-  batch wrote it, or it references, directly or through other formulas, a cell the batch
-  wrote. A formula whose references the CLI cannot follow (defined names, table
-  references, `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty,
-  and so does every formula when the batch inserts, removes or moves rows or columns or
-  removes a sheet; a 3D reference counts on every sheet, and a reference to another
-  workbook names no cell of this one. A formula the local engine cannot evaluate
-  (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot parse) that has no
-  stored result to keep (none, or an error) is left without one when it is dirty and
-  untouched otherwise. Dirty ones are reported in the existing warnings (`uncached`,
-  `unparsed`), and `cached_values` is false when a dirty formula was left without a
-  value (and, as before, when the engine could not run). A sheet with more formula cells than the
-  engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
-  with a warning.
-- **Stored results the engine cannot compute.** The local engine (IronCalc) is not
-  Excel (`packages/cli/README.md`, Formula engine limits), so a refresh replaces a
-  stored result only where the engine computes a real one, as the Sheets editor's save
-  does (docs/spec/editors/spreadsheet.md, Formula results in the saved file). A formula
-  the batch did not write keeps the result the file holds when that result is not an
-  error and either the engine answers an error (`#VALUE!`, `#REF!`, `#NAME?`, `#ERROR!`,
-  …) or the formula is in a case the engine is known to get wrong: a 3D reference
-  (`Jan:Mar!B2`), a reference to another workbook (`[1]Sheet!A1`), a locale-bound result
-  (`DOLLAR`, `NUMBERSTRING`), a Google Sheets placeholder (`__xludf.`), or any formula of
-  a workbook on the 1904 date system. Such cells are listed in the `stored_value_kept`
-  warning with their reason, the case or the engine's error (at most 10 addresses, then
-  the count). When such a formula is dirty, its stored result may be out of date: it is
-  still kept, never replaced by an error or cleared, and is listed in the
-  `stale_kept_value` warning instead; Excel and the app recalculate it on open (the file
-  is marked to recalculate). `OFFSET` and `INDIRECT` are caught only through their
-  error. Formulas written by the batch are reported as before. Tests: `sheet apply keeps
-Excel's stored result where the engine cannot compute it`, `sheet apply warns which
-stored values were kept`, `a kept value whose inputs changed is reported as possibly
-stale`, `sheet apply keeps the stored results of formulas over another workbook`,
-  `engine gaps: 3D references, other workbooks, locale-bound results and 1904 dates`,
-  `engine gaps: two quoted sheet references are not a 3D reference`, `3D references are
-followed on every sheet`, `references to another workbook are not cells of this one`.
+- **Spreadsheet caches (Codex review 9, 2026-12-05).** `sheet apply`, `create` and
+  `convert` to .xlsx never write an engine-computed value into a cell's `<v>`: a batch
+  that changes anything formulas may read leaves every formula cell of the workbook
+  without its cached value and sets fullCalcOnLoad, through the same gateway function
+  as the editor's save (docs/spec/editors/spreadsheet.md, Formula results in the saved
+  file); a batch of styles, formats or metadata alone keeps every stored value.
+  `cached_values` is true only when every stored value was kept. The engine still
+  evaluates the formulas the batch wrote, to report them (`uncached`, `unparsed`,
+  `formula_error`), and `sheet read` still computes results for display; neither is
+  written into the file. A workbook calculated by hand (`calcMode="manual"`) gets a
+  `manual_calculation` note.
+  `sheet check` reads stored results, and has the engine compute formulas the file
+  stores none for, reading only those cells (runs of adjacent cells in a row, never the
+  sheet's whole rectangle). A stored error result is `formula_error` at level error, and
+  so is an error of arithmetic on literals alone (`=1/0`); an error the local engine
+  computes from cells, names or functions is `formula_error` at level warning, as the
+  engine is not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!`
+  there, and `=1/IFERROR(SUM(January:March!B8),0)` `#DIV/0!`), so `--fail-on error`
+  does not fail on it; a reference to a missing sheet is `missing_sheet_ref`, an error
+  of its own. Only a formula the engine cannot compute (a
+  function it lacks, a formula it cannot parse, any formula of a workbook with array
+  formulas) is `formula_not_evaluated`. Acceptance
+  (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
+broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
+  `sheet check warns, not errs, on an error only the local engine computes`, `sheet check
+reads only the cells of formulas without a stored result`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
@@ -1798,11 +2015,25 @@ followed on every sheet`, `references to another workbook are not cells of this 
   with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
   are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
-- **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
-  app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
-  and MCP slides guide with `bytes` as a local file path, a data URL or base64
-  (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture goes into an existing
-  deck with `slides_apply` (`lists the picture ops with a local file path for bytes`).
+- **Slide pictures and media.** `addPicture`, `replacePicture`, `setImageFill` and
+  `addMedia` (a video or a sound, with an optional poster picture), which the app's agent
+  cannot call (it inserts web pictures with its own tools; media come from the file
+  picker), are in the CLI and MCP slides guide with `bytes` as a local file path, a data
+  URL or base64 (`packages/cli/src/formats/pptx-file-ops.ts`), so a picture or a clip goes
+  into an existing deck with `slides_apply` (`lists the picture ops with a local file path
+for bytes`).
+- **Slides from another deck** (Reuse Slides; CLI parity SL4, 2026-12-06). `pasteSlide`,
+  which the app's agent cannot call (the app pastes from its clipboard; making it callable
+  there edits the upstream pptx-ops reference, so Beta), is in the CLI and
+  MCP slides guide as `{afterIndex, from, slide?, mode?}`: `from` is another `.pptx` file
+  (a path inside the roots), `slide` its 0-based slide index (default 0); `slides apply`
+  copies that slide (`copySlide`) and pastes it after `afterIndex` (-1 = first) with the
+  destination theme, or with `mode: "source"` its own layout, master and theme
+  (`pptx-file-ops.ts`; `pasteSlide from another deck file: its slide in the destination
+theme, or with mode source its own`). One op per slide; a batch opens each source deck
+  once (`pasteSlide opens a source deck once per batch`), and a source or slide it cannot
+  use rejects that op only, so best-effort applies the rest. A `.glad` deck has no op that
+  takes pages from another file (design ops add, copy and move pages within one document).
 - **Design review** (Design review above; owner decisions, 2026-11-09). `design check` and
   `slides audit` (MCP `design_check`, `slides_audit`) take `brief`, the user's words as text
   or the path of a text file (`--brief <text|file>`; for an edit, the agent includes the
@@ -1858,6 +2089,15 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
+  Threat model (coordinator decision, 2026-12-06): the CLI trusts the local file system
+  against concurrent hostile processes. Races where another process swaps a folder or file
+  between a check and the write (or between writing a file and serving its HTTP download)
+  are out of scope: the check runs on the canonical path before the write, and the write (a
+  temporary file and a rename in that folder) resolves the folder again. Every write still
+  goes through `writeOutput`, which creates a missing output exclusively, refuses an output
+  that is a link to a missing file (it would create the link's target), and records what the
+  request wrote; extraction refuses a target that is its source by file identity (device and
+  inode), not by name.
   A path is checked against the roots before anything looks at it: a file outside them and
   a missing one answer alike (refused, or for a slide picture and the `--brief` and deck
   stage-file lookups left alone as if absent), and an image path reaching the sheet

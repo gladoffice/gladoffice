@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { dropMacros, hasMacros } from '../src/index'
+import { dropMacros, hasMacros, templateAsDocument } from '../src/index'
 
 const RELS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const OFFICE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -116,6 +116,55 @@ describe('dropMacros', () => {
       expect(ct).toContain(`${family}.${document}.main+xml`)
       expect(ct).not.toMatch(/template|macroEnabled|vbaProject/)
     }
+  })
+
+  it('dropMacros with asDocument makes a dotx, xltx or potx the document Office makes from it', async () => {
+    const OOXML = 'application/vnd.openxmlformats-officedocument'
+    for (const [family, template, document, part] of [
+      ['wordprocessingml', 'template', 'document', 'word/document.xml'],
+      ['spreadsheetml', 'template', 'sheet', 'xl/workbook.xml'],
+      ['presentationml', 'template', 'presentation', 'ppt/presentation.xml'],
+    ] as const) {
+      const bytes = zipSync({
+        '[Content_Types].xml': strToU8(types(`${OOXML}.${family}.${template}.main+xml`, part)),
+        [part]: strToU8('<x/>'),
+      })
+      // a plain template stays a template by default
+      expect(await dropMacros(bytes)).toBe(bytes)
+      const ct = strFromU8(
+        unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!,
+      )
+      expect(ct).toContain(`${OOXML}.${family}.${document}.main+xml`)
+      expect(ct).not.toContain('template')
+    }
+  })
+
+  it('dropMacros reads a prefixed ct:Override as an Override', async () => {
+    const OOXML = 'application/vnd.openxmlformats-officedocument'
+    const bytes = zipSync({
+      '[Content_Types].xml': strToU8(
+        `<?xml version="1.0" encoding="UTF-8"?><ct:Types xmlns:ct="http://schemas.openxmlformats.org/package/2006/content-types"><ct:Default Extension="xml" ContentType="application/xml"/><ct:Override PartName="/word/document.xml" ContentType="${OOXML}.wordprocessingml.template.main+xml"/></ct:Types>`,
+      ),
+      'word/document.xml': strToU8('<x/>'),
+    })
+    const ct = strFromU8(
+      unzipSync(await dropMacros(bytes, { asDocument: true }))['[Content_Types].xml']!,
+    )
+    expect(ct).toContain(`${OOXML}.wordprocessingml.document.main+xml`)
+  })
+
+  it('templateAsDocument makes a dotm a docm, its VBA project kept', async () => {
+    const converted = unzipSync(
+      await templateAsDocument(
+        docm('application/vnd.ms-word.template.macroEnabledTemplate.main+xml'),
+      ),
+    )
+    expect(strFromU8(converted['[Content_Types].xml']!)).toContain(
+      'application/vnd.ms-word.document.macroEnabled.main+xml',
+    )
+    expect(converted['word/vbaProject.bin']).toBeDefined()
+    const plain = docm()
+    expect(await templateAsDocument(plain)).toBe(plain)
   })
 
   it('dropMacros gives a macro-enabled package without a VBA project its plain content type', async () => {

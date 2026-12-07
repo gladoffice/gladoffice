@@ -11,6 +11,11 @@ export interface ModalOptions {
   onClose: () => void
   /** focused on close instead of the element focused when it opened */
   returnFocus?: HTMLElement | null
+  /**
+   * gives the focus back to the opener instead of its own `focus()`: a text editor puts its
+   * selection back with it, where the browser alone would put the caret at the start
+   */
+  refocus?: (opener: HTMLElement) => void
 }
 
 /**
@@ -21,14 +26,30 @@ export interface ModalOptions {
  * the editor's own shortcuts. A control the dialog focused itself keeps the focus;
  * otherwise the `[data-autofocus]` control, else its first control (not a `[data-close]`
  * button), else the dialog takes it. On close the opener gets the focus back, unless the
- * user has put it somewhere else meanwhile.
+ * user has put it somewhere else meanwhile. It says `aria-modal="true"`, which the editors'
+ * window shortcuts skip (Delete, Ctrl+Z… never reach the selection behind it).
  */
+/**
+ * The one guard of the editors' own key and clipboard handlers (window, capture-phase,
+ * document paste/copy/cut): true for an event aimed inside an open modal dialog (`modal`
+ * marks it `aria-modal`), which owns it; the document behind never acts on it.
+ */
+export function inModal(event: Event): boolean {
+  const target = event.target
+  return (
+    typeof Element !== 'undefined' &&
+    target instanceof Element &&
+    !!target.closest('[aria-modal="true"]')
+  )
+}
+
 export function modal(card: HTMLDialogElement, options: ModalOptions | (() => void)) {
-  let current = typeof options === 'function' ? { onClose: options } : options
+  let current: ModalOptions = typeof options === 'function' ? { onClose: options } : options
   const close = () => current.onClose()
   const document = card.ownerDocument
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const opener = current.returnFocus ?? (active && !card.contains(active) ? active : null)
+  card.setAttribute('aria-modal', 'true')
   if (!card.open) card.showModal()
   const target =
     (active && card.contains(active) ? active : null) ??
@@ -74,8 +95,10 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
       card.removeEventListener('close', onClosed)
       offKey()
       if (card.open) card.close()
-      if (restore && opener && opener !== document.body && opener.isConnected)
-        opener.focus({ preventScroll: true })
+      if (restore && opener && opener !== document.body && opener.isConnected) {
+        if (current.refocus) current.refocus(opener)
+        else opener.focus({ preventScroll: true })
+      }
     },
   }
 }

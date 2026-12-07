@@ -37,7 +37,7 @@ describe('file routing', () => {
     ['MacroTemplate.dotm', 'docs'],
     ['Budget.xlsx', 'sheets'],
     ['Talk.pptx', 'slides'],
-    // through the office converter (docs/spec/editors.md, Opening PowerPoint files)
+    // through the office converter (docs/spec/editors/presentation.md, Opening PowerPoint files)
     ['Old.ppt', 'slides'],
     ['Deck.ODP', 'slides'],
     ['Notes.MD', 'code'],
@@ -406,7 +406,7 @@ describe('Home categories', () => {
       web: '.html .png .pdf .jpg .svg',
       movie: '.mp4 .webm .gif .apng .webp .html .png .jpg .pdf .svg',
       pdf: '.docx .pptx .xlsx .png .jpg .txt',
-      code: '.docx .epub .json .yaml .toml .xml .csv .srt .vtt',
+      code: '.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt',
       music: '.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png',
       image: '.ico',
       svg: '.png .pdf .svg .json .lottie .mp4 .webm .gif',
@@ -436,7 +436,7 @@ describe('Home categories', () => {
   }
   /**
    * the formats a card's editor writes, by the conversion table: its own targets, a deck's
-   * design targets for Slides. A target only for its own extension (`from: ["tsv"]`) is the
+   * design targets for Slides. A target only for its own extension (`from: ["xlsm"]`) is the
    * opened file saved in place, not a format the editor converts to
    */
   function written(id: string, kind: string): Set<string> {

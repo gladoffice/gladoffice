@@ -9,6 +9,7 @@ import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import startCard from '../src/StartCard.svelte?raw'
 import { at, mountEditor, stubBrowser } from './harness'
+import { pick } from './pick'
 
 beforeEach(() => {
   stubBrowser()
@@ -33,7 +34,7 @@ describe('start card', () => {
       onTitle() {},
       request,
       openLibrary,
-      libraryHref: () => '#/pictures?new=tab-1',
+      libraryHref: () => '#/image-lib?new=tab-1',
     } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const card = await vi.waitFor(() => {
@@ -44,7 +45,7 @@ describe('start card', () => {
     expect(card.textContent).toContain('New image')
     expect(card.querySelector('[data-pe-start-open]')!.textContent).toBe('Open image…')
     expect(card.querySelector('[data-pe-start-library]')!.textContent).toBe('Image library')
-    // Paste is Edit › Paste's, no longer a button of the card
+    // Paste is Edit › Paste's, not a button of the card
     expect(card.querySelector('[data-pe-start-paste]')).toBeNull()
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
     // Image library: the shell's image library in New file mode for this blank tab, whose
@@ -52,7 +53,7 @@ describe('start card', () => {
     const library = card.querySelector<HTMLAnchorElement>('[data-pe-start-library]')!
     // a link to that address (shell.md, Links to routes): a modified click is the browser's
     expect(library.tagName).toBe('A')
-    expect(library.getAttribute('href')).toBe('#/pictures?new=tab-1')
+    expect(library.getAttribute('href')).toBe('#/image-lib?new=tab-1')
     await fireEvent.click(library, { ctrlKey: true })
     expect(openLibrary).not.toHaveBeenCalled()
     await fireEvent.click(library)
@@ -71,14 +72,13 @@ describe('start card', () => {
     const { doc, $ } = mountEditor({ start: { open() {} } })
     await waitFor(() => expect($('[data-pe-start]')).not.toBeNull())
     // a preset fills the fields
-    const preset = $<HTMLSelectElement>('[data-pe-start-preset]')!
-    await fireEvent.change(preset, { target: { value: '1080x1080' } })
+    pick($('[data-pe-start-preset]'), '1080x1080')
     expect($<HTMLInputElement>('[data-pe-start-width]')!.value).toBe('1080')
     expect($<HTMLInputElement>('[data-pe-start-height]')!.value).toBe('1080')
     // the fields are the size; Transparent is the background
     await fireEvent.input($('[data-pe-start-width]')!, { target: { value: '30' } })
     await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
-    await fireEvent.change($('[data-pe-start-background]')!, { target: { value: 'transparent' } })
+    pick($('[data-pe-start-background]'), 'transparent')
     await fireEvent.click($('[data-pe-start-draw]')!)
     expect([doc.width, doc.height]).toEqual([30, 20])
     expect(doc.layers).toHaveLength(1)

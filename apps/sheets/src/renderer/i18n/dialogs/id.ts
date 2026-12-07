@@ -340,6 +340,7 @@ export const id = {
   dlgFnDescSum: 'Menjumlahkan semua angka dalam suatu rentang.',
   dlgFnDescSumif: 'Menjumlahkan sel yang memenuhi satu kondisi.',
   dlgFnDescSumifs: 'Menjumlahkan sel yang memenuhi beberapa kondisi.',
+  dlgFnDescRegextest: 'Memeriksa apakah ada bagian teks yang cocok dengan ekspresi reguler.',
   dlgFnDescSumproduct: 'Mengembalikan jumlah hasil kali elemen array yang bersesuaian.',
   dlgFnDescSubtotal: 'Mengagregasi daftar sambil mengabaikan subtotal lain (9 = SUM).',
   dlgFnDescRound: 'Membulatkan angka ke jumlah digit yang ditentukan.',

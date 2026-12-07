@@ -33,8 +33,11 @@ test('the image library opens in a gallery-size dialog and inserts a picture', a
   // the shell's image library, to insert into this tab (libraries.md, 3)
   const browser = page.locator('#library-dialog')
   await expect(browser).toBeVisible()
-  await expect(page).toHaveURL(/#\/pictures\?insert=/)
-  await expect(browser.locator('[data-library-mode] select')).not.toHaveValue('')
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
+  await expect(browser.locator('[data-library-mode] [role="combobox"]')).not.toHaveAttribute(
+    'value',
+    '',
+  )
   await expectGallerySize(browser)
   const rail = browser.locator('[data-gallery-frame] aside nav')
   await expect(rail).toBeVisible()
@@ -56,8 +59,8 @@ test.describe('the SVG assets in the gallery frame', () => {
   test.skip(!featureSvg, featureSvgOff)
 
   test('the SVG assets dialog has the gallery frame and opens an asset', async ({ page }) => {
-    await page.goto('/#/svg-assets')
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    await page.goto('/#/svg-lib')
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await expect(dialog).toBeVisible()
     await expectGallerySize(dialog)
     const rail = dialog.locator('[data-gallery-frame] aside nav')
@@ -67,7 +70,7 @@ test.describe('the SVG assets in the gallery frame', () => {
     expect(count).toBeGreaterThan(0)
     await animals.click()
     await expect(animals).toHaveAttribute('aria-current', 'page')
-    await expect(page).toHaveURL(/#\/svg-assets\?category=animals$/)
+    await expect(page).toHaveURL(/#\/svg-lib\?category=animals$/)
     const tiles = dialog.locator('[data-svg-asset]')
     await expect(tiles).toHaveCount(Math.min(count, 60))
     const tile = tiles.first()

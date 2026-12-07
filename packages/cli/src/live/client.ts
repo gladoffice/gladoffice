@@ -38,9 +38,11 @@ export function liveDirectory(env: NodeJS.ProcessEnv): string {
 
 /** The page could not create its workspace control (it is loading or reloading). */
 export const CONTROL_UNAVAILABLE = 'control-unavailable'
+/** The page uses its own AI (docs/spec/ai.md, One AI at a time). */
+const IN_APP_AI = 'in-app-ai'
 
 /** No app to talk to, a declined connection or a lost one. */
-function unavailable(message: string, suggestion?: string): CliError {
+export function unavailable(message: string, suggestion?: string): CliError {
   return new CliError(
     EXIT.unavailable,
     message,
@@ -123,7 +125,9 @@ export class LiveConnection {
         ? 'the GladOffice tab was closed or reloaded'
         : reason === 'disconnect'
           ? 'the user disconnected the outside AI in GladOffice'
-          : `the connection to GladOffice ended (${reason})`,
+          : reason === IN_APP_AI
+            ? 'the user chose GladOffice’s own AI'
+            : `the connection to GladOffice ended (${reason})`,
       'connect again',
     )
     for (const waiting of this.pending.values()) waiting.reject(this.ended)
@@ -177,10 +181,14 @@ export class LiveConnection {
             : 'no GladOffice tab is open'
           : answer.reason === 'declined'
             ? 'the user declined the connection in GladOffice'
-            : `GladOffice refused the connection (${answer.reason})`,
+            : answer.reason === IN_APP_AI
+              ? 'GladOffice is using its own AI'
+              : `GladOffice refused the connection (${answer.reason})`,
         answer.reason === 'declined'
           ? 'ask the user to allow it; a declined name is asked again after the page reloads'
-          : 'open GladOffice in the browser, or check `gladoffice live status`',
+          : answer.reason === IN_APP_AI
+            ? 'ask the user to choose Outside AI in the AI panel, then call live_connect again'
+            : 'open GladOffice in the browser, or check `gladoffice live status`',
       )
     if (answer.type !== 'welcome') throw unavailable(`unexpected answer: ${answer.type}`)
     if (!KNOWN_CONTROL_VERSIONS.includes(answer.app.controlVersion)) {

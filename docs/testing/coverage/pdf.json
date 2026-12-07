@@ -178,7 +178,8 @@
     {
       "id": "headless-ops",
       "files": [
-        "apps/pdf/src/headless/catalog.ts"
+        "apps/pdf/src/headless/catalog.ts",
+        "apps/pdf/src/headless/edit-ops.ts"
       ],
       "pattern": "\\{\"op\":\"(pdf_[a-z_]+)\"",
       "prefix": "headless.",
@@ -3544,7 +3545,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
-        "e2e/web/agent-dock.spec.ts › a PDF AI action opens the dock and its trusted preset sends",
+        "e2e/web/agent-dock.spec.ts › a PDF chip in the empty dock fills the trusted prompt and Send sends it",
         "apps/pdf/tests/app/pdf-agent-presets.test.ts › the PDF Summarize preset reads every page of a long PDF without asking"
       ],
       "status": "covered"
@@ -3555,7 +3556,7 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run reads the pages and leaves the PDF unchanged",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Key points run on a selection reads only the captured text"
@@ -3569,7 +3570,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-selection-runtime.test.ts › PDF shared runtime keeps ",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click"
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send"
       ],
       "status": "covered",
       "note": "Selection mode asserted unchanged and scoped; the document mode (reading review notes) is only checked to send its prompt."
@@ -3580,7 +3581,7 @@
       "surface": "ai-preset",
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Process notes run lists the review notes and changes nothing without asking"
       ],
@@ -3593,7 +3594,7 @@
       "defined": "apps/pdf/src/app/ai/presets.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-entry.test.ts › PDF Fill form is offered only when the PDF has a form",
-        "e2e/web/pdf-acceptance-ai.spec.ts › PDF AI controls appear only with a provider, send presets only on click",
+        "e2e/web/pdf-acceptance-ai.spec.ts › PDF suggested prompts are dock chips with a provider, send only on Send",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › the PDF Key points, Process notes and Fill form presets need no selection and send their trusted prompts",
         "apps/pdf/tests/app/cov-agent-presets.test.ts › a PDF Fill form run lists the fields and fills only the given value, undone with the run"
       ],
@@ -4640,20 +4641,214 @@
       "status": "covered"
     },
     {
-      "id": "headless.pdf_pages_add_numbers",
+      "id": "headless.pdf_page_numbers_add",
       "surface": "cli and MCP",
-      "defined": "apps/pdf/src/headless/catalog.ts",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops",
         "packages/cli/tests/pdf-apply.test.ts › pdf apply numbers rotated pages in their visible footer"
       ],
       "status": "covered"
     },
     {
-      "id": "headless.pdf_pages_add_watermark",
+      "id": "headless.pdf_watermark_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops",
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_header_footer_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_bates_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_background_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_decoration_remove",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds and removes decorations with the in-app ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_markup_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_shape_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_textbox_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_stamp_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_notes_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_notes_reply",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_annotation_update",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_annotation_remove",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_link_add",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_signature_place",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply places a signature picture from a file in proportion",
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply makes a new PDF and accepts the former decoration names"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_crop",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_insert_blank",
       "surface": "cli and MCP",
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
-        "packages/cli/tests/pdf-apply.test.ts › pdf_apply adds a Unicode text watermark to all pages"
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files",
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply makes a new PDF from nothing, starting with blank pages",
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply makes a new PDF and accepts the former decoration names"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_duplicate",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_reverse",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_resize",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_nup",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_split_grid",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply inserts, duplicates, reverses, resizes and crops pages and writes N-up and grid files"
       ],
       "status": "covered"
     },
@@ -4824,6 +5019,42 @@
       "defined": "apps/pdf/src/web-svelte/HeadingOutline.svelte",
       "tests": [
         "apps/pdf/tests/app/pdf-status-outline-buttons.test.ts › PDF heading outline Subheadings hides and shows the headings under a heading"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redact_text",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts exact text and the text is gone after reopening"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redact_area",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts areas and applies the Redact marks saved in the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_redactions_apply",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply redacts areas and applies the Redact marks saved in the file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_metadata_remove",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/redact.ts",
+      "tests": [
+        "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply removes the metadata as Remove metadata does"
       ],
       "status": "covered"
     }

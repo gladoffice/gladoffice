@@ -62,10 +62,10 @@ wasm32-unknown-unknown` for `packages/xlsx-wasm/rust/Cargo.toml`, then traverses
   Use the same `PATH`, `CARGO_HOME`, `RUSTUP_HOME` and optional `CARGO` as the WASM
   build. There is no silent native-sidecar Cargo.lock or SPDX-only fallback.
 - `ironcalc_base` 0.7.1 omits its repository license files from the published
-  crate; the matching vendored IronCalc root supplies the original MIT and
-  Apache texts. `bitcode_derive` 0.6.9 likewise uses its matching parent crate's
-  MIT license (selected from its dual-license offer). Matching published Git
-  revisions are verified before either fallback is used. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
+  crate; its vendored copy (`packages/xlsx-wasm/vendor/ironcalc_base`) carries the
+  upstream MIT and Apache texts of the same source tree. `bitcode_derive` 0.6.9 uses
+  its matching parent crate's MIT license (selected from its dual-license offer). A
+  matching published Git revision is verified before that fallback is used. Both bitcode packages' `.cargo_vcs_info.json` identify upstream
   commit `f41da053c08178189aaee8c62f4c6e738add6eda`. Neither is GladOffice-owned code.
 
 Copied assets that no module imports are found by their emitted file name and bring in

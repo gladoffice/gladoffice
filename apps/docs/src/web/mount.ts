@@ -71,7 +71,7 @@ import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
 import type { CaptureAsMount } from './capture-as'
-import type { DecryptedDocx } from './docx-crypto'
+import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
 const isCompoundFile = (bytes: Uint8Array) =>
@@ -266,7 +266,7 @@ export async function mountEditor(
       // the password prompt loads with the decryption, only for an encrypted file; a named
       // binding lets the dead-code check (knip) see the export in use
       const [docxCrypto, { askOpenPassword }] = await Promise.all([
-        import('./docx-crypto'),
+        import('@gladoffice/docs-core/docx-crypto'),
         import('./open-password'),
       ])
       const source = context.file.bytes
@@ -434,16 +434,11 @@ export async function mountEditor(
       if (disposed || !opening) return
       opening = false
       if (failure === null) {
+        const onceReady = (then: () => void) => void waitUntilReady().then(then, () => {})
         if (newerGladdoc)
-          void waitUntilReady().then(
-            () => controller?.setStatus(translate(currentLanguage, 'appDocsGladdocNewer')),
-            () => {},
-          )
+          onceReady(() => controller?.setStatus(translate(currentLanguage, 'appDocsGladdocNewer')))
         if (isDocsLegacy(sourceFormat) && importedDiagnostics.length)
-          void waitUntilReady().then(
-            () => reportFormat(importedDiagnostics),
-            () => {},
-          )
+          onceReady(() => reportFormat(importedDiagnostics))
         return
       }
       openFailure = failure
@@ -790,6 +785,10 @@ export async function mountEditor(
       () => bindFontEmbedding(null),
       () => setGitFileInfo(null),
     )
+    const historyStep = (command: 'undo' | 'redo') => {
+      const editor = controller?.editor
+      return !disposed && !!editor && !editor.isDestroyed && editor.commands[command]()
+    }
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
@@ -814,14 +813,8 @@ export async function mountEditor(
         return load.then((m) => m.insertInto(current, item, at))
       },
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
-      undo() {
-        const editor = controller?.editor
-        return !disposed && !!editor && !editor.isDestroyed && editor.commands.undo()
-      },
-      redo() {
-        const editor = controller?.editor
-        return !disposed && !!editor && !editor.isDestroyed && editor.commands.redo()
-      },
+      undo: () => historyStep('undo'),
+      redo: () => historyStep('redo'),
       // Version history's Compare with current (version-history.md): Review › Compare, no picker
       compareExtensions: () => [...COMPARE_EXTENSIONS],
       compareWith(file) {

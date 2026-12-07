@@ -74,8 +74,7 @@
   }
 
   const applyThis = () => {
-    editor.resizeDoc(Math.round(w), Math.round(h), scaleContent)
-    editor.fit()
+    editor.resizeDoc(Math.round(w), Math.round(h), scaleContent) // the canvas fits a new size
     toast(t('Resized'))
     close()
   }

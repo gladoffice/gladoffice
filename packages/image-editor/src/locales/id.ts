@@ -10,9 +10,9 @@ export default {
   redo: 'Ulangi',
   tools: 'Alat',
   brush: 'Kuas',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: 'Pensil',
+  setPixels: 'Atur piksel',
+  pixelArt: 'Seni piksel',
   eraser: 'Penghapus',
   smudge: 'Oles',
   text: 'Teks',
@@ -450,5 +450,7 @@ export default {
   rasterizeLayer: 'Rasterisasi lapisan',
   editShape: 'Edit bentuk',
   makeShape: 'Buat bentuk',
-  documentInfo: 'Document info',
+  documentInfo: 'Info dokumen',
+  pngTextDamaged:
+    'Gambar tidak disimpan karena data teks dalam PNG atau struktur filenya rusak ({chunk}).',
 } satisfies Record<keyof typeof en, string>

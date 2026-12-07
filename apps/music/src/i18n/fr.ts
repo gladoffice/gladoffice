@@ -57,8 +57,6 @@ export default {
     'Impossible d’effectuer le rendu audio : {reason}. Rouvrez la partition et réessayez.',
   renderInvalidSettings:
     'Impossible d’effectuer le rendu audio. Corrigez le tempo ou les réglages du son signalés dans les problèmes de la partition, puis réessayez.',
-  ai: 'AI',
-  aiOpenAssistant: 'Ouvrir l’assistant IA',
   aiWroteBars: 'Mesures écrites dans {track} : {count}',
   aiWroteBarsTracks: 'Mesures écrites : {count} (pistes : {tracks})',
   aiChangedChords: 'Mesures aux accords modifiés : {count}',
@@ -618,5 +616,20 @@ export default {
     'Cette version ne propose pas l’instrument « {preset} ». La piste utilise « {fallback} » à la place.',
   issueUnusedParam: 'Le réglage « {parameter} » de l’instrument « {preset} » n’est plus utilisé.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'La partition n’a pas été enregistrée, car elle ne pourrait pas être rouverte. Annulez la dernière modification, puis enregistrez à nouveau.',
+  lyricsVersions: 'Version des paroles',
+  lyricsNewVersion: 'Nouvelle version…',
+  lyricsRenameVersion: 'Renommer…',
+  lyricsDeleteVersion: 'Supprimer la version',
+  lyricsVersionLanguage: 'Langue',
+  lyricsVersionName: 'Nom (facultatif)',
+  keepSounds: 'Conserver les sons des instruments dans le fichier',
+  issueVoiceSampled:
+    'Ce fichier utilise des instruments échantillonnés que cette version ne sait pas encore jouer. La piste utilise « {fallback} » à la place.',
+  issueVoiceUnplayable:
+    'Le son conservé pour cette piste nécessite une version plus récente de GladOffice. La piste utilise « {fallback} » à la place.',
+  sampledFile:
+    'Ce morceau utilise des instruments échantillonnés que cette version ne sait pas encore jouer. Il s’ouvre ici en lecture seule. Utilisez Enregistrer sous pour en garder une copie sans les échantillons.',
+  infoDropped:
+    'Ce format ne prend pas en charge les champs suivants : {fields}. Le fichier a été enregistré sans eux.',
 } satisfies MusicStrings

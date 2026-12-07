@@ -142,7 +142,7 @@ export function undoJournal(
 }
 
 /** Read a text object's left/right edge in page points. */
-function objBoundsLR(
+export function objBoundsLR(
   m: import('@embedpdf/pdfium').WrappedPdfiumModule,
   ptr: number,
   fallbackX: number,
@@ -1719,7 +1719,7 @@ function makeSlotView(run: TextRun, slot: ParagraphLineSlot, text: string): Text
   } as TextRun;
 }
 
-function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
+export function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
   return {
     startChar: s.startChar,
     endChar: s.endChar,

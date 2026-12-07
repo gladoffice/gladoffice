@@ -31,11 +31,11 @@ export default {
   humNothing:
     'Tidak terdengar melodi. Nyanyikan atau senandungkan sedikit lebih keras, satu nada setiap kali.',
   humFailed: 'Melodi tidak dapat direkam: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Nilai not',
+  noteValuesDouble: 'Gandakan',
+  noteValuesHalve: 'Bagi dua',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Sebagian not sudah bernilai paling pendek yang dapat ditulis (not 1/64), jadi nilai not tidak dapat dibagi dua.',
+  noteValuesTuplet: 'Tuplet akan melintasi garis birama. Ubah tuplet terlebih dahulu.',
+  noteValuesRefused: 'Nilai not tidak dapat diubah di sini.',
 } satisfies Record<keyof typeof en, string>

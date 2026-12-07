@@ -55,6 +55,12 @@ export interface DomSourceOptions {
    */
   idOf?: (control: HTMLElement) => string | undefined
   /**
+   * Controls (a selector) whose stable `id` is their command id, read as those with a
+   * `data-command` are: the shell's header (`ai-button`; command-search.md, The assistant asks
+   * where)
+   */
+  byId?: string
+  /**
    * Menu buttons whose menu's rows are the commands, not the button (a tool group's button,
    * Zoom's): each button's selector in the root and its rows, which are drawn only while the
    * menu is open. The button carries no `data-command`; reveal opens its menu (ArrowDown on
@@ -207,8 +213,9 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
       for (const { bar, menus } of options.menus?.() ?? [])
         for (const command of menuBarCommands(menus).commands)
           add(noRun.has(command.id) ? { ...command, direct: false } : command, bar)
-      for (const control of root?.querySelectorAll<HTMLElement>('[data-command]') ?? []) {
-        const id = options.idOf?.(control) ?? control.dataset.command!
+      const selector = options.byId ? `[data-command], ${options.byId}` : '[data-command]'
+      for (const control of root?.querySelectorAll<HTMLElement>(selector) ?? []) {
+        const id = options.idOf?.(control) ?? control.dataset.command ?? control.id
         if (
           places.has(id) ||
           shared(control, root!) ||
@@ -228,7 +235,7 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
             place,
             ...(noRun.has(id) || control.matches(PICKER) ? {} : { direct: true }),
           },
-          '',
+          control.dataset.command === undefined ? '#' : '',
         )
       }
       // the rows of the menu buttons' menus, shown by opening their button's menu
@@ -271,6 +278,7 @@ export function domSource(options: DomSourceOptions, offscreen?: boolean): Comma
       if (place === undefined || !root) return null
       if (place === null) return options.reveal?.(id) ?? null
       if (place === '') return revealInToolbar(root, id)
+      if (place === '#') return revealInToolbar(root, id, 'id')
       if (place.startsWith('opener:'))
         return revealOpenerRow(root, root.querySelector(place.slice('opener:'.length)), id)
       const group = root.querySelector('.gladoffice-quick-access')

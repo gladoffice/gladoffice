@@ -6,6 +6,7 @@
  * (jsdom, `../dom`) and load with the first file.
  */
 import { basename } from 'node:path'
+import { SHAPE_ID_NOTE } from '@gladoffice/artboard/data/shape-id-note'
 import {
   applySvgOps,
   newChecks,
@@ -152,7 +153,24 @@ let catalogCache: OpCatalog | undefined
 
 /** `guide svg`: one entry per op with its JSON schema (the shared catalog, fingerprinted). */
 export function svgOpCatalog(): OpCatalog {
-  catalogCache ??= withFingerprint(svgOpCatalogBody())
+  const body = svgOpCatalogBody()
+  // `svg apply` reads a picture file into an image's href (commands/svg-run.ts)
+  const href: JsonSchema = {
+    type: 'string',
+    description:
+      'a data:image URL or a picture file (png, jpg, gif, webp, svg; absolute or relative)',
+  }
+  catalogCache ??= withFingerprint({
+    ...body,
+    ops: body.ops.map((entry) =>
+      entry.schema?.properties?.href
+        ? {
+            ...entry,
+            schema: { ...entry.schema, properties: { ...entry.schema.properties, href } },
+          }
+        : entry,
+    ),
+  })
   return catalogCache
 }
 
@@ -205,7 +223,7 @@ export function svgGuideText(group?: string): string {
       lines.push(`      ${key}: ${d}`)
     }
   }
-  lines.push(...svgGuideHowTo(group))
+  lines.push(...svgGuideHowTo(group, SHAPE_ID_NOTE))
   lines.push(...groupExamples(catalog, group))
   return lines.join('\n')
 }

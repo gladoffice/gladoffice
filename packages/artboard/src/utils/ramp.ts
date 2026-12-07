@@ -130,7 +130,6 @@ export function addRamp(doc: ArtboardDocument, color: string, steps = 7): string
   return colors
 }
 
-/** removes the ramp of `base` */
 export function removeRamp(doc: ArtboardDocument, base: string): void {
   const ramps = (doc.ramps ?? []).filter((r) => r.base !== base)
   if (ramps.length) doc.ramps = ramps

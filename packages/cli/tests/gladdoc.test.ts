@@ -233,6 +233,9 @@ describe('gladoffice and .gladdoc', () => {
     expect(noted.json().detail.issues).toEqual([
       expect.objectContaining({ code: 'unknown-entry', path: 'notes.txt', severity: 'warning' }),
     ])
+    // docs check (docs_check over MCP, which has no gladdoc tool) gives the same finding
+    const checked = await run(['docs', 'check', folder, '--json'])
+    expect(JSON.stringify(checked.json().detail)).toContain('gladdoc_unknown-entry')
     const json = join(folder, 'document.json')
     writeFileSync(json, readFileSync(json, 'utf-8').replace('"schema": 1,', '"schema": 2,'))
     for (const argv of [

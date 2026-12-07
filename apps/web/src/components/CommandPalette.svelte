@@ -7,7 +7,7 @@
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import { workspace, activeTab, activate, openFiles, saveTab } from '../lib/workspace.svelte'
+  import { workspace, activeTab, activate, openFiles, saveTab, ai } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
@@ -67,7 +67,7 @@
       {
         id: 'ai',
         label: t(agentDock.open ? 'agentDockClose' : 'agentDockOpen'),
-        run: toggleAgentDock,
+        run: () => toggleAgentDock(ai.available),
       },
       ...(installEntry()
         ? [

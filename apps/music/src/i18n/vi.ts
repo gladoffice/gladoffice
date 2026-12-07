@@ -51,8 +51,6 @@ export default {
   renderFailed: 'Không thể kết xuất âm thanh: {reason}. Hãy mở lại bản nhạc rồi thử lại.',
   renderInvalidSettings:
     'Không thể kết xuất âm thanh. Hãy sửa nhịp độ hoặc cài đặt âm thanh được nêu trong danh sách vấn đề của bản nhạc, rồi thử lại.',
-  ai: 'AI',
-  aiOpenAssistant: 'Mở trợ lý AI',
   aiWroteBars: 'Đã viết {count} ô nhịp vào rãnh {track}',
   aiWroteBarsTracks: 'Đã viết {count} ô nhịp vào {tracks} rãnh',
   aiChangedChords: 'Đã thay đổi hợp âm trong {count} ô nhịp',
@@ -604,5 +602,20 @@ export default {
     'Phiên bản này không có nhạc cụ “{preset}”. Khi phát, rãnh nhạc sẽ dùng {fallback} thay thế.',
   issueUnusedParam: 'Cài đặt “{parameter}” của {preset} không còn được dùng.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Chưa lưu bản nhạc vì tệp sau khi lưu sẽ không mở lại được. Hãy hoàn tác thay đổi gần nhất rồi lưu lại.',
+  lyricsVersions: 'Phiên bản lời bài hát',
+  lyricsNewVersion: 'Phiên bản mới…',
+  lyricsRenameVersion: 'Đổi tên…',
+  lyricsDeleteVersion: 'Xóa phiên bản',
+  lyricsVersionLanguage: 'Ngôn ngữ',
+  lyricsVersionName: 'Tên (không bắt buộc)',
+  keepSounds: 'Lưu âm sắc nhạc cụ trong tệp',
+  issueVoiceSampled:
+    'Tệp dùng nhạc cụ phát từ mẫu âm mà phiên bản này chưa phát được; rãnh nhạc sẽ phát bằng {fallback}.',
+  issueVoiceUnplayable:
+    'Âm sắc lưu cho rãnh này cần phiên bản GladOffice mới hơn; rãnh nhạc sẽ phát bằng {fallback}.',
+  sampledFile:
+    'Bài hát dùng nhạc cụ phát từ mẫu âm mà phiên bản này chưa phát được. Bài hát mở ở chế độ chỉ đọc; dùng Lưu dưới dạng để lưu bản sao không có các mẫu âm.',
+  infoDropped:
+    'Định dạng này không chứa được {fields}, nên tệp đã được lưu mà không có các trường đó.',
 } satisfies MusicStrings

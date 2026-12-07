@@ -19,6 +19,7 @@
     Trash2,
   } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import NumberField from '../NumberField.svelte'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { uiLang, type Key } from '../i18n'
@@ -31,6 +32,7 @@
    * panel, the Delete menu, box select's rectangle and the status line.
    */
   let { session }: { session: EditSession } = $props()
+  const uid = $props.id()
   const s = $derived(session)
   const c = $derived(session.c)
 
@@ -60,13 +62,19 @@
   const isNumber = (p: Param): p is Extract<Param, { step: number }> => 'step' in p
   const isChoice = (p: Param): p is Extract<Param, { options: unknown }> => 'options' in p
 
-  /** Enter applies and Escape cancels, also from the panel's fields */
+  /**
+   * Enter applies and Escape cancels, also from the panel's fields; a closed Select is a field
+   * (Enter applies, as on a native select, and opens no list), its open list's rows are not
+   */
   function panelKey(event: KeyboardEvent) {
+    const target = event.target as HTMLElement
+    const closedSelect =
+      target.matches('[role="combobox"]') && target.getAttribute('aria-expanded') === 'false'
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       s.cancel()
-    } else if (event.key === 'Enter' && !(event.target as HTMLElement).closest('button')) {
+    } else if (event.key === 'Enter' && (closedSelect || !target.closest('button'))) {
       event.preventDefault()
       event.stopPropagation()
       // the field takes its value first
@@ -165,17 +173,15 @@
             onEnd={() => {}}
           />
         {:else if isChoice(p)}
-          <label class="s3-edit-field"
-            ><span>{c.t(p.label)}</span>
-            <select
+          <div class="s3-edit-field">
+            <span id="{uid}-{p.name}">{c.t(p.label)}</span>
+            <Select
+              labelledby="{uid}-{p.name}"
               value={p.value}
+              options={p.options.map((o) => ({ value: o.value, label: c.t(o.label) }))}
               onchange={(event) => s.setValue(p.name, event.currentTarget.value)}
-            >
-              {#each p.options as o (o.value)}
-                <option value={o.value}>{c.t(o.label)}</option>
-              {/each}
-            </select></label
-          >
+            />
+          </div>
         {:else}
           <label class="s3-edit-field s3-edit-check"
             ><input
@@ -231,14 +237,15 @@
       })}</span
     >
     {#if s.parts > 1}
-      <label class="s3-edit-field"
-        ><span>{c.t('meshPart')}</span>
-        <select value={s.part} onchange={(event) => s.setPart(Number(event.currentTarget.value))}>
-          {#each Array.from({ length: s.parts }, (_, i) => i) as i (i)}
-            <option value={i}>{i + 1}</option>
-          {/each}
-        </select></label
-      >
+      <div class="s3-edit-field">
+        <span id="{uid}-part">{c.t('meshPart')}</span>
+        <Select
+          labelledby="{uid}-part"
+          value={s.part}
+          options={Array.from({ length: s.parts }, (_, i) => ({ value: i, label: String(i + 1) }))}
+          onchange={(event) => s.setPart(Number(event.currentTarget.value))}
+        />
+      </div>
     {/if}
   </div>
 {/if}
@@ -371,14 +378,6 @@
     justify-content: space-between;
     gap: 8px;
     color: var(--text-secondary);
-  }
-  .s3-edit-field select {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
   }
   .s3-edit-check {
     justify-content: flex-start;

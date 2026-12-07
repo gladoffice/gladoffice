@@ -7,6 +7,8 @@ import { insertBlankPage } from '../../pdfium/pages';
 import { createImageObject, generateContent, insertObject } from '../../pdfium/objects';
 import { htmlDocument, sanitizeHtml } from './sanitize';
 import { yieldToMain } from '@gladoffice/platform/yield-to-main';
+import { untilAborted } from '@gladoffice/platform/worker-task';
+import { escapeMarkup } from '@gladoffice/platform/escape';
 interface HtmlOptions {
   pageSize: 'a4' | 'letter';
   margin: number;
@@ -54,6 +56,46 @@ export function pageSlices(
   }
   return output;
 }
+/**
+ * A text file as the HTML `htmlToPdf` lays out: Markdown through marked, plain text as it
+ * is (its lines kept), HTML unchanged. Add files and the CLI's `convert` call this.
+ */
+export async function layoutHtml(
+  text: string,
+  kind: 'html' | 'markdown' | 'text',
+): Promise<string> {
+  if (kind === 'markdown') {
+    const { marked } = await import('marked');
+    return marked.parse(text, { async: true });
+  }
+  if (kind === 'text')
+    return `<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace">${escapeMarkup(text)}</div>`;
+  return text;
+}
+
+/** The layout frame's sandbox: its DOM readable by the renderer, no script in it. */
+export const HTML_FRAME_SANDBOX = 'allow-same-origin';
+
+/**
+ * WebKit dispatches no event to any listener on a node of a document whose scripts are
+ * disabled, so in the layout frame html2canvas never hears its clone frame load, nor the
+ * clone's pictures, and waits forever. This page calls those handlers once the clone is
+ * ready; where the events do fire (Chromium) html2canvas has already cleared them.
+ */
+export function driveCloneLoad(source: Document): () => void {
+  const timer = setInterval(() => {
+    for (const container of source.querySelectorAll<HTMLIFrameElement>(
+      'iframe.html2canvas-container',
+    )) {
+      const clone = container.contentDocument;
+      if (clone?.readyState !== 'complete' || !clone.body?.childNodes.length) continue;
+      container.onload?.call(container, new Event('load'));
+      for (const img of clone.images) if (img.complete) img.onload?.call(img, new Event('load'));
+    }
+  }, 50);
+  return () => clearInterval(timer);
+}
+
 export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uint8Array> {
   const size = options.pageSize === 'letter' ? LETTER : A4,
     margin = options.margin;
@@ -64,12 +106,13 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     cssWidth = ((size.width - margin * 2) * 4) / 3,
     cssHeight = ((size.height - margin * 2) * 4) / 3;
   const frame = document.createElement('iframe');
-  // WebKit needs scripts enabled for the trusted renderer's nested frame callbacks.
-  // Input scripts are removed by sanitization and forbidden by htmlDocument's CSP.
-  frame.setAttribute('sandbox', 'allow-same-origin allow-scripts');
+  // No scripts run in the frame (AGENTS.md, Outside content): the renderer reads its DOM
+  // from this page, which allow-same-origin permits; htmlDocument's CSP fetches nothing.
+  frame.setAttribute('sandbox', HTML_FRAME_SANDBOX);
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${cssWidth}px;height:${cssHeight}px;border:0;pointer-events:none`;
-  let doc: PdfDocument | undefined;
+  let doc: PdfDocument | undefined,
+    stopDriving = () => {};
   try {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('HTML preview timed out')), 15_000);
@@ -120,23 +163,29 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     }
     const slices = pageSlices(height, cssHeight, avoid, breaks);
     doc = await PdfDocument.open(await createBlankDocument(1, size));
+    stopDriving = driveCloneLoad(source);
     for (let page = 0; page < slices.length; page++) {
       options.signal?.throwIfAborted();
       const slice = slices[page]!;
-      const canvas = await html2canvas(body, {
-        x: 0,
-        y: slice.start,
-        width: cssWidth,
-        height: slice.height,
-        scale: 1.5,
-        backgroundColor: '#ffffff',
-        logging: false,
-        allowTaint: false,
-        useCORS: false,
-        imageTimeout: 5000,
-        windowWidth: Math.ceil(cssWidth),
-        windowHeight: Math.ceil(height),
-      });
+      // html2canvas cannot be stopped and waits forever on a clone that never reports back
+      // (one removed from the page, say), so Cancel drops its answer instead.
+      const canvas = await untilAborted(
+        html2canvas(body, {
+          x: 0,
+          y: slice.start,
+          width: cssWidth,
+          height: slice.height,
+          scale: 1.5,
+          backgroundColor: '#ffffff',
+          logging: false,
+          allowTaint: false,
+          useCORS: false,
+          imageTimeout: 5000,
+          windowWidth: Math.ceil(cssWidth),
+          windowHeight: Math.ceil(height),
+        }),
+        options.signal,
+      );
       options.signal?.throwIfAborted();
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Cannot allocate HTML page image');
@@ -163,6 +212,7 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     options.signal?.throwIfAborted();
     return doc.save();
   } finally {
+    stopDriving();
     doc?.dispose();
     frame.remove();
   }

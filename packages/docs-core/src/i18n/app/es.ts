@@ -541,6 +541,8 @@ export const es = {
   appDocsSaveAsUnsupported: 'Docs no puede guardar como {format}.',
   appDocsChangedWhileSaving: 'El documento cambió mientras se guardaba. Vuelve a guardarlo.',
   appDocsSaveNotReady: 'El documento aún no está listo para guardarse.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'El nombre del archivo indica {format}, pero su contenido es de otro formato de Word.',
   appDocsInvalidPackage: 'Este archivo de Word está dañado o no es un archivo de Word.',

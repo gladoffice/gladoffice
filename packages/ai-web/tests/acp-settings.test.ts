@@ -5,6 +5,7 @@ import type { AgentHost } from '@gladoffice/platform'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
 import { forgetConfiguration, getConfiguration } from '../src/settings'
+import { pickProvider, providerEntries } from './provider-menu'
 
 const env = vi.hoisted(() => ({
   store: { get: vi.fn(async () => null), set: vi.fn(async () => {}) },
@@ -30,11 +31,8 @@ async function mount(agentHost?: AgentHost) {
   dispose = (await mountAiPanel(container, { agentHost: () => agentHost })).dispose
   const root = container.firstElementChild!.shadowRoot!
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-  const choose = (id: string, value: string) => {
-    const select = get<HTMLSelectElement>(id)
-    select.value = value
-    select.dispatchEvent(new Event('change'))
-  }
+  // every menu here is the shared Select: open it, click the row
+  const choose = (id: string, value: string) => pickProvider(get(id), value)
   return { root, get, choose }
 }
 
@@ -54,14 +52,15 @@ const hostFinding = (
     openSettings: ReturnType<typeof vi.fn>
   }
 }
-const optionNames = (select: HTMLSelectElement) => [...select.options].map((o) => o.textContent)
+/** a Select's row labels, opened and closed again */
+const optionNames = (trigger: HTMLElement) => providerEntries(trigger).map((o) => o.label)
 
 describe('local agent settings', () => {
   it('local agent settings hide model and key and probe the chosen agent', async () => {
     const host = hostFinding({ codex: '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
     const { root, get, choose } = await mount(host)
-    const option = [...get<HTMLSelectElement>('provider').options].find((o) => o.value === 'acp')
-    expect(option?.textContent).toBe('Local agent (ACP)')
+    const option = providerEntries(get('provider')).find((o) => o.value === 'acp')
+    expect(option?.label).toBe('Local agent (ACP)')
     choose('provider', 'acp')
     for (const id of ['model-label', 'key-label', 'thinking-label', 'pictures-label'])
       expect(get(id).hidden).toBe(true)
@@ -86,12 +85,74 @@ describe('local agent settings', () => {
       apiKey: '',
       model: '',
       agent: 'opencode',
+      // its command was found: usable (docs/spec/ai.md, Usable configuration)
+      verified: true,
       remember: false,
     })
     expect(root.querySelector('#acp-status a')).toBeNull()
     // no program is typed in the page, and the desktop's section stays hidden on the web
     expect(root.getElementById('acp-command')).toBeNull()
     expect(get('acp-local').hidden).toBe(true)
+  })
+
+  it('Use these settings verifies the agent it saves, not the one the menu falls back to', async () => {
+    const host = hostFinding({ codex: '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
+    const { get, choose } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').textContent).toContain('Found'))
+    choose('acp-agent', 'opencode')
+    // by the time the test probes, the user unticked opencode in the host
+    host.probe.mockImplementation(async () => ({
+      enabled: true,
+      found: [{ entry: 'codex', path: '/usr/local/bin/codex-acp' }],
+      mcp: true,
+    }))
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.notReady))
+    const saved = await getConfiguration()
+    expect(saved?.agent).toBe('opencode')
+    expect(saved?.verified).toBeUndefined()
+  })
+
+  it('Use these settings never verifies an agent from an earlier probe', async () => {
+    const host = hostFinding({ codex: '/usr/local/bin/codex-acp' })
+    const { get, choose } = await mount(host)
+    choose('provider', 'acp')
+    await vi.waitFor(() => expect(get('acp-status').textContent).toContain('Found'))
+    // the command is gone now; the refreshed probe answers late
+    let answer!: (value: Found) => void
+    host.probe.mockImplementation(() => new Promise<Found>((done) => (answer = done)))
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(answer).toBeDefined())
+    // the provider menu moves before that answer: the earlier probe must not decide
+    choose('provider', 'prompt')
+    answer({ enabled: true, found: [{ entry: 'codex', path: null }], mcp: true })
+    await new Promise((done) => setTimeout(done, 20))
+    expect((await getConfiguration())?.verified).toBeUndefined()
+    // the canceled save leaves no "Testing" line behind
+    expect(get('settings-status').textContent).not.toBe(en.testing)
+  })
+
+  it("a local agent's test ends a key test still running before it", async () => {
+    let seen: AbortSignal | undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init?: RequestInit) => {
+        seen = init?.signal ?? undefined
+        return new Promise<Response>(() => {})
+      }),
+    )
+    const { get, choose } = await mount(hostFinding({ codex: '/usr/local/bin/codex-acp' }))
+    choose('provider', 'custom')
+    get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
+    get<HTMLInputElement>('model').value = 'm'
+    get<HTMLInputElement>('key').value = 'sk-test'
+    get<HTMLFormElement>('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => expect(seen).toBeDefined())
+    choose('provider', 'acp')
+    get<HTMLButtonElement>('test').click()
+    await vi.waitFor(() => expect(seen!.aborted).toBe(true))
+    vi.unstubAllGlobals()
   })
 
   it('the agent menu lists only the ticked agents', async () => {
@@ -250,7 +311,7 @@ describe('local agent settings', () => {
     dispose?.()
     env.platform.app = 'mobile'
     const phone = await mount(hostFinding({}))
-    const values = [...phone.get<HTMLSelectElement>('provider').options].map((o) => o.value)
+    const values = providerEntries(phone.get('provider')).map((o) => o.value)
     expect(values).not.toContain('acp')
   })
 })

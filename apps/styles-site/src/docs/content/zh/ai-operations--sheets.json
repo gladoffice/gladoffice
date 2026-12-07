@@ -38,5 +38,6 @@
   "974fde011e837c8a": "dataRange中每一行生成一个迷你图（每次操作最多200行）。默认放在数据右侧的相邻列，除非指定targetCell。type可选line|column|stacked。",
   "55be8ea83282aec0": "从文件中的工作表克隆副本；同批次内对单元格的修改不会进入副本。",
   "3ad29c2528ccfd85": "文件信息（“文件 › 文档属性”）：只设置指定的字段，空字符串（string）删除相应字段，其他字段不变。`read`通过detail.info返回这些信息",
-  "bf32bc9f1be30a36": "以第一项排序条件（byColumn及顺序）为准；值相同时，依次用thenBy中的后续排序条件比较。所有键的值都相同的行保持原顺序。选定范围内的整行一起移动。hasHeader使首行保持原位；只引用本行的公式（如一行的total公式=SUM(B2:D2)）随该行移动，引用区块内其他行的公式则不允许"
+  "bf32bc9f1be30a36": "以第一项排序条件（byColumn及顺序）为准；值相同时，依次用thenBy中的后续排序条件比较。所有键的值都相同的行保持原顺序。选定范围内的整行一起移动。hasHeader使首行保持原位；只引用本行的公式（如一行的total公式=SUM(B2:D2)）随该行移动，引用区块内其他行的公式则不允许",
+  "6c255c41fb8ce039": "文件的文档信息（“文件›文档属性”）：包括各GladOffice格式共有的元数据，以及Office的subject、category和company。`read`在detail.info中返回这些信息。仅设置给出的字段；空字符串或[]可移除字段，其余字段保持不变。authors是由{name, role?}组成的列表，角色可为作者（默认）、作曲者、作词者、编曲者、艺术家、编辑、译者或插画师。license为SPDX表达式（其他条款或URL可填入licenseText）。language是BCP 47标签列表，主要语言排在首位"
 }

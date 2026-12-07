@@ -65,8 +65,14 @@ function click(element: HTMLElement) {
 function input(element: HTMLElement, value: string) {
   flushSync(() => fireEvent.input(element, { target: { value } }));
 }
-function select(element: HTMLElement, value: string) {
-  flushSync(() => fireEvent.change(element, { target: { value } }));
+/** picks a value in the shared Select, as the user does: open the list, click the option */
+function select(trigger: HTMLElement, value: string) {
+  click(trigger);
+  const option = trigger
+    .closest('.menu-select')!
+    .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`);
+  if (!option) throw new Error(`no option ${value}`);
+  click(option);
 }
 
 it('PDF Add files dialog inserts blank pages and chosen file pages with undo', async () => {
@@ -241,7 +247,10 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
   input(screen.getByTestId('sign-reason'), 'Approved');
   click(screen.getByTestId('sign-certify'));
-  select(screen.getByRole('combobox'), '3');
+  // the allowed changes are the shared Select (docs/spec/shell.md, Selects are our own)
+  expect(document.querySelector('select')).toBeNull();
+  click(screen.getByRole('combobox', { name: t('dialogs.sign.allowed') }));
+  click(screen.getByRole('option', { name: t('dialogs.sign.level3') }));
   click(screen.getByTestId('sign-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10000 });
   expect(protectActions.verify()[0]).toMatchObject({

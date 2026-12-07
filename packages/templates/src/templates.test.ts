@@ -6,7 +6,12 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import MiniSearch from 'minisearch'
 // shared with the CLI validator (scripts/validate.mjs) so rules never drift
-import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
+import {
+  SIZE_PENDING,
+  categorySizeProblem,
+  loadCatalog,
+  validateTemplate,
+} from '../scripts/validate-core.mjs'
 // pieces of one path (svg-asset-library.md, 13): needs the editor's path code (TypeScript)
 import { windingProblems } from '../tools/fix-winding'
 // figures as the library draws them (svg-asset-library.md, 13): needs the git-ignored asset
@@ -106,6 +111,13 @@ describe('template catalog', () => {
     for (const meta of index) {
       expect(typeof meta.author, meta.id).toBe('string')
     }
+  })
+
+  // docs/spec/template-semantics.md, Sizes by category: the pending list names the templates
+  // that break the rule, no more (a fixed, moved or renamed one leaves it) and no fewer
+  it('the templates that break their category size are exactly the pending ones', () => {
+    const breaking = templates.filter(({ data }) => categorySizeProblem(data)).map((t) => t.data.id)
+    expect(breaking.sort()).toEqual([...SIZE_PENDING].sort())
   })
 
   it('every category referenced by a template is a known category', () => {

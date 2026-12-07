@@ -31,7 +31,7 @@ export default {
   'menu.view.runScriptPreview': 'Skriptvorschau ausführen',
   'preview.close': 'Vorschau schließen',
   'menu.assets': 'Grafikelemente',
-  'menu.assetsTip': 'Aus SVG-Assets einfügen',
+  'menu.assetsTip': 'Aus SVG-Asset-Bibliothek einfügen',
 
   'mode.switch': 'Editor-Modus',
   'mode.design': 'Gestaltung',
@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rechteck',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Linie',
+  'tool.shapes': 'Grundformen',
+  'shapes.loadFailed': 'Die Formen konnten nicht geladen werden.',
   'tool.pen': 'Zeichenstift',
   'tool.text': 'Text',
   'tool.pan': 'Hand',
@@ -67,7 +69,7 @@ export default {
   'canvas.hint.line':
     'Zum Zeichnen einer Linie ziehen. Mit Umschalt rastet der Winkel in 45°-Schritten ein.',
   'canvas.hint.pen':
-    'Klicken für eine Ecke, Ziehen für eine Kurve. Zum Schließen auf den ersten Punkt klicken, zum Beenden die Eingabetaste oder Esc drücken. Die Rücktaste entfernt den letzten Punkt.',
+    'Für eine Ecke klicken, für eine Kurve ziehen. Zum Schließen der Form auf den ersten Punkt klicken oder doppelklicken. Enter oder Escape beendet einen offenen Pfad. Backspace entfernt den letzten Punkt.',
   'canvas.hint.text':
     'Dorthin klicken, wo der Text beginnen soll, Text eingeben und die Eingabetaste drücken.',
 
@@ -126,10 +128,15 @@ export default {
   'props.dash': 'Strichelung',
   'props.dashExample': 'z. B. 8 4',
   'props.rectangle': 'Rechteck',
-  'props.radius': 'Radius',
   'props.ellipse': 'Ellipse',
   'props.radiusX': 'Radius X',
   'props.radiusY': 'Radius Y',
+  'props.arcStart': 'Anfang',
+  'props.arcEnd': 'Ende',
+  'props.arcType': 'Bogentyp',
+  'props.arcType.slice': 'Kreissektor',
+  'props.arcType.arc': 'Bogen',
+  'props.arcType.chord': 'Kreissegment',
   'props.polygon': 'Polygon',
   'props.pointCount': 'Punktanzahl',
   'props.path': 'Pfad',
@@ -174,6 +181,7 @@ export default {
   'props.type.line': 'Linie',
   'props.type.polygon': 'Polygon',
   'props.type.path': 'Pfad',
+  'props.type.shape': 'Form',
   'props.type.text': 'Text',
   'props.type.image': 'Bild',
   'props.type.foreign': 'Fremdelement',
@@ -363,7 +371,7 @@ export default {
     'Dieser Browser kann kein MP4 schreiben, daher wurde das Video als WebM gespeichert.',
   'export.video.fallbackMp4':
     'Dieser Browser kann kein WebM schreiben, daher wurde das Video als MP4 gespeichert.',
-  'export.video.openh264': 'Encoded with {credit}',
+  'export.video.openh264': 'Kodiert mit {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Schriften einbetten',
   'export.text.embedHint': 'Text bleibt Text und sieht überall richtig aus.',
@@ -449,7 +457,7 @@ export default {
   'shortcuts.nextFrame': 'Ein Bild vor',
   'shortcuts.start': 'Zum Anfang springen',
   'shortcuts.end': 'Zum Ende springen',
-  'shortcuts.finishPath': 'Aktives Polygon oder aktiven Pfad abschließen',
+  'shortcuts.finishPath': 'Aktiven Pfad beenden',
   'shortcuts.panCanvas': 'Canvas verschieben',
   'shortcuts.constrain': 'Proportionen beim Zeichnen oder Skalieren beibehalten',
   'shortcuts.toggleSelection': 'Element zur Auswahl hinzufügen oder daraus entfernen',
@@ -463,7 +471,7 @@ export default {
   'shortcuts.sendBackward': 'Ausgewählte Ebenen schrittweise nach hinten schieben',
   'shortcuts.bringToFront': 'Ausgewählte Ebenen in den Vordergrund bringen',
   'shortcuts.sendToBack': 'Ausgewählte Ebenen in den Hintergrund stellen',
-  'shortcuts.removeLastPoint': 'Letzten Punkt des aktiven Polygons oder Pfads entfernen',
+  'shortcuts.removeLastPoint': 'Letzten Punkt des aktiven Pfads entfernen',
   'shortcuts.zoomIn': 'Vergrößern',
   'shortcuts.zoomOut': 'Verkleinern',
   'shortcuts.zoomFit': 'Zeichenfläche ins Fenster einpassen',
@@ -716,6 +724,8 @@ export default {
   'props.booleanDisabled':
     'Mindestens zwei Rechtecke, Ellipsen, Polygone oder Pfade auswählen; Text, Bilder, Linien und Gruppen lassen sich nicht kombinieren',
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
+  'boolean.keptPaint':
+    'Die Farbe der untersten Form wird unverändert aus der Datei übernommen; legen Sie zuerst Füllung und Kontur fest und versuchen Sie es erneut.',
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
   'trace.loadFailed':

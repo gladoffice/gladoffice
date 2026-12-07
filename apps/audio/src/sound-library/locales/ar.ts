@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'مكتبة المؤثرات الصوتية',
+  title: 'مكتبة الأصوات',
   categories: 'الفئات',
   all: 'الكل',
   search: 'بحث في الأصوات',

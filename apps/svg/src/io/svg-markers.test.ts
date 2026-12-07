@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // End markers (docs/spec/svg-effects.md, Markers).
-import { fireEvent, render } from '@testing-library/svelte'
+import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import PropertiesPanel from '../components/PropertiesPanel/PropertiesPanel.svelte'
+import { pickOption } from '../components/PropertiesPanel/select-testing'
+import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createLine, DEFAULT_STROKE } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { Editor, editorContext } from '../store/editor.svelte'
@@ -13,6 +15,8 @@ import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
 import { readSvgFile, serializeSvgFile } from './svg-file'
 
+// the marker fields load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => document.body.replaceChildren())
 
 function drawing(...nodes: SceneNode[]): Project {
@@ -61,6 +65,24 @@ describe('end markers', () => {
     expect(plain.preserved?.defs ?? '').not.toContain('<marker')
   })
 
+  it('a new marker takes no id a kept definition has', () => {
+    const second = { ...arrowLine({ markerEnd: 'triangle' }), id: 'second' } as SceneNode
+    const project: Project = {
+      ...drawing(arrowLine({ markerEnd: 'triangle' }), second),
+      preserved: {
+        rootAttributes: {},
+        head: [],
+        defs: '<marker id="marker-end-2"><circle r="3" fill="red"/></marker>',
+      },
+    }
+    const document = parse(exportStaticSvg(project))
+    for (const line of document.querySelectorAll('line')) {
+      const id = /url\(#([^)]+)\)/.exec(line.getAttribute('marker-end')!)![1]
+      expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1)
+      expect(document.getElementById(id)!.getAttribute('data-gladoffice-marker')).toBe('triangle')
+    }
+  })
+
   it('a marker from another tool stays verbatim', () => {
     const { project } = importSvg(
       '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><defs><marker id="m"><path d="M0 0 L5 5"/></marker></defs><path id="p" d="M0 0 L5 0" stroke="#000" marker-end="url(#m)"/></svg>',
@@ -77,17 +99,14 @@ describe('end markers', () => {
     ).toHaveLength(1)
   })
 
-  it("the Start and End marker dropdowns set the line's markers", () => {
+  it("the Start and End marker dropdowns set the line's markers", async () => {
     const editor = new Editor()
     editor.document.replaceProject(drawing(arrowLine()), true)
     enterMode(editor, 'design')
     editor.selection.select(['l'])
     const view = render(PropertiesPanel, { context: editorContext(editor) })
     flushSync()
-    const select = view.getByRole('combobox', { name: 'End marker' }) as HTMLSelectElement
-    select.value = 'triangle'
-    fireEvent.change(select)
-    flushSync()
+    await pickOption(() => view.getByRole('combobox', { name: 'End marker' }), 'triangle')
     expect(editor.document.project.nodes.l!.markerEnd).toBe('triangle')
     expect(view.getByRole('combobox', { name: 'Start marker' })).toBeTruthy()
   })

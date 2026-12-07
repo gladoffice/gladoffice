@@ -1,20 +1,21 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The picture browser (docs/spec/libraries.md, 1 and 7; gallery-frame.md, The image library
      browser): the gallery frame without its dialog. The rail lists the 14 subject groups with
-     their counts; the top bar has the search box, the Kind, Orientation and Type selects, the twelve
-     colour swatches and Transparent background; the grid of thumbnails grows by 60 as it
+     their counts; the top bar has the search box, the Asset, Orientation and Type selects, the
+     Color dropdown and Transparent background; the grid of thumbnails grows by 60 as it
      scrolls. A click or Enter chooses. The host gives the first category and search (the
      shell's address) and hears of every change; the shell's library dialog holds it. Its
      strings are its own dictionary. -->
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
+  import { isColourName } from '@gladoffice/platform/picture-colours.mjs'
+  import GalleryColorSelect from '@gladoffice/ui/svelte/GalleryColorSelect.svelte'
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import {
-    COLOURS,
     KINDS,
     loadLibrary,
     ORIENTATIONS,
@@ -34,6 +35,7 @@
     category,
     query: initialQuery,
     type: initialType,
+    color: initialColour,
     href,
     onView,
     onpick,
@@ -49,10 +51,12 @@
     query?: string
     /** the Type filter's choice (the address's `type`); undefined is Any */
     type?: string
+    /** the Color filter's choice (the address's `color`); undefined is Any color */
+    color?: string
     /** each rail entry's address: the entries become links */
     href?: (category: string | undefined) => string
-    /** the user changed the category, the search or the type */
-    onView?: (view: { category?: string; query: string; type?: string }) => void
+    /** the user changed the category, the search, the type or the colour */
+    onView?: (view: { category?: string; query: string; type?: string; color?: string }) => void
     /** a picture was chosen (a click, or Enter on its card) */
     onpick: (pick: LibraryPick) => void | Promise<void>
     /** the name of the picture being placed: its card shows busy, the others wait */
@@ -70,7 +74,9 @@
   let query = $state(untrack(() => initialQuery ?? ''))
   let kind = $state<PictureKind | ''>('')
   let orientation = $state<BrowseOptions['orientation'] | ''>('')
-  let colour = $state('')
+  /** the Color filter's choice: a colour name, '' for Any color */
+  const knownColour = (id: string | undefined) => (isColourName(id) ? id : '')
+  let colour = $state(untrack(() => knownColour(initialColour)))
   let cutout = $state(false)
   /** the Type filter's choice: one of TYPES, '' for Any */
   const knownType = (id: string | undefined) => (TYPES.some(([t]) => t === id) ? id! : '')
@@ -122,6 +128,12 @@
     const wanted = knownType(initialType)
     untrack(() => {
       if (wanted !== type) type = wanted
+    })
+  })
+  $effect(() => {
+    const wanted = knownColour(initialColour)
+    untrack(() => {
+      if (wanted !== colour) colour = wanted
     })
   })
   $effect(() => {
@@ -194,9 +206,14 @@
   }
   $effect(() => () => clearTimeout(typing))
 
-  /** the view the host's address shows: the category, the search and the type */
+  /** the view the host's address shows: the category, the search, the type and the colour */
   const report = () =>
-    onView?.({ ...(group ? { category: group } : {}), query, ...(type ? { type } : {}) })
+    onView?.({
+      ...(group ? { category: group } : {}),
+      query,
+      ...(type ? { type } : {}),
+      ...(colour ? { color: colour } : {}),
+    })
 
   function onQuery(text: string) {
     query = text
@@ -211,6 +228,11 @@
 
   function onType(id: string) {
     type = knownType(id)
+    report()
+  }
+
+  function onColour(id: string) {
+    colour = knownColour(id)
     report()
   }
 
@@ -302,7 +324,7 @@
         <GalleryFilterSelect
           bind:value={() => kind, (value) => (kind = value as PictureKind | '')}
           options={[
-            { value: '', label: lt('libraryAll') },
+            { value: '', label: lt('libraryAllAssets') },
             ...KINDS.map(([id, key]) => ({ value: id, label: lt(key) })),
           ]}
           label={lt('libraryKind')}
@@ -315,7 +337,7 @@
             (value) => (orientation = value as BrowseOptions['orientation'] | '')
           }
           options={[
-            { value: '', label: lt('libraryAny') },
+            { value: '', label: lt('libraryAnyOrientation') },
             ...ORIENTATIONS.map(([id, key]) => ({ value: id, label: lt(key) })),
           ]}
           label={lt('libraryOrientation')}
@@ -325,7 +347,7 @@
         <GalleryFilterSelect
           bind:value={() => type, onType}
           options={[
-            { value: '', label: lt('libraryAny') },
+            { value: '', label: lt('libraryAllTypes') },
             // Illustration (all)'s sub-types are indented under it
             ...TYPES.map(([id, key, sub]) => ({
               value: id,
@@ -335,20 +357,9 @@
           label={lt('libraryMedium')}
         />
       </span>
-      <div class="pe-library-colours" role="group" aria-label={lt('libraryColor')}>
-        {#each COLOURS as [id, key, shade] (id)}
-          <button
-            type="button"
-            class="pe-library-swatch"
-            style:background={shade}
-            aria-label={lt(key)}
-            title={lt(key)}
-            aria-pressed={colour === id}
-            onclick={() => (colour = colour === id ? '' : id)}
-            data-pe-library-colour={id}
-          ></button>
-        {/each}
-      </div>
+      <span class="pe-library-filter" data-pe-library-colour>
+        <GalleryColorSelect bind:value={() => colour, onColour} {lang} />
+      </span>
       <span class="pe-library-filter" data-pe-library-cutout>
         <GalleryFilterToggle bind:checked={cutout} label={lt('libraryTransparent')} />
       </span>
@@ -412,25 +423,6 @@
   }
   .pe-library-filter {
     display: contents;
-  }
-  .pe-library-colours {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding-inline: 0.25rem;
-  }
-  .pe-library-swatch {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 50%;
-    cursor: pointer;
-  }
-  .pe-library-swatch[aria-pressed='true'] {
-    outline: 2px solid var(--accent, var(--brand-wordmark));
-    outline-offset: 2px;
   }
   .pe-library-item {
     display: block;

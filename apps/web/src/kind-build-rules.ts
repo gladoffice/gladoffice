@@ -94,8 +94,8 @@ export const docsWorkers: WorkerOnUseRule[] = [
 export const artboardOnUse: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the mode bars except Annotate for AI, the colour picker and the wheel pager',
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
 ]
 
@@ -106,9 +106,64 @@ export const websiteOnUse: AfterOpenRule = {
   why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
 }
 
+/**
+ * the shared Select behind a kind's LazySelect fields, loaded while idle (`likelyAfterOpen`;
+ * MIGRATION-native-controls.md, Fields of an opening)
+ */
+export const lazySelect = (fields: string): AfterOpenRule => ({
+  module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+  why: `the shared Select behind the LazySelect fields of the opening (${fields})`,
+})
+
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 export const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
   { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
   { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]
+
+/** the SVG editor's lazy parts very likely needed soon (`likelyAfterOpen`; svg-editor.md, Lazy) */
+export const svgLikely: AfterOpenRule[] = [
+  {
+    module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
+  },
+]
+
+/** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
+export const svgOnUse: AfterOpenRule[] = [
+  {
+    module: /\/apps\/svg\/src\/components\/LayersPanel\/LayerContextMenu\.svelte$/,
+    why: "the canvas's right-click layer menu, in the Layers panel's chunk (svg-editor.md, Lazy)",
+  },
+  {
+    module: /\/apps\/svg\/src\/anim-overlay\//,
+    why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+  },
+  {
+    module: /\/apps\/svg\/src\/library\/motion\.ts$/,
+    why: "the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10) and a selected bone's Properties section",
+  },
+  {
+    module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
+    why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open, with its thumbnails and a gallery shape's yellow handles (svg-editor.md)",
+  },
+]
+
+/** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
+export const audioLikely: AfterOpenRule[] = [
+  {
+    module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+    why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+  },
+  {
+    module:
+      /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/,
+    why: "a sound file's tag reader, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
+  },
+  {
+    module:
+      /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
+    why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
+  },
 ]

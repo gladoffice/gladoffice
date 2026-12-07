@@ -24,6 +24,7 @@
     "./agent-attachment": "./src/agent-attachment.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
+    "./agent-render-tool": "./src/agent-render-tool.ts",
     "./library-search-tools": "./src/library-search-tools.ts",
     "./browser-limit": "./src/browser-limit.ts",
     "./errors": "./src/errors.ts",
@@ -44,6 +45,7 @@
     "./escape": "./src/escape.ts",
     "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",
+    "./xml-tag": "./src/xml-tag.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
     "./zip-names": "./src/zip-names.ts",
@@ -56,6 +58,7 @@
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",
+    "./motion-level": "./src/motion-level.ts",
     "./playback": "./src/playback.ts",
     "./yield-to-main": "./src/yield-to-main.ts",
     "./worker-task": "./src/worker-task.ts",
@@ -69,6 +72,7 @@
     "./subtitles": "./src/subtitles.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
+    "./picture-colours.mjs": "./src/picture-colours.mjs",
     "./tauri-agent-host": "./src/tauri-agent-host.ts"
   },
   "scripts": {

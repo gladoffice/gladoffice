@@ -75,6 +75,15 @@ export const editorHelpers =
 export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
 
 /**
+ * The `render` tool's catalog entry (`@gladoffice/platform/agent-render-tool`, under 0.5 KB)
+ * joins the export settings (`/export-settings`) as one chunk, `export-settings`: Docs, PDF
+ * and Code load both at their first open (Slides and Design load the settings already). On
+ * its own it was one file more in Code's first open (1,651 ms of 1,650, 2026-12-06).
+ */
+export const renderToolEntry =
+  /\/packages\/platform\/src\/(?:agent-render-tool|export-settings)\.ts$/
+
+/**
  * The platform's errors and text decoding (`@gladoffice/platform/errors`, `/browser-limit`,
  * `/text`, about 1.4 KB Brotli together), out of the platform's entry chunk:
  * `platform-text`. The openings that need only them of the entry no longer load its 9 KB
@@ -84,9 +93,14 @@ export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
  * that load the entry load it at the same level. In the `svelte` chunk it would weigh on
  * Audio's first open, which loads neither; no other chunk is shared by those openings and
  * the entry alone, so it is an exception to "a new lazy module joins an existing chunk"
- * (AGENTS.md, pitfall 9). None imports anything but the others.
+ * (AGENTS.md, pitfall 9). None imports anything but the others. The viewer's Motion setting
+ * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
+ * shell marks the page with it at start and the artboard's player reads it, and every opening
+ * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
  */
-export const platformBasics = /\/packages\/platform\/src\/(?:errors|browser-limit|text)\.ts$/
+export const platformBasics =
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -117,15 +131,36 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'agent-panel-pdf-presets'
+  // The assistant guide (a constant, under 1 KB) loads with every API session, as the writer
+  // host does: one chunk, not a request of its own (architecture.md, chunk rule 4).
+  if (/\/apps\/web\/src\/(?:assistant-guide|agent-writer-host)\.ts$/.test(path))
+    return 'agent-writer-host'
   // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
   // the panel's Motion menu, the frame sequence export and the agent's animation checks load
-  // it on use, never the editor's first open.
+  // it on use, never the editor's first open. A selected bone's Properties section joins it
+  // too (build 26: out of the SVG first open, 1,294 ms of 1,270).
   if (
-    /\/apps\/svg\/src\/(?:components\/BonesPanel\/(?:BonesPanel|MotionMenu)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+    /\/apps\/svg\/src\/(?:components\/(?:BonesPanel\/(?:BonesPanel|MotionMenu)|PropertiesPanel\/BoneSection)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
       path,
     )
   )
     return 'BonesPanel'
+  // Two of its parts that wait for the shape gallery anyway (svg-editor.md, Basic shapes; build
+  // 26: the first open 1,294 ms of 1,270) join the gallery's chunk: the Basic shapes flyout's
+  // thumbnails and a gallery shape's yellow handles.
+  if (
+    /\/apps\/svg\/src\/(?:shapes\/shape-path\.ts$|components\/(?:Toolbar\/ShapesGallery|CanvasStage\/ShapeAdjustHandles)\.svelte(?:\?|$))/.test(
+      path,
+    )
+  )
+    return 'shape-path'
+  // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
+  if (
+    /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'LayersPanel'
 }
 
 /**
@@ -139,10 +174,13 @@ export function editorControlChunk(path: string): string | undefined {
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9).
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
+ * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
+ * hover.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -172,15 +210,19 @@ export const shapeGeometry =
   /\/packages\/(?:pptx-render\/src\/preset-geometry|ui\/src\/shape-paths)\.ts$/
 
 /**
- * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`, about 1.4 KB Brotli) and its
- * option helpers (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in
- * the chunk of Sheets' ribbon parts that holds them) with the renamed-kinds table: the shell lists its Save As formats with it and Sheets opens with
- * it, and both load the renamed-kinds chunk already, as do Docs, PDF, Slides, Design, Code
- * and Music; the Image, Audio, SVG and viewer openings load neither (docs/spec/shell.md, UI
- * consistency: long lists are menus). One chunk instead of a request more for Sheets.
+ * The renamed-kinds table (`apps/web/src/renamed-kinds.ts`): the shell, Docs, PDF, Slides,
+ * Design, Code, Music and Sheets all load it at first open.
  */
-export const shellEditorShared =
-  /\/apps\/web\/src\/renamed-kinds\.ts$|\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
+export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
+
+/**
+ * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`) and its option helpers
+ * (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in the chunk of
+ * Sheets' ribbon parts that holds them), the base of every Select since every select became
+ * our own (docs/spec/shell.md, Selects are our own): one chunk of their own, so an opening that
+ * draws no list at first (Code) does not load them with the renamed-kinds table.
+ */
+export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
 
 /**
  * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
@@ -196,10 +238,11 @@ export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
  * editor (owner, 2026-11-20): the popover, the matcher, the index, the generic adapter, Run
  * and its English strings. Only the button and its key (`command-search/button.ts`, in the
  * `FileMenu` chunk) are in a first open; the other languages' strings and the aliases stay
- * chunks of their own, fetched for the one language and editor that need them.
+ * chunks of their own, fetched for the one language and editor that need them. The assistant's
+ * entry (`assistant`: find_control and show_control) is in it too.
  */
 export const commandSearch =
-  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|assistant|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
 
 /**
  * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)
@@ -397,3 +440,19 @@ export const audioEffectParts =
  * outside the four at run time.
  */
 export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/
+
+/**
+ * A sound file's tag reader and the one writer of Info into sound files (docs/format/
+ * gladaudio.md, One save rule: `tags-file.ts`, `sound-write.ts`), with the Audio editor's
+ * small use of them (`apps/audio/src/sound-info.ts`) and its save encoder (`encode/save.ts`;
+ * build 27 had Audio's first open at 812 ms of 810 with it), as ONE chunk, `sound-tags`: the Audio
+ * editor loads it beside an opened sound file's decoding and before any save or export of a
+ * sound, out of its first open and preloaded while idle after it (likelyAfterOpen in
+ * src/shell-registry.ts; the static import of review r11 put Audio's first open at 873 ms of
+ * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
+ * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
+ * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
+ * chunk, which a WAV with cue points then loaded and the offline copy lacked.
+ */
+export const soundTags =
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/

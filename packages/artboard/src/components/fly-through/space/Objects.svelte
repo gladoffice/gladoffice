@@ -21,6 +21,7 @@
   import NumberField from '../../ui/NumberField.svelte'
   import Segmented from '../../ui/Segmented.svelte'
   import { modelFromFile } from '../model/object'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   let {
     space,
@@ -266,24 +267,24 @@
         {t(label)}
       </button>
     {/each}
-    <select
-      class="artboard-select add-planet"
+    <Select
+      action
+      value=""
       aria-label={t('Add planet|3D space')}
       disabled={!canAdd}
-      value=""
+      options={[
+        { value: '', label: t('Add planet|3D space'), disabled: true },
+        ...PLANETS.map(([body, label]) => ({
+          value: body as string,
+          label: t(label),
+          disabled: objects.some((object) => object.body === body),
+        })),
+      ]}
       onchange={(e) => {
         const body = e.currentTarget.value
-        e.currentTarget.value = ''
         if (body) addObject({ body })
       }}
-    >
-      <option value="" disabled>{t('Add planet|3D space')}</option>
-      {#each PLANETS as [body, label] (body)}
-        <option value={body} disabled={objects.some((object) => object.body === body)}>
-          {t(label)}
-        </option>
-      {/each}
-    </select>
+    />
   </div>
 </section>
 
@@ -314,10 +315,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .add-planet {
+  .add-row :global(.gladoffice-select) {
     align-self: flex-start;
-    width: auto;
-    cursor: pointer;
   }
   .add-row,
   .motions :global(.segmented) {

@@ -5,6 +5,7 @@
 // shell's entry chunk (docs/spec/quality.md, Budgets).
 import {
   type AgentLaunchRequest,
+  type AnnotateReport,
   type DesignBlank,
   type EditorKind,
   type FontSubstitution,
@@ -119,6 +120,11 @@ export class Tab {
   }
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /**
+   * The Info fields the last save's sound file could not hold, left out (docs/format/
+   * gladaudio.md, One save rule): a live save returns them as `infoDropped`.
+   */
+  infoDropped: string[] | undefined = undefined
+  /**
    * Set when the editor could not start; the panel offers a retry. `true`: it did not
    * load in time (the panel says so in the current language); otherwise the reason.
    */
@@ -197,6 +203,8 @@ export class Tab {
    * (docs/spec/shell.md, Playback control on the tab); undefined while silent
    */
   playback = $state.raw<PlaybackDetail>()
+  /** whether the editor offers annotate mode and whether it is on (`EditorContext.onAnnotate`) */
+  annotate = $state.raw<AnnotateReport>()
   /**
    * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
    * closing asks first (docs/spec/shell.md, Long actions)

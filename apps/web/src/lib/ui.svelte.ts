@@ -100,6 +100,6 @@ export function followDialogRoute(route: string): boolean {
     settingsAddress.left()
   }
   if (route !== 'ai-settings') return false
-  openAgentDock()
+  openAgentDock('key')
   return true
 }

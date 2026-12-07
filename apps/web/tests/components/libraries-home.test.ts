@@ -146,13 +146,13 @@ it("Home's SVG Vector count matches the list in the SVG assets dialog", async ({
 
 it("Home's Image, SVG Vector and Audio counts link to their libraries", () => {
   const link = showHome()
-  for (const [card, library] of [
-    ['image', 'pictures'],
-    ['svg', 'svg-assets'],
-    ['audio', 'sounds'],
+  for (const [card, library, address] of [
+    ['image', 'pictures', '#/image-lib'],
+    ['svg', 'svg-assets', '#/svg-lib'],
+    ['audio', 'sounds', '#/sound-lib'],
   ] as const) {
     const count = link(card)
-    expect(count.getAttribute('href'), card).toBe(`#/${library}`)
+    expect(count.getAttribute('href'), card).toBe(address)
     // a modified click is the browser's (a new browser tab)
     const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
     count.dispatchEvent(ctrl)
@@ -163,8 +163,33 @@ it("Home's Image, SVG Vector and Audio counts link to their libraries", () => {
     count.dispatchEvent(plain)
     expect(plain.defaultPrevented, card).toBe(true)
     expect(libraries.view, card).toEqual({ library })
-    expect(location.hash, card).toBe(`#/${library}`)
+    expect(location.hash, card).toBe(address)
     libraries.view = undefined
     history.replaceState(null, '', '#/home')
   }
+})
+
+it("every library count on Home is a link to its library's address", () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  mounted.push(mount(Home, { target }))
+  flushSync()
+  const counts = [...target.querySelectorAll<HTMLElement>('.card-templates')]
+  // the template counts, the Image, SVG Vector and Audio counts and Music's piece count
+  expect(counts.length).toBeGreaterThanOrEqual(8)
+  for (const count of counts) {
+    expect(count.tagName, count.className).toBe('A')
+    expect(count.getAttribute('href'), count.className).toMatch(
+      /^#\/(templates(\?category=[a-z-]+)?|image-lib|svg-lib|sound-lib|music-lib|[a-z0-9/-]+)$/,
+    )
+  }
+  const music = target.querySelector<HTMLAnchorElement>('a.card-templates.music')!
+  expect(music.getAttribute('href')).toBe('#/music-lib')
+  // a modified click is the browser's; a plain one opens the music library in the page
+  const ctrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  music.dispatchEvent(ctrl)
+  expect(ctrl.defaultPrevented).toBe(false)
+  const plain = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+  music.dispatchEvent(plain)
+  expect(plain.defaultPrevented).toBe(true)
+  expect(location.hash).toBe('#/music-lib')
 })

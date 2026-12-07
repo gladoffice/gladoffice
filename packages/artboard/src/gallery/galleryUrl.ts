@@ -18,7 +18,6 @@ export interface GalleryFilters {
   size: SizeChoice
   /** the authors ("Made with"), any of them; none is every model */
   authors: string[]
-  /** a style id */
   style?: string
   /** look ids (any of them) */
   looks: string[]

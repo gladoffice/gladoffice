@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes } from 'node:crypto'
 import { homedir } from 'node:os'
 import {
   chmodSync,
+  constants,
+  copyFileSync,
   existsSync,
+  linkSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -32,7 +37,7 @@ import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
 
-const MISSING: ErrorHints = { reason: 'missing_argument' }
+export const MISSING: ErrorHints = { reason: 'missing_argument' }
 
 /** What path resolution needs from the command context. */
 export interface PathContext {
@@ -77,29 +82,33 @@ function isInside(root: string, path: string): boolean {
 
 /** Whether a path is inside the allowed roots (always, with none set); nothing is probed. */
 export function isAllowed(abs: string, env: NodeJS.ProcessEnv): boolean {
-  const roots = allowedRoots(env)
-  if (!roots) return true
-  const real = realizedPath(abs)
-  return roots.some((root) => isInside(root, real))
+  return insideRoots(realizedPath(abs), env)
 }
+
+/** whether a path already made real is inside the allowed roots (always, with none set) */
+export function insideRoots(real: string, env: NodeJS.ProcessEnv): boolean {
+  const roots = allowedRoots(env)
+  return !roots || roots.some((root) => isInside(root, real))
+}
+
+/** the refusal of a path outside the allowed roots */
+export const outsideRoots = (abs: string, env: NodeJS.ProcessEnv, purpose: 'read' | 'write') =>
+  new CliError(
+    EXIT.file,
+    `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
+    { allowed_roots: allowedRoots(env) },
+    {
+      reason: 'outside_allowed_roots',
+      suggestion: 'use a path under one of detail.allowed_roots',
+    },
+  )
 
 export function assertAllowed(
   abs: string,
   env: NodeJS.ProcessEnv,
   purpose: 'read' | 'write',
 ): string {
-  if (!isAllowed(abs, env)) {
-    const roots = allowedRoots(env)
-    throw new CliError(
-      EXIT.file,
-      `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
-      { allowed_roots: roots },
-      {
-        reason: 'outside_allowed_roots',
-        suggestion: 'use a path under one of detail.allowed_roots',
-      },
-    )
-  }
+  if (!isAllowed(abs, env)) throw outsideRoots(abs, env, purpose)
   return abs
 }
 
@@ -111,6 +120,23 @@ export function absolutePath(path: string, ctx: PathContext): string {
   const home = ctx.env.HOME || ctx.env.USERPROFILE || homedir()
   const expanded = path === '~' ? home : /^~[\\/]/.test(path) ? join(home, path.slice(2)) : path
   return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
+}
+
+/**
+ * Whether an apply makes its file: the path does not exist yet and the batch's first op
+ * creates the document (`creator`; docs/spec/agent-editors.md, New files).
+ */
+export function createsFile(
+  path: string | undefined,
+  ctx: PathContext,
+  ops: readonly unknown[],
+  creator: string,
+): boolean {
+  return (
+    !!path &&
+    (ops[0] as { op?: unknown } | null)?.op === creator &&
+    !existsSync(absolutePath(path, ctx))
+  )
 }
 
 export function resolveInputPath(path: string | undefined, ctx: PathContext): string {
@@ -126,12 +152,14 @@ export function resolveInputPath(path: string | undefined, ctx: PathContext): st
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
  * `pptx`), or `any` for the kind the extension says; the file must then be a package of
  * that kind (sniff.ts). A `.gladdoc` (a ZIP or its folder) is a Word document's input, a
- * `.gladsheet` a workbook's.
+ * `.gladsheet` a workbook's. With `password`, an encrypted .docx passes too
+ * (formats/docx-password.ts reads it).
  */
 export function resolveInput(
   path: string | undefined,
   ctx: PathContext,
   office?: OfficeFamily | 'any',
+  password?: string,
 ): string {
   const abs = resolveInputPath(path, ctx)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
@@ -149,7 +177,14 @@ export function resolveInput(
   }
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
-  if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
+  if (office)
+    assertOfficeInput(
+      abs,
+      extension(abs),
+      office === 'any' ? undefined : office,
+      undefined,
+      password,
+    )
   noteInput(realizedPath(abs))
   return abs
 }
@@ -161,17 +196,38 @@ const RENAME_RETRIES = 4
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
  * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
- * `own` that is being saved; then `writeOutput` writes it.
+ * `own` that is being saved; then `writeOutput` writes it. `encrypt` encrypts the repaired
+ * package (an encrypted .docx keeps its password, formats/docx-password.ts).
  */
 export async function writeChecked(
   abs: string,
   bytes: Uint8Array | string,
+  options: {
+    own?: OwnTab
+    env?: NodeJS.ProcessEnv
+    encrypt?: (plain: Uint8Array) => Promise<Uint8Array>
+  } = {},
+): Promise<void> {
+  await preflightWrite(abs, options)
+  let repaired = await officeRepaired(abs, bytes)
+  if (options.encrypt && typeof repaired !== 'string') repaired = await options.encrypt(repaired)
+  // asked again right before the write: a tab may have opened the file, or a newer version
+  // been saved, while the repair ran; the write itself is synchronous from here
+  await preflightWrite(abs, options)
+  writeOutput(abs, repaired)
+}
+
+/**
+ * The checks a write runs before its bytes, for a caller that writes several files and checks
+ * them all first (render --labels): not open in the app, never over an audio project of a newer
+ * version, whatever is written (write-guard.ts)
+ */
+export async function preflightWrite(
+  abs: string,
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
-  // never over an audio project of a newer version, whatever is written (write-guard.ts)
   await assertWritable(abs)
-  writeOutput(abs, await officeRepaired(abs, bytes))
 }
 
 /** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
@@ -204,39 +260,74 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * file or the new one, never a truncated one. The target's mode is kept and a
  * locked target is retried with backoff. If replacement still fails, the
  * original stays intact. Documents go through `writeChecked`; this writes the
- * CLI's own files (agent configurations) directly.
+ * CLI's own files (agent configurations) directly. Inside a command (`withWrites`) an
+ * output `resolveOutput` found missing is created only if it is still missing, and every
+ * file written is recorded.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
+  // a link to nothing: writing would create its target, wherever it points
+  if (!existsSync(abs) && lstatSync(abs, { throwIfNoEntry: false })?.isSymbolicLink())
+    throw new CliError(EXIT.file, `${abs} is a link to a missing file; not written`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'remove the link, or choose another output path',
+    })
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
-  const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
+  const scope = writes.getStore()
+  const create = scope?.creates.has(abs)
+  const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
-    if (mode !== undefined) chmodSync(tmp, mode)
-    for (let attempt = 0; ; attempt++) {
-      try {
-        renameSync(tmp, abs)
-        return
-      } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code ?? ''
-        if (!RETRYABLE_RENAME.has(code)) throw err
-        if (attempt >= RENAME_RETRIES) {
-          throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
-            reason: 'output_exists',
-            suggestion:
-              'close the program locking the file and retry, or save to another --out path',
-          })
-        }
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
-      }
-    }
+    if (create) {
+      createNew(tmp, abs)
+      rmSync(tmp)
+    } else replaceWith(tmp, abs, mode)
   } catch (err) {
     rmSync(tmp, { force: true })
     throw err
   }
+  // written once, the file is this command's own: a second write replaces it
+  scope?.creates.delete(abs)
+  scope?.written.add(abs)
 }
 
-interface OutputOptions {
+/** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */
+function createNew(tmp: string, abs: string): void {
+  try {
+    try {
+      linkSync(tmp, abs)
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw err
+      // a file system without hard links (FAT, some network shares): an exclusive copy
+      copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
+    }
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw outputExists(abs)
+    throw err
+  }
+}
+
+function replaceWith(tmp: string, abs: string, mode: number | undefined): void {
+  if (mode !== undefined) chmodSync(tmp, mode)
+  for (let attempt = 0; ; attempt++) {
+    try {
+      renameSync(tmp, abs)
+      return
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code ?? ''
+      if (!RETRYABLE_RENAME.has(code)) throw err
+      if (attempt >= RENAME_RETRIES) {
+        throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
+          reason: 'output_exists',
+          suggestion: 'close the program locking the file and retry, or save to another --out path',
+        })
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
+    }
+  }
+}
+
+export interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */
@@ -265,19 +356,61 @@ export function resolveOutput(
     throw new CliError(EXIT.file, `output exists: ${abs}; choose a new --out path`, undefined, {
       reason: 'output_exists',
     })
-  if (opts.fresh && !opts.force && existsSync(abs)) {
-    throw new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
-      reason: 'output_exists',
-      suggestion: 'pass --force to overwrite, or choose another --out',
-    })
-  }
+  const exists = existsSync(abs)
+  if (opts.fresh && !opts.force && exists) throw outputExists(abs)
+  // checked again when the bytes are written (writeOutput): nothing may have appeared there
+  if (!exists && !opts.force) writes.getStore()?.creates.add(abs)
   mkdirSync(dirname(abs), { recursive: true })
   return abs
 }
 
+const outputExists = (abs: string) =>
+  new CliError(EXIT.file, `output exists: ${abs} (use --force to overwrite)`, undefined, {
+    reason: 'output_exists',
+    suggestion: 'pass --force to overwrite, or choose another --out',
+  })
+
+/**
+ * One command's writes: the outputs `resolveOutput` found missing, which `writeOutput`
+ * creates only while they are still missing (two callers creating one file: the second is
+ * refused), and every file written, the only files an HTTP client gets a download link for
+ * (mcp/remote.ts, attachOutputs).
+ */
+const writes = new AsyncLocalStorage<{ creates: Set<string>; written: Set<string> }>()
+
+/** `run` as one command; `written` collects its files (by default the enclosing request's). */
+export function withWrites<T>(
+  run: () => Promise<T>,
+  written: Set<string> = writes.getStore()?.written ?? new Set(),
+): Promise<T> {
+  return writes.run({ creates: new Set(), written }, run)
+}
+
+/** The input `readInput` gives instead of the file's, inside one request's `run` only
+ * (withHeldInput): a concurrent MCP call never sees it. */
+const heldInput = new AsyncLocalStorage<{ abs: string; bytes: Uint8Array }>()
+
+/** `run` with `readInput(abs)` giving `bytes`: a decrypted input that is never written to disk. */
+export function withHeldInput<T>(
+  abs: string,
+  bytes: Uint8Array,
+  run: () => Promise<T>,
+): Promise<T> {
+  return heldInput.run({ abs, bytes }, run)
+}
+
 export function readInput(abs: string): Uint8Array {
+  const held = heldInput.getStore()
+  if (held?.abs === abs) return held.bytes
   const buf = readFileSync(abs)
   return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+}
+
+/** whether two paths name one existing file: a link, or another case on a case-insensitive volume */
+export function sameFile(a: string, b: string): boolean {
+  const x = statSync(a, { throwIfNoEntry: false })
+  const y = statSync(b, { throwIfNoEntry: false })
+  return !!x && !!y && x.dev === y.dev && x.ino === y.ino
 }
 
 /** A path's format by its extension; a `.glad` folder is `glad` whatever its name. */

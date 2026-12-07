@@ -57,7 +57,7 @@ it('every category sits under the editor that opens it; Video only with its swit
   expect(byId.videos).toEqual(['video', 'mobile-video', 'social-story'])
   // the SVG assets are not templates (svg-editor.md, SVG assets)
   expect(everyCategory).not.toContain('svg')
-  // Design keeps the list's own order for the rest, Doc and Worksheet & Sheet included
+  // Design keeps the list's own order for the rest, Printable page (doc) and Worksheet included
   expect(byId.designs).toEqual(
     everyCategory.filter(
       (id) => !entries.some((e) => e.id !== 'designs' && e.categories.includes(id)),

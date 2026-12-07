@@ -20,6 +20,7 @@
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { gladExportKind } from '../glad-export-kind'
   import { icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
@@ -434,14 +435,19 @@
           >
         {/if}
         {#if options.resize}
-          <label class="convert-field"
-            ><span>{t('convertResize')}</span>
-            <select bind:value={resizeMode} data-convert-resize>
-              <option value="none">{t('convertResizeNone')}</option>
-              <option value="percent">{t('convertResizePercent')}</option>
-              <option value="fit">{t('convertResizeFit')}</option>
-            </select></label
-          >
+          <div class="convert-field">
+            <span id="convert-resize-label">{t('convertResize')}</span>
+            <Select
+              bind:value={resizeMode}
+              labelledby="convert-resize-label"
+              options={[
+                { value: 'none', label: t('convertResizeNone') },
+                { value: 'percent', label: t('convertResizePercent') },
+                { value: 'fit', label: t('convertResizeFit') },
+              ]}
+              data-convert-resize=""
+            />
+          </div>
           {#if resizeMode === 'percent'}
             <label class="convert-field convert-sub"
               ><input
@@ -474,14 +480,19 @@
           {/if}
         {/if}
         {#if options.pdfPage}
-          <label class="convert-field"
-            ><span>{t('convertPageSize')}</span>
-            <select bind:value={pageSize} data-convert-page-size>
-              <option value="fit">{t('convertPageFit')}</option>
-              <option value="a4">{t('convertPageA4')}</option>
-              <option value="letter">{t('convertPageLetter')}</option>
-            </select></label
-          >
+          <div class="convert-field">
+            <span id="convert-page-size-label">{t('convertPageSize')}</span>
+            <Select
+              bind:value={pageSize}
+              labelledby="convert-page-size-label"
+              options={[
+                { value: 'fit', label: t('convertPageFit') },
+                { value: 'a4', label: t('convertPageA4') },
+                { value: 'letter', label: t('convertPageLetter') },
+              ]}
+              data-convert-page-size=""
+            />
+          </div>
           {#if pageSize !== 'fit'}
             <label class="convert-field"
               ><span>{t('convertMargin')}</span>
@@ -496,14 +507,18 @@
           {/if}
         {/if}
         {#if bitrates}
-          <label class="convert-field"
-            ><span>{t('convertBitrate')}</span>
-            <select bind:value={bitrate} data-convert-bitrate>
-              {#each bitrates.choices as choice (choice)}
-                <option value={choice}>{t('convertKbps', { n: choice })}</option>
-              {/each}
-            </select></label
-          >
+          <div class="convert-field">
+            <span id="convert-bitrate-label">{t('convertBitrate')}</span>
+            <Select
+              bind:value={bitrate}
+              labelledby="convert-bitrate-label"
+              options={bitrates.choices.map((choice) => ({
+                value: choice,
+                label: t('convertKbps', { n: choice }),
+              }))}
+              data-convert-bitrate=""
+            />
+          </div>
         {/if}
       </fieldset>
     {/if}
@@ -516,53 +531,67 @@
             <fieldset class="convert-group" data-convert-group={group}>
               <legend>{groupNames[group]()}</legend>
               {#if group === 'video'}
-                <label class="convert-field"
-                  ><span>{t('convertResolution')}</span>
-                  <select
+                <div class="convert-field">
+                  <span id="convert-video-resolution-label">{t('convertResolution')}</span>
+                  <Select
                     bind:value={exportChoices.video.resolution}
+                    labelledby="convert-video-resolution-label"
+                    options={EXPORT_OPTIONS.video.resolution.choices.map((choice) => ({
+                      value: choice as number,
+                      label: `${choice}p`,
+                    }))}
                     data-convert-setting="video.resolution"
-                  >
-                    {#each EXPORT_OPTIONS.video.resolution.choices as choice (choice)}
-                      <option value={choice}>{choice}p</option>
-                    {/each}
-                  </select></label
-                >
-                <label class="convert-field"
-                  ><span>{t('convertFrameRate')}</span>
-                  <select bind:value={exportChoices.video.fps} data-convert-setting="video.fps">
-                    {#each EXPORT_OPTIONS.video.fps.choices as choice (choice)}
-                      <option value={choice}>{t('convertFps', { n: choice })}</option>
-                    {/each}
-                  </select></label
-                >
-                <label class="convert-field"
-                  ><span>{t('convertQuality')}</span>
-                  <select
+                  />
+                </div>
+                <div class="convert-field">
+                  <span id="convert-video-fps-label">{t('convertFrameRate')}</span>
+                  <Select
+                    bind:value={exportChoices.video.fps}
+                    labelledby="convert-video-fps-label"
+                    options={EXPORT_OPTIONS.video.fps.choices.map((choice) => ({
+                      value: choice as number,
+                      label: t('convertFps', { n: choice }),
+                    }))}
+                    data-convert-setting="video.fps"
+                  />
+                </div>
+                <div class="convert-field">
+                  <span id="convert-video-quality-label">{t('convertQuality')}</span>
+                  <Select
                     bind:value={exportChoices.video.videoQuality}
+                    labelledby="convert-video-quality-label"
+                    options={EXPORT_OPTIONS.video.videoQuality.choices.map((choice) => ({
+                      value: choice,
+                      label: videoQualityNames[choice](),
+                    }))}
                     data-convert-setting="video.videoQuality"
-                  >
-                    {#each EXPORT_OPTIONS.video.videoQuality.choices as choice (choice)}
-                      <option value={choice}>{videoQualityNames[choice]()}</option>
-                    {/each}
-                  </select></label
-                >
+                  />
+                </div>
               {:else if group === 'gif'}
-                <label class="convert-field"
-                  ><span>{t('convertWidth')}</span>
-                  <select bind:value={exportChoices.gif.width} data-convert-setting="gif.width">
-                    {#each EXPORT_OPTIONS.gif.width.choices as choice (choice)}
-                      <option value={choice}>{t('convertPixels', { n: choice })}</option>
-                    {/each}
-                  </select></label
-                >
-                <label class="convert-field"
-                  ><span>{t('convertFrameRate')}</span>
-                  <select bind:value={exportChoices.gif.fps} data-convert-setting="gif.fps">
-                    {#each EXPORT_OPTIONS.gif.fps.choices as choice (choice)}
-                      <option value={choice}>{t('convertFps', { n: choice })}</option>
-                    {/each}
-                  </select></label
-                >
+                <div class="convert-field">
+                  <span id="convert-gif-width-label">{t('convertWidth')}</span>
+                  <Select
+                    bind:value={exportChoices.gif.width}
+                    labelledby="convert-gif-width-label"
+                    options={EXPORT_OPTIONS.gif.width.choices.map((choice) => ({
+                      value: choice as number,
+                      label: t('convertPixels', { n: choice }),
+                    }))}
+                    data-convert-setting="gif.width"
+                  />
+                </div>
+                <div class="convert-field">
+                  <span id="convert-gif-fps-label">{t('convertFrameRate')}</span>
+                  <Select
+                    bind:value={exportChoices.gif.fps}
+                    labelledby="convert-gif-fps-label"
+                    options={EXPORT_OPTIONS.gif.fps.choices.map((choice) => ({
+                      value: choice as number,
+                      label: t('convertFps', { n: choice }),
+                    }))}
+                    data-convert-setting="gif.fps"
+                  />
+                </div>
               {:else if group === 'images'}
                 <label class="convert-field"
                   ><span>{t('convertQuality')}</span>
@@ -574,17 +603,18 @@
                     data-convert-setting="images.quality"
                   /></label
                 >
-                <label class="convert-field"
-                  ><span>{t('convertScale')}</span>
-                  <select
+                <div class="convert-field">
+                  <span id="convert-images-scale-label">{t('convertScale')}</span>
+                  <Select
                     bind:value={exportChoices.images.scale}
+                    labelledby="convert-images-scale-label"
+                    options={EXPORT_OPTIONS.images.scale.choices.map((choice) => ({
+                      value: choice as number,
+                      label: `${choice}×`,
+                    }))}
                     data-convert-setting="images.scale"
-                  >
-                    {#each EXPORT_OPTIONS.images.scale.choices as choice (choice)}
-                      <option value={choice}>{choice}×</option>
-                    {/each}
-                  </select></label
-                >
+                  />
+                </div>
               {:else if group === 'pdf'}
                 <label
                   ><input
@@ -807,11 +837,6 @@
     min-width: 96px;
   }
   /* the controls' look: @gladoffice/ui form-controls.css and menu-select.css */
-  select {
-    min-width: 0;
-    max-width: 100%;
-    cursor: pointer;
-  }
   .convert-menu {
     display: inline-flex;
     min-width: 0;

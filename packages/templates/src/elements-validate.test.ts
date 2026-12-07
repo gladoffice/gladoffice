@@ -6,6 +6,12 @@ import { SLIDE_STEPS } from '@gladoffice/artboard/types'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 import * as rules from '../scripts/validate-rules.mjs'
+import { TEMPLATE_CATEGORIES } from './categories'
+
+const sizeOf = (category: string) => {
+  const { width, height } = TEMPLATE_CATEGORIES.find((c) => c.id === category)!
+  return { width, height }
+}
 
 const cat = loadCatalog()
 
@@ -112,8 +118,8 @@ describe('validator: slide-step links', () => {
         created: '2026-10-08T14:03:22Z',
         category,
         uses: [],
-        width: 1920,
-        height: 1080,
+        // the size its category has (a category checks its size, Sizes by category)
+        ...sizeOf(category),
         palette: ['#ffffff', '#111111'],
         i18n: { zh: labels, fr: labels },
         ...(category === 'website' || category === 'mobile-app'

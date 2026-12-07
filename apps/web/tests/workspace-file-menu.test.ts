@@ -259,7 +259,7 @@ it('File New from asset and New from image library open their libraries from the
   const { libraries } = await import('../src/lib/libraries.svelte')
   context.request!('new-from-template')
   await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'svg-assets', new: drawing.id }))
-  expect(location.hash).toBe(`#/svg-assets?new=${drawing.id}`)
+  expect(location.hash).toBe(`#/svg-lib?new=${drawing.id}`)
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(ui.templateLink).toBeUndefined()
@@ -290,7 +290,7 @@ it('an editor opens a library to insert, and the chosen item reaches its handle 
   const { libraries } = await import('../src/lib/libraries.svelte')
   contexts.at(-1)!.openLibrary!('pictures', { insert: true, into: 'background' })
   expect(libraries.view).toEqual({ library: 'pictures', insert: poster.id, into: 'background' })
-  expect(location.hash).toBe(`#/pictures?insert=${poster.id}&into=background`)
+  expect(location.hash).toBe(`#/image-lib?insert=${poster.id}&into=background`)
   const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
   poster.libraryPending.set('p1', pop)
   poster.send({ type: 'library-insert', item: pop, id: 'p1' })

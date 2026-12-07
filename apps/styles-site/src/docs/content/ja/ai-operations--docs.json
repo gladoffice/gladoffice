@@ -60,5 +60,6 @@
   "3ad29c2528ccfd85": "ファイル情報（「ファイル › 文書のプロパティ」）：指定項目を設定し、空文字列（string）でその項目を削除します。ほかの項目は変更しません。`read`はこれをdetail.infoで返します",
   "6d942496eacb7f06": "エディターで扱えるインラインフィールドを再計算します。SEQ番号は文書の順序に従い、REFの値は参照先のしおりから取得し、DATE/TIMEには現在日時を設定します。scope \"all\"を指定すると、それ以外のフィールド（PAGE、NUMPAGES、AUTHORなど）に再計算の印を付け、Wordで開いたときに更新します。既存の目次はエディターのupdate_tocで更新できます",
   "624244fcf723874d": "ネイティブの表で1つのセルのテキストを置き換えます。`row`と`col`は0から始まる行番号と列番号です。同じバッチ内の先行操作を適用した後の表を基準にします。他のセルの内容と書式は保持されます。",
-  "461fa5aef7a37db8": "paper（A3/A4/A5/B5/Letter/Legal/Tabloid）または幅／高さ、orientation、margins {top,right,bottom,left,header,footer,gutter}、columns {count,spacing}、titlePg、pageNumberStart/pageNumberFormat。長さは\"2.54cm\" / \"1in\" / \"72pt\"、またはtwipで指定します。sectionまたはblockIndexで1つのセクションを選び、どちらも指定しなければ（neither）全セクションに適用します。`gladoffice docs read --sections`で一覧を表示します。区切りは1つのブロックインデックスを占めます。"
+  "461fa5aef7a37db8": "paper（A3/A4/A5/B5/Letter/Legal/Tabloid）または幅／高さ、orientation、margins {top,right,bottom,left,header,footer,gutter}、columns {count,spacing}、titlePg、pageNumberStart/pageNumberFormat。長さは\"2.54cm\" / \"1in\" / \"72pt\"、またはtwipで指定します。sectionまたはblockIndexで1つのセクションを選び、どちらも指定しなければ（neither）全セクションに適用します。`gladoffice docs read --sections`で一覧を表示します。区切りは1つのブロックインデックスを占めます。",
+  "6c255c41fb8ce039": "ファイルの情報（「ファイル」›「ドキュメントのプロパティ」）。全GladOffice形式の共通メタデータのほか、Officeのsubject、category、companyを含みます。`read`ではdetail.infoとして返します。指定フィールドは設定し、\"\"または[]で削除、未指定なら維持します。authorsは{name, role?}で、役割は著作者（既定）、作曲者、作詞者、編曲者、アーティスト、編集者、翻訳者、イラストレーターです。licenseはSPDX式（ほかの条件またはURLにはlicenseText）、languageは主言語を先頭にしたBCP 47タグのリストです"
 }

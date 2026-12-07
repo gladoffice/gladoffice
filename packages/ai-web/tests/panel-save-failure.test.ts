@@ -11,6 +11,11 @@ vi.mock('../src/settings', async (original) => ({
 }))
 
 it('an unexpected settings failure is shown in the panel language, never as host text', async () => {
+  // Use these settings tests the key first: answered here, never by a real provider
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{}', { status: 200 })),
+  )
   const { mountAiPanel } = await import('../src/panel')
   const container = document.createElement('div')
   document.body.append(container)

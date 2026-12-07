@@ -79,7 +79,7 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     '.music-chip-button',
     '.music-step',
     '.music-menu button',
-    '.music-panel select',
+    '.music-panel .gladoffice-select > button',
     '.music-bar-number',
   ])
     expect(coarse, selector).toContain(selector)

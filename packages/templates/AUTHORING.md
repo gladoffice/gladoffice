@@ -15,6 +15,11 @@ later change to them). Never write or edit `colorScheme.map` by hand.
 - One JSON file per template: `templates/<slug>.json`. `"id"` MUST equal the filename slug.
 - Slug: lowercase `a-z0-9-`, starts with its category prefix (`poster-`, `flyer-`, `calendar-`,
   `story-` for social-story, `youtube-` for youtube-thumbnail, otherwise the category id).
+- The size is one the category allows: Presentation is 1920×1080, 1600×900 or 1280×720; Video
+  1920×1080; Mobile Video, Story and Vertical Post 1080×1920; YouTube Thumbnail 1280×720;
+  Mobile App 390×844; Website 1440 wide. A 1:1, 4:5 or 9:16 design is never a Presentation
+  (the validator refuses it; docs/spec/template-semantics.md, Sizes by category). Other
+  categories come in many sizes and have none checked.
 - Never run `scripts/build-index.mjs` and never edit `src/index.json` — the orchestrator does that once at the end.
 - Set `"created"` right after `"id"`: the moment the file was first written, ISO 8601 UTC to the
   second (`"2026-10-29T14:03:22Z"`; template-semantics.md, Creation time). It never changes
@@ -2020,7 +2025,7 @@ only the buckets their terms need. Never raise the ceiling to fit more concepts.
 
 ## Pre-flight checklist (run mentally before validating)
 
-- [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors listing every colour used, i18n.zh + i18n.fr complete
+- [ ] id = filename, category valid and its size allowed, ≥3 tags, palette ≥2 hex colors listing every colour used, i18n.zh + i18n.fr complete
 - [ ] every text box passes the overflow rules above (the longest word; fixed boxes' height)
 - [ ] every fontFamily is in the list, weight shipped, script matches the text language
 - [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { en } from '../src/locales/en'
+import { pickProvider } from './provider-menu'
 import type { AiConfiguration } from '../src/types'
 
 const mobile = vi.hoisted(() => ({
@@ -25,7 +26,16 @@ vi.mock('@gladoffice/platform', () => ({
       set: vi.fn(async (name: string, secret: string) => void mobile.entries.set(name, secret)),
       delete: vi.fn(async (name: string) => void mobile.entries.delete(name)),
     },
-    network: { fetch: vi.fn() },
+    // Use these settings tests with one tiny completion through the app
+    network: {
+      fetch: vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' }),
+            { status: 200, headers: { 'content-type': 'application/json' } },
+          ),
+      ),
+    },
     app: 'mobile',
   },
 }))
@@ -59,18 +69,18 @@ describe('the settings panel in the mobile app', () => {
       expect(text).toContain(en[key])
     expect(text).not.toContain(en.rememberDesktop)
     expect(text).not.toMatch(/this browser|keychain app|Credential Manager|Secret Service/)
-    const provider = root.getElementById('provider') as HTMLSelectElement
-    provider.value = 'custom'
-    provider.dispatchEvent(new Event('change'))
+    const provider = root.getElementById('provider')!
+    pickProvider(provider, 'custom')
     expect(root.getElementById('provider-help')!.textContent).toBe(en.help_customMobile)
-    provider.value = 'anthropic'
-    provider.dispatchEvent(new Event('change'))
+    pickProvider(provider, 'anthropic')
     ;(root.getElementById('model') as HTMLInputElement).value = config.model
     ;(root.getElementById('key') as HTMLInputElement).value = config.apiKey
     ;(root.getElementById('remember') as HTMLInputElement).checked = true
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
-      expect(root.getElementById('settings-status')!.textContent).toBe(en.savedRememberedMobile),
+      expect(root.getElementById('settings-status')!.textContent).toContain(
+        en.savedRememberedMobile,
+      ),
     )
     expect(JSON.parse(mobile.entries.get('ai-configuration')!).apiKey).toBe(config.apiKey)
     expect(JSON.stringify([...mobile.saved.values()])).not.toContain(config.apiKey)

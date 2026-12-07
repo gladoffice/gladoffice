@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * svg_apply's traceImage (docs/spec/svg-editor.md, AI, Trace and assets): Trace image › Trace
+ * as an op. The trace is async (the app's worker; on the command line the same pipeline in
+ * Node), so `applySvgOps` traces the picture of every traceImage op first (`traceBatch`), from
+ * the drawing as the batch finds it, and the op inserts the result as the dialog does
+ * (`insertTrace`).
+ */
+import { OpError } from '@gladoffice/platform/op-catalog'
+import { DEFAULTS, type TraceRequest, type TraceResult } from '@gladoffice/trace-wasm'
+import type { Project } from '../model/types'
+import type { insertTrace } from '../trace/insert'
+
+/** reads an image layer's picture (its href) and traces it */
+export type HrefTracer = (href: string, request: TraceRequest) => Promise<TraceResult>
+
+/** a traceImage op's trace, or why there is none */
+export type Traced = { result: TraceResult; insert: typeof insertTrace } | { error: string }
+
+/** the outer group's name: Trace image's (trace.groupName in English) */
+const GROUP_NAME = 'Traced image'
+
+/** the trace of each traceImage op of `ops` (canonical, not yet checked), by its index */
+export async function traceBatch(
+  project: Project,
+  ops: unknown[],
+  tracer: HrefTracer | undefined,
+): Promise<Map<number, Traced>> {
+  const traced = new Map<number, Traced>()
+  const indexes = ops.flatMap((raw, index) =>
+    (raw as { op?: unknown } | null)?.op === 'traceImage' ? [index] : [],
+  )
+  if (!indexes.length) return traced
+  const { insertTrace: insert } = await import('../trace/insert')
+  for (const index of indexes) {
+    const op = ops[index] as Record<string, unknown>
+    const image = String(op.image)
+    const node = project.nodes[image]
+    if (node?.type !== 'image') {
+      traced.set(index, {
+        error: `${image} is not an image layer of the drawing before this batch: add the picture in one batch and trace it in the next`,
+      })
+      continue
+    }
+    if (!tracer) {
+      traced.set(index, { error: 'traceImage cannot run here' })
+      continue
+    }
+    const request = {
+      preset: (op.preset ?? 'auto') as TraceRequest['preset'],
+      ...(typeof op.colors === 'number' ? { colors: op.colors } : {}),
+    }
+    try {
+      traced.set(index, { result: await tracer(node.href, request), insert })
+    } catch (error) {
+      traced.set(index, {
+        error: `the picture of ${image} cannot be traced: ${(error as Error).message}`,
+      })
+    }
+  }
+  return traced
+}
+
+/** the op: the traced group just above the image, the image hidden unless keepOriginal */
+export function traceImageOp(
+  project: Project,
+  op: Record<string, unknown>,
+  context: { traced?: Traced; created: string[] },
+): Project {
+  const traced = context.traced
+  if (!traced) throw new OpError('traceImage needs the async batch runner')
+  if ('error' in traced) throw new OpError(traced.error)
+  const image = String(op.image)
+  const inserted = traced.insert(project, image, traced.result, {
+    keepOriginal: op.keepOriginal === true,
+    decimals: DEFAULTS.decimals,
+    name: GROUP_NAME,
+  })
+  if (!inserted) throw new OpError(`${image} was removed earlier in this batch`, 'target_not_found')
+  context.created.push(inserted.groupId)
+  return inserted.project
+}

@@ -15,6 +15,8 @@ function resetView(editor: Editor, mode: EditorMode): void {
   editor.playback.pause()
   editor.playback.seek(0)
   enterMode(editor, mode)
+  // another drawing in an open canvas (the markup instead, a Lottie import) comes up fitted
+  editor.viewport.fit()
 }
 
 /**

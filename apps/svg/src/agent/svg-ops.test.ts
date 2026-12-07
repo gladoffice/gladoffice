@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { SHAPE_ID_NOTE } from '@gladoffice/artboard/data/shape-id-note'
 import { readGuide } from '@gladoffice/platform/op-catalog'
 import { describe, expect, it } from 'vitest'
 import { poseAt } from '../bones/pose'
@@ -31,7 +32,7 @@ describe('svg op catalog', () => {
     const groups = catalog.groups.map((group) => group.name)
     expect(groups).toEqual(['shapes', 'style', 'arrange', 'path', 'animate', 'bones', 'document'])
     expect(catalog.ops.map((entry) => entry.op)).toEqual(SVG_OP_NAMES)
-    const topics = svgGuide()
+    const topics = svgGuide(SHAPE_ID_NOTE)
     for (const entry of catalog.ops) {
       expect(entry.note, entry.op).toMatch(/\w/)
       expect(entry.schema?.type, entry.op).toBe('object')
@@ -83,9 +84,9 @@ describe('svg op catalog', () => {
     expect(missing).toEqual({
       failure: expect.objectContaining({ reason: 'target_not_found', did_you_mean: 'box' }),
     })
-    const wrongType = applySvgOpsWith(project, [{ op: 'update', id: 'box', ry: 4 }])
+    const wrongType = applySvgOpsWith(project, [{ op: 'update', id: 'box', x2: 4 }])
     expect('failure' in wrongType && wrongType.failure.error).toMatch(
-      /ry does not apply to a rect \(its fields: width, height, rx\)/,
+      /x2 does not apply to a rect \(its fields: width, height, rx, ry\)/,
     )
   })
 
@@ -615,7 +616,7 @@ describe('svg op catalog', () => {
     ])
     expect('records' in clean && clean.records.at(-1)!.warnings).toBeFalsy()
     // the guide shows the target field
-    expect(readGuide(svgGuide(), { topic: 'bones' }).output).toContain(
+    expect(readGuide(svgGuide(SHAPE_ID_NOTE), { topic: 'bones' }).output).toContain(
       '{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}',
     )
   })

@@ -26,7 +26,7 @@ import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { codeExportFormats, DOCX_MIME } from './export-formats'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
-import { loadStrings, translate } from './strings'
+import { convertReason, loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import './code.css'
 
@@ -285,18 +285,11 @@ export async function mountEditor(
     } catch (error) {
       const message = translate(props.strings, 'convertFailed', {
         format: formatNames[format] ?? format,
-        reason: conversionReason(error),
+        reason: convertReason(error, props.strings),
       })
       props.failure = { message, error }
       throw new Error(message, { cause: error })
     }
-  }
-  function conversionReason(error: unknown): string {
-    const { code, params } = error as { code?: string; params?: Record<string, string> }
-    if (code === 'csvRecords') return translate(props.strings, 'convertCsvRecords')
-    if (code === 'tomlObject') return translate(props.strings, 'convertTomlObject')
-    if (code === 'xmlName') return translate(props.strings, 'convertXmlName', params)
-    return error instanceof Error ? error.message : String(error)
   }
 
   return {
@@ -355,7 +348,7 @@ export async function mountEditor(
       props.name = name
     },
     // A new document's tab named with an extension (a rename, or document_new's name):
-    // the syntax and the first Save follow it (docs/spec/editors.md, Naming a new document).
+    // the syntax and the first Save follow it (docs/spec/editors/code-text.md, Naming a new document).
     // An opened file's name is the shell's to give its saves (fileNameFor).
     rename(next: string) {
       if (original || !/\.[A-Za-z0-9]{1,8}$/.test(next)) return

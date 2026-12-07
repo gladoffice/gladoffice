@@ -92,6 +92,12 @@ export async function mountEditor(
     if (unsaved !== props.unsaved) context.onDirty(unsaved)
     props.unsaved = unsaved
   }
+  // a change made while the scene is already unsaved is told too (`report` tells only the
+  // turns), so the shell knows a Save already writing does not hold it (shell.md, Saving);
+  // heard before the controller's `report`, while `props.unsaved` is still the state before
+  const stopTelling = doc.onChange(() => {
+    if (props.unsaved && (doc.dirty || converted)) context.onDirty(true)
+  })
   const controller = new SceneController(doc, report)
   controller.strings = strings
   controller.lang = context.lang
@@ -189,6 +195,7 @@ export async function mountEditor(
     dispose() {
       disposed = true
       agent?.dispose()
+      stopTelling()
       controller.dispose()
       void unmount(app)
       doc.dispose()

@@ -17,6 +17,8 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     environment: 'node',
     // the menu bar's and command search's stylesheets as text (`?inline`)
-    css: { include: [/menu-bar\.css/, /command-search\.css/, /spotlight\.css/] },
+    css: {
+      include: [/menu-bar\.css/, /command-search\.css/, /spotlight\.css/, /menu-select\.css/],
+    },
   },
 })

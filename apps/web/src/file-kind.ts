@@ -177,8 +177,8 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
 }
 
 /**
- * Formats more than one editor opens, the first being the default (docs/spec/editors.md,
- * Code & Text › Editor choice; docs/spec/shell.md, New and Open with). File › Open with
+ * Formats more than one editor opens, the first being the default (docs/spec/editors/code-text.md,
+ * Editor choice; docs/spec/shell.md, New and Open with). File › Open with
  * and Home's recent files offer the others, the strip above a Markdown or CSV tab too,
  * and the choice is remembered per format.
  * - Markdown: Code & Text edits the source, Docs edits it as a document (WYSIWYG).
@@ -427,14 +427,14 @@ export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
 export const hasTemplates = (id: string): boolean => !!categoryGalleryRoute(id) || id === 'scene3d'
 
 /** The music library's address (docs/spec/music-library.md, Shell) */
-export const MUSIC_LIBRARY_ROUTE = '#/music-library'
+export const MUSIC_LIBRARY_ROUTE = '#/music-lib'
 
 /**
  * The music library's view parameters from a raw (undecoded) hash
  * (docs/spec/music-library.md, Links): '' for the bare address, undefined for another one.
  */
 export function musicLibraryParams(hash: string): string | undefined {
-  const match = /^#\/?music-library\/?(?:\?(.*))?$/.exec(hash)
+  const match = /^#\/?music-lib\/?(?:\?(.*))?$/.exec(hash)
   return match ? (match[1] ?? '') : undefined
 }
 

@@ -67,7 +67,7 @@ hint and no way to choose its size.
   Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
   tab's place, never a second tab beside it; Settings opened while the file is read closes
   first, so the picture shows at its own address, review round 4), **Image library** (the shell's image library in
-  its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
+  its **New file** mode for this tab, `#/image-lib?new=<tabId>`: the card means the tab is
   blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
   the picture's own size, never a second tab and never a layer on the blank sheet; owner
   decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
@@ -1435,13 +1435,13 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
 - **Since 2026-11-18** New from image library… and Home's count open the shell's image
-  library at `#/pictures` (libraries.md); New from image library… opens it at
-  `#/pictures?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
+  library at `#/image-lib` (libraries.md); New from image library… opens it at
+  `#/image-lib?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
   tab, a new tab beside one with content (never a question, since 2026-12-03). The two items
   here describe the earlier flow.
 - **Since 2026-12-03** (owner decision) the editor has **no browser of its own**: Insert from
   image library and the library button open the shell's image library at
-  `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
+  `#/image-lib?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
   libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
   picture comes back as `insertLibraryItem`, is decoded, and is placed as below by the step
   the shell runs while the file is writable (libraries.md, 3, One write gate; acceptance `a
@@ -1698,8 +1698,10 @@ when a layer first gets a style or a file with styles opens.
   half). The shape is the layer's alpha times its mask; the styled layer is then composited
   with the layer's blend mode and opacity (the mask is already in it). A hidden layer draws
   no effects. Groups and adjustment layers have no style.
-- **Layers panel:** a **Layer style…** button (fx) in the actions row, for a pixel layer;
-  a styled layer's row shows a small "fx" button that opens the same dialog. The button opens the **Layer style** dialog
+- **Layers panel:** a **Layer style…** button in the actions row, for a pixel layer;
+  a styled layer's row shows a small "fx" button that opens the same dialog. The actions-row
+  button shows the same italic "fx" mark as the row's badge, in the 14 px icon slot, never a
+  sparkle (which reads as AI). The button opens the **Layer style** dialog
   beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
@@ -1733,6 +1735,7 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
 - `the style follows a later edit of the layer and composites with the layer's opacity and mask`
 - `the layer style dialog previews, applies as one step and cancels`
 - `the Layer style button opens the dialog and closes the Layers sheet over it`
+- `the Layer style button shows the row badge's fx mark, not a sparkle`
 - `duplicate keeps the style and merge down bakes it`
 - `PSD keeps drop shadow, stroke, outer glow and colour overlay`
 - `layerStyle sets and removes effects through the agent, and image_read lists them`
@@ -2891,7 +2894,12 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     is. A Stop while it is read or decoded fails the batch, which rolls back
     (workspace-agent-host.md, Run attachments; `insertPicture adds an attached picture
 as a layer`, `insertPicture refuses an attachment that is not a picture`, `a Stop while
-an attached picture decodes adds nothing`). Remove
+an attached picture decodes adds nothing`). On the command line (CLI and MCP, 2026-12-06,
+    IM5) `name` is a library picture's id from `design pictures` (`design_pictures`), when
+    the image library is there, or else a picture file's path (absolute, or relative to the
+    working directory, inside `GLADOFFICE_ALLOWED_ROOTS`), read as `image read` reads it (an
+    SVG is refused) and added the same way, named after the file (`image apply inserts a
+library picture and a picture file as layers`). Remove
     background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
     that reason instead of reporting a change;
@@ -2900,7 +2908,13 @@ an attached picture decodes adds nothing`). Remove
     only, since the CLI opens and saves no animation;
   - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below), and
-    **content-aware fill** of the selection (Strokes and outlines, below).
+    **content-aware fill** of the selection (Strokes and outlines, below);
+  - **document:** `newImage {width, height (1-4096 px), background? (#rrggbb, default
+white), transparent?}`, the start card's Start drawing: a blank picture of one layer,
+    only as the first op of a batch and on a picture without history that was not opened
+    from a file (a new image); otherwise it is rejected. It is an undo step of the batch, so a rejected batch keeps
+    the picture. `image apply` on a file that does not exist yet makes it with this op,
+    and refuses it on one that exists (agent-editors.md, New files); and setDocumentInfo, the picture's Info.
 - **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
@@ -3168,6 +3182,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
+- `image apply inserts a library picture and a picture file as layers` (`packages/cli/tests`)
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
@@ -3390,11 +3405,17 @@ slider moves, as before. The format
 Quality dialog and Batch convert keep their own slider. Acceptance
 (`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
 **Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
-title and above the list, one header row holds the blend-mode select (no visible label;
-its name is Blend mode) and the layer opacity: the Opacity label and a slider field
+title and above the list, the header holds the blend-mode select (still the native select: the
+shared Select's code does not fit the first open's budget yet; no visible label; its name is
+Blend mode) on its own full-width
+row, and under it the layer opacity: the Opacity label and a slider field
 (0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
 active layer's opacity as one undo step (one step a drag, not one a pixel). The column is
-224 px wide, so the blend mode's name, Opacity and its field fit on the row. Under the list
+224 px wide; the blend row takes all of it, so every mode's name shows in full in all 21 UI
+languages, with no smaller font and no wrap (owner decision, 2026-12-06; an ellipsis with the
+name as a tooltip only as a fallback). The opacity row keeps its room while its slider field
+loads, so nothing moves. E2E (`e2e/web/image-editor-blend-labels.spec.ts`, Chromium):
+`every blend mode's name fits the Layers header's blend field in every language`. Under the list
 stay the layer buttons. Each row (in the light list and in the full Layers panel) is
 about 38 px high with a 32 px thumbnail of the layer (the full panel's thumbnail, also in
 the light list) framed by a 1 px `--layer-thumb-border` line, black in the light theme;

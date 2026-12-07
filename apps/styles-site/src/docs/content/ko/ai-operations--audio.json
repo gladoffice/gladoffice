@@ -49,5 +49,8 @@
   "36522f2e6ad4e592": "레이블을 삭제합니다.",
   "22b461e5fb60b4ef": "빈 트랙을 추가하거나 `at`초 지점(기본값 0)에 오디오 파일을 배치한 트랙을 추가합니다. 새 트랙은 선택되지만 선택 영역은 없으므로 이후 from과 to를 생략한 작업은 트랙 전체에 적용됩니다.",
   "ba00859d20d328c2": "트랙을 삭제합니다.",
-  "b34da2acb8738a67": "트랙(track)의 이름과 음량(volume: 0~2의 선형 값, 1이면 녹음 당시의 레벨), 음소거(mute), 솔로(solo), 더킹(ducking)을 변경합니다."
+  "b34da2acb8738a67": "트랙(track)의 이름과 음량(volume: 0~2의 선형 값, 1이면 녹음 당시의 레벨), 음소거(mute), 솔로(solo), 더킹(ducking)을 변경합니다.",
+  "d9ed5f3a10fa9d68": "프로젝트 태그: 제목, 저자, 라이선스, 앨범, 날짜 등",
+  "4b0c76f18299e8f8": "track 속성을 변경합니다: 이름, volume(선형, 0~2, 1이면 녹음한 그대로), pan(왼쪽 -1부터 오른쪽 1까지), mute, solo, ducking, colour.",
+  "f5daa553112b6fe4": "프로젝트의 태그(문서 정보)를 설정합니다. 모든 GladOffice 형식의 공통 메타데이터와 album 및 date가 해당하며, 저장하거나 렌더링한 파일의 태그에 기록됩니다. 지정한 필드는 설정하고, \"\" 또는 []이면 해당 필드를 제거하며, 나머지는 유지합니다. authors는 {name, role?} 객체이며 역할은 author(저자, 기본값), composer(작곡가), lyricist(작사가), arranger(편곡가), artist(아티스트), editor(편집자), translator(번역가), illustrator(삽화가) 중 하나입니다. license는 SPDX 표현식입니다(다른 이용 조건이나 URL에는 licenseText 사용). language는 기본 언어를 맨 앞에 둔 BCP 47 태그 목록입니다. audio_read는 이 값을 meta로 제공합니다."
 }

@@ -8,6 +8,14 @@ export interface MenuOption {
   readonly label: string
   /** Static SVG markup shown before the label (border menu). */
   readonly icon?: string
+  /** shown, but cannot be picked */
+  readonly disabled?: boolean
+  /** the name of the group the row belongs to (rows of one group stay together) */
+  readonly group?: string
+  /** the label's language when it is not the page's (a language named in its own words) */
+  readonly lang?: string
+  /** what tells rows of one value apart (a Select's `number:1` and `string:1`); else the value */
+  readonly key?: string
 }
 
 /** One entry of an EditableMenuSelect list. */
@@ -18,9 +26,8 @@ export interface EditableMenuOption {
   readonly sep?: boolean
 }
 
-/** The menu caret (10 px chevron; apps size and colour `.chev` in their CSS). */
-export const CARET_SVG =
-  '<svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 9.25 12 15.75l6.5-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+/** The menu caret (`../caret.ts`, apart so a control that only draws it loads no menu code) */
+export { CARET_SVG } from '../caret'
 
 /** The first enabled option from `start` in direction `step`; -1 if none. */
 export function nextEnabledIndex(

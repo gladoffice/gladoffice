@@ -19,7 +19,6 @@ export { fitsMaxSide, formatDuration, upscaleSize, workPixels } from './upscale-
 export interface UpscaleOptions {
   /** bytes of the model and runtime downloaded on first use */
   onDownload?(loaded: number, total: number): void
-  /** tiles done of all */
   onTiles?(done: number, total: number): void
   /** cancels: rejects with its reason and stops the tiles */
   signal?: AbortSignal

@@ -2,7 +2,7 @@
 /**
  * Opening a sound (docs/spec/audio.md, Formats): WAV with our own reader, everything else
  * with the browser's decoder, asked for the rate the file's header names so the document
- * keeps it.
+ * keeps it. A chunk of its own, out of the first open (docs/spec/audio.md, Budgets).
  */
 import {
   isWav,
@@ -16,16 +16,7 @@ import {
   type Label,
 } from '@gladoffice/audio-core'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-
-/**
- * A `.gladaudio` project (docs/format/gladaudio.md): a ZIP (no sound file starts `PK`) whose
- * stored `mimetype` says so. The ZIP reader loads only for a ZIP, never in a sound file's
- * first open (check-web-build's first-open budget).
- */
-export async function isProject(bytes: Uint8Array): Promise<boolean> {
-  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false
-  return (await import('@gladoffice/platform/zip-head')).isGladaudioPackage(bytes)
-}
+import { isProject } from './formats'
 
 interface Decoded {
   channels: Channels

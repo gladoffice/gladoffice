@@ -437,13 +437,15 @@
     },
     {
       "id": "home.openMusicLibrary",
-      "label": "Music library (count button)",
+      "label": "Music library (count link)",
       "surface": "home",
       "defined": "apps/web/src/components/Home.svelte",
       "tests": [
-        "apps/web/tests/components/home.test.ts › Home lazily shows the catalogue piece count, switches its language and opens the music library"
+        "apps/web/tests/components/home.test.ts › Home lazily shows the catalogue piece count, switches its language and opens the music library",
+        "apps/web/tests/components/libraries-home.test.ts › every library count on Home is a link to its library's address"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "home.moveCard",
@@ -1858,14 +1860,14 @@
     },
     {
       "id": "topbar.ai-button",
-      "label": "AI (the one AI button: the agent dock, its AI settings until a provider is set)",
+      "label": "AI (the one AI button: the agent dock, its key tab until a provider is usable)",
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
         "e2e/web/shell.spec.ts › settings stay local and AI settings require explicit intent",
         "apps/web/tests/components/top-bar.test.ts › one AI button, always shown in the app, toggles the agent dock and says whether it is open",
         "apps/web/tests/components/top-bar.test.ts › the top bar brand, AI button and Download are links that handle only a plain click",
-        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
+        "e2e/web/ai-visibility.spec.ts › one AI button: the key tab before a usable configuration, the assistant tab after"
       ],
       "status": "covered"
     },
@@ -2111,7 +2113,7 @@
       "defined": "packages/ai-web/src/panel.ts",
       "tests": [
         "packages/ai-web/tests/provider-settings.test.ts › presets fill the base URL and suggest model ids",
-        "packages/ai-web/tests/provider-settings.test.ts › changing the provider keeps the key"
+        "packages/ai-web/tests/provider-settings.test.ts › changing the provider empties the key and the model"
       ],
       "status": "covered",
       "manual": true
@@ -2146,8 +2148,7 @@
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AgentDock.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › an explicit open focuses the composer; Escape closes and returns focus",
-        "apps/web/tests/components/agent-dock.test.ts › the panel close button and the note close button close the dock"
+        "apps/web/tests/components/agent-dock.test.ts › an explicit open focuses the composer; Escape closes and returns focus"
       ],
       "status": "covered",
       "manual": true
@@ -2166,14 +2167,13 @@
     },
     {
       "id": "agent-dock.settings",
-      "label": "AI settings in the dock (expanded without a provider, collapsed to one line with one)",
+      "label": "AI settings in the dock (the key tab alone without a usable configuration, the assistant tab first with one)",
       "surface": "agent-dock",
       "defined": "apps/web/src/components/AiSettings.svelte",
       "tests": [
-        "apps/web/tests/components/agent-dock.test.ts › without a provider the dock is the AI settings, expanded, on a tab and on Home",
-        "apps/web/tests/components/agent-dock.test.ts › with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand",
-        "packages/ai-web/tests/panel-summary.test.ts › the collapsed AI settings say provider, model and whether the key is remembered",
-        "e2e/web/ai-visibility.spec.ts › one AI button: settings before a provider, the assistant under collapsed settings after"
+        "apps/web/tests/components/agent-dock.test.ts › without a usable configuration the dock is the key tab alone, on a tab and on Home",
+        "apps/web/tests/components/agent-dock.test.ts › with a usable configuration the dock opens on the assistant tab, on Home too",
+        "e2e/web/ai-visibility.spec.ts › one AI button: the key tab before a usable configuration, the assistant tab after"
       ],
       "status": "covered",
       "manual": true
@@ -2465,8 +2465,7 @@
       "surface": "agent-dock",
       "defined": "packages/ai-web/src/AgentPanel.svelte",
       "tests": [
-        "packages/ai-web/tests/agent-panel.test.ts › the panel close button asks the host to close it",
-        "apps/web/tests/components/agent-dock.test.ts › the panel close button and the note close button close the dock"
+        "packages/ai-web/tests/agent-panel.test.ts › the panel close button asks the host to close it"
       ],
       "status": "covered",
       "manual": true
@@ -3051,7 +3050,7 @@
     },
     {
       "id": "route.music-library",
-      "label": "#/music-library",
+      "label": "#/music-lib",
       "surface": "address",
       "defined": "apps/web/src/lib/music-library.svelte.ts",
       "tests": [
@@ -3067,7 +3066,7 @@
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
       "tests": [
-        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens the agent dock with its AI settings expanded",
+        "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens the agent dock on its key tab",
         "apps/web/tests/components/dialog-routes.test.ts › #/settings opens Settings",
         "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
       ],

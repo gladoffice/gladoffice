@@ -254,6 +254,11 @@ test('contacts save as an XLSX that opens with the same rows', () => {
   expect(readXlsx(writeXlsx(rows, 'Contacts'))).toEqual(rows)
 })
 
+test('XLSX holds 200,000 rows, past the argument limit of a spread', () => {
+  const rows = [['Name'], ...Array.from({ length: 200_000 }, (_, i) => [`Person ${i}`])]
+  expect(writeXlsx(rows, 'Contacts').length).toBeGreaterThan(0)
+})
+
 test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named Contacts', async () => {
   HTMLElement.prototype.showPopover ??= () => {}
   HTMLElement.prototype.hidePopover ??= () => {}
@@ -289,7 +294,11 @@ test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named 
   const saved = await handle.save({ format: 'xlsx' })
   expect(saved.name).toBe('people.xlsx')
   expect(readXlsx(saved.bytes)).toEqual(contactRows(parseVcf(vcf), en))
-  expect(readXlsx(saved.bytes).slice(1).map((row) => row[0])).toEqual(['Ann', 'Bo'])
+  expect(
+    readXlsx(saved.bytes)
+      .slice(1)
+      .map((row) => row[0]),
+  ).toEqual(['Ann', 'Bo'])
   const workbook = new TextDecoder().decode(unzipSync(saved.bytes)['xl/workbook.xml'])
   expect(workbook).toContain('name="Contacts"')
   handle.dispose()

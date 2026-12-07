@@ -26,7 +26,7 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
 }) => {
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   const names = library.locator('.ml-rows > li .ml-name-text')
@@ -90,7 +90,7 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
   await expect(badge).toHaveText(/^[\d,]+ pieces$/)
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
@@ -137,7 +137,7 @@ test('the music library aligns every duration, BPM and author cell with its head
   await page.setViewportSize({ width: 1280, height: 900 })
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await library.locator('[data-facet-button=sort]').click()
@@ -194,11 +194,11 @@ test('the music library searches, filters, previews and opens a piece', async ({
   const homeTotal = (await badge.textContent())!.replace(/ pieces$/, '')
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
-  await expect(page).toHaveURL(/#\/music-library$/)
+  await expect(page).toHaveURL(/#\/music-lib$/)
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
   // All music lists the main library (Home's count); "of" counts the video scores too
@@ -301,7 +301,7 @@ test("the music library opens from the music editor's File menu", async ({ page 
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
   // opened from the editor, the address names its tab (libraries.md, 1)
-  await expect(page).toHaveURL(/#\/music-library\?new=[\w-]+$/)
+  await expect(page).toHaveURL(/#\/music-lib\?new=[\w-]+$/)
   await expect(library.locator('.ml-rows > li').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(library).toBeHidden()
@@ -319,7 +319,7 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   })
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await library.getByRole('button', { name: /^Instrument/ }).click()
@@ -338,7 +338,7 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   await expect(music.locator('.music-title')).toHaveText(name)
   expect(
     await music
-      .locator('.music-track select')
-      .evaluateAll((selects) => selects.map((select) => (select as HTMLSelectElement).value)),
+      .locator('.music-track [role="combobox"]')
+      .evaluateAll((triggers) => triggers.map((trigger) => trigger.getAttribute('value'))),
   ).toContain('guzheng')
 })

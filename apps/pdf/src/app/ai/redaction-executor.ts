@@ -11,38 +11,24 @@ import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import type { Rect } from '@/engine/pdfium/links';
 import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
-import { edited, opTool, pageIndex, schema, validRect, type PdfOpDefinition } from './ops';
+import { edited, pageIndex, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
+import {
+  PDF_REDACT_AREA_TOOL,
+  PDF_REDACTIONS_APPLY_TOOL,
+  PENDING_MARKS,
+  SIGNED_REDACTION,
+} from './redaction-tools';
 
 /** Refuse a signed source: removing content rewrites the file and breaks its signatures. */
 function refuseSigned(): void {
   const doc = documentStore.getState().doc;
-  if (doc && isSigned(doc))
-    throw new PdfAgentFailure(
-      'unsupported',
-      'Redaction is not available on a signed PDF: it would break the signatures.',
-    );
+  if (doc && isSigned(doc)) throw new PdfAgentFailure('unsupported', SIGNED_REDACTION);
 }
 
 export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
   {
-    tool: opTool(
-      'pdf_redact_area',
-      'Permanently remove everything inside rectangles of pages. Text, images and drawings go, as Redact area and Apply redactions do, all in one step with one confirmation. Refuses while the user has pending redaction marks (apply them with pdf_redactions_apply first) and on signed documents.',
-      {
-        areas: {
-          type: 'array',
-          minItems: 1,
-          maxItems: 50,
-          items: {
-            type: 'object',
-            properties: { page: schema.page, rect: schema.rect },
-            required: ['page', 'rect'],
-            additionalProperties: false,
-          },
-        },
-      },
-    ),
+    tool: PDF_REDACT_AREA_TOOL,
     needs: ['modify', 'copy'],
     effect: 'source-edit',
     async execute(input, context) {
@@ -51,11 +37,7 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
         rect: validRect(area.rect),
       }));
       refuseSigned();
-      if (protectActions.redactionCount())
-        throw new PdfAgentFailure(
-          'invalid',
-          'The PDF has pending redaction marks. Apply them with pdf_redactions_apply (after the user agrees) or ask the user to remove them, then redact the area.',
-        );
+      if (protectActions.redactionCount()) throw new PdfAgentFailure('invalid', PENDING_MARKS);
       const { password } = documentStore.getState();
       return edited(
         await runBytesOp(
@@ -80,12 +62,7 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_redactions_apply',
-      'Apply the redaction marks the user drew. As Apply redactions does, everything under them is permanently removed. rasterizePages also turns each redacted page into a picture (default false). Refuses when there are no marks and on signed documents.',
-      { rasterizePages: { type: 'boolean' } },
-      ['rasterizePages'],
-    ),
+    tool: PDF_REDACTIONS_APPLY_TOOL,
     needs: ['modify', 'copy'],
     effect: 'source-edit',
     async execute(input, context) {

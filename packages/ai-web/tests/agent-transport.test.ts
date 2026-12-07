@@ -14,6 +14,7 @@ const config = {
   apiKey: 'PRIVATE_KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const request = {
   system: 'trusted',
@@ -217,6 +218,7 @@ describe("the dock tells the transport its editor's domain", () => {
     model: 'deepseek-flash',
     baseUrl: 'https://api.deepseek.com',
     remember: false,
+    verified: true,
   }
   it.each([
     ['sheets', 'enabled'],

@@ -9,6 +9,7 @@ export default defineConfig({
     setupFiles: [
       '../../packages/ui/tests/setup-popover.ts',
       '../../packages/ui/tests/setup-zoom-group.ts',
+      './tests/setup-select.ts',
     ],
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',

@@ -80,6 +80,11 @@ function open(controller: MusicController) {
 
 const click = (selector: string) =>
   flushSync(() => document.querySelector<HTMLButtonElement>(selector)!.click())
+/** the Grid, the shared Select: its list opened and the row picked */
+const pickGrid = (value: string) => {
+  click('.music-hum-options [role="combobox"]')
+  click(`.music-hum-options [role="option"][data-value="${value}"]`)
+}
 
 it('Record melody inserts as one undo step', async () => {
   const doc = newScore()
@@ -219,9 +224,7 @@ it('Record again chooses the octave with the grid the dialog shows', async () =>
     })
   }
   await preview()
-  const select = document.querySelector<HTMLSelectElement>('.music-hum-options select')!
-  select.value = '16'
-  flushSync(() => select.dispatchEvent(new Event('change')))
+  pickGrid('16')
   click('.music-hum-again')
   await preview()
   // the staff's middle (treble B4) is an octave above A3
@@ -246,11 +249,7 @@ it('Record melody recomputes the automatic octave with the grid until it is set 
     },
   )
   const shown = () => document.querySelector('.music-hum-octave output')!.textContent
-  const grid = (value: string) => {
-    const select = document.querySelector<HTMLSelectElement>('.music-hum-options select')!
-    select.value = value
-    flushSync(() => select.dispatchEvent(new Event('change')))
-  }
+  const grid = pickGrid
   // Eighths drop the 180 ms notes: no octave; Sixteenths keep them: A3 goes up to the staff
   expect(shown()).toBe('0')
   grid('16')

@@ -84,6 +84,7 @@ function applyOne(
     case 'setTrackMix':
     case 'setSectionMix':
     case 'setTrackPattern':
+    case 'setAccompanimentStyle':
     case 'setMaster':
     case 'setMeta':
     case 'addTrack':

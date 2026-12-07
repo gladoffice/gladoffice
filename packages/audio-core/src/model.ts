@@ -197,6 +197,24 @@ export const READ_ONLY =
 export class AudioDoc {
   /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
   readOnly = false
+  /**
+   * why this sound file's Info cannot be edited (`soundInfo`: its tags could not be read with
+   * certainty, or it is no WAV or FLAC): setDocumentInfo is refused with it
+   */
+  infoLocked?: string
+  /**
+   * why new Info cannot be written into the sound file in place (`infoFault`), or undefined:
+   * setDocumentInfo is refused with it, so a save never writes less than was asked
+   */
+  infoCheck?: (meta: ProjectMeta) => string | undefined
+  /**
+   * a sound-changing edit was made since the sound was opened or last written (an op of a kind
+   * outside `NON_SOUND_OPS`, a new track list or labels; an undo or redo leaves it set unless
+   * it comes back to the saved tracks and labels): a save then
+   * encodes, never keeps the file's bytes (docs/format/gladaudio.md, One save rule). The
+   * editor and the CLI clear it when they write the sound.
+   */
+  soundEdited = false
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta
@@ -293,6 +311,8 @@ export class AudioDoc {
     if (this.readOnly) throw new Error(READ_ONLY)
     this.#undo.push(this.state)
     this.#redo = []
+    // a new track list or labels is a sound edit, whatever made it (One save rule)
+    if (tracks !== this.#tracks || labels !== this.#labels) this.soundEdited = true
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
@@ -322,12 +342,9 @@ export class AudioDoc {
     this.commit(this.#tracks.map((t) => (t.id === id ? { ...t, clips } : t)))
   }
 
-  /** the current track list and up to `count - 1` before it, the latest last */
-  recent(count: number): (readonly Track[])[] {
-    return [
-      ...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)).map((s) => s.tracks),
-      this.#tracks,
-    ]
+  /** the current state and up to `count - 1` before it, the latest last */
+  recent(count: number): Snapshot[] {
+    return [...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)), this.state]
   }
 
   undo(): boolean {
@@ -347,6 +364,8 @@ export class AudioDoc {
   }
 
   #restore(state: Snapshot): void {
+    // an undo or redo back to the saved sound is no sound edit (the same rule as `dirty`)
+    this.soundEdited = state.tracks !== this.#saved.tracks || state.labels !== this.#saved.labels
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta

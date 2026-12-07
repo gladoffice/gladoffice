@@ -289,6 +289,18 @@ it('Docs New Window cancels pending serialization and ignores stale callbacks af
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
 
+it('an edit made while a save writes keeps the tab unsaved', async () => {
+  // the shell hears every edit, also one made while the document is already unsaved
+  const view = await open()
+  const { editor } = await ready(view)
+  append(editor, ' First.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await view.handle.save()
+  vi.mocked(view.ctx.onDirty).mockClear()
+  append(editor, ' Second.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenCalledWith(true))
+})
+
 it('Docs New Window without a document asks the shell for a blank document', async () => {
   const view = await open()
   const { file } = await ready(view)

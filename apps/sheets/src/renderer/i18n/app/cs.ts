@@ -285,6 +285,8 @@ export const cs = {
   appPivotCellNoEdit:
     'Tato buňka je součástí kontingenční tabulky — její úprava zatím není podporována.',
   appChartSheetNoEdit: 'Toto je list grafu — jeho buňky nelze upravovat.',
+  appMacroSheetNoEdit:
+    '„{sheet}“ je dialogový list nebo list maker – jeho buňky nelze upravovat ani duplikovat.',
   appChartSheetNoDuplicate: 'Listy grafů nelze duplikovat. Místo toho duplikujte zdrojový list.',
   appAreaStreaming: 'Tato oblast se stále načítá — zkuste ji upravit za chvíli znovu.',
   appFormulaRecordedPartial:
@@ -1271,4 +1273,10 @@ export const cs = {
   appClipboardAccess: 'Povolte prosím aplikaci GladOffice přístup ke schránce.',
   appAdvancedOptions: 'Rozšířené možnosti',
   appKeyboardShortcuts: 'Klávesové zkratky',
+  appSaveOverFileLimit:
+    'Uložený sešit by překročil vstupní limit prohlížeče 128 MiB a nešel by znovu otevřít.',
+  appSaveOverExpandedLimit:
+    'Uložený sešit by po rozbalení překročil limit prohlížeče 256 MiB a nešel by znovu otevřít.',
+  appSaveOverPartLimit:
+    'Uložený sešit by překročil limit prohlížeče 10 000 částí a nešel by znovu otevřít.',
 } satisfies Record<keyof typeof zh, string>

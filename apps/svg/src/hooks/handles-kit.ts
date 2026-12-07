@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The parts only some layers or the Node tool need, one lazy chunk loaded with the first of
+ * them (`handleKit`, `lazy-parts.ts`; docs/spec/svg-editor.md, Lazy): the rectangle's and the
+ * ellipse's own handles (where they are, what a drag does, their overlay) with the Properties
+ * section Rectangle or Ellipse (Shape handles), the Node tool's points on the canvas and its
+ * Properties › Path (Node editing), a line's or a path's markers and an embedded HTML layer's
+ * section.
+ */
+export { dragShapeHandle, pickHandle, shapeHandles } from '../model/shape-handles'
+export { default as NodeEditOverlay } from '../components/CanvasStage/NodeEditOverlay.svelte'
+export { default as ShapeHandlesOverlay } from '../components/CanvasStage/ShapeHandlesOverlay.svelte'
+export { default as ForeignSection } from '../components/PropertiesPanel/ForeignSection.svelte'
+export { default as MarkerFields } from '../components/PropertiesPanel/MarkerFields.svelte'
+export { default as PathSection } from '../components/PropertiesPanel/PathSection.svelte'
+export { default as ShapeSection } from '../components/PropertiesPanel/ShapeSection.svelte'

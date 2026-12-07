@@ -11,6 +11,7 @@ import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel, seconds, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
+import { muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -119,7 +120,15 @@ function oggFile(name: string, header: string): OfficeFile {
   return { id: name, name, bytes, mimeType: 'audio/ogg', lastModified: 1 }
 }
 
-const OPUS_HEAD = 'OpusHead\x01\x01\0\0\x80\xbb\0\0\0\0\0'
+/** a whole Ogg Opus file, its comment packet too (its tags read: Save may encode over it) */
+const opusFile = (name: string): OfficeFile => ({
+  id: name,
+  name,
+  bytes: muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1),
+  mimeType: 'audio/ogg',
+  lastModified: 1,
+})
+
 const VORBIS_HEAD = '\x01vorbis\0\0\0\0\x01\x80\xbb\0\0\0\0\0\0'
 
 let handle: EditorHandle | undefined
@@ -511,7 +520,6 @@ describe('audio editor', () => {
     expect(back.info.bits).toBe(24)
     expect(back.channels[0]!.length).toBe(2 * exact.length)
     expect(back.channels[0]!.subarray(0, exact.length)).toEqual(exact)
-    // Save As FLAC at 16 bits
     expect(decodeFlac((await handle!.save({ format: 'flac' })).bytes).info.bits).toBe(16)
     expect(decodeFlac((await handle!.save({ format: 'flac24' })).bytes).info.bits).toBe(24)
   })
@@ -545,7 +553,7 @@ describe('audio editor', () => {
   it('an .opus file saves back as .opus', async () => {
     stubOpusEncoder()
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
-    const ctx = await open(oggFile('talk.opus', OPUS_HEAD))
+    const ctx = await open(opusFile('talk.opus'))
     expect(ctx.onTitle).toHaveBeenCalledWith('talk.opus')
     expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     doubleByPaste()
@@ -557,12 +565,50 @@ describe('audio editor', () => {
     expect((await saveAs('ogg')).name).toBe('talk.opus')
   })
 
+  it('review r13: an M4A after a sound edit is Save As in any browser, never encoded in place', async () => {
+    vi.stubGlobal('AudioData', class {})
+    vi.stubGlobal('AudioEncoder', { isConfigSupported: async () => ({ supported: true }) })
+    stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
+    // an M4A whose sample entry names AAC (esds object type 0x40)
+    const box = (type: string, ...body: Uint8Array[]) => {
+      const size = 8 + body.reduce((n, b) => n + b.length, 0)
+      const out = new Uint8Array(size)
+      new DataView(out.buffer).setUint32(0, size)
+      out.set(ascii(type), 4)
+      let at = 8
+      for (const b of body) out.set(b, (at += b.length) - b.length)
+      return out
+    }
+    const esds = box(
+      'esds',
+      new Uint8Array(4),
+      Uint8Array.of(3, 0x80, 0x80, 0x80, 0x14, 0, 1, 0, 4, 0x80, 0x80, 0x80, 0x0c, 0x40),
+      new Uint8Array(20),
+    )
+    const bytes = new Uint8Array([
+      ...box('ftyp', ascii('M4A '), new Uint8Array(4)),
+      ...box('stsd', new Uint8Array(8), box('mp4a', new Uint8Array(28), esds)),
+    ])
+    const ctx = await open({
+      id: 'a',
+      name: 'talk.m4a',
+      bytes,
+      mimeType: 'audio/mp4',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('talk.m4a')
+    doubleByPaste()
+    await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+  })
+
   it("Save As in another format leaves the editor's name and format for the next Save", async () => {
-    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    // a real WAV: bytes of no known encoding are never encoded again (review r10)
     await open({
       id: 'w1',
       name: 'master.wav',
-      bytes: new Uint8Array(8),
+      bytes: writeWav([new Float32Array(RATE).fill(0.25)], RATE),
       mimeType: 'audio/wav',
       lastModified: 1,
     })
@@ -591,8 +637,21 @@ describe('audio editor', () => {
     const choose = async (format: string) => {
       const saving = handle!.save({ format })
       saving.catch(() => {})
-      await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
-      return { saving, select: dialog()!.querySelector('select')! }
+      await vi.waitFor(() => expect(dialog()?.querySelector('[role="combobox"]')).toBeTruthy())
+      // the shared Select: its trigger's value is the rate
+      return { saving, select: dialog()!.querySelector<HTMLButtonElement>('[role="combobox"]')! }
+    }
+    /** the rate's rows, opened */
+    const rows = (select: HTMLButtonElement) => {
+      if (select.getAttribute('aria-expanded') !== 'true') select.click()
+      flushSync()
+      return [...dialog()!.querySelectorAll<HTMLElement>('[role="option"]')]
+    }
+    const pick = (select: HTMLButtonElement, value: string) => {
+      rows(select)
+        .find((row) => row.dataset.value === value)!
+        .click()
+      flushSync()
     }
     const press = (label: string) =>
       [...dialog()!.querySelectorAll('button')]
@@ -601,12 +660,11 @@ describe('audio editor', () => {
     // MP3: the MPEG rates around today's 192 kbit/s
     let { saving, select } = await choose('mp3')
     expect(dialog()!.textContent).toContain('Save as MP3')
-    expect([...select.options].map((o) => o.textContent)).toEqual(
+    expect(rows(select).map((o) => o.textContent?.trim())).toEqual(
       ['96', '128', '160', '192', '256', '320'].map((n) => `${n} kbit/s`),
     )
     expect(select.value).toBe('192')
-    select.value = '128'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(select, '128')
     press('Save')
     await expect(saving).resolves.toMatchObject({ name: 'voice.mp3' })
     expect(encodeMp3.mock.calls.at(-1)).toContain(128)
@@ -624,8 +682,7 @@ describe('audio editor', () => {
     await expect(saving).rejects.toMatchObject({ name: 'AbortError' })
     expect(encodeOpus.mock.calls.length).toBe(opusCalls)
     ;({ saving, select } = await choose('ogg'))
-    select.value = '96'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(select, '96')
     press('Save')
     await saving
     expect(encodeOpus.mock.calls.at(-1)).toContain(96000)
@@ -693,7 +750,7 @@ describe('audio editor', () => {
   it('a save shows Saving… with the share encoded before the file is written', async () => {
     stubOpusEncoder()
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
-    await open(oggFile('talk.opus', OPUS_HEAD))
+    await open(opusFile('talk.opus'))
     doubleByPaste()
     const seen: (string | null | undefined)[] = []
     encodeOpus.mockImplementationOnce(
@@ -769,7 +826,7 @@ describe('audio editor', () => {
 async function saveAs(format: string) {
   const saving = handle!.save({ format })
   const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
-  await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
+  await vi.waitFor(() => expect(dialog()?.querySelector('[role="combobox"]')).toBeTruthy())
   dialog()!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
   return saving
 }

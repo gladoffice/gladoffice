@@ -110,6 +110,93 @@ describe('gladoffice pdf read and apply', () => {
     expect(digits[0]!.box.y0).toBeLessThan(50)
   })
 
+  it('pdf apply numbers the later file of a repeated N-up and takes a page listed twice once', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['One', 'Two', 'Three', 'Four'])
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_pages_add_numbers', pages: [1, 1] },
+        { op: 'pdf_pages_nup', perSheet: 2, direction: 'horizontal', separator: false },
+        { op: 'pdf_pages_nup', perSheet: 4, direction: 'horizontal', separator: false },
+      ]),
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    const outputs = result.json().detail.outputs as { path: string }[]
+    expect(outputs.map((o) => o.path)).toEqual([
+      join(dir, 'deck-nup.pdf'),
+      join(dir, 'deck-nup-2.pdf'),
+    ])
+    const sheets = await Promise.all(
+      outputs.map(async (o) => (await PDFDocument.load(readFileSync(o.path))).getPageCount()),
+    )
+    expect(sheets).toEqual([2, 1])
+    expect((await texts(pdf))[0]!.match(/1/g)).toHaveLength(1)
+  })
+
+  it('convert keeps every pixel of a large picture on its PDF page', async () => {
+    const dir = tempDir()
+    const png = new PNG({ width: 5000, height: 20 })
+    png.data.fill(120)
+    writeFileSync(join(dir, 'wide.png'), PNG.sync.write(png))
+    const out = join(dir, 'wide.pdf')
+    const result = await cli(['convert', join(dir, 'wide.png'), '--to', 'pdf', '--out', out])
+    expect(result.code, result.stdout).toBe(0)
+    expect(result.json().detail).toMatchObject({ width: 5000, height: 20 })
+    const page = (await PDFDocument.load(readFileSync(out))).getPage(0)
+    // 96 dpi, as Images → PDF starts
+    expect(page.getWidth()).toBeCloseTo(3750, 0)
+  })
+
+  it('pdf apply makes a new PDF and accepts the former decoration names', async () => {
+    const dir = tempDir()
+    const pdf = join(dir, 'new.pdf')
+    const sign = join(dir, 'sign.png')
+    const png = new PNG({ width: 4, height: 2 })
+    png.data.fill(90)
+    writeFileSync(sign, PNG.sync.write(png))
+    const result = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        {
+          op: 'pdf_pages_insert_blank',
+          beforePage: 1,
+          count: 2,
+          paper: { width: 612, height: 792 },
+        },
+        { op: 'pdf_pages_add_numbers', fontSizePt: 12 },
+        {
+          op: 'pdf_signature_place',
+          file: sign,
+          page: 2,
+          rect: { left: 72, bottom: 72, right: 272, top: 172 },
+        },
+      ]),
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(result.json().detail).toMatchObject({
+      pages: 2,
+      aliased: [{ index: 1, sent: 'pdf_pages_add_numbers', op: 'pdf_page_numbers_add' }],
+    })
+    expect(await texts(pdf)).toEqual([expect.stringContaining('1'), expect.stringContaining('2')])
+    // a missing path is a new PDF only when the batch starts by adding pages
+    const empty = await cli([
+      'pdf',
+      'apply',
+      join(dir, 'empty.pdf'),
+      '--ops',
+      ops(dir, [{ op: 'pdf_metadata_set', title: 'Nothing' }], 'empty.json'),
+    ])
+    expect(empty.json()).toMatchObject({ code: 'file_not_found' })
+    expect(existsSync(join(dir, 'empty.pdf'))).toBe(false)
+  })
+
   it('pdf apply returns the actual path of a single extracted PDF', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One', 'Two'])

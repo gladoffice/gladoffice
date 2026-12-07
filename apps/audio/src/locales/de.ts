@@ -23,14 +23,14 @@ export default {
   importAudio: 'Audio importieren',
   soundEffects: 'Soundeffekte',
   playSound: '{name} abspielen',
-  soundLibrary: 'Soundeffekt-Bibliothek…',
+  soundLibrary: 'Soundbibliothek…',
   zoomIn: 'Vergrößern',
   zoomOut: 'Verkleinern',
   play: 'Wiedergabe',
   pause: 'Pause',
   stop: 'Stopp',
   loop: 'Auswahl wiederholen',
-  time: 'Zeit',
+  time: 'Position',
   ruler: 'Zeitlineal',
   tracks: 'Spuren',
   trackName: 'Spur {n}',
@@ -96,7 +96,7 @@ export default {
   emptyTrack: 'Eine Audiodatei öffnen, Audio in eine Spur importieren oder aufnehmen.',
   totalLength: 'Länge {time}',
   selectionRange: 'Auswahl {from} – {to} ({length})',
-  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  selectionTip: 'Auswahl: Anfang {from}, Ende {to}, Länge {length}',
   seconds: '{n} s',
   zoomFit: 'An Breite anpassen',
   crossfade: 'Überblenden',
@@ -161,4 +161,8 @@ export default {
   projectUnplayable:
     '{count, plural, one {Diese Version kann # Klang im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.} other {Diese Version kann # Klänge im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.}}',
   mixTooLong: 'Dieses Projekt ist zu lang, um es im Arbeitsspeicher abzumischen.',
+  infoNotWritten:
+    'Die Dokumentinformationen konnten nicht in diese Datei geschrieben werden: {reason}',
+  infoDropped:
+    'Dieses Format unterstützt folgende Felder nicht: {fields}. Die Datei wurde ohne sie gespeichert.',
 } satisfies Record<keyof typeof en, string>

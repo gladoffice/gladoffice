@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createDefaultProject, createPath, createRect, DEFAULT_STROKE } from '../model/factories'
 import type { AnimTrack, Project, Stroke } from '../model/types'
 import { valueOnNode } from './animation-interceptor'
-import { SetNodePropsCommand } from './commands'
+import { forAll, SetNodePropsCommand } from './commands'
 import { Editor } from './editor.svelte'
 
 let editor = new Editor()
@@ -37,7 +37,7 @@ describe('animation-aware node property commands', () => {
     editor.document.replaceProject(initial, true)
     editor.playback.seek(500)
 
-    editor.document.execute(SetNodePropsCommand([nodeId], { transform: { x: 88 } }))
+    editor.document.execute(SetNodePropsCommand([nodeId], forAll({ transform: { x: 88 } })))
 
     const result = editor.document.project
     expect(result.nodes[nodeId].transform.x).toBe(baseX)
@@ -56,9 +56,9 @@ describe('animation-aware node property commands', () => {
     const initial = { ...base, tracks: [xTrack(base, nodeId)] }
     editor.document.replaceProject(initial, true)
     editor.playback.seek(500)
-    const first = SetNodePropsCommand([nodeId], { transform: { x: 80 } })
+    const first = SetNodePropsCommand([nodeId], forAll({ transform: { x: 80 } }))
     first.mergeKey = 'canvas-move-test'
-    const second = SetNodePropsCommand([nodeId], { transform: { x: 90 } })
+    const second = SetNodePropsCommand([nodeId], forAll({ transform: { x: 90 } }))
     second.mergeKey = 'canvas-move-test'
 
     editor.document.execute(first)
@@ -76,7 +76,7 @@ describe('animation-aware node property commands', () => {
     editor.playback.seek(250)
     editor.timeline.setAutoKey(true)
 
-    editor.document.execute(SetNodePropsCommand([nodeId], { opacity: 0.4 }))
+    editor.document.execute(SetNodePropsCommand([nodeId], forAll({ opacity: 0.4 })))
 
     const result = editor.document.project
     expect(result.nodes[nodeId].opacity).toBe(0.4)
@@ -101,9 +101,9 @@ describe('animation-aware node property commands', () => {
     editor.document.replaceProject(initial, true)
     editor.timeline.setAutoKey(true)
     editor.playback.seek(600)
-    const first = SetNodePropsCommand([nodeId], { transform: { x: oldX + 40 } })
+    const first = SetNodePropsCommand([nodeId], forAll({ transform: { x: oldX + 40 } }))
     first.mergeKey = 'canvas-move-start-key'
-    const second = SetNodePropsCommand([nodeId], { transform: { x: oldX + 90 } })
+    const second = SetNodePropsCommand([nodeId], forAll({ transform: { x: oldX + 90 } }))
     second.mergeKey = 'canvas-move-start-key'
 
     editor.document.execute(first)
@@ -126,13 +126,13 @@ describe('animation-aware node property commands', () => {
     editor.document.replaceProject(base, true)
     editor.timeline.setAutoKey(true)
 
-    editor.document.execute(SetNodePropsCommand([nodeId], { opacity: 0.5 }))
+    editor.document.execute(SetNodePropsCommand([nodeId], forAll({ opacity: 0.5 })))
     expect(editor.document.project.tracks[0].keyframes).toMatchObject([{ time: 0, value: 0.5 }])
 
     const initial = { ...base, tracks: [xTrack(base, nodeId)] }
     editor.document.replaceProject(initial, true)
     editor.playback.seek(500)
-    editor.document.execute(SetNodePropsCommand([nodeId], { transform: { x: 75 } }))
+    editor.document.execute(SetNodePropsCommand([nodeId], forAll({ transform: { x: 75 } })))
     expect(editor.document.project.tracks[0].keyframes.map((key) => key.time)).toEqual([
       0, 500, 1000,
     ])
@@ -164,9 +164,7 @@ describe('animation-aware node property commands', () => {
     editor.document.replaceProject(project, true)
 
     editor.document.execute(
-      SetNodePropsCommand([nodeId], {
-        stroke: { ...stroke, width: 8, cap: 'square' },
-      }),
+      SetNodePropsCommand([nodeId], forAll({ stroke: { ...stroke, width: 8, cap: 'square' } })),
     )
 
     expect(editor.document.project.nodes[nodeId].stroke).toMatchObject({

@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { CjkPreference } from '@/app/preferences/cjk-region';
   import { modal, onBackdrop } from '@gladoffice/ui/modal';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { t } from '@/app/i18n.svelte';
 
   let {
@@ -35,16 +36,19 @@
       onclick={onClose}
     ></button>
   </div>
-  <select
-    aria-label={t('file.cjkRegion')}
-    value={preference}
-    onchange={(event) => onPreference(event.currentTarget.value as CjkPreference)}
-  >
-    <option value="auto">{t('file.cjkAuto')}</option>
-    <option value="SC">{t('file.cjkSC')}</option>
-    <option value="TC">{t('file.cjkTC')}</option>
-    <option value="JP">{t('file.cjkJP')}</option>
-  </select>
+  <div class="field">
+    <Select
+      aria-label={t('file.cjkRegion')}
+      value={preference}
+      options={[
+        { value: 'auto' as const, label: t('file.cjkAuto') },
+        { value: 'SC' as const, label: t('file.cjkSC') },
+        { value: 'TC' as const, label: t('file.cjkTC') },
+        { value: 'JP' as const, label: t('file.cjkJP') },
+      ]}
+      onchange={(event) => onPreference(event.currentTarget.value as CjkPreference)}
+    />
+  </div>
   <footer class="gladoffice-dialog-actions">
     <button type="button" class="gladoffice-dialog-primary" onclick={onClose}
       >{t('common.close')}</button
@@ -60,14 +64,9 @@
     overflow: auto;
     margin: auto;
   }
-  select {
-    box-sizing: border-box;
-    width: 100%;
-    padding: 0.4rem 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text);
-    background: var(--surface);
-    font: inherit;
+  /* the shared Select's trigger as wide as the dialog, as the select was */
+  .field {
+    display: flex;
+    flex-direction: column;
   }
 </style>

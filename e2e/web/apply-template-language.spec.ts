@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// The template's language in the editor's Use this template dialog
-// (docs/spec/template-semantics.md, The template's language): the choices that bring the
-// template's text in come with its Language list, and the chosen language is the text
-// that comes in.
+// The template's language on the editor library's preview page
+// (docs/spec/template-semantics.md, The template's language): the preview's Language list
+// chooses the template's text, and the chosen language is the text that comes in.
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis } from './helpers'
+import {
+  chooseEditorTemplate,
+  dropFile,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+} from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const FLYER = 'Birdspeed Sunday Ride'
@@ -31,34 +36,25 @@ test("Replace the whole design brings the template's text in the chosen language
   const show = frame.getByTitle('Show pages')
   if (await show.isVisible()) await show.click()
 
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(async () => {
-    if (!(await search.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-    await expect(search).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  await search.fill(FLYER)
-  const tile = frame.locator('button').filter({ hasText: FLYER }).first()
-  await expect(tile).toBeVisible({ timeout: 60_000 })
-  await tile.click()
-
-  const dialog = frame.getByRole('alertdialog', { name: 'Use this template' })
-  const language = dialog.getByLabel('Language')
+  const library = await openEditorTemplateLibrary(frame)
+  const preview = await previewEditorTemplate(library, FLYER)
+  // the shared Select: the trigger holds the value, the rows show while its list is open
+  const language = preview.getByRole('combobox', { name: 'Language' })
   await expect(language).toBeVisible()
   // the interface language first, the original marked
-  await expect(language).toHaveValue('en')
-  await expect(language.locator('option[value="en"]')).toHaveText('English (original)')
-  // grouped with the choices bringing the template's text in, below those keeping content
-  const keep = await dialog.getByRole('button', { name: /Apply to this page/ }).boundingBox()
-  const list = await language.boundingBox()
-  const replace = await dialog
-    .getByRole('button', { name: /Replace the current page/ })
-    .boundingBox()
-  expect(list!.y).toBeGreaterThan(keep!.y + keep!.height)
-  expect(list!.y).toBeLessThan(replace!.y)
+  await expect(language).toHaveAttribute('value', 'en')
+  await language.click()
+  await expect(preview.locator('[role="option"][data-value="en"]')).toHaveText('English (original)')
+  // the choices keeping content and those bringing the template's text in, side by side
+  await expect(library.locator('[data-template-choice="keep-page"]')).toBeVisible()
+  await expect(library.locator('[data-template-choice="page"]')).toBeVisible()
 
-  await language.selectOption('fr')
-  await dialog.getByRole('button', { name: /Replace the whole design/ }).click()
+  await preview.locator('[role="option"][data-value="fr"]').click()
+  // the preview shows the chosen language before the choice takes it
+  await expect(preview.locator('.template-preview-stage')).toContainText('Un dimanche à vélo', {
+    timeout: 30_000,
+  })
+  await chooseEditorTemplate(library, 'design')
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages.first()).toContainText('Un dimanche à vélo', { timeout: 30_000 })
   await expect(pages.first()).not.toContainText('A slow Sunday ride')

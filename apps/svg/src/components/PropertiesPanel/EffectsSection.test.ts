@@ -26,6 +26,8 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
     fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
+    // a number field sends its value once it is left
+    fireEvent.blur(input)
     flushSync()
   }
   const click = (name: string) => {

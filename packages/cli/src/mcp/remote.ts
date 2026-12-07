@@ -97,24 +97,45 @@ export function urlErrorOutcome(tool: ResolvedTool, err: unknown): Outcome {
 }
 
 /**
- * Adds `output_url` (and a `url` per `detail.files` / `detail.previews` entry)
+ * Adds `output_url` (and a `url` per `detail.files` / `detail.previews` / `detail.outputs`
+ * entry, or `detail.file_urls` for a list of bare paths)
  * to the envelope and returns the content blocks that carry the output file:
- * the bytes as an embedded resource when small, a resource_link otherwise.
+ * the bytes as an embedded resource when small, a resource_link otherwise. Only a file
+ * the request wrote (`written`, fs.ts withWrites) gets a link: a planned path, an input
+ * or a file that merely exists at a listed name never does.
  */
-export function attachOutputs(ok: JsonOk, ctx: McpContext): CallToolResult['content'] {
+export function attachOutputs(
+  ok: JsonOk,
+  ctx: McpContext,
+  written: ReadonlySet<string>,
+): CallToolResult['content'] {
   const files = ctx.files
   const base = ctx.baseUrl
   if (!files || !base) return []
   const content: CallToolResult['content'] = []
-  const listed = [
-    ...((ok.detail?.files as unknown[] | undefined) ?? []),
-    ...((ok.detail?.previews as unknown[] | undefined) ?? []),
-  ].filter((f): f is { path?: string; url?: string } => !!f && typeof f === 'object')
+  const isWritten = (path: unknown): path is string =>
+    typeof path === 'string' && written.has(path) && isFile(path)
+  const urlOf = (path: unknown) =>
+    isWritten(path) ? files.urlFor(files.expose(path), base) : undefined
+  // every file a tool wrote beside its output: `{path}` entries get their `url`; a list of
+  // bare paths (convert's page pictures) gets `file_urls` in the same order
+  // `files` is a count in some results (an archive's listing): only a list names files
+  const list = (value: unknown) => (Array.isArray(value) ? (value as unknown[]) : [])
+  const fileList = list(ok.detail?.files)
+  if (fileList.length && fileList.every((f) => typeof f === 'string'))
+    ok.detail!.file_urls = fileList.map(urlOf)
+  const listed = [...fileList, ...list(ok.detail?.previews), ...list(ok.detail?.outputs)].filter(
+    (f): f is { path?: string; url?: string } => !!f && typeof f === 'object',
+  )
   for (const f of listed) {
-    if (f.path && isFile(f.path)) f.url = files.urlFor(files.expose(f.path), base)
+    const url = urlOf(f.path)
+    if (url) f.url = url
   }
+  // the captions beside a video (convert --srt)
+  const srt = urlOf(ok.detail?.srt)
+  if (srt) ok.detail!.srt_url = srt
   const out = ok.output_path
-  if (!out || !isFile(out)) return content
+  if (!isWritten(out)) return content
   const stored = files.expose(out)
   const url = files.urlFor(stored, base)
   ;(ok as JsonOk & { output_url: string }).output_url = url

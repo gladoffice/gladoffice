@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Andamento, tonalidade ou fórmula de compasso. Os compassos são preenchidos novamente conforme a nova duração.",
   "cb7a2b9067ab6544": "Título e compositor (composer).",
   "010cb96d7a13ebfb": "Transpõe a peça inteira: todas as notas das faixas de notas (exceto vozes de bateria), todas as cifras e todas as tonalidades.",
-  "2183c28a08895f9b": "Substitui a partitura por um único arquivo MusicXML, MXL, MIDI ou ABC (até 16 MiB). Envie apenas esta operação."
+  "2183c28a08895f9b": "Substitui a partitura por um único arquivo MusicXML, MXL, MIDI ou ABC (até 16 MiB). Envie apenas esta operação.",
+  "751f131f585fb1d3": "sílabas cantadas por nota e estrofe, e versões da letra (idiomas)",
+  "853c4ad4428090cb": "andamento (as indicações escritas acompanham a mudança), tonalidade, fórmula de compasso, título, transposição da peça inteira e duplicação ou redução à metade dos valores rítmicos",
+  "d4cea21df165c175": "Adicione uma versão da letra: a letra da música em outro idioma ou outra letra. A primeira versão se torna a padrão",
+  "d3a75a614b7a3220": "Altere o nome ou idioma de uma versão da letra",
+  "bb5a6b428b53d377": "Exclua uma versão da letra e todas as suas sílabas",
+  "322cb24ccf7a2437": "Defina a versão padrão da letra, usada na partitura e nas exportações",
+  "6acfc84591d94c38": "Transcreva uma linha melódica cantarolada ou cantada de um arquivo de áudio para uma faixa de notas, a partir deste compasso, substituindo o que já existe ali. A altura é detectada no dispositivo. Use WAV ou FLAC de até 16 MiB e no máximo 3 minutos; converta MP3 e outros arquivos comprimidos antes. Envie esta operação sozinha.",
+  "171ae68a623a33c6": "Reverberação (reverb), saturação, ganho, limitador de recorte suave (limiter) e compressão leve (compression) da saída principal, além da opção de manter no arquivo os sons dos instrumentos",
+  "9305ef6f3d50fb20": "Andamento, tonalidade ou fórmula de compasso (as notas são redistribuídas nos compassos de nova duração; as indicações de andamento acompanham a mudança)",
+  "d0a1c8f49c10886c": "Título, autores (authors) e outros metadados da música",
+  "d96ee8029fc60b9a": "Dobre ou reduza à metade todos os valores rítmicos das faixas de notas (pausas, acordes, notas ornamentais e quiálteras) da música inteira ou de um intervalo de compassos. A fórmula de compasso e o andamento permanecem, as notas são redistribuídas e os compassos posteriores mudam de posição"
 }

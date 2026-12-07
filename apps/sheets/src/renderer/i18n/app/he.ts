@@ -262,6 +262,8 @@ export const he = {
   appReadyInitial: 'מוכן לפקודת AI מקומית ודטרמיניסטית.',
   appPivotCellNoEdit: 'תא זה הוא חלק מטבלת ציר — עריכתו אינה נתמכת עדיין.',
   appChartSheetNoEdit: 'זהו גיליון תרשים — לא ניתן לערוך את התאים שלו.',
+  appMacroSheetNoEdit:
+    'הגיליון ״{sheet}״ הוא גיליון דו-שיח או גיליון מאקרו. אי אפשר לערוך או לשכפל את התאים שלו.',
   appChartSheetNoDuplicate: 'לא ניתן לשכפל גיליונות תרשים. שכפל במקום זאת את גיליון המקור.',
   appAreaStreaming: 'אזור זה עדיין נטען בהזרמה — נסה לערוך אותו שוב בעוד רגע.',
   appFormulaRecordedPartial:
@@ -1208,4 +1210,10 @@ export const he = {
   appClipboardAccess: 'נא לאפשר ל-GladOffice גישה ללוח הגזירים שלך.',
   appAdvancedOptions: 'אפשרויות מתקדמות',
   appKeyboardShortcuts: 'קיצורי מקשים',
+  appSaveOverFileLimit:
+    'חוברת העבודה השמורה תחרוג ממגבלת הקלט של הדפדפן (128 MiB), ולא ניתן יהיה לפתוח אותה מחדש.',
+  appSaveOverExpandedLimit:
+    'חוברת העבודה השמורה תחרוג ממגבלת הדפדפן לגודל הנתונים לאחר חילוץ (256 MiB), ולא ניתן יהיה לפתוח אותה מחדש.',
+  appSaveOverPartLimit:
+    'חוברת העבודה השמורה תחרוג ממגבלת הדפדפן של 10,000 חלקים, ולא ניתן יהיה לפתוח אותה מחדש.',
 } satisfies Record<keyof typeof zh, string>

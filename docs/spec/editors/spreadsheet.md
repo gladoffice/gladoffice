@@ -218,12 +218,323 @@ durations display negatives and rounded zero`.
     of a defined name and for a quoted reference to another workbook (the file's
     external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and formats
     `TEXT` and the date functions in the 1900 system in a 1904 workbook; each is in
-    `ironcalc_base`, which is not vendored. It lacks `AGGREGATE`, `FORECAST.ETS` and its
-    family, `GETPIVOTDATA`, `GROUPBY` and the outside-source functions; a CLI `sheet read` or
-    `sheet apply` that recalculates them answers `#NAME?`. Owner decision, 2026-11-25:
-    IronCalc stays unvendored for Alpha; the gaps are reported upstream and listed for the
+    `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,
+    `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
+    recalculates them answers `#NAME?`. The gaps are reported upstream and listed for the
     user in `packages/cli/README.md` (Formula engine limits), which `gladoffice guide
-sheets` and the agent skill point to.
+sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 2026-11-07
+    and 2026-11-25; since the owner decision of 2026-12-02 it is vendored (next bullet), so
+    each of these can now be fixed in the vendored crate, one owner-approved edit at a time.
+
+- **Formula functions the headless engine adds (owner approval 2026-11-18, vendored by owner
+  decision 2026-12-02):** two engines compute formulas, the editor's grid engine (Univer)
+  and the headless engine (IronCalc compiled to WebAssembly, `packages/xlsx-wasm`), which
+  recalculates for the save's formula results, `sheet apply` and `sheet read`; both give
+  the same value.
+
+  | Function                                           | Editor                               | Headless (IronCalc) |
+  | -------------------------------------------------- | ------------------------------------ | ------------------- |
+  | `LET(name1, value1, …, calculation)`               | Univer                               | added               |
+  | `HYPERLINK(link, [friendly_name])`                 | Univer                               | added               |
+  | `FORECAST(x, ys, xs)`, `FORECAST.LINEAR`           | Univer                               | added               |
+  | `REGEXTEST(text, pattern, [case_sensitivity])`     | added (`formula-extra-functions.ts`) | added               |
+  | `SUMPRODUCT(array1, …)`                            | Univer                               | added               |
+  | `XIRR`, `IRR`, `MIRR`, `XNPV` over array constants | Univer                               | fixed (was #VALUE!) |
+  - **Headless engine.** `ironcalc_base` 0.7.1 is vendored in
+    `packages/xlsx-wasm/vendor/ironcalc_base` and applied through `[patch.crates-io]`; the
+    vendor README lists every change. The added functions live in
+    `src/functions/gladoffice.rs`; their names are looked up after the bitcode language
+    tables, so the tables stay as upstream ships them and formulas use the English names (as
+    xlsx files store them). The native sidecar crate's own `cargo test` still resolves the
+    registry crate, as for the vendored `ironcalc`; `bun run --filter @gladoffice/xlsx-wasm
+test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do too.
+  - **Not computed rather than wrong.** Where the headless engine is not sure it matches
+    Excel it answers "not computed": `#NAME?`, which the save's formula results, the
+    recalculation overlay and `sheet apply` treat as "keep the value the file stores". The
+    whole formula is then not computed, even under `IFERROR`/`ISERROR`, and so is every
+    formula that reads its result. The cases are named below.
+  - **LET.** A name whose value is a reference, a name or a constant is replaced by it before
+    the calculation runs, so a reference stays a reference (`LET(x,E2,ROW(x))` is 2); any
+    other value is computed once, where it is first read, and every later read takes that
+    result (once per context: inside SUMPRODUCT and outside it), so names reading each
+    other twice over (`t2,t1+t1`) cost one evaluation each, and SUMPRODUCT still sees what a
+    name stands for (read from its expression once, when it is bound, so `SUMPRODUCT(t60)`
+    walks no doubled tree). ISREF of a computed name is TRUE only when its value is a
+    reference (`LET(rg,OFFSET(…),ISREF(rg))` is TRUE,
+    `LET(rg,INDIRECT("Missing!A1"),ISREF(rg))` FALSE). No text grows past Excel's 32,767 characters, counted in UTF-16
+    units (an emoji counts 2, a CJK character such as U+754C 1) by one helper (`TextBudget`) before the text is built:
+    `&`, CONCAT, CONCATENATE, TEXTJOIN, REPT and SUBSTITUTE predict their length and answer
+    #VALUE! past it (`LET(a,REPT("x",16384),a&a)`, `SUBSTITUTE(A1,"x",A2)` over two full
+    cells; upstream's REPT counted UTF-8 bytes in 32 bits, so `REPT(UNICHAR(30028),12000)` was refused
+    and `REPT("xx",2E9)` wrapped past the check), and any other function's text result past
+    it is #VALUE! too; SUBSTITUTE of an instance the text does not hold is the text unchanged.
+    BASE's minimum length past 255 is #NUM!, as in Excel, before any padding is built
+    (`BASE(1,2,1E15)` aborted the engine). TEXTJOIN takes a list of delimiters (a range or an array, at most
+    32,767 of them) and uses them in turn, as Excel does
+    (`TEXTJOIN({",","/"},TRUE,"a","b","c")` is `a,b/c`); a value may use the names before it, a nested LET hides an outer name, and a
+    name is visible only in its own formula. A nested LET's own names are renamed before an
+    outer value is put in, so the value keeps its meaning (`LET(x,Rate,LET(Rate,2,x))` is the
+    workbook's Rate). Names come typed (`x`) or from a file (`_xlpm.x`). Not computed: a
+    name declared twice in one LET (Excel refuses it), a value calling RAND or RANDBETWEEN
+    (written out twice it would differ), and a formula whose LETs write out more than 20,000
+    nodes (an array constant counts each element; a computed value is written out as its
+    name, one node), counted while they are written and over every evaluation of a nested
+    LET, so neither doubling names nor LETs nested in LETs can exhaust the engine; a name with
+    letters past ASCII does not parse (`#ERROR!`, kept the same way). A saved file stores the names as `_xlpm.name` and the call as
+    `_xlfn.LET` (the Office compatibility repair, Formula storage forms), a name only from
+    its declaration and after its own value, so `LET(rate,rate+1,rate)` still reads the
+    workbook's `rate` in its value, and a column range spelt like a name (`SUM(X:X)` in
+    `LET(x,…)`) stays a column range (two column letters up to XFD around a colon, spaces
+    allowed: `X : X`; letters past XFD, `zzz:zzy`, are names); the editor shows them bare.
+  - **HYPERLINK** returns the friendly name, else the link; an error in the link is the
+    result. A number or logical friendly name keeps its type in both engines
+    (`ISNUMBER(HYPERLINK(url,42))` is TRUE; the editor's fix is in `formula-excel-fixes.ts`).
+    The cell's link itself is the editor's link handling; the value is what the grid and
+    `sheet read` show. Univer links only a text value, so such a cell is not clickable in the
+    editor (owner decision, 2026-12-03: the type is kept).
+  - **FORECAST / FORECAST.LINEAR** fit the least-squares line through the numeric (x, y)
+    pairs of two lists (ranges on any sheets, arrays): an error in either list is the
+    result, lists of different sizes as written are #N/A (`FORECAST(3,A:A,B1:B2)`), no
+    numeric pair or every x equal is #DIV/0!, a forecast past the largest number #NUM!. Only
+    when both lists are whole columns are they cut to the used rows.
+  - **REGEXTEST** follows Excel: case_sensitivity 0 (default) matches case, 1 ignores it, a
+    logical or plain decimal text counts, any other value is #VALUE!. Both engines accept
+    only one pattern subset (`regex_subset.rs` headless, `regex-subset.ts` in the editor):
+    literals, `.`, `^`, `$`, classes, ASCII `\d \w \s` and their negations, `\n \t \r \f`,
+    `\v` as PCRE2 reads it (any vertical space: line feed, vertical tab, form feed, carriage
+    return, U+0085, U+2028, U+2029), escaped punctuation, groups `( )` and `(?: )`, `|`, and
+    `* + ? {n} {n,} {n,m}` (counts up to 1000); a quantified group may hold no quantifier or
+    `|`, and the pattern's worst-case work on its text ((text length + 1) times each
+    quantifier's range times the number of alternatives of each group) stays under one
+    million steps (about 7 ms in V8), so the editor's backtracking `RegExp` cannot stall the
+    grid: `^a+$` is computed on a text of up to 999 characters, not on a longer one. The
+    editor's element-wise call spends one budget of 50 million steps over all its elements
+    (`regexBudget`), which also pays for reading each text and pattern (their lengths, whether
+    the pattern is kept or refused); the elements past it are #VALUE!, unread (the headless engine tests one text per
+    call). PCRE2's `$`
+    also matches before a final line feed and the engines' does not, so `$` on a text that
+    ends in a line feed is refused. Both write the pattern in one form (`.` is `[^\n]`, `\d`
+    is `[0-9]`) and compile it once per pattern. A pattern longer than 1,000 characters is
+    outside the subset in both (V8 cannot compile some longer ones; `MAX_PATTERN`), so is a
+    count bound of five digits or past 1,000 (`a{1,99999}`), and a valid pattern
+    the browser's compiler still refuses is #VALUE!, never an error. A number between 0.0001 and 10^15 is read as
+    text by one rule in both: its exact value to 15 significant digits, a tie rounded away
+    from zero, trailing zeros dropped, no exponent. Outside the subset, for another number,
+    and for a range or array headless, the headless engine does not compute and the editor
+    answers #VALUE!. The editor works element by element over the text, the pattern and the
+    mode (a single row or column stretches, past a shorter one is #N/A; a result of more than
+    200,000 cells is #VALUE!, checked from the arguments' addresses before any value is
+    read: `REGEXTEST(A1:XFD1048576,"a")`; a whole column or row is #VALUE!,
+    `REGEXTEST(A:A,"a")`, `REGEXTEST(9:9,"a")`: the editor's sheet is narrower than Excel's,
+    so its result would have another size, and the headless engine computes no range here
+    either). The case table
+    `apps/sheets/tests/regextest-cases.json` runs through both engines. Stored as
+    `_xlfn.REGEXTEST` (REGEXEXTRACT and REGEXREPLACE are marked too,
+    `withFutureFunctionMarkers`), and as a dynamic array (`t="array"`, `cm="1"`,
+    `spillsDynamicArray`) when an argument may be a range or an array: a range, an array
+    constant, a spill reference (`A1#`, `ANCHORARRAY`), a bare name a LET or the workbook
+    may bind to a range (a single value then spills as one cell), or a call that may return a
+    range or an array: a function that always returns one value (SUM, COUNT, AVERAGE, MAX,
+    MIN, TEXTJOIN, ROWS, …) does not (TEXTJOIN does when its ignore_empty may be an array,
+    which lifts the call; its delimiter may be a list Excel cycles through, `A1:B1`); an element-wise function or one that returns one of its
+    arguments (UPPER, LEN, IF, IFERROR, CHOOSE, …) does when one of its arguments may; any
+    other (OFFSET, INDIRECT, INDEX, the dynamic-array functions, a function the gateway does
+    not know) is taken to; REGEXEXTRACT also with a
+    return mode other than 0 (every match, or the capture groups).
+    Insert Function lists it through the fallback catalogue (`chrome/function-fallback.ts`,
+    key `dlgFnDescRegextest`).
+  - **SUMPRODUCT** multiplies arrays of the same size element by element and sums: text,
+    logicals and blanks inside ranges and arrays count as 0 (a cell given alone counts like
+    a one-cell range), an error propagates, different sizes are #VALUE!. Inside its
+    arguments comparisons and unary minus work element by element over ranges (one cell
+    included) and arrays, a blank compares with a logical as FALSE, and `--x` converts to a
+    number (the parser used to fold it away), so `SUMPRODUCT((A2:A9="x")*B2:B9)` and
+    `SUMPRODUCT(--(B2:B9>0))` compute. A whole column is cut to the rows any sheet uses plus
+    one blank row, which counts once for every row cut away, so `SUMPRODUCT(--(A:A=0))`
+    counts the blanks too. Arguments are multiplied in as they are evaluated, so only the
+    running product and one argument are held. Not computed: an argument that calls a
+    function (`SUMPRODUCT(ROW(A1:A3))`, `SUMPRODUCT(IF(…))`: it would need array evaluation
+    of that function, which the headless engine lacks), an array operation the engine lacks
+    (`A2:A3&""`, #N/IMPL! inside), arithmetic between arrays of different sizes (Excel
+    stretches a single row or column, `A1:A3*B1:C1`; the engine does not), whole columns
+    mixed with other ranges, names or multi-row arrays, a whole row, and more than 200,000
+    cells in one range or in one element-wise result (checked from the operands' sizes
+    before the result is built: `A1:A400*B1:XFD1`), more than 32 MiB of text copied out of the
+    cells of one range (a long shared string read by many cells; counted on the arithmetic
+    path too, `SUMPRODUCT(A1:A2000*1)` and `SUM(A1:A2000*1)`), and a single logical or
+    text argument. A range written bottom-up or right-to-left (a defined name
+    `Sheet1!$A$3:$A$1`) is read top-left to bottom-right, and no size check lets a range
+    with a negative side through to an allocation.
+  - **Arithmetic over a range outside SUMPRODUCT** (`=SUM(A1:A3*2)`) keeps upstream
+    IronCalc's element-wise answer (12 for 1, 2, 3) up to one whole column (1,048,576 cells,
+    as upstream computes `SUM(SIN(A:A))`, for one range and for the result of two:
+    `SUM(A1:A200001*B1:B200001)` computes); a larger range or result is
+    not computed before its array is built (`=SUM(A1:XFD1048576*1)`, `cast.rs`). Excel's own
+    answer for such a plain stored formula is the legacy one (implicit intersection; Excel
+    365 saves a formula it computes as an array with `t="array"`, which the app reads
+    as its stored value and the CLI does not recompute), so the element-wise answer can differ from Excel's for a
+    hand-written legacy file. Not changed here: an open item (TODO.md).
+  - **A blank compares with a logical as FALSE** everywhere (`=A9=FALSE` is TRUE for a blank
+    A9) in the headless engine, and in the editor with the blank first (the editor's
+    `=FALSE=A9` is still FALSE, TODO.md).
+  - **Ranges under comparisons and signs elsewhere.** A stored formula is a legacy one
+    (a workbook with array or data-table formulas never reaches this engine on save: the
+    values rule in Formula results in the saved file gives it no recalculated value at all).
+    An empty logical or error result (`t="b"` or `t="e"` with
+    `<v/>`) is no stored result either; an empty text result (`t="str"`) is the formula's "".
+    The CLI recomputes no formula of a workbook that holds an array formula, found by the
+    engine's formula index (`<f t="array">` in either quote style, dynamic arrays included;
+    a sheet whose formula index is too large or too slow to read counts as holding one, so
+    the CLI never fails on it; a read or CSV export of one sheet indexes every sheet, as a
+    stored value may read an array on another one): `sheet read` and CSV `convert` show the values the file
+    stores, leave a formula without one empty, and warn even when every formula in reach has
+    a stored value (it may be stale); `sheet apply`, `create` and `convert` to .xlsx follow
+    Formula results in the saved file like every workbook (no engine value written; a
+    changed workbook's formulas lose their values, fullCalcOnLoad set; the CLI says Excel
+    recalculates on open only when the written workbook part has the flag, and warns
+    otherwise); formulas-to-values, sorting by a formula column and a pivot over
+    formulas reject that op alone in an array workbook, so best-effort mode applies the
+    others. A read gives one `array_formulas_not_recomputed` warning naming the array
+    cells. A workbook the engine cannot load (data tables) keeps its stored values the same
+    way on a read, reported as `not_evaluated`), so a
+    range compared or signed in a
+    single-value argument (`IF($A:$A="x",1,0)`, `=-B1:B3`) is intersected with the
+    formula's cell, as Excel does, also on another sheet (`=-Inputs!A1:A3` in row 2 reads
+    `Inputs!A2`, `=-Inputs!A1:C1` in column B reads `Inputs!B1`; upstream refused it); one that reaches a function taking arrays
+    (`MAX(-B1:B3)`, `SUM(B1:B3>1)`) is not computed.
+  - **Numbers compare** after rounding to 15 significant digits with a tolerance relative to
+    their size, so `0.1+0.2=0.3` is TRUE and `1E-17>0` is TRUE (upstream's absolute
+    tolerance made every number under 2.2E-16 equal to 0), alone and element by element.
+    Arithmetic that overflows is #NUM! where it happens, so it never compares equal to
+    anything (`(1E200*1E200)=0` is #NUM!), and so is a SUMPRODUCT that overflows
+    (`SUMPRODUCT({1E200},{1E200})`).
+  - **MIRR** without a positive flow, or without a negative one, or at a finance or
+    reinvestment rate of -100 %, is #DIV/0! in both engines, also in each element of an
+    array result. **XNPV** needs its three
+    arguments (two are #ERROR!); at a rate of 0 it sums the flows (10 for `{-100,110}`) in
+    both, a negative rate is #NUM! headless (upstream refused 0 too). **FORECAST** divides
+    before it sums and scales the deviations to at most 1 before it multiplies them, so a
+    constant line near the largest number (`{1E308,1E308}`, also over x values
+    `{-1E200,1E200}`) does not overflow; where the scaled distance from the mean overflows,
+    the slope is taken back to the lists' units first (`FORECAST(1E300,{0,1E-10},{0,1E-10})`
+    is 1E300), and otherwise not, so a steep line still answers at its own points
+    (`FORECAST(0,{0,1E300},{0,1E-10})` is 0).
+  - **Formula text written back** keeps the brackets a sign or a percent needs:
+    `-("a"&"b")` and `(A1+1)%` are written as read, `--(A1:A3>0)` as `-(-(A1:A3>0))` (the
+    upstream writer dropped them: `-(-A1:A3>0)`), and `(-(2*3))^2` as `-(2*3)^2` (upstream
+    wrote `-2*3^2`, which Excel reads as -18).
+  - **A sheet name past ASCII** (`Café`) is kept when a stored error's origin is read again,
+    so "not computed" reaches the formulas reading the cell there too.
+  - **Not in this round: dynamic arrays.** IronCalc 0.7.1 has no spill (a formula cell
+    holds one value) and none of the array-returning functions. SEQUENCE, TAKE, DROP, SORT,
+    UNIQUE and FILTER need a spill model in the headless engine (an anchor cell, the spilled
+    range written as cached values with `cm="1"`, `#SPILL!` on a blocked range,
+    recalculation when the size changes). Until then those formulas are written correctly
+    (`_xlfn._xlws.`, `t="array"`), keep their stored values, and the editor computes and
+    spills them.
+
+  Acceptance: (Rust, `vendor/ironcalc_base/src/test/test_gladoffice_functions.rs`)
+  `let_binds_names_typed_and_from_files`, `let_names_do_not_leak_into_other_cells`,
+  `let_keeps_references`, `let_refuses_a_name_declared_twice`,
+  `unicode_let_names_compute_or_are_left_to_excel`,
+  `let_does_not_hide_a_function_array_from_sumproduct`,
+  `not_computed_survives_iferror_and_reaches_readers`,
+  `hyperlink_shows_the_friendly_name_or_the_link`,
+  `forecast_linear_fits_the_least_squares_line`,
+  `forecast_checks_sizes_errors_sheets_and_variance`, `regextest_matches_with_optional_case`,
+  `regextest_case_table_matches_the_editor`, `sumproduct_multiplies_and_sums_arrays`,
+  `sumproduct_cuts_whole_columns_and_counts_their_blank_rows`,
+  `whole_rows_and_huge_arrays_are_not_computed_fast`,
+  `legacy_comparisons_intersect_their_ranges`,
+  `sumproduct_reads_one_cell_ranges_and_cells_like_ranges`,
+  `xirr_and_irr_take_array_constants`, `scalar_comparisons_and_negation_are_unchanged`;
+  (Rust, `test_gladoffice_limits.rs`) `a_broadcast_too_big_is_refused_before_it_is_built`,
+  `let_counts_its_written_out_size_while_it_writes_it_out`,
+  `a_nested_let_does_not_capture_a_name_from_outside`,
+  `xnpv_without_dates_is_an_error_not_a_crash`,
+  `not_computed_reaches_readers_on_a_sheet_with_an_accented_name`,
+  `forecast_compares_list_sizes_before_cutting_whole_columns`,
+  `an_unimplemented_array_operation_in_sumproduct_is_not_computed`,
+  `regextest_reads_v_as_any_vertical_space_and_refuses_dollar_before_a_final_line_feed`,
+  `mirr_at_minus_100_percent_is_div0_as_in_the_editor`,
+  `hyperlink_keeps_the_type_of_its_friendly_name`,
+  `a_comparison_under_a_minus_sign_is_written_back_in_brackets`, `a_blank_cell_equals_false`,
+  `arithmetic_over_a_range_too_big_is_not_computed_before_it_is_built`,
+  `let_counts_every_element_of_an_array_constant_it_copies`,
+  `sumproduct_counts_the_text_it_holds_before_it_holds_too_much`,
+  `ranges_of_one_size_multiply_outside_sumproduct_up_to_a_whole_column`,
+  `a_legacy_intersection_reads_another_sheet`,
+  `a_product_under_a_minus_sign_is_written_back_in_brackets`,
+  `a_tiny_positive_number_compares_above_zero`,
+  `xnpv_at_a_zero_rate_sums_the_flows_as_the_editor_does`,
+  `forecast_of_a_constant_line_near_the_largest_number`,
+  `sumproduct_arithmetic_counts_the_text_it_holds_too`,
+  `a_name_for_a_range_written_bottom_up_reads_top_down`,
+  `a_let_value_is_evaluated_once_however_often_it_is_read`,
+  `a_legacy_intersection_reads_a_row_on_another_sheet`,
+  `an_overflow_compares_as_an_error_not_as_equal`,
+  `regextest_takes_patterns_of_up_to_1000_characters_as_the_editor_does`,
+  `sumproduct_over_doubling_let_names_reads_each_name_once`,
+  `no_text_grows_past_excels_32767_characters`,
+  `forecast_far_along_a_line_fitted_from_tiny_steps`,
+  `an_overflow_inside_sumproduct_is_an_error`,
+  `isref_of_a_computed_let_value_answers_as_its_expression`,
+  `every_text_builder_counts_utf16_units_before_it_builds`,
+  `textjoin_cycles_through_a_list_of_delimiters`,
+  `isref_in_a_let_is_true_only_for_a_reference_this_call_resolved`,
+  `base_refuses_a_minimum_length_past_excels_255_before_it_pads`,
+  `forecast_keeps_a_tiny_result_from_huge_known_xs`,
+  `substitute_with_two_arguments_is_an_argument_error_not_a_panic`,
+  `indirect_resolves_a_defined_name_to_its_reference`; (unit,
+  `apps/sheets/tests/formula-excel-functions.test.ts`) `checking a pattern of many counted
+atoms takes linear time`; (unit, `apps/sheets/tests/future-functions.test.ts`) `reads TEXTJOIN
+as an array when its ignore_empty is one`;
+  (CLI,
+  `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply writes the functions the
+headless engine adds, and a read computes them`, `sheet read and CSV convert of a workbook with a
+dynamic-array formula show its stored values, with one warning`, `sheet read and CSV convert
+of a workbook with a legacy array formula show its stored values, with one warning`, `sheet
+apply on a workbook with a dynamic-array formula leaves every formula without a value and
+sets fullCalcOnLoad` (and with a legacy array formula), `convertToValues refuses a workbook with
+an array formula rather than store engine results`, `a workbook without array formulas recomputes on
+read; an apply leaves its formulas without values`, `a refused convertToValues in an array workbook leaves
+best-effort mode to apply the other ops`, `reads and exports of an array workbook warn even
+when every formula in reach is cached`, `an empty stored logical of an array formula is no
+result in read and CSV`, `a formula index too large to check counts as holding array formulas, never
+as a failure`, `a value-changing apply writes one fullCalcOnLoad into a
+single-quoted calcPr` (and an `x:`-prefixed one, also with a single-quoted `r:` binding), `a
+value-changing apply keeps every part deflated`, `a read of one sheet warns when any sheet holds an array
+formula, its cached values included`; (CLI, `packages/cli/tests/xlsx-no-engine.test.ts`) `a
+value-changing apply without the engine leaves formulas without values`; (unit,
+  `apps/sheets/tests/formula-results-save.test.ts` and `apps/sheets/tests/bridge-engine.test.ts`)
+  the values rule's tests in Formula results in the saved file; (Rust,
+  `apps/sheets/native/xlsx-engine/src/tests.rs`) `an_empty_logical_or_error_value_is_no_value`;
+  (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
+legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill
+formulas as dynamic arrays and never caches #NAME?`; (CLI, `packages/cli/tests/licences.test.ts`) `the
+licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs`, `the
+licence list carries every other Rust crate and the Rust standard library in the spreadsheet
+WebAssembly`; (unit,
+  `apps/sheets/tests/future-functions.test.ts`)
+  `marks REGEXTEST and keeps HYPERLINK, FORECAST and SUMPRODUCT classic`, `marks a REGEXTEST
+over a range or an array as a dynamic array`, `marks a regular expression over a spill
+reference, and REGEXEXTRACT returning several matches or groups`, `marks a regular
+expression over a name, which a LET or the workbook may bind to a range`; (unit,
+  `packages/ooxml-repair/tests/formulas.test.ts`) `a LET name's own value still reads the
+outer name`, `a column range spelt like a LET name stays a column range`; (unit, `apps/sheets/tests/formula-excel-functions.test.ts`) `the editor
+computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constants`,
+  `REGEXTEST matches with optional case, refuses bad patterns and answers per cell`,
+  `regexTest matches with optional case and refuses patterns outside the shared subset`,
+  `REGEXTEST gives the case table results both engines share`, `regexTest reads \v as PCRE2
+does and refuses $ before a final line feed`, `REGEXTEST refuses a result grid too big
+before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %`, `a blank cell
+equals FALSE, as in the headless engine`, `the elements of one REGEXTEST call share one cost
+budget`, `REGEXTEST reads a reference size before building its values`, `reading a text and a
+pattern spends the budget too, refused or not`, `MIRR at -100 % is #DIV/0! inside an array
+result too`, `Insert Function lists REGEXTEST from the fallback catalog`; (unit,
+  `apps/sheets/tests/future-functions.test.ts`) `reads a regular expression over a call by what
+the call returns`; (unit, `packages/ooxml-repair/tests/formulas.test.ts`) `letters past the
+last column (XFD) are LET names, not a column range`.
 
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
@@ -937,44 +1248,300 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
   (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
   `a formula whose result is a spill reference is marked as a dynamic array`,
   `a spill reference inside a function call does not mark the formula`.
-- **Formula results in the saved file (owner decision, 2026-11-13):** a reader without a
-  formula engine (a file preview, a viewer, openpyxl or pandas reading values, some
-  importers) shows only a formula cell's cached `<v>`, so a saved workbook carries the
-  result of every formula cell the local engine can compute, with the formula kept.
-  Until then only the recalculated cells on screen got one, and a formula typed in
-  Sheets was saved without any.
-  - **How:** the last step of an edited xlsx save, before the Office compatibility
-    repair, opens the saved bytes in the worker's formula engine (IronCalc), evaluates
-    every formula cell of every sheet, and writes each result that differs from the
-    stored one through the gateway's cached-value patch (`SheetFormulaValues`):
-    a number as `<v>`, text as `t="str"`, `TRUE`/`FALSE` as `t="b"` with 1/0, an error
-    the engine typed as one as `t="e"`. Shared-formula followers (`<f t="shared"
-si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
-    called from the bridge's `write` on the last phase of a save). The engine reports
-    a boolean result as such (`boolean` on its recalc cells), so `TRUE` text and the
-    logical value stay apart (Rust: `reports_boolean_results_apart_from_text`).
-  - **Only what the save changed replaces a stored value.** When a stored value would
-    be replaced, the engine also evaluates the bytes the save started from (the first phase's input, for a two-phase save); a
-    formula that has a stored value, the same text there and the same engine result
-    there keeps its stored value. So where the engine and Excel disagree on a formula
-    the user did not touch (the corpus has a 3-D reference, `SUM(January:March!B8)`,
-    that the engine gives as `#VALUE!`, and a `TEXTJOIN` that keeps an empty item), the
-    file keeps Excel's value; a formula without a stored value always gets the engine's.
-    A recovery capture skips the pass.
-  - **Kept as stored** (the cell keeps the `<v>` it has, or none): array formulas,
-    legacy (CSE) and dynamic (`<f t="array">`), with their spill cells, because the
-    engine evaluates no arrays (IronCalc 0.7.1 refuses a legacy array formula when it
-    imports a workbook, so the formula engine reads every array formula cell as its
-    stored value: their dependents compute from Excel's array results); data-table
-    formulas the same way; results the engine cannot give (`#NAME?` for a function it
-    lacks, `#ERROR!` and `#N/IMPL!` for its own failures); formulas whose result is
-    locale-bound (`NUMBERSTRING`, `DOLLAR`) or a Google Sheets placeholder
-    (`__xludf.`); every formula of a 1904 workbook (the engine counts dates from 1900);
-    and the whole workbook when the engine cannot import it, when the saved package
-    is over 2 MB compressed, or when it has more than 50,000 formula cells (the engine
-    indexes and imports such a workbook for many seconds, 26 s for the corpus's 2.7 MB
-    workbook with 50,000 formulas, and its model takes gigabytes in the worker). The pass never
-    fails a save: the file is complete without it.
+- **Formula results in the saved file (coordinator decision after Codex review 9,
+  2026-12-05; replaces the owner decision of 2026-11-13 to cache engine results):** a
+  save never writes an engine-computed value into a cell's `<v>`, in the editor and in
+  the CLI alike. Nine review rounds showed that no rule for which engine results are
+  safe to cache (dependency tracking, engine gaps, arrays, data tables, 1904 dates,
+  number tolerance) stays correct: the local engine is not Excel, and a plausible wrong
+  number in the file is worse than none. The editor still computes and shows results
+  with its engines; only the file is affected.
+  - **One rule, one function.** A save that changes anything formulas may read leaves
+    every formula cell of every worksheet without its cached value: its `<v>` and the `t`
+    that typed that value are removed, the formula is kept. So are the cells of every
+    array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
+    arrays, dynamic-array spills, data-table results), whose values come from that
+    formula. `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
+    (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
+    `definedNames`, before `oleSize` and the rest). A save that changes only formatting
+    or metadata keeps every `<v>` byte for byte. The function is the gateway's
+    `formulaResultsRemoved` (`packages/xlsx-gateway/src/gateway/formula-results.ts`),
+    used by the editor's save (`apps/sheets/src/web/bridge.ts`, after the last phase of a
+    save, recovery captures included; a split save remembers whether its first phase
+    changed values, and forgets it when the session closes) and by every xlsx the CLI
+    writes.
+  - **One classifier (Codex review 10).** `SAVE_OPERATIONS` in the same module lists every
+    kind of save operation as value-changing or format-only, and both the editor
+    (`saveOperations` of a save request) and the CLI (`cliSaveOperations` of a batch) map
+    their requests onto it; a save is value-changing when any of its operations is.
+    Value-changing: a cell value or formula, a constant fill, inserting, removing or moving
+    rows or columns, merging or unmerging cells, hiding or showing rows or columns,
+    grouping (outline levels and collapsing), filters, adding, duplicating, removing,
+    renaming or reordering sheets, defined names, tables, pivots (added, refreshed or
+    relaid out) and hyperlinks. Hidden rows count because `SUBTOTAL(10x, …)` and
+    `AGGREGATE` skip them (Codex review 11). Format-only: a cell's formatting, row height,
+    column width, whole-column formats, hiding a sheet, charts, pictures and shapes,
+    sparklines, conditional formats, data validation, notes, page setup, protection,
+    protected ranges, the theme and document properties.
+  - **Canonical parts, or no save (round 12, coordinator decision after Codex review
+    11).** Every part a save touches (the workbook, its relationships, the package's
+    relationships and every worksheet) is read through one strict tokenizer,
+    `canonicalPart` (`packages/xlsx-gateway/src/gateway/canonical-xml.ts`, on the tag
+    reader `@gladoffice/platform/xml-tag`). It either gives the part's canonical spelling or
+    refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
+    comment, processing instruction or DOCTYPE in the part); no SpreadsheetML element at any
+    depth inside `mc:AlternateContent` (`sheetData`, `calcPr`, `f`, …: a Fallback the save
+    does not edit would disagree with its Choice; Codex review 12), except the object
+    markup Excel writes that way and no save rewrites inside: SpreadsheetML `oleObjects`,
+    `oleObject`, `controls`, `control` with what they hold (the structure pass moves an
+    object's anchors in both branches) and `legacyDrawing`, matched by namespace and
+    local name together (an extension's `ext:control` is no object); a cell, formula,
+    value or inline string (`c`, `f`, `v`, `is`) refuses there even inside an object
+    (Codex review 13). An AlternateContent around other vocabularies only
+    stays (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks). The rule
+    refuses 2 corpus worksheets (a data validation's formula in a Fallback) and keeps the
+    16 with check boxes and the 4 with comments; the whole scan refuses 14 of 3,200 files;
+    SpreadsheetML (Transitional or Strict) only as
+    the default namespace, never on a prefix; end tags without whitespace; every
+    attribute written `name="value"`, character references decoded and written again
+    the one way; CDATA as escaped text. The planner and the removal pass read only that
+    spelling, so no later step meets a variant it could misread. A save of a part that
+    cannot be made canonical refuses with a message naming the part and the reason:
+    "This workbook uses XML features GladOffice can't safely rewrite (…); save it as a
+    new copy from Excel, or remove them, and try again." It is never saved best-effort.
+    The handlers for single variants (prefix restoration, quote variants, a `calcPr`
+    inside `mc:AlternateContent`) are deleted. Excel, LibreOffice and Google Sheets write
+    canonical parts; a workbook written with SpreadsheetML on a prefix (some generators
+    built on the Open XML SDK) opens and reads as before, and a save refuses until it is
+    saved again from Excel.
+  - **The workbook and its relationships as the writers take them (build-26 coordinator
+    decision, 2026-12-05).** The values pass reads the worksheets exactly, so only they
+    keep the refusal above. The workbook part, its relationships and the package's are
+    read through `packagePart` (canonical-xml.ts): their canonical spelling where they have
+    one; else, when all that stands in the way is a comment or processing instruction, a
+    SpreadsheetML or relationships element on a prefix, or a defined name inside
+    `mc:AlternateContent`, the part as written (with the upstream prefix normalization when
+    it holds no comment), for the namespace-aware writers of fix/b39-integration
+    (`xlsx-workbook-xml.ts`, `@gladoffice/ooxml-repair/opc`), which edit it by span and
+    never read a commented element. Anything else there (a DOCTYPE, markup the reader
+    cannot read, a sheet list inside `mc:AlternateContent`) still refuses, and so does a
+    part stored twice in different letter case. Tests
+    (`apps/sheets/tests/xlsx-package-parts.test.ts`):
+    `a comment and a processing instruction in the workbook and its relationships`,
+    `prefixed package relationships`, `defined names inside mc:AlternateContent`; (unit,
+    `packages/xlsx-gateway/tests/canonical-xml.test.ts`)
+    `packagePart keeps what the writers handle and refuses the rest`.
+  - **Only a save that writes values refuses (build-26 coordinator decision,
+    2026-12-05).** The refusals above apply to a save that changes what formulas may read
+    (`SAVE_OPERATIONS`; the planner's `writesValues` counts a cell value or formula, a
+    constant fill, a row or column operation the classifier counts as value-changing, a
+    sheet plan that renames, adds or removes a sheet or whose tab order differs element by
+    element from the file's (3D references and names may read the order; one that only
+    hides or shows sheets does not count), defined names, a filter, a hyperlink, a table or
+    a pivot), because the
+    values pass must read those parts exactly. Any other save (a plain save, cell formats,
+    row heights, column widths and styles, and the other format-only requests) reads a part
+    the canonical reader refuses as the namespace-aware writers always took it, with the
+    upstream prefix normalization, and resolves the package's relationships as a read does
+    when the strict resolver refuses them (the workbook at `xl/workbook.xml`), so those
+    saves go through as before the canonical reader. A part stored twice in different
+    letter case refuses every save. Corpus: the plain save and the save of a bold A1 give
+    the same results as fix/b39-integration on every refused file except the one with a
+    part stored twice. Tests (`packages/xlsx-gateway/tests/non-value-saves.test.ts`), for a
+    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, a
+    workbook relationship target that names no part and package relationships that name no
+    workbook: `a plain save goes through`, `a bold A1 saves, the value kept`,
+    `a value edit refuses`; and
+    `a part stored twice in different letter case refuses even a plain save`,
+    `that only hides a sheet, the tab order as it was, saves as the writers always did`,
+    `that reorders the sheets reads the package strictly and refuses it`.
+  - **A refused workbook is never saved in place (owner decision, 2026-12-05).** When the
+    canonical reader refuses a save, the file on disk stays as it was and Save As is
+    offered instead. `mc:AlternateContent`, OLE objects, form controls and `legacyDrawing`
+    markup the writers do not model are kept as written in every save that goes through.
+  - **Relationships:** every relationship, the package's `officeDocument` one included,
+    is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
+    every lookup of the workbook, its worksheets and a sheet's part (the planner, the
+    cross-sheet pass, the removal pass, sheet renames) goes through one function,
+    `workbookParts` (`packages/xlsx-gateway/src/gateway/workbook-parts.ts`): relationship
+    types match exactly (Transitional or Strict `officeDocument` and `worksheet`, never by
+    suffix) and a sheet's id is read in the Office relationships namespace under whatever
+    prefix binds it, never by the spelling `r:id` (a hand-written part that declares no
+    namespace at all has its ids on an unbound prefix, taken only there); a sheet with two
+    such ids, two sheets of one name or two sheets sharing one part refuse (Codex review
+    12). Chart, dialog and macro sheets (macro sheets also under Microsoft's
+    `xlMacrosheet` and `xlIntlMacrosheet` types) are found by name the same way; only
+    worksheets lose formula values. The sheet list is the `<sheet>` elements that are
+    direct children of the workbook's one top-level `<sheets>`; others are ignored, and a
+    `<sheets>` inside `mc:AlternateContent` is read as it is but refuses a save (Codex
+    review 13). A read takes the workbook as it is (`workbookParts` with `read`: no
+    canonical check of any part, the package's relationships included; what does not
+    resolve is skipped), so a workbook the save refuses still opens and reads. Each read
+    or save resolves the workbook once (one case-folded index of the entries) and passes
+    that to every lookup: the reader's sheet loop (`readBasicWorkbook` iterates the
+    resolver's sheet list, never a pattern of its own), the planner, the removal pass,
+    the CLI's metadata reader (`readWorkbookMeta`) and `sheet check`, which read the
+    gateway's own entries (names normalised as its reader sees them, a leading slash
+    included) and so find the worksheet the writer edits whatever its letter case (Codex
+    reviews 13 and 14). `sheet apply` opens the package once for the cells and the
+    metadata; the CLI's readers (`sheet check`, the metadata reader, `sheet apply` and its
+    `--dry-run`) decompress only the entries they read, with no CRC pass over every
+    picture, and check the CRC of each entry they read, so a damaged worksheet refuses
+    (Codex reviews 15 and 16). Every save pass (the removal pass, the cross-sheet
+    pass) keys sheets by their part, never by their name: a sheet deleted and added again
+    under one name in a batch is a new part with the batch's cells; a sheet the batch
+    added or copied is registered (its relationship and `BatchCells.added`) before any
+    pass reads the workbook (Codex review 13). A part the save adds is `sheet{k}.xml` with
+    the smallest k for which no entry of the package is named `sheet{k}.xml` or
+    `_rels/sheet{k}.xml.rels`, compared without regard to letter case and counting the
+    parts this save removes; no number in another part's name is read, so a new sheet is
+    never taken for a removed one nor given a leftover's relationships. A removed sheet
+    takes its relationships part along whatever its letter case (Codex reviews 14 to 16).
+    Only worksheets are edited: a cell edit on, or a duplicate of, a chart, dialog or macro
+    sheet refuses naming the sheet; removing one is allowed. A tab's kind is the type of
+    the relationship its own `<sheet>` names, never another relationship to the same part,
+    and a part a tab names as another kind is no worksheet for any pass (Codex review 15). Sheet renames are by name by nature. Each target becomes a part path through
+    `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
+    Conventions match part names, without regard to letter case. Two `officeDocument`
+    relationships, two relationships with one `Id`, a target that does not decode or
+    climbs out of the package, a missing entry or two entries that differ only in case
+    refuse the save, naming the part; no part keeps its values silently.
+  - **Large worksheets (Codex review 12):** a worksheet too large to read whole (past the
+    engine's 64 MiB entry limit) is saved as before this feature: the streaming planner
+    writes the edited rows and the removal pass leaves the part alone, its stored values
+    with it; `fullCalcOnLoad` is set as on every changed save, so Excel recalculates on
+    open. A value written inside an array formula's range there (its anchor or a cell it
+    fills; the ranges come from a stream of the part, `arrayRanges` in the engine worker)
+    refuses the save with a message naming the part and the sheet; no cleanup is tried
+    (Codex review 13). The stream counts only a SpreadsheetML `<f>` inside `<sheetData>`
+    with its own unprefixed `t` and `ref` (an extension's `vendor:f` or `vendor:t` is no
+    array), keeps every XML token under the 64 MiB allocation limit as the row reader
+    does, refuses what it would otherwise skip (a namespace declaration spelled with a
+    character or entity reference, an element on an undeclared prefix inside
+    `<sheetData>`, a worksheet with no SpreadsheetML `<sheetData>`; Codex review 15), and the edited cells are matched to the ranges in one sweep down the rows
+    (ranges plus cells, never ranges times cells; Codex review 14). The band pass of rounds 11 and 12 is removed. The removal pass keeps only the
+    ranges that can still hold a later cell, and a former range joins at its first row,
+    so a sheet of many single-cell arrays or many former ranges costs one look per cell.
+  - **Conversions (Codex reviews 10 and 11).** Whether a workbook's values are Excel's is
+    a property of its source, not of the operations: a workbook opened from another
+    format (ODS, xls, xlsb, Numbers, a `.gladsheet` with or without a cache sidecar; CSV,
+    TSV and JSON open as values without formula results, so there is nothing to remove)
+    saves to xlsx without any formula value on every save, a Save As with
+    no edits and a formatting-only edit included, in the editor and in the CLI
+    (`sheet apply book.gladsheet --out book.xlsx`, `convert`). The CLI builds the whole
+    output, removal included, in memory and writes the destination once, so an
+    interrupted command leaves the old file or the new one, never a mix; this holds for
+    every command that writes a workbook (`sheet apply` with document properties,
+    `create --header`), not only for `writeWorkbook`.
+  - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode and gets
+    `fullCalcOnLoad` like any other. The CLI's `manual_calculation` warning states the
+    facts only: the formulas are saved without values, the workbook calculates manually,
+    and the values appear once the workbook is recalculated (F9, Ctrl+Alt+F9 for every
+    formula); it promises no recalculation on open. Checking Excel's behaviour on
+    Windows is an owner item (TODO.md).
+  - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
+    see no value for the formulas of a changed workbook until a spreadsheet application
+    saves it again. This is the accepted cost.
+  - **Former spills come from the original sheet (round 12):** the array and data-table
+    ranges are read from each worksheet as it was before the save, mapped through the
+    batch's row and column inserts, removals and moves, and applied by the one removal
+    function on every path (the ordinary save, the large-worksheet bands, saves with
+    structural edits; `formulaResultsRemoved` with the batch's written cells). Every cell
+    inside such a range that is not its anchor and that the batch did not write loses
+    its value (a cell with its own formatting keeps only that); every cell the batch
+    wrote keeps exactly what was written, inside a range or not. So a spill whose anchor
+    is overwritten, shrunk (`=SEQUENCE(2)` over a five-row spill) or moved by a row
+    removal leaves no former result behind as a literal, and a value written beside it
+    in the same batch stays. A dynamic-array anchor (a cell whose `cm` names a cell
+    metadata record that `xl/metadata.xml` marks `fDynamic="1"` under `XLDAPR`; Codex
+    review 13; `cm` read as the xsd:unsignedInt it is, so `cm="01"` and `cm=" +1"` are
+    record 1) keeps only its own address as its `ref` on such a save: the spill is Excel's to compute on open, and a
+    value written inside the old spill is outside every range when the reopened file is
+    saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
+    One reader (`dynamicArrayMetadata`,
+    `packages/xlsx-gateway/src/gateway/dynamic-array-metadata.ts`) reads the metadata
+    part for the planner, which puts the first record marked dynamic on a new spill anchor
+    (never a fixed array's record before it), and for the removal pass. The part is read
+    as it is, never rewritten (a comment or a vendor extension stays), with namespaces
+    resolved (`xda:dynamicArrayProperties` only; a vendor element of that name is
+    ignored) and numbers and flags as XML Schema spells them (`xsdUnsignedInt` and
+    `xsdBoolean` in `@gladoffice/platform/xml-tag`: XML whitespace around, an optional
+    `+`, `true`/`false`/`1`/`0`); anything ambiguous or that it would have to skip (two
+    XLDAPR types or future blocks, two flags in one block, a flag outside a block, a record
+    naming no block, a number or flag XML Schema does not spell so, a cell's `cm` that is
+    no number, markup compatibility anywhere, an element such as `mc:AlternateContent`
+    or an attribute such as `mc:Ignorable`, `mc:ProcessContent` or `mc:MustUnderstand`,
+    SpreadsheetML where the schema puts none or inside another vocabulary's element, a
+    root other than SpreadsheetML `metadata`) refuses the value-changing save, naming the
+    part (Codex reviews 14 to 16). The XLDAPR type's index is found once per read. A sheet
+    the batch duplicated starts with its source sheet's ranges, and the cells the batch
+    wrote there keep their values (`BatchCells.added`, from the editor's request and the
+    CLI's sheet plan; Codex review 12). A scalar formula written over an anchor keeps no `t` or
+    `ref`. A value or formula written over a shared formula's master gives each follower
+    its own formula, translated from the master's, so no follower is left pointing at a
+    master that is gone.
+  - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
+    XML (a cell's `r` and `t`, `calcPr`, namespace prefixes) goes through one tag reader,
+    `@gladoffice/platform/xml-tag`: attributes in either quote style, character references
+    decoded (`t="arr&#97;y"` is an array formula; `&#0;` and names XML does not define,
+    such as `&constructor;`, are unreadable markup). Since round 12 the parts a save
+    touches reach the planner only in canonical spelling (above), and a cell's children
+    are written in CT_Cell order (`f`, `v`, `is`, `extLst`). The relationships prefix
+    `r:` is bound on the root when a hyperlink is added; a part where `r` is bound to
+    another namespace refuses rather than guess.
+  - Acceptance (`packages/xlsx-gateway/tests/formula-results.test.ts`) `a changed save
+strips every formula's value and type, shared followers included`, `the cells of an
+array or data-table range lose their values too`, `values in CDATA and other namespaces are not cells; a comment refuses the save`, `a worksheet written with a SpreadsheetML prefix refuses the save`, `a strict-namespace worksheet loses its formula values the
+same way`, `a cell without an r attribute is placed by its position in the row`, `markup
+the reader cannot read fails the save, naming the part`, `every save operation kind is
+classified, and only formatting and metadata keep values`, `a worksheet whose entry
+differs from its relationship only in case loses its values too`, `a target with no entry fails the save`, `many single-cell arrays cost one look per cell`, and from round 12 `arrayRanges reads array and data-table ranges from a whole part or a band`, `shiftedRanges moves, grows and shrinks ranges with the row and column operations`, `the stripper keeps the cells this save wrote and clears the rest of a former range`, `a cell inside a range the batch filled whole counts as written`, `sheetStripOptions plans every worksheet, unnamed ones with empty options`, `a smaller array over a spill keeps a value the batch wrote inside the old range` (and, from Codex review 12, after a reopen and a second save), `removing the anchor row clears the surviving spill cells`, and from Codex review 12 `many former single-cell ranges cost a bounded number of looks each`, `a duplicated sheet keeps a value the batch wrote inside its copied spill`, and from Codex review 13 `shrinks a dynamic array anchor and keeps a fixed array whole`, (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `a sheet deleted and added again by name keeps what the batch wrote there`, `a sheet copied in the save is shifted by a row insert on another sheet`, `a read takes a commented package relationship as it is`, `takes only the top-level sheet list; a list inside AlternateContent reads but never saves`, `finds macro sheets by their Microsoft relationship types`, `a read resolves the workbook once, however many sheets it has`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `a worksheet stored in other letter case keeps its validation when one is added`, (`apps/sheets/tests/streaming-save.test.ts`) `a value edit inside an array formula on a large worksheet refuses; one outside saves`, (`apps/sheets/native/xlsx-engine/src/browser_tests.rs`) `browser_array_ranges_reads_every_array_formula_ref`, and from Codex review 14 (`packages/xlsx-gateway/tests/formula-results.test.ts`) `takes the first record marked dynamic, never a fixed one before it`, `ignores a vendor flag and reads past a comment`, `refuses %s` (ambiguous metadata), (`workbook-parts.test.ts`) `a new spill anchor takes the record marked dynamic, not a fixed one before it`, `refuses to duplicate or edit a macro sheet`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `the metadata reader takes entries stored with a leading slash`, (`apps/sheets/tests/streaming-save.test.ts`) `firstCellInside finds the first edited cell inside a range`, (`browser_tests.rs`) `browser_array_ranges_refuses_an_oversized_token`, and from Codex review 15 `reads XML Schema spellings and many records`, `refuses %s` (AlternateContent, a stray block, fDynamic="yes"), (`workbook-parts.test.ts`) `a sheet added while %s is removed takes the smallest free name, %s`, `a chart sheet with a stray worksheet relationship is still no worksheet`, the spill-anchor test with linked metadata and a second save, (`packages/platform/tests/xml-tag.test.ts`) `reads xsd:boolean`, `reads xsd:unsignedInt`, (`xlsx-gateway-ops.test.ts`) `sheet check and the metadata reader skip entries they do not read`, (`apps/sheets/tests/save-error-localization.test.ts`) `names the dialog or macro sheet that refused the save`, and from Codex review 16 `refuses %s` (markup-compatibility attributes, a cell metadata block inside another vocabulary), `reads XML Schema spellings and many records` (with 20,000 types), (`workbook-parts.test.ts`) `a leftover relationships part keeps its name taken; a removal finds it in any case`, (`xlsx-gateway-ops.test.ts`) `sheet check, the metadata reader and a dry run refuse a damaged entry they read`;
+    (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `reads a sheet id by its namespace, never by the spelling r:id`, `takes only the exact officeDocument and worksheet types`, `refuses a sheet with two Office ids, two sheets of one name or one part`, `the cross-sheet pass finds worksheets by relationship, wherever they are stored`, `a workbook the save refuses still reads its sheets`, `finds a chart sheet by name and keeps it out of the worksheets`;
+    (`packages/xlsx-gateway/tests/canonical-xml.test.ts`) `returns a canonical part as the same string`, `re-spells quotes, spaces, references, end tags and CDATA`, `refuses %s` (comments, processing instructions, DOCTYPE, prefixed elements, SpreadsheetML at any depth inside AlternateContent, unreadable markup), `keeps an mc:AlternateContent around other vocabularies only`, `keeps the object markup Excel writes inside mc:AlternateContent, and nothing else` (from Codex review 13 with an extension's `control` and a formula inside a control), `refuses a calcPr inside mc:AlternateContent`, `refuses a prefixed workbook and prefixed relationships`, `resolves targets from the part the relationships describe`, `refuses a comment, a duplicate Id, an undecodable target and two workbooks`;
+    (`apps/sheets/tests/former-spills-save.test.ts`) `a cell written inside a former spill keeps it; the rest lose theirs`, `a removed anchor row leaves the spill it had without values`, `a value written inside a shrunk spill survives a later save of the reopened file`, `a duplicated sheet keeps a value written inside the spill it copied`;
+    (`apps/sheets/tests/streaming-save.test.ts`) `a streamed worksheet with SpreadsheetML on a prefix refuses the save, naming it`;
+    (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
+formula in every sheet without a value`, `a style-only save keeps every stored value
+byte for byte`, `an unrelated edit never turns Excel's total into an engine value`,
+    `every request field maps to a classified operation`, `a column resize, a row height and a whole-column format keep every value`, `hiding a row, grouping or a filter changes values`, `a worksheet past the entry limit keeps what the planner wrote; the workbook recalculates`, `a workbook opened from another format saves without its
+converted values`;
+    (`apps/sheets/tests/bridge-engine.test.ts`, through the bridge) `a save and a recovery
+capture through the bridge leave a typed formula without a value`, `a converted workbook captured before the editor shows it saves without its values`, `a split save that
+changed values in its first phase strips them after its last; a style-only save keeps
+them` (an interrupted split save, then a style-only retry, included);
+    (`apps/sheets/tests/office-fixtures.test.ts`) `a saved workbook with one value changed
+holds no formula value, and a style-only save keeps them all` (every corpus file, no
+    allow-list);
+    (`packages/xlsx-gateway/tests/xml-attribute-edits.test.ts`) `a recovery save of a cell
+with a single-quoted r writes one r`, `overwriting an array anchor removes its former
+spill cells`, `overwriting a shared-formula master gives each follower its own formula`,
+    (`apps/sheets/tests/array-formula-master-save.test.ts`) `clears the former results of an
+edited master, keeping their formatting`,
+    `a refreshed cell keeps CT_Cell child order`, `calcPr is created in schema order, after
+externalReferences and definedNames`, `a strict-namespace workbook gets fullCalcOnLoad`,
+    `a manual calculation mode is kept with fullCalcOnLoad set`, `a processing instruction before the root is
+left alone`, `an unprefixed element of another namespace keeps the part unnormalized`,
+    `sets the real calcPr, never one in a comment`, `sets a calcPr in a locally bound prefix,
+never adding a second one`, `leaves markup it cannot read unchanged, and says the flag is not set`,
+    `normalizes a root prefix bound in single quotes`, `leaves a part alone where the prefix
+is bound to another namespace inside`, `binds r: once on the root, whatever quotes the
+input used`, and from Codex review 10 `keeps a prefix binding that mc:Choice Requires or
+mc:Ignorable still names`, `a cell written with whitespace around = keeps one r`, `an anchor written with ref before t clears its former spill`,
+    `an anchor with a comment before its formula refuses the save`, `a scalar formula
+over a spill anchor drops the extent and keeps the batch values`, `overwriting a
+data-table master clears its former range`, `a worksheet the reader cannot read fails the
+save with a clear error`, `a calcPr inside mc:AlternateContent refuses the save`, and from round 12 `an end tag with a space is re-spelled and the next cell survives`, `a comment in the workbook relationships refuses the save`, `a cell formula inside mc:AlternateContent refuses the save`, `a worksheet that binds r to another namespace refuses a new hyperlink`, `a worksheet with a comment refuses the save`, `a worksheet with a SpreadsheetML prefix inside refuses the save`, `a processing instruction before the root refuses the save`, `a workbook written with a SpreadsheetML prefix is refused, not marked`, `shifts a canonical sheet's reference to the edited sheet`, `refuses a prefixed formula on another sheet instead of leaving it unshifted`;
+    (`apps/sheets/tests/xlsx-prefixed-namespace.test.ts`) `an unedited save of a prefixed workbook refuses before writing anything`, `refuses a part that binds r to another namespace`;
+    (`apps/sheets/tests/array-formula-master-save.test.ts`) `writes a plain formula over a
+dynamic-array anchor when the formula does not spill`;
+    (`packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves every formula
+without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
+    `a manual-calculation workbook gets the manual_calculation note`, `a column width or a row height keeps every stored value`, `hiding a row leaves every formula without a stored value`, `an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part`, `a mis-cased worksheet entry never keeps a stale
+value on apply` (the CLI's writer finds parts by their exact names and refuses such a
+    file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
+stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
+    `an apply writes the destination once`, `sheet apply with a cell and document properties writes the destination once`, `create --header writes the destination once`; a style-only `sheet apply book.gladsheet --out book.xlsx` is checked in `a gladsheet with a stale cache sidecar converts without values`; (`apps/sheets/tests/bridge-engine.test.ts`) a Save As with nothing edited, in `a workbook opened from another format saves without its converted values`;
+    (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops the calculation chain: the part the
     workbook's calcChain relationship names (relative or package-absolute, any path,
@@ -1325,25 +1892,8 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
     `deleting a sheet a worksheet in a mis-cased folder references is refused`,
     `a worksheet stored under xl/charts/ is shifted as a worksheet`,
     `a cell edit drops the calculation chain with an absolute relationship target`,
-    `a cell edit drops a mis-cased calculation chain`,
-    `an unedited save preserves the original workbook bytes` and
+    `a cell edit drops a mis-cased calculation chain` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
-  - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
-    `a saved workbook has a cached value for every formula cell`,
-    `a formula typed in Sheets is saved with its result`,
-    `results are typed: numbers, text, booleans and errors`,
-    `shared formula followers get their own cached values`,
-    `array formulas keep their stored values and their dependents still compute`,
-    `results the engine cannot give keep the stored value`,
-    `a formula the save did not change keeps its stored value where the engine disagrees`,
-    `the saved workbook still asks Excel to recalculate and has no calcChain`,
-    `a workbook the engine cannot evaluate saves unchanged by the pass`;
-    (`apps/sheets/tests/bridge-engine.test.ts`) `a save through the bridge writes the
-result of a typed formula; a recovery capture does not`;
-    (the Office corpus, `apps/sheets/tests/office-fixtures.test.ts`) `computed formula
-results match Excel's cached values` (except the three listed engine differences, and
-    none replaced in an unedited save), and the saved workbook with its results passes the
-    schema check (`tools/ooxml-validate`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

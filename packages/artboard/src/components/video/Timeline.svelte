@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import { isEditableTarget as typing } from '@gladoffice/ui/editable-target'
+  import { inModal } from '@gladoffice/ui/modal'
   import {
     ChevronDown,
     ChevronUp,
@@ -304,7 +305,9 @@
   // Space plays and pauses (never while a text caret is in the canvas); Esc leaves the preview
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || typing(e.target) || editor.editingTextId) return
+      // a modal dialog over the editor (the template library) owns its keys
+      // a field, a Select and its open list keep their keys (Space picks, letters jump)
+      if (e.defaultPrevented || inModal(e) || typing(e.target) || editor.editingTextId) return
       if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()
         e.stopPropagation()

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
-  import { icon } from '../icons'
+  import { movingIcon } from '../icons'
   import { HoverMenu } from '../lib/hover-menu.svelte'
   import { nativeLanguageNames } from '../language-names'
   import type { LanguageLink } from '../topbar'
@@ -74,7 +74,7 @@
     onclick={(event) => {
       event.preventDefault()
       menu.press(event)
-    }}>{@html trustedHtml(icon('language'))}</summary
+    }}>{@html trustedHtml(movingIcon('language'))}</summary
   >
   <div
     class="language-list menu-pop"

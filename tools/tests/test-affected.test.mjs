@@ -65,6 +65,7 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run check:english-comments',
     'bun run check:duplicates',
     'bun run check:shortcut-notation',
+    'bun run check:native-controls',
     'bun run check:coverage-map',
   ])
   assert.deepEqual(plan.e2e, ['e2e/web/music.spec.ts', 'e2e/web/score-import.spec.ts'])
@@ -79,6 +80,8 @@ test('planChecks adds the theme check for CSS, zh-TW for dictionaries, and skips
   assert.equal(plan.commands[0], 'node tools/zh-tw.mjs')
   assert.ok(plan.commands.includes('bun run check:theme-colors'))
   assert.ok(plan.commands.includes('bun run check:shortcut-notation'))
+  // own code may bring a native control back (shell.md, UI consistency)
+  assert.ok(plan.commands.includes('bun run check:native-controls'))
   assert.ok(!plan.commands.some((c) => c.includes('no-tests')))
   // ui is not named by any spec here, so only its direct E2E would show: none
   assert.deepEqual(plan.e2e, [])

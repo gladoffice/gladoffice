@@ -247,9 +247,10 @@ export class PictureSourceError extends Error {
     readonly index: number,
     readonly op: string,
     readonly src: string,
+    key = 'src',
   ) {
     super(
-      `src "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov) or a library picture id`,
+      `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov) or a library picture id`,
     )
   }
 }
@@ -258,11 +259,13 @@ export class PictureSourceError extends Error {
  * The design ops with every `src` that names a local image file (absolute, or relative to
  * the working directory) or a library picture id replaced by the file as a data URL, as
  * `design create` inlines template pictures. Data URLs, "" and web addresses stay as they are.
+ * `key` is the field read (the SVG editor's addImage names it `href`).
  */
 export function inlinePictureSources(
   ops: unknown[],
   ctx: PathContext,
   files: PictureLibraryFiles | null,
+  key = 'src',
 ): unknown[] {
   const fileOf = (src: string): string | undefined => {
     const ext = /\.([a-z0-9]+)$/i.exec(src)?.[1]?.toLowerCase()
@@ -278,14 +281,14 @@ export function inlinePictureSources(
     if (Array.isArray(value)) return value.map((v) => visit(v, index, op))
     if (!value || typeof value !== 'object') return value
     const out: Record<string, unknown> = {}
-    for (const [key, v] of Object.entries(value)) {
-      if (key === 'src' && typeof v === 'string' && v && !/^(data:|https?:)/i.test(v)) {
+    for (const [k, v] of Object.entries(value)) {
+      if (k === key && typeof v === 'string' && v && !/^(data:|https?:|attachment:)/i.test(v)) {
         const path = fileOf(v)
-        if (!path) throw new PictureSourceError(index, op, v)
+        if (!path) throw new PictureSourceError(index, op, v, key)
         assertAllowed(path, ctx.env, 'read')
         const ext = path.split('.').pop()!.toLowerCase()
-        out[key] = `data:${MIME[ext]};base64,${readFileSync(path).toString('base64')}`
-      } else out[key] = visit(v, index, op)
+        out[k] = `data:${MIME[ext]};base64,${readFileSync(path).toString('base64')}`
+      } else out[k] = visit(v, index, op)
     }
     return out
   }

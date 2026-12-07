@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: '离线使用和各格式的默认编辑器',
   settingsCategory_updates: '更新',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: '视频导出',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    '当系统没有H.264编码器时，GladOffice可借此在本机导出MP4（H.264）。启用后将从Cisco下载编解码器（约0.6 MB），关闭后会将其删除。Cisco的许可涵盖个人使用和不产生收入的用途。',
+  settingsOpenH264Licence: '许可证',
+  settingsOpenH264Downloading: '正在从Cisco下载…',
+  settingsOpenH264Ready: '已就绪 · 版本{version}',
+  settingsOpenH264Failed: '无法下载或加载：{reason}',
+  settingsOpenH264Retry: '重试',
+  settingsOpenH264ConfirmTitle: '要从Cisco下载OpenH264吗？',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice将连接到ciscobinary.openh264.org，下载Cisco的H.264编码器（约0.6 MB）以导出MP4。除了应用名称和版本，不会发送其他信息。',
+  settingsOpenH264Download: '下载',
 } satisfies Record<keyof typeof en, string>

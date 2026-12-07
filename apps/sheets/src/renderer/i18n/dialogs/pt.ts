@@ -341,6 +341,7 @@ export const pt = {
   dlgFnDescSum: 'Soma todos os números de um intervalo.',
   dlgFnDescSumif: 'Soma as células que atendem a uma condição.',
   dlgFnDescSumifs: 'Soma as células que atendem a várias condições.',
+  dlgFnDescRegextest: 'Verifica se alguma parte do texto corresponde a uma expressão regular.',
   dlgFnDescSumproduct: 'Soma os produtos dos componentes correspondentes das matrizes.',
   dlgFnDescSubtotal: 'Agrega uma lista, ignorando outros subtotais (9 = SUM).',
   dlgFnDescRound: 'Arredonda um número para um número especificado de dígitos.',

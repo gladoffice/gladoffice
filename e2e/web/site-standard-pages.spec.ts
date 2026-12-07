@@ -153,3 +153,54 @@ test('the export holds only the standard pages that are on', async ({ page }) =>
   const off = await exportZip(page, frame)
   expect(off.sort()).toEqual(['about.html', 'blog/first-firing/index.html', 'index.html'])
 })
+
+test('a post date is the shared date field: typed in the language order, picked from the month grid by keys', async ({
+  page,
+}) => {
+  const frame = await open(
+    page,
+    site((d) => {
+      const post = createPage()
+      post.name = 'First firing'
+      post.role = 'article'
+      post.post = { date: '2026-11-20' }
+      d.pages.push(post)
+    }),
+  )
+  const details = async () => {
+    await frame.locator('[data-page-thumb]').nth(2).click({ button: 'right' })
+    await frame.getByRole('menuitem', { name: 'Post details…' }).click()
+    return frame.getByRole('dialog', { name: 'Post details' })
+  }
+  let dialog = await details()
+  // no native date input (docs/spec/shell.md, Dates are a shared field)
+  await expect(dialog.locator('input[type="date"]')).toHaveCount(0)
+  const date = dialog.getByRole('textbox', { name: 'Date', exact: true })
+  await expect(date).toHaveValue('11/20/2026')
+  await date.fill('11/28/2026')
+  await date.press('Tab')
+  await expect(date).toHaveValue('11/28/2026')
+  // the month grid: kept in the window, moved by keys, Escape closes it but not the dialog
+  await dialog.getByRole('button', { name: 'Choose a date' }).click()
+  const grid = frame.getByRole('grid')
+  await expect(grid.locator('[aria-selected="true"]')).toHaveText('28')
+  const box = (await frame.locator('.date-field-pop').boundingBox())!
+  const width = page.viewportSize()!.width
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(width)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('Escape')
+  await expect(grid).toHaveCount(0)
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Choose a date' }).click()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('Enter')
+  await expect(grid).toHaveCount(0)
+  await expect(date).toHaveValue('12/29/2026')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toHaveCount(0)
+  dialog = await details()
+  await expect(dialog.getByRole('textbox', { name: 'Date', exact: true })).toHaveValue('12/29/2026')
+})

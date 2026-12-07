@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The addresses of the shell's AI settings and Settings (docs/spec/shell.md, Header, Agent
-// dock, Settings › Address): #/ai-settings opens the agent dock with its AI settings expanded
+// dock, Settings › Address): #/ai-settings opens the agent dock on its key tab (the AI settings)
 // and #/settings the Settings dialog, over Home; any other address, #/about of the former
 // About dialog included, is not theirs. Settings keeps its address as the Install dialog does:
 // opened from the gear it has a history entry of its own, and closing it returns to the
@@ -16,9 +16,10 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-it('#/ai-settings opens the agent dock with its AI settings expanded', () => {
+it('#/ai-settings opens the agent dock on its key tab', () => {
+  agentDock.tab = 'assistant'
   expect(followDialogRoute('ai-settings')).toBe(true)
-  expect([agentDock.open, ui.settingsOpen]).toEqual([true, false])
+  expect([agentDock.open, agentDock.tab, ui.settingsOpen]).toEqual([true, 'key', false])
 })
 
 it('#/settings opens Settings', () => {

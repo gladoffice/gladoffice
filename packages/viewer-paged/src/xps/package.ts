@@ -137,7 +137,6 @@ export function readXps(bytes: Uint8Array): XpsPackage {
   return { pages, part }
 }
 
-/** the page's markup as a tree */
 export function pageTree(pkg: XpsPackage, index: number): XmlNode {
   const page = pkg.pages[index]
   const data = page && pkg.part(page.part)

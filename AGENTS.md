@@ -26,11 +26,29 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   menu position, editable target, lazy strings…). Reuse it or extend it; never copy it
   into another package. A helper that two editors need moves to a shared package in the
   same change, and the old copies are deleted. `bun run check:duplicates` must pass.
+- **One core, thin shells.** A feature's logic (model, ops, import and export) lives in a
+  core package that the editor, the in-app agent and the CLI all call; the editor adds
+  only UI, the CLI and MCP only parse arguments. A new feature, op or export format
+  reaches the CLI and MCP in the same change, or goes on the parity guard's allowlist with
+  a reason; the allowlist only shrinks (owner decision, 2026-12-06).
+- **Comments say why, never what.** Write a comment only for what the code cannot say: a
+  non-obvious reason, an outside program's quirk (Word, Excel, a browser), an order or
+  limit that must not change, a spec reference. No comments that restate the code, no
+  change history (that is git's job), no commented-out code, no doc block on every
+  function, no TSDoc tags. A comment that no longer matches the code is a bug: fix or
+  delete it in the same change (owner decision, 2026-12-06).
+- **No patch spirals.** Design the smallest model first and give the change a size budget.
+  From the third review round on, if a round's fixes add more code than they remove, or
+  the new findings are in code the previous round added, stop patching: simplify the
+  design or restart from the last reviewed commit. Reviews judge realistic use; crafted
+  files, damaged storage and hand-edited DOM only need to fail safely, never new code
+  (owner decision, 2026-12-07).
 - **No third-party requests at runtime.** Fonts are served from our own domain (the
   font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
   from our own origin; templates from our own domain (the template site
   `tmpl0.gladoffice.com`, `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
-  own AI provider, and only after they configure a key and press Send, and embedded content
+  own AI provider, and only after they configure it and press Use these settings, Test
+  connection or Send (owner decision, 2026-12-06), and embedded content
   the user added themselves, only after they press Preview in the editor; an exported site
   loads its embeds as usual (owner decision, 2026-11-03), and, in the Linux desktop app only,
   Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in

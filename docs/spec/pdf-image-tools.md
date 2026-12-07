@@ -158,7 +158,7 @@ Acceptance cases:
 
 Owner decision, 2026-12-03: the Edit tab's **Image** button (`ribbon.edit.image.insert`)
 is a menu of three: **Upload image…** (the file picker, as the button was before;
-`ribbon-menu.edit.image.upload`), **Image library…** and **SVG library…**
+`ribbon-menu.edit.image.upload`), **Image library…** and **SVG asset library…**
 (`ribbon-menu.edit.image.imageLibrary`, `ribbon-menu.edit.image.svgLibrary`). The two
 libraries are the shell's (libraries.md), opened to insert into this PDF tab
 (`EditorContext.openLibrary(…, { insert: true })`, kept in `linkHost.openLibrary`); they

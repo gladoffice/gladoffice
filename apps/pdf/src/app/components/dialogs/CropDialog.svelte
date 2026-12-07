@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { input, field, defaultScope, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, selectField, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import NumberInput from './NumberInput.svelte';
   import Button from './Button.svelte';
@@ -11,6 +12,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   let { onClose }: { onClose: () => void } = $props();
   type Unit = 'pt' | 'mm' | 'in';
+  const id = $props.id();
   const view = viewStore;
   const document = documentStore;
   const TO_PT: Record<Unit, number> = { pt: 1, mm: 72 / 25.4, in: 72 };
@@ -44,14 +46,14 @@
 <Modal title={t('dialogs.crop.title')} width="md" {onClose}>
   <div class="pdf-fields">
     <div class="pdf-pair">
-      <label class={field}>
-        <span class="caption">{t('dialogs.crop.unit')}</span>
-        <select class={input} bind:value={unit}>
-          <option value="mm">mm</option>
-          <option value="pt">pt</option>
-          <option value="in">in</option>
-        </select>
-      </label>
+      <div class={selectField}>
+        <span class="caption" id="{id}-unit">{t('dialogs.crop.unit')}</span>
+        <Select
+          bind:value={unit}
+          labelledby="{id}-unit"
+          options={(['mm', 'pt', 'in'] as const).map((u) => ({ value: u, label: u }))}
+        />
+      </div>
       <div class="result">
         {t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}
       </div>

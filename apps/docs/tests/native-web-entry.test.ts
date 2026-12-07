@@ -8,8 +8,7 @@ import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import JSZip from 'jszip'
 import * as CFB from 'cfb'
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
@@ -28,8 +27,10 @@ import { fr as appFr } from '@gladoffice/docs-core/i18n/app/fr'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { pickOption } from './helpers/select'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { validateDocsFamily } from '../src/web/docs-formats'
-import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
+import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
 import { openedGitFileInfo } from '../src/web/git-file-info'
 
 // These tests mount the production entry and its real document/editor tree.
@@ -563,6 +564,19 @@ it('Docs browser entry exports through the shell and preserves cancellation', as
   expect(await view.handle.save()).toEqual(original)
 })
 
+it('Docs browser entry stamps an export before it reads the shell writer', async () => {
+  const view = await open()
+  await editorReady()
+  let clock = 1000
+  const writer = vi.fn<(file: OfficeFile) => Promise<boolean>>(async () => false)
+  // a host whose writer is a getter that advances the clock when it is read
+  Object.defineProperty(view.ctx, 'exportFile', { get: () => ((clock = 2000), writer) })
+  const now = vi.spyOn(Date, 'now').mockImplementation(() => clock)
+  expect(await bridge()!.exportHtml()).toBe(false)
+  now.mockRestore()
+  expect(writer.mock.calls).toEqual([[expect.objectContaining({ lastModified: 1000 })]])
+})
+
 it('Docs browser entry changes language and AI availability without replacing the document', async () => {
   const view = await open()
   const editor = await editorReady()
@@ -634,6 +648,34 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   view.handle.saved?.(captured)
   expect(vi.mocked(view.ctx.onTitle).mock.calls.length).toBe(titleCalls)
   await expect(view.handle.save()).rejects.toThrow(/closed/i)
+})
+
+it('Docs browser entry runs every cleanup when some throw and reports them in order', async () => {
+  const view = await open(undefined, 'docs-cleanup-agent')
+  await editorReady()
+  // the agent's dispose throws first, then a later cleanup (the AI attribute observer)
+  const agentFailure = new Error('agent dispose failed')
+  const cleanupFailure = new Error('cleanup failed')
+  const queue = view.handle.agentQueue as unknown as { dispose(): void }
+  queue.dispose = () => {
+    throw agentFailure
+  }
+  const realDisconnect = MutationObserver.prototype.disconnect
+  const disconnect = vi
+    .spyOn(MutationObserver.prototype, 'disconnect')
+    .mockImplementationOnce(function (this: MutationObserver) {
+      // the observer is released before the failure, so no later test reaches it
+      realDisconnect.call(this)
+      throw cleanupFailure
+    })
+  expect(() => view.handle.dispose()).toThrow(
+    new AggregateError([agentFailure, cleanupFailure], 'Failed to release the Docs editor'),
+  )
+  disconnect.mockRestore()
+  // the cleanups after the failing ones still ran: the editor is unmounted
+  await Promise.resolve()
+  flushSync()
+  expect(view.target.children).toHaveLength(0)
 })
 
 it('Docs browser entry preserves Markdown source and saves semantic edits as Markdown', async () => {
@@ -745,22 +787,21 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   }
   const view = await open(file)
   const editor = await editorReady('Semantic heading.')
-  // The Markdown tools are a lazy panel (docs-panels.ts): the row appears when its chunk has
-  // loaded, which can be after the text is in the editor.
+  // a lazy panel (docs-panels.ts), maybe in after the text; its style field is a LazySelect
+  await loadSelect()
   const style = await vi.waitFor(
     () => {
-      const select = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
-      expect(select).not.toBeNull()
-      return select!
+      flushSync()
+      const select = view.target.querySelector<HTMLButtonElement>('[data-md-style]')
+      return select ?? expect.unreachable('no Markdown style field yet')
     },
     { timeout: 15_000 },
   )
   flushSync(() => {
     editor.commands.setTextSelection(1)
     style.focus()
-    style.value = 'heading-2'
-    style.dispatchEvent(new Event('change', { bubbles: true }))
   })
+  pickOption(style, 'heading-2')
   const captured = await view.handle.save()
   expect(captured.name).toBe('Tools.md')
   expect(new TextDecoder().decode(captured.bytes)).toBe('## Semantic heading.\n')
@@ -791,7 +832,7 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   expect(context.value.document).toContain('Original document.')
   const names = context.value.manifest.tools.map((tool) => tool.name)
   expect(names).toContain('set_header_footer')
-  // library pictures need no attachment reader (agent-editors.md, Library pictures in Docs)
+  // library pictures need no attachment reader (agent-editors.md, Library pictures and SVG assets in Docs and PDF)
   expect(names).toEqual(expect.arrayContaining(['insert_picture', 'picture_search']))
   expect(names).not.toContain('write_document')
   handle.setAi?.(true)
@@ -1674,13 +1715,14 @@ it('Docs browser entry shows an HTML altChunk', async () => {
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 function encryptedFile(): OfficeFile {
-  const here = dirname(fileURLToPath(import.meta.url))
+  const here = import.meta.dirname
+  const fixture = join(here, '../../../packages/docs-core/tests/fixtures/encrypted/agile.docx')
   return {
     id: 'encrypted-source',
     name: 'Secret.docx',
     mimeType: DOCX_MIME,
     lastModified: 1234,
-    bytes: new Uint8Array(readFileSync(join(here, 'fixtures', 'encrypted', 'agile.docx'))),
+    bytes: new Uint8Array(readFileSync(fixture)),
   }
 }
 /** Mount without waiting: the password dialog shows before the mount settles. */

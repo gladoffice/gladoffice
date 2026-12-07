@@ -405,7 +405,7 @@ describe('ExportDialog', () => {
       // the PNG options plus frames per second, the project's by default
       const fps = dialog.container.querySelector<HTMLInputElement>('input[type="number"]')!
       expect(fps.value).toBe('30')
-      expect(dialog.container.querySelector('select')).not.toBeNull()
+      expect(dialog.container.querySelector('[role="combobox"]')).not.toBeNull()
       expect(dialog.container.querySelectorAll('[role="radio"]')).toHaveLength(3)
       expect(dialog.container.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe(
         'Logo.mp4',

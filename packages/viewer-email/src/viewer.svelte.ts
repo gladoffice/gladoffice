@@ -5,7 +5,7 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
 import { EMAIL_FORMATS } from './formats'
 import { en, stringsFor, text, uiLang, type Strings } from './i18n'
-import type { Attachment, Message } from './message'
+import { formatDate, type Attachment, type Message } from './message'
 import { parseEml } from './mime'
 import EmailView from './EmailView.svelte'
 
@@ -18,14 +18,6 @@ async function readMessage(file: OfficeFile): Promise<Message> {
     return parseMsg(file.bytes)
   }
   return parseEml(file.bytes)
-}
-
-/** the date as the reader's language writes it */
-function formatDate(message: Message, lang: string): string {
-  if (!message.sent) return message.date
-  return new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' }).format(
-    message.sent,
-  )
 }
 
 // the message's own look: document content, the same in both themes

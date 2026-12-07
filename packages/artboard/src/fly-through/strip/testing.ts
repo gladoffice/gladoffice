@@ -19,7 +19,6 @@ export const hasLibrary = existsSync(BUNDLES)
 
 let library: Map<string, string> | null = null
 
-/** a library asset's SVG by id */
 export async function readLibraryAsset(id: string): Promise<string | undefined> {
   if (!library) {
     library = new Map()

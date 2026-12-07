@@ -35,7 +35,7 @@ page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts
   Header & Footer, Custom Shows, Zoom, Equation, Remove Background, Resize, Bulk create,
   Shortcuts, Insert table, Embed, Chart data), the recording bar,
   the show (Present, the web presentation, Presenter view), the slide sorter and outline
-  views, the side panels but Templates (and My templates in it, which only a deck shows),
+  views, the side panels, the template library (Template library in the editor, below),
   the bars of a mode (Slide Master view, Find, the pen, Annotate) and the colour picker in
   its popover. While one loads nothing shows (a popover that opened empty is placed again
   once its content arrives); a failed load is reported as an error toast and can be tried
@@ -209,26 +209,88 @@ it`. A template applied to a document with content keeps the content when the
   template on a design, a website template on a website, an app template on an app
   ([template-semantics.md](../template-semantics.md), Keeping content). The choices that
   bring the template's own text in come with the template's Language list, as its
-  preview has (template-semantics.md, The template's language). Its Templates panel
-  then offers a "Preview: Template | My content" switch that draws those tiles with the
-  current page's own content; tiles show the template as it is until the user switches
-  (template-semantics.md, Preview).
-  - The editor's Templates panel offers each editor its own kinds of template, in
-    every language (no language filter or ranking):
-    - Slides: presentations. A size filter shows only when they come in more than one
-      size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
-    - Website & App: websites and mobile-app screens, switched by a two-way control that
-      starts on the open document's kind. No size filter: each kind has one size.
-    - Design: every other category except the video ones, with a category menu and a
-      size menu (the open design's shape, all sizes, or one of the sizes ten or more
-      templates share).
+  preview has (template-semantics.md, The template's language). The library's preview
+  page, opened from the editor, offers a "Preview: Template | My content" switch that draws
+  the template's pages with the current page's own content (template-semantics.md,
+  Preview).
+  - **Template library in the editor** (owner decisions, 2026-12-05): there is one template
+    browser. The side Templates panel is gone; the rail's (and a phone's tab bar's)
+    **Templates** button opens the template library, the Home gallery's own view
+    (`TemplateGallery` and its preview, `@gladoffice/artboard/gallery`), in a full-size
+    overlay over the editor (`packages/artboard/src/components/library/`, a lazy part:
+    it loads on first use, `onUseAfterOpen`, never in first open). The overlay is the
+    editor's own (no address of its own; Escape or Close returns to the editor); the
+    gallery's rail and the preview's facts (size, style, use, author, tags) filter it in
+    place. The library is scoped to the editor's kinds exactly as the panel was
+    (`editorLibrary`, `components/library/scope.ts`), in every language:
+    - Slides: presentations, with the gallery's size filter; My templates first (below).
+    - Website & App: websites and mobile-app screens, the rail starting on the open
+      document's kind.
+    - Design: every other category except the video ones, with the gallery's category
+      rail and size filter. The size filter starts on **This size** (the open design's
+      shape, `a:<w>x<h>`, the templates of the same aspect; with none of that shape the
+      library shows every size). Its "All" view interleaves the categories: it takes them
+      in turn, in the library's category order (`catalogCategories`), each giving its next
+      template in the library's ranked order (template-semantics.md, Importance and the
+      library's order), so no single category fills the first screens (owner decision,
+      2026-12-05). The size filter filters before the interleave; a single category, a
+      search query, Slides, Website & App and Video keep the ranked order, and so does the
+      Home template library.
     - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
-    - Category controls follow catalogue counts, largest first, with their previous
-      order breaking ties (shell.md, Home, Category order). Website & App keeps the
-      open document's kind selected regardless of its position in the control.
-    - Acceptance: `each editor offers its own kinds of template`
-      (`panelTemplates.test.ts`), `the Slides Templates panel has no category, language
-or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
+    - **My templates** (Slides; design-slides-more.md, My templates): the user's saved
+      templates are a category of the library, listed first, shown only when there are
+      some. Their preview page has a Delete template button; deleting the last one shows
+      every template again. A template file opened again (File › Open template file…)
+      replaces the cached copy, so its preview shows the new version.
+    - The overlay is a modal dialog (`aria-modal`, through the shared `modal` action of
+      `@gladoffice/ui/modal`): the editor's keys and clipboard (Delete, Ctrl+Z, S in Video,
+      Ctrl+V…) never reach the document behind it. Every editor key and clipboard handler on
+      the window or the document goes through one guard, `inModal` (`@gladoffice/ui/modal`),
+      or is listed with its reason in `packages/artboard/src/components/editor-keys-modal.test.ts`.
+      With no hosted catalogue (the editor mounted without one) a deck's library holds its
+      own templates, so File › Open template file… still previews and applies.
+    - Category names (owner decision, 2026-12-05): the `doc` category is called
+      "Printable page" and the `worksheet` category "Worksheet" (until then "Doc" and
+      "Worksheet & Sheet"); the ids stay.
+    - Categories follow catalogue counts, largest first, with their previous order
+      breaking ties (shell.md, Home, Category order).
+    - The preview page offers the choices of template-semantics.md (The choice) directly,
+      and each page of the template its own buttons (template-semantics.md, One template
+      page). The Design panel's Change layout opens the library too.
+    - **No side panel on open** (owner decision, 2026-12-05): every design-based editor
+      (Design, Slides, Website & App, Video) opens with no side panel open, as Slides and
+      phones did; the rail opens one.
+    - **Empty states:** an empty page of a design, website, app or video shows a **Choose
+      a template** button under "Your page is empty" (or "Your scene is empty"), which opens
+      the library (`data-command="canvas.Choose a template"`); an empty deck shows its own
+      (presentation.md, Choose a template).
+    - Acceptance: `each editor offers its own kinds of template`, `the library starts
+scoped to the editor's kinds and size`, `My templates is the first category of a deck's
+library, only when there are some`, `the Design library's All view takes the categories in
+turn, each in its ranked order` (`packages/artboard/src/components/library/scope.test.ts`),
+      `every design-based editor opens with no side panel`, `the rail's Templates button
+opens the library over the editor, scoped to it`, `the empty page's Choose a template opens
+the library`, `the preview page shows the choices instead of Use this template`, `the
+Design library's All view filters by size before it takes the categories in turn`, `This
+size keeps the open design's shape, and every size when there is none`, `the library over
+the editor keeps the editor's shortcuts from the selection behind it`, `deleting the last of
+My templates leaves its category for all templates`, `the New slide menu offers the pages of
+a deck made from My templates`, `a template file opened without a hosted catalogue previews
+in My templates`
+      (`packages/artboard/src/components/library/TemplateLibrary.test.ts`; `every editor key
+and clipboard handler on window or document skips a modal dialog`
+      (`packages/artboard/src/components/editor-keys-modal.test.ts`); `S in a modal dialog over the
+video (the template library) never splits the clip behind it`
+      (`packages/artboard/src/components/video/Timeline.test.ts`); `This size…` also in
+      `packages/artboard/src/gallery/sizes.test.ts`), `change layout opens the template
+library` (`packages/artboard/src/components/panels/DesignPanel.test.ts`), `a template file
+opened again after an edit previews and applies the new version`
+      (`packages/artboard/src/components/panels/myTemplates.test.ts`), `says aria-modal, which the
+editors' window shortcuts skip`, `inModal tells an event inside an open modal dialog from the
+editor's own` (`packages/ui/tests/modal.test.ts`), `the doc category is called Printable
+page and the worksheet category Worksheet` (`packages/templates/src/categories.test.ts`),
+      `the rail's Templates button opens the library over the editor` (E2E,
+      `e2e/web/editor-template-library.spec.ts`).
   - Search works in every UI language whatever the UI language is set to: a query word
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
     The lexicon covers every tag at least two templates share, so a template's subject
@@ -276,8 +338,8 @@ the Latin-script shards` (`packages/artboard/src/gallery/catalogSearch.test.ts`)
     the metadata's `i18n`). `searchCatalog` applies it to the search's ranked ids
     (`templateNamesFirst`, a names index per catalogue engine and language, built in slices
     that yield to the page while the search data loads; a query then costs what the names
-    holding its first word cost), so the gallery's All view, a category, the Templates panel,
-    the agent and the CLI all list them so. The results never wait for the names files: when
+    holding its first word cost), so the gallery's All view, a category, the editor's template
+    library, the agent and the CLI all list them so. The results never wait for the names files: when
     they are not in by the time the search has its results, that search keeps the search's
     order, and a file that fails (one category's, in one language) is not asked for again,
     in any scope, until the interface language changes (to English too, with or without a

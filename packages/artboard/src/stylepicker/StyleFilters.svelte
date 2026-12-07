@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from '../i18n'
   import { categoryId, type StyleFilter } from './filter'
   import type { StyleAxis, StyleCategory, StyleFacetDefs } from './types'
@@ -22,6 +23,7 @@
     /** the drawer is open (below lg) */
     open: boolean
   } = $props()
+  const uid = $props.id()
 
   let expanded = $state<string | null>(null)
 
@@ -37,20 +39,20 @@
   options: { id: string; name: string }[],
   set: (v: string | undefined) => void,
 )}
-  <label class="facet">
-    {label}
-    <select
-      class="facet-select artboard-select"
+  <div class="facet">
+    <span id="{uid}-{facet}">{label}</span>
+    <Select
+      class="facet-select"
+      labelledby="{uid}-{facet}"
       data-facet={facet}
       value={value ?? ''}
+      options={[
+        { value: '', label: t('Any') },
+        ...options.map((option) => ({ value: option.id, label: option.name })),
+      ]}
       onchange={(e) => set(e.currentTarget.value || undefined)}
-    >
-      <option value="">{t('Any')}</option>
-      {#each options as option (option.id)}
-        <option value={option.id}>{option.name}</option>
-      {/each}
-    </select>
-  </label>
+    />
+  </div>
 {/snippet}
 
 <!-- the category tree and facets -->
@@ -194,7 +196,7 @@
     color: var(--color-ink-500);
   }
 
-  .facet-select {
+  .facet :global(.facet-select) {
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     font-weight: 500;

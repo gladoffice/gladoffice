@@ -86,4 +86,25 @@ describe('accompaniment styles', () => {
       ).steps,
     ).toHaveLength(8)
   })
+
+  it("setAccompanimentStyle sets a style's patterns and refuses one that does not fit", () => {
+    const doc = newScore('Song')
+    const rock = applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'rock' }])
+    if ('failure' in rock) throw new Error(JSON.stringify(rock.failure))
+    expect(rock.doc).toEqual(applied(doc, accompanimentStyleOps(doc, 'rock')))
+    expect(rock.summary[0]).toMatch(/rock/i)
+    const waltz = applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'waltz' }])
+    expect(waltz).toMatchObject({ failure: { index: 0, reason: 'op_rejected' } })
+    expect(('failure' in waltz && waltz.failure.error) || '').toContain('pop, ballad')
+    const bandless = applied(
+      doc,
+      doc.tracks.filter((t) => t.kind === 'auto').map((t) => ({ op: 'deleteTrack', track: t.id })),
+    )
+    expect(applyMusicOps(bandless, [{ op: 'setAccompanimentStyle', style: 'pop' }])).toMatchObject({
+      failure: { reason: 'op_rejected' },
+    })
+    expect(applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'polka' }])).toMatchObject({
+      failure: { index: 0 },
+    })
+  })
 })

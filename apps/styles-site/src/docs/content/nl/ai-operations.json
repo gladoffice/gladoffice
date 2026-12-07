@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "vulling, verloop, vorm en tekst; streken met penseel, gum of uitsmeergereedschap langs punten; ze verven de pixels van de laag, nooit het masker. editText wijzigt een tekstlaag; shapeLayer voegt een bewerkbare vormlaag toe",
   "07a5a5a78069e4d5": "pages: draait, verwijdert, herschikt en nummert pagina’s en voegt watermerken toe",
   "c7c665413ae846f8": "paginawatermerken",
-  "6923bcfbfd8b2ee5": "diamodel en dia-indelingen"
+  "6923bcfbfd8b2ee5": "diamodel en dia-indelingen",
+  "d9ed5f3a10fa9d68": "Projecttags: titel, auteurs, licentie, album, datum en meer",
+  "5b56fe2f485cbc93": "Naam, thema, zoeken en vervangen, kop- en voettekst, secties en instellingen voor diavoorstellingen",
+  "09868e621faa9da3": "Pixelart zonder anti-aliasing, precies op de pixel: pixelartmodus, potloodlijnen, pixels instellen vanuit een lijst of rijen met een palet, en het emmertje",
+  "9bd350d4683202a4": "Achtergrond verwijderen, vergroten of verbeteren en een afbeelding (picture) uit de bibliotheek invoegen",
+  "9ef5fcb1f230fb22": "Afbeeldingsinformatie (titel, auteurs, beschrijving, licentie, bron), opgeslagen in een PNG",
+  "751f131f585fb1d3": "Gezongen lettergrepen per noot en couplet en songtekstversies (talen)",
+  "853c4ad4428090cb": "Tempo (genoteerde tempi volgen mee), toonsoort, maatsoort, titel, het hele stuk transponeren en nootwaarden verdubbelen of halveren",
+  "b44935a8b7051681": "Documentinformatie: titel, auteurs, beschrijving, trefwoorden, taal en maker",
+  "a017948e6e0d9297": "Grootte en achtergrond van het tekengebied, informatie"
 }

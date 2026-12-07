@@ -14,6 +14,46 @@ export function oggCrc(bytes: Uint8Array): number {
   return crc >>> 0
 }
 
+/** the stream serial number of every Ogg GladOffice writes */
+const OGG_SERIAL = 0x474c4144
+
+/**
+ * One packet as Ogg pages of its own, numbered from `sequence`: a page holds 255 lacing
+ * values, so a long packet continues on the next page; `flags` 2 begins the stream, 4 ends it
+ */
+export function oggPages(
+  data: Uint8Array,
+  granule: number,
+  sequence: number,
+  flags = 0,
+  serial = OGG_SERIAL,
+): Uint8Array[] {
+  const pages: Uint8Array[] = []
+  const laces = Array.from({ length: Math.floor(data.length / 255) + 1 }, (_, i) =>
+    Math.min(255, data.length - i * 255),
+  )
+  let offset = 0
+  for (let start = 0; start < laces.length; start += 255) {
+    const segments = laces.slice(start, start + 255)
+    const size = segments.reduce((a, b) => a + b, 0)
+    const last = start + segments.length === laces.length
+    const page = new Uint8Array(27 + segments.length + size)
+    const view = new DataView(page.buffer)
+    page.set(new TextEncoder().encode('OggS'))
+    page[5] = (start ? 1 : flags & 2) | (last ? flags & 4 : 0)
+    view.setBigUint64(6, last ? BigInt(granule) : 0xffffffffffffffffn, true)
+    view.setUint32(14, serial, true)
+    view.setUint32(18, sequence++, true)
+    page[26] = segments.length
+    page.set(segments, 27)
+    page.set(data.subarray(offset, offset + size), 27 + segments.length)
+    view.setUint32(22, oggCrc(page), true)
+    pages.push(page)
+    offset += size
+  }
+  return pages
+}
+
 export function muxOpus(
   packets: OpusPacket[],
   preSkip: number,
@@ -21,31 +61,8 @@ export function muxOpus(
   channels = 2,
 ): Uint8Array {
   const pages: Uint8Array[] = []
-  let sequence = 0
-  function packet(data: Uint8Array, granule: number, flags = 0): void {
-    const laces = Array.from({ length: Math.floor(data.length / 255) + 1 }, (_, i) =>
-      Math.min(255, data.length - i * 255),
-    )
-    let offset = 0
-    for (let start = 0; start < laces.length; start += 255) {
-      const segments = laces.slice(start, start + 255)
-      const size = segments.reduce((a, b) => a + b, 0)
-      const last = start + segments.length === laces.length
-      const page = new Uint8Array(27 + segments.length + size)
-      const view = new DataView(page.buffer)
-      page.set(new TextEncoder().encode('OggS'))
-      page[5] = (start ? 1 : flags & 2) | (last ? flags & 4 : 0)
-      view.setBigUint64(6, last ? BigInt(granule) : 0xffffffffffffffffn, true)
-      view.setUint32(14, 0x474c4144, true)
-      view.setUint32(18, sequence++, true)
-      page[26] = segments.length
-      page.set(segments, 27)
-      page.set(data.subarray(offset, offset + size), 27 + segments.length)
-      view.setUint32(22, oggCrc(page), true)
-      pages.push(page)
-      offset += size
-    }
-  }
+  const packet = (data: Uint8Array, granule: number, flags = 0) =>
+    pages.push(...oggPages(data, granule, pages.length, flags))
   const head = new Uint8Array(19)
   head.set(new TextEncoder().encode('OpusHead'))
   head[8] = 1

@@ -526,7 +526,6 @@ it("a closed side panel's controls are listed from its list and showing one open
     )
   // another kind's controls and library items are not listed
   expect(commands.map((command) => command.id)).not.toContain('panel.elements.form.text')
-  expect(commands.map((command) => command.id)).not.toContain('panel.templates.apply')
   const eraser = await search.reveal('panel.draw.Eraser')
   expect(editor.activePanel).toBe('draw')
   expect(eraser?.closest('[data-side-panel]')).not.toBeNull()
@@ -537,8 +536,9 @@ it("pen widths are named by their thickness, and a row's Delete is listed withou
   editor.activePanel = null
   await settle()
   const closed = await search.commands()
-  for (const id of ['panel.comments.Delete comment', 'panel.templates.Delete template'])
-    expect(closed.find((command) => command.id === id)).toMatchObject({ place: 'panel' })
+  expect(closed.find((command) => command.id === 'panel.comments.Delete comment')).toMatchObject({
+    place: 'panel',
+  })
   expect(closed.find((command) => command.id === 'panel.draw.width.4')?.name).toBe('Thickness 4 px')
   // drawn: a pen taken up shows its widths by the same name
   editor.activePanel = 'draw'

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The export front door and the audio and music routes of convert (docs/spec/conversions.md,
 // Export front door).
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -14,7 +14,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import type { ExportArea } from '../src/exports/types'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { BUSINESS_DECK, run, tempDir } from './helpers'
+import { BUSINESS_DECK, deckAs, run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -125,8 +125,9 @@ describe('export front door', () => {
     const pdf = join(dir, 'empty.pdf')
     writeFileSync(pdf, '%PDF-1.4\n')
     const pages = (await cli(['export', pdf], dir)).json().detail.formats
+    // the PDF editor's page pictures are a convert route; render draws them too
     expect(pages).toContainEqual(
-      expect.objectContaining({ format: 'png', command: 'render', tool: 'render' }),
+      expect.objectContaining({ format: 'png', tool: 'convert', also: ['render'] }),
     )
     expect(pages).toContainEqual(expect.objectContaining({ format: 'docx', command: 'convert' }))
 
@@ -224,6 +225,56 @@ describe('convert: audio and music routes', () => {
     120_000,
   )
 
+  it.skipIf(!findBrowser())(
+    "convert and export write a video's sound as a sound file",
+    async () => {
+      for (const ext of ['mp4', 'webm']) {
+        const clip = join(dir, `clip.${ext}`)
+        copyFileSync(
+          join(__dirname, `../../../e2e/fixtures/conversion-matrix/viewers/clip.${ext}`),
+          clip,
+        )
+        const listed = await cli(['export', clip], dir)
+        expect(formatsOf(listed.json().detail)).toMatchObject({ wav: 'convert', mp3: 'convert' })
+        const r = await cli(['convert', clip, '--to', 'wav', '--out', `${ext}-sound.wav`], dir)
+        expect(r.code, r.stdout).toBe(0)
+        // and through export's own run
+        const e = await cli(['export', clip, '--to', 'wav', '--out', `${ext}-export.wav`], dir)
+        expect(e.code, e.stdout).toBe(0)
+        for (const name of [`${ext}-sound.wav`, `${ext}-export.wav`])
+          expect(readWav(readFileSync(join(dir, name))).channels[0]!.length).toBeGreaterThan(0)
+      }
+    },
+    120_000,
+  )
+
+  it("a potx's zip is the slide pictures, as a pptx's", async () => {
+    const potx = deckAs('potx', dir, 'notes-deck')
+    const formats = (await cli(['export', potx], dir)).json().detail.formats as {
+      format: string
+      note?: string
+    }[]
+    expect(formats.find((f) => f.format === 'zip')?.note).toBe(
+      'The slide pictures, one PNG per slide.',
+    )
+  })
+
+  it.skipIf(!findBrowser())(
+    'export of a potx with --page runs render, as before the template routes',
+    async () => {
+      const potx = deckAs('potx', dir, 'pitch')
+      const r = await cli(
+        ['export', potx, '--to', 'png', '--page', '0', '--out', 'pitch-pages'],
+        dir,
+      )
+      expect(r.code, r.stdout).toBe(0)
+      expect(readdirSync(join(dir, 'pitch-pages')).filter((n) => n.endsWith('.png'))).toHaveLength(
+        1,
+      )
+    },
+    120_000,
+  )
+
   it('convert writes a PDF score from gladmusic through music render', async () => {
     const path = await song(dir)
     const r = await cli(['convert', path, '--to', 'pdf', '--no-accompaniment'], dir)
@@ -255,12 +306,15 @@ describe('convert: audio and music routes', () => {
     const r = await cli(['convert', wav, '--to', 'docx'], dir)
     expect(r.code).toBe(1)
     expect(r.json().detail.supported).toEqual(['flac', 'mp3', 'm4a'])
-    const pdf = join(dir, 'pages.pdf')
-    writeFileSync(pdf, '%PDF-1.4\n')
-    const png = await cli(['convert', pdf, '--to', 'png'], dir)
+    const docx = join(dir, 'pages.docx')
+    copyFileSync(
+      join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/matrix.docx'),
+      docx,
+    )
+    const png = await cli(['convert', docx, '--to', 'png'], dir)
     expect(png.json().code).toBe('unsupported')
     expect(Array.isArray(png.json().detail.supported)).toBe(true)
-    expect(png.json().suggestion).toContain('gladoffice render pages.pdf')
+    expect(png.json().suggestion).toContain('gladoffice render pages.docx')
   })
 
   it('a batch with skipped files is partial', async () => {
@@ -279,7 +333,7 @@ describe('convert: audio and music routes', () => {
     const text: string = r.json().summary
     expect(text).toContain('| wav | flac, mp3, m4a | `gladoffice convert` |')
     expect(text).toContain('| wav | wav | `gladoffice audio render` |')
-    expect(text).toContain('| pdf | png | `gladoffice render` (one PNG per page, in a folder) |')
+    expect(text).toContain('| docx | png | `gladoffice render` (one PNG per page, in a folder) |')
     expect(text).toMatch(/- music: [^\n]*gladmusic/)
     expect(text).toMatch(/- code: [^\n]*\bmd\b/)
     const domains = await cli(['guide'], dir)

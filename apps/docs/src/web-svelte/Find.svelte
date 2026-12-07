@@ -35,6 +35,7 @@
     type FindPanelProps,
   } from '../renderer/find-panel-actions'
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   let {
     editor,
     onClose,
@@ -61,7 +62,7 @@
   let showResults = $state(false)
   let input = $state<HTMLInputElement>()
   let replaceInput = $state<HTMLInputElement>()
-  let gotoField = $state<HTMLInputElement | HTMLSelectElement>()
+  let gotoField = $state<HTMLInputElement | { focus(options?: FocusOptions): void }>()
   let target = $state<GoToTarget>('page')
   let gotoInput = $state('')
   let gotoMiss = $state(false)
@@ -427,25 +428,28 @@
     {/if}
   {:else}
     <div class="find-row">
-      <select
+      <LazySelect
         class="find-select"
-        aria-label={t('appGoToWhat')}
+        label={t('appGoToWhat')}
         value={target}
+        options={GOTO_TARGETS.map((item) => ({ value: item, label: t(TARGET_KEYS[item]) }))}
         onchange={(e) => {
           target = e.currentTarget.value as GoToTarget
           gotoInput = ''
           gotoMiss = false
           void focus('goto')
         }}
-        >{#each GOTO_TARGETS as item}<option value={item}>{t(TARGET_KEYS[item])}</option
-          >{/each}</select
-      >
+      />
       {#if target === 'bookmark'}
-        <select
+        <LazySelect
           bind:this={gotoField}
           class="find-select find-goto-input"
-          aria-label={t('appGoToBookmark')}
+          label={t('appGoToBookmark')}
           value={gotoInput}
+          options={[
+            { value: '', label: t('appGoToPickBookmark') },
+            ...gotoItems.map((item) => ({ value: item.label, label: item.label })),
+          ]}
           aria-invalid={gotoMiss}
           aria-describedby={gotoMiss ? `${errorId}-goto` : undefined}
           onchange={(e) => {
@@ -453,11 +457,7 @@
             gotoMiss = false
           }}
           onkeydown={gotoKey}
-          ><option value="">{t('appGoToPickBookmark')}</option
-          >{#each gotoItems as item (`${item.pos}-${item.label}`)}<option value={item.label}
-              >{item.label}</option
-            >{/each}</select
-        >
+        />
       {:else}
         <input
           bind:this={gotoField}
@@ -512,7 +512,7 @@
       width: auto;
     }
     .find-input,
-    .find-select {
+    .find-row :global(.find-select) {
       min-width: 0;
       max-width: 100%;
     }

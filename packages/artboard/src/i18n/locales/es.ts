@@ -283,8 +283,8 @@ export default {
   'Slide {n} of {count}': 'Diapositiva {n} de {count}',
   'Elapsed time': 'Tiempo transcurrido',
   'Restart timer': 'Reiniciar temporizador',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Abrir la vista del moderador',
+  'Click or press F for full screen': 'Haz clic o pulsa F para ver en pantalla completa',
   'End show': 'Finalizar presentación',
   'Next slide': 'Siguiente diapositiva',
   'End of slides': 'Fin de las diapositivas',
@@ -444,20 +444,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'No se pudieron descargar {count} imágenes. Comprueba la conexión y vuelve a abrir la plantilla.',
   '{count} pages': '{count} páginas',
-  'No templates available.': 'No hay plantillas disponibles.',
-  'Search templates': 'Buscar plantillas',
   Styles: 'Estilos',
   'Loading styles…': 'Cargando estilos…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Este tamaño ({count})',
   'All sizes': 'Todos los tamaños',
   Category: 'Categoría',
-  'All categories': 'Todas las categorías',
   'Language of the design': 'Idioma del diseño',
   Orientation: 'Orientación',
   'My language first': 'Mi idioma primero',
   'All languages': 'Todos los idiomas',
-  'No templates match “{query}”.': 'Ninguna plantilla coincide con “{query}”.',
   'Add a heading': 'Añade un título',
   'Add a supporting line of body text': 'Añade una línea de texto de apoyo',
   'Font combinations': 'Combinaciones de fuentes',
@@ -469,7 +463,6 @@ export default {
   'Remove upload': 'Quitar archivo subido',
   'Laid out to fit your current size': 'Organizada para tu tamaño actual',
   'Use this template': 'Usar esta plantilla',
-  'This template has {count} pages.': 'Esta plantilla tiene {count} páginas.',
   'Replace the current page': 'Reemplazar la página actual',
   'Add as new pages': 'Añadir como páginas nuevas',
   'Replace the whole design': 'Reemplazar todo el diseño',
@@ -548,9 +541,9 @@ export default {
   'Landscape Video': 'Vídeo horizontal',
   'Mobile Video': 'Vídeo para móvil',
   'Photo Collage': 'Collage de fotos',
-  Doc: 'Documento',
+  'Printable page': 'Página imprimible',
   Whiteboard: 'Pizarra',
-  'Worksheet & Sheet': 'Hoja de trabajo',
+  Worksheet: 'Hoja de trabajo',
   'Mobile App': 'App móvil',
   'Quote|template category': 'Cita',
   // ── toolbar
@@ -1192,7 +1185,7 @@ export default {
   'Return to zoom': 'Volver al zoom',
   'Slide show options': 'Opciones de presentación con diapositivas',
   'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Loop until Esc': 'Repetir hasta pulsar Esc',
   'From beginning': 'Desde el principio',
   'From current slide': 'Desde la diapositiva actual',
   'Next placeholder': 'Siguiente marcador de posición',
@@ -1615,18 +1608,20 @@ export default {
     'Diapositiva traducida. Párrafos modificados: {count}.',
   // ── My templates
   'My templates': 'Mis plantillas',
-  'Template name': 'Nombre de la plantilla',
   'Save as template': 'Guardar como plantilla',
   Save: 'Guardar',
-  'Save this presentation’s design as one of your templates':
-    'Guardar el diseño de esta presentación como una de tus plantillas',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Guarda el diseño de esta presentación para reutilizarlo en otras presentaciones.',
   'Delete template': 'Eliminar plantilla',
   'Saved as a template: {name}': 'Guardado como plantilla: {name}',
   'Open template file…': 'Abrir archivo de plantilla…',
-  'Kept in this browser. Save also writes a template file.':
-    'Guardadas en este navegador. «Guardar» también crea un archivo de plantilla.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Este tamaño',
+  'Add this page': 'Añadir esta página',
+  'Use this layout on the current page': 'Usar este diseño en la página actual',
+  'Page added': 'Página añadida',
+  'Choose a template': 'Elegir una plantilla',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'O {button}',
+  'From this template': 'De esta plantilla',
   'Search 1,500+ icons (English)': 'Buscar entre más de 1500 iconos (en inglés)',
   'Icon set': 'Conjunto de iconos',
   Lucide: 'Lucide',
@@ -2209,11 +2204,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Una imagen animada de otra aplicación se muestra fija en el vídeo.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Codificado con {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'También puedes activar «{credit}» en Configuración › Exportación de vídeo para guardar en MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'No se pudo descargar o cargar OpenH264 de Cisco y no se ha usado. Consulta Configuración › Exportación de vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Algunos sonidos no se pudieron leer y se omiten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2911,11 +2906,10 @@ export default {
   Prefix: 'Prefijo',
   Suffix: 'Sufijo',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Abrir la biblioteca de plantillas',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imágenes',
-  'SVG vector asset library': 'Biblioteca de recursos vectoriales SVG',
-  'Sound effects library': 'Biblioteca de efectos de sonido',
+  'SVG asset library': 'Biblioteca de recursos SVG',
+  'Sound library': 'Biblioteca de sonidos',
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atenuar cuando hay voz',
@@ -3005,6 +2999,9 @@ export default {
   Author: 'Autor',
   'Tags (comma separated)': 'Etiquetas (separadas por comas)',
   Draft: 'Borrador',
+  'Choose a date': 'Choose a date',
+  'Previous month': 'Previous month',
+  'Next month': 'Next month',
   'Top bar': 'Barra superior',
   Toolbar: 'Barra de herramientas',
   'Status bar': 'Barra de estado',

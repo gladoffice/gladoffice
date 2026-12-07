@@ -37,7 +37,6 @@ export function saveRequest(sessionId: string, edits: unknown[]): WorkbookSaveRe
     pivotRefreshUpdates: [],
     sheetProtections: [],
     definedNamesState: null,
-    formulaValues: [],
   })
 }
 

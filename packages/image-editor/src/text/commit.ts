@@ -4,6 +4,7 @@
 // committed. The editor's Text tool gives the box's place, text, font, size, bold and colour;
 // `box` carries what a pack's Text options add (vertical text, stroke, shadow) and the CSS the
 // live text box gets for it.
+import { fontExtents } from '@gladoffice/ui/css-baseline'
 import type { Step, TileEdit } from '../history'
 import type { Layer, Pixels } from '../pixels'
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
@@ -67,12 +68,8 @@ export interface TextSpec {
  * (docs/spec/image-editor.md, Tools › Text: the box and the drawn text line up).
  */
 export function cssBaseline(c: CanvasRenderingContext2D, size: number): number {
-  const m = c.measureText('') as Partial<TextMetrics> | undefined
-  return aboveBaseline(
-    size,
-    m?.fontBoundingBoxAscent ?? size * 0.8,
-    m?.fontBoundingBoxDescent ?? size * 0.2,
-  )
+  const { ascent, descent } = fontExtents(c, size)
+  return aboveBaseline(size, ascent, descent)
 }
 
 /** the name a text gives its layer: its first line */

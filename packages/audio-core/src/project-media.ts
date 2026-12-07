@@ -13,10 +13,11 @@ import { isWav } from './wav'
 
 /**
  * 32-bit float WAV (WAVE_FORMAT_IEEE_FLOAT, with its `fact` chunk): samples beyond ±1 kept,
- * for a render source that has them (docs/format/gladaudio.md, Media). Here, not in `wav.ts`,
- * so the editor's first open does not carry it.
+ * for a render source that has them (docs/format/gladaudio.md, Media) and a 32-bit float WAV
+ * saved back in its own encoding (One save rule). Here, not in `wav.ts`, so the editor's
+ * first open does not carry it.
  */
-function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
+export function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
   const count = channels.length
   const frames = channels[0]?.length ?? 0
   const size = frames * count * 4

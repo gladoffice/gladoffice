@@ -116,7 +116,23 @@ describe('peaks, resampling and the header sniffer', () => {
       b.set(ascii('\0\0\0\x40stsd\0\0\0\0\0\0\0\x01\0\0\0\x30' + entry), 20)
       return b
     }
-    expect(sniffCodec(mp4('mp4a'))).toBe('AAC')
+    // review r12: an mp4a entry is AAC only by its esds objectTypeIndication (MP3 in MP4 is mp4a)
+    expect(sniffCodec(mp4('mp4a'))).not.toBe('AAC')
+    /** an MP4 whose mp4a entry has an esds with this objectTypeIndication */
+    const esds = (type: number) => {
+      const b = new Uint8Array(128)
+      b.set(ascii('\0\0\0\x10ftypM4A \0\0\0\0'))
+      b.set(ascii('\0\0\0\x60stsd\0\0\0\0\0\0\0\x01\0\0\0\x50mp4a'), 20)
+      // the entry's 28 bytes of audio fields, then esds: ES_Descriptor (ES_ID, flags 0),
+      // DecoderConfigDescriptor with the object type
+      b.set(ascii('\0\0\0\x20esds\0\0\0\0\x03\x80\x80\x80\x14\0\x01\0\x04\x80\x80\x80\x0c'), 72)
+      b[97] = type
+      return b
+    }
+    expect(sniffCodec(esds(0x40))).toBe('AAC')
+    expect(sniffCodec(esds(0x6b))).toBe('MP3')
+    expect(sniffCodec(esds(0x69))).toBe('MP3')
+    expect(sniffCodec(esds(0xa5))).toBe('MPEG-4 audio of object type 0xa5')
     expect(sniffCodec(mp4('alac'))).toBe('ALAC')
     expect(sniffCodec(mp4('fLaC'))).toBe('FLAC')
     expect(sniffCodec(writeWav(one, 44100))).toBeUndefined()

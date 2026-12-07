@@ -131,6 +131,15 @@
   ],
   "commands": [
     {
+      "id": "op.setAccompanimentStyle",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/styles.test.ts › setAccompanimentStyle sets a style's patterns and refuses one that does not fit"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.importScore",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -1038,16 +1047,6 @@
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
         "apps/music/tests/ui2.test.ts › music transpose: the whole song by an interval, or the selection"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "toolbar.aiOpenAssistant",
-      "surface": "toolbar",
-      "defined": "apps/music/src/MusicToolbar.svelte",
-      "tests": [
-        "apps/music/tests/mount.test.ts › music AI button opens the shared composer for its mount session",
-        "e2e/web/music.spec.ts › music toolbar opens the shared dock and answers with music tools"
       ],
       "status": "covered"
     },
@@ -2552,6 +2551,30 @@
         "packages/music-library/tests/view.test.ts › a library that could not load says so, and Try again loads it"
       ],
       "status": "covered"
+    },
+    {
+      "id": "file.countInOff",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInOne",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInTwo",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
     }
   ]
 }

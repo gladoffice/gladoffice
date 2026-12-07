@@ -51,8 +51,6 @@ export default {
   renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
   renderInvalidSettings:
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
-  ai: 'AI',
-  aiOpenAssistant: 'Buka asisten AI',
   aiWroteBars: '{count} birama ditulis di {track}',
   aiWroteBarsTracks: '{count} birama ditulis di {tracks} trek',
   aiChangedChords: 'Akor diubah di {count} birama',
@@ -609,5 +607,19 @@ export default {
     'Instrumen “{preset}” tidak tersedia pada versi ini. Trek diputar dengan {fallback} sebagai gantinya.',
   issueUnusedParam: 'Pengaturan “{parameter}” untuk {preset} tidak lagi digunakan.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Partitur tidak disimpan karena tidak akan dapat dibuka kembali. Urungkan perubahan terakhir, lalu simpan lagi.',
+  lyricsVersions: 'Versi lirik',
+  lyricsNewVersion: 'Versi baru…',
+  lyricsRenameVersion: 'Ganti nama…',
+  lyricsDeleteVersion: 'Hapus versi',
+  lyricsVersionLanguage: 'Bahasa',
+  lyricsVersionName: 'Nama (opsional)',
+  keepSounds: 'Simpan bunyi instrumen di dalam file',
+  issueVoiceSampled:
+    'File ini menggunakan instrumen berbasis sampel yang belum dapat dimainkan oleh versi ini; trek diputar dengan {fallback}.',
+  issueVoiceUnplayable:
+    'Bunyi yang disimpan untuk trek ini memerlukan versi GladOffice yang lebih baru; trek diputar dengan {fallback}.',
+  sampledFile:
+    'Lagu ini menggunakan instrumen berbasis sampel yang belum dapat dimainkan oleh versi ini, sehingga lagu hanya dapat dibaca di sini. Gunakan “Simpan sebagai” untuk menyimpan salinan tanpa sampel.',
+  infoDropped: 'Format ini tidak dapat memuat {fields}, jadi file disimpan tanpa bidang tersebut.',
 } satisfies MusicStrings

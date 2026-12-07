@@ -3,14 +3,17 @@
 // Properties; docs/testing/coverage/svg.json).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
+import { loadLazyParts } from '../../lazy-parts'
 import type { BoneNode } from '../../bones/types'
 import { createEllipse, createForeign, createPath, createText } from '../../model/factories'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
+// the Rectangle and Ellipse section loads on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
@@ -28,6 +31,8 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
     fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
+    // a number field sends its value once it is left
+    fireEvent.blur(input)
     flushSync()
   }
   const node_ = () => editor.document.project.nodes[node.id]!
@@ -105,6 +110,7 @@ describe('Properties edits', () => {
     fireEvent.focus(offset)
     offset.value = '30'
     fireEvent.input(offset)
+    fireEvent.blur(offset)
     flushSync()
     expect(gradient().stops.map((stop) => stop.offset)).toEqual([0, 0.3, 1])
     view.getByRole('button', { name: 'Remove' }).click()
@@ -211,9 +217,9 @@ describe('Properties edits', () => {
     expect(node().stroke?.paint).toEqual({ kind: 'solid', color: '#aa0000' })
   })
 
-  it('Radius rounds a rectangle; Radius X and Y size an ellipse', () => {
+  it('Radius X rounds a rectangle; Radius X and Y size an ellipse', () => {
     const card = setup()
-    card.type(card.number('Radius'), '6')
+    card.type(card.number('Radius X'), '6')
     expect(card.node()).toMatchObject({ rx: 6 })
     document.body.replaceChildren()
     const oval = setup(createEllipse({ id: 'oval', rx: 10, ry: 10 }))

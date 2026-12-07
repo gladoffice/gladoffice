@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import {
     BPM_RANGE,
     DRUM_PRESETS,
@@ -9,7 +10,6 @@
     PRESET_GROUPS,
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
-    accompanimentStyleOps,
     composersText,
     fittingStyles,
     notesTracks,
@@ -77,6 +77,21 @@
   } = $props()
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
+  const uid = $props.id()
+  /** the instruments by group, as the Select lists them */
+  const presetOptions = $derived(
+    PRESET_GROUPS.flatMap(({ group, presets }) =>
+      presets.map((preset) => ({
+        value: preset as string,
+        label: presetLabel(preset, strings),
+        group: groupLabel(group, strings),
+      })),
+    ),
+  )
+  const keyOptions = $derived(
+    KEYS.map((key) => ({ value: key as string, label: keyLabel(key, strings) })),
+  )
+  const timeOptions = TIME_SIGNATURES.map((sig) => ({ value: sig as string, label: sig as string }))
   let open = $state<Record<string, boolean>>({})
   const doc = $derived(controller.doc)
 
@@ -279,63 +294,66 @@
         }}
       >
         <h2>{t('addTrack')}</h2>
-        <label class="music-field wide">
-          <span>{t('newTrackKind')}</span>
-          <select bind:value={newKind}>
-            <option value="notes">{t('kindNotes')}</option>
-            <optgroup label={t('trackKindAccompaniment')}>
-              {#each NEW_KINDS as kind (kind.id)}
-                <option value={kind.id}>{t(kind.key)}</option>
-              {/each}
-            </optgroup>
-          </select>
-        </label>
-        <label class="music-field wide">
-          <span>{t('instrument')}</span>
-          <select bind:value={newPreset}>
-            <option value="">{t('defaultInstrument')}</option>
-            {#each PRESET_GROUPS as { group, presets } (group)}
-              <optgroup label={groupLabel(group, strings)}>
-                {#each presets as preset (preset)}
-                  <option value={preset}>{presetLabel(preset, strings)}</option>
-                {/each}
-              </optgroup>
-            {/each}
-          </select>
-        </label>
+        <div class="music-field wide">
+          <span id="{uid}-new-kind">{t('newTrackKind')}</span>
+          <LazySelect
+            bind:value={newKind}
+            labelledby="{uid}-new-kind"
+            options={[
+              { value: 'notes', label: t('kindNotes') },
+              ...NEW_KINDS.map((kind) => ({
+                value: kind.id,
+                label: t(kind.key),
+                group: t('trackKindAccompaniment'),
+              })),
+            ]}
+          />
+        </div>
+        <div class="music-field wide">
+          <span id="{uid}-new-preset">{t('instrument')}</span>
+          <LazySelect
+            bind:value={newPreset}
+            labelledby="{uid}-new-preset"
+            options={[{ value: '', label: t('defaultInstrument') }, ...presetOptions]}
+          />
+        </div>
         <button type="submit" class="music-primary" data-command="music.addTrack"
           >{t('addTrack')}</button
         >
       </form>
       {#if styles.length && doc.tracks.some((track) => track.kind === 'auto')}
-        <label class="music-mix-for">
+        <div class="music-mix-for">
           <span>{t('accompanimentStyle')}</span>
-          <select
+          <!-- pick-to-run: a pick applies the style and the list shows "Choose…" again -->
+          <LazySelect
+            action
             aria-label={t('accompanimentStyle')}
             value=""
+            options={[
+              { value: '', label: t('chooseStyle') },
+              ...styles.map((style) => ({
+                value: style.id as string,
+                label: t(`style_${style.id}`),
+              })),
+            ]}
             onchange={(event) => {
-              const select = event.currentTarget as HTMLSelectElement
-              const id = select.value as AccompanimentStyleId
-              select.value = ''
-              if (id) apply(accompanimentStyleOps(controller.doc, id))
+              const id = event.currentTarget.value as AccompanimentStyleId
+              if (id) apply([{ op: 'setAccompanimentStyle', style: id }])
             }}
-          >
-            <option value="">{t('chooseStyle')}</option>
-            {#each styles as style (style.id)}
-              <option value={style.id}>{t(`style_${style.id}`)}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
       {/if}
-      <label class="music-mix-for">
+      <div class="music-mix-for">
         <span>{t('mixFor')}</span>
-        <select aria-label={t('mixFor')} bind:value={mixScope}>
-          <option value="">{t('wholeSong')}</option>
-          {#each doc.sections as section (section.id)}
-            <option value={section.id}>{section.name}</option>
-          {/each}
-        </select>
-      </label>
+        <LazySelect
+          aria-label={t('mixFor')}
+          bind:value={mixScope}
+          options={[
+            { value: '', label: t('wholeSong') },
+            ...doc.sections.map((section) => ({ value: section.id, label: section.name })),
+          ]}
+        />
+      </div>
       {#each doc.tracks as track, index (track.id)}
         {@const specs = instrumentSpecs(track)}
         {@const params = trackVoice(track).params}
@@ -432,27 +450,20 @@
             </button>
           </header>
           <div class="music-track-mix">
-            <select
+            <LazySelect
               aria-label={t('instrument')}
               title={t('instrument')}
-              value={track.instrument.preset}
+              value={track.instrument.preset as string}
+              options={presetOptions}
               onchange={(event) =>
                 apply([
                   {
                     op: 'setTrackInstrument',
                     track: track.id,
-                    preset: (event.currentTarget as HTMLSelectElement).value,
+                    preset: event.currentTarget.value,
                   },
                 ])}
-            >
-              {#each PRESET_GROUPS as { group, presets } (group)}
-                <optgroup label={groupLabel(group, strings)}>
-                  {#each presets as preset (preset)}
-                    <option value={preset}>{presetLabel(preset, strings)}</option>
-                  {/each}
-                </optgroup>
-              {/each}
-            </select>
+            />
             <input
               type="range"
               aria-label={t('gain')}
@@ -542,26 +553,29 @@
                 />
               </label>
               {#if track.kind === 'notes' && !DRUM_PRESETS.includes(track.instrument.preset)}
-                <!-- the staff's clef, or Automatic (docs/spec/music.md, Tracks › Clef) -->
-                <label class="music-field">
-                  <span>{t('clef')}</span>
-                  <select
-                    value={track.clef ?? ''}
+                <!-- the staff's clef, or Automatic (docs/spec/music/editor.md, Tracks in the panel › Clef) -->
+                <div class="music-field">
+                  <span id="{uid}-{track.id}-clef">{t('clef')}</span>
+                  <LazySelect
+                    labelledby="{uid}-{track.id}-clef"
+                    value={(track.clef ?? '') as string}
+                    options={[
+                      { value: '', label: t('clefAuto') },
+                      ...TRACK_CLEFS.map((clef) => ({
+                        value: clef as string,
+                        label: t(`clef_${clef}`),
+                      })),
+                    ]}
                     onchange={(event) =>
                       apply([
                         {
                           op: 'setTrackClef',
                           track: track.id,
-                          clef: (event.currentTarget as HTMLSelectElement).value || null,
+                          clef: event.currentTarget.value || null,
                         },
                       ])}
-                  >
-                    <option value="">{t('clefAuto')}</option>
-                    {#each TRACK_CLEFS as clef (clef)}
-                      <option value={clef}>{t(`clef_${clef}`)}</option>
-                    {/each}
-                  </select>
-                </label>
+                  />
+                </div>
               {/if}
               <label class="music-field">
                 <span>{t('reverbSend')}</span>
@@ -591,27 +605,26 @@
                 </div>
               {:else if track.pattern?.role === 'arp'}
                 {@const pattern = track.pattern}
-                <label class="music-field">
-                  <span>{t('arpRate')}</span>
-                  <select
+                <div class="music-field">
+                  <span id="{uid}-{track.id}-arp">{t('arpRate')}</span>
+                  <LazySelect
+                    labelledby="{uid}-{track.id}-arp"
                     value={String(pattern.rate)}
+                    options={[
+                      { value: '4', label: t('durQuarter') },
+                      { value: '8', label: t('durEighth') },
+                      { value: '16', label: t('dur16th') },
+                    ]}
                     onchange={(event) =>
                       apply([
                         {
                           op: 'setTrackPattern',
                           track: track.id,
-                          pattern: {
-                            ...pattern,
-                            rate: Number((event.currentTarget as HTMLSelectElement).value),
-                          },
+                          pattern: { ...pattern, rate: Number(event.currentTarget.value) },
                         },
                       ])}
-                  >
-                    <option value="4">{t('durQuarter')}</option>
-                    <option value="8">{t('durEighth')}</option>
-                    <option value="16">{t('dur16th')}</option>
-                  </select>
-                </label>
+                  />
+                </div>
               {/if}
               {#if track.pattern && track.pattern.role !== 'drums'}
                 {@const pattern = track.pattern}
@@ -710,83 +723,71 @@
         />
         <span>{t('showTempo')}</span>
       </label>
-      <label class="music-field">
-        <span>{t('key')}</span>
-        <select
-          value={doc.global.key}
-          onchange={(event) =>
-            apply([{ op: 'setGlobal', key: (event.currentTarget as HTMLSelectElement).value }])}
-        >
-          {#each KEYS as key (key)}
-            <option value={key}>{keyLabel(key, strings)}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="music-field">
-        <span>{t('timeSignature')}</span>
-        <select
+      <div class="music-field">
+        <span id="{uid}-key">{t('key')}</span>
+        <LazySelect
+          labelledby="{uid}-key"
+          value={doc.global.key as string}
+          options={keyOptions}
+          onchange={(event) => apply([{ op: 'setGlobal', key: event.currentTarget.value }])}
+        />
+      </div>
+      <div class="music-field">
+        <span id="{uid}-time">{t('timeSignature')}</span>
+        <LazySelect
+          labelledby="{uid}-time"
           value={doc.global.timeSig.join('/')}
+          options={timeOptions}
           onchange={(event) =>
             changeTime([
-              {
-                op: 'setGlobal',
-                timeSig: (event.currentTarget as HTMLSelectElement).value.split('/').map(Number),
-              },
+              { op: 'setGlobal', timeSig: event.currentTarget.value.split('/').map(Number) },
             ])}
-        >
-          {#each TIME_SIGNATURES as sig (sig)}
-            <option value={sig}>{sig}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="music-field">
-        <span>{t('pickup')}</span>
-        <select
+        />
+      </div>
+      <div class="music-field">
+        <span id="{uid}-pickup">{t('pickup')}</span>
+        <LazySelect
+          labelledby="{uid}-pickup"
           value={String(opening.bars[0]?.partial ?? '')}
+          options={[
+            { value: '', label: t('pickupNone') },
+            ...Array.from({ length: doc.global.timeSig[0] - 1 }, (_, i) => i + 1).map((n) => ({
+              value: String(n * beatTicks),
+              label: `${n}/${doc.global.timeSig[1]}`,
+            })),
+          ]}
           onchange={(event) => {
-            const value = (event.currentTarget as HTMLSelectElement).value
+            const value = event.currentTarget.value
             apply([
               { op: 'setBar', section: opening.id, bar: 1, partial: value ? Number(value) : null },
             ])
           }}
-        >
-          <option value="">{t('pickupNone')}</option>
-          {#each Array.from({ length: doc.global.timeSig[0] - 1 }, (_, i) => i + 1) as n (n)}
-            <option value={String(n * beatTicks)}>{n}/{doc.global.timeSig[1]}</option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       {#if changeBar}
         {@const bar = changeBar.data}
         <h2>{t('barChanges', { bar: changeBar.bar })}</h2>
-        <label class="music-field">
-          <span>{t('key')}</span>
-          <select
-            value={bar.key ?? ''}
-            onchange={(event) =>
-              setBar({ key: (event.currentTarget as HTMLSelectElement).value || null })}
-          >
-            <option value="">{t('noChange')}</option>
-            {#each KEYS as key (key)}
-              <option value={key}>{keyLabel(key, strings)}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="music-field">
-          <span>{t('timeSignature')}</span>
-          <select
+        <div class="music-field">
+          <span id="{uid}-bar-key">{t('key')}</span>
+          <LazySelect
+            labelledby="{uid}-bar-key"
+            value={(bar.key ?? '') as string}
+            options={[{ value: '', label: t('noChange') }, ...keyOptions]}
+            onchange={(event) => setBar({ key: event.currentTarget.value || null })}
+          />
+        </div>
+        <div class="music-field">
+          <span id="{uid}-bar-time">{t('timeSignature')}</span>
+          <LazySelect
+            labelledby="{uid}-bar-time"
             value={bar.timeSig?.join('/') ?? ''}
+            options={[{ value: '', label: t('noChange') }, ...timeOptions]}
             onchange={(event) => {
-              const value = (event.currentTarget as HTMLSelectElement).value
+              const value = event.currentTarget.value
               setBar({ timeSig: value ? value.split('/').map(Number) : null })
             }}
-          >
-            <option value="">{t('noChange')}</option>
-            {#each TIME_SIGNATURES as sig (sig)}
-              <option value={sig}>{sig}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
         <label class="music-field">
           <span>{t('tempoChange')}</span>
           <input
@@ -811,21 +812,21 @@
           />
           <span>{t('startRepeat')}</span>
         </label>
-        <label class="music-field">
-          <span>{t('endRepeat')}</span>
-          <select
+        <div class="music-field">
+          <span id="{uid}-end-repeat">{t('endRepeat')}</span>
+          <LazySelect
+            labelledby="{uid}-end-repeat"
             value={String(bar.repeatEnd ?? '')}
+            options={[
+              { value: '', label: t('repeatNone') },
+              ...REPEAT_PLAYS.map((n) => ({ value: String(n), label: t('repeatPlays', { n }) })),
+            ]}
             onchange={(event) => {
-              const value = (event.currentTarget as HTMLSelectElement).value
+              const value = event.currentTarget.value
               setBar({ repeatEnd: value ? Number(value) : null })
             }}
-          >
-            <option value="">{t('repeatNone')}</option>
-            {#each REPEAT_PLAYS as n (n)}
-              <option value={String(n)}>{t('repeatPlays', { n })}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
         <label class="music-field">
           <span>{t('ending')}</span>
           <input
@@ -911,20 +912,20 @@
             >
           </span>
         {/each}
-        <select
+        <!-- pick-to-run: a pick adds the section and the list shows "Add" again -->
+        <LazySelect
+          action
           aria-label={t('addToForm')}
           value=""
+          options={[
+            { value: '', label: t('addToForm') },
+            ...doc.sections.map((section) => ({ value: section.id, label: section.name })),
+          ]}
           onchange={(event) => {
-            const value = (event.currentTarget as HTMLSelectElement).value
+            const value = event.currentTarget.value
             if (value) apply([{ op: 'setForm', form: [...doc.form, value] }])
-            ;(event.currentTarget as HTMLSelectElement).value = ''
           }}
-        >
-          <option value="">{t('addToForm')}</option>
-          {#each doc.sections as section (section.id)}
-            <option value={section.id}>{section.name}</option>
-          {/each}
-        </select>
+        />
       </div>
     </div>
   {/if}

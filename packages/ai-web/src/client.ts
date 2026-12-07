@@ -6,10 +6,11 @@ import {
   modelReadsPictures,
   noEndpoint,
   providerFetch,
+  secretOf,
   validateConfiguration,
 } from './settings'
 import {
-  assertNoKey,
+  assertNoKeyInAnswer,
   assertCompletedTools,
   cutOff,
   guardedText,
@@ -478,9 +479,10 @@ async function readCompletion(
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
     )
   }
-  if (checkKey) assertNoKey(data, config.apiKey)
   const completion = normalizeResponse(config, data)
   assertCompletedTools(config.provider, completion)
+  // best effort: the assembled answer, never the provider's raw JSON or its field names
+  if (checkKey) assertNoKeyInAnswer(completion, secretOf(config))
   return completion
 }
 
@@ -490,10 +492,12 @@ export async function complete(
   request: CompletionRequest,
   options: RequestOptions = {},
 ): Promise<Completion> {
+  // a buffered answer is checked for the key too (a generated file must not carry it)
   return readCompletion(
     config,
     await fetchCompletion(config, request, options, false),
     options.signal,
+    true,
   )
 }
 
@@ -512,7 +516,7 @@ export async function streamCompletion(
     if (options.signal?.aborted) throw new Error('Request canceled.')
   }
   ensureActive()
-  const text = guardedText(config.apiKey, (delta) => {
+  const text = guardedText(secretOf(config), (delta) => {
     ensureActive()
     options.onDelta(delta)
     ensureActive()
@@ -531,7 +535,7 @@ export async function streamCompletion(
       )
     : await readCompletion(config, response, options.signal, true)
   ensureActive()
-  assertNoKey(completion, config.apiKey)
+  assertNoKeyInAnswer(completion, secretOf(config))
   if (!streaming) text.append(completion.text)
   text.finish()
   ensureActive()

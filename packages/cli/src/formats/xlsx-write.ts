@@ -16,7 +16,6 @@ import {
   planCellEditsToXlsx,
   toA1Address,
   type CellEdit,
-  type SheetFormulaValues,
   type SheetStructuralOps,
   type XlsxMutation,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
@@ -24,6 +23,8 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
@@ -35,7 +36,6 @@ import {
   type WorkbookStyleEdit,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { writeChecked } from '../fs'
-import { cellKey, changedFormulas, engineGap, type SheetCell } from './formula-dependents'
 import { formulaSyntaxError } from './formula-syntax'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -47,13 +47,7 @@ import {
   styleHasThemeColor,
   flattenThemeColors,
 } from './xlsx-read'
-import {
-  list,
-  movesValues,
-  storedFormulaCells,
-  evaluateFormulas,
-  type StoredFormulaCell,
-} from './xlsx-formulas'
+import { cellKey, list, evaluateFormulas, type SheetCell } from './xlsx-formulas'
 
 // ── writing ────────────────────────────────────────────────────────────
 
@@ -314,7 +308,7 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
 interface WriteOutcome {
   cells: number
   formulas: number
-  /** false when the engine could not fill formula caches in the written workbook */
+  /** true when every formula keeps the value the file stored (a style- or metadata-only batch) */
   cachedValues: boolean
   /** `Sheet!A1` of formulas left without a cached value on purpose */
   uncached?: string[]
@@ -328,11 +322,10 @@ interface WriteOutcome {
 }
 
 /**
- * Writes the edits, then evaluates all formulas on the written file and
- * re-applies the same edits with the results as cached values, so readers
- * that trust <v> (openpyxl, pandas, quick previews) see numbers too. The
- * file is complete after the first write; the cached-value pass is best
- * effort and never turns a finished write into a failure.
+ * Writes the edits. A batch that changes what formulas may read then leaves every formula
+ * without its cached value and asks Excel to recalculate on open: no engine value is ever
+ * written into <v> (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
+ * The formulas the batch wrote are checked with the local engine for the report only.
  */
 export async function writeWorkbook(
   source: Buffer,
@@ -343,6 +336,10 @@ export async function writeWorkbook(
     structuralOps?: readonly SheetStructuralOps[]
     /** the declarative save payloads of the DSL ops the in-memory workbook cannot hold */
     gateway?: GatewayPayloads
+    /** the workbook was converted from another format: its stored values are not Excel's */
+    converted?: boolean
+    /** a last step over the finished bytes (document properties), before the one write */
+    finish?: (bytes: Buffer) => Promise<Uint8Array>
   } = {},
 ): Promise<WriteOutcome> {
   const { plan, structuralOps = [], gateway = EMPTY_PAYLOADS } = opts
@@ -356,16 +353,11 @@ export async function writeWorkbook(
         'the workbook has no theme part, so theme colors were written as their Office-theme rgb values',
     })
   }
-  const save = async (formulaValues: readonly SheetFormulaValues[]): Promise<XlsxMutation> => {
-    // The upstream gateway loads sheets named by edits or structural operations.
-    // Empty structural journals also load sheets with only dependent cache updates.
-    const cacheOnlySheets = formulaValues
-      .filter((sheet) => !structuralOps.some((ops) => ops.sheetName === sheet.sheetName))
-      .map((sheet) => ({ sheetName: sheet.sheetName, ops: [] }))
+  const save = async (): Promise<XlsxMutation> => {
     const mutation = await planCellEditsToXlsx(
       await createBufferEntrySource(source),
       edits,
-      [...structuralOps, ...cacheOnlySheets],
+      [...structuralOps],
       gateway.chartEdits,
       plan,
       gateway.filterStates,
@@ -381,18 +373,25 @@ export async function writeWorkbook(
       gateway.pivotAdditions,
       [],
       [],
-      [],
+      gateway.visualEdits,
       gateway.sparklineAdditions,
-      formulaValues,
+      [],
       null,
       gateway.workbookProtectionState,
+      [],
+      [],
+      gateway.tableEdits,
     )
     return assembleWithJsZip(source, mutation)
   }
   let first: XlsxMutation
   try {
-    first = await save([])
+    first = await save()
   } catch (err) {
+    // a part the save cannot rewrite safely: the file, not the ops (spreadsheet.md,
+    // Canonical parts, or no save)
+    if (err instanceof NonCanonicalPart)
+      throw new CliError(EXIT.file, err.message, undefined, { reason: 'invalid_file' })
     // the gateway fails closed with a sentence about the file (x14 rules, name clashes, table overlaps)
     throw new CliError(
       EXIT.usage,
@@ -401,78 +400,52 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  await writeChecked(outputPath, first.buffer)
-  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes'> = {
+  const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues'> = {
     cells: edits.length,
+    cachedValues: true,
     formulas: edits.filter((e) => e.cell.formula).length,
     ...(notes.length ? { notes } : {}),
   }
-  if (!xlsxWasmPath()) {
-    return {
-      ...base,
-      cachedValues: false,
-      warning: 'xlsx engine not found; formulas recalculate on open',
-    }
-  }
-  try {
-    const { cells: formulaCells, date1904 } = await storedFormulaCells(outputPath)
-    if (formulaCells.length === 0) return { ...base, cachedValues: true }
-    const evaluated = await evaluateFormulas(outputPath, formulaCells)
-    if (evaluated.values.length === 0) {
-      return {
-        ...base,
-        cachedValues: false,
-        warning:
-          'the engine returned no results for the written formulas; the file recalculates on open',
-      }
-    }
-    // a formula this batch wrote
-    const written = new Set(
-      edits
-        .filter((e) => e.cell.formula)
-        .map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })),
-    )
-    const dirty = (cells: readonly SheetCell[]) =>
-      movesValues(structuralOps, plan)
-        ? new Set(cells.map(cellKey))
-        : changedFormulas(
-            cells,
-            formulaCells,
-            edits.filter((e) => e.writeValue),
-          )
-    // A stored result is replaced only by one the engine computes: a formula the batch did
-    // not write keeps a stored non-error result where the engine answers an error or is
-    // known to get it wrong (docs/spec/ai.md, Stored results the engine cannot compute).
-    const wrong = wrongResults(formulaCells, evaluated, written, date1904)
-    const wrongDirty = dirty(wrong)
-    const kept = new Set(wrong.map(cellKey))
-    notes.push(
-      ...keptValuesNotes(
-        wrong.filter((c) => !wrongDirty.has(cellKey(c))),
-        wrong.filter((c) => wrongDirty.has(cellKey(c))),
-      ),
-    )
+  // No engine value is ever written into <v>: a batch that changes what formulas may read,
+  // or a conversion from another format, leaves every formula without one and sets
+  // fullCalcOnLoad (docs/spec/editors/spreadsheet.md, Formula results in the saved file);
+  // formatting and metadata alone keep them. The whole output is built in memory and
+  // written once.
+  let output = first.buffer
+  if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
+    const removed = await withoutFormulaValues(output, {
+      bytes: source,
+      batch: batchCells(edits, structuralOps, plan),
+    })
+    output = removed.bytes
+    base.cachedValues = false
+    if (removed.manual)
+      notes.push({
+        code: 'manual_calculation',
+        message:
+          'the workbook calculates manually (calcMode="manual"): its formulas are saved without values, which appear once the workbook is recalculated (F9, or Ctrl+Alt+F9 for every formula)',
+      })
     if (notes.length) base.notes = notes
-    // Any other unsupported formula the edits cannot have changed keeps what it stores;
-    // a changed one is left without a result for Excel to compute on open.
-    const unsupported = [...evaluated.uncached, ...evaluated.unparsed].filter(
-      (c) => !kept.has(cellKey(c)),
-    )
-    const stale = dirty(unsupported)
-    for (const c of unsupported) if (!stale.has(cellKey(c))) kept.add(cellKey(c))
-    const values = evaluated.values
-      .map((sheet) => ({
-        ...sheet,
-        cells: sheet.cells.filter((c) => !kept.has(cellKey({ sheetName: sheet.sheetName, ...c }))),
-      }))
-      .filter((sheet) => sheet.cells.length)
-    if (values.length) await writeChecked(outputPath, (await save(values)).buffer)
+  }
+  if (opts.finish) output = Buffer.from(await opts.finish(output))
+  await writeChecked(outputPath, output)
+  // the formulas this batch wrote are checked with the engine, for the report only
+  const writtenCells = edits
+    .filter((e) => e.cell.formula)
+    .map((e) => ({
+      sheetName: e.sheetName,
+      row: e.row,
+      column: e.column,
+      formula: e.cell.formula!,
+    }))
+  if (writtenCells.length === 0 || !xlsxWasmPath()) return base
+  try {
+    const evaluated = await evaluateFormulas(outputPath, writtenCells)
     const a1 = (cells: readonly SheetCell[]) =>
-      cells
-        .filter((c) => stale.has(cellKey(c)))
-        .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
+      cells.map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
     const uncached = a1(evaluated.uncached)
     const unparsed = a1(evaluated.unparsed)
+    const written = new Set(writtenCells.map(cellKey))
     // a formula this batch wrote that points at a missing sheet or cell
     const failing = evaluated.errorCells.filter((c) => written.has(cellKey(c)))
     const broken = failing
@@ -494,11 +467,10 @@ export async function writeWorkbook(
         .filter(Boolean)
         .join('; ') || undefined
     if (uncached.length === 0 && unparsed.length === 0) {
-      return { ...base, cachedValues: true, ...(brokenNote ? { formulaError: brokenNote } : {}) }
+      return { ...base, ...(brokenNote ? { formulaError: brokenNote } : {}) }
     }
     return {
       ...base,
-      cachedValues: false,
       ...(uncached.length ? { uncached } : {}),
       ...(unparsed.length ? { unparsed } : {}),
       ...(uncached.length
@@ -516,83 +488,21 @@ export async function writeWorkbook(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
+    // the check is for the report only: the file is complete as written
     return {
       ...base,
-      cachedValues: false,
-      warning: `formula results not cached (${message}); the file is complete and recalculates on open`,
+      warning: `the formulas this batch wrote could not be checked (${message}); the file is complete`,
     }
   }
-}
-
-/** An error result Excel can store (a text result that spells one is rare enough to count). */
-const EXCEL_ERROR =
-  /^#(?:NULL!|DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|GETTING_DATA|SPILL!|CALC!|FIELD!|BLOCKED!|CONNECT!|BUSY!|UNKNOWN!)$/
-
-/**
- * Formulas the batch did not write whose stored result is not an error while the engine
- * answers an error, or which are in a case the engine gets wrong (engineGap), with why:
- * the case, or the engine's error.
- */
-function wrongResults(
-  formulaCells: readonly StoredFormulaCell[],
-  evaluated: {
-    uncached: readonly SheetCell[]
-    unparsed: readonly SheetCell[]
-    errorCells: readonly (SheetCell & { error: string })[]
-  },
-  written: ReadonlySet<string>,
-  date1904: boolean,
-): (SheetCell & { reason: string })[] {
-  const errors = new Map([
-    ...evaluated.errorCells.map((c) => [cellKey(c), c.error] as const),
-    ...evaluated.uncached.map((c) => [cellKey(c), 'a function the engine lacks'] as const),
-    ...evaluated.unparsed.map((c) => [cellKey(c), '#ERROR!'] as const),
-  ])
-  const out: (SheetCell & { reason: string })[] = []
-  for (const c of formulaCells) {
-    const key = cellKey(c)
-    if (written.has(key) || c.stored === null || EXCEL_ERROR.test(String(c.stored))) continue
-    const reason = engineGap(c.formula, date1904) ?? errors.get(key)
-    if (reason) out.push({ sheetName: c.sheetName, row: c.row, column: c.column, reason })
-  }
-  return out
-}
-
-/** At most this many cells are named in a kept-value warning; the count covers the rest. */
-const KEPT_LISTED = 10
-
-function keptValuesNotes(
-  kept: readonly (SheetCell & { reason: string })[],
-  stale: readonly (SheetCell & { reason: string })[],
-): { code: string; message: string }[] {
-  const named = (cells: readonly (SheetCell & { reason: string })[]) =>
-    cells
-      .slice(0, KEPT_LISTED)
-      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)} (${c.reason})`)
-      .join(', ') + (cells.length > KEPT_LISTED ? ` and ${cells.length - KEPT_LISTED} more` : '')
-  return [
-    ...(kept.length
-      ? [
-          {
-            code: 'stored_value_kept',
-            message: `kept the stored result of ${kept.length} formula(s) the local engine cannot compute: ${named(kept)}; Excel and the GladOffice Sheets editor calculate them (README, Formula engine limits)`,
-          },
-        ]
-      : []),
-    ...(stale.length
-      ? [
-          {
-            code: 'stale_kept_value',
-            message: `kept the stored result of ${stale.length} formula(s) the local engine cannot compute although this batch changed cells they may read: ${named(stale)}; the results may be out of date until Excel or GladOffice recalculates the file on open`,
-          },
-        ]
-      : []),
-  ]
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const XLSX_WRITE_WARNING_CODES = [
   'theme_colors_flattened',
+  'manual_calculation',
+  // no longer given (no write keeps a value the engine could not compute, and a part the
+  // writer cannot read refuses the write); listed until API 2
+  'formula_values_kept',
   'stored_value_kept',
   'stale_kept_value',
 ] as const

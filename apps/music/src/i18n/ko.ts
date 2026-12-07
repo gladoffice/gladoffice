@@ -52,8 +52,6 @@ export default {
   renderFailed: '음악을 렌더링할 수 없습니다: {reason}. 악보를 다시 열고 재시도하세요.',
   renderInvalidSettings:
     '음악을 렌더링할 수 없습니다. 악보 문제 목록에 표시된 템포나 사운드 설정을 수정한 후 다시 시도하세요.',
-  ai: 'AI',
-  aiOpenAssistant: 'AI 도우미 열기',
   aiWroteBars: '{track}에 {count}마디를 작성했습니다',
   aiWroteBarsTracks: '{tracks}개 트랙에 {count}마디를 작성했습니다',
   aiChangedChords: '{count}마디의 코드를 변경했습니다',
@@ -605,5 +603,19 @@ export default {
     '이 버전에는 “{preset}” 악기가 없어 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
   issueUnusedParam: '{preset}의 “{parameter}” 설정은 더 이상 사용되지 않습니다.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    '다시 열 수 없는 악보라서 저장하지 않았습니다. 마지막 변경을 취소한 후 다시 저장하세요.',
+  lyricsVersions: '가사 버전',
+  lyricsNewVersion: '새 버전…',
+  lyricsRenameVersion: '이름 바꾸기…',
+  lyricsDeleteVersion: '버전 삭제',
+  lyricsVersionLanguage: '언어',
+  lyricsVersionName: '이름(선택 사항)',
+  keepSounds: '파일에 악기 소리 보관',
+  issueVoiceSampled:
+    '이 파일에는 이 버전에서 아직 재생할 수 없는 샘플 기반 악기가 사용되었습니다; 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
+  issueVoiceUnplayable:
+    '이 트랙에 보관된 소리를 재생하려면 더 최신 버전의 GladOffice가 필요합니다; 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
+  sampledFile:
+    '이 곡은 이 버전에서 아직 재생할 수 없는 샘플 기반 악기를 사용하므로 여기서는 읽기 전용입니다. 샘플 없는 복사본을 보관하려면 다른 이름으로 저장하세요.',
+  infoDropped: '이 형식에는 {fields} 항목을 담을 수 없어 해당 항목을 제외하고 파일을 저장했습니다.',
 } satisfies MusicStrings

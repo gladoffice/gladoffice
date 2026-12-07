@@ -437,7 +437,8 @@ describe('row shifts and renames read formula text as XML everywhere (Codex r9)'
       '<hyperlinks><hyperlink ref="B1" typo location="Data!A2"/></hyperlinks>',
     )
     await expect(applyCellEditsToXlsx(source, [], [], [], dataToArchive)).rejects.toThrow(
-      /cannot be read/,
+      // the canonical reader refuses markup it cannot read before the rename reaches it
+      /cannot be read|markup the reader cannot read/,
     )
   })
 })
@@ -547,7 +548,8 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
     )
     expect(sheet).toContain('<mergeCell ref="A6:B7"/>')
     expect(sheet).toContain('sqref="A3 B4"')
-    expect(sheet).toMatch(/<hyperlink ref="B3" tooltip="Values > 0" location="Data!A3"\/>/)
+    // `>` as the canonical reader writes it in an attribute
+    expect(sheet).toMatch(/<hyperlink ref="B3" tooltip="Values (?:>|&gt;) 0" location="Data!A3"\/>/)
   })
 
   it('a defined name written by a rename keeps a carriage return as a reference', async () => {

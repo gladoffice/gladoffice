@@ -9,7 +9,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { cell } from './sheets-helpers'
-import { closeAiDock } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock } from './bar-menu-helpers'
 
 const KEY_FILE = process.env.GLADOFFICE_TEST_DEEPSEEK_KEY_FILE
 const MODEL = process.env.GLADOFFICE_TEST_DEEPSEEK_MODEL ?? 'deepseek-flash'
@@ -46,7 +46,7 @@ test.afterAll(() => note('hosts', [...hosts].sort().join('\n')))
 async function configure(page: Page, key = readFileSync(KEY_FILE!, 'utf8').trim()) {
   await page.locator('#ai-button').click()
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('custom')
+  await chooseProvider(panel, 'custom')
   await panel.locator('#endpoint').fill(ENDPOINT)
   await panel.locator('#model').fill(MODEL)
   // Set without a logged fill: the key never appears in a step title or error.
@@ -55,7 +55,12 @@ async function configure(page: Page, key = readFileSync(KEY_FILE!, 'utf8').trim(
     input.dispatchEvent(new Event('input', { bubbles: true }))
   }, key)
   await panel.locator('button[type="submit"]').click()
-  await expect(panel.locator('#settings-status')).not.toBeEmpty()
+  // Use these settings tests the key first; a first pass offers the assistant in a modal
+  const status = panel.locator('#settings-status')
+  await expect(status).not.toBeEmpty()
+  await expect(status).not.toHaveText('Testing the connection…', { timeout: 60_000 })
+  const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
+  if (await ready.isVisible()) await ready.getByRole('button', { name: 'Cancel' }).click()
   return panel
 }
 async function closeSettings(page: Page) {
@@ -198,11 +203,13 @@ test('PDF Summarize preset answers about the document', async ({ page }) => {
   await configure(page)
   await closeSettings(page)
   note('pdf-ai-labels', (await visibleAi(frame)).join('\n'))
-  const ribbon = frame.getByTestId('pdf-ai-ribbon')
-  await expect(ribbon).toBeVisible()
-  await ribbon.locator('summary').click()
-  await frame.getByTestId('pdf-ai-preset-pdf.summarize').click()
-  await expect(dock(page)).toBeVisible()
+  // the whole-document prompts are the dock's chips (shell.md, Agent dock)
+  await openDock(page)
+  await dock(page)
+    .getByRole('group', { name: 'Suggested prompts' })
+    .getByRole('button', { name: 'Summarize', exact: true })
+    .click()
+  await dock(page).getByRole('textbox', { name: 'Your message' }).press('Enter')
   const stop = dock(page).getByRole('button', { name: 'Stop' })
   await expect(stop).toBeVisible({ timeout: 20_000 })
   await expect(stop).toBeHidden({ timeout: 240_000 })
@@ -218,8 +225,7 @@ test('Music changes the tempo and Undo run restores it', async ({ page }) => {
   note('music-ai-labels', (await visibleAi(page)).join('\n'))
   const tempo = music.locator('.music-tempo input')
   const before = await tempo.inputValue()
-  await music.getByRole('button', { name: 'Open AI assistant', exact: true }).click()
-  await expect(dock(page)).toBeVisible()
+  await openDock(page)
   await ask(page, 'Set the tempo of this song to 120 BPM. Change nothing else.', 'music-run')
   await expect(tempo).toHaveValue('120')
   await undoRun(page)
@@ -262,16 +268,16 @@ test('an attached picture is read by the model', async ({ page }) => {
 test('a wrong key, going offline and Stop each end with a clear message', async ({ page }) => {
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
-  await configure(page, 'sk-gladoffice-not-a-real-key-0000000000')
-  await closeSettings(page)
-  await openDock(page)
-  await composer(page).fill('Say hello.')
-  await composer(page).press('Enter')
-  await expect(dock(page)).toContainText('The provider rejected the API key', { timeout: 60_000 })
+  // a wrong key fails Use these settings' test: the reason shows, and no assistant tab
+  const panel = await configure(page, 'sk-gladoffice-not-a-real-key-0000000000')
+  await expect(panel.locator('#settings-status')).toContainText('The provider rejected the API key')
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveCount(0)
   await shot(page, 'error-wrong-key')
+  await closeSettings(page)
 
   await configure(page)
   await closeSettings(page)
+  await openDock(page)
   await page.context().setOffline(true)
   await composer(page).fill('Say hello.')
   await composer(page).press('Enter')

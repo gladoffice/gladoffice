@@ -11,6 +11,7 @@ import { mountAiPanel } from '../src/panel'
 import {
   forgetConfiguration,
   getConfiguration,
+  KEY_HELD_BY_SHELL,
   setConfiguration,
   validateConfiguration,
 } from '../src/settings'
@@ -41,6 +42,7 @@ const config: AiConfiguration = {
   apiKey: 'desktop-chat-key',
   model: 'claude-test',
   remember: true,
+  verified: true,
 }
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
@@ -75,7 +77,7 @@ describe('remembered AI settings on the desktop', () => {
       JSON.stringify(validateConfiguration(config)),
     )
     restart()
-    expect(await getConfiguration()).toEqual(config)
+    expect(await getConfiguration()).toEqual({ ...config, apiKey: KEY_HELD_BY_SHELL })
     // memory only: the keychain entry goes
     await setConfiguration({ ...config, remember: false })
     expect(desktop.entries.has('ai-configuration')).toBe(false)
@@ -98,7 +100,43 @@ describe('remembered AI settings on the desktop', () => {
     )
     expect(error).toBeInstanceOf(Error)
     expect((error as Error).message).not.toContain('desktop-other-key')
-    expect((await getConfiguration())?.apiKey).toBe('desktop-chat-key')
+    // the previous key is still the one held: a request carries it
+    await complete((await getConfiguration())!, { system: '', messages: [] }).catch(() => {})
+    expect(JSON.stringify(desktop.fetch.mock.calls.at(-1))).toContain('desktop-chat-key')
+  })
+
+  it('remembering a memory-only key and Forget in the same turn leaves nothing in the keychain', async () => {
+    await setConfiguration({ ...config, remember: false })
+    // the key form saves the placeholder with Remember on; Forget comes while it reads the key
+    const saving = setConfiguration({ ...config, apiKey: KEY_HELD_BY_SHELL, remember: true })
+    const forgetting = forgetConfiguration()
+    await saving.catch(() => {})
+    await forgetting
+    expect(desktop.entries.has('ai-configuration')).toBe(false)
+    restart()
+    expect(await getConfiguration()).toBeNull()
+  })
+
+  it('Forget always lands after a keychain write still in flight', async () => {
+    // the app runs each keychain call on its own thread: the write would finish last
+    let finishWrite!: () => void
+    desktop.keychain.set.mockImplementationOnce(
+      (name: string, value: string) =>
+        new Promise<void>((done) => {
+          finishWrite = () => {
+            desktop.entries.set(name, value)
+            done()
+          }
+        }),
+    )
+    const saving = setConfiguration(config)
+    // the write is under way in the app when Forget comes
+    await vi.waitFor(() => expect(finishWrite).toBeDefined())
+    const forgetting = forgetConfiguration()
+    finishWrite()
+    await saving.catch(() => {})
+    await forgetting
+    expect(desktop.entries.has('ai-configuration')).toBe(false)
   })
 })
 
@@ -168,9 +206,15 @@ describe('the settings panel on the desktop', () => {
     expect(root.textContent).toContain(en.rememberDesktop)
     expect(root.textContent).not.toContain(en.remember)
     ;(root.getElementById('remember') as HTMLInputElement).checked = true
+    // Use these settings tests first, with one tiny completion through the app
+    desktop.fetch.mockResolvedValue(
+      json({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' }),
+    )
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
-      expect(root.getElementById('settings-status')!.textContent).toBe(en.savedRememberedDesktop),
+      expect(root.getElementById('settings-status')!.textContent).toContain(
+        en.savedRememberedDesktop,
+      ),
     )
     expect(JSON.parse(desktop.entries.get('ai-configuration')!).apiKey).toBe('desktop-chat-key')
   })

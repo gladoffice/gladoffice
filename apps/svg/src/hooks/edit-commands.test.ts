@@ -3,12 +3,15 @@
 // document (docs/spec/svg-editor.md, Editing; docs/testing/coverage/svg.json).
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { group, rect } from '../bones/testing'
+import { loadLazyParts } from '../lazy-parts'
 import { createEllipse, createRect } from '../model/factories'
 import { getNodeWorldBBox } from '../model/geometry'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
+// the layer menu and the shape handles load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()
@@ -356,18 +359,26 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     const { editor, view } = mountApp()
     expect(view.container.querySelector('[data-command="svg.tool.hand"]')).toBeNull()
     const hand = await vi.waitFor(() => {
-      const found = view.container.querySelector<HTMLElement>('.zoom-controls [data-view-tool="hand"]')
+      const found = view.container.querySelector<HTMLElement>(
+        '.zoom-controls [data-view-tool="hand"]',
+      )
       expect(found).not.toBeNull()
       return found!
     })
-    const zoom = view.container.querySelector<HTMLElement>('.zoom-controls [data-view-tool="zoom"]')!
+    const zoom = view.container.querySelector<HTMLElement>(
+      '.zoom-controls [data-view-tool="zoom"]',
+    )!
     expect(hand.dataset.command).toBe('svg.tool.hand')
     // Zoom is a menu button: its menu's Zoom in and Zoom out are the commands
     expect(zoom.dataset.command).toBeUndefined()
     expect(zoom.getAttribute('aria-haspopup')).toBe('menu')
     expect(hand.title).toBe('Pan (H)')
     expect(zoom.title).toBe('Zoom tool (Z)')
-    expect(view.container.querySelector('.toolbar [data-view-tool], .toolbar [data-command="svg.tool.hand"]')).toBeNull()
+    expect(
+      view.container.querySelector(
+        '.toolbar [data-view-tool], .toolbar [data-command="svg.tool.hand"]',
+      ),
+    ).toBeNull()
     hand.click()
     flushSync()
     expect(editor.tool.active).toBe('hand')

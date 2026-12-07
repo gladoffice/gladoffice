@@ -55,12 +55,12 @@ test('a built-in sound effect goes in as a clip and undo takes it out', async ({
 })
 
 // Home's Audio card count (docs/spec/libraries.md, 2 and 4): the sound effects library at
-// `#/sounds`, as many sounds as the count says; a sound chosen from Home is a new Audio tab
+// `#/sound-lib`, as many sounds as the count says; a sound chosen from Home is a new Audio tab
 test("Home's sound effects count opens the sound effects library", async ({ page }) => {
   await page.goto('/#/home')
   const count = page.locator('.create-slot:has(.create-card.audio) a.card-templates')
-  await expect(count).toHaveText(/^[\d,]+ sound effects$/)
-  await expect(count).toHaveAttribute('href', '#/sounds')
+  await expect(count).toHaveText(/^[\d,]+ sounds$/)
+  await expect(count).toHaveAttribute('href', '#/sound-lib')
   const n = Number((await count.textContent())!.split(' ')[0]!.replace(/,/g, ''))
   await count.click()
   const sounds = page.locator('#library-dialog')

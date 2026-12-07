@@ -216,4 +216,9 @@ it("each Home category chip is a link to its category's address", async () => {
   expect(target.querySelector('[data-see-all]')?.getAttribute('href')).toBe('#/templates')
   const cards = [...target.querySelectorAll('[data-strip-row] [data-testid="template-card"]')]
   for (const card of cards) expect(card.getAttribute('href')).toMatch(/^#\/templates\/[^/]+$/)
+  // the search's magnifier grows on hover, the cards move nothing (shell.md, Icon hover motion)
+  expect(
+    target.querySelector('[aria-label="Search templates"] svg')?.getAttribute('data-icon-motion'),
+  ).toBe('search')
+  expect(target.querySelector('[data-strip-row] [data-icon-motion]')).toBeNull()
 })

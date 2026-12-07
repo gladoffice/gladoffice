@@ -1,0 +1,415 @@
+// SPDX-License-Identifier: Apache-2.0
+// Password-encrypted Word files (MS-OFFCRYPTO ECMA-376 agile and standard
+// encryption) for the Docs app and the CLI: WebCrypto for AES, @noble/hashes for the
+// iterated password hash and the HMAC (docs/spec/docs-encrypted-files.md).
+import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { ENCRYPTED_PACKAGE } from '@gladoffice/platform/magic'
+export { isEncryptedPackage } from '@gladoffice/platform/magic'
+import * as CFB from 'cfb'
+import { hmac } from '@noble/hashes/hmac.js'
+import { sha1 } from '@noble/hashes/legacy.js'
+import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+
+type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
+export class DocxCryptoError extends Error {
+  constructor(
+    readonly reason: DocxCryptoFailure,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'DocxCryptoError'
+  }
+}
+
+/** An opened encrypted document: its package, and how to encrypt a new one alike. */
+export interface DecryptedDocx {
+  plain: Uint8Array
+  /** The package encrypted under the same password, in a copy of the source container. */
+  encrypt(plain: Uint8Array): Promise<Uint8Array>
+}
+
+const SEGMENT = 4096
+const NS_ENCRYPTION = 'http://schemas.microsoft.com/office/2006/encryption'
+const NS_PASSWORD = 'http://schemas.microsoft.com/office/2006/keyEncryptor/password'
+const NS_CERTIFICATE = 'http://schemas.microsoft.com/office/2006/keyEncryptor/certificate'
+const BLOCK = {
+  verifierInput: [0xfe, 0xa7, 0xd2, 0x76, 0x3b, 0x4b, 0x9e, 0x79],
+  verifierValue: [0xd7, 0xaa, 0x0f, 0x6d, 0x30, 0x61, 0x34, 0x4e],
+  keyValue: [0x14, 0x6e, 0x0b, 0xe7, 0xab, 0xac, 0xd0, 0xd6],
+  integrityKey: [0x5f, 0xb2, 0xad, 0x01, 0x0c, 0xb9, 0xe1, 0xf6],
+  integrityValue: [0xa0, 0x67, 0x7f, 0x02, 0xb2, 0x2c, 0x84, 0x33],
+}
+const HASHES = { SHA1: sha1, SHA256: sha256, SHA384: sha384, SHA512: sha512 }
+type HashName = keyof typeof HASHES
+
+const concat = (...parts: ArrayLike<number>[]) => {
+  const out = new Uint8Array(parts.reduce((size, part) => size + part.length, 0))
+  let at = 0
+  for (const part of parts) {
+    out.set(part, at)
+    at += part.length
+  }
+  return out
+}
+const le32 = (value: number) => new Uint8Array(new Uint32Array([value]).buffer)
+const utf16 = (text: string) => {
+  const units = new Uint16Array(text.length)
+  for (let i = 0; i < text.length; i++) units[i] = text.charCodeAt(i)
+  return new Uint8Array(units.buffer)
+}
+/** Truncate, or pad with `fill` (0x36 for keys, MS-OFFCRYPTO 2.3.4.11). */
+const resize = (bytes: Uint8Array, size: number, fill = 0x36) =>
+  bytes.length >= size
+    ? bytes.slice(0, size)
+    : concat(bytes, new Uint8Array(size - bytes.length).fill(fill))
+const padTo = (bytes: Uint8Array, block: number) =>
+  bytes.length % block ? resize(bytes, bytes.length + block - (bytes.length % block), 0) : bytes
+const equal = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((value, index) => value === b[index])
+const random = (size: number) => crypto.getRandomValues(new Uint8Array(size))
+const buffer = (bytes: Uint8Array) => bytes.slice().buffer as ArrayBuffer
+
+async function aesKey(raw: Uint8Array): Promise<CryptoKey> {
+  try {
+    return await crypto.subtle.importKey('raw', buffer(raw), 'AES-CBC', false, [
+      'encrypt',
+      'decrypt',
+    ])
+  } catch (error) {
+    throw Object.assign(new DocxCryptoError('unsupported', 'This AES key size is unavailable.'), {
+      cause: error,
+    })
+  }
+}
+/** AES-CBC without padding; `data` is a whole number of blocks. */
+async function cbcEncrypt(key: CryptoKey, iv: Uint8Array, data: Uint8Array) {
+  const out = await crypto.subtle.encrypt({ name: 'AES-CBC', iv: buffer(iv) }, key, buffer(data))
+  return new Uint8Array(out, 0, data.length)
+}
+/** WebCrypto insists on PKCS#7: append a block that decrypts to a full padding block. */
+async function cbcDecrypt(key: CryptoKey, iv: Uint8Array, data: Uint8Array) {
+  if (!data.length || data.length % 16) throw new DocxCryptoError('damaged', 'Bad cipher length.')
+  const last = data.slice(-16)
+  const pad = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-CBC', iv: buffer(last) }, key, new ArrayBuffer(0)),
+  )
+  const out = await crypto.subtle.decrypt(
+    { name: 'AES-CBC', iv: buffer(iv) },
+    key,
+    buffer(concat(data, pad)),
+  )
+  return new Uint8Array(out)
+}
+/** AES-ECB from one CBC pass: each block XORs back the previous ciphertext block. */
+async function ecbDecrypt(key: CryptoKey, data: Uint8Array) {
+  const out = await cbcDecrypt(key, new Uint8Array(16), data)
+  for (let i = 16; i < out.length; i++) out[i] ^= data[i - 16]
+  return out
+}
+
+function hashOf(name: string | null): (data: Uint8Array) => Uint8Array {
+  if (name && Object.hasOwn(HASHES, name)) return HASHES[name as HashName]
+  throw new DocxCryptoError('unsupported', `Unsupported hash ${name}.`)
+}
+/** H0 = H(salt + password), Hn = H(LE32(n - 1) + Hn-1) (MS-OFFCRYPTO 2.3.4.11). */
+function iterate(
+  hash: (data: Uint8Array) => Uint8Array,
+  salt: Uint8Array,
+  password: string,
+  spin: number,
+) {
+  let h = hash(concat(salt, utf16(password)))
+  const input = new Uint8Array(4 + h.length)
+  const view = new DataView(input.buffer)
+  for (let i = 0; i < spin; i++) {
+    view.setUint32(0, i, true)
+    input.set(h, 4)
+    h = hash(input)
+  }
+  return h
+}
+
+interface Streams {
+  container: CFB.CFB$Container
+  info: Uint8Array
+  pkg: Uint8Array
+}
+function readStreams(bytes: Uint8Array): Streams {
+  let container: CFB.CFB$Container
+  try {
+    container = CFB.read(bytes, { type: 'array' })
+  } catch (error) {
+    throw Object.assign(new DocxCryptoError('damaged', 'The compound file cannot be read.'), {
+      cause: error,
+    })
+  }
+  const stream = (name: string) => {
+    const entry = CFB.find(container, `/${name}`)
+    return entry?.content ? new Uint8Array(entry.content as ArrayLike<number>) : null
+  }
+  const info = stream('EncryptionInfo')
+  const pkg = stream(ENCRYPTED_PACKAGE)
+  if (!info || !pkg) throw new DocxCryptoError('unsupported', 'No encrypted package.')
+  return { container, info, pkg }
+}
+
+interface KeyData {
+  saltSize: number
+  blockSize: number
+  keyBits: number
+  hashSize: number
+  hashAlgorithm: string
+}
+/** What re-encryption needs: no password, only the intermediate key and its encryptors. */
+interface AgileProfile {
+  keyData: KeyData
+  secretKey: Uint8Array
+  /** the `<keyEncryptors>` element, kept as written */
+  keyEncryptors: string
+}
+
+const attr = (element: Element, name: string) => element.getAttribute(name)
+const num = (element: Element, name: string) => {
+  const value = Number(attr(element, name))
+  if (!Number.isInteger(value) || value <= 0)
+    throw new DocxCryptoError('unsupported', `Bad ${name}.`)
+  return value
+}
+function keyDataOf(element: Element): KeyData {
+  if (
+    attr(element, 'cipherAlgorithm') !== 'AES' ||
+    attr(element, 'cipherChaining') !== 'ChainingModeCBC'
+  )
+    throw new DocxCryptoError('unsupported', 'Only AES-CBC is supported.')
+  return {
+    saltSize: num(element, 'saltSize'),
+    blockSize: num(element, 'blockSize'),
+    keyBits: num(element, 'keyBits'),
+    hashSize: num(element, 'hashSize'),
+    hashAlgorithm: attr(element, 'hashAlgorithm') ?? '',
+  }
+}
+
+/** The password key for one block key (MS-OFFCRYPTO 2.3.4.11). */
+const passwordKey = (data: KeyData, h: Uint8Array, block: number[]) =>
+  aesKey(resize(hashOf(data.hashAlgorithm)(concat(h, block)), data.keyBits / 8))
+const blockIv = (data: KeyData, salt: Uint8Array, block: ArrayLike<number>) =>
+  resize(hashOf(data.hashAlgorithm)(concat(salt, block)), data.blockSize)
+
+async function decryptAgile(streams: Streams, password: string) {
+  const xml = new TextDecoder().decode(streams.info.subarray(8))
+  const doc = new DOMParser().parseFromString(trustedHtml(xml), 'application/xml')
+  const keyDataNode = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'keyData')[0]
+  const integrity = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'dataIntegrity')[0]
+  const encryptors = doc.getElementsByTagNameNS(NS_ENCRYPTION, 'keyEncryptors')[0]
+  const passwordNode = doc.getElementsByTagNameNS(NS_PASSWORD, 'encryptedKey')[0]
+  if (!keyDataNode || !encryptors || !passwordNode)
+    throw new DocxCryptoError('unsupported', 'No password key encryptor.')
+  const keyData = keyDataOf(keyDataNode)
+  const pw = keyDataOf(passwordNode)
+  const hash = hashOf(pw.hashAlgorithm)
+  const salt = fromBase64(attr(passwordNode, 'saltValue') ?? '')
+  const iv = resize(salt, pw.blockSize)
+  const h = iterate(hash, salt, password, num(passwordNode, 'spinCount'))
+  const input = await cbcDecrypt(
+    await passwordKey(pw, h, BLOCK.verifierInput),
+    iv,
+    fromBase64(attr(passwordNode, 'encryptedVerifierHashInput') ?? ''),
+  )
+  const expected = await cbcDecrypt(
+    await passwordKey(pw, h, BLOCK.verifierValue),
+    iv,
+    fromBase64(attr(passwordNode, 'encryptedVerifierHashValue') ?? ''),
+  )
+  if (!equal(hash(input.slice(0, pw.saltSize)), expected.slice(0, pw.hashSize)))
+    throw new DocxCryptoError('wrong-password', 'The password is incorrect.')
+  const secretKey = (
+    await cbcDecrypt(
+      await passwordKey(pw, h, BLOCK.keyValue),
+      iv,
+      fromBase64(attr(passwordNode, 'encryptedKeyValue') ?? ''),
+    )
+  ).slice(0, keyData.keyBits / 8)
+  const key = await aesKey(secretKey)
+  const keySalt = fromBase64(attr(keyDataNode, 'saltValue') ?? '')
+  if (integrity) {
+    const hmacKey = await cbcDecrypt(
+      key,
+      blockIv(keyData, keySalt, BLOCK.integrityKey),
+      fromBase64(attr(integrity, 'encryptedHmacKey') ?? ''),
+    )
+    const hmacValue = await cbcDecrypt(
+      key,
+      blockIv(keyData, keySalt, BLOCK.integrityValue),
+      fromBase64(attr(integrity, 'encryptedHmacValue') ?? ''),
+    )
+    const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
+    const actual = hmac(keyHash, hmacKey.slice(0, keyData.hashSize), streams.pkg)
+    if (!equal(actual, hmacValue.slice(0, keyData.hashSize)))
+      throw new DocxCryptoError('damaged', 'The encrypted package fails its integrity check.')
+  }
+  const size = packageSize(streams.pkg)
+  const parts: Uint8Array[] = []
+  const body = streams.pkg.subarray(8)
+  for (
+    let offset = 0, index = 0;
+    offset < body.length && offset < size;
+    offset += SEGMENT, index++
+  ) {
+    const segment = body.subarray(offset, Math.min(body.length, offset + SEGMENT))
+    parts.push(await cbcDecrypt(key, blockIv(keyData, keySalt, le32(index)), padTo(segment, 16)))
+  }
+  const plain = concat(...parts).slice(0, size)
+  const profile: AgileProfile = {
+    keyData,
+    secretKey,
+    keyEncryptors: new XMLSerializer().serializeToString(encryptors),
+  }
+  return { plain, profile }
+}
+
+function packageSize(pkg: Uint8Array) {
+  if (pkg.length < 8) throw new DocxCryptoError('damaged', 'The encrypted package is empty.')
+  const view = new DataView(pkg.buffer, pkg.byteOffset, 8)
+  const size = view.getUint32(0, true) + view.getUint32(4, true) * 2 ** 32
+  if (size > pkg.length - 8) throw new DocxCryptoError('damaged', 'The encrypted package is cut.')
+  return size
+}
+
+/** ECMA-376 standard encryption: AES-ECB with a SHA-1 key (MS-OFFCRYPTO 2.3.4.5-2.3.4.9). */
+async function decryptStandard(streams: Streams, password: string) {
+  const info = streams.info
+  const view = new DataView(info.buffer, info.byteOffset, info.byteLength)
+  const headerSize = view.getUint32(8, true)
+  const header = 12
+  const algId = view.getUint32(header + 8, true)
+  const algIdHash = view.getUint32(header + 12, true)
+  const keyBits = view.getUint32(header + 16, true)
+  if (![0x660e, 0x660f, 0x6610].includes(algId) || ![0, 0x8004].includes(algIdHash))
+    throw new DocxCryptoError('unsupported', 'Only AES standard encryption is supported.')
+  const verifier = header + headerSize
+  const saltSize = view.getUint32(verifier, true)
+  const salt = info.slice(verifier + 4, verifier + 4 + saltSize)
+  const encryptedVerifier = info.slice(verifier + 4 + saltSize, verifier + 20 + saltSize)
+  const encryptedHash = info.slice(verifier + 24 + saltSize, verifier + 56 + saltSize)
+  const h = sha1(concat(iterate(sha1, salt, password, 50000), le32(0)))
+  const derive = (fill: number) =>
+    sha1(
+      concat(
+        h.map((value) => value ^ fill),
+        new Uint8Array(64 - h.length).fill(fill),
+      ),
+    )
+  const key = await aesKey(concat(derive(0x36), derive(0x5c)).slice(0, keyBits / 8))
+  const verifierPlain = await ecbDecrypt(key, encryptedVerifier)
+  const hashPlain = await ecbDecrypt(key, encryptedHash)
+  if (!equal(sha1(verifierPlain), hashPlain.slice(0, 20)))
+    throw new DocxCryptoError('wrong-password', 'The password is incorrect.')
+  const size = packageSize(streams.pkg)
+  const body = streams.pkg.subarray(8)
+  const plain = (await ecbDecrypt(key, body.subarray(0, body.length - (body.length % 16)))).slice(
+    0,
+    size,
+  )
+  return plain
+}
+
+/** A new agile password key encryptor (AES-256, SHA-512, 100 000 rounds) for `password`. */
+async function newProfile(password: string): Promise<AgileProfile> {
+  const keyData: KeyData = {
+    saltSize: 16,
+    blockSize: 16,
+    keyBits: 256,
+    hashSize: 64,
+    hashAlgorithm: 'SHA512',
+  }
+  const salt = random(16)
+  const spinCount = 100000
+  const h = iterate(sha512, salt, password, spinCount)
+  const verifier = random(16)
+  const secretKey = random(32)
+  const field = async (block: number[], data: Uint8Array) =>
+    toBase64(await cbcEncrypt(await passwordKey(keyData, h, block), salt, padTo(data, 16)))
+  const keyEncryptors =
+    `<keyEncryptors xmlns="${NS_ENCRYPTION}"><keyEncryptor uri="${NS_PASSWORD}">` +
+    `<p:encryptedKey xmlns:p="${NS_PASSWORD}" spinCount="${spinCount}" saltSize="16" blockSize="16" keyBits="256" hashSize="64" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="SHA512" saltValue="${toBase64(salt)}" ` +
+    `encryptedVerifierHashInput="${await field(BLOCK.verifierInput, verifier)}" ` +
+    `encryptedVerifierHashValue="${await field(BLOCK.verifierValue, sha512(verifier))}" ` +
+    `encryptedKeyValue="${await field(BLOCK.keyValue, secretKey)}"/></keyEncryptor></keyEncryptors>`
+  return { keyData, secretKey, keyEncryptors }
+}
+
+/** Agile encryption of `plain` with a fresh package salt and HMAC (MS-OFFCRYPTO 2.3.4.14-15). */
+async function encryptAgile(profile: AgileProfile, plain: Uint8Array) {
+  const { keyData } = profile
+  const key = await aesKey(profile.secretKey)
+  const salt = random(keyData.saltSize)
+  const size = new Uint8Array(8)
+  new DataView(size.buffer).setUint32(0, plain.length % 2 ** 32, true)
+  new DataView(size.buffer).setUint32(4, Math.floor(plain.length / 2 ** 32), true)
+  const parts: Uint8Array[] = [size]
+  for (let offset = 0, index = 0; offset < plain.length; offset += SEGMENT, index++)
+    parts.push(
+      await cbcEncrypt(
+        key,
+        blockIv(keyData, salt, le32(index)),
+        padTo(plain.subarray(offset, offset + SEGMENT), keyData.blockSize),
+      ),
+    )
+  const pkg = concat(...parts)
+  const hmacKey = random(keyData.hashSize)
+  const keyHash = hashOf(keyData.hashAlgorithm) as Parameters<typeof hmac>[0]
+  const hmacValue = hmac(keyHash, hmacKey, pkg)
+  const sealed = async (block: number[], data: Uint8Array) =>
+    toBase64(await cbcEncrypt(key, blockIv(keyData, salt, block), padTo(data, keyData.blockSize)))
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
+    `<encryption xmlns="${NS_ENCRYPTION}" xmlns:p="${NS_PASSWORD}" xmlns:c="${NS_CERTIFICATE}">` +
+    `<keyData saltSize="${keyData.saltSize}" blockSize="${keyData.blockSize}" keyBits="${keyData.keyBits}" hashSize="${keyData.hashSize}" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="${keyData.hashAlgorithm}" saltValue="${toBase64(salt)}"/>` +
+    `<dataIntegrity encryptedHmacKey="${await sealed(BLOCK.integrityKey, hmacKey)}" encryptedHmacValue="${await sealed(BLOCK.integrityValue, hmacValue)}"/>` +
+    profile.keyEncryptors.replace(/^<keyEncryptors[^>]*>/, '<keyEncryptors>') +
+    '</encryption>'
+  const info = concat([4, 0, 4, 0, 0x40, 0, 0, 0], new TextEncoder().encode(xml))
+  return { info, pkg }
+}
+
+function writeContainer(source: CFB.CFB$Container, info: Uint8Array, pkg: Uint8Array) {
+  const container = CFB.read(CFB.write(source, { type: 'array' }) as Uint8Array, { type: 'array' })
+  for (const [name, content] of [
+    ['EncryptionInfo', info],
+    [ENCRYPTED_PACKAGE, pkg],
+  ] as const) {
+    const entry = CFB.find(container, `/${name}`)!
+    entry.content = content as unknown as CFB.CFB$Blob
+    entry.size = content.length
+  }
+  return new Uint8Array(CFB.write(container, { type: 'array' }) as ArrayLike<number>)
+}
+
+/**
+ * Decrypt an encrypted Word file. Throws DocxCryptoError: `wrong-password` (ask
+ * again), `unsupported` (another scheme) or `damaged`.
+ */
+export async function decryptDocx(bytes: Uint8Array, password: string): Promise<DecryptedDocx> {
+  const streams = readStreams(bytes)
+  if (streams.info.length < 8) throw new DocxCryptoError('damaged', 'No encryption information.')
+  const major = streams.info[0] | (streams.info[1] << 8)
+  const minor = streams.info[2] | (streams.info[3] << 8)
+  let plain: Uint8Array
+  let profile: AgileProfile
+  if (major === 4 && minor === 4) {
+    ;({ plain, profile } = await decryptAgile(streams, password))
+  } else if ([2, 3, 4].includes(major) && minor === 2) {
+    plain = await decryptStandard(streams, password)
+    // saved as agile, as Word 2013 and later do; the password is not kept
+    profile = await newProfile(password)
+  } else throw new DocxCryptoError('unsupported', `Unsupported encryption ${major}.${minor}.`)
+  return {
+    plain,
+    async encrypt(next) {
+      const { info, pkg } = await encryptAgile(profile, next)
+      return writeContainer(streams.container, info, pkg)
+    },
+  }
+}

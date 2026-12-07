@@ -13,10 +13,11 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
+import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
-import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput } from '../fs'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -36,7 +37,7 @@ import {
   writeGladsheet,
   type GladsheetSource,
 } from '../formats/gladsheet'
-import { outputForm } from '../package-folder'
+import { outputForm, withUnreadNames } from '../package-folder'
 import { checkGladsheet, type GladsheetIssue } from '@gladoffice/gladsheet'
 import { join } from 'node:path'
 import type { CommandContext, CommandDef } from '../registry'
@@ -102,16 +103,19 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
   const gladsheet = await readGladsheet(path)
-  const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
+  // the same check as `gladsheet check`, a folder's stray files included (MCP has no gladsheet tool)
+  const files =
+    gladsheet?.form === 'folder' ? withUnreadNames(path, gladsheet.files) : gladsheet?.files
+  const own = files ? checkGladsheet(files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
-  const { issues } = await withSheetFile(path, (xlsx) => checkWorkbook(readInput(xlsx)), {
-    computed: true,
-  })
+  const { issues } = await withSheetFile(path, (xlsx) =>
+    checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),
+  )
   return checkResult(
     path,
     [...own, ...issues],
     SHEET_CHECKS,
-    `${gladsheet ? 'a .gladsheet stores no cached values, so its formulas were calculated by the local engine' : 'cached values are read from the file, nothing is recalculated'}; number_overflow widths are approximate (Calibri metrics)`,
+    'cached values are read from the file; formulas without one are calculated by the local engine; number_overflow widths are approximate (Calibri metrics)',
   )
 }
 
@@ -133,7 +137,7 @@ async function read(
     stats,
   }
   // a .gladsheet stores no cached values: the engine calculates them for the read
-  const { rows, formulas, info, ...data } = await withSheetFile(
+  const { rows, formulas, info, warnings, ...data } = await withSheetFile(
     path,
     async (xlsx, gladsheet) => ({
       ...(await readSheet(xlsx, options)),
@@ -143,6 +147,7 @@ async function read(
     }),
     { computed: true },
   )
+  for (const warning of warnings ?? []) ctx.warn(warning)
   const filled = rows.filter((r) => r.some((v) => v !== null)).length
   const head = `${basename(path)} · ${data.sheet}!${data.range}`
   const summary = data.stats
@@ -245,7 +250,7 @@ async function writeSheet<W>(
   input: SheetInput,
   output: string,
   out: string | undefined,
-  write: (xlsx: string) => Promise<W>,
+  write: (xlsx: string, converted: boolean) => Promise<W>,
   info?: DocInfo,
 ): Promise<{ written: W; gladsheet?: Record<string, unknown> }> {
   const form =
@@ -254,10 +259,13 @@ async function writeSheet<W>(
       : isGladsheetPath(out)
         ? outputForm(out, output)
         : undefined
-  if (!form) return { written: await write(output) }
+  // a .gladsheet's values (its cache sidecar) are not Excel's: every xlsx written from one
+  // keeps none, whatever the ops (spreadsheet.md, Conversions)
+  const converted = input.gladsheet !== undefined
+  if (!form) return { written: await write(output, converted) }
   return withTempDir(async (dir) => {
     const xlsx = join(dir, 'workbook.xlsx')
-    const written = await write(xlsx)
+    const written = await write(xlsx, converted)
     const gladsheet = await writeGladsheet(output, readInput(xlsx), {
       form,
       previous: input.gladsheet?.files,
@@ -337,16 +345,16 @@ async function applyOps(
     input,
     output,
     flagString(args, 'out'),
-    async (target) => {
-      const written = await writeWorkbook(source, r.edits, target, {
+    (target, converted) =>
+      writeWorkbook(source, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
         gateway: r.gateway,
-      })
-      // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
-      if (info) writeOutput(target, await withInfoPatch(readInput(target), 'xlsx', info, source))
-      return written
-    },
+        converted,
+        // setDocumentInfo: its fields over the Info the file had (doc-info.ts), in the same
+        // single write as the cells (spreadsheet.md, Conversions)
+        ...(info ? { finish: (bytes) => withInfoPatch(bytes, 'xlsx', info, source) } : {}),
+      }),
     rich,
   )
   // an xlsx reports the Info it holds, and what of the op it does not keep
@@ -532,7 +540,7 @@ async function applyCells(
     input,
     output,
     flagString(args, 'out'),
-    (target) => writeWorkbook(source, edits, target),
+    (target, converted) => writeWorkbook(source, edits, target, { converted }),
   )
   return {
     summary: `wrote ${r.cells} cells to ${basename(output)}`,
@@ -559,4 +567,10 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const SHEET_WARNING_CODES = ['formula_error', 'formulas_not_cached', 'op_warning'] as const
+export const SHEET_WARNING_CODES = [
+  'formula_error',
+  'formulas_not_cached',
+  'op_warning',
+  // a read or CSV export of a workbook with array formulas (xlsx-formulas.ts)
+  'array_formulas_not_recomputed',
+] as const

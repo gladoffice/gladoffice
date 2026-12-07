@@ -14,6 +14,7 @@ import {
   type HfPartInfo,
   type NoteInfo,
   type SaveOptions,
+  type SourceInfo,
   type StyleUpsert,
   type PictureWatermarkSpec,
   type ThemeColors,
@@ -27,6 +28,8 @@ import {
   type PendingNumbering,
 } from '@gladoffice/docs-core/editor/pending-numbering'
 import { ensureDom } from '../dom'
+import { CliError, EXIT } from '../result'
+import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { applySectionEdits } from './docx-sections'
 export { documentHtml, notesHtml, notesMarkdown, fillFromHtml } from './docx-html'
 export { importDesignMdDocx, applyDocOps } from './docx-apply'
@@ -69,6 +72,8 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    references,
+    referenceTools,
   ] = await Promise.all([
     import('@tiptap/core'),
     import('@gladoffice/docs-core/editor/extensions'),
@@ -86,6 +91,8 @@ export async function docsModules() {
     import('@gladoffice/docs-core/ai/note-ops'),
     import('@gladoffice/docs-core/ai/table-ops'),
     import('@gladoffice/docs-core/ai/block-ids'),
+    import('@gladoffice/docs-core/editor/references'),
+    import('@gladoffice/docs-core/ai/reference-tools'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
   await (
@@ -110,6 +117,9 @@ export async function docsModules() {
     noteOps,
     tableOps,
     blockIds,
+    references,
+    referenceTools,
+    locale,
   }
 }
 
@@ -142,6 +152,9 @@ interface SideState {
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
   notesDirty: boolean
+  /** the citation sources (References), written on save when an op changed them */
+  sources: SourceInfo[]
+  sourcesDirty: boolean
   /**
    * List definitions the save writes when a list uses them: the new ids of `numIds` and
    * what defineList, editListLevel and setNumberingValue made (docs-shared-agent.md, List numbering)
@@ -235,6 +248,8 @@ function sideStateOf(parsed: Parsed): Omit<SideState, 'numbering'> {
     footnotes: [...parsed.footnotes],
     endnotes: [...parsed.endnotes],
     notesDirty: false,
+    sources: [...parsed.sources],
+    sourcesDirty: false,
   }
 }
 
@@ -287,9 +302,20 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
     ...(side.themeColors ? { themeColors: side.themeColors } : {}),
     footnotes: side.notesDirty ? side.footnotes : undefined,
     endnotes: side.notesDirty ? side.endnotes : undefined,
+    sources: side.sourcesDirty ? side.sources : undefined,
     ...(await chartPartPatches(doc.parsed, plan.chartPatches)),
   }
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
+  // a field the editor does not model, lost, refuses the save and nothing is written
+  // (docs-source-roundtrip.md, Every field written once)
+  const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  try {
+    checkFields(doc.parsed.internal.originalBytes, bytes)
+  } catch (error) {
+    const { code, check } = error as { code?: unknown; check?: unknown }
+    if (code !== PARAGRAPH_MARKUP_KEPT) throw error
+    throw new CliError(EXIT.conversion, (error as Error).message, { code, check })
+  }
   // 3D pictures as Word 365's am3d:model3d; a camera set here is written stale (no rendering in Node)
   const { hasModel3dPictures } = await import('@gladoffice/docs-core/model3d/picture')
   if (!hasModel3dPictures(pmJson as never)) return bytes

@@ -43,7 +43,7 @@ async function drawing(dir: string, text = false): Promise<string> {
 }
 
 describe('svg export', () => {
-  it('svg export writes Lottie and dotLottie as the app\'s headless export', async () => {
+  it("svg export writes Lottie and dotLottie as the app's headless export", async () => {
     const dir = tempDir()
     const path = await drawing(dir)
     const lottie = await cli(
@@ -80,7 +80,9 @@ describe('svg export', () => {
     expect(routed.code, routed.stderr).toBe(0)
     const again = unzipSync(new Uint8Array(readFileSync(join(dir, 'ball.lottie'))))
     expect(Object.keys(again).sort()).toEqual(Object.keys(files).sort())
-    expect(strFromU8(again['animations/ball.json']!)).toBe(strFromU8(files['animations/ball.json']!))
+    expect(strFromU8(again['animations/ball.json']!)).toBe(
+      strFromU8(files['animations/ball.json']!),
+    )
 
     // what the Lottie subset leaves out is a result warning; the file is still written
     const other = tempDir()
@@ -101,7 +103,10 @@ describe('svg export', () => {
   it('svg export --format optimized writes the same bytes as the dialog', async () => {
     const dir = tempDir()
     const path = await drawing(dir)
-    const done = await cli(['svg', 'export', path, '--format', 'optimized', '--out', 'small.svg'], dir)
+    const done = await cli(
+      ['svg', 'export', path, '--format', 'optimized', '--out', 'small.svg'],
+      dir,
+    )
     expect(done.code, done.stderr).toBe(0)
     const text = readFileSync(join(dir, 'small.svg'), 'utf8')
     expect(text).toContain('@keyframes')
@@ -116,7 +121,17 @@ describe('svg export', () => {
 
     // the dialog's option names, as JSON or a JSON file
     const pretty = await cli(
-      ['svg', 'export', path, '--format', 'optimized', '--out', 'pretty.svg', '--svgo', '{"pretty": true}'],
+      [
+        'svg',
+        'export',
+        path,
+        '--format',
+        'optimized',
+        '--out',
+        'pretty.svg',
+        '--svgo',
+        '{"pretty": true}',
+      ],
       dir,
     )
     expect(pretty.code, pretty.stderr).toBe(0)
@@ -133,6 +148,21 @@ describe('svg export', () => {
     const routed = await cli(['convert', path, '--to', 'svg', '--out', 'routed.svg'], dir)
     expect(routed.code, routed.stderr).toBe(0)
     expect(readFileSync(join(dir, 'routed.svg'), 'utf8')).toBe(text)
+  })
+
+  it("convert runs svg export with its options: Lottie JSON, a PDF's time, a frame's size", async () => {
+    const dir = tempDir()
+    const path = await drawing(dir)
+    const json = await cli(['convert', path, '--to', 'json', '--out', 'ball.json'], dir)
+    expect(json.code, json.stderr).toBe(0)
+    expect(JSON.parse(readFileSync(join(dir, 'ball.json'), 'utf8'))).toHaveProperty('layers')
+    const pdf = await cli(['convert', path, '--to', 'pdf', '--time', '500'], dir)
+    expect(pdf.code, pdf.stderr).toBe(0)
+    expect(pdf.json().detail).toMatchObject({ format: 'pdf', time: 500 })
+    if (!findBrowser()) return
+    const webp = await cli(['convert', path, '--to', 'webp', '--width', '320'], dir)
+    expect(webp.code, webp.stderr).toBe(0)
+    expect(webp.json().detail).toMatchObject({ format: 'webp', width: 320, height: 180 })
   })
 
   it('svg export refuses a format its output name does not have', async () => {

@@ -168,7 +168,8 @@ export function keyHandlers(ed: EditorState) {
     // an Image tab in the background stays mounted, hidden: the keys are the visible one's
     if (!ed.root || ed.root.closest('[hidden]')) return
     const target = e.target instanceof Element ? e.target : null
-    if (isEditableTarget(e.target)) return
+    // an open Select's list keeps its keys (letters search it, Escape closes it), as a select's did
+    if (isEditableTarget(e.target) || target?.closest('[role="listbox"]')) return
     // the status bar's zoom menu keeps its keys, and ArrowDown on a rail group with more tools
     // or on Zoom opens its menu (Tool rail; editors.md, View tools)
     if (

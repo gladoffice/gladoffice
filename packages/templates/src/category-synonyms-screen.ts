@@ -291,6 +291,8 @@ export const SCREEN_CATEGORY_SYNONYMS: Pick<
     'kolase foto',
   ],
   doc: [
+    'printable page',
+    'printable pages',
     'doc',
     'docs',
     'document',

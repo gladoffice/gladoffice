@@ -48,7 +48,7 @@ const MEDIABUNNY = readFileSync(
 test.use({ bypassCSP: true })
 
 // Playwright's Linux WebKit encodes video once its media stack has started (the export's probe
-// starts it: docs/spec/editors.md, Video export › Encoding), but the read-back here decodes
+// starts it: docs/spec/editors/design-animation.md, Video and animated GIF export › Encoding), but the read-back here decodes
 // with WebCodecs, which it cannot; only the GIF export and the plain video export run there.
 test.beforeEach(({ browserName }) => {
   test.skip(
@@ -169,7 +169,7 @@ async function openExport(page: Page, doc: ArtboardDocument) {
   await dropFile(page, 'Video.glad', gladBytes(doc), GLAD_MIME)
   const frame = await editor(page, doc.kind === 'deck' ? 'slides' : 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
-  // a video's File menu says Export video (video.md, scene wording)
+  // a video's File menu says Export video (video.md, Words)
   await frame
     .getByRole('menuitem', { name: doc.kind === 'video' ? /^Export video/ : /^Export design/ })
     .click()

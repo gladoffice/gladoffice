@@ -532,6 +532,8 @@ export const vi = {
   appDocsSaveAsUnsupported: 'Trình chỉnh sửa Tài liệu không thể lưu dưới dạng {format}.',
   appDocsChangedWhileSaving: 'Tài liệu đã thay đổi trong khi lưu. Hãy lưu lại.',
   appDocsSaveNotReady: 'Tài liệu chưa sẵn sàng để lưu.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Tên tệp cho biết định dạng {format}, nhưng nội dung lại là một định dạng Word khác.',
   appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',

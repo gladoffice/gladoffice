@@ -407,3 +407,29 @@ it('a clip deleted or undone away leaves the selection', async () => {
   expect([...timeline.picked]).toEqual([])
   view.unmount()
 })
+
+it('S in a modal dialog over the video (the template library) never splits the clip behind it', async () => {
+  loadVideo()
+  const clip = {
+    ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AA==', mimeType: 'video/mp4' }),
+    id: 'clip',
+    time: { start: 0, end: 6000 },
+  }
+  editor.mapDocument((d) => void (d.pages[0]!.elements = [clip]))
+  const view = render(Timeline)
+  flushSync()
+  editor.select(['clip'])
+  timeline.seek(3000)
+  flushSync()
+  const dialog = document.createElement('dialog')
+  dialog.setAttribute('aria-modal', 'true')
+  const category = document.createElement('button')
+  dialog.append(category)
+  document.body.append(dialog)
+  await fireEvent.keyDown(category, { key: 's' })
+  expect(editor.doc.pages[0]!.elements).toHaveLength(1)
+  // outside it, S still splits
+  await fireEvent.keyDown(document.body, { key: 's' })
+  expect(editor.doc.pages[0]!.elements).toHaveLength(2)
+  view.unmount()
+})

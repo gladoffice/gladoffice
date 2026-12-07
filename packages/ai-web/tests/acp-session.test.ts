@@ -32,6 +32,7 @@ async function open(
     apiKey: '',
     model: '',
     remember: false,
+    verified: true,
   })
   const seen: AgentSessionSnapshot[] = []
   const session = createAcpSession({
@@ -83,6 +84,18 @@ describe('acp session', () => {
     expect(echoed).toContain('live_tab_execute')
     expect(echoed).toContain('Standing: be brief.')
     expect(echoed.endsWith('\n\nnew chat words')).toBe(true)
+  })
+
+  it('the Home conversation’s first prompt says where the user is and names no document', async () => {
+    const { session } = await open('fake', undefined, {
+      tab: () => undefined,
+      where: () => 'On Home.',
+    })
+    await session.send({ text: 'Where are Settings?' })
+    const echoed = lastAnswer(session.snapshot)!
+    expect(echoed).toContain('On Home.')
+    expect(echoed).toContain('live_find_control')
+    expect(echoed).not.toMatch(/active tab|live_tab_inspect/)
   })
 
   it('returns the inspected selection without publishing it during an active run', async () => {

@@ -573,7 +573,13 @@
           "id": "csv",
           "ext": "csv",
           "via": "save",
-          "from": ["json", "yaml", "yml", "csv"]
+          "from": ["json", "yaml", "yml", "csv", "tsv"]
+        },
+        {
+          "id": "tsv",
+          "ext": "tsv",
+          "via": "save",
+          "from": ["json", "yaml", "yml", "csv", "tsv"]
         },
         {
           "id": "yaml",
@@ -592,12 +598,6 @@
           "ext": "vtt",
           "via": "save",
           "from": ["srt", "vtt"]
-        },
-        {
-          "id": "tsv",
-          "ext": "tsv",
-          "via": "save",
-          "from": ["tsv"]
         },
         {
           "id": "docx",

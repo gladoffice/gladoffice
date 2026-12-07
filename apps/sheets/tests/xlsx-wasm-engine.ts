@@ -96,6 +96,8 @@ export class XlsxTestEngine {
         engine.read_entries(bytes, names) as { name: string; bytes: Uint8Array }[],
       scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
         engine.scan_entries(bytes, names, needle) as string[],
+      arrayRanges: async (bytes: Uint8Array, name: string) =>
+        engine.array_ranges(bytes, name) as string[],
       saveArchive: async (
         bytes: Uint8Array,
         changes: Parameters<XlsxEngine['save_archive']>[1],

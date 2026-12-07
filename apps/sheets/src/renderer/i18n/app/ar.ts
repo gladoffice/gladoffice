@@ -274,6 +274,8 @@ export const ar = {
   appReadyInitial: 'جاهز لأوامر الذكاء الاصطناعي المحلية الحتمية.',
   appPivotCellNoEdit: 'هذه الخلية جزء من جدول محوري — تحريرها غير مدعوم بعد.',
   appChartSheetNoEdit: 'هذه ورقة مخطط — لا يمكن تحرير خلاياها.',
+  appMacroSheetNoEdit:
+    'الورقة «{sheet}» ورقة حوار أو ورقة وحدات ماكرو. لا يمكن تعديل خلاياها أو تكرارها.',
   appChartSheetNoDuplicate: 'لا يمكن تكرار أوراق المخططات. كرّر ورقة العمل المصدر بدلاً من ذلك.',
   appAreaStreaming: 'ما زالت هذه الناحية قيد التحميل بالبث — أعد المحاولة لاحقًا.',
   appFormulaRecordedPartial:
@@ -1229,4 +1231,10 @@ export const ar = {
   appClipboardAccess: 'يرجى السماح لتطبيق GladOffice بالوصول إلى الحافظة.',
   appAdvancedOptions: 'خيارات متقدمة',
   appKeyboardShortcuts: 'اختصارات لوحة المفاتيح',
+  appSaveOverFileLimit:
+    'سيتجاوز المصنف بعد الحفظ الحد الأقصى لحجم مدخلات المتصفح، وهو 128 MiB، ولن يمكن فتحه مجددًا.',
+  appSaveOverExpandedLimit:
+    'سيتجاوز المصنف بعد الحفظ حد المتصفح للحجم بعد فك الضغط، وهو 256 MiB، ولن يمكن فتحه مجددًا.',
+  appSaveOverPartLimit:
+    'سيتجاوز المصنف بعد الحفظ حد المتصفح البالغ 10,000 جزء، ولن يمكن فتحه مجددًا.',
 } satisfies Record<keyof typeof zh, string>

@@ -10,6 +10,8 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import MarkdownTools from '../src/web-svelte/MarkdownTools.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
+import { pickOption } from './helpers/select'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import {
@@ -80,9 +82,20 @@ async function ui(markdown = 'First\n\nSecond\n\nThird\n') {
 }
 
 it('Markdown block tools apply every block style and preserve single-step undo', async () => {
+  await loadSelect()
   const v = await ui()
-  const select = v.target.querySelector<HTMLSelectElement>('[data-md-style]')!
-  expect([...select.options].map((o) => o.value)).toEqual([
+  const select = () => v.target.querySelector<HTMLButtonElement>('[data-md-style]')!
+  const pick = async (id: string) => {
+    select().dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    pickOption(select(), id)
+    await tick()
+  }
+  select().click()
+  flushSync()
+  const rows = [...v.target.querySelectorAll<HTMLElement>('[role="option"]')]
+  select().click()
+  flushSync()
+  expect(rows.map((o) => o.dataset.value)).toEqual([
     'text',
     'heading-1',
     'heading-2',
@@ -104,23 +117,15 @@ it('Markdown block tools apply every block style and preserve single-step undo',
     'quote',
     'code-block',
   ]) {
-    select.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-    select.value = id
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-    await tick()
-    expect(select.value).toBe(id)
+    await pick(id)
+    expect(select().getAttribute('value')).toBe(id)
     expect(undoDepth(v.editor.state)).toBe(1)
     expect(await v.save()).not.toBe('First\n\nSecond\n\nThird\n')
     v.editor.commands.undo()
     await tick()
     expect(v.editor.getJSON()).toEqual(before)
   }
-  for (const id of ['heading-1', 'text']) {
-    select.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-    select.value = id
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-    await tick()
-  }
+  for (const id of ['heading-1', 'text']) await pick(id)
   expect(v.editor.state.doc.firstChild?.type.name).toBe('docParagraph')
   v.editor.commands.undo()
   expect(v.editor.state.doc.firstChild?.type.name).toBe('docHeading')

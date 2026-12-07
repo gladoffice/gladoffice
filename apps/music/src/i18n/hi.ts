@@ -53,8 +53,6 @@ export default {
   renderFailed: 'संगीत रेंडर नहीं हो सका: {reason}। स्वरलिपि दोबारा खोलकर फिर कोशिश करें।',
   renderInvalidSettings:
     'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
-  ai: 'AI',
-  aiOpenAssistant: 'AI सहायक खोलें',
   aiWroteBars: '{track} में लिखे गए बार: {count}',
   aiWroteBarsTracks: 'लिखे गए बार: {count} (ट्रैक: {tracks})',
   aiChangedChords: 'कॉर्ड बदले गए बार: {count}',
@@ -607,5 +605,19 @@ export default {
     'इस संस्करण में “{preset}” वाद्य नहीं है। इस ट्रैक में उसकी जगह {fallback} बजेगा।',
   issueUnusedParam: '{preset} की “{parameter}” सेटिंग अब इस्तेमाल नहीं होती।',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'स्वरलिपि सहेजी नहीं गई क्योंकि इसे दोबारा खोला नहीं जा सकता था। अंतिम बदलाव पूर्ववत करें और फिर सहेजें।',
+  lyricsVersions: 'बोलों का संस्करण',
+  lyricsNewVersion: 'नया संस्करण…',
+  lyricsRenameVersion: 'नाम बदलें…',
+  lyricsDeleteVersion: 'संस्करण हटाएँ',
+  lyricsVersionLanguage: 'भाषा',
+  lyricsVersionName: 'नाम (वैकल्पिक)',
+  keepSounds: 'वाद्ययंत्रों की ध्वनियाँ फ़ाइल में रखें',
+  issueVoiceSampled:
+    'यह फ़ाइल ऐसे वाद्ययंत्रों का उपयोग करती है जिनकी ध्वनियाँ रिकॉर्ड किए गए सैंपल पर आधारित हैं। यह संस्करण उन्हें अभी नहीं बजा सकता; ट्रैक पर उनकी जगह {fallback} बजेगा।',
+  issueVoiceUnplayable:
+    'इस ट्रैक में रखी ध्वनि के लिए GladOffice का नया संस्करण चाहिए। उसकी जगह ट्रैक पर {fallback} बजेगा।',
+  sampledFile:
+    'इस गीत में सैंपल-आधारित वाद्ययंत्र हैं जिन्हें यह संस्करण अभी नहीं बजा सकता। यहाँ गीत केवल पढ़ा जा सकता है। सैंपल के बिना प्रतिलिपि रखने के लिए ‘इस रूप में सहेजें’ चुनें।',
+  infoDropped: 'यह फ़ॉर्मैट {fields} को नहीं रख सकता, इसलिए फ़ाइल इनके बिना सहेजी गई।',
 } satisfies MusicStrings

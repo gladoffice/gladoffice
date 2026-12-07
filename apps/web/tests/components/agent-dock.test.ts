@@ -28,6 +28,25 @@ vi.mock('../../src/style-service', () => ({ stylePickerService: async () => ({})
 vi.mock('../../src/components/AiSettings.svelte', async () => ({
   default: (await import('./FakeAiSettings.svelte')).default,
 }))
+// the shell conversation (Home, tabs without an agent surface) is a fake session
+const shell = vi.hoisted(() => ({ current: undefined as unknown, failures: 0 }))
+vi.mock('../../src/shell-conversation', async () => {
+  const { fakeSession } = await import('../agent-dock-fixtures')
+  return {
+    loadShellConversation: (options: { changed(session: unknown, failure?: unknown): void }) => {
+      // the session's own modules fail to load after the mount exists
+      if (shell.failures > 0) {
+        shell.failures -= 1
+        queueMicrotask(() => options.changed(undefined, new Error('offline')))
+        return { dispose: async () => {} }
+      }
+      const fake = fakeSession('shell')
+      shell.current = fake
+      options.changed(fake.session)
+      return { dispose: async () => {} }
+    },
+  }
+})
 
 const { default: AgentDock } = await import('../../src/components/AgentDock.svelte')
 const { agentDock } = await import('../../src/lib/agent-dock.svelte')
@@ -42,6 +61,7 @@ beforeEach(() => {
   lang.current = 'en'
   theme.effective = 'light'
   agentDock.open = false
+  agentDock.tab = 'assistant'
   notify.mockClear()
   outside = document.createElement('button')
   outside.textContent = 'Editor'
@@ -70,6 +90,8 @@ function render() {
 const dock = () => document.getElementById('agent-dock')!
 const settings = () => dock().querySelector<HTMLElement>('[data-fake-ai-settings]')
 const composer = () => dock().querySelector('textarea')!
+const keyTab = () => dock().querySelector<HTMLElement>('#agent-dock-key-tab')!
+const assistantTab = () => dock().querySelector<HTMLElement>('#agent-dock-assistant-tab')
 
 describe('AgentDock', () => {
   it('the dock never sends on mount, tab switch, language or theme change', async () => {
@@ -207,7 +229,7 @@ describe('AgentDock', () => {
     }
   })
 
-  it('after Forget the dock keeps the conversation under the AI settings, then shows only the settings', () => {
+  it('after Forget the dock keeps the conversation, then shows only the key tab', () => {
     const a = addTab('a')
     workspace.active = 'a'
     agentDock.open = true
@@ -219,36 +241,60 @@ describe('AgentDock', () => {
     flushSync()
     ai.available = false
     flushSync()
-    // Transcript and runs stay reachable after Forget, the settings open above them.
+    // Transcript and runs stay reachable after Forget, on the assistant tab.
     expect(dock().hidden).toBe(false)
     expect(within(dock()).getByText('Earlier request')).toBeTruthy()
-    expect(settings()!.dataset.expanded).toBe('true')
+    expect(assistantTab()).not.toBeNull()
     a.fake.emit({ messages: [], displayMessages: [] })
     flushSync()
-    // no conversation left: the dock stays open and is its AI settings
+    // no conversation left: the dock stays open on its key tab alone
     expect(dock().hidden).toBe(false)
     expect(agentDock.open).toBe(true)
     expect(dock().querySelector('aside')).toBeNull()
-    expect(settings()!.dataset.expanded).toBe('true')
+    expect(assistantTab()).toBeNull()
+    expect(keyTab().getAttribute('aria-selected')).toBe('true')
+    expect(settings()!.closest('[hidden]')).toBeNull()
   })
 
-  it('a tab whose editor has no agent session shows a note, and closing a tab removes its panel', () => {
+  it('a shell conversation that could not load says so, and Try again or reopening loads it again', async () => {
+    shell.failures = 2
+    agentDock.open = true
+    render()
+    await vi.waitFor(() => expect(dock().textContent).toContain('shell:agentDockLoadFailed'))
+    agentDock.open = false
+    flushSync()
+    agentDock.open = true
+    flushSync()
+    await vi.waitFor(() => expect(shell.failures).toBe(0))
+    await vi.waitFor(() => expect(dock().textContent).toContain('shell:agentDockLoadFailed'))
+    within(dock()).getByRole('button', { name: 'shell:tryAgain' }).click()
+    await vi.waitFor(() => expect(composer()).toBeTruthy())
+  })
+
+  it('a tab whose editor has no agent session shows the shell conversation, and closing a tab removes its panel', async () => {
     const tab = new FakeTab('c', 'code', 's-c')
     workspace.tabs.push(tab)
     workspace.active = 'c'
     agentDock.open = true
     render()
-    expect(within(dock()).getByText('shell:agentDockUnsupported')).toBeTruthy()
+    await vi.waitFor(() => expect(composer()).toBeTruthy())
+    fireEvent.input(composer(), { target: { value: 'Where is Find?' } })
+    fireEvent.keyDown(composer(), { key: 'Enter' })
+    const fakeShell = shell.current as ReturnType<typeof fakeSession>
+    await vi.waitFor(() => expect(fakeShell.session.send).toHaveBeenCalledTimes(1))
     const a = addTab('a')
     workspace.active = 'a'
     flushSync()
-    expect(composer()).toBeTruthy()
+    fireEvent.input(composer(), { target: { value: 'Draft for A' } })
+    flushSync()
     // The workspace clears the session, then removes the tab.
     a.tab.agentSession = undefined
     workspace.tabs = workspace.tabs.filter((item) => item.id !== 'a')
     workspace.active = 'c'
     flushSync()
-    expect(dock().querySelector('textarea')).toBeNull()
+    // back on the shell conversation (its own draft); A's panel and draft are gone
+    expect(composer().value).toBe('Where is Find?')
+    expect(a.fake.session.send).not.toHaveBeenCalled()
   })
 
   it('New chat in the dock footer clears the transcript and keeps the draft', async () => {
@@ -366,8 +412,9 @@ it.each([
   },
 )
 
-it('without a provider the dock is the AI settings, expanded, on a tab and on Home', () => {
+it('without a usable configuration the dock is the key tab alone, on a tab and on Home', () => {
   ai.available = false
+  agentDock.tab = 'key'
   const a = addTab('a')
   workspace.active = 'a'
   render()
@@ -379,19 +426,31 @@ it('without a provider the dock is the AI settings, expanded, on a tab and on Ho
   agentDock.focusRequest += 1
   flushSync()
   expect(dock().hidden).toBe(false)
-  expect(settings()!.dataset.expanded).toBe('true')
+  // the head: the title AI, the key tab alone, the close button
+  expect(within(dock()).getByRole('heading', { name: 'shell:aiPanelTitle' })).toBeTruthy()
+  expect(
+    within(dock())
+      .getAllByRole('tab')
+      .map((tab) => tab.getAttribute('aria-label')),
+  ).toEqual(['shell:aiKeyTab'])
+  expect(keyTab().getAttribute('aria-selected')).toBe('true')
+  expect(keyTab().querySelector('.ai-ready-check')).toBeNull()
   // the explicit open asks the settings for the focus
   expect(Number(settings()!.dataset.focusRequest)).toBeGreaterThan(0)
-  // no assistant, no composer, no New chat: its heading and close button
+  // no assistant, no composer, no New chat
   expect(dock().querySelector('aside, textarea')).toBeNull()
   expect(within(dock()).queryByRole('button', { name: 'shell:agentNewChat' })).toBeNull()
-  expect(within(dock()).getByRole('heading', { name: 'shell:agentDock' })).toBeTruthy()
-  // Home has no editor to assist: the settings there too
+  // even when the assistant tab is asked for
+  agentDock.tab = 'assistant'
+  flushSync()
+  expect(assistantTab()).toBeNull()
+  expect(settings()!.closest('[hidden]')).toBeNull()
+  // Home: the same
   workspace.active = 'home'
   flushSync()
   expect(dock().hidden).toBe(false)
-  expect(settings()!.dataset.expanded).toBe('true')
-  // Escape closes the settings-only dock
+  expect(assistantTab()).toBeNull()
+  // Escape on the key tab closes the dock
   fireEvent.keyDown(settings()!, { key: 'Escape' })
   flushSync()
   expect(agentDock.open).toBe(false)
@@ -399,44 +458,97 @@ it('without a provider the dock is the AI settings, expanded, on a tab and on Ho
   expect(a.fake.session.send).not.toHaveBeenCalled()
 })
 
-it('with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand', () => {
+it('with a usable configuration the dock opens on the assistant tab, on Home too', async () => {
   addTab('a')
   workspace.active = 'a'
   agentDock.open = true
   render()
-  const top = dock().firstElementChild!
-  // at the top, collapsed to their summary line
-  expect(top.matches('[data-fake-ai-settings]')).toBe(true)
-  expect(settings()!.dataset.expanded).toBe('false')
+  expect(assistantTab()!.getAttribute('aria-selected')).toBe('true')
   expect(dock().querySelector('aside')).not.toBeNull()
   expect(composer()).not.toBeNull()
-  // the assistant has its own heading and close button
-  expect(within(dock()).queryByRole('heading', { name: 'shell:agentDock' })).toBeNull()
+  // the dock's head names it; the panel draws no heading of its own
+  expect(dock().querySelectorAll('h2')).toHaveLength(1)
+  // the settings stay mounted, hidden, behind the key tab
+  expect(settings()!.closest('[hidden]')).not.toBeNull()
+  // Home: the shell conversation
   workspace.active = 'home'
   flushSync()
-  expect(dock().hidden).toBe(false)
-  expect(settings()!.dataset.expanded).toBe('true')
+  await vi.waitFor(() => expect(composer()).toBeTruthy())
+  expect(assistantTab()!.getAttribute('aria-selected')).toBe('true')
+  // the key tab, and back by the arrow keys
+  fireEvent.click(keyTab())
+  flushSync()
+  expect(keyTab().getAttribute('aria-selected')).toBe('true')
+  expect(settings()!.closest('[hidden]')).toBeNull()
   expect(dock().querySelector('aside')).toBeNull()
-})
-
-it('the panel close button and the note close button close the dock', () => {
-  addTab('a')
-  const bare = new FakeTab('b', 'docs', 's-b')
-  workspace.tabs.push(bare)
-  workspace.active = 'a'
-  agentDock.open = true
-  render()
-  fireEvent.click(within(dock()).getByRole('button', { name: 'Close AI panel' }))
-  flushSync()
-  expect(agentDock.open).toBe(false)
-  expect(dock().hidden).toBe(true)
-  // a tab whose editor has no agent session shows a note with its own close button
-  workspace.active = 'b'
-  agentDock.open = true
-  flushSync()
+  keyTab().focus()
+  fireEvent.keyDown(keyTab(), { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(assistantTab())
+  // the dock's close button closes it
   fireEvent.click(within(dock()).getByRole('button', { name: 'shell:agentDockClose' }))
   flushSync()
   expect(agentDock.open).toBe(false)
+})
+
+it('a Home run that brings a document forward keeps running in the shell conversation', async () => {
+  const docs = addTab('a')
+  agentDock.open = true
+  shell.current = undefined
+  render()
+  await vi.waitFor(() => expect(shell.current).toBeTruthy())
+  const fakeShell = shell.current as ReturnType<typeof fakeSession>
+  fakeShell.emit({ status: 'running' })
+  // tab_activate brings Docs forward while the Home run is going
+  workspace.active = 'a'
+  flushSync()
+  expect(fakeShell.session.deactivate).not.toHaveBeenCalled()
+  // the document's own controls wait for its conversation: an editor launch is kept
+  docs.tab.agentLaunch = { requestId: 'r1', sessionId: 's-a', intent: 'compose' }
+  flushSync()
+  expect(docs.tab.agentLaunch).toBeDefined()
+  // the run ended: the dock follows the active tab
+  fakeShell.emit({ status: 'idle' })
+  flushSync()
+  await vi.waitFor(() => expect(fakeShell.session.deactivate).toHaveBeenCalled())
+  expect(docs.fake.session.deactivate).not.toHaveBeenCalled()
+  // then the kept launch reaches the document's conversation
+  await vi.waitFor(() => expect(docs.tab.agentLaunch).toBeUndefined())
+})
+
+it('the key tab and the AI button show a check with a usable configuration', () => {
+  ai.available = false
+  agentDock.open = true
+  render()
+  expect(keyTab().querySelector('.ai-ready-check')).toBeNull()
+  ai.available = true
+  flushSync()
+  expect(keyTab().querySelector('.ai-ready-check')).not.toBeNull()
+})
+
+it('a passing Use these settings offers the ready modal, and Go to AI assistant switches tabs', async () => {
+  ai.available = false
+  agentDock.tab = 'key'
+  agentDock.open = true
+  render()
+  // Cancel stays on the key tab
+  fireEvent.click(dock().querySelector('[data-fake-ready]')!)
+  ai.available = true
+  await vi.waitFor(() => expect(dialogs.confirm).toBeDefined())
+  expect(dialogs.confirm).toMatchObject({
+    title: 'shell:aiReadyTitle',
+    message: 'shell:aiReadyMessage',
+    confirm: 'shell:aiReadyGo',
+  })
+  dialogs.confirm!.answer(false)
+  await Promise.resolve()
+  flushSync()
+  expect(agentDock.tab).toBe('key')
+  expect(keyTab().getAttribute('aria-selected')).toBe('true')
+  // Go to AI assistant
+  fireEvent.click(dock().querySelector('[data-fake-ready]')!)
+  await vi.waitFor(() => expect(dialogs.confirm).toBeDefined())
+  dialogs.confirm!.answer(true)
+  await vi.waitFor(() => expect(assistantTab()!.getAttribute('aria-selected')).toBe('true'))
 })
 
 it('the dock Style button opens the style picker for the tab, and a pick becomes the run style', async () => {
@@ -463,4 +575,41 @@ it('the dock Style button opens the style picker for the tab, and a pick becomes
       style: { id: 'risograph', name: 'Risograph' },
     }),
   )
+})
+
+it('the pdf dock chips are every whole-document preset, Fill form included', async () => {
+  addTab('a', 'pdf')
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  const { loadPdfAgentPresets } = await import('@gladoffice/ai-web/agent-panel-pdf-presets')
+  const expected = (await loadPdfAgentPresets('en')).filter((preset) => !preset.requiresSelection)
+  expect(expected.map((preset) => preset.id)).toContain('pdf.fill-form')
+  // the empty conversation shows them (ai-panel-runtime-ui.md, Suggestion chips)
+  const chips = () => [
+    ...(within(dock()).queryByRole('group', { name: 'Suggested prompts' })?.children ?? []),
+  ]
+  await vi.waitFor(() =>
+    expect(chips().map((chip) => chip.textContent)).toEqual(expected.map((p) => p.label)),
+  )
+  expect(dock().querySelector('[role="log"] [role="group"]')).not.toBeNull()
+})
+
+it('the dock composer shows Annotate on an artboard tab while the editor offers it', () => {
+  const { tab } = addTab('a', 'slides')
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  const annotate = () => dock().querySelector<HTMLButtonElement>('[data-agent-action="annotate"]')
+  expect(annotate()).toBeNull()
+  tab.annotate = { offered: true, active: false }
+  flushSync()
+  expect(annotate()!.textContent).toBe('shell:agentAnnotate')
+  expect(annotate()!.title).toBe('shell:agentAnnotateHint')
+  expect(annotate()!.getAttribute('aria-pressed')).toBe('false')
+  fireEvent.click(annotate()!)
+  expect(tab.sent).toEqual([{ type: 'annotate' }])
+  tab.annotate = { offered: true, active: true }
+  flushSync()
+  expect(annotate()!.getAttribute('aria-pressed')).toBe('true')
 })

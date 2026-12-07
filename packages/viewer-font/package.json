@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./sfnt": "./src/sfnt.ts",
     "./load": "./src/load.ts",
-    "./blocks": "./src/blocks.ts"
+    "./blocks": "./src/blocks.ts",
+    "./woff2-write": "./src/woff2-write.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

@@ -11,6 +11,7 @@ import { createDocument } from '../../utils/factory'
 import { audioLanes } from '../../video/rows'
 import AudioLanes from './AudioLanes.svelte'
 import { timeline } from './state.svelte'
+import { pick } from '../../../tests/select'
 
 // the waveform is drawn from decoded samples, which a test does not need
 vi.mock('../../video/preview-audio', async (load) => ({
@@ -150,19 +151,16 @@ it("the popover's Speed sets the clip's rate and 1× removes it", async () => {
   flushSync()
   const pop = () => view.container.querySelector<HTMLElement>('[data-clip-popover]')!
   const steps = editor.past.length
-  const speed = pop().querySelector<HTMLSelectElement>('select[data-clip-speed]')!
+  const speed = pop().querySelector<HTMLButtonElement>('[data-clip-speed]')!
   expect(speed.value).toBe('1')
-  speed.value = '2'
-  await fireEvent.change(speed)
+  pick(speed, '2')
   expect(clip()!.rate).toBe(2)
   const exact = pop().querySelector<HTMLInputElement>('input[data-clip-rate]')!
   exact.value = '0.8'
   await fireEvent.change(exact)
   expect(clip()!.rate).toBe(0.8)
   expect(editor.past.length - steps).toBe(2)
-  const again = pop().querySelector<HTMLSelectElement>('select[data-clip-speed]')!
-  again.value = '1'
-  await fireEvent.change(again)
+  pick(pop().querySelector('[data-clip-speed]')!, '1')
   expect(clip()!.rate).toBeUndefined()
   editor.undo()
   expect(clip()!.rate).toBe(0.8)

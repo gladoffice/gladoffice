@@ -151,7 +151,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole.',
+      "Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole. A template page number takes one page of it instead: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping that page's content.",
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {
@@ -160,6 +160,13 @@ export const DESIGN_TOOLS: ToolSpec[] = [
         required: true,
       },
       'sample-content',
+      { key: 'template_page', option: 'template-page', kind: 'integer', min: 1 },
+      {
+        key: 'page',
+        description:
+          'with a template page: the 0-based page it goes after (default: the last) or, with layout, the page it lays out',
+      },
+      'layout',
       'dry-run',
       'out',
       'force',
@@ -206,7 +213,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'text',
     verb: 'apply',
     description:
-      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. The file keeps its line ending and BOM.',
+      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text or regex, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. The file keeps its line ending and BOM.',
     positionals: [{ key: 'file', description: 'path of the text file' }],
     options: [
       {

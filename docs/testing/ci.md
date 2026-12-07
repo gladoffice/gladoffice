@@ -29,7 +29,7 @@ can:
 
 - `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
-  `check:duplicates`, `check:skill-version`, `check:binaries`, `check:picture-sites`, `check:english-comments`,
+  `check:duplicates`, `check:native-controls`, `check:skill-version`, `check:binaries`, `check:picture-sites`, `check:english-comments`,
   `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
@@ -128,6 +128,16 @@ with `gh workflow run full.yml --ref main` (`release-lite.yml`, `release-sites.y
 `main` is at the release commit. Start it early, such as the evening before, so it runs
 overnight: its green run is the record the release gate looks up later, and only a product
 change after it needs a new run (Release gate, below).
+
+### Build cadence
+
+Owner decision, 2026-12-06:
+
+- Alpha: about two builds a day, or when the owner asks for one; each build runs the
+  affected suites, `check-web-build` and a targeted Chromium E2E run.
+- Beta: one build a day, and a full all-browser E2E run once or twice a week, at night.
+- Before any release: a full E2E run well ahead of the release, so failures are fixed before
+  the release suites start.
 
 ### Release suite (full)
 
@@ -390,7 +400,8 @@ bun run test:affected -- --run --cached  # share ../tmp/test-green-cache.json be
 bun run format:check             # the files changed since the merge base with next, and the working tree's
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:binaries && bun run check:picture-sites && bun run check:english-comments \
-  && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates
+  && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates \
+  && bun run check:native-controls
 bun run lint && bun run typecheck:all
 bun run fixtures && git diff --exit-code -- fixtures/generated
 NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code

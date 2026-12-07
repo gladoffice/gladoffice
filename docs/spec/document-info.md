@@ -197,11 +197,26 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
   chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
-  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`, a compressed text
-  inflated to a bounded size; `Author` split at `;`; `Copyright` is `license` when it is an
-  SPDX expression, else `licenseText`). A save replaces only the chunks of a keyword whose
-  text changed; the chunks of an unchanged one (a compressed or a localized variant
-  included) keep their bytes and place. `image apply` rewrites only the text chunks (every
+  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`; the last chunk of a
+  keyword that holds a text, read from the end so an earlier one is never decoded; a
+  compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together; once
+  that is spent no compressed text is inflated at all, the rest left unread; `Author` split
+  at `;`; `Copyright` is `license` when it is an SPDX expression, else `licenseText`). A save
+  replaces only the chunks of a keyword whose text changed; the chunks of an unchanged one (a
+  compressed or a localized variant included) keep their bytes and place, and so do those of
+  a keyword left unread (the budget, a damaged chunk, a text that gives no value such as
+  `Author=;`, which leaves an earlier chunk's text to be read) unless the save sets it: a
+  text never shown is never taken as cleared. A save that encodes the pixels again (the
+  editor's dirty Save, `image apply` with a pixel op, `convert` to PNG) takes **every** text chunk (`tEXt`,
+  `zTXt`, `iTXt`, Info or not, such as `Software`) from the PNG the picture was opened from
+  (a PNG by its bytes, whatever its type says; the CLI reads the source once per run, and
+  every attempt of a best-effort retry and the encoder use those same bytes; its encoder
+  requires them), byte for byte, after `IHDR`, and then sets the Info as above. The source must
+  be accounted for byte by byte: from the signature to `IEND` nothing but whole chunks (each
+  declared length inside the file, a four-letter type), and nothing after `IEND`; a short
+  chunk, a missing `IEND` or trailing bytes refuse the save as "damaged PNG structure", and a
+  whole text chunk whose CRC is wrong as "damaged PNG text", naming it (the editor says
+  `pngTextDamaged`), so a new file is never broken by, and never silently drops, an old chunk. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
   is encoded in the output's format. The other
@@ -215,7 +230,11 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   tags of the file it writes (docs/format/gladaudio.md, The project's tags). It is an op of
   the Audio editor's own catalogue (`packages/audio-core/src/ops-meta.ts`), so the in-app AI
   and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
-  `audio read` gives them as `detail.meta`.
+  `audio read` gives them as `detail.meta`. Info is edited only in a WAV or a FLAC whose tags
+  read with certainty; any other sound file says why (`detail.infoLocked`) and refuses the op,
+  in the editor, a live tab, the CLI and MCP alike. A save that changed only Info rewrites the
+  WAV's or FLAC's tags in place, byte for byte, the samples never moved; it writes all the
+  Info asked for or refuses (docs/spec/audio.md, Tags; CLI and MCP).
 
 ## Acceptance
 
@@ -287,7 +306,12 @@ stores nothing`)
 - `image_apply setDocumentInfo is one undo step and image_read shows it`, `a PNG save
 carries the Info and opening it reads it back`, `a zTXt is read, and a save keeps the
 chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chunks opens
-with it` (`packages/image-editor`)
+with it`, `a picture's compressed text inflates to a bounded total, the last text of each
+keyword read`, `a text that gives the Info no value is never read as none, so an edit of
+another field keeps it`, `a save that encodes the pixels again carries every whole text
+chunk and refuses a damaged one`, `a re-encode refuses a source whose chunks do not account for
+every byte up to IEND` (`packages/image-editor`); `convert passes the source bytes to the PNG
+encoder, so a PNG’s text is kept` (`packages/cli/tests/image-info.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

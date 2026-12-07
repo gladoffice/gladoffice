@@ -258,8 +258,8 @@ export const pl = {
   ribbonPictureTip: 'Wstaw obraz',
   ribbonPictureLabel: 'Obraz ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Prześlij obraz…',
+  ribbonPictureImageLibrary: 'Biblioteka obrazów…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Wykres',
   ribbonChartTip: 'Wstaw wykres (kolumnowy, liniowy lub kołowy)',

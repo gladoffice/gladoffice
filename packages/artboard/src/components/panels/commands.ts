@@ -57,37 +57,6 @@ const TEXT_PRESETS = [
 ] as const
 
 export const PANEL_COMMANDS: readonly PanelCommand[] = [
-  // Templates
-  {
-    id: 'panel.templates.Open template library',
-    label: 'Open template library',
-    panel: 'templates',
-    stateful: true,
-  },
-  {
-    id: 'panel.templates.Search templates',
-    label: 'Search templates',
-    panel: 'templates',
-    stateful: true,
-  },
-  { id: 'panel.templates.Category', label: 'Category', panel: 'templates', stateful: true },
-  { id: 'panel.templates.Size', label: 'Size', panel: 'templates', stateful: true },
-  { id: 'panel.templates.Template name', label: 'Template name', panel: 'templates', when: deck },
-  {
-    id: 'panel.templates.Save as template',
-    label: 'Save as template',
-    panel: 'templates',
-    when: deck,
-  },
-  { id: 'panel.templates.openFile', label: 'Open template file…', panel: 'templates', when: deck },
-  // a saved template's own button: the first one's
-  {
-    id: 'panel.templates.Delete template',
-    label: 'Delete template',
-    panel: 'templates',
-    when: deck,
-    stateful: true,
-  },
   // Design
   {
     id: 'panel.design.Back to the template’s design',
@@ -109,8 +78,9 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Elements
   { id: 'panel.elements.Image library', label: 'Image library', panel: 'elements', stateful: true },
   {
+    // the command ids keep their former words (libraries.md, 1, Names and addresses)
     id: 'panel.elements.SVG vector asset library',
-    label: 'SVG vector asset library',
+    label: 'SVG asset library',
     panel: 'elements',
     stateful: true,
   },
@@ -138,7 +108,7 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   },
   {
     id: 'panel.elements.Sound effects library',
-    label: 'Sound effects library',
+    label: 'Sound library',
     panel: 'elements',
     stateful: true,
   },

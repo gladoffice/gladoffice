@@ -1,15 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // The libraries' addresses (docs/spec/libraries.md, 1 and 3): the picture, SVG asset and sound
-// libraries' `#/pictures`, `#/svg-assets` and `#/sounds` with their view (`category`, `q`, and
-// the image library's `type`) and what choosing does (`new`, or `insert` and `into`; the
-// former `from` is read as `new`); the template gallery and the music library keep their own
-// parameters and take the same origin after them. Pure, no DOM.
+// libraries' `#/image-lib`, `#/svg-lib` and `#/sound-lib` with their view (`category`, `q`, the
+// image library's `type` and the picture and SVG libraries' `color`) and what choosing does
+// (`new`, or `insert` and `into`; the former `from` is read as `new`); the template gallery and
+// the music library keep their own parameters and take the same origin after them. Pure, no DOM.
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
+import { isColourName } from '@gladoffice/platform/picture-colours.mjs'
 
 /** the libraries that show in the shell's library dialog (LibraryDialog.svelte) */
 export type OverlayLibrary = 'pictures' | 'svg-assets' | 'sounds'
 export const OVERLAY_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-assets', 'sounds']
+
+/**
+ * Each library's route (libraries.md, 1, Names and addresses, owner decision 2026-12-04): the
+ * code keeps its library ids, the address names the library; the former routes are none.
+ */
+const LIBRARY_ROUTES: Readonly<Record<OverlayLibrary, string>> = {
+  pictures: 'image-lib',
+  'svg-assets': 'svg-lib',
+  sounds: 'sound-lib',
+}
+const ROUTE_LIBRARY = Object.fromEntries(
+  Object.entries(LIBRARY_ROUTES).map(([library, route]) => [route, library]),
+) as Record<string, OverlayLibrary>
+
+/** the libraries with a Color filter (gallery-frame.md, Color) */
+const hasColourFilter = (library: OverlayLibrary) => library !== 'sounds'
 
 /**
  * What choosing an item does (3): New file (no origin, or `new`, the tab it was opened from,
@@ -26,8 +43,8 @@ export interface LibraryOrigin {
 export const SWITCH_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-assets']
 
 /**
- * The other library of the switch, as `view` is (3): the search words and the mode stay;
- * the category and the type are the library's own and go, and so does the background
+ * The other library of the switch, as `view` is (3): the search words, the colour and the mode
+ * stay; the category and the type are the library's own and go, and so does the background
  * (pictures only). An insert target that cannot take the other library's items (`takes`)
  * becomes New file from that tab.
  */
@@ -36,7 +53,10 @@ export function switchedView(
   to: OverlayLibrary,
   takes: (tabId: string, library: OverlayLibrary) => boolean,
 ): LibraryView {
-  const query = view.query ? { query: view.query } : {}
+  const query = {
+    ...(view.query ? { query: view.query } : {}),
+    ...(view.color && hasColourFilter(to) ? { color: view.color } : {}),
+  }
   const insert = view.insert
   if (insert) {
     if (takes(insert, to)) return { library: to, ...query, insert }
@@ -92,6 +112,8 @@ export interface LibraryView extends LibraryOrigin {
   query?: string
   /** the image library's Type filter (packages/templates/IMAGES.md §12, Type filter); none is Any */
   type?: string
+  /** the picture and SVG asset libraries' Color filter (`COLOUR_NAMES`); none is Any color */
+  color?: string
 }
 
 /** an image library type the address may carry */
@@ -103,10 +125,12 @@ const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 /** search words longer than this are not an address's */
 const MAX_QUERY = 200
 
-const OVERLAY_ADDRESS = /^#\/?(pictures|svg-assets|sounds)\/?(?:\?(.*))?$/
+const OVERLAY_ADDRESS = new RegExp(
+  `^#\\/?(${Object.values(LIBRARY_ROUTES).join('|')})\\/?(?:\\?(.*))?$`,
+)
 
 /** The library's bare address: its default view, opened from Home. */
-export const libraryRoute = (library: OverlayLibrary): string => `#/${library}`
+export const libraryRoute = (library: OverlayLibrary): string => `#/${LIBRARY_ROUTES[library]}`
 
 /** the origin's parameters; `from` is the former name of `new` */
 const ORIGIN_PARAMS = ['new', 'from', 'insert', 'into']
@@ -158,29 +182,33 @@ export function parseLibraryAddress(
 ): LibraryView | undefined {
   const match = OVERLAY_ADDRESS.exec(hash)
   if (!match) return undefined
-  const library = match[1] as OverlayLibrary
+  const library = ROUTE_LIBRARY[match[1]!]!
   if (library === 'svg-assets' && !withSvg) return undefined
   const params = new URLSearchParams(match[2] ?? '')
   const category = params.get('category')
   const query = params.get('q')?.trim()
   // only the image library has a Type filter; an unknown type is dropped
   const type = library === 'pictures' ? params.get('type') : null
+  // the picture and SVG asset libraries have a Color filter; an unknown colour is dropped
+  const color = hasColourFilter(library) ? params.get('color') : null
   return {
     library,
     ...(category && ID.test(category) ? { category } : {}),
     ...(query && query.length <= MAX_QUERY ? { query } : {}),
     ...(isType(type) ? { type } : {}),
+    ...(isColourName(color) ? { color } : {}),
     ...readOrigin(params, isOpen, library),
   }
 }
 
-/** A view's address: defaults left out, then the origin (`#/pictures` is All, no search). */
+/** A view's address: defaults left out, then the origin (`#/image-lib` is All, no search). */
 export function libraryAddress(view: LibraryView): string {
   const params = new URLSearchParams()
   if (view.category) params.append('category', view.category)
   const query = view.query?.trim()
   if (query) params.append('q', query)
   if (view.library === 'pictures' && isType(view.type)) params.append('type', view.type)
+  if (hasColourFilter(view.library) && isColourName(view.color)) params.append('color', view.color)
   addOrigin(params, view)
   const search = params.toString()
   return search ? `${libraryRoute(view.library)}?${search}` : libraryRoute(view.library)

@@ -47,11 +47,25 @@ function setup(
   flushSync()
   const el = <T extends HTMLElement>(id: string) =>
     target.querySelector<T>(`[data-testid="${id}"]`)!
-  const choose = (id: string, value: string) => {
-    const select = el<HTMLSelectElement>(id)
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+  // the shared Select: open its list, pick the row, as the user does
+  const rows = (id: string) => {
+    const trigger = el<HTMLButtonElement>(id)
+    trigger.click()
     flushSync()
+    return [...trigger.closest('.menu-select')!.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
+  const choose = (id: string, value: string) => {
+    rows(id)
+      .find((row) => row.dataset.value === value)!
+      .click()
+    flushSync()
+  }
+  /** the labels the list offers (it closes again) */
+  const labels = (id: string) => {
+    const texts = rows(id).map((row) => row.textContent!.trim())
+    el<HTMLButtonElement>(id).click()
+    flushSync()
+    return texts
   }
   const type = (id: string, value: number) => {
     const input = el<HTMLInputElement>(id)
@@ -63,7 +77,7 @@ function setup(
     for (let i = 0; i < 5; i++) await tick()
     flushSync()
   }
-  return { target, onVideo, onClose, probe, dialog, el, choose, type, settle }
+  return { target, onVideo, onClose, probe, dialog, el, choose, labels, type, settle }
 }
 
 const video = (r: VideoRequest): Video => ({
@@ -81,17 +95,13 @@ describe('Export video dialog', () => {
     const exportVideo = vi.fn(async (_s: RenderSource, _p: FramePlayer, r: VideoRequest) =>
       video(r),
     )
-    const { target, el, choose, type, onVideo, onClose, probe, settle } = setup(exportVideo)
+    const { target, el, choose, labels, type, onVideo, onClose, probe, settle } = setup(exportVideo)
     await settle()
     expect(target.querySelector('h2')?.textContent).toBe('Export video')
     // the document's rate is the default; the formats are probed at the size and length
-    expect(el<HTMLSelectElement>('video-fps').value).toBe('25')
+    expect(el<HTMLButtonElement>('video-fps').value).toBe('25')
     expect(probe).toHaveBeenLastCalledWith(1920, 1080, 4)
-    expect([...el<HTMLSelectElement>('video-format').options].map((o) => o.text)).toEqual([
-      'WebM',
-      'MP4',
-      'GIF',
-    ])
+    expect(labels('video-format')).toEqual(['WebM', 'MP4', 'GIF'])
     choose('video-preset', 'square')
     choose('video-fps', '60')
     choose('video-range', 'part')
@@ -146,7 +156,7 @@ describe('Export video dialog', () => {
     const { el, type, settle } = setup(exportVideo)
     type('video-width', 801)
     type('video-height', 600)
-    expect(el<HTMLSelectElement>('video-preset').value).toBe('custom')
+    expect(el<HTMLButtonElement>('video-preset').value).toBe('custom')
     await settle()
     el<HTMLButtonElement>('video-start').click()
     await settle()

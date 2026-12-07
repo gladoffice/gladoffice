@@ -618,7 +618,7 @@ export function movePitch(
 }
 
 /**
- * Move one note of a chord by keys (docs/spec/music.md, Single notes in chords): by
+ * Move one note of a chord by keys (docs/spec/music/editor.md, Single notes in chords): by
  * steps or semitones, going on past the chord's other pitches instead of landing on them.
  */
 export function moveChordNote(
@@ -846,7 +846,7 @@ export function entryAction(event: KeyLike): EntryAction | undefined {
   return undefined
 }
 
-/** A click or tap at a rest of the edited track (docs/spec/music.md, Click to write). */
+/** A click or tap at a rest of the edited track (docs/spec/music/editor.md, Click to write). */
 interface RestClick {
   touch: boolean
   /** a single rest is selected (input mode) */

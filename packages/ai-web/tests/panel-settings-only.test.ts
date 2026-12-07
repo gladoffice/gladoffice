@@ -30,13 +30,20 @@ it.each([
   async (_label, configured) => {
     store.get.mockResolvedValue(null)
     if (configured)
-      await setConfiguration({ provider: 'openai', apiKey: 'k', model: 'm', remember: false })
+      await setConfiguration({
+        provider: 'openai',
+        apiKey: 'k',
+        model: 'm',
+        remember: false,
+        verified: true,
+      })
     const fetch = vi.spyOn(globalThis, 'fetch')
     const root = await mount()
     // what is shown: hidden sections do not count
     const shown = (selector: string) =>
       [...root.querySelectorAll(selector)].filter((element) => !element.closest('[hidden]'))
-    const buttons = shown('button').map((button) => button.textContent)
+    // the Provider menu's trigger is a field, not an action
+    const buttons = shown('button:not([aria-haspopup])').map((button) => button.textContent)
     // the Instructions section is a setting too, shown once a provider is configured
     expect(buttons).toEqual(
       configured

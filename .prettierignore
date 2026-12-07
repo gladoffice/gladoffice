@@ -14,6 +14,7 @@ scripts/drivers/driver.*.mjs
 
 # Vendored third-party sources stay byte-identical to upstream.
 packages/*/src/vendor/
+packages/xlsx-wasm/vendor/*/
 
 # LLM prompt text: prettier rewrites *_* markers and list indentation, changing what the model reads.
 

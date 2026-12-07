@@ -50,5 +50,16 @@
   "ae2678b4e384c0a5": "Règle le tempo, la tonalité ou l’indication de mesure. Le contenu des mesures est ajusté pour remplir leur nouvelle durée.",
   "cb7a2b9067ab6544": "Titre et compositeur (composer).",
   "010cb96d7a13ebfb": "Transpose le morceau entier : chaque note des pistes de notes (hors voix de batterie), chaque symbole d’accord et chaque tonalité.",
-  "2183c28a08895f9b": "Remplace la partition par un fichier MusicXML, MXL, MIDI ou ABC (16 MiB maximum). Envoyez cette opération seule."
+  "2183c28a08895f9b": "Remplace la partition par un fichier MusicXML, MXL, MIDI ou ABC (16 MiB maximum). Envoyez cette opération seule.",
+  "751f131f585fb1d3": "Syllabes chantées par note et par couplet, versions des paroles (langues)",
+  "853c4ad4428090cb": "Tempo (les indications de tempo de la partition suivent), tonalité, chiffrage de mesure, titre, transposition du morceau entier, doublement ou division par deux des valeurs de notes",
+  "d4cea21df165c175": "Ajouter une version des paroles : paroles du morceau dans une autre langue, ou autre texte ; la première version devient la version par défaut",
+  "d3a75a614b7a3220": "Modifier le libellé ou la langue d’une version des paroles",
+  "bb5a6b428b53d377": "Supprimer une version des paroles et toutes ses syllabes",
+  "322cb24ccf7a2437": "Définir une version des paroles comme version par défaut : celle qui apparaît sur la partition et dans les exports",
+  "6acfc84591d94c38": "Transcrire une ligne mélodique fredonnée ou chantée à partir d’un fichier audio sur une piste de notes, dès cette mesure, en remplaçant son contenu (détection de hauteur sur l’appareil ; WAV ou FLAC jusqu’à 16 MiB et 3 minutes ; convertir au préalable les MP3 et autres fichiers audio compressés). Envoyez cette opération seule.",
+  "171ae68a623a33c6": "Réverbération (reverb) du mixage général, saturation, gain, limiteur (limiter) à écrêtage doux, compression légère et conservation ou non des sons d’instruments dans le fichier",
+  "9305ef6f3d50fb20": "Tempo, tonalité ou chiffrage de mesure (les mesures sont redistribuées selon leur nouvelle durée ; les indications de tempo de la partition suivent le tempo)",
+  "d0a1c8f49c10886c": "Titre, auteurs (authors) et autres métadonnées du morceau",
+  "d96ee8029fc60b9a": "Doubler ou diviser par deux chaque valeur de note des pistes de notes (silences, accords, notes d’ornement, divisions irrégulières) dans tout le morceau ou une plage de mesures. Le chiffrage de mesure et le tempo ne changent pas ; la musique est redécoupée en mesures et les mesures suivantes sont décalées"
 }

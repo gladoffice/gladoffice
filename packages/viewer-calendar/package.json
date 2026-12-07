@@ -12,6 +12,7 @@
     "./vcard": "./src/vcard.ts",
     "./rule-text": "./src/rule-text.ts",
     "./table": "./src/table.ts",
+    "./xlsx": "./src/xlsx.ts",
     "./locales/en": "./src/locales/en.ts"
   },
   "scripts": {

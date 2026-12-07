@@ -157,7 +157,7 @@ describe('workbook.xml producer compatibility (issue #10)', () => {
       applyCellEditsToXlsx(buffer, [
         { sheetName: 'Dialog1', row: 0, column: 0, writeValue: true, cell: { value: 'World' } },
       ]),
-    ).rejects.toThrow(/dialog sheet/)
+    ).rejects.toThrow(/dialog or macro sheet/)
   })
 
   it('decodes numeric character references in sheet names on read', async () => {

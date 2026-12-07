@@ -78,6 +78,11 @@ describe('setDocumentInfo in the audio catalogue', () => {
     expect(refused({ album: 'x'.repeat(1001) }).error).toContain('album')
     expect(refused({ date: 2026 }).error).toContain('date')
     expect(refused({}).error).toContain('give at least one')
+    // the shared check's types: a list is no title, a string is no author list
+    expect(refused({ title: [] }).error).toContain('title')
+    expect(refused({ authors: '' }).error).toContain('authors')
+    // a sound's own fields hold no character a tag cannot store
+    expect(refused({ album: 'Side\u0000B' }).error).toContain('album')
     // nothing changed: a refused batch is no undo step
     expect(doc.meta).toEqual({})
     expect(doc.canUndo).toBe(false)
@@ -96,5 +101,37 @@ describe('setDocumentInfo in the audio catalogue', () => {
     const r = applyAudioOpsSync(doc, [op({ title: 'T' })])
     expect('failure' in r && r.failure.error).toContain('read-only')
     expect(doc.meta).toEqual({})
+  })
+
+  it('a sound whose Info is locked refuses setDocumentInfo and says why, and takes every other edit', () => {
+    const doc = twoTracks()
+    doc.infoLocked = 'its ID3 tag uses unsynchronisation'
+    const r = applyAudioOpsSync(doc, [op({ title: 'T' })])
+    expect('failure' in r && r.failure.error).toMatch(/unsynchronisation/)
+    expect(doc.meta).toEqual({})
+    expect(doc.canUndo).toBe(false)
+    expect(describeAudio(doc).infoLocked).toBe('its ID3 tag uses unsynchronisation')
+    expect('failure' in applyAudioOpsSync(doc, [{ op: 'setTrack', name: 'A' }])).toBe(false)
+  })
+
+  it('setDocumentInfo is refused whole when the sound file cannot take all of it', () => {
+    // review r6: never a title saved and the source silently left out
+    const doc = twoTracks()
+    doc.infoCheck = (meta) => (meta.source ? 'its tags cannot hold source as asked' : undefined)
+    const r = applyAudioOpsSync(doc, [op({ title: 'T', source: 'https://example.com' })])
+    expect('failure' in r && r.failure.error).toMatch(/source/)
+    expect(doc.meta).toEqual({})
+    expect('failure' in applyAudioOpsSync(doc, [op({ title: 'T' })])).toBe(false)
+    expect(doc.meta).toEqual({ title: 'T' })
+  })
+
+  it("a sound's own fields are limited in UTF-16 units, as the reader cuts them", () => {
+    // review r5: 750 musical notes are 1,500 units, cut to 500 notes on reopen
+    const doc = twoTracks()
+    const r = applyAudioOpsSync(doc, [op({ album: '\u{1F3B5}'.repeat(750) })])
+    expect('failure' in r && r.failure.error).toContain('album')
+    expect('failure' in applyAudioOpsSync(doc, [op({ album: '\u{1F3B5}'.repeat(500) })])).toBe(
+      false,
+    )
   })
 })

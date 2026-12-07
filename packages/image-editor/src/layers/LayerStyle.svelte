@@ -4,6 +4,7 @@
      OK is one undo step. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
   import type { Key } from '../i18n'
@@ -11,7 +12,13 @@
   import { valuesOf, type StyleValues } from './style-dialog.svelte'
   import type { EffectName } from './style'
 
-  let { ctx, close, values: start, session }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
+  let {
+    ctx,
+    close,
+    values: start,
+    session,
+  }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
+  const uid = $props.id()
 
   // svelte-ignore state_referenced_locally
   let values = $state(structuredClone(start))
@@ -41,11 +48,20 @@
         { key: 'size', label: 'size', min: 0, max: 100 },
       ],
     },
-    { name: 'stroke', title: 'stroke', sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY] },
-    { name: 'outerGlow', title: 'outerGlow', sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }] },
+    {
+      name: 'stroke',
+      title: 'stroke',
+      sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY],
+    },
+    {
+      name: 'outerGlow',
+      title: 'outerGlow',
+      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }],
+    },
     { name: 'colorOverlay', title: 'colorOverlay', sliders: [OPACITY] },
   ]
-  const fields = (name: EffectName) => values[name] as unknown as Record<string, number | string | boolean>
+  const fields = (name: EffectName) =>
+    values[name] as unknown as Record<string, number | string | boolean>
 </script>
 
 <Buttons
@@ -59,22 +75,38 @@
   {#each SECTIONS as section (section.name)}
     <fieldset class="pe-style-effect" data-pe-style={section.name}>
       <legend
-        ><label><input type="checkbox" bind:checked={values[section.name].on} data-pe-style-on={section.name} /> {ctx.t(section.title)}</label></legend
+        ><label
+          ><input
+            type="checkbox"
+            bind:checked={values[section.name].on}
+            data-pe-style-on={section.name}
+          />
+          {ctx.t(section.title)}</label
+        ></legend
       >
       {#if values[section.name].on}
         <label class="pe-adjust-slider"
           ><span>{ctx.t('effectColor')}</span>
-          <input type="color" bind:value={values[section.name].color} data-pe-style-color={section.name} /></label
+          <input
+            type="color"
+            bind:value={values[section.name].color}
+            data-pe-style-color={section.name}
+          /></label
         >
         {#if section.name === 'stroke'}
-          <label class="pe-adjust-slider"
-            ><span>{ctx.t('strokePosition')}</span>
-            <select bind:value={values.stroke.position} data-pe-style-position>
-              <option value="outside">{ctx.t('strokeOutside')}</option>
-              <option value="inside">{ctx.t('strokeInside')}</option>
-              <option value="center">{ctx.t('strokeCenter')}</option>
-            </select></label
-          >
+          <div class="pe-adjust-slider pe-field">
+            <span id="{uid}-position">{ctx.t('strokePosition')}</span>
+            <Select
+              bind:value={values.stroke.position}
+              labelledby="{uid}-position"
+              options={[
+                { value: 'outside', label: ctx.t('strokeOutside') },
+                { value: 'inside', label: ctx.t('strokeInside') },
+                { value: 'center', label: ctx.t('strokeCenter') },
+              ]}
+              data-pe-style-position=""
+            />
+          </div>
         {/if}
         {#each section.sliders as { key, label, min, max } (key)}
           <SliderField
@@ -82,7 +114,9 @@
             label={ctx.t(label)}
             {min}
             {max}
-            bind:value={() => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)}
+            bind:value={
+              () => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)
+            }
             fieldClass="pe-number"
             fieldAttrs={{ 'data-pe-style-slider': `${section.name}.${key}` }}
           />

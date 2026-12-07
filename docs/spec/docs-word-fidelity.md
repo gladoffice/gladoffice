@@ -239,12 +239,18 @@ break before a line that opens with a superscript still gets its page gap`
   history-free meta transactions that keep the document and the selection, and ProseMirror
   does not read the page's selection while the editor is not focused (a dialog is open). A
   pass that redraws the nodes meanwhile may leave the page's own selection moved; ProseMirror
-  writes its selection back when focus returns. A focus-time write-back of our own was tried
+  writes its selection back when focus returns. A Docs dialog gives the focus back through
+  the editor (`view.focus()`), which writes the selection into the page with the focus: the
+  browser's own focus puts the caret at the start of the text, and ProseMirror keeps that
+  caret as the selection when the user clicked in the text less than 300 ms before (build 25:
+  click, Ctrl+A, Ctrl+D and Escape that fast lost the selection). A focus-time write-back of our own was tried
   (2026-11-27) and dropped: with public API only, ProseMirror read an AllSelection back as a
   text range and the Font dialog's selection check refused the change.
 
 Tests: `e2e/web/docs-format-dialogs.spec.ts`: `a pagination pass while the Font dialog is open
-keeps the selection it applies to`
+keeps the selection it applies to`, `Docs Font dialog applies both tabs and saves character
+formatting`; `apps/docs/tests/modal-dialog.test.ts`: `a Docs dialog gives the focus back to the
+document through its editor, which puts the selection back with it`
 
 ## 5. Footnotes
 

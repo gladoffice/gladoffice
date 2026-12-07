@@ -18,6 +18,7 @@ import {
 import { compose } from '../src/animation/playback'
 import { composite } from '../src/layers/composite'
 import { found, mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -76,7 +77,8 @@ describe('animation playback', () => {
     await edit(() => setFrameDelay(doc, [one!], 100))
     await edit(() => setFrameDelay(doc, [two!], 200))
     await edit(() => setFrameDelay(doc, [three!], 400))
-    await fireEvent.change(command(root, 'speed')!, { target: { value: '2' } })
+    // the speed field, the shared Select: a pick
+    pick(command(root, 'speed'), 2)
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     await fireEvent.click(command(root, 'play')!)

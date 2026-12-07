@@ -76,13 +76,13 @@ let printLoaded: typeof import('./print-pages') | undefined
  * A file the engine cannot open as it is, as xlsx (docs/spec/architecture.md, File
  * formats). xls and ods go through the office converter (`toXlsx`, styles kept) and stay
  * the file itself (its id and name, so Save writes them back in their own format) when
- * `keeps` says the converter writes that format back here (editors.md, Sheets). Else
+ * `keeps` says the converter writes that format back here (editors/spreadsheet.md). Else
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
  * through the engine's calamine converter (values, formulas, date formats), and Numbers,
  * which only the converter reads (docs/spec/viewers.md, More formats). CSV and TSV
  * keep their identity through the engine's text import, which builds the sheet itself
- * (editors.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
+ * (editors/spreadsheet.md, Large CSVs), so the result carries the raw bytes the engine worker decodes
  * and opens; JSON does too, opened as the CSV of its records, and JSON that is not a
  * table fails to open (docs/spec/conversions.md, 6). Anything else opens as it is.
  */
@@ -100,12 +100,18 @@ async function importable(
   if (isGladsheet(file)) {
     const { openGladsheet } = await import('./gladsheet-format')
     const { xlsx, review, newer } = openGladsheet(file.bytes)
-    return { file: { ...file, bytes: xlsx }, generated: true, review, ...(newer ? { newer } : {}) }
+    return {
+      file: { ...file, bytes: xlsx },
+      generated: true,
+      review,
+      converted: true,
+      ...(newer ? { newer } : {}),
+    }
   }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
     if (converted && (await keeps(extension)))
-      return { file: { ...file, bytes: converted }, generated: true }
+      return { file: { ...file, bytes: converted }, generated: true, converted: true }
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
   } else if (extension === 'numbers') bytes = (await toXlsx(file.bytes, 'numbers')) ?? undefined
   else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
@@ -139,6 +145,7 @@ async function importable(
       mimeType: MIME,
       lastModified: Date.now(),
     },
+    converted: true,
   }
 }
 
@@ -158,6 +165,10 @@ interface Source {
   review?: string[]
   /** a newer GladOffice's .gladsheet: read-only until Save As (docs/spec/shell.md) */
   newer?: boolean
+  /** converted from another format (or a .gladsheet with its cache sidecar): its stored
+   * formula values are not Excel's, so every save leaves them out (spreadsheet.md,
+   * Conversions) */
+  converted?: boolean
 }
 
 type Session = {
@@ -306,6 +317,8 @@ export async function createSheetsBridge(
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
+      valuesChangedSessions.clear()
+      splitPhases.clear()
       services.emit('onSidecarCrashed')
     },
   })
@@ -319,18 +332,26 @@ export async function createSheetsBridge(
   let saveReject: ((error: Error) => void) | undefined
   /** A step of the running save finished: the shell's capture timeout restarts. */
   let saveProgress = () => {}
-  /** The running capture is a background (recovery) one. */
-  let backgroundCapture = false
   /** The uncopied bytes the last capture handed out, the key of `lastRepair`. */
   let capturedFrom: Uint8Array | undefined
   /** The last capture's repair: undefined `changed` when the package needed none. */
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
-  /** The bytes a split save started from, until its last phase. */
-  let splitSaveOriginal: Uint8Array | undefined
+  /** Sessions whose every save leaves formula values out: opened from a conversion, or on
+   * the first phase of a split save that changed values. */
+  const valuesChangedSessions = new Set<string>()
+  /** A split save's second-phase session: the bytes and batch of the first phase. */
+  const splitPhases = new Map<
+    string,
+    {
+      original: Uint8Array
+      originalGenerated: boolean
+      batch: import('@gladoffice/xlsx-gateway/gateway/formula-results').BatchCells
+    }
+  >()
   const open = async (
-    { file, csv, review, newer, generated, saved = false }: Source,
+    { file, csv, review, newer, generated, saved = false, converted }: Source,
     isNew = false,
   ): Promise<Session> => {
     const officeInput = csv || generated || isNew || saved ? null : file.bytes
@@ -382,6 +403,7 @@ export async function createSheetsBridge(
       csv,
     }
     sessions.set(metadata.sessionId, session)
+    if (converted) valuesChangedSessions.add(metadata.sessionId)
     return session
   }
   let current: Session
@@ -465,26 +487,30 @@ export async function createSheetsBridge(
       )
       lastWrite = key === undefined ? undefined : { from, request: key, bytes }
     }
-    // The last phase of a user save writes every formula's result into the file
-    // (editors.md, Formula results in the saved file); a recovery capture skips it.
-    // The first phase of a split save starts from the live session's bytes.
-    if (request.reopen) splitSaveOriginal = sourceSession.file.bytes
-    else {
-      if (!backgroundCapture) {
-        const { cacheFormulaResults } = await import('./formula-cache')
-        bytes = await cacheFormulaResults(client, bytes, {
-          name: sourceSession.file.name,
-          date1904: sourceSession.metadata.date1904,
-          original: splitSaveOriginal ?? sourceSession.file.bytes,
-          progress: saveProgress,
-        })
-      }
-      splitSaveOriginal = undefined
+    // A save that changes what formulas may read leaves every formula without its cached
+    // value, a recovery capture's too (spreadsheet.md, Formula results in the saved file).
+    // A first phase of a split save that changed values marks the session it opens, so
+    // the last phase, or any later save from those bytes, strips them.
+    const { changesValues, requestBatch, withoutFormulaValues } = await import('./formula-results')
+    const changed = changesValues(request) || valuesChangedSessions.has(request.sessionId)
+    // the bytes this save started from and what it did; the second phase of a split save
+    // carries the first phase's (spreadsheet.md, Former spills come from the original sheet)
+    const before = splitPhases.get(request.sessionId) ?? {
+      original: from,
+      originalGenerated: sourceSession.officeInput === null,
+      batch: requestBatch(request, sourceSession.sheetNames),
+    }
+    if (!request.reopen && changed) {
+      // the planner wrote these bytes
+      bytes = await withoutFormulaValues(client, bytes, { ...before, generated: true })
+      saveProgress()
     }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}
     const next = await open({ file: serializedFile, saved: true })
     snapshotSessions.add(next.metadata.sessionId)
+    splitPhases.set(next.metadata.sessionId, before)
+    if (changed) valuesChangedSessions.add(next.metadata.sessionId)
     return { file: next.metadata }
   }
   /** Opens merge sources; when one fails, the others are closed again. */
@@ -614,6 +640,8 @@ export async function createSheetsBridge(
     closeWorkbook: async (id: string) => {
       if (id === current.metadata.sessionId) return
       sessions.delete(id)
+      valuesChangedSessions.delete(id)
+      splitPhases.delete(id)
       await client.close(id)
     },
     notifyPendingEdits: (count: number) => {
@@ -621,12 +649,28 @@ export async function createSheetsBridge(
     },
     reportCloseSaveResult: (ok: boolean, reason?: string) => {
       if (!exporting) return
-      if (ok) {
-        capturedFrom = (useOriginal ? current.file : serializedFile).bytes
-        saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, useOriginal))
-      }
       // the editor's reason reaches the shell (a recovery copy's notice says why)
-      else saveReject?.(new Error(reason || t('appSaveSerializeFailed')))
+      if (!ok) return saveReject?.(new Error(reason || t('appSaveSerializeFailed')))
+      // nothing edited: the original bytes, without their values when the workbook was
+      // converted from another format (spreadsheet.md, Conversions)
+      if (useOriginal && valuesChangedSessions.has(current.metadata.sessionId)) {
+        const from = current.file
+        void import('./formula-results')
+          .then(({ withoutFormulaValues }) =>
+            withoutFormulaValues(client, from.bytes, {
+              generated: current.officeInput === null,
+            }),
+          )
+          .then((bytes) => {
+            serializedFile = { ...from, bytes }
+            capturedFrom = bytes
+            saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, false))
+          })
+          .catch((error: unknown) => saveReject?.(error as Error))
+        return
+      }
+      capturedFrom = (useOriginal ? current.file : serializedFile).bytes
+      saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, useOriginal))
     },
     readLocalImage: async ({ path }: { path: string }) => {
       const image = await services.readImage(path)
@@ -680,6 +724,8 @@ export async function createSheetsBridge(
             snapshotSessions.clear()
             for (const id of released) {
               sessions.delete(id)
+              valuesChangedSessions.delete(id)
+              splitPhases.delete(id)
               await client.close(id).catch(() => undefined)
             }
           })
@@ -720,12 +766,20 @@ export async function createSheetsBridge(
   const capture = async (options?: EditorSaveOptions): Promise<OfficeFile> => {
     if (savePromise) return savePromise
     if (queued) {
-      capturedFrom = current.file.bytes
-      return { ...current.file, bytes: current.file.bytes.slice() }
+      // the editor has not shown it yet: the file as opened, without converted values
+      const stripped = valuesChangedSessions.has(current.metadata.sessionId)
+        ? await (
+            await import('./formula-results')
+          ).withoutFormulaValues(client, current.file.bytes, {
+            generated: current.officeInput === null,
+          })
+        : undefined
+      // the repair runs on the bytes handed out (Codex review 12)
+      capturedFrom = stripped ?? current.file.bytes
+      return { ...current.file, bytes: stripped ?? current.file.bytes.slice() }
     }
     exporting = true
     useOriginal = false
-    backgroundCapture = options?.background === true
     savePromise = new Promise<OfficeFile>((resolve, reject) => {
       saveResolve = resolve
       saveReject = reject
@@ -748,7 +802,6 @@ export async function createSheetsBridge(
     } finally {
       clearTimeout(timer)
       saveProgress = () => {}
-      backgroundCapture = false
       exporting = false
       savePromise = undefined
       saveResolve = undefined
@@ -789,7 +842,7 @@ export async function createSheetsBridge(
             const request = await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
-            // batch's hidden host asks again (spreadsheet.md, Sheets output)
+            // batch's hidden host asks again (spreadsheet.md, Formats and output)
             if (!request) throw new EditorNotReadyError('The workbook is still opening.')
             return {
               ...current.file,
@@ -924,6 +977,8 @@ export async function createSheetsBridge(
       services.dispose()
       sessions.clear()
       snapshotSessions.clear()
+      valuesChangedSessions.clear()
+      splitPhases.clear()
       printLoaded?.removePrintFrame()
       window.removeEventListener('gladoffice-save-complete', saved)
     },

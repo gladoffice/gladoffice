@@ -51,9 +51,12 @@ gladoffice convert deck.pptx --to glad                       # Slides' project f
 gladoffice convert notes.md --to docx --embed-fonts all      # embed the GladOffice fonts it uses (or --embed-fonts Lora,Inter); also docs/slides apply, design write
 gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
 gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert site.glad --to astro                      # a website or app as an Astro project: site-astro.zip
+gladoffice convert deck.pptx --to handouts                   # a deck's slide pictures and notes in Word: deck-handouts.docx
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)
 gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
 gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
 gladoffice export report.docx                               # every format the file can become, with the command that makes each
@@ -77,8 +80,10 @@ gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or
 gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
 gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
-#   a formula without a cached value is evaluated by the local engine; a workbook that engine cannot load
-#   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
+#   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
+#   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
+#   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers
@@ -107,6 +112,7 @@ gladoffice design check launch.glad --brief brief.txt --json   # the design revi
 gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles (with the template library)
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
+gladoffice design apply-template deck.glad --template <id> --template-page 2 [--page 0 --layout]   # one page of it: added, or its layout on page 0
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
 gladoffice design pack launch-src.glad launch.glad [--force]   # the folder zipped back, the same bytes GladOffice writes
@@ -160,15 +166,18 @@ gladoffice clean report.docx --remove comments,revisions,defaults [--out shared.
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
-gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files
+gladoffice pdf read contract.pdf --with notes,bookmarks,security --find "Jane Doe" --json   # also links, images, attachments, sizes, decorations or all; matches = where the text is
+gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files, redact text or areas, remove the metadata
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
 gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice archive read bundle.zip --out unpacked/ [--part entry:pics/a.png --out a.png]   # extract every file, or one entry of any type
+gladoffice email read message.eml --out attachments/        # save the attachments
 gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, srt↔vtt
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, eml/msg→pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, fonts→ttf/otf/woff2, 7z/tar/tgz/gz→zip, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
@@ -241,35 +250,38 @@ GladOffice Sheets editor use their own engines, and the editor computes most of 
 below, so the same file shows the right result there (the file is marked to recalculate on
 open).
 
-| Case                                                                                                            | What the engine answers                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                         | `#VALUE!`                                                                                                                                       |
-| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                           | `#VALUE!`                                                                                                                                       |
-| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)        | `#REF!`                                                                                                                                         |
-| `TEXT` and the date functions in a workbook that uses the 1904 date system                                      | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
-| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                            | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
-| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?`                                                                                                                       |
+| Case                                                                                                                         | What the engine answers                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                                      | `#VALUE!`                                                                                                                                       |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                                        | `#VALUE!`                                                                                                                                       |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)                     | `#REF!`                                                                                                                                         |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system                                                   | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                                         | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD`              | not implemented: `#NAME?`                                                                                                                       |
+| `SUMPRODUCT` over a function's array result (`=SUMPRODUCT(ROW(A1:A3))`), a whole row or over 200,000 cells                   | not computed: `#NAME?` (the engine evaluates no function as an array)                                                                           |
+| A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
+| `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
-`sheet apply` replaces a result the file stores only with one the engine computes. A
-formula the batch did not write keeps the result Excel stored when the engine answers an
-error for it (`#VALUE!`, `#REF!`, `#NAME?`, …) or when it is one of the cases above that
-answer without an error (a 3D reference, another workbook, any formula of a 1904
-workbook, and the locale-bound `DOLLAR` and `NUMBERSTRING`); the
-`stored_value_kept` warning lists those cells with the reason. `OFFSET` and `INDIRECT`
-are caught only through their error, so `IFERROR(OFFSET(…),0)` still stores 0. When the batch changed
-cells such a formula reads, the kept result may be out of date: it is still kept, and the
-`stale_kept_value` warning lists it; Excel and GladOffice recalculate it on open. A
-formula the engine cannot calculate that has no stored result (or stores an error) is
-written without one when the batch changed cells it reads, and listed in the
-`formulas_not_cached` warning; a formula the batch
-writes is never stored as `#NAME?`. `sheet read` shows the engine's answer only for a
-formula with no stored result.
+`sheet apply` never writes the engine's results into the file. A batch that changes
+values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves
+every formula of the workbook without its stored result and marks the workbook to
+recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every result
+themselves; a batch of styles or metadata only keeps every stored result byte for byte
+(`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
+reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
+until a spreadsheet application saves the file again. The formulas a batch writes are
+checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
+warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
+the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula
+with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
 outside source or an undocumented fit: for them it shows the result stored in the file. The
-gaps are in IronCalc itself; this table shrinks when the CLI moves to an IronCalc release
-that has the fixes.
+gaps are in IronCalc's formula engine, which GladOffice vendors with its own additions (LET,
+HYPERLINK, FORECAST, FORECAST.LINEAR, REGEXTEST, SUMPRODUCT, element-wise comparisons, XIRR
+over array constants; `packages/xlsx-wasm/vendor/README.md`); this table shrinks as fixes
+land there or in an IronCalc release.
 
 ### Music (`.gladmusic`)
 
@@ -456,7 +468,8 @@ rules. No command sends a decision request.
 ### Text files
 
 `text apply` ops: `replaceLines { from, to, text }`, `insert { line, text }`,
-`replaceText { find, replace, all? }` (exact; unique unless `all`) and
+`replaceText { find, replace, all?, regex? }` (exact, or a regular expression
+with `regex`; unique unless `all`) and
 `applyDiff { diff }` (a unified diff; a hunk that moved is placed at the
 nearest exact match of its context). Line numbers are 1-based and live within
 a batch. A file keeps its line ending, byte-order mark and final newline;
@@ -588,8 +601,11 @@ Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
 `live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
-`live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
-`live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
+`live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run`,
+`live_tab_undo_run`, `live_find_control` and `live_show_control`; `live_tab_inspect` gives each
+editor's own tools. `live_find_control { query }` finds where a control is (the editor's command
+search, and the app's own top bar and Home) and `live_show_control { id }` opens what holds it
+and spotlights it for the user, never running it. `live_file_open` takes a `path`; `live_document_save`,
 `live_document_save_as` and `live_document_export` write the file to `path` (its
 extension must match the delivered file) and mark the tab saved in its own format.
 `live_tab_execute` answers the editor's output as text and its pictures as MCP image
@@ -601,7 +617,10 @@ column or grid in a box), `renameDocument`, `picture_search` and `picture_replac
 GladOffice image library; nothing is generated) and the tab's `guide` with its
 `fonts` topic (the in-app guide; the CLI `guide` has no fonts topic); `write_content`
 splits pages whose lists outnumber the template's slots and lists what found no slot as
-`unplaced`. A tab the user allowed reconnects after a reload without asking again.
+`unplaced`. The user allows a client once per page load, and the MCP server never connects
+again by itself: after the tab reloads or the user disconnects, call `live_connect` again.
+While the page uses its own AI it refuses the connection (`in-app-ai`); the user chooses
+Outside AI in the AI panel first.
 
 `gladoffice mcp install` also registers the native messaging host
 `com.gladoffice.bridge` for every Chrome, Chromium, Edge, Brave and Firefox found

@@ -8,6 +8,7 @@ import {
   expectReachable,
   startMobile,
 } from './mobile-reachability-helpers'
+import { chooseProvider } from './bar-menu-helpers'
 import { gladDocument } from './glad-file'
 import { dismissPhoneDialog, inspectPhoneDialog } from './narrow-dialog-helpers'
 
@@ -63,17 +64,66 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await clickReachable(page.locator('#bar-menu-list a[href="#/ai-settings"]'))
   const dialog = page.locator('#agent-dock')
   await expect(dialog.locator('#provider')).toBeVisible()
-  await dialog.locator('#provider').selectOption('custom')
+  // the Provider menu is the shared Select: its list stays inside the phone's window and the
+  // long Copy prompt row wraps (shell.md, Selects are our own)
+  await dialog.locator('#provider').click()
+  const list = dialog.locator('.menu-select-drop[role="listbox"]')
+  await expect(list).toBeVisible()
+  const box = (await list.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  const prompt = (await list.locator('[data-value="prompt"]').boundingBox())!
+  const single = (await list.locator('[data-value="openai"]').boundingBox())!
+  // a touch phone's rows are 44 px; the wrapped row is taller and no wider than the list
+  expect(single.height).toBeGreaterThanOrEqual(44)
+  expect(prompt.height).toBeGreaterThan(single.height)
+  expect(prompt.x + prompt.width).toBeLessThanOrEqual(box.x + box.width)
+  // the window narrows while the list is open: the list still fits it
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: 320, height: size.height })
+  await expect
+    .poll(async () => {
+      const narrow = (await list.boundingBox())!
+      return narrow.x >= 0 && narrow.x + narrow.width <= 320
+    })
+    .toBe(true)
+  await page.setViewportSize(size)
+  await page.keyboard.press('Escape')
+  await expect(list).toBeHidden()
+  await chooseProvider(dialog, 'custom')
   await inspectPhoneDialog(dialog)
-  await dialog.locator('#endpoint').fill('https://example.test/v1')
+  // a host the page may connect to: Use these settings tests the endpoint first, and the
+  // mocked model list answers
+  await dialog.locator('#endpoint').fill('https://api.deepseek.com/v1')
   await dialog.locator('#model').fill('phone-model')
   await dialog.locator('#key').fill('phone-test-key')
+  await page.route('https://api.deepseek.com/v1/models', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ data: [{ id: 'phone-model' }] }),
+    }),
+  )
+  // then one tiny completion shows the key itself works (a model list can be public)
+  await page.route('https://api.deepseek.com/v1/chat/completions', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+    }),
+  )
   await clickReachable(dialog.locator('button[type="submit"]'))
+  const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
+  await clickReachable(ready.getByRole('button', { name: 'Cancel' }))
   await expect(dialog.locator('#settings-status')).toContainText(
     /until this page closes or reloads/,
   )
   await expect(dialog.locator('#instructions')).toBeVisible()
   await inspectPhoneDialog(dialog)
+  // the inspection visits both dock tabs: Forget is on the key tab
+  await clickReachable(page.locator('#agent-dock-key-tab'))
   await clickReachable(dialog.locator('#forget'))
   await expect(dialog.locator('#key')).toHaveValue('')
   await expect(dialog.locator('#instructions')).toBeHidden()

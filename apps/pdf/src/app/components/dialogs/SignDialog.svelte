@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { showToast } from '@gladoffice/ui/toast-bus';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
@@ -215,16 +216,18 @@
           {t('dialogs.sign.certify')}
         </label>
         {#if certify}
-          <label class={field}>
-            <span class="pdf-label">{t('dialogs.sign.allowed')} </span>
-            <select class={input} bind:value={level}>
-              {#each ['1', '2', '3'] as v}
-                <option value={v}>
-                  {t(`dialogs.sign.level${v}`)}
-                </option>
-              {/each}
-            </select>
-          </label>
+          <!-- the shared Select (docs/spec/shell.md, Selects are our own) -->
+          <div class={field} data-testid="sign-level">
+            <span class="pdf-label" aria-hidden="true">{t('dialogs.sign.allowed')} </span>
+            <Select
+              label={t('dialogs.sign.allowed')}
+              bind:value={level}
+              options={['1', '2', '3'].map((v) => ({
+                value: v,
+                label: t(`dialogs.sign.level${v}`),
+              }))}
+            />
+          </div>
         {/if}
       </div>
     {:else}

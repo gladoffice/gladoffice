@@ -332,9 +332,16 @@ written; `transcription` goes into none.
   every `C:` name (a line split at `;`) as a composer.
 - **MIDI**: the title only, as before; every other field is reported as lost.
 - **Audio** (WAV, MP3, FLAC, Ogg Opus; the editor's export and `music render`): the tags of
-  the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by `withTags`
-  (`@gladoffice/audio-core/tags`, the writer the Audio editor uses); M4A gets none, as in
-  the Audio editor.
+  the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by
+  `writeSoundInfo` (`@gladoffice/audio-core/sound-write`, the one writer the Audio editor
+  uses; docs/format/gladaudio.md, One save rule): the fields the format cannot hold
+  (`SOUND_INFO_FIELDS`, the authors by `heldAuthors`) are left out and named, in the status
+  line (`infoDropped`, once the file is written; a cancelled save says nothing), as an
+  `info_dropped` warning of `music render` and as `infoDropped` in a live export's result,
+  never refusing the render; every field it holds
+  is read back. M4A gets none, as in the Audio editor. Acceptance
+  (`packages/cli/tests/music-meta.test.ts`): `music render leaves out and names the song
+fields the format cannot hold, never refusing`.
 - **Score PDF and image**: the byline at the top right is the `composer` authors' names,
   else every author's, joined with `"; "`; the PDF's Author is every author's name. The PDF
   has no CreationDate or ModDate (`pdf-lib`'s `updateMetadata: false`; docs/format/README.md,
@@ -923,8 +930,8 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   browser's AAC encoder it is hidden, not disabled, as no reason helps the user: the other
   formats stay. Offline before the bundled encoder was ever loaded, the export says the
   browser cannot encode M4A and names MP3 and WAV.
-- The CLI has no M4A yet: it could register the same encoder with Mediabunny in Node, but
-  its MP3, FLAC and WAV cover the need (an open item, not a refusal).
+- The CLI writes M4A too: `music render` and `audio render` encode AAC-LC with the bundled
+  fdk-aac WASM, no browser needed (cli-and-acceptance.md; audio.md).
 - Acceptance: `music m4a is offered where the browser or the bundled encoder writes AAC`,
   `music m4a writes AAC in an MP4 container through Mediabunny`, `music m4a uses the
 bundled AAC encoder where the browser has none` (`apps/music/tests/audio-m4a-fallback.test.ts`).

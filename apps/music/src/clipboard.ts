@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Copy, cut and paste in the editor (docs/spec/music.md, Clipboard and Note entry and
- * editing): the selection becomes a clip, written to the system clipboard as the JSON
+ * Copy, cut and paste in the editor (docs/spec/music/format-ops.md, Clipboard;
+ * docs/spec/music/editor.md, Note entry and editing): the selection becomes a clip, written to the system clipboard as the JSON
  * payload and as MusicXML; a paste is the core `paste` op at the selection.
  */
 import {

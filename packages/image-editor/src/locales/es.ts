@@ -10,9 +10,9 @@ export default {
   redo: 'Rehacer',
   tools: 'Herramientas',
   brush: 'Pincel',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: 'Lápiz',
+  setPixels: 'Definir píxeles',
+  pixelArt: 'Arte de píxeles',
   eraser: 'Borrador',
   smudge: 'Dedo',
   text: 'Texto',
@@ -451,5 +451,7 @@ export default {
   rasterizeLayer: 'Rasterizar capa',
   editShape: 'Editar forma',
   makeShape: 'Crear forma',
-  documentInfo: 'Document info',
+  documentInfo: 'Información del documento',
+  pngTextDamaged:
+    'No se guardó la imagen: el texto o la estructura del PNG están dañados ({chunk}).',
 } satisfies Record<keyof typeof en, string>

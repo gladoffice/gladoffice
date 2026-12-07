@@ -28,6 +28,14 @@ export interface Message {
   inline: Attachment[]
 }
 
+/** the date as the reader's language writes it */
+export function formatDate(message: Message, lang: string): string {
+  if (!message.sent) return message.date
+  return new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeStyle: 'short' }).format(
+    message.sent,
+  )
+}
+
 /** bytes as a string of one char per byte (latin1, exact for every byte) */
 export function binaryString(bytes: Uint8Array): string {
   let out = ''

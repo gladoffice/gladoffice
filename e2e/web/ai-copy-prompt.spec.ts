@@ -2,7 +2,8 @@
 // Copy prompt (docs/spec/ai-copy-prompt.md): with the copy-prompt provider an AI action
 // sends nothing; it copies a prompt for the user's own MCP-connected AI tool and shows it.
 import { expect, test, type Page } from '@playwright/test'
-import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { dismissReadyOffer } from './agent-helpers'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 
 test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
@@ -21,10 +22,11 @@ async function copyPromptProvider(page: Page) {
   )
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('prompt')
+  await chooseProvider(panel, 'prompt')
   await expect(panel.locator('#key')).toBeHidden()
   await expect(panel.locator('#test')).toBeHidden()
   await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await dismissReadyOffer(page)
   await closeAiDock(page)
   return requests
 }

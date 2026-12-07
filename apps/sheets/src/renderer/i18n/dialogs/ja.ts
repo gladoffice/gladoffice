@@ -337,6 +337,7 @@ export const ja = {
   dlgFnDescSum: '範囲内のすべての数値を合計します。',
   dlgFnDescSumif: '条件を満たすセルを合計します。',
   dlgFnDescSumifs: '複数の条件を満たすセルを合計します。',
+  dlgFnDescRegextest: '文字列の一部が正規表現に一致するかどうかを調べます。',
   dlgFnDescSumproduct: '対応する配列要素の積の合計を返します。',
   dlgFnDescSubtotal: 'リストの集計値を返します。他の小計は無視されます（9 = SUM）。',
   dlgFnDescRound: '数値を指定した桁数に四捨五入します。',
