@@ -391,8 +391,10 @@ function timed(
   else if (t.at !== undefined) next.at = t.at
   if (next.at !== undefined && next.trigger !== 'auto')
     throw new OpError('at is for automatic steps (trigger auto)')
-  if (next.effect !== 'path') delete next.path
-  else if (!next.path) throw new OpError('effect path needs path (SVG path data)')
+  // a scroll scrub can play a motion path (docs/spec/motion.md, 9.11)
+  if (next.effect !== 'path' && !(next.effect === 'scroll-scrub' && next.params?.of === 'path'))
+    delete next.path
+  else if (!next.path) throw new OpError(`${next.effect} along a path needs path (SVG path data)`)
   if ((TEXT_EFFECTS as readonly string[]).includes(next.effect) && !text)
     throw new OpError(`${next.effect} is for text boxes`)
   if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')

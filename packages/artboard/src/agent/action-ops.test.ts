@@ -12,6 +12,7 @@ import type {
 } from '../types'
 import { createDocument, createShape, createText } from '../utils/factory'
 import { applyDesignOps } from './design-ops'
+import { summarize } from './element-summary'
 
 function deck(): ArtboardDocument {
   const d: ArtboardDocument = {
@@ -47,6 +48,25 @@ describe('editor actions', () => {
     expect(copy).toMatchObject({ x: box!.x + 40, y: box!.y + 16, animation: box!.animation })
   })
 
+  it('duplicateElement in a layout frame places the copy in its flow', () => {
+    const d = deck()
+    const item = (id: string, x: number) =>
+      Object.assign(createShape({ x, y: 0, width: 100, height: 40 }), { id })
+    const row = {
+      ...createShape({ x: 0, y: 0 }),
+      id: 'row',
+      type: 'group',
+      width: 400,
+      height: 40,
+      autoLayout: { direction: 'row', gap: 10 },
+      children: [item('a', 0), item('b', 110)],
+    } as unknown as GroupElement
+    d.pages[0]!.elements = [row]
+    const doc = run([{ op: 'duplicateElement', id: 'a' }], d)
+    const xs = el<GroupElement>(doc, 'row').children.map((c) => c.x)
+    expect(xs).toEqual([0, 110, 220])
+  })
+
   it('autoAnimate gives a page entrance animations', () => {
     const doc = run([{ op: 'autoAnimate', page: 0 }])
     expect(
@@ -57,6 +77,8 @@ describe('editor actions', () => {
   it('setWordArt sets a gallery style and a warp, and straightens it again', () => {
     const doc = run([{ op: 'setWordArt', id: 'title', style: 1, warp: 'textArchUp' }])
     expect(el<TextElement>(doc, 'title').warp).toEqual({ preset: 'textArchUp' })
+    const warpOnly = run([{ op: 'setWordArt', id: 'title', warp: 'textArchUp' }])
+    expect(el<TextElement>(doc, 'title')).not.toEqual(el<TextElement>(warpOnly, 'title'))
     const straight = run([{ op: 'setWordArt', id: 'title', warp: null }], doc)
     expect(el<TextElement>(straight, 'title').warp).toBeUndefined()
     expect(refused([{ op: 'setWordArt', id: 'box', style: 0 }])).toMatch(/not text/)
@@ -149,6 +171,12 @@ describe('fields the editor sets', () => {
       plot: 'line',
       secondary: true,
     })
+    // read gives the series back whole; a type or title edit keeps the stored combo settings
+    expect(summarize(el(combo, 'chart')).chart).toMatchObject({
+      series: [{ pointColors: ['#ff0000', null] }, { plot: 'line', secondary: true }],
+    })
+    const column = run([{ op: 'setChartData', id: 'chart', type: 'column' }], combo)
+    run([{ op: 'setChartData', id: 'chart', title: 'Q1' }], column)
     expect(refused([{ op: 'setChartData', id: 'chart', type: 'line', threeD: true }])).toMatch(
       /threeD/,
     )

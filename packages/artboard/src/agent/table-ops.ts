@@ -248,6 +248,9 @@ function chartData(
       throw new OpError(
         `series "${s.name}" has ${s.values.length} values for ${data.categories.length} categories`,
       )
+  }
+  // only what this op sends: the toolbar keeps a series' settings across type and category edits
+  for (const s of op.series ?? []) {
     if (s.pointColors && s.pointColors.length !== data.categories.length)
       throw new OpError(
         `series "${s.name}" has ${s.pointColors.length} pointColors for ${data.categories.length} categories`,

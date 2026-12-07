@@ -69,7 +69,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'animation',
-    summary: 'animations, transitions and camera moves (every effect: guide effects)',
+    summary: 'animations, transitions, camera moves',
     ops: [
       'addAnimation',
       'setAnimation',

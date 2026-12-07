@@ -262,7 +262,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.chart = {
         type,
         categories,
-        series: series.map((s) => ({ name: s.name, values: s.values })),
+        series,
         ...(title ? { title } : {}),
         legend,
       }

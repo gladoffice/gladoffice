@@ -68,11 +68,15 @@ export function checkedTrigger(
   const trigger = asked ?? (allowed.includes(fallback) ? fallback : allowed[0]!)
   if (!allowed.includes(trigger))
     throw new OpError(`${effect} plays with trigger ${allowed.join(' or ')}, not ${trigger}`)
+  if (trigger === 'auto' || trigger === 'click') return trigger
   const category = categoryOf(doc)
-  if (trigger !== 'auto' && trigger !== 'click' && !CATEGORY_TRIGGERS[category].includes(trigger))
+  if (!CATEGORY_TRIGGERS[category].includes(trigger))
     throw new OpError(
       `trigger ${trigger} is not offered in a ${category} (${CATEGORY_TRIGGERS[category].join(', ')})`,
     )
+  const row = effectRow(effect)
+  if (row && !categoriesOf(row).includes(category))
+    throw new OpError(`${effect} is not offered in a ${category}`)
   return trigger
 }
 
@@ -97,7 +101,9 @@ export function checkPageMotion(
 function paramText(r: CatalogueRow): string {
   return (r.params ?? [])
     .map((p) => {
-      if (p.control === 'range') return `${p.key} ${p.min}-${p.max}${p.unit ? ` ${p.unit}` : ''}`
+      // the panel shows value × scale in its unit (stop: ms shown as s), the op takes the value
+      if (p.control === 'range')
+        return `${p.key} ${p.min}-${p.max}${p.unit ? (p.scale ? ` (×${p.scale} = ${p.unit})` : ` ${p.unit}`) : ''}`
       if (p.control === 'choice') return `${p.key} ${p.options.map((o) => o.value).join('|')}`
       if (p.control === 'toggle') return `${p.key} true|false`
       return `${p.key} (${p.control})`
@@ -144,6 +150,6 @@ function catalogueText(): string {
 /** `guide effects`: the catalogue's rows, generated */
 export const EFFECTS_TOPIC: GuideTopic = {
   name: 'effects',
-  summary: 'every animation effect, trigger, transition and camera move, by group',
+  summary: 'every effect, trigger, transition and camera move',
   text: catalogueText,
 }

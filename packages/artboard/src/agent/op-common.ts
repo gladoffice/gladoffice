@@ -395,7 +395,6 @@ export function relayIn(doc: ArtboardDocument, page: Page): void {
   if (laid !== doc) doc.pages[index] = laid.pages[index]!
 }
 
-/** a picture op input as a stored picture: its own data URL or an image element's */
 /** a procedural texture fill (the colour picker's Texture tab) */
 export const texture = z
   .object({
@@ -430,6 +429,7 @@ export function textureOf(
   return textureFill(textureSpec(kind, textureBase(under), settings), designScaleOf(doc))
 }
 
+/** a picture op input as a stored picture: its own data URL or an image element's */
 export function pictureOf(doc: ArtboardDocument, input: z.infer<typeof picture>): BackgroundImage {
   if ((input.src === undefined) === (input.image === undefined))
     throw new OpError('give exactly one of src or image')

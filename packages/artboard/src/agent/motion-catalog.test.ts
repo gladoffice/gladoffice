@@ -63,6 +63,25 @@ describe('motion catalogue', () => {
     )
   })
 
+  it('a hover or scroll effect is refused where the panel does not list it; a scroll scrub keeps its path', () => {
+    expect(
+      error(
+        run('app', [{ op: 'addAnimation', id: 'box', effect: 'cursor-trail', trigger: 'hover' }]),
+      ),
+    ).toMatch(/cursor-trail is not offered in a app/)
+    const site = run('site', [
+      {
+        op: 'addAnimation',
+        id: 'box',
+        effect: 'scroll-scrub',
+        params: { of: 'path' },
+        path: 'M0 0 L120 0',
+      },
+    ])
+    if (!('doc' in site)) throw new Error(error(site))
+    expect(site.doc.pages[0]!.elements[0]!.animation).toMatchObject({ path: 'M0 0 L120 0' })
+  })
+
   it('setAnimation switching to a loop effect takes its loop trigger', () => {
     const r = run('deck', [
       { op: 'addAnimation', id: 'box', effect: 'fade' },

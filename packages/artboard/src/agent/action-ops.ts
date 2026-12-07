@@ -18,6 +18,7 @@ import {
   elementId,
   pageIndex,
   pageRef,
+  relayIn,
   stackIndex,
   type OpRecord,
 } from './op-common'
@@ -104,11 +105,13 @@ const idsOf = (el: { id: string; type: string; children?: unknown }): string[] =
 export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
   switch (op.op) {
     case 'duplicateElement': {
-      const { el, list } = element(doc, op.id)
+      const { el, list, page } = element(doc, op.id)
       const [copy] = renameInputCopies(doc, [cloneElement(el, 0)])
       copy!.x += op.dx ?? 16
       copy!.y += op.dy ?? 16
       list.splice(list.indexOf(el) + 1, 0, copy!)
+      // a layout frame places the copy in its flow, in the CLI as in the app
+      relayIn(doc, page)
       const from = idsOf(el)
       const to = idsOf(copy!)
       return {
