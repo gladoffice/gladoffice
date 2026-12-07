@@ -91,7 +91,21 @@ Acceptance:
 - `hum transposes to the score key and shifts octaves`
 
 The measured accuracy (synthetic set and the CC0 voice recordings) is in the test output and
-in the phase 1 report.
+in the phase 1 report. Measured on 2026-12-07 through the product path (the heard notes with
+their cents, then writing):
+
+| set                                       | measure                                          | result               |
+| ----------------------------------------- | ------------------------------------------------ | -------------------- |
+| 18 synthetic takes                        | mean note F (onset within 50 ms, pitch)          | 91.3 %               |
+| 18 synthetic takes                        | mean notes written right (metronome grid, pitch) | 92.5 %               |
+| owner's 3 Happy Birthday takes (25 notes) | recall / precision / note F, in key              | 82.7 / 91.4 / 86.8 % |
+
+The step 4 values were then swept one at a time (pitch split 0.6–1, its 20–80 ms, the
+150–500 ms centre, the 50–250 ms glide, the vibrato window, the 2.5–6 dB dip and its window,
+the shortest note, a least spacing between dips). None was taken: the synthetic set moved by
+at most 0.2 %, and every value that raised the owner's takes did so by one or two notes at one
+or two values only, with lower results right beside it (a 3 dB dip also split a held note in a
+CC0 scale).
 
 ## Record melody
 
