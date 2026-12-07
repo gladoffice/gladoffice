@@ -314,10 +314,18 @@ input {
   position: absolute;
   inset-inline-start: 0;
   inset-block-end: -2px;
+  inline-size: 100%;
   block-size: 2px;
   background: var(--accent);
   pointer-events: none;
-  transition: inline-size 0.25s linear;
+  /* a scale the compositor animates: an inline-size transition, restarted every 250 ms,
+     re-laid out and re-layered the page on every frame while anything played (about 90 % of
+     the main thread, whichever tab was in front; docs/testing/background-tabs.md) */
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+[dir='rtl'] .tab-progress {
+  transform-origin: right;
 }
 .tab[aria-selected='true'] .tab-progress {
   inset-block-end: 0;

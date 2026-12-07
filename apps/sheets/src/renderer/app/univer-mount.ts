@@ -15,6 +15,7 @@ import {
 import { installGridGrowth } from '../grid-growth'
 import { installFontLoadRedraw, redrawGrid } from '../font-load-redraw'
 import { installRestBehind } from '../rest-behind'
+import { drawOnChange } from '../draw-on-change'
 import { installMutationFontLoads } from '../mutation-fonts'
 import { installJournalSuppressionUndoFilter, installLoadAutoHeightGate } from '../univer-state'
 import {
@@ -197,6 +198,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       (!document.documentElement.hasAttribute('data-theme') && prefersDark.matches)
     )
   }
+  drawOnChange()
   const runtime = createUniver({
     // green selection/highlight instead of Univer's default blue
     theme: greenTheme,

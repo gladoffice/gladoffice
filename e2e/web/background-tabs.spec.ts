@@ -47,12 +47,33 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   await page.goto('/')
   const home = await frameRate(page)
 
-  // a workbook (in a frame; its grid draws every frame) and a playing score (in the page),
-  // the two the measurement found busiest behind
+  // a workbook (in a frame) and a playing score (in the page), the two the measurement found
+  // busiest behind
   await openFile(page, resolve(repoRoot, 'apps/sheets/fixtures/generated/compatibility-basic.xlsx'))
-  await editor(page, 'sheets')
-  // in front, an editor draws as it likes
-  expect(await frameRate(page)).toBeGreaterThan(home + 10)
+  const sheets = await editor(page, 'sheets')
+  // in front and idle, the grid draws on change only, and a change is drawn
+  // (about 4 frames/s remain, against 180 before; docs/testing/background-tabs.md)
+  await page.waitForTimeout(2000)
+  expect(await frameRate(page)).toBeLessThan(home + 10)
+  // the worksheet's own canvas: the formula bar's comes first and redraws on the same change
+  const grid = sheets.locator('canvas[id^="univer-sheet-main-canvas"]')
+  const pixels = () => grid.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  const idle = await pixels()
+  await sheets.locator('body').evaluate(() => {
+    const debug = (
+      window as Window & {
+        __gladofficeDebug?: {
+          univerAPI?: {
+            getActiveWorkbook(): {
+              getActiveSheet(): { getRange(at: string): { setValue(value: string): void } }
+            }
+          }
+        }
+      }
+    ).__gladofficeDebug
+    debug!.univerAPI!.getActiveWorkbook().getActiveSheet().getRange('A1').setValue('Drawn')
+  })
+  await expect.poll(pixels).not.toBe(idle)
   await openFile(page, resolve(repoRoot, 'fixtures/music/morning-light.gladmusic'))
   const music = await editor(page, 'music')
   await music.getByRole('button', { name: 'Play', exact: true }).first().click()

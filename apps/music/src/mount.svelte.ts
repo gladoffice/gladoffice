@@ -37,6 +37,7 @@ import { AUDIO_EXPORTS, EXPORT_FORMATS, SAVE_FORMATS, SCORE_IMPORT_EXTENSIONS } 
 import './music.css'
 import './zoom.css'
 import './track-controls.css'
+import './cursor.css'
 
 const SCORE_EXPORTS = new Set(['pdf', 'svg', 'png'])
 const IMPORT_TYPES = SCORE_IMPORT_EXTENSIONS.map((ext) => '.' + ext)

@@ -28,7 +28,8 @@
   import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
-  import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
+  import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
+  import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
   let {
@@ -946,6 +947,7 @@
 
   // The cursor follows the music and stays visible where Play will resume.
   let cursor = $state<{ system: number; x: number; top: number; height: number } | null>(null)
+  const GLIDE = 0.1 // seconds: the .gliding transition in cursor.css
   const arrangement = $derived(arrange(controller.doc))
   /** the cursor being dragged: its system and x, until release seeks there */
   let grab = $state<{ system: number; x: number; pointer: { x: number; y: number } } | null>(null)
@@ -967,28 +969,8 @@
     }
   })
 
-  /** Where the cursor stands at `seconds`, or null outside the drawn bars. */
-  function cursorAt(seconds: number) {
-    const position = playbackAt(arrangement, seconds)
-    const at = position?.bar
-    let found: typeof cursor = null
-    // repeats are written once: the cursor stands on the written bar of the current pass
-    if (at)
-      drawn.forEach((bars, s) => {
-        const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
-        if (!bar || found) return
-        const top = first(bar).top
-        const bottom = bar.staves.at(-1)!.bottom
-        found = {
-          system: s,
-          x: cursorX(bar, position!.tick, bar.ticks),
-          top: top - 14,
-          height: bottom - top + 28,
-        }
-      })
-    return found
-  }
-
+  /** a playing cursor's next move is forward on its system: it glides (cursor.css) */
+  let glide = $state(false)
   $effect(() => {
     const dragged = grab
     if (dragged) {
@@ -1000,17 +982,25 @@
     if (!player.playing || player.waiting || !player.front) {
       const at = player.at
       void drawn
-      cursor = player.cursorVisible ? cursorAt(at) : null
+      cursor = player.cursorVisible ? cursorAt(drawn, arrangement, at) : null
       return
     }
+    // placed where the music is every GLIDE, it glides to the next place (cursor.css)
     let frame = 0
-    const tick = () => {
-      cursor = cursorAt(player.position())
+    let placed = -Infinity
+    const tick = (time: number) => {
+      if (time - placed >= GLIDE * 1000) {
+        placed = time
+        const next = cursorAt(drawn, arrangement, player.position())
+        glide = glides(cursor, next)
+        cursor = next
+      }
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   })
+  const gliding = $derived(glide && player.playing && !player.waiting && player.front && !grab)
 
   /** The time under x in a system: the bar and beat there (docs/spec/music.md, Seeking). */
   function secondsAtX(system: number, x: number): number | null {
@@ -1313,17 +1303,16 @@
           {/if}
           {#if cursor?.system === index}
             <span
-              class="music-cursor"
-              style:left="{cursor.x}px"
+              class={['music-cursor', { gliding }]}
+              style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"
             ></span>
             <!-- dragging the cursor seeks; the transport's slider is the keyboard way -->
             <span
-              class="music-cursor-handle"
-              class:grabbed={!!grab}
+              class={['music-cursor-handle', { grabbed: !!grab, gliding }]}
               aria-hidden="true"
-              style:left="{cursor.x}px"
+              style:transform="translateX({cursor.x}px)"
               style:top="{cursor.top}px"
               style:height="{cursor.height}px"
               onpointerdown={(event) => grabCursor(event, index)}
