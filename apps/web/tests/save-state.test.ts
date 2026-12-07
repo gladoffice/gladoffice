@@ -392,6 +392,18 @@ it("a duplicated Audio project's Save As starts on its project, not a flat WAV",
   expect(workspace.currentTabFormat(tab)?.id).toBe('gladaudio')
 })
 
+it("an outside tool's late save of an older revision leaves the tab unsaved", async () => {
+  const { tab, editor } = await mounted(file('report', 'Report.docx'))
+  editor.edit()
+  const older = await workspace.captureTab(tab)
+  editor.edit()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(tab.dirty).toBe(false)
+  ;(f.files as Record<string, unknown>).fromFile = vi.fn(async () => file('outside', 'Report.docx'))
+  await workspace.markTabSaved(tab, older, 1)
+  expect(tab.dirty).toBe(true)
+})
+
 /** a PowerPoint the Slides editor imported: its first Save asks where */
 async function importedDeck() {
   const opened = await mounted(file('deck', 'Deck.pptx'), { kind: 'slides' })

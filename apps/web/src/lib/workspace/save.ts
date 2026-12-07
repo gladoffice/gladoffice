@@ -645,7 +645,8 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     const stored = await platform.files.fromFile(
       new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, { type: file.mimeType }),
     )
-    markSaved(tab, captureRev(file) ?? revision)
+    // the tab's file is this one now, which holds exactly that revision, even an older one
+    tab.savedRev = captureRev(file) ?? revision
     await removeOwnRecovery(tab)
     const previous = tab.outsideFileId
     tab.outsideFileId = stored.id
