@@ -73,6 +73,32 @@ async function readXmlPart(bytes: Uint8Array, path: string): Promise<Document | 
 }
 
 /**
+ * A Word package's main part as Word finds it: the package relationship's officeDocument
+ * target (`/word/document.xml` without one), typed by its Override, else by the Default
+ * for its extension. Null when the manifest is not a content-types document.
+ */
+export function wordMainPart(types: Document, rels: Document | null) {
+  if (types.documentElement?.localName !== 'Types') return null
+  const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
+    .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
+    ?.getAttribute('Target')
+  const path = target ? `/${target.replace(/^\//, '')}` : '/word/document.xml'
+  const override =
+    [...types.getElementsByTagNameNS('*', 'Override')].find(
+      (node) => node.getAttribute('PartName')?.toLowerCase() === path.toLowerCase(),
+    ) ?? null
+  const extension = path.split('.').at(-1)?.toLowerCase()
+  const fallback = [...types.getElementsByTagNameNS('*', 'Default')].find(
+    (node) => node.getAttribute('Extension')?.toLowerCase() === extension,
+  )
+  return {
+    path,
+    override,
+    contentType: (override ?? fallback)?.getAttribute('ContentType') ?? null,
+  }
+}
+
+/**
  * The engine owns ZIP reading and its limits; this adapter never rewrites an archive.
  * Only the content types are read: the editor parses the body once, in its worker.
  */
@@ -104,17 +130,12 @@ export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily):
       { cause: error },
     )
   }
-  if (!types)
+  const main = types && wordMainPart(types, rels)
+  if (!main)
     throw new DocsFormatError('The Word package has no main document.', 'appDocsInvalidPackage')
-  // Word finds the main part through the package relationship, not the content types
-  const target = [...(rels?.getElementsByTagNameNS('*', 'Relationship') ?? [])]
-    .find((node) => node.getAttribute('Type')?.endsWith('/officeDocument'))
-    ?.getAttribute('Target')
-  const mainPath = target ? `/${target.replace(/^\//, '')}` : '/word/document.xml'
-  const main = [...types.getElementsByTagNameNS('*', 'Override')].find(
-    (node) => node.getAttribute('PartName')?.toLowerCase() === mainPath.toLowerCase(),
-  )
-  if (main && main.getAttribute('ContentType') !== mainTypes[format])
+  // a generic XML type (a Default for .xml) names no family, so it cannot conflict
+  const type = main.contentType
+  if (type && type !== 'application/xml' && type !== mainTypes[format])
     throw new DocsFormatError(
       `The ${format} filename does not match the document content type.`,
       'appDocsFormatMismatch',

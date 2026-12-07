@@ -19,6 +19,7 @@ import {
   type DocsFamily,
   type DocsFormat,
   type DocsLegacyFormat,
+  wordMainPart,
 } from './docs-formats'
 
 const extensions: Record<DocsFormat, string[]> = {
@@ -238,12 +239,19 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
   }
   const zip = await JSZip.loadAsync(bytes)
   const types = await xmlPart(zip, '[Content_Types].xml')
-  const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
-  const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')
+  const rels = zip.file('_rels/.rels') ? await xmlPart(zip, '_rels/.rels') : null
+  const main = wordMainPart(types.document, rels?.document ?? null)
   if (!main) throw new DocsFormatError('The document has no main part.', 'appDocsInvalidPackage')
-  const changed = main.getAttribute('ContentType') !== docsMainContentType(target)
-  main.setAttribute('ContentType', docsMainContentType(target))
-  if (!changed) return { bytes, diagnostics }
+  if (main.override?.getAttribute('ContentType') === docsMainContentType(target))
+    return { bytes, diagnostics }
+  let override = main.override
+  if (!override) {
+    const root = types.document.documentElement
+    override = types.document.createElementNS(root.namespaceURI, 'Override')
+    override.setAttribute('PartName', main.path)
+    root.appendChild(override)
+  }
+  override.setAttribute('ContentType', docsMainContentType(target))
   zip.file('[Content_Types].xml', types.serialize())
   return {
     bytes: await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }),
@@ -252,7 +260,9 @@ async function repackage(source: Uint8Array, target: DocsFamily): Promise<DocsEn
 }
 
 async function xmlPart(zip: JSZip, path: string) {
-  const text = (await zip.file(path)?.async('string')) ?? ''
+  const raw = (await zip.file(path)?.async('string')) ?? ''
+  // a UTF-8 byte-order mark, which Word accepts and DOMParser refuses before the prolog
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
   const document = new DOMParser().parseFromString(trustedHtml(text), 'application/xml')
   if (document.getElementsByTagName('parsererror').length)
     throw new DocsFormatError(

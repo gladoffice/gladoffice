@@ -7,8 +7,11 @@ Filename extensions select docx/docm/dotx/dotm, txt, md/markdown or html/htm,
 case-insensitively. MIME metadata follows the extension. Conflicting OOXML main
 content types are rejected. Opening checks only `[Content_Types].xml` and `_rels/.rels`,
 as Word does: both are UTF-8 with or without a byte-order mark, the main part is the
-`officeDocument` relationship's target (`/word/document.xml` without one), and a main
-part with no `Override` is accepted (its content type cannot conflict). The editor
+`officeDocument` relationship's target (`/word/document.xml` without one), typed by its
+`Override`, else by the `Default` for its extension. A type of another family (or of a
+workbook) is a mismatch; a generic `application/xml` or no type is accepted. A manifest
+that does not parse to a `Types` root is an invalid package. Save as type finds the main
+part the same way and adds its `Override` when it has none. The editor
 parses the body once, in its parse worker. The editor mounts at once and is usable
 (menus, Preferences) while the body parses. Until the initial file has settled it
 offers nothing to save: a save or capture answers "not ready"
@@ -127,6 +130,9 @@ Acceptance criteria:
 - `Docs formats reject mismatched OOXML main content types`
 - `Docs formats validate a Word family from its content types without parsing the body`
 - `Docs formats accept a byte-order mark and a main part named only by the package relationships`
+- `Docs formats type a main part without an Override by the Default for its extension`
+- `Docs formats refuse a content-types part that is not a Types manifest`
+- `Docs saves as a template a package whose main part has no Override and another name`
 - `a Word file whose body cannot be read shows the open failure and never saves over the original`
 - `late body failure becomes the shell failure panel and never saves`
 - `a Word file whose body fails while opening shows Try again and never saves` (E2E)
