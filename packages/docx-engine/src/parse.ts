@@ -340,14 +340,6 @@ export interface ParseExtras {
 export interface ParseOptions {
   /** expand w:altChunk parts into display blocks (off inside the chunk's own parse) */
   expandAltChunks?: boolean
-  /**
-   * The host's rewrite of the main document part before it is read (docs-core
-   * docx-data-binding.ts). The save builds the body from the rewritten text too.
-   */
-  documentPass?: (
-    xml: string,
-    pkg: { names: string[]; read(path: string): Promise<string | undefined> },
-  ) => Promise<string>
 }
 
 export async function parseDocx(
@@ -363,13 +355,7 @@ export async function parseDocx(
       throw new Error(`OpenDocument file (${mime}), not OOXML — save as .docx to open`)
     throw new Error('not a docx: missing word/document.xml')
   }
-  let documentXml = await zip.file(docPath)!.async('string')
-  if (options.documentPass) {
-    documentXml = await options.documentPass(documentXml, {
-      names: Object.keys(zip.files),
-      read: async (path) => zip.file(path)?.async('string'),
-    })
-  }
+  const documentXml = await zip.file(docPath)!.async('string')
 
   const theme = await parseTheme(zip)
   const { styles, docDefaults } = await parseStyles(zip, theme.colors, theme.fonts)

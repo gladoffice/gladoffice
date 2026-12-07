@@ -5,7 +5,6 @@ import {
   setAltChunkHtmlConverter,
   type AltChunkHtmlConverter,
 } from '@gladoffice/docx-engine'
-import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import { openPass } from './model3d-open'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
@@ -114,7 +113,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   const w = getWorker()
   if (!w) {
     parseStats.inline++
-    return parseDocx(bytes, { documentPass: refreshDataBindings })
+    return parseDocx(bytes)
   }
   const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
   const owned =
@@ -132,7 +131,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   // a lost buffer (worker crash) is the one case with nothing to retry on
   if (response.bytes.byteLength === 0) throw new Error(response.error)
   parseStats.inline++
-  return parseDocx(new Uint8Array(response.bytes), { documentPass: refreshDataBindings })
+  return parseDocx(new Uint8Array(response.bytes))
 }
 if (typeof window !== 'undefined') {
   ;(window as unknown as Record<string, unknown>).__docsParseStats = parseStats

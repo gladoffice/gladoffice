@@ -4,7 +4,6 @@ import { clipText } from '../preview'
 import { formulaLatexOf } from './formula-latex'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
-import { refreshDataBindings } from '@gladoffice/docs-core/docx-data-binding'
 import {
   buildBlankDocx,
   parseDocx,
@@ -269,7 +268,7 @@ export async function openDocument(bytes: Uint8Array): Promise<OpenDocument> {
   const { mayHoldModel3d } = await import('@gladoffice/docs-core/model3d/picture')
   const passes = mayHoldModel3d(bytes) ? await model3dPasses() : null
   const pass = passes?.openModel3dDocx(bytes) ?? null
-  const parsed = await parseDocx(pass?.bytes ?? bytes, { documentPass: refreshDataBindings })
+  const parsed = await parseDocx(pass?.bytes ?? bytes)
   const editor = new mods.Editor({
     element: document.createElement('div'),
     extensions: mods.extensions.editorExtensions,
