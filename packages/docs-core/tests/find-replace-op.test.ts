@@ -30,6 +30,26 @@ it('findReplace wholeWord replaces only whole words', () => {
   editor.destroy()
 })
 
+it('findReplace on a selection inside a table cell changes that cell only', () => {
+  for (const options of [{}, { wholeWord: true }]) {
+    const editor = editorWith(
+      '<table><tbody><tr><td><p>x and x</p></td><td><p>x too</p></td></tr></tbody></table>',
+    )
+    let first = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (first < 0 && node.type.name === 'docParagraph') first = pos
+    })
+    // the selection covers the first cell's opening "x and" only
+    const range = { from: first + 1, to: first + 6 }
+    const done = executeOps(editor, [
+      { op: 'findReplace', find: 'x', replace: 'y', target: { range }, ...options },
+    ])
+    expect(done.ok, JSON.stringify(done)).toBe(true)
+    expect(editor.state.doc.textContent, JSON.stringify(options)).toBe('y and xx too')
+    editor.destroy()
+  }
+})
+
 it('findReplace runs Word wildcards and regular expressions with their groups', () => {
   const editor = editorWith('<p>Lee, Ana and Kim, Bo</p><p>2024-12-07</p>')
   const done = executeOps(editor, [

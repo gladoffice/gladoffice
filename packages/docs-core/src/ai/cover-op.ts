@@ -19,15 +19,23 @@ const TEXT_FIELDS = {
 
 const presetIds = () => COVER_PRESETS.map((preset) => preset.id)
 
-function fillLine(text: string, op: Record<string, unknown>): string {
+/** placeholders are found in the preset's own line, so given text is never searched again */
+function fillLine(line: string, op: Record<string, unknown>): string {
+  const edits: Array<[at: number, length: number, value: string]> = []
   let headline = false
   for (const [field, key] of Object.entries(TEXT_FIELDS)) {
     const placeholder = t(key)
-    if (!text.includes(placeholder) || (headline && field !== 'author')) continue
+    const at = line.indexOf(placeholder)
+    if (at < 0 || (headline && field !== 'author')) continue
     if (field !== 'author') headline = true
-    if (typeof op[field] === 'string') text = text.replace(placeholder, op[field].trim())
+    if (typeof op[field] === 'string') edits.push([at, placeholder.length, op[field].trim()])
   }
-  return text
+  return edits
+    .sort((a, b) => b[0] - a[0])
+    .reduce(
+      (text, [at, length, value]) => text.slice(0, at) + value + text.slice(at + length),
+      line,
+    )
 }
 
 function withTexts(preset: CoverPreset, op: Record<string, unknown>): CoverPreset {

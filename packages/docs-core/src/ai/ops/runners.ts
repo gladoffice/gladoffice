@@ -424,18 +424,26 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
   const compiled = engine ? compileFind(find, options) : null
   const query = compiled?.ok ? compiled.query : null
   const del = schema.marks.del
+  const scoped = op.target ? scopedRange(targetOf(op), sel) : null
+  // a text block carries its clip; inside a table a selected range clips each cell's text
+  const inScope = (b: (typeof blocks)[number], from: number, to: number) =>
+    insideClip(b, from, to) &&
+    (b.node.isTextblock ||
+      !scoped ||
+      scoped.from === scoped.to ||
+      (from >= scoped.from && to <= scoped.to))
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
     // a table's paragraphs one by one: matching never crosses a cell or paragraph
-    for (const p of paragraphsIn(b, null)) {
+    for (const p of paragraphsIn(b, scoped)) {
       const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
       if (query) {
         for (const match of findInTextblock(p.node, p.pos, query, options)) {
           if (deleted || (del && tr.doc.rangeHasMark(match.from, match.to, del))) skippedDeleted++
-          else if (insideClip(b, match.from, match.to)) {
+          else if (inScope(b, match.from, match.to)) {
             const text = expandReplacement(replace, match, options.mode!)[0]!
             const marks = tr.doc.nodeAt(match.from)?.marks ?? []
             replacements.push({ from: match.from, to: match.to, marks, text })
@@ -448,7 +456,7 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
         const from = p.pos + 1 + match.offset
         if (match.struck) {
           skippedDeleted++
-        } else if (insideClip(b, from, from + find.length)) {
+        } else if (inScope(b, from, from + find.length)) {
           replacements.push({ from, to: from + find.length, marks: match.marks, text: replace })
           touchedIndexes.add(b.index)
         }
