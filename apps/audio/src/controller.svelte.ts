@@ -400,7 +400,10 @@ export class AudioController {
         () => this.t('decoding'),
         async (signal) => {
           decoder = await import('./decode')
+          // a Cancel during the load or the read starts no decoding
+          signal.throwIfAborted()
           bytes = new Uint8Array(await file.arrayBuffer())
+          signal.throwIfAborted()
           const decoded = await decoder.decodeAudio(bytes, { signal })
           signal.throwIfAborted()
           // only the fewer channels are resampled: mixed down first, spread after
@@ -953,6 +956,15 @@ export class AudioController {
     this.#starting = true
     this.stop()
     this.message = ''
+    try {
+      // the decoder is there before the microphone starts: a take is never lost to a
+      // decoder that cannot load at Stop
+      await import('./decode')
+    } catch (error) {
+      this.#starting = false
+      this.message = error instanceof Error ? error.message : String(error)
+      return
+    }
     try {
       const { startRecording } = await import('./recorder')
       this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)

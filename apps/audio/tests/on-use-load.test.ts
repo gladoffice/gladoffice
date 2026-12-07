@@ -5,7 +5,20 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
-import { button, click, open, press, ramp, selectFrames, setup, soundFile, ui } from './harness'
+import { writeWav } from '@gladoffice/audio-core'
+import {
+  button,
+  click,
+  open,
+  pickNext,
+  press,
+  ramp,
+  RATE,
+  selectFrames,
+  setup,
+  soundFile,
+  ui,
+} from './harness'
 
 const load = vi.hoisted(() => ({ fail: true }))
 
@@ -13,6 +26,14 @@ vi.mock('../src/label-export', async (importOriginal) => {
   if (load.fail) throw new Error('Failed to fetch dynamically imported module')
   return importOriginal()
 })
+
+/** a microphone the test only sees asked for */
+function stubMicrophone() {
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    mediaDevices: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop() {} }] })) },
+  })
+}
 
 setup()
 
@@ -55,5 +76,59 @@ describe("Audio's parts loaded on use", () => {
     await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
     const zip = vi.mocked(ctx.exportFile).mock.calls[0]![0]
     expect(Object.keys(unzipSync(zip.bytes))).toEqual(['01 Label 1.wav'])
+  })
+
+  it('Record with a decoder that cannot load says why and asks for no microphone', async () => {
+    stubMicrophone()
+    await open()
+    // a successful load stays in the mock registry: this one fails afresh
+    vi.doMock('../src/decode', () => {
+      throw new Error('Failed to fetch dynamically imported module')
+    })
+    try {
+      click('toolbar.record')
+      await vi.waitFor(() =>
+        expect(ui.host.querySelector('[role="alert"]')?.textContent).toBeTruthy(),
+      )
+      // the load's own error, not the microphone's
+      expect(ui.host.querySelector('[role="alert"]')!.textContent).not.toContain('microphone')
+      expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled()
+    } finally {
+      vi.doUnmock('../src/decode')
+      vi.resetModules()
+    }
+    click('toolbar.record')
+    await vi.waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled())
+  })
+
+  it('a Cancel while the decoder loads reads no file', async () => {
+    await open(soundFile([ramp(1)]))
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    let asked = false
+    vi.doMock('../src/decode', async (importOriginal) => {
+      asked = true
+      await gate
+      return importOriginal()
+    })
+    vi.resetModules()
+    try {
+      const file = new File([writeWav([ramp(1)], RATE).slice()], 'more.wav', { type: 'audio/wav' })
+      const read = vi.spyOn(file, 'arrayBuffer')
+      pickNext(file)
+      click('toolbar.importAudio')
+      // the decoder is asked for and still loading
+      await vi.waitFor(() => expect(asked).toBe(true))
+      click('toolbar.cancelTask')
+      release()
+      // the editor's load settles with this one; then its next steps run
+      await import('../src/decode')
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(read).not.toHaveBeenCalled()
+      expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
+    } finally {
+      release()
+      vi.doUnmock('../src/decode')
+    }
   })
 })

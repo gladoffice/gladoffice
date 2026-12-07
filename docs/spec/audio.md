@@ -1077,10 +1077,17 @@ the label export says why and the next try exports`).
 An opened file's decoding (`decode.ts` with the WAV reader and the header sniffers, one
 chunk of its own) stays out of the first open as well: an empty document never needs it, an
 opened file loads it beside the tag reader, and Import, Join and a recording before they
-decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), so the
-installed app's offline copy holds it. A failed load fails the opening with the shell's Try
-again, or says why in the toolbar for an Import (`apps/audio/tests/on-use-load.test.ts`:
-`the decoder is no static import of the editor`).
+decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), with what
+those first uses also load (the recorder, an import's kept source; a WAV's cue-point reader
+is in `sound-tags`), so the installed app's offline copy holds them. The `.gladaudio`
+project reader is not in that list yet: its dozen files in every editor's preload list put
+the SVG editor's first open over its budget (TODO.md). A failed load fails the opening with
+the shell's Try again, or says why in the toolbar for an Import. Record
+loads the decoder before it asks for the microphone, so a take is never lost to a decoder
+that cannot load, and a Cancel while the decoder loads reads and decodes nothing
+(`apps/audio/tests/on-use-load.test.ts`: `the decoder is no static import of the editor`,
+`Record with a decoder that cannot load says why and asks for no microphone`, `a Cancel
+while the decoder loads reads no file`).
 
 ## Acceptance
 
