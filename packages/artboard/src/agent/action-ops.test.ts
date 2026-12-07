@@ -10,8 +10,8 @@ import type {
   ShapeElement,
   TextElement,
 } from '../types'
-import { createDocument, createShape, createText } from '../utils/factory'
-import { applyDesignOps } from './design-ops'
+import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { applyDesignOps, describeDesign } from './design-ops'
 import { summarize } from './element-summary'
 
 function deck(): ArtboardDocument {
@@ -74,6 +74,18 @@ describe('editor actions', () => {
     ).toBeTruthy()
   })
 
+  it('autoAnimate without a page animates every page; read shows a page camera', () => {
+    const d = deck()
+    d.pages.push({
+      ...createPage(),
+      elements: [Object.assign(createText({ text: 'Two', x: 100, y: 100 }), { id: 'two' })],
+    })
+    const doc = run([{ op: 'autoAnimate' }, { op: 'setCamera', page: 1, move: 'push-in' }], d)
+    const two = doc.pages[1]!.elements[0]!
+    expect(two.animation ?? two.animations).toBeTruthy()
+    expect(describeDesign(doc).pages[1]).toMatchObject({ camera: { move: 'push-in' } })
+  })
+
   it('setWordArt sets a gallery style and a warp, and straightens it again', () => {
     const doc = run([{ op: 'setWordArt', id: 'title', style: 1, warp: 'textArchUp' }])
     expect(el<TextElement>(doc, 'title').warp).toEqual({ preset: 'textArchUp' })
@@ -92,7 +104,7 @@ describe('editor actions', () => {
     const group = r.doc.pages[0]!.elements.at(-1) as GroupElement
     const texts = group.children.filter((c): c is TextElement => c.type === 'text')
     expect(texts.map((t) => t.text).slice(0, 2)).toEqual(['Plan', 'Build'])
-    expect(r.records[0]).toMatchObject({ created: group.id })
+    expect(r.records[0]).toMatchObject({ page: r.doc.pages[0]!.id, created: group.id })
   })
 })
 

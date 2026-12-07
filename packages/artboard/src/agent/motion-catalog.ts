@@ -133,7 +133,7 @@ function catalogueText(): string {
       .map(([c, t]) => `${c} ${t.join(', ')}`)
       .join(
         '; ',
-      )}. auto: with the page (a website: as it scrolls into view); click: on the next click; loop: repeats while the page shows; hover: while the pointer is over it (websites, apps); scroll: follows the page's scroll (websites). Without a trigger a step takes auto (click for an element's later steps) when the effect plays with it, else the effect's own.`,
+      )}. auto: with the page (a website: as it scrolls into view); click: on the next click; loop: plays the whole periods that fit in 5 s (one to three), or until its stop; hover: while the pointer is over it (websites, apps); scroll: follows the page's scroll (websites). Without a trigger a step takes auto (click for an element's later steps) when the effect plays with it, else the effect's own.`,
     'For: the documents that offer it (presentation, website, app, video, design). params: its settings by name, as numbers (ms, px, or a share where the range is 0-1), one of the values, or true|false; guide animation has the longer notes.',
   ]
   for (const [group, rows] of groups) {
@@ -142,7 +142,7 @@ function catalogueText(): string {
   }
   out.push('', 'transitions (setTransition; params as setTransition params):')
   for (const r of TRANSITION_ROWS) out.push(line(r, false, categoriesOf(r)))
-  out.push('', 'camera moves (setCamera):')
+  out.push('', 'camera moves (setCamera; its params are fields of the op):')
   for (const r of CAMERA_ROWS) out.push(line(r, false, categoriesOf(r)))
   return out.join('\n')
 }

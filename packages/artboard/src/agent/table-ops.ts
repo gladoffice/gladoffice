@@ -255,8 +255,6 @@ function chartData(
       throw new OpError(
         `series "${s.name}" has ${s.pointColors.length} pointColors for ${data.categories.length} categories`,
       )
-    if ((s.plot !== undefined || s.secondary !== undefined) && data.type !== 'combo')
-      throw new OpError('plot and secondary are for combo charts')
   }
   if (op.title === null) delete data.title
   else if (op.title !== undefined) data.title = op.title

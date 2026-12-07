@@ -167,7 +167,8 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       op.labels?.forEach((label, i) => setPlainText(texts[i]!, label))
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
-      return { op: op.op, created: group.id, ids: texts.map((t) => t.id) }
+      relayIn(doc, doc.pages[at]!)
+      return { op: op.op, page: doc.pages[at]!.id, created: group.id, ids: texts.map((t) => t.id) }
     }
   }
 }
