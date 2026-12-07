@@ -10,6 +10,7 @@ import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../smartart/sma
 import { setPlainText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cloneElement } from '../utils/factory'
+import { routeConnectors } from '../utils/connectors'
 import { pageHeight } from '../utils/pages'
 import { themeOf } from '../utils/theme'
 import {
@@ -110,7 +111,8 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       copy!.x += op.dx ?? 16
       copy!.y += op.dy ?? 16
       list.splice(list.indexOf(el) + 1, 0, copy!)
-      // a layout frame places the copy in its flow, in the CLI as in the app
+      // glued ends and a layout frame place the copy, in the CLI as in the app
+      routeConnectors(page)
       relayIn(doc, page)
       const from = idsOf(el)
       const to = idsOf(copy!)
@@ -167,7 +169,6 @@ export function applyActionOp(doc: ArtboardDocument, op: ActionOp): OpRecord {
       op.labels?.forEach((label, i) => setPlainText(texts[i]!, label))
       const list = doc.pages[at]!.elements
       list.splice(op.index ?? list.length, 0, group)
-      relayIn(doc, doc.pages[at]!)
       return { op: op.op, page: doc.pages[at]!.id, created: group.id, ids: texts.map((t) => t.id) }
     }
   }

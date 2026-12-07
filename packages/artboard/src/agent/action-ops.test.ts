@@ -7,10 +7,12 @@ import type {
   ArtboardDocument,
   ChartElement,
   GroupElement,
+  LineElement,
   ShapeElement,
   TextElement,
 } from '../types'
-import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { connectorEnds } from '../utils/connectors'
+import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
 import { applyDesignOps, describeDesign } from './design-ops'
 import { summarize } from './element-summary'
 
@@ -46,6 +48,20 @@ describe('editor actions', () => {
     const [box, copy] = doc.pages[0]!.elements as ShapeElement[]
     expect(copy!.id).not.toBe('box')
     expect(copy).toMatchObject({ x: box!.x + 40, y: box!.y + 16, animation: box!.animation })
+  })
+
+  it('a duplicated glued connector keeps its ends on the shapes it joins', () => {
+    const d = deck()
+    const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 300, y: 200, width: 100, height: 100 })
+    const line = createLine({
+      id: 'c',
+      connector: { kind: 'elbow', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    d.pages[0]!.elements = [a, b, line]
+    const doc = run([{ op: 'duplicateElement', id: 'c' }], d)
+    const copy = doc.pages[0]!.elements[3] as LineElement
+    expect(connectorEnds(copy)).toEqual({ start: { x: 100, y: 50 }, end: { x: 300, y: 250 } })
   })
 
   it('duplicateElement in a layout frame places the copy in its flow', () => {
