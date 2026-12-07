@@ -238,6 +238,7 @@ const WRITES = new Set([
 const STORE_WRITES = new Set([
   'reply_comment',
   'resolve_comment',
+  'edit_comment',
   'add_comment',
   'delete_comment',
   'insert_footnote',
@@ -777,7 +778,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         ownEdit = false
       }
       // Like the ribbon, consecutive insertions continue at the command's final caret.
-      if (call.name === 'insert_citation' || call.name === 'insert_bibliography')
+      if (
+        ['insert_citation', 'insert_bibliography', 'mark_index_entry', 'insert_index'].includes(
+          call.name,
+        )
+      )
         edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
       edits.seen = blockTexts(editor.state.doc)

@@ -235,8 +235,22 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       type: 'object',
       properties: {
         id: { type: 'string', description: 'id of the comment thread to resolve' },
+        reopen: { type: 'boolean', description: 'true = reopen a resolved thread' },
       },
       required: ['id'],
+    },
+  },
+  {
+    name: 'edit_comment',
+    description:
+      "Rewrite a comment or reply; its author, anchor and replies stay. Others' comments only when the user asks.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        text: { type: 'string' },
+      },
+      required: ['id', 'text'],
     },
   },
   {

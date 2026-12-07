@@ -5,6 +5,7 @@ import type { Editor } from '@tiptap/core'
 import {
   nextNoteId,
   pendingHeadingLevel,
+  readPageColor,
   readSections,
   type CommentInfo,
   type NoteInfo,
@@ -66,11 +67,17 @@ export function commentsAccess(
       side.commentsDirty = true
       return true
     },
-    resolve: (id) => {
+    resolve: (id, done = true) => {
       if (!side.comments.some((c) => c.id === id)) return false
       side.comments = side.comments.map((c) =>
-        c.id === id || c.parentId === id ? { ...c, done: true } : c,
+        c.id === id || c.parentId === id ? { ...c, done } : c,
       )
+      side.commentsDirty = true
+      return true
+    },
+    edit: (id, text) => {
+      if (!side.comments.some((c) => c.id === id)) return false
+      side.comments = side.comments.map((c) => (c.id === id ? { ...c, text } : c))
       side.commentsDirty = true
       return true
     },
@@ -517,6 +524,37 @@ export async function setPictureWatermark(
   return { output: `Picture watermark set (${size.width}x${size.height}px source).` }
 }
 
+/** replace_picture headless: the bytes come from a path / data: / http(s) URL, the attrs from Change Picture's own code. */
+export async function replacePicture(
+  doc: OpenDocument,
+  op: Record<string, unknown>,
+  opts: ApplyOptions,
+): Promise<{ output?: string; error?: string }> {
+  const { pictureTools, imageActions } = doc.mods
+  const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex)
+  if ('error' in target) return { error: target.error }
+  const url = typeof op.url === 'string' ? op.url.trim() : ''
+  if (!url) return { error: 'url must be a local path, a data: URL or an http(s) URL' }
+  if (!opts.ctx) return { error: 'image sources need a path context' }
+  const source = await readImageSource(url, opts.ctx, opts.baseDir)
+  if (!source) return { error: `image not found or not downloadable: ${url}` }
+  const size = imageSize(source.bytes)
+  if (!size || !source.mime || !IMAGE_MIMES.has(source.mime)) return { error: UNSUPPORTED_IMAGE }
+  const image = {
+    base64: Buffer.from(source.bytes).toString('base64'),
+    mime: source.mime as 'image/png' | 'image/jpeg' | 'image/gif',
+  }
+  const attrs = {
+    ...target.node.attrs,
+    ...imageActions.replacedPictureAttrs(target.node.attrs, image, size),
+  }
+  doc.editor.view.dispatch(doc.editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  doc.mods.tools.markDocSeen(doc.editor)
+  return {
+    output: `Updated the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
+  }
+}
+
 type DocExtras = NonNullable<Parameters<Modules['tools']['executeTool']>[10]>
 
 /** styles.xml catalog plus this batch's define_style entries, and the header watermark. */
@@ -545,6 +583,17 @@ export function docExtras(doc: OpenDocument): DocExtras {
       set: (spec) => {
         doc.side.watermark = spec
         return null
+      },
+    },
+    // the Design tab's page color and theme presets, written on save
+    design: {
+      pageColor: () =>
+        doc.side.pageColor !== undefined ? doc.side.pageColor : readPageColor(doc.parsed),
+      ...doc.mods.themePresets.englishDesignPresets(),
+      set(patch) {
+        if (patch.pageColor !== undefined) doc.side.pageColor = patch.pageColor
+        if (patch.fonts) doc.side.themeFonts = patch.fonts
+        if (patch.colors) doc.side.themeColors = patch.colors
       },
     },
     paraIdOf: doc.mods.blockIds.paraIdLookup(doc.parsed.blocks),

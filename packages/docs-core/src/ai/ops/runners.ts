@@ -8,9 +8,19 @@ import { isTrackedDeleted } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
 import { rewriteCase, type CaseMode } from '../../editor/case-transform'
+import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
-import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
+import { compileFind, expandReplacement, findInTextblock } from '../../editor/find'
+import {
+  PARA_KEYS,
+  PARA_LENGTH_KEYS,
+  PICTURE_WRAPS,
+  present,
+  normalizeHex,
+  usesFindEngine,
+  findOptions,
+} from './validate'
 import {
   wantsAiMark,
   topLevelBlocks,
@@ -30,12 +40,14 @@ import {
  * implementation behind the model's setParagraphFormat and the ribbon's
  * setParagraphAttrs; `imageAlign` (UI alignment) also lands on matched image
  * blocks as their w:jc. An explicit spacing value turns Word's "Auto" spacing off.
+ * `direction` flips each paragraph as the ribbon's direction buttons do, before the patch.
  */
 function applyParagraphPatch(
   env: RunEnv,
   op: Op,
   patch: Record<string, unknown>,
   imageAlign?: unknown,
+  direction?: 'ltr' | 'rtl',
 ): OpResult {
   const { tr, ctx, sel } = env
   const target = targetOf(op)
@@ -59,8 +71,13 @@ function applyParagraphPatch(
       continue
     }
     for (const p of paragraphsIn(b, scoped)) {
-      const attrs = { ...p.node.attrs, ...patch }
-      const dirty = Object.keys(patch).some((k) => attrs[k] !== p.node.attrs[k])
+      const bidi = direction === 'rtl'
+      const flip =
+        direction !== undefined &&
+        p.node.attrs.bidi !== undefined &&
+        effectiveBidi(p.node.attrs) !== bidi
+      const attrs = { ...(flip ? dirFlipAttrs(p.node.attrs, bidi) : p.node.attrs), ...patch }
+      const dirty = Object.keys(attrs).some((k) => attrs[k] !== p.node.attrs[k])
       if (!dirty) continue
       tr.setNodeMarkup(p.pos, undefined, changedAttrs(ctx, attrs))
       changed++
@@ -159,7 +176,21 @@ export function runSetFont(op: Op, env: RunEnv): OpResult {
 export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
   const patch: Record<string, unknown> = {}
   for (const k of present(op, PARA_KEYS)) {
+    if (k === 'direction' || k === 'outlineLevel') continue
     if (k === 'shadingFill') patch.shadingFill = normalizeHex(op.shadingFill, op.op, 'shadingFill')
+    // the Paragraph dialog's line spacing: a multiple, or an exact / at-least height
+    else if (k === 'lineSpacing')
+      Object.assign(patch, {
+        lineSpacing: op.lineSpacing ?? null,
+        lineRule: null,
+        lineRawTwips: null,
+      })
+    else if (k === 'lineExact' || k === 'lineAtLeast')
+      Object.assign(patch, {
+        lineSpacing: null,
+        lineRule: k === 'lineExact' ? 'exact' : 'atLeast',
+        lineRawTwips: parseTwips(op[k]),
+      })
     else if (k === 'pageBreakBefore') patch.pageBreakBefore = op.pageBreakBefore === true
     // Insert › Drop Cap stores the w:framePr dropCap as this JSON (3 lines unless given)
     else if (k === 'dropCap') {
@@ -169,7 +200,13 @@ export function runSetParagraphFormat(op: Op, env: RunEnv): OpResult {
       patch[k] = op[k] == null ? null : parseTwips(op[k])
     else patch[k] = op[k] ?? null
   }
-  return applyParagraphPatch(env, op, patch)
+  const direction = op.direction as 'ltr' | 'rtl' | undefined
+  const result = applyParagraphPatch(env, op, patch, undefined, direction)
+  if (op.outlineLevel === undefined) return result
+  // the dialog's Outline level: a body paragraph becomes an outline-only heading (and back)
+  const outline = runSetOutlineLevel({ ...op, level: op.outlineLevel }, env)
+  // both passes walk the same paragraphs: the larger count is the paragraphs changed
+  return { ...result, changed: Math.max(result.changed, outline.changed) }
 }
 
 /** UI: raw paragraph attrs (any schema attr, e.g. lineRule / tabStops / dropCap); align also lands on images */
@@ -372,11 +409,21 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
   const replace = String(op.replace ?? '')
   const matchCase = op.matchCase !== false
   const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
-  const replacements: Array<{ from: number; to: number; marks: PmDocNode['marks'] }> = []
+  const replacements: Array<{
+    from: number
+    to: number
+    marks: PmDocNode['marks']
+    text: string
+  }> = []
   const touchedIndexes = new Set<number>()
   let skippedProtected = 0
   let skippedDeleted = 0
 
+  const engine = usesFindEngine(op)
+  const options = findOptions(op)
+  const compiled = engine ? compileFind(find, options) : null
+  const query = compiled?.ok ? compiled.query : null
+  const del = schema.marks.del
   for (const b of blocks) {
     if (b.node.type.name === 'docProtected') {
       if (blockText(b.node).includes(find)) skippedProtected++
@@ -385,12 +432,24 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
     // a table's paragraphs one by one: matching never crosses a cell or paragraph
     for (const p of paragraphsIn(b, null)) {
       const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
+      if (query) {
+        for (const match of findInTextblock(p.node, p.pos, query, options)) {
+          if (deleted || (del && tr.doc.rangeHasMark(match.from, match.to, del))) skippedDeleted++
+          else if (insideClip(b, match.from, match.to)) {
+            const text = expandReplacement(replace, match, options.mode!)[0]!
+            const marks = tr.doc.nodeAt(match.from)?.marks ?? []
+            replacements.push({ from: match.from, to: match.to, marks, text })
+            touchedIndexes.add(b.index)
+          }
+        }
+        continue
+      }
       for (const match of textMatches(p.node, find, matchCase, deleted)) {
         const from = p.pos + 1 + match.offset
         if (match.struck) {
           skippedDeleted++
         } else if (insideClip(b, from, from + find.length)) {
-          replacements.push({ from, to: from + find.length, marks: match.marks })
+          replacements.push({ from, to: from + find.length, marks: match.marks, text: replace })
           touchedIndexes.add(b.index)
         }
       }
@@ -399,7 +458,7 @@ export function runFindReplace(op: Op, env: RunEnv): OpResult {
 
   // apply back-to-front so earlier positions stay valid
   for (const r of [...replacements].reverse()) {
-    if (replace) tr.replaceWith(r.from, r.to, schema.text(replace, r.marks))
+    if (r.text) tr.replaceWith(r.from, r.to, schema.text(r.text, r.marks))
     else tr.delete(r.from, r.to)
   }
   if (touchedIndexes.size > 0) {

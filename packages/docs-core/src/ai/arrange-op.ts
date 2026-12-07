@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// arrangeObject (docs/spec/docs-shared-agent.md, Editor commands as tools): Bring to Front,
+// Bring Forward, Send Backward and Send to Back on pictures and text boxes addressed by
+// block, through the ribbon's own attrs (editor/floating-z-order.ts).
+import type { OpDef } from './ops'
+import { validateShape } from './ops/validate'
+import { markChanged, matchTarget, targetOf } from './ops/targets'
+import { Z_ORDER_STEPS, zOrderAttrs, type ZOrderStep } from '../editor/floating-z-order'
+
+const arrangeable = (attrs: Record<string, unknown>) =>
+  attrs.blockType === 'image' || (Array.isArray(attrs.textboxes) && attrs.textboxes.length > 0)
+
+export const ARRANGE_OP: OpDef = {
+  name: 'arrangeObject',
+  signature:
+    '{ op: "arrangeObject", target, order: "front"|"forward"|"backward"|"back" }  // Arrange on the targeted pictures and text boxes: front / back = Bring to Front / Send to Back among all floating objects, forward / backward = one step; an inline picture becomes a floating one in front of the text, as in Word',
+  keys: ['order'],
+  target: 'required',
+  validate(op, where) {
+    const shape = validateShape(op, this, where)
+    if (shape) return shape
+    if (!Z_ORDER_STEPS.includes(op.order as ZOrderStep))
+      return `${where}: order must be ${Z_ORDER_STEPS.join(', ')}`
+    return null
+  },
+  apply(op, env) {
+    const { tr, sel, ctx } = env
+    const matched = matchTarget(tr.doc, targetOf(op), sel)
+    let changed = 0
+    for (const b of matched) {
+      if (b.node.type.name !== 'docProtected' || !arrangeable(b.node.attrs)) continue
+      const node = tr.doc.nodeAt(b.pos)!
+      const attrs = { ...node.attrs, ...zOrderAttrs(tr.doc, node.attrs, op.order as ZOrderStep) }
+      tr.setNodeMarkup(b.pos, undefined, attrs)
+      markChanged(tr, b.pos, ctx)
+      changed++
+    }
+    if (!changed)
+      throw new Error('arrangeObject: the target holds no picture or text box to arrange')
+    return { op: op.op, matched: matched.length, changed, skippedProtected: 0 }
+  },
+}

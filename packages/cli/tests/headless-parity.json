@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 99,
+  "max": 95,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -51,10 +51,6 @@
     "convert:audio:gladaudio": "audio_apply"
   },
   "gaps": {
-    "docs:find_text": "Beta: not wired headless yet (DO5); docs_read returns the text to search",
-    "docs:insert_break": "Beta: not wired headless yet (DO5)",
-    "docs:set_design": "Beta: not wired headless yet (DO5)",
-    "docs:replace_picture": "Beta: Change Picture is an in-app tool only (DO4)",
     "docs:crop_picture": "Beta: picture crop is an in-app tool only (DO4)",
     "sheets:find_cells": "Beta: sheet_read filters by cell kind, not by text",
     "sheets:trace_precedents": "Beta: sheet_read returns the formulas to trace",
@@ -151,10 +147,7 @@
     "design:removeBackground": "Alpha: needs the cut-out model, whose pack is not in the CLI yet (as image:removeBackground; owner decision 2026-12-07: offered); headless only until then, offered through the live connection (design_apply)",
     "sheets:merge_attached_workbooks": "owner decision pending (ai-parity audit 2026-12-07, S14): merges the chat's attached files in the editor's grid (merge-workbooks.ts, no headless core); not through the live connection either, which carries no chat attachments"
   },
-  "appGaps": {
-    "docs:markIndexEntry": "Alpha: the Docs assistant gains Index (ai-parity audit 2026-12-07, Docs row 11); not in the in-app catalog, so not through the live connection yet",
-    "docs:insertIndex": "Alpha: the Docs assistant gains Index (ai-parity audit 2026-12-07, Docs row 11); not in the in-app catalog, so not through the live connection yet"
-  },
+  "appGaps": {},
   "notOffered": {
     "docs:review.ribbonProtectDoc": "secrets: protection and its passwords stay with the user, never set through an AI, the live connection included (owner decision, 2026-12-07)",
     "docs:dialog.protect": "secrets: protection and its passwords stay with the user, never set through an AI, the live connection included (owner decision, 2026-12-07)",

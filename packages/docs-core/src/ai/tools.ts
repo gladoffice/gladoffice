@@ -77,8 +77,10 @@ export interface AiCommentsAccess {
   list(): CommentInfo[]
   /** false when the parent thread or its anchor no longer exists */
   reply(parentId: string, text: string): boolean
-  /** false when the thread does not exist */
-  resolve(id: string): boolean
+  /** false when the thread does not exist; `done` false reopens it */
+  resolve(id: string, done?: boolean): boolean
+  /** the comment's new text; false when the id does not exist */
+  edit?(id: string, text: string): boolean
   /** new thread anchored to the range; the new comment's id, null when the range holds no text */
   add?(range: { from: number; to: number }, text: string, meta: CommentAuthorMeta): string | null
   /** the comment and its replies, anchors included; false when the id does not exist */

@@ -265,6 +265,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
+  | Docs with the Word dialog ops (2026-12-07)      |          | 37.7 KB | 37,700     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |

@@ -444,7 +444,9 @@
         "packages/docs-core/src/ai/table-ops.ts",
         "packages/docs-core/src/ai/field-ops.ts",
         "packages/docs-core/src/ai/model3d-op-catalog.ts",
-        "packages/docs-core/src/ai/more-op-catalog.ts"
+        "packages/docs-core/src/ai/more-op-catalog.ts",
+        "packages/docs-core/src/ai/cover-op.ts",
+        "packages/docs-core/src/ai/arrange-op.ts"
       ],
       "pattern": "name: '([a-z]+[A-Z]\\w*)',(?:(?!hidden: true)[\\s\\S])*?(?:validate|\\n\\s*\\},)",
       "prefix": "ai.",
@@ -628,6 +630,41 @@
         "apps/docs/tests/shared-agent-stores.test.ts › adds a source, cites it and saves the bibliography in the document"
       ],
       "status": "covered"
+    },
+    {
+      "id": "ai.mark_index_entry",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
+      "tests": [
+        "packages/docs-core/tests/reference-index-tools.test.ts › mark_index_entry marks terms and insert_index lists them sorted",
+        "packages/cli/tests/docx-references.test.ts › marks index entries and inserts the sorted index"
+      ],
+      "status": "covered",
+      "note": "Headless: docs_apply markIndexEntry (references group), the same tool with a block position."
+    },
+    {
+      "id": "ai.insert_index",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/reference-tools.ts",
+      "tests": [
+        "packages/docs-core/tests/reference-index-tools.test.ts › mark_index_entry marks terms and insert_index lists them sorted",
+        "packages/docs-core/tests/reference-index-tools.test.ts › mark_index_entry needs a term and insert_index needs marked terms",
+        "packages/cli/tests/docx-references.test.ts › marks index entries and inserts the sorted index"
+      ],
+      "status": "covered",
+      "note": "Headless: docs_apply insertIndex (references group), the same tool after a block."
+    },
+    {
+      "id": "ai.setDocumentInfo",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/info-tool.ts",
+      "tests": [
+        "apps/docs/tests/agent-doc-info.test.ts › the agent's setDocumentInfo stores the Info as the dialog does and the context shows it",
+        "packages/cli/tests/doc-info.test.ts › setDocumentInfo writes the Info and leaves the other fields"
+      ],
+      "status": "covered",
+      "note": "apply_ops op from @gladoffice/ooxml-repair/doc-info-op; its name is built there, so no source pattern finds it.",
+      "manual": true
     },
     {
       "id": "file.print",
@@ -6505,7 +6542,11 @@
       "defined": "packages/docs-core/src/ai/ops.ts:320",
       "tests": [
         "apps/docs/tests/ops.test.ts › sets lineSpacing without touching align (fields mask)",
-        "apps/docs/tests/ai-docs-ops.test.ts › setParagraphFormat dropCap stores what Insert"
+        "apps/docs/tests/ai-docs-ops.test.ts › setParagraphFormat dropCap stores what Insert",
+        "packages/docs-core/tests/paragraph-format-op.test.ts › setParagraphFormat direction flips a paragraph to RTL and back, keeping its logical alignment",
+        "packages/docs-core/tests/paragraph-format-op.test.ts › setParagraphFormat sets exact and at-least line spacing, and a multiple clears the rule",
+        "packages/docs-core/tests/paragraph-format-op.test.ts › setParagraphFormat sets the pagination flags and the outline level like the Paragraph dialog",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply writes direction, exact line spacing, pagination flags and outline level"
       ],
       "status": "covered",
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
@@ -6527,7 +6568,11 @@
       "defined": "packages/docs-core/src/ai/ops.ts:348",
       "tests": [
         "apps/docs/tests/ops.test.ts › replaces every occurrence and keeps marks",
-        "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document"
+        "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document",
+        "packages/docs-core/tests/find-replace-op.test.ts › findReplace wholeWord replaces only whole words",
+        "packages/docs-core/tests/find-replace-op.test.ts › findReplace runs Word wildcards and regular expressions with their groups",
+        "packages/docs-core/tests/find-replace-op.test.ts › findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply findReplace takes whole words and regular expressions"
       ],
       "status": "covered",
       "note": "Block op: headless (docs_apply block group) and in-app (apply_ops); one shared runner (executeOps)."
@@ -6720,6 +6765,64 @@
       ],
       "status": "covered",
       "note": "Block op: Table Properties › Row › Specify height through setRowProps; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.deleteBookmark",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/field-ops.ts",
+      "tests": [
+        "packages/docs-core/tests/bookmark-delete-op.test.ts › deleteBookmark removes a bookmark and names the others when the name is unknown",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply deleteBookmark removes the bookmark from the saved file"
+      ],
+      "status": "covered",
+      "note": "Block op: Insert › Bookmark › Delete; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.arrangeObject",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/arrange-op.ts",
+      "tests": [
+        "packages/docs-core/tests/arrange-op.test.ts › arrangeObject brings a picture to the front and sends a text box to the back",
+        "packages/docs-core/tests/arrange-op.test.ts › arrangeObject refuses a target without pictures or text boxes and an unknown order",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply arrangeObject stacks floating pictures in the saved file"
+      ],
+      "status": "covered",
+      "note": "Block op: Bring to Front / Forward, Send Backward / to Back through zOrderAttrs (floating-z-order.ts, shared with the ribbon and the context menu); headless (docs_apply) and in-app (apply_ops)."
+    },
+    {
+      "id": "ai.setCoverPage",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/cover-op.ts",
+      "tests": [
+        "packages/docs-core/tests/cover-page-op.test.ts › setCoverPage inserts a gallery cover with the given texts, replaces it and removes it",
+        "packages/docs-core/tests/cover-page-op.test.ts › setCoverPage refuses an unknown preset and a removal without a cover",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply setCoverPage writes a gallery cover and removes it"
+      ],
+      "status": "covered",
+      "note": "Block op: Insert › Cover Page and Remove Current Cover Page through setCoverPageTr; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.deleteTableCells",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts",
+      "tests": [
+        "packages/docs-core/tests/table-properties-op.test.ts › deleteTableCells shifts the cells left or up like Delete Cells",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply setTableProperties and deleteTableCells write the table dialogs"
+      ],
+      "status": "covered",
+      "note": "Block op: Delete Cells › Shift cells left / up through the dialog's deleteCells; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
+    },
+    {
+      "id": "ai.setTableProperties",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/more-op-catalog.ts:55",
+      "tests": [
+        "packages/docs-core/tests/table-properties-op.test.ts › setTableProperties sets the alignment, the default cell margins and row breaking like the dialog",
+        "packages/docs-core/tests/table-properties-op.test.ts › setTableProperties refuses unknown values and an empty change",
+        "packages/cli/tests/docx-dialog-ops.test.ts › docs apply setTableProperties and deleteTableCells write the table dialogs"
+      ],
+      "status": "covered",
+      "note": "Block op: Table Properties › Table alignment, default cell margins and Row › Allow row to break; headless (docs_apply) and in-app (apply_ops); one shared runner (executeOps)."
     },
     {
       "id": "ai.setTabStops",
@@ -6996,10 +7099,23 @@
       "defined": "packages/docs-core/src/ai/tools/agent-tools.ts:234",
       "tests": [
         "apps/docs/tests/ai-comment-tools.test.ts › resolve_comment resolves the whole thread via the root",
-        "packages/cli/tests/docx.test.ts › replies to and resolves comment threads, saving comments.xml"
+        "packages/cli/tests/docx.test.ts › replies to and resolves comment threads, saving comments.xml",
+        "packages/docs-core/tests/comment-edit-tools.test.ts › edit_comment rewrites a comment and resolve_comment reopen opens the thread again",
+        "packages/cli/tests/docx-headless-tools.test.ts › editComment rewrites a comment and resolveComment reopens a thread"
       ],
       "status": "covered",
       "note": "Headless (docs_apply SIDE_TOOLS, executeTool with the CLI access) and in-app tool; both run the shared executeTool."
+    },
+    {
+      "id": "ai.edit_comment",
+      "surface": "ai-op",
+      "defined": "packages/docs-core/src/ai/tools/agent-tools.ts",
+      "tests": [
+        "packages/docs-core/tests/comment-edit-tools.test.ts › edit_comment rewrites a comment and resolve_comment reopen opens the thread again",
+        "packages/cli/tests/docx-headless-tools.test.ts › editComment rewrites a comment and resolveComment reopens a thread"
+      ],
+      "status": "covered",
+      "note": "Headless (docs_apply SIDE_TOOLS, executeTool with the CLI access) and in-app tool; the app's comments store runs review-actions' editComment."
     },
     {
       "id": "ai.insert_footnote",
@@ -7130,7 +7246,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/break-tool.ts:11",
       "tests": [
-        "apps/docs/tests/ai-docs-ops.test.ts › runs the Breaks commands at a spot in a paragraph"
+        "apps/docs/tests/ai-docs-ops.test.ts › runs the Breaks commands at a spot in a paragraph",
+        "packages/cli/tests/docx-headless-tools.test.ts › insertBreak and setDesign write a page break, the page color and the theme"
       ],
       "status": "covered",
       "note": "In-app agent tool only (not in docs_apply)."
@@ -7177,7 +7294,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/find-tool.ts:21",
       "tests": [
-        "apps/docs/tests/ai-docs-ops.test.ts › lists matches with block indexes, table cells and occurrences without editing"
+        "apps/docs/tests/ai-docs-ops.test.ts › lists matches with block indexes, table cells and occurrences without editing",
+        "packages/cli/tests/docx-headless-tools.test.ts › findText lists matches and writes nothing back"
       ],
       "status": "covered",
       "note": "In-app agent tool only (not in docs_apply)."
@@ -7187,7 +7305,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/design-tool.ts:60",
       "tests": [
-        "apps/docs/tests/shared-agent-stores.test.ts › set_design and set_page_setup pageBorder write the Design tab state in the run undo"
+        "apps/docs/tests/shared-agent-stores.test.ts › set_design and set_page_setup pageBorder write the Design tab state in the run undo",
+        "packages/cli/tests/docx-headless-tools.test.ts › insertBreak and setDesign write a page break, the page color and the theme"
       ],
       "status": "covered",
       "note": "In-app agent tool only (not in docs_apply)."
@@ -7197,7 +7316,8 @@
       "surface": "ai-op",
       "defined": "packages/docs-core/src/ai/picture-tools.ts:8",
       "tests": [
-        "apps/docs/tests/ai-docs-ops.test.ts › replace_picture swaps the bytes of an opened picture from a run attachment"
+        "apps/docs/tests/ai-docs-ops.test.ts › replace_picture swaps the bytes of an opened picture from a run attachment",
+        "packages/cli/tests/docx-headless-tools.test.ts › replacePicture swaps the bytes of a picture and keeps its width"
       ],
       "status": "covered",
       "note": "In-app agent tool only (not in docs_apply). Offered only with an attachment resolver."

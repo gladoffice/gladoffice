@@ -24,6 +24,10 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
     '{ op: "setTabStops", target, set?: [{ position, alignment?: "left"|"center"|"right"|"decimal"|"bar", leader?: "none"|"dot"|"hyphen"|"underscore"|"heavy"|"middleDot" }], remove?: [position], clearAll?: true }  // Format › Tabs: positions are twips or "3cm" from the text column\'s left edge; set adds a stop or changes the one at that position (absent fields kept); remove takes stops away; clearAll removes them all; runs clearAll, remove, set in that order',
   setTableRowHeight:
     '{ op: "setTableRowHeight", target, height: twips(any)|"1cm"|null, rule?: "atLeast"|"exact", rows?: { from, to: n(0-based) } }  // Table Properties › Row › Specify height on all rows or rows from-to; null = automatic height; rule atLeast (default) grows with the text, exact clips it',
+  deleteTableCells:
+    '{ op: "deleteTableCells", target, range: { row, col, rowEnd?, colEnd?: n(0-based) }, shift: "left"|"up" }  // Delete Cells: the cells of the rectangle go; left = the cells to their right move left (the row ends short), up = the cells below move up (empty cells fill the bottom); only in a table without merged cells; whole rows and columns are deleteTableRow / deleteTableColumn',
+  setTableProperties:
+    '{ op: "setTableProperties", target, align?: "left"|"center"|"right", cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
 }
 
 /** the ops guide's recipes, after the setList one */

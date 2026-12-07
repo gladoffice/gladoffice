@@ -31,8 +31,17 @@ const TOOL_TOPICS: Record<string, { summary: string; tools: string[] }> = {
     ],
   },
   references: {
-    summary: 'update_toc, list_sources, add_source, insert_citation, insert_bibliography',
-    tools: ['update_toc', 'list_sources', 'add_source', 'insert_citation', 'insert_bibliography'],
+    summary:
+      'update_toc, list_sources, add_source, insert_citation, insert_bibliography, mark_index_entry, insert_index',
+    tools: [
+      'update_toc',
+      'list_sources',
+      'add_source',
+      'insert_citation',
+      'insert_bibliography',
+      'mark_index_entry',
+      'insert_index',
+    ],
   },
   styles: { summary: 'define_style', tools: ['define_style'] },
   objects: {

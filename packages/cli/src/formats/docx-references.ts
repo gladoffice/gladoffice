@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The References tab headless (docs/spec/docs-shared-agent.md, References): the Docs
 // assistant's reference tools as docs apply ops, with a block position where the app inserts
-// at the selection, and the ribbon's index (Mark Entry, Insert Index). docs-core runs them.
+// at the selection. docs-core runs them.
 import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import type { ReferenceStores } from '@gladoffice/docs-core/ai/reference-tools'
 import type { JsonSchema } from '../op-catalog'
@@ -25,6 +25,11 @@ const POSITION: Record<string, { properties: Record<string, JsonSchema>; require
     required: ['blockIndex'],
   },
   insertBibliography: { properties: { afterBlockIndex: AFTER_BLOCK }, required: [] },
+  markIndexEntry: {
+    properties: { blockIndex: BLOCK_INDEX, afterText: AFTER_TEXT },
+    required: ['blockIndex'],
+  },
+  insertIndex: { properties: { afterBlockIndex: AFTER_BLOCK }, required: [] },
 }
 
 const NOTES: Record<string, string> = {
@@ -44,10 +49,7 @@ const NOTES: Record<string, string> = {
 /** the References ops, in guide order */
 export const REFERENCE_OPS = Object.keys(NOTES)
 
-/** the ops that only read: a batch of these writes no file back */
-export const READING_OPS: ReadonlySet<string> = new Set(['listSources'])
-
-/** each op's input schema: the in-app tool's with the position fields, or the index ops' own */
+/** each op's input schema: the in-app tool's with the position fields */
 export function referenceSchemas(
   tools: readonly { name: string; inputSchema: unknown }[],
 ): Record<string, JsonSchema> {
@@ -62,16 +64,6 @@ export function referenceSchemas(
     }
     out[op] = schema
   }
-  out.markIndexEntry = {
-    type: 'object',
-    properties: {
-      term: { type: 'string', description: 'the index entry text' },
-      blockIndex: BLOCK_INDEX,
-      afterText: AFTER_TEXT,
-    },
-    required: ['term', 'blockIndex'],
-  }
-  out.insertIndex = { type: 'object', properties: { afterBlockIndex: AFTER_BLOCK } }
   return out
 }
 
@@ -99,7 +91,7 @@ export function runReferenceOp(
   op: Record<string, unknown>,
   trackAuthor?: string,
 ): { output?: string; error?: string } {
-  const { op: name, blockIndex, afterText, afterBlockIndex, term, ...input } = op
+  const { op: name, blockIndex, afterText, afterBlockIndex, ...input } = op
   const { editor, mods } = doc
   let at: number | undefined
   if (name === 'insertCitation' || name === 'markIndexEntry') {
@@ -119,16 +111,7 @@ export function runReferenceOp(
   const before = { ...track }
   if (trackAuthor) Object.assign(track, { enabled: true, author: trackAuthor })
   try {
-    const { references, referenceTools, locale } = mods
-    if (name === 'markIndexEntry') {
-      if (typeof term !== 'string' || !term.trim()) return { error: 'term must be the entry text' }
-      references.insertReferenceIndexMark(editor, term, at!)
-      return { output: `Marked the index entry "${term.trim()}".` }
-    }
-    if (name === 'insertIndex') {
-      const error = references.insertReferencesIndex(editor, locale.t, 'en', at)
-      return error ? { error: locale.t(error) } : { output: 'Inserted the index.' }
-    }
+    const { referenceTools } = mods
     const tool = referenceTools.REFERENCE_TOOLS.find((t) => t.name === snakeCase(String(name)))!
     const exec = referenceTools.executeReferenceTool(
       editor,
