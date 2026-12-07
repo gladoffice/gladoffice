@@ -2907,7 +2907,7 @@ workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one r
   holds for every editor: a Save As to a format that cannot hold the whole document writes
   a copy and never replaces the tab. In Docs the text types txt, md and html are export
   formats unless they are the tab's own format (a file opened as Markdown, text or HTML
-  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf still reopen the tab
+  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf follow the rule above
   ([docs-format-entry.md](docs-format-entry.md)). In Code & Text every conversion is an
   export format except JSON to YAML, which holds every JSON value
   ([conversions.md](conversions.md), 5). The tab keeps its file, name, format, unsaved

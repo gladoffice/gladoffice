@@ -584,6 +584,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
+      // a file of its own, not only a recovery copy (shell.md, Save as type)
+      tab.named = !!original
       tab.restoredFrom = saved.restoredFrom
       if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1

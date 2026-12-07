@@ -246,7 +246,7 @@
         "apps/code/tests/convert.test.ts › JSON, YAML and TOML convert into each other and back",
         "apps/code/tests/convert.test.ts › XML maps attributes, text and repeated elements, and back",
         "apps/code/tests/convert.test.ts › a list of records becomes CSV with the union of keys",
-        "e2e/web/code-convert.spec.ts › a JSON file saves as YAML and reopens as YAML",
+        "e2e/web/code-convert.spec.ts › a JSON file saves as a YAML copy that opens as YAML",
         "e2e/web/code-convert.spec.ts › a JSON file saved as CSV writes a copy and the tab keeps its JSON"
       ],
       "status": "covered"

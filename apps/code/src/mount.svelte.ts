@@ -6,6 +6,7 @@ import {
   decodeText,
   decodeTextAs,
   encodeText,
+  EditorNotReadyError,
   isPlatformCancellation,
   isUnicodeEncoding,
   LEGACY_ENCODING_BY_LANG,
@@ -306,23 +307,22 @@ export async function mountEditor(
     async save(options?: EditorSaveOptions): Promise<OfficeFile> {
       if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
         return convertTo(options.format)
+      if (!options?.background) props.notice = null
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && keepsOriginal()) return original
-      // a file is never rewritten in another encoding unasked; a recovery copy is not the file
-      // (docs/spec/conversions.md, Code & Text)
-      const bytes =
-        (isUnicodeEncoding(write.encoding)
-          ? encodeText(text, write.encoding, write.bom)
-          : (await legacyText()).encodeText(text, write.encoding, write.bom)) ??
-        (options?.background ? encodeText(text, 'utf-8', false) : null)
+      const bytes = isUnicodeEncoding(write.encoding)
+        ? encodeText(text, write.encoding, write.bom)
+        : (await legacyText()).encodeText(text, write.encoding, write.bom)
+      // a file is never rewritten in another encoding unasked, nor through a recovery copy that
+      // a restored tab would save over it: the recovery waits (docs/spec/conversions.md)
+      if (!bytes && options?.background) throw new EditorNotReadyError()
       if (!bytes) {
         props.notice = translate(props.strings, 'notInEncoding', {
           encoding: TEXT_ENCODING_LABELS[write.encoding],
         })
         throw new Error(props.notice)
       }
-      written = write
-      if (!options?.background) props.notice = null
+      if (!options?.background) written = write
       return {
         id: original?.id ?? untitledId,
         name,

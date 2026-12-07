@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('a JSON file saves as YAML and reopens as YAML', async ({ page }, info) => {
+test('a JSON file saves as a YAML copy that opens as YAML', async ({ page }, info) => {
   await dropFile(
     page,
     'settings.json',
@@ -21,7 +21,9 @@ test('a JSON file saves as YAML and reopens as YAML', async ({ page }, info) => 
   const saved = await saveDownload(page, info, 'settings.yaml', 'yaml')
   expect(saved.download.suggestedFilename()).toBe('settings.yaml')
   expect(saved.bytes.toString('utf8')).toBe('name: GladOffice\ntags:\n  - docs\n  - sheets\n')
-  // the tab now edits the YAML file
+  // a copy: the tab keeps its JSON (docs/spec/shell.md, Save as type), and the YAML opens
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('settings.json')
+  await dropFile(page, 'settings.yaml', saved.bytes, 'application/yaml')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('settings.yaml')
   const reopened = await editor(page, 'code')
   await expect(reopened.locator('.cm-content')).toContainText('name: GladOffice')

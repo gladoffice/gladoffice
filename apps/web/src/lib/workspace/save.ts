@@ -363,6 +363,7 @@ export async function saveTab(
   } = {},
 ): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saveRunning) return false
+  tab.savedCopy = undefined
   // the file is edited in another window: Edit here first (shell.md, Same file in several windows)
   if (tab.openElsewhere) {
     notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
@@ -438,35 +439,28 @@ export async function saveTab(
     } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
-    tab.savedCopy = undefined
     // A loss warning inside the editor can choose another advertised format.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
     const changedFormat = target && current && target.id !== current.id
     const keeps = changedFormat && KEEPS_DOCUMENT.has(tab.kind)
-    // in a git folder, Save As to the same package's other form (its ZIP file, its folder:
-    // one extension, one with `folder`) is a copy that makes no version (git-folder.md,
-    // Opening)
-    const otherForm =
-      !!here &&
+    // the same package's other form (its ZIP file, its folder: one extension, one with
+    // `folder`) is not another format; in a git folder it is a copy that makes no version
+    // (git-folder.md, Opening)
+    const formOnly =
       !!target &&
       !!current &&
       !!target.folder !== !!current.folder &&
       target.extensions[0] === current.extensions[0]
-    // another format is a copy, unless the tab has no file of its own yet (a tab seeded with
-    // a file it never saved has none) or it is the editor's own project, which holds the
-    // whole document (owner decisions, 2026-12-02 and 2026-12-05; shell.md, Save as type)
-    // (a package's other form, its ZIP file or its folder, is not another format)
+    // another format is a copy, unless the tab has no file of its own yet (a recovery copy or
+    // a seed it never saved is none) or it is the editor's own project, which holds the whole
+    // document (owner decisions, 2026-12-02 and 2026-12-05; shell.md, Save as type)
     const copy =
       viewer ||
       target?.export ||
-      otherForm ||
-      (changedFormat &&
-        target.extensions[0] !== current.extensions[0] &&
-        tab.file &&
-        !tab.saveAsFirst &&
-        !target.project)
+      (formOnly && !!here) ||
+      (changedFormat && !formOnly && tab.named && tab.file && !tab.saveAsFirst && !target.project)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
@@ -491,7 +485,7 @@ export async function saveTab(
         ...(target?.folder ? { folder: true } : {}),
         ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
         // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
-        ...(copy ? { startFrom: file.id } : {}),
+        ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),
       },

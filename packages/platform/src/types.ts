@@ -610,6 +610,7 @@ export interface Platform {
     recent(): Promise<OfficeFile[]>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
+    /** How the save of `id` went; read once: the result, a full copy of the bytes, is dropped */
     lastSaveResult(id: string): SaveResult | undefined
     /**
      * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `moved` when its

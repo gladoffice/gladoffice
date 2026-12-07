@@ -620,11 +620,11 @@ keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
     after `checkGladsheet`: an error refuses it with its entry and line, review issues
     show a notice naming at most eight cells (an info toast and the status line). It saves
     as `.gladsheet` again with the files it opened or last saved as `previous` and
-    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity, the tab
-    reopens on the saved file) and its folder form where folders can be written.
+    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity: from another
+    format a copy, shell.md › Save as type) and its folder form where folders can be written.
     Acceptance (`apps/sheets/tests/gladsheet-bridge.test.ts`): `a .gladsheet opens in
 Sheets`, `saving a .gladsheet carries the row ids of the opened file`, `Save As
-.gladsheet reopens the tab on the saved file`, `a .gladsheet the check refuses does not
+.gladsheet writes a file that opens and saves with its ids`, `a .gladsheet the check refuses does not
 open, named with its file and line`, `opening a merged .gladsheet shows the review
 notice`, `names at most eight cells, then how many more`; E2E
     `e2e/web/sheets-gladsheet.spec.ts`.

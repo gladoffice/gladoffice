@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
-import { type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { EditorNotReadyError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
@@ -86,9 +86,14 @@ describe('encodings and line endings in Code & Text', () => {
     expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
     // the encoding stays the one chosen: nothing switched to UTF-8 behind the user's back
     expect(picker('encoding').textContent?.trim()).toBe('GBK')
-    // a recovery copy is not the file: it keeps the text as UTF-8
-    const recovery = await handle.save({ background: true })
-    expect(new TextDecoder().decode(recovery.bytes)).toBe(`😀${chinese}`)
+    // nor through a recovery copy a restored tab would save over the file: recovery waits
+    await expect(handle.save({ background: true })).rejects.toThrow(EditorNotReadyError)
+    expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
+    // choosing an encoding that holds it saves, and the notice goes
+    choose('encoding', 'save', 'utf-8')
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`😀${chinese}`)
+    flushSync()
+    expect(host.querySelector('.code-notice')).toBeNull()
     handle.dispose()
   })
 

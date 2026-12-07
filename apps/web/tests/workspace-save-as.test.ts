@@ -145,6 +145,8 @@ it('a cross-format Save As writes a copy and the tab keeps its own file', async 
 
 it('a never-saved document’s cross-format Save As reopens the tab on the saved file', async () => {
   const tab = await mounted(null)
+  // its recovery copy is no file of its own (persistRecovery keeps it as the tab's file)
+  tab.file = { ...source, id: 'untitled', name: 'Untitled.docx' }
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
@@ -750,6 +752,18 @@ it('a tab reopened after a cross-format Save As ignores save-as-first', async ()
     ...phases,
     saveAs: false,
   })
+})
+
+it('a cross-format Save As writes a copy also when both formats share an extension', async () => {
+  // a 24-bit WAV saved as a 16-bit one; only a package's ZIP and folder forms are one format
+  const tab = await mounted()
+  tab.saveFormats = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'docx16', extensions: ['docx'], mimeType: 'application/docx' },
+  ]
+  expect(await workspace.saveTab(tab, true, { format: 'docx16' })).toBe(true)
+  expect((f.files.save.mock.calls[0]![0] as OfficeFile).id).not.toBe(source.id)
+  expect(tab.file).toEqual(source)
 })
 
 it('an editor-selected format uses Save As and writes a copy', async () => {

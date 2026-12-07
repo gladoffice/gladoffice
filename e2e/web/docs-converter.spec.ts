@@ -155,7 +155,9 @@ async function editedAndSaved(
   format: 'doc' | 'odt',
 ) {
   const source = await savedAs(page, info, format)
+  // the typed docx stays unsaved: its Save As wrote a copy
   await closeActive(page)
+  await page.locator('#close-dialog').getByRole('button', { name: 'Discard' }).click()
   await dropFile(page, `Legacy.${format}`, source, MIME[format])
   const frame = await docs(page)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(`Legacy.${format}`)

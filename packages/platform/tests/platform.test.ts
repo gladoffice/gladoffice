@@ -623,6 +623,8 @@ describe('browser platform', () => {
     expect(saved.bytes).toEqual(new Uint8Array(bytes))
     expect(saved.lastModified).toBe(123)
     expect(platform.files.lastSaveResult(saved.id)?.method).toBe('file-system')
+    // read once: every copy a Save As writes has its own id, so a kept result would pile up
+    expect(platform.files.lastSaveResult(saved.id)).toBeUndefined()
   })
 
   it('Save As retargets the handle and then ordinary Save reuses it', async () => {

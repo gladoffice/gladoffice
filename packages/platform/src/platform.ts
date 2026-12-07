@@ -619,7 +619,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         ),
       lastSaveResult(id) {
         const result = saveResults.get(id)
-        return result ? { ...result, file: copyOfficeFile(result.file) } : undefined
+        saveResults.delete(id)
+        return result
       },
     },
     settings: {
