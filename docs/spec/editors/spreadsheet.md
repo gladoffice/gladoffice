@@ -69,8 +69,13 @@ durations display negatives and rounded zero`.
     `TRUE` or `FALSE`, so a text section applies (`TEXT(TRUE, ";;;-@-")` is `-TRUE-`); an
     empty format gives empty text. The formatter shows Excel's one-letter `a/p` (`A/P`)
     marker on a 12-hour clock (`hh:mm:ss a/p` of 14:35:27 is `02:35:27 p`), in the grid too.
+    A lowercase `e+` or `e-` in a number pattern is the exponent, shown in lowercase
+    (`TEXT(3.14159, "#,##0.00e+00")` is `3.14e+00`; numfmt reads the `e` as an era year), while
+    `e-m-d` stays a date. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
+    `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
-    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before
+    March 1900 the weekday runs on the serial, as in Excel: `ISOWEEKNUM(1)` (a Sunday there) is 52. Acceptance: `ISOWEEKNUM counts weekdays on the serial before March 1900, as Excel does`.
   - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
     reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
     41743, not 33).
@@ -193,8 +198,9 @@ durations display negatives and rounded zero`.
     as 0, `INDIRECT("Allo!C3..J14")` Lotus ranges): corn2.xlsx, acceleweflock.xlsx.
   - `MODE` among values that tie only in binary (2.8/0.1 is 27.999999999999996 in Excel,
     28 in Univer's decimal arithmetic): AGGREGATE(13, …) in functions-excel-2010.xlsx.
-  - `TEXT` with Apache POI's exotic fraction and lowercase-exponent codes (`|#_#/#|`,
-    `|#e-#|`, about 520 cells of NumberFormatTests.xlsx and NumberFormatApproxTests.xlsx)
+  - `TEXT` with Apache POI's exotic fraction and exponent codes (`|#_#/#|`, `|#%e-#|`, an
+    exponent code's `#` digits for zero; about 350 cells of NumberFormatTests.xlsx and
+    NumberFormatApproxTests.xlsx)
     and a second elapsed token in one section (`[h]` twice): numfmt, the grid's formatter,
     renders them otherwise, in the grid as in `TEXT`.
   - `FORMULATEXT` of a dynamic-array formula: the reader writes `_xlfn.ANCHORARRAY(F2)` and

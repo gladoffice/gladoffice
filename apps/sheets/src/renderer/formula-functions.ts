@@ -116,8 +116,9 @@ function textExecutor(is1904: () => boolean): BaseFunction {
 /// the year, week 1 holding 4 January.
 function isoWeek(serial: number): number {
   const day = Math.floor(serial)
-  // serial 60 is Excel's 29 February 1900, which never was
-  const date = new Date(Date.UTC(1899, 11, 30) + (day < 61 ? day + 1 : day) * 86_400_000)
+  // Excel's weekdays run on the serial: with its 29 February 1900, which never was, serial 1
+  // (its 1 January 1900) is a Sunday, so earlier dates count from the same epoch
+  const date = new Date(Date.UTC(1899, 11, 30) + day * 86_400_000)
   const thursday = new Date(date)
   thursday.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7) + 3)
   const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
