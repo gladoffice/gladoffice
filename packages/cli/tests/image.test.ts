@@ -596,18 +596,14 @@ describe('mcp image tools', () => {
     const read = await call('image_read', { file: path })
     expect(read.isError, read.text).toBe(false)
     expect(read.text).toContain('40 × 30 px')
+    // Smart Upscale & Enhance needs its model, which runs in the app
     const rejected = await call('image_apply', {
       file: path,
-      ops: [{ op: 'selectSubject' }, { op: 'invertColors' }],
+      ops: [{ op: 'upscale', scale: 2 }, { op: 'invertColors' }],
     })
     expect(rejected.isError).toBe(true)
-    expect(rejected.text).toMatch(/needs its model \(the cut-out or the upscale model\)/)
+    expect(rejected.text).toMatch(/upscale: needs its model \(the cut-out or the upscale model\)/)
     expect(rejected.text).toContain('live_connect')
-    expect(readFileSync(path).equals(before)).toBe(true)
-    // Smart Upscale & Enhance needs its model too
-    const upscaled = await call('image_apply', { file: path, ops: [{ op: 'upscale', scale: 2 }] })
-    expect(upscaled.isError).toBe(true)
-    expect(upscaled.text).toMatch(/upscale: needs its model/)
     expect(readFileSync(path).equals(before)).toBe(true)
     // an op that runs here is applied
     const applied = await call('image_apply', {

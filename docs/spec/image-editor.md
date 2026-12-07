@@ -1190,7 +1190,24 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   layers above the active one in reading order. Lines of a turned reading are placed
   level at their mapped box. The dialog closes after adding.
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
-- The AI's image ops have no OCR op yet (TODO.md).
+- **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
+{language?, addLayers?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
+  the same area, engine, orientation and lines. `language` is one of the 21 Tesseract codes
+  (English is read beside it, as `ocrLanguagesWith` gives); without it, the language last
+  chosen in either OCR dialog, else the interface language's. The text comes back in the
+  op's summary line (lines and blocks as the Result shows them; "no text found" when there is
+  none), and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
+  as text layers does (sans-serif, not bold, the foreground colour), one step of the batch.
+  It runs in the Image tab and through the live connection; the command line refuses it as
+  `unavailable` ("needs the app's browser runtime; offered through the live connection";
+  the recognizer's worker and language files are the app's).
+
+Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
+picture and changes nothing`, `reads the selection box and adds a text layer a line at its
+place, as one step`, `says when there is no text, and is refused where no recognizer runs`,
+`the Image tab's surface reads in the chosen language and English, else the interface
+language's`; CLI (`packages/cli/tests/image-ml.test.ts`): `image apply refuses recognizeText
+and names the live connection`.
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `the Image menu has Recognize text after Remove background`,
@@ -3113,9 +3130,15 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
-  everything local; ops that need a browser or a model (select subject, by description,
-  remove background, text, editText) are rejected there with that reason unless a live tab is
-  connected (`live_connect`), in which case the same ops run in the tab. A PSD opened there
+  everything local; ops that need a browser or a model the command line lacks (by
+  description, upscale, text, editText, recognizeText) are rejected there with that reason
+  unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
+  Select subject and remove background run the cut-out model in the CLI's own process
+  (2026-12-07): the same steps as the app's worker (`@gladoffice/cutout/node`: its input,
+  U²-Net small fp16 on onnxruntime-web's WebAssembly build, which the CLI already carries for
+  speech, and its mask), the model read from `dist/cutout/` beside the bundle or the
+  checkout's `packages/cutout/assets/`; nothing is fetched (`image apply removes the
+background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PSD opened there
   with masks, blend modes, groups or adjustment layers composites, merges and duplicates
   through the layer model, as in the app, so reading it or saving it to another format shows
   what the app shows. Since 2026-11-18

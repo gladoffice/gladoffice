@@ -41,9 +41,11 @@ const parity = JSON.parse(
  * Gaps added after the baseline, each with its decision: inspect and clean of a PDF moved to
  * Beta (owner decision 2026-12-06; pdf-clean.test.ts checks both refuse), and the Slides
  * assistant's restyle_design, which the guard lists since it reads the assistant's own
- * catalogue (Codex review cli-parity-all r1; owner informed).
+ * catalogue (Codex review cli-parity-all r1; owner informed), and the image editor's
+ * recognizeText, new for the agent and offered through the live connection (owner correction
+ * 2026-12-07: OCR is offered to AI).
  */
-const OWNER_ADDED = ['inspect:pdf', 'clean:pdf', 'slides:restyle_design']
+const OWNER_ADDED = ['inspect:pdf', 'clean:pdf', 'slides:restyle_design', 'image:recognizeText']
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]

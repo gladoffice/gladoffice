@@ -18,6 +18,8 @@ through its own undoable change; this package changes no document. The image edi
 - `./mask`: `resample`, `modelInput`, `subjectMask`, `feather` (pure plane work, no model;
   `@gladoffice/living-photo` resamples with it).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
+- `./node`: `nodeSubject(dir)`, the same cut-out in Node for the command line: the worker's
+  steps on onnxruntime-web's WebAssembly build, the model read from `dir` (nothing fetched).
 - `./upscale`: `upscale(pixels, scale, { onDownload?, onTiles?, signal? })` resolves with
   the RGBA picture `scale` (1, 2 or 4) times larger with the picture's own alpha, and `ms`,
   the model's time for the whole picture without a fresh session's warm-up; aborting stops its

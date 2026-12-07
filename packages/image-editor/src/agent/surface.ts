@@ -25,6 +25,7 @@ import {
   readRunAttachment,
 } from '@gladoffice/platform/agent-attachment'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { ocrLanguagesWith, rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
@@ -146,6 +147,12 @@ export function createPictureAgentSurface(
     upscale: (picture, scale) => agentUpscale(picture, scale, run.signal),
     text: async (doc: PictureDoc, spec: TextSpec) =>
       (await import('../text/commit')).commitText({ doc }, spec),
+    // Recognize text's reading and language files, from our own origin, loaded on use
+    ocr: async (pixels, language) => {
+      const { recognize } = await import('../ocr/engine')
+      const langs = ocrLanguagesWith(language ?? rememberedOcrLanguage(host.lang?.() ?? 'en'))
+      return recognize(pixels, langs, run.signal, () => {})
+    },
     library: async (wanted) => {
       // a picture the user attached (image-editor.md, AI: picture), checked by its bytes
       if (isAttachmentReference(wanted)) {
