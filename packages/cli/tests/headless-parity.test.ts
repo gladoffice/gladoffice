@@ -21,6 +21,8 @@ import { GUIDE_DOMAINS } from '../src/commands/guide'
 import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { loadCatalog } from '../src/commands/guide-run'
 import { docsToolName } from '../src/formats/docx-catalog'
+import { DOC_INFO_OP } from '../src/formats/doc-info'
+import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { TOOLS } from '../src/mcp/tools'
 import { imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
 
@@ -149,11 +151,15 @@ function wrongTwins(same: Record<string, string>): string[] {
 
 /** the in-app names per domain; the PDF assistant's are checked in apps/pdf */
 async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
-  const sheets = await loadCatalog('sheets')
   return {
     docs: [...DOCS_APP_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name),
-    // the workbook tools and every op of propose_operations (refused ones included)
-    sheets: [...sheetsAppTools(), ...sheets.ops.map((entry) => entry.op)],
+    // the workbook tools and every op propose_operations takes: the workbook DSL's, and the
+    // Info op the dock runs itself (shared-agent.ts)
+    sheets: [
+      ...sheetsAppTools(),
+      ...workbookOperationSchema.options.map((option) => camelCase(option.shape.op.value)),
+      DOC_INFO_OP,
+    ],
     // the assistant's tools and every op of its image_apply
     image: [...imageAppTools(), ...imageOps().map((def) => def.op)],
     // a deck's design ops are design_apply's, under the stricter catalog parity
