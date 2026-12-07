@@ -132,7 +132,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   setAccompanimentStyle: [
     '{"op":"setAccompanimentStyle","style":"bossa"}',
     '{"op":"setAccompanimentStyle","style":"none"}',
-    '{"op":"setAccompanimentStyle","style":"rock","section":"b"}',
+    '{"op":"setAccompanimentStyle","style":"rock","section":"a"}',
   ],
   setTrackInstrument: ['{"op":"setTrackInstrument","track":"pad","params":{"attack":1.2}}'],
   setTrackMix: ['{"op":"setTrackMix","track":"pad","gainDb":-12,"pan":-0.5,"reverbSend":0.6}'],
