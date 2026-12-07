@@ -4,7 +4,7 @@
   export interface FileMenuItem {
     label: string
     /** Mac notation (⌘O, ⇧⌘S); displayed with localized key names elsewhere. */
-    shortcut?: string
+    shortcut?: string | undefined
     disabled?: boolean
     /** an option that is on or off: shown with a check mark (menuitemcheckbox) */
     checked?: boolean

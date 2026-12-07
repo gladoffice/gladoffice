@@ -75,10 +75,12 @@ export type CommandSearchProvider = () => CommandSearchSource | Promise<CommandS
  * The assistant asks where).
  */
 export interface CommandSearchHost extends HTMLElement {
-  commandSearch?: {
-    provider: CommandSearchProvider
-    lang(): string
-    /** the assistant's entry, loaded as the search's own code is (the `command-search` chunk) */
-    assistant(): Promise<typeof import('./assistant')>
-  }
+  commandSearch?:
+    | {
+        provider: CommandSearchProvider
+        lang(): string
+        /** the assistant's entry, loaded as the search's own code is (the `command-search` chunk) */
+        assistant(): Promise<typeof import('./assistant')>
+      }
+    | undefined
 }

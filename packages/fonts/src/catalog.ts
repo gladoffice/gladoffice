@@ -83,9 +83,9 @@ export function supportsCjk(info: FontInfo): boolean {
 export interface SearchFontsOptions {
   limit?: number
   /** id from SCRIPT_FILTERS — filters by language subsets */
-  script?: string
+  script?: string | undefined
   /** CJK style (fonts/cjkStyles) — when set, the western category is ignored */
-  cjkStyle?: CjkStyle
+  cjkStyle?: CjkStyle | undefined
   /** the interface language: a query of its stop words alone names no family */
   lang?: string
   /**

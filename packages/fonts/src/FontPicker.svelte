@@ -241,12 +241,13 @@
   }
 
   function keydown(event: KeyboardEvent): void {
+    const row = rows[active]
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       move(event.key === 'ArrowDown' ? 1 : -1)
-    } else if (event.key === 'Enter' && selectable(rows[active])) {
+    } else if (event.key === 'Enter' && row && selectable(row)) {
       event.preventDefault()
-      choose(rows[active])
+      choose(row)
     }
   }
 
