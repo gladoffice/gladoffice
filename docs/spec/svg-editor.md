@@ -98,7 +98,8 @@ Alpha ships it on, with no Preview label. With it off:
   (`likelyAfterOpen`): the rectangle's and the ellipse's handles with their overlay and the
   Properties section Rectangle or Ellipse (until they are there the shape scales by the
   selection box), the Node tool's points and Properties › Path, a line's or a path's markers
-  and an embedded HTML layer's section. The Basic shapes flyout's thumbnails and a gallery shape's yellow
+  and an embedded HTML layer's section; since build 34 also the box a text layer is typed in
+  on the canvas (`TextEditBox.svelte`, its own chunk). The Basic shapes flyout's thumbnails and a gallery shape's yellow
   handles join the shape gallery's chunk, which they wait for anyway; the canvas's right-click
   layer menu the Layers panel's chunk, which shows it too; a selected bone's Properties section
   the Bones panel's chunk (`onUseAfterOpen`, so the offline copy holds them, the Layers panel

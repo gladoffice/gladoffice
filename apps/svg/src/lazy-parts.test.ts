@@ -43,6 +43,7 @@ describe('lazy parts', { timeout: 30_000 }, () => {
       'components/CanvasStage/ShapeAdjustHandles.svelte',
       'components/Toolbar/ShapesGallery.svelte',
       'components/LayersPanel/LayerContextMenu.svelte',
+      'components/CanvasStage/TextEditBox.svelte',
     ])
       expect(graph.has(part), part).toBe(false)
   })

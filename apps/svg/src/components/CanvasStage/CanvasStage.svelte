@@ -19,14 +19,13 @@
   import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
-  import { adjustHandles, handleKit, layerMenu } from '../../lazy-parts'
+  import { adjustHandles, handleKit, layerMenu, textEditBox } from '../../lazy-parts'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
-  import TextEditBox from './TextEditBox.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
@@ -462,15 +461,18 @@
     </svg>
 
     {#if interaction.textDraft}
-      <TextEditBox
-        draft={interaction.textDraft}
-        matrix={editedMatrix ?? interaction.textDraft.box.matrix}
-        node={shownTextNode}
-        {svg}
-        view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
-        label={t('canvas.textContent')}
-        {interaction}
-      />
+      {@const TextEditBox = textEditBox.need()}
+      {#if TextEditBox}
+        <TextEditBox
+          draft={interaction.textDraft}
+          matrix={editedMatrix ?? interaction.textDraft.box.matrix}
+          node={shownTextNode}
+          {svg}
+          view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
+          label={t('canvas.textContent')}
+          {interaction}
+        />
+      {/if}
     {/if}
 
     {#if editor.timeline.autoKey}<div class="auto-key-canvas-status">
