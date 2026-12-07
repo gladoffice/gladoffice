@@ -22,7 +22,7 @@ import {
   rmSync,
   statSync,
 } from 'node:fs'
-import { basename, dirname, extname, join, relative, sep } from 'node:path'
+import { basename, dirname, extname, join, sep } from 'node:path'
 import {
   classifyListing,
   entryCount,
@@ -462,9 +462,6 @@ function pruneEmpty(folders: Iterable<string>, root: string): void {
   while (pending.size) {
     const dir = [...pending].reduce((a, b) => (b.length > a.length ? b : a))
     pending.delete(dir)
-    // every folder from the package down to it looked at again (not followed) right before:
-    // one that became a link meanwhile stops the save, nothing outside is listed or removed
-    assertNoLink(root, relative(root, dir).split(sep).join('/'))
     // only a folder seen empty is removed: one that is not (the plan kept it, or something
     // appeared in it) is left alone, whatever its parent's permissions; one that cannot be
     // listed fails the save, named
@@ -524,11 +521,6 @@ function addParents(path: string, into: Set<string>): void {
   }
 }
 
-const moved = (path: string) =>
-  new CliError(EXIT.file, `${path} moved while it was saved; the save stopped`, undefined, {
-    reason: 'invalid_file',
-  })
-
 /**
  * The folder's entries as a save leaves them, counted as a listing walks them (`walk`): the
  * listing less the removed files and the folders they leave empty (as `pruneEmpty` takes them
@@ -558,42 +550,6 @@ function finalListing(
 }
 
 /**
- * Make the folders `parts` below the real folder `base`, one at a time and never recursively:
- * each is looked at with lstat before it is made and after (a folder, not a link), and the
- * folder it was made in must still be where it was; a folder made through a parent that
- * became a link is taken away again and the save stops.
- */
-function makeFolders(base: string, parts: string[]): void {
-  let path = base
-  for (const part of parts) {
-    const parent = path
-    path = join(parent, part)
-    let stat = lstatSync(path, { throwIfNoEntry: false })
-    if (!stat) {
-      mkdirSync(path)
-      if (realpathSync(parent) !== parent) {
-        try {
-          rmdirSync(path)
-        } catch {
-          // not empty: someone else's now, left to them
-        }
-        throw moved(parent)
-      }
-      stat = lstatSync(path)
-    }
-    if (!stat.isDirectory())
-      throw new CliError(
-        EXIT.file,
-        `${path} is a link or a file: no folder is made through it`,
-        undefined,
-        {
-          reason: 'invalid_file',
-        },
-      )
-  }
-}
-
-/**
  * Write `entries` as the folder `dir`, with the rules of docs/spec/gladdoc.md (the CLI's
  * folder write): plan, then write. The folder's real path is resolved once and every step
  * goes under it. GladOffice owns `mimetype`, the manifest and what the package's `format`
@@ -606,7 +562,7 @@ function makeFolders(base: string, parts: string[]): void {
  * reader could not open again (count, a part's bytes as written, a kept file's, the total,
  * then the format's structural check). Then a new or
  * changed file is replaced atomically (`mimetype` first, the manifest last), and after every
- * write the owned files the package no longer has are removed, each still a regular file, and
+ * write the owned files the package no longer has are removed, and
  * their folders only when left empty. Dot-entries and system files stay. Refused while a
  * GladOffice tab has the folder open, over an audio project of a newer version, and over a
  * package of another kind. An audio project goes, after the same checks of its names and
@@ -660,16 +616,8 @@ export async function writePackageFolder(
         suggestion: 'write to another folder',
       })
     })
-  // the folders still missing, made one by one below the nearest that is there
-  const missing: string[] = []
-  let base = real
-  while (!lstatSync(base, { throwIfNoEntry: false }) && dirname(base) !== base) {
-    missing.unshift(basename(base))
-    base = dirname(base)
-  }
-  makeFolders(base, missing)
-  const root = realpathSync(real)
-  if (root !== real) throw moved(dir)
+  mkdirSync(real, { recursive: true })
+  const root = real
   const at = (rel: string) => join(root, ...rel.split('/'))
   for (const name of entries.keys()) assertNoLink(root, name)
   // an audio project's: only what GladOffice owns (the platform's writer, as the app's),
@@ -788,45 +736,20 @@ export async function writePackageFolder(
   )
   if (reason) throw notPackage(root, `its reader would refuse it as the save leaves it (${reason})`)
 
-  // checked before a folder is made and again at the moment of writing: the folder may have
-  // changed since the start (what is left: docs/spec/gladdoc.md, Known limits)
+  // the folder is not re-checked between the plan and the writes: another program changing
+  // it during a save is out of scope (docs/spec/gladdoc.md, Known limits)
   const written: string[] = []
   for (const { name, out } of writes) {
     const path = at(name)
-    assertNoLink(root, name)
-    assertInside(root, path)
-    makeFolders(root, name.split('/').slice(0, -1))
-    assertNoLink(root, name)
-    assertInside(root, path)
-    // right before the write: nothing there, or the very file the plan read (same device,
-    // inode, size and time), never one another program put or saved there since
-    const now = lstatSync(path, { throwIfNoEntry: false })
-    const planned = listing.stamps.get(name)
-    if (
-      now &&
-      !(
-        planned &&
-        now.isFile() &&
-        now.dev === planned.dev &&
-        now.ino === planned.ino &&
-        now.size === planned.size &&
-        now.mtimeMs === planned.mtimeMs
-      )
-    )
-      throw conflict(name, 'another program changed it while the save was planned')
+    mkdirSync(dirname(path), { recursive: true })
     writeOutput(path, out)
     written.push(name)
   }
-  // then the removals: each still a regular file, one by one, never recursive; their folders
-  // only when left empty
+  // then the removals, one by one, never recursive; their folders only when left empty
   const removed: string[] = []
   const emptied = new Set<string>()
   for (const name of removals) {
     const path = at(name)
-    const slash = name.lastIndexOf('/')
-    if (slash > 0) assertNoLink(root, name.slice(0, slash))
-    assertInside(root, path)
-    if (!lstatSync(path, { throwIfNoEntry: false })?.isFile()) continue
     rmSync(path, { force: true })
     removed.push(name)
     emptied.add(dirname(path))
