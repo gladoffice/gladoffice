@@ -13,7 +13,7 @@ import { aacWritable, nativeAac } from '@gladoffice/audio-core/encoders/aac-choi
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
-import { unstampMp4 } from './mp4-times'
+import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { VideoTags } from './tags'
 // a type alone: the desktop app's OpenH264 (openh264.ts, `@gladoffice/artboard/video-openh264`)
 // talks to the app, so it stays out of this environment-free module (architecture.md,

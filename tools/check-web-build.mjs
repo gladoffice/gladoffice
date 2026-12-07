@@ -321,7 +321,7 @@ async function main() {
   const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
   const models = firstOpenModels(preload, graph, (file) => ({
     brotli: sizeOf.get(file)?.brotli ?? 0,
-    raw: preload.sizes?.[file] ?? sizeOf.get(file)?.raw ?? 0,
+    raw: sizeOf.get(file)?.raw ?? 0,
   }))
   errors.push(...firstOpenTimeErrors(models))
   for (const [kind, model] of Object.entries(models))

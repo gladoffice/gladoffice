@@ -22,6 +22,10 @@ test('Save As MP4 of an AAC MP4 keeps its sound where no AAC encoder runs', asyn
     { start: 0, end: 1 },
   )
   expect(notices).toEqual([])
+  // no export time (video.md, 4, No export time in the MP4): version 0 times after version and flags
+  const file = Buffer.from(bytes)
+  for (const box of ['mvhd', 'tkhd', 'mdhd'])
+    expect(file.readBigUInt64BE(file.indexOf(box) + 8), box).toBe(0n)
   const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
   try {
     const sound = (await input.getPrimaryAudioTrack())!

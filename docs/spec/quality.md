@@ -744,7 +744,7 @@ path inside the repository`.
     path, `editor-preload.json` included. Files of one level share the bandwidth, so the total
     counts, not the largest. A worker script the editor starts only on use is not on the
     path (`workersOnUse`, shell.md, Idle preload of the main editors).
-  - **js**: the uncompressed JavaScript on the path (`editor-preload.json` → `sizes`), for the
+  - **js**: the uncompressed JavaScript on the path (the build report's `raw` sizes), for the
     parse and compile cost on a mid-range phone. CSS and WebAssembly count as bytes only
     (WebAssembly compiles while it streams).
   - **The reference profile** (`REFERENCE_PROFILE`, in one place): RTT 150 ms and

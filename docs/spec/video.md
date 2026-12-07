@@ -1181,8 +1181,13 @@ odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-exp
 - **No export time in the MP4** (docs/format/README.md, Common metadata, no saved times):
   the creation and modification times of `mvhd`, `tkhd` and `mdhd`, which Mediabunny sets
   to the clock and has no option for, are set to 0 ("unspecified") after muxing
-  (`export/video/mp4-times.ts`), so the same frames and tags give the same bytes at any
-  time (`mp4-times.test.ts`: `an MP4 muxed at two times gives the same bytes`).
+  (`@gladoffice/audio-core/encoders/mp4-times`), so the same frames and tags give the same
+  bytes at any time (`packages/audio-core/tests/mp4-times.test.ts`:
+  `an MP4 muxed at two times gives the same bytes`). Every Mediabunny MP4 writer does it: this export, Music's
+  M4A (`apps/music/tests/audio-m4a.test.ts`), the 3D editor's video
+  (`apps/scene3d/tests/video-encode.test.ts`: `a 3D video as MP4 carries no export time`)
+  and the Video viewer's Save As (`packages/viewer-video/tests/encode-copy.test.ts`); the
+  Audio editor's own M4A writer (`encoders/mp4-mux.ts`) writes 0 there itself.
 - **OpenH264 in the Linux desktop app** (owner decision, 2026-12-02): where the WebView
   writes no H.264 and the user turned on Settings › Video export › "OpenH264 Video Codec
   provided by Cisco Systems, Inc.", the same I420 frames go to Cisco's OpenH264 in the app

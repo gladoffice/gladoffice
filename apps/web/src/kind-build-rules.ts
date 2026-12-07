@@ -166,4 +166,8 @@ export const audioLikely: AfterOpenRule[] = [
       /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
     why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
   },
+  {
+    module: /\/apps\/audio\/src\/project\.ts$/,
+    why: 'the `.gladaudio` project reader and writer with its ZIP reader: opening or saving a project offline (audio.md, Budgets)',
+  },
 ]
