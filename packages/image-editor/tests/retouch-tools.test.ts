@@ -272,7 +272,6 @@ describe('retouch pack', () => {
     await press('s')
     expect(shown()).toBe('stamp')
     await waitFor(() => expect(fields()).toEqual(['text', 'text', 'text', 'checkbox', 'combobox']))
-    )
     // one row (the shared Select's own box aside)
     expect(
       bar.querySelector(':is(div, p, ul, ol, section, table, br):not(.gladoffice-select)'),

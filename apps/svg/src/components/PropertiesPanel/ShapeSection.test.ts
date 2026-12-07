@@ -52,9 +52,7 @@ describe('Properties › Rectangle and Ellipse', () => {
 
     const oval = setup(createEllipse({ id: 'o', name: 'o', rx: 40, ry: 20 }))
     // a whole ellipse: 0° to 360°, no arc type to pick
-    expect((oval.view.getByRole('textbox', { name: 'End' }) as HTMLInputElement).value).toBe(
-      '360',
-    )
+    expect((oval.view.getByRole('textbox', { name: 'End' }) as HTMLInputElement).value).toBe('360')
     expect(oval.button('Slice').disabled).toBe(true)
     oval.type('End', '270')
     expect(oval.current<EllipseNode>()).toMatchObject({
