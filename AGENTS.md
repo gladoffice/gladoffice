@@ -37,6 +37,12 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   change history (that is git's job), no commented-out code, no doc block on every
   function, no TSDoc tags. A comment that no longer matches the code is a bug: fix or
   delete it in the same change (owner decision, 2026-12-06).
+- **No patch spirals.** Design the smallest model first and give the change a size budget.
+  From the third review round on, if a round's fixes add more code than they remove, or
+  the new findings are in code the previous round added, stop patching: simplify the
+  design or restart from the last reviewed commit. Reviews judge realistic use; crafted
+  files, damaged storage and hand-edited DOM only need to fail safely, never new code
+  (owner decision, 2026-12-07).
 - **No third-party requests at runtime.** Fonts are served from our own domain (the
   font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
   from our own origin; templates from our own domain (the template site
