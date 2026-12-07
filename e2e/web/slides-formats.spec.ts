@@ -5,7 +5,15 @@ import { expect, test } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  fileMenuItem,
+  openFile,
+  pickMenu,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 const PRESENTATION =
   'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml'
@@ -59,6 +67,46 @@ test('a pptm keeps its macros and its type when edited', async ({ page }, testIn
   expect(Array.from(zip['ppt/vbaProject.bin']!)).toEqual(Array.from(vba))
   expect(strFromU8(zip['[Content_Types].xml']!)).toContain('macroEnabled.main+xml')
   expect(strFromU8(zip['ppt/slides/slide1.xml']!)).toContain('<a:tbl>')
+})
+
+test('Save as type pptx from a pptm says the macros are not saved and drops them', async ({
+  page,
+}, testInfo) => {
+  const path = await variant(
+    testInfo.outputPath('Macros.pptm'),
+    'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+    { 'ppt/vbaProject.bin': new Uint8Array([0xcc, 0x61]) },
+  )
+  await openFile(page, path)
+  await editor(page, 'slides')
+  const next = page.waitForEvent('download')
+  await fileMenuItem(page, /^Save As…/)
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser).not.toContainText('Macros are not saved in this format.')
+  await pickMenu(chooser, 'pptx')
+  await expect(chooser).toContainText('Macros are not saved in this format.')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toBe('Macros.pptx')
+  const zip = unzipSync(new Uint8Array(await readFile(await download.path())))
+  expect(zip['ppt/vbaProject.bin']).toBeUndefined()
+  expect(strFromU8(zip['[Content_Types].xml']!)).toContain(PRESENTATION)
+})
+
+test('a ppsm opens as a new pptm with its macros', async ({ page }, testInfo) => {
+  const vba = new Uint8Array([0xcc, 0x61, 0x00, 0x01, 0x02])
+  const path = await variant(
+    testInfo.outputPath('Show.ppsm'),
+    'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml',
+    { 'ppt/vbaProject.bin': vba },
+  )
+  await openFile(page, path)
+  await editor(page, 'slides')
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Show.pptm')
+  const saved = await saveDownload(page, testInfo, 'saved.pptm', 'pptm')
+  expect(saved.download.suggestedFilename()).toBe('Show.pptm')
+  const zip = unzipSync(new Uint8Array(saved.bytes))
+  expect(Array.from(zip['ppt/vbaProject.bin']!)).toEqual(Array.from(vba))
 })
 
 test('a potx opens as a new presentation', async ({ page }, testInfo) => {

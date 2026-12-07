@@ -11,6 +11,19 @@ const TEMPLATES: Record<string, { ext: string; from: string; to: string; mimeTyp
     to: `${OOXML}.presentationml.presentation.main+xml`,
     mimeType: `${OOXML}.presentationml.presentation`,
   },
+  // a macro show or template opens as a new .pptm, its macros kept (conversions.md, 11)
+  potm: {
+    ext: 'pptm',
+    from: 'application/vnd.ms-powerpoint.template.macroEnabled.main+xml',
+    to: 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+    mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+  },
+  ppsm: {
+    ext: 'pptm',
+    from: 'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml',
+    to: 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+    mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+  },
   xltx: {
     ext: 'xlsx',
     from: `${OOXML}.spreadsheetml.template.main+xml`,

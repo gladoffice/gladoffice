@@ -45,8 +45,37 @@ describe('templates open as new documents', () => {
     await expect(fromTemplate(file)).rejects.toThrow(/zip rejected/)
   })
 
+  it('a .ppsm or .potm opens as a new .pptm, its macros kept', async () => {
+    for (const [ext, from] of [
+      ['ppsm', 'slideshow'],
+      ['potm', 'template'],
+    ]) {
+      const parts = unzipSync(blank)
+      parts['[Content_Types].xml'] = strToU8(
+        strFromU8(parts['[Content_Types].xml']!).replace(
+          `application/vnd.openxmlformats-officedocument.${PRESENTATION}`,
+          `application/vnd.ms-powerpoint.${from}.macroEnabled.main+xml`,
+        ),
+      )
+      const name = `Show.${ext}`
+      expect(isTemplate(name)).toBe(true)
+      const doc = await fromTemplate({
+        id: 'a',
+        name,
+        bytes: zipSync(parts),
+        mimeType: '',
+        lastModified: 1,
+      })
+      expect(doc.name).toBe('Show.pptm')
+      expect(doc.mimeType).toBe('application/vnd.ms-powerpoint.presentation.macroEnabled.12')
+      const types = strFromU8(unzipSync(doc.bytes)['[Content_Types].xml']!)
+      expect(types).toContain('application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml')
+    }
+  })
+
   it('PowerPoint and Excel variants route to their editors', () => {
-    for (const name of ['a.pptm', 'a.ppsx', 'a.potx']) expect(fileKind(name)).toBe('slides')
+    for (const name of ['a.pptm', 'a.ppsx', 'a.potx', 'a.ppsm', 'a.potm'])
+      expect(fileKind(name)).toBe('slides')
     for (const name of ['a.xltx', 'a.xltm']) expect(fileKind(name)).toBe('sheets')
   })
 })

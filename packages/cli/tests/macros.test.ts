@@ -123,6 +123,21 @@ describe('macro-enabled files in gladoffice convert', () => {
     saysRemoved(glad)
     expect(glad.detail).toMatchObject({ format: 'glad', pages: 5 })
   })
+
+  it('convert ppsm and potm to pptx and glad drops the macros with a warning', async () => {
+    const dir = tempDir()
+    for (const ext of ['ppsm', 'potm'] as const) {
+      const source = withMacros(BUSINESS_DECK, ext, dir, ext)
+      const pptx = join(dir, `${ext}.pptx`)
+      saysRemoved(await convert(source, pptx))
+      expect(hasVba(pptx)).toBe(false)
+      expect(contentTypes(pptx)).toContain('presentationml.presentation.main+xml')
+      expect(contentTypes(pptx)).not.toMatch(/macroEnabled|slideshow|template|vbaProject/)
+      const glad = await convert(source, join(dir, `${ext}.glad`))
+      saysRemoved(glad)
+      expect(glad.detail).toMatchObject({ format: 'glad', pages: 5 })
+    }
+  })
 })
 
 describe('Office templates in gladoffice convert', () => {

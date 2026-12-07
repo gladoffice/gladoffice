@@ -1099,7 +1099,8 @@ files' formats`, `on a phone the map lists the targets instead of arrows`; the H
 ## 11. Macro-enabled Office files (coordinator decision, 2026-11-25)
 
 One rule for `.docm` and `.dotm` (Docs), `.xlsm` and `.xltm` (Sheets; an `.xltm` opens as a
-new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
+new `.xlsm`), `.pptm`, `.ppsm` and `.potm` (Slides; a `.ppsm` or `.potm` opens as a new
+`.pptm`, its macros kept, as an `.xltm` opens), the CLI and MCP:
 
 - **Macros never run.** The VBA project (`vbaProject.bin`, its signature and data parts) is
   data: nothing reads, runs or changes it.
@@ -1135,8 +1136,8 @@ new `.xlsm`), `.pptm` (Slides), the CLI and MCP:
   `gladdoc` or `gladsheet`, which keep them. A `.gladdoc` that holds macros converts to
   `docm` with them and to `docx` (and the docx targets) without them. A `.gladsheet`
   converts to `xlsm` and `xlsx` in the same way. A `.gladdoc` or `.gladsheet`
-  without macros is refused as `docm` or `xlsm`. Slides does not open `.potm` or `.ppsm`,
-  and neither has CLI convert routes. A `.dotx`, `.xltx` or `.potx` converts in the same way
+  without macros is refused as `docm` or `xlsm`. A `.ppsm` or `.potm` converts as a `.pptm`
+  does: to `pptx` (the deck the show or template holds) and to that file's targets. A `.dotx`, `.xltx` or `.potx` converts in the same way
   (CLI parity SX3, 2026-12-06): to its family's `docx`, `xlsx` or `pptx`, the new document
   Office makes from the template (as the app opens a `.potx` or `.xltx`, architecture.md,
   File formats), and to that file's targets; `dropMacros` with `asDocument` gives a plain
@@ -1150,7 +1151,8 @@ package without macros as it is`, `dropMacros gives a macro-enabled package with
 project its plain content type`, `dropMacros with asDocument gives a template its document
 content type and leaves the default alone`, `dropMacros with asDocument makes a dotx, xltx
 or potx the document Office makes from it`, `dropMacros reads a prefixed ct:Override as an
-Override`, `templateAsDocument makes a dotm a docm, its VBA project kept`
+Override`, `dropMacros with asDocument makes a ppsm or potm a pptx`; `a .ppsm or .potm opens as a new
+.pptm, its macros kept` (`apps/web/tests/templates.test.ts`), `templateAsDocument makes a dotm a docm, its VBA project kept`
 (`packages/ooxml-repair/tests/macros.test.ts`); `a format
 list keeps the macros caution` (`apps/web/tests/save-intent.test.ts`); `Docs save formats
 add the macros caution to the converter and text types of a document with macros`
@@ -1169,7 +1171,8 @@ with macros converts to docm with them and to docx without them`, `convert xlsm 
 csv drops the macros with a warning`, `convert dotm to docx, md and html drops the macros
 with a warning and writes a document, gladdoc keeps them`, `convert xltm to xlsx and csv
 drops the macros with a warning and writes a workbook, gladsheet keeps them`,
-`convert pptm to pptx and glad drops the macros with a warning`, `convert dotx, xltx and potx
+`convert pptm to pptx and glad drops the macros with a warning`, `convert ppsm and potm to
+pptx and glad drops the macros with a warning`, `convert dotx, xltx and potx
 to the document Office makes from them`,
 `docs apply, sheet apply and slides apply keep the VBA project of a macro file`.
 
