@@ -44,6 +44,7 @@
   let wanted = $state(false)
   /** a press is down on the drawn field: Select waits, so the browser's click reaches it */
   let held = $state(false)
+  let heldBy: number | undefined
 
   $effect(loadSelectWhenIdle)
 
@@ -80,17 +81,20 @@
         needSelect()
         // this press's own release (another pointer's is not): its click comes right after
         // it; a cancel is no click
-        const id = event.pointerId
+        const id = (heldBy = event.pointerId)
         const press = new AbortController()
         stop.signal.addEventListener('abort', () => press.abort())
-        const end = (after: number) => (e: PointerEvent) => {
+        const end = (click: boolean) => (e: PointerEvent) => {
           if (e.pointerId !== id) return
           press.abort()
-          setTimeout(() => (held = false), after)
+          const done = (): void => void (heldBy === id && (held = false))
+          // a release waits for its click; a cancel has none
+          if (click) setTimeout(done)
+          else done()
         }
         const capture = { capture: true, signal: press.signal }
-        doc.addEventListener('pointerup', end(0), capture)
-        doc.addEventListener('pointercancel', end(0), capture)
+        doc.addEventListener('pointerup', end(true), capture)
+        doc.addEventListener('pointercancel', end(false), capture)
       },
       on,
     )
@@ -98,7 +102,9 @@
       'click',
       (event) => {
         event.preventDefault()
-        held = false
+        // another pointer's click leaves the held press holding
+        const by = (event as PointerEvent).pointerId
+        if (!held || by === undefined || by === heldBy) held = false
         if (wanted) wanted = false
         else ask()
       },
@@ -148,6 +154,9 @@
       // the drawn field went with the swap; anything focused since (a dialog) keeps the focus
       if (!host) return
       const doc = host.ownerDocument
+      // an editor's frame whose focus went to the shell (or elsewhere) keeps no claim to it
+      const view = doc.defaultView
+      if (view && view !== view.top && !doc.hasFocus()) return
       const root = host.getRootNode() as Document | ShadowRoot
       const free = (el: Element | null) => !el || el === doc.body || host!.contains(el)
       const outer = doc.activeElement
