@@ -28,7 +28,8 @@
   import { platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
-  import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
+  import { cursorAt, first, glides, halfSpace, slots, staffAt, stepAt, tickAt } from './score-hit'
+  import type { Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
   let {
@@ -968,28 +969,8 @@
     }
   })
 
-  /** Where the cursor stands at `seconds`, or null outside the drawn bars. */
-  function cursorAt(seconds: number) {
-    const position = playbackAt(arrangement, seconds)
-    const at = position?.bar
-    let found: typeof cursor = null
-    // repeats are written once: the cursor stands on the written bar of the current pass
-    if (at)
-      drawn.forEach((bars, s) => {
-        const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
-        if (!bar || found) return
-        const top = first(bar).top
-        const bottom = bar.staves.at(-1)!.bottom
-        found = {
-          system: s,
-          x: cursorX(bar, position!.tick, bar.ticks),
-          top: top - 14,
-          height: bottom - top + 28,
-        }
-      })
-    return found
-  }
-
+  /** a playing cursor's next move is forward on its system: it glides (cursor.css) */
+  let glide = $state(false)
   $effect(() => {
     const dragged = grab
     if (dragged) {
@@ -1001,16 +982,21 @@
     if (!player.playing || player.waiting || !player.front) {
       const at = player.at
       void drawn
-      cursor = player.cursorVisible ? cursorAt(at) : null
+      cursor = player.cursorVisible ? cursorAt(drawn, arrangement, at) : null
       return
     }
-    // placed where the music will be by the next placement, it glides there (cursor.css)
-    const place = () => (cursor = cursorAt(player.clampPosition(player.position() + GLIDE)))
+    // placed where the music will be by the next placement (a count-in waits) (score-hit.ts)
+    const place = () => {
+      const ahead = player.clampPosition(player.position() + (player.sounding() ? GLIDE : 0))
+      const next = cursorAt(drawn, arrangement, ahead)
+      glide = glides(cursor, next)
+      cursor = next
+    }
     untrack(place)
     const timer = setInterval(place, GLIDE * 1000)
     return () => clearInterval(timer)
   })
-  const gliding = $derived(player.playing && !player.waiting && player.front && !grab)
+  const gliding = $derived(glide && player.playing && !player.waiting && player.front && !grab)
 
   /** The time under x in a system: the bar and beat there (docs/spec/music.md, Seeking). */
   function secondsAtX(system: number, x: number): number | null {

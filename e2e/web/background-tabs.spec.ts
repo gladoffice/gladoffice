@@ -54,7 +54,8 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   // in front and idle, the grid draws on change only, and a change is drawn
   await page.waitForTimeout(2000)
   expect(await frameRate(page)).toBeLessThanOrEqual(home + 2)
-  const grid = sheets.locator('#univer-container canvas').first()
+  // the worksheet's own canvas: the formula bar's comes first and redraws on the same change
+  const grid = sheets.locator('canvas[id^="univer-sheet-main-canvas"]')
   const pixels = () => grid.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
   const idle = await pixels()
   await sheets.locator('body').evaluate(() => {

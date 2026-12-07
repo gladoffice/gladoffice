@@ -150,7 +150,8 @@ task) asks for no frame and draws on return` (`apps/sheets/tests/draw-on-change.
   score every placement re-layered it, even as a transform on its own layer (hiding the
   cursor alone brought the share from 98 % to 19 %). It is now placed ten times a second
   where the music will be by the next placement and glides there on the compositor
-  (`GLIDE_MS` in `apps/music/src/ScoreView.svelte`). Tests: `music rests behind: the score
+  (`GLIDE`, in seconds, in `apps/music/src/ScoreView.svelte`); during a count-in it waits,
+  and a loop's wrap, a seek back or a new system jumps instead of gliding. Tests: `music rests behind: the score
 cursor stops while the song keeps sounding` (`apps/music/tests/mount.test.ts`), `the
 playing cursor moves on its own layer: a transform, never left`
   (`apps/music/tests/theme.test.ts`), `the tab's progress line follows the position`
