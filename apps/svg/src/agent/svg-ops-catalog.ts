@@ -48,6 +48,7 @@ const newId: JsonSchema = text(
 const color: JsonSchema = text('a colour #rrggbb or #rrggbbaa', {
   pattern: '^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$',
 })
+const rgb: JsonSchema = text('#rrggbb', { pattern: '^#[0-9a-fA-F]{6}$' })
 const unit = (description: string): JsonSchema => num(description, { minimum: 0, maximum: 1 })
 /** a coordinate or an offset: px, any value */
 const px = (description?: string): JsonSchema =>
@@ -133,7 +134,7 @@ const shadowFields: JsonSchema = {
     x: num('offset px', { minimum: -1000, maximum: 1000 }),
     y: num('offset px', { minimum: -1000, maximum: 1000 }),
     blur: num('standard deviation px', { minimum: 0, maximum: 100 }),
-    color: text('#rrggbb', { pattern: '^#[0-9a-fA-F]{6}$' }),
+    color: rgb,
     opacity: unit('0 to 1'),
   },
   additionalProperties: false,
@@ -491,6 +492,15 @@ export const OPS = {
       '{"op":"setStyle","ids":["sun"],"fill":{"type":"radial","center":{"x":0,"y":0},"radius":40,"stops":[{"offset":0,"color":"#ffffff"},{"offset":1,"color":"#ff9900"}]}}',
     ],
   },
+  setSwatch: {
+    group: 'style',
+    note: "Recolour an asset's swatch (svg_read swatches) and every use of it; its tones follow",
+    fields: {
+      swatch: text('id, or id.tone', { minLength: 1 }),
+      color: rgb,
+    },
+    required: ['swatch', 'color'],
+  },
   // arrange
   transform: {
     group: 'arrange',
@@ -504,6 +514,8 @@ export const OPS = {
       rotation: num('degrees, clockwise, any'),
       scaleX: scale,
       scaleY: scale,
+      ax: px('the pivot, own coordinates; set first, the layer stays put'),
+      ay: px('the pivot'),
     },
     required: ['ids'],
     examples: ['{"op":"transform","ids":["ball"],"dx":40,"rotation":15,"scaleX":1.5}'],
@@ -613,6 +625,27 @@ export const OPS = {
       },
       colors: int('a fixed colour count, 2 to 32', { minimum: 2, maximum: 32 }),
       keepOriginal: bool('keep the image visible'),
+      // the Trace image dialog's settings over the preset's (trace-wasm settings.ts)
+      mode: { enum: ['color', 'bw'] },
+      detail: int('0 to 100', { minimum: 0, maximum: 100 }),
+      smoothness: int('0 to 100', { minimum: 0, maximum: 100 }),
+      corners: { enum: ['smooth', 'auto', 'sharp'] },
+      layers: { enum: ['stacked', 'cutout'] },
+      ignoreBackground: { enum: ['off', 'color'] },
+      draw: { enum: ['fill', 'stroke', 'centerline'], description: 'centerline: mode bw' },
+      perfectShapes: bool('default on'),
+      gradients: bool('default off'),
+      quality: { enum: ['low', 'medium', 'high'] },
+      palette: {
+        type: 'object',
+        properties: {
+          colors: { type: 'array', items: rgb, minItems: 1 },
+          strict: bool('only these colours'),
+        },
+        required: ['colors'],
+        additionalProperties: false,
+      },
+      decimals: int('0 to 4, default 2', { minimum: 0, maximum: 4 }),
     },
     required: ['image'],
     examples: ['{"op":"traceImage","image":"photo","preset":"flat"}'],
@@ -758,6 +791,15 @@ export const OPS = {
     fields: { id: ref('IK constraint') },
     required: ['id'],
   },
+  applyMotion: {
+    group: 'bones',
+    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…) at ms at, as the Motion menu does; the duration grows to fit',
+    fields: {
+      motion: text('a motion id', { minLength: 1 }),
+      at: num('ms, default 0', { minimum: 0 }),
+    },
+    required: ['motion'],
+  },
   // document
   setArtboard: {
     group: 'document',
@@ -771,6 +813,16 @@ export const OPS = {
   },
   // the shared Info op (info-op.ts)
   [SVG_INFO_OP]: SVG_INFO_DEF,
+  importLottie: {
+    group: 'document',
+    note: 'Replace the drawing with a Lottie (.json or .lottie), as File › Import Lottie does; read it again for its ids',
+    fields: {
+      file: text('"attachment:<index>" in the app, a file path on the command line', {
+        minLength: 1,
+      }),
+    },
+    required: ['file'],
+  },
 } satisfies Record<string, OpDef>
 
 export type SvgOpName = keyof typeof OPS
@@ -778,16 +830,19 @@ export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
-  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode, markers' },
-  { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
+  {
+    name: 'style',
+    summary: "fill, stroke, opacity, blur, drop shadow, blend mode, markers, an asset's swatches",
+  },
+  { name: 'arrange', summary: 'position, rotation, scale, anchor, align, distribute' },
   {
     name: 'path',
     summary:
       'path data, convert to path, boolean, reverse, simplify, break, join, offset, trace an image',
   },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
-  { name: 'bones', summary: 'bones, attached parts, IK' },
-  { name: 'document', summary: 'artboard size and background, Info' },
+  { name: 'bones', summary: "bones, attached parts, IK, an asset's motions" },
+  { name: 'document', summary: 'artboard size and background, Info, Lottie import' },
 ]
 
 export function opSchema(name: SvgOpName): JsonSchema {
