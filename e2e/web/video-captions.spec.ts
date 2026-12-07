@@ -175,8 +175,9 @@ test.describe('video captions', () => {
     // the shared colour field: its well opens the palette, a swatch picks
     const pickSwatch = async (well: typeof read, name: string) => {
       await well.click()
-      await style
-        .locator('.menu-select', { has: well })
+      // the well's own field (`..` is its .menu-select)
+      await well
+        .locator('..')
         .locator('.gcp-standard-row')
         .getByRole('gridcell', { name, exact: true })
         .click()

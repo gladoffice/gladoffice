@@ -5,6 +5,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import HexField from '../src/svelte/HexField.svelte'
 import HsvPicker from '../src/svelte/HsvPicker.svelte'
+import MoreColorsPanel from '../src/svelte/MoreColorsPanel.svelte'
 
 const labels = {
   area: 'Color',
@@ -171,6 +172,29 @@ describe('HexField', () => {
     expect(input.value).toBe('#12')
     type('#12345')
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('typed one key at a time, a shorthand fed back as the colour is not expanded under the caret', () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const onChange = vi.fn()
+    // More Colors feeds each typed colour back to its hex field
+    app = mount(MoreColorsPanel, {
+      target,
+      props: { color: '#000000', disabled: false, apply: undefined, onInput: onChange },
+    })
+    flushSync()
+    const input = target.querySelector<HTMLInputElement>('.gcp-hex')!
+    input.value = '#'
+    for (const key of '123456') {
+      input.value += key
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
+    expect(input.value).toBe('#123456')
+    expect(onChange).toHaveBeenLastCalledWith('#123456')
+    input.dispatchEvent(new FocusEvent('blur'))
+    flushSync()
+    expect(input.value).toBe('#123456')
   })
 
   it('a half-typed value goes back to the colour on blur; focus starts an edit', () => {

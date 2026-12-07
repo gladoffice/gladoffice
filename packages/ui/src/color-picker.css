@@ -19,11 +19,6 @@
   cursor: pointer;
 }
 
-.menu-select > .color-well:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 /* the palette kept in the window (dropdownOf) when the caller gives no anchoring class */
 .gcp-drop {
   z-index: 1000;
@@ -178,11 +173,6 @@
 
 .gcp-palette.gcp-palette .gcp-apply:hover:not(:disabled) {
   background: var(--hover);
-}
-
-.gcp-palette.gcp-palette .gcp-apply:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .gcp-palette.gcp-palette .gcp-hex {

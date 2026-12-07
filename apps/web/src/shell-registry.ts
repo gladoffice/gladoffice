@@ -16,6 +16,7 @@ import {
   artboardOnUse,
   artboardWorkers,
   audioLikely,
+  colorField,
   docsWorkers,
   lazySelect,
   pdfOutput,
@@ -698,6 +699,7 @@ export const kindBuild = {
           /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
         why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert_picture names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
       },
+      colorField,
     ],
     workersOnUse: docsWorkers,
   },
@@ -734,6 +736,7 @@ export const kindBuild = {
           /\/apps\/sheets\/src\/renderer\/shape-draw\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
         why: 'Insert > Shapes: the gallery and the draw mode with their preset geometry',
       },
+      colorField,
     ],
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
@@ -782,6 +785,7 @@ export const kindBuild = {
           /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
+      colorField,
     ],
   },
   design: {
@@ -863,6 +867,7 @@ export const kindBuild = {
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
     ],
+    onUseAfterOpen: [colorField],
   },
   // the SVG editor (svg-editor.md, Shell)
   svg: {

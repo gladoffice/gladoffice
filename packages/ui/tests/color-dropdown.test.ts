@@ -91,4 +91,41 @@ describe('ColorDropdown colour field', () => {
     expect(onPick).toHaveBeenCalledWith('#ffffff')
     expect(target.querySelector('.gcp-palette')).toBeNull()
   })
+
+  it('a pick reports one bubbling change when the palette closes, as a colour input did', async () => {
+    const { target, click, open, typeHex, well } = field()
+    const change = vi.fn()
+    target.addEventListener('change', change)
+    await open()
+    click(target.querySelector('.gcp-swatch')!)
+    expect(change).toHaveBeenCalledTimes(1)
+    await open()
+    await typeHex('#123456')
+    expect(change).toHaveBeenCalledTimes(1)
+    click(well)
+    expect(change).toHaveBeenCalledTimes(2)
+    // opened and closed without a pick: no change
+    await open()
+    click(well)
+    expect(change).toHaveBeenCalledTimes(2)
+  })
+
+  it('a held colour is picked when an outer popover unmounts the open field', async () => {
+    const { onPick, open, typeHex } = field({ live: false })
+    await open()
+    await typeHex('#123456')
+    void unmount(app!)
+    app = null
+    expect(onPick).toHaveBeenCalledExactlyOnceWith('#123456')
+  })
+
+  it('inside a <label>, a press on the colour square keeps the palette open', async () => {
+    const label = document.body.appendChild(document.createElement('label'))
+    const { target, open, typeHex, click } = field()
+    label.append(target)
+    await open()
+    await typeHex('#123456')
+    click(target.querySelector('.gcp-custom')!.firstElementChild!)
+    expect(target.querySelector('.gcp-palette')).not.toBeNull()
+  })
 })

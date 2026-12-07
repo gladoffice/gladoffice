@@ -10,7 +10,7 @@
 <script lang="ts">
   import '../color-picker.css'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import type { Snippet } from 'svelte'
+  import { onDestroy, type Snippet } from 'svelte'
   import type { ColorSwatch } from '../color-palette'
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
@@ -92,12 +92,23 @@
     }
   }
 
+  // a pick during this open; the close reports it as a bubbling `change`, as a colour input's
+  // dialog did (the image editor's options bar refocuses its text box on one)
+  let changed = false
+
   function close(): void {
     open = false
     const hex = held
     held = null
     if (hex) onPick(hex)
+    if (hex || changed) wrap?.dispatchEvent(new Event('change', { bubbles: true }))
+    changed = false
   }
+
+  // a held colour is the user's pick even when an outer popover's Escape unmounts the field
+  onDestroy(() => {
+    if (held) onPick(held)
+  })
 
   // No close on window blur, which a dialog or another window can cause while it is open.
   $effect(() => {
@@ -107,13 +118,22 @@
   $effect(() => {
     if (!open || !wrap) return
     return closeOnEscape(wrap, () => {
-      close()
+      // focus first, so a `change` listener may move it on
       ;(split ? caret : face)?.focus()
+      close()
     })
   })
 </script>
 
-<div bind:this={wrap} class="menu-select" class:color-split={split}>
+<!-- a press inside a field wrapped in a <label> (Sheets' Format Cells) must not also click the
+     well, which would close the palette under the colour square -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div
+  bind:this={wrap}
+  class="menu-select"
+  class:color-split={split}
+  onclick={(event) => event.preventDefault()}
+>
   <button
     {...rest}
     bind:this={face}
@@ -161,11 +181,15 @@
         onPick={(hex) => {
           held = null
           onPick(hex ? hex.toLowerCase() : null)
-          open = false
+          changed = true
+          close()
         }}
         onMoreInput={(hex) => {
-          if (live) onPick(hex.toLowerCase())
-          else held = hex.toLowerCase()
+          if (!live) held = hex.toLowerCase()
+          else {
+            onPick(hex.toLowerCase())
+            changed = true
+          }
         }}
       />
     {/snippet}

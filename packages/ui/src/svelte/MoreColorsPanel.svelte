@@ -20,14 +20,15 @@
   } = $props()
 
   const labels = colorPickerLabels()
-  let held: string | null = $state(null)
-  const shown = $derived(held ?? color)
+  // the last colour picked here, shown by the square and the hex field even when the caller
+  // passes `color` only once (Sheets' React chart palette) or holds it until Apply
+  let picked: string | null = $state(null)
+  const shown = $derived(picked ?? color)
 
   function input(rgba: Rgba | null): void {
     if (!rgba) return
-    const hex = formatColor({ ...rgba, a: 1 })
-    if (apply) held = hex
-    else onInput(hex)
+    picked = formatColor({ ...rgba, a: 1 })
+    if (!apply) onInput(picked)
   }
 </script>
 
@@ -52,9 +53,9 @@
     <button
       type="button"
       class="gcp-apply"
-      disabled={disabled || !held}
+      disabled={disabled || !picked}
       onmousedown={(event) => event.preventDefault()}
-      onclick={() => held && onInput(held)}>{apply}</button
+      onclick={() => picked && onInput(picked)}>{apply}</button
     >
   {/if}
 </div>

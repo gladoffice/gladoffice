@@ -198,6 +198,27 @@ describe('keys after the usability review', () => {
     expect(at(doc.layer.pixels, 39, 0)).toEqual([255, 0, 0, 255])
   })
 
+  it("an open colour palette keeps its arrows and Escape, as the colour input's dialog did", async () => {
+    const { doc, $ } = mountEditor()
+    await press('v')
+    const well = $('[data-pe-foreground]')!
+    await fireEvent.click(well)
+    const swatch = await waitFor(
+      () => {
+        const cell = $('.gcp-palette [role="gridcell"]')
+        if (!cell) throw new Error('no palette yet')
+        return cell as HTMLElement
+      },
+      { timeout: 10_000 },
+    )
+    swatch.focus()
+    await press('ArrowRight', {}, swatch)
+    await press('Escape', {}, swatch)
+    expect(doc.history.steps.length).toBe(0)
+    expect($('.gcp-palette')).toBeNull()
+    expect(well.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('arrow-key nudges with the Move tool within a second are one undo step', async () => {
     let now = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => now)

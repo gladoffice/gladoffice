@@ -53,11 +53,6 @@
     color: var(--text);
   }
 
-  .color-button :global(.color-tool:disabled) {
-    cursor: default;
-    opacity: var(--disabled-opacity);
-  }
-
   .color-button :global(.menu-select) {
     position: relative;
   }
