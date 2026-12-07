@@ -362,6 +362,8 @@ export function createWorkspaceControl(
     if (target.id !== own && host.conversing(target.id))
       throw new ControlError('busy', "An AI conversation is running in this tab's own panel.")
   }
+  /** How often `endRuns` ran: a run that began across one is ended at once. */
+  let endings = 0
   const endRun = async (tabId: string): Promise<boolean> => {
     const run = held.get(tabId)
     if (!run) return false
@@ -745,6 +747,7 @@ export function createWorkspaceControl(
       }
       if (!run) {
         run = { runId: `control:${globalThis.crypto.randomUUID()}`, surface }
+        const ended = endings
         unwrap(
           await surface.beginRun({
             runId: run.runId,
@@ -755,6 +758,11 @@ export function createWorkspaceControl(
             ...(bridge ? { outside: true } : {}),
           }),
         )
+        // the caller ended (a Disconnect) while the run began: end it, or the tab stays busy
+        if (endings !== ended) {
+          await surface.endRun({ runId: run.runId }).catch(() => undefined)
+          throw new ControlError('stale', 'The connection ended.')
+        }
         held.set(target.id, run)
         last.set(target.id, run)
       }
@@ -837,6 +845,7 @@ export function createWorkspaceControl(
       }
     },
     async endRuns() {
+      endings += 1
       delivered.clear()
       await Promise.all([...held.keys()].map(endRun))
     },

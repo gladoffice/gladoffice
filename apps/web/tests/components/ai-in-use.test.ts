@@ -63,6 +63,11 @@ describe('the AI in use', () => {
     expect([use.aiInUse(), use.ai.available]).toEqual(['none', false])
     use.chooseAi('app')
     expect(use.aiInUse()).toBe('app')
+    // coming back keeps the choice made in this page: the storage holds none of it
+    use.applyStoredOnReturn(async () => true)
+    window.dispatchEvent(new Event('focus'))
+    await new Promise((done) => setTimeout(done, 0))
+    expect([use.aiInUse(), use.ai.available]).toEqual(['app', true])
   })
 
   it("another window's choice takes effect when this window comes back, and ends the outside sessions", async () => {

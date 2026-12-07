@@ -11,14 +11,17 @@ type AiInUse = 'app' | 'outside' | 'none'
 
 const KEY = 'gladoffice.ai.inUse'
 
-function saved(): AiInUse | undefined {
+/** `unreadable`: at startup none (site data blocked: no AI, and the app still opens). */
+function saved(unreadable: AiInUse | undefined = 'none'): AiInUse | undefined {
   try {
     const value = localStorage.getItem(KEY)
     return value === 'app' || value === 'outside' ? value : undefined
   } catch {
-    return 'none' // site data blocked: no AI, and the app still opens
+    return unreadable
   }
 }
+/** A choice made in this page that the storage could not keep: coming back keeps it. */
+let unsaved = false
 
 const state = $state<{ chosen: AiInUse | undefined; usable: boolean }>({
   chosen: saved(),
@@ -78,9 +81,9 @@ let returning = 0
 export function applyStoredOnReturn(read: () => Promise<boolean>): void {
   const applyStored = async () => {
     returning += 1
-    const usable = await read().catch(() => false)
+    const usable = await read().catch(() => state.usable)
     returning -= 1
-    state.chosen = saved()
+    if (!unsaved) state.chosen = saved(state.chosen)
     setUsable(usable)
   }
   addEventListener('focus', () => void applyStored())
@@ -108,8 +111,9 @@ export function chooseAi(which: 'app' | 'outside'): void {
   state.chosen = which
   try {
     localStorage.setItem(KEY, which)
+    unsaved = false
   } catch {
-    // not kept: the choice lasts this page load
+    unsaved = true // the choice lasts this page load
   }
   settle()
 }

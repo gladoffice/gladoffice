@@ -859,6 +859,24 @@ describe('workspace control', () => {
     expect(vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].outside).toBe(true)
   })
 
+  it('a run that begins after its caller ended is ended at once, so the tab is not left busy', async () => {
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const b = surfaces.get('b')!
+    let begin!: () => void
+    vi.mocked(b.beginRun).mockImplementationOnce(
+      () => new Promise((done) => (begin = () => done({ ok: true, value: null }))),
+    )
+    const pending = bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
+    await vi.waitFor(() => expect(b.beginRun).toHaveBeenCalledTimes(1))
+    await bridge.endRuns()
+    begin()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    const runId = vi.mocked(b.beginRun).mock.calls[0]![0].runId
+    expect(b.endRun).toHaveBeenCalledWith({ runId })
+    expect(b.execute).not.toHaveBeenCalled()
+  })
+
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {
     const { host, surfaces } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

@@ -518,6 +518,8 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
+/** A Forget whose write failed: the key still in storage stays forgotten for this page. */
+let forgottenHere = false
 /**
  * Another window's save or Forget takes effect when this window comes back to the front
  * (owner decision, 2026-12-07; docs/spec/ai.md, Other windows): the shell calls this then,
@@ -527,7 +529,7 @@ export const noEndpoint = (provider: Provider | undefined): boolean =>
  * asks the shell.
  */
 export async function rereadStored(): Promise<void> {
-  if (shellHost() || platform.keychain) return
+  if (shellHost() || platform.keychain || forgottenHere) return
   // undefined (nothing read yet, or nothing saved when read) still takes a first save elsewhere
   const held = session.configuration ?? null
   if (held?.remember === false) return
@@ -609,6 +611,7 @@ async function vaultConfiguration(): Promise<AiConfiguration | null> {
 export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
   // an editor frame never writes settings: they are saved in the shell's key tab
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
+  forgottenHere = false
   // the form's held key (`KEY_HELD_BY_SHELL`) is the key stored now, for the same provider
   // origin only: a key never moves to another provider or endpoint, nor comes back once gone
   let apiKey = input.apiKey
@@ -674,6 +677,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
     await writeRemembered(null)
     return {}
   } catch {
+    forgottenHere = true
     return {
       warning: en.forgetPartial,
     }

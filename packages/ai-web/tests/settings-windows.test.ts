@@ -7,11 +7,15 @@ import { afterEach, expect, it, vi } from 'vitest'
 
 // one browser's settings store, shared by both windows
 const stored = vi.hoisted(() => new Map<string, unknown>())
+const writes = vi.hoisted(() => ({ fail: false }))
 vi.mock('@gladoffice/platform', () => ({
   platform: {
     settings: {
       get: async (key: string, fallback: unknown) => (stored.has(key) ? stored.get(key) : fallback),
-      set: async (key: string, value: unknown) => void stored.set(key, value),
+      set: async (key: string, value: unknown) => {
+        if (writes.fail) throw new DOMException('blocked', 'SecurityError')
+        stored.set(key, value)
+      },
     },
   },
 }))
@@ -29,7 +33,20 @@ const key = {
   remember: true,
   verified: true as const,
 }
-afterEach(() => stored.clear())
+afterEach(() => {
+  stored.clear()
+  writes.fail = false
+})
+
+it('a Forget whose write failed stays forgotten for this page when the window comes back', async () => {
+  const a = await openWindow()
+  await a.setConfiguration(key)
+  writes.fail = true
+  expect((await a.forgetConfiguration()).warning).toBeDefined()
+  await a.rereadStored()
+  expect(a.getAgentAccess().available).toBe(false)
+  expect(await a.getConfiguration()).toBeNull()
+})
 
 it("another window's Forget takes effect when this window comes back", async () => {
   const a = await openWindow()

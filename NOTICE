@@ -103,6 +103,14 @@ viewer (packages/viewer-video) writes WebM and MP4 with Mediabunny and GIFs with
 gifenc listed above. All are listed with their full licences in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Lucide icons
+
+The app's icons drawn from Lucide (https://lucide.dev, ISC License, Copyright (c) Lucide
+Icons and Contributors; some derived from Feather, MIT, Copyright (c) 2013-present Cole
+Bemis), among them the agent dock's key-round, bot and square-pen, are vendored with their
+licence beside them (apps/web/src/vendor/lucide/LICENSE and the other vendor/lucide
+folders); ASSET-MODIFICATIONS.md lists each set.
+
 Data formats
 
 Code & Text (apps/code) converts between JSON, YAML, TOML, XML and CSV on Save As. YAML

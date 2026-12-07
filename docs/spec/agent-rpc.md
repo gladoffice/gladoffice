@@ -374,7 +374,9 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   after the bytes were taken (`dirty: true`: the change counter is read before the
   capture, so an edit landing during it counts). A revision is used once, only by the
   caller it was given to and only while it is that tab's latest delivery; otherwise
-  `stale`. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
+  `stale`. `endRuns()` forgets the revisions not used yet, and a run whose `beginRun` was
+  still pending is ended as soon as it begins, answering `stale` (`a run that begins after
+its caller ended is ended at once, so the tab is not left busy`, control.test.ts). The recent-file copy a bridge
   opened or saved for a tab is replaced by its next outside save, so the recent list
   keeps one.
 - **`document_export`** lists and writes the tab's export formats: its other Save As

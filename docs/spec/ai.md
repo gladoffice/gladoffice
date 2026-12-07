@@ -315,7 +315,10 @@ changed after the click`, artboard `island.test.ts`).
     focus and visibility only): it reads the remembered settings (`rereadStored`), then the AI
     in use, and only then applies both as a save and a switch in this window would, even when
     nothing differs from what the window holds; a settings change heard during the read waits
-    for the choice. `keyedFetch` reads the store before every keyed
+    for the choice. Storage that cannot be read or written never undoes this page's own
+    decision: a choice the storage could not keep stays, an unreadable choice or settings keep
+    what the window holds, and a Forget whose write failed stays forgotten for the page (`a
+Forget whose write failed stays forgotten for this page when the window comes back`). `keyedFetch` reads the store before every keyed
     request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
 takes effect when this window comes back`, `a window opened before the first save takes that
 save when it comes back`, `a keyed request reads the remembered key from its
