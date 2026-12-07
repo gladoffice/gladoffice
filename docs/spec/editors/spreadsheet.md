@@ -74,7 +74,8 @@ durations display negatives and rounded zero`.
     `e-m-d` stays a date. Acceptance (`packages/sheets-core/tests/number-format.test.ts`):
     `reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)`.
   - `WEEKNUM(date, 21)` and `ISOWEEKNUM` are the ISO 8601 week (Monday weeks, week 1 holds
-    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54).
+    4 January): 2016-01-04 is week 1, 2015-12-28 week 53 (Univer counted up to 54). Before
+    March 1900 the weekday runs on the serial, as in Excel: `ISOWEEKNUM(1)` (a Sunday there) is 52. Acceptance: `ISOWEEKNUM counts weekdays on the serial before March 1900, as Excel does`.
   - `WORKDAY.INTL` reads a start date and a day count given as cells (Univer read the
     reference itself and counted from day 0: `WORKDAY.INTL(F44,24)` of 2014-03-11 is
     41743, not 33).

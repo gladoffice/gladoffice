@@ -89,6 +89,13 @@ describe('WEEKNUM', () => {
       }),
     ).toEqual([2, 53, 1, 2])
   }, 30_000)
+
+  it('ISOWEEKNUM counts weekdays on the serial before March 1900, as Excel does', async () => {
+    // bootstrap39.xlsx, Sheet1!A1: =ISOWEEKNUM(1); Excel's 1 January 1900 is a Sunday
+    expect(await results(['=ISOWEEKNUM(1)', '=ISOWEEKNUM(2)', '=ISOWEEKNUM(61)'])).toEqual([
+      52, 1, 9,
+    ])
+  }, 30_000)
 })
 
 describe('WORKDAY.INTL', () => {
