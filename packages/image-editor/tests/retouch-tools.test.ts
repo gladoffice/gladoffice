@@ -257,7 +257,9 @@ describe('retouch pack', () => {
       root.querySelector<HTMLElement>('[data-pe-group][aria-pressed="true"]')?.dataset.peTool
     const bar = $('[data-pe-options]')!
     const fields = () =>
-      [...bar.querySelectorAll('input, select')].map((e) => (e as HTMLInputElement).type)
+      [...bar.querySelectorAll('input, [role="combobox"]')].map(
+        (e) => e.getAttribute('role') ?? (e as HTMLInputElement).type,
+      )
     await press('j')
     expect(shown()).toBe('spotHeal')
     // each tool loads when first chosen
@@ -265,13 +267,16 @@ describe('retouch pack', () => {
     await waitFor(() => expect(fields()).toEqual(['number', 'checkbox']))
     await press('J', { shiftKey: true })
     expect(shown()).toBe('heal')
-    await waitFor(() => expect(fields()).toEqual(['number', 'number', 'checkbox', 'select-one']))
+    await waitFor(() => expect(fields()).toEqual(['number', 'number', 'checkbox', 'combobox']))
     await press('s')
     expect(shown()).toBe('stamp')
     await waitFor(() =>
-      expect(fields()).toEqual(['number', 'number', 'number', 'checkbox', 'select-one']),
+      expect(fields()).toEqual(['number', 'number', 'number', 'checkbox', 'combobox']),
     )
-    expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
+    // one row (the shared Select's own box aside)
+    expect(
+      bar.querySelector(':is(div, p, ul, ol, section, table, br):not(.gladoffice-select)'),
+    ).toBeNull()
     // painting without a source says how to set one
     const canvas = root.querySelector('canvas')!
     await fireEvent.pointerDown(canvas, {

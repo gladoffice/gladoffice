@@ -10,6 +10,8 @@
     "./cf-scale-rules": "./src/cf-scale-rules.ts",
     "./outline-subtotal": "./src/outline-subtotal.ts",
     "./chart-axes": "./src/chart-axes.ts",
+    "./chart-series": "./src/chart-series.ts",
+    "./table-edits": "./src/table-edits.ts",
     "./display-text": "./src/display-text.ts",
     "./number-format": "./src/number-format.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",

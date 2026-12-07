@@ -480,7 +480,6 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   return { files: out, leftOut, durationInFrames: Math.max(1, total) }
 }
 
-/** the project as a zip */
 export function zipRemotion(p: Pick<Project, 'files'>): Uint8Array {
   return zipSync(Object.fromEntries(p.files), { level: 6 })
 }

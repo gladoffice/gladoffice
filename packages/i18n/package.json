@@ -7,6 +7,7 @@
   "description": "Minimal typed i18n core shared by every app (no React/Electron dependency)",
   "exports": {
     ".": "./src/index.ts",
+    "./calendar": "./src/calendar.ts",
     "./key-names": "./src/key-names.ts",
     "./lazy-strings": "./src/lazy-strings.ts",
     "./numbering": "./src/numbering.ts",

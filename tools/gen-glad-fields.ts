@@ -49,7 +49,7 @@ export function gladFields(): {
     if (type !== 'unknown') elements[type] = names(member)
   }
 
-  // The keys of the objects nested in the fields (docs/format/glad.md, Unknown fields inside
+  // The keys of the objects nested in the fields (docs/format/glad.md, Unknown keys inside
   // a field), by path: `doc.captions`, `doc.captions.cues[]`, `element.animation` (the fields
   // every element has), `image.filters` (a type's own). An object with an index signature
   // (`extensions`, a map keyed by id) is open and has no entry; a page or an element inside

@@ -145,7 +145,8 @@ test('trimming and splitting a video on the timeline', async ({ page }) => {
     'cursor',
     (await split.isDisabled()) ? 'not-allowed' : /pointer|default/,
   )
-  await menu.locator('[data-clip-speed]').selectOption('2')
+  await menu.locator('[data-clip-speed]').click()
+  await menu.locator('[role="option"][data-value="2"]').click()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
   // each change was one undo step: undo the speed, the split, the slip and the trim

@@ -44,8 +44,9 @@ describe('op catalogs', () => {
     expect(group.stdout).toContain('### addPicture\n')
     expect(group.stdout).not.toContain('insert_web_image')
     expect(group.stdout).not.toContain('replace_image')
-    // media stays the app's
-    expect(group.stdout).toContain('### addMedia (not-ai-callable)')
+    // a video or sound takes a local file too (SL6); a 3D model stays the app's
+    expect(group.stdout).toContain('### addMedia\n')
+    expect(group.stdout).toContain('### addModel3d (not-ai-callable)')
   })
 
   it('renders signatures from a schema', () => {
@@ -100,8 +101,7 @@ describe('op catalogs', () => {
     expect(copy.schema.required).not.toContain('sourceSheetId')
     expect(copy.schema.required).not.toContain('sheetId')
     const chart = (await run(['guide', 'sheets', 'editChart', '--json'])).json().detail
-    expect(chart.schema.properties).not.toHaveProperty('seriesData')
-    expect(chart.signature).not.toContain('seriesData')
+    expect(chart.schema.properties.seriesData.items.properties).toHaveProperty('sheet')
     const json = await run(['guide', 'sheets', '--json'])
     expect(json.json().detail.ops.length).toBe(sheetCatalog().ops.length)
     expect(json.json().detail.fingerprint).toBe(sheetCatalog().fingerprint)
@@ -161,7 +161,11 @@ describe('op catalogs', () => {
     const json = await run(['guide', 'docs', '--json'])
     expect(json.code).toBe(0)
     const detail = json.json().detail
-    expect(detail.groups.map((g: { name: string }) => g.name)).toEqual(['block', 'content'])
+    expect(detail.groups.map((g: { name: string }) => g.name)).toEqual([
+      'block',
+      'content',
+      'references',
+    ])
     const byName = new Map(detail.ops.map((e: { op: string }) => [e.op, e]))
     expect(byName.get('findReplace')).toMatchObject({ group: 'block', target: 'optional' })
     expect((byName.get('findReplace') as { keys: string[] }).keys).toContain('replace')

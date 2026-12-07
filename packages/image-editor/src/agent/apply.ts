@@ -83,6 +83,7 @@ import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
 import { INFO_OP, setPictureInfo } from './info'
+import { NEW_IMAGE_OP, newImage } from './new-image'
 import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
@@ -103,8 +104,8 @@ export interface ApplyEnv {
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /**
    * a library picture by its name from picture_search, or in the app a picture the user
-   * attached ("attachment:<index>"); null when there is none, throws when an attachment
-   * cannot be used (its message reaches the model)
+   * attached ("attachment:<index>"), on the command line a picture file; null when there
+   * is none, throws when it cannot be used (its message reaches the model)
    */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
@@ -138,8 +139,7 @@ function hasNeed(env: ApplyEnv, def: OpDef): boolean {
   const need = def.needs!
   if (need === 'model') return def.op === 'upscale' ? !!env.upscale : !!env.subject
   if (need === 'vision') return !!env.readsPictures && !!env.subject
-  if (need === 'browser') return !!env.text
-  return !!env.library
+  return !!env.text
 }
 
 /** rotate's angle: `angle`, or ±90° for `direction` */
@@ -312,6 +312,7 @@ async function run(
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
+  if (def.op === NEW_IMAGE_OP) return newImage(doc, raw)
   if (LAYER_EXTRA_OP_NAMES.has(def.op))
     return layerExtraOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),
@@ -967,6 +968,7 @@ export async function applyImageOps(
   try {
     for (; index < ops.length; index++) {
       const def = validateOp(ops[index])
+      if (def.op === NEW_IMAGE_OP && index) throw fail('newImage comes first in a batch', def)
       if (def.needs && !hasNeed(env, def))
         throw fail(`${def.op} ${env.unavailable?.(def.needs) ?? needText(def.needs)}`, def)
       defs.push(def)

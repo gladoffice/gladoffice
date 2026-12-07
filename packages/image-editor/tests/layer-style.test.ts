@@ -267,3 +267,16 @@ describe('layer style on a phone', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
   })
 })
+
+describe('layer style button', () => {
+  it("the Layer style button shows the row badge's fx mark, not a sparkle", async () => {
+    const { mountEditor, stubBrowser } = await import('./harness')
+    stubBrowser()
+    const { $ } = mountEditor({ doc: picture() })
+    const button = $<HTMLButtonElement>('[data-pe-layer-style]')!
+    expect(button.querySelector('svg')).toBeNull()
+    const mark = button.querySelector('.pe-fx')!
+    expect(mark.textContent).toBe('fx')
+    expect(mark.getAttribute('aria-hidden')).toBe('true')
+  })
+})

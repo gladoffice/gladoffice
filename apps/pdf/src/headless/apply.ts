@@ -8,19 +8,18 @@
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
 import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
-import { parseHexColor } from '@gladoffice/ui/color';
 import { schemaProblem } from '../app/ai/op-schema';
-import { MAX_PAGE_ARGUMENTS, preparePdfPageOperation } from '../app/ai/page-operation-catalog';
+import {
+  MAX_PAGE_ARGUMENTS,
+  PDF_PAGE_TOOL_CATALOG,
+  preparePdfPageOperation,
+} from '../app/ai/page-operation-catalog';
 import { MAX_OUTPUTS } from '../app/ai/page-file-tools';
 import { isPdfError } from '../engine/errors';
+import { createBlankDocument } from '../engine/pdfium/create';
 import { PdfDocument } from '../engine/pdfium/document';
-import {
-  addPageNumbers,
-  addWatermark,
-  type PageNumberPosition,
-} from '../engine/pdfium/decorations';
-import { canModifyDocument } from '../engine/pdfium/security';
-import { FallbackFontError } from '../engine/fonts/fallback';
+import type { ImageSource } from '../engine/pdfium/objects';
+import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import {
   allFields,
   flattenForms,
@@ -38,18 +37,20 @@ import {
 import { reorderPages } from '../engine/pdfdoc/reorder';
 import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
 import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
-import {
-  ADD_NUMBERS,
-  ADD_WATERMARK,
-  pdfHeadlessOps,
-  pdfOpUsage,
-  type PdfHeadlessOp,
-} from './catalog';
+import { pdfHeadlessOps, pdfOpUsage, type PdfHeadlessOp } from './catalog';
+import { FIRST_PAGE_OPS, runEditOp, runPageTool } from './edit-ops';
+import { REDACTION_EXECUTORS } from './redact';
+import { openPdfForExport } from './convert';
+import { Rejected, plural } from './rejected';
 
 export interface PdfApplyEnv {
   password?: string;
   /** The bytes of a PDF an op names by path (`pdf_pages_insert_file`). */
   readFile(path: string): Uint8Array | Promise<Uint8Array>;
+  /** The pixels of a picture an op names by path (`pdf_signature_place`, `pdf_background_add`). */
+  readPicture?(path: string): Promise<ImageSource>;
+  /** The PDF's file name, for the `{file}` macro of headers and footers. */
+  fileName?: string;
 }
 
 /** A PDF an op made beside the edited one: `<name><suffix>.pdf`. */
@@ -73,18 +74,6 @@ export type PdfApplyResult =
     }
   | { ok: false; failure: OpFailure };
 
-class Rejected extends Error {
-  constructor(
-    message: string,
-    readonly reason: OpFailure['reason'] = 'op_rejected',
-    readonly extra: Partial<OpFailure> = {},
-  ) {
-    super(message);
-  }
-}
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 /** Why a pdf_metadata_set input is refused, or null. */
 const infoProblem = (input: Record<string, unknown>): string | null => {
   const patch = pdfInfoPatch(input);
@@ -105,26 +94,13 @@ function indexes(pages: number[], count: number, what = 'this PDF'): number[] {
   return pages.map((page) => page - 1);
 }
 
-interface State {
+export interface PdfApplyState {
   doc: PdfDocument;
   /** whether any op changed the PDF */
   edited: boolean;
   decorationPagesLeft: number;
 }
-
-function decorationPages(input: Record<string, unknown>, state: State): number[] {
-  const { doc } = state;
-  if (!canModifyDocument(doc))
-    throw new Rejected('The owner password is required to modify this PDF');
-  const pages = input.pages ? [...new Set(input.pages as number[])] : undefined;
-  const count = pages?.length ?? doc.pageCount;
-  if (count > state.decorationPagesLeft)
-    throw new Rejected(
-      `Decorate at most ${MAX_PAGE_ARGUMENTS} pages per batch, counting each operation. Select fewer pages.`,
-    );
-  state.decorationPagesLeft -= count;
-  return pages ? indexes(pages, doc.pageCount) : Array.from({ length: count }, (_, i) => i);
-}
+type State = PdfApplyState;
 
 type Executor = (
   input: Record<string, unknown>,
@@ -134,46 +110,7 @@ type Executor = (
 ) => Promise<string>;
 
 const EXECUTORS: Partial<Record<string, Executor>> = {
-  async [ADD_NUMBERS](input, state) {
-    const pages = decorationPages(input, state);
-    await addPageNumbers(state.doc, {
-      pages,
-      start: (input.start as number | undefined) ?? 1,
-      position: (input.position as PageNumberPosition | undefined) ?? 'bottom-center',
-      format: '{page}',
-      margin: (input.marginPt as number | undefined) ?? 30,
-      style: {
-        font: 'Helvetica',
-        size: (input.fontSizePt as number | undefined) ?? 10,
-        color: { r: 0, g: 0, b: 0, a: 255 },
-      },
-    });
-    state.edited = true;
-    return `numbered ${plural(pages.length, 'page')}`;
-  },
-  async [ADD_WATERMARK](input, state) {
-    const pages = decorationPages(input, state);
-    try {
-      await addWatermark(state.doc, {
-        kind: 'text',
-        position: 'center',
-        pages,
-        text: input.text as string,
-        opacity: (input.opacity as number | undefined) ?? 0.25,
-        rotation: (input.rotation as number | undefined) ?? 45,
-        style: {
-          font: 'Helvetica',
-          size: (input.fontSizePt as number | undefined) ?? 48,
-          color: { ...parseHexColor((input.color as string | undefined) ?? '#808080')!, a: 255 },
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof FallbackFontError)) throw error;
-      throw new Rejected(`The watermark could not render these characters: ${error.characters}.`);
-    }
-    state.edited = true;
-    return `watermarked ${plural(pages.length, 'page')}`;
-  },
+  ...REDACTION_EXECUTORS,
   async pdf_fields_set(input, state) {
     const { doc } = state;
     const [index] = indexes([input.page as number], doc.pageCount);
@@ -182,11 +119,15 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const field = readFields(doc, index!).find((item) => item.index === input.fieldIndex);
     const problem = fieldFillProblem(field, name, value);
     if (problem) {
-      const here = readFields(doc, index!).map((item) => `${item.index} ${item.name}`);
+      // the field list is content: only where pdf_read would show it (copy allowed)
+      const listed = problem.code === 'missing' && userPermissions(doc).copy;
+      const here = listed
+        ? readFields(doc, index!).map((item) => `${item.index} ${item.name}`)
+        : [];
       throw new Rejected(
         problem.message,
         problem.code === 'missing' ? 'target_not_found' : 'op_rejected',
-        problem.code === 'missing' ? { available: here.slice(0, 50) } : {},
+        listed ? { available: here.slice(0, 50) } : {},
       );
     }
     setFieldValue(doc, index!, input.fieldIndex as number, value);
@@ -241,13 +182,18 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     } catch (err) {
       throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
     }
+    // its pages are copied out of it: the source must allow copying
     let count: number;
     try {
-      const other = await PdfDocument.open(bytes);
+      const other = await openPdfForExport(bytes);
       count = other.pageCount;
       other.dispose();
-    } catch {
-      throw new Rejected(`${path} is not a PDF that opens without a password`);
+    } catch (err) {
+      throw new Rejected(
+        (err as { code?: string }).code === 'UNSUPPORTED'
+          ? `${path}: ${(err as Error).message}`
+          : `${path} is not a PDF that opens without a password`,
+      );
     }
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
     const inserted = await importPages(doc, bytes, after, picked);
@@ -296,6 +242,7 @@ async function pageOp(
   input: Record<string, unknown>,
   state: State,
   env: PdfApplyEnv,
+  out: { outputs: PdfOutputFile[]; index: number },
 ) {
   const prepared = preparePdfPageOperation(name, input, state.doc.pageCount);
   if (!prepared.ok) {
@@ -320,16 +267,25 @@ async function pageOp(
       deletePages(state.doc, operation.indices);
       state.edited = true;
       return `deleted ${plural(operation.indices.length, 'page')}`;
-    case 'reorder': {
-      // the Reorder command rewrites the page tree of the saved bytes
-      const bytes = await reorderPages(saveDocument(state.doc), operation.order);
+    case 'reorder':
+    case 'reverse': {
+      // the Reorder command rewrites the page tree of the saved bytes; Reverse is a reorder
+      const count = state.doc.pageCount;
+      const order =
+        operation.kind === 'reorder'
+          ? operation.order
+          : Array.from({ length: count }, (_, i) => count - 1 - i);
+      const bytes = await reorderPages(saveDocument(state.doc), order);
       state.doc.dispose();
       state.doc = await PdfDocument.open(bytes, env.password);
       state.edited = true;
-      return 'reordered the pages';
+      return operation.kind === 'reorder' ? 'reordered the pages' : 'reversed the pages';
     }
-    default:
-      throw new Rejected(`${name} is not available here`);
+    default: {
+      const done = await runPageTool(operation, state, env, out);
+      if (done === undefined) throw new Rejected(`${name} is not available here`);
+      return done;
+    }
   }
 }
 
@@ -341,16 +297,30 @@ function failure(index: number, op: string, err: unknown, def?: PdfHeadlessOp): 
   return { index, op, error: message, reason: 'op_rejected', ...usage };
 }
 
-/** Run `ops` on the PDF `bytes`, in order, as one batch. */
+/** what each permission lets the user do, for a refusal */
+const NEED_WORDS = {
+  modify: 'changes',
+  copy: 'copying its content',
+  annotate: 'annotations',
+  fillForms: 'filling its fields',
+};
+
+const NO_PAGES =
+  'this new PDF has no pages yet: give it pages first with pdf_pages_insert_blank or pdf_pages_insert_file';
+
+/**
+ * Run `ops` on the PDF `bytes`, in order, as one batch; null `bytes` starts a new PDF with
+ * no pages, which the batch must give pages (docs/spec/pdf-agent.md, A new PDF).
+ */
 export async function applyPdfOps(
-  bytes: Uint8Array,
+  bytes: Uint8Array | null,
   ops: readonly unknown[],
   env: PdfApplyEnv,
 ): Promise<PdfApplyResult> {
   const catalog = pdfHeadlessOps();
   const names = catalog.map((def) => def.tool.name);
   const state: State = {
-    doc: await PdfDocument.open(bytes, env.password),
+    doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
   };
@@ -385,8 +355,10 @@ export async function applyPdfOps(
       const { op: _op, ...input } = raw as Record<string, unknown>;
       try {
         const execute = EXECUTORS[op];
-        // the Info op is checked by the shared check, which says why a field is refused
-        const problem = !execute
+        const pageTool = PDF_PAGE_TOOL_CATALOG.some((tool) => tool.name === op);
+        // the Info op is checked by the shared check, which says why a field is refused;
+        // the page tools by their own decoder
+        const problem = pageTool
           ? null
           : op === PDF_INFO_OP
             ? infoProblem(input)
@@ -395,12 +367,31 @@ export async function applyPdfOps(
           const unknown = unknownFieldOf(problem);
           throw new Rejected(problem, unknown ? 'unknown_field' : 'op_rejected', unknown ?? {});
         }
+        if (!state.doc.pageCount && !FIRST_PAGE_OPS.includes(op)) throw new Rejected(NO_PAGES);
+        // the redaction ops say why themselves (redact.ts)
+        const missing =
+          def.group === 'redaction'
+            ? undefined
+            : def.needs.find((need) => !userPermissions(state.doc)[need]);
+        if (missing)
+          throw new Rejected(
+            `this PDF does not allow ${NEED_WORDS[missing]} without the owner password`,
+          );
         records.push(
-          execute ? await execute(input, state, env, out) : await pageOp(op, input, state, env),
+          execute
+            ? await execute(input, state, env, out)
+            : pageTool
+              ? await pageOp(op, input, state, env, out)
+              : (await runEditOp(op, input, state, env))!,
         );
       } catch (err) {
         return { ok: false, failure: failure(index, op, err, def) };
       }
+    }
+    if (!state.doc.pageCount) {
+      const last = ops.length - 1;
+      const op = String((ops[last] as { op?: unknown } | undefined)?.op ?? '(none)');
+      return { ok: false, failure: failure(last, op, new Rejected(NO_PAGES)) };
     }
     return {
       ok: true,

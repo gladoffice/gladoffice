@@ -4,18 +4,7 @@ import type { Key } from '@/app/i18n.svelte';
 import { onUserNameChange, readUserName, writeUserName } from '@gladoffice/ui/user-name';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import type { SearchHit } from '@/engine/pdfium/textsel';
-
-interface AnnotStyle {
-  /** CSS hex colours. */
-  strokeColor: string;
-  fillColor: string | null;
-  strokeWidth: number;
-  /** 0..1 */
-  opacity: number;
-  fontSize: number;
-  textColor: string;
-  highlightColor: string;
-}
+import { DEFAULT_ANNOT_STYLE, type AnnotStyle } from '@/app/annotations/annotation-style';
 
 interface StampChoice {
   /** Preferred PDF-point width for compact marks; omitted keeps signature sizing. */
@@ -111,15 +100,7 @@ interface AnnotationState {
 }
 
 export const annotationStore = createStore<AnnotationState>((set, get) => ({
-  style: {
-    strokeColor: '#e11d1d',
-    fillColor: null,
-    strokeWidth: 2,
-    opacity: 1,
-    fontSize: 12,
-    textColor: '#111111',
-    highlightColor: '#ffeb3b',
-  },
+  style: { ...DEFAULT_ANNOT_STYLE },
   stamp: BUILTIN_STAMPS[0]!,
   selected: null,
   editing: null,

@@ -12,6 +12,7 @@ import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import frGuide from '../src/guides/fr.json'
 import fr from '../src/i18n/fr'
+import { pick } from './select-helpers'
 import { promptGuide, REVIEW_REQUEST } from '../src/lib/prompt-guide'
 
 afterEach(() => {
@@ -107,8 +108,7 @@ it('the prompt ends with the full design guide, or with the design rules when th
   await fireEvent.click(box)
   await waitFor(() => expect(area.value).toBe(full))
   // hidden for the picture kind, like the other page options
-  const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
-  await fireEvent.change(kind, { target: { value: 'picture' } })
+  await pick(container.querySelector<HTMLButtonElement>('.prompt-kind')!, 'picture')
   expect(screen.queryByRole('checkbox', { name: fr.promptShortGuide })).toBeNull()
 })
 

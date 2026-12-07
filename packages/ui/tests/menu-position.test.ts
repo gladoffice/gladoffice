@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   MENU_MARGIN,
   dropdownOf,
@@ -151,5 +151,68 @@ describe('Menus stay in the window', () => {
     undo()
     node.remove()
     trigger.remove()
+  })
+
+  it('dropdownOf follows its trigger when only the pane it opens in resizes', () => {
+    // a pane resize moves a right-aligned trigger without resizing the list or the window
+    const watched: { target: Element; fire: () => void }[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe(target: Element) {
+          watched.push({ target, fire: this.callback })
+        }
+        disconnect() {}
+      },
+    )
+    // an editor pane holds fixed boxes itself (`contain: strict` in the app; a transform here)
+    const pane = document.body.appendChild(document.createElement('div'))
+    pane.style.transform = 'translateX(0)'
+    const row = pane.appendChild(document.createElement('div'))
+    const trigger = row.appendChild(document.createElement('button'))
+    const node = row.appendChild(document.createElement('div'))
+    let x = 500
+    let width = 140
+    trigger.getBoundingClientRect = () => new DOMRect(x, 30, width, 28)
+    const undo = dropdownOf(trigger)(node)
+    expect(node.style.left).toBe('500px')
+    // the DOM stays as it is: no box is added beside the list
+    expect(row.children.length).toBe(2)
+    expect(watched.map((w) => w.target)).toContain(pane)
+    x = 200
+    width = 300
+    for (const { target, fire } of watched) if (target === pane) fire()
+    expect(node.style.left).toBe('200px')
+    // and stays at least as wide as the trigger, which widened with the pane
+    expect(node.style.minWidth).toContain('300px')
+    undo()
+    pane.remove()
+    vi.unstubAllGlobals()
+  })
+
+  it('dropdownOf finds its pane across a shadow root (the AI settings)', () => {
+    const watched: Element[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(target: Element) {
+          watched.push(target)
+        }
+        disconnect() {}
+      },
+    )
+    const pane = document.body.appendChild(document.createElement('div'))
+    pane.style.transform = 'translateX(0)'
+    const host = pane.appendChild(document.createElement('div'))
+    const root = host.attachShadow({ mode: 'open' })
+    const row = root.appendChild(document.createElement('div'))
+    const trigger = row.appendChild(document.createElement('button'))
+    const node = row.appendChild(document.createElement('div'))
+    const undo = dropdownOf(trigger)(node)
+    expect(watched).toContain(pane)
+    undo()
+    pane.remove()
+    vi.unstubAllGlobals()
   })
 })

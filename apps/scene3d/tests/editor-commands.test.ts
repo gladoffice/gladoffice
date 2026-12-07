@@ -326,7 +326,6 @@ describe('the outliner', () => {
     expect(group).toMatchObject({ kind: 'group', name: 'Group' })
     expect(group!.children.map((n) => n.id)).toEqual(['b', 'c'])
     expect(doc.describe()).toHaveLength(2)
-    // the new group is selected
     expect(row(group!.id)!.getAttribute('aria-selected')).toBe('true')
     expect(doc.log.at(-1)!.label).toBe('Group')
     await handle!.undo!()

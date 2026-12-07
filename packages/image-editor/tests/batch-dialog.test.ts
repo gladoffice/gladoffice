@@ -35,6 +35,7 @@ import BatchDialog from '../src/batch/BatchDialog.svelte'
 import { BATCH_ACCEPT } from '../src/batch/batch'
 import { en } from '../src/i18n'
 import { ACCEPT } from '../src/shell.svelte'
+import { entries as listed, pick } from './pick'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -78,24 +79,20 @@ describe('batch dialog', () => {
     expect(names()).toEqual(['a.png', 'b.png', 'c.png'])
 
     // the formats; the quality only where the format has one (and for Keep: compress only)
-    await waitFor(() =>
-      expect($('[data-pe-batch-format]').querySelectorAll('option')).toHaveLength(8),
-    )
-    const options = [...$('[data-pe-batch-format]').querySelectorAll('option')].map(
-      (o) => o.textContent,
-    )
+    await waitFor(() => expect(listed($('[data-pe-batch-format]'))).toHaveLength(8))
+    const options = listed($('[data-pe-batch-format]')).map((o) => o.label)
     expect(options).toEqual(['Keep', 'PNG', 'JPEG', 'WebP', 'AVIF', 'TIFF', 'BMP', 'ICO'])
     expect($('[data-pe-batch-quality]')).not.toBeNull()
-    await fireEvent.change($('[data-pe-batch-format]'), { target: { value: 'png' } })
+    pick($('[data-pe-batch-format]'), 'png')
     expect($('[data-pe-batch-quality]')).toBeNull()
-    await fireEvent.change($('[data-pe-batch-format]'), { target: { value: 'avif' } })
+    pick($('[data-pe-batch-format]'), 'avif')
     expect(($('[data-pe-batch-quality]') as HTMLInputElement).value).toBe('60')
-    await fireEvent.change($('[data-pe-batch-format]'), { target: { value: 'webp' } })
+    pick($('[data-pe-batch-format]'), 'webp')
     expect(($('[data-pe-batch-quality]') as HTMLInputElement).value).toBe('90')
 
     // resize: none, percent, fit within width × height
     expect($('[data-pe-batch-percent]')).toBeNull()
-    await fireEvent.change($('[data-pe-batch-resize]'), { target: { value: 'fit' } })
+    pick($('[data-pe-batch-resize]'), 'fit')
     await fireEvent.input($('[data-pe-batch-width]'), { target: { value: '20' } })
     await fireEvent.input($('[data-pe-batch-height]'), { target: { value: '20' } })
 
@@ -123,9 +120,7 @@ describe('batch dialog', () => {
       props: { ctx, close: () => {}, exportFile: async () => true },
     })
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const options = [...container.querySelectorAll('[data-pe-batch-format] option')].map(
-      (o) => o.textContent,
-    )
+    const options = listed(container.querySelector('[data-pe-batch-format]')).map((o) => o.label)
     expect(options).toEqual(['Keep', 'PNG', 'JPEG', 'AVIF', 'TIFF', 'BMP', 'ICO'])
   })
   it("the batch Convert shows each file's progress before that file is read", async () => {

@@ -7,7 +7,7 @@ import { fireEvent } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { command } from './helpers/commands';
+import { command, pickOption } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
@@ -143,15 +143,15 @@ describe('PDF Edit tab: Font group', () => {
   it('Size sets the font size of every selected run in one undo step and saves it', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id, runWith(PACK).id);
-    const size = command<HTMLSelectElement>('ribbon.edit.font.size');
+    const size = command('ribbon.edit.font.size');
     expect(size.value).toBe('');
-    flushSync(() => fireEvent.change(size, { target: { value: '24' } }));
+    await pickOption('ribbon.edit.font.size', '24');
     expect(runWith(FOX).fontSize).toBe(24);
     expect(runWith(PACK).fontSize).toBe(24);
     await undo();
     expect(runWith(FOX).fontSize).toBe(14);
     expect(runWith(PACK).fontSize).toBe(12);
-    flushSync(() => fireEvent.change(size, { target: { value: '24' } }));
+    await pickOption('ribbon.edit.font.size', '24');
     const out = await saved();
     for (const text of ['quick brown fox', 'Pack my box'])
       expect(out.runs.find((r) => r.text.includes(text))!.fontSize).toBeCloseTo(24, 1);

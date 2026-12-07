@@ -4,7 +4,7 @@
 
   /**
    * Each colour drawn in a typical shade of it: the colour the filter stands for (data, the
-   * same in light and dark), never chrome. Moved from the image library browser's swatches.
+   * same in light and dark), never chrome.
    */
   const SHADES: Record<ColourName, string> = {
     red: '#d62828',

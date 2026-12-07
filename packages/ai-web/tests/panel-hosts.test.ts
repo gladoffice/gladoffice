@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
 import { forgetConfiguration } from '../src/settings'
+import { pickProvider } from './provider-menu'
 import { ADDED_HOSTS_KEY, APPLIED_SOURCES_KEY, CONNECT_LOOPBACK } from '../src/connect-hosts'
 
 const store = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn() }))
@@ -33,11 +34,11 @@ const APPLIED = ["'self'", 'blob:', 'https://api.anthropic.com', ...CONNECT_LOOP
 
 function fillCustom(root: ShadowRoot, url: string) {
   const set = (id: string, value: string) => {
-    const input = root.getElementById(id) as HTMLInputElement | HTMLSelectElement
+    const input = root.getElementById(id) as HTMLInputElement
     input.value = value
-    input.dispatchEvent(new Event(input instanceof HTMLSelectElement ? 'change' : 'input'))
+    input.dispatchEvent(new Event('input'))
   }
-  set('provider', 'custom')
+  pickProvider(root.getElementById('provider')!, 'custom')
   set('endpoint', url)
   set('model', 'some-model')
   set('key', 'k')

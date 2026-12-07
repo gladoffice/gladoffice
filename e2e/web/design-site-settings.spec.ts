@@ -27,7 +27,8 @@ test('Website settings are saved with the website and written into its export', 
   await expect(dialog.locator('[data-site-title]')).toHaveAttribute('placeholder', 'Bakery')
   await dialog.locator('[data-site-title]').fill('Corner Bakery')
   await dialog.locator('[data-site-description]').fill('Fresh bread every morning.')
-  await dialog.locator('[data-site-lang]').selectOption('fr')
+  await dialog.locator('[data-site-lang]').click()
+  await dialog.locator('[role="option"][data-value="fr"]').click()
   // a site address that is not one is refused and said so
   await dialog.locator('[data-site-url]').fill('example.com/?x')
   await dialog.locator('[data-site-save]').click()

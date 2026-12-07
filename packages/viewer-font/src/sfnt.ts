@@ -59,19 +59,26 @@ function directoryAt(sfnt: Uint8Array, start: number): Map<string, Uint8Array> {
   return out
 }
 
-/** a collection's faces, each written out as a font of its own (a face's tables are shared, so copied) */
-export function collectionFaces(ttc: Uint8Array): Uint8Array[] {
+/** how many faces a collection holds */
+export function collectionCount(ttc: Uint8Array): number {
   if (formatOf(ttc) !== 'collection' || ttc.length < 12) throw new FontError('corrupt')
-  const view = new DataView(ttc.buffer, ttc.byteOffset, ttc.byteLength)
-  const count = view.getUint32(8)
+  const count = new DataView(ttc.buffer, ttc.byteOffset, ttc.byteLength).getUint32(8)
   if (count < 1 || 12 + 4 * count > ttc.length) throw new FontError('corrupt')
-  const faces: Uint8Array[] = []
-  for (let i = 0; i < count; i++) {
-    const start = view.getUint32(12 + 4 * i)
-    if (start + 12 > ttc.length) throw new FontError('corrupt')
-    faces.push(writeSfnt(view.getUint32(start), directoryAt(ttc, start)))
-  }
-  return faces
+  return count
+}
+
+/** one face of a collection written out as a font of its own (its tables are shared, so copied) */
+export function collectionFace(ttc: Uint8Array, index: number): Uint8Array {
+  const view = new DataView(ttc.buffer, ttc.byteOffset, ttc.byteLength)
+  if (index >= collectionCount(ttc)) throw new FontError('corrupt')
+  const start = view.getUint32(12 + 4 * index)
+  if (start + 12 > ttc.length) throw new FontError('corrupt')
+  return writeSfnt(view.getUint32(start), directoryAt(ttc, start))
+}
+
+/** a collection's faces, each a font of its own */
+export function collectionFaces(ttc: Uint8Array): Uint8Array[] {
+  return Array.from({ length: collectionCount(ttc) }, (_, i) => collectionFace(ttc, i))
 }
 
 function checksum(bytes: Uint8Array): number {

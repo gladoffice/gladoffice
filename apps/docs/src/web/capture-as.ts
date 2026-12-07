@@ -5,7 +5,7 @@ import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
-import type { DecryptedDocx } from './docx-crypto'
+import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
 import {
   docsMimeType,
   isDocsFamily,

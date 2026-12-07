@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Prompt fragments (docs/handoff/design/FRAGMENTS.md): data/design/fragments/<lang>/<dimension>/<id>.md,
- * compiled at build time into this shape. The compiler only concatenates fragments; it never
- * rewrites them.
+ * Prompt fragments (`ai/prompts/<lang>/<dimension>/<id>.md`; docs/spec/stylepick.md, Style
+ * data translations), compiled at build time into this shape.
  */
 import type { DataLang, PromptLang } from './i18n'
 
@@ -38,7 +37,7 @@ export interface Fragment {
   sections: { key: SectionKey; heading: string; body: string }[]
 }
 
-/** The fixed second-level headings per language (FRAGMENTS.md section 2). */
+/** The fixed second-level headings per language. */
 const HEADINGS: Record<PromptLang, Record<SectionKey, string>> = {
   en: {
     how: 'How it works',

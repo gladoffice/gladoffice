@@ -6,6 +6,7 @@ import { applyMusicOps, type MusicDoc } from '@gladoffice/music-core'
 import { en } from '../src/strings'
 import { lyricLangOf, versionLabel } from '../src/lyric-versions'
 import { open, score, setupEditor } from './editor-open'
+import { entries, pick } from './select-helpers'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
@@ -33,12 +34,9 @@ async function marks(doc: MusicDoc) {
   )!
   tab.click()
   flushSync()
-  const menu = () => opened.host.querySelector<HTMLSelectElement>('select.music-lyric-versions')!
-  const choose = (value: string) => {
-    menu().value = value
-    menu().dispatchEvent(new Event('change', { bubbles: true }))
-    flushSync()
-  }
+  // the Lyrics menu is the shared Select (an action Select: it keeps showing the shown version)
+  const menu = () => opened.host.querySelector<HTMLButtonElement>('.music-lyric-versions')!
+  const choose = (value: string) => pick(menu(), value)
   const drawn = () =>
     [...opened.host.querySelectorAll('.vf-music-lyrics text')].map((t) => t.textContent)
   return { ...opened, menu, choose, drawn }
@@ -54,7 +52,7 @@ describe('music lyric versions', () => {
 
   it('the Lyrics menu lists the versions and choosing one shows it in one undo step', async () => {
     const { menu, choose, controller, key } = await marks(sung())
-    const options = [...menu().options].map((o) => [o.value, o.textContent?.trim()])
+    const options = entries(menu()).map((o) => [o.value, o.label])
     expect(options.slice(0, 2)).toEqual([
       ['en', 'English'],
       ['de', 'German · Fest'],
@@ -71,7 +69,7 @@ describe('music lyric versions', () => {
     const { host, choose, controller } = await marks(sung())
     choose(':new')
     const form = host.querySelector<HTMLFormElement>('form.music-lyric-version-form')!
-    form.querySelector<HTMLSelectElement>('select')!.value = 'fr'
+    pick(form.querySelector<HTMLButtonElement>('[role="combobox"]')!, 'fr')
     form.querySelector<HTMLInputElement>('input')!.value = 'Fête'
     form.requestSubmit()
     flushSync()

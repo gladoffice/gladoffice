@@ -12,6 +12,7 @@ import { previewSound } from '../../sound/player'
 import AnimatePanel from './AnimatePanel.svelte'
 import { recordAnimations, settled } from '../../../tests/animate-panel'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
+import { pick, rows, shown } from '../../../tests/select'
 
 // sounds never really play here: the preview button's calls are recorded
 vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
@@ -36,7 +37,8 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   viewport.className = 'artboard-viewport'
   const node = viewport.appendChild(document.createElement('div'))
   node.dataset.elId = 'a'
-  const styles = () => document.querySelectorAll('style').length
+  // the shared Select's look is put in once per document and stays, as meant
+  const styles = () => document.querySelectorAll('style:not([data-gladoffice-menu-select])').length
   const before = styles()
   const runs = recordAnimations()
 
@@ -296,16 +298,14 @@ it('the panel offers the transition options (docs/spec/motion.md, 9.20)', async 
   await settled()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-transition="wipe"]')!)
   await settled()
-  const side = document.querySelector<HTMLSelectElement>(
-    '[data-motion-params="wipe"] [data-param="from"] select',
+  const side = document.querySelector<HTMLButtonElement>(
+    '[data-motion-params="wipe"] [data-param="from"] [role="combobox"]',
   )!
   expect(side.value).toBe('left')
-  side.value = 'top'
-  await fireEvent.change(side)
+  pick(side, 'top')
   expect(editor.page.transition).toMatchObject({ effect: 'wipe', params: { from: 'top' } })
   // back to the default: written as nothing
-  side.value = 'left'
-  await fireEvent.change(side)
+  pick(side, 'left')
   expect(editor.page.transition?.params).toBeUndefined()
   // a transition without options shows none
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-transition="cube"]')!)
@@ -359,8 +359,8 @@ it('the sound menu lists none and every sound sorted by label', async () => {
   editor.select([])
   const pane = render(AnimatePanel)
   await settled()
-  const menu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
-  const labels = [...menu.options].map((o) => o.textContent)
+  const menu = document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound]')!
+  const labels = rows(menu).map((o) => o.label)
   expect(labels[0]).toBe('None')
   expect(labels).toHaveLength(SFX_IDS.length + 1)
   const names = labels.slice(1) as string[]
@@ -371,7 +371,7 @@ it('the sound menu lists none and every sound sorted by label', async () => {
     d.pages[0]!.transitionSound = { name: 'bell.wav', src: 'data:audio/wav;base64,UklGRg==' }
   })
   await settled()
-  expect(menu.selectedOptions[0]?.textContent).toBe('bell.wav (from the file)')
+  expect(shown(menu)).toBe('bell.wav (from the file)')
   pane.unmount()
 })
 
@@ -386,20 +386,17 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   const preview = () =>
     document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound-preview]')!
   expect(preview().disabled).toBe(true)
-  const menu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
-  menu.value = 'coin'
-  await fireEvent.change(menu)
+  const menu = document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound]')!
+  pick(menu, 'coin')
   expect(editor.page.transitionSound).toBe('coin')
   expect(previewSound).not.toHaveBeenCalled()
   // who made it: the recipe's author
   const credit = () =>
     document.querySelector('[data-sound-picker] [data-sound-credit]')?.textContent
   expect(credit()).toBe('By Claude Opus 5.5 medium')
-  menu.value = 'applause'
-  await fireEvent.change(menu)
+  pick(menu, 'applause')
   expect(credit()).toBe('By GPT 6.1 Sol xhigh')
-  menu.value = 'coin'
-  await fireEvent.change(menu)
+  pick(menu, 'coin')
   await fireEvent.click(preview())
   expect(previewSound).toHaveBeenCalledWith('coin')
   // one undo step each, and None removes it
@@ -415,12 +412,10 @@ it('the preview button plays the chosen sound and picking plays nothing', async 
   await settled()
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-pick-effect="fade"]')!)
   await settled()
-  const effectMenu = document.querySelector<HTMLSelectElement>('[data-sound-picker] select')!
-  effectMenu.value = 'pop'
-  await fireEvent.change(effectMenu)
+  const effectMenu = document.querySelector<HTMLButtonElement>('[data-sound-picker] [data-sound]')!
+  pick(effectMenu, 'pop')
   expect(editor.page.elements[0]!.animation?.sound).toBe('pop')
-  effectMenu.value = ''
-  await fireEvent.change(effectMenu)
+  pick(effectMenu, '')
   expect(editor.page.elements[0]!.animation?.sound).toBeUndefined()
   expect(previewSound).toHaveBeenCalledTimes(1)
   again.unmount()

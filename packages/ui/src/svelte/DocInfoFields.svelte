@@ -16,6 +16,7 @@
   } from '@gladoffice/gladformat/metadata'
   import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
   import { docInfoText } from '../doc-info-strings/index.svelte'
+  import Select from './Select.svelte'
   import type { en } from '../doc-info-strings/locales/en'
 
   type HostLabel = 'title' | 'keywords' | 'subject' | 'category' | 'company'
@@ -168,20 +169,17 @@
           bind:value={author.name}
           oninput={changed}
         />
-        <select
+        <Select
           aria-label={t('authorRole')}
-          data-author-role
+          data-author-role=""
           bind:value={author.role}
+          options={[
+            ...AUTHOR_ROLES.map((role) => ({ value: role as string, label: t(ROLE_KEYS[role]) })),
+            // a role this version does not name: kept as it is
+            ...(KNOWN_ROLES.has(author.role) ? [] : [{ value: author.role, label: author.role }]),
+          ]}
           onchange={changed}
-        >
-          {#each AUTHOR_ROLES as role (role)}
-            <option value={role}>{t(ROLE_KEYS[role])}</option>
-          {/each}
-          {#if !KNOWN_ROLES.has(author.role)}
-            <!-- a role this version does not name: kept as it is -->
-            <option value={author.role}>{author.role}</option>
-          {/if}
-        </select>
+        />
         <button type="button" data-author-remove onclick={() => removeAuthor(n)}>
           {t('removeAuthor')}
         </button>
@@ -294,8 +292,7 @@
   .doc-info-add {
     align-self: start;
   }
-  .doc-info-fields button,
-  .doc-info-fields select {
+  .doc-info-fields button {
     cursor: pointer;
   }
   .doc-info-error {

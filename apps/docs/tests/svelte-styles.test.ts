@@ -18,6 +18,7 @@ import { homeCommandDefinitions } from '../src/renderer/home-commands'
 import Gallery from '../src/web-svelte/StyleGallery.svelte'
 import Pane from '../src/web-svelte/StylesPane.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Svelte Styles must not load React')
@@ -136,15 +137,17 @@ function setup(
       (button) => button.textContent?.trim() === translate(props.lang, key),
     )!
   const field = (key: StringKey) =>
-    [...document.querySelectorAll<HTMLLabelElement>('label')]
+    [...document.querySelectorAll<HTMLElement>('label, .select-field')]
       .find((label) => label.firstChild?.textContent?.trim() === translate(props.lang, key))!
-      .querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!
+      .querySelector<HTMLInputElement | HTMLButtonElement>('input, [role="combobox"]')!
   const fill = async (key: StringKey, value: string) => {
     const input = field(key)
-    input.value = value
-    input.dispatchEvent(
-      new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
-    )
+    // the shared Select: pick the option, as the user does
+    if (input.getAttribute('role') === 'combobox') pickOption(input, value)
+    else {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
     await tick()
   }
   const menu = async (id: string) => {
@@ -268,9 +271,7 @@ it('Docs Svelte Styles pane searches recommended and all styles', async () => {
   const ui = setup(true)
   // Word's 23 built-ins (docs/spec/docs-built-in-styles.md); the hidden style stays out
   expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(23)
-  const select = ui.target.querySelector<HTMLSelectElement>('.styles-pane-foot select')!
-  select.value = 'all'
-  select.dispatchEvent(new Event('change', { bubbles: true }))
+  pickOption(ui.target.querySelector<HTMLElement>('.styles-pane-foot [role="combobox"]')!, 'all')
   await tick()
   expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(25)
   const search = ui.target.querySelector<HTMLInputElement>('input[type="search"]')!
@@ -645,9 +646,7 @@ for (const pane of [false, true]) {
 it('the Styles pane shows Hyperlink and TOC 1-9 in the interface language', async () => {
   const styles = (await parseDocx(await buildBlankDocx())).styles
   const ui = setup(true, { lang: 'zh', styles })
-  const select = ui.target.querySelector<HTMLSelectElement>('.styles-pane-foot select')!
-  select.value = 'all'
-  select.dispatchEvent(new Event('change', { bubbles: true }))
+  pickOption(ui.target.querySelector<HTMLElement>('.styles-pane-foot [role="combobox"]')!, 'all')
   await tick()
   const shown = (id: string) => ui.card(id).querySelector('.style-card-preview')!.textContent
   expect(shown('Hyperlink')).toBe(translate('zh', 'ribbonStyleHyperlink'))

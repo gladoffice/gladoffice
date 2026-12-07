@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import { fireEvent, within } from '@testing-library/svelte'
+import { formatDate } from '@gladoffice/i18n/calendar'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { today } from '../../site/standard'
@@ -40,12 +41,14 @@ it('post details are saved as one step', async () => {
   const dialog = await openPostDetails()
   const date = dialog.getByLabelText<HTMLInputElement>('Date')
   expect(document.activeElement).toBe(date)
-  expect(date.value).toBe(previous.date)
+  // the shared DateField shows the date in the interface language's order (shell.md, Dates)
+  expect(date.value).toBe(formatDate(previous.date, 'en'))
   const author = dialog.getByLabelText<HTMLInputElement>('Author')
   const tags = dialog.getByLabelText<HTMLInputElement>('Tags (comma separated)')
   expect(author.value).toBe('Ana')
   expect(tags.value).toBe('news')
-  await fireEvent.input(date, { target: { value: '2026-11-28' } })
+  await fireEvent.input(date, { target: { value: '11/28/2026' } })
+  await fireEvent.change(date)
   await fireEvent.input(author, { target: { value: '  Jo  ' } })
   await fireEvent.input(dialog.getByLabelText('Category'), { target: { value: 'Shows' } })
   await fireEvent.input(tags, { target: { value: ' fair, , workshop, ' } })
@@ -84,8 +87,9 @@ it('Post details defaults to today and requires a date before saving', async () 
   flushSync()
   const dialog = await openPostDetails()
   const date = dialog.getByLabelText<HTMLInputElement>('Date')
-  expect(date.value).toBe(today())
+  expect(date.value).toBe(formatDate(today(), 'en'))
   await fireEvent.input(date, { target: { value: '' } })
+  await fireEvent.change(date)
   await fireEvent.click(dialog.getByRole('button', { name: 'Save' }))
   expect(date.validity.valueMissing).toBe(true)
   expect(document.querySelector('dialog[open]')).toBeTruthy()

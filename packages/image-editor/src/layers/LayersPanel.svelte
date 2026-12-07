@@ -253,12 +253,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* its type and colour are the Layer style button's (editor/LayersColumn.svelte) */
   .pe-fx {
     flex: none;
     padding: 0 4px;
-    font-size: 11px;
-    font-style: italic;
-    color: var(--text-secondary);
     cursor: pointer;
   }
   .pe-shape-badge {

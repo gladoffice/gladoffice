@@ -762,11 +762,13 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then the styles that fit
   (`style_<id>`); choosing one
-  runs the ops and the select goes back to its first option. It is hidden while the score
-  has no auto track.
+  runs the op `setAccompanimentStyle {style}` (format-ops.md, Op catalog), which the agent
+  and `music apply` share, and the select goes back to its first option. It is hidden while
+  the score has no auto track.
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
 band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
-by meter and their drum rows fit the bar`; (`apps/music/tests/ui2.test.ts`): `an
+by meter and their drum rows fit the bar`, `setAccompanimentStyle sets a style's patterns and
+refuses one that does not fit`; (`apps/music/tests/ui2.test.ts`): `an
 accompaniment style sets the band's patterns in one undoable step`.
 
 ### Suggest chords

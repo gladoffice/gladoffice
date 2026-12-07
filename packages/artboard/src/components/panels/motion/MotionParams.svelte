@@ -6,6 +6,7 @@
   import type { EffectContext, ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import Segmented from '../../ui/Segmented.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * An effect's own parameters (docs/spec/editors.md, Animate panel): each with its control,
@@ -80,16 +81,12 @@
             options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
           />
         {:else}
-          <select
-            class="param-select artboard-select"
+          <Select
             aria-label={t(p.label)}
             value={String(v)}
+            options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
             onchange={(e) => commit(p, e.currentTarget.value)}
-          >
-            {#each p.options as o (o.value)}
-              <option value={o.value}>{t(o.label)}</option>
-            {/each}
-          </select>
+          />
         {/if}
       </div>
     {:else if p.control === 'toggle'}
@@ -166,7 +163,7 @@
     color: var(--color-ink-600);
   }
 
-  .param-select {
+  .param :global(.gladoffice-select) {
     width: 100%;
   }
 

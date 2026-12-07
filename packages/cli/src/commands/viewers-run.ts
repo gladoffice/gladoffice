@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { basename } from 'node:path'
-import { flagString, type ParsedArgs } from '../args'
+import { flagBool, flagString, type ParsedArgs } from '../args'
 import { extension, readInput, resolveInput } from '../fs'
 import { openReader, READ_CAP, type ReadResult, type ViewerKind } from '../formats/viewers'
 import type { CommandContext } from '../registry'
@@ -58,6 +58,21 @@ export async function run(
   const offset = count(args, 'offset', 0, 0)
   const limit = count(args, 'limit', READ_CAP, 1)
   const reader = await openReader(kind, ext, readInput(path), path)
+  const out = flagString(args, 'out')
+  if (out !== undefined && reader.save) {
+    const detail = await reader.save(
+      flagString(args, 'part'),
+      out,
+      path,
+      ctx,
+      flagBool(args, 'force'),
+    )
+    return {
+      summary: `${basename(path)}: wrote ${String(detail.written)} file(s) to ${basename(String(detail.out))}`,
+      outputPath: String(detail.out),
+      detail,
+    }
+  }
   const part = flagString(args, 'part') ?? reader.defaultPart
   const { summary, ...info }: Record<string, unknown> =
     flagString(args, 'part') === undefined ? await reader.info() : {}

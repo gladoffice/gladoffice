@@ -153,6 +153,22 @@ describe("the editors' shared helpers", () => {
         file,
       ).toBe(true)
     }
+    // the Motion setting: the shell and the artboard's player read it, Audio does not; in the
+    // svelte chunk it put Audio's first open over its budget (build 28: 811 ms of 810). It
+    // imports only local-pref, which is in the svelte chunk every opening loads.
+    const motion = 'packages/platform/src/motion-level.ts'
+    expect(sharedHelpers.test(`/repo/${motion}`)).toBe(false)
+    expect(sharedLibraryChunk(`/repo/${motion}`)).toBe('platform-text')
+    expect(
+      [
+        ...readFileSync(resolve(repo, motion), 'utf8').matchAll(
+          /^import\s(?!type\s)[^;'"]*\sfrom\s'([^']+)'/gm,
+        ),
+      ].map((match) => match[1]),
+    ).toEqual(['./local-pref'])
+    expect(readFileSync(resolve(repo, 'packages/platform/src/local-pref.ts'), 'utf8')).not.toMatch(
+      /motion/i,
+    )
     expect(sharedLibraryChunk('/repo/packages/platform/src/text-legacy.ts')).toBeUndefined()
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
@@ -199,6 +215,9 @@ describe('the sound-tags chunk', () => {
     expect(mount).toMatch(/import\(\s*'\.\/sound-info'\s*\)/)
     // nor the save encoder: it comes with the chunk (soundInfoParts)
     expect(mount).not.toMatch(/^\s*encode,$/m)
+    // nor the One save rule's choice of bytes (build 28: Audio 810 ms of 810 with it)
+    expect(mount).not.toMatch(/planSave\(|withWavLabels|MixTooLongError/)
+    expect(mount).toMatch(/const \{ soundBytes \} = tagParts \?\? \(await loadTagParts\(\)\)/)
     expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
       /export async function encode\(/,
     )

@@ -9,6 +9,7 @@ import { text2 } from '../src/packs/text2'
 import { commitText, editText, type TextSpec } from '../src/text/commit'
 import type { ToolContext } from '../src/tools/context'
 import { mountEditor, press, solid, stubBrowser } from './harness'
+import { pick } from './pick'
 
 /** one drawing call, with the canvas state it was made in */
 interface Call {
@@ -226,9 +227,7 @@ describe('text options', () => {
     const { $ } = mountEditor({ packs: [text2] })
     await press('t')
     await waitFor(() => expect($('[data-pe-text-orientation]')).not.toBeNull())
-    const orientation = $<HTMLSelectElement>('[data-pe-text-orientation]')!
-    orientation.value = 'vertical'
-    await fireEvent.change(orientation)
+    pick($('[data-pe-text-orientation]'), 'vertical')
     const stroke = $<HTMLInputElement>('[data-pe-text-stroke]')!
     stroke.value = '6'
     await fireEvent.input(stroke)
@@ -248,8 +247,7 @@ describe('text options', () => {
     expect(style).toContain('writing-mode: vertical-rl')
     expect(style).toContain('text-orientation: mixed')
     // back to horizontal: the box loses the vertical style
-    orientation.value = 'horizontal'
-    await fireEvent.change(orientation)
+    pick($('[data-pe-text-orientation]'), 'horizontal')
     await waitFor(() =>
       expect($('[data-pe-text]')?.getAttribute('style') ?? '').not.toContain('vertical-rl'),
     )

@@ -324,7 +324,7 @@ it('music score image draws music glyphs as paths on white paper', async () => {
   expect(svg).toContain('<rect width="100%" height="100%" fill="#ffffff"/>')
   expect(svg).toContain('Morning Light Étude')
   expect(svg).toContain('class="music-glyph"')
-  // no text needs the music font any more
+  // no text needs the music font
   expect(svg).not.toMatch(/font-family="[^"]*Bravura/i)
   // fixed document colours, never the theme's tokens or the page's text colour
   expect(svg).not.toMatch(/var\(|currentColor/)

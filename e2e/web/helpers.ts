@@ -254,7 +254,11 @@ export async function saveDownload(
     ])
     if (first === 'quality') await quality.click()
     if (first === 'bitrate') {
-      if (bitrate) await page.locator('.au-dialog select').selectOption(String(bitrate))
+      if (bitrate) {
+        // the shared Select: open its list, click the rate's row
+        await page.locator('.au-dialog [role="combobox"]').click()
+        await page.locator(`.au-dialog [role="option"][data-value="${bitrate}"]`).click()
+      }
       await rate.click()
     }
   } else if (format) throw new Error(`Save As offered no type to choose ${format}`)

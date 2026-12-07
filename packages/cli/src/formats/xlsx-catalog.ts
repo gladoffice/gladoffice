@@ -63,10 +63,23 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'addDefinedName',
     'deleteDefinedName',
     'addTable',
+    'addTableRow',
+    'addTableColumn',
+    'deleteTableRow',
+    'deleteTableColumn',
+    'deleteTable',
     'addPivot',
     'subtotal',
   ],
-  visuals: ['addChart', 'editChart', 'addImage', 'addShape', 'addSparkline'],
+  visuals: [
+    'addChart',
+    'editChart',
+    'addImage',
+    'addShape',
+    'editShape',
+    'deleteVisual',
+    'addSparkline',
+  ],
   structure: [
     'insertRows',
     'deleteRows',
@@ -125,9 +138,21 @@ const NOTES: Record<string, string> = {
   addChart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   editChart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app; valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); seriesData [{index, name?, valuesRange?, categoriesRange?, sheet?, remove?}] renames or repoints series index, remove: true drops it, an index past the last adds one (needs valuesRange); valueAxis {min?, max?, majorUnit?} sets the value axis, null resets one to automatic; seriesAxis {"1": "secondary"|"primary"} and trendlines {"0": "linear"|"none"} are keyed by series index',
   addImage: 'path is a local file (absolute or relative) or an https URL',
   addShape: 'shapeType "textbox" for a text box',
+  editShape:
+    'visualId: a shape id from sheet read (features.visuals); text replaces its text (a line per paragraph), fillColor its fill, anchorCell moves it keeping its size',
+  deleteVisual:
+    'visualId: a picture or shape id from sheet read (features.visuals), or a chart id or part (features.charts)',
+  addTableRow:
+    'tableName from sheet read (features.tables); inserts whole sheet rows before data row `row` (1-based under the header), after the last data row when omitted; later ops address the shifted grid',
+  addTableColumn:
+    'inserts whole sheet columns before table column `column`, after the last when omitted; columnName goes into the header (Name2, Name3… for more); after rows or columns added past a table end, no other row/column op of that sheet in the batch',
+  deleteTableRow: 'deletes whole sheet rows; the table keeps at least one data row',
+  deleteTableColumn: 'deletes whole sheet columns; the table keeps at least one column',
+  deleteTable:
+    'turns the table back into a plain range (cells and formats stay); refused while a formula, defined name or pivot reads it by name',
   sortRange:
     'The first key (byColumn and order) is primary. Later keys in thenBy break ties. Exact ties keep their original order. Entire rows in the selected range move together. hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
   removeDuplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
@@ -212,19 +237,12 @@ function opSchemas(): Map<string, JsonSchema> {
   return out
 }
 
-/** Fields the app's schema accepts but `sheet apply` rejects headless. */
-const CLI_UNSUPPORTED_FIELDS: Record<string, readonly string[]> = {
-  editChart: ['seriesData'],
-}
-
 /** The app addresses sheets by id; the CLI takes the name, defaulting to the active sheet. */
 function cliSurface(schema: JsonSchema, nested = false): JsonSchema {
   const engineOp = schema.properties?.op?.const
   const op = typeof engineOp === 'string' ? sheetOpName(engineOp) : undefined
-  const dropped = op ? (CLI_UNSUPPORTED_FIELDS[op] ?? []) : []
   const properties: Record<string, JsonSchema> = {}
   for (const [key, value] of Object.entries(schema.properties ?? {})) {
-    if (dropped.includes(key)) continue
     if (key === 'op' && op) {
       properties.op = { ...value, const: op }
     } else if (key === 'sheetId') {
@@ -250,7 +268,7 @@ function cliSurface(schema: JsonSchema, nested = false): JsonSchema {
     ...schema,
     properties,
     required: (schema.required ?? [])
-      .filter((k) => k !== 'sheetId' && !dropped.includes(k))
+      .filter((k) => k !== 'sheetId')
       .map((k) =>
         k === 'sourceSheetId' ? 'sourceSheet' : k === 'targetSheetId' ? 'targetSheet' : k,
       ),

@@ -520,7 +520,6 @@ describe('audio editor', () => {
     expect(back.info.bits).toBe(24)
     expect(back.channels[0]!.length).toBe(2 * exact.length)
     expect(back.channels[0]!.subarray(0, exact.length)).toEqual(exact)
-    // Save As FLAC at 16 bits
     expect(decodeFlac((await handle!.save({ format: 'flac' })).bytes).info.bits).toBe(16)
     expect(decodeFlac((await handle!.save({ format: 'flac24' })).bytes).info.bits).toBe(24)
   })
@@ -638,8 +637,21 @@ describe('audio editor', () => {
     const choose = async (format: string) => {
       const saving = handle!.save({ format })
       saving.catch(() => {})
-      await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
-      return { saving, select: dialog()!.querySelector('select')! }
+      await vi.waitFor(() => expect(dialog()?.querySelector('[role="combobox"]')).toBeTruthy())
+      // the shared Select: its trigger's value is the rate
+      return { saving, select: dialog()!.querySelector<HTMLButtonElement>('[role="combobox"]')! }
+    }
+    /** the rate's rows, opened */
+    const rows = (select: HTMLButtonElement) => {
+      if (select.getAttribute('aria-expanded') !== 'true') select.click()
+      flushSync()
+      return [...dialog()!.querySelectorAll<HTMLElement>('[role="option"]')]
+    }
+    const pick = (select: HTMLButtonElement, value: string) => {
+      rows(select)
+        .find((row) => row.dataset.value === value)!
+        .click()
+      flushSync()
     }
     const press = (label: string) =>
       [...dialog()!.querySelectorAll('button')]
@@ -648,12 +660,11 @@ describe('audio editor', () => {
     // MP3: the MPEG rates around today's 192 kbit/s
     let { saving, select } = await choose('mp3')
     expect(dialog()!.textContent).toContain('Save as MP3')
-    expect([...select.options].map((o) => o.textContent)).toEqual(
+    expect(rows(select).map((o) => o.textContent?.trim())).toEqual(
       ['96', '128', '160', '192', '256', '320'].map((n) => `${n} kbit/s`),
     )
     expect(select.value).toBe('192')
-    select.value = '128'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(select, '128')
     press('Save')
     await expect(saving).resolves.toMatchObject({ name: 'voice.mp3' })
     expect(encodeMp3.mock.calls.at(-1)).toContain(128)
@@ -671,8 +682,7 @@ describe('audio editor', () => {
     await expect(saving).rejects.toMatchObject({ name: 'AbortError' })
     expect(encodeOpus.mock.calls.length).toBe(opusCalls)
     ;({ saving, select } = await choose('ogg'))
-    select.value = '96'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(select, '96')
     press('Save')
     await saving
     expect(encodeOpus.mock.calls.at(-1)).toContain(96000)
@@ -816,7 +826,7 @@ describe('audio editor', () => {
 async function saveAs(format: string) {
   const saving = handle!.save({ format })
   const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')
-  await vi.waitFor(() => expect(dialog()?.querySelector('select')).toBeTruthy())
+  await vi.waitFor(() => expect(dialog()?.querySelector('[role="combobox"]')).toBeTruthy())
   dialog()!.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
   return saving
 }

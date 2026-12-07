@@ -1,0 +1,298 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The annotation, signature, decoration, crop and page-tool ops without the editor
+ * (docs/spec/pdf-agent.md, Command line and MCP). They are the in-app ops' own
+ * (annotation-ops.ts, decoration-ops.ts, page-file-tools.ts, page-operation-catalog.ts):
+ * the same check prepares the edit, which runs here on the batch's document. A picture is
+ * a `file` path where the app takes a Send attachment; N-up and grid split write files
+ * where the app opens tabs.
+ */
+import type { AgentToolDef } from '@gladoffice/platform';
+import { DEFAULT_ANNOT_STYLE } from '../app/annotations/annotation-style';
+import {
+  PDF_ANNOTATION_OPS,
+  PDF_SIGNATURE_PLACE_OP,
+  applyAnnotationEdit,
+} from '../app/ai/annotation-ops';
+import { PDF_DECORATION_EDIT_OPS, applyDecoration } from '../app/ai/decoration-ops';
+import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
+import type { SharedPdfOp } from '../app/ai/ops';
+import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
+import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
+import { saveDocument } from '../app/document/saveDocument';
+import { FallbackFontError } from '../engine/fonts/fallback';
+import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
+import { createNup } from '../engine/pdfdoc/page-tools-nup';
+import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
+import { duplicatePages, insertBlankPages } from '../engine/pdfium/pages';
+import type { PdfApplyEnv, PdfOutputFile, PdfApplyState } from './apply';
+import type { PdfHeadlessOp, PdfOpGroup } from './catalog';
+import { Rejected, plural } from './rejected';
+
+type Shared = SharedPdfOp<never>;
+type Apply = (state: PdfApplyState, edit: never) => void | Promise<void>;
+
+/** The author of the notes, marks and replies an outside agent adds (pdf-agent.md, Authors). */
+const AUTHOR = 'AI';
+
+/** The headless form of an op that takes a picture: a file path in place of the attachment. */
+function withFile(tool: AgentToolDef, description: string): AgentToolDef {
+  const input = tool.inputSchema as { properties: Record<string, unknown>; required: string[] };
+  const { attachment: _attachment, ...rest } = input.properties;
+  return {
+    name: tool.name,
+    description,
+    inputSchema: {
+      ...input,
+      properties: {
+        file: {
+          type: 'string',
+          minLength: 1,
+          description: `Path of a ${PICTURE_EXTENSIONS.join(', ')} picture (absolute, or relative to the working directory).`,
+        },
+        ...rest,
+      },
+      required: input.required.map((key) => (key === 'attachment' ? 'file' : key)),
+    },
+  };
+}
+
+interface EditOp {
+  op: Shared;
+  group: PdfOpGroup;
+  apply: Apply;
+  examples: string[];
+  /** the headless description, for an op whose in-app one speaks of the Send */
+  description?: string;
+  aliases?: string[];
+  fieldAliases?: Record<string, string>;
+}
+
+const annotate: Apply = (state, edit) => applyAnnotationEdit(state.doc, edit, AUTHOR);
+const decorate: Apply = (state, edit) => applyDecoration(state.doc, edit);
+const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
+  list.find((entry) => entry.tool.name === name) as Shared;
+
+const EXAMPLES: Record<string, string[]> = {
+  pdf_markup_add: [
+    '{"op":"pdf_markup_add","pages":[1,2],"query":"net revenue","type":"highlight"}',
+    '{"op":"pdf_markup_add","pages":[3],"query":"draft","type":"strikeout","occurrence":1,"note":"Remove"}',
+  ],
+  pdf_shape_add: [
+    '{"op":"pdf_shape_add","page":1,"shape":"rectangle","rect":{"left":72,"bottom":600,"right":300,"top":700},"color":"#d32f2f"}',
+    '{"op":"pdf_shape_add","page":1,"shape":"arrow","start":{"x":100,"y":100},"end":{"x":200,"y":180}}',
+  ],
+  pdf_textbox_add: [
+    '{"op":"pdf_textbox_add","page":1,"rect":{"left":72,"bottom":700,"right":300,"top":740},"text":"Checked","fontSize":14}',
+  ],
+  pdf_stamp_add: [
+    '{"op":"pdf_stamp_add","page":1,"rect":{"left":400,"bottom":720,"right":560,"top":780},"text":"APPROVED"}',
+  ],
+  pdf_notes_add: [
+    '{"op":"pdf_notes_add","page":2,"rect":{"left":500,"bottom":700,"right":520,"top":720},"contents":"Is this figure current?"}',
+  ],
+  pdf_notes_reply: ['{"op":"pdf_notes_reply","page":2,"name":"note-1","contents":"Yes, updated."}'],
+  pdf_annotation_remove: ['{"op":"pdf_annotation_remove","page":2,"name":"note-1"}'],
+  pdf_annotation_update: [
+    '{"op":"pdf_annotation_update","page":1,"name":"square-1","color":"#1565c0","width":3}',
+  ],
+  pdf_link_add: [
+    '{"op":"pdf_link_add","page":1,"rect":{"left":72,"bottom":90,"right":220,"top":110},"url":"https://example.com"}',
+    '{"op":"pdf_link_add","page":1,"rect":{"left":72,"bottom":60,"right":220,"top":80},"targetPage":5}',
+  ],
+};
+
+const EDIT_OPS: readonly EditOp[] = [
+  ...PDF_ANNOTATION_OPS.map((entry): EditOp => ({
+    op: entry as Shared,
+    group: 'markup',
+    apply: annotate,
+    examples: EXAMPLES[entry.tool.name]!,
+  })),
+  {
+    op: PDF_SIGNATURE_PLACE_OP as Shared,
+    group: 'signature',
+    apply: annotate,
+    description:
+      "Place the picture of a handwritten signature (png, jpg or webp) on a page: either inside rect (kept to the picture's proportions), or as the appearance of an empty signature field given by fieldIndex and name from pdf read (detail.fields). A visual signature only; it does not digitally sign the PDF.",
+    examples: [
+      '{"op":"pdf_signature_place","file":"signature.png","page":3,"rect":{"left":350,"bottom":90,"right":550,"top":150}}',
+    ],
+  },
+  {
+    op: op('pdf_watermark_add', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    aliases: ['pdf_pages_add_watermark'],
+    fieldAliases: { fontSizePt: 'size' },
+    examples: ['{"op":"pdf_watermark_add","text":"内部资料","opacity":0.25,"rotation":45}'],
+  },
+  {
+    op: op('pdf_header_footer_add', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    examples: [
+      '{"op":"pdf_header_footer_add","pages":[1,2,3],"header":"{file}","footer":"Page {page} of {total}","margin":30,"size":9}',
+    ],
+  },
+  {
+    op: op('pdf_page_numbers_add', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    aliases: ['pdf_pages_add_numbers'],
+    fieldAliases: { fontSizePt: 'size', marginPt: 'margin' },
+    examples: [
+      '{"op":"pdf_page_numbers_add"}',
+      '{"op":"pdf_page_numbers_add","pages":[2,3,4],"position":"bottom-right","format":"Page {page} of {total}","start":1}',
+    ],
+  },
+  {
+    op: op('pdf_bates_add', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    examples: ['{"op":"pdf_bates_add","pages":[1,2,3],"prefix":"ACME-","start":1001,"digits":6}'],
+  },
+  {
+    op: op('pdf_background_add', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    description:
+      'Put a background beneath the content of the listed pages, like Background: a colour and/or a picture file. fit keeps the picture proportions, fill stretches it to the page.',
+    examples: [
+      '{"op":"pdf_background_add","pages":[1],"color":"#fff8e1"}',
+      '{"op":"pdf_background_add","pages":[1,2],"file":"paper.png","fit":"fill","opacity":0.5}',
+    ],
+  },
+  {
+    op: op('pdf_decoration_remove', PDF_DECORATION_EDIT_OPS),
+    group: 'decoration',
+    apply: decorate,
+    examples: ['{"op":"pdf_decoration_remove","groupId":"decoration-1"}'],
+  },
+  {
+    op: PDF_PAGES_CROP_OP as Shared,
+    group: 'page-files',
+    apply: (state, edit) => applyCrop(state.doc, edit),
+    examples: [
+      '{"op":"pdf_pages_crop","pages":[1,2],"top":36,"bottom":36}',
+      '{"op":"pdf_pages_crop","pages":[1],"reset":true}',
+    ],
+  },
+];
+
+/** The catalogue entries of these ops. */
+export function pdfEditCatalog(): PdfHeadlessOp[] {
+  return EDIT_OPS.map(({ op: shared, group, examples, description, aliases, fieldAliases }) => ({
+    tool: shared.picture
+      ? withFile(shared.tool, description ?? shared.tool.description)
+      : shared.tool,
+    needs: shared.needs,
+    group,
+    examples,
+    ...(aliases ? { aliases } : {}),
+    ...(fieldAliases ? { fieldAliases } : {}),
+  }));
+}
+
+/** The pages an input names (`page`, `pages`, `targetPage`), refused past the end. */
+function checkPages(input: Record<string, unknown>, count: number) {
+  const named = [input.page, input.targetPage, ...((input.pages as unknown[] | undefined) ?? [])];
+  const outside = named.find((page) => typeof page === 'number' && page > count);
+  if (outside !== undefined)
+    throw new Rejected(
+      `page ${outside as number} is past the end: this PDF has ${plural(count, 'page')}`,
+      'out_of_range',
+      { valid_range: [1, count] },
+    );
+}
+
+/** Run the edit op `name`, or return undefined when it is none of these. */
+export async function runEditOp(
+  name: string,
+  input: Record<string, unknown>,
+  state: PdfApplyState,
+  env: PdfApplyEnv,
+): Promise<string | undefined> {
+  const entry = EDIT_OPS.find((candidate) => candidate.op.tool.name === name);
+  if (!entry) return undefined;
+  const { doc } = state;
+  checkPages(input, doc.pageCount);
+  const image = input.file === undefined ? undefined : await readPicture(input.file as string, env);
+  const { edit, done } = entry.op.prepare(input, {
+    doc,
+    pageCount: doc.pageCount,
+    style: DEFAULT_ANNOT_STYLE,
+    ...(image ? { image } : {}),
+    ...(env.fileName ? { fileName: env.fileName } : {}),
+  });
+  // one batch decorates at most MAX_PAGE_ARGUMENTS pages, counting each operation
+  const decorated = (edit as { spec?: { pages?: number[] } }).spec?.pages?.length ?? 0;
+  if (decorated > state.decorationPagesLeft)
+    throw new Rejected(
+      `Decorate at most ${MAX_PAGE_ARGUMENTS} pages per batch, counting each operation. Select fewer pages.`,
+    );
+  state.decorationPagesLeft -= decorated;
+  try {
+    await entry.apply(state, edit);
+  } catch (error) {
+    if (!(error instanceof FallbackFontError)) throw error;
+    throw new Rejected(`The text could not render these characters: ${error.characters}.`);
+  }
+  state.edited = true;
+  return done;
+}
+
+async function readPicture(path: string, env: PdfApplyEnv) {
+  if (!env.readPicture) throw new Rejected('pictures cannot be read here');
+  let image;
+  try {
+    image = await env.readPicture(path);
+  } catch (err) {
+    throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
+  }
+  return checkedPicture(image, path);
+}
+
+/** The page tools beyond rotate, delete and reorder. */
+export async function runPageTool(
+  operation: PdfPageOperation,
+  state: PdfApplyState,
+  env: PdfApplyEnv,
+  out: { outputs: PdfOutputFile[]; index: number },
+): Promise<string | undefined> {
+  const { doc } = state;
+  switch (operation.kind) {
+    case 'insertBlank':
+      insertBlankPages(doc, operation.index, operation.count, operation.size);
+      state.edited = true;
+      return `inserted ${plural(operation.count, 'blank page')} before page ${operation.index + 1}`;
+    case 'duplicate':
+      await duplicatePages(doc, operation.indices);
+      state.edited = true;
+      return `duplicated ${plural(operation.indices.length, 'page')}`;
+    case 'resize':
+      scalePagesToPaper(doc, operation.size);
+      state.edited = true;
+      return `fitted ${plural(doc.pageCount, 'page')} to ${operation.size.width} × ${operation.size.height} pt`;
+    case 'nup':
+    case 'splitGrid': {
+      // from the document as the earlier ops left it; the PDF itself is unchanged
+      const bytes = saveDocument(doc);
+      const nup = operation.kind === 'nup';
+      out.outputs.push({
+        op: out.index,
+        suffix: nup ? '-nup' : '-grid',
+        pages: Array.from({ length: doc.pageCount }, (_, i) => i + 1),
+        bytes: nup
+          ? await createNup(bytes, operation.options, env.password)
+          : await createGridSplit(bytes, operation.count, env.password),
+      });
+      return nup ? 'composed the pages N-up' : `split every page into ${operation.count} cells`;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** The ops that give a new PDF its first pages (docs/spec/pdf-agent.md, A new PDF). */
+export const FIRST_PAGE_OPS = ['pdf_pages_insert_blank', 'pdf_pages_insert_file'];

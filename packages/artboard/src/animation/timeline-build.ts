@@ -40,13 +40,17 @@ import { parseLinks } from './effects/keyframes-link'
 import { CAMERA_MOVES } from '../export/glad-transitions'
 
 /** the page band a scroll step scrubs over: the section holding the element, else its own box */
-function scrollRange(page: Page, el: CanvasElement): { top: number; height: number } {
+function scrollRange(
+  page: Page,
+  el: CanvasElement & { parents?: string[] },
+): { range: { top: number; height: number }; sec?: string } {
   const mid = el.y + el.height / 2
   const sections = page.elements.filter(
     (s) => s.role === 'section' && !s.hidden && s.y <= mid && s.y + s.height >= mid,
   )
   const band = sections.sort((x, y) => x.height - y.height)[0] ?? el
-  return { top: band.y, height: band.height }
+  const range = { top: band.y, height: band.height }
+  return band.id === el.id || el.parents?.includes(band.id) ? { range } : { range, sec: band.id }
 }
 
 /**
@@ -145,7 +149,8 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
     if (a.trigger === 'loop' || a.trigger === 'hover' || a.trigger === 'scroll') {
       const group = a.trigger === 'loop' ? 'loops' : a.trigger
       // a group's child is placed in its group: its band is measured on the page
-      if (a.trigger === 'scroll') step.range = scrollRange(page, { ...el, ...boxes.get(el.id) })
+      if (a.trigger === 'scroll')
+        Object.assign(step, scrollRange(page, { ...el, ...boxes.get(el.id) }))
       ;(own[group] ??= []).push(step)
       // an effect on each paragraph (danmaku) loops each of them
       if (a.trigger === 'loop' && effectOf(a.effect).paragraphs)

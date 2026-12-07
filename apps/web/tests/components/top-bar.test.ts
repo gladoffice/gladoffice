@@ -256,6 +256,5 @@ it("a tab's outline, fill, curves and separators come from tokens and mirror in 
   expect(tabs).toContain(
     "[dir='rtl'] :is(.tab, .tab-shape) + :is(.tab, .tab-shape) { background-position: right center; }",
   )
-  // no underline any more
   expect(tabs).not.toMatch(/border-bottom-color: var\(--accent\)/)
 })

@@ -331,16 +331,18 @@ const editChartSchema = z.object({
     .optional(),
   /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
   trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
-  /** rename a series and/or repoint its data at new single-row/column ranges */
+  /** rename a series and/or repoint its data at new single-row/column ranges; an index at or
+   * past the series count adds one, remove drops one (sheets-core chart-series) */
   seriesData: z
     .array(
       z.object({
-        index: z.number().int().min(0).max(255),
+        index: z.number().int().min(0).max(255).describe('0-based series index'),
         name: z.string().max(255).optional(),
         valuesRange: cellRangeSchema.optional(),
         categoriesRange: cellRangeSchema.optional(),
         /** sheet the ranges live on; default: the chart's own sheet */
         sheetId: z.string().min(1).optional(),
+        remove: z.literal(true).optional(),
       }),
     )
     .min(1)
@@ -380,9 +382,9 @@ const addShapeSchema = z.object({
   text: z.string().max(1000).optional(),
 })
 
-// Edits a shape/text box ADDED THIS SESSION (ids listed by
-// read_sheet_features); file-original drawings stay read-only. At least one
-// property required — checked at expansion.
+// Edits a shape/text box: in the editor one added this session (ids listed by
+// read_sheet_features), in `sheet apply` one of the file's own (ids from sheet
+// read). At least one property required — checked at expansion.
 const editShapeSchema = z.object({
   op: z.literal('edit_shape'),
   visualId: z.string().min(1).max(128),
@@ -424,52 +426,63 @@ const addTableSchema = z.object({
   bandedRows: z.boolean().optional(),
 })
 
-// Inserts blank rows into a session-created table. The table must have been
-// created with add_table in the current session (fail-closed: file tables not
-// supported yet — save and reopen first). Rows are inserted into the data area
-// (not the header row). row is 1-based within the data area; omit to append.
+// Inserts blank rows into a table: one added this session in the editor, or one of
+// the file's own in `sheet apply` (sheets-agent.md, A file's own tables, shapes and
+// visuals). Rows are inserted into the data area (not the header row). row is
+// 1-based within the data area; omit to append.
 const addTableRowSchema = z.object({
   op: z.literal('add_table_row'),
   sheetId: z.string().min(1),
-  /** Table name (must match an add_table op from this session) */
+  /** Table name */
   tableName: z.string().min(1),
   /** 1-based position within the data area to insert before; omit to append */
-  row: z.number().int().min(1).optional(),
-  count: z.number().int().min(1).max(1000).default(1),
+  row: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_GRID_ROWS)
+    .optional()
+    .describe('1-based data row under the header'),
+  count: z.number().int().min(1).max(1000).default(1).describe('number of rows'),
 })
 
-// Inserts blank columns into a session-created table. Column is 1-based
-// within the table area; omit to append. columnName must be non-blank and
-// unique within the table.
+// Inserts blank columns into a table. Column is 1-based within the table area;
+// omit to append. columnName must be non-blank and unique within the table.
 const addTableColumnSchema = z.object({
   op: z.literal('add_table_column'),
   sheetId: z.string().min(1),
   tableName: z.string().min(1),
   /** 1-based column position within the table to insert before; omit to append */
-  column: z.number().int().min(1).optional(),
+  column: z
+    .number()
+    .int()
+    .min(1)
+    .max(16_384)
+    .optional()
+    .describe('1-based column within the table'),
   columnName: z.string().min(1).max(255),
-  count: z.number().int().min(1).max(100).default(1),
+  count: z.number().int().min(1).max(100).default(1).describe('number of columns'),
 })
 
-// Deletes rows from the data area of a session-created table.
+// Deletes rows from the data area of a table.
 // row is 1-based within the data area; table must retain ≥1 data row.
 const deleteTableRowSchema = z.object({
   op: z.literal('delete_table_row'),
   sheetId: z.string().min(1),
   tableName: z.string().min(1),
   /** 1-based first row to delete within the data area */
-  row: z.number().int().min(1),
-  count: z.number().int().min(1).max(1000).default(1),
+  row: z.number().int().min(1).max(MAX_GRID_ROWS).describe('1-based data row under the header'),
+  count: z.number().int().min(1).max(1000).default(1).describe('number of rows'),
 })
 
-// Deletes columns from a session-created table; table must retain ≥1 column.
+// Deletes columns from a table; table must retain ≥1 column.
 const deleteTableColumnSchema = z.object({
   op: z.literal('delete_table_column'),
   sheetId: z.string().min(1),
   tableName: z.string().min(1),
   /** 1-based column to delete within the table */
-  column: z.number().int().min(1),
-  count: z.number().int().min(1).max(100).default(1),
+  column: z.number().int().min(1).max(16_384).describe('1-based column within the table'),
+  count: z.number().int().min(1).max(100).default(1).describe('number of columns'),
 })
 
 // Creates a real PivotTable (imported workbooks only): the apply bakes the
@@ -1114,8 +1127,8 @@ const deleteVisualSchema = z.object({
   visualId: z.string().min(1).max(300),
 })
 
-// Removes a table created THIS session (converts it back to a plain range —
-// values and formatting stay). File-native tables cannot be removed yet.
+// Removes a table (converts it back to a plain range — values and formatting
+// stay): in the editor one created this session, in `sheet apply` one of the file's.
 const deleteTableSchema = z.object({
   op: z.literal('delete_table'),
   sheetId: z.string().min(1),
@@ -2426,6 +2439,7 @@ export function expandToPrimitiveOps(
       }
       for (const entry of operation.seriesData ?? []) {
         if (
+          !entry.remove &&
           entry.name === undefined &&
           entry.valuesRange === undefined &&
           entry.categoriesRange === undefined
@@ -2644,7 +2658,9 @@ export function layoutOpLabel(op: LayoutOperation): string {
         ]
           .filter(Boolean)
           .join(' ')
-        parts.push(`series #${entry.index} ${detail}`)
+        parts.push(
+          entry.remove ? `remove series #${entry.index}` : `series #${entry.index} ${detail}`,
+        )
       }
       return `Edit chart ${op.chartPath}: ${parts.join(', ')}`
     }

@@ -38,16 +38,18 @@ test("Replace the whole design brings the template's text in the chosen language
 
   const library = await openEditorTemplateLibrary(frame)
   const preview = await previewEditorTemplate(library, FLYER)
-  const language = preview.getByLabel('Language')
+  // the shared Select: the trigger holds the value, the rows show while its list is open
+  const language = preview.getByRole('combobox', { name: 'Language' })
   await expect(language).toBeVisible()
   // the interface language first, the original marked
-  await expect(language).toHaveValue('en')
-  await expect(language.locator('option[value="en"]')).toHaveText('English (original)')
+  await expect(language).toHaveAttribute('value', 'en')
+  await language.click()
+  await expect(preview.locator('[role="option"][data-value="en"]')).toHaveText('English (original)')
   // the choices keeping content and those bringing the template's text in, side by side
   await expect(library.locator('[data-template-choice="keep-page"]')).toBeVisible()
   await expect(library.locator('[data-template-choice="page"]')).toBeVisible()
 
-  await language.selectOption('fr')
+  await preview.locator('[role="option"][data-value="fr"]').click()
   // the preview shows the chosen language before the choice takes it
   await expect(preview.locator('.template-preview-stage')).toContainText('Un dimanche à vélo', {
     timeout: 30_000,

@@ -32,9 +32,12 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const PKG_REL = 'http://schemas.openxmlformats.org/package/2006/relationships'
 
 export function writeXlsx(rows: string[][], name: string): Uint8Array {
-  const widths = rows[0]?.map((_, i) =>
-    Math.min(60, Math.max(8, ...rows.map((row) => (row[i] ?? '').split('\n')[0]!.length + 2))),
-  )
+  // a loop, not a spread: a sheet of 200,000 contacts is past the argument limit
+  const widths = rows[0]?.map((_, i) => {
+    let width = 8
+    for (const row of rows) width = Math.max(width, (row[i] ?? '').split('\n')[0]!.length + 2)
+    return Math.min(60, width)
+  })
   const cols = widths?.length
     ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
     : ''

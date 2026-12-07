@@ -20,7 +20,7 @@ for (const kind of ['Design', 'Web'] as const) {
     await startMobile(page, 'en')
     await clickReachable(page.locator(`.create-card.${kind.toLowerCase()}`))
     const frame = await editor(page, 'design')
-    // a website or app has no Resize (docs/spec/editors.md, owner decision 2026-11-09)
+    // a website or app has no Resize (docs/spec/editors/presentation.md, Resize by kind)
     if (kind === 'Design') {
       await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
       await clickReachable(frame.getByRole('menuitem', { name: 'Resize design', exact: true }))
@@ -41,7 +41,7 @@ for (const kind of ['Design', 'Web'] as const) {
       await clickReachable(output.getByTitle(`Export as ${format}`, { exact: true }))
       await inspectPhoneDialog(output)
     }
-    // a design exports one HTML file by default, a website a zip folder (docs/spec/editors.md, HTML export formats)
+    // a design exports one HTML file by default, a website a zip folder (docs/spec/editors/design.md, HTML export formats)
     const next = page.waitForEvent('download')
     await clickReachable(output.getByRole('button', { name: 'Export', exact: true }))
     const download = await next

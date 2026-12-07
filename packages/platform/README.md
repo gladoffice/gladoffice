@@ -48,7 +48,9 @@ that grows (a role, an effect, an instrument) when it does not know the value
 
 Small preferences in localStorage go through `./local-pref` (`readLocalPref`,
 `writeLocalPref`, `removeLocalPref`): blocked storage reads as unset and a write lasts for the
-visit, never an error.
+visit, never an error. The viewer's Motion setting is `./motion-level` (`motionLevel`,
+`markMotionLevel`, `followMotionLevel`): apart from `./local-pref`, which every opening loads,
+so Audio's first open does not carry it (apps/web/config/shared-helpers.ts, platformBasics).
 
 An editor that plays sound reports it through `./playback` (`playbackReporter`): a change of
 playing, paused or length at once, the moving position at most 4 times a second, so the

@@ -93,9 +93,14 @@ export const renderToolEntry =
  * that load the entry load it at the same level. In the `svelte` chunk it would weigh on
  * Audio's first open, which loads neither; no other chunk is shared by those openings and
  * the entry alone, so it is an exception to "a new lazy module joins an existing chunk"
- * (AGENTS.md, pitfall 9). None imports anything but the others.
+ * (AGENTS.md, pitfall 9). None imports anything but the others. The viewer's Motion setting
+ * (`@gladoffice/platform/motion-level`, about 0.4 KB Brotli; motion.md, 1.5) joins them: the
+ * shell marks the page with it at start and the artboard's player reads it, and every opening
+ * but Audio's loads this chunk. In `local-pref`, in the `svelte` chunk, it put Audio's first
+ * open over its budget (build 28: 811 ms of 810). It imports only `local-pref`.
  */
-export const platformBasics = /\/packages\/platform\/src\/(?:errors|browser-limit|text)\.ts$/
+export const platformBasics =
+  /\/packages\/platform\/src\/(?:errors|browser-limit|text|motion-level)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -169,10 +174,13 @@ export function editorControlChunk(path: string): string | undefined {
  * (`@gladoffice/platform/search-lexicon`, about 0.3 KB) and the shell's call that provides
  * it (`library-search.ts`) ride along: the shell provides the lexicon after its first paint,
  * so nothing of it is in a first open, and the library views that ask for it load later
- * (docs/spec/libraries.md, 9).
+ * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
+ * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
+ * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
+ * hover.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -202,15 +210,19 @@ export const shapeGeometry =
   /\/packages\/(?:pptx-render\/src\/preset-geometry|ui\/src\/shape-paths)\.ts$/
 
 /**
- * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`, about 1.4 KB Brotli) and its
- * option helpers (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in
- * the chunk of Sheets' ribbon parts that holds them) with the renamed-kinds table: the shell lists its Save As formats with it and Sheets opens with
- * it, and both load the renamed-kinds chunk already, as do Docs, PDF, Slides, Design, Code
- * and Music; the Image, Audio, SVG and viewer openings load neither (docs/spec/shell.md, UI
- * consistency: long lists are menus). One chunk instead of a request more for Sheets.
+ * The renamed-kinds table (`apps/web/src/renamed-kinds.ts`): the shell, Docs, PDF, Slides,
+ * Design, Code, Music and Sheets all load it at first open.
  */
-export const shellEditorShared =
-  /\/apps\/web\/src\/renamed-kinds\.ts$|\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
+export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
+
+/**
+ * The shared MenuSelect (`@gladoffice/ui/svelte/MenuSelect.svelte`) and its option helpers
+ * (`svelte/menu.ts`, which imports nothing; otherwise the chunk would pull in the chunk of
+ * Sheets' ribbon parts that holds them), the base of every Select since every select became
+ * our own (docs/spec/shell.md, Selects are our own): one chunk of their own, so an opening that
+ * draws no list at first (Code) does not load them with the renamed-kinds table.
+ */
+export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
 
 /**
  * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which

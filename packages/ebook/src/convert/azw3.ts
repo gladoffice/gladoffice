@@ -20,7 +20,6 @@ async function asPng(file: BookFile): Promise<BookFile | null> {
   }
 }
 
-/** The book as AZW3 bytes. */
 export async function toAzw3(book: Book): Promise<Uint8Array> {
   const swap = async (file: BookFile) =>
     file.mediaType.startsWith('image/') && !KINDLE_PICTURES.test(file.mediaType)

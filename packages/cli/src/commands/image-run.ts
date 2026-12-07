@@ -8,16 +8,26 @@
  * naming the live tab that can run them, and so are the frames ops: the command line opens
  * and saves no animation.
  */
-import { basename } from 'node:path'
+import { existsSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import {
+  createsFile,
+  extension,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  sameFile,
+  writeChecked,
+} from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
+import { NEW_IMAGE_OP } from '@gladoffice/image-editor/agent/new-image'
 import {
   encodePicture,
   formatName,
@@ -30,6 +40,7 @@ import {
   WRITES,
 } from '../formats/image-file'
 import { pictureBrowser } from '../formats/image-browser'
+import { pictureLibrary } from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -77,8 +88,16 @@ async function read(
       },
     )
   const wanted = flagString(args, 'preview')
+  // a named preview is an output like any other: never the picture, an existing file only with --force
   const previewAt =
-    wanted !== undefined ? resolveOutput(wanted, ctx, { force: true }) : previewPath(path)
+    wanted !== undefined
+      ? resolveOutput(wanted, ctx, { force: flagBool(args, 'force'), fresh: true })
+      : previewPath(path)
+  if (sameFile(previewAt, path))
+    throw new CliError(EXIT.usage, 'the preview cannot be written over the picture', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'choose another --preview path',
+    })
   const { doc, format } = await loadPicture(path, browser, ctx)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
@@ -108,6 +127,14 @@ async function read(
   return { summary: `${head}\n${body}` }
 }
 
+/** insertPicture's `name` as a picture of the image library (an id from `design pictures`), if it is one */
+function libraryPicturePath(name: string): string | null {
+  const files = pictureLibrary()
+  if (!files || !/^[a-z0-9][a-z0-9-]*\.(webp|png|jpg)$/.test(name)) return null
+  const path = join(files.img, name)
+  return existsSync(path) ? path : null
+}
+
 /** where a refused op can run instead */
 const elsewhere = (need: Need, needText: (need: Need) => string) =>
   `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the same ops there with live_tab_execute (tool image_apply)`
@@ -131,14 +158,23 @@ async function apply(
   ctx: CommandContext,
   browser: Browser,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
   const out = flagString(args, 'out')
+  // no ops with --out: the picture converted as it is (an empty batch says the same)
+  const { ops, aliased } =
+    flagString(args, 'ops') === undefined && out !== undefined
+      ? { ops: [], aliased: [] }
+      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
+  // a file that does not exist yet is made by the batch's first op, newImage
+  // (docs/spec/agent-editors.md, New files); on a picture read from a file the op refuses itself
+  const creating = createsFile(file, ctx, ops, NEW_IMAGE_OP)
+  const path = creating ? resolveOutput(file, ctx, { fresh: 'required' }) : resolveInput(file, ctx)
   // the output's format and save options, checked before anything runs
-  const wanted = out === undefined ? undefined : WRITES[extension(out)]
-  if (out !== undefined && !wanted)
+  const named = out ?? (creating ? path : undefined)
+  const wanted = named === undefined ? undefined : WRITES[extension(named)]
+  if (named !== undefined && !wanted)
     throw new CliError(
       EXIT.usage,
-      `--out must end in ${Object.keys(WRITES)
+      `${out === undefined ? 'the new file' : '--out'} must end in ${Object.keys(WRITES)
         .map((e) => `.${e}`)
         .join(', ')}`,
       undefined,
@@ -146,12 +182,17 @@ async function apply(
         reason: 'invalid_argument',
       },
     )
-  // no ops with --out: the picture converted as it is (an empty batch says the same)
-  const { ops, aliased } =
-    flagString(args, 'ops') === undefined && out !== undefined
-      ? { ops: [], aliased: [] }
-      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
-  const { doc, format, bytes: source } = await loadPicture(path, browser, ctx)
+  // the new picture's batch starts on an empty one, which newImage replaces
+  const load = async (): Promise<Awaited<ReturnType<typeof loadPicture>>> => {
+    if (!creating) return loadPicture(path, browser, ctx, source)
+    const [{ PictureDoc }, { blank }] = await Promise.all([
+      import('@gladoffice/image-editor/doc'),
+      import('@gladoffice/image-editor/pixels'),
+    ])
+    return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
+  }
+  const source = creating ? new Uint8Array() : readInput(path)
+  const { doc, format } = await load()
   if (!wanted && format === 'avif')
     throw new CliError(
       EXIT.usage,
@@ -226,12 +267,17 @@ async function apply(
               },
             }
           // a retry opens the very bytes the run read first, never the file again
-          if (!first) picture = (await loadPicture(path, browser, ctx, source)).doc
+          if (!first) picture = (await load()).doc
           first = false
           ran = some
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
+            library: async (name) => {
+              const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
+              const { doc } = await loadPicture(path, browser, ctx)
+              return { pixels: doc.flatten(), title: basename(path).replace(/\.[^.]+$/, '') }
+            },
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },

@@ -224,7 +224,7 @@
     return controller.selected()
   })
   const first = $derived(selected[0])
-  /** one note of a chord selected alone (docs/spec/music.md, Single notes in chords) */
+  /** one note of a chord selected alone (docs/spec/music/editor.md, Single notes in chords) */
   const chordPitch = $derived(controller.selection?.pitch)
 
   function describe(address: Address): string {
@@ -450,11 +450,9 @@
   function clipboardEvent(event: ClipboardEvent): void {
     if (listening) return
     const target = event.target as HTMLElement
-    if (
-      target !== clipboardTarget &&
-      target.closest('input, textarea, select, [contenteditable], .music-panel, .music-popover')
-    )
-      return
+    // a copy in a Select's field or open list (.menu-select) is not the score's, as in a select
+    const fields = 'input, textarea, .menu-select, [contenteditable], .music-panel, .music-popover'
+    if (target !== clipboardTarget && target.closest(fields)) return
     if (!editable) return
     if (event.type === 'paste') {
       const asBars = pasteAsBars
@@ -592,7 +590,7 @@
     const target = event.target as HTMLElement
     if (
       target.closest(
-        'button, input, select, textarea, summary, [contenteditable], [role="button"], [role="menu"], .music-panel, .music-popover',
+        'button, input, select, textarea, summary, [contenteditable], [role="button"], [role="menu"], [role="combobox"], [role="listbox"], .music-panel, .music-popover',
       )
     )
       return
@@ -1011,7 +1009,7 @@
   const issueText = $derived(
     controller.issues.map((i) => formatIssue(i, controller.doc, strings)).join('\n'),
   )
-  /** the problems list, open above the count (docs/spec/music.md, Problems list) */
+  /** the problems list, open above the count (docs/spec/music/editor.md, Problems list) */
   let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
   /** the Keyboard shortcuts list, opened from the status bar (editors.md, Keyboard shortcuts button) */
   let shortcutsOpen = $state(false)

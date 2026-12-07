@@ -37,7 +37,7 @@ import {
   writeGladsheet,
   type GladsheetSource,
 } from '../formats/gladsheet'
-import { outputForm } from '../package-folder'
+import { outputForm, withUnreadNames } from '../package-folder'
 import { checkGladsheet, type GladsheetIssue } from '@gladoffice/gladsheet'
 import { join } from 'node:path'
 import type { CommandContext, CommandDef } from '../registry'
@@ -103,7 +103,10 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
   const gladsheet = await readGladsheet(path)
-  const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
+  // the same check as `gladsheet check`, a folder's stray files included (MCP has no gladsheet tool)
+  const files =
+    gladsheet?.form === 'folder' ? withUnreadNames(path, gladsheet.files) : gladsheet?.files
+  const own = files ? checkGladsheet(files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
   const { issues } = await withSheetFile(path, (xlsx) =>
     checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),

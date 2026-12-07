@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { gladofficeLogo } from '../logo'
-  import { githubMark, icon } from '../icons'
+  import { githubMark, icon, movingIcon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
   import InfoMenu from './InfoMenu.svelte'
@@ -150,7 +150,8 @@
       data-dark-title={labels.switchToLight}
       aria-label={effectiveTheme === 'dark' ? labels.themeIsDark : labels.themeIsLight}
       title={effectiveTheme === 'dark' ? labels.switchToLight : labels.switchToDark}
-      onclick={onTheme}>{@html trustedHtml(icon('sun'))}{@html trustedHtml(icon('moon'))}</button
+      onclick={onTheme}
+      >{@html trustedHtml(movingIcon('sun'))}{@html trustedHtml(movingIcon('moon'))}</button
     >
     {#if !staticPage}
       <!-- the one AI button: it opens and closes the agent dock, on its key tab until a usable
@@ -168,7 +169,7 @@
         aria-controls={aiOpen ? 'agent-dock' : undefined}
         title={aiOpen ? labels.agentDockClose : labels.agentDockOpen}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
-        >{@html trustedHtml(icon('ai'))}{#if aiReady}{@html trustedHtml(
+        >{@html trustedHtml(movingIcon('ai'))}{#if aiReady}{@html trustedHtml(
             icon('check', 'ai-ready-check'),
           )}{/if}</a
       >
@@ -187,7 +188,7 @@
         aria-label={labels.downloadStorage}
         title={labels.downloadStorage}
         onclick={(event) => plainClick(event) && onInstall?.(event)}
-        >{@html trustedHtml(icon('install'))}</a
+        >{@html trustedHtml(movingIcon('install'))}</a
       >
     {/if}
     {#if settingsHref}
@@ -200,7 +201,7 @@
         aria-label={labels.settings}
         title={labels.settings}
         onclick={(event) => plainClick(event) && onSettings?.(event)}
-        >{@html trustedHtml(icon('settings'))}</a
+        >{@html trustedHtml(movingIcon('settings'))}</a
       >
     {/if}
     <a
@@ -211,7 +212,7 @@
       rel="noopener noreferrer"
       aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
       aria-label={labels.github}
-      title={labels.github}>{@html trustedHtml(githubMark())}</a
+      title={labels.github}>{@html trustedHtml(githubMark(true))}</a
     >
     <!-- where the icons no longer fit, all of them are in this one menu (shell.md, Header) -->
     <BarMenu

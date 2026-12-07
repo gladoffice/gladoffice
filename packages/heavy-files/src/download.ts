@@ -73,7 +73,6 @@ export async function download(
   return join(parts)
 }
 
-/** the folder's list */
 export async function readList(folder: string, fetching?: Fetching): Promise<FileSizes> {
   const bytes = await download([folder + LIST_FILE], () => {}, fetching)
   return JSON.parse(new TextDecoder().decode(bytes)) as FileSizes

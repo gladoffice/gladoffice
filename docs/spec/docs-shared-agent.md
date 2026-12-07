@@ -167,6 +167,28 @@ Acceptance in `apps/docs/tests/shared-agent-stores.test.ts`:
 - `Undo run and one Redo restore references across history pruning`
 - `a generated source tag can be cited after reopening the document`
 
+Outside the app (CLI parity DO2, 2026-12-06) the same tools are `docs apply` ops in the
+guide's `references` group: `updateToc`, `listSources`, `addSource`, `insertCitation
+{tag, blockIndex, afterText?}` and `insertBibliography {afterBlockIndex?}` run
+`executeReferenceTool` (docs-core `ai/reference-tools.ts`, with the ribbon commands in
+`editor/references.ts`); a block position takes the place of the selection (a citation
+goes after `afterText`, else at the block end; the bibliography after the block, else at
+the document end). The ribbon's index is there too: `markIndexEntry {term, blockIndex,
+afterText?}` (Mark Entry, an XE field) and `insertIndex {afterBlockIndex?}` (Insert Index,
+the marked terms sorted). The CLI lays out no pages: `updateToc` and `insertIndex` leave
+the page numbers empty in fields marked dirty, which Word fills when it opens the file.
+New sources are saved in the file's `b:Sources` part. `listSources` answers the tags as
+stored, and a batch of only `listSources` writes no file back.
+
+Acceptance in `packages/cli/tests/docx-references.test.ts`:
+
+- `adds a source, cites it in a block and inserts the bibliography`
+- `refuses an unknown tag and names the ops that give one`
+- `listSources returns tags as stored and writes nothing back`
+- `refreshes an existing table of contents with the current headings`
+- `marks index entries and inserts the sorted index`
+- `lists the References ops in the docs guide`
+
 Captions and cross-references are already covered by `insertField` (SEQ, REF) and
 `insertBookmark`. Not offered yet: shapes, Distribute Rows and alt text of existing
 pictures.

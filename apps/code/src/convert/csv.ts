@@ -14,6 +14,11 @@ export function csvToValue(text: string, delimiter: ',' | '\t'): Record<string, 
   )
 }
 
+/** CSV as TSV or back: the same rows of text cells, only the delimiter changes. */
+export function swapDelimiter(text: string, from: ',' | '\t', to: ',' | '\t'): string {
+  return rowsToCsv(parseRows(text.replace(/^\ufeff/, ''), from), to)
+}
+
 function typedCell(cell: string): unknown {
   if (cell === '') return null
   if (cell === 'true') return true
@@ -81,7 +86,7 @@ function recordsOf(value: unknown): Records {
 }
 
 /** A list of records as CSV: the header is the union of the keys in first-seen order. */
-export function valueToCsv(value: unknown): string {
+export function valueToCsv(value: unknown, delimiter: ',' | '\t' = ','): string {
   const records = recordsOf(value)
   const rows: unknown[][] = []
   if (records.every((item) => Array.isArray(item))) rows.push(...(records as unknown[][]))
@@ -98,10 +103,16 @@ export function valueToCsv(value: unknown): string {
     for (const record of records as Record<string, unknown>[])
       rows.push(header.map((key) => record[key]))
   }
-  return rows.map((row) => row.map(csvCell).join(',')).join('\n') + '\n'
+  return rowsToCsv(rows, delimiter)
 }
 
-function csvCell(value: unknown): string {
+function rowsToCsv(rows: unknown[][], delimiter: string): string {
+  return (
+    rows.map((row) => row.map((cell) => csvCell(cell, delimiter)).join(delimiter)).join('\n') + '\n'
+  )
+}
+
+function csvCell(value: unknown, delimiter: string): string {
   const text =
     value === null || value === undefined
       ? ''
@@ -111,7 +122,9 @@ function csvCell(value: unknown): string {
         : value instanceof Date
           ? value.toISOString()
           : String(value)
-  return /[",\r\n]|^\s|\s$/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+  return /["\r\n]|^\s|\s$/.test(text) || text.includes(delimiter)
+    ? `"${text.replace(/"/g, '""')}"`
+    : text
 }
 
 export function isObject(value: unknown): value is Record<string, unknown> {

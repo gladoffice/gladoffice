@@ -63,7 +63,6 @@ export function parseRanges(value: string): [number, number][] {
   })
 }
 
-/** Every code point in `text`. */
 export function codePoints(text: string): Set<number> {
   const out = new Set<number>()
   for (const ch of text) out.add(ch.codePointAt(0)!)

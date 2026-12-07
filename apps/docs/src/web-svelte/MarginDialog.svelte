@@ -5,6 +5,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { marginsFitPage, type PageMargins, type MarginDialogProps } from '../renderer/page-setup'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import LengthInput from './LengthInput.svelte'
 
@@ -73,19 +74,21 @@
     </div>
   {/each}
   <div class="modal-row margin-row">
-    <label>
+    <div class="select-field">
       {t('ribbonMarginPages')}
-      <select
+      <Select
+        label={t('ribbonMarginPages')}
         disabled={!canEdit}
         value={mirror ? 'mirror' : 'normal'}
+        options={[
+          { value: 'normal', label: t('ribbonMarginPagesNormal') },
+          { value: 'mirror', label: t('ribbonMarginPagesMirror') },
+        ]}
         onchange={(event) => {
           mirror = event.currentTarget.value === 'mirror'
         }}
-      >
-        <option value="normal">{t('ribbonMarginPagesNormal')}</option>
-        <option value="mirror">{t('ribbonMarginPagesMirror')}</option>
-      </select>
-    </label>
+      />
+    </div>
   </div>
   {#if tooLarge}<div class="modal-error" role="alert">{t('ribbonMarginTooLarge')}</div>{/if}
   <div class="gladoffice-dialog-actions">

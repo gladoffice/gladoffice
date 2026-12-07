@@ -5,6 +5,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { flagString } from '../args'
 import { csvInfo } from '../formats/csv'
+import { withDocxPassword } from '../formats/docx-password'
 import { pdfInfo } from '../formats/pdf'
 import { workbookSummary } from '../formats/xlsx'
 import { extension, readInput, resolveInput } from '../fs'
@@ -16,7 +17,7 @@ import { packageForm, sniffFormat } from '../sniff'
 const EMU_PER_INCH = 914400
 
 export const run: CommandDef['run'] = async (args, ctx) => {
-  const path = resolveInput(args.positionals[0], ctx, 'any')
+  const path = resolveInput(args.positionals[0], ctx, 'any', flagString(args, 'password'))
   const named = extension(path)
   // a .gladdoc (file or folder) is one by its mimetype, under any name
   if (packageForm(path, 'gladdoc')) return describeGladdoc(path, named)
@@ -52,7 +53,7 @@ async function describe(
 ): Promise<Description> {
   switch (ext) {
     case 'docx':
-      return describeDocx(path)
+      return withDocxPassword(path, password, () => describeDocx(path))
     case 'pptx':
       return describePptx(path)
     case 'xlsx':

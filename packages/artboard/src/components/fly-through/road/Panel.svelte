@@ -14,6 +14,7 @@
   import { cameraAt } from '../../../fly-through/road/space'
   import { ROAD_THEMES } from '../../../fly-through/road/themes'
   import type { RoadFlyThrough } from '../../../types-fly-through'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The depth road's side panel in Fly-through mode (docs/spec/fly-through.md, 4.6): the route map,
@@ -21,6 +22,7 @@
    * for its gap; one undo step a drag, or a key press), and the scenery theme.
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
+  const uid = $props.id()
 
   const W = 200
   const H = 260
@@ -208,19 +210,20 @@
     <p class="hint">
       {t('Drag a stop sideways to bend the road, or along it to change the distance|depth road')}
     </p>
-    <label class="field-row">
-      <span>{t('Scenery|depth road')}</span>
-      <select
-        class="field-select artboard-select"
+    <div class="field-row">
+      <span id="{uid}-scenery">{t('Scenery|depth road')}</span>
+      <Select
+        class="field-select"
+        labelledby="{uid}-scenery"
         data-command="fly-through.road.Scenery"
         value={road.theme}
+        options={ROAD_THEMES.map((th) => ({
+          value: th.id as string,
+          label: t(themeLabels[th.id] ?? th.id),
+        }))}
         onchange={(e) => setTheme(e.currentTarget.value)}
-      >
-        {#each ROAD_THEMES as th (th.id)}
-          <option value={th.id}>{t(themeLabels[th.id] ?? th.id)}</option>
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
   {/if}
 </div>
 
@@ -307,8 +310,7 @@
     gap: 0.5rem;
   }
 
-  .field-select {
-    cursor: pointer;
+  .field-row :global(.field-select) {
     font-size: 0.75rem;
     color: var(--color-ink-700);
   }

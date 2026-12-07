@@ -26,7 +26,7 @@ import {
 } from './pictures'
 
 export { browserConvertPicture, pictureFormat, type ConvertPicture } from './pictures'
-export { dropMacros } from './macros'
+export { dropMacros, templateAsDocument } from './macros'
 export { hasMacros } from './has-macros'
 
 /** part name -> bytes; a binary part may be an empty array (only its name is used) */

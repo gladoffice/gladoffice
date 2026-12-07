@@ -15,12 +15,12 @@ const formats: Record<string, SaveFormat> = {
 }
 
 const targets: Record<string, string[]> = {
-  json: ['yaml', 'toml', 'xml', 'csv'],
-  yaml: ['json', 'toml', 'xml', 'csv'],
+  json: ['yaml', 'toml', 'xml', 'csv', 'tsv'],
+  yaml: ['json', 'toml', 'xml', 'csv', 'tsv'],
   toml: ['json', 'yaml', 'xml'],
   xml: ['json', 'yaml'],
-  csv: ['json', 'yaml', 'xml'],
-  tsv: ['json', 'yaml', 'xml'],
+  csv: ['json', 'yaml', 'xml', 'tsv'],
+  tsv: ['json', 'yaml', 'xml', 'csv'],
   srt: ['vtt'],
   vtt: ['srt'],
 }

@@ -44,6 +44,14 @@ describe('gladoffice text', () => {
     expect((await run(['text', 'read', binary, '--json'])).json().code).toBe('unsupported')
   })
 
+  it('refuses an empty --out= and leaves the input as it was', async () => {
+    const path = file('one\n', 'notes.txt')
+    const r = await apply(path, [{ op: 'replaceText', find: 'one', replace: 'two' }], ['--out='])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout + r.stderr).toContain('missing --out <path>')
+    expect(readFileSync(path, 'utf8')).toBe('one\n')
+  })
+
   it('refuses a file that is not UTF-8 and leaves its bytes alone', async () => {
     // "café" in Windows-1252: a lenient decoder would write U+FFFD back in place
     const bytes = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a])
@@ -169,6 +177,36 @@ describe('gladoffice text', () => {
     expect((await apply(path, [{ op: 'insert', line: 1, text: 'h' }], ['--out', out])).code).toBe(0)
     expect(readFileSync(out, 'utf8')).toBe('h\nx\nx\n')
     expect(readFileSync(path, 'utf8')).toBe('x\nx\n')
+  })
+
+  it('replaceText with regex replaces matches with their groups, line by line', async () => {
+    const path = file('let a = 1\r\nlet b = 2\r\nconst c = 3\r\n')
+    const r = await apply(path, [
+      {
+        op: 'replaceText',
+        find: '^let (?<name>\\w+) = (\\d)$',
+        replace: 'var $<name> = $2$2',
+        regex: true,
+        all: true,
+      },
+      { op: 'replaceText', find: 'c = \\d', replace: '[$&] $$', regex: true },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    // the file keeps its CRLF
+    expect(readFileSync(path, 'utf8')).toBe('var a = 11\r\nvar b = 22\r\nconst [c = 3] $\r\n')
+    const twice = await apply(path, [
+      { op: 'replaceText', find: 'var', replace: 'let', regex: true },
+    ])
+    expect(twice.json().detail.failures[0]).toMatchObject({
+      op: 'replaceText',
+      code: 'op_rejected',
+    })
+    const bad = await apply(path, [{ op: 'replaceText', find: '(', replace: '', regex: true }])
+    expect(bad.json().detail.failures[0].message).toMatch(/not a regular expression/)
+    // without regex, the pattern is plain text
+    const plain = await apply(path, [{ op: 'replaceText', find: '[c = 3]', replace: 'c' }])
+    expect(plain.code, plain.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('var a = 11\r\nvar b = 22\r\nconst c $\r\n')
   })
 
   it('has a guide and MCP tools', async () => {

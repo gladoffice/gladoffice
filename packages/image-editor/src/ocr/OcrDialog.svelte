@@ -12,6 +12,7 @@
   } from '@gladoffice/i18n/ocr-languages'
   import { isPlatformCancellation } from '@gladoffice/platform'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import { ocrArea } from './area'
@@ -20,6 +21,7 @@
   import { lateText, type LateKey } from '../late/strings.svelte'
 
   let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
+  const uid = $props.id()
 
   /** the dialog's own strings, in the UI language as it is now */
   const ot = (key: LateKey, params?: Record<string, string | number>) =>
@@ -41,7 +43,6 @@
   let stop: AbortController | null = null
 
   async function recognize() {
-    if (ctx.busy) return
     phase = 'running'
     copied = false
     ctx.hold('ocr')
@@ -83,7 +84,7 @@
 
   /** one text layer a line, as one undo step named as the Text tool's */
   async function addLayers() {
-    if (ctx.busy || !lines.length) return
+    if (!lines.length) return
     const specs = lines.map((line) => lineSpec(line, style))
     await ctx.enqueue(async () => {
       const { commitText } = await import('../text/commit')
@@ -99,9 +100,14 @@
   }
   onDestroy(cancel)
 
-  /** Enter in the language list reads the text, and never closes the dialog */
+  /**
+   * Enter on the closed language field reads the text, as on the select it replaced, and never
+   * closes the dialog; Enter on a button, or in the field's open list (a pick), is theirs
+   */
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== 'Enter' || (e.target as Element).closest('button')) return
+    const target = e.target as Element
+    const closedField = target.closest('[role="combobox"][aria-expanded="false"]')
+    if (e.key !== 'Enter' || (target.closest('button') && !closedField)) return
     e.preventDefault()
     e.stopPropagation()
     if (phase !== 'running') void recognize()
@@ -112,19 +118,17 @@
 <div class="pe-ocr" {onkeydown} data-pe-ocr>
   <DialogHeader title={ot('ocrTitle')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
   <div class="pe-ocr-body">
-    <label class="pe-ocr-row"
-      ><span>{ot('ocrLanguage')}</span>
-      <select
+    <div class="pe-ocr-row pe-field">
+      <span id="{uid}-language">{ot('ocrLanguage')}</span>
+      <Select
         bind:value={language}
+        labelledby="{uid}-language"
+        options={OCR_LANGUAGES.map((option) => ({ value: option.code, label: option.name }))}
         onchange={() => rememberOcrLanguage(language)}
         disabled={phase === 'running'}
-        data-pe-ocr-language
-      >
-        {#each OCR_LANGUAGES as option (option.code)}
-          <option value={option.code}>{option.name}</option>
-        {/each}
-      </select></label
-    >
+        data-pe-ocr-language=""
+      />
+    </div>
     <p class="pe-ocr-row">
       <span>{ot('ocrArea')}</span><span data-pe-ocr-area
         >{selection ? ot('ocrAreaSelection') : ot('ocrAreaWhole')}</span

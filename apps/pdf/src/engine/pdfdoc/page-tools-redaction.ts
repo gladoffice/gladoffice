@@ -5,6 +5,7 @@ import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/re
 import { withTextPage } from '../pdfium/text';
 import type { Rect } from '../pdfium/links';
 import { PdfError } from '../errors';
+import { countSignatures } from '../sign/verify';
 
 interface VisibleCharacter {
   start: number;
@@ -70,7 +71,8 @@ export async function redactExactText(
   let output: Uint8Array;
   let kept: VisibleCharacter[];
   try {
-    if (doc.m.FPDF_GetSignatureCount(doc.handle) > 0)
+    // a blank signature field signs nothing (the shared check, saveDocument's isSigned)
+    if (countSignatures(doc) > 0)
       refuse('Redaction is not available on a signed PDF: it would break the signatures');
     if (!Number.isInteger(pageIndex) || pageIndex < 0 || pageIndex >= doc.pageCount)
       refuse('The redaction page does not exist');

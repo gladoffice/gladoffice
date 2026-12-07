@@ -11,6 +11,7 @@ import {
   KEY_HELD_BY_SHELL,
   setConfiguration,
 } from '../src/settings'
+import { pickProvider } from './provider-menu'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -32,9 +33,7 @@ async function mount(onReady?: (first: boolean) => void) {
   return <T extends HTMLElement>(id: string) => root.getElementById(id) as T
 }
 async function fill(get: Awaited<ReturnType<typeof mount>>, model = 'gpt-x') {
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'openai'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'openai')
   get<HTMLInputElement>('model').value = model
   type(get<HTMLInputElement>('key'), 'sk-test')
 }
@@ -92,9 +91,7 @@ it('onReady fires on every pass, first only when no usable configuration existed
   expect(onReady).toHaveBeenLastCalledWith(false)
   // Copy prompt is usable without a test; after an unverified key it is offered again
   await setConfiguration({ provider: 'openai', apiKey: 'k', model: 'gpt-x', remember: false })
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'prompt'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'prompt')
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(3))
   expect(onReady).toHaveBeenLastCalledWith(true)
@@ -139,9 +136,7 @@ it('Forget during a pending test aborts it: no further request carries the key',
   )
   vi.stubGlobal('fetch', fetch)
   const get = await mount()
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'custom'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'custom')
   get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
   get<HTMLInputElement>('model').value = 'm'
   get<HTMLInputElement>('key').value = 'sk-test'
@@ -181,9 +176,7 @@ it('the picture support the test found is saved with the configuration', async (
     ),
   )
   const get = await mount()
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'custom'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'custom')
   get<HTMLInputElement>('endpoint').value = 'https://llm.example/v1'
   get<HTMLInputElement>('model').value = 'vision-1'
   get<HTMLInputElement>('key').value = 'sk-test'
@@ -268,13 +261,10 @@ it('another provider or address empties the key field, typed or saved', async ()
   vi.stubGlobal('fetch', answer(200))
   const get = await mount()
   await fill(get)
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'gemini'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'gemini')
   expect(get<HTMLInputElement>('key').value).toBe('')
   // a custom address: typing another origin empties it too
-  provider.value = 'custom'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'custom')
   const endpoint = get<HTMLInputElement>('endpoint')
   endpoint.value = 'http://localhost:8080/v1'
   endpoint.dispatchEvent(new Event('input'))
@@ -304,9 +294,7 @@ it('a key saved and then edited during the save never reaches another provider',
   key.dispatchEvent(new Event('input'))
   release()
   await vi.waitFor(async () => expect((await getConfiguration())?.verified).toBe(true))
-  const provider = get<HTMLSelectElement>('provider')
-  provider.value = 'gemini'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(get('provider'), 'gemini')
   get<HTMLInputElement>('model').value = 'gemini-x'
   expect(key.value).toBe('')
   const before = fetch.mock.calls.length

@@ -183,7 +183,8 @@ it(".gladdoc's own Info shows what the Word package cannot hold", async () => {
   try {
     const { view, dialog } = await open()
     expect(authorNames(dialog)).toEqual(['Ann'])
-    expect(dialog.querySelector<HTMLSelectElement>('[data-author-role]')!.value).toBe('editor')
+    // the role field is the shared Select: its trigger's value is the chosen role
+    expect(dialog.querySelector<HTMLButtonElement>('[data-author-role]')!.value).toBe('editor')
     expect(field(dialog, 'license').value).toBe('CC-BY-4.0')
     expect(field(dialog, 'language').value).toContain('de')
     await view.unmount()

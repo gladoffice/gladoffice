@@ -208,7 +208,7 @@ for (const profile of mobileProfiles) {
       const cjk = frame.getByRole('dialog')
       await expectChromeRegion(cjk)
       await inspectControls(cjk)
-      await cjk.locator('select').press('Escape')
+      await cjk.getByRole('combobox').press('Escape')
       await expect(cjk).toHaveCount(0)
       await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeFocused()
       await selectTab(frame, 'edit')

@@ -70,7 +70,11 @@ import { remap, whileActive, withinBatch } from './agent-steps'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
-import { REFERENCE_TOOLS, executeReferenceTool, type ReferenceStores } from './reference-tools'
+import {
+  REFERENCE_TOOLS,
+  executeReferenceTool,
+  type ReferenceStores,
+} from '@gladoffice/docs-core/ai/reference-tools'
 import { advertiseDocsTools, readDocsGuide } from './guide'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import {
@@ -391,7 +395,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (tool.name === 'read_notes') return !!available.notes
       if (tool.name === 'list_styles') return !!available.extras?.styles
       if (tool.name === 'set_track_changes') return !!available.extras?.trackChanges
-      // an attachment or a library picture (agent-editors.md, Library pictures in Docs)
+      // an attachment or a library picture (agent-editors.md, Library pictures and SVG assets in Docs and PDF)
       if (tool.name === 'insert_picture' || tool.name === 'replace_picture') return true
       if (tool.name === 'write_document') return !!options.getWriter
       return (

@@ -60,6 +60,16 @@ export async function openAiSettings(page: Page): Promise<void> {
   await expect(page.locator('#ai-panel #provider')).toBeVisible()
 }
 
+/**
+ * Picks an entry of the AI settings' Provider menu, the shared Select (docs/spec/shell.md,
+ * Selects are our own), inside `scope` (the AI panel or the agent dock).
+ */
+export async function chooseProvider(scope: Locator, value: string): Promise<void> {
+  await scope.locator('#provider').click()
+  await scope.locator(`[role="option"][data-value="${value}"]`).click()
+  await expect(scope.locator('#provider')).toHaveAttribute('aria-expanded', 'false')
+}
+
 /** Closes the agent dock with the AI button, as a person would. */
 export async function closeAiDock(page: Page): Promise<void> {
   const dock = page.locator('#agent-dock')

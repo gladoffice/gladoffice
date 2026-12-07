@@ -182,6 +182,29 @@ const current = ($: Query) =>
   $('[data-gallery-frame] nav [aria-current="page"] .category-name')?.textContent
 /** the frame's status line */
 const status = ($: Query) => $('[data-testid="pe-library-status"]')!.textContent!.trim()
+/** a filter's trigger (`kind`, `orientation`, `type`: the shared Select), its `value` the choice */
+const filter = ($: Query, name: string) =>
+  $(`[data-pe-library-${name}] [role="combobox"]`) as HTMLButtonElement
+/** a filter's options, opened: `value` and the row's label */
+async function filterOptions($: Query, name: string) {
+  if (filter($, name).getAttribute('aria-expanded') !== 'true')
+    await fireEvent.click(filter($, name))
+  return [...$(`[data-pe-library-${name}]`)!.querySelectorAll<HTMLElement>('[role="option"]')]
+}
+/** a filter's options as [value, label], closed again */
+async function filterEntries($: Query, name: string) {
+  const entries = (await filterOptions($, name)).map((o) => [
+    o.dataset.value!,
+    // ASCII whitespace only: a sub-type's indent is no-break spaces
+    o.textContent!.replace(/^[ \t\n]+|[ \t\n]+$/g, ''),
+  ])
+  await fireEvent.click(filter($, name))
+  return entries
+}
+/** picks a value in a filter, as the user does */
+async function pickFilter($: Query, name: string, value: string) {
+  await fireEvent.click((await filterOptions($, name)).find((o) => o.dataset.value === value)!)
+}
 /** the Color dropdown's trigger */
 const colourTrigger = ($: Query) =>
   $('[data-pe-library-colour] [aria-haspopup="listbox"]') as HTMLButtonElement
@@ -200,8 +223,7 @@ describe('the library browser', () => {
   it('the library browser filters by kind, orientation, colour and transparent background', async () => {
     const { $ } = await openBrowser()
     expect(lastOptions()).toEqual({ offset: 0, n: 60 })
-    const kind = $<HTMLSelectElement>('[data-pe-library-kind] select')!
-    expect([...kind.options].map((o) => o.text)).toEqual([
+    expect((await filterEntries($, 'kind')).map(([, label]) => label)).toEqual([
       'All assets',
       'Images',
       'Textures',
@@ -210,12 +232,10 @@ describe('the library browser', () => {
       'Decorations',
       'Logos and icons',
     ])
-    await fireEvent.change(kind, { target: { value: 'texture' } })
+    await pickFilter($, 'kind', 'texture')
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ kinds: ['texture'] }))
     await vi.waitFor(() => expect(items($)).toHaveLength(50))
-    await fireEvent.change($('[data-pe-library-orientation] select')!, {
-      target: { value: 'portrait' },
-    })
+    await pickFilter($, 'orientation', 'portrait')
     await vi.waitFor(() =>
       expect(lastOptions()).toMatchObject({ kinds: ['texture'], orientation: 'portrait' }),
     )
@@ -227,7 +247,6 @@ describe('the library browser', () => {
     await fireEvent.click(colours[1]!)
     expect(colourTrigger($).textContent!.trim()).toBe('Red')
     expect(colourTrigger($).querySelector('circle')).not.toBeNull()
-    // no swatch row any more
     expect($('.pe-library-swatch')).toBeNull()
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ colour: 'red' }))
     await fireEvent.click($('[data-pe-library-cutout] input')!)
@@ -257,13 +276,14 @@ describe('the library browser', () => {
 
   it('the filters name what they filter in their default option', async () => {
     const { $ } = await openBrowser()
-    const select = (name: string) => $<HTMLSelectElement>(`[data-pe-library-${name}] select`)!
-    expect(select('kind').options[0]!.text).toBe('All assets')
-    expect(select('kind').getAttribute('aria-label')).toBe('Asset')
-    expect(select('orientation').options[0]!.text).toBe('Any orientation')
-    expect(select('orientation').getAttribute('aria-label')).toBe('Orientation')
-    expect(select('type').options[0]!.text).toBe('All types')
-    expect(select('type').getAttribute('aria-label')).toBe('Type')
+    // closed, each shows its default option
+    expect(filter($, 'kind').textContent!.trim()).toBe('All assets')
+    expect((await filterEntries($, 'kind'))[0]).toEqual(['', 'All assets'])
+    expect(filter($, 'kind').getAttribute('aria-label')).toBe('Asset')
+    expect((await filterEntries($, 'orientation'))[0]).toEqual(['', 'Any orientation'])
+    expect(filter($, 'orientation').getAttribute('aria-label')).toBe('Orientation')
+    expect((await filterEntries($, 'type'))[0]).toEqual(['', 'All types'])
+    expect(filter($, 'type').getAttribute('aria-label')).toBe('Type')
     expect(colourTrigger($).textContent!.trim()).toBe('Any color')
     expect(colourTrigger($).getAttribute('aria-label')).toBe('Color: Any color')
   })
@@ -329,7 +349,7 @@ describe('the library browser', () => {
     const { $ } = await openBrowser()
     await vi.waitFor(() => expect(rail($)).toHaveLength(3))
     await fireEvent.click(rail($)[1]!)
-    await fireEvent.change($('[data-pe-library-kind] select')!, { target: { value: 'texture' } })
+    await pickFilter($, 'kind', 'texture')
     await vi.waitFor(() =>
       expect(lastOptions()).toMatchObject({ group: 'nature', kinds: ['texture'] }),
     )
@@ -338,9 +358,7 @@ describe('the library browser', () => {
       expect(rail($).map(entryText)).toEqual(['All 50', 'Nature 25', 'Food and drink 25']),
     )
     await vi.waitFor(() => expect(items($)).toHaveLength(25))
-    await fireEvent.change($('[data-pe-library-orientation] select')!, {
-      target: { value: 'portrait' },
-    })
+    await pickFilter($, 'orientation', 'portrait')
     await pickColour($, 'red')
     await fireEvent.click($('[data-pe-library-cutout] input')!)
     await vi.waitFor(() =>
@@ -669,11 +687,12 @@ describe('the picture browser', () => {
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ type: 'painted' }))
     await vi.waitFor(() => expect(shown().length).toBeGreaterThan(0))
     expect(shown().every((name) => made(name).medium === 'watercolour')).toBe(true)
-    const select = $('[data-pe-library-type] select') as HTMLSelectElement
+    const select = filter($, 'type')
     expect(select.value).toBe('painted')
     expect(select.getAttribute('aria-label')).toBe('Type')
     // All types, then the types, Illustration (all)'s sub-types indented under it
-    expect([...select.options].map((o) => o.value)).toEqual([
+    const entries = await filterEntries($, 'type')
+    expect(entries.map(([value]) => value)).toEqual([
       '',
       'photo',
       '3d',
@@ -685,7 +704,7 @@ describe('the picture browser', () => {
       'collage',
       'texture',
     ])
-    expect([...select.options].map((o) => o.text)).toEqual([
+    expect(entries.map(([, label]) => label)).toEqual([
       'All types',
       'Photo',
       '3D render',
@@ -698,7 +717,7 @@ describe('the picture browser', () => {
       'Texture & pattern',
     ])
     // Illustration (all): the illustrations of a known and an unknown medium, never a 3D render
-    await fireEvent.change(select, { target: { value: 'illustration' } })
+    await pickFilter($, 'type', 'illustration')
     await vi.waitFor(() => expect(lastOptions()).toMatchObject({ type: 'illustration' }))
     expect(onView).toHaveBeenLastCalledWith({ query: '', type: 'illustration' })
     await vi.waitFor(() =>
@@ -707,12 +726,12 @@ describe('the picture browser', () => {
       ),
     )
     // 3D render: only the renders
-    await fireEvent.change(select, { target: { value: '3d' } })
+    await pickFilter($, 'type', '3d')
     await vi.waitFor(() =>
       expect(shown().every((name) => made(name).medium === '3d-render')).toBe(true),
     )
     // Any searches without a type, and every picture is back
-    await fireEvent.change(select, { target: { value: '' } })
+    await pickFilter($, 'type', '')
     await vi.waitFor(() => expect(lastOptions()).not.toHaveProperty('type'))
     expect(onView).toHaveBeenLastCalledWith({ query: '' })
     await vi.waitFor(() =>

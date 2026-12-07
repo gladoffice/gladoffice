@@ -19,7 +19,7 @@ import { globSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** On since 2026-11-17 (every area filled): a `missing` entry fails everywhere. */
+/** Every area is filled: a `missing` entry fails everywhere. */
 export const MISSING_FAILS = true
 
 export const STATUSES = ['covered', 'partial', 'missing', 'exempt']

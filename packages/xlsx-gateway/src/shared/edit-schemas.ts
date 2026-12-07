@@ -319,11 +319,23 @@ export const workbookVisualEditSchema = z
       })
       .strict()
       .optional(),
+    /// a shape's new text, one paragraph per line, and its solid fill
+    text: z.string().max(1000).optional(),
+    fillColor: hexColorSchema.optional(),
   })
   .strict()
-  .refine((edit) => edit.remove === true || edit.anchor !== undefined || edit.image !== undefined, {
-    message: 'A visual edit needs a removal, a new anchor or a replacement picture.',
-  })
+  .refine(
+    (edit) =>
+      edit.remove === true ||
+      edit.anchor !== undefined ||
+      edit.image !== undefined ||
+      edit.text !== undefined ||
+      edit.fillColor !== undefined,
+    {
+      message:
+        'A visual edit needs a removal, a new anchor, a replacement picture, text or a fill.',
+    },
+  )
 
 export type WorkbookStyleEdit = z.infer<typeof workbookStyleEditSchema>
 export type WorkbookChartEdit = z.infer<typeof workbookChartEditSchema>

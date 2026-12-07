@@ -123,7 +123,7 @@ export function codeArtNotes(source, max = 600) {
 }
 
 /**
- * What the style classifier reads about one template (tools/delivery/prompts/styles.md):
+ * What the style classifier reads about one template (tools/delivery/prompts/styles-looks.md):
  * `ctx` gives `manifest` (asset name → record), `families` (font family → hosted record)
  * and `source(path)` (an asset source's text, or undefined).
  */

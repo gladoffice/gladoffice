@@ -118,8 +118,11 @@ const paths: Record<
   annotate: stroked(SquarePen),
 }
 
+const strokeIcon = (className: string, attributes: string, body: string) =>
+  `<svg class="icon ${className}" ${attributes} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+
 export function icon(name: keyof typeof paths, className = ''): string {
-  return svgIcon(name, paths[name], className)
+  return strokeIcon(className, `data-icon="${name}"`, paths[name])
 }
 
 /**
@@ -127,11 +130,50 @@ export function icon(name: keyof typeof paths, className = ''): string {
  * glyphs out of the first-open bundle (the AI dock's key and robot tabs).
  */
 export function lucideIcon(name: string, node: IconNode, className = ''): string {
-  return svgIcon(name, stroked(node), className)
+  return strokeIcon(className, `data-icon="${name}"`, stroked(node))
 }
 
-function svgIcon(name: string, body: string, className: string): string {
-  return `<svg class="icon ${className}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
+/** a stroke drawn by hand on hover, in order (`pathLength` 1 for the dash) */
+const drawn = (part: string, d: string) =>
+  `<path data-icon-part="${part}" pathLength="1" d="${d}"/>`
+/** a small sparkle, hidden until its hover motion flashes it */
+const sparkle = (part: string, x: number, y: number) =>
+  `<path data-icon-part="${part}" opacity="0" d="M${x} ${y - 2}v4M${x - 2} ${y}h4"/>`
+/**
+ * The icons that move on hover (docs/spec/shell.md, Icon hover motion; the motions are
+ * packages/ui/src/icon-motion.css), each drawn as at rest with its moving parts marked.
+ */
+const moving = {
+  // Lucide `languages` (ISC) with each stroke in writing order and direction: the Chinese
+  // character's dot, bar, left-falling and right-falling strokes; the A's two sides in one
+  // stroke, then its bar
+  language:
+    drawn('wen-1', 'M7 2h1') +
+    drawn('wen-2', 'M2 5h12') +
+    drawn('wen-3', 'M12 5l-2 3-6 6') +
+    drawn('wen-4', 'm5 8 6 6') +
+    drawn('a-1', 'M12 22l5-10 5 10') +
+    drawn('a-2', 'M14 18h6'),
+  sun: `${stroked(Sun.slice(0, 1))}<g data-icon-part="rays">${stroked(Sun.slice(1))}</g>`,
+  moon: `<g data-icon-part="crescent">${stroked(Moon)}</g>${sparkle('star', 18.5, 5)}`,
+  ai: `${stroked(Astroid)}${sparkle('sparkle-1', 19.5, 4.5)}${sparkle('sparkle-2', 4.5, 19.5)}`,
+  info: paths.info,
+  install: '<path data-icon-part="arrow" d="M12 4v10m-4.5-4.5L12 14l4.5-4.5"/><path d="M5 19h14"/>',
+  settings: paths.settings,
+  // the left-falling stroke, then the right-falling one
+  close: drawn('stroke-1', 'M18 6 6 18') + drawn('stroke-2', 'm6 6 12 12'),
+  search: paths.search,
+  arrowLeft: paths.arrowLeft,
+  arrowRight: paths.arrowRight,
+} satisfies Partial<Record<keyof typeof paths, string>>
+
+/**
+ * An icon that moves when its link or button is hovered or focused: `data-icon-motion` names
+ * its motion (`arrowLeft` moves as `arrow-left`), `data-icon` the icon, as `icon` gives it.
+ */
+export function movingIcon(name: keyof typeof moving, className = ''): string {
+  const motion = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+  return strokeIcon(className, `data-icon="${name}" data-icon-motion="${motion}"`, moving[name])
 }
 
 function stroked(node: IconNode): string {
@@ -210,6 +252,19 @@ export function fileTile(kind: TileKind, className = ''): string {
   return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
 }
 
-export function githubMark(): string {
-  return `<svg class="icon" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path d="${markGithub}"/></svg>`
+/**
+ * The GitHub mark. `moving` (the top bar's link; shell.md, Icon hover motion) adds three copies
+ * of the mark, hidden until hovered, which the motion's stylesheet clips to the ears and the
+ * tail while it clips them out of the first; at rest the mark is drawn once, unchanged. Each
+ * copy turns in a group of its own: WebKit misplaces a clip on an element that turns itself.
+ */
+export function githubMark(moving = false): string {
+  if (!moving)
+    return `<svg class="icon" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path d="${markGithub}"/></svg>`
+  // the path itself in each copy: a `<use>` of one copy is an address the static pages' link
+  // checks refuse, and its fragment breaks under a page's base address
+  const parts = ['ear-left', 'ear-right', 'tail']
+    .map((part) => `<g data-icon-part="${part}" visibility="hidden"><path d="${markGithub}"/></g>`)
+    .join('')
+  return `<svg class="icon" data-icon-motion="github" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path data-icon-part="body" d="${markGithub}"/>${parts}</svg>`
 }

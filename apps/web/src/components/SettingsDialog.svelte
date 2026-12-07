@@ -4,6 +4,7 @@
 <script lang="ts">
   import { platform } from '@gladoffice/platform'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { t } from '../i18n/runtime.svelte'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
@@ -18,6 +19,7 @@
   import { readUserName, writeUserName } from '@gladoffice/ui/user-name'
   import { middleClickInBrowser } from '../middle-click'
   import { readLocalPref } from '@gladoffice/platform/local-pref'
+  import { MOTION_CHANGE } from '@gladoffice/platform/motion-level'
   import { ASK_NOTE_KEY } from '../git-folder/prefs'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
@@ -29,6 +31,12 @@
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
   let motion = $state(readMotion())
+  // the choice shown follows an import or another tab's change (shell.md, Icon hover motion)
+  $effect(() => {
+    const refresh = () => (motion = readMotion())
+    addEventListener(MOTION_CHANGE, refresh)
+    return () => removeEventListener(MOTION_CHANGE, refresh)
+  })
   /** Ask for a note when saving: shown once a folder keeps history (git-folder.md) */
   let hasGitFolders = $state(false)
   let askNote = $state(readLocalPref(ASK_NOTE_KEY) === 'on')
@@ -145,23 +153,23 @@
         /></label
       >
     </section>
-    <!-- a native dropdown of the player's levels (shell.md, Settings › Motion) -->
+    <!-- the shared Select of the player's levels (shell.md, Settings › Motion) -->
     <section class="settings-section gladoffice-form" aria-labelledby="settings-motion-title">
       <h3 id="settings-motion-title">{s('settingsMotion')}</h3>
-      <select
+      <Select
         id="settings-motion"
         class="settings-select"
         aria-labelledby="settings-motion-title"
         value={motion}
+        options={MOTION_LEVELS.map((level) => ({
+          value: level,
+          label: s(`settingsMotion_${level}`),
+        }))}
         onchange={(event) => {
           motion = event.currentTarget.value as MotionChoice
           writeMotion(motion)
         }}
-      >
-        {#each MOTION_LEVELS as level (level)}
-          <option value={level}>{s(`settingsMotion_${level}`)}</option>
-        {/each}
-      </select>
+      />
     </section>
     <!-- OpenH264 from Cisco, the Linux desktop app only (desktop.md) -->
     <SettingsOpenH264 />
@@ -205,9 +213,8 @@
     accent-color: var(--accent);
     cursor: pointer;
   }
-  .settings-select {
+  .settings-section :global(.settings-select) {
     min-width: 200px;
-    cursor: pointer;
   }
   .settings-restore {
     margin-top: 8px;

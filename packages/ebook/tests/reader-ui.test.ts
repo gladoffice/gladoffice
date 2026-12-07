@@ -257,9 +257,10 @@ test('the appearance sets the font size, line spacing, page colours and layout, 
   named('Smaller text').click()
   flushSync()
   expect(css()).toContain('font-size:90%')
-  const spacing = target.querySelector<HTMLSelectElement>('.eb-appearance select')!
-  spacing.value = '1.8'
-  spacing.dispatchEvent(new Event('change', { bubbles: true }))
+  // the shared Select: open its list, click the row
+  target.querySelector<HTMLElement>('.eb-appearance [role="combobox"]')!.click()
+  flushSync()
+  target.querySelector<HTMLElement>('.eb-appearance [role="option"][data-value="1.8"]')!.click()
   flushSync()
   expect(css()).toContain('line-height:1.8')
   button('Sepia').click()

@@ -68,6 +68,13 @@ One number formatter for the grid and the text), the formatter the grid's
 functions a formula calls, canonical and deduplicated (`_xlfn.` and `_xlws.` markers stripped; names
 inside strings, quoted sheet names and bracketed references skipped), and `canonicalFunctionName`.
 
+`@gladoffice/sheets-core/table-edits` ([sheets-agent.md](../../docs/spec/sheets-agent.md), A
+file's own tables, shapes and visuals), used by the editor's assistant (`workbook-ops.ts`) and
+`sheet apply`: `tableRowsInsert`, `tableRowsDelete`, `tableColumnsInsert` and
+`tableColumnsDelete` place a table row or column edit (the sheet index, the table's new area,
+whether it appends past the table's end; `TableEditError` when it would leave the table
+without data or columns), and `newColumnNames(name, count)` names new columns.
+
 ## Tests
 
 ```bash

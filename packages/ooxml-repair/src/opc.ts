@@ -15,7 +15,6 @@ export { decode as decodeXml, scanElements, type ScannedElement } from './xml'
 export const RELATIONSHIPS_NAMESPACES = [
   'http://schemas.openxmlformats.org/package/2006/relationships',
 ] as const
-/** The content-types namespace. */
 export const CONTENT_TYPES_NAMESPACES = [
   'http://schemas.openxmlformats.org/package/2006/content-types',
 ] as const

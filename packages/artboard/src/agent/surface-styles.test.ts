@@ -167,7 +167,7 @@ describe('design items and the AI', () => {
     const bad = await run.call('restyle_design', { items: { texture: 'linen' } })
     expect(bad.isError).toBe(true)
     expect(out(bad).error).toMatch(/not a design item \(colour, fonts, lines/)
-    // the old style field is no input any more
+    // the style field is no input
     expect((await run.call('restyle_design', { style: 'woodcut' })).isError).toBe(true)
   })
 

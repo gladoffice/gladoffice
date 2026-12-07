@@ -35,6 +35,9 @@ build it before the web build and before the tests.
 
 - `.`: settings (`DEFAULTS`, `PRESETS`, `presetSettings`, `QUALITY_EDGE`), the result
   types, `toSvg`, `pathData`, `hex`, `countNodes`.
+- `./headless`: `traceRgba(wasm, rgba, request)`, the worker's steps in one call without a
+  worker, for the command line's `svg apply` `traceImage` (the app's `svg_trace` request:
+  `TRACE_PRESETS`, `requestSettings`, in `.`).
 - `./client`: `TraceClient` (one worker; `request({ type: 'open' | 'pixels' | 'trace' | 'tune' })`;
   `dispose()` terminates the worker at once).
 

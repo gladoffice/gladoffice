@@ -2,7 +2,7 @@
 // Library icons (docs/spec/editors.md, Icons): a Phosphor icon in a chosen weight is
 // inserted from Elements › Icons, recoloured and saved as PowerPoint, where it is a
 // picture drawn as the editor draws it.
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator } from '@playwright/test'
 import { resolve } from 'node:path'
 import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
@@ -15,12 +15,19 @@ test.beforeEach(async ({ page }) => {
 
 const svgOf = (src: string) => decodeURIComponent(src.slice(src.indexOf(',') + 1))
 
+/** Elements › Icons: the Phosphor set in its duotone weight (two shared Selects) */
+async function phosphorDuotone(frame: FrameLocator) {
+  await frame.getByRole('combobox', { name: 'Icon set', exact: true }).click()
+  await frame.locator('[role="option"][data-value="phosphor"]').click()
+  await frame.getByRole('combobox', { name: 'Icon weight', exact: true }).click()
+  await frame.locator('[role="option"][data-value="duotone"]').click()
+}
+
 test('the icon picker inserts a phosphor icon in the chosen weight', async ({ page }) => {
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.getByRole('combobox', { name: 'Icon set', exact: true }).selectOption('phosphor')
-  await frame.getByRole('combobox', { name: 'Icon weight', exact: true }).selectOption('duotone')
+  await phosphorDuotone(frame)
   await expect(frame.locator('[data-icon-set="phosphor"]')).toBeVisible()
   await frame.getByPlaceholder('Search 1,500+ icons (English)').fill('acorn')
   await frame.locator('[data-icon-set="phosphor"] button[aria-label="acorn"]').click()
@@ -35,7 +42,8 @@ test('the icon picker inserts a phosphor icon in the chosen weight', async ({ pa
   expect(svg).not.toContain('currentColor')
 
   // the toolbar: another weight regenerates the icon
-  await frame.locator('select[data-icon-weight]').selectOption('bold')
+  await frame.locator('[data-icon-weight]').click()
+  await frame.locator('[role="option"][data-value="bold"]').click()
   await expect
     .poll(async () => svgOf((await icon.getAttribute('src'))!).includes('opacity="0.2"'))
     .toBe(false)
@@ -45,8 +53,7 @@ test('a phosphor duotone icon exports to PowerPoint as a picture', async ({ page
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.getByRole('combobox', { name: 'Icon set', exact: true }).selectOption('phosphor')
-  await frame.getByRole('combobox', { name: 'Icon weight', exact: true }).selectOption('duotone')
+  await phosphorDuotone(frame)
   await frame.getByPlaceholder('Search 1,500+ icons (English)').fill('acorn')
   await frame.locator('[data-icon-set="phosphor"] button[aria-label="acorn"]').click()
   await expect(

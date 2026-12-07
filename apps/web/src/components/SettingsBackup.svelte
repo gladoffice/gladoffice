@@ -8,6 +8,7 @@
   import { formatBytes } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
+  import { messageForError } from '../lib/error-message'
   import { settingsText as s } from '../settings/strings.svelte'
   import { CATEGORIES, type Category } from '../settings/transfer-keys'
   import {
@@ -68,6 +69,10 @@
     restoreDocs = true
   }
 
+  /** an export or import the browser's storage refused, said as the shell says it */
+  const refused = (error: unknown) =>
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+
   async function importSettings(): Promise<void> {
     if (!incoming) return
     const { settings, documents } = incoming
@@ -100,7 +105,7 @@
       type="button"
       class="quiet-button"
       id="settings-export"
-      onclick={() => void exportSettings()}>{s('settingsExport')}</button
+      onclick={() => void exportSettings().catch(refused)}>{s('settingsExport')}</button
     >
     <button type="button" class="quiet-button" id="settings-import" onclick={() => picker?.click()}
       >{s('settingsImport')}</button
@@ -155,7 +160,7 @@
           class="primary-button"
           id="settings-import-apply"
           disabled={!chosen.length && !(documents && restoreDocs)}
-          onclick={() => void importSettings()}>{s('settingsImportApply')}</button
+          onclick={() => void importSettings().catch(refused)}>{s('settingsImportApply')}</button
         >
       </div>
     </div>

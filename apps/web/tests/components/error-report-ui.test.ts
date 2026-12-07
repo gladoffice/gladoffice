@@ -66,7 +66,9 @@ it('a known browser limit shows the plain heading and no Try again or bug report
   component = mount(EditorPanel, { target: document.body, props: { tab } })
   flushSync()
   const panel = within(document.body)
-  expect(panel.getByRole('heading').textContent).toBe('browserCannotOpenTitle {"name":"shelf.heic"}')
+  expect(panel.getByRole('heading').textContent).toBe(
+    'browserCannotOpenTitle {"name":"shelf.heic"}',
+  )
   expect(panel.getByText(/Open the image in Safari/)).toBeTruthy()
   expect(panel.queryByRole('button', { name: 'tryAgain' })).toBeNull()
   expect(panel.queryByRole('button', { name: 'copyErrorDetails' })).toBeNull()

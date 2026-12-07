@@ -5,6 +5,10 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { transposeChartSeries } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+  import {
+    buildSeriesSet as buildChartSeriesSet,
+    ChartSeriesError,
+  } from '@gladoffice/sheets-core/chart-series'
   import type { ChartEditData, ChartPanelState } from '../../renderer/panel-models'
   import { getChrome } from '../context'
   import Dialog from '../dialogs/Dialog.svelte'
@@ -46,41 +50,22 @@
   }
 
   async function buildSeriesSet(): Promise<NonNullable<ChartEditData['seriesSet']>> {
-    const entries: NonNullable<ChartEditData['seriesSet']> = []
-    for (const [at, row] of rows.entries()) {
-      const original = row.source === null ? undefined : chart.series[row.source]
-      const name = row.name.trim() || original?.name || t('appSeriesN', { n: at + 1 })
-      const valuesRange = row.valuesRange.trim()
-      const categoriesRange = row.categoriesRange.trim()
-      if (!original && !valuesRange) throw new Error(t('appSeriesNeedsValues', { name }))
-      let values = original?.values ?? []
-      let valuesRef = original?.valuesRef
-      if (valuesRange) {
-        const read = await chrome.actions.readChartVector(valuesRange)
-        values = read.vector.map((value) => {
-          const numeric = typeof value === 'number' ? value : Number(String(value ?? '').trim())
-          return Number.isFinite(numeric) ? numeric : 0
-        })
-        valuesRef = read.ref
-      }
-      let categories = original?.categories
-      let categoriesRef = original?.categoriesRef
-      if (categoriesRange) {
-        const read = await chrome.actions.readChartVector(categoriesRange)
-        categories = read.vector.map((value) => String(value ?? '').slice(0, 255))
-        categoriesRef = read.ref
-      }
-      entries.push({
-        name: name.slice(0, 255),
-        values,
-        ...(categories === undefined ? {} : { categories }),
-        ...(valuesRef === undefined ? {} : { valuesRef }),
-        ...(categoriesRef === undefined ? {} : { categoriesRef }),
-        ...(original?.color === undefined ? {} : { color: original.color }),
-      })
+    try {
+      return await buildChartSeriesSet(
+        chart.series,
+        rows,
+        (range) => chrome.actions.readChartVector(range),
+        (n) => t('appSeriesN', { n }),
+      )
+    } catch (reason) {
+      if (!(reason instanceof ChartSeriesError)) throw reason
+      throw new Error(
+        reason.code === 'keep-one'
+          ? t('appKeepOneSeries')
+          : t('appSeriesNeedsValues', { name: reason.series }),
+        { cause: reason },
+      )
     }
-    if (entries.length === 0) throw new Error(t('appKeepOneSeries'))
-    return entries
   }
 
   function switchRowColumn(): void {

@@ -100,14 +100,16 @@ describe('svg_trace', () => {
     expect(result.isError).not.toBe(true)
     expect(result.mutated).toBe(true)
     expect(traced).toEqual([{ preset: 'flat', colors: 4 }])
+    // svg_apply's traceImage under its own name: the group id in created
     const answer = out(result)
+    expect(answer).toMatchObject({ applied: true, created: [expect.any(String)] })
+    const id = answer.created[0]
     const project = editor.document.project
-    const group = project.nodes[answer.id] as GroupNode
+    const group = project.nodes[id] as GroupNode
     expect(group.type).toBe('group')
     // just above the picture, one group per colour, the picture hidden
-    expect(project.rootIds).toEqual(['photo', answer.id, 'box'])
+    expect(project.rootIds).toEqual(['photo', id, 'box'])
     expect(group.children).toHaveLength(2)
-    expect(answer).toMatchObject({ applied: true, shapes: 2, colors: 2 })
     expect((project.nodes.photo as ImageNode).visible).toBe(false)
     expect(await surface.endRun({ runId: 'r' })).toMatchObject({ ok: true })
     expect(await surface.undoRun({ runId: 'r' })).toEqual({ ok: true, value: 'undone' })
@@ -128,7 +130,8 @@ describe('svg_trace', () => {
     expect(attached.output).toContain('attachment')
     const preset = await call('r', 'svg_trace', { image: 'photo', preset: 'sketch' })
     expect(preset.isError).toBe(true)
-    expect(traced).toEqual([])
+    // a batch traces its pictures before it checks the ops (traceBatch): only the image was traced
+    expect(traced).toEqual([{ preset: 'sketch' }])
     expect(editor.document.project).toBe(before)
   })
 })

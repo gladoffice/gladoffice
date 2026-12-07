@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import ColorField from './ColorField.svelte'
   import type { SceneController } from './controller.svelte'
   import { primitiveDefaults, type SceneNode, type Vec3 } from './core'
@@ -12,6 +13,7 @@
    * selection; Scene with nothing selected. A drag of a slider or a number is one undo step.
    */
   let { controller }: { controller: SceneController } = $props()
+  const uid = $props.id()
   const c = $derived(controller)
   const node = $derived(c.selected)
   const end = () => void c.endLive()
@@ -285,17 +287,19 @@
       {@const cam = n.camera}
       <section aria-labelledby="s3-camera">
         <h3 id="s3-camera">{c.t('camera')}</h3>
-        <label class="s3-field">
-          <span>{c.t('cameraKind')}</span>
-          <select
+        <div class="s3-field">
+          <span id="{uid}-camera-kind">{c.t('cameraKind')}</span>
+          <LazySelect
             class="s3-select"
+            labelledby="{uid}-camera-kind"
             value={cam.camera}
+            options={[
+              { value: 'perspective', label: c.t('perspective') },
+              { value: 'orthographic', label: c.t('orthographic') },
+            ]}
             onchange={(event) => void c.setParams(n.id, { camera: event.currentTarget.value })}
-          >
-            <option value="perspective">{c.t('perspective')}</option>
-            <option value="orthographic">{c.t('orthographic')}</option>
-          </select>
-        </label>
+          />
+        </div>
         {#if cam.camera === 'perspective'}
           <NumberField
             label={c.t('fieldOfView')}
@@ -443,8 +447,13 @@
   .s3-vec :global(.s3-scrub) {
     min-width: 0;
   }
-  .s3-text-input,
-  .s3-select {
+  /* the camera kind's Select fills the row, as the name input does (its host spans are
+     display: contents, one before the LazySelect swap and two after, so its
+     .gladoffice-select is the row's item: a descendant rule holds in both states) */
+  .s3-field :global(.gladoffice-select) {
+    flex: 1;
+  }
+  .s3-text-input {
     flex: 1;
     min-width: 0;
     box-sizing: border-box;
@@ -455,9 +464,6 @@
     background: var(--surface);
     color: var(--text);
     font: inherit;
-  }
-  .s3-select {
-    cursor: pointer;
   }
   .s3-check {
     display: flex;

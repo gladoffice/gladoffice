@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// The MP4 export of the CLI's design page (docs/spec/video.md, 6, MP4 from the CLI and MCP):
-// the app's own `exportVideo` (frame capture, WebCodecs encoder and MP4 writer, sound mix,
-// caption burn-in) with the Export dialog's start values, run by formats/design-export.ts
-// through the headless export (design-page-export.ts, formats/headless-export.ts).
+// The video and animated picture exports of the CLI's design page (docs/spec/video.md, 6, MP4
+// from the CLI and MCP; docs/spec/conversions.md, Headless exports): the app's own
+// `exportVideo` (frame capture, WebCodecs encoder and MP4 or WebM writer, the GIF, APNG and
+// WebP writers, sound mix, caption burn-in) with the Export dialog's start values, run by
+// formats/design-export.ts through the headless export (design-page-export.ts,
+// formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
-import type { VideoQuality } from '@gladoffice/platform/export-settings'
+import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
 import { exportVideo } from '@gladoffice/artboard/export/video/index'
 import { planAudio } from '@gladoffice/artboard/export/video/audio-plan'
 import { frameCount, outputSize, planVideo } from '@gladoffice/artboard/export/video/plan'
@@ -16,41 +18,48 @@ import {
 import { motionDefaults, PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 
-interface Mp4Options {
+interface MotionOptions {
+  format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp'
   fps: number
-  resolution: number | 'page'
+  /** the frame's short side in px, or the page's size; an animated picture's default is the dialog's width */
+  resolution?: number | 'page'
   quality?: VideoQuality
-  /** the sound, when the document has any */
+  /** the sound, when the document has any (a video only) */
   sound: boolean
   /** the captions burned in, when the document has any */
   captions: boolean
 }
 
-/** Exports `doc` as an MP4 (or the export's fallback); what was written, the bytes kept. */
-async function exportMp4(doc: ArtboardDocument, o: Mp4Options) {
+/** Exports `doc` as a video or an animated picture (or the export's fallback); what was written, the bytes kept. */
+async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
   startExport()
+  const picture = o.format !== 'mp4' && o.format !== 'webm'
   const pages = doc.pages.map((_, i) => i)
   const plan = planVideo(doc, { pages, perPage: PER_PAGE_MS })
   const defaults = motionDefaults(doc, plan, planAudio)
-  const size = outputSize(doc.width, doc.height, o.resolution)
+  // an animated picture is the dialog's Animated GIF: its width, the document's aspect kept
+  const resolution =
+    o.resolution ??
+    Math.round((exportSettingsFor('gif').width! * Math.min(doc.width, doc.height)) / doc.width)
+  const size = outputSize(doc.width, doc.height, resolution)
   // the codecs the export will pick, for the result (the export asks the same questions)
   const env = await browserEncoders(size.width, size.height, o.fps)
-  const choice = await chooseEncoder('mp4', env)
-  const sound = o.sound && defaults.sound
+  const choice = picture ? null : await chooseEncoder(o.format as 'mp4' | 'webm', env)
+  const sound = !picture && o.sound && defaults.sound
   const captions = o.captions && defaults.captions
   const audio =
     sound && choice?.kind === 'webcodecs' ? await chooseAudioCodec(choice.container, env) : null
   const out = await exportVideo(
     doc,
     {
-      format: 'mp4',
-      resolution: o.resolution,
+      format: o.format,
+      resolution,
       fps: o.fps,
       perPage: PER_PAGE_MS,
       pages,
       sound,
       captions,
-      ...(o.quality ? { quality: o.quality } : {}),
+      ...(o.quality && !picture ? { quality: o.quality } : {}),
     },
     { onProgress: exportProgress },
   )
@@ -70,4 +79,4 @@ async function exportMp4(doc: ArtboardDocument, o: Mp4Options) {
   }
 }
 
-Object.assign(globalThis, { gladofficeExportMp4: exportMp4 })
+Object.assign(globalThis, { gladofficeExportMotion: exportMotion })

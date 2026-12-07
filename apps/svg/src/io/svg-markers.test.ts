@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // End markers (docs/spec/svg-effects.md, Markers).
-import { fireEvent, render } from '@testing-library/svelte'
+import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import PropertiesPanel from '../components/PropertiesPanel/PropertiesPanel.svelte'
+import { pickOption } from '../components/PropertiesPanel/select-testing'
 import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createLine, DEFAULT_STROKE } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
@@ -98,17 +99,14 @@ describe('end markers', () => {
     ).toHaveLength(1)
   })
 
-  it("the Start and End marker dropdowns set the line's markers", () => {
+  it("the Start and End marker dropdowns set the line's markers", async () => {
     const editor = new Editor()
     editor.document.replaceProject(drawing(arrowLine()), true)
     enterMode(editor, 'design')
     editor.selection.select(['l'])
     const view = render(PropertiesPanel, { context: editorContext(editor) })
     flushSync()
-    const select = view.getByRole('combobox', { name: 'End marker' }) as HTMLSelectElement
-    select.value = 'triangle'
-    fireEvent.change(select)
-    flushSync()
+    await pickOption(() => view.getByRole('combobox', { name: 'End marker' }), 'triangle')
     expect(editor.document.project.nodes.l!.markerEnd).toBe('triangle')
     expect(view.getByRole('combobox', { name: 'Start marker' })).toBeTruthy()
   })

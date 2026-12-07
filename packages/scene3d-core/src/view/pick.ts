@@ -28,7 +28,6 @@ export function nodeIdOf(object: Object3D | null): string | null {
 
 const idOf = (o: Object3D) => (o.userData.gd as { id?: string; kind?: string } | undefined)?.id
 
-/** the node `id` under `root` */
 export function findNode(root: Object3D, id: string): Object3D | undefined {
   let found: Object3D | undefined
   root.traverse((o) => {
@@ -37,7 +36,6 @@ export function findNode(root: Object3D, id: string): Object3D | undefined {
   return found
 }
 
-/** the light and camera nodes under `root` */
 export function lightAndCameraNodes(root: Object3D): Object3D[] {
   const list: Object3D[] = []
   root.traverse((o) => {

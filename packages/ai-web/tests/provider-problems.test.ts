@@ -9,6 +9,7 @@ import { readProviderStream } from '../src/provider-stream'
 import { testConnection } from '../src/provider-test'
 import { forgetConfiguration } from '../src/settings'
 import type { AiConfiguration } from '../src/types'
+import { pickProvider } from './provider-menu'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -276,9 +277,7 @@ describe('Test connection reports key, address and model problems in plain words
     const panel = await mountAiPanel(container)
     const root = container.firstElementChild!.shadowRoot!
     const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-    const provider = get<HTMLSelectElement>('provider')
-    provider.value = 'deepseek'
-    provider.dispatchEvent(new Event('change'))
+    pickProvider(get('provider'), 'deepseek')
     get<HTMLInputElement>('model').value = 'deepseek-flash'
     get<HTMLInputElement>('key').value = 'k'
     expect(fetch).not.toHaveBeenCalled()
@@ -303,9 +302,7 @@ describe('Test connection reports key, address and model problems in plain words
     const panel = await mountAiPanel(container)
     const root = container.firstElementChild!.shadowRoot!
     const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-    const provider = get<HTMLSelectElement>('provider')
-    provider.value = 'openrouter'
-    provider.dispatchEvent(new Event('change'))
+    pickProvider(get('provider'), 'openrouter')
     get<HTMLInputElement>('model').value = 'vision-x'
     get<HTMLInputElement>('key').value = 'k'
     expect(get<HTMLInputElement>('pictures').checked).toBe(false)

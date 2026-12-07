@@ -185,9 +185,10 @@ test('Clear part forgets the marked part, so Save As writes the whole video agai
 
 test('Speed, Mute and Volume set the video', async () => {
   const { control } = await open()
-  const speed = control<HTMLSelectElement>('Speed')
-  speed.value = '1.5'
-  speed.dispatchEvent(new Event('change', { bubbles: true }))
+  // the shared Select: open its list, click the row
+  control('Speed').click()
+  flushSync()
+  container.querySelector<HTMLElement>('[role="option"][data-value="1.5"]')!.click()
   flushSync()
   expect(video.playbackRate).toBe(1.5)
   control('Mute').click()

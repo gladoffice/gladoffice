@@ -34,6 +34,7 @@ import {
   type ShapeAdd,
 } from './xlsx-drawing-add'
 import { applyTableAdditions, type TableArea } from './xlsx-table-add'
+import { applyTableEdits, type TableEdit } from './xlsx-table-edit'
 import type { PivotFilterDef } from '../domain/pivot-filters'
 import {
   applyPivotAdditions,
@@ -762,6 +763,9 @@ export interface SheetTableAddition {
   readonly bandedRows: boolean
 }
 
+/// An edit to one of the file's tables on a sheet (xlsx-table-edit.ts).
+export type SheetTableEdit = Omit<TableEdit, 'worksheetPath'> & { readonly sheetName: string }
+
 export interface SheetPivotAddition {
   /// Sheet that receives the pivot output.
   readonly sheetName: string
@@ -888,6 +892,7 @@ export async function planCellEditsToXlsx(
   workbookProtectionState: { readonly lockStructure: boolean } | null = null,
   protectedRangeStates: readonly SheetProtectedRangesState[] = [],
   bulkConstantFills: readonly BulkConstantFill[] = [],
+  tableEdits: readonly SheetTableEdit[] = [],
 ): Promise<MutationPlan> {
   // A pending pivot pins final coordinates for its source and output; shifts
   // on either sheet, and sheet renames (worksheetSource@sheet), would desync
@@ -949,6 +954,7 @@ export async function planCellEditsToXlsx(
       pivotRefreshUpdates,
       formulaValues,
       bulkConstantFills,
+      tableEdits,
     }),
   )
   const touchedEntries = new Set<string>()
@@ -1471,6 +1477,19 @@ export async function planCellEditsToXlsx(
     const cacheXml = await pkg.readText(cachePath)
     pkg.write(cachePath, setPivotRefreshOnLoad(cacheXml))
     touchedEntries.add(cachePath)
+  }
+
+  // Edits to the file's tables run on the flushed worksheet XML too, after the
+  // structural pass reshaped them and before new tables check names and overlaps.
+  if (tableEdits.length > 0) {
+    const resolvedEdits = []
+    for (const { sheetName, ...edit } of tableEdits) {
+      resolvedEdits.push({
+        ...edit,
+        worksheetPath: additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName)),
+      })
+    }
+    await applyTableEdits(pkg, resolvedEdits, touchedEntries)
   }
 
   // New tables also run on the flushed worksheet XML: the <tableParts>

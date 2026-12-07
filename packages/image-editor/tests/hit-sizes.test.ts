@@ -17,6 +17,18 @@ const colourSelect = readFileSync(
   createRequire(import.meta.url).resolve('@gladoffice/ui/svelte/GalleryColorSelect.svelte'),
   'utf8',
 )
+// the shared Select's closed look (menu-select.css imports it from its own sheet) and the
+// control height it takes (read as files, as below)
+const selectCss = readFileSync(
+  createRequire(import.meta.url)
+    .resolve('@gladoffice/ui/menu-select.css')
+    .replace(/menu-select\.css$/, 'menu-select-closed.css'),
+  'utf8',
+)
+const tokens = readFileSync(
+  createRequire(import.meta.url).resolve('@gladoffice/ui/tokens.css'),
+  'utf8',
+)
 // the shared menus' rows (vitest empties a CSS import, so the file is read)
 const menus = readFileSync(
   createRequire(import.meta.url).resolve('@gladoffice/ui/menu-bar.css'),
@@ -44,7 +56,8 @@ describe('hit sizes', () => {
     expect(px(swap, 'height')).toBeGreaterThanOrEqual(20)
     expect(px(rule(rail, '.pe-swatch {'), 'width')).toBeGreaterThanOrEqual(24)
     expect(px(rule(rail, '.pe-swatch {'), 'height')).toBeGreaterThanOrEqual(24)
-    // selects and number fields as high as the buttons, sliders 24 px, a check box's whole row
+    // the Layers header's native blend select and number fields as high as the buttons (a
+    // Select's trigger is 28 px, --control-height), sliders 24 px, a check box's whole row
     expect(px(rule(editor, ' select) {'), 'height')).toBe(28)
     expect(px(rule(editor, ':global(.pe-number) {'), 'height')).toBe(28)
     expect(px(rule(editor, "input[type='range']) {"), 'height')).toBe(24)
@@ -55,7 +68,15 @@ describe('hit sizes', () => {
     // the library's Color filter is the shared dropdown: a 1rem line and 0.5rem above and below
     expect(library).toMatch(/<GalleryColorSelect\b/)
     expect(colourSelect).toMatch(/:global\(\.menu-select > button\) \{[^}]*padding-block: 0\.5rem;/)
-    expect(px(rule(batch, '\n  select {'), 'height')).toBe(28)
+    // the batch dialog's choices (and every other choice of the editor) are the shared Select,
+    // whose closed trigger is at least --control-height, 28 px, high, and no local rule of the
+    // batch dialog sets a height on it
+    expect(batch).toMatch(/<Select\b/)
+    expect(batch).not.toMatch(/<select\b/)
+    const trigger = rule(selectCss, '> :where(button[aria-haspopup]) {')
+    expect(trigger).toMatch(/min-height: var\(--control-height\);/)
+    expect(/--control-height: (\d+)px;/.exec(tokens)?.[1]).toBe('28')
+    expect(batch).not.toMatch(/gladoffice-select[^{]*\{[^}]*height/)
   })
 
   it('on a touch screen the buttons, rows and fields are 44 px', () => {
@@ -66,7 +87,7 @@ describe('hit sizes', () => {
       return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
-      [editor, 'button:not(:where(.gladoffice-tool-button)))'],
+      [editor, "button:not(:where(.gladoffice-tool-button, .gladoffice-select [role='option'])))"],
       [rail, '.pe-rail [data-pe-group]'],
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too

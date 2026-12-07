@@ -131,6 +131,15 @@
   ],
   "commands": [
     {
+      "id": "op.setAccompanimentStyle",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/styles.test.ts › setAccompanimentStyle sets a style's patterns and refuses one that does not fit"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.importScore",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -2542,6 +2551,30 @@
         "packages/music-library/tests/view.test.ts › a library that could not load says so, and Try again loads it"
       ],
       "status": "covered"
+    },
+    {
+      "id": "file.countInOff",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInOne",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInTwo",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
     }
   ]
 }

@@ -32,7 +32,8 @@ import type { PathContext } from '../fs'
 import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
-import { chartPathsById, computedValues } from './xlsx'
+import { computedValues, fileVisuals, type FileChart, type FileVisual } from './xlsx'
+import { fileTables, findFileVisual, rowColumnOp, TABLE_OPS } from './xlsx-file-objects'
 import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
@@ -74,25 +75,41 @@ export const OP_REJECTED: ErrorHints = {
 }
 /**
  * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
- * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked.
+ * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
+ * charts by part come back too when an editChart changes series (seriesData reads them), and
+ * its visuals by id when editShape or deleteVisual address them.
  */
 async function resolveChartIds(
   rawOps: unknown[],
   sourcePath: string | undefined,
-): Promise<unknown[]> {
-  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
+): Promise<{
+  ops: unknown[]
+  charts: Map<string, FileChart>
+  visuals: Map<string, FileVisual>
+}> {
+  const editChart = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
     !!op &&
     typeof op === 'object' &&
     (op as { op?: unknown }).op === 'editChart' &&
-    typeof (op as { chartPath?: unknown }).chartPath === 'string' &&
-    /^visual-\d+$/.test((op as { chartPath: string }).chartPath)
-  if (!rawOps.some(byId)) return rawOps
-  const paths = sourcePath ? await chartPathsById(sourcePath) : new Map<string, string>()
-  return rawOps.map((op, index) => {
+    typeof (op as { chartPath?: unknown }).chartPath === 'string'
+  const byId = (op: unknown): op is { op: 'editChart'; chartPath: string } =>
+    editChart(op) && /^visual-\d+$/.test(op.chartPath)
+  const needed = rawOps.some(
+    (op) =>
+      byId(op) ||
+      (editChart(op) && (op as { seriesData?: unknown }).seriesData) ||
+      VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
+  )
+  const visuals =
+    needed && sourcePath ? await fileVisuals(sourcePath) : new Map<string, FileVisual>()
+  const charts = new Map(
+    [...visuals.values()].flatMap((v) => (v.chart ? [[v.chart.chartPath, v.chart] as const] : [])),
+  )
+  const ops = rawOps.map((op, index) => {
     if (!byId(op)) return op
-    const path = paths.get(op.chartPath)
+    const path = visuals.get(op.chartPath)?.chart?.chartPath
     if (path) return { ...op, chartPath: path }
-    const known = [...paths.keys()]
+    const known = [...visuals.values()].flatMap((v) => (v.chart ? [v.id] : []))
     const message = `no chart "${op.chartPath}" in the file${known.length ? ` (charts: ${known.join(', ')})` : ''}`
     throw new CliError(
       EXIT.usage,
@@ -104,7 +121,11 @@ async function resolveChartIds(
       },
     )
   })
+  return { ops, charts, visuals }
 }
+
+/** Ops that address a visual of the file by its id. */
+const VISUAL_OPS = new Set(['editShape', 'deleteVisual'])
 
 /** Pins a rejection to one op so a non-atomic `sheet apply` can drop that op and rerun the rest. */
 export function pinned(
@@ -172,6 +193,12 @@ const ADAPTER_DSL_OPS = [
   // expand into the ops above (xlsx-dsl-headless.ts)
   'textToColumns',
   'subtotal',
+  // the file's tables: whole rows and columns, and table edits of the save (xlsx-file-objects.ts)
+  'addTableRow',
+  'addTableColumn',
+  'deleteTableRow',
+  'deleteTableColumn',
+  'deleteTable',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
@@ -211,6 +238,9 @@ export const NO_SHEET = new Set([
   'deleteDefinedName',
   'editChart',
   'protectWorkbook',
+  // the visual's sheet, from the file (xlsx-file-objects.ts)
+  'editShape',
+  'deleteVisual',
 ])
 
 const STRUCTURAL = new Set([...REPLAYED_OPS, 'duplicateSheet'])
@@ -240,7 +270,8 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
-  rawOps = await resolveChartIds(rawOps, opts.sourcePath)
+  const resolved = await resolveChartIds(rawOps, opts.sourcePath)
+  rawOps = resolved.ops
   // one opening of the package for the cells and the metadata (Codex review 15), checking
   // the CRC of only the entries it reads, as sheet check does (Codex review 16)
   const entries = await createBufferEntrySource(source, { checkCRC32: false })
@@ -279,36 +310,76 @@ export async function runWorkbookDsl(
   const formatChanges: { position: number; change: ChangePlan['formatChanges'][number] }[] = []
   const labels: string[] = []
   let live = idByName
+  const tables = fileTables(meta.tables, idByName)
+  const addedTables = new Set<string>()
+  const rejected = (index: number, op: string, err: unknown): never => {
+    const message = describeError(err)
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}] (${op}) rejected: ${message}`,
+      pinned(index, op, message),
+      OP_REJECTED,
+    )
+  }
   for (const [index, raw] of rawOps.entries()) {
     // current tab names first, the file's names still accepted after a rename; the default
     // sheet is a name too, so it follows a sheet recreated under it
     const fallbackId = fallback ? (live.get(fallback) ?? idByName.get(fallback)) : undefined
     const normalized = normalizeOp(raw, index, new Map([...idByName, ...live]), fallbackId)
+    if (normalized.op === 'addTable' && typeof normalized.name === 'string')
+      addedTables.add(normalized.name.toLowerCase())
+    if (VISUAL_OPS.has(normalized.op)) {
+      const visual = findFileVisual(resolved.visuals, String(normalized.visualId))
+      if (!visual) {
+        const known = [...resolved.visuals.keys()]
+        const message = `no visual "${String(normalized.visualId)}" in the file`
+        throw new CliError(
+          EXIT.usage,
+          `ops[${index}] (${normalized.op}) rejected: ${message}`,
+          pinned(index, normalized.op, message, 'target_not_found', { visuals: known }),
+          {
+            reason: 'target_not_found',
+            suggestion: 'sheet read lists them under features.visuals and features.charts',
+          },
+        )
+      }
+      normalized.sheetId = idByName.get(visual.sheetName)
+    }
     // convertToValues expands into several ops that all pin the caller's index
-    const expanded =
-      normalized.op === 'sortRange'
-        ? await expandFormulaSort(
-            normalized,
-            before,
-            adapter.getSnapshot(),
-            imported.sheetNamesById,
-            opts.sourcePath,
-          )
-        : normalized.op === 'convertToValues'
-          ? await expandConvertToValues(
+    let expanded: NormalizedOp[] = []
+    if (TABLE_OPS.has(normalized.op)) {
+      try {
+        expanded = tables.expand(normalized, addedTables)
+      } catch (err) {
+        rejected(index, normalized.op, err)
+      }
+      if (normalized.op === 'deleteTable')
+        labels.push(`delete table ${String(normalized.tableName)} (its cells stay)`)
+    } else
+      expanded =
+        normalized.op === 'sortRange'
+          ? await expandFormulaSort(
               normalized,
               before,
               adapter.getSnapshot(),
               imported.sheetNamesById,
               opts.sourcePath,
-              convertWarnings,
-              frozen,
             )
-          : normalized.op === 'textToColumns'
-            ? expandTextToColumns(normalized, adapter.getSnapshot())
-            : normalized.op === 'subtotal'
-              ? expandSubtotal(normalized, adapter.getSnapshot())
-              : [normalized]
+          : normalized.op === 'convertToValues'
+            ? await expandConvertToValues(
+                normalized,
+                before,
+                adapter.getSnapshot(),
+                imported.sheetNamesById,
+                opts.sourcePath,
+                convertWarnings,
+                frozen,
+              )
+            : normalized.op === 'textToColumns'
+              ? expandTextToColumns(normalized, adapter.getSnapshot())
+              : normalized.op === 'subtotal'
+                ? expandSubtotal(normalized, adapter.getSnapshot())
+                : [normalized]
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)
@@ -387,6 +458,11 @@ export async function runWorkbookDsl(
         )
       }
       plans.push(plan)
+      try {
+        tables.observe(op, op.sheetId as string | undefined, plan.structuralChanges)
+      } catch (err) {
+        rejected(index, op.op, err)
+      }
       for (const rename of plan.sheetRenames) {
         renamePendingReferences(ops as BatchOp[], rename.before, rename.after)
       }
@@ -516,19 +592,12 @@ export async function runWorkbookDsl(
       'sheetId' in op && typeof op.sheetId === 'string'
         ? (namesById.get(op.sheetId) ?? imported.sheetNamesById[op.sheetId] ?? op.sheetId)
         : ''
+    const rowColumn = rowColumnOp(op)
+    if (rowColumn) {
+      push(sheetName, rowColumn)
+      continue
+    }
     switch (op.op) {
-      case 'insert_rows':
-        push(sheetName, { kind: 'insert-rows', index: op.row - 1, count: op.count })
-        break
-      case 'delete_rows':
-        push(sheetName, { kind: 'remove-rows', index: op.row - 1, count: op.count })
-        break
-      case 'insert_cols':
-        push(sheetName, { kind: 'insert-cols', index: columnIndex(op.column), count: op.count })
-        break
-      case 'delete_cols':
-        push(sheetName, { kind: 'remove-cols', index: columnIndex(op.column), count: op.count })
-        break
       case 'merge_cells':
         push(sheetName, { kind: 'merge-cells', range: parseRange(op.range) })
         break
@@ -581,6 +650,9 @@ export async function runWorkbookDsl(
     before: snapshot,
     after,
     file: { ...meta, sheets: payloadFileSheets(meta.sheets, ops, namesById, beforeNames) },
+    charts: resolved.charts,
+    visuals: resolved.visuals,
+    tableEdits: tables.edits(namesById),
     ctx,
     ...(opts.sourcePath === undefined
       ? {}

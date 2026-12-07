@@ -5,6 +5,7 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
@@ -384,22 +385,20 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4l2.5 12h-9zM8 10.5 12 4" /></svg>
       <span class="music-tool-label">{t('metronome')}</span>
     </button>
-    <select
+    <LazySelect
       class="music-count-in"
       aria-label={t('countIn')}
       data-command="music.countIn"
       title={t('countIn')}
       value={String(metronome.countIn)}
+      options={[
+        { value: '0', label: t('countInOff') },
+        { value: '1', label: t('countInOne') },
+        { value: '2', label: t('countInTwo') },
+      ]}
       onchange={(event) =>
-        setMetronome({
-          ...metronome,
-          countIn: Number((event.currentTarget as HTMLSelectElement).value) as 0 | 1 | 2,
-        })}
-    >
-      <option value="0">{t('countInOff')}</option>
-      <option value="1">{t('countInOne')}</option>
-      <option value="2">{t('countInTwo')}</option>
-    </select>
+        setMetronome({ ...metronome, countIn: Number(event.currentTarget.value) as 0 | 1 | 2 })}
+    />
     {#if canHum}
       <button
         type="button"

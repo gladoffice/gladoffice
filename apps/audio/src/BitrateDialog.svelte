@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * Save As MP3 or Ogg Opus: the bitrate, asked after the shell's type chooser, as the
@@ -29,7 +30,8 @@
   } = $props()
 
   let chosen = $state(untrack(() => value))
-  let select: HTMLSelectElement
+  /** the shared Select, focused on open */
+  let select: { focus(options?: FocusOptions): void }
 
   onMount(() => select.focus())
 
@@ -67,14 +69,16 @@
           onclick={() => done(null)}
         ></button>
       </div>
-      <label class="au-field"
-        >{label}
-        <select bind:this={select} bind:value={chosen}>
-          {#each choices as choice (choice.kbps)}
-            <option value={choice.kbps}>{choice.text}</option>
-          {/each}
-        </select></label
-      >
+      <div class="au-field">
+        <span id="au-bitrate-label">{label}</span>
+        <Select
+          bind:this={select}
+          bind:value={chosen}
+          labelledby="au-bitrate-label"
+          class="au-bitrate"
+          options={choices.map((choice) => ({ value: choice.kbps, label: choice.text }))}
+        />
+      </div>
       <div class="gladoffice-dialog-actions">
         <button type="button" onclick={() => done(null)}>{cancel}</button>
         <button type="submit" class="gladoffice-dialog-primary" data-au-bitrate-save>{save}</button>
@@ -102,11 +106,8 @@
     gap: 12px;
     font-size: var(--text-sm);
   }
-  .au-field select {
-    cursor: pointer;
-  }
   @media (pointer: coarse) {
-    .au-field select {
+    .au-field :global(.au-bitrate) {
       min-height: 44px;
     }
   }

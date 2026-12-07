@@ -932,6 +932,59 @@ the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
 in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
     (`apps/web/tests/theme-reveal.test.ts`).
+- **Icon hover motion** (owner decision, 2026-12-05). Some icons inside links and buttons
+  move when hovered or focused from the keyboard (`:focus-visible`), the same everywhere
+  they appear: the top bar's tools on Home, the static site pages, the style site, the Help
+  site and the developer docs (they share the top bar), the top bar's New "+" and its other
+  "x" (the Agent bridge's Disconnect, the desktop window's Close), and on Home every arrow
+  (move a card left or right, a section up or down, the strips' scroll arrows and See all),
+  every "x" (hide a card or section, remove a recent file, dismiss the install hint), every
+  magnifier (the template, music and recent-file searches) and the Music cards' play
+  triangle.
+  - Per icon: GitHub, the filled mark split into body, ears and tail, moves its ears and
+    tail continuously; the language icon (a Chinese character and an A) draws its strokes by
+    hand, both glyphs at the same time, once; the sun's rays extend outward and back; the
+    moon's crescent rocks and a small star twinkles once; Download's arrow moves down and
+    back; AI flashes two small sparkles at its top right and bottom left, once; the gear
+    turns slowly and continuously; the circled i rocks clockwise then anticlockwise once; "+"
+    draws its horizontal then its vertical stroke; "x" draws its left-falling stroke (top
+    right to bottom left) then its right-falling one; every arrow pokes out in its direction
+    and back; the magnifier and the play triangle grow while hovered and shrink back on
+    leave.
+  - Continuous motions play only while hovered or focused; a one-shot motion plays again on
+    each new hover. Nothing moves the layout; colours stay theme tokens.
+  - Not animated: the editor, viewer, card and file-tab kind icons, "…" menus, the favourite
+    star, the phone menu and its items, the file tabs' "x", and every icon elsewhere.
+  - Only at full motion: the page carries its motion level as `<html data-motion>`
+    (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
+    1.5), set by the app at start and on every change of the setting or the system, and by
+    the sites' theme script; a Motion choice changed in another page of the origin (the
+    `storage` event) or by a settings import applies at once, the Settings dialog's Motion
+    choice included, and a choice made in the page lasts for the visit where storage refuses
+    it, for the players too (`motionLevel()` returns it; Follow the system included). The recent files' magnifier also grows while its field
+    has keyboard focus. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
+    `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
+    `data-motion="full"`; the static pages, the style site, the Help site and the developer
+    docs load it with their CSS, the app after its first paint (with the middle-click chunk,
+    so no first open carries it).
+  - Acceptance (`apps/web/tests/components/icon-motion.test.ts`): `every listed top bar icon
+carries its motion and the excluded ones none` (the phone menu's included), `the top bar's
+"+" and the window's Close carry their motion, the other window buttons none`, `the drawn
+strokes are the icons as at rest, in writing order`, `the motion level follows the setting
+and the system`, `the motions play only at full motion and use no colour of their own`;
+    `Home's arrows, x, magnifiers and play triangle carry their motion`
+    (`apps/web/tests/components/home.test.ts`), `the Home music play triangle, search and
+arrows carry their hover motion` (`home-music.test.ts`), with the template strip's arrows
+    (`packages/artboard/src/gallery/TemplateStrip.test.ts`) and search
+    (`template-shelf.test.ts`); `the static pages carry the icon motion stylesheet and mark
+the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
+    `e2e/web/icon-motion.spec.ts`) `hovering a top bar icon animates it at full motion` and
+    `hovering a top bar icon animates nothing at reduced or no motion`, in the app and on a
+    static page (each GitHub part with its own motion), `the recent files' magnifier grows
+while its field has keyboard focus`; `a motion choice lasts for the visit when storage
+refuses it`, `another tab's or an imported motion choice applies at once`
+    (`icon-motion.test.ts`), `the Motion choice shown follows an import or another tab while
+the dialog is open` (`settings-dialog.test.ts`); the style and Help sites' builds carry the stylesheet.
 
 ## Site footer
 
@@ -1208,7 +1261,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         and subtitle conversions) is an export. Rule (owner decision, 2026-11-25): a format
         that a conversion can lose data in is an export, and its in-place save (the opened
         file of that format saved back) is not listed separately under Saves: Code & Text's
-        `.json .yaml .toml .xml .csv .srt .vtt` are exports only, since each conversion drops
+        `.json .yaml .toml .xml .csv .tsv .srt .vtt` are exports only, since each conversion drops
         comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
         the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
         Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
@@ -1223,7 +1276,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
         generated from each editor's Save As and Export lists) for writers (a target only for
-        its own extension, such as Code & Text's `tsv` with `from: ["tsv"]`, is the opened
+        its own extension, such as Sheets' `xlsm` with `from: ["xlsm"]`, is the opened
         file saved in place and writes no other file as that format), `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
         (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image and Export video) are
@@ -1241,7 +1294,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
         | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
         | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt`                    |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
         | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
         | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
         | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
@@ -3286,8 +3339,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
-  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
-  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
+  own; the shared closed-select look, the pointer cursor on hover) named by the
   section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
@@ -3724,16 +3777,191 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
-- **Long lists are menus.** A native select whose list is long (the Batch convert
-  formats, the Save As and Export formats, the template filters) is cut off by the desktop
-  app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
-  Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
-  closed select's look and its list the menu look below; the list is fixed to its trigger
-  and kept inside the window (Menus stay in the window, `dropdownOf`), so no dialog, scrolling
-  page or phone-wide window cuts it off.
-  The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
-  The AI settings panel lives in a shadow root: the shell passes the page's
-  `form-controls.css` rules in as text, so its fields look like every other form.
+- **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
+  native list is drawn by the system, a GTK menu window as wide as the longest label and as
+  tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
+  prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
+  Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
+  suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
+  ribbons and the Convert and Save As format menus use directly. `Select` behaves as a bound
+  native select, so a conversion changes the markup only: `bind:value` with string or number
+  values (an undefined binding takes the first enabled option; a value that is no option shows
+  and submits nothing and stays in the binding); `options` (value, label, `disabled`,
+  `group`; options may share a value, the first of them is shown); `disabled` (no list,
+  nothing submitted); a `name` sent with a form as a hidden field while an enabled option holds
+  the value and the select is enabled; every other attribute (`id`, `class`, `title`, `style`,
+  `aria-*`, `data-*`, focus and key listeners) on the trigger; `label`, `labelledby`,
+  `aria-label`, `aria-labelledby` or a `<label for>` for its name (the list's too);
+  `bind:this` gives `focus()`. A pick sets the binding, the trigger's `value` (the chosen
+  value as text) and the form field, then fires `input` and `change` on the trigger
+  (`oninput`, `onchange`), bubbling and composed (they leave a shadow root), before Svelte
+  redraws, so a pick that removes the select still reaches the form; after the listeners the
+  trigger and the form field follow the binding as they left it (a listener that sets it back
+  sends that value, as a native select does). A pick-to-run select (`action`: insert a style,
+  add a piece) fires the events with the picked value, also for the value it shows, and keeps
+  showing the value it is given, so the same choice runs again; the code never writes the
+  value back on the element. A row picked after the options changed is checked by its typed
+  value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
+  rows or groups before it come and go (rows are keyed by their group and their value with its
+  type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
+  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
+  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
+  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
+  select closes its list. The one difference: when the chosen option is removed, a native
+  select falls back to its first enabled option on screen and in the form while its binding
+  keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
+  `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
+  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  letters opens it at the first match and jumps to the next match while open (each opening
+  starts a new search), arrows, Home,
+  End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
+  Enter or Space picks, Escape closes, Tab closes and moves on; after a pick by key or pointer
+  the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
+  most the window, or the `contain: strict` editor pane that holds it, less the menu margin
+  (also when either narrows while it is open, and it follows its trigger when only the pane
+  resizes, also across a shadow root), kept
+  inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
+  rows are 44 px under a coarse pointer. The closed look is the shared closed select
+  (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
+  puts into its own document or shadow root (the AI settings panel) once, so it needs no
+  stylesheet import and no `gladoffice-form` container. A field an editor shows at its
+  opening (a ribbon or toolbar field, an always-open panel) is `LazySelect`
+  (`packages/ui/src/svelte/LazySelect.svelte`), so the opening never waits for the list code
+  (first-open budgets): it draws the closed Select at once with the same markup, in the
+  closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
+  imports), and loads `Select` while the page is idle (the kind lists it in
+  `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
+  place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
+  only asks for the list (the field takes the focus and shows it as expanded, so a popover
+  leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
+  Escape or a second press takes the request back; typed letters and other keys are not
+  replayed and reach the page uncancelled (coordinator decision, 2026-12-07: an emulation of
+  the open list before it exists kept missing cases). While a press is down on the drawn
+  field `Select` waits, so the browser's own click (none after a scroll) reaches it.
+  Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
+  outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
+  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  Options may carry `lang` for a label in another language (a language named in its own
+  words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
+clicked button), so Escape closes the list and only it`, `Select › closes its list when the
+focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
+its list when the focus moves to another field of its shadow root (AI settings)`,
+  `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
+the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
+modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
+and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
+  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
+  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
+  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+  `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
+before Select was in, with focus on the field`). A list is not virtualised until a
+  measured list needs it. Tests: the parity table `Select parity with a native select`
+  (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
+  `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
+Page keys reach the next enabled row however far it is`, `Select › an open list follows its
+options: a removed or disabled row is no pick`, `Select › a pick fires its events across a
+shadow root`, `Select › a stale row whose value changed type is no pick`, `Select › the
+focused row keeps the focus while other rows come and go`, `Select › an action select runs
+each pick and keeps showing the value it is given`, `Select › every other attribute a select
+carried goes on the trigger; aria-label names it`, `Select › focus() focuses the trigger, as on
+a select`, `Select › a change listener that sets the binding back leaves the form at that
+value` (parity table), `Select › the focused row keeps the focus when a group before it goes`,
+  `Select › each opening starts a new type-ahead search`, `Select › a row keeps the focus when an
+equal-looking value of another type goes in another group`, `Select › a removed focused row
+passes the focus to the next enabled row, else the previous one`, `Select › a removed focused row
+passes the focus to the nearest row that stays, in the old order`, `Select › a focused row that
+becomes disabled passes the focus on, as a removed one does`, `Select › a focused row stays
+focused when the plain runs around a removed group join`, `Menus stay in the window › dropdownOf
+finds its pane across a shadow root (the AI settings)`, `Select › the trigger's value
+follows a change listener that sets the binding back`, `Select › an action select runs a pick
+of the value it shows too`, `Menus stay in the window › dropdownOf follows its trigger when only
+the pane it opens in resizes`, `editable-target › the shared Select counts as a select: its trigger takes typed
+letters`, `Select › a pointer pick leaves the focus on
+the trigger, as a native select does`, `Select › brings its look into a shadow root and names
+itself by labelledby`,
+  `MenuSelect › a long row wraps inside the window`, `provider-settings › the provider menu is
+the shared Select`, `narrow-shell-dialogs › Shell phone AI settings apply and forget a
+custom provider`.
+- **Dates are a shared field** (owner decisions, 2026-12-05: native date, time and month inputs
+  look and work differently in Chromium, WebKit and WebKitGTK, where no calendar opens). A date
+  is the shared `DateField` (`packages/ui/src/svelte/DateField.svelte`): a text field that
+  shows and reads the date in the interface language's order (`Intl.DateTimeFormat`
+  `formatToParts`, Gregorian, a four-digit year in the language's own digits, which are read
+  too; a date
+  typed as digits only reads two for the day and the month and the rest as the year, in the
+  language's order, as a phone's number keyboard has no separator), takes and gives an ISO
+  `YYYY-MM-DD` value for the years 1 to 9999 (counted as calendar days, so no time zone's
+  skipped day and no year below 100 moves it; a text that is no date gives the last one back), and a button that opens
+  a month grid kept in the window (`dropdownOf`). The grid is an ARIA grid: arrows move a day
+  or a week (mirrored right to left), Page Up and Page Down a month (with Shift a year), Home
+  and End the week's first and last day, Enter or Space picks, Escape closes the grid but not
+  the dialog around it, and focus goes back to the button; leaving the grid (Tab, Shift+Tab back to the button, a
+  click on the text field or elsewhere) closes it; days before year 1 or after 9999 in the first
+  or last month's grid are blank and no move reaches them; the week starts on the language's
+  first day (`Intl.Locale` week info, Monday when unknown). The date helpers are
+  `@gladoffice/i18n/calendar`, shared with the Calendar viewer's month view. Our own, not a
+  library: bits-ui's DatePicker with `@internationalized/date` measured 244 KB (58 KB gzip)
+  in a minified build against 14 KB (5 KB gzip) for `DateField` with its helpers and the
+  shared menu positioning; the owner asked for no wholesale library and Intl instead of a
+  date library. A time field is written the same way when the first one is needed; none
+  exists. Tests: `DateField › parses a typed date in the language's order`, `DateField › the
+month grid moves with the arrow and page keys`, `DateField › keeps a year before 100 in its
+own century in the field and the grid`, `DateField › leaving the grid with Tab closes it, so a
+later Escape reaches the dialog`, `DateField › a day past 9999 or before year 1 cannot be picked or
+reached`, `DateField › moving back to the field or the calendar button closes the grid`,
+  `calendar › writes and reads a date in the language's
+order`, `calendar › reads a date typed as digits only, in the language's order`, `calendar ›
+a month's grid has every day once in any time zone`.
+- **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
+  native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
+  the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
+  an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
+  are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
+  native: each is hidden behind our own button and opens the system's file dialog.
+- **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
+  in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
+  JSX or an HTML string) or `createElement('select')`, counted as a `listbox` (its own kind and
+  plan) when it has a `multiple` or `size` attribute; an `<input>` whose `type` attribute (in
+  any case; not `data-type`) is date, time, datetime-local, month, week or color, or such a
+  `.type = '…'`; and `alert(…)`,
+  `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
+  bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
+  end, past the `>` of a Svelte expression. Svelte markup, and each tag found in code, is read by
+  Svelte's own parser (`svelte/compiler` `parse`), so attributes are what Svelte reads (text
+  inside a value, `title="set type=color"`, is none) and HTML comments are none; JS comments in
+  scripts and code are skipped, but `//` inside a string is no comment; a dialog in a markup
+  expression (a handler) counts; a tag Svelte cannot read alone (typed TSX) is read plainly.
+  The check is a ratchet, not a proof: a computed tag name or type, an alias of a dialog or
+  markup inside `{@html}` is not seen (the tool's header lists its limits). Files still to convert are listed in
+  `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
+  with more than its count fails, a count above what the file holds fails until it is lowered,
+  and an entry or a kind added or raised against the list at the merge base with `next` (the
+  parent commit on `next` itself; in CI the base the workflow computed, `NATIVE_CONTROLS_BASE`, the
+  only one then; `none` on the repository's first push, when nothing is compared) fails, each
+  kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
+  how to fetch it, never comparing the list with itself; a merge base without the list means
+  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
+native select, date input or colour input fails`, `check-native-controls › a Svelte
+expression with > in the tag does not hide its type`, `check-native-controls › a control
+built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
+function does not`, `check-native-controls › a second control in a pending file fails`,
+  `check-native-controls › the list may not grow against the base branch`,
+  `check-native-controls › only the type attribute counts, in any case, whatever comments look
+like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
+  `check-native-controls › text inside an attribute value is not an attribute`,
+  `check-native-controls › markup is read as Svelte reads it`, `check-native-controls › a browser
+dialog in a markup expression fails too`, `check-native-controls › a tag Svelte cannot read
+alone (typed TSX) is still read`, `check-native-controls › a first push has no base: the growth
+rule is skipped with a note`, `check-native-controls › a base
+the workflow names is the only one used`,
+  `check-native-controls › each kind is compared on its own: a listbox may not become a second
+select`, `check-native-controls › the base is the list at the real merge base with next`,
+  `check-native-controls › with no merge base the check fails closed, never comparing the list
+with itself`, `check-native-controls › a merge base without the list: this change brings it,
+so nothing can have grown`, `check-native-controls › on next itself the base is the parent
+commit`, `check-native-controls › without a list to compare with, the check fails rather than
+skip the rule`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.
@@ -3804,13 +4032,15 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
-  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
-  the range's look themselves, and every closed select, number field and range in the
-  artboard package carries its class with no rule of its own for border, padding,
-  background, outline or height; a form element drawn on the page is document content and
-  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
-select, number field and range in the editor takes the shared look`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-number` and
+  `.artboard-range` (`editor.css`) state the number field's and the range's look
+  themselves, and every number field and range in the artboard package carries its class
+  with no rule of its own for border, padding, background, outline or height. Its selects
+  are the shared Select (LazySelect in the context toolbar), which brings the closed-select
+  look itself, and the editor keeps no select look of its own; a form element drawn on the
+  page is document content and keeps its own look (`the panels' selects are the shared
+Select, with no look of the editor's own`, `every number field and range in the editor
+takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring

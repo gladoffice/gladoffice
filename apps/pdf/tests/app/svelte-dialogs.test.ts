@@ -70,8 +70,15 @@ function input(element: HTMLElement, value: string) {
   fireEvent.input(element, { target: { value } });
   flushSync();
 }
-function select(element: HTMLElement, value: string) {
-  fireEvent.change(element, { target: { value } });
+/** picks a value in the shared Select, as the user does: open the list, click the option */
+function select(trigger: HTMLElement, value: string) {
+  trigger.click();
+  flushSync();
+  const option = trigger
+    .closest('.menu-select')!
+    .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`);
+  if (!option) throw new Error(`no option ${value}`);
+  option.click();
   flushSync();
 }
 
@@ -251,7 +258,7 @@ it('PDF OCR dialog starts in the remembered language, else the UI language, and 
   localStorage.removeItem(OCR_LANGUAGE_KEY);
   await changeLanguage('de');
   setup(OcrDialog);
-  const language = () => screen.getByTestId('ocr-language') as HTMLSelectElement;
+  const language = () => screen.getByTestId('ocr-language') as HTMLButtonElement;
   // first use: the UI language's tessdata
   expect(language().value).toBe('deu');
   select(language(), 'jpn');

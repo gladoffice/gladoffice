@@ -269,3 +269,24 @@ it('the Home music arrows scroll the row by most of its width, back and forward'
   expect(scrollBy.mock.calls[1]![0]).toMatchObject({ left: -400 })
   expect(left).toBe(0)
 })
+
+// docs/spec/shell.md, Icon hover motion
+it('the Home music play triangle, search and arrows carry their hover motion', async () => {
+  const target = show()
+  await vi.waitFor(() => expect(items(target)).toHaveLength(10))
+  const motion = (control: Element | null) =>
+    control?.querySelector('svg')?.getAttribute('data-icon-motion')
+  expect(motion(items(target)[0]!.querySelector('.home-music-play'))).toBe('play')
+  expect(motion(within(target).getByRole('button', { name: 'Search music' }))).toBe('search')
+  expect(motion(target.querySelector('[data-see-all]'))).toBe('arrow-right')
+  const row = target.querySelector<HTMLElement>('.home-music-row')!
+  Object.defineProperties(row, {
+    clientWidth: { configurable: true, get: () => 500 },
+    scrollWidth: { configurable: true, get: () => 2000 },
+  })
+  row.dispatchEvent(new Event('scroll'))
+  flushSync()
+  expect(motion(within(target).getByRole('button', { name: 'Scroll forward' }))).toBe('arrow-right')
+  // the pieces' own links move nothing
+  expect(items(target)[0]!.querySelector('.home-music-open [data-icon-motion]')).toBeNull()
+})

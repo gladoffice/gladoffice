@@ -95,7 +95,7 @@ export function sniffMagic(bytes: Uint8Array): MagicFormat | undefined {
   if (at(bytes, 0, [0xca, 0xfe, 0xba, 0xbe]) && bytes.length >= 8 && u32be(bytes, 4) < 40)
     return format('macho', 'Mach-O', 'dylib')
   if (at(bytes, 0, [0, 0x61, 0x73, 0x6d])) return format('wasm', 'WebAssembly', 'wasm')
-  if (at(bytes, 0, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) return cfbFormat(bytes)
+  if (at(bytes, 0, CFB)) return cfbFormat(bytes)
   if (at(bytes, 0, ascii('{\\rtf'))) return format('rtf', 'RTF')
   if (isGlb(bytes)) return format('glb', 'glTF binary')
   return undefined
@@ -177,15 +177,29 @@ function zipFormat(bytes: Uint8Array): MagicFormat {
 }
 
 /** an old Office file (Compound File Binary) by the streams its directory names */
+const CFB = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
+
+/** whether a compound file names a stream `text` (names are UTF-16LE) */
+function hasStream(bytes: Uint8Array, text: string): boolean {
+  const pattern = Array.from(text, (char) => [char.charCodeAt(0), 0]).flat()
+  const first = pattern[0]!
+  for (let index = bytes.indexOf(first); index >= 0; index = bytes.indexOf(first, index + 1))
+    if (at(bytes, index, pattern)) return true
+  return false
+}
+
+/** The stream a password-encrypted Office package (MS-OFFCRYPTO) keeps its bytes in. */
+export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
+
+/** An OLE compound file by its first 8 bytes: what an encrypted package is, never a ZIP. */
+export const isCompoundFile = (bytes: Uint8Array): boolean => at(bytes, 0, CFB)
+
+/** A compound file with an EncryptedPackage stream: a password-encrypted Office package. */
+export const isEncryptedPackage = (bytes: Uint8Array): boolean =>
+  isCompoundFile(bytes) && hasStream(bytes, ENCRYPTED_PACKAGE)
+
 function cfbFormat(bytes: Uint8Array): MagicFormat {
-  const utf16 = (text: string) => Array.from(text, (char) => [char.charCodeAt(0), 0]).flat()
-  const contains = (text: string) => {
-    const pattern = utf16(text)
-    const first = pattern[0]!
-    for (let index = bytes.indexOf(first); index >= 0; index = bytes.indexOf(first, index + 1))
-      if (at(bytes, index, pattern)) return true
-    return false
-  }
+  const contains = (text: string) => hasStream(bytes, text)
   if (contains('WordDocument')) return format('doc', 'Word 97-2003', 'doc')
   if (contains('Workbook') || contains('Book')) return format('xls', 'Excel 97-2003', 'xls')
   if (contains('PowerPoint Document')) return format('ppt', 'PowerPoint 97-2003', 'ppt')

@@ -358,6 +358,14 @@ export function normalizeOp(
   }
   nameToId(op, 'sourceSheet', 'sourceSheetId')
   nameToId(op, 'targetSheet', 'targetSheetId')
+  // editChart.seriesData names the sheet of its ranges as an op names its own
+  if (op.op === 'editChart' && Array.isArray(op.seriesData))
+    op.seriesData = op.seriesData.map((entry: unknown) => {
+      if (!entry || typeof entry !== 'object') return entry
+      const copy = { ...(entry as Record<string, unknown>) }
+      nameToId(copy, 'sheet', 'sheetId')
+      return copy
+    })
   if (!NO_SHEET.has(op.op)) {
     nameToId(op, 'sheet', 'sheetId')
     if (op.sheetId === undefined) op.sheetId = fallbackId

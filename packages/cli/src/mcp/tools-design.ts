@@ -213,7 +213,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'text',
     verb: 'apply',
     description:
-      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. The file keeps its line ending and BOM.',
+      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text or regex, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. The file keeps its line ending and BOM.',
     positionals: [{ key: 'file', description: 'path of the text file' }],
     options: [
       {

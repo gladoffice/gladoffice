@@ -102,6 +102,77 @@ editor yet" state disappears for these editors because the handle now has a surf
   word times. The speech is made by the host before the batch runs (`@gladoffice/tts/client`
   in the app, `@gladoffice/tts/node` in the CLI), so the op catalogues stay synchronous.
 
+## Headless parity (owner decision, 2026-12-06)
+
+Every feature of an editor is also an op or tool an outside agent can run without the app
+(one core, thin shells: the logic sits in a package the editor and the CLI both call; the
+CLI and MCP only parse arguments). A gap closes as an op inside an existing `*_apply` tool
+or a route of an existing tool, not as a new MCP tool (the tool list is near its size
+budget, MCP coverage below).
+
+- **The guard.** Every tool and op of the Docs, Sheets and Image assistants (Image:
+  `image_read`, `image_apply` with its ops, `picture_search`, `guide`, read from its
+  surface), every tool of the Slides assistant (the artboard surface's tools for an open
+  deck; its design ops are `design_apply`'s, under the catalog parity above), every tool of
+  the PDF assistant, and every target of the conversion table
+  (`packages/platform/src/conversions.json`) runs headless: an MCP tool or an available op
+  of the domain's catalogue with the same name (or its camelCase form), a CLI route for the
+  target, or a listed twin. Otherwise it is a gap in `packages/cli/tests/headless-parity.json`
+  with its reason: Alpha (closed in this release), Beta, owner decision, switched off, or
+  no op in the app. The text, design, music, SVG, audio and 3D catalogues have the stricter
+  catalog parity above.
+- **Twins** (`same`): an in-app name mapped to the headless tool or op that does its job
+  (`get_document_context` → `docs_read`), or `n/a: <why>` when the job has no meaning on a
+  file (the user's selection, the editor's view, the app's web search). A twin that is an
+  MCP tool must open the domain's files (`docs_*` and `create_docx` for Docs, `sheet_*` and
+  `create_xlsx` for Sheets, `image_*`, `slides_*`, `deck_*`, `design_*` and `create_pptx`
+  for Slides, which edits a deck as a design, `pdf_*` for PDF) or be a tool for any file or
+  none (`render`, `convert`, `export`, `inspect`, `clean`, `info`, `guide`,
+  `design_pictures`, `svg_asset_search`).
+- **Only shrinks.** A gap that closes fails the guard until it leaves the list; `max`
+  equals the number of gaps and comes down with them. A new gap needs the owner's reason:
+  the guard refuses a gap that the baseline list does not have, so raising `max` with it
+  does not pass. The baseline is the list at `GLADOFFICE_PARITY_BASE`, the change's base
+  revision (CI's test job sets it to a pull request's merge-commit first parent, the push's
+  previous tip, or else `HEAD^1`; an unreadable revision fails, and a base without the list means the change adds
+  it). Without it: `next`'s list, or, before the list reaches `next`, the list as first
+  committed (never in a shallow clone). A checkout with no baseline fails the guard unless
+  `GLADOFFICE_PARITY_NO_BASE=1` is set (CI sets it only for a root commit). A gap added after the baseline is named in the test with its decision
+  (`OWNER_ADDED`: `clean:pdf` and `slides:restyle_design`, 2026-12-06).
+
+Acceptance (`packages/cli/tests/headless-parity.test.ts`):
+`every in-app tool and op runs headless, has a headless twin or is a listed gap`,
+`every conversion-table target has a CLI route or is a listed gap`,
+`every twin is a headless tool or op, and every listed gap is still a gap`,
+`a twin is one of the domain's own tools or a shared one`,
+`the baseline is the list at GLADOFFICE_PARITY_BASE, and an unreadable base fails`,
+`the gap list only shrinks`; (`apps/pdf/tests/app/headless-parity.test.ts`):
+`every PDF assistant tool runs headless, has a headless twin or is a listed gap`.
+
+### New files
+
+A blank document is an op, not a create tool: `*_apply` on a path that does not exist yet
+makes the file when the batch's first op creates the document; with any other first op a
+missing file is `file not found`, as before. The rest of the batch edits the new document,
+and the file is written as the apply writes any file (its format from its extension, or
+`--out`).
+
+- Image: `newImage {width, height, background?, transparent?}`, the start card's Start
+  drawing (image-editor.md, AI › document). The op itself refuses a picture opened from a
+  file (`image apply` on a file that exists, or an opened picture in the editor), so no
+  batch shape or best-effort retry replaces a picture with a blank one. On a new image in
+  the editor's assistant it is an undo step of the batch: a rejected batch keeps the
+  picture, and Undo brings it back.
+- Audio: `setLength {seconds}` on a missing `.wav`, `.flac` or `.mp3` starts from the app's
+  New audio (48 kHz stereo, one empty track), so the sound ops then place sounds on it
+  (audio.md, Blank sounds).
+
+Acceptance (`packages/cli/tests/new-files.test.ts`): `image apply makes a blank picture and
+edits it in one batch`, `a missing file without a creating first op is not found, and newImage
+comes first`, `newImage on an existing picture is refused and the picture is kept` (and
+`packages/image-editor/tests/agent.test.ts › newImage is an undo step: a rejected batch keeps
+the picture, an applied one undoes`), `audio apply makes a blank sound and places sounds on it in one batch`.
+
 ## Guides and the token budget
 
 Every dock request carries the tab's tool definitions and system prompt, and every
@@ -442,7 +513,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   Every parameter that names a file takes an http(s) URL instead: `file`, convert's
   `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
-/files/<name>`.
+/files/<name>`. Only the files a call wrote come back as links (agent-connector.md,
+  Results and errors, Downloads over HTTP).
 
 Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
 path, internal package or build step`, `names every parameter in
@@ -1093,7 +1165,11 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `setGrain {id | page, grain}` (film grain or halftone dots over a picture or a page;
     editors/design-styles.md › Grain and halftone), `setImageFill {id, picture}` and
     `setLink {id, link}` (a URL is normalized as the Link box does; `{page}` links a page
-    by index or id).
+    by index or id, with `element` an element of that page to scroll to and `transition`
+    `{effect, duration?, params?}` the arrival an app screen plays (motion.md, 9.20);
+    `{show: first|last|next|previous}` a deck's slide step; the full `ElementLink` model,
+    test `setLink takes the whole link model: an in-page anchor, a link transition and a
+slide step`).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›

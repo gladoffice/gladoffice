@@ -10,12 +10,12 @@
  * app's (src/formats/save-options.ts).
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PNG } from 'pngjs'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { extension, readInput } from '../fs'
+import { extension, readInput, writeOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import type { LayerData } from '@gladoffice/image-editor/codec'
@@ -86,6 +86,8 @@ export async function loadPicture(
   ctx: CommandContext,
   /** the file already read: every attempt of a run opens the same bytes */
   bytes: Uint8Array = readInput(path),
+  /** scaled down to the editor's largest side, as the app opens it; false keeps every pixel */
+  fit = true,
 ): Promise<LoadedPicture> {
   const format = sniffPicture(bytes, path)
   if (typeof format !== 'string')
@@ -149,11 +151,11 @@ export async function loadPicture(
     }
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
-  if (layers) {
+  if (fit && layers) {
     const fitted = fitLayersToEditor(width, height, layers)
     layers = fitted.layers
     pixels = blank(fitted.width, fitted.height)
-  } else pixels = fitToEditor(pixels)
+  } else if (fit) pixels = fitToEditor(pixels)
   if (pixels.width !== width || pixels.height !== height)
     ctx.warn({
       code: 'scaled_down',
@@ -349,7 +351,7 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
   const { previewOf } = await import('@gladoffice/image-editor/agent')
   const shown = previewOf(doc)
   mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, pngBytes(shown.pixels))
+  writeOutput(path, pngBytes(shown.pixels))
   return {
     path,
     width: shown.pixels.width,

@@ -22,6 +22,7 @@
     type RenderOptions,
     type RenderSource,
   } from '@gladoffice/scene3d-core/render'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { RenderStrings } from './strings.en'
 
   /**
@@ -76,7 +77,7 @@
   const jpeg = $derived(format === 'jpeg')
 
   $effect(() => {
-    dialog?.querySelector<HTMLElement>('select, input, button')?.focus()
+    dialog?.querySelector<HTMLElement>('[role="combobox"], input, button')?.focus()
   })
 
   function pickPreset(id: string) {
@@ -163,20 +164,21 @@
     }}
   >
     <h2 id="r3-title">{strings.renderTitle}</h2>
-    <label class="r3-field"
-      >{strings.renderSize}
-      <select
+    <div class="r3-field">
+      <span id="r3-preset">{strings.renderSize}</span>
+      <Select
+        class="r3-select"
+        labelledby="r3-preset"
         value={preset}
         disabled={busy}
+        options={[
+          ...PRESETS.map((p) => ({ value: p.id as string, label: strings[p.key] })),
+          { value: 'custom', label: strings.renderPresetCustom },
+        ]}
         onchange={(e) => pickPreset(e.currentTarget.value)}
         data-testid="render-preset"
-      >
-        {#each PRESETS as p (p.id)}
-          <option value={p.id}>{strings[p.key]}</option>
-        {/each}
-        <option value="custom">{strings.renderPresetCustom}</option>
-      </select></label
-    >
+      />
+    </div>
     <div class="r3-size">
       <label class="r3-field"
         >{strings.renderWidth}
@@ -205,19 +207,18 @@
         /></label
       >
     </div>
-    <label class="r3-field"
-      >{strings.renderFormat}
-      <select
+    <div class="r3-field">
+      <span id="r3-format">{strings.renderFormat}</span>
+      <Select
+        class="r3-select"
+        labelledby="r3-format"
         value={format}
         disabled={busy}
+        options={FORMATS.map((f) => ({ value: f.id, label: f.label }))}
         onchange={(e) => pickFormat(e.currentTarget.value as PictureFormat)}
         data-testid="render-format"
-      >
-        {#each FORMATS as f (f.id)}
-          <option value={f.id}>{f.label}</option>
-        {/each}
-      </select></label
-    >
+      />
+    </div>
     <label class="r3-check" title={jpeg ? strings.renderTransparentJpeg : undefined}
       ><input
         type="checkbox"
@@ -285,11 +286,13 @@
     display: grid;
     gap: 8px;
   }
-  .r3-field select,
+  .r3-field :global(.r3-select) {
+    width: 180px;
+  }
   .r3-field input {
     box-sizing: border-box;
     min-height: 28px;
-    width: 180px;
+    width: 96px;
     padding: 4px 6px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -297,10 +300,6 @@
     color: var(--text);
     font: inherit;
   }
-  .r3-field input {
-    width: 96px;
-  }
-  .r3-field select,
   .r3-check,
   .r3-check input {
     cursor: pointer;

@@ -838,23 +838,17 @@ other data), checks the SHA-256 (the `sha2` crate, 0.10.9, already in the Linux 
 through keyring; owner decision, 2026-12-02) of the `.bz2` against the pin before anything reads it,
 unpacks it with the system's libbz2 (loaded at run time like the codec; every Linux desktop
 has `libbz2.so.1.0` or `libbz2.so.1`), checks the unpacked library's size and SHA-256
-against the pin (Cisco's own published `.signed.sha256.txt` value), writes it through a
-`.part` file and a rename, then loads it (`dlopen`, `RTLD_NOW | RTLD_LOCAL`) and checks that
+against the pin (Cisco's own published `.signed.sha256.txt` value), writes it, then loads it (`dlopen`, `RTLD_NOW | RTLD_LOCAL`) and checks that
 `WelsGetCodecVersionEx` reports the pinned version. A file that fails any check is deleted
 and never loaded. The library is loaded from the very bytes that passed the check: they go
 into a sealed in-memory file (`memfd_create`, sealed against writes, `dlopen` of
 `/proc/self/fd/N`), never from the path, which another program could replace in between.
-The folder is opened once as a directory handle (`O_DIRECTORY | O_NOFOLLOW`), and every
-file is created, read and deleted relative to it (`openat`, `fstatat`, `renameat`,
-`unlinkat`, never following a link). A file counts only when it is a regular file with one
-name (not a link, not a hard link to someone's document, not a pipe) of the app's own names
-(`on`, `failed`, `libopenh264-*.so`, and `<name>.part` while one is written); the library is
-read only when it has the pinned size (a larger file or a pipe is never opened for reading,
-and reads are non-blocking). A file is always written as a new, uniquely named
-`<name>~<pid>-<n>.part` (`O_EXCL`, so nothing of that name can be in the way) and renamed
-over the old one, so an existing file, the consent mark included, is never opened for
-writing; the partial file is deleted whenever the write or the rename fails, and a
-successful install forgets the failure note through the same folder handle. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
+The folder is the app's own: its files (`on`, `failed`, `libopenh264-*.so`) are read and
+written with ordinary file calls, and other local programs are outside the threat model
+(owner decision, 2026-12-07). The library is read only when it is a regular file of the
+pinned size, so a larger file is never read; a file that fails its hash at the next load
+(a write cut short, say) is deleted and downloaded again. A successful install forgets the
+failure note. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
 at a time; a download that finishes after the switch was turned off installs nothing; a
 success forgets any failure, and a failure is kept only while no good file is installed, so
 an older failure never undoes a newer success. **Turning it off** (`openh264_disable`) ends
@@ -864,10 +858,7 @@ file it could not delete instead of claiming success; the switch then shows off.
 status (`openh264_status`, and `openH264On` built on it) is a pure read: it loads, deletes and
 writes nothing; checking and loading the file is a refresh's work, under the one lock with
 every other change (on, refresh, off, Clear app data, install), and an install checks the
-consent in the very folder handle it writes through. A name of the app's on a folder was
-never the app's (it makes no folders): an install leaves it and goes on; turning off leaves
-it and reports it. A file being written is deleted when the write fails (a full disk), and
-when the failure note itself cannot be written the failure is kept in memory, so that run
+consent just before it writes. When the failure note itself cannot be written the failure is kept in memory, so that run
 retries nothing by itself. Clear all data shows what it could not clear ("Some data could
 not be cleared: {reason}", `installClearAllFailed`). **Try again** repeats the action that
 failed: after a failed turning off it turns off again, never on. Only the
@@ -990,7 +981,6 @@ Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz
 `a_skipped_frame_answers_no_bytes`, `a_frame_of_the_wrong_size_is_refused`,
 `finishing_destroys_the_encoder`, `a_library_is_loaded_from_sealed_memory_not_from_its_path`,
 `the_library_is_loaded_from_the_bytes_that_passed_the_check`,
-`a_linked_folder_or_mark_is_refused_and_nothing_else_is_touched`,
 `a_file_far_larger_than_the_pin_is_refused_without_reading_it`,
 `turning_it_off_during_a_download_wins`, `clear_app_data_turns_it_off_and_deletes_the_codec`,
 `a_second_export_is_refused_while_the_first_one_encodes`,
@@ -998,15 +988,9 @@ Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz
 `the_licence_link_opens_only_the_sites_licences_page`,
 `the_bytes_to_load_are_sealed_against_any_change`, `an_older_failure_never_overrides_a_newer_success`,
 `an_empty_answer_from_cisco_is_a_failure`, `the_exports_refresh_never_gives_consent`,
-`a_hard_linked_mark_is_not_consent_and_its_target_is_never_written`,
-`turning_off_through_a_linked_folder_deletes_nothing_it_points_to`,
-`a_named_pipe_in_place_of_the_library_does_not_hang`,
 `clear_app_data_reports_files_it_could_not_delete`,
 `a_library_that_fails_to_load_is_remembered_across_a_restart`, `the_status_read_changes_nothing`,
 `an_install_writes_only_where_the_consent_is`,
-`a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install`,
-`a_folder_named_like_the_file_being_written_never_blocks_an_install`,
-`a_failed_rename_leaves_no_partial_file`,
 `a_failure_the_note_cannot_keep_still_stops_automatic_retries_in_this_run`.
 Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
 desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,

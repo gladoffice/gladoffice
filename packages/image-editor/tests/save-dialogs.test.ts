@@ -8,6 +8,7 @@ import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import type { FormatRequest } from '../src/formats/formats.worker'
 import { mountEditor } from '../src/shell.svelte'
 import { found, press, stubBrowser } from './harness'
+import { pick } from './pick'
 
 // the format worker, without a worker: what it was asked
 const requests = vi.hoisted(() => [] as unknown[])
@@ -114,12 +115,11 @@ describe('saving', () => {
     // the user's Save As PNG shows the card; 64 colors with dithering
     const saving = handle.save({ format: 'png' })
     const colors = await vi.waitFor(() => {
-      const found = container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')
+      const found = container.querySelector<HTMLElement>('[data-pe-save-colors]')
       expect(found).not.toBeNull()
       return found!
     })
-    colors.value = '64'
-    colors.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(colors, 64)
     await vi.waitFor(() =>
       expect(container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(
         false,
@@ -132,12 +132,11 @@ describe('saving', () => {
     // a TIFF copy with LZW
     const tiff = handle.save({ format: 'tiff' })
     const compression = await vi.waitFor(() => {
-      const found = container.querySelector<HTMLSelectElement>('[data-pe-save-compression]')
+      const found = container.querySelector<HTMLElement>('[data-pe-save-compression]')
       expect(found).not.toBeNull()
       return found!
     })
-    compression.value = 'lzw'
-    compression.dispatchEvent(new Event('change', { bubbles: true }))
+    pick(compression, 'lzw')
     container.querySelector<HTMLButtonElement>('[data-pe-quality-ok]')!.click()
     await tiff
     expect(asked()).toMatchObject({ op: 'encode-tiff', compression: 'lzw' })
@@ -153,7 +152,7 @@ describe('saving', () => {
     // the card starts at them again
     const again = handle.save({ format: 'png' })
     await vi.waitFor(() =>
-      expect(container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')?.value).toBe('64'),
+      expect(container.querySelector<HTMLButtonElement>('[data-pe-save-colors]')?.value).toBe('64'),
     )
     await press('Escape')
     await again.catch(() => {})

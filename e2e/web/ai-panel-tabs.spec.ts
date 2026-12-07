@@ -4,7 +4,7 @@
 // viewer. Every provider request is answered by a mock.
 import { expect, test, type Page } from '@playwright/test'
 import { passConnectionTest } from './agent-helpers'
-import { closeAiDock } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock } from './bar-menu-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 
@@ -24,7 +24,7 @@ const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your m
 /** Fills the key tab's form for Anthropic and presses Use these settings. */
 async function useKey(page: Page) {
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('anthropic')
+  await chooseProvider(panel, 'anthropic')
   await panel.locator('#model').fill('test-model')
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()

@@ -21,6 +21,7 @@
   } from './actions'
   import { libraryAssets, readAsset, searchPieces } from './library'
   import Overlay from './Overlay.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The strip fly-through's side panel in Fly-through mode (docs/spec/fly-through.md, 4.3): the terrain
@@ -29,6 +30,7 @@
    * canvas (or clicked) to place them in the current stop. Each edit is one undo step.
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
+  const uid = $props.id()
 
   const THEME_NAMES: Record<string, MessageKey> = {
     meadow: 'Meadow|platformer theme',
@@ -150,21 +152,19 @@
   data-page={target.page}
 >
   {#if flyThrough}
-    <label class="field">
-      <span class="section">{t('Terrain|platformer fly-through')}</span>
-      <select
-        class="artboard-select"
-        data-strip-theme
-        value={theme.id}
+    <div class="field">
+      <span class="section" id="{uid}-terrain">{t('Terrain|platformer fly-through')}</span>
+      <Select
+        labelledby="{uid}-terrain"
+        data-strip-theme=""
+        value={theme.id as string}
+        options={STRIP_THEMES.map((option) => ({
+          value: option.id as string,
+          label: t(THEME_NAMES[option.id] ?? 'Platformer|fly-through kind'),
+        }))}
         onchange={(e) => void setTheme(target, e.currentTarget.value)}
-      >
-        {#each STRIP_THEMES as option (option.id)}
-          <option value={option.id}
-            >{t(THEME_NAMES[option.id] ?? 'Platformer|fly-through kind')}</option
-          >
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
 
     <label class="field">
       <span class="section">{t('Ground line|platformer fly-through')}</span>

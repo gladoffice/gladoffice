@@ -3,12 +3,14 @@
      channel; a click adds a point (up to 14), a drag moves it, a drag off the graph removes it
      (docs/spec/image-editor.md, Adjustments). -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
   import { curveTable, histogram, type Point } from './maths'
   import type { AdjustDialogProps } from './registry'
 
   let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
+  const uid = $props.id()
 
   const SIZE = 256
   const MAX_POINTS = 14
@@ -46,7 +48,11 @@
     const x = ((e.clientX - rect.left) / (rect.width || SIZE)) * 255
     const y = 255 - ((e.clientY - rect.top) / (rect.height || SIZE)) * 255
     const off = x < -OFF || x > 255 + OFF || y < -OFF || y > 255 + OFF
-    return [Math.round(Math.max(0, Math.min(255, x))), Math.round(Math.max(0, Math.min(255, y))), off]
+    return [
+      Math.round(Math.max(0, Math.min(255, x))),
+      Math.round(Math.max(0, Math.min(255, y))),
+      off,
+    ]
   }
   function down(e: PointerEvent) {
     const [x, y] = toGraph(e)
@@ -94,7 +100,8 @@
   }
 
   /** a theme token's colour, for the canvas */
-  const token = (name: string, fallback: string) => getComputedStyle(canvas!).getPropertyValue(name).trim() || fallback
+  const token = (name: string, fallback: string) =>
+    getComputedStyle(canvas!).getPropertyValue(name).trim() || fallback
 
   $effect(() => {
     if (!canvas) return
@@ -108,7 +115,9 @@
     c.setTransform(scale, 0, 0, scale, 0, 0)
     c.clearRect(0, 0, SIZE, SIZE)
     // the histogram of the channel (all three for RGB)
-    const bins = channel ? counts[channel - 1]! : counts[0].map((n, v) => n + counts[1][v]! + counts[2][v]!)
+    const bins = channel
+      ? counts[channel - 1]!
+      : counts[0].map((n, v) => n + counts[1][v]! + counts[2][v]!)
     const top = Math.max(1, ...bins)
     c.fillStyle = token('--border-strong', 'gray')
     for (let v = 0; v < 256; v++) {
@@ -148,12 +157,15 @@
   ok={() => (ok(), close())}
   cancel={() => (cancel(), close())}
 >
-  <label
-    >{ctx.t('channel')}
-    <select bind:value={channel} data-pe-curves-channel>
-      {#each CHANNELS as key, i (key)}<option value={i}>{ctx.t(key)}</option>{/each}
-    </select></label
-  >
+  <div class="pe-field">
+    <span id="{uid}-channel">{ctx.t('channel')}</span>
+    <Select
+      bind:value={channel}
+      labelledby="{uid}-channel"
+      options={CHANNELS.map((key, i) => ({ value: i, label: ctx.t(key) }))}
+      data-pe-curves-channel=""
+    />
+  </div>
   <canvas
     class="pe-curves"
     bind:this={canvas}

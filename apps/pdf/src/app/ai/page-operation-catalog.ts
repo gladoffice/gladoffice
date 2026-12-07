@@ -67,7 +67,12 @@ const pages: Schema = {
   uniqueItems: true,
   description: 'One-based page numbers, 1 to the page count, each once.',
 };
-const dimension: Schema = { type: 'number', exclusiveMinimum: 0, maximum: 14400 };
+const dimension: Schema = {
+  type: 'number',
+  exclusiveMinimum: 0,
+  maximum: 14400,
+  description: 'PDF points',
+};
 const paper: Schema = {
   type: 'object',
   properties: { width: dimension, height: dimension },
@@ -134,8 +139,8 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'Insert blank pages before a one-based page; pageCount + 1 appends. Paper dimensions are PDF points.',
     'source-edit',
     {
-      beforePage: { type: 'integer', minimum: 1 },
-      count: { type: 'integer', minimum: 1, maximum: 100 },
+      beforePage: { type: 'integer', minimum: 1, description: '1-based page' },
+      count: { type: 'integer', minimum: 1, maximum: 100, description: 'pages to insert' },
       paper,
     },
   ),
@@ -173,7 +178,7 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'Compose all pages into a new unsaved PDF tab; preserve the source and never save or download.',
     'new-document',
     {
-      perSheet: { type: 'integer', minimum: 2, maximum: 16 },
+      perSheet: { type: 'integer', minimum: 2, maximum: 16, description: 'pages per sheet' },
       direction: { type: 'string', enum: ['horizontal', 'vertical'] },
       separator: { type: 'boolean' },
     },
@@ -257,7 +262,8 @@ export function preparePdfPageOperation(
   const definition = PDF_PAGE_TOOL_CATALOG.find((entry) => entry.name === name);
   if (!definition)
     return { ok: false, error: { code: 'unknown-tool', message: 'Unknown PDF page tool' } };
-  if (!Number.isSafeInteger(pageCount) || pageCount < 1)
+  // a new PDF has no pages until blank ones are inserted (pdf-agent.md, A new PDF)
+  if (!Number.isSafeInteger(pageCount) || pageCount < (name === 'pdf_pages_insert_blank' ? 0 : 1))
     return {
       ok: false,
       error: { code: 'invalid-document', message: 'The document has no valid page count' },

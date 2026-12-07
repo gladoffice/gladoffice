@@ -9,7 +9,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { cell } from './sheets-helpers'
-import { closeAiDock } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock } from './bar-menu-helpers'
 
 const KEY_FILE = process.env.GLADOFFICE_TEST_DEEPSEEK_KEY_FILE
 const MODEL = process.env.GLADOFFICE_TEST_DEEPSEEK_MODEL ?? 'deepseek-flash'
@@ -46,7 +46,7 @@ test.afterAll(() => note('hosts', [...hosts].sort().join('\n')))
 async function configure(page: Page, key = readFileSync(KEY_FILE!, 'utf8').trim()) {
   await page.locator('#ai-button').click()
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('custom')
+  await chooseProvider(panel, 'custom')
   await panel.locator('#endpoint').fill(ENDPOINT)
   await panel.locator('#model').fill(MODEL)
   // Set without a logged fill: the key never appears in a step title or error.

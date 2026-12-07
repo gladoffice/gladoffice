@@ -163,7 +163,7 @@ test('music cursor drag shows the destination bar and beat near the pointer', as
   await music.getByRole('button', { name: 'Stop', exact: true }).click()
   const start = await cursorPoint(music)
   const handle = music.locator('.music-cursor-handle')
-  // the handle's hit area (docs/spec/music.md, Hit areas)
+  // the handle's hit area (docs/spec/music/editor.md, Hit areas)
   expect((await handle.boundingBox())!.width).toBe(24)
   const hint = music.locator('.music-seek-hint')
   await page.mouse.move(start.x, start.y)

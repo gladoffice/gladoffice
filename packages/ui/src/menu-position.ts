@@ -171,7 +171,36 @@ function frame(node: HTMLElement): { left: number; top: number; area: DOMRectRea
   }
 }
 
-function fit(node: HTMLElement, place: Place, follow = false): () => void {
+/**
+ * The nearest ancestor that holds fixed boxes itself (`contain`, a transform, a filter…):
+ * the box a menu is placed in, which may resize while the window does not (an editor pane).
+ */
+function holder(node: Element): Element | null {
+  const set = (value: string | undefined) => !!value && value !== 'none' && value !== 'normal'
+  // across a shadow root to its host (the AI settings panel)
+  const up = (el: Element): Element | null =>
+    el.parentElement ?? ((el.parentNode as ShadowRoot | null)?.host || null)
+  for (let el = up(node); el; el = up(el)) {
+    const style = getComputedStyle(el)
+    if (
+      set(style.transform) ||
+      set(style.perspective) ||
+      set(style.filter) ||
+      /paint|layout|strict|content/.test(style.contain ?? '') ||
+      /transform|perspective|filter/.test(style.willChange ?? '') ||
+      set(style.containerType)
+    )
+      return el
+  }
+  return null
+}
+
+function fit(
+  node: HTMLElement,
+  place: Place,
+  follow = false,
+  anchor: Element | null = null,
+): () => void {
   const style = node.style
   // a menu's own, smaller limits stay (a 260 px wide menu, a 320 px high submenu)
   const own = getComputedStyle(node)
@@ -223,6 +252,10 @@ function fit(node: HTMLElement, place: Place, follow = false): () => void {
   if (follow) window.addEventListener('scroll', update, { capture: true, passive: true })
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
   observer?.observe(node)
+  // the pane the menu is placed in, and the row its trigger sits in, may resize while the
+  // window does not, moving the trigger: their resizes re-place it (the DOM stays as it is)
+  for (const box of [holder(node), anchor?.parentElement])
+    if (box && box !== node) observer?.observe(box)
   return () => {
     live = false
     node.removeEventListener('focusin', focusin)
@@ -266,13 +299,20 @@ export function submenuOf(trigger: Element | null | undefined, options: { rtl?: 
 export function dropdownOf(trigger: Element | null | undefined) {
   return (node: HTMLElement): (() => void) => {
     const own = getComputedStyle(node).minWidth
-    const width = trigger?.getBoundingClientRect().width ?? 0
-    node.style.minWidth = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+    // at least as wide as the trigger as it is now (it may widen with its pane), but never
+    // wider than the window or the pane that holds the list (a fixed box's 100% is its
+    // containing block: the window, or an editor's `contain: strict` pane)
+    const least = (width: number): void => {
+      const min = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+      node.style.minWidth = `min(${min}, calc(100% - ${2 * MENU_MARGIN}px), calc(100vw - ${2 * MENU_MARGIN}px))`
+    }
+    least(trigger?.getBoundingClientRect().width ?? 0)
     const rtl = trigger ? getComputedStyle(trigger).direction === 'rtl' : false
     return fit(
       node,
       (size, viewport, origin) => {
         const box = trigger?.getBoundingClientRect() ?? { left: 0, right: 0, top: 0, bottom: 0 }
+        least(box.right - box.left)
         const local = {
           left: box.left - origin.x,
           right: box.right - origin.x,
@@ -282,6 +322,7 @@ export function dropdownOf(trigger: Element | null | undefined) {
         return placeDropdown(local, size, viewport, { rtl })
       },
       true,
+      trigger ?? null,
     )
   }
 }

@@ -178,7 +178,6 @@ const cueItem = (key, cue) => ({
   lines: String(cue.text).split('\n').length,
 })
 
-/** The job item for the template's name. */
 function nameItem(template, targetLang) {
   return {
     key: NAME_KEY,

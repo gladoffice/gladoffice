@@ -30,7 +30,8 @@ test('a Markdown file edited with the Docs Markdown tools saves as Markdown', as
   const style = frame.locator('[data-md-style]')
   // Title → Heading 1 through the block style list
   await content.getByText('Title', { exact: true }).click()
-  await style.selectOption('heading-1')
+  await style.click()
+  await frame.locator('[data-md-toolbar] [role="option"][data-value="heading-1"]').click()
   await expect(content.locator('h1')).toHaveText('Title')
   // First item → a task, then checked
   await content.getByText('First item', { exact: true }).click()

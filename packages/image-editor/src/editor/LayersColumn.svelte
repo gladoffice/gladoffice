@@ -15,7 +15,6 @@
     Merge,
     Plus,
     RectangleCircle,
-    Sparkles,
     Trash2,
   } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
@@ -50,8 +49,10 @@
 
 <aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
   <h3>{ed.t('layers')}</h3>
-  <!-- the header row, as in Photoshop: the blend mode (named, not labelled) and the opacity -->
+  <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>
+    <!-- a native select for now: the shared Select's code would not fit the first open's budget
+         (tools/native-controls-pending.json) -->
     <select
       aria-label={ed.t('blendMode')}
       title={ed.t('blendMode')}
@@ -193,7 +194,7 @@
       onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)}
       disabled={ed.activeLayer.group || ed.activeLayer.adjustment}
       data-pe-layer-style
-      data-command="image.layers.style"><Icon icon={Sparkles} size={14} /></button
+      data-command="image.layers.style"><span class="pe-fx" aria-hidden="true">fx</span></button
     >
     <button
       type="button"
@@ -233,7 +234,7 @@
 <style>
   .pe-layers {
     flex: none;
-    /* room for the header row: the blend mode's name, Opacity and its field side by side */
+    /* the header: the blend mode on its own row, Opacity and its field on the next */
     width: 224px;
     display: flex;
     flex-direction: column;
@@ -288,15 +289,38 @@
   .pe-layer-actions button[aria-pressed='true'] {
     background: var(--bg-selected);
   }
-  /* the header row: the blend select takes what the opacity leaves */
+  /* the "fx" mark of layer styles: a styled row's badge (layers/LayersPanel.svelte) and the
+     Layer style button, never a sparkle (which reads as AI; image-editor.md, Layer styles) */
+  .pe-layers :global(.pe-fx) {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+  /* on the button it fills the 14 px icon slot in its neighbours' colour (grey would read as
+     disabled), as their icons do */
+  .pe-layer-actions .pe-fx {
+    color: currentColor;
+    display: block;
+    width: 14px;
+    height: 14px;
+    line-height: 14px;
+    text-align: center;
+  }
+  /* the header (owner decision, 2026-12-06): the blend mode takes its own full row, so every
+     mode's name shows in full in every language; Opacity and its field are on the row below,
+     whose room is kept while the slider field loads (Budgets), so nothing moves */
   .pe-layers-head {
     display: flex;
+    flex-wrap: wrap;
+    /* the rows from the top: the blend row stays put while the Opacity row arrives */
+    align-content: flex-start;
     align-items: center;
     gap: 6px;
+    min-height: calc(2 * 28px + 6px);
   }
   .pe-layers-head select {
-    flex: 1;
-    min-width: 5.5em;
+    flex: 1 0 100%;
+    min-width: 0;
   }
   .pe-layers-head :global(.gladoffice-slider-input) {
     box-sizing: border-box;

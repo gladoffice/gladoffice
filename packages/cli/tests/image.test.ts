@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's AI on the command line and over MCP (docs/spec/image-editor.md, AI →
 // CLI and MCP): image read, image apply and guide image, on picture files on disk.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -12,6 +12,7 @@ import { fromPsd } from '@gladoffice/image-editor/layers/psd'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { pictureLibrary } from '../src/resources'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -157,6 +158,48 @@ describe('image command', () => {
     )
     expect(jpeg.code).not.toBe(0)
     expect(JSON.parse(jpeg.stdout).code).toMatch(/^(invalid_file|unsupported)$/)
+  })
+
+  it('image apply inserts a library picture and a picture file as layers', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const stamp = new PNG({ width: 10, height: 10 })
+    for (let i = 0; i < stamp.data.length; i += 4) stamp.data.set([0, 255, 0, 255], i)
+    writeFileSync(join(dir, 'stamp.png'), PNG.sync.write(stamp))
+    // a library picture by its id from `design pictures` (a PNG: no browser needed)
+    const library = pictureLibrary()
+    const id = library && readdirSync(library.img).find((name) => name.endsWith('.png'))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'insertPicture', name: 'stamp.png' },
+        ...(id ? [{ op: 'insertPicture', name: id }] : []),
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops, '--out', 'layers.psd'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const back = decodePsd(new Uint8Array(readFileSync(join(dir, 'layers.psd'))))
+    expect(back.layers.map((l) => l.name)).toEqual([
+      'Background',
+      'stamp',
+      ...(id ? [id.replace(/\.png$/, '')] : []),
+    ])
+    // the 10 × 10 picture centred, not scaled up
+    const layer = back.layers[1]!.pixels
+    const at = (x: number, y: number) => [
+      ...layer.data.subarray((y * 40 + x) * 4, (y * 40 + x) * 4 + 4),
+    ]
+    expect([layer.width, layer.height]).toEqual([40, 30])
+    expect(at(20, 15)).toEqual([0, 255, 0, 255])
+    expect(at(2, 2)[3]).toBe(0)
+    // a file that is not there is refused with the op's index, and nothing is written
+    writeFileSync(ops, JSON.stringify([{ op: 'insertPicture', name: 'nope.png' }]))
+    const before = readFileSync(path)
+    const missing = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(missing.code).not.toBe(0)
+    expect(missing.stdout).toContain('file not found')
+    expect(readFileSync(path)).toEqual(before)
   })
 
   it('image apply heals a spot and clones in a PNG on disk', async () => {

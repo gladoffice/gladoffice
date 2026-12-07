@@ -7,6 +7,7 @@
   import type { FlyThroughShot } from '../fly-through/shot'
   import type { Snippet } from 'svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { galleryHref, type GalleryFilters } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
@@ -186,7 +187,6 @@
     aria-label={loc.name}
     class="template-preview"
   >
-    <!-- stage -->
     <div class="template-preview-stage">
       <div bind:clientWidth={stageW} bind:clientHeight={stageH} class="stage-fit">
         {#if meta.artwork && fitW > 0}
@@ -264,7 +264,6 @@
       {/if}
     </div>
 
-    <!-- facts -->
     <div class="facts">
       <div class="facts-head">
         <div>
@@ -285,7 +284,7 @@
         {/each}
         {#if languages.length > 1}
           <div>
-            <dt class="fact-label"><label for={langId}>{t('Language')}</label></dt>
+            <dt class="fact-label"><span id="{langId}-label">{t('Language')}</span></dt>
             <!-- its keys are the list's own: not page turning or Use this template -->
             <dd
               role="none"
@@ -293,16 +292,17 @@
                 if (e.key !== 'Escape') e.stopPropagation()
               }}
             >
-              <select
+              <Select
                 id={langId}
+                labelledby="{langId}-label"
                 value={lang}
+                options={languages.map((option) => ({
+                  value: option.code,
+                  label: languageLabel(option.code, option.original),
+                }))}
                 onchange={(e) => onLang(e.currentTarget.value)}
-                class="template-preview-lang artboard-select"
-              >
-                {#each languages as option (option.code)}
-                  <option value={option.code}>{languageLabel(option.code, option.original)}</option>
-                {/each}
-              </select>
+                class="template-preview-lang"
+              />
             </dd>
           </div>
         {:else if lang !== 'und'}
@@ -640,9 +640,12 @@
     line-height: calc(1 / 0.75);
   }
 
-  .template-preview-lang {
+  /* the Select fills the cell; its trigger keeps the facts' weight */
+  .fact-list :global(.gladoffice-select) {
     width: 100%;
-    max-width: 100%;
+  }
+
+  .fact-list :global(.template-preview-lang) {
     font-weight: 500;
     color: var(--color-ink-800);
   }

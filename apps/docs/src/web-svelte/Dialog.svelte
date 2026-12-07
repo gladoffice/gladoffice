@@ -81,7 +81,8 @@
       flex-wrap: wrap;
     }
 
-    .modal :global(.font-dialog-row > label) {
+    .modal :global(.font-dialog-row > label),
+    .modal :global(.font-dialog-row > .select-field) {
       flex-basis: 120px;
     }
 

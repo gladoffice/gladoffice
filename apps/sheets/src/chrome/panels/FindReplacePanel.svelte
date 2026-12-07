@@ -26,6 +26,7 @@
     pushHistory,
     REPLACE_HISTORY_KEY,
   } from '../../renderer/find-replace-session'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { getChrome } from '../context'
 
   /// Excel caps its own list around the tens of thousands; 500 keeps the DOM light
@@ -329,37 +330,43 @@
         </datalist>
       {/if}
       <div class="fr-options">
-        <label>
+        <div class="select-field">
           {t('dlgFrScope')}
-          <select
+          <Select
+            label={t('dlgFrScope')}
             value={session.findScope}
+            options={[
+              { value: FindScope.SUBUNIT, label: t('dlgFrScopeSheet') },
+              { value: FindScope.UNIT, label: t('dlgFrScopeWorkbook') },
+            ]}
             onchange={(event) => service.changeFindScope(event.currentTarget.value as FindScope)}
-          >
-            <option value={FindScope.SUBUNIT}>{t('dlgFrScopeSheet')}</option>
-            <option value={FindScope.UNIT}>{t('dlgFrScopeWorkbook')}</option>
-          </select>
-        </label>
-        <label>
+          />
+        </div>
+        <div class="select-field">
           {t('dlgFrOrder')}
-          <select
+          <Select
+            label={t('dlgFrOrder')}
             value={session.findDirection}
+            options={[
+              { value: FindDirection.ROW, label: t('dlgFrOrderRow') },
+              { value: FindDirection.COLUMN, label: t('dlgFrOrderColumn') },
+            ]}
             onchange={(event) =>
               service.changeFindDirection(event.currentTarget.value as FindDirection)}
-          >
-            <option value={FindDirection.ROW}>{t('dlgFrOrderRow')}</option>
-            <option value={FindDirection.COLUMN}>{t('dlgFrOrderColumn')}</option>
-          </select>
-        </label>
-        <label>
+          />
+        </div>
+        <div class="select-field">
           {t('dlgFrLookIn')}
-          <select
+          <Select
+            label={t('dlgFrLookIn')}
             value={session.findBy}
+            options={[
+              { value: FindBy.VALUE, label: t('dlgFrLookInValue') },
+              { value: FindBy.FORMULA, label: t('dlgFrLookInFormula') },
+            ]}
             onchange={(event) => service.changeFindBy(event.currentTarget.value as FindBy)}
-          >
-            <option value={FindBy.VALUE}>{t('dlgFrLookInValue')}</option>
-            <option value={FindBy.FORMULA}>{t('dlgFrLookInFormula')}</option>
-          </select>
-        </label>
+          />
+        </div>
       </div>
       <div class="fr-checks">
         <label class="dialog-check">

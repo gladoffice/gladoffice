@@ -7,6 +7,7 @@ import { stylePrompt } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import fr from '../src/i18n/fr'
+import { pick } from './select-helpers'
 
 afterEach(() => {
   cleanup()
@@ -81,13 +82,13 @@ async function box() {
 
 it('the prompt box opens with the options chosen last time', async () => {
   const first = await box()
-  const kind = first.container.querySelector('select.prompt-kind') as HTMLSelectElement
-  const fonts = first.container.querySelector('select.prompt-fonts') as HTMLSelectElement
+  const kind = first.container.querySelector('.prompt-kind') as HTMLButtonElement
+  const fonts = first.container.querySelector('.prompt-fonts') as HTMLButtonElement
   const [links, short] = [
     ...first.container.querySelectorAll('.prompt-links input'),
   ] as HTMLInputElement[]
-  await fireEvent.change(kind, { target: { value: 'deck' } })
-  await fireEvent.change(fonts, { target: { value: 'google' } })
+  await pick(kind, 'deck')
+  await pick(fonts, 'google')
   await fireEvent.click(links!)
   await fireEvent.click(short!)
   await waitFor(() =>
@@ -97,11 +98,11 @@ it('the prompt box opens with the options chosen last time', async () => {
 
   const second = await box()
   await waitFor(() =>
-    expect((second.container.querySelector('select.prompt-kind') as HTMLSelectElement).value).toBe(
+    expect((second.container.querySelector('.prompt-kind') as HTMLButtonElement).value).toBe(
       'deck',
     ),
   )
-  expect((second.container.querySelector('select.prompt-fonts') as HTMLSelectElement).value).toBe(
+  expect((second.container.querySelector('.prompt-fonts') as HTMLButtonElement).value).toBe(
     'google',
   )
   const [links2, short2] = [
@@ -113,7 +114,5 @@ it('the prompt box opens with the options chosen last time', async () => {
   cleanup()
   localStorage.setItem('gladoffice.styles.promptOptions', '{"kind":"rocket","lang":"xx"}')
   const third = await box()
-  expect((third.container.querySelector('select.prompt-kind') as HTMLSelectElement).value).toBe(
-    'any',
-  )
+  expect((third.container.querySelector('.prompt-kind') as HTMLButtonElement).value).toBe('any')
 })

@@ -90,9 +90,7 @@ describe('Export dialog options', { timeout: 30_000 }, () => {
     // the copy is the file Download saves, and it opens as the same drawing
     await fireEvent.click(dialog.button('Download'))
     expect((await dialog.saved()).text).toBe(markup)
-    expect(readSvgFile(markup, 'Logo.svg').project.rootIds).toHaveLength(
-      animated().rootIds.length,
-    )
+    expect(readSvgFile(markup, 'Logo.svg').project.rootIds).toHaveLength(animated().rootIds.length)
     // a refused clipboard says so
     writeText.mockRejectedValueOnce(new Error('denied'))
     await fireEvent.click(dialog.button('Copy to clipboard'))
@@ -149,15 +147,22 @@ describe('Export dialog options', { timeout: 30_000 }, () => {
     expect(first.name).toBe('Logo.png')
     expect(png.calls.at(-1)).toMatchObject({ scale: 2, background: '#abcdef' })
 
-    const background = dialog.container.querySelector<HTMLSelectElement>(
-      '.export-video-background select',
+    // the shared Select: its trigger opens the list, a row picks
+    const background = dialog.container.querySelector<HTMLElement>(
+      '.export-video-background [role="combobox"]',
     )!
-    await fireEvent.change(background, { target: { value: 'transparent' } })
+    const choose = async (value: string) => {
+      await fireEvent.click(background)
+      await fireEvent.click(
+        dialog.container.querySelector(`[role="option"][data-value="${value}"]`)!,
+      )
+    }
+    await choose('transparent')
     await fireEvent.click(dialog.button('Download'))
     await dialog.saved()
     expect(png.calls.at(-1)).toMatchObject({ background: null })
 
-    await fireEvent.change(background, { target: { value: 'custom' } })
+    await choose('custom')
     const colour = dialog.getByLabelText('Custom background color') as HTMLInputElement
     await fireEvent.input(colour, { target: { value: '#112233' } })
     await fireEvent.click(dialog.button('Download'))

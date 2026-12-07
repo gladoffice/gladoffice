@@ -8,6 +8,7 @@ import {
   KEY_HELD_BY_SHELL,
   setConfiguration,
 } from '../src/settings'
+import { pickProvider } from './provider-menu'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -44,7 +45,7 @@ describe('visible key-storage failure warnings', () => {
       'fetch',
       vi.fn(async () => new Response('{}', { status: 200 })),
     )
-    ;(root.getElementById('provider') as HTMLSelectElement).value = config.provider
+    pickProvider(root.getElementById('provider')!, config.provider)
     ;(root.getElementById('key') as HTMLInputElement).value = config.apiKey
     ;(root.getElementById('model') as HTMLInputElement).value = config.model
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))

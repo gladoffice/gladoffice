@@ -198,8 +198,22 @@ it('Close and a click on the backdrop close the dialog', async () => {
 })
 
 /** the mode dropdown at the right of the view's title */
+/** (the shared Select's trigger, its `value` the chosen mode) */
 const modeSelect = (dialog: HTMLDialogElement) =>
-  dialog.querySelector<HTMLSelectElement>('[data-library-mode] select')!
+  dialog.querySelector<HTMLButtonElement>('[data-library-mode] [role="combobox"]')!
+/** the mode dropdown's rows, opened */
+function modeRows(dialog: HTMLDialogElement): HTMLElement[] {
+  if (modeSelect(dialog).getAttribute('aria-expanded') !== 'true') modeSelect(dialog).click()
+  flushSync()
+  return [...dialog.querySelectorAll<HTMLElement>('[data-library-mode] [role="option"]')]
+}
+/** picks a mode as the user does: open the list, click its row */
+function pickMode(dialog: HTMLDialogElement, value: string): void {
+  modeRows(dialog)
+    .find((row) => row.dataset.value === value)!
+    .click()
+  flushSync()
+}
 
 it('the mode dropdown lists New file and the tabs that can insert', async () => {
   const { dialog } = await open()
@@ -208,15 +222,17 @@ it('the mode dropdown lists New file and the tabs that can insert', async () => 
   // from Home: New file; the SVG drawing and the design insert SVG assets; the sheet, the
   // drawing another window edits and the design still loading do not (libraries.md, 3)
   expect(select.value).toBe('')
-  expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+  expect(modeRows(dialog).map((o) => [o.dataset.value, o.textContent!.trim()])).toEqual([
     ['', 'New file'],
     ['drawing', 'Insert into Logo'],
     ['poster', 'Insert into Poster'],
   ])
+  modeSelect(dialog).click()
+  flushSync()
   // there and back: from Home, New file is the bare address
-  fireEvent.change(select, { target: { value: 'drawing' } })
+  pickMode(dialog, 'drawing')
   expect(location.hash).toBe('#/svg-lib?insert=drawing')
-  fireEvent.change(select, { target: { value: '' } })
+  pickMode(dialog, '')
   expect(location.hash).toBe('#/svg-lib')
 })
 
@@ -224,7 +240,7 @@ it('changing the mode replaces the address and the item goes to the chosen tab',
   const { dialog, asset } = await open()
   const replace = vi.spyOn(history, 'replaceState')
   const push = vi.spyOn(history, 'pushState')
-  fireEvent.change(modeSelect(dialog), { target: { value: 'poster' } })
+  pickMode(dialog, 'poster')
   expect(location.hash).toBe('#/svg-lib?insert=poster')
   expect(replace).toHaveBeenCalled()
   expect(push).not.toHaveBeenCalled()
@@ -259,7 +275,7 @@ it('a library opened to insert starts on that tab and New file keeps the tab', a
   openLibrary('svg-assets', { insert: 'drawing' })
   const { dialog } = await open()
   expect(modeSelect(dialog).value).toBe('drawing')
-  fireEvent.change(modeSelect(dialog), { target: { value: '' } })
+  pickMode(dialog, '')
   expect(location.hash).toBe('#/svg-lib?new=drawing')
 })
 

@@ -106,6 +106,15 @@ export const websiteOnUse: AfterOpenRule = {
   why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
 }
 
+/**
+ * the shared Select behind a kind's LazySelect fields, loaded while idle (`likelyAfterOpen`;
+ * MIGRATION-native-controls.md, Fields of an opening)
+ */
+export const lazySelect = (fields: string): AfterOpenRule => ({
+  module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
+  why: `the shared Select behind the LazySelect fields of the opening (${fields})`,
+})
+
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 export const pdfOutput: AfterOpenRule[] = [
   { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },

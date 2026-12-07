@@ -211,7 +211,7 @@ it("Insert › Image's Image library and SVG library open the shell's libraries 
       click(button(target, row))
       expect(openLibrary).toHaveBeenLastCalledWith(library, { insert: true })
     }
-    // the menu has no SVG assets panel of its own any more
+    // the menu has no SVG assets panel of its own
     expect(target.querySelector('[data-command="insert.svgAssets"]')).toBeNull()
     expect(props.pickImage).not.toHaveBeenCalled()
   } finally {

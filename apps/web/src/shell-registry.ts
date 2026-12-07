@@ -16,6 +16,7 @@ import {
   artboardOnUse,
   artboardWorkers,
   docsWorkers,
+  lazySelect,
   pdfOutput,
   svgLikely,
   svgOnUse,
@@ -573,9 +574,8 @@ export const homeCardRegistry = [
     kind: 'code',
     // Markdown and HTML as a document or a book; Save As's data and subtitle conversions,
     // copies that can lose comments, value types or cue numbers (shell.md, Format bubbles:
-    // a format that can lose data is an export). Nothing converts to TSV: an opened .tsv
-    // only saves in place
-    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.srt', '.vtt'],
+    // a format that can lose data is an export)
+    exports: ['.docx', '.epub', '.json', '.yaml', '.toml', '.xml', '.csv', '.tsv', '.srt', '.vtt'],
     newTypes: [['text'], ['txt'], ['md', 'md'], ['markdown', 'md'], ['code']],
   },
   // every format Music's Export menu writes: Ogg and M4A where the browser has the encoder
@@ -658,6 +658,7 @@ export const kindBuild = {
         module: /\/packages\/i18n\/src\/search-rank\.ts$/,
         why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
       },
+      lazySelect("Find's Go To, the Markdown block style"),
     ],
     onUseAfterOpen: [
       {
@@ -667,7 +668,7 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog)\.svelte$/,
+          /\/apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog|PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasteSpecial|StyleDialog|CropDialog|MarginDialog|PaperSizeDialog|ReferencesCaptionDialog|ReferencesSourceDialog)\.svelte$/,
         why: 'the dialogs (docs-dialogs.ts); not the password prompt, which only an encrypted file needs',
       },
       {
@@ -744,6 +745,7 @@ export const kindBuild = {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
       },
+      lazySelect("the context toolbar's fields, the font picker's script filter"),
       ...pdfOutput,
     ],
     onUseAfterOpen: artboardOnUse,
@@ -762,12 +764,22 @@ export const kindBuild = {
         module: /\/apps\/pdf\/src\/engine\/pdfium\/worker-client\.ts$/,
         why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
       },
+      lazySelect('the ribbon font size, line width and opacity'),
     ],
     onUseAfterOpen: [
       {
         module:
           /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
         why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset a pdf_image_insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF), so a first offline call finds them",
+      },
+      {
+        module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
+        why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
+      },
+      {
+        module:
+          /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
+        why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
     ],
   },
@@ -780,6 +792,7 @@ export const kindBuild = {
         module: /\/packages\/artboard\/src\/export\/(?:pdf|rasterize)\.ts$/,
         why: 'Export as PDF or PNG, page thumbnails',
       },
+      lazySelect("the context toolbar's fields, the font picker's script filter"),
       ...pdfOutput,
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
@@ -801,6 +814,7 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/score-export\.ts$/,
         why: 'Export the score as PDF or PNG (File menu)',
       },
+      lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,
     ],
     onUseAfterOpen: [
@@ -960,6 +974,7 @@ export const kindBuild = {
   scene3d: {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
+    likelyAfterOpen: [lazySelect('Properties: camera kind')],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     firstOpenBrotli: 200 * 1024,

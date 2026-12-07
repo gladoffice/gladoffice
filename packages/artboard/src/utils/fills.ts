@@ -14,7 +14,6 @@ export function setShapeFill(el: ShapeElement, fill: Fill) {
   delete el.fillImage
 }
 
-/** CSS background value for a fill */
 export function fillToCss(fill: Fill): string {
   if (!isGradient(fill)) return fill
   const stops = fill.stops

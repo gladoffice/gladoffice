@@ -3,7 +3,7 @@ import { ommlToLatex } from '@gladoffice/math-latex'
 
 /**
  * An equation's LaTeX: the editor's own, else read from a file's OMML, which opening a file
- * no longer does (docs/spec/equations.md, 2). For `formulaDisplay` and `docInlineMath` attrs.
+ * does not do (docs/spec/equations.md, 2). For `formulaDisplay` and `docInlineMath` attrs.
  */
 export function formulaLatexOf(
   formula: { latex?: unknown; omml?: unknown } | null | undefined,

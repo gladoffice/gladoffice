@@ -105,7 +105,6 @@ export const LAYER_PRESETS: LayerPreset[] = [
   })),
 ]
 
-/** the preset by id */
 export const layerPreset = (id: string) => LAYER_PRESETS.find((p) => p.id === id)
 
 /** the presets a kind is offered: those whose every layer fits it (12.1 and 12.5) */

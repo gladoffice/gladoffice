@@ -90,6 +90,26 @@ describe('scrubbed effects take their own parameters', () => {
     right.w!.forEach((n, i) => expect(n).toBeCloseTo([1000, -1, 1720, -0.2][i]!, 6))
   })
 
+  it('a scroll step placed on the page names the section it is measured against', () => {
+    const cut = {
+      ...createImage({ id: 'cut', x: 0, y: 1100, width: 400, height: 300 }),
+      animation: fx('scroll-scrub', { params: { of: 'fade' } }),
+    }
+    const far = {
+      ...createImage({ id: 'far', x: 0, y: 1100, width: 400, height: 300 }),
+      depth: -1,
+      animation: fx('scroll-parallax'),
+    }
+    // a decoration at the section's top is not the section
+    const deco = createShape({ id: 'deco', x: 0, y: 1000, width: W, height: 80 })
+    const t = buildTimeline(page([deco, section('s', 1000, 900), cut, far]), CTX)
+    expect(t.scrub![0]!.sec).toBe('s')
+    expect(t.scroll![0]!.sec).toBe('s')
+    // inside its section, or a section itself, it needs none
+    const inside = buildTimeline(page([section('s', 1000, 900, [cut])]), CTX)
+    expect(inside.scrub![0]!.sec).toBeUndefined()
+  })
+
   it('old files read from and to as the window', () => {
     const s = buildTimeline(
       page([section('s', 1000, 900, [pic({ of: 'fade', from: 0.2, to: 0.6 })])]),

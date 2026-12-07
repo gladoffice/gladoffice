@@ -138,7 +138,7 @@ describe('Design panel', () => {
     await settle()
     expect(items[1]!.querySelector('[data-option]')!.textContent).toBe('fonts B')
     expect(items[0]!.querySelector('[data-option]')!.textContent).toBe('As designed')
-    // no style, picker, favourites or picture toggle any more
+    // no style, picker, favourites or picture toggle
     expect(view.querySelector('[data-change-style], [data-favourite-style]')).toBeNull()
     expect(view.textContent).not.toMatch(/Also change pictures/)
   })

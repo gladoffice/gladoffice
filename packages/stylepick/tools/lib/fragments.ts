@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
+/** Parse and check design fragments (`ai/prompts/<lang>/`). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
@@ -120,7 +120,10 @@ export function lookupFrom(map: Map<string, Fragment>): FragmentLookup {
   return (lang, dim, id) => map.get(`${lang}/${dim}/${id}`) ?? null
 }
 
-/** Length of a fragment's text: CJK characters for Chinese, words otherwise (FRAGMENTS.md section 3). */
+/**
+ * Length of a fragment's section bodies, the image prompt section aside: characters in
+ * the counted range for Chinese, words otherwise.
+ */
 export function fragmentLength(f: Fragment): number {
   const text = f.sections
     .filter((s) => s.key !== 'prompt')
@@ -178,7 +181,7 @@ export function checkFragment(
     if (prompt.split('{subject}').length !== 2)
       err('image prompt template must contain {subject} exactly once')
   }
-  // Length budgets in FRAGMENTS.md apply to the authored UI languages only.
+  // Length budgets apply to the authored UI languages only.
   if (!isLang(f.lang)) return issues
   const kind =
     f.dimension === 'style'

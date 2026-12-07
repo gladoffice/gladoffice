@@ -34,6 +34,5 @@ export function spaceNeedsGl(flyThrough: SpaceFlyThrough): boolean {
   return !!(flyThrough.objects?.length || env?.sky || env?.stars || env?.clouds?.length || env?.fog)
 }
 
-/** the runtime that plays `fly-through` */
 export const flyThroughRuntime = (flyThrough: FlyThrough): FlyThroughRuntime =>
   flyThrough.kind === 'space' && spaceNeedsGl(flyThrough) ? 'space-3d' : flyThrough.kind

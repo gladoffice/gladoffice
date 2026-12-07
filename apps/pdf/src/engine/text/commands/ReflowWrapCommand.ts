@@ -7,6 +7,7 @@ import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
 import { rotationFromMatrix } from '@/engine/text/commands/editTextHelpers';
+import { cloneSlot } from '@/engine/text/commands/partialEdit';
 import { transformObject } from '@/engine/text/util/objectTransform';
 
 /** Reflow a text run's EXISTING glyph objects to fit within `maxWidthPt`. */
@@ -571,23 +572,6 @@ function restoreRun(run: TextRun, prev: RunSnapshot): void {
   run.mergedFromBounds = prev.mergedFromBounds.map((b) => ({ ...b }));
   run.mergedFromCharStarts = [...prev.mergedFromCharStarts];
   run.pdfiumObjPtr = prev.pdfiumObjPtr;
-}
-
-function cloneSlot(s: ParagraphLineSlot): ParagraphLineSlot {
-  return {
-    startChar: s.startChar,
-    endChar: s.endChar,
-    baselineY: s.baselineY,
-    matrixE: s.matrixE,
-    containerPtr: s.containerPtr,
-    fontId: s.fontId,
-    fontSize: s.fontSize,
-    fontSubset: s.fontSubset,
-    mergedFromPtrs: [...s.mergedFromPtrs],
-    mergedFromTexts: [...s.mergedFromTexts],
-    mergedFromBounds: s.mergedFromBounds.map((b) => ({ ...b })),
-    mergedFromCharStarts: [...s.mergedFromCharStarts],
-  };
 }
 
 /** Count of non-whitespace characters in a string. */

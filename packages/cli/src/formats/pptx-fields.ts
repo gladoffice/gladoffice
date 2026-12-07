@@ -13,6 +13,8 @@ const UNDOCUMENTED: Record<string, readonly string[]> = {
   addMedia: ['poster', 'name'],
   addModel3d: ['poster', 'name'],
   addPicture: ['name', 'descr'],
+  // the copied slide (the app's clipboard; slides apply builds it from `from`)
+  pasteSlide: ['bundle', 'png'],
   replacePicture: ['keepSrcRect'],
   setBackground: ['source', 'tile'],
   setSlideLayout: ['layoutPath'],

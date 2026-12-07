@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert files (app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
+      'Convert files (app exports run in local Chrome; hyperframes, glad→zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
       { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -44,11 +44,17 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         choices: ['folder', 'single'],
         description: 'html',
       },
-      // svg→svg: the Optimized SVG's options (docs/spec/svg-editor.md, Optimized SVG)
+      { key: 'exact', kind: 'boolean', description: '.glad→html: auto layout fixed' },
+      // an svg's export options (`svg export`; docs/spec/svg-editor.md, Samples, (f))
       { key: 'svgo', description: 'svg→svg: options JSON' },
+      { key: 'time', kind: 'number', description: 'svg: ms drawn' },
+      { key: 'width', kind: 'number', description: 'svg: px' },
+      { key: 'height', kind: 'number', description: 'svg: px' },
+      { key: 'background', description: 'svg: #rrggbb|none' },
+      { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
       // glad→mp4 (docs/spec/video.md, 6)
-      { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
-      { key: 'resolution', description: 'mp4: short side or page' },
+      { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15' },
+      { key: 'resolution', description: 'video, gif: short side or page' },
       {
         key: 'quality',
         kind: 'integer',
@@ -60,10 +66,10 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         key: 'video_quality',
         option: 'quality',
         choices: ['medium', 'high', 'very-high'],
-        description: 'mp4',
+        description: 'mp4/webm',
       },
-      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
-      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
+      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
+      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
     ],
   },
@@ -183,6 +189,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'Structure and text of a .docx (or .gladdoc) as 0-based blocks (paragraphs, headings, tables, images, charts), each with a 200-character preview; docs_apply ops target these indexes. Flags add comments, tracked changes, styles, sections, fields, notes or header/footer text; full gives whole block text, range narrows.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
+      'password',
       'range',
       'html',
       'full',
@@ -216,6 +223,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       'track',
       'author',
+      'password',
       'dry-run',
       'out',
       'force',
@@ -230,6 +238,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Consistency checks on a .docx: fields not evaluated, broken references, stale TOC, missing images, empty charts, empty headings, bold or large body lines standing in for headings; on a .gladdoc first its files (a merge conflict marker, with file and line); one finding per issue.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
+    options: ['password'],
   },
   {
     name: 'merge',
@@ -283,7 +292,19 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
-    options: [{ key: 'page', min: 1 }, 'range', 'password', 'full', 'max-chars'],
+    options: [
+      { key: 'page', min: 1 },
+      'range',
+      'password',
+      'full',
+      'max-chars',
+      {
+        key: 'with',
+        description:
+          'also: sizes,notes,links,images,bookmarks,attachments,decorations,security (signatures) or all',
+      },
+      { key: 'find', description: 'text to locate on the pages read' },
+    ],
   },
   {
     name: 'pdf_apply',
@@ -445,6 +466,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     options: [
       { key: 'out', description: 'directory for the PNGs', required: true },
       'page',
+      'password',
       {
         key: 'time',
         kind: 'number',

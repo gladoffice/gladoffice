@@ -47,6 +47,7 @@
     writeLayout,
   } from './actions'
   import { preview } from './preview.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   let { el }: { el: CanvasElement } = $props()
 
@@ -447,33 +448,31 @@
     <div class="section-title">{t('Constraints')}</div>
     <div class="field-row">
       {@render label(t('Horizontal'), 'layout.constraints')}
-      <select
-        class="field-select artboard-select"
+      <Select
+        class="field-select"
         aria-label={t('Horizontal')}
         data-command="responsive.layout.Horizontal"
         value={constraints.h}
+        options={H_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
         onchange={(e) =>
           setLayout({
             constraints: { ...constraints, h: e.currentTarget.value as HConstraint },
           })}
-      >
-        {#each H_OPTIONS as o (o.value)}<option value={o.value}>{t(o.label)}</option>{/each}
-      </select>
+      />
     </div>
     <div class="field-row">
       <span>{t('Vertical')}</span>
-      <select
-        class="field-select artboard-select"
+      <Select
+        class="field-select"
         aria-label={t('Vertical')}
         data-command="responsive.layout.Vertical"
         value={constraints.v}
+        options={V_OPTIONS.map((o) => ({ value: o.value, label: t(o.label) }))}
         onchange={(e) =>
           setLayout({
             constraints: { ...constraints, v: e.currentTarget.value as VConstraint },
           })}
-      >
-        {#each V_OPTIONS as o (o.value)}<option value={o.value}>{t(o.label)}</option>{/each}
-      </select>
+      />
     </div>
   {/if}
 
@@ -903,7 +902,7 @@
     text-transform: uppercase;
   }
 
-  .field-select {
+  .field-row :global(.field-select) {
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);

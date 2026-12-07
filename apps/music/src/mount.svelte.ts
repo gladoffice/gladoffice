@@ -135,7 +135,7 @@ export async function mountEditor(
   /**
    * whether the song is a file of its own: an opened or saved .gladmusic file shows its file
    * name in the tab, anything else (new, imported, a library piece) its name alone
-   * (docs/spec/music.md, New song › One name)
+   * (docs/spec/music/editor.md, New song › One name)
    */
   let ownFile = !!original && !context.unsaved
   const tabName = () => (ownFile ? name : sourceBase(name))
