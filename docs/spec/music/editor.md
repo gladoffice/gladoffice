@@ -648,7 +648,8 @@ that plays: chords and accompaniment, no melody` (`apps/music/tests/mount.test.t
   Choosing a style runs `setAccompanimentStyle` (one undo step; the chosen one, already
   in place, runs nothing) and closes the card; ×, Escape, Open the example song, Music
   library… and any edit (the first note written, a change in the panel) close it too,
-  leaving the song as it is, so Pop is the chosen style while it shows. Focus moves to the
+  leaving the song as it is, so Pop is the chosen style while it shows. A letter A–G
+  typed on the card closes it and goes to the score, which writes the note. Focus moves to the
   chosen style when the card opens, also when the shell hands the editor the focus, and
   back to the score when it closes from the card.
   Whether it shows is the editor's state, never stored. Tests
@@ -786,8 +787,11 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   silenced inherits again, so a style undoes the section's No accompaniment. `none` with a
   section keeps the tracks and silences every auto track there: a `null` section override,
   the score's existing silence (Score model), not the section mix's mute, so Mix for keeps
-  its own mute and level. Bar overrides inside the section stay. Other sections and the
-  defaults are untouched.
+  its own mute and level; the section's bar overrides of auto tracks go, as a bar's own
+  pattern would still play. A style keeps the bar overrides; a style that changes none of
+  the band (a pad alone) changes nothing. Other sections and the defaults are untouched.
+  A song whose auto tracks are silent in every section and that has no note is silent for
+  Play and audio export (Transport, `isSilent`).
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -803,7 +807,8 @@ keeps the notes and chords`, `a style for one section writes that section's over
 none silences it`; (`apps/music/tests/ui2.test.ts`): `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
 Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
-applies to that section alone`.
+applies to that section alone`; (`apps/music/tests/new-song.test.ts`): `a song silenced in
+every section by No accompaniment has nothing to play`.
 
 ### Suggest chords
 

@@ -2,8 +2,10 @@
 // The new-song card (docs/spec/music/editor.md, New song).
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { applyMusicOps } from '@gladoffice/music-core'
 import { open, setup } from './harness'
-import { starterScore } from '../src/starter'
+import { pick } from './select-helpers'
+import { isSilent, melodyIsEmpty, starterScore } from '../src/starter'
 import { en } from '../src/strings'
 
 vi.mock('../src/notation', async (original) => ({
@@ -99,16 +101,38 @@ describe('new-song card', () => {
     expect(document.activeElement).toBe(score(esc.host))
     expect((await esc.saved()).tracks.map((t) => t.id)).toContain('arp')
     esc.handle.dispose()
-    // the first note written
+    // a letter typed on the card, as it says: the card goes and the score writes the note
     const note = await newSong()
-    const key = (k: string) =>
-      flushSync(() =>
-        score(note.host).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })),
-      )
-    score(note.host).focus()
-    key('ArrowRight')
-    key('c')
-    await vi.waitFor(() => expect(card(note.host)).toBeNull())
+    flushSync(() =>
+      (document.activeElement as HTMLElement).dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }),
+      ),
+    )
+    expect(card(note.host)).toBeNull()
+    expect(melodyIsEmpty(await note.saved())).toBe(false)
     note.handle.dispose()
+    // any edit, here the Tracks tab's style, closes it and keeps the edit
+    const panel = await newSong()
+    pick(
+      panel.host.querySelector<HTMLButtonElement>(
+        `[role="combobox"][aria-label="${en.accompanimentStyle}"]`,
+      )!,
+      'rock',
+    )
+    expect(card(panel.host)).toBeNull()
+    expect((await panel.saved()).tracks.find((t) => t.id === 'bass')!.pattern).toMatchObject({
+      hits: { length: 8 },
+    })
+    panel.handle.dispose()
+  })
+
+  it('a song silenced in every section by No accompaniment has nothing to play', () => {
+    const start = starterScore('Song')
+    const doc = applyMusicOps(start, [
+      { op: 'setAccompanimentStyle', style: 'none', section: start.sections[0]!.id },
+    ])
+    if ('failure' in doc) throw new Error(JSON.stringify(doc.failure))
+    expect(isSilent(start)).toBe(false)
+    expect(isSilent(doc.doc)).toBe(true)
   })
 })

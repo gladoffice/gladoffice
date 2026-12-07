@@ -111,9 +111,10 @@ describe('accompaniment styles', () => {
   it("a style for one section writes that section's overrides and none silences it", () => {
     const start = applied(newScore('Song'), [{ op: 'addSection', name: 'B' }])
     const a = start.sections[0]!.id
-    // a bar override in A stays through everything below
+    // a bar of A plays its own kick: a style keeps it, none removes it
+    const kick = track(start, 'kick').pattern
     const doc = applied(start, [
-      { op: 'setTrackPattern', track: 'kick', section: a, bar: 1, pattern: null },
+      { op: 'setTrackPattern', track: 'kick', section: a, bar: 1, pattern: kick },
     ])
     const rock = applied(doc, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }])
     // the defaults and section B are untouched
@@ -125,13 +126,22 @@ describe('accompaniment styles', () => {
     for (const id of ['arp', 'bass', 'kick', 'snare', 'hat'])
       expect(inA[id]).toEqual(track(whole, id).pattern)
     expect(inA.pad).toBeUndefined()
-    expect(rock.sections[0]!.bars[0]!.patterns).toEqual({ kick: null })
+    expect(rock.sections[0]!.bars[0]!.patterns).toEqual({ kick })
     // none silences every auto track in A, keeping the tracks
     const none = applied(rock, [{ op: 'setAccompanimentStyle', style: 'none', section: a }])
     expect(none.tracks).toEqual(doc.tracks)
     const autos = doc.tracks.filter((t) => t.kind === 'auto').map((t) => t.id)
     expect(none.sections[0]!.patterns).toEqual(Object.fromEntries(autos.map((id) => [id, null])))
     expect(none.sections[1]).toEqual(doc.sections[1])
+    expect(none.sections[0]!.bars[0]!.patterns).toBeUndefined()
+    // a style that changes none of the band (a pad alone) changes nothing
+    const padOnly = applied(
+      doc,
+      ['arp', 'bass', 'kick', 'snare', 'hat'].map((id) => ({ op: 'deleteTrack', track: id })),
+    )
+    expect(applied(padOnly, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }])).toEqual(
+      padOnly,
+    )
     // a style for A again lifts the silence, the pad inheriting
     const pop = applied(none, [{ op: 'setAccompanimentStyle', style: 'pop', section: a }])
     expect(pop.sections[0]!.patterns!.pad).toBeUndefined()

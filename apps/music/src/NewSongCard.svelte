@@ -53,12 +53,15 @@
     if (!card) return
     const section = card
     section.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
-    // the card's own Escape, before the editor's keys see it
+    // Escape closes the card; A–G, as the card says, closes it and writes on the score
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      const letter = /^[a-g]$/i.test(event.key) && !event.ctrlKey && !event.metaKey
+      if (event.key !== 'Escape' && !letter) return
       event.preventDefault()
       event.stopPropagation()
+      const score = section.parentElement?.querySelector<HTMLElement>('.music-score')
       close()
+      if (letter) score?.dispatchEvent(new KeyboardEvent('keydown', event))
     }
     section.addEventListener('keydown', escape)
     return () => section.removeEventListener('keydown', escape)

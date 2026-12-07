@@ -267,21 +267,20 @@ export function applyStructureOp(
     }
     case 'setAccompanimentStyle': {
       const section = op.section === undefined ? undefined : findSection(doc, op.section)
+      const band = doc.tracks.filter((t) => t.kind === 'auto')
+      if (!band.length)
+        throw rejected('the song has no auto tracks (addTrack kind "auto" adds one)', op.op)
       if (op.style === 'none' && section) {
-        const band = doc.tracks.filter((t) => t.kind === 'auto')
-        if (!band.length) throw rejected('the song has no auto tracks to silence', op.op)
-        for (const track of band)
-          applyStructureOp(doc, {
-            op: 'setTrackPattern',
-            track: track.id,
-            section: section.id,
-            pattern: null,
-          })
+        // a bar's own pattern would still play over the section's silence
+        for (const track of band) {
+          for (const bar of section.bars) if (bar.patterns) delete bar.patterns[track.id]
+          section.patterns = { ...section.patterns, [track.id]: null }
+        }
+        for (const bar of section.bars)
+          if (bar.patterns && !Object.keys(bar.patterns).length) delete bar.patterns
         return `No accompaniment in ${section.name}: ${band.length} auto track(s) silent`
       }
       if (op.style === 'none') {
-        const band = doc.tracks.filter((t) => t.kind === 'auto')
-        if (!band.length) throw rejected('the song has no auto tracks to remove', op.op)
         if (band.length === doc.tracks.length)
           throw rejected('a score keeps at least one track; add a notes track first', op.op)
         for (const track of band) applyStructureOp(doc, { op: 'deleteTrack', track: track.id })
@@ -294,8 +293,6 @@ export function applyStructureOp(
           op.op,
         )
       const ops = accompanimentStyleOps(doc, op.style, section?.id)
-      if (!ops.length)
-        throw rejected('the song has no auto tracks (addTrack kind "auto" adds one)', op.op)
       for (const pattern of ops)
         applyStructureOp(doc, pattern as Extract<MusicOp, { op: 'setTrackPattern' }>)
       return `Accompaniment style ${op.style}${section ? ` in ${section.name}` : ''}: ${ops.length} pattern(s)`
