@@ -535,6 +535,21 @@ are not imported: PX-E15-059 and PX-E15-060 (the generating tool refused them), 
 PX-E17-092 and PX-E17-096 (an approval hold with no retry) and PX-E17-046 (three candidates left a milky lid or headspace
 on a dark ground).
 
+Dot's 2026-12-06 PX-RD2 delivery (the redo package RD2 of the asset gap plan; all 8 briefed pictures, no SVG drawing) added
+seven native-alpha cut-outs and replaced one, generated for GladOffice with OpenAI's built-in image generator and dedicated
+to CC0-1.0: the five pictures that the earlier deliveries lacked and that the owner released on 2026-12-06 (a layered trifle in
+a footed glass bowl, a yoghurt parfait glass, a stack of folded crepes with a lemon wedge, a small embroidery hoop with a
+stitched leaf wreath and a felt needle case), PX-E17-036 (a glass jar of gummy bears, left out of the PX-E17 import for haze)
+and PX-E17-046 (a footed jar of wrapped boiled sweets), both redone with real alpha in the empty glass, and PX-E17-069 (an
+affogato in a clear glass), which replaces the picture of the PX-E17 import that showed a faint grey mist in the empty top of
+the glass on a dark ground. Each manifest record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the
+brief are not kept). The import measured baked haze on every picture (largest share of pale half-transparent pixels 0.051
+percent of the canvas, largest blob 192 pixels, far under the limit of 5 percent and 30,000 pixels) and looked at all 8 on a
+light and a dark ground at native size, the clear glass of the five glass pieces included; none was left out. The delivered
+PNGs carry only image chunks (one also a background-colour and a chromaticity chunk; no C2PA, EXIF, XMP or text chunk); the
+WebPs are encoded from their pixels, so no provenance record travels with them. PX-E15-059 and PX-E15-060 were cancelled by the
+owner on 2026-12-06 and are not made.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
