@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Display equations follow their m:jc (docs/spec/docs-word-fidelity.md, section 6). */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { expect, it } from 'vitest'
@@ -65,4 +67,13 @@ it("a display equation is drawn at its paragraph's size", async () => {
   const host = editor.view.dom.querySelector<HTMLElement>('.doc-formula-math')!
   expect(host.style.fontSize).toBe('18pt')
   editor.destroy()
+})
+
+it('a display equation has no chip box around it', () => {
+  // Word lays a display equation out as a paragraph line: the chip's border and padding
+  // put every equation about 20 px lower than Word (docs/spec/equations.md, 3)
+  const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+  const rule = /\n\.doc-protected-formula\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+  expect(rule).toMatch(/padding:\s*0/)
+  expect(rule).toMatch(/border:\s*0/)
 })

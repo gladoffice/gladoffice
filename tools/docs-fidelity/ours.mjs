@@ -53,7 +53,11 @@ function readLayout() {
     })
     .sort((p, q) => p.top - q.top)
   const pages = []
-  let geom = { left: 0, width: pageW }
+  // pages of differing widths each paint their own sheet; the shared paper is as wide as the widest
+  const sheet = wrap.querySelector(':scope > .page-sheets > .page-sheet')
+  let geom = sheet
+    ? { left: parseFloat(sheet.style.left) - paperX, width: parseFloat(sheet.style.width) }
+    : { left: 0, width: pageW }
   let top = 0
   for (const g of gaps) {
     pages.push({ top, bottom: g.top + g.mb, left: paperX + geom.left, width: geom.width })
@@ -261,6 +265,12 @@ export async function captureDocument(
   { maxPages, wordLimit, signal },
 ) {
   mkdirSync(outDir, { recursive: true })
+  // a file with a password to modify asks for it over a dimmed page; Word prints it as it is
+  const readOnly = frame.getByRole('button', { name: 'Open Read-Only' })
+  if (await readOnly.isVisible()) {
+    await readOnly.click()
+    await waitSettled(frame, { signal })
+  }
   // an editor that opens with a box selected draws its handles and anchor mark: drop focus and the pointer
   await frame.evaluate(() => {
     document.activeElement?.blur?.()

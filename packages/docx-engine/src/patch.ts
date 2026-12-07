@@ -48,6 +48,7 @@ import {
   applySectionSettings,
   applySectionStartType,
   applyTitlePg,
+  DEFAULT_SECTION,
   hfReferenceRId,
   hfReferenceTags,
   hfReferenceType,
@@ -1033,8 +1034,9 @@ export async function saveDocx(
     const v = el ? new RegExp(`\\sw:${key}="(-?\\d+)"`).exec(el)?.[1] : undefined
     return v ? parseInt(v, 10) : null
   }
-  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w')
-  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h')
+  // a section without w:pgSz is drawn at the default page, so the watermark fits that one
+  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w') ?? DEFAULT_SECTION.pageWidth
+  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h') ?? DEFAULT_SECTION.pageHeight
   const marginBoxPt =
     pgW && pgH
       ? {

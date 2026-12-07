@@ -142,9 +142,9 @@ describe('docStyleCss grid object rules', () => {
     expect(docStyleCss(parsedWith(null))).not.toContain('--doc-obj-h')
   })
 
-  it('in-flow picture and chart blocks take the document paragraph spacing', () => {
+  it('in-flow picture, chart and display equation blocks take the document paragraph spacing', () => {
     const sel =
-      '.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float)'
+      '.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart, .doc-protected-formula):not(.doc-img-float)'
     expect(docStyleCss(parsedWith(null))).toContain(
       `${sel} { margin-top:0.0pt;margin-bottom:0.0pt }`,
     )
