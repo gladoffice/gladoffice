@@ -10,6 +10,7 @@ import type { Project, Stroke } from '../model/types'
 import { forAll, SetNodePropsCommand } from '../store/commands'
 import { Editor } from '../store/editor.svelte'
 import { copySelection, pasteClipboard } from '../store/editor-actions'
+import { UngroupCommand } from '../store/structure-commands'
 import { SetKeyframeCommand } from '../store/track-commands'
 import { exportStaticSvg } from './svg-export'
 import { readSvgFile, serializeSvgFile } from './svg-file'
@@ -161,5 +162,43 @@ describe('a kept stroke paint is a normal stroke whose paint is kept', () => {
       (item) => item.nodeId === node.id && item.property === 'strokeWidth',
     )!
     expect(track.keyframes.map((key) => key.value)).toEqual([9, 3])
+  })
+})
+
+describe('an inherited kept paint is the layer’s own (Kept paints, Inheritance)', () => {
+  const attributesOf = (project: Project, id: string) => {
+    const markup = exportStaticSvg(project)
+    const element = new DOMParser().parseFromString(markup, 'image/svg+xml').getElementById(id)
+    if (!element) throw new Error(`no #${id} in the export`)
+    return Object.fromEntries([...element.attributes].map((item) => [item.name, item.value]))
+  }
+
+  it('a child inheriting a kept stroke gets no stroke="none"', () => {
+    for (const paint of PAINTS) {
+      const { project } = importSvg(
+        svg(`<g stroke="${paint}" stroke-width="3"><path id="p" d="M0 0H9"/></g>`),
+      )
+      expect(attributesOf(project, 'p'), paint).toMatchObject({
+        stroke: paint,
+        'stroke-width': '3',
+      })
+    }
+    const { project } = importSvg(svg(`<g fill="url(#dots)"><path id="p" d="M0 0H9V9Z"/></g>`))
+    expect(attributesOf(project, 'p').fill).toBe('url(#dots)')
+  })
+
+  it('a layer leaving its group takes the kept paint it inherited', () => {
+    const { project } = importSvg(
+      svg(`<g id="g" stroke="url(#dots)" stroke-width="3" fill="currentColor">
+        <path id="p" d="M0 0H9V9Z"/></g>`),
+    )
+    const ungrouped = UngroupCommand(['g']).apply(project)
+    expect(ungrouped.nodes.g).toBeUndefined()
+    // currentColor then follows the colour where the layer lands, as CSS means it
+    expect(attributesOf(ungrouped, 'p')).toMatchObject({
+      stroke: 'url(#dots)',
+      'stroke-width': '3',
+      fill: 'currentColor',
+    })
   })
 })

@@ -11,8 +11,8 @@ import {
   type Matrix,
 } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
-import { resolveMatchedStyle, type CssRule } from './svg-css'
-import { ARC_ATTRIBUTES } from './svg-arc'
+import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
+import { ARC_ATTRIBUTES, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
@@ -413,17 +413,31 @@ export function numeric(
   label: string,
 ): number {
   if (value === null || value.trim() === '') return fallback
-  const parsed = Number.parseFloat(value)
-  if (!Number.isFinite(parsed)) {
-    pushWarning(
-      warnings,
-      `Invalid numeric value for ${label}; used ${fallback}.`,
-      'io.svg.invalidNumber',
-      { label, fallback },
-    )
-    return fallback
-  }
-  return parsed
+  return validNumber(Number.parseFloat(value), fallback, warnings, label)
+}
+
+function validNumber(parsed: number, fallback: number, warnings: WarningList, label: string) {
+  if (Number.isFinite(parsed)) return parsed
+  pushWarning(
+    warnings,
+    `Invalid numeric value for ${label}; used ${fallback}.`,
+    'io.svg.invalidNumber',
+    { label, fallback },
+  )
+  return fallback
+}
+
+/** A length in user units (`viewportLength`); one that is no CSS length warns and is `fallback`. */
+export function lengthValue(
+  value: string | null,
+  fallback: number,
+  viewport: { width: number; height: number; fontSize?: number },
+  axis: 'x' | 'y' | 'diagonal',
+  warnings: WarningList,
+  label: string,
+): number {
+  if (value === null || ['', 'inherit'].includes(value.trim().toLowerCase())) return fallback
+  return validNumber(viewportLength(value, viewport, axis), fallback, warnings, label)
 }
 
 /** `#rrggbb` / `rgba()` for the colors the model can represent, null for the rest. */
@@ -434,6 +448,18 @@ export function parseColor(value: string): string | null {
   return color.a >= 0.999
     ? formatColor({ ...color, a: 1 })
     : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${cleanNumber(color.a)})`
+}
+
+/**
+ * A paint the model cannot represent keeps its value in `attrs`: the resolved one, own or
+ * inherited, so a layer never depends on its group for it (svg-editor.md, Kept paints).
+ */
+export function preservedPaint(value: string, context: ImportContext): string | null {
+  const lower = value.toLowerCase()
+  if (lower === 'none' || lower === 'inherit') return null
+  const reference = value.match(URL_REFERENCE)
+  if (reference) return context.gradients.has(reference[1]!) ? null : value
+  return parseColor(value) === null ? value : null
 }
 
 /** Gradient stops have nowhere to preserve an unsupported color, so they warn. */
@@ -450,38 +476,28 @@ export function normalizeColor(value: string, warnings: WarningList, label: stri
 }
 
 /** Declarations of the `style` attribute; unmapped ones become `attrs` entries. */
-export function inlineDeclarations(element: Element, warnings: WarningList): Map<string, string> {
-  const result = new Map<string, string>()
-  const raw = element.getAttribute('style')
-  if (!raw) return result
-  for (const declaration of raw.split(';')) {
-    if (!declaration.trim()) continue
-    const separator = declaration.indexOf(':')
-    if (separator < 0) {
-      pushWarning(
-        warnings,
-        `Ignored malformed inline style on <${element.localName}>.`,
-        'io.svg.malformedStyle',
-        { element: element.localName },
-      )
-      continue
-    }
-    result.set(
-      declaration.slice(0, separator).trim().toLowerCase(),
-      declaration.slice(separator + 1).trim(),
-    )
-  }
-  return result
+export function inlineDeclarations(element: Element, warnings: WarningList): Declarations {
+  return parseDeclarations(element.getAttribute('style') ?? '', () =>
+    pushWarning(
+      warnings,
+      `Ignored malformed inline style on <${element.localName}>.`,
+      'io.svg.malformedStyle',
+      { element: element.localName },
+    ),
+  )
 }
 
-/** Matched stylesheet rules under the inline `style` attribute (spec §6.2.1). */
+/**
+ * The declarations that win over the presentation attributes, in CSS's cascade (spec
+ * §6.2.1): stylesheet < inline `style` < stylesheet `!important` < inline `!important`.
+ */
 export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
-  const declarations = new Map<string, string>()
-  for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
-    declarations.set(property, value)
-  }
-  for (const [property, value] of inlineDeclarations(element, context.warnings)) {
-    declarations.set(property, value)
+  const matched = resolveMatchedStyle(element, context.cssRules)
+  const inline = inlineDeclarations(element, context.warnings)
+  const declarations = new Map(Object.entries(matched.declarations))
+  for (const [property, value] of Object.entries(inline.declarations)) {
+    if (inline.important.has(property) || !matched.important.has(property))
+      declarations.set(property, value)
   }
   return declarations
 }
@@ -532,6 +548,7 @@ export function readStyle(
   declarations: Map<string, string>,
   inherited: StyleState,
   warnings: WarningList,
+  viewport: { width: number; height: number },
 ): { style: StyleState; opacity: number } {
   const label = `<${element.localName}>`
   const capValue = inheritedValue(
@@ -574,14 +591,22 @@ export function readStyle(
       { label, fallback: inherited.textAnchor },
     )
   }
+  const fontSize = numeric(
+    propertyValue(element, declarations, 'font-size'),
+    inherited.fontSize,
+    warnings,
+    `${label} font-size`,
+  )
 
   return {
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
-      strokeWidth: numeric(
+      strokeWidth: lengthValue(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
+        { ...viewport, fontSize },
+        'diagonal',
         warnings,
         `${label} stroke-width`,
       ),
@@ -607,12 +632,7 @@ export function readStyle(
         propertyValue(element, declarations, 'font-family'),
         inherited.fontFamily,
       ),
-      fontSize: numeric(
-        propertyValue(element, declarations, 'font-size'),
-        inherited.fontSize,
-        warnings,
-        `${label} font-size`,
-      ),
+      fontSize,
       fontWeight: parseFontWeight(
         propertyValue(element, declarations, 'font-weight'),
         inherited.fontWeight,

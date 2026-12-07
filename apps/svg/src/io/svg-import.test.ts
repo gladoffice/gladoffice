@@ -19,13 +19,13 @@ describe('a stroke the model cannot paint', () => {
     const tag = (id: string) => new RegExp(`<(?:rect|g)[^>]*id="${id}"[^>]*>`).exec(markup)![0]
     // the kept paint is written as it came, from attrs; a layer's own kept paint has a
     // modelled stroke (paint none) whose parts are written as any stroke's (svg-editor.md,
-    // Kept paints); an inherited kept paint and a percentage width follow the editor's
-    // model as for every stroke (TODO.md: SVG kept paint inheritance, stroke width units)
+    // Kept paints), a percentage width of the viewport's diagonal; an inherited kept paint
+    // is the child's own (Kept paints, Inheritance)
     expect(['wide', 'outer', 'kid', 'share', 'dashed', 'solid'].map(tag)).toEqual([
       '<rect fill="#000000" stroke="url(#dots)" stroke-width="4" width="10" height="10" id="wide"/>',
       '<g fill="#000000" stroke="url(#dots)" id="outer">',
-      '<rect fill="#000000" stroke="none" width="5" height="5" id="kid"/>',
-      '<rect fill="#000000" stroke="url(#dots)" stroke-width="10" width="10" height="10" id="share"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="kid"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="20" width="10" height="10" id="share"/>',
       '<g fill="#000000" stroke="url(#dots)" stroke-dasharray="8 4" id="dashed">',
       '<rect fill="#000000" stroke="url(#dots)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="solid"/>',
     ])

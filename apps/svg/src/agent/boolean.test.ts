@@ -17,6 +17,7 @@ import type { PathNode, Project } from '../model/types'
 import { booleanShapeIds } from '../store/boolean-actions'
 import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/region'
 import { newShapeNode } from '../shapes/shape-path'
+import { importSvg } from '../io/svg-import'
 import { booleanRefusal } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
@@ -181,6 +182,19 @@ describe('boolean ops', () => {
         failure: { error: expect.stringContaining('is kept from the file as written') },
       })
     }
+  })
+
+  it('a boolean on a layer inheriting a kept paint is refused as for its own', async () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g color="red" stroke="currentColor">' +
+        '<path id="bottom" d="M0 0H10V10H0Z"/><path id="top" d="M5 0H15V10H5Z"/></g></svg>',
+    )
+    const result = await applySvgOps(project, [
+      { op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' },
+    ])
+    expect(result).toMatchObject({
+      failure: { error: expect.stringContaining('is kept from the file as written') },
+    })
   })
 
   it('the kept-paint refusal comes before the outlines are read', async () => {

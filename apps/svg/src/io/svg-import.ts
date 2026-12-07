@@ -35,7 +35,7 @@ import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
-import { arcFromPath, PX, viewportLength } from './svg-arc'
+import { arcFromPath, PX } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -77,8 +77,10 @@ import {
   parseTransform,
   exportedTransform,
   transformFromMatrix,
+  lengthValue,
   numeric,
   parseColor,
+  preservedPaint,
   normalizeColor,
   inlineDeclarations,
   elementDeclarations,
@@ -113,7 +115,9 @@ function readGradient(element: Element, context: ImportContext): boolean {
   for (const child of Array.from(element.children)) {
     if (!isSvgElement(child, 'stop') || !hasOnlyAttributes(child, STOP_ATTRIBUTES)) return false
     const inline = new Map<string, string>()
-    for (const [property, value] of inlineDeclarations(child, context.warnings)) {
+    for (const [property, value] of Object.entries(
+      inlineDeclarations(child, context.warnings).declarations,
+    )) {
       if (property !== 'stop-color' && property !== 'stop-opacity') return false
       inline.set(property, value)
     }
@@ -208,29 +212,13 @@ function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContex
   return { fill, stroke }
 }
 
-/** A paint the model cannot represent keeps its original value in `attrs`. */
-function preservedPaint(
-  element: Element,
-  declarations: Map<string, string>,
-  name: 'fill' | 'stroke',
-  context: ImportContext,
-): string | null {
-  const raw = propertyValue(element, declarations, name)
-  if (raw === null) return null
-  const value = raw.trim()
-  const lower = value.toLowerCase()
-  if (lower === 'none' || lower === 'inherit') return null
-  const reference = value.match(URL_REFERENCE)
-  if (reference) return context.gradients.has(reference[1]) ? null : value
-  return parseColor(value) === null ? value : null
-}
-
 /** Every attribute and declaration the importer could not map, kept verbatim. */
 function collectAttrs(
   element: Element,
   declarations: Map<string, string>,
   geometry: Set<string>,
   context: ImportContext,
+  resolved: StyleState,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
   // Declarations whose property is not a valid XML name (`-inkscape-…`) cannot become
@@ -260,8 +248,13 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
+  const setsCustom = [...declarations.keys()].some((property) => property.startsWith('--'))
   for (const name of ['fill', 'stroke'] as const) {
-    const paint = preservedPaint(element, declarations, name, context)
+    // a var() computes where it is declared: an inherited one is not copied where it would
+    // read this layer's own custom properties
+    const inherited = propertyValue(element, declarations, name) === null
+    if (inherited && setsCustom && resolved[name].includes('var(')) continue
+    const paint = preservedPaint(resolved[name], context)
     if (paint !== null) keep(name, paint)
   }
   if (style.length > 0) keep('style', style.join(';'))
@@ -471,10 +464,11 @@ function bakedGeometryExceptions(element: Element, context: ImportContext): Set<
  */
 function bakeElementStyle(element: Element, context: ImportContext, quiet: WarningList): void {
   const geometry = bakedGeometryExceptions(element, context)
-  const inline = inlineDeclarations(element, quiet)
+  const inline = inlineDeclarations(element, quiet).declarations
   const remainder: string[] = []
-  for (const [property, value] of Object.entries(resolveMatchedStyle(element, context.cssRules))) {
-    if (inline.has(property) || NEVER_BAKED.has(property)) continue
+  const matched = resolveMatchedStyle(element, context.cssRules).declarations
+  for (const [property, value] of Object.entries(matched)) {
+    if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
     if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
     else if (XML_NAME.test(property)) element.setAttribute(property, value)
@@ -538,9 +532,15 @@ function importElement(
   }
 
   const declarations = elementDeclarations(element, context)
-  const { style, opacity } = readStyle(element, declarations, inherited, context.warnings)
+  const { style, opacity } = readStyle(
+    element,
+    declarations,
+    inherited,
+    context.warnings,
+    context.viewport,
+  )
   const preservedChildren = preservedChildrenOf(context.preservation, element)
-  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context)
+  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context, style)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
   const fallbackName = fallbackLayerName(tag)
   const common = {
@@ -588,8 +588,13 @@ function importElement(
       element.hasAttribute(name)
         ? Math.max(
             0,
-            viewportLength(element.getAttribute(name)!, context.viewport, name === 'rx', (value) =>
-              numeric(value, 0, context.warnings, `<rect> ${name}`),
+            lengthValue(
+              element.getAttribute(name),
+              0,
+              context.viewport,
+              name === 'rx' ? 'x' : 'y',
+              context.warnings,
+              `<rect> ${name}`,
             ),
           )
         : null
@@ -854,6 +859,7 @@ export function importSvg(
     elementDeclarations(root, context),
     DEFAULT_STYLE,
     warnings,
+    context.viewport,
   ).style
   const rootIds: string[] = []
   let background = NO_BACKGROUND
