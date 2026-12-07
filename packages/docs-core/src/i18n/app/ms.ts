@@ -539,6 +539,8 @@ export const ms = {
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
   appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
   appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Nama fail menyatakan {format}, tetapi kandungannya ialah format Word yang lain.',
   appDocsInvalidPackage: 'Fail Word ini rosak atau bukan fail Word.',

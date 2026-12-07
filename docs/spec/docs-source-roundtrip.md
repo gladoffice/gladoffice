@@ -196,3 +196,84 @@ engine.
   ids already in the file keep theirs; the ink layer keeps its own names.
   - `a new picture is stored under a name made from its bytes, and the same bytes once`
   - `two separate edits that add different pictures take different names and docPr ids`
+
+## Every field written once
+
+The Alpha Word save checks the writer's output and does not change the writer (owner
+decision, 2026-12-07: the checker-only field guard; simplified after review round 3). After
+the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the corpus round
+trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`) counts the
+fields the editor does not model, part by part, in the file as opened and in the bytes
+written. The written bytes
+are next's, byte for byte. Keywords are read case-insensitively (`eq` is EQ).
+
+- **Only fields the editor does not model.** The editor shows and remakes page numbers and
+  counts, DATE, TIME, CREATEDATE, SAVEDATE, FILENAME, AUTHOR, PAGEREF, REF, XE, STYLEREF,
+  EQ, tables of contents (with the fields inside them) and reference-manager citations; the
+  user may add, edit or delete those, so they are not counted. Everything else is: MERGEFIELD,
+  IF, DOCVARIABLE, DOCPROPERTY, formulas (`=…`), SEQ, form fields, fields nested in those, and
+  any field with `w:fldLock` on (counted as locked, so a lock lost counts as a field lost). In
+  a header or footer only page numbers, counts and running heads are modeled (the header
+  reader keeps any other field as its text).
+- **Links.** A HYPERLINK field the reader folds into a link counts as its target; in the
+  written part a `w:hyperlink` to the same target (`w:anchor="x"` for `"#x"`) counts for it,
+  so a link field written as a link saves, and one written as plain text refuses.
+- **Per part, as multisets.** For the main part and every other XML part holding field
+  markup (headers, footers, footnotes, endnotes, comments), each field is counted by its
+  instruction (white space collapsed outside quotes) and lock. A save refuses when a part of that name holds
+  fewer of any of them than the file's did. More (a field copied or made) never refuses. No
+  block, row or note mapping, and no layout comparison.
+- **Fast path.** A part whose text holds none of `fldChar`, `fldSimple` or `instrText` is not
+  read further; a file with none of them is not compared at all, bytes written as read are
+  not unpacked, and a part written byte for byte as read is passed over.
+
+Known limits (accepted, 2026-12-07):
+
+- A field lost in one place and the same field written twice elsewhere in the same part
+  passes.
+- Deleting content that holds a field the editor does not model (a paragraph with a
+  MERGEFIELD, a formula column, a comment or note holding one, an unlinked link field) is
+  refused like a loss: the check does not tell a deletion from a loss.
+- A header or footer part made for a section (unlinking) is not compared with the part it
+  was copied from; the original part is compared as any other.
+- A page number's format switch (`PAGE \* ROMAN`) in a header or footer is not compared.
+- After saving a field-stored hyperlink as an ordinary link, editing that link again in the
+  same tab is refused until the file is reopened (the check compares with the file as
+  opened; giving a field-stored link a new target refuses the same way).
+- Merging two field-stored links to one target into one (deleting the plain text between
+  them) is refused.
+
+A refused save writes nothing; the edits stay in the open tab and the message
+(`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
+CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
+are not checked here (the corpus counts them). The writer changes that keep fields in place
+are the starting point of Beta's strict writer (TODO.md).
+
+`apps/docs/tests/field-guard.test.ts`:
+
+- `reads formulas, mail merge, captions, IF, form fields and locked fields, under any prefix`
+- `leaves out what the editor models, and the fields a table of contents holds`
+- `in a header or footer, reads every field but page numbers and running heads`
+- `a file without field markup is not read further`
+- `%s written as its text refuses` (a MERGEFIELD, a formula, a caption number, an IF, an IF
+  holding a formula, a text form field, a locked DATE: the corpus's losses)
+- `a locked DATE written unlocked refuses`
+- `a link folded into a field in a table cell, written as plain text, refuses`
+- `a link folded into a field, its paragraph centred, saves as a link`
+- `a footer link held as a HYPERLINK field, written as its text, refuses`
+- `a note holding a MERGEFIELD, written without it, refuses`
+- `a formula column deleted refuses (a known limit: deleted content is not excused)`
+- `a header holding a running head, a page number and a DATE put beside it, saves`
+- `Enter between two fields saves`
+- `a new table with a field in each of two cells saves`
+- `a plain row deleted above a total row, its formula kept, saves`
+- `notes renumbered, a MERGEFIELD kept in its note, save`
+- `a field lost in one place and the same written twice elsewhere passes (a known limit)`
+- `a link to a bookmark, its paragraph centred, saves as a link within the document`
+- `a lowercase equation in a table cell, its paragraph centred, saves`
+- `a link whose quoted target holds two spaces, its paragraph centred, saves`
+- `a field-stored link given a new target refuses (a known limit)`
+- `two field-stored links to one target joined into one refuse (a known limit)`
+- `bytes written as read are not unpacked`
+- `deleting the paragraph with the field begin keeps one balanced field`
+  (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)

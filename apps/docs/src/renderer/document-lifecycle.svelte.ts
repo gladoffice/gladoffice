@@ -27,6 +27,7 @@ import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentState } from './document-state.svelte'
+import { saveError } from './save-error'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { DocumentStylesAgent } from './document-styles-agent.svelte'
@@ -273,7 +274,12 @@ export function createDocumentLifecycle(
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
-    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options)
+    // a save that would lose a field says why, translated
+    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options).catch(
+      (error: unknown) => {
+        throw saveError(error)
+      },
+    )
     if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
       throw new Error(t('appDocsChangedWhileSaving'))
     if (!bytes) throw new Error(t('appDocsSaveNotReady'))

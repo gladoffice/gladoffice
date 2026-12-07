@@ -542,6 +542,8 @@ export const pl = {
   appDocsSaveAsUnsupported: 'Docs nie może zapisać jako {format}.',
   appDocsChangedWhileSaving: 'Dokument zmienił się podczas zapisywania. Zapisz ponownie.',
   appDocsSaveNotReady: 'Dokument nie jest jeszcze gotowy do zapisania.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Nazwa pliku wskazuje na {format}, ale jego zawartość ma inny format programu Word.',
   appDocsInvalidPackage:

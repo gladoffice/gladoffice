@@ -3,7 +3,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { joinDocx } from '../src/commands/merge-records'
 import { run, tempDir } from './helpers'
 
 async function documentXml(path: string): Promise<string> {
@@ -161,5 +163,49 @@ describe('gladoffice merge with records', () => {
     ])
     expect(split.code).toBe(0)
     expect(existsSync(join(dir, 'book-2.xlsx'))).toBe(true)
+  })
+})
+
+describe('joining records into one document', () => {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+  const copy = (body: string) =>
+    zipSync({
+      'word/document.xml': strToU8(
+        `<w:document xmlns:w="${W}"><w:body>${body}<w:sectPr/></w:body></w:document>`,
+      ),
+    })
+  const mark = (name: string, id: number) =>
+    `<w:p><w:bookmarkStart w:id="${id}" w:name="${name}"/><w:r><w:t>x</w:t></w:r><w:bookmarkEnd w:id="${id}"/></w:p>`
+
+  it('two records sharing a bookmark name are refused', () => {
+    expect(() => joinDocx([copy(mark('Person_2', 1)), copy(mark('Person', 2))])).toThrow(
+      /share the bookmark Person_2/,
+    )
+  })
+
+  it('two records sharing a bookmark id are refused', () => {
+    expect(() => joinDocx([copy(mark('A', 100002)), copy(mark('B', 2))])).toThrow(
+      /share the bookmark/,
+    )
+  })
+
+  it('a bookmark in a text box and in its fallback copy is read once', () => {
+    const box = (name: string, id: number) =>
+      `<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps">${mark(name, id)}</mc:Choice><mc:Fallback>${mark(name, id)}</mc:Fallback></mc:AlternateContent></w:r></w:p>`
+    expect(() =>
+      joinDocx([copy(box('BillingAddress', 1)), copy(box('BillingAddress', 1))]),
+    ).not.toThrow()
+  })
+
+  it('bookmarks written with single quotes are read by their names and ids', () => {
+    const single = (name: string, id: number) => mark(name, id).replaceAll('"', "'")
+    expect(() => joinDocx([copy(`${single('Party', 1)}${single('Amount', 2)}`)])).not.toThrow()
+  })
+
+  it('each record keeps its own _GoBack, written as before', () => {
+    const joined = joinDocx([copy(mark('_GoBack', 0)), copy(mark('_GoBack', 0))])
+    const xml = strFromU8(unzipSync(joined)['word/document.xml']!)
+    expect(xml.match(/w:name="_GoBack"/g)).toHaveLength(2)
+    expect(xml).toContain('w:id="100000"')
   })
 })

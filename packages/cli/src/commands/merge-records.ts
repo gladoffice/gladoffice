@@ -3,6 +3,8 @@
 // field, one Word document of a section per record, and the file names of --split.
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { tagAttributes } from '@gladoffice/ooxml-repair/opc'
+import { CliError, EXIT } from '../result'
 
 /** a record's array fields by their dotted key (`items`, `order.lines`) */
 export type Arrays = Map<string, unknown[]>
@@ -91,10 +93,36 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
       i < content.length - 1 ? `${body}<w:p><w:pPr>${section}</w:pPr></w:p>` : body,
     )
     .join('')
+  sharedBookmark(joined)
   parts['word/document.xml'] = strToU8(
     xml.replace(BODY, () => `<w:body>${joined}${section}</w:body>`),
   )
   return zipSync(parts)
+}
+
+/**
+ * Refuses a joined body where two bookmarks share a name or an id (a record's text that
+ * already named another record's bookmark): a cross-reference could not tell the records
+ * apart. Word's `_GoBack` (its last edit place, hidden) is kept per record by name.
+ */
+function sharedBookmark(body: string): void {
+  const names = new Set<string>()
+  const ids = new Set<string>()
+  // a text box's VML fallback repeats its choice's bookmarks; Word reads one of the two
+  // (an empty one, `<mc:Fallback/>`, skipped at once: no search for a close tag)
+  const read = body.replace(/<mc:Fallback\b(?:[^>]*\/>|[\s\S]*?<\/mc:Fallback>)/g, '')
+  for (const [tag] of read.matchAll(/<w:bookmarkStart\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
+    const attributes = tagAttributes(tag)
+    const name = attributes.get('w:name') ?? ''
+    const id = attributes.get('w:id') ?? ''
+    if ((name !== '_GoBack' && names.has(name)) || ids.has(id))
+      throw new CliError(
+        EXIT.conversion,
+        `merge: two records would share the bookmark ${name || id}; use --split to write one file per record`,
+      )
+    names.add(name)
+    ids.add(id)
+  }
 }
 
 /** a later copy's bookmark ids and names made its own, its paragraph ids dropped */

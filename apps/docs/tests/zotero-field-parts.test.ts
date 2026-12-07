@@ -7,6 +7,7 @@ import { buildBlankDocx, parseDocx, saveDocx, type Block } from '@gladoffice/doc
 import { describe, expect, it } from 'vitest'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
@@ -49,6 +50,8 @@ async function bibliographyDoc(): Promise<Parsed> {
 async function saveAndReopen(editor: Editor, parsed: Parsed) {
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
   const bytes = await saveDocx(parsed, plan.saveBlocks)
+  // saved as the app saves: the field check after the writer
+  checkFields(parsed.internal.originalBytes, bytes)
   const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
   const blocks = (await parseDocx(bytes)).blocks.filter((block) => !block.hidden)
   return { xml, blocks }
