@@ -11,10 +11,10 @@ import type {
 import { onOffTagIn } from './parse-xml-text'
 import { vmlColorHex } from './parse-vml'
 
-/** US Letter, portrait, 1-inch margins */
+/** A section without w:pgSz: A4 portrait whatever the locale (owner decision 2026-12-07), 1-inch margins */
 export const DEFAULT_SECTION: SectionSettings = {
-  pageWidth: 12240,
-  pageHeight: 15840,
+  pageWidth: 11906,
+  pageHeight: 16838,
   orientation: 'portrait',
   marginTop: 1440,
   marginRight: 1440,
