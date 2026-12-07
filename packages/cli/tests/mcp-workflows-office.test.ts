@@ -168,6 +168,18 @@ describe('Sheets over MCP', () => {
       .split(/\r?\n/)
     expect(lines[0]).toBe('region,q1,q2,q3,total')
     expect(lines).toHaveLength(7)
+    // another sheet by name, as the Sheets assistant's create_document makes a CSV of one sheet
+    await ok('sheet_apply', {
+      file: xlsx,
+      ops: [
+        { op: 'addSheet', name: 'Notes' },
+        { op: 'setCell', sheet: 'Notes', address: 'A1', value: 'checked' },
+      ],
+    })
+    const notes = join(dir, 'notes.csv')
+    await ok('convert', { file: xlsx, to: 'csv', sheet: 'Notes', out: notes })
+    const bom = String.fromCharCode(0xfeff)
+    expect(readFileSync(notes, 'utf8').replace(bom, '').trim()).toBe('checked')
     const back = join(dir, 'sales-back.xlsx')
     await ok('convert', { file: csv, to: 'xlsx', out: back })
     const again = (await ok('sheet_read', { file: back })).detail

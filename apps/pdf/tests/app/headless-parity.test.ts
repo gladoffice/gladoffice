@@ -14,7 +14,11 @@ const parity = JSON.parse(
     join(import.meta.dirname, '../../../../packages/cli/tests/headless-parity.json'),
     'utf8',
   ),
-) as { same: Record<string, string>; gaps: Record<string, string> };
+) as {
+  same: Record<string, string>;
+  gaps: Record<string, string>;
+  appGaps: Record<string, string>;
+};
 
 describe('PDF headless parity', () => {
   it('every PDF assistant tool runs headless, has a headless twin or is a listed gap', () => {
@@ -27,5 +31,15 @@ describe('PDF headless parity', () => {
       .filter((key) => key.startsWith('pdf:'))
       .map((key) => key.slice(4));
     expect(keys.filter((name) => !names.includes(name))).toEqual([]);
+  });
+
+  it('every headless PDF op is a PDF assistant tool or a listed app gap', () => {
+    const names = new Set(pdfAgentToolNames());
+    const only = pdfHeadlessOps()
+      .map((op) => `pdf:${op.tool.name}`)
+      .filter((key) => !names.has(key.slice(4)));
+    expect(only.filter((key) => !parity.appGaps[key])).toEqual([]);
+    const listed = Object.keys(parity.appGaps).filter((key) => key.startsWith('pdf:'));
+    expect(listed.filter((key) => !only.includes(key))).toEqual([]);
   });
 });
