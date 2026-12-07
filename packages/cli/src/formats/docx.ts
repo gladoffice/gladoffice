@@ -294,13 +294,10 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const bytes = await saveDocx(doc.parsed, sectionEdits.saveBlocks, options)
   // no field lost that the editor did not remove, in the body and around it; else the save
   // refuses and nothing is written (docs-source-roundtrip.md, Every field written once)
-  const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
-  const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
   const { fieldModel } = await import('@gladoffice/docs-core/editor/convert/field-model')
-  const fields = fieldModel(pmJson as never)
   try {
-    checkAroundParts(doc.parsed, bytes, options, fields)
-    await checkBodyFields(doc.parsed, bytes, fields)
+    checkFields(doc.parsed, bytes, options, fieldModel(pmJson as never))
   } catch (error) {
     const { code, check } = error as { code?: unknown; check?: unknown }
     if (code !== PARAGRAPH_MARKUP_KEPT) throw error

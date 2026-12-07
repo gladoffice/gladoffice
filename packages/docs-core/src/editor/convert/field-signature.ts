@@ -3,8 +3,9 @@
 // control, a table cell, one in another's result, a locked one, a form field), for the save's
 // field checks (docs/spec/docs-source-roundtrip.md, Every field written once). Read token by
 // token, so a slice of a part (a member of a content control, closing tags of its control
-// included) reads as well as a whole one. A field's result is not compared: the editor shows
-// it as text where it does not model the field (a table cell).
+// included) reads as well as a whole one, and under any prefix of the Word namespace. A
+// field's result is not compared (the editor shows it as text where it does not model the
+// field: a table cell), but a link's text is.
 import { attributes, decode, instruction } from '@gladoffice/ooxml-repair/word-xml'
 
 /**
@@ -17,18 +18,41 @@ export function fieldKey(instr: string): string {
   return /^REF\s/i.test(own) ? own.replace(/ \\h(?= |$)/gi, '') : own
 }
 
+/** a link as the checks compare it: its target and its text, white space left out */
+export const linkKey = (target: string, text: string) => `→${target} ${text.replace(/\s+/g, '')}`
+
+/** whether a field as compared is a link (`linkKey`) */
+export const isLink = (field: string) => /^~?→/.test(field)
+
 const TOKEN =
   /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\?[\s\S]*?\?>|<(?:[^>"']|"[^"]*"|'[^']*')*>/g
 
 /** the elements whose fields the editor does not show in the paragraph (a text box, VML) */
 const BOXES = new Set(['txbxContent', 'Fallback', 'pict'])
 
+/**
+ * a HYPERLINK field the reader folds into a link (docx-engine parse-props.ts
+ * convertibleHyperlink): the editor holds it as its link, and the writer may write a link
+ */
+const FOLDED_LINK = /^HYPERLINK\s+"([^"\\]+)"\s*(?:\\o\s+"[^"]*"\s*)?$/
+
+/** a field (or a link by relationship: `@` and its id) and where it is */
 interface Frame {
+  field: string
   simple: boolean
   instr: string
   code: boolean
   flags: string[]
+  /** the text it shows */
+  result: string
+  /** the offsets of its begin and its end (its begin when the XML does not end it) */
   at: number
+  end: number
+  /** the outermost paragraph or table it begins in (its offset, or -1) and its row there */
+  top: number
+  row: number
+  /** the outermost field it is in */
+  root?: Frame
 }
 
 /** the place of the innermost frame `simple` or not, or -1 */
@@ -37,21 +61,23 @@ const innermost = (stack: Frame[], simple: boolean) => {
   return -1
 }
 
-const locked = (tag: string) => /^(?:true|1|on)$/.test(attributes(tag).get('w:fldLock') ?? '')
-
-/** a field as compared: its instruction (`fieldKey`), or `!` with what the editor does not model */
-const entry = (f: Frame) =>
-  f.flags.length ? `!${f.flags.join(',')}|${f.instr.trim()}` : fieldKey(f.instr)
+/** an attribute's value by its local name, whatever the prefix of the Word namespace */
+function attr(tag: string, local: string): string | undefined {
+  for (const [name, raw] of attributes(tag))
+    if (name.slice(name.indexOf(':') + 1) === local) return decode(raw)
+  return undefined
+}
 
 /**
- * a HYPERLINK field the reader folds into a link (docx-engine parse-props.ts
- * convertibleHyperlink): the editor holds it as its link, and the writer writes a link
+ * a field as compared: its instruction (`fieldKey`), a link folded into it as a link
+ * (`linkKey`), or `!` with what the editor does not model
  */
-const FOLDED_LINK = /^HYPERLINK\s+"([^"\\]+)"\s*(?:\\o\s+"[^"]*"\s*)?$/
-
-/** the target of a field the reader folds into a link, or null */
-export const foldedLink = (field: string): string | null =>
-  FOLDED_LINK.exec(field.replace(/^~/, ''))?.[1] ?? null
+function entry(f: Frame): string {
+  if (f.flags.length) return `!${f.flags.join(',')}|${f.instr.trim()}`
+  const key = fieldKey(f.instr)
+  const target = FOLDED_LINK.exec(key)?.[1]
+  return target === undefined ? key : linkKey(target, f.result)
+}
 
 /** form-field data as compared: empty elements written either way, a check box's state left out */
 function formData(tags: string[]): string {
@@ -65,65 +91,54 @@ function formData(tags: string[]): string {
   )
 }
 
-const WORD_NAMESPACE =
-  /xmlns:([^\s=:"'<>/]+)\s*=\s*["'](?:http:\/\/schemas\.openxmlformats\.org\/wordprocessingml\/2006\/main|http:\/\/purl\.oclc\.org\/ooxml\/wordprocessingml\/main)["']/g
-
 /**
- * `xml` with every prefix of the Word namespace (Transitional or Strict) read as `w:`, so a
- * field is read whatever its prefix (`wml:`, a second prefix beside `w:`); the length of a
- * prefix other than `w` changes offsets, which then count in the text so rewritten
+ * Every field of `xml`, by instruction as the editor's model compares them (`fieldKey`); a
+ * field the editor does not model (in a text box, inside another's result, locked, a form
+ * field, a tracked instruction) is marked with `!` and what it is, its instruction in full;
+ * one the XML does not end with `~`.
  */
-export function wordPrefixed(xml: string): string {
-  const prefixes = new Set([...xml.matchAll(WORD_NAMESPACE)].map((m) => m[1]!))
-  prefixes.delete('w')
-  for (const p of prefixes) {
-    const escaped = p.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')
-    xml = xml.replace(new RegExp(`(<\\/?|\\s)${escaped}:`, 'g'), '$1w:')
-  }
-  return xml
-}
-
-/** one field: as compared, and the offset of its start in the XML read */
-export interface FieldEntry {
-  field: string
-  at: number
-}
-
-/**
- * Every field of `xml` in the order they end, by instruction as the editor's model compares
- * them (`fieldKey`); a field the editor does not model (in a text box, inside another's
- * result, locked, a form field, a tracked instruction) is marked with `!` and what it is, its
- * instruction in full; one the XML does not end with `~`. Links folded into fields included.
- */
-export function fieldEntries(source: string): FieldEntry[] {
-  const xml = wordPrefixed(source)
-  const out: FieldEntry[] = []
+export function fieldEntries(xml: string): Frame[] {
+  const out: Frame[] = []
   const stack: Frame[] = []
   let boxes = 0
   let inCode: false | 'code' | 'deleted' = false
+  let inText = false
   let form: string[] | null = null
+  let link: { f: Frame; id: string } | null = null
+  let depth = 0
+  let top = -1
+  let row = -1
   const open = (simple: boolean, tag: string, at: number, instr = ''): Frame => {
     const flags: string[] = []
     if (boxes) flags.push('box')
     if (stack.length) flags.push('nested')
-    if (locked(tag)) flags.push('locked')
-    return { simple, instr, code: !simple, flags, at }
+    if (/^(?:true|1|on)$/.test(attr(tag, 'fldLock') ?? '')) flags.push('locked')
+    const [code, root] = [!simple, stack[0]]
+    return { field: '', simple, instr, code, flags, result: '', at, end: at, top, row, root }
   }
-  const done = (f: Frame, prefix = '') => out.push({ field: prefix + entry(f), at: f.at })
-  const code = (s: string) => {
-    const top = stack[innermost(stack, false)]
-    if (!inCode || !top?.code) return
-    top.instr += s
-    if (inCode === 'deleted' && !top.flags.includes('tracked')) top.flags.push('tracked')
+  const done = (f: Frame, end: number, field?: string) => {
+    f.end = end
+    f.field = field ?? entry(f)
+    out.push(f)
+  }
+  const text = (s: string) => {
+    const head = stack[innermost(stack, false)]
+    if (inCode && head?.code) {
+      head.instr += s
+      if (inCode === 'deleted' && !head.flags.includes('tracked')) head.flags.push('tracked')
+    }
+    if (!inText) return
+    for (const f of stack) if (!f.code) f.result += s
+    if (link) link.f.result += s
   }
   let last = 0
   TOKEN.lastIndex = 0
   for (let m = TOKEN.exec(xml); m; m = TOKEN.exec(xml)) {
-    if (m.index > last) code(decode(xml.slice(last, m.index)))
+    if (m.index > last) text(decode(xml.slice(last, m.index)))
     last = m.index + m[0].length
     const tag = m[0]
     if (m[1] !== undefined) {
-      code(m[1])
+      text(m[1])
       continue
     }
     if (form && !/^<\/[\w.-]*:?ffData\s*>$/.test(tag)) {
@@ -135,42 +150,51 @@ export function fieldEntries(source: string): FieldEntry[] {
     const self = tag.endsWith('/>')
     const name = /^<\/?([^\s/>]+)/.exec(tag)?.[1] ?? ''
     const local = name.slice(name.indexOf(':') + 1)
-    if (BOXES.has(local)) {
+    if ((local === 'p' || local === 'tbl') && !self) {
+      if (close) depth--
+      else if (depth++ === 0) [top, row] = [m.index, -1]
+    } else if (local === 'tr' && !close && depth === 1) row++
+    else if (local === 't') inText = !close && !self
+    else if (BOXES.has(local)) {
       if (!self) boxes += close ? -1 : 1
     } else if (local === 'instrText' || local === 'delInstrText')
       inCode = !close && !self ? (local === 'instrText' ? 'code' : 'deleted') : false
     else if (local === 'fldSimple') {
       if (close) {
         const at = innermost(stack, true)
-        if (at >= 0) done(stack.splice(at, 1)[0]!)
+        if (at >= 0) done(stack.splice(at, 1)[0]!, m.index)
       } else {
-        const f = open(true, tag, m.index, decode(attributes(tag).get('w:instr') ?? ''))
-        if (self) done(f)
+        const f = open(true, tag, m.index, attr(tag, 'instr') ?? '')
+        if (self) done(f, m.index)
         else stack.push(f)
       }
     } else if (local === 'fldChar' && !close) {
-      const type = attributes(tag).get('w:fldCharType')
+      const type = attr(tag, 'fldCharType')
       const at = innermost(stack, false)
       if (type === 'begin') stack.push(open(false, tag, m.index))
       else if (type === 'separate' && at >= 0) stack[at]!.code = false
-      else if (type === 'end' && at >= 0) done(stack.splice(at, 1)[0]!)
+      else if (type === 'end' && at >= 0) done(stack.splice(at, 1)[0]!, m.index)
     } else if (local === 'ffData' && !close && !self) form = []
     else if (local === 'ffData' && close && form) {
-      const top = stack[innermost(stack, false)]
-      if (top) top.flags.push(`form ${formData(form)}`)
+      const head = stack[innermost(stack, false)]
+      if (head) head.flags.push(`form ${formData(form)}`)
       form = null
+    } else if (local === 'hyperlink' && !self) {
+      const id = close ? undefined : attr(tag, 'id')
+      if (link) done(link.f, m.index, `@${link.id}`)
+      link = id ? { f: { ...open(true, tag, m.index), root: undefined }, id } : null
     }
   }
   // a field the XML does not end (one across paragraphs, one the file never ends)
-  for (const f of stack) done(f, '~')
+  for (const f of stack) done(f, f.at, `~${entry(f)}`)
   return out
 }
 
-/** the fields of `xml` as compared (`fieldEntries`), links folded into fields left out, sorted */
+/** the fields of `xml` as compared (`fieldEntries`; links by relationship left out), sorted */
 export function fieldSignature(xml: string): string[] {
   return fieldEntries(xml)
     .map((e) => e.field)
-    .filter((field) => foldedLink(field) === null)
+    .filter((field) => !field.startsWith('@'))
     .sort()
 }
 
@@ -187,9 +211,10 @@ export function minus(a: readonly string[], b: readonly string[]): string[] {
 
 /**
  * The fields a block of the file must be written with: `fields` (the block's, `fieldEntries`)
- * as the editor's model of the block changed them (`modelBefore`, `modelAfter` by `fieldKey`):
- * a field the model removed goes (a locked one and a form field too: the model shows them), a
- * field it made comes; any other stays as it was. A field the writer ends is compared ended.
+ * as the editor's model of the block changed them (`modelBefore`, `modelAfter` by `fieldKey`,
+ * links by `linkKey`): a field or link the model removed goes (a locked field and a form field
+ * too: the model shows them), a field it made comes; any other stays as it was. A field the
+ * writer ends is compared ended.
  */
 export function expectedFields(
   fields: readonly string[],
@@ -209,7 +234,8 @@ export function expectedFields(
     dropped.splice(at, 1)
     return false
   })
-  return [...kept, ...minus(modelAfter, modelBefore)]
+  // a link the editor made is not compared: the writer writes it as a link
+  return [...kept, ...minus(modelAfter, modelBefore).filter((f) => !isLink(f))]
 }
 
 /** a field as compared whether or not its XML ends it (the writer may end one) */
@@ -217,7 +243,7 @@ export const unended = (field: string) => field.replace(/^~/, '')
 
 /**
  * What differs between the fields expected and those written (both by `fieldEntries`, links
- * folded into fields left out), or null.
+ * left out), or null.
  */
 export function fieldDifference(expected: string[], written: string[]): string | null {
   const lost = minus(expected, written)

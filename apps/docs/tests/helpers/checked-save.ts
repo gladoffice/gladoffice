@@ -9,8 +9,7 @@ import {
   pmDocToSavePlan,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { checkAroundParts } from '@gladoffice/docs-core/editor/convert/around-check'
-import { checkBodyFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
 import { fieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import { PARAGRAPH_MARKUP_KEPT } from '@gladoffice/docs-core/editor/convert/field-refusal'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -62,8 +61,7 @@ export async function editAndSave(
     const plan = pmDocToSavePlan(doc, parsed.blocks, parsed.extras.elements)
     const written = await saveDocx(parsed, plan.saveBlocks, options)
     const bytes = finish ? await finish(written) : written
-    checkAroundParts(parsed, bytes, options, fieldModel(doc))
-    await checkBodyFields(parsed, bytes, fieldModel(doc))
+    checkFields(parsed, bytes, options, fieldModel(doc))
     const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
     return { xml: xml.slice(xml.indexOf('<w:body>'), xml.lastIndexOf('<w:sectPr')), bytes }
   } catch (error) {

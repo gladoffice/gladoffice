@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// What a Word part says, read from its parse (xml.ts), not from its text: fields with their
-// instruction joined across its runs (CDATA too), bookmarks, what names them, and every
-// attribute value, entities decoded and either quote. One reader for the save's checks
-// (docs/spec/docs-source-roundtrip.md), the mail-merge joiner and the repair's relationships.
+// What a Word package says, read from its parse (xml.ts), not from its text: which part is
+// the body and which are around it, attribute values by the Word namespace, entities decoded
+// and either quote. The reader of the save's field checks (docs/spec/docs-source-roundtrip.md).
 import { attributes, decode, parse as parseXml, walk, type El } from './xml'
 
-export { attributes, decode, localName, serialize, touch, walk, type El } from './xml'
+export { attributes, decode, localName, serialize, walk, type El } from './xml'
 
 /** a part's parse, strict: what a reader may take otherwise than another does not parse */
 export const parse = (xml: string) => parseXml(xml, true)
@@ -33,15 +32,6 @@ export const value = (el: El, name: string): string | undefined => {
   return undefined
 }
 
-/** every attribute value of the part's elements, decoded (the ids it refers to) */
-export function attributeValues(root: El): Set<string> {
-  const out = new Set<string>()
-  for (const el of walk(root))
-    for (const m of el.open.matchAll(/\s[\w:.-]+\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
-      out.add(decode(m[1] ?? m[2]!))
-  return out
-}
-
 /** the character data of an element's own text, decoded, a CDATA section's as written */
 export function characters(el: El): string {
   let out = ''
@@ -49,41 +39,6 @@ export function characters(el: El): string {
     if (typeof k !== 'string') out += characters(k)
     else if (k.startsWith('<![CDATA[')) out += k.slice(9, -3)
     else if (!k.startsWith('<')) out += decode(k)
-  return out
-}
-
-/** a field of a part: its instruction, joined and decoded */
-export interface WordField {
-  instr: string
-  /** a simple field, or a complex one with its begin, separator and end */
-  complete: boolean
-}
-
-/** every field the part begins (a nested one too), in order of its begin */
-export function wordFields(root: El): WordField[] {
-  const out: WordField[] = []
-  const open: { field: WordField; inResult: boolean }[] = []
-  for (const el of walk(root)) {
-    if (el.name === 'w:fldSimple') {
-      out.push({ instr: value(el, 'w:instr') ?? '', complete: true })
-    } else if (el.name === 'w:fldChar') {
-      const type = value(el, 'w:fldCharType')
-      if (type === 'begin') {
-        const field: WordField = { instr: '', complete: false }
-        out.push(field)
-        open.push({ field, inResult: false })
-      } else if (type === 'separate') {
-        const top = open.at(-1)
-        if (top) top.inResult = true
-      } else if (type === 'end') {
-        const top = open.pop()
-        if (top) top.field.complete = top.inResult
-      }
-    } else if (el.name === 'w:instrText') {
-      const top = open.at(-1)
-      if (top && !top.inResult) top.field.instr += characters(el)
-    }
-  }
   return out
 }
 
@@ -102,13 +57,6 @@ export function instruction(instr: string): string {
   }
   return out
 }
-
-/** the names of the part's bookmarks (Word's caret bookmark `_GoBack` left out) */
-export const bookmarkNames = (root: El) =>
-  walk(root)
-    .filter((el) => el.name === 'w:bookmarkStart')
-    .map((el) => value(el, 'w:name'))
-    .filter((name): name is string => name !== undefined && name !== '_GoBack')
 
 /** the part a relationship target names, from the .rels part that holds it */
 export function resolveTarget(relsPart: string, target: string): string {
@@ -207,7 +155,7 @@ export function mainPartName(rels: string, has?: (part: string) => boolean): str
 
 /**
  * The page number or count a header or footer field shows, as the Word reader's header
- * reader reads it (docx-engine parse.ts): the one test both use, on the decoded instruction.
+ * reader reads it (docx-engine parse.ts), on the decoded instruction.
  * Exactly `PAGE` or `NUMPAGES`, bare or with Word's default `\* MERGEFORMAT` (it keeps
  * formatting on update only; the writer writes them bare); any other switch (`\* ROMAN`) or
  * field there the reader keeps as its text.

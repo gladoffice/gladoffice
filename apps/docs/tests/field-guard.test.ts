@@ -9,6 +9,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { checkAroundParts } from '@gladoffice/docs-core/editor/convert/around-check'
 import { fieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import type { Editor } from '@tiptap/core'
+import { deleteRow } from '@tiptap/pm/tables'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
@@ -81,7 +82,7 @@ describe('the fields of the parts around the body', () => {
           ],
         }
       : (blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as PmNode)
-    return checkAroundParts(
+    checkAroundParts(
       parsed,
       written,
       meant === undefined ? {} : typeof meant === 'string' ? { footer: { text: meant } } : meant,
@@ -685,6 +686,80 @@ describe('the fields of the parts around the body', () => {
     ).resolves.toBeUndefined()
   })
 
+  it('a footer link held as a HYPERLINK field, written as its text, refuses', async () => {
+    const link = field('HYPERLINK "https://example.com/guide"', 'User guide')
+    await expect(
+      check(await withFooter(`${run('See ')}${link}`), await withFooter(run('Read User guide'))),
+    ).rejects.toMatchObject(refused)
+  })
+
+  /** two sections, the first with a header holding `inner`, the second showing it */
+  const inheriting = (inner: string) =>
+    buildDocx({
+      bodyXml: `<w:p><w:pPr><w:sectPr><w:headerReference w:type="default" r:id="rIdH1"/></w:sectPr></w:pPr>${run('One')}</w:p><w:p>${run('Two')}</w:p>`,
+      extraParts: [
+        {
+          path: 'word/header1.xml',
+          xml: `<w:hdr xmlns:w="${W}"><w:p>${inner}</w:p></w:hdr>`,
+          contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        },
+      ],
+      extraRels: `<Relationship Id="rIdH1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>`,
+    })
+  /** `source` with the second section's own header, holding `inner` (unlinked) */
+  const unlinked = (source: Uint8Array, inner: string) => {
+    const files = unzipSync(source)
+    const doc = strFromU8(files['word/document.xml']!)
+    const last = doc.lastIndexOf('<w:sectPr>') + '<w:sectPr>'.length
+    files['word/document.xml'] = strToU8(
+      `${doc.slice(0, last)}<w:headerReference w:type="default" r:id="rIdH2"/>${doc.slice(last)}`,
+    )
+    files['word/header2.xml'] = strToU8(`<w:hdr xmlns:w="${W}"><w:p>${inner}</w:p></w:hdr>`)
+    return withRels(zipSync(files), (xml) =>
+      xml.replace(
+        '</Relationships>',
+        '<Relationship Id="rIdH2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/></Relationships>',
+      ),
+    )
+  }
+
+  it('a header unlinked from one holding a DOCPROPERTY, written with its text, refuses', async () => {
+    const source = await inheriting(field('DOCPROPERTY Title', 'Annual Report'))
+    await expect(
+      check(source, unlinked(source, run('Annual Report – Draft')), {
+        header: { text: 'Annual Report – Draft' },
+      }),
+    ).rejects.toMatchObject(refused)
+  })
+
+  it('a header unlinked from one holding a STYLEREF, written with it live, passes', async () => {
+    const styleRef = field('STYLEREF "Heading 1"', 'Intro')
+    const source = await inheriting(styleRef)
+    await expect(
+      check(source, unlinked(source, styleRef), { header: { text: 'Intro' } }),
+    ).resolves.toBeUndefined()
+  })
+
+  it('a note edited beside one referred to from a nested table, its PAGEREF kept, passes', async () => {
+    const notesDoc = (two: string) =>
+      buildDocx({
+        bodyXml: `<w:tbl><w:tr><w:tc><w:tbl><w:tr><w:tc><w:p>${run('In')}<w:r><w:footnoteReference w:id="1"/></w:r></w:p></w:tc></w:tr></w:tbl><w:p/></w:tc></w:tr></w:tbl><w:p>${run('Text')}<w:r><w:footnoteReference w:id="2"/></w:r></w:p>`,
+        extraParts: [
+          {
+            path: 'word/footnotes.xml',
+            xml: `<w:footnotes xmlns:w="${W}"><w:footnote w:id="1"><w:p>${field('PAGEREF Intro', '3')}</w:p></w:footnote><w:footnote w:id="2"><w:p>${run(two)}</w:p></w:footnote></w:footnotes>`,
+            contentType:
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+          },
+        ],
+        extraRels:
+          '<Relationship Id="rIdN1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>',
+      })
+    await expect(
+      check(await notesDoc('Tow'), await notesDoc('Two'), undefined, ['2']),
+    ).resolves.toBeUndefined()
+  })
+
   describe('every field of a block, as it was or as the editor changed it', () => {
     const nested = `<w:fldSimple w:instr="REF Target"><w:r><w:t xml:space="preserve">See </w:t></w:r>${simple('DATE', '2026')}</w:fldSimple>`
     const lockedDate = `<w:fldSimple w:instr="DATE" w:fldLock="true"><w:r><w:t>2026</w:t></w:r></w:fldSimple>`
@@ -1120,6 +1195,67 @@ describe('a field the editor deleted goes; any other stays', () => {
       await editAndSave(`<w:p>${checkBox('<w:checkBox/>')}${run(' Agree')}</w:p>`, (editor) => {
         editor.commands.setTextSelection(after(editor, 'Agree'))
         editor.commands.insertContent('d')
+      }),
+    )
+  })
+
+  it('a field lost in a table cell is not hidden by the same field written twice elsewhere', async () => {
+    const outcome = await editAndSave(
+      `${table([[cell(field('MERGEFIELD Customer', '«Customer»')), cell(run('x'))]])}<w:p>${run('Ship to ')}</w:p>`,
+      (editor) => {
+        align(editor, '«Customer»')
+        const at = after(editor, 'Ship to ')
+        editor.commands.insertContentAt(at, {
+          type: 'text',
+          text: '«Customer»',
+          marks: [{ type: 'instrField', attrs: { instr: 'MERGEFIELD Customer' } }],
+        })
+        editor.commands.setTextSelection({ from: at, to: at + 6 })
+        editor.commands.setMark('bold')
+      },
+    )
+    // next's writer writes the cell's field as its text and the bolded one as two fields
+    expect(outcome.refused).toMatch(/did not make|lost/)
+  })
+
+  it('a link folded into a field, written as text, is not hidden by a link elsewhere', async () => {
+    const url = 'https://example.com/guide'
+    const outcome = await editAndSave(
+      `${table([[cell(field(`HYPERLINK "${url}"`, 'User guide')), cell(run('x'))]])}<w:p>${run('After')}</w:p>`,
+      (editor) => {
+        align(editor, 'User guide')
+        editor.commands.setTextSelection({
+          from: after(editor, 'After', 0),
+          to: after(editor, 'After'),
+        })
+        editor.commands.setMark('link', { href: url })
+      },
+    )
+    expect(outcome.refused).toMatch(/link lost/)
+  })
+
+  it('a table row holding a formula deleted saves, a DATE in another row kept', async () => {
+    const out = saved(
+      await editAndSave(
+        `${table([
+          [cell(date), cell(run('a'))],
+          [cell(field('=SUM(ABOVE)', '42')), cell(run('b'))],
+        ])}<w:p>${run('After')}</w:p>`,
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'b'))
+          deleteRow(editor.state, editor.view.dispatch)
+        },
+      ),
+    )
+    expect(out.xml).not.toMatch(/SUM/)
+    expect(out.xml).toMatch(/DATE/)
+  })
+
+  it('a body without fields saved with a paragraph edited saves', async () => {
+    saved(
+      await editAndSave(`<w:p>${run('Text')}</w:p>`, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'Text'))
+        editor.commands.insertContent('!')
       }),
     )
   })

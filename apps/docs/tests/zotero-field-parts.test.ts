@@ -7,6 +7,8 @@ import { buildBlankDocx, parseDocx, saveDocx, type Block } from '@gladoffice/doc
 import { describe, expect, it } from 'vitest'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { checkFields } from '@gladoffice/docs-core/editor/convert/field-check'
+import { fieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
@@ -46,9 +48,16 @@ async function bibliographyDoc(): Promise<Parsed> {
   }
 }
 
-async function saveAndReopen(editor: Editor, parsed: Parsed) {
+/**
+ * saved as the app saves, the field check included unless `refused` (docs-source-roundtrip.md):
+ * then the check must refuse
+ */
+async function saveAndReopen(editor: Editor, parsed: Parsed, refused = false) {
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
   const bytes = await saveDocx(parsed, plan.saveBlocks)
+  const check = () => checkFields(parsed, bytes, {}, fieldModel(editor.getJSON() as PmNode))
+  if (refused) expect(check).toThrow(/lose a field/)
+  else check()
   const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
   const blocks = (await parseDocx(bytes)).blocks.filter((block) => !block.hidden)
   return { xml, blocks }
@@ -157,7 +166,8 @@ describe('Zotero field parts are recomputed before saving', () => {
       editor.view.dispatch(
         editor.state.tr.replaceSelectionWith(editor.schema.text('{Citation}', [citation]), false),
       )
-      const { xml, blocks } = await saveAndReopen(editor, parsed)
+      // one field written as two: the check cannot tell them from a field doubled, and refuses
+      const { xml, blocks } = await saveAndReopen(editor, parsed, true)
       expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([3, 3])
       expect(textsOf(blocks)).toEqual([
         'Alpha, A. (2024).',

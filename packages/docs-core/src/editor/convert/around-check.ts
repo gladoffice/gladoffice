@@ -18,7 +18,6 @@ import {
   type AroundPart,
   attributes,
   characters,
-  decode,
   type El,
   hfPageField,
   localName,
@@ -45,8 +44,9 @@ interface Around {
 interface Package {
   parts: Map<string, Around>
   mainName: string
-  /** the main part's XML */
+  /** the main part's XML and its relationships' */
   main: string
+  rels: string
   /** false when its relationships cannot say which part is which */
   sure: boolean
   /** every XML part as the reader loads it, by name (for a package that is not `sure`) */
@@ -106,7 +106,7 @@ function packageOf(bytes: Uint8Array): Package {
     for (const [name, own] of Object.entries(every)) out.set(name, loaded(own))
     return out
   }
-  return { parts, mainName, main, sure, all }
+  return { parts, mainName, main, rels: rels || '', sure, all }
 }
 
 const TRANSITIONAL_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
@@ -228,46 +228,9 @@ function heldFields(part: Around): Held {
 const pageMarks = (text: string) =>
   [...text.matchAll(/[]/g)].map((m) => (m[0] === PAGE_MARK ? 'PAGE' : 'NUMPAGES'))
 
-/**
- * a namespace as compared: Strict and Transitional alike (a Strict part kept by the writer
- * comes back as it was, one it writes comes back Transitional)
- */
-const space = (uri: string) =>
-  uri
-    .replace(/^http:\/\/schemas\.openxmlformats\.org\/(.+)\/2006\/(.+)$/, 'ooxml:$1/$2')
-    .replace(/^http:\/\/purl\.oclc\.org\/ooxml\/(.+)$/, 'ooxml:$1')
-
-/** an element as XML: by namespace and local name, values decoded, attributes in any order */
-function canonicalOf(root: El): string {
-  const out: string[] = []
-  const named = (el: El, qname: string, attribute: boolean) => {
-    const i = qname.indexOf(':')
-    const prefix = i < 0 ? (attribute ? null : '') : qname.slice(0, i)
-    const uri = prefix === null ? '' : (el.scope.get(prefix) ?? prefix)
-    return `${space(uri)}|${qname.slice(i + 1)}`
-  }
-  const visit = (el: El) => {
-    const attrs = [...attributes(el.open)]
-      .filter(([name]) => name !== 'xmlns' && !name.startsWith('xmlns:'))
-      .map(([name, raw]) => `${named(el, name, true)}=${decode(raw)}`)
-      .sort()
-    out.push(`<${named(el, /^<([^\s/>]+)/.exec(el.open)![1]!, false)} ${attrs.join(' ')}>`)
-    for (const kid of el.kids)
-      if (typeof kid !== 'string') visit(kid)
-      else out.push(kid.startsWith('<') ? kid : decode(kid))
-    out.push('</>')
-  }
-  visit(root)
-  return out.join('')
-}
-
-/** whether two parts are one: their bytes, or the same XML */
-function same(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length === b.length && a.every((byte, i) => byte === b[i])) return true
-  const x = parse(partText(a))?.root
-  const y = parse(partText(b))?.root
-  return !!x && !!y && canonicalOf(x) === canonicalOf(y)
-}
+/** whether two parts are one, byte for byte (one written anew is compared by its fields) */
+const same = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((byte, i) => byte === b[i])
 
 /** whether two parts hold the same fields (`fieldSignature`); a part that does not parse does not */
 function sameFields(a: Uint8Array, b: Uint8Array): boolean {
@@ -351,15 +314,18 @@ const WATERMARK_ONLY: HeaderFooter = { text: '' }
  * planHeaderFooter), else `null` for as the file had them; by the relationship id each
  * reference names (two references to one part must both hold: a first-page footer sharing
  * the default one's part); and in order the models of the parts the writer makes (no
- * reference yet)
+ * reference yet), each with the part its section showed until then (`from`)
  */
 function intended(
   parsed: ParsedDocFull,
   options: SaveOptions,
-): { byId: Map<string, Array<string[] | null>>; fresh: string[][] } {
+): {
+  byId: Map<string, Array<string[] | null>>
+  fresh: { layout: string[]; from?: string }[]
+} {
   /** a section's reference (`section|kind|variant`) → the id it names and its expectation */
   const refs = new Map<string, { id: string; expect: string[] | null }>()
-  const fresh: string[][] = []
+  const fresh: { layout: string[]; from?: string }[] = []
   const sectPrOf = (xml: string | null | undefined) =>
     xml?.match(/<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/)?.[0] ?? ''
   const sections = parsed.blocks
@@ -376,41 +342,49 @@ function intended(
         const id = hfReferenceRId(tag)
         if (id) refs.set(`${key}|${kind}|${variant}`, { id, expect: null })
       }
-  const place = (
-    key: string,
-    sectPr: string,
-    kind: 'header' | 'footer',
-    variant: 'default' | 'first' | 'even',
-    hf: HeaderFooter | undefined,
-  ) => {
-    if (!hf) return
-    const tags = hfReferenceTags(sectPr, kind)
-    const tag =
+  /** the reference of a section of `kind` and `variant`, found as the writer finds it */
+  const tagOf = (at: number, kind: 'header' | 'footer', variant: string) => {
+    const tags = hfReferenceTags(sections[at]?.sectPr ?? '', kind)
+    return (
       tags.find((r) => hfReferenceType(r) === variant) ??
       (variant === 'default'
         ? (tags.find((r) => hfReferenceType(r) === 'odd') ??
           tags.find((r) => hfReferenceType(r) === undefined))
         : undefined)
+    )
+  }
+  const place = (
+    key: string,
+    kind: 'header' | 'footer',
+    variant: 'default' | 'first' | 'even',
+    hf: HeaderFooter | undefined,
+  ) => {
+    if (!hf) return
+    const at = sections.findIndex((s) => s.key === key)
+    const tag = tagOf(at, kind, variant)
     const id = tag && hfReferenceRId(tag)
     if (id && parsed.hfParts?.[id]) {
       const type = hfReferenceType(tag)
       const own = type === 'first' || type === 'even' ? type : `default ${type ?? ''}`
       if (hf !== WATERMARK_ONLY) refs.set(`${key}|${kind}|${own}`, { id, expect: hfLayout(hf) })
-    } else fresh.push(hfLayout(hf))
+      return
+    }
+    let from: string | undefined
+    for (let i = at - 1; i >= 0 && !from; i--) {
+      const inherited = tagOf(i, kind, variant)
+      from = inherited && hfReferenceRId(inherited)
+    }
+    fresh.push({ layout: hfLayout(hf), from })
   }
-  const trailing = sections.find((s) => s.key === 'trailing')?.sectPr ?? ''
   const header = options.header ?? (options.watermark !== undefined ? WATERMARK_ONLY : undefined)
-  place('trailing', trailing, 'header', 'default', header)
-  place('trailing', trailing, 'footer', 'default', options.footer)
-  place('trailing', trailing, 'header', 'first', options.headerFirst)
-  place('trailing', trailing, 'footer', 'first', options.footerFirst)
-  place('trailing', trailing, 'header', 'even', options.headerEven)
-  place('trailing', trailing, 'footer', 'even', options.footerEven)
-  for (const edit of options.sectionHf ?? []) {
-    const key = String(edit.lastBlockIndex)
-    const sectPr = sections.find((s) => s.key === key)?.sectPr ?? ''
-    place(key, sectPr, edit.kind, edit.variant ?? 'default', edit.hf)
-  }
+  place('trailing', 'header', 'default', header)
+  place('trailing', 'footer', 'default', options.footer)
+  place('trailing', 'header', 'first', options.headerFirst)
+  place('trailing', 'footer', 'first', options.footerFirst)
+  place('trailing', 'header', 'even', options.headerEven)
+  place('trailing', 'footer', 'even', options.footerEven)
+  for (const edit of options.sectionHf ?? [])
+    place(String(edit.lastBlockIndex), edit.kind, edit.variant ?? 'default', edit.hf)
   const byId = new Map<string, Array<string[] | null>>()
   for (const { id, expect } of refs.values()) byId.set(id, [...(byId.get(id) ?? []), expect])
   return { byId, fresh }
@@ -440,12 +414,13 @@ const refuse = (check: string): never => {
  * The headers, footers, notes and comments the writer wrote (`written`, before the Office
  * repair) over the file `parsed` was read from, for a save with `options`. A part of the file
  * holding field markup (a part the parser cannot read counts) must come out as it was (byte
- * for byte, or the same XML), and no part is made beside one of its kind holding fields
- * (unlinking). Exceptions: a header or footer holding only page numbers and counts (as the
- * header reader read them too) may be written anew with the page numbers and counts that
- * part's model holds, in order and in their places among its tables (a part the save does
- * not address: as the file had them); a part the writer makes must match a model given for
- * a reference not there yet, every such model's page numbers written, and be referenced.
+ * for byte, or the same XML, or the same fields). Exceptions: a header or footer holding
+ * only page numbers and counts (as the header reader read them too) may be written anew with
+ * the page numbers and counts that part's model holds, in order and in their places among
+ * its tables (a part the save does not address: as the file had them). A part the writer
+ * makes must match a model given for a reference not there yet (unlinking from a part
+ * holding other fields: those fields), every such model's page numbers written, and be
+ * referenced.
  * Notes keep each field with its result (by the place of the note's reference); a comment
  * holding a field stays the same XML. A package whose relationships cannot say which part
  * is which (unreadable, an id twice, two relationships to one part) keeps every part holding
@@ -457,7 +432,7 @@ export function checkAroundParts(
   written: Uint8Array,
   options: SaveOptions,
   model: FieldModel,
-): void {
+): { main: string; rels: string } {
   const source = packageOf(parsed.internal.originalBytes)
   const output = packageOf(written)
   const refuseIn = (name: string) =>
@@ -477,7 +452,7 @@ export function checkAroundParts(
     const had = source.all()
     for (const name of after.keys())
       if (!had.has(name) && /\.xml$/i.test(name) && name !== output.mainName) refuseIn(name)
-    return
+    return output
   }
   const before = source.parts
   const after = output.parts
@@ -530,9 +505,14 @@ export function checkAroundParts(
       const fileRefs = referenceOrder(source.main, part.kind)
       const outRefs = [...referenceOrder(output.main, part.kind).keys()]
       const seen = new Set<string>()
-      const refs = model.notes[part.kind === 'footnotes' ? 'footnote' : 'endnote'].filter(
-        (id) => id === null || (!seen.has(id) && !!seen.add(id)),
-      )
+      // as many references as the file had: none added or deleted, each in its place (one in
+      // a nested table too, which the model does not show); else as the model holds them
+      const refs =
+        fileRefs.size === outRefs.length
+          ? [...fileRefs.keys()]
+          : model.notes[part.kind === 'footnotes' ? 'footnote' : 'endnote'].filter(
+              (id) => id === null || (!seen.has(id) && !!seen.add(id)),
+            )
       if (refs.length !== outRefs.length) refuseIn(name)
       const pairs = new Map(refs.flatMap((id, i) => (id === null ? [] : [[id, outRefs[i]!]])))
       // a note the body never referred to (a separator) keeps its id; one the editor no
@@ -546,45 +526,27 @@ export function checkAroundParts(
       if (now!.get(at) !== fields) refuseIn(name)
     }
   }
-  // the parts holding fields, by kind: a part made as a copy of one (unlinking) shows the
-  // same text with fewer fields (frozen); one of the same text holding its own live fields
-  // (a page number showing the 1 a SECTION showed) is no copy
-  const shownBy = (bytes: Uint8Array) => {
-    const root = parse(partText(bytes))?.root
-    if (!root) return null
-    const shown = walk(root).filter((el) => localName(el) === 't')
-    const fields = walk(root).filter((el) => /^(?:fldSimple|fldChar)$/.test(localName(el)))
-    return {
-      text: shown.map(characters).join('').replace(/\s/g, ''),
-      fields: fields.filter(
-        (el) => localName(el) === 'fldSimple' || value(el, 'w:fldCharType') === 'begin',
-      ).length,
-    }
-  }
-  const copied = new Map<string, Array<ReturnType<typeof shownBy>>>()
-  for (const [name, part] of before)
-    if (held.get(name)!.kind === 'other')
-      copied.set(part.kind, [...(copied.get(part.kind) ?? []), shownBy(part.bytes)])
+  // a part the writer made: for a model given for a section without its own part, and
+  // referenced (else it is lost); one made for a section that showed another section's part
+  // holding fields other than page numbers (unlinking) holds that part's fields
   const left = [...fresh]
   const referenced = references(output.main)
+  const nameOf = new Map([...before].map(([name, part]) => [part.id, name]))
   for (const [name, part] of after) {
-    if (before.has(name)) continue
-    const sources = copied.get(part.kind)
-    if (sources) {
-      const own = shownBy(part.bytes)
-      const copy = (s: ReturnType<typeof shownBy>) =>
-        !s || !own || (s.text !== '' && s.text === own.text && own.fields < s.fields)
-      if (sources.some(copy)) refuseIn(name)
-    }
-    if (part.kind !== 'header' && part.kind !== 'footer') continue
-    // a part the writer made: as a model it was made from, and referenced (else it is lost)
+    if (before.has(name) || (part.kind !== 'header' && part.kind !== 'footer')) continue
     const layout = layoutOf(part)
-    const at = left.findIndex((expected) => matches(layout, expected))
-    if (at >= 0) left.splice(at, 1)
-    else if (fresh.length || JSON.stringify(layout) !== '[]') refuseIn(name)
+    const at = left.findIndex(({ layout: expected, from }) => {
+      const inherited = from !== undefined ? nameOf.get(from) : undefined
+      return inherited && held.get(inherited)!.kind === 'other'
+        ? sameFields(part.bytes, before.get(inherited)!.bytes)
+        : matches(layout, expected)
+    })
+    if (at < 0) refuseIn(name)
+    left.splice(at, 1)
     if (layout?.length && !referenced.has(part.id)) refuseIn(name)
   }
   // a model holding page numbers that no part made (a table cell's page number dropped)
-  if (left.some((expected) => expected.length))
+  if (left.some(({ layout }) => layout.length))
     refuse('document: a header, footer or note page number not written')
+  return output
 }

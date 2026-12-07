@@ -1,137 +1,161 @@
 // SPDX-License-Identifier: Apache-2.0
-// The body's fields after a save (docs/spec/docs-source-roundtrip.md, Every field written
-// once): the writer is not changed, the check only reads. Each block of the file must be
-// written with its own fields, as the editor's model of that block changed them (a field
-// deleted, a table's row or column deleted with its fields: the model no longer holds them);
-// a block the editor deleted takes its fields with it, a block it made brings its own. Every
-// other field, one the model does not show too (in a text box, inside another's result), is
-// written as it was. A link folded into a field is written as a link to the same target.
-// Else the save refuses: nothing is written, the edits stay in the open tab.
-import {
-  needsOoxmlNormalization,
-  normalizeOoxmlXml,
-  readSections,
-  type ParsedDocFull,
-} from '@gladoffice/docx-engine'
-import { attributes, decode, mainPartName, partText } from '@gladoffice/ooxml-repair/word-xml'
-import { unzipSync } from 'fflate'
+// The fields after a save (docs/spec/docs-source-roundtrip.md, Every field written once): the
+// writer is not changed, the check only reads; around the body, around-check.ts. In the body,
+// block by block in order, each block of the file holds its own fields as the editor's model
+// of it changed them; a block the editor deleted (a table row too) takes its fields with it,
+// one it made brings its own. Else the save refuses: nothing is written.
+import { readSections, type ParsedDocFull, type SaveOptions } from '@gladoffice/docx-engine'
+import { parse, value, walk } from '@gladoffice/ooxml-repair/word-xml'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '../convert'
+import { checkAroundParts } from './around-check'
 import { fieldModel, type FieldModel } from './field-model'
 import { fieldRefusal } from './field-refusal'
 import {
   expectedFields,
   fieldDifference,
   fieldEntries,
-  foldedLink,
+  isLink,
+  linkKey,
   minus,
   unended,
-  wordPrefixed,
 } from './field-signature'
 
-/** a part's text as the reader reads it (Strict and odd prefixes normalized, zip-load.ts) */
-function normalized(text: string): string {
-  return needsOoxmlNormalization(text) ? normalizeOoxmlXml(text) : text
+/** a block's fields as compared, and the targets of the links it holds or must hold */
+interface Segment {
+  fields: string[]
+  links: string[]
+}
+
+/** `fields` as a segment: links (`linkKey`) apart */
+function segment(fields: string[]): Segment {
+  const out: Segment = { fields: [], links: [] }
+  for (const field of fields.map(unended)) (isLink(field) ? out.links : out.fields).push(field)
+  out.fields.sort()
+  return out
+}
+
+/** the fields of `xml`, by the outermost paragraph or table each outermost field begins in */
+function byTop(xml: string, rels = new Map<string, string>()): Segment[] {
+  const tops = new Map<number, string[]>()
+  for (const e of fieldEntries(xml)) {
+    const target = rels.get(e.field.slice(1))
+    if (e.field.startsWith('@') && target === undefined) continue
+    const top = (e.root ?? e).top
+    if (!tops.has(top)) tops.set(top, [])
+    tops.get(top)!.push(e.field.startsWith('@') ? linkKey(target!, e.result) : e.field)
+  }
+  return [...tops].sort(([a], [b]) => a - b).map(([, s]) => segment(s))
 }
 
 /**
- * Refuse `written` (the writer's bytes for a save over the file `parsed` was read from, of
- * the model `model` shows, `fieldModel`) when a block's fields are not those the editor's
- * model explains.
+ * Refuse `written` (the writer's bytes for a save with `options` over the file `parsed` was
+ * read from, of the model `model` shows, `fieldModel`) when the parts around the body
+ * (`checkAroundParts`) or a block's fields are not those the editor's model explains.
  */
-export async function checkBodyFields(
+export function checkFields(
   parsed: ParsedDocFull,
   written: Uint8Array,
+  options: SaveOptions,
   model: FieldModel,
-): Promise<void> {
+): void {
+  const { main: output, rels: relsXml } = checkAroundParts(parsed, written, options, model)
   const source = parsed.internal.documentXml
-  const names = new Set<string>()
-  const rels = unzipSync(written, {
-    filter: (f) => (names.add(f.name), f.name === '_rels/.rels'),
-  })['_rels/.rels']
-  const main = (rels && mainPartName(partText(rels), (p) => names.has(p))) ?? 'word/document.xml'
-  const slash = main.lastIndexOf('/')
-  const relsName = `${main.slice(0, slash + 1)}_rels/${main.slice(slash + 1)}.rels`
-  const files = unzipSync(written, { filter: (f) => f.name === main || f.name === relsName })
-  const output = files[main] ? normalized(partText(files[main])) : ''
   if (output === source) return
 
-  const opened = new Map(
-    fieldModel(blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as PmNode)
-      .held,
-  )
-  // each field of the file, with the block it is in (by the block's range)
+  // what the file showed of fields, by block; a body without field markup shows none
+  const opened = new Map<number, string[]>()
+  if (/fldChar|fldSimple|instrText/.test(source)) {
+    const doc = blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed))
+    for (const b of fieldModel(doc as PmNode).blocks)
+      if (b.index !== null && b.xml === null) opened.set(b.index, b.shown)
+  }
+  // the blocks of the file the editor holds, each with its table rows it deleted
+  const held = new Map<number, number[]>()
+  for (const b of model.blocks)
+    if (b.index !== null && b.xml === null) held.set(b.index, b.deletedRows)
+
+  // each field of the file, to the first block of its outermost field still held (null: none
+  // of the editor's blocks, it stays), unless every block it is in, or its row, is gone
   const ranges = parsed.blocks
     .filter((b) => !b.hidden && b.docxIndex !== null)
     .map((b) => ({ index: b.docxIndex!, ...parsed.extras.elements[b.docxIndex!]! }))
     .sort((a, b) => a.start - b.start)
-  // a body under another prefix of the Word namespace is read rewritten: its offsets are not
-  // the blocks', so every field stays where it was (nothing is explained)
-  const placed = wordPrefixed(source) === source
   const blockAt = (at: number) => {
-    let found: number | null = null
-    if (!placed) return found
-    for (const r of ranges) {
-      if (r.start > at) break
-      if (at < r.end) found = r.index
+    let lo = 0
+    let hi = ranges.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (ranges[mid]!.start <= at) lo = mid
+      else hi = mid - 1
     }
-    return found
+    const r = ranges[lo]
+    return r && r.start <= at && at < r.end ? r.index : null
   }
-  const byBlock = new Map<number | null, string[]>()
-  for (const { field, at } of fieldEntries(source)) {
-    const index = blockAt(at)
-    byBlock.set(index, [...(byBlock.get(index) ?? []), field])
+  const firstHeld = (from: number | null, to: number | null) => {
+    if (from === null || to === null) return from === null ? null : held.has(from) ? from : -1
+    for (let i = from; i <= to; i++) if (held.has(i)) return i
+    return -1
+  }
+  const placed = new Map<number | null, string[]>()
+  for (const e of fieldEntries(source)) {
+    if (e.field.startsWith('@')) continue
+    const own = firstHeld(blockAt(e.at), blockAt(e.end))
+    const to = firstHeld(blockAt((e.root ?? e).at), blockAt((e.root ?? e).end))
+    if (own === -1 || to === -1 || (own !== null && held.get(own)!.includes(e.row))) continue
+    if (!placed.has(to)) placed.set(to, [])
+    placed.get(to)!.push(e.field)
   }
 
-  // fields outside every block the editor holds (a hidden block, the body's own markup) stay
-  const expected = (byBlock.get(null) ?? []).map(unended)
-  const links: string[] = []
-  // a block the editor deleted (or joined into another) takes its fields with it: only the
-  // blocks it holds are expected; one held as markup and made again writes its new markup
-  for (const [index, after] of model.held) {
-    if (!after) continue
-    const fields = byBlock.get(index) ?? []
-    const before = opened.get(index) ?? { fields: [], links: [] }
-    expected.push(...expectedFields(fields, before.fields, after.fields))
-    // a link folded into a field: written as a link, unless the editor removed it
-    const dropped = minus(before.links, after.links)
-    for (const field of fields) {
-      const target = foldedLink(field)
-      if (target === null) continue
-      const at = dropped.indexOf(target)
-      if (at >= 0) dropped.splice(at, 1)
-      else links.push(target)
+  // the blocks in order: held, made, or markup made again (read together: a table of
+  // contents is one field over a block per line)
+  const expected: Segment[] = []
+  let markup: string[] = []
+  const flush = () => {
+    expected.push(...byTop(markup.join('')))
+    markup = []
+  }
+  for (const b of model.blocks) {
+    if (b.xml !== null) {
+      markup.push(b.xml)
+      continue
+    }
+    flush()
+    // a link the editor made is not compared: the writer writes it as a link
+    if (b.index === null) expected.push(segment(b.shown.filter((f) => !isLink(f))))
+    else {
+      const fields = placed.get(b.index) ?? []
+      expected.push(segment(expectedFields(fields, opened.get(b.index) ?? [], b.shown)))
     }
   }
-  // blocks the editor made: their fields as it shows them, and their markup's, read together
-  // (a table of contents is one field over one block per line)
-  expected.push(...model.made)
-  expected.push(...fieldEntries(model.madeXml.join('')).map((e) => unended(e.field)))
+  flush()
+  expected.push(segment(placed.get(null) ?? []))
 
-  const writtenFields = fieldEntries(output).map((e) => unended(e.field))
-  const change = fieldDifference(
-    expected.filter((f) => foldedLink(f) === null),
-    writtenFields.filter((f) => foldedLink(f) === null),
+  const relsRoot = parse(relsXml)?.root
+  const rels = new Map(
+    relsRoot ? walk(relsRoot).map((el) => [value(el, 'Id') ?? '', value(el, 'Target') ?? '']) : [],
   )
-  if (change) throw fieldRefusal(`document: ${change}`)
-  const linked = [
-    ...writtenFields.flatMap((f) => foldedLink(f) ?? []),
-    ...writtenLinks(output, files[relsName] ? partText(files[relsName]) : ''),
-  ]
-  const lost = minus(links, linked)
-  if (lost.length) throw fieldRefusal(`document: a link lost: ${lost[0]!.slice(0, 80)}`)
+  compare(
+    expected.filter((s) => s.fields.length || s.links.length),
+    byTop(output, rels).filter((s) => s.fields.length || s.links.length),
+  )
 }
 
-/** the targets of the links `xml` holds (`w:hyperlink` by its relationship in `rels`) */
-function writtenLinks(xml: string, rels: string): string[] {
-  const targets = new Map<string, string>()
-  for (const [tag] of rels.matchAll(/<Relationship\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
-    const a = attributes(tag)
-    targets.set(a.get('Id') ?? '', decode(a.get('Target') ?? ''))
+/**
+ * Pairs the blocks expected with those written, in order: a written block holding only links
+ * the expectation does not ask for is passed over; any other must be the expected one.
+ */
+function compare(expected: Segment[], written: Segment[]): void {
+  let w = 0
+  for (const e of expected) {
+    const passed = (s?: Segment) =>
+      s && !s.fields.length && (e.fields.length || minus(e.links, s.links).length)
+    while (passed(written[w])) w++
+    const got = written[w++] ?? { fields: [], links: [] }
+    const lost = minus(e.links, got.links)
+    if (lost.length) throw fieldRefusal(`document: a link lost: ${lost[0]!.slice(0, 80)}`)
+    const change = fieldDifference(e.fields, got.fields)
+    if (change) throw fieldRefusal(`document: ${change}`)
   }
-  const out: string[] = []
-  for (const [tag] of xml.matchAll(/<w:hyperlink\b(?:[^>"']|"[^"]*"|'[^']*')*>/g)) {
-    const target = targets.get(attributes(tag).get('r:id') ?? '')
-    if (target !== undefined) out.push(target)
-  }
-  return out
+  const made = written.slice(w).find((s) => s.fields.length)
+  if (made) throw fieldRefusal(`document: ${fieldDifference([], made.fields)}`)
 }
