@@ -151,7 +151,16 @@ export const transcribeHum = (
   samples: Float32Array,
   sampleRate: number,
   options: HumOptions,
-): HumResult => writeHum(hearHum(samples, sampleRate), options)
+): HumResult =>
+  writeHum(
+    hearHum(
+      samples,
+      sampleRate,
+      undefined,
+      options.downbeat !== undefined ? options.bpm : undefined,
+    ),
+    options,
+  )
 
 /** Where a `transcribeAudio` op writes: its track, or the score's first notes track. */
 export const transcribeTarget = (

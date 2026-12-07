@@ -68,7 +68,7 @@ describe('hum to score', () => {
     expect(result.quantized.map((n) => n.midi)).toEqual(melody.map((n) => n.midi))
   })
 
-  it('hum folds a pitch piece under 200 ms into its neighbour', () => {
+  it('hum folds a pitch piece under 200 ms, or half an eighth at the metronome tempo', () => {
     // D4 and F#4 for half a second each, with an E4 between them at one level (no dip)
     const track = (frames: number) => {
       const n = 120 + frames
@@ -84,6 +84,33 @@ describe('hum to score', () => {
     }
     expect(segmentNotes(track(18)).map((n) => n.midi)).toEqual([62, 66])
     expect(segmentNotes(track(20)).map((n) => n.midi)).toEqual([62, 64, 66])
+    // half an eighth: 150 ms at 100 BPM; at 60 BPM it would be 250 ms, so 200 ms holds
+    expect(segmentNotes(track(18), 100).map((n) => n.midi)).toEqual([62, 64, 66])
+    expect(segmentNotes(track(18), 60).map((n) => n.midi)).toEqual([62, 66])
+  })
+
+  it('hum keeps legato eighths at 220 BPM as notes', () => {
+    // D4, then F#4 and A4 as two eighths (136 ms each, no dip), then F#4
+    const eighth = Math.round(60 / 220 / 2 / 0.01)
+    const parts = [
+      [0, 50],
+      [4, eighth],
+      [7, eighth],
+      [4, 50],
+    ]
+    const n = 20 + 100 + 2 * eighth
+    const f0 = new Float32Array(n)
+    let i = 10
+    for (const [semis, frames] of parts)
+      for (let k = 0; k < frames!; k++) f0[i++] = 293.66 * 2 ** (semis! / 12)
+    const track = {
+      hop: 0.01,
+      f0,
+      voicing: new Float32Array(n).fill(1),
+      db: new Float32Array(n).fill(-20),
+    }
+    expect(segmentNotes(track, 220).map((n) => n.midi)).toEqual([62, 66, 69, 66])
+    expect(segmentNotes(track).length).toBeLessThan(4)
   })
 
   it('hum quantises early and late onsets to the grid', () => {
