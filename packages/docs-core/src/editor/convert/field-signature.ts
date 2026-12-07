@@ -84,7 +84,9 @@ export function fieldSignature(xml: string): string[] {
       continue
     }
     if (form && !/^<\/[\w.-]*:?ffData\s*>$/.test(tag)) {
-      form.push(tag.replace(/\s+/g, ' '))
+      // a check box's state is the editor's to set (the writer writes it even when unchanged)
+      if (!/^<\/?[\w.-]*:?checked\b/.test(tag))
+        form.push(tag.replace(/\s+/g, ' ').replace(' />', '/>'))
       continue
     }
     if (tag[1] === '!' || tag[1] === '?') continue

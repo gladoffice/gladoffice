@@ -42,6 +42,22 @@ describe('fieldSignature', () => {
       'XE "Dog" \\t "See Hound"',
     ])
   })
+
+  it('reads a check box the same with or without its state, and an empty tag with a space', () => {
+    const box = (data: string) =>
+      complex(
+        'FORMCHECKBOX',
+        '',
+        `<w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="C" />${data}</w:ffData></w:fldChar>`,
+      )
+    const plain = fieldSignature(box('<w:checkBox><w:default w:val="0"/></w:checkBox>'))
+    expect(
+      fieldSignature(box('<w:checkBox><w:default w:val="0"/><w:checked w:val="0"/></w:checkBox>')),
+    ).toEqual(plain)
+    expect(plain).toEqual([
+      '!form <w:name w:val="C"/><w:checkBox><w:default w:val="0"/></w:checkBox>|FORMCHECKBOX',
+    ])
+  })
 })
 
 describe('fieldChange', () => {
