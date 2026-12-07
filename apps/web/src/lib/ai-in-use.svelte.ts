@@ -5,7 +5,7 @@ import { platform } from '@gladoffice/platform'
 import { extensionSaidReady } from '../page-bridge-listener'
 import { ai } from './workspace/state.svelte'
 
-export type AiInUse = 'app' | 'outside' | 'none'
+type AiInUse ='app' | 'outside' | 'none'
 
 const KEY = 'gladoffice.ai.inUse'
 
