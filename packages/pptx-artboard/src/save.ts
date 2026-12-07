@@ -72,6 +72,7 @@ import {
   moveFrame,
   patchGroup,
   same,
+  typedTextXml,
 } from './save-elements'
 
 export { type PptxBase } from './save-slides'
@@ -166,6 +167,14 @@ export async function savePptxOnto(
       if (done.written) replaced = true
       return true
     }
+    const typed = (el: CanvasElement, was: CanvasElement, spid: number) => {
+      const live = findBySpid(opened, index, spid)
+      const xml = live && typedTextXml(live.anchor.originalXml, el, was)
+      if (!xml) return false
+      live.anchor.originalXml = xml
+      opened.deck.slides[index]!.structureDirty = true
+      return true
+    }
     for (const el of page.elements) {
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
@@ -181,6 +190,9 @@ export async function savePptxOnto(
           kept.add(el.id)
         }
       }
+      // typed text goes into its shape's runs, which keeps the rest of the shape
+      else if (was && Array.isArray(mapped) && mapped.length === 1 && typed(el, was, mapped[0]!))
+        kept.add(el.id)
       // any other change to a group keeps the children the user did not change; only
       // the others are written again, inside it
       else if (

@@ -13,6 +13,7 @@ import type {
   TableCell,
   TableModel,
 } from './types'
+import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
 export interface GenerateContext {
@@ -595,6 +596,46 @@ function xmlSegments(
 }
 
 /**
+ * The bookmark starts and ends of an original paragraph, as they are (a text box's are the
+ * box's), for a rewrite of it: its ids stay, so a bookmark that ends in another paragraph
+ * stays paired. A start whose name `keep` refuses goes, with its end here.
+ */
+export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = () => true) {
+  const own = pXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')
+  const dropped = new Set<string>()
+  const names = new Set<string>()
+  let starts = ''
+  let ends = ''
+  for (const [xml, kind] of own.matchAll(/<w:bookmark(Start|End)\b[^>]*\/>/g)) {
+    const id = /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
+    if (kind === 'End') {
+      if (!dropped.has(id)) ends += xml
+      continue
+    }
+    const name = decodeEntities(/\bw:name=(["'])(.*?)\1/.exec(xml)?.[2] ?? '')
+    if (keep(name)) {
+      names.add(name)
+      starts += xml
+    } else dropped.add(id)
+  }
+  return { starts, ends, names }
+}
+
+/** a paragraph with `starts` after its properties and `ends` at its end */
+export function withBookmarkMarkers(
+  pXml: string,
+  { starts, ends }: { starts: string; ends: string },
+) {
+  if (!starts && !ends) return pXml
+  const open = /^<w:p\b[^>]*>/.exec(pXml)?.[0]
+  if (!open || !pXml.endsWith('</w:p>')) return pXml
+  const pPr = pXml.startsWith('<w:pPr', open.length)
+    ? (xmlSegments(pXml, 'w:pPr', open.length, pXml.length)[0]?.end ?? open.length)
+    : open.length
+  return pXml.slice(0, pPr) + starts + pXml.slice(pPr, -'</w:p>'.length) + ends + '</w:p>'
+}
+
+/**
  * Rebuild one cell's paragraphs, keeping tcPr. String entries keep the legacy
  * behavior (first paragraph's pPr / first run's rPr for every paragraph); rich
  * entries regenerate full runs against their own original paragraph's pPr, and
@@ -665,14 +706,28 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       .join('')
   }
   const aligned = paras.length === originals.length
+  // a rewritten paragraph keeps its own bookmarks; with paragraphs added or removed, the
+  // first one keeps those of every original not kept as it was
+  const marks = originals.map((p, i) =>
+    paras[i] === null ? { starts: '', ends: '' } : bookmarkMarkers(p),
+  )
+  const marksOf = (i: number) =>
+    aligned
+      ? marks[i]!
+      : i === 0
+        ? { starts: marks.map((m) => m.starts).join(''), ends: marks.map((m) => m.ends).join('') }
+        : { starts: '', ends: '' }
   const body = paras
     .map((entry, i) => {
       if (entry === null) return originals[i] ?? ''
       if (typeof entry === 'string') {
         const keep = i === 0 ? drawingRuns : ''
-        return entry === ''
-          ? `<w:p>${firstPPr}${keep}</w:p>`
-          : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
+        return withBookmarkMarkers(
+          entry === ''
+            ? `<w:p>${firstPPr}${keep}</w:p>`
+            : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`,
+          marksOf(i),
+        )
       }
       const template = originals[Math.min(i, originals.length - 1)] ?? ''
       const emitted = runsXml(entry.runs, null)
@@ -682,7 +737,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         : i === 0
           ? originals.map((p) => carriedRunsOf(p, emittedMedia)).join('')
           : ''
-      return `<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`
+      return withBookmarkMarkers(`<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`, marksOf(i))
     })
     .join('')
   return openTag + tcPr + body + '</w:tc>'
