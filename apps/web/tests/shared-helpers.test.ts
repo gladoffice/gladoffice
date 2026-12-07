@@ -223,8 +223,8 @@ describe('the sound-tags chunk', () => {
     expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
       /export async function encode\(/,
     )
-    const registry = readFileSync(resolve(repo, 'apps/web/src/shell-registry.ts'), 'utf8')
-    expect(registry).toContain(
+    const rules = readFileSync(resolve(repo, 'apps/web/src/kind-build-rules.ts'), 'utf8')
+    expect(rules).toContain(
       String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/`,
     )
   })
