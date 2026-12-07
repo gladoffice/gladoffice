@@ -442,7 +442,8 @@ export function excelNumberText(
     }
   }
   text = numeralShapeText(pattern, text) ?? text
-  return text === plain ? null : text
+  // numfmt alone (Univer's grid text) cannot read a lowercase exponent: `plain` holds the correction
+  return text === plain && lowercaseExponentPattern(pattern) === null ? null : text
 }
 
 /** The text Excel shows for a value under a pattern, without the width rules (General unshrunk, no fill, no ####). */
