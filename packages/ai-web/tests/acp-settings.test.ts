@@ -31,12 +31,8 @@ async function mount(agentHost?: AgentHost) {
   dispose = (await mountAiPanel(container, { agentHost: () => agentHost })).dispose
   const root = container.firstElementChild!.shadowRoot!
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-  const choose = (id: string, value: string) => {
-    if (id === 'provider') return pickProvider(get(id), value)
-    const select = get<HTMLSelectElement>(id)
-    select.value = value
-    select.dispatchEvent(new Event('change'))
-  }
+  // every menu here is the shared Select: open it, click the row
+  const choose = (id: string, value: string) => pickProvider(get(id), value)
   return { root, get, choose }
 }
 
@@ -56,7 +52,8 @@ const hostFinding = (
     openSettings: ReturnType<typeof vi.fn>
   }
 }
-const optionNames = (select: HTMLSelectElement) => [...select.options].map((o) => o.textContent)
+/** a Select's row labels, opened and closed again */
+const optionNames = (trigger: HTMLElement) => providerEntries(trigger).map((o) => o.label)
 
 describe('local agent settings', () => {
   it('local agent settings hide model and key and probe the chosen agent', async () => {

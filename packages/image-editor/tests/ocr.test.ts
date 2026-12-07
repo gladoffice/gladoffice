@@ -4,6 +4,7 @@
 // language, area, states, Copy and Cancel, and the text layers' placement. The engine is a
 // stub: no tesseract.js and no tessdata are ever loaded here.
 import { fireEvent, render, waitFor } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OcrPass, OcrWord } from '@gladoffice/ocr'
 import { OCR_LANGUAGE_KEY } from '@gladoffice/i18n/ocr-languages'
@@ -13,6 +14,7 @@ import { lineSpec, linesOf, textOf, unturn } from '../src/ocr/lines'
 import OcrDialog from '../src/ocr/OcrDialog.svelte'
 import type { ToolContext } from '../src/tools/context'
 import { boxMask, clickMenu, found, mountEditor, solid, stubBrowser } from './harness'
+import { entries, pick } from './pick'
 
 const word = (text: string, line: number, [x0, y0, x1, y1]: number[], block = 0): OcrWord => ({
   text,
@@ -174,15 +176,34 @@ describe('Recognize text', () => {
     expect(engine.calls[2]!.langs).toEqual(['eng'])
   })
 
+  it('Enter on the closed language field reads the text, as on a select; Enter in its open list picks', async () => {
+    const box = dialog('en')
+    const field = box.$<HTMLElement>('[data-pe-ocr-language]')!
+    // the open list: Enter on a row is the list's (a pick), no reading
+    field.click()
+    flushSync()
+    const row = box.$<HTMLElement>('[role="option"][data-value="deu"]')!
+    expect(await fireEvent.keyDown(row, { key: 'Enter' })).toBe(true)
+    row.click()
+    flushSync()
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+    expect(engine.calls).toHaveLength(0)
+    // the closed field: Enter reads, and the list stays closed
+    expect(await fireEvent.keyDown(field, { key: 'Enter' })).toBe(false)
+    await waitFor(() => expect(engine.calls).toHaveLength(1))
+    expect(engine.calls[0]!.langs).toEqual(['deu', 'eng'])
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('a language chosen in the dialog is remembered for both OCR dialogs', async () => {
     const first = dialog('en')
-    await fireEvent.change(first.$('[data-pe-ocr-language]')!, { target: { value: 'deu' } })
+    pick(first.$('[data-pe-ocr-language]'), 'deu')
     expect(localStorage.getItem(OCR_LANGUAGE_KEY)).toBe('deu')
     first.unmount()
     const next = dialog('en')
-    expect(next.$<HTMLSelectElement>('[data-pe-ocr-language]')!.value).toBe('deu')
+    expect(next.$<HTMLButtonElement>('[data-pe-ocr-language]')!.value).toBe('deu')
     // 21 languages, by their own names
-    expect(next.$<HTMLSelectElement>('[data-pe-ocr-language]')!.options).toHaveLength(21)
+    expect(entries(next.$('[data-pe-ocr-language]'))).toHaveLength(21)
   })
 
   it("recognize text reads the selection's box with the outside whitened, else the whole picture", () => {

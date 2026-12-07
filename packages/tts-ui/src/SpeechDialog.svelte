@@ -5,6 +5,7 @@
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { en, stringsFor, text as say, uiLang, type Key, type Strings } from './i18n'
   import { playMono, type Playing } from './play'
   import { voiceLabel } from './voice-label'
@@ -247,23 +248,23 @@
       ></textarea>
     </label>
     <div class="tts-row">
-      <label class="tts-field tts-voice">
-        <span>{t('voice')}</span>
-        <select
+      <div class="tts-field tts-voice">
+        <span id="{headingId}-voice">{t('voice')}</span>
+        <Select
           value={voice}
           disabled={!idle}
-          data-speech-voice
+          labelledby="{headingId}-voice"
+          data-speech-voice=""
+          options={groups.flatMap((group) =>
+            group.voices.map((v) => ({
+              value: v.id,
+              label: voiceLabel(v, speech.voices, t),
+              group: t(group.lang === 'zh' ? 'chinese' : 'english'),
+            })),
+          )}
           onchange={(event) => (picked = event.currentTarget.value)}
-        >
-          {#each groups as group (group.lang)}
-            <optgroup label={t(group.lang === 'zh' ? 'chinese' : 'english')}>
-              {#each group.voices as v (v.id)}
-                <option value={v.id}>{voiceLabel(v, speech.voices, t)}</option>
-              {/each}
-            </optgroup>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       <label class="tts-field tts-speed">
         <span>{t('speed')}</span>
         <span class="tts-speed-row">
@@ -397,7 +398,6 @@
     margin-inline-end: auto;
   }
   button:not(:disabled),
-  select:not(:disabled),
   input[type='range']:not(:disabled) {
     cursor: pointer;
   }

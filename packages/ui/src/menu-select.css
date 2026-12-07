@@ -9,51 +9,7 @@
    trigger and keeps it inside the window (dropdownOf, ../menu-position.ts), so no dialog,
    scrolling page or phone-wide window cuts it off; a long row wraps. */
 
-:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) {
-  position: relative;
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  vertical-align: middle;
-}
-
-:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select)
-  > :where(button[aria-haspopup]) {
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-  min-height: var(--control-height);
-  padding: 0 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-md);
-  text-align: start;
-  cursor: pointer;
-}
-
-:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select)
-  > :where(button[aria-haspopup]:disabled) {
-  opacity: var(--disabled-opacity);
-}
-
-:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) :where(.menu-select-value) {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) :where(.chev) {
-  flex: none;
-}
+@import './menu-select-closed.css';
 
 :where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) :where(.menu-select-drop) {
   position: absolute;

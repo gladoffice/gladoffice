@@ -3336,8 +3336,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
-  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
-  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
+  own; the shared closed-select look, the pointer cursor on hover) named by the
   section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
@@ -3822,7 +3822,37 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
   puts into its own document or shadow root (the AI settings panel) once, so it needs no
-  stylesheet import and no `gladoffice-form` container. A list is not virtualised until a
+  stylesheet import and no `gladoffice-form` container. A field an editor shows at its
+  opening (a ribbon or toolbar field, an always-open panel) is `LazySelect`
+  (`packages/ui/src/svelte/LazySelect.svelte`), so the opening never waits for the list code
+  (first-open budgets): it draws the closed Select at once with the same markup, in the
+  closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
+  imports), and loads `Select` while the page is idle (the kind lists it in
+  `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
+  place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
+  only asks for the list (the field takes the focus and shows it as expanded, so a popover
+  leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
+  Escape or a second press takes the request back; typed letters and other keys are not
+  replayed and reach the page uncancelled (coordinator decision, 2026-12-07: an emulation of
+  the open list before it exists kept missing cases). While a press is down on the drawn
+  field `Select` waits, so the browser's own click (none after a scroll) reaches it.
+  Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
+  outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
+  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  Options may carry `lang` for a label in another language (a language named in its own
+  words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
+clicked button), so Escape closes the list and only it`, `Select › closes its list when the
+focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
+its list when the focus moves to another field of its shadow root (AI settings)`,
+  `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
+the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
+modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
+and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
+  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
+  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
+  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+  `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
+before Select was in, with focus on the field`). A list is not virtualised until a
   measured list needs it. Tests: the parity table `Select parity with a native select`
   (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
   `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
@@ -3999,13 +4029,15 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
-  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
-  the range's look themselves, and every closed select, number field and range in the
-  artboard package carries its class with no rule of its own for border, padding,
-  background, outline or height; a form element drawn on the page is document content and
-  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
-select, number field and range in the editor takes the shared look`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-number` and
+  `.artboard-range` (`editor.css`) state the number field's and the range's look
+  themselves, and every number field and range in the artboard package carries its class
+  with no rule of its own for border, padding, background, outline or height. Its selects
+  are the shared Select (LazySelect in the context toolbar), which brings the closed-select
+  look itself, and the editor keeps no select look of its own; a form element drawn on the
+  page is document content and keeps its own look (`the panels' selects are the shared
+Select, with no look of the editor's own`, `every number field and range in the editor
+takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring

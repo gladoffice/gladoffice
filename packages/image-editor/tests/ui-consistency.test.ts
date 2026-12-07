@@ -61,7 +61,9 @@ describe('UI consistency', () => {
     // no local rule fights them: no own border, radius or appearance on a field (the
     // library's search is the shared gallery frame's, docs/spec/gallery-frame.md)
     expect(style(library)).not.toContain('.pe-library-search')
-    expect(rule(style(batch), '\n  select {')).not.toMatch(/font:/)
+    // the batch dialog's choices are the shared Select: only its place in the row is local
+    expect(style(batch)).not.toMatch(/\n {2}select \{/)
+    expect(rule(style(batch), ':global(.gladoffice-select) {')).not.toMatch(/font:|border|radius/)
   })
 
   it('the start card gets the editor buttons and fields, its primary in the kind colour', () => {
@@ -164,10 +166,10 @@ describe('UI consistency', () => {
       ),
     ).toHaveLength(2)
     // nor the toolbar buttons (menu-bar.css), the dialog frame's close button and actions,
-    // and a shared menu's rows inside them (the status bar's zoom menu), which the shared
-    // pieces style
+    // and a shared menu's rows inside them (the status bar's zoom menu) and a shared Select's
+    // trigger and rows, which the shared pieces style
     expect(css).toContain(
-      'button:not(:where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *, .gladoffice-menu > button))',
+      'button:not(:where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *, .gladoffice-menu > button, .gladoffice-select button))',
     )
     // hover and disabled reach every button of the editor but those two and a dialog's primary
     expect(css).toMatch(

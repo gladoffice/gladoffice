@@ -133,7 +133,7 @@ it('the Find panel and the Styles pane selects take the shared form look', () =>
   expect(find).toContain('class="find-panel gladoffice-form"')
   expect(pane).toContain('class="styles-pane-foot gladoffice-form"')
   // the shared look draws the chevron as a background image and keeps room for it
-  for (const selector of ['.find-select', '.styles-pane-foot select']) {
+  for (const selector of ['.find-select', '.styles-pane-foot .gladoffice-select > button']) {
     expect(rule(selector), selector).not.toMatch(/\b(appearance|background|padding):/)
   }
 })

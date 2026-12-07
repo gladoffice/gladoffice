@@ -28,6 +28,9 @@
   import { exportLivingPicture } from './export-picture'
   import LivingLayers from './LivingLayers.svelte'
   import { session } from './session.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
+
+  const uid = $props.id()
 
   /**
    * The Living Photo panel (docs/spec/living-photo.md, 4.2), in the Animate panel's place:
@@ -143,19 +146,16 @@
       >
     </div>
 
-    <label class="row field">
-      <span class="label">{t('Preset')}</span>
-      <select
-        class="artboard-select select"
-        data-living-preset
+    <div class="row field">
+      <span class="label" id="{uid}-preset">{t('Preset')}</span>
+      <Select
+        labelledby="{uid}-preset"
+        data-living-preset=""
         value={preset}
+        options={PRESET_CHOICES.map((o) => ({ value: o.value, label: t(o.label) }))}
         onchange={(e) => applyPreset(id, e.currentTarget.value as PresetChoice)}
-      >
-        {#each PRESET_CHOICES as o (o.value)}
-          <option value={o.value}>{t(o.label)}</option>
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
 
     {#if living}
       <section class="row">
@@ -249,19 +249,19 @@
 
     <section class="row">
       <h3 class="label">{t('Loop')}</h3>
-      <label class="field">
-        <span class="sub">{t('Loop length')}</span>
-        <select
-          class="artboard-select select"
-          data-living-period
+      <div class="field">
+        <span class="sub" id="{uid}-period">{t('Loop length')}</span>
+        <Select
+          labelledby="{uid}-period"
+          data-living-period=""
           value={String(periodOf(el))}
+          options={PERIOD_CHOICES.map((ms) => ({
+            value: String(ms),
+            label: t('{n} s', { n: ms / 1000 }),
+          }))}
           onchange={(e) => setPeriod(id, Number(e.currentTarget.value))}
-        >
-          {#each PERIOD_CHOICES as ms (ms)}
-            <option value={String(ms)}>{t('{n} s', { n: ms / 1000 })}</option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       <div class="seed">
         <NumberField
           label={t('Seed')}
@@ -342,11 +342,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-  }
-
-  .select {
-    width: 100%;
-    cursor: pointer;
   }
 
   .note {

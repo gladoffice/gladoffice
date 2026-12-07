@@ -49,8 +49,10 @@
 
 <aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
   <h3>{ed.t('layers')}</h3>
-  <!-- the header row, as in Photoshop: the blend mode (named, not labelled) and the opacity -->
+  <!-- the header: the blend mode (named, not labelled) on its own row, the opacity below -->
   <div class="pe-layers-head" data-pe-layers-head>
+    <!-- a native select for now: the shared Select's code would not fit the first open's budget
+         (tools/native-controls-pending.json) -->
     <select
       aria-label={ed.t('blendMode')}
       title={ed.t('blendMode')}
@@ -232,7 +234,7 @@
 <style>
   .pe-layers {
     flex: none;
-    /* room for the header row: the blend mode's name, Opacity and its field side by side */
+    /* the header: the blend mode on its own row, Opacity and its field on the next */
     width: 224px;
     display: flex;
     flex-direction: column;
@@ -304,15 +306,21 @@
     line-height: 14px;
     text-align: center;
   }
-  /* the header row: the blend select takes what the opacity leaves */
+  /* the header (owner decision, 2026-12-06): the blend mode takes its own full row, so every
+     mode's name shows in full in every language; Opacity and its field are on the row below,
+     whose room is kept while the slider field loads (Budgets), so nothing moves */
   .pe-layers-head {
     display: flex;
+    flex-wrap: wrap;
+    /* the rows from the top: the blend row stays put while the Opacity row arrives */
+    align-content: flex-start;
     align-items: center;
     gap: 6px;
+    min-height: calc(2 * 28px + 6px);
   }
   .pe-layers-head select {
-    flex: 1;
-    min-width: 5.5em;
+    flex: 1 0 100%;
+    min-width: 0;
   }
   .pe-layers-head :global(.gladoffice-slider-input) {
     box-sizing: border-box;

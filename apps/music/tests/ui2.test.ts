@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { entries, pick } from './select-helpers'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile, rests, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
@@ -98,11 +99,14 @@ async function open(doc: MusicDoc, extra: Partial<EditorContext> = {}) {
       (b) => b.textContent?.trim() === label,
     )!
   const click = (label: string) => flushSync(() => button(label).click())
-  const choose = (select: HTMLSelectElement, value: string) =>
+  /** a native select's value set, or the shared Select's list opened and its row picked */
+  const choose = (select: HTMLSelectElement | HTMLButtonElement, value: string) => {
+    if (select instanceof HTMLButtonElement) return pick(select, value)
     flushSync(() => {
       select.value = value
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
+  }
   /** the bar-number strip, once the systems are drawn */
   const barNumbers = async () => {
     // VexFlow and the notation font load cold on first use
@@ -171,7 +175,7 @@ describe('music tracks in the panel', () => {
     const ui = await open(starterScore('Song'))
     const ids = async () => (await ui.saved()).tracks.map((t) => t.id)
     const form = ui.host.querySelector<HTMLFormElement>('.music-add-track')!
-    const [kind, preset] = [...form.querySelectorAll('select')]
+    const [kind, preset] = [...form.querySelectorAll<HTMLButtonElement>('[role="combobox"]')]
     ui.choose(kind!, 'bass')
     ui.choose(preset!, 'cello')
     flushSync(() => form.requestSubmit())
@@ -224,7 +228,7 @@ describe('music new notes tracks', () => {
   it("a new notes track gets a numbered name, is selected and starts in its instrument's octave", async () => {
     const ui = await open(starterScore('Song'))
     const form = ui.host.querySelector<HTMLFormElement>('.music-add-track')!
-    const [kind, preset] = [...form.querySelectorAll('select')]
+    const [kind, preset] = [...form.querySelectorAll<HTMLButtonElement>('[role="combobox"]')]
     ui.choose(kind!, 'notes')
     ui.choose(preset!, '')
     flushSync(() => form.requestSubmit())
@@ -278,7 +282,7 @@ describe('music mixer rows', () => {
     expect(rows).toHaveLength(starterScore('Song').tracks.length)
     for (const row of rows) {
       expect(row.querySelector('.music-track-name')).not.toBeNull()
-      expect(row.querySelector(`select[aria-label="${en.instrument}"]`)).not.toBeNull()
+      expect(row.querySelector(`[role="combobox"][aria-label="${en.instrument}"]`)).not.toBeNull()
       expect(row.querySelector(`input[type="range"][aria-label="${en.gain}"]`)).not.toBeNull()
       expect(row.querySelector(`input[type="range"][aria-label="${en.pan}"]`)).not.toBeNull()
       expect(row.querySelector(`button[aria-label="${en.mute}"]`)).not.toBeNull()
@@ -320,9 +324,11 @@ describe('music mixer rows', () => {
     doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'chorus', name: 'Chorus' })
     doc.form.push('chorus')
     const ui = await open(doc)
-    const scope = ui.host.querySelector<HTMLSelectElement>(`select[aria-label="${en.mixFor}"]`)!
+    const scope = ui.host.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${en.mixFor}"]`,
+    )!
     expect(scope.value).toBe('')
-    expect([...scope.options].map((o) => o.textContent)).toEqual([
+    expect(entries(scope).map((o) => o.label)).toEqual([
       en.wholeSong,
       doc.sections[0]!.name,
       'Chorus',
@@ -366,10 +372,10 @@ describe('music mixer rows', () => {
 describe('music accompaniment styles', () => {
   it("an accompaniment style sets the band's patterns in one undoable step", async () => {
     const ui = await open(starterScore('Song'))
-    const style = ui.host.querySelector<HTMLSelectElement>(
-      `select[aria-label="${en.accompanimentStyle}"]`,
+    const style = ui.host.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${en.accompanimentStyle}"]`,
     )!
-    expect([...style.options].map((o) => o.textContent)).toEqual([
+    expect(entries(style).map((o) => o.label)).toEqual([
       en.chooseStyle,
       en.style_pop,
       en.style_ballad,
@@ -486,7 +492,7 @@ describe('music transpose, piano and song settings', () => {
   it('music transpose: the whole song by an interval, or the selection', async () => {
     const ui = await open(twinkle())
     const dialog = await transposeDialog(ui)
-    ui.choose(dialog.querySelector('select')!, '-3')
+    ui.choose(dialog.querySelector<HTMLButtonElement>('[role="combobox"]')!, '-3')
     flushSync(() => dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const doc = await ui.saved()
     expect(doc.global.key).toBe('A major')
@@ -657,9 +663,9 @@ describe('music transpose, piano and song settings', () => {
   it('a time signature change that removes notes says how many', async () => {
     const ui = await open(twinkle(), {})
     ui.tab(en.song)
-    const select = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')]
+    const select = [...ui.host.querySelectorAll<HTMLElement>('.music-panel .music-field')]
       .find((l) => l.querySelector('span')?.textContent === en.timeSignature)!
-      .querySelector('select')!
+      .querySelector<HTMLButtonElement>('[role="combobox"]')!
     const message = () => ui.host.querySelector('.music-message')?.textContent ?? null
     // 4/4 to 3/4: the fourth beat of every melody bar goes (bars 1 and 3 had a note there)
     ui.choose(select, '3/4')
@@ -676,24 +682,26 @@ describe('music transpose, piano and song settings', () => {
     const ui = await open(twinkle(), {})
     ui.tab(en.song)
     const field = (label: string) =>
-      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
-        (l) => l.querySelector('span')?.textContent === label,
-      )!
+      [
+        ...ui.host.querySelectorAll<HTMLElement>('.music-panel label, .music-panel .music-field'),
+      ].find((l) => l.querySelector('span')?.textContent === label)!
     // the tempo lives in the transport; the Song tab only offers the mark on the score
     expect(field(en.tempo)).toBeUndefined()
     const show = field(en.showTempo).querySelector('input')!
     expect(show.checked).toBe(false)
     flushSync(() => show.click())
     expect(localStorage.getItem('gladoffice.music.tempoMark:f1')).toBe('on')
-    ui.choose(field(en.pickup).querySelector('select')!, '48')
+    ui.choose(field(en.pickup).querySelector<HTMLButtonElement>('[role="combobox"]')!, '48')
     expect((await ui.saved()).sections[0]!.bars[0]!.partial).toBe(48)
     // a bar picked: its key, time and tempo changes
     const strip = await ui.barNumbers()
     flushSync(() => strip[2]!.click())
     expect(ui.host.textContent).toContain('Changes at bar 3')
-    const changes = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')]
+    const changes = [
+      ...ui.host.querySelectorAll<HTMLElement>('.music-panel label, .music-panel .music-field'),
+    ]
     const keys = changes.filter((l) => l.querySelector('span')?.textContent === en.key)
-    ui.choose(keys.at(-1)!.querySelector('select')!, 'G major')
+    ui.choose(keys.at(-1)!.querySelector<HTMLButtonElement>('[role="combobox"]')!, 'G major')
     expect((await ui.saved()).sections[0]!.bars[2]!.key).toBe('G major')
     const bpm = changes.find((l) => l.querySelector('span')?.textContent === en.tempoChange)!
     const input = bpm.querySelector('input')!
@@ -711,16 +719,16 @@ describe('music transpose, piano and song settings', () => {
     const strip = await ui.barNumbers()
     flushSync(() => strip[1]!.click())
     const field = (label: string) =>
-      [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
-        (l) => l.querySelector('span')?.textContent === label,
-      )!
+      [
+        ...ui.host.querySelectorAll<HTMLElement>('.music-panel label, .music-panel .music-field'),
+      ].find((l) => l.querySelector('span')?.textContent === label)!
     const bar = async (n: number) => (await ui.saved()).sections[0]!.bars[n - 1]!
     // Start repeat at bar 2
     flushSync(() => field(en.startRepeat).querySelector('input')!.click())
     expect((await bar(2)).repeatStart).toBe(true)
     // End repeat at bar 3, played three times
     flushSync(() => strip[2]!.click())
-    ui.choose(field(en.endRepeat).querySelector('select')!, '3')
+    ui.choose(field(en.endRepeat).querySelector<HTMLButtonElement>('[role="combobox"]')!, '3')
     expect((await bar(3)).repeatEnd).toBe(3)
     // the ending: "1, 2" are the passes that play bar 3; a bad list is refused
     const ending = field(en.ending).querySelector('input')!
@@ -738,7 +746,7 @@ describe('music transpose, piano and song settings', () => {
     type('')
     expect((await bar(3)).ending).toBeUndefined()
     // None removes the repeat end; unticking removes the start
-    ui.choose(field(en.endRepeat).querySelector('select')!, '')
+    ui.choose(field(en.endRepeat).querySelector<HTMLButtonElement>('[role="combobox"]')!, '')
     expect((await bar(3)).repeatEnd).toBeUndefined()
     flushSync(() => strip[1]!.click())
     flushSync(() => field(en.startRepeat).querySelector('input')!.click())
@@ -752,11 +760,11 @@ describe('music transpose, piano and song settings', () => {
     const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
     // the clef sits in the track's settings, opened from its row
     flushSync(() => melody.querySelector<HTMLButtonElement>('.music-track-more')!.click())
-    const select = [...melody.querySelectorAll<HTMLLabelElement>('label')]
+    const select = [...melody.querySelectorAll<HTMLElement>('.music-field')]
       .find((l) => l.querySelector('span')?.textContent === en.clef)!
-      .querySelector('select')!
+      .querySelector<HTMLButtonElement>('[role="combobox"]')!
     expect(select.value).toBe('')
-    expect([...select.options].map((o) => o.textContent)).toEqual([
+    expect(entries(select).map((o) => o.label)).toEqual([
       en.clefAuto,
       en.clef_treble,
       en.clef_bass,
@@ -771,7 +779,9 @@ describe('music transpose, piano and song settings', () => {
     const pad = ui.host.querySelector('.music-track[data-track="pad"]')
     flushSync(() => pad?.querySelector<HTMLButtonElement>('.music-track-more')?.click())
     expect(
-      [...(pad?.querySelectorAll('label span') ?? [])].some((s) => s.textContent === en.clef),
+      [...(pad?.querySelectorAll('label span, .music-field span') ?? [])].some(
+        (s) => s.textContent === en.clef,
+      ),
     ).toBe(false)
     ui.handle.dispose()
   })

@@ -117,6 +117,9 @@
       if (e.key !== 'Escape') return
       // a dialog opened inside (Smart Upscale & Enhance, Keyboard shortcuts) closes on its own
       if (panel?.querySelector('[aria-modal="true"]')) return
+      // an open Select's list closes first, as a select's did
+      const target = e.target instanceof Element ? e.target : null
+      if (target?.closest('[role="listbox"], [role="combobox"][aria-expanded="true"]')) return
       // the editor's own Escape row would run escape() a second time (and close the question)
       e.stopImmediatePropagation()
       e.preventDefault()

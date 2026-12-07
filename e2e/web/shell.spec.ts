@@ -703,9 +703,11 @@ test("the preview's language list redraws the template and opens it in that lang
   const preview = page.getByRole('dialog', { name: 'Dieppe Kite Festival Poster' })
   await expect(preview).toBeVisible({ timeout: 15_000 })
   const list = preview.getByRole('combobox', { name: 'Language' })
-  // the interface language, which the template has
-  await expect(list).toHaveValue('en')
-  await expect(list.locator('option')).toHaveText([
+  // the interface language, which the template has (the shared Select: the trigger holds
+  // the value, the rows show while its list is open)
+  await expect(list).toHaveAttribute('value', 'en')
+  await list.click()
+  await expect(preview.locator('[role="option"]')).toHaveText([
     'French (original)',
     'English',
     'Simplified Chinese',
@@ -714,7 +716,7 @@ test("the preview's language list redraws the template and opens it in that lang
     'Japanese',
     'Korean',
   ])
-  await list.selectOption('zh')
+  await preview.locator('[role="option"][data-value="zh"]').click()
   await expect(page.getByRole('dialog', { name: '迪耶普国际风筝节海报' })).toBeVisible()
   // nothing else changes: the interface and the address stay
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/)

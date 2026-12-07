@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import { cleanup, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import ru from '../src/i18n/ru'
 import { SITE_LANGS } from '../src/lib/types'
+import { entries, pick } from './select-helpers'
 import { buildPrompts } from '../src/lib/build-data'
 import { stylePrompt, withGuide } from '@gladoffice/stylepick/prompt'
 import { promptGuide } from '../src/lib/prompt-guide'
@@ -86,19 +87,20 @@ it("the prompt language select lists all 21 languages and fetches each one's dat
       name: ru.promptLanguage,
     },
     { timeout: 10_000 },
-  )) as HTMLSelectElement
+  )) as HTMLButtonElement
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
-  expect([...select.options].map((o) => o.value)).toEqual(SITE_LANGS)
-  expect([...select.options].map((o) => o.textContent)).toEqual(
-    SITE_LANGS.map((lang) => names[lang]),
-  )
+  const rows = await entries(select)
+  expect(rows.map((o) => o.value)).toEqual(SITE_LANGS)
+  expect(rows.map((o) => o.label)).toEqual(SITE_LANGS.map((lang) => names[lang]))
+  // each language is named in its own words, and marked so for a screen reader
+  expect(rows.map((o) => o.lang)).toEqual(SITE_LANGS)
   expect(select.value).toBe('de')
   // the page's own prompt, with the full design guide once the box runs
   const guide = await promptGuide(false, 'de')
   await waitFor(() => expect(area.value).toBe(withGuide(prompts.de.woodcut!, guide)))
   expect(area.getAttribute('lang')).toBe('de')
   for (const lang of ['ru', 'ar', 'zh-TW', 'en'] as const) {
-    await fireEvent.change(select, { target: { value: lang } })
+    await pick(select, lang)
     const expected = await stylePrompt({ woodcut: promptData('woodcut', lang) }, 'woodcut', {
       lang,
       purpose: 'user',

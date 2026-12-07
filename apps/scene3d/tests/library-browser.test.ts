@@ -110,10 +110,17 @@ async function setup(
   await settle()
   const $ = <T extends HTMLElement>(selector: string) => target.querySelector<T>(selector)
   const items = () => [...target.querySelectorAll<HTMLElement>('[data-library-item]')]
+  // the shared Select: open its list, pick the row, as the user does
+  const rows = (selector: string) => {
+    const trigger = $<HTMLButtonElement>(selector)!
+    trigger.click()
+    flushSync()
+    return [...trigger.closest('.menu-select')!.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
   const choose = async (selector: string, value: string) => {
-    const select = $<HTMLSelectElement>(selector)!
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
+    rows(selector)
+      .find((row) => row.dataset.value === value)!
+      .click()
     await settle()
   }
   const type = async (value: string) => {
@@ -122,8 +129,13 @@ async function setup(
     box.dispatchEvent(new Event('input', { bubbles: true }))
     await settle()
   }
-  const optionTexts = (selector: string) =>
-    [...$<HTMLSelectElement>(selector)!.options].map((option) => option.text)
+  /** the labels the list offers (it closes again) */
+  const optionTexts = (selector: string) => {
+    const texts = rows(selector).map((row) => row.textContent!.trim())
+    $<HTMLButtonElement>(selector)!.click()
+    flushSync()
+    return texts
+  }
   return { target, fetcher, onPick, onClose, browser, $, items, choose, type, optionTexts }
 }
 

@@ -19,6 +19,7 @@ import { en } from '../src/i18n'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
 import { gifDelays as delaysOf, timedGif as animated } from './gif-fixture'
+import { entries, pick } from './pick'
 
 // the format worker's answers, without a worker
 vi.mock('../src/formats/run', () => ({
@@ -329,8 +330,8 @@ describe('save options', () => {
     const png = show({ type: 'image/png', start: { colors: 0, dither: false } })
     expect(png.title()).toContain('PNG options')
     expect(png.$('[data-pe-quality-slider]')).toBeNull()
-    const colors = png.$<HTMLSelectElement>('[data-pe-save-colors]')!
-    expect([...colors.options].map((o) => o.textContent)).toEqual([
+    const colors = png.$<HTMLElement>('[data-pe-save-colors]')!
+    expect(entries(colors).map((o) => o.label)).toEqual([
       'Full color',
       '256',
       '128',
@@ -339,7 +340,7 @@ describe('save options', () => {
       '16',
     ])
     expect(png.$<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(true)
-    await fireEvent.change(colors, { target: { value: '64' } })
+    pick(colors, 64)
     expect(png.$<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(false)
     await fireEvent.click(png.$('[data-pe-save-dither]')!)
     await waitFor(() =>
@@ -357,9 +358,13 @@ describe('save options', () => {
       frames: 3,
       timed: true,
     })
-    expect(
-      [...gif.$<HTMLSelectElement>('[data-pe-save-colors]')!.options].map((o) => o.textContent),
-    ).toEqual(['256', '128', '64', '32', '16'])
+    expect(entries(gif.$('[data-pe-save-colors]')).map((o) => o.label)).toEqual([
+      '256',
+      '128',
+      '64',
+      '32',
+      '16',
+    ])
     expect(gif.$<HTMLInputElement>('[data-pe-save-original]')!.checked).toBe(true)
     expect(gif.$<HTMLInputElement>('[data-pe-save-delay]')!.disabled).toBe(true)
     await fireEvent.click(gif.$('[data-pe-save-original]')!)
@@ -382,9 +387,9 @@ describe('save options', () => {
 
     // TIFF: compression
     const tiff = show({ type: 'image/tiff', start: { compression: 'none' } })
-    const compression = tiff.$<HTMLSelectElement>('[data-pe-save-compression]')!
-    expect([...compression.options].map((o) => o.textContent)).toEqual(['None', 'LZW', 'Deflate'])
-    await fireEvent.change(compression, { target: { value: 'lzw' } })
+    const compression = tiff.$<HTMLElement>('[data-pe-save-compression]')!
+    expect(entries(compression).map((o) => o.label)).toEqual(['None', 'LZW', 'Deflate'])
+    pick(compression, 'lzw')
     await fireEvent.click(tiff.$('[data-pe-quality-ok]')!)
     expect(tiff.answers).toEqual([{ compression: 'lzw' }])
     tiff.unmount()

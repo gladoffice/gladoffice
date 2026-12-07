@@ -54,9 +54,10 @@ below is unchanged.
   interface language's number format (32,019), as the status line.
 - **Filter controls:** `@gladoffice/ui/svelte/GalleryFilterSelect.svelte` (a labelled
   select, for short lists) and `GalleryFilterToggle.svelte` (a checkbox chip) carry the look
-  of the template gallery's select and toggle filters. The select is the shared closed select
-  (shell.md, Form controls): no browser look, a chevron in its text colour, and the shared
-  focus ring; it states this itself, since not every host loads `form-controls.css`. The gallery's filter row uses the
+  of the template gallery's select and toggle filters. The select is the shared Select
+  (shell.md, UI consistency: Selects are our own) in the gallery chip look, as
+  `GalleryColorSelect`: the Select brings its closed-select look, chevron and list itself,
+  since not every host loads `menu-select.css`, and its focus ring is the shared one. The gallery's filter row uses the
   toggle; its select filters are long lists (every catalogue language), so they are the
   shared `MenuSelect` with the same chip look (shell.md, UI consistency, Selects are our own).
 - **Strings:** the frame has no dictionary; every host passes its translated strings

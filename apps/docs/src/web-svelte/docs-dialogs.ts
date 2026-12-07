@@ -39,6 +39,11 @@ export const docsDialogs = {
   pasteSpecial: lazyPart(() => import('./PasteSpecial.svelte')),
   style: lazyPart(() => import('./StyleDialog.svelte')),
   crop: lazyPart(() => import('./CropDialog.svelte')),
+  // the Layout and References tabs' dialogs, so a visit to the tab loads no Select
+  margins: lazyPart(() => import('./MarginDialog.svelte')),
+  paperSize: lazyPart(() => import('./PaperSizeDialog.svelte')),
+  caption: lazyPart(() => import('./ReferencesCaptionDialog.svelte')),
+  source: lazyPart(() => import('./ReferencesSourceDialog.svelte')),
 }
 
 /** Load every dialog: for a host or a test that needs them all at once. */

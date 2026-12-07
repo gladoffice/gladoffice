@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
   import { exportAnimatedSvg } from '../../io/animated-svg-export'
@@ -182,6 +183,7 @@
     currentTime,
     onClose,
   }: { project: Project; currentTime: number; onClose(): void } = $props()
+  const uid = $props.id()
 
   const editor = getEditor()
   const { t, translateMessage } = editor
@@ -672,13 +674,18 @@
           </div>
 
           <div class="export-video-field">
-            <span>{t('export.png.background')}</span>
+            <span id="{uid}-background">{t('export.png.background')}</span>
             <div class="export-video-background">
-              <select bind:value={backgroundMode} disabled={busy}>
-                <option value="project">{t('export.png.backgroundProject')}</option>
-                <option value="transparent">{t('export.png.backgroundTransparent')}</option>
-                <option value="custom">{t('export.png.backgroundCustom')}</option>
-              </select>
+              <Select
+                bind:value={backgroundMode}
+                labelledby="{uid}-background"
+                disabled={busy}
+                options={[
+                  { value: 'project', label: t('export.png.backgroundProject') },
+                  { value: 'transparent', label: t('export.png.backgroundTransparent') },
+                  { value: 'custom', label: t('export.png.backgroundCustom') },
+                ]}
+              />
               {#if backgroundMode === 'custom'}
                 <input
                   type="color"

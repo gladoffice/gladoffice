@@ -65,8 +65,14 @@ function click(element: HTMLElement) {
 function input(element: HTMLElement, value: string) {
   flushSync(() => fireEvent.input(element, { target: { value } }));
 }
-function select(element: HTMLElement, value: string) {
-  flushSync(() => fireEvent.change(element, { target: { value } }));
+/** picks a value in the shared Select, as the user does: open the list, click the option */
+function select(trigger: HTMLElement, value: string) {
+  click(trigger);
+  const option = trigger
+    .closest('.menu-select')!
+    .querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`);
+  if (!option) throw new Error(`no option ${value}`);
+  click(option);
 }
 
 it('PDF Add files dialog inserts blank pages and chosen file pages with undo', async () => {

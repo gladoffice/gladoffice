@@ -415,6 +415,30 @@ describe('cut and copy', () => {
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
   })
 
+  it("a cut or copy on a Select's field or open list row stays theirs and clears nothing", async () => {
+    const clipboard = stubClipboard()
+    const { doc, root } = mountEditor()
+    // the shared Select's trigger and a row of its open list (an options bar field)
+    const field = document.createElement('button')
+    field.setAttribute('role', 'combobox')
+    const list = document.createElement('div')
+    list.setAttribute('role', 'listbox')
+    const row = document.createElement('button')
+    row.setAttribute('role', 'option')
+    list.append(row)
+    root.append(field, list)
+    for (const target of [field, row])
+      for (const type of ['cut', 'copy'] as const)
+        expect(
+          clip(target, type).defaultPrevented,
+          `${type} on ${target.getAttribute('role')}`,
+        ).toBe(false)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(clipboard.write).not.toHaveBeenCalled()
+    expect(doc.history.steps).toHaveLength(0)
+    expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
+  })
+
   it("a copy in a text field or of selected text stays the browser's", async () => {
     const clipboard = stubClipboard()
     const { root } = mountEditor()

@@ -4,7 +4,13 @@
 import { flushSync } from 'svelte'
 import { BehaviorSubject } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createInitFindReplaceState, type IFindReplaceState } from '@univerjs/find-replace'
+import {
+  createInitFindReplaceState,
+  FindBy,
+  FindDirection,
+  FindScope,
+  type IFindReplaceState,
+} from '@univerjs/find-replace'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import ChartFormatPane from '../src/chrome/panels/ChartFormatPane.svelte'
@@ -54,6 +60,15 @@ const blur = (input: HTMLInputElement): void => {
   flushSync()
 }
 
+/** the matches of "al" on the active sheet, and on the workbook's other sheet */
+const sheetMatches = [
+  { unitId: 'book', range: { subUnitId: 's1', range: rangeAt(1, 0) }, matchedText: 'alpha' },
+  { unitId: 'book', range: { subUnitId: 's1', range: rangeAt(4, 2) }, matchedText: 'alps' },
+]
+const otherSheetMatches = [
+  { unitId: 'book', range: { subUnitId: 's2', range: rangeAt(0, 1) }, matchedText: 'alpine' },
+]
+
 /** Univer's find service as the panel uses it: observable state plus the session calls. */
 function fakeFindService() {
   let revealed = false
@@ -75,12 +90,7 @@ function fakeFindService() {
     get replaceRevealed() {
       return replaceRevealed
     },
-    _model: {
-      _matches: [
-        { unitId: 'book', range: { subUnitId: 's1', range: rangeAt(1, 0) }, matchedText: 'alpha' },
-        { unitId: 'book', range: { subUnitId: 's1', range: rangeAt(4, 2) }, matchedText: 'alps' },
-      ],
-    },
+    _model: { _matches: [...sheetMatches] },
     _toggleRevealReplace: (next: boolean) => void (replaceRevealed = next),
     _state: { changeState: (patch: Partial<IFindReplaceState>) => change(patch) },
     reveal(): void {
@@ -108,9 +118,20 @@ function fakeFindService() {
     changeReplaceString: vi.fn((value: string) => change({ replaceString: value })),
     replace: vi.fn(() => Promise.resolve(true)),
     replaceAll: vi.fn(() => Promise.resolve({ success: 2, failure: 0 })),
-    changeFindScope: vi.fn(),
-    changeFindDirection: vi.fn(),
-    changeFindBy: vi.fn(),
+    // as Univer's service: an option goes into the state and the search runs again over the
+    // sheet, or over every sheet of the workbook
+    changeFindScope: vi.fn((scope: FindScope) => {
+      service._model._matches =
+        scope === FindScope.UNIT ? [...sheetMatches, ...otherSheetMatches] : [...sheetMatches]
+      change({
+        findScope: scope,
+        matchesCount: service._model._matches.length,
+        matchesPosition: 1,
+        findCompleted: true,
+      })
+    }),
+    changeFindDirection: vi.fn((findDirection: FindDirection) => change({ findDirection })),
+    changeFindBy: vi.fn((findBy: FindBy) => change({ findBy })),
     changeCaseSensitive: vi.fn(),
     changeMatchesTheWholeCell: vi.fn(),
   }
@@ -123,7 +144,8 @@ function rangeAt(row: number, column: number) {
 
 const workbook = {
   getUnitId: () => 'book',
-  getSheetBySheetId: (id: string) => (id === 's1' ? { getName: () => 'Data' } : null),
+  getSheetBySheetId: (id: string) =>
+    id === 's1' ? { getName: () => 'Data' } : id === 's2' ? { getName: () => 'Plan' } : null,
 }
 
 describe('Find and Replace', () => {
@@ -203,6 +225,56 @@ describe('Find and Replace', () => {
     expect(panel.querySelector('input[list="fr-replace-history"]')).toBeNull()
     keydown(query, { key: 'Escape' })
     expect(closeFindReplace).toHaveBeenCalledTimes(1)
+  })
+
+  it('Find and Replace options are the shared Select: Workbook finds the other sheet too', () => {
+    const service = fakeFindService()
+    mounted = mountChromePart(
+      FindReplacePanel,
+      { service: service as never },
+      {
+        actions: {
+          registerFindContainer: () => () => {},
+          findWorkbook: () => workbook as never,
+          jumpToRange: vi.fn(),
+        },
+      },
+    )
+    service.reveal()
+    flushSync()
+    const panel = mounted.target.querySelector<HTMLElement>('.find-replace-panel')!
+    const field = (name: StringKey) =>
+      panel.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${en(name)}"]`)!
+    const pick = (name: StringKey, value: string) => {
+      click(field(name))
+      click(panel.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!)
+    }
+    type(panel.querySelector<HTMLInputElement>('input[list="fr-find-history"]')!, 'al')
+    service.find()
+    flushSync()
+    click(button(panel, en('dlgFrFindAll')))
+    const sheets = () =>
+      [...panel.querySelectorAll('.fr-results tbody tr td:first-child')].map((cell) =>
+        cell.textContent?.trim(),
+      )
+    expect(sheets()).toEqual(['Data', 'Data'])
+
+    // Within: Workbook searches every sheet, and the results list the other sheet's match
+    pick('dlgFrScope', FindScope.UNIT)
+    expect(field('dlgFrScope').textContent?.trim()).toBe(en('dlgFrScopeWorkbook'))
+    expect(panel.querySelector('.fr-status')!.textContent).toBe(
+      en('dlgFrMatches', { position: '1', count: '3' }),
+    )
+    expect(sheets()).toEqual(['Data', 'Data', 'Plan'])
+    // back to Sheet: the other sheet drops out again
+    pick('dlgFrScope', FindScope.SUBUNIT)
+    expect(sheets()).toEqual(['Data', 'Data'])
+
+    // Search and Look in show the state the service keeps
+    pick('dlgFrOrder', FindDirection.COLUMN)
+    expect(field('dlgFrOrder').textContent?.trim()).toBe(en('dlgFrOrderColumn'))
+    pick('dlgFrLookIn', FindBy.FORMULA)
+    expect(field('dlgFrLookIn').textContent?.trim()).toBe(en('dlgFrLookInFormula'))
   })
 
   it('Find and Replace registers its panel with Univer only while revealed', () => {

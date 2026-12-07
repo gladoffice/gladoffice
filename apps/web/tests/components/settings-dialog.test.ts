@@ -63,6 +63,21 @@ async function open() {
   return document.getElementById('settings-dialog') as HTMLDialogElement
 }
 const box = (id: string) => document.getElementById(id) as HTMLInputElement
+/** the Motion Select's trigger, whose `value` is the chosen level */
+const motionSelect = () => document.getElementById('settings-motion') as HTMLButtonElement
+/** the Motion list's rows; opens the list */
+function motionRows(): HTMLElement[] {
+  if (motionSelect().getAttribute('aria-expanded') !== 'true') motionSelect().click()
+  flushSync()
+  return [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+}
+/** picks a Motion level as the user does: open the list, click its row */
+function pickMotion(value: string) {
+  motionRows()
+    .find((row) => row.dataset.value === value)!
+    .click()
+  flushSync()
+}
 
 it('the Settings dialog lists Links and Home and applies each change at once', async () => {
   const dialog = await open()
@@ -120,26 +135,24 @@ it('Name on comments and Motion are stored at once and Follow the system stores 
   fireEvent.input(name)
   expect(localStorage.getItem('gladoffice.ui.userName')).toBe('Grace')
 
-  const motion = document.getElementById('settings-motion') as HTMLSelectElement
-  motion.value = 'reduced'
-  fireEvent.change(motion)
+  pickMotion('reduced')
   expect(localStorage.getItem('gladoffice.ui.motion')).toBe('reduced')
-  motion.value = 'system'
-  fireEvent.change(motion)
+  pickMotion('system')
   expect(localStorage.getItem('gladoffice.ui.motion')).toBeNull()
 })
 
 it('motion is a select with the same choices', async () => {
   localStorage.setItem('gladoffice.ui.motion', 'off')
   await open()
-  const motion = document.getElementById('settings-motion') as HTMLSelectElement
-  expect(motion.tagName).toBe('SELECT')
+  const motion = motionSelect()
+  // the shared Select (shell.md, UI consistency: Selects are our own)
+  expect(motion.getAttribute('role')).toBe('combobox')
   expect(document.querySelectorAll('input[type=radio]')).toHaveLength(0)
   // named by its section's heading
   expect(document.getElementById(motion.getAttribute('aria-labelledby')!)?.textContent).toBe(
     'Motion',
   )
-  expect([...motion.options].map((option) => [option.value, option.textContent])).toEqual([
+  expect(motionRows().map((row) => [row.dataset.value, row.textContent?.trim()])).toEqual([
     ['system', 'Follow the system'],
     ['full', 'Full motion'],
     ['reduced', 'Reduced motion'],
@@ -153,10 +166,9 @@ it('motion is a select with the same choices', async () => {
 it('the Motion choice shown follows an import or another tab while the dialog is open', async () => {
   followMotionLevel()
   await open()
-  const motion = document.getElementById('settings-motion') as HTMLSelectElement
+  const motion = motionSelect()
   // chosen here first
-  motion.value = 'full'
-  fireEvent.change(motion)
+  pickMotion('full')
   expect(document.documentElement.dataset.motion).toBe('full')
   // then another tab of this origin stores No motion
   localStorage.setItem('gladoffice.ui.motion', 'off')
@@ -177,9 +189,7 @@ it('Motion can be chosen when the browser refuses its storage altogether', async
   })
   try {
     await open()
-    const motion = document.getElementById('settings-motion') as HTMLSelectElement
-    motion.value = 'off'
-    fireEvent.change(motion)
+    pickMotion('off')
     expect(document.documentElement.dataset.motion).toBe('off')
   } finally {
     refuse.mockRestore()

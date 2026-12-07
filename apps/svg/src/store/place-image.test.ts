@@ -183,6 +183,32 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     expect(other.defaultPrevented).toBe(false)
   })
 
+  it("a paste or ? on a row of a Select's open list (the Export dialog's) stays the list's", () => {
+    stubPictures({ width: 40, height: 20 })
+    // keys and clipboard events from the page reach the editor, as in the shell
+    const editor = new Editor({
+      host: { request: () => undefined, exportFile: async () => false, pickFile: async () => null },
+      keyTarget: document.body,
+    })
+    const view = render(App, { props: { editor, onImportLottie: () => undefined } })
+    const list = document.createElement('div')
+    list.setAttribute('role', 'listbox')
+    const row = document.createElement('button')
+    row.setAttribute('role', 'option')
+    list.append(row)
+    view.container.append(list)
+    const paste = new Event('paste', { bubbles: true, cancelable: true })
+    const file = new File([PNG_BYTES], 'image.png', { type: 'image/png' })
+    Object.assign(paste, { clipboardData: { files: [file], types: ['Files'] } })
+    row.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(false)
+    const help = new KeyboardEvent('keydown', { key: '?', bubbles: true, cancelable: true })
+    row.dispatchEvent(help)
+    flushSync()
+    expect(help.defaultPrevented).toBe(false)
+    expect(editor.view.shortcutsOpen).toBe(false)
+  })
+
   it('Ctrl+V pastes a picture when no shapes are copied', async () => {
     const { editor } = setup()
     const key = new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, cancelable: true })

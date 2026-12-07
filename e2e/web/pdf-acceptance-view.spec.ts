@@ -67,8 +67,9 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   let frame = await openPdf(page, subsetPdf)
   const dialog = await cjkDialog(frame)
   const select = dialog.getByRole('combobox', { name: 'CJK glyph forms', exact: true })
-  await expect(select).toHaveValue('auto')
-  await select.selectOption('JP')
+  await expect(select).toHaveAttribute('value', 'auto')
+  await select.click()
+  await dialog.locator('[role="option"][data-value="JP"]').click()
   await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await expect(dialog).toHaveCount(0)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
@@ -98,8 +99,12 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   await page.reload()
   frame = await openPdf(page, samplePdf)
   const reloaded = await cjkDialog(frame)
-  await expect(reloaded.getByRole('combobox', { name: 'CJK glyph forms' })).toHaveValue('JP')
-  await reloaded.getByRole('combobox', { name: 'CJK glyph forms' }).selectOption('auto')
+  await expect(reloaded.getByRole('combobox', { name: 'CJK glyph forms' })).toHaveAttribute(
+    'value',
+    'JP',
+  )
+  await reloaded.getByRole('combobox', { name: 'CJK glyph forms' }).click()
+  await reloaded.locator('[role="option"][data-value="auto"]').click()
   await reloaded.getByRole('button', { name: 'Close', exact: true }).last().click()
 })
 

@@ -406,9 +406,14 @@ describe('timeline', () => {
     duration.dispatchEvent(new Event('change', { bubbles: true }))
     await settle()
     expect(doc.describeAnimation().duration).toBe(8)
-    const fps = $<HTMLSelectElement>('[data-testid="tl-fps"]')!
-    fps.value = '24'
-    fps.dispatchEvent(new Event('change', { bubbles: true }))
+    // the frame rate is the shared Select: open its list and pick the row
+    const fps = $<HTMLButtonElement>('[data-testid="tl-fps"]')!
+    fps.click()
+    flushSync()
+    fps
+      .closest('.menu-select')!
+      .querySelector<HTMLElement>('[role="option"][data-value="24"]')!
+      .click()
     await settle()
     expect(doc.describeAnimation().fps).toBe(24)
     const asset = await doc.addAsset(await animatedModel(), 'arm.glb')

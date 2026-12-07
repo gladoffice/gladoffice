@@ -2,13 +2,14 @@
 // @vitest-environment jsdom
 // docs/spec/fonts.md: Design's filter row over the GladOffice fonts (category chips, the
 // script select and, for a CJK script, the CJK style chips).
-import { cleanup, fireEvent, render } from '@testing-library/svelte'
+import { cleanup, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import FontPicker from '../src/FontPicker.svelte'
 import { fontInfo } from '../src/catalog'
 import { cjkStyleOf } from '../src/cjkStyles'
 import { resetDeviceFonts } from '../src/device'
+import { pickScript } from './script-filter'
 
 beforeAll(() => import('../src/urls'), 60_000)
 beforeEach(() => {
@@ -58,17 +59,12 @@ it('a category chip lists only that category and marks itself on', async () => {
 it('the script select keeps the fonts with that script; a CJK script offers the CJK styles', async () => {
   render(FontPicker, { value: 'Inter', onPick: () => {}, filters: true })
   await vi.waitFor(() => expect(families().length).toBeGreaterThan(0))
-  const select = document.querySelector<HTMLSelectElement>('select[aria-label="Filter by script"]')!
-  select.value = 'greek'
-  await fireEvent.change(select)
-  flushSync()
+  await pickScript('greek')
   const greek = families()
   expect(greek.length).toBeGreaterThan(0)
   expect(greek.every((f) => fontInfo(f)!.s.some((s) => s.startsWith('greek')))).toBe(true)
 
-  select.value = 'chinese-simplified'
-  await fireEvent.change(select)
-  flushSync()
+  await pickScript('chinese-simplified')
   expect(families().every((f) => fontInfo(f)!.s.includes('chinese-simplified'))).toBe(true)
   // the category chips give way to the CJK styles
   expect(chip('Mono')).toBeUndefined()
@@ -79,9 +75,7 @@ it('the script select keeps the fonts with that script; a CJK script offers the 
   expect(kai.every((f) => cjkStyleOf(f) === 'kai')).toBe(true)
 
   // back to a western script: the CJK style resets and the categories return
-  select.value = 'latin'
-  await fireEvent.change(select)
-  flushSync()
+  await pickScript('latin')
   expect(chip('Mono')).toBeDefined()
   expect(families().every((f) => fontInfo(f)!.s.some((s) => s.startsWith('latin')))).toBe(true)
 })

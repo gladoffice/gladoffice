@@ -18,6 +18,7 @@ import LivingOverlay from './LivingOverlay.svelte'
 import LivingPanel from './LivingPanel.svelte'
 import { session } from './session.svelte'
 import { clearToast, lastToast } from '../../../../dev/src/toasts'
+import { pick, rows } from '../../../../tests/select'
 
 // the build's own constant too, which lazy-parts.ts tests before FEATURE_LIVING (architecture.md,
 // Feature switches: workers fold at the import)
@@ -108,7 +109,7 @@ describe('the Living Photo panel', () => {
     const panel = document.querySelector('[data-living-panel]')!
     expect(panel.querySelectorAll('[role="switch"]')).toHaveLength(2)
     expect(panel.querySelector('[data-living-detect]')).not.toBeNull()
-    expect(panel.querySelector<HTMLSelectElement>('[data-living-preset]')!.value).toBe('sea')
+    expect(panel.querySelector<HTMLButtonElement>('[data-living-preset]')!.value).toBe('sea')
     expect(
       [...panel.querySelectorAll('[data-living-layer]')].map((n) =>
         n.getAttribute('data-living-layer'),
@@ -123,11 +124,13 @@ describe('the Living Photo panel', () => {
     ).toHaveLength(4)
     expect(panel.querySelector('[data-living-fill]')).not.toBeNull()
     expect(panel.querySelector('[data-living-freeze]')).not.toBeNull()
-    expect(
-      [...panel.querySelectorAll<HTMLOptionElement>('[data-living-period] option')].map(
-        (o) => o.value,
-      ),
-    ).toEqual(['8000', '10000', '15000', '20000', '30000'])
+    expect(rows(panel.querySelector('[data-living-period]')!).map((o) => o.value)).toEqual([
+      '8000',
+      '10000',
+      '15000',
+      '20000',
+      '30000',
+    ])
     expect(panel.querySelector('[data-living-shuffle]')).not.toBeNull()
     expect(panel.querySelector('[data-living-export]')).not.toBeNull()
     expect(panel.querySelector('[data-living-remove]')).not.toBeNull()
@@ -152,9 +155,8 @@ describe('the Living Photo panel', () => {
   it('a preset sets the layers and changing a layer makes it Custom', async () => {
     openDoc({ living: sea() })
     await openPanel()
-    const select = document.querySelector<HTMLSelectElement>('[data-living-preset]')!
-    select.value = 'lake'
-    await fireEvent.change(select)
+    const select = document.querySelector<HTMLButtonElement>('[data-living-preset]')!
+    pick(select, 'lake')
     expect(living()!.layers).toEqual(presetLayers('lake'))
     await settled()
     expect(select.value).toBe('lake')
@@ -250,9 +252,7 @@ describe('the Living Photo panel', () => {
   it('the loop length and the seed are the step and the seed', async () => {
     openDoc({ living: sea() })
     await openPanel()
-    const period = document.querySelector<HTMLSelectElement>('[data-living-period]')!
-    period.value = '8000'
-    await fireEvent.change(period)
+    pick(document.querySelector('[data-living-period]')!, '8000')
     expect(steps()).toMatchObject({ effect: 'living-photo', duration: 8000 })
     const seed = living()!.seed
     await fireEvent.click(document.querySelector('[data-living-shuffle]')!)

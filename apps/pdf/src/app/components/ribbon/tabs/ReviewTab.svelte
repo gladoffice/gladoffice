@@ -29,6 +29,7 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import ColorButton from '../ColorButton.svelte';
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore, type Tool } from '@/app/stores/viewStore';
   import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
@@ -153,36 +154,30 @@
       {/if}
     </div>
     <div class="stroke-row gladoffice-form">
-      <label class="line"
-        >{t('review.width')}
-        <select
+      <div class="line">
+        <span>{t('review.width')}</span>
+        <LazySelect
           class="stroke-select"
           data-command="ribbon.review.strokeWidth"
           aria-label={t('review.width')}
           value={style.strokeWidth}
+          options={[0.5, 1, 2, 3, 4, 6, 8, 12].map((w) => ({ value: w, label: `${w}pt` }))}
           onchange={(e) => setStyle({ strokeWidth: Number(e.currentTarget.value) })}
           disabled={d}
-        >
-          {#each [0.5, 1, 2, 3, 4, 6, 8, 12] as w}
-            <option value={w}>{w}pt </option>
-          {/each}
-        </select>
-      </label>
-      <label class="line"
-        >{t('review.opacity')}
-        <select
+        />
+      </div>
+      <div class="line">
+        <span>{t('review.opacity')}</span>
+        <LazySelect
           class="stroke-select"
           data-command="ribbon.review.opacity"
           aria-label={t('review.opacity')}
           value={style.opacity}
+          options={[1, 0.75, 0.5, 0.25].map((o) => ({ value: o, label: `${Math.round(o * 100)}%` }))}
           onchange={(e) => setStyle({ opacity: Number(e.currentTarget.value) })}
           disabled={d}
-        >
-          {#each [1, 0.75, 0.5, 0.25] as o}
-            <option value={o}>{Math.round(o * 100)}% </option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
     </div>
   </div>
 </RibbonGroup>
@@ -245,12 +240,12 @@
     color: var(--text-secondary);
   }
 
-  .stroke-select {
+  /* the shared Select's trigger, as small as the select was */
+  .stroke-row :global(.stroke-select) {
     height: 1.25rem;
+    min-height: 1.25rem;
     border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-strong);
-    background-color: var(--surface);
+    padding-inline: 0.25rem;
+    font-size: 11px;
   }
 </style>

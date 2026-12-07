@@ -8,6 +8,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ElementAnimation } from '../../types'
 import { createDocument, createShape } from '../../utils/factory'
 import AnimatePanel from './AnimatePanel.svelte'
+import { pick, shown } from '../../../tests/select'
 
 const entrance: ElementAnimation = {
   effect: 'keyframes',
@@ -66,12 +67,12 @@ const toggle = () => button('[data-change-effect]')
 const picker = () => document.querySelector('[data-motion-picker="effect"]')
 const value = (key: string) =>
   document.querySelector(`[data-param="${key}"] .param-value`)?.textContent
-const hinge = () => document.querySelector<HTMLSelectElement>('[data-param="hinge"] select')!
+const hinge = () => document.querySelector('[data-param="hinge"] [role="combobox"]')!
 const range = (key: string, n: number) =>
   fireEvent.change(document.querySelector(`[data-param="${key}"] input[type="range"]`)!, {
     target: { value: String(n) },
   })
-const values = () => [value('turn'), value('depth'), hinge().selectedOptions[0]!.textContent]
+const values = () => [value('turn'), value('depth'), shown(hinge())]
 const order = (selector: string) => [...document.querySelectorAll(selector)]
 
 it('a 3D turn step shows Turn, Depth and Hinge before Preview', async () => {
@@ -100,7 +101,7 @@ it('Turn, Depth and Hinge are each one undo step', async () => {
   expect(runs.at(-1)?.frames[0]?.transform).toContain('perspective(800px)')
   expect(values()).toEqual(deepened)
   const count = runs.length
-  await fireEvent.change(hinge(), { target: { value: '50 0' } })
+  pick(hinge(), '50 0')
   expect(runs.length).toBeGreaterThan(count)
   expect(values()).toEqual(['30 °', '800 px', 'Top'])
   for (const previous of [deepened, turned, original]) {

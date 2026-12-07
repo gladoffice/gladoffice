@@ -28,6 +28,8 @@ import { fr as appFr } from '@gladoffice/docs-core/i18n/app/fr'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { pickOption } from './helpers/select'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
 import { validateDocsFamily } from '../src/web/docs-formats'
 import { decryptDocx, isEncryptedPackage } from '@gladoffice/docs-core/docx-crypto'
 import { openedGitFileInfo } from '../src/web/git-file-info'
@@ -786,22 +788,21 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   }
   const view = await open(file)
   const editor = await editorReady('Semantic heading.')
-  // The Markdown tools are a lazy panel (docs-panels.ts): the row appears when its chunk has
-  // loaded, which can be after the text is in the editor.
+  // a lazy panel (docs-panels.ts), maybe in after the text; its style field is a LazySelect
+  await loadSelect()
   const style = await vi.waitFor(
     () => {
-      const select = view.target.querySelector<HTMLSelectElement>('[data-md-style]')
-      expect(select).not.toBeNull()
-      return select!
+      flushSync()
+      const select = view.target.querySelector<HTMLButtonElement>('[data-md-style]')
+      return select ?? expect.unreachable('no Markdown style field yet')
     },
     { timeout: 15_000 },
   )
   flushSync(() => {
     editor.commands.setTextSelection(1)
     style.focus()
-    style.value = 'heading-2'
-    style.dispatchEvent(new Event('change', { bubbles: true }))
   })
+  pickOption(style, 'heading-2')
   const captured = await view.handle.save()
   expect(captured.name).toBe('Tools.md')
   expect(new TextDecoder().decode(captured.bytes)).toBe('## Semantic heading.\n')

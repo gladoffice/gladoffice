@@ -18,6 +18,7 @@
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
   import Modal from '../ui/Modal.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { ui } from '../uiState.svelte'
 
   /** File › Website settings… (docs/spec/editors/website-app.md, Website settings). */
@@ -183,15 +184,19 @@
       t('First page'),
     )}
     {@render picture(t('Favicon'), 'favicon', favicon, (s) => (favicon = s))}
-    <label class="field">
-      <span class="label">{t('Language')}</span>
-      <select class="artboard-select" bind:value={lang} data-site-lang>
-        <option value="">{t('Automatic')}</option>
-        {#each languages as l (l.tag)}<option value={l.tag}>{l.name}</option>{/each}
-        {#if lang && !languages.some((l) => l.tag === lang)}<option value={lang}>{lang}</option
-          >{/if}
-      </select>
-    </label>
+    <div class="field">
+      <span class="label" id="{uid}-lang">{t('Language')}</span>
+      <Select
+        bind:value={lang}
+        labelledby="{uid}-lang"
+        data-site-lang=""
+        options={[
+          { value: '', label: t('Automatic') },
+          ...languages.map((l) => ({ value: l.tag as string, label: l.name })),
+          ...(lang && !languages.some((l) => l.tag === lang) ? [{ value: lang, label: lang }] : []),
+        ]}
+      />
+    </div>
     <div class="field">
       <label class="label" for="{uid}-form">{t('Send forms to')}</label>
       <div class="form-row">
@@ -204,16 +209,16 @@
           aria-describedby="{uid}-form-note"
           data-site-form-action
         />
-        <select
-          class="artboard-select"
+        <Select
           bind:value={formMethod}
+          options={[
+            { value: 'post', label: 'POST' },
+            { value: 'get', label: 'GET' },
+          ]}
           disabled={mail || !formAction.trim()}
           aria-label={t('Method')}
-          data-site-form-method
-        >
-          <option value="post">POST</option>
-          <option value="get">GET</option>
-        </select>
+          data-site-form-method=""
+        />
       </div>
       <span id="{uid}-form-note" class="note" class:error={formError}>
         {formError

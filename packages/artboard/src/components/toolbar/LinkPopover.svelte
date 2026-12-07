@@ -13,9 +13,11 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   /** Link the selection to another page of this document or to a web address */
   let { els, ids }: { els: CanvasElement[]; ids: string[] } = $props()
+  const uid = $props.id()
 
   const pages = $derived(editor.doc.pages)
   // with text selected in a box being edited, the link is the selected text's (schema 3)
@@ -96,52 +98,54 @@
   {/snippet}
   {#snippet children()}
     <div class="panel">
-      <label class="field">
-        <span class="caption">{t('Go to page')}</span>
-        <select
-          class="select artboard-select"
+      <div class="field">
+        <span class="caption" id="{uid}-page">{t('Go to page')}</span>
+        <LazySelect
+          class="select"
+          labelledby="{uid}-page"
           data-command="toolbar.link.Link"
           value={target?.kind === 'page'
             ? pages[target.index].id
             : target?.kind === 'show'
               ? `show:${target.step}`
               : ''}
+          options={[
+            { value: '', label: '—' },
+            ...steps.map((step) => ({ value: `show:${step}`, label: t(STEP_LABELS[step]) })),
+            ...pages.map((p, i) => ({
+              value: p.id,
+              label: `${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`,
+            })),
+          ]}
           onchange={(e) => {
             const value = e.currentTarget.value
             setLink(
               value.startsWith('show:') ? hrefLink(value) : value ? { page: value } : undefined,
             )
           }}
-        >
-          <option value="">—</option>
-          {#each steps as step (step)}
-            <option value="show:{step}" data-link-step={step}>{t(STEP_LABELS[step])}</option>
-          {/each}
-          {#each pages as p, i (p.id)}
-            <option value={p.id}
-              >{`${t('Page {n}', { n: i + 1 })}${p.name ? ` · ${p.name}` : ''}`}</option
-            >
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       {#if linkedPage && sections.length && !ranged}
-        <label class="field">
-          <span class="caption">{t('Go to section')}</span>
-          <select
-            data-link-section
-            class="select artboard-select"
+        <div class="field">
+          <span class="caption" id="{uid}-section">{t('Go to section')}</span>
+          <LazySelect
+            data-link-section=""
+            class="select"
+            labelledby="{uid}-section"
             value={linkedSection}
+            options={[
+              { value: '', label: t('Top of the page') },
+              ...sections.map((el, i) => ({
+                value: el.id,
+                label: el.name || t('Section {n}', { n: i + 1 }),
+              })),
+            ]}
             onchange={(e) => {
               const element = e.currentTarget.value
               setLink(element ? { page: linkedPage.id, element } : { page: linkedPage.id })
             }}
-          >
-            <option value="">{t('Top of the page')}</option>
-            {#each sections as el, i (el.id)}
-              <option value={el.id}>{el.name || t('Section {n}', { n: i + 1 })}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
       {/if}
       {#if target?.kind === 'missing'}
         <p class="deleted">{t('Page deleted')}</p>
@@ -209,7 +213,8 @@
     color: var(--color-ink-500);
   }
 
-  .select {
+  /* the LazySelect fills the field (its trigger grows with it) */
+  .field :global(.gladoffice-select) {
     width: 100%;
   }
 

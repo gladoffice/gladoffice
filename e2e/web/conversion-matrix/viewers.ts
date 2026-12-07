@@ -451,9 +451,11 @@ const pictures: ViewerCase[] = [
       await dialog.locator('[data-pe-batch-input]').setInputFiles(inputs.map(own))
       await expect(dialog.locator('[data-pe-batch-files] li')).toHaveCount(inputs.length)
       // WebP where this browser writes it, else PNG (image-editor.md, Never a wrong label)
-      const webp = (await dialog.locator('[data-pe-batch-format] option[value="webp"]').count()) > 0
+      // the shared Select: its trigger opens the list, a row picks
+      await dialog.locator('[data-pe-batch-format]').click()
+      const webp = (await dialog.locator('[role="option"][data-value="webp"]').count()) > 0
       const format = webp ? 'webp' : 'png'
-      await dialog.locator('[data-pe-batch-format]').selectOption(format)
+      await dialog.locator(`[role="option"][data-value="${format}"]`).click()
       const next = page.waitForEvent('download')
       await dialog.locator('[data-pe-batch-run]').click()
       const path = info.outputPath('images.zip')

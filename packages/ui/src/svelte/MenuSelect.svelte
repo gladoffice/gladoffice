@@ -158,16 +158,37 @@
   })
   $effect(() => {
     if (!open || !wrap) return
-    return closeOnEscape(wrap, () => {
+    const node = wrap
+    const close = (): void => {
       open = false
       trigger?.focus()
-    })
+    }
+    const off = closeOnEscape(node, close)
+    // as a native select's popup: the list closes when the focus goes elsewhere (a dialog
+    // opened by a shortcut takes its Escape back)
+    // in a shadow root (the AI settings) a move inside it never reaches the document
+    const roots = new Set<Document | ShadowRoot>([
+      node.ownerDocument,
+      node.getRootNode() as Document | ShadowRoot,
+    ])
+    const away = (event: Event): void => {
+      if (!event.composedPath().includes(node)) open = false
+    }
+    for (const root of roots) root.addEventListener('focusin', away)
+    return () => {
+      off()
+      for (const root of roots) root.removeEventListener('focusin', away)
+    }
   })
 
   function toggle(): void {
     if (disabled) return
     if (!open) shown = options()
     open = !open
+    // a Select takes the focus when its list opens, as a native select does; WebKit leaves it
+    // outside a clicked button, where Escape would reach the page instead of the list. Not a
+    // ribbon menu: those keep the document's selection and focus.
+    if (open && combobox) trigger?.focus({ preventScroll: true })
   }
 
   const isChosen = (option: MenuOption, index: number) =>
@@ -342,6 +363,7 @@
   <button
     type="button"
     role="option"
+    lang={option.lang}
     aria-selected={on}
     aria-disabled={option.disabled || undefined}
     disabled={option.disabled}

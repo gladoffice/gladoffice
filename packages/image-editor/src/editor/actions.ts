@@ -144,7 +144,9 @@ function ours(ed: EditorState, e: ClipboardEvent) {
       if (!clipboardDuring.has(owner)) return false
     }
   }
-  return !isEditableTarget(e.target)
+  // a Select's open list is a field too: its row's cut, copy and paste are not the picture's
+  const target = e.target instanceof Element ? e.target : null
+  return !isEditableTarget(e.target) && !target?.closest('[role="listbox"]')
 }
 /**
  * Copy, and with `cut` clear the copied pixels afterwards (the Delete key's clearing, one

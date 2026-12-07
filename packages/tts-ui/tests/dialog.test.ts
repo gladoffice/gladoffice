@@ -169,17 +169,20 @@ it('a failed download says so and Retry tries again', async () => {
 
 it("the default voice follows the text's language until one is picked", async () => {
   await open({ text: '' })
-  const select = q<HTMLSelectElement>('[data-speech-voice]')
+  // the shared Select: its trigger's value is the voice, its rows grouped by language
+  const select = q<HTMLButtonElement>('[data-speech-voice]')
   const text = q<HTMLTextAreaElement>('[data-speech-text]')
   expect(select.value).toBe('af_maple')
   await fireEvent.input(text, { target: { value: '你好，世界。' } })
   await settle()
   expect(select.value).toBe('zf_001')
-  expect([...select.querySelectorAll('optgroup')].map((g) => g.label)).toEqual([
-    'Chinese',
-    'English',
-  ])
-  await fireEvent.change(select, { target: { value: 'zm_010' } })
+  await fireEvent.click(select)
+  expect(
+    [...document.querySelectorAll('[role="listbox"] [role="group"]')].map((g) =>
+      g.getAttribute('aria-label'),
+    ),
+  ).toEqual(['Chinese', 'English'])
+  await fireEvent.click(q('[role="option"][data-value="zm_010"]'))
   await fireEvent.input(text, { target: { value: 'Hello' } })
   await settle()
   expect(select.value).toBe('zm_010')

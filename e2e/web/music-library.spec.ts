@@ -338,7 +338,7 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   await expect(music.locator('.music-title')).toHaveText(name)
   expect(
     await music
-      .locator('.music-track select')
-      .evaluateAll((selects) => selects.map((select) => (select as HTMLSelectElement).value)),
+      .locator('.music-track [role="combobox"]')
+      .evaluateAll((triggers) => triggers.map((trigger) => trigger.getAttribute('value'))),
   ).toContain('guzheng')
 })

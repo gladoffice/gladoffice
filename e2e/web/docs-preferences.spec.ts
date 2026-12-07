@@ -29,9 +29,15 @@ test('Docs preferences browser changes units without dirtying document content',
   const dialog = frame.getByRole('dialog', { name: 'Preferences', exact: true })
   const unit = dialog.getByRole('combobox')
   await expect(unit).toBeFocused()
-  await expect(unit.locator('option')).toHaveCount(5)
-  for (const value of ['in', 'cm', 'mm', 'pt', 'pi']) {
-    await unit.selectOption(value)
+  // the shared Select: its list holds the five units
+  await unit.click()
+  await expect(dialog.getByRole('option')).toHaveCount(5)
+  await unit.press('Escape')
+  await expect(dialog).toBeVisible()
+  // picking the unit shown changes nothing, as on a select: start from one no locale defaults to
+  for (const value of ['pt', 'mm', 'cm', 'in', 'pi']) {
+    await unit.click()
+    await dialog.locator(`[role="option"][data-value="${value}"]`).click()
     await expect
       .poll(() =>
         frame
@@ -49,7 +55,7 @@ test('Docs preferences browser changes units without dirtying document content',
   await expect(dialog).toHaveCount(0)
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
-  await expect(unit).toHaveValue('pi')
+  await expect(unit).toHaveAttribute('value', 'pi')
   await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   expect(await content.innerHTML()).toBe(before)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)

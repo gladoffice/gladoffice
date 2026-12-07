@@ -54,8 +54,10 @@ test('music tracks are compact mixer rows with a section scope and styles', asyn
   await melody.getByRole('button', { name: 'Track settings' }).click()
   await expect(melody.getByRole('button', { name: 'Delete the track' })).toBeVisible()
   // Mix for a section: the level reads 0 there
-  await music.getByLabel('Mix for').selectOption({ label: 'Intro' })
+  // the shared Select: open the list, pick the row
+  await music.getByRole('combobox', { name: 'Mix for' }).click()
+  await music.getByRole('option', { name: 'Intro', exact: true }).click()
   await expect(melody.getByRole('slider', { name: 'Level' })).toHaveValue('0')
   // a style is offered for the 4/4 sample
-  await expect(music.getByLabel('Accompaniment style')).toBeVisible()
+  await expect(music.getByRole('combobox', { name: 'Accompaniment style' })).toBeVisible()
 })

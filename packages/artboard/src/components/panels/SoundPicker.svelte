@@ -7,6 +7,7 @@
   import { SFX, SOUND_LABELS, isSfxId, sfxInfo } from '../../sound/sounds'
   import type { EffectSound } from '../../types'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The Sound row of the Animate panel (docs/spec/sound-effects.md, UI): None, the built-in
@@ -43,30 +44,29 @@
 
 <div class="sound-picker" data-sound-picker>
   <div class="sound-row">
-    <label class="sound-field">
-      <span class="sound-label">{t('Sound')}</span>
-      <select
-        data-sound
+    <div class="sound-field">
+      <span class="sound-label" aria-hidden="true">{t('Sound')}</span>
+      <Select
+        data-sound=""
         data-command={command && `${command}.Sound`}
         aria-label={t('Sound')}
         title={credit || undefined}
-        class="sound artboard-select"
+        class="sound"
         value={selected}
+        options={[
+          { value: '', label: t('None') },
+          ...(value !== undefined && typeof value !== 'string'
+            ? [{ value: IMPORTED, label: t('{name} (from the file)', { name: value.name }) }]
+            : []),
+          ...options.map((o) => ({ value: o.id as string, label: o.label })),
+        ]}
         onchange={(e) => {
           const v = e.currentTarget.value
           if (v === IMPORTED) return
           onChange(isSfxId(v) ? v : undefined)
         }}
-      >
-        <option value="">{t('None')}</option>
-        {#if value !== undefined && typeof value !== 'string'}
-          <option value={IMPORTED}>{t('{name} (from the file)', { name: value.name })}</option>
-        {/if}
-        {#each options as o (o.id)}
-          <option value={o.id}>{o.label}</option>
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
     <button
       type="button"
       data-sound-preview
@@ -109,10 +109,12 @@
     color: var(--color-ink-600);
   }
 
-  /* the suite's closed select: .artboard-select (editor.css) */
-  .sound {
+  /* the shared Select (its own closed-select look) fills the row */
+  .sound-field :global(.gladoffice-select) {
     flex: 1;
-    cursor: pointer;
+  }
+
+  .sound-field :global(.sound) {
     color: var(--color-ink-700);
   }
 

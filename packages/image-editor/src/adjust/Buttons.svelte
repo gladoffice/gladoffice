@@ -28,7 +28,12 @@
   } = $props()
 
   function onkeydown(e: KeyboardEvent) {
-    if (!(e.target as Element).closest('input, select') || (e.key !== 'Enter' && e.key !== 'Escape')) return
+    // a Select counts as the select it replaced while its list is closed (the open list keeps them)
+    if (
+      !(e.target as Element).closest('input, [role="combobox"]:not([aria-expanded="true"])') ||
+      (e.key !== 'Enter' && e.key !== 'Escape')
+    )
+      return
     e.preventDefault()
     e.stopPropagation()
     if (e.key === 'Enter') ok()
@@ -46,7 +51,9 @@
     <label><input type="checkbox" bind:checked={session.preview} /> {ctx.t('preview')}</label>
     <button type="button" onclick={reset}>{ctx.t('reset')}</button>
     <button type="button" onclick={cancel}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={ok} data-pe-adjust-ok>{ctx.t('ok')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={ok} data-pe-adjust-ok
+      >{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

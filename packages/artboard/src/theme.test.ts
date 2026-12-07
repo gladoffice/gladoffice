@@ -124,16 +124,12 @@ describe('the artboard theme', () => {
 describe('the artboard panels (UI sweep 2026-11-17)', () => {
   const panel = (path: string) => read(`./components/panels/${path}`)
 
-  it("the panels' selects take the suite's closed select", () => {
+  // since 2026-12-06 the panels' selects are the shared Select, which brings the suite's
+  // closed-select look itself (docs/spec/shell.md, Selects are our own)
+  it("the panels' selects are the shared Select, with no look of the editor's own", () => {
     expect(panel('IconsSection.svelte')).toMatch(/class="choices gladoffice-form"/)
-    const css = read('./editor.css')
-    const open = css.indexOf('.gladoffice-artboard .artboard-select {')
-    const rule = css.slice(open, css.indexOf('}', open))
-    // the island has no form-controls.css: the closed select's look is stated in the rule
-    expect(rule).toContain('appearance: none')
-    expect(rule).toContain('min-height: var(--control-height)')
-    expect(rule).toContain('border: 1px solid var(--border-strong)')
-    expect(css).not.toContain('.artboard-select:focus')
+    expect(panel('IconsSection.svelte')).toContain('<Select')
+    expect(read('./editor.css')).not.toMatch(/\.artboard-select\b(?!ion)/)
   })
 
   // UI sweep 2026-11-18: the gradient's Position and Angle kept the browser's range
@@ -154,9 +150,9 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     )
   })
 
-  // UI sweep 2026-11-18 (Design): Insert table's counts, the Animate panel's sound and
-  // advance time kept the browser's look
-  it("number fields and the transition sound take the suite's form look", () => {
+  // UI sweep 2026-11-18 (Design): Insert table's counts and the Animate panel's advance time
+  // kept the browser's look (the sound is the shared Select since 2026-12-06)
+  it("number fields take the suite's form look", () => {
     const css = read('./editor.css')
     const at = css.indexOf('.gladoffice-artboard .artboard-number {')
     const rule = css.slice(at, css.indexOf('}', at))
@@ -171,7 +167,6 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
         '.advance-input',
         'advance-input artboard-number',
       ],
-      ['./components/panels/SoundPicker.svelte', '.sound', 'sound artboard-select'],
     ] as const) {
       const source = read(file)
       expect(source, file).toContain(`class="${classes}"`)
@@ -191,10 +186,10 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     )
   })
   // UI sweep rerun 2026-11-18: the Link popover's select kept the browser's look. The
-  // island does not load form-controls.css, so every closed select, number field and
-  // range in the editor carries the shared class (editor.css) and no rule of its own that
-  // fights it.
-  it('every closed select, number field and range in the editor takes the shared look', () => {
+  // island does not load form-controls.css, so every number field and range in the editor
+  // carries the shared class (editor.css) and no rule of its own that fights it (selects are
+  // the shared Select since 2026-12-06).
+  it('every number field and range in the editor takes the shared look', () => {
     // document content, not chrome: a form element drawn on the page keeps its own look
     const exempt = new Set(['components/canvas/FormBody.svelte'])
     const files = readdirSync(fileURLToPath(new URL('.', import.meta.url)), { recursive: true })
@@ -217,10 +212,8 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     let checked = 0
     for (const file of files) {
       const source = read(`./${file.replaceAll('\\', '/')}`)
+      // selects are the shared Select (its own look); the document's form select is exempt
       const controls = [
-        ...tags(source, 'select')
-          .filter((el) => !/\s(multiple|size=)/.test(el))
-          .map((el) => [el, 'artboard-select'] as const),
         ...tags(source, 'input').flatMap((el) => {
           const type = /\stype="(number|range)"/.exec(el)?.[1]
           return type
@@ -244,6 +237,6 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
           }
       }
     }
-    expect(checked).toBeGreaterThan(40)
+    expect(checked).toBeGreaterThan(30)
   })
 })

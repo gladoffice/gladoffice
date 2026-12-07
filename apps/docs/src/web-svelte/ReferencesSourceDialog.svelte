@@ -5,6 +5,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { createReferenceSource, SOURCE_TYPES } from '@gladoffice/docs-core/editor/references'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   let {
     sources,
@@ -38,16 +39,14 @@
 </script>
 
 <Dialog {lang} label={t('ribbonSourceCreateTitle')} {onClose} {returnFocus}>
-  <label
-    >{t('ribbonSourceType')}<select
-      aria-label={t('ribbonSourceType')}
+  <div class="select-field">
+    {t('ribbonSourceType')}<Select
+      label={t('ribbonSourceType')}
       bind:value={values.type}
       {disabled}
-      >{#each SOURCE_TYPES as source (source.key)}<option value={source.key}
-          >{t(source.nameKey)}</option
-        >{/each}</select
-    ></label
-  >
+      options={SOURCE_TYPES.map((source) => ({ value: source.key, label: t(source.nameKey) }))}
+    />
+  </div>
   <label
     >{t('ribbonSourceAuthor')}<input
       aria-label={t('ribbonSourceAuthor')}

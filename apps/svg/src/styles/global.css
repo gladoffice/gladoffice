@@ -2642,16 +2642,10 @@
   gap: var(--space-3);
 }
 
-.gladoffice-svg .export-video-background select {
+/* the background choice, the shared Select (shell.md, Selects are our own), takes the row */
+.gladoffice-svg .export-video-background .gladoffice-select {
   min-width: 0;
-  height: var(--control-height);
   flex: 1;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background: var(--hover);
-  font-size: var(--text-sm);
 }
 
 .gladoffice-svg .export-video-background input[type='color'] {
@@ -3131,12 +3125,13 @@
   font-size: var(--text-sm);
 }
 
-/* Framed fields, as the Design editor's inputs */
+/* Framed fields, as the Design editor's inputs (a shared Select's trigger, too) */
 .gladoffice-svg
   :is(
     .property-field input,
     .wide-property-field input,
     .wide-property-field select,
+    .wide-property-field .gladoffice-select > button,
     .wide-property-field textarea,
     .gradient-vector-grid input,
     .gradient-stop-controls input,
@@ -3144,7 +3139,7 @@
     .easing-values input,
     .timeline-setting-input,
     .export-dialog input,
-    .export-dialog select
+    .export-dialog .gladoffice-select > button
   ) {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -3159,6 +3154,7 @@
     .property-field input,
     .wide-property-field input,
     .wide-property-field select,
+    .wide-property-field .gladoffice-select > button,
     .gradient-vector-grid input,
     .gradient-stop-controls input,
     .color-hex-row input,
@@ -3175,7 +3171,7 @@
 .gladoffice-svg
   :is(
     .property-field input,
-    .wide-property-field :is(input, select, textarea),
+    .wide-property-field :is(input, select, .gladoffice-select > button, textarea),
     .gradient-vector-grid input,
     .gradient-stop-controls input,
     .color-hex-row input,
@@ -3189,7 +3185,7 @@
 .gladoffice-svg
   :is(
     .property-field input,
-    .wide-property-field :is(input, select, textarea),
+    .wide-property-field :is(input, select, .gladoffice-select > button, textarea),
     .gradient-vector-grid input,
     .gradient-stop-controls input,
     .color-hex-row input,

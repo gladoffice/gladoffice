@@ -33,7 +33,8 @@ test('pdf Bates numbering and comparison expose saved and original differences',
   await (await chooser).setFiles(samplePdf)
   await frame.getByTestId('compare-run').click()
   await expect(frame.getByTestId('compare-dialog')).toContainText('2 of 2 pages differ')
-  await frame.getByRole('combobox', { name: 'View', exact: true }).selectOption('text')
+  await frame.getByRole('combobox', { name: 'View', exact: true }).click()
+  await frame.locator('[role="option"][data-value="text"]').click()
   await expect(frame.getByTestId('compare-dialog').locator('pre').first()).toContainText(
     'CASE-000001',
   )

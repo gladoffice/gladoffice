@@ -461,6 +461,38 @@ describe('edit mode tools', () => {
     await undoToCube()
   })
 
+  it("Enter on a panel's closed Select applies, as on a native select; in its open list it picks", async () => {
+    await open([['c', [0, 0, 0]]])
+    await enter('c')
+    key('1')
+    const [a, b] = first().edge
+    click(null, { kind: 'vertex', vertex: a })
+    click(null, { kind: 'vertex', vertex: b }, true)
+    key('m')
+    const panel = () => host.querySelector<HTMLElement>('.s3-edit-panel')
+    const at = panel()!.querySelector<HTMLButtonElement>('[role="combobox"]')!
+    // the open list's Enter picks the row and leaves the panel open
+    at.click()
+    flushSync()
+    const last = panel()!.querySelector<HTMLButtonElement>('[role="option"][data-value="last"]')!
+    last.focus()
+    const pickKey = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    last.dispatchEvent(pickKey)
+    expect(pickKey.defaultPrevented).toBe(false)
+    last.click()
+    flushSync()
+    expect(at.getAttribute('aria-expanded')).toBe('false')
+    expect(at.value).toBe('last')
+    expect(panel()).not.toBeNull()
+    // Enter on the closed field applies the tool and opens no list
+    const enterKey = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    at.dispatchEvent(enterKey)
+    expect(enterKey.defaultPrevented).toBe(true)
+    await until(() => kindOf('c') === 'model' && !panel())
+    expect(counts()).toEqual({ verts: 7, faces: 6 })
+    await undoToCube()
+  })
+
   it('the Delete menu (X, Delete) deletes vertices, edges or faces or dissolves; Fill (F) closes a hole', async () => {
     await open([['c', [0, 0, 0]]])
     await enter('c')

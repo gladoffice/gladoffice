@@ -16,7 +16,9 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
   return canvas.evaluate(
     (node, [x, y]) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -38,7 +40,9 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.up()
 }
 
-test('a masked layer in a group with a blend mode saves as PSD and opens again the same', async ({ page }, testInfo) => {
+test('a masked layer in a group with a blend mode saves as PSD and opens again the same', async ({
+  page,
+}, testInfo) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -86,7 +90,9 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
 })
 
 // Layer styles (Beta; docs/spec/image-editor.md, Layer styles)
-test('a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step', async ({ page }) => {
+test('a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -104,7 +110,9 @@ test('a stroke and a drop shadow from the layer style dialog show on the canvas 
   const above = () =>
     canvas.evaluate((node) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.4) - 4, 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.4) - 4, 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     })
   await expect.poll(above).toEqual([255, 255, 255])

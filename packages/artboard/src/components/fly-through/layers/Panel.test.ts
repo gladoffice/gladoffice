@@ -13,6 +13,7 @@ import { closeEditor, cmd, openEditor, stubBrowser } from '../../test-editor'
 import { ui } from '../../uiState.svelte'
 import { flyThroughView } from '../state.svelte'
 import Panel from './Panel.svelte'
+import { pick, rows } from '../../../../tests/select'
 
 beforeAll(async () => {
   stubBrowser()
@@ -146,8 +147,8 @@ it('a preset fills the layers', async () => {
   const assets = Object.fromEntries(layerAssetIds(preset.layers).map((id) => [id, svg]))
   editor.loadDoc(deck({ kind: 'canvas', layers: [{ colors: ['#112233'] }], assets }))
   const { getByRole } = render(Panel, { props: { target: {} } })
-  const select = getByRole('combobox', { name: 'Presets' }) as HTMLSelectElement
-  await fireEvent.change(select, { target: { value: preset.id } })
+  const select = getByRole('combobox', { name: 'Presets' }) as HTMLButtonElement
+  pick(select, preset.id)
   await waitFor(() => expect(layers()).toEqual(preset.layers))
   expect(select.value).toBe('')
   expect(editor.past).toHaveLength(1)
@@ -202,8 +203,8 @@ it('the panel offers a road only sky layers and a 3D object only standing ones',
   )
   flushSync()
   expect(container.querySelector('[data-layer-depth]')).toBeNull()
-  const presets = container.querySelector<HTMLSelectElement>('[data-layer-preset]')!
-  expect([...presets.options].map((option) => [option.value, option.textContent])).toEqual([
+  const presets = container.querySelector('[data-layer-preset]')!
+  expect(rows(presets).map((option) => [option.value, option.label])).toEqual([
     ['', 'Presets'],
     ['lunar', 'Lunar surface'],
   ])

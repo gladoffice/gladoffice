@@ -238,7 +238,10 @@ test.describe('the SVG library in the SVG assets source', () => {
     // the grid shows the first 60; the filters below bring the asset into it
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
     // its style and category find it; a sample has no style (the rail's categories are links)
-    await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-style] [role="combobox"]').click()
+    await picker
+      .locator(`[data-svg-assets-style] [role="option"][data-value="${asset.style}"]`)
+      .click()
     const category = asset.category[0]!.toUpperCase() + asset.category.slice(1)
     await picker
       .locator('aside nav')
@@ -298,7 +301,10 @@ test.describe('provenance of an inserted library asset', () => {
     const frame = await editor(page, 'design')
     const picker = await assetLibrary(page, frame)
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
-    await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-style] [role="combobox"]').click()
+    await picker
+      .locator(`[data-svg-assets-style] [role="option"][data-value="${asset.style}"]`)
+      .click()
     await picker.locator('[data-svg-assets-search]').fill(asset.name)
     await picker.locator(`[data-svg-asset="${asset.id}"]`).click()
     await expect(frame.locator('[data-asset-swatches] [data-asset-swatch]').first()).toBeVisible()

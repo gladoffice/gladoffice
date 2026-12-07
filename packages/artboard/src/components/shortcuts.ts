@@ -61,6 +61,8 @@ export function bindShortcuts(
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (!aimedAt(root, e)) return
+    // a Select's open list owns its keys, as a native select's does (type-ahead uses letters)
+    if ((e.target as Element | null)?.closest?.('[role="listbox"]')) return
     const mod = e.ctrlKey || e.metaKey
 
     // the show, presenter view and open dialogs own the keyboard

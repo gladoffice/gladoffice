@@ -27,6 +27,7 @@
   import { createIconImage, createQrImage, paintAccent } from '../../utils/generated'
   import { designScale, insertElements } from '../actions'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { FEATURED_ICONS } from './featuredIcons'
 
   const MAX_RESULTS = 120
@@ -129,26 +130,25 @@
       />
     </label>
     <div class="choices gladoffice-form">
-      <select
+      <Select
         bind:value={choice.library}
+        options={[
+          { value: 'lucide', label: t('Lucide') },
+          { value: 'phosphor', label: t('Phosphor') },
+        ]}
         aria-label={t('Icon set')}
         data-command="panel.icons.Icon set"
-        class="artboard-select"
-      >
-        <option value="lucide">{t('Lucide')}</option>
-        <option value="phosphor">{t('Phosphor')}</option>
-      </select>
+      />
       {#if choice.library === 'phosphor'}
-        <select
+        <Select
           bind:value={choice.weight}
+          options={ICON_WEIGHTS.map((weight) => ({
+            value: weight,
+            label: t(ICON_WEIGHT_LABELS[weight]),
+          }))}
           aria-label={t('Icon weight')}
           data-command="panel.icons.Icon weight"
-          class="artboard-select"
-        >
-          {#each ICON_WEIGHTS as weight (weight)}
-            <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
-          {/each}
-        </select>
+        />
       {/if}
     </div>
   </div>

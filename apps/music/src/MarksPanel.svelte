@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ACCENT_DYNAMICS, LEVEL_DYNAMICS, type MusicDoc } from '@gladoffice/music-core'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import LyricVersions from './LyricVersions.svelte'
   import type { Params } from '@gladoffice/i18n'
   import {
@@ -54,7 +55,10 @@
   let rehearsal = $state('')
   const nextMark = $derived(target ? nextRehearsal(target.doc, target.track) : 'A')
 
-  const value = (event: Event) => (event.currentTarget as HTMLSelectElement).value
+  /** the shared Select's trigger carries the picked value */
+  const value = (event: Event) => (event.currentTarget as HTMLButtonElement).value
+  /** each list's first row: no mark */
+  const none = $derived({ value: 'none', label: t('markNone') })
   function choose<T extends string>(
     build: (target: MarkTarget, choice: T) => MarkOp[] | null,
     refused: MusicKey = 'marksNeedNote',
@@ -112,92 +116,85 @@
       onclick={() => target && run(removeSlurs(target), 'editRefused')}>{t('removeSlur')}</button
     >
   </div>
-  <label class="music-field">
+  <div class="music-field">
     <span>{t('dynamic')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.dyn ?? 'none'}
+      options={[
+        none,
+        ...LEVEL_DYNAMICS.map((d) => ({ value: d as string, label: d, group: t('dynamicLevels') })),
+        ...ACCENT_DYNAMICS.map((d) => ({
+          value: d as string,
+          label: d,
+          group: t('dynamicAccents'),
+        })),
+      ]}
       onchange={choose(setDynamic)}
       data-command="music.dynamic"
       aria-label={t('dynamic')}
-    >
-      <option value="none">{t('markNone')}</option>
-      <optgroup label={t('dynamicLevels')}>
-        {#each LEVEL_DYNAMICS as d (d)}<option value={d}>{d}</option>{/each}
-      </optgroup>
-      <optgroup label={t('dynamicAccents')}>
-        {#each ACCENT_DYNAMICS as d (d)}<option value={d}>{d}</option>{/each}
-      </optgroup>
-    </select>
-  </label>
-  <label class="music-field">
+    />
+  </div>
+  <div class="music-field">
     <span>{t('hairpin')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.hairpin ?? 'none'}
+      options={[none, ...HAIRPINS.map(([id, key]) => ({ value: id as string, label: t(key) }))]}
       title={t('hairpinKeys')}
       data-command="music.hairpin"
       aria-label={t('hairpin')}
       onchange={choose(setHairpin)}
-    >
-      <option value="none">{t('markNone')}</option>
-      {#each HAIRPINS as [id, key] (id)}<option value={id}>{t(key)}</option>{/each}
-    </select>
-  </label>
-  <label class="music-field">
+    />
+  </div>
+  <div class="music-field">
     <span>{t('ornament')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.orn ?? 'none'}
+      options={[none, ...ORNAMENTS.map(([id, key]) => ({ value: id as string, label: t(key) }))]}
       onchange={choose(setOrnament)}
       data-command="music.ornament"
       aria-label={t('ornament')}
-    >
-      <option value="none">{t('markNone')}</option>
-      {#each ORNAMENTS as [id, key] (id)}<option value={id}>{t(key)}</option>{/each}
-    </select>
-  </label>
-  <label class="music-field">
+    />
+  </div>
+  <div class="music-field">
     <span>{t('tremolo')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.trem ?? 'none'}
+      options={[none, ...TREMOLOS.map(([id, key]) => ({ value: id as string, label: t(key) }))]}
       onchange={choose(setTremolo)}
       data-command="music.tremolo"
       aria-label={t('tremolo')}
-    >
-      <option value="none">{t('markNone')}</option>
-      {#each TREMOLOS as [id, key] (id)}<option value={id}>{t(key)}</option>{/each}
-    </select>
-  </label>
-  <label class="music-field">
+    />
+  </div>
+  <div class="music-field">
     <span>{t('technique')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.tech ?? 'none'}
+      options={[none, { value: 'pizz', label: 'pizz.' }, { value: 'arco', label: 'arco' }]}
       onchange={choose(setTechnique)}
       data-command="music.technique"
       aria-label={t('technique')}
-    >
-      <option value="none">{t('markNone')}</option>
-      <option value="pizz">pizz.</option>
-      <option value="arco">arco</option>
-    </select>
-  </label>
-  <label class="music-field">
+    />
+  </div>
+  <div class="music-field">
     <span>{t('ottava')}</span>
-    <select
+    <LazySelect
       disabled={off}
       value={current?.ottava ?? 'none'}
+      options={[
+        none,
+        { value: '8va', label: t('ottava8va') },
+        { value: '8vb', label: t('ottava8vb') },
+      ]}
       onchange={choose(setOttava)}
       data-command="music.ottava"
       aria-label={t('ottava')}
-    >
-      <option value="none">{t('markNone')}</option>
-      <option value="8va">{t('ottava8va')}</option>
-      <option value="8vb">{t('ottava8vb')}</option>
-    </select>
-  </label>
+    />
+  </div>
 
   <h2>{t('marksAtPosition')}</h2>
   <div class="music-marks-row">

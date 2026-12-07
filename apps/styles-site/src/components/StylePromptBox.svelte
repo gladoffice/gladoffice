@@ -7,6 +7,7 @@
   // prompt's language where translated (a video also with the motion guide), composed here from
   // the style's prompt data (one bucket per language, fetched on the first change).
   import { onMount } from 'svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { briefBucket } from '@gladoffice/stylepick/picker/brief'
   import {
     promptDataLang,
@@ -57,6 +58,7 @@
     }
   }
   let { lang, id, text, base, examples, fontBase, langNames, strings }: Props = $props()
+  const uid = $props.id()
 
   const KINDS: PromptKind[] = [
     'deck',
@@ -210,44 +212,40 @@
 </script>
 
 <div class="prompt-tools" hidden={!ready}>
-  <label class="prompt-field">
-    <span class="sr">{strings.language}</span>
-    <select
+  <div class="prompt-field">
+    <Select
       class="prompt-lang"
+      label={strings.language}
       title={strings.language}
       bind:value={promptLang}
+      options={SITE_LANGS.map((l) => ({ value: l, label: langNames[l], lang: l }))}
       onchange={compose}
-      autocomplete="off"
-    >
-      {#each SITE_LANGS as l (l)}
-        <option value={l} lang={l}>{langNames[l]}</option>
-      {/each}
-    </select>
-  </label>
-  <label class="prompt-field">
-    <span class="prompt-field-label">{strings.madeFor}</span>
-    <select class="prompt-kind" bind:value={kind} onchange={compose} autocomplete="off">
-      <option value="any">{strings.any}</option>
-      {#each KINDS as k (k)}
-        <option value={k}>{strings.kinds[k]}</option>
-      {/each}
-    </select>
-  </label>
+    />
+  </div>
+  <div class="prompt-field">
+    <span class="prompt-field-label" id="{uid}-kind">{strings.madeFor}</span>
+    <Select
+      class="prompt-kind"
+      labelledby="{uid}-kind"
+      bind:value={kind}
+      options={[
+        { value: 'any' as const, label: strings.any },
+        ...KINDS.map((k) => ({ value: k, label: strings.kinds[k] })),
+      ]}
+      onchange={compose}
+    />
+  </div>
   {#if kind !== 'picture'}
-    <label class="prompt-field">
-      <span class="sr">{strings.fonts}</span>
-      <select
+    <div class="prompt-field">
+      <Select
         class="prompt-fonts"
+        label={strings.fonts}
         title={strings.fonts}
         bind:value={fontSource}
+        options={FONT_SOURCES.map((f) => ({ value: f, label: strings.fontSources[f] }))}
         onchange={compose}
-        autocomplete="off"
-      >
-        {#each FONT_SOURCES as f (f)}
-          <option value={f}>{strings.fontSources[f]}</option>
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
     <label class="prompt-field prompt-links">
       <input type="checkbox" bind:checked={withLinks} onchange={compose} />
       <span>{strings.examples}</span>

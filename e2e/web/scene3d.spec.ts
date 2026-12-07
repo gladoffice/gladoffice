@@ -93,8 +93,11 @@ test('Render image exports a PNG', async ({ page }) => {
   await root.getByRole('button', { name: 'Render image', exact: true }).click()
   const dialog = root.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await dialog.locator('[data-testid="render-preset"]').selectOption({ index: 1 })
-  await dialog.locator('[data-testid="render-format"]').selectOption('png')
+  // the shared Select: open the list, pick the row
+  await dialog.locator('[data-testid="render-preset"]').click()
+  await dialog.locator('[role="option"]').nth(1).click()
+  await dialog.locator('[data-testid="render-format"]').click()
+  await dialog.locator('[role="option"][data-value="png"]').click()
   const download = page.waitForEvent('download')
   await dialog.locator('[data-testid="render-start"]').click()
   const file = await download

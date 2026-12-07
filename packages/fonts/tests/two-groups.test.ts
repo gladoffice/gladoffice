@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FontPicker from '../src/FontPicker.svelte'
 import { resetDeviceFonts } from '../src/device'
+import { pickScript } from './script-filter'
 
 /** The machine has these fonts: `local()` finds them by any of their names. */
 function installed(...names: string[]) {
@@ -66,8 +67,7 @@ describe('two groups', () => {
     const picked = vi.fn()
     render(FontPicker, { value: 'Inter', onPick: picked, filters: true })
     await settle()
-    const script = document.querySelector<HTMLSelectElement>('select')!
-    await fireEvent.change(script, { target: { value: 'chinese-simplified' } })
+    await pickScript('chinese-simplified')
     const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
     for (const [family, style] of [
       ['GladOffice WenKai GB', 'Kai / Regular script'],

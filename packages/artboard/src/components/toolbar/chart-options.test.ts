@@ -13,6 +13,7 @@ import { loadLazyParts } from '../lazy-parts'
 import { ui } from '../uiState.svelte'
 import ContextToolbar from './ContextToolbar.svelte'
 import { lastToast } from '../../../dev/src/toasts'
+import { pick } from '../../../tests/select'
 
 beforeAll(() => loadLazyParts(), 120_000)
 
@@ -254,12 +255,11 @@ describe('Edit data', () => {
     const id = chart('combo')
     await openData(id)
     const first = document.querySelector('[data-combo-series="0"]')!
-    const select = command<HTMLSelectElement>(
+    const select = command(
       dd('Chart type'),
-      (e) => first.contains(e) && e.tagName === 'SELECT',
+      (e) => first.contains(e) && e.getAttribute('role') === 'combobox',
     )
-    select.value = 'line'
-    await fireEvent.change(select)
+    pick(select, 'line')
     const secondary = command<HTMLInputElement>(
       dd('Chart type'),
       (e) => first.contains(e) && e.tagName === 'INPUT',

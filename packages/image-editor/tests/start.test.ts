@@ -9,6 +9,7 @@ import type { EditorContext, Platform } from '@gladoffice/platform'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import startCard from '../src/StartCard.svelte?raw'
 import { at, mountEditor, stubBrowser } from './harness'
+import { pick } from './pick'
 
 beforeEach(() => {
   stubBrowser()
@@ -71,14 +72,13 @@ describe('start card', () => {
     const { doc, $ } = mountEditor({ start: { open() {} } })
     await waitFor(() => expect($('[data-pe-start]')).not.toBeNull())
     // a preset fills the fields
-    const preset = $<HTMLSelectElement>('[data-pe-start-preset]')!
-    await fireEvent.change(preset, { target: { value: '1080x1080' } })
+    pick($('[data-pe-start-preset]'), '1080x1080')
     expect($<HTMLInputElement>('[data-pe-start-width]')!.value).toBe('1080')
     expect($<HTMLInputElement>('[data-pe-start-height]')!.value).toBe('1080')
     // the fields are the size; Transparent is the background
     await fireEvent.input($('[data-pe-start-width]')!, { target: { value: '30' } })
     await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
-    await fireEvent.change($('[data-pe-start-background]')!, { target: { value: 'transparent' } })
+    pick($('[data-pe-start-background]'), 'transparent')
     await fireEvent.click($('[data-pe-start-draw]')!)
     expect([doc.width, doc.height]).toEqual([30, 20])
     expect(doc.layers).toHaveLength(1)
