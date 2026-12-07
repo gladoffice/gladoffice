@@ -22,7 +22,7 @@ import { mediaFromFile } from './media/import'
 import { isVideo } from './video/model'
 import { insertElements } from './components/actions'
 import { placePicture, placePixelPicture } from './components/canvas/placeholders'
-import { libraryAssetText } from './media/artwork'
+import { isSvgFile, libraryAssetText } from './media/artwork'
 import { backgroundPictureStep } from './components/picture'
 import { ui } from './components/uiState.svelte'
 
@@ -44,8 +44,10 @@ export async function insertLibraryItem(
   const file = new File([bytes.slice()], name, { type: mimeType })
   try {
     if (item.library === 'pictures' && item.into === 'background') {
-      // decoded first: a picture that cannot be read is refused, never a broken background
-      await importImageFile(file)
+      // decoded first, and only decoded (the background keeps the file's bytes): a picture
+      // that cannot be read is refused, never a broken background
+      if (isSvgFile(file)) await importImageFile(file)
+      else (await createImageBitmap(file)).close()
       return (await backgroundPictureStep(file)) ?? false
     }
     // a library-format SVG asset goes in natively

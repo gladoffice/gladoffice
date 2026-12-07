@@ -336,7 +336,8 @@ The design editors (Design, Slides, Website & App, Video):
 
 - a **picture**: a picture element centred on the page, scaled down to fit as Insert image
   does, selected; with `into=background`, the page's background picture (Format Background's
-  Insert image: the current mode and transparency kept); a pixel-art picture (the pick's
+  Insert image: the current mode and transparency kept; the picture is only decoded to check
+  it, its own bytes kept); a pixel-art picture (the pick's
   `pixelated`, carried as the item's `pixelated: true`) is placed with `pixelated: true` at
   a whole multiple of its pixel size, 4×, or the largest that fits the selected empty frame
   (editors/design-styles.md, Pixel-art pictures);
@@ -727,7 +728,8 @@ is added`, `the Uploads panel no longer lists the SVG assets`, `Format Backgroun
 image library`, `a library insert is one undo step: picture, background, SVG asset, sound`,
 `a template from the shell's library opens on the editor's preview page`, `a file taken by
 another window while the item was prepared gets nothing`, `an item that cannot be read is
-refused for the shell to open apart, never a toast alone`.
+refused for the shell to open apart, never a toast alone`, `a library background picture is
+decoded to check it, never scaled and encoded again`.
 
 Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
 without words or without a provider has no positions`, `a query's positions are its words
