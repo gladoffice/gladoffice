@@ -15,7 +15,7 @@ const LETTER_REGIONS = new Set('US CA MX PH LR MM PR CL CO VE GT CR PA DO'.split
 let names: Intl.DisplayNames | undefined
 
 /** whether Intl names this two-letter code as a region of its own */
-function known(code: string | null | undefined): code is string {
+export function isRegion(code: string | null | undefined): code is string {
   if (!code || !/^[A-Z]{2}$/.test(code) || NOT_REGIONS.has(code)) return false
   names ??= new Intl.DisplayNames('en', { type: 'region', fallback: 'none' })
   // an old code Intl still names (BU, YU) is renamed by Intl.Locale
@@ -28,7 +28,7 @@ export function regionCodes(): string[] {
   for (let a = 65; a <= 90; a++)
     for (let b = 65; b <= 90; b++) {
       const code = String.fromCharCode(a, b)
-      if (known(code)) codes.push(code)
+      if (isRegion(code)) codes.push(code)
     }
   return codes
 }
@@ -47,27 +47,48 @@ function namedRegion(tag: string | null | undefined): string | undefined {
 
 /** The region when none is chosen: the system's, the browser's languages', the interface's. */
 export function defaultRegion(): string {
-  const tags = [readLocalPref(SYSTEM_REGION_KEY), ...(globalThis.navigator?.languages ?? [])]
+  const tags = [
+    shellMark('systemRegion') ?? readLocalPref(SYSTEM_REGION_KEY),
+    ...(globalThis.navigator?.languages ?? []),
+  ]
   for (const tag of tags) {
-    const code = known(tag) ? tag : namedRegion(tag)
-    if (known(code)) return code
+    const code = isRegion(tag) ? tag : namedRegion(tag)
+    if (isRegion(code)) return code
   }
   try {
     const lang = globalThis.document?.documentElement.lang || 'en'
     const main = new Intl.Locale(lang).maximize().region
-    return known(main) ? main : 'US'
+    return isRegion(main) ? main : 'US'
   } catch {
     return 'US'
   }
 }
 
-/** a choice storage refused, which lasts for the visit */
-let unstored: string | undefined
+/**
+ * What the shell knows for the visit, marked on its root (`data-region`, `data-system-region`)
+ * so editors in its same-origin frames read it too, as motion-level does: a choice storage
+ * refused and the system's region.
+ */
+function shellMark(name: 'region' | 'systemRegion'): string | undefined {
+  try {
+    const mark = (globalThis.top ?? globalThis).document?.documentElement.dataset?.[name]
+    return isRegion(mark) ? mark : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function setMark(name: 'region' | 'systemRegion', code: string | undefined): void {
+  const marks = globalThis.document?.documentElement.dataset
+  if (!marks) return
+  if (code) marks[name] = code
+  else delete marks[name]
+}
 
 /** The region in use: the chosen one, else the default. */
 export function region(): string {
   const stored = readLocalPref(REGION_KEY)
-  return known(stored) ? stored : (unstored ?? defaultRegion())
+  return isRegion(stored) ? stored : (shellMark('region') ?? defaultRegion())
 }
 
 /** Keeps a region choice; the default region stores nothing, so it follows the system. */
@@ -75,13 +96,14 @@ export function chooseRegion(code: string): void {
   const byDefault = code === defaultRegion()
   if (byDefault) removeLocalPref(REGION_KEY)
   else writeLocalPref(REGION_KEY, code)
-  unstored = byDefault || readLocalPref(REGION_KEY) === code ? undefined : code
+  setMark('region', byDefault || readLocalPref(REGION_KEY) === code ? undefined : code)
 }
 
 /** Keeps the operating system's regional format (the desktop app's `system_region`). */
 export function learnSystemRegion(locale: string | null | undefined): void {
   const code = namedRegion(locale)
-  if (known(code)) writeLocalPref(SYSTEM_REGION_KEY, code)
+  setMark('systemRegion', isRegion(code) ? code : undefined)
+  if (isRegion(code)) writeLocalPref(SYSTEM_REGION_KEY, code)
   else removeLocalPref(SYSTEM_REGION_KEY)
 }
 

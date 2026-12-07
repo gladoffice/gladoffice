@@ -47,7 +47,11 @@ it("a new document and a file without a page size take the Region's paper, in th
       terminate() {}
     },
   )
+  const stats = (window as unknown as { __docsParseStats: { worker: number } }).__docsParseStats
+  const before = stats.worker
   const parsed = await parseDocxOffThread(bytes)
   expect(sent.some((msg) => 'paper' in msg && msg.paper === 'Letter')).toBe(true)
+  // the worker parsed it, not the page after a failure
+  expect(stats.worker).toBe(before + 1)
   expect(readSections(parsed)[0].settings.pageWidth).toBe(12240)
 })

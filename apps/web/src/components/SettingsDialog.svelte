@@ -45,9 +45,13 @@
       .sort((a, b) => a.label.localeCompare(b.label, lang))
   })
   let motion = $state(readMotion())
-  // the choice shown follows an import or another tab's change (shell.md, Icon hover motion)
+  // the choices shown follow an import or another tab's change (shell.md, Icon hover motion):
+  // an import of the settings marks the motion level again, Region included
   $effect(() => {
-    const refresh = () => (motion = readMotion())
+    const refresh = () => {
+      motion = readMotion()
+      regionChoice = region()
+    }
     addEventListener(MOTION_CHANGE, refresh)
     return () => removeEventListener(MOTION_CHANGE, refresh)
   })

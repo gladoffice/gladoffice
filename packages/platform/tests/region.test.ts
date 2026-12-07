@@ -13,7 +13,7 @@ import {
 let stored: Map<string, string>
 const browser = (languages: string[], uiLang = 'en') => {
   vi.stubGlobal('navigator', { languages })
-  vi.stubGlobal('document', { documentElement: { lang: uiLang } })
+  vi.stubGlobal('document', { documentElement: { lang: uiLang, dataset: {} } })
 }
 
 beforeEach(() => {
