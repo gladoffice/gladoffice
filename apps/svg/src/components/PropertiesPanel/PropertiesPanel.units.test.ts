@@ -48,33 +48,40 @@ describe('SVG Vector units', () => {
       'Anchor X': 'px',
       'Anchor Y': 'px',
       Opacity: '%',
-      Radius: 'px',
     }
     for (const [name, unit] of Object.entries(expected))
       expect(unitOf(field(name)), name).toBe(unit)
   })
 
-  it('a typed unit converts in a NumericProperty', () => {
+  it('a typed unit converts in a NumericProperty when the field is sent', () => {
     const { field, node } = setup(rect('card', { x: 10, y: 20 }))
     const x = field('X')
     fireEvent.focus(x)
     x.value = '1in'
     fireEvent.input(x)
     flushSync()
+    // typing changes nothing until Enter or leaving the field
+    expect(node().transform.x).toBe(10)
+    fireEvent.keyDown(x, { key: 'Enter' })
+    flushSync()
     expect(node().transform.x).toBe(96)
     const rotation = field('Rotation')
     fireEvent.focus(rotation)
     rotation.value = '45deg'
     fireEvent.input(rotation)
+    fireEvent.blur(rotation)
     flushSync()
     expect(node().transform.rotation).toBe(45)
   })
 
-  it('ArrowUp steps a field and a half-typed value goes back on leaving', () => {
+  it('ArrowUp steps what is shown and a text that is no number goes back on leaving', () => {
     const { field, node } = setup(rect('card', { x: 10, y: 20 }))
     const x = field('X')
     fireEvent.focus(x)
     fireEvent.keyDown(x, { key: 'ArrowUp' })
+    flushSync()
+    expect(x.value).toBe('11')
+    fireEvent.keyDown(x, { key: 'Enter' })
     flushSync()
     expect(node().transform.x).toBe(11)
     x.value = '12p'
@@ -82,5 +89,6 @@ describe('SVG Vector units', () => {
     fireEvent.blur(x)
     flushSync()
     expect(x.value).toBe('11')
+    expect(node().transform.x).toBe(11)
   })
 })

@@ -102,7 +102,7 @@
         label={t('review.opacity')}
         hideLabel
         value={Math.round(info.opacity * 100)}
-        oninput={(n) => update({ opacity: n / 100 })}
+        onchange={(n) => update({ opacity: n / 100 })}
         fieldAttrs={{ 'data-command': 'annot-props.opacity' }}
       />
     </div>

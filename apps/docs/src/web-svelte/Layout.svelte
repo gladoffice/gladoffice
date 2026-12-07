@@ -482,8 +482,9 @@
           onfocusin={captureField}
           onfocusout={releaseField}
           ><span>{t(label)}</span><UnitField
-            value={Math.round((Number(paraAttrs[attr]) || 0) / 20)}
+            value={(Number(paraAttrs[attr]) || 0) / 20}
             unit="pt"
+            allowEmpty
             min={0}
             max={400}
             disabled={!paraEnabled}

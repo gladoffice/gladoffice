@@ -88,8 +88,10 @@
     oninput?.(n)
   }
   function typed(event: Event & { currentTarget: HTMLInputElement }): void {
-    const n = parsed(event.currentTarget)
-    if (n !== null && n >= min && n <= max) set(n)
+    // a value the step would round (`1.5` on the way to `1.5in`) waits for the commit, so the
+    // field never rewrites what is being typed
+    const n = parseUnitValue(event.currentTarget.value, unit)
+    if (n !== null && n === round(n) && n >= min && n <= max) set(n)
   }
   function committed(event: Event & { currentTarget: HTMLInputElement }): void {
     const n = parsed(event.currentTarget)
