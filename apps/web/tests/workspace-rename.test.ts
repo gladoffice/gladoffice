@@ -166,7 +166,9 @@ it('Duplicate opens an unsaved copy named as a copy beside the tab', async () =>
   const copy = await workspace.duplicateTab(tab)
   expect(copy!.title).toBe('Report (copy).docx')
   expect(copy!.dirty).toBe(true)
-  expect(copy!.file!.id).not.toBe(source.id)
+  // seeded: its first Save asks where (docs/spec/shell.md, Save state)
+  expect(copy!.file).toBeUndefined()
+  expect(copy!.seed!.id).not.toBe(source.id)
   expect(workspace.workspace.tabs).toEqual([tab, copy, other])
 })
 
@@ -405,8 +407,8 @@ it("the Templates panel's New file opens an untitled document", async () => {
     { ...source, id: 'from-template', name: 'Garden Party Poster.glad' },
     { untitled: true },
   )
-  const created = workspace.workspace.tabs.find((other) => other.file?.id === 'from-template')!
+  const created = workspace.workspace.tabs.find((other) => other.seed?.id === 'from-template')!
   expect(created).not.toBe(tab)
   expect(created).toMatchObject({ title: 'untitled_design', named: false, fromFile: false })
-  expect(created.saveAsFirst).toBe(true)
+  expect(created.file).toBeUndefined()
 })

@@ -41,6 +41,30 @@ export const CONVERTED_TYPES = {
 } as const
 export type ConvertedFormat = keyof typeof CONVERTED_TYPES
 
+/** How long the mount waits for the converter's answers before listing the formats. */
+const PROBE_MS = 5_000
+
+/** The converted formats the converter can write here, asked once, at most PROBE_MS. */
+export async function writableFormats(context: {
+  canConvertFromPptx?: (to: ConvertedFormat) => Promise<boolean>
+}): Promise<ConvertedFormat[]> {
+  const probe = context.canConvertFromPptx
+  if (!probe) return []
+  const writable: ConvertedFormat[] = []
+  await Promise.race([
+    Promise.all(
+      (['ppt', 'odp'] as const).map((format) =>
+        probe(format).then(
+          (yes) => void (yes && writable.push(format)),
+          () => {},
+        ),
+      ),
+    ),
+    new Promise((resolve) => setTimeout(resolve, PROBE_MS)),
+  ])
+  return (['ppt', 'odp'] as const).filter((format) => writable.includes(format))
+}
+
 /** decks and designs export to PowerPoint; websites and apps do not */
 export const exportsToSlides = (kind: DocKind) => kind === 'deck' || kind === 'design'
 

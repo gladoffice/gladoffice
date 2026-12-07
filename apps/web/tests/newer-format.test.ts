@@ -94,7 +94,9 @@ it('a newer file opened read-only shows the strip and its first save asks where'
   expect(tab.mounted).toBe(true)
   expect(tab.failure).toBeUndefined()
   expect(tab.newerFormat).toEqual({ format: 'glad-svg', fileSchema: 2, appSchema: 1 })
-  expect(tab.saveAsFirst).toBe(true)
+  // its file becomes its seed: never saved over, the first Save asks where
+  expect(tab.file).toBeUndefined()
+  expect(tab.seed).toBeDefined()
 })
 
 it('any other failure keeps its own words and no newer-file panel', async () => {

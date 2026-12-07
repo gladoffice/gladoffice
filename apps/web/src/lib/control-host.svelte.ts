@@ -213,7 +213,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         show,
       )
       // as a template: the first save asks where
-      tab.saveAsFirst = true
+      tab.seedFromFile()
       return tab.id
     },
     async templates(query, limit) {
@@ -294,20 +294,21 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
       })
-      // a save in another format reopens the tab: its new tab shows the saved file
       // the Info fields the sound file could not hold, named (One save rule)
       const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
+      // a copy is named itself; the tab stays on its own file
+      const written = tab.savedCopy ?? { name: tab.title, method: tab.saveMethod }
       return saved
         ? {
             saved,
-            name: tab.title,
-            ...(tab.saveMethod ? { method: tab.saveMethod } : {}),
+            name: written.name,
+            ...(written.method ? { method: written.method } : {}),
             ...dropped,
           }
         : { saved }
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
-    revision: (tabId) => tabOf(tabId).generation,
+    revision: (tabId) => tabOf(tabId).editRev,
     async outsideEditsSeen() {
       if (!platform.gitFolder) return undefined
       return (await import('../git-folder/shell')).outsideEditsSeen()

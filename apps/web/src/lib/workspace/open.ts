@@ -126,16 +126,11 @@ export async function openFile(
     if (hasRecoveryChanges(file, recovery)) {
       const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
       if (recover) {
+        // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
         const restored = createTab(
           kind,
-          recovery!,
-          {
-            id: crypto.randomUUID(),
-            kind,
-            fileId: file.id,
-            title: recovery!.name,
-            dirty: true,
-          },
+          file,
+          { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
           show,
         )
         restoredFrom(restored, recovery!)
@@ -148,7 +143,7 @@ export async function openFile(
     if (chosen) tab.chosen = true
     if (template) {
       tab.named = false
-      tab.saveAsFirst = true
+      tab.seedFromFile()
     }
     // a composition is a video before the editor has imported it (its tile and colour)
     if (compositionNames.has(file.id)) tab.docKind = 'video'

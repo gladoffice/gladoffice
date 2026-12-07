@@ -229,7 +229,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       agentEndpoint.receive(data)
     )
       return
-    if (data.type === 'serialize') {
+    if (data.type === 'capture-dropped') captures.drop(data.requestId)
+    else if (data.type === 'serialize') {
+      captures.ask(data.requestId, data.background)
       if (data.background) {
         const active = document.activeElement
         let editing: boolean | undefined
@@ -286,7 +288,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', { detail: { file, clean: data.clean } }),
       )
-      handle?.saved?.(file)
+      handle?.saved?.(file, data.rev)
     } else if (data.type === 'saving') {
       // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
       // on the tab)
@@ -424,6 +426,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
+      onEdit: (rev: number) => send({ type: 'edit', rev }),
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

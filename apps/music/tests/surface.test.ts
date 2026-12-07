@@ -155,9 +155,10 @@ describe('music agent surface', () => {
     handle.dispose()
   })
 
-  it('an edit made while a save writes keeps the tab unsaved', async () => {
-    // the shell hears every edit, also one made while the score is already unsaved
+  it('an edit made while a save writes is in the next save, after that save completes', async () => {
+    // every step is a revision the shell hears, an undo too (docs/spec/shell.md, Save state)
     const { run, handle, context } = await open()
+    context.onEdit = vi.fn()
     const edit = (pitch: string) =>
       run('edit', [
         {
@@ -166,10 +167,34 @@ describe('music agent surface', () => {
         },
       ])
     await edit('G5')
-    await handle.save()
-    vi.mocked(context.onDirty).mockClear()
+    const writing = await handle.save()
+    expect(writing.rev).toBe(1)
     await edit('A5')
-    expect(context.onDirty).toHaveBeenCalledWith(true)
+    await handle.undo!()
+    expect(context.onEdit).toHaveBeenLastCalledWith(3)
+    handle.saved!(writing, writing.rev)
+    // the undo is back at the written score, yet a revision the file does not hold
+    const next = await handle.save()
+    expect(next).toMatchObject({ rev: 3 })
+    expect(next.bytes).not.toBe(writing.bytes)
+    expect(firstNote(parseMusicFile(next.bytes))).toBe(79)
+    expect(context.onDirty).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
+  it('a capture reads the committed document before it awaits', async () => {
+    const { run, handle } = await open()
+    await run('edit', [
+      {
+        name: 'music_apply',
+        input: { ops: [{ op: 'set_note', section: 'a', bar: 1, note: 1, pitch: 'G5' }] },
+      },
+    ])
+    const capturing = handle.save()
+    await handle.undo!()
+    const capture = await capturing
+    expect(capture.rev).toBe(1)
+    expect(firstNote(parseMusicFile(capture.bytes))).toBe(79)
     handle.dispose()
   })
 

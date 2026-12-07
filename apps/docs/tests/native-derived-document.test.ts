@@ -289,16 +289,23 @@ it('Docs New Window cancels pending serialization and ignores stale callbacks af
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
 
-it('an edit made while a save writes keeps the tab unsaved', async () => {
-  // the shell hears every edit, also one made while the document is already unsaved
+it('an edit made while a save writes is in the next save, after that save completes', async () => {
+  // every unsaved report is a revision the shell hears (docs/spec/shell.md, Save state)
   const view = await open()
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
   const { editor } = await ready(view)
   append(editor, ' First.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
-  await view.handle.save()
-  vi.mocked(view.ctx.onDirty).mockClear()
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  const writing = await view.handle.save()
+  expect(writing.rev).toBe(onEdit.mock.lastCall![0])
   append(editor, ' Second.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenCalledWith(true))
+  await vi.waitFor(() => expect(onEdit.mock.lastCall![0]).toBeGreaterThan(writing.rev!))
+  view.handle.saved!(writing, writing.rev)
+  const next = await view.handle.save()
+  expect(next.rev).toBeGreaterThan(writing.rev!)
+  expect(next.bytes).not.toEqual(writing.bytes)
+  expect(view.ctx.onDirty).not.toHaveBeenCalled()
 })
 
 it('Docs New Window without a document asks the shell for a blank document', async () => {

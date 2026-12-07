@@ -435,7 +435,7 @@ it('closing a clean window preserves another window recovery', async () => {
   await workspace.closeTab(tab)
   expect(text(await otherWindow.autosave.get('report'))).toBe('B unsaved changes')
   await reload([{ id: 'other', kind: 'docs', fileId: 'report', dirty: true }])
-  expect(text(workspace.workspace.tabs[0]!.file)).toBe('B unsaved changes')
+  expect(text(workspace.workspace.tabs[0]!.opens)).toBe('B unsaved changes')
   expect(workspace.workspace.tabs[0]!.dirty).toBe(true)
 })
 
@@ -868,7 +868,8 @@ it('an unsaved new document comes back after a crash', async () => {
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
-  expect(text(restored.file)).toBe('first line\nsecond line')
+  expect(text(restored.opens)).toBe('first line\nsecond line')
+  expect(restored.file).toBeUndefined()
   expect(restored.dirty).toBe(true)
 })
 

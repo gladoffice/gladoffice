@@ -4,13 +4,19 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const created = vi.hoisted(() => ({
-  tabs: [] as { id: string; saveAsFirst?: boolean }[],
+  tabs: [] as { id: string; seeded?: boolean }[],
   /** a score the copy took the place of */
   replaced: vi.fn(async () => true),
 }))
 vi.mock('../../src/lib/workspace/tabs', () => ({
   createTab: vi.fn((kind: string, file: { name: string; bytes: Uint8Array }) => {
-    const tab = { id: `tab-${created.tabs.length}`, kind, file }
+    const tab = {
+      id: `tab-${created.tabs.length}`,
+      kind,
+      file,
+      seeded: false,
+      seedFromFile: () => void (tab.seeded = true),
+    }
     created.tabs.push(tab)
     return tab
   }),
@@ -79,12 +85,12 @@ it('Open makes a new music tab from a copy, in place of the library in the histo
   expect(musicLibrary.open).toBe(false)
   expect(created.tabs).toHaveLength(1)
   const tab = created.tabs[0] as unknown as {
-    saveAsFirst: boolean
+    seeded: boolean
     file: { name: string; id: string; bytes: Uint8Array }
   }
   expect(tab.file.name).toBe('Copper Courtyard.gladmusic')
   expect(new TextDecoder().decode(tab.file.bytes)).toBe('{"format":"gladmusic"}')
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.seeded).toBe(true)
   // [..., #/doc-1, #/tab-0]: the library's entry became the address it was opened over
   expect(location.hash).toBe('#/tab-0')
   expect(history.length).toBe(length + 1)

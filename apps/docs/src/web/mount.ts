@@ -412,8 +412,14 @@ export async function mountEditor(
     // not subscribe that effect to the editor, or every transaction (a save's own history
     // boundary included) re-sends "dirty", which the shell counts as a new edit and so
     // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
+    // the document's revision for the shell: one more on every unsaved report (an edit, an
+    // undo, a setting), none for a clean one (docs/spec/shell.md, Save state)
+    let rev = 0
     const reportDirty = (dirty: boolean) => {
-      if (!disposed && !loading) untrack(() => context.onDirty(markdown ? markdown.dirty : dirty))
+      if (disposed || loading) return
+      const unsaved = untrack(() => (markdown ? markdown.dirty : dirty))
+      if (!context.onEdit) context.onDirty(unsaved)
+      else if (unsaved) context.onEdit((rev += 1))
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -851,9 +857,20 @@ export async function mountEditor(
         const notReady = nothingToSave()
         if (notReady) return Promise.reject(notReady)
         return enqueue(async () => {
-          // a Save As choice is stored in the document before it is encoded
-          if (options?.fonts) await storeFontEmbedding(options.fonts)
-          return captureCurrent(options?.background, false, options?.format, options?.onProgress)
+          // a Save As choice is stored in the document before it is encoded, and counted
+          if (options?.fonts) {
+            await storeFontEmbedding(options.fonts)
+            flushSync()
+          }
+          // the snapshot taken later holds at least this revision (shell.md, Save state)
+          const captured = rev
+          const capture = await captureCurrent(
+            options?.background,
+            false,
+            options?.format,
+            options?.onProgress,
+          )
+          return context.onEdit ? { ...capture, rev: captured } : capture
         })
       },
       // Inspect document's Edit… (docs/spec/document-info.md, Editors)

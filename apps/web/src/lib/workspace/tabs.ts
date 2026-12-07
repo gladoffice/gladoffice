@@ -109,7 +109,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.file) {
+  } else if (tab.recoveryFile) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
@@ -183,19 +183,25 @@ export async function reopenTab(
   saved = false,
   options: CloseOptions = {},
 ): Promise<Tab | undefined> {
-  const file = from ?? tab.file
+  // its own file, else the seed it started from (never a recovery copy: shell.md, Save state)
+  const file = from ?? tab.file ?? tab.seed
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   const wasActive = await closeTab(tab, options)
   if (wasActive === undefined) return
-  // after Discard the tab's file is its last recovery capture; the stored file wins
-  const current = tab.file ?? file
+  // a Save in the close question may have given it a file; the stored copy is the latest
+  const own = from ? undefined : tab.file
   const next = createTab(
     kind,
-    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+    own ? ((await platform.files.get(own.id).catch(() => undefined)) ?? own) : file,
     undefined,
     wasActive,
   )
+  // a seeded tab stays seeded, and unsaved if its document exists in no file
+  if (!from && !own) {
+    next.seedFromFile()
+    if (tab.savedRev < 0) next.dirty = true
+  }
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
@@ -442,7 +448,7 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.renamed = true
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
-  copy.saveAsFirst = true
+  copy.seedFromFile()
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined
@@ -469,9 +475,11 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, kind, template, templateLang } = tab
+  const { file, seed, kind, template, templateLang } = tab
   void closeTab(tab).then(() => {
-    if (!findTab(tab.id)) createTab(kind, file, undefined, true, template, tab.blank, templateLang)
+    if (findTab(tab.id)) return
+    const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
+    if (!file) next.seedFromFile()
   })
 }
 
@@ -485,7 +493,7 @@ export function createTab(
   templateLang?: string,
 ): Tab {
   if (file) {
-    const existing = workspace.tabs.find((tab) => tab.file?.id === file.id)
+    const existing = workspace.tabs.find((tab) => tab.docId === file.id)
     if (existing) {
       if (activateOnCreate) activate(existing.id)
       return existing

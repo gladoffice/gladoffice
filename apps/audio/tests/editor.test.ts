@@ -1531,6 +1531,27 @@ describe('audio editor usability', () => {
     expect(save().disabled).toBe(true)
   })
 
+  it('an edit made while a save writes is in the next save, after that save completes', async () => {
+    // every change of the project is a revision the shell hears (docs/spec/shell.md, Save state)
+    await open(wavFile())
+    doubleByPaste()
+    const writing = await handle!.save()
+    doubleByPaste()
+    handle!.saved!(writing, writing.rev)
+    const next = await handle!.save()
+    expect([writing.rev, next.rev]).toEqual([1, 2])
+    expect(next.bytes.length).toBeGreaterThan(writing.bytes.length)
+  })
+
+  it('a capture answers with the revision it read before it awaits: an undo while it encodes is not in it', async () => {
+    const ctx = { ...(await open(wavFile())) }
+    doubleByPaste()
+    const capturing = handle!.save()
+    press('z', { ctrlKey: true })
+    expect((await capturing).rev).toBe(1)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  })
+
   it('the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop', async () => {
     await open(wavFile())
     const root = host.querySelector('.au-editor')!

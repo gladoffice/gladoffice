@@ -56,7 +56,7 @@ vi.mock('../../src/svg-assets', () => ({
 vi.mock('../../src/lib/workspace.svelte', () => ({
   createTab: vi.fn((kind: string, file: { name: string }) => {
     calls.opened.push({ name: file.name, kind })
-    return { id: 'new', saveAsFirst: false }
+    return { id: 'new', seedFromFile: vi.fn() }
   }),
   findTab: (id: string) => calls.tabs.find((tab) => tab.id === id),
   activate: vi.fn(),

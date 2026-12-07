@@ -235,12 +235,13 @@ it('Preview opens the version in a new tab beside, unsaved and with no file behi
   const copy = await versions.previewVersion(tab, entry(), '22 Nov 2026, 10:00')
   expect(workspace.workspace.tabs.indexOf(copy)).toBe(workspace.workspace.tabs.indexOf(tab) + 1)
   expect(workspace.workspace.tabs.indexOf(other)).toBe(2)
-  expect(copy.file?.id).not.toBe('report')
-  expect([...copy.file!.bytes]).toEqual([7])
+  // a seeded tab: no file of its own, its first Save asks where
+  expect(copy.file).toBeUndefined()
+  expect(copy.seed?.id).not.toBe('report')
+  expect([...copy.seed!.bytes]).toEqual([7])
   // "name (time)" (`versionCopyName`; the test's t returns the key)
   expect(copy.title).toBe('versionCopyName.docx')
   expect(copy.dirty).toBe(false)
-  expect(copy.saveAsFirst).toBe(true)
   expect(tab.file?.id).toBe('report')
 })
 

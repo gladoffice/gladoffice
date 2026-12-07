@@ -193,7 +193,7 @@ describe('font embedding in the artboard editor', () => {
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.saved?.(saved)
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(editor.dirty).toBe(false)
     // an AI's save follows the stored setting
     const again = await handle.save({ agent: true })
     expect((await readGlad(again.bytes)).fonts).toEqual(editor.doc.fonts)

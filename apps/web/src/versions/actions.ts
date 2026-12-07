@@ -47,7 +47,7 @@ export function previewFile(tab: Tab, file: OfficeFile, time: string, readOnly =
   copy.title = title
   copy.named = true
   copy.renamed = true
-  copy.saveAsFirst = true
+  copy.seedFromFile()
   copy.docKind = tab.docKind
   copy.readOnly = readOnly
   moveTab(copy, workspace.tabs.indexOf(tab) + 1)

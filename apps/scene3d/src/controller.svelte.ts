@@ -381,6 +381,16 @@ export class SceneController {
     return this.chain
   }
 
+  /** `task` after every queued edit, and before any edit asked while it runs (a save's capture) */
+  alone<T>(task: () => Promise<T>): Promise<T> {
+    const result = this.chain.then(task)
+    this.chain = result.then(
+      () => undefined,
+      () => undefined,
+    )
+    return result
+  }
+
   /** one undo step */
   edit(ops: SceneOp[], label: string): Promise<void> {
     this.message = ''

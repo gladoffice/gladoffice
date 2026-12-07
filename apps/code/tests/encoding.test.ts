@@ -126,11 +126,11 @@ describe('encodings and line endings in Code & Text', () => {
   it('an unedited file is saved byte for byte', async () => {
     const original = file('cities.txt', gbk())
     const { handle } = await open(original)
-    expect(await handle.save()).toBe(original)
+    expect((await handle.save()).bytes).toBe(original.bytes)
     handle.dispose()
     const utf16 = file('plain.txt', encodeText('name\r\n名前\r\n', 'utf-16le', false))
     const second = await open(utf16)
-    expect(await second.handle.save()).toBe(utf16)
+    expect((await second.handle.save()).bytes).toBe(utf16.bytes)
     second.handle.dispose()
   })
 })

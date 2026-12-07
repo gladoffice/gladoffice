@@ -112,8 +112,15 @@ export class FakeDoc implements SceneDocLike {
   get steps() {
     return this.past.length
   }
-  markSaved() {
-    this.savedAt = clone(this.state)
+  /** every step id read, with the scene it named then */
+  private readonly stepsRead = new Map<number, State>()
+  get stepId() {
+    const id = this.stepsRead.size + 1
+    this.stepsRead.set(id, clone(this.state))
+    return id
+  }
+  markSaved(step?: number) {
+    this.savedAt = clone(step === undefined ? this.state : this.stepsRead.get(step)!)
   }
   async save() {
     return new TextEncoder().encode(JSON.stringify(this.state))

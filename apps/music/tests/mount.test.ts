@@ -175,7 +175,7 @@ describe('music editor', () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
-    expect(await handle.save()).toBe(original)
+    expect(await handle.save()).toMatchObject({ bytes: original.bytes, rev: 0 })
     expect(handle.saveFormats!()).toEqual([
       {
         id: 'gladmusic',
@@ -213,7 +213,7 @@ describe('music editor', () => {
       expect(host.querySelector('.music-status')?.textContent).toContain(en.newerFile)
       expect(onSaveAsFirst).toHaveBeenCalledOnce()
       // a recovery copy is the file itself; the user's save (a Save As) is this version's file
-      expect(await handle.save({ background: true })).toBe(original)
+      expect((await handle.save({ background: true })).bytes).toBe(original.bytes)
       const copy = await handle.save()
       expect(new TextDecoder().decode(copy.bytes)).toBe(sample)
       handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' })

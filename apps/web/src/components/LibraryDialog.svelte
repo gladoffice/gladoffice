@@ -79,7 +79,7 @@
   /** A chosen item as a new document: its tab, named after it, whose first save asks where. */
   function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show = true) {
     const tab = createTab(kind, file, undefined, show)
-    tab.saveAsFirst = true
+    tab.seedFromFile()
     return tab
   }
 

@@ -152,8 +152,9 @@ describe('3D editor', () => {
     expect(row('m1').textContent).toContain('chair')
     const file = await handle!.save()
     expect(file.name).toBe('chair.glb')
-    handle!.saved!(file)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    handle!.saved!(file, file.rev)
+    // the written file is what the next Save hands back
+    expect((await handle!.save()).bytes).toBe(file.bytes)
   })
 
   it('adding a cube from the toolbar selects it and is one undo step', async () => {
@@ -174,25 +175,59 @@ describe('3D editor', () => {
     expect(host.querySelector('[role="treeitem"]')).toBeNull()
   })
 
-  it('an edit made while a save writes keeps the tab unsaved', async () => {
-    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
-    // one made while the scene is already unsaved (docs/spec/shell.md, Saving)
-    const ctx = await open()
-    const addCube = async () => {
-      button('Add')!.click()
-      flushSync()
-      menuItem('Cube')!.click()
-      await settle()
-    }
+  const addCube = async () => {
+    button('Add')!.click()
+    flushSync()
+    menuItem('Cube')!.click()
+    await settle()
+  }
+  const cubes = (bytes: Uint8Array) =>
+    (JSON.parse(new TextDecoder().decode(bytes)) as { tree: unknown[] }).tree.length
+
+  it('an edit made while a save writes is in the next save, after that save completes', async () => {
+    // every change is a revision the shell hears, and saved() marks the step the written
+    // capture holds (docs/spec/shell.md, Save state)
+    await open()
     await addCube()
-    await handle!.save()
-    vi.mocked(ctx.onDirty).mockClear()
+    const writing = await handle!.save()
     await addCube()
-    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    handle!.saved!(writing, writing.rev)
+    const next = await handle!.save()
+    expect(cubes(writing.bytes)).toBe(1)
+    expect(cubes(next.bytes)).toBe(2)
+    expect(next.rev).toBe(2)
   })
 
-  // Codex r17 P3, r18: saved() marks the whole history step saved (TODO.md, Editor save bytes)
-  it.todo('an edit made while a save writes is in the next save, after that save completes')
+  it('a redo to a step saved earlier is unsaved when a later save wrote another step', async () => {
+    await open()
+    await addCube()
+    const first = await handle!.save()
+    handle!.saved!(first, first.rev)
+    await addCube()
+    const second = await handle!.save()
+    handle!.saved!(second, second.rev)
+    await handle!.undo!()
+    await settle()
+    // one cube, as the first file held: written again, not the second file handed back
+    const again = await handle!.save()
+    expect(again.bytes).not.toBe(second.bytes)
+    expect(cubes(again.bytes)).toBe(1)
+  })
+
+  it('a capture reads the committed document before it awaits', async () => {
+    await open()
+    await addCube()
+    const capturing = handle!.save()
+    // a cube asked for while the capture runs waits for it
+    button('Add')!.click()
+    flushSync()
+    menuItem('Cube')!.click()
+    const capture = await capturing
+    expect(cubes(capture.bytes)).toBe(1)
+    expect(capture.rev).toBe(1)
+    await settle()
+    expect(doc.describe()).toHaveLength(2)
+  })
 
   it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {
     // owner decision 2026-11-12: a small object (the 8 cm mug) is not left tiny

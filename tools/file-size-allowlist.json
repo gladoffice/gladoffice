@@ -33,7 +33,7 @@
   "packages/docs-core/src/editor/revisions.ts": 1169,
   "packages/music-core/src/arrange.ts": 1076,
   "packages/music-core/tools/lilypond/events-to-musicxml.ts": 1575,
-  "packages/scene3d-core/src/doc/doc.ts": 1133,
+  "packages/scene3d-core/src/doc/doc.ts": 1103,
   "packages/stylepick/tools/items/write-authored.ts": 1165,
   "packages/templates/src/category-synonyms.ts": 1477,
   "packages/templates/tools/delivery/jobs.mjs": 1016,

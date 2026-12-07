@@ -135,7 +135,7 @@ describe('mountEditor', () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Flyer')
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
 
     editor.addElements([createText({ id: 'hello', text: 'Hello' })])
     flushSync()
@@ -144,10 +144,10 @@ describe('mountEditor', () => {
     const file = await handle.save()
     flushSync()
     // saved once the host has written the file
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(editor.dirty).toBe(true)
     handle.saved?.(file)
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(editor.dirty).toBe(false)
     expect(file.name).toBe('Flyer.glad')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
     const doc = await readGlad(file.bytes)
@@ -163,7 +163,7 @@ describe('mountEditor', () => {
     flushSync()
     expect(editor.doc.name).toBe('Spring sale')
     expect(editor.past).toHaveLength(0)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
     const file = await handle.save()
     expect(file.name).toBe('Spring sale.glad')
     handle.dispose()
@@ -744,7 +744,8 @@ describe('saving and the unsaved state', () => {
     expect((await readGlad(next.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one', 'two'])
     handle.saved?.(next)
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(editor.dirty).toBe(false)
+    expect(next.rev).toBe(2)
     handle.dispose()
   })
 
@@ -818,18 +819,18 @@ describe('saving and the unsaved state', () => {
     flushSync()
     const saving = handle.save()
     await Promise.resolve()
+    const reports = onDirty.mock.calls.length
     // the user keeps typing while the deck is written
     editor.addElements([createText({ id: 'two', text: 'Two' })])
     flushSync()
-    const reports = onDirty.mock.calls.length
+    // the host hears of the edit before the save resolves, so it keeps the tab unsaved
+    expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
     release()
-    await saving
+    const capture = await saving
     flushSync()
     expect(written).toEqual([['one']])
     expect(editor.dirty).toBe(true)
-    // the host hears of the edit before the save resolves, so it keeps the tab unsaved
-    expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(capture.rev).toBe(1)
     handle.dispose()
   })
 
