@@ -134,14 +134,14 @@ describe('accompaniment styles', () => {
     expect(none.sections[0]!.patterns).toEqual(Object.fromEntries(autos.map((id) => [id, null])))
     expect(none.sections[1]).toEqual(doc.sections[1])
     expect(none.sections[0]!.bars[0]!.patterns).toBeUndefined()
-    // a style that changes none of the band (a pad alone) changes nothing
+    // a style that changes none of the band (a pad alone) is refused: no empty undo step
     const padOnly = applied(
       doc,
       ['arp', 'bass', 'kick', 'snare', 'hat'].map((id) => ({ op: 'deleteTrack', track: id })),
     )
-    expect(applied(padOnly, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }])).toEqual(
-      padOnly,
-    )
+    expect(
+      applyMusicOps(padOnly, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }]),
+    ).toMatchObject({ failure: { reason: 'op_rejected' } })
     // a style for A again lifts the silence, the pad inheriting
     const pop = applied(none, [{ op: 'setAccompanimentStyle', style: 'pop', section: a }])
     expect(pop.sections[0]!.patterns!.pad).toBeUndefined()

@@ -789,7 +789,7 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   the score's existing silence (Score model), not the section mix's mute, so Mix for keeps
   its own mute and level; the section's bar overrides of auto tracks go, as a bar's own
   pattern would still play. A style keeps the bar overrides; a style that changes none of
-  the band (a pad alone) changes nothing. Other sections and the defaults are untouched.
+  the band (a pad alone) is refused, saying so, so no empty undo step is kept. Other sections and the defaults are untouched.
   A song whose auto tracks are silent in every section and that has no note is silent for
   Play and audio export (Transport, `isSilent`).
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,

@@ -293,6 +293,8 @@ export function applyStructureOp(
           op.op,
         )
       const ops = accompanimentStyleOps(doc, op.style, section?.id)
+      if (!ops.length)
+        throw rejected(`${op.style} changes none of the auto tracks (a pad keeps its own)`, op.op)
       for (const pattern of ops)
         applyStructureOp(doc, pattern as Extract<MusicOp, { op: 'setTrackPattern' }>)
       return `Accompaniment style ${op.style}${section ? ` in ${section.name}` : ''}: ${ops.length} pattern(s)`
