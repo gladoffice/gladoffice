@@ -35,6 +35,9 @@ export function regionCodes(): string[] {
 
 /** the region a locale names (`de-DE`, `de_DE.UTF-8`), none for a bare language */
 function namedRegion(tag: string | null | undefined): string | undefined {
+  // macOS writes a region chosen apart from the language as `en_US@rg=gbzzzz`
+  const override = /@(?:.*;)?rg=([a-z]{2})/i.exec(tag ?? '')?.[1]
+  if (override) return override.toUpperCase()
   try {
     return tag ? new Intl.Locale(tag.split(/[.@]/)[0]!.replace(/_/g, '-')).region : undefined
   } catch {
@@ -58,16 +61,21 @@ export function defaultRegion(): string {
   }
 }
 
+/** a choice storage refused, which lasts for the visit */
+let unstored: string | undefined
+
 /** The region in use: the chosen one, else the default. */
 export function region(): string {
-  const chosen = readLocalPref(REGION_KEY)
-  return known(chosen) ? chosen : defaultRegion()
+  const stored = readLocalPref(REGION_KEY)
+  return known(stored) ? stored : (unstored ?? defaultRegion())
 }
 
 /** Keeps a region choice; the default region stores nothing, so it follows the system. */
 export function chooseRegion(code: string): void {
-  if (code === defaultRegion()) removeLocalPref(REGION_KEY)
+  const byDefault = code === defaultRegion()
+  if (byDefault) removeLocalPref(REGION_KEY)
   else writeLocalPref(REGION_KEY, code)
+  unstored = byDefault || readLocalPref(REGION_KEY) === code ? undefined : code
 }
 
 /** Keeps the operating system's regional format (the desktop app's `system_region`). */

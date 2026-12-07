@@ -32,6 +32,10 @@
   let browserClicks = $state(middleClickInBrowser())
   let name = $state(readUserName())
   let regionChoice = $state(region())
+  // read again each time the dialog opens: an import or another tab may have changed it
+  $effect(() => {
+    if (ui.settingsOpen) regionChoice = region()
+  })
   // region names from Intl in the interface language, so none is ours to translate
   const regions = $derived.by(() => {
     const lang = currentLang()

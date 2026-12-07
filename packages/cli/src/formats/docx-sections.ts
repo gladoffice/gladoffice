@@ -76,7 +76,7 @@ function sections(doc: OpenDocument): { info: SectionInfo; boundary: Boundary }[
   let first = 0
   for (const b of boundaries(doc)) {
     const last = b.kind === 'trailing' ? Math.max(count - 1, first) : b.pmIndex
-    out.push({ info: sectionFromSectPr(b.xml, first, last, doc.parsed.gutterAtTop), boundary: b })
+    out.push({ info: sectionFromSectPr(b.xml, first, last, doc.parsed), boundary: b })
     first = last + 1
   }
   return out

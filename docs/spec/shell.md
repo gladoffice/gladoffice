@@ -3353,7 +3353,8 @@ keep their own controls in the top bar.
     CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
     Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
-    picture pages keep their own paper choices; the CLI keeps A4.
+    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
+    and a score PDF takes its locale's paper.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
     are read, with the region's date formats and decimal and group separators, from `Intl`
@@ -3433,8 +3434,8 @@ document reaches this one`; (`packages/artboard/src/components/panels/CommentsPa
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `settings sections are Home, Links, Comments, Motion,
-Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
+Home and applies each change at once`, `settings sections are Home, Links, Comments, Region,
+Motion, Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
 once and Follow the system stores nothing`, `motion is a select with the same choices`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card

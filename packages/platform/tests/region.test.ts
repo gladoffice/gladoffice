@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Settings › Region (owner decision, 2026-12-07)
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { learnSystemRegion, paperForRegion, region, REGION_KEY, regionCodes } from '../src/region'
+import {
+  chooseRegion,
+  learnSystemRegion,
+  paperForRegion,
+  region,
+  REGION_KEY,
+  regionCodes,
+} from '../src/region'
 
 let stored: Map<string, string>
 const browser = (languages: string[], uiLang = 'en') => {
@@ -34,6 +41,9 @@ it("the region follows the system, then the browser's languages, then the interf
   expect(region()).toBe('DE')
   learnSystemRegion('en-GB')
   expect(region()).toBe('GB')
+  // macOS: English with the region set apart
+  learnSystemRegion('en_US@rg=chzzzz')
+  expect(region()).toBe('CH')
   learnSystemRegion(null)
   expect(region()).toBe('US')
 })
@@ -46,6 +56,19 @@ it('a stored region wins and an unknown one is ignored', () => {
     stored.set(REGION_KEY, unknown)
     expect(region()).toBe('US')
   }
+  stored.delete(REGION_KEY)
+  // storage that refuses a choice keeps it for the visit (shell.md, Settings)
+  vi.stubGlobal('localStorage', {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error('blocked')
+    },
+    removeItem: () => undefined,
+  })
+  chooseRegion('DE')
+  expect(region()).toBe('DE')
+  chooseRegion('US')
+  expect(region()).toBe('US')
   expect(regionCodes()).toContain('DE')
   expect(regionCodes()).not.toContain('UN')
   expect(regionCodes().length).toBeGreaterThan(240)

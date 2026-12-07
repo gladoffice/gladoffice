@@ -23,6 +23,14 @@ it("a new document and a file without a page size take the Region's paper, in th
   localStorage.setItem(REGION_KEY, 'US')
   expect(await pgSz(await blankDocxBytes())).toContain('<w:pgSz w:w="12240" w:h="15840"/>')
 
+  const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: '<w:p/>' }))
+  const xml = await zip.file('word/document.xml')!.async('string')
+  zip.file('word/document.xml', xml.replace(/<w:pgSz[^>]*\/>/, ''))
+  const bytes = await zip.generateAsync({ type: 'uint8array' })
+  // without a worker the page parses it
+  vi.stubGlobal('Worker', undefined)
+  expect(readSections(await parseDocxOffThread(bytes.slice()))[0].settings.pageWidth).toBe(12240)
+
   const sent: ParseWorkerRequest[] = []
   vi.stubGlobal(
     'Worker',
@@ -39,11 +47,6 @@ it("a new document and a file without a page size take the Region's paper, in th
       terminate() {}
     },
   )
-  const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: '<w:p/>' }))
-  const xml = await zip.file('word/document.xml')!.async('string')
-  zip.file('word/document.xml', xml.replace(/<w:pgSz[^>]*\/>/, ''))
-  const bytes = await zip.generateAsync({ type: 'uint8array' })
-
   const parsed = await parseDocxOffThread(bytes)
   expect(sent.some((msg) => 'paper' in msg && msg.paper === 'Letter')).toBe(true)
   expect(readSections(parsed)[0].settings.pageWidth).toBe(12240)

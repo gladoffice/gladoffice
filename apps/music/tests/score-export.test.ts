@@ -230,11 +230,15 @@ it('music score PDF uses Letter where the locale does and A4 elsewhere', async (
   expect(a4.width).toBeCloseTo(595.28, 1)
   expect(a4.height).toBeCloseTo(841.89, 1)
   // the app gives no locale: Settings › Region decides (shell.md, Settings › Region)
-  localStorage.setItem(REGION_KEY, 'CA')
   const { locale: _, ...app } = options()
-  const page = (await PDFDocument.load(await exportScore(doc(), 'pdf', app))).getPage(0)
-  localStorage.removeItem(REGION_KEY)
-  expect(page.getSize().width).toBe(612)
+  const width = async (region: string) => {
+    localStorage.setItem(REGION_KEY, region)
+    const page = (await PDFDocument.load(await exportScore(doc(), 'pdf', app))).getPage(0)
+    localStorage.removeItem(REGION_KEY)
+    return page.getSize().width
+  }
+  expect(await width('DE')).toBeCloseTo(595.28, 1)
+  expect(await width('CA')).toBe(612)
 })
 
 it('music score PDF opens in pdf.js with its title in the text layer', async () => {

@@ -189,6 +189,13 @@ it('Region lists named regions and stores only a change from the default', async
     document.querySelector<HTMLElement>('[role="option"][data-value="GB"]')!.click()
     flushSync()
     expect(localStorage.getItem('gladoffice.ui.region')).toBeNull()
+    // an import while it was closed shows when it opens again
+    ui.settingsOpen = false
+    flushSync()
+    localStorage.setItem('gladoffice.ui.region', 'DE')
+    ui.settingsOpen = true
+    flushSync()
+    expect(select.value).toBe('DE')
   } finally {
     vi.unstubAllGlobals()
   }
