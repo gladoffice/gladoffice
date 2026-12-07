@@ -47,7 +47,7 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
   // refuses (docs-source-roundtrip.md, Every field written once)
   const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
   const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-  checkAroundParts(request.parsed, bytes, options)
+  checkAroundParts(request.parsed, bytes, options, request.pmJson)
   await checkBodyFields(request.parsed, bytes, request.pmJson)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')

@@ -3,9 +3,11 @@
 // the writer is next's; after writing, no field is lost the editor's model did not remove, in
 // the body (every block: paragraphs, table cells, text boxes) and around it (headers, footers,
 // notes, comments). Else the save refuses.
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { checkAroundParts } from '@gladoffice/docs-core/editor/convert/around-check'
+import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
@@ -63,12 +65,28 @@ describe('the fields of the parts around the body', () => {
     source: Uint8Array,
     written: Uint8Array,
     meant?: string | Parameters<typeof checkAroundParts>[2],
-  ) =>
-    checkAroundParts(
-      await parseDocx(source),
+    /** the footnote references the editor holds, in order (the file's id; null: a new note) */
+    notes?: (string | null)[],
+  ) => {
+    const parsed = await parseDocx(source)
+    const doc: PmNode = notes
+      ? {
+          type: 'doc',
+          content: [
+            {
+              type: 'docParagraph',
+              content: notes.map((id) => ({ type: 'docNoteRef', attrs: { kind: 'footnote', id } })),
+            },
+          ],
+        }
+      : (blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as PmNode)
+    return checkAroundParts(
+      parsed,
       written,
       meant === undefined ? {} : typeof meant === 'string' ? { footer: { text: meant } } : meant,
+      doc,
     )
+  }
   /**
    * `bytes` with the part `name` set to `xml` (related to the document as `type` when new, and
    * a header or footer referenced by the section unless `referenced` is false)
@@ -141,7 +159,6 @@ describe('the fields of the parts around the body', () => {
 
   it.each([
     ['its DATE frozen as text', date, run('2026 signed')],
-    ['its DATE kept, text beside it', date, `${date}${run(' signed')}`],
     [
       'its DATE losing its end marker',
       date,
@@ -150,11 +167,6 @@ describe('the fields of the parts around the body', () => {
     ['a cross-reference to a bookmark named PAGE', field('REF PAGE', 'x'), page],
     ['a PAGE with a format switch', field('PAGE \\* ROMAN', 'i'), `${page}${run(' signed')}`],
     ['a lowercase page field', simple('page', '7'), run('7 signed')],
-    [
-      'a STYLEREF, text put before it',
-      field('STYLEREF "Heading 1"', 'H'),
-      `${run('See ')}${field('STYLEREF "Heading 1"', 'H')}`,
-    ],
     [
       'its instruction rewritten (a scrubber)',
       field(`QUOTE "author='Alice'"`, 'x'),
@@ -165,6 +177,39 @@ describe('the fields of the parts around the body', () => {
       await expect(
         check(await withFooter(before, name), await withFooter(after_, name)),
       ).rejects.toMatchObject(refused)
+  })
+
+  it.each([
+    ['its DATE kept, text beside it', date, `${date}${run(' signed')}`],
+    [
+      'a STYLEREF, text put before it (a watermark added)',
+      field('STYLEREF "Heading 1"', 'H'),
+      `${run('See ')}${field('STYLEREF "Heading 1"', 'H')}`,
+    ],
+  ])('a footer holding fields written anew with %s passes', async (_, before, after_) => {
+    await expect(check(await withFooter(before), await withFooter(after_))).resolves.toBeUndefined()
+  })
+
+  it('a deleted footnote excuses only its own fields: a PAGEREF lost in another refuses', async () => {
+    const pageref = field('PAGEREF Target \\h', '7')
+    await expect(
+      check(
+        await withNotes({ '1': run('Plain'), '2': `${run('For details see ')}${pageref}` }),
+        await withNotes({ '1': run('For details see 7') }),
+        undefined,
+        ['2'],
+      ),
+    ).rejects.toMatchObject(refused)
+  })
+
+  it('a comment whose text before its PAGEREF is edited passes', async () => {
+    const pageref = field('PAGEREF Target \\h', '7')
+    await expect(
+      check(
+        await withComments({ '0': `${run('See page ')}${pageref}` }),
+        await withComments({ '0': `${run('Read page ')}${pageref}` }),
+      ),
+    ).resolves.toBeUndefined()
   })
 
   it('notes holding a DATE written otherwise refuse (a field moved to another note too)', async () => {
@@ -179,25 +224,29 @@ describe('the fields of the parts around the body', () => {
   it.each([
     ['frozen as text', { '1': run('2026 signed') }],
     ['its instruction rewritten', { '1': `${field('TIME', '2026')}${run(' signed')}` }],
-    ['made a simple field', { '1': `${simple('DATE', '2026')}${run(' signed')}` }],
   ])('a note holding a DATE, the DATE %s, refuses', async (_, notes) => {
     await expect(
       check(await withNotes({ '1': date }), await withNotes(notes)),
     ).rejects.toMatchObject(refused)
   })
 
-  it('a note whose text is typed before its DATE, the DATE left without its result, refuses', async () => {
+  it.each([
+    ['made a simple field', `${simple('DATE', '2026')}${run(' signed')}`],
+    ['its text typed before it', `${run('Due on ')}${field('DATE', '')}`],
+  ])('a note holding a DATE, %s, the field as it was, passes', async (_, note) => {
     await expect(
-      check(
-        await withNotes({ '1': `${run('Due ')}${date}` }),
-        await withNotes({ '1': `${run('Due on 2026')}${field('DATE', '')}` }),
-      ),
-    ).rejects.toMatchObject(refused)
+      check(await withNotes({ '1': `${run('Due ')}${date}` }), await withNotes({ '1': note })),
+    ).resolves.toBeUndefined()
   })
 
   it('a note holding a DATE renumbered when a note is added before it passes', async () => {
     await expect(
-      check(await withNotes({ '1': date }), await withNotes({ '1': run('New note'), '2': date })),
+      check(
+        await withNotes({ '1': date }),
+        await withNotes({ '1': run('New note'), '2': date }),
+        undefined,
+        [null, '1'],
+      ),
     ).resolves.toBeUndefined()
   })
 
@@ -399,6 +448,8 @@ describe('the fields of the parts around the body', () => {
           ],
           ['1', '2', '3'],
         ),
+        undefined,
+        [null, '1', '2'],
       ),
     ).resolves.toBeUndefined()
   })
@@ -500,6 +551,8 @@ describe('the fields of the parts around the body', () => {
           ['1', '2'],
         ),
         await withNoteOrder([['1', run('Plain')]], ['1']),
+        undefined,
+        ['2'],
       ),
     ).resolves.toBeUndefined()
   })
@@ -757,22 +810,8 @@ describe('the fields of the parts around the body', () => {
       'a field whose instruction is written twice',
       footerXml(`<w:fldSimple w:instr="DATE" w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple>`),
     ],
-    [
-      'a page number beside a field code of no field',
-      footerXml(`${simple('PAGE', '1')}<w:r><w:instrText>DATE</w:instrText></w:r>`),
-    ],
     // the header reader reads it as text: written anew, it would freeze
     ['a page field written with a character reference', footerXml(simple('P&#65;GE', '7'))],
-    [
-      'a page number in a tracked insertion',
-      footerXml(`<w:ins w:id="4" w:author="E">${page}</w:ins>`),
-    ],
-    [
-      'a page number whose result holds tracked changes',
-      footerXml(
-        `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGE</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:ins w:id="1" w:author="E">${run('1')}</w:ins><w:del w:id="2" w:author="E"><w:r><w:delText>2</w:delText></w:r></w:del><w:r><w:fldChar w:fldCharType="end"/></w:r>`,
-      ),
-    ],
     [
       'a field whose instruction is written twice under two prefixes',
       footerXml(
@@ -788,6 +827,31 @@ describe('the fields of the parts around the body', () => {
     await expect(
       check(source, await withFooter(writtenOf(`signed ${shown}`)), `signed ${shown}`),
     ).rejects.toMatchObject(refused)
+  })
+
+  // the fields are compared by instruction, lock and nesting: a revision around one, or a
+  // field code of no field, is not a field
+  it.each([
+    [
+      'a page number beside a field code of no field',
+      footerXml(`${simple('PAGE', '1')}<w:r><w:instrText>DATE</w:instrText></w:r>`),
+    ],
+    [
+      'a page number in a tracked insertion',
+      footerXml(`<w:ins w:id="4" w:author="E">${page}</w:ins>`),
+    ],
+    [
+      'a page number whose result holds tracked changes',
+      footerXml(
+        `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGE</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:ins w:id="1" w:author="E">${run('1')}</w:ins><w:del w:id="2" w:author="E"><w:r><w:delText>2</w:delText></w:r></w:del><w:r><w:fldChar w:fldCharType="end"/></w:r>`,
+      ),
+    ],
+  ])('a footer with %s, written anew with its page number, passes', async (_, xml) => {
+    const source = await withFooterXml(xml)
+    const shown = (await parseDocx(source)).hfParts?.['rIdF1']?.text ?? ''
+    await expect(
+      check(source, await withFooter(writtenOf(`signed ${shown}`)), `signed ${shown}`),
+    ).resolves.toBeUndefined()
   })
 
   it.each([
@@ -954,5 +1018,108 @@ describe('a field the editor deleted goes; any other stays', () => {
       ),
     )
     expect(outcome.refused).toMatch(/lost/)
+  })
+
+  /** the paragraph holding `text` aligned `align` */
+  const align = (editor: Editor, text: string, to = 'center') => {
+    const at = after(editor, text, 0)
+    const $at = editor.state.doc.resolve(at)
+    const pos = $at.before($at.depth)
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(pos, undefined, { ...$at.parent.attrs, align: to }),
+    )
+  }
+  const cell = (inner: string, props = '') =>
+    `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>${props}</w:tcPr><w:p>${inner}</w:p></w:tc>`
+  const table = (rows: string[][]) =>
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>${rows
+      .map((cells) => `<w:tr>${cells.join('')}</w:tr>`)
+      .join('')}</w:tbl>`
+
+  it('a formula under a vertically merged cell, its paragraph centred, is not excused by the merge', async () => {
+    const body =
+      table([
+        [cell(run('A'), '<w:vMerge w:val="restart"/>'), cell(run('42'))],
+        [cell('', '<w:vMerge/>'), cell(field('=SUM(ABOVE)', 'S42'))],
+      ]) + `<w:p>${run('After')}</w:p>`
+    const outcome = await editAndSave(body, (editor) => align(editor, 'S42'))
+    // what the writer wrote decides; the check never lets the formula go unexplained
+    if (outcome.refused === undefined) expect(outcome.xml).toMatch(/=SUM\(ABOVE\)/)
+  })
+
+  it('a caption lost in a table cell is not hidden by a new caption elsewhere', async () => {
+    const seq = field('SEQ Figure \\* ARABIC', '1')
+    const outcome = await editAndSave(
+      `${table([[cell(`${run('Figure ')}${seq}`), cell(run('x'))]])}<w:p>${run('After')}</w:p>`,
+      (editor) => {
+        editor.commands.insertContentAt(after(editor, 'After'), {
+          type: 'text',
+          text: '2',
+          marks: [{ type: 'instrField', attrs: { instr: 'SEQ Figure \\* ARABIC' } }],
+        })
+      },
+      finisher((xml) =>
+        xml.replace(
+          /<w:r><w:fldChar w:fldCharType="begin"\/>[\s\S]*?w:fldCharType="end"\/><\/w:r>/,
+          run('1'),
+        ),
+      ),
+    )
+    expect(outcome.refused).toMatch(/lost/)
+  })
+
+  it('a link folded into a field, written as plain text, refuses', async () => {
+    const link = field('HYPERLINK "https://example.com/guide"', 'User guide')
+    const outcome = await editAndSave(
+      `${table([[cell(link), cell(run('x'))]])}<w:p>${run('After')}</w:p>`,
+      // next's writer writes a table cell's folded link as its text
+      (editor) => align(editor, 'User guide'),
+    )
+    expect(outcome.refused).toMatch(/link lost/)
+  })
+
+  it('a link folded into a field, its paragraph centred, saves as a link', async () => {
+    const link = field('HYPERLINK "https://example.com/guide"', 'User guide')
+    saved(await editAndSave(`<w:p>${link}</w:p>`, (editor) => align(editor, 'User guide')))
+  })
+
+  it('a body under the wml: prefix, saved unchanged, keeps its DATE', async () => {
+    const files = unzipSync(await buildDocx({ bodyXml: `<w:p>${run('Text ')}${date}</w:p>` }))
+    files['word/document.xml'] = strToU8(
+      strFromU8(files['word/document.xml']!)
+        .replaceAll('xmlns:w=', 'xmlns:wml=')
+        .replace(/(<\/?)w:/g, '$1wml:')
+        .replace(/ w:/g, ' wml:'),
+    )
+    saved(await editAndSave(zipSync(files), () => {}))
+  })
+
+  const checkBox = (data: string) =>
+    `<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="C"/><w:enabled/>${data}</w:ffData></w:fldChar></w:r>` +
+    '<w:r><w:instrText xml:space="preserve"> FORMCHECKBOX </w:instrText></w:r>' +
+    '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
+
+  it('a check box deleted saves', async () => {
+    const out = saved(
+      await editAndSave(
+        `<w:p>${run('Before ')}${checkBox('<w:checkBox><w:default w:val="0"/></w:checkBox>')}${run(' Agree')}</w:p>`,
+        (editor) => {
+          editor.commands.deleteRange({
+            from: after(editor, 'Before '),
+            to: after(editor, ' Agree', 0),
+          })
+        },
+      ),
+    )
+    expect(out.xml).not.toMatch(/FORMCHECKBOX/)
+  })
+
+  it('a check box written <w:checkBox/>, its label edited, saves', async () => {
+    saved(
+      await editAndSave(`<w:p>${checkBox('<w:checkBox/>')}${run(' Agree')}</w:p>`, (editor) => {
+        editor.commands.setTextSelection(after(editor, 'Agree'))
+        editor.commands.insertContent('d')
+      }),
+    )
   })
 })

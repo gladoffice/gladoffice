@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A block's fields as the whole-document check compares them (field-signature.ts).
 import { describe, expect, it } from 'vitest'
-import { fieldChange, fieldSignature } from '../src/editor/convert/field-signature'
+import {
+  expectedFields,
+  fieldDifference,
+  fieldSignature,
+} from '../src/editor/convert/field-signature'
 
 const simple = (instr: string, shown: string, extra = '') =>
   `<w:fldSimple w:instr="${instr}"${extra}><w:r><w:t>${shown}</w:t></w:r></w:fldSimple>`
@@ -60,18 +64,30 @@ describe('fieldSignature', () => {
   })
 })
 
-describe('fieldChange', () => {
+describe('expectedFields and fieldDifference', () => {
+  const change = (fields: string[], written: string[], before: string[], after: string[]) =>
+    fieldDifference(expectedFields(fields, before, after), written)
+
   it('lets the editor remove, make and edit a field it shows', () => {
-    expect(fieldChange(['DATE'], ['TIME'], ['DATE'], ['TIME'])).toBeNull()
+    expect(change(['DATE'], ['TIME'], ['DATE'], ['TIME'])).toBeNull()
   })
 
   it('refuses a field lost, one written the editor did not make, and any change to one it does not show', () => {
-    expect(fieldChange(['DATE'], [], ['DATE'], ['DATE'])).toMatch(/lost/)
-    expect(fieldChange([], ['DATE'], [], [])).toMatch(/did not make/)
-    expect(fieldChange(['!box|SEQ Figure'], [], [], [])).toMatch(/does not show/)
+    expect(change(['DATE'], [], ['DATE'], ['DATE'])).toMatch(/lost/)
+    expect(change([], ['DATE'], [], [])).toMatch(/did not make/)
+    expect(change(['!box|SEQ Figure'], [], [], [])).toMatch(/does not show/)
   })
 
   it('lets the writer end a field the file never ended', () => {
-    expect(fieldChange(['~!tracked|HYPERLINK'], ['!tracked|HYPERLINK'], [], [])).toBeNull()
+    expect(change(['~!tracked|HYPERLINK'], ['!tracked|HYPERLINK'], [], [])).toBeNull()
+  })
+
+  it('a locked field and a form field the editor deleted go', () => {
+    expect(change(['!locked|DATE'], [], ['DATE'], [])).toBeNull()
+    expect(change(['!form <w:name w:val="C"/>|FORMCHECKBOX'], [], ['FORMCHECKBOX'], [])).toBeNull()
+  })
+
+  it('a field another field shows the result of stays, whatever the editor deleted', () => {
+    expect(change(['!nested|PAGE'], [], ['PAGE'], [])).toMatch(/does not show/)
   })
 })

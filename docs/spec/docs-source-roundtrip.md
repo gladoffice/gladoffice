@@ -205,18 +205,29 @@ decision, 2026-12-07: the checker-only field guard). After the writer, in the ap
 the file read with the bytes written (`packages/docs-core/src/editor/convert/field-check.ts`,
 `around-check.ts`, the fields read by `field-signature.ts`):
 
-- **The body.** The fields of the main part, by instruction (a plain field by its key; one
-  the editor does not show, in a text box, nested, locked, a form field or a tracked
-  instruction, by its whole markup), are those of the file, unless the editor's model
-  removed them: a field deleted, its paragraph deleted or joined into another, its table's
-  row or column deleted, a block held as markup made again (a table of contents updated). A
-  field the model added may be new. Hyperlink fields the writer folds into links are not
-  counted, nor a check box's state (the editor sets it). Anything else lost, or added,
-  refuses.
-- **Around the body.** Headers, footers, notes and comments keep their fields as the
-  editor's model holds them: a part the editor did not change is written as it was; a
-  header or footer written anew holds the page fields it showed; a part the check cannot
-  read refuses.
+The written bytes are next's, byte for byte: the checks only read. Fields are compared by
+instruction, lock and nesting (a field the editor does not show, in a text box, nested,
+locked, a form field or a tracked instruction, by its whole instruction and form data); not
+by result, revisions around them, a check box's state (the editor sets it) or the prefix
+the Word namespace is written under (read namespace-normalized on both sides).
+
+- **The body.** Explanations are local. Each block of the file the editor still holds must
+  be written with its own fields as the editor's model of that block changed them: a field
+  the model removed from that block goes (a locked field and a form field too), one it made
+  comes. So a table's deleted row or column excuses only the fields its cells held, never a
+  surviving formula; a vertically merged cell excuses nothing. A block the editor deleted
+  (or joined into another) takes its own fields with it; a block it made, or a block held as
+  markup made again (a table of contents updated), brings the fields of its markup. The
+  fields expected over the whole body must be those written, exactly: a field lost in one
+  block is not hidden by a field made in another. A HYPERLINK field the reader folds into a
+  link must be written as a link to the same target (or as the field), unless the editor
+  removed that link.
+- **Around the body.** A header or footer written anew keeps the fields it had (a running
+  head beside a watermark added); one holding only page numbers holds those it showed. Each
+  comment keeps its own fields, by id; a comment the editor deleted takes its fields with it.
+  Each note keeps its own fields, paired with what was written by the editor's note
+  references in order (the writer renumbers notes): a note whose reference the editor
+  deleted takes only its own fields. A part the check cannot read refuses.
 
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
@@ -228,5 +239,10 @@ starting point of Beta's strict writer (TODO.md).
 - `the last field of a paragraph deleted saves`
 - `a paragraph holding a DATE deleted saves`
 - `a locked DATE deleted saves, the text around it kept`
+- `a caption lost in a table cell is not hidden by a new caption elsewhere`
+- `a link folded into a field, written as plain text, refuses`
+- `a deleted footnote excuses only its own fields: a PAGEREF lost in another refuses`
+- `a comment whose text before its PAGEREF is edited passes`
+- `a check box deleted saves`
 - the cases of `apps/docs/tests/field-guard.test.ts` (around the body) and
   `packages/docs-core/tests/field-signature.test.ts`

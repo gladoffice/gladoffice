@@ -297,7 +297,7 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
   const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
   try {
-    checkAroundParts(doc.parsed, bytes, options)
+    checkAroundParts(doc.parsed, bytes, options, pmJson as never)
     await checkBodyFields(doc.parsed, bytes, pmJson as never)
   } catch (error) {
     const { code, check } = error as { code?: unknown; check?: unknown }

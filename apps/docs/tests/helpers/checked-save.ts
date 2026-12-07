@@ -61,7 +61,7 @@ export async function editAndSave(
     const plan = pmDocToSavePlan(doc, parsed.blocks, parsed.extras.elements)
     const written = await saveDocx(parsed, plan.saveBlocks, options)
     const bytes = finish ? await finish(written) : written
-    checkAroundParts(parsed, bytes, options)
+    checkAroundParts(parsed, bytes, options, doc)
     await checkBodyFields(parsed, bytes, doc)
     const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
     return { xml: xml.slice(xml.indexOf('<w:body>'), xml.lastIndexOf('<w:sectPr')), bytes }

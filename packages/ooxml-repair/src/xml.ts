@@ -15,9 +15,6 @@ const NS: Record<string, string> = {
   r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
 }
 const CANON = new Map(Object.entries(NS).map(([p, ns]) => [ns, p]))
-// a Strict document's Word elements read as `w:` too (the hidden-data rules and the field
-// checks see them; written back as they were)
-CANON.set('http://purl.oclc.org/ooxml/wordprocessingml/main', 'w')
 
 export interface El {
   /** canonical name, e.g. `w:pPr` (unknown namespaces keep the part's own prefix) */

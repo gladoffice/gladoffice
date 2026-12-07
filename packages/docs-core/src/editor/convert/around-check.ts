@@ -26,11 +26,14 @@ import {
   parse,
   partText,
   relsPartOf,
+  serialize,
   value,
   walk,
 } from '@gladoffice/ooxml-repair/word-xml'
 import { unzipSync } from 'fflate'
+import type { PmNode } from '../convert'
 import { fieldRefusal } from './field-refusal'
+import { fieldSignature } from './field-signature'
 
 interface Around {
   kind: AroundPart['kind']
@@ -266,34 +269,12 @@ function same(a: Uint8Array, b: Uint8Array): boolean {
   return !!x && !!y && canonicalOf(x) === canonicalOf(y)
 }
 
-/** each field of `entry` as XML with its result: its runs from begin to end, or the simple field */
-function fieldSpans(entry: El): string[] {
-  const spans: string[] = []
-  let depth = 0
-  let open = ''
-  const visit = (el: El) => {
-    const name = localName(el)
-    if (name === 'fldSimple' || name === 'instrText' || name === 'delInstrText') {
-      if (depth) open += canonicalOf(el)
-      else spans.push(canonicalOf(el))
-    } else if (name === 'r' || name === 'fldChar') {
-      const inside = walk(el)
-      const inField = depth > 0 || inside.some((k) => FIELD_ELEMENTS.has(localName(k)))
-      for (const mark of inside.filter((k) => localName(k) === 'fldChar')) {
-        const type = value(mark, 'w:fldCharType')
-        if (type === 'begin') depth++
-        else if (type === 'end') depth = Math.max(0, depth - 1)
-      }
-      if (inField) open += canonicalOf(el)
-      if (depth === 0 && open) {
-        spans.push(open)
-        open = ''
-      }
-    } else for (const kid of el.kids) if (typeof kid !== 'string') visit(kid)
-  }
-  visit(entry)
-  if (open) spans.push(open)
-  return spans
+/** whether two parts hold the same fields (`fieldSignature`); a part that does not parse does not */
+function sameFields(a: Uint8Array, b: Uint8Array): boolean {
+  const x = partText(a)
+  const y = partText(b)
+  if (!parse(x) || !parse(y)) return false
+  return fieldSignature(x).join('\n') === fieldSignature(y).join('\n')
 }
 
 /** the ids of the notes of `kind` in the order the main part refers to them */
@@ -310,46 +291,31 @@ function referenceOrder(main: string, kind: 'footnotes' | 'endnotes'): Map<strin
 }
 
 /**
- * the entries of a notes or comments part holding fields, as compared: comments whole, by
- * id; notes' fields with their results, by id, or when `renumbered` in the order the body
- * refers to the notes (the writer renumbers notes when one is added or removed, and a part
- * may hold them in another order); null when the part does not parse
+ * the fields of each entry of a notes or comments part (`fieldSignature`), by its id; null
+ * when the part does not parse
  */
-function entryFields(part: Around, main: string, renumbered: boolean): string[] | null {
+function entryFields(part: Around): Map<string, string> | null {
   const root = parse(partText(part.bytes))?.root
   if (!root) return null
-  const notes = part.kind === 'footnotes' || part.kind === 'endnotes'
-  const order = notes && renumbered ? referenceOrder(main, part.kind as 'footnotes') : null
-  const out: [number | string, string][] = []
-  for (const kid of root.kids) {
-    if (typeof kid === 'string') continue
-    const spans = fieldSpans(kid)
-    if (!spans.length) continue
-    const id = value(kid, 'w:id') ?? ''
-    if (!notes) out.push([id, canonicalOf(kid)])
-    else if (!order) out.push([id, spans.join('|')])
-    else out.push([order.get(id) ?? `unreferenced ${id}`, spans.join('|')])
+  const out = new Map<string, string>()
+  for (const kid of root.kids)
+    if (typeof kid !== 'string')
+      out.set(value(kid, 'w:id') ?? '', fieldSignature(serialize(kid)).join('\n'))
+  return out
+}
+
+/** the note references of `kind` the editor's model holds, in order: the file's note id, or null */
+function modelNotes(doc: PmNode, kind: 'footnote' | 'endnote'): (string | null)[] {
+  const out: (string | null)[] = []
+  const visit = (node: PmNode) => {
+    if (node.type === 'docNoteRef' && node.attrs?.kind === kind) {
+      const id = node.attrs.id
+      out.push(typeof id === 'string' ? id : null)
+    }
+    node.content?.forEach(visit)
   }
-  const key = ([at]: [number | string, string]) =>
-    typeof at === 'number' ? String(at).padStart(12, '0') : at
-  out.sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
-  return out.map(([at, xml]) => (order && typeof at === 'number' ? xml : `${at}:${xml}`))
-}
-
-/** whether `part` is `whole` with at most `missing` entries left out, in order */
-function within(part: string[], whole: string[], missing: number): boolean {
-  if (whole.length - part.length > missing) return false
-  let at = 0
-  for (const entry of whole) if (entry === part[at]) at++
-  return at === part.length
-}
-
-/** the ids of a part's entries (notes, comments), as a set */
-function entryIds(part: Around): string {
-  const root = parse(partText(part.bytes))?.root
-  if (!root) return ''
-  const ids = root.kids.flatMap((k) => (typeof k === 'string' ? [] : [value(k, 'w:id') ?? '']))
-  return ids.sort().join()
+  visit(doc)
+  return out
 }
 
 /**
@@ -504,6 +470,7 @@ export function checkAroundParts(
   parsed: ParsedDocFull,
   written: Uint8Array,
   options: SaveOptions,
+  doc: PmNode,
 ): void {
   const source = packageOf(parsed.internal.originalBytes)
   const output = packageOf(written)
@@ -518,7 +485,7 @@ export function checkAroundParts(
       const fields = !root || walk(root).some((el) => FIELD_ELEMENTS.has(localName(el)))
       if (name === source.mainName || !fields) continue
       const out = after.get(name)
-      if (!out || !same(out, bytes)) refuseIn(name)
+      if (!out || !(same(out, bytes) || sameFields(out, bytes))) refuseIn(name)
     }
     // a part made (a footer copied on unlinking) can hold a field frozen as its text
     const had = source.all()
@@ -559,34 +526,39 @@ export function checkAroundParts(
       const expected = byId.get(part.id) ?? [null]
       if (kept.kind !== 'other' && expected.every((e) => matches(layout ?? null, e ?? asFile)))
         continue
+      // written anew with every field as it was (a watermark added beside a running head)
+      if (out && kept.kind === 'other' && sameFields(out.bytes, part.bytes)) continue
       refuseIn(name)
     }
     if (kept.kind === 'none') continue
-    // renumbered: a note added or removed, or a reference that names another note now
-    const refs = (main: string) =>
-      part.kind === 'footnotes' || part.kind === 'endnotes'
-        ? [...referenceOrder(main, part.kind).keys()].join()
-        : ''
-    const renumbered =
-      !!out && (entryIds(part) !== entryIds(out) || refs(source.main) !== refs(output.main))
-    const was = entryFields(part, source.main, renumbered)
-    const now = out && entryFields(out, output.main, renumbered)
-    if (was && now && was.join('\n') === now.join('\n')) continue
-    // notes whose references the editor deleted: their fields go with them, the others stay
-    const deleted =
-      part.kind === 'footnotes' || part.kind === 'endnotes'
-        ? referenceOrder(source.main, part.kind).size - referenceOrder(output.main, part.kind).size
-        : 0
-    if (was && now && renumbered && within(now, was, Math.max(0, deleted))) continue
-    // a comment the editor deleted takes its fields with it (every comment: the part goes);
-    // every other comment stays
+    // each note and comment keeps its own fields, unless the editor deleted it (a comment: by
+    // its id, every comment gone with the part; a note: by its reference, as the model holds
+    // them in order and the writer writes them, renumbered when one is added or removed)
+    const was = entryFields(part)
+    if (!was) refuseIn(name)
     if (part.kind === 'comments' && !out) continue
-    if (part.kind === 'comments' && was && now && out) {
-      const kept = new Set(entryIds(out).split(','))
-      const left = was.filter((entry) => kept.has(entry.slice(0, entry.indexOf(':'))))
-      if (left.join('\n') === now.join('\n')) continue
+    const now = out && entryFields(out)
+    if (!now) refuseIn(name)
+    let whereNow = (id: string): string | null => id
+    if (part.kind === 'footnotes' || part.kind === 'endnotes') {
+      const fileRefs = referenceOrder(source.main, part.kind)
+      const outRefs = [...referenceOrder(output.main, part.kind).keys()]
+      const seen = new Set<string>()
+      const model = modelNotes(doc, part.kind === 'footnotes' ? 'footnote' : 'endnote').filter(
+        (id) => id === null || (!seen.has(id) && !!seen.add(id)),
+      )
+      if (model.length !== outRefs.length) refuseIn(name)
+      const pairs = new Map(model.flatMap((id, i) => (id === null ? [] : [[id, outRefs[i]!]])))
+      // a note the body never referred to (a separator) keeps its id; one the editor no
+      // longer refers to is deleted
+      whereNow = (id) => (fileRefs.has(id) ? (pairs.get(id) ?? null) : id)
     }
-    refuseIn(name)
+    for (const [id, fields] of was!) {
+      if (!fields) continue
+      const at = whereNow(id)
+      if (at === null || (part.kind === 'comments' && !now!.has(at))) continue
+      if (now!.get(at) !== fields) refuseIn(name)
+    }
   }
   // the parts holding fields, by kind: a part made as a copy of one (unlinking) shows the
   // same text with fewer fields (frozen); one of the same text holding its own live fields

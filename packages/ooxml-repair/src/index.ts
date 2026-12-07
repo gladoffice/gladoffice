@@ -72,10 +72,7 @@ function repair(kind: Kind, parts: Parts): Parts {
   for (const [name, { head, root, source, restore }] of trees) {
     if (kind === 'docx') {
       wordDrawings(root, nextId)
-      // a Strict part's tables keep their own namespace: the table rule writes Transitional
-      // elements, so it leaves them alone
-      if (![...root.scope.values()].includes('http://purl.oclc.org/ooxml/wordprocessingml/main'))
-        wordTables(root)
+      wordTables(root)
       preserveSpaces(root)
     } else if (kind === 'pptx') shapeIds(root, 'p')
     else if (name.startsWith('xl/drawings/')) shapeIds(root, 'xdr')
