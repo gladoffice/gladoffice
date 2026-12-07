@@ -44,6 +44,7 @@ import {
   patternSections,
   patternType,
 } from '@gladoffice/sheets-core/number-format'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import { getWorkbookMdw } from './app-constants'
 import { isSubstitutedCellFamily } from './cell-font-fallback'
@@ -73,6 +74,13 @@ function toScientific(value: number, decimals: number): string {
  * the scientific mantissa) until the text fits the column's char budget.
  */
 export function formatGeneral(value: number, budget: number): string {
+  const { decimal } = regionFormats()
+  const text = generalText(value, budget)
+  // the Region's decimal mark (spreadsheet.md, Region formats)
+  return decimal === '.' ? text : text.replace('.', decimal)
+}
+
+function generalText(value: number, budget: number): string {
   if (!Number.isFinite(value)) return String(value)
   const base = numfmt.format('General', value)
   if (base.length <= budget) return base

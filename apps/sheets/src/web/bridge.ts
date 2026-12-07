@@ -10,6 +10,8 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { region } from '@gladoffice/platform/region'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
@@ -357,10 +359,13 @@ export async function createSheetsBridge(
     const officeInput = csv || generated || isNew || saved ? null : file.bytes
     let raw: Record<string, unknown>
     let sha256: string
+    // the Region's formats for this workbook (spreadsheet.md, Region formats)
+    const code = region()
+    useRegionFormats(code)
     if (csv) {
       const opened = await client.run<TextOpened<Record<string, unknown>> | null>(
         'openText',
-        [client.hold(csv.raw), csv.options],
+        [client.hold(csv.raw), { ...csv.options, region: code }],
         { keep: true },
       )
       if (!opened) throw new Error(t('appJsonNotTable'))
@@ -387,7 +392,7 @@ export async function createSheetsBridge(
         file.bytes,
         file.name,
         'en',
-        undefined,
+        regionFormats().shortDate,
         saved,
       )
       ;[raw, sha256] = await Promise.all([opening, digest])

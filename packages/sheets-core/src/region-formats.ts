@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// What Excel takes from the machine's regional settings, from the Region (docs/spec/editors/
+// spreadsheet.md, Region formats): the app sets it from Settings › Region, the CLI from
+// `--region`; en-US until then.
+import * as numfmt from 'numfmt'
+import {
+  DEFAULT_SHORT_DATE,
+  shortDatePatternForSystemLocale,
+} from '@gladoffice/xlsx-gateway/shared/short-date'
+
+export interface RegionFormats {
+  /** numfmt's locale: separators and day and month names */
+  readonly locale: string
+  /** builtin formats 14 and 22 */
+  readonly shortDate: string
+  /** `[$-F800]` */
+  readonly longDate: string
+  /** `[$-F400]` */
+  readonly time: string
+  readonly decimal: string
+  readonly group: string
+}
+
+const EN_US: RegionFormats = {
+  locale: 'en-US',
+  shortDate: DEFAULT_SHORT_DATE,
+  longDate: 'dddd, mmmm d, yyyy',
+  time: 'h:mm:ss AM/PM',
+  decimal: '.',
+  group: ',',
+}
+
+let current = EN_US
+
+export const regionFormats = (): RegionFormats => current
+
+/** Formats for a two-letter region (its main language's), en-US for none. */
+export function useRegionFormats(region: string | undefined): void {
+  if (!region || region === 'US') {
+    current = EN_US
+    return
+  }
+  let locale: string
+  try {
+    locale = `${new Intl.Locale(`und-${region}`).maximize().language}-${region}`
+  } catch {
+    current = EN_US
+    return
+  }
+  // the separators as numfmt writes them for the locale
+  const [group = ',', decimal = '.'] = [
+    ...numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, ''),
+  ]
+  current = {
+    locale,
+    shortDate: shortDatePatternForSystemLocale(locale),
+    longDate: excelPattern(locale, { dateStyle: 'full' }) ?? EN_US.longDate,
+    time: excelPattern(locale, { timeStyle: 'medium' }) ?? EN_US.time,
+    decimal,
+    group,
+  }
+}
+
+/** Intl's pattern as an Excel format code; a sample with one-digit parts shows the padding. */
+function excelPattern(locale: string, style: Intl.DateTimeFormatOptions): string | null {
+  const parts = new Intl.DateTimeFormat(locale, {
+    ...style,
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    timeZone: 'UTC',
+  }).formatToParts(new Date(Date.UTC(2016, 2, 9, 3, 4, 5)))
+  const pad = (value: string, code: string) => (value.length > 1 ? code + code : code)
+  let code = ''
+  for (const { type, value } of parts) {
+    if (type === 'weekday') code += 'dddd'
+    else if (type === 'month') code += /^\d+$/.test(value) ? pad(value, 'm') : 'mmmm'
+    else if (type === 'day') code += pad(value, 'd')
+    else if (type === 'year') code += value.length === 2 ? 'yy' : 'yyyy'
+    else if (type === 'hour') code += pad(value, 'h')
+    else if (type === 'minute') code += 'mm'
+    else if (type === 'second') code += 'ss'
+    else if (type === 'dayPeriod') code += 'AM/PM'
+    else if (type === 'literal') {
+      // newer ICU puts a narrow no-break space before AM/PM: a plain one in the code
+      const text = value.replace(/\s/g, ' ')
+      code += /^[\s,.:/-]*$/.test(text) ? text : `"${text}"`
+    } else return null
+  }
+  return code
+}

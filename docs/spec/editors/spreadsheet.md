@@ -588,6 +588,27 @@ last column (XFD) are LET names, not a column range`.
   `shares the grid formatter: corpus cells numfmt alone shows wrong`,
   `flows through fixFormattedValue`,
   `iso_date_cells_read_as_serials_in_the_workbook_date_system`.
+- **Region formats (owner decision, 2026-12-07; shell.md, Settings › Region):** what Excel
+  takes from the machine's regional settings comes from the Region in the app, en-US in the
+  CLI unless `convert --region XX` (MCP `convert`'s `region`) names one. The region's locale
+  is its main language with the region (`de-CH`, `en-US`, `ja-JP`;
+  `@gladoffice/sheets-core/region-formats`), with the Gregorian calendar and Latin digits:
+  - builtin formats 14 and 22 (and 55, 56) take the region's short date, given to the engine
+    when a workbook or CSV opens (`shortDatePatternForSystemLocale`), so the grid, the
+    engine and Save (which writes 14 back for it) agree;
+  - `[$-F800]` is the region's long date and `[$-F400]` its time (`Intl` full date and
+    medium time, as Excel patterns: `dddd, d. mmmm yyyy` and `hh:mm:ss` in Germany);
+  - every number shows the region's decimal and group separators and day and month names
+    (numfmt's `locale`, in Univer's grid formatter and in ours alike), unless the format's
+    own `[$-LCID]` tag names another locale.
+
+  Not region-dependent: the formula bar and the cell editor (Univer's own), copied text and
+  chart labels. Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
+  `a region brings its long date, time and separators`, `en-US stays the default`;
+  (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
+Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
+numbers as that region does`.
+
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;

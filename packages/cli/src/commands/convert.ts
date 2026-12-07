@@ -139,6 +139,11 @@ export const convertCommand: CommandDef = {
       value: 'name',
       description: 'xlsx→csv: the sheet (default: active)',
     },
+    {
+      name: 'region',
+      value: 'XX',
+      description: 'xlsx→csv: dates and numbers as region XX shows them, e.g. DE (default: US)',
+    },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {
       name: 'scale',

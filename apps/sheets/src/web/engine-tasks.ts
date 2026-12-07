@@ -10,6 +10,7 @@ import { partCaseTask } from './part-case-task'
 // the part-name pass over any entry reader (the tests and the browser save helper use it)
 export { partCaseFixed } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
 export interface TextOpenOptions {
@@ -18,6 +19,8 @@ export interface TextOpenOptions {
   sheet: string
   /** the legacy charset that breaks ties (the UI language's) */
   charset?: string | undefined
+  /** Settings › Region, which this worker cannot read (spreadsheet.md, Region formats) */
+  region?: string | undefined
 }
 /** A text file opened as a workbook: the engine's result and the package's SHA-256. */
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
@@ -56,6 +59,7 @@ export const sheetsTasks = {
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
       await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
     if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
     if (text === null) return null
@@ -66,7 +70,7 @@ export const sheetsTasks = {
       options.name,
       'en',
       options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
-      undefined,
+      regionFormats().shortDate,
     )
     return { ...opened, sha256: await contentDigest(opened.bytes) }
   },

@@ -17,6 +17,8 @@ import type {
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { EditJournal } from '../edit-journal'
 import { setSystemShortDate, DEFAULT_SHORT_DATE } from '@gladoffice/xlsx-gateway/shared/short-date'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
 import { setWorkbookMdw, getWorkbookMdw } from '../app-constants'
 import { excelRowPitchPx } from '../autofit-line-pitch'
 import { EXCEL_DIGIT_PER_PT, fontAvailable } from '../numfmt-fix'
@@ -286,6 +288,12 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
   clearUnitUndoHistory(runtime, `file-${file.sha256}`)
   setWorkbookMdw(measureNormalFontMdw(file))
   setSystemShortDate(file.shortDateFormat ?? DEFAULT_SHORT_DATE)
+  // Univer formats with "en" unless told: the Region's separators and names, as ours
+  // (spreadsheet.md, Region formats)
+  ;(runtime.univer as unknown as { __getInjector(): { get<T>(token: unknown): T } })
+    .__getInjector()
+    .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController)
+    .setNumfmtLocal(regionFormats().locale)
   const created = runtime.univerAPI.createWorkbook({
     id: `file-${file.sha256}`,
     name: file.name,

@@ -3,6 +3,7 @@
 import * as numfmt from 'numfmt'
 
 import { chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
+import { regionFormats } from './region-formats'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
 /// Univer's grid) plus the corrections where Excel shows a value differently. Pure: no Univer,
@@ -116,6 +117,7 @@ export function formatPattern(
   const meridiem = singleLetterMeridiem(pattern)
   try {
     const text = numfmt.format(hostLocalePattern(meridiem?.pattern ?? pattern), value, {
+      locale: regionFormats().locale,
       nbsp: options.nbsp === true,
       throws: false,
     })
@@ -261,20 +263,17 @@ export function fixedDecimalText(pattern: string, value: number, plain: string):
     decimalsText = decimalsText.slice(0, -1)
   }
   whole = whole.padStart((integerPattern.match(/0/g) ?? []).length, '0')
-  if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const marks = regionFormats()
+  if (group) whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, marks.group)
   const sign = plain.startsWith('-') ? '-' : ''
-  return `${sign}${whole}${dot === undefined ? '' : `.${decimalsText}`}${percent}`
+  return `${sign}${whole}${dot === undefined ? '' : `${marks.decimal}${decimalsText}`}${percent}`
 }
 
 /// Excel's system formats: `[$-F800]` is the system long date and `[$-F400]` the system time,
-/// whatever the rest of the code says (en-US: Sunday, April 1, 2018 and 3:00:00 PM).
-const SYSTEM_FORMATS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\[\$-F800\]/i, 'dddd, mmmm d, yyyy'],
-  [/\[\$-F400\]/i, 'h:mm:ss AM/PM'],
-]
-
+/// whatever the rest of the code says (the Region's; en-US: Sunday, April 1, 2018 and 3:00:00 PM).
 function systemFormat(pattern: string): string | null {
-  for (const [tag, code] of SYSTEM_FORMATS) if (tag.test(pattern)) return code
+  if (/\[\$-F800\]/i.test(pattern)) return regionFormats().longDate
+  if (/\[\$-F400\]/i.test(pattern)) return regionFormats().time
   return null
 }
 
