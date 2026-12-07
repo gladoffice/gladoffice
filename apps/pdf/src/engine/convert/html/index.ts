@@ -75,6 +75,26 @@ export async function layoutHtml(
 /** The layout frame's sandbox: its DOM readable by the renderer, no script in it. */
 export const HTML_FRAME_SANDBOX = 'allow-same-origin';
 
+/**
+ * WebKit dispatches no event to any listener on a node of a document whose scripts are
+ * disabled, so in the layout frame html2canvas never hears its clone frame load, nor the
+ * clone's pictures, and waits forever. This page calls those handlers once the clone is
+ * ready; where the events do fire (Chromium) html2canvas has already cleared them.
+ */
+export function driveCloneLoad(source: Document): () => void {
+  const timer = setInterval(() => {
+    for (const container of source.querySelectorAll<HTMLIFrameElement>(
+      'iframe.html2canvas-container',
+    )) {
+      const clone = container.contentDocument;
+      if (clone?.readyState !== 'complete' || !clone.body?.childNodes.length) continue;
+      container.onload?.call(container, new Event('load'));
+      for (const img of clone.images) if (img.complete) img.onload?.call(img, new Event('load'));
+    }
+  }, 50);
+  return () => clearInterval(timer);
+}
+
 export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uint8Array> {
   const size = options.pageSize === 'letter' ? LETTER : A4,
     margin = options.margin;
@@ -90,7 +110,8 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
   frame.setAttribute('sandbox', HTML_FRAME_SANDBOX);
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${cssWidth}px;height:${cssHeight}px;border:0;pointer-events:none`;
-  let doc: PdfDocument | undefined;
+  let doc: PdfDocument | undefined,
+    stopDriving = () => {};
   try {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('HTML preview timed out')), 15_000);
@@ -141,6 +162,7 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     }
     const slices = pageSlices(height, cssHeight, avoid, breaks);
     doc = await PdfDocument.open(await createBlankDocument(1, size));
+    stopDriving = driveCloneLoad(source);
     for (let page = 0; page < slices.length; page++) {
       options.signal?.throwIfAborted();
       const slice = slices[page]!;
@@ -184,6 +206,7 @@ export async function htmlToPdf(html: string, options: HtmlOptions): Promise<Uin
     options.signal?.throwIfAborted();
     return doc.save();
   } finally {
+    stopDriving();
     doc?.dispose();
     frame.remove();
   }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { htmlDocument, sanitizeHtml, safeStyle } from '@/engine/convert/html/sanitize';
-import { HTML_FRAME_SANDBOX, layoutHtml, pageSlices } from '@/engine/convert/html';
+import { HTML_FRAME_SANDBOX, driveCloneLoad, layoutHtml, pageSlices } from '@/engine/convert/html';
 afterEach(() => vi.unstubAllGlobals());
 describe('offline HTML conversion', () => {
   it('PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element', () => {
@@ -78,5 +78,20 @@ describe('offline HTML conversion', () => {
     // the sanitiser keeps the lines' style
     expect(sanitizeHtml(html)).toMatch(/white-space: ?pre-wrap/);
     expect(await layoutHtml('# Title', 'markdown')).toContain('<h1>Title</h1>');
+  });
+  it('the renderer clone frame is reported loaded from this page, as WebKit fires no event in a script-less frame', async () => {
+    const container = document.createElement('iframe');
+    container.className = 'html2canvas-container';
+    document.body.append(container);
+    const clone = container.contentDocument!;
+    clone.open();
+    clone.write('<html><body><p>clone</p></body></html>');
+    clone.close();
+    const loaded = vi.fn();
+    container.onload = loaded;
+    const stop = driveCloneLoad(document);
+    await vi.waitFor(() => expect(loaded).toHaveBeenCalled());
+    stop();
+    container.remove();
   });
 });
