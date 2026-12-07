@@ -22,7 +22,7 @@ The CLI uses `./archive` and `./extract`.
 - `src/zip.ts` (fflate), `src/tar.ts`, `src/gzip.ts` (browser `DecompressionStream`).
 - `src/sevenzip.ts`, `src/lzma.ts`: our own 7z reader with LZMA/LZMA2, BCJ and Delta,
   loaded only when a `.7z` opens.
-- `src/reader.ts`: what the agent reads; `src/i18n.ts`, `src/locales/`: dictionaries.
+- `src/reader.ts`: what the agent reads and saves (an entry, or all as one zip); `src/i18n.ts`, `src/locales/`: dictionaries.
 - `tests/`: unit tests; `tests/fixtures/make-7z.sh` wrote the 7z fixtures beside it.
 
 ## Tests

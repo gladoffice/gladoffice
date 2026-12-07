@@ -144,6 +144,26 @@ describe('audio labels', () => {
     void RATE
   })
 
+  it("the agent's export offers labels once a range label exists and writes the same ZIP", async () => {
+    await open(soundFile([ramp(2), ramp(2)]))
+    const handle = ui.handle!
+    const ids = () => handle.exportFormats!().map((format) => format.id)
+    expect(ids()).not.toContain('labels')
+    selectFrames(0, 4000)
+    click('toolbar.addLabel')
+    await strip()
+    key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    expect(handle.exportFormats!().find((format) => format.id === 'labels')).toMatchObject({
+      extensions: ['zip'],
+      mimeType: 'application/zip',
+    })
+    const zip = await handle.exportAs!('labels')
+    expect(zip.name).toBe('voice labels.zip')
+    const files = unzipSync(zip.bytes)
+    expect(Object.keys(files)).toEqual(['01 Label 1.wav'])
+    expect(readWav(files['01 Label 1.wav']!).channels[0]!.length).toBe(4000)
+  })
+
   it('a sound file opens with its own tags, and each exported label range carries them', async () => {
     const file = soundFile([ramp(2), ramp(2)])
     const tagged = withTags(file.bytes, { title: 'Talk', license: 'CC0-1.0', album: 'Talks' })

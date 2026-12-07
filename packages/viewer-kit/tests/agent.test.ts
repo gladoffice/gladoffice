@@ -184,6 +184,45 @@ test("convert writes through the shell's export and leaves the file untouched", 
   handle.dispose()
 })
 
+test("viewer_save writes a part through the shell's export, only for a reader that saves", async () => {
+  const entry: OfficeFile = { ...original, id: 'e', name: 'notes.txt', mimeType: 'text/plain' }
+  const saving = {
+    ...readerOf(),
+    save: vi.fn(async (part: string) => {
+      if (part === 'entry:notes.txt') return { file: entry }
+      if (part === 'all') return { file: { ...entry, name: 'pack.zip' }, skipped: ['bomb.txt'] }
+      throw new Error(`There is no entry "${part}".`)
+    }),
+  }
+  const { handle, exportFile, onDirty } = await open(saving)
+  const context = await handle.agent!.inspect({})
+  if (!context.ok) throw new Error(context.message)
+  expect(context.value.manifest.tools.map((tool) => tool.name)).toContain('viewer_save')
+  expect(context.value.manifest.readTools).not.toContain('viewer_save')
+  expect(
+    JSON.parse((await call(handle, 'viewer_save', { part: 'entry:notes.txt' })).output),
+  ).toEqual({ saved: true, name: 'notes.txt' })
+  expect(exportFile).toHaveBeenLastCalledWith(entry)
+  expect(JSON.parse((await call(handle, 'viewer_save', { part: 'all' })).output)).toEqual({
+    saved: true,
+    name: 'pack.zip',
+    skipped: ['bomb.txt'],
+  })
+  const missing = await call(handle, 'viewer_save', { part: 'entry:gone.txt' })
+  expect(missing.isError).toBe(true)
+  expect(missing.output).toContain('There is no entry "entry:gone.txt".')
+  expect(exportFile).toHaveBeenCalledTimes(2)
+  expect(onDirty).not.toHaveBeenCalledWith(true)
+  handle.dispose()
+
+  // a reader without save offers no viewer_save
+  const plain = await open()
+  const tools = await plain.handle.agent!.inspect({})
+  if (!tools.ok) throw new Error(tools.message)
+  expect(tools.value.manifest.tools.map((tool) => tool.name)).not.toContain('viewer_save')
+  plain.handle.dispose()
+})
+
 test('a viewer without a reader has no agent', async () => {
   container = document.createElement('div')
   const handle = await mountViewer(

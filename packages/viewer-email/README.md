@@ -21,7 +21,7 @@ The CLI uses `./message`, `./mime`, `./msg` and `./eml-write`.
 
 - `src/viewer.svelte.ts`, `src/EmailView.svelte`: the viewer; `src/email-pdf.ts`: Save As
   PDF, loaded on use.
-- `src/reader.ts`: what the agent reads; `src/i18n.ts`, `src/locales/`: dictionaries;
+- `src/reader.ts`: what the agent reads and saves (an attachment); `src/i18n.ts`, `src/locales/`: dictionaries;
   `tests/`: unit tests.
 
 ## Tests

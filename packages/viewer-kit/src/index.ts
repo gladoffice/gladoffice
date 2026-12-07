@@ -4,7 +4,7 @@
  * row with Open and Save As, the viewer's content below it, and Save As through the
  * viewer's converters. A viewer never edits its file.
  */
-import type { PlaybackCommand, SaveFormat } from '@gladoffice/platform'
+import type { OfficeFile, PlaybackCommand, SaveFormat } from '@gladoffice/platform'
 
 export { mountViewer } from './frame.svelte'
 
@@ -50,6 +50,12 @@ export interface ViewerReader {
    * An unknown part or one that cannot be read throws an Error whose message says why.
    */
   read(request: { part?: string; limit: number }): Promise<{ text?: string; data?: unknown }>
+  /**
+   * a part as its own file, as the viewer's Extract or Save attachment writes it (`saves` in
+   * `info` names the parts); `skipped`: what could not be unpacked and was left out. Throws
+   * like `read`.
+   */
+  save?(part: string): Promise<{ file: OfficeFile; skipped?: string[] }>
 }
 
 /** the name without its last extension */

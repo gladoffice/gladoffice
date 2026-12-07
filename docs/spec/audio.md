@@ -742,7 +742,10 @@ changed since the save.
   or an unknown id is refused naming the field. `audio_read` lists them (`labels`: `id`,
   `from`, `to`, `text`). `audio apply` writes a WAV with its labels; `audio render --labels`
   (MCP `labels: true`) writes one file per range label in the format asked, named after
-  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it).
+  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it). The in-app agent and
+  a live bridge run Export label ranges as `document_export` with format `labels` (the
+  editor's `exportFormats` lists it, as `zip`, once a range label exists): the same ZIP as
+  the menu item, delivered like any export.
 
 Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
@@ -750,7 +753,7 @@ and range lengths`, `each range label becomes a part of the mix named by its pla
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
 typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
 format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
-label`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
+label`, `the agent's export offers labels once a range label exists and writes the same ZIP`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
 audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
 label added at the selection is renamed, saved in the WAV and exported as a range`.
 
