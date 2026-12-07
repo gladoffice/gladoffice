@@ -66,6 +66,7 @@ import {
   type OpRecord,
 } from './op-common'
 import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { EFFECTS_TOPIC } from './motion-catalog'
 import { designOpExtras } from './design-examples'
 import { DESIGN_OP_GROUPS } from './design-op-groups'
 import { DESIGN_INFO_OP, applyInfoOp, designInfoEntry } from './info-op'
@@ -519,7 +520,7 @@ export function designGuideTopics(): GuideTopic[] {
     ...more.MORE_NOTES,
     ...notes,
   }
-  const topics = [...opGroupTopics(designOpCatalogBody(), own), KEYFRAMES_TOPIC]
+  const topics = [...opGroupTopics(designOpCatalogBody(), own), KEYFRAMES_TOPIC, EFFECTS_TOPIC]
   return (topicsCache ??= [...topics, ...loaded.flatMap((g) => g.topics ?? [])])
 }
 

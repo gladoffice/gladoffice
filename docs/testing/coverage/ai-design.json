@@ -1025,6 +1025,53 @@
       "note": "the CASES row setTransition of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.setCamera",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/motion-catalog.test.ts › setCamera sets, keeps and removes a page camera move",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.autoAnimate",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › autoAnimate gives a page entrance animations",
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.duplicateElement",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › duplicateElement copies an element with its animation just above it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setWordArt",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › setWordArt sets a gallery style and a warp, and straightens it again"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addSmartArt",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/action-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/action-ops.test.ts › addSmartArt inserts a layout with its labels"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setGrain",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/arrange-ops.ts",

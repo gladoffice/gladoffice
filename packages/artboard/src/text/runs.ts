@@ -511,6 +511,11 @@ export function isFontWeight(v: unknown): v is number {
 
 const TRANSFORMS = new Set(['none', 'uppercase', 'lowercase', 'capitalize'])
 
+/** a run's link: `page:<page id>`, a slide show step, or a plain web, mail or phone address */
+export const isRunHref = (v: unknown): v is string =>
+  typeof v === 'string' &&
+  (/^page:[\w-]+$/.test(v) || /^show:(first|last|next|previous)$/.test(v) || safeLinkUrl(v) === v)
+
 function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {
     case 'fontFamily':
@@ -531,12 +536,7 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
     case 'textTransform':
       return typeof v === 'string' && TRANSFORMS.has(v) ? v : undefined
     case 'href':
-      return typeof v === 'string' &&
-        (/^page:[\w-]+$/.test(v) ||
-          /^show:(first|last|next|previous)$/.test(v) ||
-          safeLinkUrl(v) === v)
-        ? v
-        : undefined
+      return isRunHref(v) ? v : undefined
     default:
       return typeof v === 'boolean' ? v : undefined
   }

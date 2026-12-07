@@ -57,6 +57,8 @@ const LONG_GUIDES: Partial<
       (await import('@gladoffice/artboard/agent/fly-through-ops')).FLY_THROUGH_GUIDE,
     keyframes: async () =>
       (await import('@gladoffice/artboard/agent/keyframes-guide')).keyframesGuide(),
+    effects: async () =>
+      (await import('@gladoffice/artboard/agent/motion-catalog')).EFFECTS_TOPIC.text(),
     check: async () =>
       `${(await import('@gladoffice/artboard/agent/critic')).CRITIC_GUIDE.replace(
         /overlay: true/,

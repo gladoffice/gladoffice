@@ -30,6 +30,7 @@ import {
 } from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
+import { setShapeTexture } from '../utils/fills'
 import { designScaleOf } from '../utils/pages'
 import { presetShadow, SHADOW_PRESETS } from '../utils/shadow'
 import { formatColor, parseColor } from '../utils/color'
@@ -44,6 +45,8 @@ import {
   pageRef,
   picture,
   pictureOf,
+  texture,
+  textureOf,
   topLevelPage,
   type OpRecord,
 } from './op-common'
@@ -230,9 +233,14 @@ export const ARRANGE_OP_SCHEMAS = {
       "A website's title, description, share picture, favicon, language and standard pages (its export writes them); null clears one",
     ),
   setImageFill: z
-    .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
+    .object({
+      op: z.literal('setImageFill'),
+      id: elementId,
+      picture: picture.nullable().optional(),
+      texture: texture.optional(),
+    })
     .describe(
-      "Fill a shape with a picture (an embedded data URL, or an image element's picture); null removes it",
+      "Fill a shape with a picture (an embedded data URL, or an image element's picture) or a procedural texture over its fill; picture null removes either",
     ),
   setLink: z
     .object({
@@ -461,7 +469,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     case 'setImageFill': {
       const { el } = element(doc, op.id)
       if (el.type !== 'shape') throw new OpError(`a ${el.type} element takes no picture fill`)
-      if (op.picture) {
+      if ((op.picture === undefined) === (op.texture === undefined))
+        throw new OpError('give exactly one of picture or texture')
+      if (op.texture) setShapeTexture(el, textureOf(doc, op.texture, el.fill))
+      else if (op.picture) {
         el.fillImage = pictureOf(doc, op.picture)
         delete el.fillSketch
       } else delete el.fillImage

@@ -1197,6 +1197,47 @@ slide step`).
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the
     text parameters, the word swap's words, Draw on's range and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
+  - Motion catalogue (AI parity, 2026-12-07): the effect, trigger, transition and camera
+    names of the ops are read from the Animate panel's catalogue (`animation/catalogue.ts`,
+    `agent/motion-catalog.ts`), never copied by hand, so a new effect reaches the agent, the
+    CLI and MCP with its row. `addAnimation`/`setAnimation` take every element effect
+    (Living Photo only with its switch on) and the triggers `auto`, `click`, `loop`,
+    `hover`, `scroll`: a step's trigger must be one its effect allows (`triggersOf`), and
+    `loop`, `hover` and `scroll` one the document's motion category offers
+    (`CATEGORY_TRIGGERS`; `auto` and `click` stay open everywhere, as before). Without a
+    trigger a step takes `auto` (`click` for an element's later steps) when the effect
+    allows it, else the effect's own (a loop effect loops). The `only` element types of a
+    row are checked. `setTransition` takes the catalogue's transitions offered for the
+    document (`transitionsFor`: a website only the kitsch ones) and their `params`;
+    `setCamera` sets, keeps the options of, or removes (`move: null`) a page's camera move
+    (`camerasFor`). `guide effects` lists every row by group with its description,
+    triggers, documents, element types and parameters, generated from the catalogue. This
+    fixes the video guide's `setTransition whip-pan` and `trigger: loop`, which the old
+    12-name and `auto|click` enums refused (tests `the op schemas take every effect and
+transition of the Animate panel`, `the video guide's whip-pan transition and loop
+trigger are accepted`, `a step takes the trigger its effect plays with, and a document
+refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
+  - Editor actions and fields (AI parity, 2026-12-07; `agent/action-ops.ts`): each runs the
+    editor's own pure edit. `duplicateElement` (⌘D: `cloneElement`, a copy 16 px down and
+    right unless `dx`/`dy`, just above the original in its list, number inputs renamed as a
+    paste renames them), `autoAnimate` (the Animate panel's Auto-animate, one page or
+    every page), `setWordArt` (a WordArt style by its gallery index and/or a text warp
+    preset, `null` straightens), `addSmartArt` (Insert › SmartArt's layouts with the node
+    labels in order). Fields: text runs take `highlight`, `href` (the `.glad` parser's own
+    rule, `isRunHref`) and `textTransform`, paragraphs `rtl` (also `formatParagraphs`), so a
+    `design read` paragraph writes back as it is; text boxes `autofit` (`none`, `shrink`,
+    `resize`: Text box options' `setAutofit`); charts `threeD`, `axisTitles`, `palette`
+    and series `pointColors`, `plot`, `secondary` (chart/data.ts `setAxisTitle`,
+    `setChartPalette`); shapes `strokeCap`, `strokeJoin`, `strokeCompound`, `adjust` (the
+    yellow handles, names checked against `data/adjust.ts`) and `fillPattern`
+    (`setShapePattern`); `setImageFill` and `setBackground` take a procedural `texture`
+    over the fill (the Texture tab: `textureSpec`, `textureFill`). `design read` shows
+    `autofit`, `warp`, `adjust`, `fillPattern` and the outline types where set. Not offered
+    yet (owner audit 2026-12-07, tmp/ai-parity-audit): Lucide and Phosphor icons (their
+    sets load asynchronously and Phosphor's files are a Vite glob the CLI bundle does not
+    take; `svg_asset_insert` places SVG icons), Slide, Section and Summary Zoom (a page
+    picture drawn in the browser), PNG transparency, page ranges and seconds per page
+    on the CLI's export, resized copies in the app (tests in `agent/action-ops.test.ts`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
     checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;

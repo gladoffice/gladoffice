@@ -65,6 +65,15 @@ export function wordArtLook(index: number, theme: DocTheme, fontSize: number): W
   return look
 }
 
+/** WordArt › Transform: warp the text to a preset (null: straight again) */
+export function setWarp(el: TextElement, preset: string | null): void {
+  if (preset) {
+    el.warp = { preset }
+    // a warped box's text fills the box
+    el.autoHeight = false
+  } else delete el.warp
+}
+
 /** Apply a look to the whole box: its colour replaces the runs' own, the rest is the box's. */
 export function applyWordArt(el: TextElement, look: WordArtLook): void {
   styleWhole(el, { color: look.color })

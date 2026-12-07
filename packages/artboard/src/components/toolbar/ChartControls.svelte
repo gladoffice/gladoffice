@@ -14,6 +14,8 @@
     changeChartType,
     has3D,
     isPie,
+    setAxisTitle,
+    setChartPalette,
     switchRowColumn,
   } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
@@ -185,14 +187,8 @@
               data-axis-title={axis}
               value={chart.axisTitles?.[axis] ?? ''}
               onchange={(e) => {
-                const v = e.currentTarget.value.trim()
-                change((c) => {
-                  const titles = { ...c.axisTitles }
-                  if (v) titles[axis] = v
-                  else delete titles[axis]
-                  if (titles.category || titles.value) c.axisTitles = titles
-                  else delete c.axisTitles
-                })
+                const v = e.currentTarget.value
+                change((c) => setAxisTitle(c, axis, v))
               }}
             />
           </label>
@@ -286,14 +282,7 @@
           data-command="toolbar.chart.Chart colors"
           aria-pressed={(chart.palette ?? 'office') === palette}
           onclick={() => {
-            change((c) => {
-              c.palette = palette
-              // a palette recolours every series
-              for (const s of c.series) {
-                delete s.color
-                delete s.pointColors
-              }
-            })
+            change((c) => setChartPalette(c, palette))
             close()
           }}
           class="palette {(chart.palette ?? 'office') === palette ? 'palette-on' : ''}"

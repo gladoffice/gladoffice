@@ -22,6 +22,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
   FEATURE_BETA_FORMATS: false,
+  FEATURE_LIVING: false,
 }))
 
 const T = 120_000

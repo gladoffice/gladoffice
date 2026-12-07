@@ -9,7 +9,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
-  import { fitHeightToText } from '../canvas/textResize'
+  import { setAutofit } from '../canvas/textResize'
 
   /** PowerPoint's Format Shape › Text Options › Text Box (docs/spec/editors.md) */
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
@@ -48,18 +48,7 @@
     })
   }
 
-  function setAutofit(value: Autofit) {
-    update((el) => {
-      if (value === 'resize') return fitHeightToText(el)
-      el.autoHeight = false
-      if (value === 'shrink') el.autofit = 'shrink'
-      else {
-        delete el.autofit
-        delete el.fontScale
-        delete el.lnSpcReduction
-      }
-    })
-  }
+  const pickAutofit = (value: Autofit) => update((el) => setAutofit(el, value))
 </script>
 
 <Popover width={232}>
@@ -82,7 +71,7 @@
             name="autofit"
             data-autofit={o.value}
             checked={autofit === o.value}
-            onchange={() => setAutofit(o.value)}
+            onchange={() => pickAutofit(o.value)}
           />
           {t(o.label)}
         </label>
