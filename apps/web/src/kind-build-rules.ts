@@ -150,6 +150,16 @@ export const svgOnUse: AfterOpenRule[] = [
   },
 ]
 
+/**
+ * Code & Text's and Audio's Keyboard shortcuts list, loaded on first use and kept in the
+ * offline copy (`onUseAfterOpen`; editors.md, Keyboard shortcuts button): the `shortcut-table`
+ * chunk (config/shared-helpers.ts)
+ */
+export const shortcutListOnUse: AfterOpenRule = {
+  module: /\/apps\/(?:code|audio)\/src\/ShortcutsList\.svelte$/,
+  why: 'the Keyboard shortcuts list (its button and, in Audio, `?`), so a first offline use finds it',
+}
+
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
 export const audioLikely: AfterOpenRule[] = [
   {

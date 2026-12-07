@@ -182,13 +182,26 @@ describe("Audio's effect chunk", () => {
       'apps/audio/src/EffectDialog.svelte',
       'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
       'apps/audio/src/effect-run.ts',
-      'apps/audio/src/ShortcutsList.svelte',
-      'apps/audio/src/shortcut-rows.ts',
     ])
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
     // the Effects menu's list stays in the first open; the Worker is bundled on its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
+  })
+})
+
+describe('the shortcut-table chunk', () => {
+  it("Code & Text's and Audio's shortcuts lists, their key tables and the table helper are one chunk", () => {
+    for (const file of [
+      'apps/code/src/ShortcutsList.svelte',
+      'apps/code/src/shortcut-rows.ts',
+      'apps/audio/src/ShortcutsList.svelte',
+      'apps/audio/src/shortcut-rows.ts',
+      'packages/ui/src/shortcut-table.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('shortcut-table')
+    // the other editors' lists keep their own chunks
+    expect(sharedLibraryChunk('/repo/apps/music/src/ShortcutsList.svelte')).toBeUndefined()
   })
 })
 

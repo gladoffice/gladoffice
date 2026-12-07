@@ -427,11 +427,19 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
  * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
  * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
- * The Keyboard shortcuts list (`ShortcutsList.svelte`, `shortcut-rows.ts`; editors.md, Keyboard
- * shortcuts button), on use too and read by its command search, joins them.
  */
 export const audioEffectParts =
-  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts|ShortcutsList\.svelte|shortcut-rows\.ts)(?:\?|$)/
+  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+
+/**
+ * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
+ * each list with its key table, which the editor's command search reads too, and the shared
+ * table helper (`@gladoffice/ui/shortcut-table`), ONE chunk, `shortcut-table`, on first use
+ * (kindBuild `onUseAfterOpen`, `shortcutListOnUse`), in no first open. Both editors' lists are
+ * about 1 KB Brotli together: one request instead of a list and a shared table chunk each.
+ */
+export const shortcutTables =
+  /\/(?:apps\/(?:code|audio)\/src\/(?:ShortcutsList\.svelte|shortcut-rows\.ts)|packages\/ui\/src\/shortcut-table\.ts)(?:\?|$)/
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document

@@ -19,6 +19,7 @@ import {
   docsWorkers,
   lazySelect,
   pdfOutput,
+  shortcutListOnUse,
   svgLikely,
   svgOnUse,
   websiteOnUse,
@@ -805,6 +806,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
+    onUseAfterOpen: [shortcutListOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',
@@ -879,6 +881,7 @@ export const kindBuild = {
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
     likelyAfterOpen: audioLikely,
+    onUseAfterOpen: [shortcutListOnUse],
     workersOnUse: [
       {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
