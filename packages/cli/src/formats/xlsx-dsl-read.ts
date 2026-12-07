@@ -316,12 +316,29 @@ export function buildSheetPlan(
   }
 }
 
+/** Which sides of a cell lie on its range's outer edge ('outline' borders draw only those). */
+export interface RangeEdges {
+  Top: boolean
+  Bottom: boolean
+  Left: boolean
+  Right: boolean
+}
+
+const ALL_EDGES: RangeEdges = { Top: true, Bottom: true, Left: true, Right: true }
+
 /** DSL format patch → the gateway's style delta (the app does this via Univer's style model). */
-export function patchToStyleEdit(p: CellFormatPatch): WorkbookStyleEdit {
+export function patchToStyleEdit(p: CellFormatPatch, edges = ALL_EDGES): WorkbookStyleEdit {
   const out: Record<string, unknown> = {}
   for (const k of ['bold', 'italic', 'underline', 'strikethrough', 'wrapText'] as const) {
     if (p[k] !== undefined) out[k] = p[k] ?? false
   }
+  if (p.underlineStyle !== undefined) {
+    out.underline = true
+    out.underlineStyle = p.underlineStyle
+  }
+  if (p.justifyLastLine !== undefined) out.justifyLastLine = p.justifyLastLine
+  if (p.locked !== undefined) out.protectionLocked = p.locked
+  if (p.hidden !== undefined) out.protectionHidden = p.hidden
   if (p.fontFamily) out.fontFamily = p.fontFamily
   if (typeof p.fontSize === 'number') out.fontSize = p.fontSize
   if (p.fontColor !== undefined) out.fontColor = styleColor(p.fontColor)
@@ -341,13 +358,15 @@ export function patchToStyleEdit(p: CellFormatPatch): WorkbookStyleEdit {
       p.border.type === 'none'
         ? null
         : {
-            style: 'thin' as const,
+            style: p.border.style ?? 'thin',
             ...(p.border.color ? { color: normalizeStyleColor(p.border.color) } : {}),
           }
-    const sides =
+    const sides: (keyof RangeEdges)[] =
       p.border.type === 'all' || p.border.type === 'none'
         ? ['Top', 'Bottom', 'Left', 'Right']
-        : [p.border.type[0]!.toUpperCase() + p.border.type.slice(1)]
+        : p.border.type === 'outline'
+          ? (['Top', 'Bottom', 'Left', 'Right'] as const).filter((side) => edges[side])
+          : [(p.border.type[0]!.toUpperCase() + p.border.type.slice(1)) as keyof RangeEdges]
     for (const side of sides) out[`border${side}`] = edge
   }
   return out as WorkbookStyleEdit

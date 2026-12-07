@@ -109,7 +109,7 @@ const NOTES: Record<string, string> = {
     'a string value starting with "=" is written as a formula; type: "text" keeps such a string as literal cell text',
   setRange: 'start is the top-left cell; range, when given instead, must match the values grid',
   formatRange:
-    'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
+    'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type outline draws only the outer edges of the range (Thick Box Border = outline + style medium), none removes all borders; underlineStyle single or double sets the underline in that style; justifyLastLine only with horizontalAlign distributed; locked / hidden act once the sheet is protected',
   applyCellStyle: 'a Cell Styles gallery style, as formatRange patches',
   addConditionalFormat:
     'adds to the rules the sheet already has (clearConditionalFormats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',

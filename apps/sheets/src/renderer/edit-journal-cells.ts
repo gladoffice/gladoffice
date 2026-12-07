@@ -96,8 +96,8 @@ function isBoundedIndex(value: unknown): boolean {
 
 /// Journals a neutral style delta directly — for attributes Univer cannot
 /// represent (cell protection). They save to the file but have no on-screen
-/// rendering and no undo entry.
-export function recordNeutralStyleEdit(
+/// rendering and no undo entry of their own.
+function recordNeutralStyleEdit(
   journal: EditJournal,
   sheetId: string,
   row: number,
@@ -114,6 +114,30 @@ export function recordNeutralStyleEdit(
     journal.cells.set(sheetId, sheetEntries)
   }
   sheetEntries.set(`${row}:${column}`, entry)
+}
+
+/// recordNeutralStyleEdit over a block of cells; returns what puts the entries back
+/// (the AI's formatRange makes it an undo step).
+export function recordNeutralStyleRange(
+  journal: EditJournal,
+  sheetId: string,
+  bounds: { startRow: number; endRow: number; startColumn: number; endColumn: number },
+  delta: WorkbookStyleEdit,
+): () => void {
+  const before = new Map<string, JournalEntry | undefined>()
+  for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+    for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
+      before.set(`${row}:${column}`, journal.cells.get(sheetId)?.get(`${row}:${column}`))
+      recordNeutralStyleEdit(journal, sheetId, row, column, delta)
+    }
+  }
+  return () => {
+    const entries = journal.cells.get(sheetId)
+    for (const [key, entry] of before) {
+      if (entry) entries?.set(key, entry)
+      else entries?.delete(key)
+    }
+  }
 }
 
 function mergeIntoJournal(

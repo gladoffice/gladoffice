@@ -21129,9 +21129,22 @@
                       }
                     ]
                   },
+                  "style": {
+                    "enum": [
+                      "thin",
+                      "medium",
+                      "thick",
+                      "double",
+                      "hair",
+                      "dashed",
+                      "dotted"
+                    ],
+                    "type": "string"
+                  },
                   "type": {
                     "enum": [
                       "all",
+                      "outline",
                       "top",
                       "bottom",
                       "left",
@@ -21517,13 +21530,18 @@
                   }
                 ]
               },
+              "hidden": {
+                "type": "boolean"
+              },
               "horizontalAlign": {
                 "anyOf": [
                   {
                     "enum": [
                       "left",
                       "center",
-                      "right"
+                      "right",
+                      "justify",
+                      "distributed"
                     ],
                     "type": "string"
                   },
@@ -21549,6 +21567,12 @@
                   "boolean",
                   "null"
                 ]
+              },
+              "justifyLastLine": {
+                "type": "boolean"
+              },
+              "locked": {
+                "type": "boolean"
               },
               "numberFormat": {
                 "anyOf": [
@@ -21592,13 +21616,21 @@
                   "null"
                 ]
               },
+              "underlineStyle": {
+                "enum": [
+                  "single",
+                  "double"
+                ],
+                "type": "string"
+              },
               "verticalAlign": {
                 "anyOf": [
                   {
                     "enum": [
                       "top",
                       "center",
-                      "bottom"
+                      "bottom",
+                      "distributed"
                     ],
                     "type": "string"
                   },

@@ -6,7 +6,13 @@
  * Used by both the App component (App.tsx) and the module-level sync
  * helpers (univer-sync.ts).
  */
-import { BorderType, LocalUndoRedoService, Worksheet, type IRange } from '@univerjs/core'
+import {
+  BorderStyleTypes,
+  BorderType,
+  LocalUndoRedoService,
+  Worksheet,
+  type IRange,
+} from '@univerjs/core'
 import { SheetInterceptorService } from '@univerjs/sheets'
 
 import type {
@@ -231,7 +237,11 @@ export function inheritDuplicateFileState(
   const pageSetup = state.sheetFilePageSetups.get(sourceSheetId)
   if (pageSetup) state.sheetFilePageSetups.set(sheetId, pageSetup)
   const ranges = state.sheetProtectedRanges.get(sourceSheetId)
-  if (ranges) state.sheetProtectedRanges.set(sheetId, ranges.map((range) => ({ ...range })))
+  if (ranges)
+    state.sheetProtectedRanges.set(
+      sheetId,
+      ranges.map((range) => ({ ...range })),
+    )
   const filterOrigin = state.filterOrigins.get(sourceSheetId)
   if (filterOrigin) state.filterOrigins.set(sheetId, { ...filterOrigin })
   const filterSpan = state.restoredFilterSpans.get(sourceSheetId)
@@ -398,6 +408,17 @@ export const BORDER_COMMAND_TYPES: Record<string, BorderType> = {
   left: BorderType.LEFT,
   right: BorderType.RIGHT,
   none: BorderType.NONE,
+}
+
+/// ST_BorderStyle names accepted by the Format Cells line-style picker and formatRange.
+export const BORDER_LINE_STYLE_TYPES: Record<string, BorderStyleTypes> = {
+  thin: BorderStyleTypes.THIN,
+  medium: BorderStyleTypes.MEDIUM,
+  thick: BorderStyleTypes.THICK,
+  double: BorderStyleTypes.DOUBLE,
+  hair: BorderStyleTypes.HAIR,
+  dashed: BorderStyleTypes.DASHED,
+  dotted: BorderStyleTypes.DOTTED,
 }
 
 /**
