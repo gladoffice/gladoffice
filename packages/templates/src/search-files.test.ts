@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { gunzipSync } from 'node:zlib'
+import { brotliCompressSync, constants, gunzipSync } from 'node:zlib'
 import { expect, it } from 'vitest'
 import {
   Stager,
@@ -26,10 +26,16 @@ it(
   () => {
     const files = buildSearchIndexFiles(src)
     expect([...files.keys()].sort()).toEqual(
-      categories.flatMap((c) => [c + '.idx', c + '.cjk']).sort(),
+      categories.flatMap((c) => [c + '.idx', c + '.cjk', c + '.tags.json']).sort(),
     )
+    // the gzip files as served, JSON at Brotli 11 (CATALOGUE_BUDGETS)
     for (const [name, bytes] of files)
-      expect(bytes.length, name).toBeLessThanOrEqual(CATALOGUE_BUDGETS.search)
+      expect(
+        name.endsWith('.json')
+          ? brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
+          : bytes.length,
+        name,
+      ).toBeLessThanOrEqual(CATALOGUE_BUDGETS.search)
     for (const category of categories) {
       const metas: TemplateMeta[] = JSON.parse(read(`./catalog/${category}.json`).toString())
       const resources: SearchResources = JSON.parse(read(`./search/${category}.json`).toString())
@@ -72,5 +78,5 @@ it(
 
 it('builds only the requested categories', () => {
   const files = buildSearchIndexFiles(src, { categories: ['card'] })
-  expect([...files.keys()].sort()).toEqual(['card.cjk', 'card.idx'])
+  expect([...files.keys()].sort()).toEqual(['card.cjk', 'card.idx', 'card.tags.json'])
 })
