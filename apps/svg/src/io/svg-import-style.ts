@@ -12,7 +12,7 @@ import {
 } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
-import { ARC_ATTRIBUTES } from './svg-arc'
+import { ARC_ATTRIBUTES, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
@@ -413,17 +413,31 @@ export function numeric(
   label: string,
 ): number {
   if (value === null || value.trim() === '') return fallback
-  const parsed = Number.parseFloat(value)
-  if (!Number.isFinite(parsed)) {
-    pushWarning(
-      warnings,
-      `Invalid numeric value for ${label}; used ${fallback}.`,
-      'io.svg.invalidNumber',
-      { label, fallback },
-    )
-    return fallback
-  }
-  return parsed
+  return validNumber(Number.parseFloat(value), fallback, warnings, label)
+}
+
+function validNumber(parsed: number, fallback: number, warnings: WarningList, label: string) {
+  if (Number.isFinite(parsed)) return parsed
+  pushWarning(
+    warnings,
+    `Invalid numeric value for ${label}; used ${fallback}.`,
+    'io.svg.invalidNumber',
+    { label, fallback },
+  )
+  return fallback
+}
+
+/** A length in user units (`viewportLength`); one that is no CSS length warns and is `fallback`. */
+export function lengthValue(
+  value: string | null,
+  fallback: number,
+  viewport: { width: number; height: number },
+  axis: 'x' | 'y' | 'diagonal',
+  warnings: WarningList,
+  label: string,
+): number {
+  if (value === null || value.trim() === '') return fallback
+  return validNumber(viewportLength(value, viewport, axis), fallback, warnings, label)
 }
 
 /** `#rrggbb` / `rgba()` for the colors the model can represent, null for the rest. */
@@ -532,6 +546,7 @@ export function readStyle(
   declarations: Map<string, string>,
   inherited: StyleState,
   warnings: WarningList,
+  viewport: { width: number; height: number },
 ): { style: StyleState; opacity: number } {
   const label = `<${element.localName}>`
   const capValue = inheritedValue(
@@ -579,9 +594,11 @@ export function readStyle(
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
-      strokeWidth: numeric(
+      strokeWidth: lengthValue(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
+        viewport,
+        'diagonal',
         warnings,
         `${label} stroke-width`,
       ),

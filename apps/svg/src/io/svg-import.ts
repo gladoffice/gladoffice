@@ -35,7 +35,7 @@ import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
-import { arcFromPath, PX, viewportLength } from './svg-arc'
+import { arcFromPath, PX } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -77,6 +77,7 @@ import {
   parseTransform,
   exportedTransform,
   transformFromMatrix,
+  lengthValue,
   numeric,
   parseColor,
   normalizeColor,
@@ -538,7 +539,13 @@ function importElement(
   }
 
   const declarations = elementDeclarations(element, context)
-  const { style, opacity } = readStyle(element, declarations, inherited, context.warnings)
+  const { style, opacity } = readStyle(
+    element,
+    declarations,
+    inherited,
+    context.warnings,
+    context.viewport,
+  )
   const preservedChildren = preservedChildrenOf(context.preservation, element)
   const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
@@ -588,8 +595,13 @@ function importElement(
       element.hasAttribute(name)
         ? Math.max(
             0,
-            viewportLength(element.getAttribute(name)!, context.viewport, name === 'rx', (value) =>
-              numeric(value, 0, context.warnings, `<rect> ${name}`),
+            lengthValue(
+              element.getAttribute(name),
+              0,
+              context.viewport,
+              name === 'rx' ? 'x' : 'y',
+              context.warnings,
+              `<rect> ${name}`,
             ),
           )
         : null
@@ -854,6 +866,7 @@ export function importSvg(
     elementDeclarations(root, context),
     DEFAULT_STYLE,
     warnings,
+    context.viewport,
   ).style
   const rootIds: string[] = []
   let background = NO_BACKGROUND

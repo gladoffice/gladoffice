@@ -933,8 +933,14 @@ opening`).
   - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
     paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
     `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
+  - **Width units** (every stroke): a `stroke-width` in a physical or font unit (`2mm`,
+    `0.75pt`) is converted to user units, a percentage is of the viewport's normalised
+    diagonal (`sqrt((w² + h²) / 2)`), as SVG resolves them; a value that is no CSS length
+    (`4foo`) is ignored with a warning, the inherited width kept (`io/svg-stroke-import.test.ts`:
+    `a width in mm or pt is converted to user units`, `a percentage width is resolved
+against the viewport`).
   - Where that differs from the source file, it is the editor's limit for every stroke
-    (TODO.md, SVG stroke width units, SVG stroke cascade, SVG Dash field blur). An inherited
+    (TODO.md, SVG stroke cascade). An inherited
     kept paint, and stroke parts set by a group, follow the editor's model as before
     (TODO.md, SVG kept paint inheritance).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
