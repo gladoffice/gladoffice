@@ -20954,6 +20954,10 @@
             "minItems": 1,
             "type": "array"
           },
+          "switchRowColumn": {
+            "const": true,
+            "type": "boolean"
+          },
           "title": {
             "type": "string"
           },

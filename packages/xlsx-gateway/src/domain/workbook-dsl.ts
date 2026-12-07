@@ -348,6 +348,8 @@ const editChartSchema = z.object({
     .min(1)
     .max(24)
     .optional(),
+  /** Switch Row/Column: categories become series and series categories (sheets-core chart-series) */
+  switchRowColumn: z.literal(true).optional(),
 })
 
 // Creates a NEW chart from a data range (imported workbooks only). The range
@@ -2446,11 +2448,15 @@ export function expandToPrimitiveOps(
         operation.valueAxis === undefined &&
         (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
         (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
-        (!operation.seriesData || operation.seriesData.length === 0)
+        (!operation.seriesData || operation.seriesData.length === 0) &&
+        operation.switchRowColumn === undefined
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData / switchRowColumn.',
         )
+      }
+      if (operation.switchRowColumn && operation.seriesData) {
+        throw new Error('edit_chart takes seriesData or switchRowColumn, not both.')
       }
       const bounds = operation.valueAxis
       if (
@@ -2649,6 +2655,7 @@ export function layoutOpLabel(op: LayoutOperation): string {
       if (op.legend !== undefined) {
         parts.push(op.legend === 'none' ? 'hide legend' : `legend ${op.legend}`)
       }
+      if (op.switchRowColumn) parts.push('switch rows and columns')
       if (op.axisTitles?.category !== undefined) {
         parts.push(
           op.axisTitles.category === null

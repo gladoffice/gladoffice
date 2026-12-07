@@ -76,7 +76,8 @@ export const OP_REJECTED: ErrorHints = {
 /**
  * editChart takes the chart id sheet read lists (visual-1) as well as the chart's part
  * (xl/charts/chart1.xml): ids are turned into parts before the ops are checked. The file's
- * charts by part come back too when an editChart changes series (seriesData reads them), and
+ * charts by part come back too when an editChart changes series (seriesData and
+ * switchRowColumn read them), and
  * its visuals by id when editShape or deleteVisual address them.
  */
 async function resolveChartIds(
@@ -97,7 +98,9 @@ async function resolveChartIds(
   const needed = rawOps.some(
     (op) =>
       byId(op) ||
-      (editChart(op) && (op as { seriesData?: unknown }).seriesData) ||
+      (editChart(op) &&
+        ((op as { seriesData?: unknown }).seriesData ||
+          (op as { switchRowColumn?: unknown }).switchRowColumn)) ||
       VISUAL_OPS.has((op as { op?: string } | null)?.op ?? ''),
   )
   const visuals =

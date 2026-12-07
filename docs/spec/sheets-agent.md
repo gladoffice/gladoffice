@@ -470,6 +470,12 @@ the older forms stay valid.
   full rewrite does). Editing one rule is a ranged clear and an `addConditionalFormat` in the
   same batch. Like the other rule payloads, a ranged clear must follow any row or column
   shift of its sheet in the batch.
+- **editChart.switchRowColumn: true** is the chart ribbon's Switch Row/Column: categories
+  become series and the series names categories, from the chart's cached values
+  (`transposeChartSeries`), written as a whole new series set. One plot only (not a combo
+  chart), the chart needs categories, and it does not combine with `seriesData`; the check is
+  `switchRowColumnSet` in `@gladoffice/sheets-core/chart-series`, shared by the dock and the
+  CLI.
 
 Acceptance (test names):
 
@@ -487,6 +493,10 @@ the boolean still means single`.
 - `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
 formats touching a range, and edits one rule`, `sheet apply drops a rule of the same batch
 that a later ranged clear touches`.
+- `apps/sheets/tests/ai-chart-switch.test.ts › editChart switchRowColumn swaps series and
+categories`, `editChart switchRowColumn refuses a combo chart`;
+  `packages/cli/tests/xlsx-chart-series.test.ts › editChart switchRowColumn makes the
+categories series, as the ribbon does`.
 
 ## CSV output
 
