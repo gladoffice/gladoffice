@@ -269,7 +269,7 @@ export const ja = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: '画像をアップロード…',
   ribbonPictureImageLibrary: '画像ライブラリ…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'SVG素材ライブラリ…',
   ribbonChart: 'グラフ',
   ribbonChartTip: 'グラフを挿入（縦棒、折れ線、円）',
   ribbonShapes: '図形',

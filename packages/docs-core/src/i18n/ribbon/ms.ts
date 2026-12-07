@@ -260,7 +260,7 @@ export const ms = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Muat naik imej…',
   ribbonPictureImageLibrary: 'Pustaka imej…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'Pustaka aset SVG…',
   ribbonChart: 'Carta',
   ribbonChartTip: 'Sisipkan carta (lajur, garis atau pai)',
   ribbonShapes: 'Bentuk',

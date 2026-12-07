@@ -493,7 +493,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': '이미지 업로드…',
   'edit.image.imageLibrary': '이미지 라이브러리…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'SVG 에셋 라이브러리…',
   'edit.image.replace': '바꾸기',
   'edit.image.extract': '추출',
   'edit.image.rotateCw': '오른쪽으로 회전',

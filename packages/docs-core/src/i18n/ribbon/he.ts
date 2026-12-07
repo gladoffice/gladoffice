@@ -258,7 +258,7 @@ export const he = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'העלאת תמונה…',
   ribbonPictureImageLibrary: 'ספריית תמונות…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'ספריית משאבי SVG…',
   ribbonChart: 'תרשים',
   ribbonChartTip: 'הוסף תרשים (טורים, קו או עוגה)',
   ribbonShapes: 'צורות',

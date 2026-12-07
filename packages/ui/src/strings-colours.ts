@@ -2,8 +2,7 @@
 // The libraries' Color filter labels (docs/spec/gallery-frame.md, Color): its name, Any color
 // and the twelve colour names, the same in the image library and the SVG asset library
 // (GalleryColorSelect.svelte). The names came from the image library browser's dictionary
-// (packages/image-editor/src/library/locales); `anyColor` is English in the other languages
-// until the translator's next package (TODO.md, TR37).
+// (packages/image-editor/src/library/locales).
 import type { Lang } from '@gladoffice/i18n'
 import type { ColourName } from '@gladoffice/platform/picture-colours.mjs'
 
@@ -12,7 +11,7 @@ type ColourLabels = { color: string; anyColor: string } & Record<ColourName, str
 export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   zh: {
     color: '颜色',
-    anyColor: 'Any color',
+    anyColor: '不限颜色',
     red: '红色',
     orange: '橙色',
     yellow: '黄色',
@@ -44,7 +43,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   ja: {
     color: '色',
-    anyColor: 'Any color',
+    anyColor: 'すべての色',
     red: '赤',
     orange: 'オレンジ',
     yellow: '黄',
@@ -60,7 +59,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   ko: {
     color: '색상',
-    anyColor: 'Any color',
+    anyColor: '모든 색상',
     red: '빨강',
     orange: '주황',
     yellow: '노랑',
@@ -76,7 +75,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   fr: {
     color: 'Couleur',
-    anyColor: 'Any color',
+    anyColor: 'Toutes les couleurs',
     red: 'Rouge',
     orange: 'Orange',
     yellow: 'Jaune',
@@ -92,7 +91,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   de: {
     color: 'Farbe',
-    anyColor: 'Any color',
+    anyColor: 'Beliebige Farbe',
     red: 'Rot',
     orange: 'Orange',
     yellow: 'Gelb',
@@ -108,7 +107,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   es: {
     color: 'Color',
-    anyColor: 'Any color',
+    anyColor: 'Cualquier color',
     red: 'Rojo',
     orange: 'Naranja',
     yellow: 'Amarillo',
@@ -124,7 +123,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   th: {
     color: 'สี',
-    anyColor: 'Any color',
+    anyColor: 'ทุกสี',
     red: 'แดง',
     orange: 'ส้ม',
     yellow: 'เหลือง',
@@ -140,7 +139,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   id: {
     color: 'Warna',
-    anyColor: 'Any color',
+    anyColor: 'Semua warna',
     red: 'Merah',
     orange: 'Oranye',
     yellow: 'Kuning',
@@ -156,7 +155,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   ru: {
     color: 'Цвет',
-    anyColor: 'Any color',
+    anyColor: 'Любой цвет',
     red: 'Красный',
     orange: 'Оранжевый',
     yellow: 'Жёлтый',
@@ -172,7 +171,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   ar: {
     color: 'اللون',
-    anyColor: 'Any color',
+    anyColor: 'أي لون',
     red: 'أحمر',
     orange: 'برتقالي',
     yellow: 'أصفر',
@@ -188,7 +187,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   pt: {
     color: 'Cor',
-    anyColor: 'Any color',
+    anyColor: 'Qualquer cor',
     red: 'Vermelho',
     orange: 'Laranja',
     yellow: 'Amarelo',
@@ -204,7 +203,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   it: {
     color: 'Colore',
-    anyColor: 'Any color',
+    anyColor: 'Qualsiasi colore',
     red: 'Rosso',
     orange: 'Arancione',
     yellow: 'Giallo',
@@ -220,7 +219,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   pl: {
     color: 'Kolor',
-    anyColor: 'Any color',
+    anyColor: 'Dowolny kolor',
     red: 'Czerwony',
     orange: 'Pomarańczowy',
     yellow: 'Żółty',
@@ -236,7 +235,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   cs: {
     color: 'Barva',
-    anyColor: 'Any color',
+    anyColor: 'Libovolná barva',
     red: 'Červená',
     orange: 'Oranžová',
     yellow: 'Žlutá',
@@ -252,7 +251,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   nl: {
     color: 'Kleur',
-    anyColor: 'Any color',
+    anyColor: 'Elke kleur',
     red: 'Rood',
     orange: 'Oranje',
     yellow: 'Geel',
@@ -268,7 +267,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   ms: {
     color: 'Warna',
-    anyColor: 'Any color',
+    anyColor: 'Semua warna',
     red: 'Merah',
     orange: 'Jingga',
     yellow: 'Kuning',
@@ -284,7 +283,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   he: {
     color: 'צבע',
-    anyColor: 'Any color',
+    anyColor: 'כל צבע',
     red: 'אדום',
     orange: 'כתום',
     yellow: 'צהוב',
@@ -300,7 +299,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   hi: {
     color: 'रंग',
-    anyColor: 'Any color',
+    anyColor: 'कोई भी रंग',
     red: 'लाल',
     orange: 'नारंगी',
     yellow: 'पीला',
@@ -316,7 +315,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   'zh-TW': {
     color: '顏色',
-    anyColor: 'Any color',
+    anyColor: '不限顏色',
     red: '紅色',
     orange: '橙色',
     yellow: '黃色',
@@ -332,7 +331,7 @@ export const COLOUR_LABELS: Record<Lang, ColourLabels> = {
   },
   vi: {
     color: 'Màu',
-    anyColor: 'Any color',
+    anyColor: 'Mọi màu',
     red: 'Đỏ',
     orange: 'Cam',
     yellow: 'Vàng',

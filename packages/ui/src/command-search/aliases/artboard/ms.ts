@@ -130,4 +130,5 @@ export default {
     'tetapan laman, tajuk laman, perihalan, imej perkongsian, favicon, bahasa laman, SEO',
   'panel.status.fly-through':
     'mod pentas, pentas berterusan, latar slaid, objek 3D, gerakan kamera, laluan 3D, permainan platform',
+  'export.astro': 'Astro, laman web statik, projek laman web, kod sumber laman',
 }

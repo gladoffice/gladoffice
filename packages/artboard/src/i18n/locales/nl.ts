@@ -875,7 +875,7 @@ export default {
   'Pick the effect to add.': 'Kies het effect dat je wilt toevoegen.',
   // ── slide show tools
   Pen: 'Pen',
-  'Pen (⌘P)': 'Pen (Ctrl+P)',
+  'Pen (⌘P)': 'Pen (⌘P)',
   'Laser pointer': 'Laserpointer',
   'Laser pointer (⌘L)': 'Laserpointer (⌘L)',
   'Black screen': 'Zwart scherm',

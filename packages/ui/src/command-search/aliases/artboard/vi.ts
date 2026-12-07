@@ -117,4 +117,5 @@ export default {
   'file.siteSettings': 'tiêu đề trang web, mô tả, ảnh chia sẻ, biểu tượng trang web, ngôn ngữ, SEO',
   'panel.status.fly-through':
     'chế độ sân khấu, sân khấu liên tục, cảnh sau trang chiếu, di chuyển máy quay, vật thể 3D, đường có chiều sâu, game đi cảnh',
+  'export.astro': 'Astro, trang web tĩnh, dự án trang web, mã nguồn trang web',
 }

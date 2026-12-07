@@ -259,7 +259,7 @@ export const hi = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'इमेज अपलोड करें…',
   ribbonPictureImageLibrary: 'इमेज लाइब्रेरी…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'SVG एसेट लाइब्रेरी…',
   ribbonChart: 'चार्ट',
   ribbonChartTip: 'चार्ट सम्मिलित करें (स्तंभ, रेखा या पाई)',
   ribbonShapes: 'आकृतियाँ',

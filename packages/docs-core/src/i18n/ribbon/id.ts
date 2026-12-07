@@ -261,7 +261,7 @@ export const id = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Unggah gambar…',
   ribbonPictureImageLibrary: 'Pustaka gambar…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'Pustaka aset SVG…',
   ribbonChart: 'Bagan',
   ribbonChartTip: 'Sisipkan bagan (kolom, garis, atau pai)',
   ribbonShapes: 'Bentuk',

@@ -122,4 +122,6 @@ export default {
     'ustawienia witryny, tytuł strony, opis, obraz podglądu, favicon, język, seo',
   'panel.status.fly-through':
     'tryb sceny, ciągła scena, ruch kamery, scena za slajdami, obiekty 3D, droga w perspektywie, platformówka',
+  'export.astro':
+    'Astro, eksport do Astro, witryna statyczna, projekt strony internetowej, dla programistów',
 }

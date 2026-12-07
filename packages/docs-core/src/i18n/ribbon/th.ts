@@ -258,7 +258,7 @@ export const th = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'อัปโหลดรูปภาพ…',
   ribbonPictureImageLibrary: 'คลังรูปภาพ…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'คลังแอสเซ็ต SVG…',
   ribbonChart: 'แผนภูมิ',
   ribbonChartTip: 'แทรกแผนภูมิ (คอลัมน์ เส้น หรือวงกลม)',
   ribbonShapes: 'รูปร่าง',

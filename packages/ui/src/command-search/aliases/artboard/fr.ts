@@ -139,4 +139,5 @@ export default {
     'titre du site, description du site, image de partage, favicon, langue du site, référencement, métadonnées',
   'panel.status.fly-through':
     'mode scène, scène continue, jeu de plateformes, objet 3D, parcours en profondeur, décor derrière les diapositives, mouvement de caméra',
+  'export.astro': 'Astro, site statique, projet web, code source',
 }

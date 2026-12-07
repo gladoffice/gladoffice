@@ -20,7 +20,7 @@ export default {
   apply: 'Toepassen',
   cancel: 'Annuleren',
   close: 'Sluiten',
-  upscaleTitle: 'Smart Upscale & Enhance',
+  upscaleTitle: 'Slim vergroten en verbeteren',
   upscaleScale: 'Modus',
   upscale2x: '2× vergroten',
   upscale4x: '4× vergroten',
@@ -35,10 +35,11 @@ export default {
   upscalePreviewing: 'Voorbeeld maken…',
   upscaleWorking: 'Vergroten… {done} van {total}',
   upscaleFailed: 'Vergroten werkt niet op dit apparaat.',
-  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
-  upscaleEstimate: 'About {time} on this device',
-  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
-  retry: 'Try again',
+  upscaleProgress: 'Vergroten… {done} van {total}, nog ongeveer {time}',
+  upscaleEstimate: 'Ongeveer {time} op dit apparaat',
+  upscaleDownloadFailed:
+    'Het model kan niet worden gedownload. Controleer de verbinding en probeer het opnieuw.',
+  retry: 'Opnieuw proberen',
   upscaleCloseStops:
-    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
+    'De bewerking Slim vergroten en verbeteren loopt nog. Als je het tabblad sluit, stopt de bewerking en blijft de afbeelding ongewijzigd.',
 } satisfies Record<keyof typeof en, string>

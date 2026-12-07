@@ -133,4 +133,6 @@ export default {
   'image.key.groupLayers': '레이어 그룹화, 레이어 묶기, 레이어 폴더',
   'image.key.ungroupLayers': '레이어 그룹 해제, 레이어 묶음 풀기, 폴더 해제',
   'image.key.nudge': '한 칸 이동, 방향키로 이동, 미세 이동',
+  'image.image.upscale':
+    'AI 업스케일, 사진 확대, 초해상도, 고해상도 변환, 화질 개선, 사진 선명하게, 흐림 보정, 픽셀 깨짐 보정',
 }

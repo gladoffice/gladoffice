@@ -112,4 +112,5 @@ export default {
   'file.siteSettings': '网站标题, 网站描述, 分享图片, 网站图标, 网站语言, SEO, 元数据',
   'panel.status.fly-through':
     '舞台模式, 连续舞台, 幻灯片背景场景, 镜头移动, 3D物体, 纵深道路, 平台跳跃',
+  'export.astro': 'Astro, 静态网站, 网站项目, 网页源代码',
 }

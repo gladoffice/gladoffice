@@ -481,7 +481,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': '上传图片…',
   'edit.image.imageLibrary': '图片库…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'SVG素材库…',
   'edit.image.replace': '替换',
   'edit.image.extract': '提取',
   'edit.image.rotateCw': '向右旋转',
