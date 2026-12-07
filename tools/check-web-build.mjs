@@ -318,8 +318,7 @@ async function main() {
   errors.push(...docsTextErrors(report, viteManifest))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const graph = manifestGraph(viteManifest)
-  // the report has the platform's separators (Windows), the preload list `/`
-  const sizeOf = new Map(report.sizes.map((entry) => [entry.file.replaceAll('\\', '/'), entry]))
+  const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
   const models = firstOpenModels(preload, graph, (file) => ({
     brotli: sizeOf.get(file)?.brotli ?? 0,
     raw: sizeOf.get(file)?.raw ?? 0,

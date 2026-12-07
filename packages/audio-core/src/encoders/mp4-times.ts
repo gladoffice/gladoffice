@@ -8,7 +8,7 @@ const CONTAINERS = new Set(['moov', 'trak', 'mdia'])
 const STAMPED = new Set(['mvhd', 'tkhd', 'mdhd'])
 
 /** `bytes` with those times cleared, changed in place (version 0 and 1 headers). */
-export function unstampMp4(bytes: Uint8Array): Uint8Array {
+export function unstampMp4<T extends Uint8Array>(bytes: T): T {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const walk = (start: number, end: number) => {
     for (let at = start; at + 8 <= end;) {
