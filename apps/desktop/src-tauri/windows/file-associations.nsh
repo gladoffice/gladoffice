@@ -43,6 +43,8 @@
   !insertmacro ${MACRO} "pptm" "PowerPoint macro-enabled presentation (GladOffice)"
   !insertmacro ${MACRO} "ppsx" "PowerPoint show (GladOffice)"
   !insertmacro ${MACRO} "potx" "PowerPoint template (GladOffice)"
+  !insertmacro ${MACRO} "potm" "PowerPoint macro-enabled template (GladOffice)"
+  !insertmacro ${MACRO} "ppsm" "PowerPoint macro-enabled show (GladOffice)"
   !insertmacro ${MACRO} "pdf" "PDF document (GladOffice)"
   !insertmacro ${MACRO} "md" "Markdown (GladOffice)"
   !insertmacro ${MACRO} "markdown" "Markdown (GladOffice)"

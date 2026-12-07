@@ -365,7 +365,7 @@ describe('Home categories', () => {
     expect(lists('opens')).toMatchObject({
       docs: '.docx .docm .dotx .dotm .gladdoc .doc .odt .rtf .pages .md .markdown .html .htm .txt',
       sheets: '.xlsx .xlsm .csv .tsv .gladsheet .xls .ods .xltx .xltm .xlsb .numbers .json',
-      slides: '.pptx .glad .pptm .ppsx .ppt .potx .odp .key',
+      slides: '.pptx .glad .pptm .ppsx .ppt .potx .potm .ppsm .odp .key',
       pdf: '.pdf',
       design: '.glad .vsdx .vsd .pub',
       web: '.glad',

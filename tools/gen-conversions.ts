@@ -167,7 +167,11 @@ async function kindLists(): Promise<Record<EditorKind, Lists>> {
       (['deck', 'design'] as const).map((docKind) => ({
         docKind,
         offers: [
-          ...save(pptxSaveFormats(`a.${ext}`, ['ppt', 'odp'], ext === 'pptm'), CONVERTER),
+          // a macro show or template opens as a new .pptm (templates.ts)
+          ...save(
+            pptxSaveFormats(`a.${ext}`.replace(/(potm|ppsm)$/, 'pptm'), ['ppt', 'odp'], ext.endsWith('m')),
+            CONVERTER,
+          ),
           // opened from PowerPoint: the Export dialog's Project file (the deck as a .glad) too
           ...exported(exportFormats(docKind, true, true), VIDEO),
         ],

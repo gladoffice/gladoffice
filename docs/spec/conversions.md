@@ -1100,7 +1100,7 @@ files' formats`, `on a phone the map lists the targets instead of arrows`; the H
 
 One rule for `.docm` and `.dotm` (Docs), `.xlsm` and `.xltm` (Sheets; an `.xltm` opens as a
 new `.xlsm`), `.pptm`, `.ppsm` and `.potm` (Slides; a `.ppsm` or `.potm` opens as a new
-`.pptm`, its macros kept, as an `.xltm` opens), the CLI and MCP:
+`.pptm`, on Batch convert too, its macros kept, as an `.xltm` opens), the CLI and MCP:
 
 - **Macros never run.** The VBA project (`vbaProject.bin`, its signature and data parts) is
   data: nothing reads, runs or changes it.
