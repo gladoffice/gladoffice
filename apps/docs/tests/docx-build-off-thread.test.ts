@@ -8,10 +8,11 @@ import {
   buildBlankDocx,
   parseChartPartXml,
   parseDocx,
+  readSections,
   type ChartDisplay,
   type SaveBlock,
 } from '@gladoffice/docx-engine'
-import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocOptions, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import { embedDocxFonts, readDocxFontEmbedding } from '@gladoffice/docs-core/font-embed/docx'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -41,7 +42,8 @@ async function requestFor(bytes: Uint8Array = fixture): Promise<DocxBuildRequest
       hidden || docxIndex === null ? [] : [{ kind: 'original', docxIndex }],
     ),
     options: {},
-    pmJson: { type: 'doc', content: [] },
+    // the editor's document as opened: the save's field checks read it
+    pmJson: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)),
     chartPatches: [],
   }
 }
@@ -100,8 +102,19 @@ it("the Docs save build in a worker writes the page's bytes", async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-11-29T12:00:00Z'))
   const request = await requestFor()
+  // three blocks holding no field written anew (a field lost would refuse the save)
+  const { documentXml } = request.parsed.internal
+  const plain = request.saveBlocks
+    .map((block, i) => ({ block, i }))
+    .filter(({ block }) => {
+      if (block.kind !== 'original') return false
+      const el = request.parsed.extras.elements[block.docxIndex]!
+      return !/fldChar|fldSimple/.test(documentXml.slice(el.start, el.end))
+    })
+    .slice(0, 3)
+    .map(({ i }) => i)
   request.saveBlocks = request.saveBlocks.map((block, i) =>
-    block.kind === 'original' && i < 3
+    block.kind === 'original' && plain.includes(i)
       ? new Proxy<SaveBlock>(
           {
             kind: 'generated',
@@ -153,7 +166,9 @@ it('the Docs save build on the page only posts to the worker', async () => {
   // The handler runs without access to a page.
   vi.stubGlobal('document', undefined)
   await expect(failed).rejects.toMatchObject({ name: 'Error', message: 'invalid docxIndex -1' })
+  // every block deleted, in the editor too
   request.saveBlocks = []
+  request.pmJson = { type: 'doc', content: [] }
   expect(await buildDocxOffThread(request)).toEqual({ bytes: await runDocxBuild(request) })
   expect(FakeWorker.instances).toHaveLength(1)
   expect(FakeWorker.instances[0]!.requests).toHaveLength(1)

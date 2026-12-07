@@ -6,6 +6,7 @@ import {
   type SaveOptions,
 } from '@gladoffice/docx-engine'
 import type { PmNode, SavePlan } from '@gladoffice/docs-core/editor/convert'
+import type { FieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { OpenedFontEmbedding } from './font-embed-save'
 import { savePass } from './model3d-open'
@@ -14,6 +15,8 @@ export interface DocxBuildInput {
   saveBlocks: SaveBlock[]
   options: SaveOptions
   pmJson: PmNode
+  /** what `pmJson` shows of fields, when `pmJson` holds only what the 3D pass reads */
+  fields?: FieldModel
   chartPatches: SavePlan['chartPatches']
   docInfo?: DocInfo | null
 }
@@ -47,8 +50,10 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
   // refuses (docs-source-roundtrip.md, Every field written once)
   const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
   const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
-  checkAroundParts(request.parsed, bytes, options, request.pmJson)
-  await checkBodyFields(request.parsed, bytes, request.pmJson)
+  const { fieldModel } = await import('@gladoffice/docs-core/editor/convert/field-model')
+  const fields = request.fields ?? fieldModel(request.pmJson)
+  checkAroundParts(request.parsed, bytes, options, fields)
+  await checkBodyFields(request.parsed, bytes, fields)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   const fixed = await repairPackage(withModels, 'docx')

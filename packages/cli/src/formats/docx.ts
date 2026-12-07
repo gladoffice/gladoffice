@@ -296,9 +296,11 @@ export async function saveDocument(doc: OpenDocument): Promise<Uint8Array> {
   // refuses and nothing is written (docs-source-roundtrip.md, Every field written once)
   const { checkAroundParts } = await import('@gladoffice/docs-core/editor/convert/around-check')
   const { checkBodyFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  const { fieldModel } = await import('@gladoffice/docs-core/editor/convert/field-model')
+  const fields = fieldModel(pmJson as never)
   try {
-    checkAroundParts(doc.parsed, bytes, options, pmJson as never)
-    await checkBodyFields(doc.parsed, bytes, pmJson as never)
+    checkAroundParts(doc.parsed, bytes, options, fields)
+    await checkBodyFields(doc.parsed, bytes, fields)
   } catch (error) {
     const { code, check } = error as { code?: unknown; check?: unknown }
     if (code !== PARAGRAPH_MARKUP_KEPT) throw error

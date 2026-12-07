@@ -31,7 +31,7 @@ import {
   walk,
 } from '@gladoffice/ooxml-repair/word-xml'
 import { unzipSync } from 'fflate'
-import type { PmNode } from '../convert'
+import type { FieldModel } from './field-model'
 import { fieldRefusal } from './field-refusal'
 import { fieldSignature } from './field-signature'
 
@@ -304,20 +304,6 @@ function entryFields(part: Around): Map<string, string> | null {
   return out
 }
 
-/** the note references of `kind` the editor's model holds, in order: the file's note id, or null */
-function modelNotes(doc: PmNode, kind: 'footnote' | 'endnote'): (string | null)[] {
-  const out: (string | null)[] = []
-  const visit = (node: PmNode) => {
-    if (node.type === 'docNoteRef' && node.attrs?.kind === kind) {
-      const id = node.attrs.id
-      out.push(typeof id === 'string' ? id : null)
-    }
-    node.content?.forEach(visit)
-  }
-  visit(doc)
-  return out
-}
-
 /**
  * the page marks of a header or footer model, each with its place among the part's tables as
  * the writer writes it (its text paragraphs together, a table kept where it was; patch.ts
@@ -470,7 +456,7 @@ export function checkAroundParts(
   parsed: ParsedDocFull,
   written: Uint8Array,
   options: SaveOptions,
-  doc: PmNode,
+  model: FieldModel,
 ): void {
   const source = packageOf(parsed.internal.originalBytes)
   const output = packageOf(written)
@@ -544,11 +530,11 @@ export function checkAroundParts(
       const fileRefs = referenceOrder(source.main, part.kind)
       const outRefs = [...referenceOrder(output.main, part.kind).keys()]
       const seen = new Set<string>()
-      const model = modelNotes(doc, part.kind === 'footnotes' ? 'footnote' : 'endnote').filter(
+      const refs = model.notes[part.kind === 'footnotes' ? 'footnote' : 'endnote'].filter(
         (id) => id === null || (!seen.has(id) && !!seen.add(id)),
       )
-      if (model.length !== outRefs.length) refuseIn(name)
-      const pairs = new Map(model.flatMap((id, i) => (id === null ? [] : [[id, outRefs[i]!]])))
+      if (refs.length !== outRefs.length) refuseIn(name)
+      const pairs = new Map(refs.flatMap((id, i) => (id === null ? [] : [[id, outRefs[i]!]])))
       // a note the body never referred to (a separator) keeps its id; one the editor no
       // longer refers to is deleted
       whereNow = (id) => (fileRefs.has(id) ? (pairs.get(id) ?? null) : id)

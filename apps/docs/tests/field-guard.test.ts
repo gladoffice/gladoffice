@@ -7,6 +7,7 @@ import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { checkAroundParts } from '@gladoffice/docs-core/editor/convert/around-check'
+import { fieldModel } from '@gladoffice/docs-core/editor/convert/field-model'
 import type { Editor } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -84,7 +85,7 @@ describe('the fields of the parts around the body', () => {
       parsed,
       written,
       meant === undefined ? {} : typeof meant === 'string' ? { footer: { text: meant } } : meant,
-      doc,
+      fieldModel(doc),
     )
   }
   /**
