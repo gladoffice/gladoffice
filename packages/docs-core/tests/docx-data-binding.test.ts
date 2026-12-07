@@ -128,18 +128,19 @@ describe('data-bound content controls', () => {
     const a = '/ns0:root[1]/ns0:a[1]'
     const b = '/ns0:root[1]/ns0:b[1]'
     const multi = "<w:text w:multiLine='1'/>"
-    const withBreakRun = '<w:p><w:r><w:t>c</w:t></w:r><w:r><w:br/></w:r></w:p>'
+    const c = '/ns0:root[1]/ns0:c[1]'
     const bodyXml =
       bound(a, para('c1')) +
       bound(a, para('c2'), STORE_ID, multi) +
       bound(b, para('c3')) +
       bound(b, para('c4'), STORE_ID, multi) +
-      bound(a, withBreakRun, STORE_ID, multi)
+      bound(c, para('c5'), STORE_ID, multi)
     const doc = await parseDocx(
       await buildDocx({
         bodyXml,
         extraParts: customParts(
-          '<ns0:root xmlns:ns0="urn:x"><ns0:a>one\ntwo</ns0:a><ns0:b>one&#13;two</ns0:b></ns0:root>',
+          '<ns0:root xmlns:ns0="urn:x"><ns0:a>one\ntwo</ns0:a><ns0:b>one&#13;two</ns0:b>' +
+            '<ns0:c>one&#13;&#10;two</ns0:c></ns0:root>',
         ),
       }),
     )

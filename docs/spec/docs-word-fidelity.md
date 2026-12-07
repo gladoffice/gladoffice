@@ -817,7 +817,7 @@ title, where the file caches "This is the contents of the SDT."; `tdf151912`, `t
   inline, and by the CLI). The save builds the body from the same text, so an edited save writes
   the value; an unedited save keeps the file's bytes. Headers and footers keep their cached text
   (the save patches them from the package as it is). The first text run takes the value in
-  its own formatting, the other text and break runs go, and `w:showingPlcHdr` is dropped. A line
+  its own formatting, the other text runs go, and `w:showingPlcHdr` is dropped. A line
   break in the value (LF, CRLF or CR) becomes `w:br` only in a `w:multiLine` control; Word runs
   the lines of any other control together (`text-control-multiline`, `tdf81507`).
 - Only plain paths (`/prefix:name[n]/…`) are read, and a store is parsed on first use. A

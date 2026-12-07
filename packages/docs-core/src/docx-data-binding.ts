@@ -61,10 +61,10 @@ function contentEnd(xml: string, from: number): number {
   return -1
 }
 
-/** The first text run takes the value (in its own formatting); the other text and break runs go. */
+/** The first text run takes the value (in its own formatting); the other text runs go. */
 function refreshedContent(content: string, value: string, br: string): string | undefined {
   if (UNSAFE_CONTENT.test(content) || (content.match(/<w:p[\s>]/g) ?? []).length > 1) return
-  const runs = [...content.matchAll(RUN)].filter((r) => /<w:(?:t|br|cr)[\s/>]/.test(r[0]))
+  const runs = [...content.matchAll(RUN)].filter((r) => /<w:t[\s>]/.test(r[0]))
   const cached = runs.map((r) => [...r[0].matchAll(TEXT)].map((t) => t[1]).join('')).join('')
   if (runs.length === 0 || cached === escapeText(value)) return
   const text = value
@@ -115,8 +115,9 @@ export const refreshDataBindings: NonNullable<ParseOptions['documentPass']> = as
   // a store is parsed on first use, once per open; textOf drops CDATA, so a store holding some
   // is not read
   const tree = (x?: string) => {
-    let t: El | undefined
-    return () => (t ??= x?.includes('<![CDATA[') === false ? parse(x)?.root : undefined)
+    let t: El | false | undefined
+    return () =>
+      (t ??= (x?.includes('<![CDATA[') === false && parse(x)?.root) || false) || undefined
   }
   const stores = new Map<string, () => El | undefined>()
   for (const [id, path] of Object.entries(BUILT_IN_STORES))
