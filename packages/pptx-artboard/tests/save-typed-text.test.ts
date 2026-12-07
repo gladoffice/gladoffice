@@ -40,6 +40,15 @@ const TITLE =
   '<a:r><a:rPr lang="en-US" dirty="0" smtClean="0"/><a:t>in category)</a:t></a:r>' +
   '<a:endParaRPr lang="en-US" dirty="0"/></a:p></p:txBody></p:sp>'
 
+/** bold "Q1" then plain "1 sales", and a second paragraph */
+const SALES =
+  '<p:sp><p:nvSpPr><p:cNvPr id="40" name="Sales"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+  '<p:spPr><a:xfrm><a:off x="914400" y="914400"/><a:ext cx="7315200" cy="1828800"/></a:xfrm>' +
+  '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/>' +
+  '<a:p><a:r><a:rPr lang="en-US" sz="2400" b="1"/><a:t>Q1</a:t></a:r>' +
+  '<a:r><a:rPr lang="en-US" sz="2400"/><a:t>1 sales</a:t></a:r></a:p>' +
+  '<a:p><a:r><a:rPr lang="en-US" sz="2400"/><a:t>Second</a:t></a:r></a:p></p:txBody></p:sp>'
+
 /** the chart deck's slide with `shape` and an animation built by paragraph on it */
 function deck(shape = WORDART): Uint8Array {
   const zip = unzipSync(read('fixtures/generated/chart-deck.pptx'))
@@ -105,5 +114,36 @@ describe('typing into a text box', () => {
     const slide = strFromU8(unzipSync((await savePptxOnto(doc, base)).bytes)[SLIDE]!)
     expect(slide).toContain(TITLE.replace('(by element ', '(by elements '))
     expect(slide).toContain(TIMING)
+  })
+
+  /** the Sales box opened, `edit` done to its paragraphs' runs, saved: the slide's XML */
+  async function editSales(edit: (runs: { text: string }[][]) => void) {
+    const bytes = deck(SALES)
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const box = doc.pages[0]!.elements.find(
+      (e): e is TextElement => e.type === 'text' && e.text.startsWith('Q1'),
+    )!
+    const runs = box.paragraphs!.map((p) => p.runs)
+    expect(runs.map((p) => p.map((r) => r.text))).toEqual([['Q1', '1 sales'], ['Second']])
+    edit(runs)
+    box.text = runs.map((p) => p.map((r) => r.text).join('')).join('\n')
+    return strFromU8(unzipSync((await savePptxOnto(doc, base)).bytes)[SLIDE]!)
+  }
+
+  it('types into the run typed into when the next run starts with the same letters', async () => {
+    const slide = await editSales((runs) => (runs[0]![0]!.text = 'Q11'))
+    expect(slide).toContain(SALES.replace('<a:t>Q1</a:t>', '<a:t>Q11</a:t>'))
+    expect(slide).toContain(TIMING)
+  })
+
+  it('writes a box again when a paragraph keeps its text but not its runs', async () => {
+    const slide = await editSales((runs) => {
+      runs[0]![0]!.text = 'Q11'
+      runs[0]![1]!.text = ' sales'
+      runs[1]![0]!.text = 'Second!'
+    })
+    expect(slide).not.toContain('<a:t>Q1</a:t>')
+    expect(slide).toContain('Q11')
   })
 })

@@ -99,6 +99,17 @@ describe('bookmarks survive typing', () => {
     expectPaired(out.xml, ['Keep'])
   })
 
+  it('typing into a table cell keeps a bookmark that starts between its paragraphs', async () => {
+    // Fax_content_control_.docx: the start sits between the cell's two paragraphs
+    const out = saved(
+      await editAndSave(
+        table([`${run('To:')}</w:p>${start(9, 'Start')}<w:p>${run('Name')}${end(9)}`, run('Two')]),
+        typeAt('To:'),
+      ),
+    )
+    expectPaired(out.xml, ['Start'])
+  })
+
   it('typing into a table cell keeps the bookmarks in its row', async () => {
     const out = saved(
       await editAndSave(

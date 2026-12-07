@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Help site in a browser (docs/spec/help-site.md, Acceptance), against
 // dist-help (help.config.ts). Any request to another origin fails the test.
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
@@ -873,8 +873,10 @@ test('every guide opens in English and German with its headings and no broken He
   const checked = new Set<string>()
   for (const id of ids) {
     for (const lang of ['en', 'de']) {
+      // a guide not translated yet is the English page (help-site.md, Languages)
+      const file = join(content, lang, 'guides', `${id}.json`)
       const guide = JSON.parse(
-        readFileSync(join(content, lang, 'guides', `${id}.json`), 'utf8'),
+        readFileSync(existsSync(file) ? file : join(content, 'en/guides', `${id}.json`), 'utf8'),
       ) as {
         h1: string
         sections?: { h2: string }[]

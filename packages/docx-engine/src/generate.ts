@@ -658,6 +658,10 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   const originals = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length).map((seg) =>
     tcXml.slice(seg.start, seg.end),
   )
+  // bookmark markers between the cell's paragraphs (Word puts a start there) lead the cell
+  let between = tcXml.slice(openTag.length)
+  for (const xml of [tcPr, ...originals]) between = between.replace(xml, '')
+  const loose = between.match(/<w:bookmark(?:Start|End)\b[^>]*\/>/g)?.join('') ?? ''
   const pPrOf = (pXml: string) => first(pXml, 'w:pPr')
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
@@ -740,7 +744,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       return withBookmarkMarkers(`<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`, marksOf(i))
     })
     .join('')
-  return openTag + tcPr + body + '</w:tc>'
+  return openTag + tcPr + loose + body + '</w:tc>'
 }
 
 /** cell paragraph texts carry tabs/breaks as control chars (extractRuns encoding);

@@ -169,9 +169,14 @@ export async function savePptxOnto(
     }
     const typed = (el: CanvasElement, was: CanvasElement, spid: number) => {
       const live = findBySpid(opened, index, spid)
-      const xml = live && typedTextXml(live.anchor.originalXml, el, was)
-      if (!xml) return false
-      live.anchor.originalXml = xml
+      const done = live && typedTextXml(live.anchor.originalXml, el, was)
+      if (!done) return false
+      // the parsed runs say which glyphs an embedded font subset must keep: they get the text too
+      const paras = (live as { text?: { paragraphs?: { runs: { text: string }[] }[] } }).text
+        ?.paragraphs
+      if (!done.typed.every(({ k, j, old }) => paras?.[k]?.runs[j]?.text === old)) return false
+      for (const { k, j, text } of done.typed) paras![k]!.runs[j]!.text = text
+      live.anchor.originalXml = done.xml
       opened.deck.slides[index]!.structureDirty = true
       return true
     }

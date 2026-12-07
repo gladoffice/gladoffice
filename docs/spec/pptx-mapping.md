@@ -597,7 +597,11 @@ changes`, `a moved object without a picture stays on its slide`). A text box on 
      and their part, a placeholder link, autofit, the animation on the shape) (found by
      the real-file round trip, `tools/roundtrip`; `typing into a text box keeps its
 picture-filled letters, its animation and every other shape byte for byte`, `typing into
-a text box keeps a title placeholder and its runs when the import joined them`). A group only moved
+a text box keeps a title placeholder and its runs when the import joined them`, `typing
+into a text box types into the run typed into when the next run starts with the same
+letters`, `typing into a text box writes a box again when a paragraph keeps its text but not
+its runs`). The parsed runs get the typed text too, so a kept embedded font subset covers
+     it. A group only moved
      or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
      `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
 children, only its frame changes`). Any other change to a group keeps the group and
