@@ -252,7 +252,7 @@
       ranges.map((range) => ({
         op: 'setParagraphAttrs',
         target: { range },
-        // an explicit zero overrides the style; only an emptied field inherits
+        // an explicit zero overrides the style
         attrs: { [attr]: twips },
       })),
       { focus: false },

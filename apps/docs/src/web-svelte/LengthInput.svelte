@@ -72,7 +72,7 @@
     return Math.min(max ?? Infinity, Math.max(min, twips))
   }
   function isShown(raw: string) {
-    return raw === (committed === null ? '' : measure.number(committed))
+    return raw === shown || raw === (committed === null ? '' : measure.number(committed))
   }
   function format(next: number | null) {
     shown = next === null ? '' : measure.number(next)
