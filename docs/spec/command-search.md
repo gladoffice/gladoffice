@@ -477,7 +477,10 @@ nothing runs`, `the assistant hears the note of a shortcut-only, a context-only 
 unavailable command`, `an editor without quick access has no controls index`
 (`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
 the tab's editor and the shell's controls`, `the assistant guide sends where and how questions
-to find_control and show_control` (`apps/web/tests/control.test.ts`); `the generic adapter
+to find_control and show_control` (`apps/web/tests/control.test.ts`); `on a French Home the
+assistant finds a create card by its English name` (`apps/web/tests/components/shell-controls.test.ts`:
+a card's name is the formatted `createCardName`, so the shell's controls add each card's
+name in both languages as a dictionary pair); `the generic adapter
 reads a control whose stable id is its command id, and shows it`
 (`packages/ui/tests/command-search-assistant.test.ts`); E2E `the
 assistant shows where a control is and spotlights it` (`e2e/web/ai-assistant-where.spec.ts`).
