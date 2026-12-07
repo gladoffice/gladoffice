@@ -11,7 +11,6 @@
     barEvents,
     deleteSelectionOp,
     durationTicks,
-    fittingStyles,
     notesTracks,
     parseClip,
     parseKey,
@@ -21,7 +20,6 @@
     voiceEvents,
     type Duration,
     type Issue,
-    type AccompanimentStyleId,
     type MusicClip,
     type MusicDoc,
     type VoiceNo,
@@ -166,22 +164,6 @@
     event.preventDefault()
     musicLibrary.open()
   }
-  let newSongCard = $state(untrack(() => newSong))
-  /** focus goes back to the score only from the card, never from where the user went */
-  function closeNewSong(): void {
-    const focused = !!editor.querySelector('.music-new-song')?.contains(document.activeElement)
-    newSongCard = false
-    if (focused) editor.querySelector<HTMLElement>('.music-score')?.focus({ preventScroll: true })
-  }
-  function chooseNewSongStyle(style: AccompanimentStyleId | 'none'): void {
-    // Pop is the starter's own band: choosing it changes nothing
-    if (style !== 'pop') apply([{ op: 'setAccompanimentStyle', style }])
-    closeNewSong()
-  }
-  // the first note written closes the card, as a choice would
-  $effect(() => {
-    if (newSongCard && !melodyIsEmpty(controller.doc)) untrack(closeNewSong)
-  })
   let message = $state<MusicMessage | null>(null)
   const statusMessage = $derived(busy ?? player.error ?? message)
   $effect(() => {
@@ -1356,21 +1338,10 @@
         onAccept={acceptSuggestion}
         onCancel={() => (suggestion = null)}
       />
-      {#if newSongCard}
+      {#if newSong}
         <NewSongCard
-          {strings}
-          styles={fittingStyles(controller.doc).map((style) => style.id)}
-          {musicLibrary}
-          onChoose={chooseNewSongStyle}
-          onOpenExample={() => {
-            closeNewSong()
-            void onOpenExample()
-          }}
-          onMusicLibrary={(event) => {
-            if (plainClick(event)) closeNewSong()
-            openMusicLibrary(event)
-          }}
-          onClose={closeNewSong}
+          {...{ strings, controller, apply, musicLibrary, onOpenExample }}
+          onMusicLibrary={openMusicLibrary}
         />
       {/if}
       <ScoreView

@@ -339,7 +339,14 @@
             ]}
             onchange={(event) => {
               const id = event.currentTarget.value as AccompanimentStyleId | 'none'
-              if (id) apply([{ op: 'setAccompanimentStyle', style: id }])
+              if (id)
+                apply([
+                  {
+                    op: 'setAccompanimentStyle',
+                    style: id,
+                    ...(scopeSection ? { section: scopeSection.id } : {}),
+                  },
+                ])
             }}
           />
         </div>

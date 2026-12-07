@@ -266,6 +266,19 @@ export function applyStructureOp(
       return `${track.name} in ${section.name}: ${entry.mute ? 'muted' : 'plays'}${entry.gainDb ? ` ${entry.gainDb > 0 ? '+' : ''}${entry.gainDb} dB` : ''}${entry.cutTails ? ', tails cut at its start' : ''}`
     }
     case 'setAccompanimentStyle': {
+      const section = op.section === undefined ? undefined : findSection(doc, op.section)
+      if (op.style === 'none' && section) {
+        const band = doc.tracks.filter((t) => t.kind === 'auto')
+        if (!band.length) throw rejected('the song has no auto tracks to silence', op.op)
+        for (const track of band)
+          applyStructureOp(doc, {
+            op: 'setTrackPattern',
+            track: track.id,
+            section: section.id,
+            pattern: null,
+          })
+        return `No accompaniment in ${section.name}: ${band.length} auto track(s) silent`
+      }
       if (op.style === 'none') {
         const band = doc.tracks.filter((t) => t.kind === 'auto')
         if (!band.length) throw rejected('the song has no auto tracks to remove', op.op)
@@ -280,12 +293,12 @@ export function applyStructureOp(
           `${op.style} does not fit ${doc.global.timeSig.join('/')}; styles that fit: ${fitting.join(', ') || 'none'}`,
           op.op,
         )
-      const ops = accompanimentStyleOps(doc, op.style)
+      const ops = accompanimentStyleOps(doc, op.style, section?.id)
       if (!ops.length)
         throw rejected('the song has no auto tracks (addTrack kind "auto" adds one)', op.op)
       for (const pattern of ops)
         applyStructureOp(doc, pattern as Extract<MusicOp, { op: 'setTrackPattern' }>)
-      return `Accompaniment style ${op.style}: ${ops.length} pattern(s)`
+      return `Accompaniment style ${op.style}${section ? ` in ${section.name}` : ''}: ${ops.length} pattern(s)`
     }
     case 'setTrackPattern': {
       const track = findTrack(doc, op.track, 'auto')

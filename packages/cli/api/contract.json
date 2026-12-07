@@ -16562,8 +16562,12 @@
           "set_accompaniment_style"
         ],
         "fields": {
+          "section": {
+            "type": "string"
+          },
           "style": {
             "enum": [
+              "none",
               "pop",
               "ballad",
               "rock",

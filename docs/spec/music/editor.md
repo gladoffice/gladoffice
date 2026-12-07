@@ -647,8 +647,10 @@ that plays: chords and accompaniment, no melody` (`apps/music/tests/mount.test.t
   (`gladoffice-dialog-close`, `@gladoffice/ui/dialog-frame.css`) named Close (`close`).
   Choosing a style runs `setAccompanimentStyle` (one undo step; the chosen one, already
   in place, runs nothing) and closes the card; ×, Escape, Open the example song, Music
-  library… and the first note written close it too, leaving the song as it is. Focus
-  moves to the chosen style when the card opens and back to the score when it closes.
+  library… and any edit (the first note written, a change in the panel) close it too,
+  leaving the song as it is, so Pop is the chosen style while it shows. Focus moves to the
+  chosen style when the card opens, also when the shell hands the editor the focus, and
+  back to the score when it closes from the card.
   Whether it shows is the editor's state, never stored. Tests
   (`apps/music/tests/new-song.test.ts`): `a new song opens with the new-song card, an
 opened file never`, `a style chosen on the new-song card applies in one undo step and
@@ -776,19 +778,32 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   theirs). Registers (`low`, `rootLow`) and a drum row's `pitch` stay as they were. A drum
   row is the style's row repeated or cut to the bar's 16ths (`barSteps`). Section and bar
   overrides, instruments and the mix are kept.
+- **One section** (owner, 2026-12-07, item 4): `setAccompanimentStyle {style, section}`
+  writes the style as that section's pattern overrides instead of the defaults
+  (`setTrackPattern` with `section`; format-ops.md): each auto track the style changes gets
+  its styled pattern, built from its section override when that is a pattern, else from its
+  default; a track the style leaves alone (a pad, another drum voice) that the section had
+  silenced inherits again, so a style undoes the section's No accompaniment. `none` with a
+  section keeps the tracks and silences every auto track there: a `null` section override,
+  the score's existing silence (Score model), not the section mix's mute, so Mix for keeps
+  its own mute and level. Bar overrides inside the section stay. Other sections and the
+  defaults are untouched.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
   runs the op `setAccompanimentStyle {style}` (format-ops.md, Op catalog), which the agent
   and `music apply` share, and the select goes back to its first option. It is shown
-  whenever the score has an auto track, whatever the meter.
+  whenever the score has an auto track, whatever the meter. With a section chosen in Mix
+  for, the choice applies to that section alone (`section`: One section above).
 - Tests (`packages/music-core/tests/styles.test.ts`): `every accompaniment style sets the
 band's patterns, keeping registers, overrides and other drum voices`, `styles are offered
 by meter and their drum rows fit the bar`, `setAccompanimentStyle sets a style's patterns and
 refuses one that does not fit`, `setAccompanimentStyle none deletes every auto track and
-keeps the notes and chords`; (`apps/music/tests/ui2.test.ts`): `an
+keeps the notes and chords`, `a style for one section writes that section's overrides and
+none silences it`; (`apps/music/tests/ui2.test.ts`): `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
-Tracks tab removes the band in one undoable step`.
+Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
+applies to that section alone`.
 
 ### Suggest chords
 

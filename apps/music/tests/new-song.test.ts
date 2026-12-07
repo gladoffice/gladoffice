@@ -34,13 +34,19 @@ describe('new-song card', () => {
     // Pop is the starter's own band, and the focus starts there
     expect(choice(ui.host, 'pop').getAttribute('aria-pressed')).toBe('true')
     expect(document.activeElement).toBe(choice(ui.host, 'pop'))
+    // the shell handing the editor the focus leaves it on the card
+    ;(document.activeElement as HTMLElement).blur()
+    ui.handle.focus?.()
+    expect(document.activeElement).toBe(choice(ui.host, 'pop'))
     expect(shown.textContent).toContain(en.emptyMelody)
-    expect(shown.querySelector('a[href="#/music-lib"]')?.textContent).toBe(en.musicLibrary)
-    expect([...shown.querySelectorAll('button')].map((b) => b.textContent)).toContain(
-      en.openExample,
-    )
     // the empty-melody banner is gone
     expect(ui.host.querySelector('.music-banner')).toBeNull()
+    // a plain click on Music library asks the shell and closes the card
+    const library = shown.querySelector<HTMLAnchorElement>('a[href="#/music-lib"]')!
+    expect(library.textContent).toBe(en.musicLibrary)
+    flushSync(() => library.click())
+    expect(ui.ctx.request).toHaveBeenCalledWith('music-library')
+    expect(card(ui.host)).toBeNull()
     ui.handle.dispose()
     // an opened file, even an empty starter, never shows it
     const opened = await open(starterScore('Song'))

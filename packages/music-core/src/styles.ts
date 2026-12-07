@@ -133,43 +133,52 @@ export function fittingStyles(doc: MusicDoc): AccompanimentStyle[] {
   return ACCOMPANIMENT_STYLES.filter((s) => count % s.beats === 0 || s.beats % count === 0)
 }
 
-/** The ops that give the score's auto tracks a style's patterns (one undoable batch). */
+interface StyleOp {
+  op: 'setTrackPattern'
+  track: string
+  pattern: Record<string, unknown> | 'inherit'
+  section?: string
+}
+
+/**
+ * The ops that give the score's auto tracks a style's patterns (one undoable batch): their
+ * defaults, or with `section` that section's overrides, where a track the style leaves
+ * alone and the section silenced inherits again (Accompaniment styles › One section).
+ */
 export function accompanimentStyleOps(
   doc: MusicDoc,
   id: AccompanimentStyleId,
-): { op: 'setTrackPattern'; track: string; pattern: Record<string, unknown> }[] {
+  section?: string,
+): StyleOp[] {
   const style = ACCOMPANIMENT_STYLES.find((s) => s.id === id)
   if (!style) return []
   const steps = barSteps(doc.global.timeSig)
-  const ops: { op: 'setTrackPattern'; track: string; pattern: Record<string, unknown> }[] = []
+  const overrides =
+    section === undefined ? undefined : doc.sections.find((s) => s.id === section)?.patterns
+  const ops: StyleOp[] = []
   for (const track of doc.tracks) {
-    const pattern = track.kind === 'auto' ? track.pattern : undefined
-    if (!pattern) continue
-    if (pattern.role === 'arp')
-      ops.push({
-        op: 'setTrackPattern',
-        track: track.id,
-        pattern: { ...pattern, ...style.band.arp },
-      })
-    else if (pattern.role === 'bass')
-      ops.push({
-        op: 'setTrackPattern',
-        track: track.id,
-        pattern: { ...pattern, hits: style.band.bass },
-      })
-    else if (pattern.role === 'drums') {
-      const part = DRUM_PARTS.find((p) => p === track.instrument.preset)
-      if (!part) continue
-      const row = style.band.drums[part]
-      ops.push({
-        op: 'setTrackPattern',
-        track: track.id,
-        pattern: {
-          ...pattern,
-          steps: Array.from({ length: steps }, (_, i) => row[i % row.length]!),
-        },
-      })
-    }
+    if (track.kind !== 'auto' || !track.pattern) continue
+    const override = overrides?.[track.id]
+    const pattern = override ?? track.pattern
+    const at = section === undefined ? {} : { section }
+    const part = DRUM_PARTS.find((p) => p === track.instrument.preset)
+    const styled =
+      pattern.role === 'arp'
+        ? { ...pattern, ...style.band.arp }
+        : pattern.role === 'bass'
+          ? { ...pattern, hits: style.band.bass }
+          : pattern.role === 'drums' && part
+            ? {
+                ...pattern,
+                steps: Array.from(
+                  { length: steps },
+                  (_, i) => style.band.drums[part][i % style.band.drums[part].length]!,
+                ),
+              }
+            : undefined
+    if (styled) ops.push({ op: 'setTrackPattern', track: track.id, pattern: styled, ...at })
+    else if (override === null)
+      ops.push({ op: 'setTrackPattern', track: track.id, pattern: 'inherit', ...at })
   }
   return ops
 }

@@ -186,7 +186,7 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   if (kind === 'music') {
     const card = (frame as Locator).locator('.music-new-song')
     if (await card.count()) {
-      await card.getByRole('button', { name: 'Close', exact: true }).click()
+      await card.locator('[data-close]').click()
       await expect(card).toHaveCount(0)
     }
   }

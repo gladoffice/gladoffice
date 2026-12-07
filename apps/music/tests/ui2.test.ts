@@ -397,6 +397,32 @@ describe('music accompaniment styles', () => {
     ui.handle.dispose()
   })
 
+  it('with a section in Mix for, the style applies to that section alone', async () => {
+    const doc = starterScore('Song')
+    doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'chorus', name: 'Chorus' })
+    doc.form.push('chorus')
+    const ui = await open(doc)
+    const combo = (label: string) =>
+      ui.host.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${label}"]`)!
+    ui.choose(combo(en.mixFor), 'chorus')
+    const before = await ui.saved()
+    ui.choose(combo(en.accompanimentStyle), 'rock')
+    let saved = await ui.saved()
+    expect(saved.tracks).toEqual(before.tracks)
+    expect(saved.sections[0]).toEqual(before.sections[0])
+    const chorus = () => saved.sections.find((s) => s.id === 'chorus')!
+    expect((chorus().patterns!.bass as { hits: unknown[] }).hits).toHaveLength(8)
+    // No accompaniment there: the band stays, silent in the chorus
+    ui.choose(combo(en.accompanimentStyle), 'none')
+    saved = await ui.saved()
+    expect(saved.tracks.map((t) => t.id)).toEqual(before.tracks.map((t) => t.id))
+    expect(Object.values(chorus().patterns!).every((p) => p === null)).toBe(true)
+    await ui.handle.undo!()
+    await ui.handle.undo!()
+    expect(await ui.saved()).toEqual(before)
+    ui.handle.dispose()
+  })
+
   it('No accompaniment in the Tracks tab removes the band in one undoable step', async () => {
     // 6/8: no style fits, No accompaniment is still offered
     const doc = starterScore('Song')
