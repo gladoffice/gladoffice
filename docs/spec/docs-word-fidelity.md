@@ -608,14 +608,26 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- Moves: text moved away (`w:moveFrom`) and moved here (`w:moveTo`) look like deleted and
+  inserted text in every view; the paragraph around them keeps its other text
+  (`redline-move`: Simple Markup hid "baseline" with the moved "move it", an empty page). A
+  paragraph mark moved away (`w:pPr/w:rPr/w:moveFrom`) is a deleted mark (`tdf149711`: an empty
+  item "2." stayed where "Item 2" moved away from).
+- Text boxes: the box editor knows every revision mark the body does (inserted, deleted, format
+  change), so a tracked change inside a box shows like one in the body (`Comment042`: a tracked
+  format change left both boxes empty).
 
 Tests:
 
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
-deleted paragraph mark are marked for the Markup views`
+deleted paragraph mark are marked for the Markup views`, `a text box with tracked changes shows
+its text in the box editor`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
 and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-next one in the final views`
+next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
+view`
+- `packages/docx-engine/tests/numbering-defs.test.ts`: `a paragraph mark moved away reads as a
+removed mark, a mark moved here does not`
 
 ## 11. Table of contents entries
 
@@ -791,6 +803,43 @@ Tests:
   `Docs paginates a growing tail when its mounted prefix doubles and when it finishes`
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs defers width follow-ups while the document tail is still streaming`
+
+## 16. Data-bound content controls
+
+A content control with `w:dataBinding` shows the text of the node it is bound to, in a custom XML
+part (`customXml/itemN.xml`, found by the `ds:itemID` of its `itemPropsN.xml`) or in the core or
+extended properties (their fixed store ids), not the text cached in `w:sdtContent`; Word refreshes
+it on open and saves the value (`paragraph-sdt`: "Android Security Final Design Report", the
+title, where the file caches "This is the contents of the SDT."; `tdf151912`, `tdf81507`).
+
+- `packages/docs-core/src/docx-data-binding.ts` refreshes the main document part before the
+  engine reads it (`parseDocx`'s `documentPass`, passed by the Docs parse, in the worker and
+  inline, and by the CLI). The save builds the body from the same text, so an edited save writes
+  the value; an unedited save keeps the file's bytes. Headers and footers keep their cached text
+  (the save patches them from the package as it is). The first text run takes the value in
+  its own formatting, the other text runs go, and `w:showingPlcHdr` is dropped. A line
+  break in the value (LF, CRLF or CR) becomes `w:br` only in a `w:multiLine` control; Word runs
+  the lines of any other control together (`text-control-multiline`, `tdf81507`).
+- Only plain paths (`/prefix:name[n]/…`) are read, and a store is parsed on first use. A
+  control keeps its cached text when the path is anything else, the node is missing or empty,
+  the store holds CDATA, the control is a date, drop-down list, combo box, rich text, picture,
+  check box, building block or group, or its content holds a field, a drawing or object, a
+  nested control, a note reference, a tracked change (format changes too), a comment range, an
+  `mc:AlternateContent` or more than one paragraph.
+- Not done: GladOffice does not write an edited value back to the bound node, so an edit inside
+  a bound control comes back as the store's value when the file is opened again, in GladOffice
+  as in Word. Path prefixes are not resolved through `w:prefixMappings` (only local names are
+  compared), and stores are paired with their `itemProps` part by file name, not by the item's
+  relationship.
+
+Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
+
+- `a plain-text control shows the value of its bound custom XML node`
+- `a control bound to the core properties shows the document title`
+- `a bound control keeps its cached text for a date, a field, an empty node or an unread path`
+- `a bound control keeps its cached text for a drop-down, a format change, a comment range, an mc branch or CDATA`
+- `only a multi-line control breaks the bound value into lines, as Word does`
+- `a save keeps the binding and writes the bound value, as Word does`
 
 ## Harness results
 

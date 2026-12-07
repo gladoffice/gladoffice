@@ -340,6 +340,14 @@ export interface ParseExtras {
 export interface ParseOptions {
   /** expand w:altChunk parts into display blocks (off inside the chunk's own parse) */
   expandAltChunks?: boolean
+  /**
+   * The host's rewrite of the main document part before it is read (docs-core
+   * docx-data-binding.ts). The save builds the body from the rewritten text too.
+   */
+  documentPass?: (
+    xml: string,
+    pkg: { names: string[]; read(path: string): Promise<string | undefined> },
+  ) => Promise<string>
 }
 
 export async function parseDocx(
@@ -355,7 +363,13 @@ export async function parseDocx(
       throw new Error(`OpenDocument file (${mime}), not OOXML — save as .docx to open`)
     throw new Error('not a docx: missing word/document.xml')
   }
-  const documentXml = await zip.file(docPath)!.async('string')
+  let documentXml = await zip.file(docPath)!.async('string')
+  if (options.documentPass) {
+    documentXml = await options.documentPass(documentXml, {
+      names: Object.keys(zip.files),
+      read: async (path) => zip.file(path)?.async('string'),
+    })
+  }
 
   const theme = await parseTheme(zip)
   const { styles, docDefaults } = await parseStyles(zip, theme.colors, theme.fonts)
@@ -2125,11 +2139,12 @@ function buildTextParagraph(
     }
   }
 
-  // --- deleted paragraph mark (w:pPr/w:rPr/w:del) ---
+  // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
+  // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
   let paraMarkDel: Block['paraMarkDel']
   {
     const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-    const delEl = pRPr ? findChild(pRPr, 'w:del') : undefined
+    const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
     if (delEl) {
       const a = attrsOf(delEl)
       paraMarkDel = { author: a['w:author'] ?? '' }
