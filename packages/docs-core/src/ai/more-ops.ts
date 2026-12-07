@@ -10,6 +10,7 @@ import { TAB_OP_RUNS } from './tab-ops'
 import { TABLE_ROW_OP_RUNS } from './table-row-ops'
 import { COVER_PAGE_RUN, COVER_PAGE_SIGNATURE } from './cover-op'
 import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
+import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delete-op'
 
 export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...LIST_OP_RUNS,
@@ -17,6 +18,7 @@ export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...TABLE_ROW_OP_RUNS,
   setCoverPage: COVER_PAGE_RUN,
   arrangeObject: ARRANGE_RUN,
+  deleteBookmark: DELETE_BOOKMARK_RUN,
 }
 
 const LEVEL_SIGNATURE =
@@ -39,6 +41,7 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
     '{ op: "setTableProperties", target, align?: "left"|"center"|"right", cellMargins?: { top?, right?, bottom?, left?: twips(≥0)|"0.2cm" }, allowRowBreak?: boolean }  // Table Properties › Table: the table\'s alignment on the page and Options › default cell margins (sides not given keep theirs; Word\'s default is 0.19cm left and right); Row › Allow row to break across pages for every row. Column widths and AutoFit are setTableLayout, one row\'s height setTableRowHeight',
   setCoverPage: COVER_PAGE_SIGNATURE,
   arrangeObject: ARRANGE_SIGNATURE,
+  deleteBookmark: DELETE_BOOKMARK_SIGNATURE,
 }
 
 /** the ops guide's recipes, after the setList one */

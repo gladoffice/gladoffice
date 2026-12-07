@@ -247,12 +247,12 @@ export function evaluateIf(args: string): string | undefined {
   return hit ? yes : no
 }
 
-interface BookmarkHit {
+export interface BookmarkHit {
   node: PmNode
   pos: number
 }
 
-function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
+export function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
   const value = node.attrs?.[attr]
   return Array.isArray(value) ? (value as string[]) : []
 }
@@ -273,7 +273,7 @@ function findBookmark(doc: PmNode, name: string): BookmarkHit | null {
   return hit
 }
 
-function userBookmarks(doc: PmNode): string[] {
+export function userBookmarks(doc: PmNode): string[] {
   const names: string[] = []
   doc.descendants((node) => {
     names.push(...bookmarkNames(node, 'bookmarks'))
@@ -451,28 +451,6 @@ function runInsertBookmark(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
   })
   h.markChanged(tr, b.pos, env.ctx)
   return { op: 'insertBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
-}
-
-/** Insert › Bookmark › Delete: the name leaves its paragraph; a REF to it stays, as in Word */
-function runDeleteBookmark(op: Op, env: RunEnv, h: FieldOpHelpers): OpResult {
-  const { tr } = env
-  const name = String(op.name)
-  let hit: BookmarkHit | null = null
-  tr.doc.descendants((node, pos) => {
-    if (!hit && bookmarkNames(node, 'bookmarks').includes(name)) hit = { node, pos }
-    return !hit
-  })
-  if (!hit) {
-    const known = userBookmarks(tr.doc)
-    throw new Error(
-      `deleteBookmark: no bookmark named "${name}"${known.length ? `; bookmarks in the document: ${known.slice(0, 20).join(', ')}` : '; the document has no bookmarks'}`,
-    )
-  }
-  const { node, pos } = hit as BookmarkHit
-  const rest = bookmarkNames(node, 'bookmarks').filter((n) => n !== name)
-  tr.setNodeMarkup(pos, undefined, { ...node.attrs, bookmarks: rest.length ? rest : null })
-  h.markChanged(tr, pos, env.ctx)
-  return { op: 'deleteBookmark', matched: 1, changed: 1, skippedProtected: 0, detail: name }
 }
 
 interface FieldRun {
@@ -659,21 +637,6 @@ export function fieldOpDefs(h: FieldOpHelpers): OpDef[] {
     },
     apply: (op, env) => runInsertBookmark(op, env, h),
   }
-  const deleteBookmark: OpDef = {
-    name: 'deleteBookmark',
-    signature:
-      '{ op: "deleteBookmark", name }  // Insert › Bookmark › Delete: removes the bookmark (an unknown name lists the document\'s bookmarks); REF / PAGEREF fields that point at it keep their last text, as in Word',
-    keys: ['name'],
-    target: 'none',
-    validate(op, where) {
-      const shape = h.validateShape(op, deleteBookmark, where)
-      if (shape) return shape
-      if (typeof op.name !== 'string' || !op.name)
-        return `${where}: name must be the bookmark's name`
-      return null
-    },
-    apply: (op, env) => runDeleteBookmark(op, env, h),
-  }
   const updateFields: OpDef = {
     name: 'updateFields',
     signature:
@@ -689,5 +652,5 @@ export function fieldOpDefs(h: FieldOpHelpers): OpDef[] {
     },
     apply: (op, env) => runUpdateFields(op, env, h),
   }
-  return [insertField, insertBookmark, deleteBookmark, updateFields]
+  return [insertField, insertBookmark, updateFields]
 }

@@ -1,14 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Settings › Region (owner decision, 2026-12-07)
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import {
-  chooseRegion,
-  learnSystemRegion,
-  paperForRegion,
-  region,
-  REGION_KEY,
-  regionCodes,
-} from '../src/region'
+import { learnSystemRegion, paperForRegion, region, REGION_KEY } from '../src/region'
+import { chooseRegion, regionCodes } from '../src/region-settings'
 
 let stored: Map<string, string>
 const browser = (languages: string[], uiLang = 'en') => {

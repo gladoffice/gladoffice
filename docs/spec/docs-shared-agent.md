@@ -334,7 +334,7 @@ Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open
 the names. `ai/more-op-catalog.ts` lists the ops' names and keys (the op list and the
 field checks read them at once). Their signatures, guide recipes, checks and changes
 (`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops, and since 2026-12-07 setCoverPage with
-the cover gallery and arrangeObject) load when an `apply_ops` call holds
+the cover gallery, arrangeObject and deleteBookmark) load when an `apply_ops` call holds
 one of them, as the 3D ops do, and before the guide tool answers; the Design tab's theme
 presets that `set_design` names load before its first call (`AiDesignAccess.presetsReady`); the ops guide is built
 on each read (`opsGuide()`), and the command line loads them with its other modules. The

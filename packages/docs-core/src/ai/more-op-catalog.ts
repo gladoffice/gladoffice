@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop, row-height, cover-page and arrange ops in the op catalog
+ * The list, tab-stop, row-height, cover-page, arrange and bookmark-delete ops in the op catalog
  * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
  * from Docs' first open, for the op list and the field checks. Their signatures, guide
  * recipes, checks and changes (`./more-ops`: list-ops, tab-ops, table-row-ops, cover-op,
@@ -71,6 +71,11 @@ export const MORE_OP_INFO = {
     name: 'arrangeObject',
     keys: ['order'],
     target: 'required',
+  },
+  deleteBookmark: {
+    name: 'deleteBookmark',
+    keys: ['name'],
+    target: 'none',
   },
 } satisfies Record<string, MoreOpInfo>
 

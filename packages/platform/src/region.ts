@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewer's Region: date and number formats and the default paper (docs/spec/shell.md,
-// Settings › Region). Region names come from Intl, so no list of them is translated here.
+// Settings › Region). Region names come from Intl, so no list of them is translated here. The
+// Settings dialog's list and choice are in region-settings.ts, out of the editors' first open.
 import { readLocalPref, removeLocalPref, writeLocalPref } from './local-pref'
 
 /** where the app keeps the chosen region, a two-letter code */
@@ -20,17 +21,6 @@ export function isRegion(code: string | null | undefined): code is string {
   names ??= new Intl.DisplayNames('en', { type: 'region', fallback: 'none' })
   // an old code Intl still names (BU, YU) is renamed by Intl.Locale
   return !!names.of(code) && new Intl.Locale(`und-${code}`).region === code
-}
-
-/** every region Intl names, as two-letter codes */
-export function regionCodes(): string[] {
-  const codes: string[] = []
-  for (let a = 65; a <= 90; a++)
-    for (let b = 65; b <= 90; b++) {
-      const code = String.fromCharCode(a, b)
-      if (isRegion(code)) codes.push(code)
-    }
-  return codes
 }
 
 /** the region a locale names (`de-DE`, `de_DE.UTF-8`), none for a bare language */
@@ -78,7 +68,7 @@ function shellMark(name: 'region' | 'systemRegion'): string | undefined {
   }
 }
 
-function setMark(name: 'region' | 'systemRegion', code: string | undefined): void {
+export function setRegionMark(name: 'region' | 'systemRegion', code: string | undefined): void {
   const marks = globalThis.document?.documentElement.dataset
   if (!marks) return
   if (code) marks[name] = code
@@ -91,18 +81,10 @@ export function region(): string {
   return shellMark('region') ?? (isRegion(stored) ? stored : defaultRegion())
 }
 
-/** Keeps a region choice; the default region stores nothing, so it follows the system. */
-export function chooseRegion(code: string): void {
-  const byDefault = code === defaultRegion()
-  if (byDefault) removeLocalPref(REGION_KEY)
-  else writeLocalPref(REGION_KEY, code)
-  setMark('region', byDefault || readLocalPref(REGION_KEY) === code ? undefined : code)
-}
-
 /** Keeps the operating system's regional format (the desktop app's `system_region`). */
 export function learnSystemRegion(locale: string | null | undefined): void {
   const code = namedRegion(locale)
-  setMark('systemRegion', isRegion(code) ? code : undefined)
+  setRegionMark('systemRegion', isRegion(code) ? code : undefined)
   if (isRegion(code)) writeLocalPref(SYSTEM_REGION_KEY, code)
   else removeLocalPref(SYSTEM_REGION_KEY)
 }

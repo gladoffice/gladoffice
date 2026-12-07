@@ -6,7 +6,8 @@
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { chooseRegion, region, regionCodes } from '@gladoffice/platform/region'
+  import { region } from '@gladoffice/platform/region'
+  import { chooseRegion, regionCodes } from '@gladoffice/platform/region-settings'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
     MOTION_LEVELS,
