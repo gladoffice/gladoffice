@@ -25,7 +25,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "The first time, the converter downloads about 35 MB and shows its progress. The tab then edits the `.doc`, and Save keeps writing DOC.",
+      "text": "The first time, the converter downloads about 35 MB and shows its progress. The `.doc` is a copy: the tab stays on your `.docx`.",
       "src": ["docs/spec/architecture.md › Heavy files on use", "docs/spec/docs-format-entry.md"]
     }
   ],

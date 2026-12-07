@@ -25,7 +25,7 @@
     },
     {
       "title": "Go on in the workbook",
-      "text": "The tab reopens on the `.xlsx`, so formatting and formulas you add from now on are kept.",
+      "text": "The `.xlsx` is a copy: the tab stays on the `.tsv`. Open the `.xlsx` to add formatting and formulas that are kept.",
       "src": ["docs/spec/shell.md › Save as type"]
     }
   ],

@@ -378,6 +378,7 @@ export async function saveTab(
   // a viewer with no format to convert to (the hex viewer) has nothing to save
   if (viewer && !tab.saveFormats?.length) return false
   // what this save replaces, read before it is written (docs/spec/version-history.md)
+  const failedFirst = tab.firstReplaced
   const replaced = viewer ? undefined : replacedCopy(tab)
   // the user chooses (no ring) or the shell works (the ring); either blocks another save
   const choosing = (open: boolean) => {
@@ -496,6 +497,8 @@ export async function saveTab(
       // the converted file is written like a cross-format Save As, and the tab stays on
       // the file it opened (a viewer's; an export format's, such as an icon too small to
       // hold the picture: docs/spec/image-editor.md, ICO out; a media editor's copy)
+      // it records no version, so this save's read of the tab's file is not kept
+      if (!failedFirst) tab.firstReplaced = undefined
       const result = platform.files.lastSaveResult(saved.id)
       tab.savedCopy = { name: saved.name, ...(result?.method ? { method: result.method } : {}) }
       notify(savedNotice(result, saved.name))

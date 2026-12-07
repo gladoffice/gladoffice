@@ -82,7 +82,7 @@
     {
       "h2": "When you save a CSV that now holds more",
       "paragraphs": [
-        "If you edit a `.csv` and press Save, the app writes CSV again. When the sheet has formulas, formatting or more sheets, a dialog asks first: **Save as CSV** keeps only the values, **Save as .xlsx** saves a workbook and reopens the tab on it.",
+        "If you edit a `.csv` and press Save, the app writes CSV again. When the sheet has formulas, formatting or more sheets, a dialog asks first: **Save as CSV** keeps only the values, **Save as .xlsx** saves a copy as a workbook, and the tab stays on the CSV.",
         "If you always want CSV, tick **Don't ask again** in that dialog."
       ],
       "src": [

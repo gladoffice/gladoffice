@@ -29,9 +29,9 @@
     },
     {
       "title": "Choose where to save",
-      "text": "Pick a folder and a name ending in `.pptx`. The tab then edits the new file, and later saves keep it as PPTX.",
+      "text": "Pick a folder and a name ending in `.pptx`. The PPTX is a copy: the tab stays on your PPT. Open the PPTX to go on editing it.",
       "src": [
-        "docs/spec/shell.md › Save as type (a save in another format reopens the tab on the saved file)",
+        "docs/spec/shell.md › Save as type (a save in another format writes a copy)",
         "docs/spec/editors.md › Presentation › Save as type (a .ppt saved as .pptx keeps saving .pptx)"
       ]
     }
