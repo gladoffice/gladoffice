@@ -32,6 +32,7 @@
   import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
@@ -75,6 +76,8 @@
   let dialog = $state<Effect>()
   /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
   let soundsOpen = $state(false)
+  /** the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button) */
+  let shortcutsOpen = $state(false)
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))
@@ -193,6 +196,7 @@
     else if (key === 'escape' && c.hasRange)
       run(() => c.select({ ...c.selection, end: c.selection.start }))
     else if (key === 'delete' || key === 'backspace') run(() => c.remove())
+    else if (key === '?' && !mod) run(() => (shortcutsOpen = true))
     else if (!mod) return
     else if (key === 'a') run(() => c.selectAll())
     else if (key === 'b') run(() => c.addLabel())
@@ -417,12 +421,14 @@
     {
       id: 'zoom',
       content: zoomTools,
-      items: () =>
-        zooms.map((zoom) => ({
+      items: () => [
+        { label: t('shortcuts'), command: 'shortcuts.list', run: () => (shortcutsOpen = true) },
+        ...zooms.map((zoom) => ({
           label: t(zoom.key),
           command: `toolbar.${zoom.key}`,
           run: zoom.run,
         })),
+      ],
     },
   ]
 </script>
@@ -508,6 +514,12 @@
 {/snippet}
 
 {#snippet zoomTools()}
+  <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+  <ShortcutsButton
+    label={t('shortcuts')}
+    class="gladoffice-tool-button"
+    onclick={() => (shortcutsOpen = true)}
+  />
   {#each zooms as zoom (zoom.key)}
     {@render tool(`toolbar.${zoom.key}`, t(zoom.key), t(zoom.key), zoom.icon, zoom.run)}
   {/each}
@@ -674,6 +686,12 @@
     {/if}
   {/key}
 </div>
+<!-- outside the editor, so its keys do not act behind the list -->
+{#if shortcutsOpen}
+  {#await import('./ShortcutsList.svelte') then { default: ShortcutsList }}
+    <ShortcutsList controller={c} onClose={() => (shortcutsOpen = false)} />
+  {/await}
+{/if}
 
 <style>
   .au-editor {
@@ -705,6 +723,13 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
+  }
+  /* the shared button in the toolbar's own button size and colour, whichever stylesheet loads last */
+  .au-file-row :global(.gladoffice-shortcuts-button.gladoffice-tool-button) {
+    width: var(--control-height);
+    height: var(--control-height);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
   }
   .au-sounds-wrap {
     position: relative;

@@ -164,4 +164,15 @@ export default {
   infoNotWritten: 'De informatie kon niet naar dit bestand worden geschreven: {reason}',
   infoDropped:
     'Dit formaat ondersteunt {fields} niet. Het bestand is zonder die velden geschreven.',
+  shortcuts: 'Keyboard shortcuts',
+  scPlayPause: 'Play or pause',
+  scMoveCursor: 'Move the cursor',
+  scTrackEdges: 'Go to the start or end of the track',
+  scExtend: 'Extend the selection',
+  scCursorOnly: 'Leave only the cursor',
+  scSelectAll: 'Select all',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>
