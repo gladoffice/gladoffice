@@ -77,7 +77,9 @@
     button.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.button !== 0 || held) return
+        // another pointer's press while one is held is not the held one; the same pointer
+        // pressing again (its last release's timer still pending) starts a new press
+        if (event.button !== 0 || (held && event.pointerId !== heldBy)) return
         held = true
         needSelect()
         // this press's own release (another pointer's is not): its click comes right after

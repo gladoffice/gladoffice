@@ -287,6 +287,24 @@ describe('LazySelect before Select is in', () => {
     expect(drawn(c.target)).toBe(false)
   })
 
+  it('keeps the drawn field for a second press of the same pointer before the first release settles', async () => {
+    const c = await cold({ value: 'pear' })
+    const by = (type: string) => {
+      const event = new PointerEvent(type, { bubbles: true, button: 0 })
+      Object.defineProperty(event, 'pointerId', { value: 7 })
+      return event
+    }
+    c.trigger().dispatchEvent(by('pointerdown'))
+    await c.loaded()
+    document.dispatchEvent(by('pointerup'))
+    const drawnButton = c.trigger()
+    // pressed again before the first release's timer ran
+    drawnButton.dispatchEvent(by('pointerdown'))
+    await settle()
+    c.flushSync()
+    expect(c.trigger()).toBe(drawnButton)
+  })
+
   for (const [name, end] of [
     ['released off the field (no click)', 'pointerup'],
     ['that became a scroll', 'pointercancel'],
