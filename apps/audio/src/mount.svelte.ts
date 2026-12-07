@@ -4,7 +4,13 @@
  * stereo 48 kHz document, in a normal tab with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type {
+  EditorCapture,
+  EditorContext,
+  EditorHandle,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
@@ -321,30 +327,30 @@ export async function mountEditor(
   // behind another tab the editor rests (docs/spec/shell.md, Background tabs rest)
   controller.setFront(context.front?.front ?? true)
   const unwatchFront = context.front?.watch((front) => controller.setFront(front))
-  // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels)
-  controller.exportLabels = async () => {
-    const zip = await controller
-      .runTask(
-        () => controller.t('working'),
-        async () => {
-          const [{ labelZip }] = await Promise.all([import('./label-export'), loadTagParts()])
-          return labelZip(doc, bits, tagged)
-        },
-        false,
-      )
-      // a part that cannot hold the Info refuses the export, said in the toolbar (Tags)
-      .catch((error: unknown) => {
-        controller.message = error instanceof Error ? error.message : String(error)
-        return { bytes: new Uint8Array(0), count: 0, dropped: [] }
-      })
-    if (!zip.count) return
-    const written = await context.exportFile({
+  // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels), from
+  // Edit › Export label ranges and the agent's export
+  async function labelsFile() {
+    const [{ labelZip }] = await Promise.all([import('./label-export'), loadTagParts()])
+    const zip = labelZip(doc, bits, tagged)
+    const file: OfficeFile = {
       id: crypto.randomUUID(),
       name: `${base(name)} labels.zip`,
       bytes: zip.bytes,
       mimeType: 'application/zip',
       lastModified: Date.now(),
-    })
+    }
+    return { file, count: zip.count, dropped: zip.dropped }
+  }
+  controller.exportLabels = async () => {
+    const zip = await controller
+      .runTask(() => controller.t('working'), labelsFile, false)
+      // a part that cannot hold the Info refuses the export, said in the toolbar (Tags)
+      .catch((error: unknown) => {
+        controller.message = error instanceof Error ? error.message : String(error)
+        return undefined
+      })
+    if (!zip?.count) return
+    const written = await context.exportFile(zip.file)
     if (written)
       controller.inform(
         [controller.t('labelsExported', { count: zip.count }), droppedNote(zip.dropped)]
@@ -457,8 +463,20 @@ export async function mountEditor(
     return count ? [controller.t('mutedLeftOut', { count })] : []
   }
 
-  /** the mix in a Save As format, for the agent's export (written nowhere) */
+  /** Export label ranges for the agent: listed once a range label exists, as the menu item */
+  const LABELS: SaveFormat = {
+    id: 'labels',
+    extensions: ['zip'],
+    mimeType: 'application/zip',
+    export: true,
+  }
+
+  /** the mix in a Save As format, or the label ranges, for the agent's export (written nowhere) */
   async function exportAs(id: string): Promise<EditorCapture> {
+    if (id === LABELS.id) {
+      const { file, dropped } = await labelsFile()
+      return dropped.length ? { ...file, infoDropped: [...new Set(dropped)] } : file
+    }
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
     // never a dialog for the agent: the last bitrate chosen, else the default
@@ -571,7 +589,7 @@ export async function mountEditor(
       return notices.length ? { ...file, notices } : file
     },
     saveFormats: () => formats,
-    exportFormats: () => formats,
+    exportFormats: () => (doc.labels.some((l) => l.end > l.at) ? [...formats, LABELS] : formats),
     exportAs,
     ...(agent ? { agent } : {}),
     setAi() {

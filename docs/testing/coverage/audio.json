@@ -6,7 +6,8 @@
       "id": "audio-ops",
       "files": [
         "packages/audio-core/src/op-specs.ts",
-        "packages/audio-core/src/ops-sound.ts"
+        "packages/audio-core/src/ops-sound.ts",
+        "packages/audio-core/src/op-notes.ts"
       ],
       "pattern": "^  (?!properties)([a-zA-Z]+): \\{",
       "flags": "m",
@@ -21,6 +22,14 @@
       "pattern": "\\{\\s*key: '(\\w+)',\\s*run:",
       "prefix": "toolbar.",
       "min": 8
+    },
+    {
+      "id": "edit-menu",
+      "files": [
+        "apps/audio/src/AudioEditor.svelte"
+      ],
+      "pattern": "command: '(toolbar\\.\\w+)'",
+      "min": 4
     },
     {
       "id": "effects-menu",
@@ -1216,6 +1225,157 @@
         "packages/audio-core/tests/ops-tts.test.ts › tts inserts the speech at the cursor as one undo step",
         "packages/audio-core/tests/ops-tts.test.ts › tts without a speech engine is refused and changes nothing",
         "apps/audio/tests/agent.test.ts › audio_apply speaks text through the editor's undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.compressor",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/dynamics.test.ts › compressor and limiter ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.limiter",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/dynamics.test.ts › compressor and limiter ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reverb",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/space.test.ts › reverb and echo ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.echo",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/space.test.ts › reverb and echo ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.highPass",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/filters.test.ts › high-pass, low-pass and de-click ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.lowPass",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/filters.test.ts › high-pass, low-pass and de-click ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.declick",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/filters.test.ts › high-pass, low-pass and de-click ops run on the range as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.channels",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/channels.test.ts › channels, speed and envelope ops run on the range as one undo step and name a bad point"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.speed",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/channels.test.ts › channels, speed and envelope ops run on the range as one undo step and name a bad point"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.envelope",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-effects.ts",
+      "tests": [
+        "packages/audio-core/tests/channels.test.ts › channels, speed and envelope ops run on the range as one undo step and name a bad point"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addLabel",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-labels.ts",
+      "tests": [
+        "packages/audio-core/tests/labels.test.ts › label ops add, move, rename and remove labels as one undo step each batch",
+        "packages/cli/tests/audio.test.ts › audio_apply adds labels a WAV keeps, and audio_render writes a file per label range"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLabel",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-labels.ts",
+      "tests": [
+        "packages/audio-core/tests/labels.test.ts › label ops add, move, rename and remove labels as one undo step each batch"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeLabel",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops-labels.ts",
+      "tests": [
+        "packages/audio-core/tests/labels.test.ts › label ops add, move, rename and remove labels as one undo step each batch"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setDocumentInfo",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/op-notes.ts",
+      "tests": [
+        "packages/audio-core/tests/ops-meta.test.ts › setDocumentInfo sets the tags as one undo step the editor undoes and redoes",
+        "apps/audio/tests/agent.test.ts › the agent sets the project's tags with setDocumentInfo through the editor's undo, and reads them back",
+        "packages/cli/tests/audio-meta.test.ts › setDocumentInfo sets a project's meta and keeps the fields it does not name"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.addLabel",
+      "label": "Add label",
+      "surface": "menu",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/labels.test.ts › Add label names the selection and Enter keeps the text typed; a click selects its range"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.exportLabels",
+      "label": "Export label ranges",
+      "surface": "menu",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/labels.test.ts › Export label ranges writes a ZIP of one WAV per range label",
+        "apps/audio/tests/labels.test.ts › the agent's export offers labels once a range label exists and writes the same ZIP",
+        "apps/audio/tests/project.test.ts › Export label ranges reads every part back and names the Info a WAV cannot hold"
       ],
       "status": "covered"
     },
