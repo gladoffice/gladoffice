@@ -50,7 +50,7 @@ describe('fieldSignature', () => {
         '',
         `<w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="C" />${data}</w:ffData></w:fldChar>`,
       )
-    const plain = fieldSignature(box('<w:checkBox><w:default w:val="0"/></w:checkBox>'))
+    const plain = fieldSignature(box('<w:checkBox ><w:default w:val="0"/></w:checkBox>'))
     expect(
       fieldSignature(box('<w:checkBox><w:default w:val="0"/><w:checked w:val="0"/></w:checkBox>')),
     ).toEqual(plain)

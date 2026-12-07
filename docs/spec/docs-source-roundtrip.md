@@ -211,7 +211,8 @@ the file read with the bytes written (`packages/docs-core/src/editor/convert/fie
   removed them: a field deleted, its paragraph deleted or joined into another, its table's
   row or column deleted, a block held as markup made again (a table of contents updated). A
   field the model added may be new. Hyperlink fields the writer folds into links are not
-  counted. Anything else lost, or added, refuses.
+  counted, nor a check box's state (the editor sets it). Anything else lost, or added,
+  refuses.
 - **Around the body.** Headers, footers, notes and comments keep their fields as the
   editor's model holds them: a part the editor did not change is written as it was; a
   header or footer written anew holds the page fields it showed; a part the check cannot
