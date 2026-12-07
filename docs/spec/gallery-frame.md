@@ -20,7 +20,10 @@ below is unchanged.
   flex column when open, with the shell dialog's box (border, `--radius-lg`, the dialog frame's radius, modal shadow,
   surface, overlay backdrop; tokens only). `.gallery-dialog-body` scrolls with a 20px
   padding; `.gallery-dialog-close` is the close button at the top end corner (12px, above
-  the content). The template gallery's dialog (`#template-gallery`) takes these classes in
+  the content); the frame's heading row keeps its end clear of it
+  (`--gallery-dialog-close-room`, the button's 12px inset and 28px size plus an 8px gap,
+  less the body's padding), so the button never covers the heading's controls at any width
+  or in any language. The template gallery's dialog (`#template-gallery`) takes these classes in
   place of its own rules in `apps/web/src/panels.css`; its size, padding and close button
   stay where they were.
 - **`@gladoffice/ui/svelte/GalleryFrame.svelte`**: the frame inside the dialog. From the
@@ -57,7 +60,11 @@ below is unchanged.
   of the template gallery's select and toggle filters. The select is the shared Select
   (shell.md, UI consistency: Selects are our own) in the gallery chip look, as
   `GalleryColorSelect`: the Select brings its closed-select look, chevron and list itself,
-  since not every host loads `menu-select.css`, and its focus ring is the shared one. The gallery's filter row uses the
+  since not every host loads `menu-select.css`, and its focus ring is the shared one. Inside
+  the gallery body (`.gladoffice-artboard`) the open list still looks as in the shell: the
+  artboard reset and the frame's own reset (for hosts without it) leave the shared menu's list
+  and rows alone, since they and the menu's sheet all weigh nothing and the menu's sheet goes
+  first in the head. The gallery's filter row uses the
   toggle; its select filters are long lists (every catalogue language), so they are the
   shared `MenuSelect` with the same chip look (shell.md, UI consistency, Selects are our own).
 - **Strings:** the frame has no dictionary; every host passes its translated strings
@@ -192,5 +199,9 @@ asset`, `the compact picker shows the categories as chips`.
 
 E2E (Chromium): `e2e/web/library-pickers.spec.ts` `the image library opens in a gallery-size
 dialog and inserts a picture`, `the SVG assets dialog has the gallery frame and opens an
-asset`, `the SVG assets panel in Design inserts an asset from a category`; the existing
+asset`, `the SVG assets panel in Design inserts an asset from a category`;
+`e2e/web/library-heading.spec.ts` `the library mode list is the shared menu, as in the
+shell`, `the close button covers no heading control (<language>, <width> px)`; unit
+(`packages/artboard/src/styles.test.ts`) `the reset leaves the shared menu's list and rows to
+their own sheet`; the existing
 template gallery specs and `e2e/web/visual-diff.spec.ts` (gallery) unchanged.

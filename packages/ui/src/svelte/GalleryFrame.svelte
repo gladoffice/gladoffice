@@ -278,13 +278,15 @@
 
 <style>
   /* Hosts without the artboard's reset (the image editor) get the reset the gallery has
-     there; zero specificity, so every rule of the frame and its host still wins. */
+     there; zero specificity, so every rule of the frame and its host still wins. The shared
+     menu's rows are left out, as in the artboard reset: menu-select.css weighs nothing too
+     and goes first in the head, so this would win the tie and draw them bare. */
   :global(:where([data-gallery-frame]) :where(ul, ol)) {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  :global(:where([data-gallery-frame]) :where(button, input)) {
+  :global(:where([data-gallery-frame]) :where(button:not(.menu-select-drop *), input)) {
     margin: 0;
     padding: 0;
     border: 0 solid;
@@ -473,6 +475,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    /* the dialog's close button sits over this row's end (gallery-dialog.css) */
+    padding-inline-end: var(--gallery-dialog-close-room, 0);
   }
 
   .search-row {

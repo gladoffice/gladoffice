@@ -6,13 +6,21 @@
    menu) wins over it, and looks as it does in every other editor. */
 
 /* No default spacing or borders; sizes include padding and border. A border needs only
-   a width to show, in the text colour. */
+   a width to show, in the text colour. The shared menu's list (@gladoffice/ui
+   menu-select.css) is left out: its sheet weighs nothing too and goes first in the head, so
+   this reset would win the tie and draw it bare. */
 :where(.gladoffice-artboard) *,
 :where(.gladoffice-artboard) ::after,
 :where(.gladoffice-artboard) ::before,
 :where(.gladoffice-artboard) ::backdrop,
 :where(.gladoffice-artboard) ::file-selector-button {
   box-sizing: border-box;
+}
+:where(.gladoffice-artboard) :where(:not(.menu-select-drop, .menu-select-drop *)),
+:where(.gladoffice-artboard) ::after,
+:where(.gladoffice-artboard) ::before,
+:where(.gladoffice-artboard) ::backdrop,
+:where(.gladoffice-artboard) ::file-selector-button {
   margin: 0;
   padding: 0;
   border: 0 solid;
@@ -140,8 +148,9 @@
   height: auto;
 }
 
-/* Controls look like the text around them until a component styles them. */
-:where(.gladoffice-artboard) button,
+/* Controls look like the text around them until a component styles them; the shared menu's
+   rows (buttons) style themselves, as above. */
+:where(.gladoffice-artboard) button:where(:not(.menu-select-drop *)),
 :where(.gladoffice-artboard) input,
 :where(.gladoffice-artboard) select,
 :where(.gladoffice-artboard) optgroup,
