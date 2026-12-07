@@ -50,7 +50,10 @@ describe('bookmarks survive typing', () => {
         typeAt('world'),
       ),
     )
-    expect(out.xml).toContain('typed')
+    // the original id, around the typed text
+    expect(out.xml).toMatch(
+      /<w:bookmarkStart w:id="3" w:name="Intro"\/>.*typed.*<w:bookmarkEnd w:id="3"\/>/,
+    )
     expectPaired(out.xml, ['Intro'])
   })
 
