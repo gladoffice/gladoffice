@@ -21,7 +21,6 @@ import {
   rmdirSync,
   rmSync,
   statSync,
-  writeFileSync,
 } from 'node:fs'
 import { basename, dirname, extname, join, sep } from 'node:path'
 import {
@@ -745,14 +744,8 @@ export async function writePackageFolder(
     mkdirSync(dirname(path), { recursive: true })
     // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
     // short name of another file may already be there
-    if (fresh) {
-      try {
-        writeFileSync(path, out, { flag: 'wx' })
-      } catch (err) {
-        if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
-        throw anotherName(name, 'a file the folder listing did not show is in its place')
-      }
-    } else writeOutput(path, out)
+    const there = () => anotherName(name, 'a file the folder listing did not show is in its place')
+    writeOutput(path, out, fresh ? there : undefined)
     written.push(name)
   }
   // then the removals, one by one, never recursive; their folders only when left empty

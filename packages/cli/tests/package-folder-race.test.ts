@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The folder form when the folder changes while it is read or written (docs/spec/gladdoc.md,
 // Conventions shared with .glad): a folder swapped for a link after the walk never sends a
-// read outside the package, and nothing waits on a FIFO.
+// read outside the package, nothing waits on a FIFO, and a write the disk cuts short leaves
+// no new file behind.
 import { execFileSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import { join } from 'node:path'
@@ -26,6 +27,8 @@ let afterFstat: (() => void) | undefined
 let afterLstat: { suffix: string; run: () => void } | undefined
 /** Runs once after the next `statSync` of a path ending with `suffix`, past `skip` of them. */
 let afterStat: { suffix: string; skip?: number; run: () => void } | undefined
+/** The next write of these contents fills the disk: two bytes land, then ENOSPC. */
+let fullAt: string | undefined
 
 vi.mock('node:fs', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs')>()
@@ -66,7 +69,15 @@ vi.mock('node:fs', async (importOriginal) => {
     }
     return out
   }) as typeof real.statSync
-  const own = { readdirSync, fstatSync, lstatSync, statSync }
+  const writeFileSync = ((path: fs.PathOrFileDescriptor, data: unknown, options?: unknown) => {
+    const write = real.writeFileSync as (p: unknown, d: unknown, o?: unknown) => void
+    const text = ArrayBuffer.isView(data) ? new TextDecoder().decode(data) : String(data)
+    if (fullAt === undefined || text !== fullAt) return write(path, data, options)
+    fullAt = undefined
+    write(path, text.slice(0, 2), options)
+    throw Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' })
+  }) as typeof real.writeFileSync
+  const own = { readdirSync, fstatSync, lstatSync, statSync, writeFileSync }
   return { ...real, default: { ...real, ...own }, ...own }
 })
 
@@ -89,6 +100,7 @@ afterEach(() => {
   afterFstat = undefined
   afterLstat = undefined
   afterStat = undefined
+  fullAt = undefined
 })
 
 describe.skipIf(process.platform === 'win32')('package folders that change underway', () => {
@@ -130,6 +142,20 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     )
     expect(r.removed).toEqual(['old/a.txt'])
     expect(fs.readFileSync(join(dir, 'old', 'new.txt'), 'utf-8')).toBe('theirs')
+  })
+
+  it('a new file cut short by a full disk is not left behind: the same save succeeds later', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    const next = new Map([
+      ['mimetype', bytes('m')],
+      ['media/new.png', bytes('picture')],
+    ])
+    fullAt = 'picture'
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    expect(fs.readdirSync(join(dir, 'media'))).toEqual([])
+    await writePackageFolder(dir, next, undefined, everyFile)
+    expect(fs.readFileSync(join(dir, 'media', 'new.png'), 'utf-8')).toBe('picture')
   })
 
   it('a file that grows while it is read is refused, never cut', () => {

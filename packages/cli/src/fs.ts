@@ -262,9 +262,10 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * original stays intact. Documents go through `writeChecked`; this writes the
  * CLI's own files (agent configurations) directly. Inside a command (`withWrites`) an
  * output `resolveOutput` found missing is created only if it is still missing, and every
- * file written is recorded.
+ * file written is recorded. Given `existing`, the file is always created only if missing,
+ * and `existing()` is thrown when it is not.
  */
-export function writeOutput(abs: string, bytes: Uint8Array | string): void {
+export function writeOutput(abs: string, bytes: Uint8Array | string, existing?: () => Error): void {
   // a link to nothing: writing would create its target, wherever it points
   if (!existsSync(abs) && lstatSync(abs, { throwIfNoEntry: false })?.isSymbolicLink())
     throw new CliError(EXIT.file, `${abs} is a link to a missing file; not written`, undefined, {
@@ -274,12 +275,12 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const scope = writes.getStore()
-  const create = scope?.creates.has(abs)
+  const create = existing !== undefined || scope?.creates.has(abs)
   const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
     if (create) {
-      createNew(tmp, abs)
+      createNew(tmp, abs, existing ?? (() => outputExists(abs)))
       rmSync(tmp)
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
@@ -292,7 +293,7 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
 }
 
 /** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */
-function createNew(tmp: string, abs: string): void {
+function createNew(tmp: string, abs: string, existing: () => Error): void {
   try {
     try {
       linkSync(tmp, abs)
@@ -302,7 +303,7 @@ function createNew(tmp: string, abs: string): void {
       copyFileSync(tmp, abs, constants.COPYFILE_EXCL)
     }
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw outputExists(abs)
+    if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw existing()
     throw err
   }
 }
