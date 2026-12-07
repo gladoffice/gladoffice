@@ -33,7 +33,7 @@ import {
 import { clipRefusal } from '../model/clip'
 import { takesMarkers } from '../model/markers'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
-import { compensateTransformForAnchor, findParentId } from '../model/geometry'
+import { findParentId } from '../model/geometry'
 import type {
   AnimatableProperty,
   BlendMode,
@@ -73,7 +73,7 @@ import {
 } from '../store/track-commands'
 import { roundedCorners } from '../model/handled-shape'
 import { arcOf } from './arc-op'
-import { ASSET_APPLY } from './asset-ops'
+import { anchored, ASSET_APPLY } from './asset-ops'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
@@ -748,12 +748,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
           throw new OpError(
             `"${node.id}" has ${property} keys, so a transform would not show; change them with setKeys {node:"${node.id}", property:"${property}", keys:[…]} (or removeTrack, then transform)`,
           )
-      // the anchor first, moved as the Properties panel moves it: the layer stays in place
-      const t = compensateTransformForAnchor(
-        node.transform,
-        n(op, 'ax') ?? node.transform.anchorX,
-        n(op, 'ay') ?? node.transform.anchorY,
-      )
+      const t = anchored(node.transform, op)
       const patch: Partial<Transform> = defined({
         x: (n(op, 'x') ?? t.x) + (n(op, 'dx') ?? 0),
         y: (n(op, 'y') ?? t.y) + (n(op, 'dy') ?? 0),
