@@ -31,7 +31,7 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // coordinator 2026-11-27: batch38 loads the HTML export on use, out of Docs' first open
 // (949 → 946 KiB: measured 968,323 B, rounded up).
 // coordinator 2026-12-07, once (pitfall 9): region + Docs agent parity, rest moved lazy; full
-// lazy agent surface follows (946 → 947 KiB: build 34 measured MEASURED B; region.js 685 B and
+// lazy agent surface follows (946 → 947 KiB: build 34 measured 969,232 B; region.js 685 B and
 // parity-docs' ops, tools and guide, with setCoverPage, arrangeObject, deleteBookmark and the
 // Design presets on use; TODO › Docs: a lazy agent surface, then back down).
 export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
