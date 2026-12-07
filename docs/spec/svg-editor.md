@@ -508,7 +508,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   (`@gladoffice/artboard/strings-in`, which fetches only that language's artboard locale
   chunk, the one the Design editor loads, when the flyout opens; never a copy) and
   following a language switch live; English until the first dictionary has arrived and where
-  it has none, the names shown so far while a switch's dictionary loads.
+  it has none or cannot be fetched, the names shown so far while a switch's dictionary loads.
   - Picking a shape chooses the **Shape** tool with it (the button shows as active). A drag
     on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
     it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
@@ -546,7 +546,8 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     the scale handles, so it wins where they overlap; every target is drawn before every
     diamond, so a target never covers another handle's diamond. A press beside the diamond
     moves it by the pointer's motion, without a jump; a middle-button or Space drag pans as
-    anywhere on the canvas. None on a shape in a locked or hidden group. In
+    anywhere on the canvas; the pointer that pressed drives the drag, a second finger takes
+    nothing over. None on a shape in a locked or hidden group. In
     Animate mode the drag changes the base shape (an outline is never keyed). A file keeps
     the `d` it was saved with (formats need no backward compatibility before the release).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape

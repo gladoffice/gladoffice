@@ -215,17 +215,22 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     const name = 'adj2'
     const handle = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!
     const target = app.viewport.querySelector(`.canvas-hit[data-adjust="${name}"]`)!
-    const x = Number(handle.getAttribute('x')) + Number(handle.getAttribute('width')) / 2
-    const y = Number(handle.getAttribute('y')) + Number(handle.getAttribute('height')) / 2 + 8
+    // 8 px beside the diamond, along the arrow (inside its target, outside the diamond)
+    const x = Number(handle.getAttribute('x')) + Number(handle.getAttribute('width')) / 2 + 8
+    const y = Number(handle.getAttribute('y')) + Number(handle.getAttribute('height')) / 2
     fireEvent.pointerDown(target, { pointerId: 1, button: 1, clientX: x, clientY: y })
     fireEvent.pointerMove(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
     fireEvent.pointerUp(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
     flushSync()
     expect(app.project().nodes[arrow.id]).toEqual(arrow)
-    // pressed 8 px off the diamond, a move of 10 px moves the diamond by 10 px
+    // pressed 8 px off the diamond, a move of 10 px moves the diamond by 10 px; a second
+    // finger on the shaft's handle meanwhile takes nothing over
     const before = [Number(handle.getAttribute('x')), Number(handle.getAttribute('y'))]
+    const shaft = app.viewport.querySelector('.canvas-hit[data-adjust="adj1"]')!
     fireEvent.pointerDown(target, { pointerId: 2, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerDown(shaft, { pointerId: 3, button: 0, clientX: x, clientY: y })
     fireEvent.pointerMove(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
+    fireEvent.pointerUp(shaft, { pointerId: 3, button: 0, clientX: x, clientY: y })
     fireEvent.pointerUp(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
     flushSync()
     const moved = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!

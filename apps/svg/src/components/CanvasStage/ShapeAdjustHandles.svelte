@@ -54,7 +54,13 @@
   const size = $derived(10 / zoom)
   const hit = $derived((coarse ? 44 : 24) / zoom)
 
-  let drag: { name: string; start: ShapeNode; mergeKey: string; grab: Vec2 } | null = null
+  let drag: {
+    name: string
+    start: ShapeNode
+    mergeKey: string
+    grab: Vec2
+    pointer: number
+  } | null = null
 
   function localPoint(event: PointerEvent): Vec2 | null {
     const inverse = shape && invertMatrix(getNodeWorldMatrix(project, shape.id))
@@ -64,6 +70,8 @@
   function begin(event: PointerEvent) {
     const name = (event.target as Element).closest('[data-adjust]')?.getAttribute('data-adjust')
     // a middle-button or Space drag pans the canvas (CanvasInteraction)
+    // a second finger on a handle neither takes over the drag nor reaches the canvas
+    if (drag) return event.stopPropagation()
     if (!shape || !name || event.button !== 0 || spacePressed) return
     const at = localPoint(event)
     const handle = shapeKit.current?.shapeHandles(shape).find((h) => h.name === name)
@@ -73,12 +81,12 @@
     ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
     // a press beside the diamond moves it by the pointer's motion, without a jump
     const grab = { x: handle.x - at.x, y: handle.y - at.y }
-    drag = { name, start: shape, mergeKey: nextMergeKey('adjust'), grab }
+    drag = { name, start: shape, mergeKey: nextMergeKey('adjust'), grab, pointer: event.pointerId }
   }
 
   function move(event: PointerEvent) {
     const kit = shapeKit.current
-    if (!drag || !kit) return
+    if (!drag || !kit || event.pointerId !== drag.pointer) return
     event.stopPropagation()
     const at = localPoint(event)
     if (!at) return
@@ -93,7 +101,7 @@
   }
 
   function end(event: PointerEvent) {
-    if (!drag) return
+    if (!drag || event.pointerId !== drag.pointer) return
     event.stopPropagation()
     drag = null
   }

@@ -26,7 +26,10 @@
       (lookup) => {
         if (current) name = lookup
       },
-      () => undefined,
+      // offline: English rather than the previous language's names
+      () => {
+        if (current) name = (english) => english
+      },
     )
     return () => {
       current = false
