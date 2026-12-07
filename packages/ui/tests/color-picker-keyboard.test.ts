@@ -21,6 +21,12 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+// More Colors loads its square on first use
+const shown = (c: HTMLElement, selector: string) =>
+  vi.waitFor(() => {
+    flushSync()
+    expect(c.querySelector(selector)).not.toBeNull()
+  })
 const swatches = (c: HTMLElement) => [...c.querySelectorAll<HTMLButtonElement>('.gcp-swatch')]
 const press = (el: HTMLElement, key: string) => {
   el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
@@ -63,14 +69,14 @@ describe('ColorPicker keyboard grid', () => {
     expect(onPick).toHaveBeenLastCalledWith(null)
   })
 
-  it('More Colors opens our own colour square and hex field, never a native picker', () => {
+  it('More Colors opens our own colour square and hex field, never a native picker', async () => {
     document.documentElement.lang = 'de'
     const c = render('#ff0000', { moreColors: 'More Colors…' })
     expect(c.querySelector('input[type="color"]')).toBeNull()
     expect(c.querySelector('[role="slider"]')).toBeNull()
     const more = c.querySelector<HTMLButtonElement>('.gcp-more')!
     more.click()
-    flushSync()
+    await shown(c, '.gcp-hex')
     expect(more.getAttribute('aria-expanded')).toBe('true')
     const names = [...c.querySelectorAll('[role="slider"]')].map((s) =>
       s.getAttribute('aria-label'),
@@ -81,24 +87,24 @@ describe('ColorPicker keyboard grid', () => {
     document.documentElement.lang = ''
   })
 
-  it('More Colors reports live input without closing, or picks without a live handler', () => {
+  it('More Colors reports live input without closing, or picks without a live handler', async () => {
     const onPick = vi.fn()
     const onMoreInput = vi.fn()
-    const type = (c: HTMLElement, text: string) => {
+    const type = async (c: HTMLElement, text: string) => {
       c.querySelector<HTMLButtonElement>('.gcp-more')!.click()
-      flushSync()
+      await shown(c, '.gcp-hex')
       const hex = c.querySelector<HTMLInputElement>('.gcp-hex')!
       hex.value = text
       hex.dispatchEvent(new Event('input', { bubbles: true }))
       flushSync()
     }
     let c = render(null, { onPick, onMoreInput, moreColors: 'More Colors…' })
-    type(c, '#123456')
+    await type(c, '#123456')
     expect(onMoreInput).toHaveBeenCalledWith('#123456')
     expect(onPick).not.toHaveBeenCalled()
     void unmount(app!)
     c = render(null, { onPick, moreColors: 'More Colors…' })
-    type(c, '#abcdef')
+    await type(c, '#abcdef')
     expect(onPick).toHaveBeenCalledWith('#ABCDEF')
   })
 })

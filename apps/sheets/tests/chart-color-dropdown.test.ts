@@ -51,11 +51,15 @@ it('a swatch picks the colour in lower case and closes the palette', () => {
   expect(document.querySelector('.gcp-palette')).toBeNull()
 })
 
-it('More Colors applies live and keeps the palette open', () => {
+it('More Colors applies live and keeps the palette open', async () => {
   const onPick = vi.fn()
   open(onPick, false)
   act(() => document.querySelector<HTMLButtonElement>('.gcp-more')!.click())
-  flushSync()
+  // More Colors loads its square on first use
+  await vi.waitFor(() => {
+    flushSync()
+    expect(document.querySelector('.gcp-hex')).not.toBeNull()
+  })
   const input = document.querySelector<HTMLInputElement>('.gcp-hex')!
   act(() => {
     input.value = '#ABCDEF'

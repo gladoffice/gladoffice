@@ -162,6 +162,29 @@
   margin-top: 12px;
 }
 
+.gcp-palette.gcp-palette .gcp-apply {
+  justify-self: end;
+  min-width: 72px;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.gcp-palette.gcp-palette .gcp-apply:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.gcp-palette.gcp-palette .gcp-apply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .gcp-palette.gcp-palette .gcp-hex {
   box-sizing: border-box;
   width: 100%;

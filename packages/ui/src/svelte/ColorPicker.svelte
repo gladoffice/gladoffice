@@ -7,8 +7,6 @@
      (no native picker: WebKitGTK opens a separate GTK dialog for one). The caller owns open
      state and anchoring. -->
 <script lang="ts">
-  import { format } from '@gladoffice/i18n'
-  import { formatColor, parseColor, type Rgba } from '../color'
   import {
     STANDARD_COLORS,
     THEME_COLORS,
@@ -17,9 +15,7 @@
     swatchGridMove,
     type ColorSwatch,
   } from '../color-palette'
-  import { colorPickerLabels } from '../strings-color-picker'
-  import HexField from './HexField.svelte'
-  import HsvPicker from './HsvPicker.svelte'
+  import MoreColors from './MoreColors.svelte'
 
   let {
     value,
@@ -57,15 +53,6 @@
      *  change is a pick */
     onMoreInput?: (hex: string) => void
   } = $props()
-
-  let more = $state(false)
-  const labels = $derived(more ? colorPickerLabels() : null)
-  function moreInput(rgba: Rgba | null): void {
-    if (!rgba) return
-    const hex = formatColor({ ...rgba, a: 1 })
-    if (onMoreInput) onMoreInput(hex)
-    else onPick(normalizeSwatchHex(hex))
-  }
 
   interface Cell {
     hex: string
@@ -147,53 +134,10 @@
     {@render gridRow(themeShades.length + 1)}
   </div>
   {#if moreColors}
-    {#if labels}
-      <div class="gcp-custom">
-        <HsvPicker
-          color={current ?? '#4472C4'}
-          height={150}
-          labels={{
-            area: labels.color,
-            areaText: (s, v) => format(labels.colorValue, { s, v }),
-            hue: labels.hue,
-          }}
-          onChange={moreInput}
-        />
-        <HexField
-          class="gcp-hex"
-          color={current ?? '#4472C4'}
-          label={labels.hex}
-          onChange={(hex) => moreInput(parseColor(hex))}
-        />
-      </div>
-    {/if}
-    <button
-      type="button"
-      class="gcp-more"
-      aria-expanded={more}
-      onmousedown={(event) => event.preventDefault()}
-      onclick={() => (more = !more)}
-    >
-      <span class="gcp-more-icon">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.2"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 12.98a4.98 4.98 0 1 1 4.98-4.98c0 2.44-1.74 2.49-2.74 2.49-.8 0-1.25.5-1.25 1.25 0 .7-.45 1.25-1 1.25Z"
-          />
-          <circle cx="8.83" cy="4.93" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="11.07" cy="6.71" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="6.09" cy="5.51" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="4.93" cy="8.25" r="0.71" fill="currentColor" stroke="none" />
-        </svg>
-      </span>
-      {moreColors}
-    </button>
+    <MoreColors
+      label={moreColors}
+      color={current}
+      onInput={(hex) => (onMoreInput ? onMoreInput(hex) : onPick(normalizeSwatchHex(hex)))}
+    />
   {/if}
 </div>

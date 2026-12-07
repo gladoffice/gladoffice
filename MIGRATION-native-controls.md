@@ -191,8 +191,9 @@ language's order), and writes it back in the language's form. No time, month or 
 
 A native `<input type="color">` becomes the shared `ColorDropdown` (a well that opens the
 Word-style palette with "More colours") or, inside a panel that already shows swatches,
-`ColorPicker`; both are in `@gladoffice/ui/svelte`. "More colours" opens the shared `HsvPicker`
-and `HexField` in the panel. The palette's strings default to the picker's own table
+`ColorPicker`; both are in `@gladoffice/ui/svelte`. "More colours" (`MoreColors.svelte`, also
+in Docs' own ribbon palette, with an Apply button there) opens the shared `HsvPicker` and
+`HexField` in the panel; both the palette and the square load on first use. The palette's strings default to the picker's own table
 (`packages/ui/src/strings-color-picker.ts`), so a field needs only its `label`. A field whose
 native input used `oninput` (live) passes `onPick`; one that used only `onchange` (one undo
 step) adds `live={false}`, which holds "More colours" in the well and picks once when the

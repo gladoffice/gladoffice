@@ -14,9 +14,12 @@
   import type { ColorSwatch } from '../color-palette'
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
-  import { colorPickerLabels } from '../strings-color-picker'
-  import ColorPicker from './ColorPicker.svelte'
   import { CARET_SVG } from '../caret'
+
+  // The palette and its strings load on the first open, so a field costs a well at first.
+  const loadPalette = () =>
+    Promise.all([import('./ColorPicker.svelte'), import('../strings-color-picker')])
+  type Loaded = Awaited<ReturnType<typeof loadPalette>>
 
   let {
     label,
@@ -76,7 +79,18 @@
   let wrap: HTMLDivElement | undefined = $state()
   let face: HTMLButtonElement | undefined = $state()
   let caret: HTMLButtonElement | undefined = $state()
-  const labels = $derived(open ? colorPickerLabels() : null)
+  let loaded = $state.raw<Loaded | null>(null)
+  const Picker = $derived(loaded?.[0].default)
+  const labels = $derived(open && loaded ? loaded[1].colorPickerLabels() : null)
+
+  async function show(): Promise<void> {
+    try {
+      loaded ??= await loadPalette()
+      open = true
+    } catch {
+      // offline or a stale chunk after a deploy: the field stays closed, a later press retries
+    }
+  }
 
   function close(): void {
     open = false
@@ -107,12 +121,13 @@
     class={children ? 'color-tool' : 'color-well'}
     data-tip={tip}
     data-command={command}
+    data-picker={split ? undefined : ''}
     aria-label={label}
     aria-haspopup={split ? undefined : 'dialog'}
     aria-expanded={split ? undefined : open}
     {disabled}
     style:background={children ? undefined : (held ?? value)}
-    onclick={() => (split ? onPick(value) : open ? close() : (open = true))}
+    onclick={() => (split ? onPick(value) : open ? close() : show())}
   >
     {@render children?.()}
   </button>
@@ -126,14 +141,14 @@
       aria-haspopup="dialog"
       aria-expanded={open}
       {disabled}
-      onclick={() => (open ? close() : (open = true))}
+      onclick={() => (open ? close() : show())}
     >
       {@html trustedHtml(CARET_SVG)}
     </button>
   {/if}
-  {#if open && labels}
+  {#if open && labels && Picker}
     {#snippet palette()}
-      <ColorPicker
+      <Picker
         className={popClass}
         value={held ?? value}
         {auto}

@@ -3920,6 +3920,9 @@ a month's grid has every day once in any time zone`.
   live preview picks as the colour moves, one without (`live={false}`) shows it in the well and
   picks once when the palette closes, one undo step, as the native input's `change` did; the
   palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
+  A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
+  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square on More Colors' first press, so a field costs only its well when an editor opens.
   Tests: `ColorPicker keyboard grid › More Colors opens our own colour square and hex field,
 never a native picker`, `ColorDropdown colour field › without live, More Colors shows in the well
 and picks once when the palette closes`. `alert`, `window.confirm` and `window.prompt` are
