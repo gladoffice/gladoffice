@@ -11,6 +11,7 @@ import { TABLE_ROW_OP_RUNS } from './table-row-ops'
 import { COVER_PAGE_RUN, COVER_PAGE_SIGNATURE } from './cover-op'
 import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
 import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delete-op'
+import { FIND_REPLACE_RUN } from './find-replace-op'
 
 export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...LIST_OP_RUNS,
@@ -19,6 +20,7 @@ export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   setCoverPage: COVER_PAGE_RUN,
   arrangeObject: ARRANGE_RUN,
   deleteBookmark: DELETE_BOOKMARK_RUN,
+  findReplace: FIND_REPLACE_RUN,
 }
 
 const LEVEL_SIGNATURE =

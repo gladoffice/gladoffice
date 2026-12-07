@@ -26,7 +26,6 @@ import {
   validateFontFields,
   validateParagraphFields,
   validateAfterBlockIndex,
-  validateFindPattern,
 } from './ops/validate'
 import {
   topLevelBlocks,
@@ -45,7 +44,6 @@ import {
   runStepHangingIndent,
   runSetHeadingLevel,
   runSetOutlineLevel,
-  runFindReplace,
   runSetMatchedFont,
   runSetLink,
   runChangeCase,
@@ -391,26 +389,6 @@ register({
     return null
   },
   apply: runSetHeadingLevel,
-})
-
-register({
-  name: 'findReplace',
-  signature:
-    '{ op: "findReplace", find, replace, matchCase?, wholeWord?, mode?: "literal"|"wildcard"|"regex", target? }  // find & replace within one paragraph (table cells included), also across bold/italic runs (no cross-paragraph matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document. Without mode and wholeWord, find and replace are plain text. With either, they follow the Replace dialog as find_text does: wholeWord = only whole words; mode wildcard = Word wildcards (? any character, * any run, @ one or more, [a-c], < word start, > word end, {n,m}, (…) groups) with \\1-\\9 in replace; mode regex = JavaScript regular expression with $1-$9 or $& in replace; ^t (tab) and ^& (the found text) work in every mode; matchCase defaults to true',
-  keys: ['find', 'replace', 'matchCase', 'wholeWord', 'mode'],
-  target: 'optional',
-  validate(op, where) {
-    const shape = validateShape(op, this, where)
-    if (shape) return shape
-    if (typeof op.find !== 'string' || op.find === '') return `${where}: find must not be empty`
-    if (typeof op.replace !== 'string')
-      return `${where}: replace must be a string (empty deletes the match)`
-    for (const key of ['matchCase', 'wholeWord'])
-      if (op[key] !== undefined && typeof op[key] !== 'boolean')
-        return `${where}: ${key} must be a boolean`
-    return validateFindPattern(op, where)
-  },
-  apply: runFindReplace,
 })
 
 register({

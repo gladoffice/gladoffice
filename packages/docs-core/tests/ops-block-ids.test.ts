@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/agent-editors.md, Docs block ids: ops take { id } (a block's w14:paraId) as a
 // target, resolved through OpContext.paraIdOf against the document as earlier ops left it.
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps, deletedBlockCount } from '../src/ai/ops'
 import { blockIds } from '../src/ai/block-ids'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
+
+beforeAll(() => loadMoreOps())
 
 const IDS: Record<number, string> = { 0: '1A2B3C4D', 1: '2B3C4D5E', 2: '3C4D5E6F' }
 const paraIdOf = (docxIndex: number) => IDS[docxIndex]

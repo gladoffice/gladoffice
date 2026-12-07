@@ -3,7 +3,6 @@
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import { generateTocFieldXml, type TocEntry } from '@gladoffice/docx-engine'
 import { isEastAsianFontName } from '../../font-list'
-import { t } from '../../i18n/locale'
 import { isTrackedDeleted } from '../doc-utils'
 import { headingStyleIdFor } from '../heading-style'
 import { linkRangeAt, safeLinkHref } from '../../editor/link-actions'
@@ -11,16 +10,7 @@ import { rewriteCase, type CaseMode } from '../../editor/case-transform'
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
-import { compileFind, expandReplacement, findInTextblock } from '../../editor/find'
-import {
-  PARA_KEYS,
-  PARA_LENGTH_KEYS,
-  PICTURE_WRAPS,
-  present,
-  normalizeHex,
-  usesFindEngine,
-  findOptions,
-} from './validate'
+import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
   topLevelBlocks,
@@ -358,7 +348,7 @@ export function runSetOutlineLevel(op: Op, env: RunEnv): OpResult {
  * nodes break a match. `offset` is relative to the block's content start; `marks` are
  * those of the run the match starts in; `struck` says it touches tracked-deleted text.
  */
-function textMatches(
+export function textMatches(
   node: PmDocNode,
   needle: string,
   matchCase: boolean,
@@ -401,92 +391,6 @@ function textMatches(
     at = source.indexOf(wanted, end)
   }
   return out
-}
-
-export function runFindReplace(op: Op, env: RunEnv): OpResult {
-  const { tr, schema, ctx, sel } = env
-  const find = String(op.find)
-  const replace = String(op.replace ?? '')
-  const matchCase = op.matchCase !== false
-  const blocks = op.target ? matchTarget(tr.doc, targetOf(op), sel) : topLevelBlocks(tr.doc)
-  const replacements: Array<{
-    from: number
-    to: number
-    marks: PmDocNode['marks']
-    text: string
-  }> = []
-  const touchedIndexes = new Set<number>()
-  let skippedProtected = 0
-  let skippedDeleted = 0
-
-  const engine = usesFindEngine(op)
-  const options = findOptions(op)
-  const compiled = engine ? compileFind(find, options) : null
-  const query = compiled?.ok ? compiled.query : null
-  const del = schema.marks.del
-  const scoped = op.target ? scopedRange(targetOf(op), sel) : null
-  if (scoped === sel && sel.cells) {
-    throw new Error(
-      'findReplace: several table cells are selected; select text in one cell, or target the table',
-    )
-  }
-  // a text block carries its clip; inside a table a selected range clips each cell's text
-  const inScope = (b: (typeof blocks)[number], from: number, to: number) =>
-    insideClip(b, from, to) &&
-    (b.node.isTextblock ||
-      !scoped ||
-      scoped.from === scoped.to ||
-      (from >= scoped.from && to <= scoped.to))
-  for (const b of blocks) {
-    if (b.node.type.name === 'docProtected') {
-      if (blockText(b.node).includes(find)) skippedProtected++
-      continue
-    }
-    // a table's paragraphs one by one: matching never crosses a cell or paragraph
-    for (const p of paragraphsIn(b, scoped)) {
-      const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
-      if (query) {
-        for (const match of findInTextblock(p.node, p.pos, query, options)) {
-          if (deleted || (del && tr.doc.rangeHasMark(match.from, match.to, del))) skippedDeleted++
-          else if (inScope(b, match.from, match.to)) {
-            const text = expandReplacement(replace, match, options.mode!)[0]!
-            const marks = tr.doc.nodeAt(match.from)?.marks ?? []
-            replacements.push({ from: match.from, to: match.to, marks, text })
-            touchedIndexes.add(b.index)
-          }
-        }
-        continue
-      }
-      for (const match of textMatches(p.node, find, matchCase, deleted)) {
-        const from = p.pos + 1 + match.offset
-        if (match.struck) {
-          skippedDeleted++
-        } else if (inScope(b, from, from + find.length)) {
-          replacements.push({ from, to: from + find.length, marks: match.marks, text: replace })
-          touchedIndexes.add(b.index)
-        }
-      }
-    }
-  }
-
-  // apply back-to-front so earlier positions stay valid
-  for (const r of [...replacements].reverse()) {
-    if (r.text) tr.replaceWith(r.from, r.to, schema.text(r.text, r.marks))
-    else tr.delete(r.from, r.to)
-  }
-  if (touchedIndexes.size > 0) {
-    for (const b of topLevelBlocks(tr.doc)) {
-      if (touchedIndexes.has(b.index)) markChanged(tr, b.pos, ctx)
-    }
-  }
-  return {
-    op: 'findReplace',
-    matched: touchedIndexes.size,
-    changed: touchedIndexes.size,
-    skippedProtected,
-    skippedDeleted,
-    detail: t('aiCmdReplacedCount', { count: replacements.length }),
-  }
 }
 
 export function runSetMatchedFont(op: Op, env: RunEnv): OpResult {

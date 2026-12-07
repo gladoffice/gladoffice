@@ -3,35 +3,8 @@
 import { parseTwips } from '../lengths'
 import type { Target, Op, OpDef } from '../ops'
 import { targetIdList } from '../block-ids'
-import { compileFind, expandReplacement, type FindMode, type FindOptions } from '../../editor/find'
 
 // ---- validation ----
-
-const FIND_MODES: readonly FindMode[] = ['literal', 'wildcard', 'regex']
-
-/** findReplace runs the Find panel's engine once it names a mode or wholeWord; else plain text */
-export const usesFindEngine = (op: Op): boolean =>
-  op.mode !== undefined || op.wholeWord !== undefined
-
-export const findOptions = (op: Op): FindOptions => ({
-  matchCase: op.matchCase !== false,
-  wholeWord: op.wholeWord === true,
-  mode: (op.mode ?? 'literal') as FindMode,
-})
-
-export function validateFindPattern(op: Op, where: string): string | null {
-  if (!usesFindEngine(op)) return null
-  if (op.mode !== undefined && !FIND_MODES.includes(op.mode as FindMode))
-    return `${where}: mode must be literal, wildcard or regex`
-  const options = findOptions(op)
-  const compiled = compileFind(String(op.find), options)
-  if (!compiled.ok)
-    return `${where}: find is not a valid ${options.mode} pattern (${compiled.error})`
-  const probe = { from: 0, to: 0, text: '', groups: null, blockText: '', offset: 0 }
-  if (expandReplacement(String(op.replace), probe, options.mode!).length > 1)
-    return `${where}: replace cannot hold ^p (a paragraph mark): findReplace edits within one paragraph`
-  return null
-}
 
 const NODE_TYPES = ['docHeading', 'docParagraph', 'docListItem', 'image', 'table'] as const
 const BASELINES = ['superscript', 'subscript', 'none'] as const

@@ -2,11 +2,14 @@
 // findReplace with the Replace dialog's options (docs/spec/docs-shared-agent.md, Find and
 // replace): whole words, Word wildcards and regular expressions, matched by the engine
 // find_text and the Find panel use (editor/find.ts).
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { CellSelection } from '@tiptap/pm/tables'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
+
+beforeAll(() => loadMoreOps())
 
 function editorWith(html: string): Editor {
   return new Editor({
