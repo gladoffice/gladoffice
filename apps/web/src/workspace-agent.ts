@@ -61,7 +61,7 @@ export function createWorkspaceAgentMount(options: {
   send(message: ShellToEditor): void
   /** False once the tab closed or its mount was replaced. */
   alive(): boolean
-  changed(session: AgentSession | undefined): void
+  changed(session: AgentSession | undefined, failure?: unknown): void
   launch(request: AgentLaunchRequest): void
   /** The shell's live language for the Docs writer; defaults to the page language. */
   getLang?(): Lang
@@ -201,8 +201,8 @@ export function createWorkspaceAgentMount(options: {
             ? createPromptSession()
             : createApiSession(),
       )
-      .catch(() => {
-        options.changed(undefined)
+      .catch((failure: unknown) => {
+        options.changed(undefined, failure)
       })
       .finally(() => {
         loading = undefined

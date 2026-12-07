@@ -81,11 +81,11 @@ export async function testConnection(
           : [`${config.baseUrl}/models`, { authorization: `Bearer ${config.apiKey}` }]
   const response = await get(url, headers, signal)
   if (!response?.ok) {
-    // a custom endpoint without a model list route, or one that lists models to nobody (a
-    // gateway's 403 for a chat-only key, or no CORS headers on that route): one tiny
-    // completion decides
-    // (a test aborted by Forget or a newer test sends nothing more)
-    if (config.provider === 'custom' && !signal?.aborted) {
+    // a model lookup that was denied or could not be read (a key with chat rights only, no
+    // CORS headers on that route), or a custom endpoint's missing route: one tiny completion
+    // decides; a fixed provider's 404 is the model. An aborted test sends nothing more.
+    const denied = !response || response.status === 401 || response.status === 403
+    if ((denied || config.provider === 'custom') && !signal?.aborted) {
       await response?.body?.cancel().catch(() => undefined)
       return completionTest(config, signal)
     }

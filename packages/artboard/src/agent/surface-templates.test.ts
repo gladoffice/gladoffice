@@ -104,9 +104,9 @@ function open(doc: ArtboardDocument, decide?: Decider) {
     if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
     return reply.value
   }
-  async function begin(runId: string) {
+  async function begin(runId: string, outside = false) {
     const context = value(await agent.inspect({}))
-    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    value(await agent.beginRun({ runId, attachmentIds: [], ...(outside ? { outside } : {}) }))
     let op = 0
     return {
       context,
@@ -167,6 +167,19 @@ describe('artboard agent template tools', () => {
     await run.end()
     expect(await undo('search-apply')).toBe('undone')
     expect(fills(editor.doc)).not.toContain('#0b6e4f')
+  })
+
+  it('a run an outside AI began never asks the user’s provider', async () => {
+    const decide = vi.fn<Decider>(async () => ({
+      template: { type: 'choice', choice: 'forest-pitch' },
+    }))
+    const { begin } = open(deckWithContent(), decide)
+    const run = await begin('outside', true)
+    const found = out(await run.call('template_search', { query: 'pitch', kind: 'deck' }))
+    // decided locally, as without a provider
+    expect(found.hits).toHaveLength(2)
+    expect(decide).not.toHaveBeenCalled()
+    await run.end()
   })
 
   // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template

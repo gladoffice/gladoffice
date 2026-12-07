@@ -43,7 +43,7 @@
     type AgentDockTab,
   } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
-  import { aiInUse, bothSetUp, chooseAi } from '../lib/ai-in-use.svelte'
+  import { aiInUse, bothSetUp, chooseAi, chooseAppWhenApplied } from '../lib/ai-in-use.svelte'
   import AiSettings from './AiSettings.svelte'
   import { agentDockActions } from '../agent-dock-actions'
 
@@ -149,14 +149,22 @@
     if (!ai.available || shellMount || shellLoading) return
     shellLoading = true
     shellFailed = undefined
+    const failed = (error: unknown) => {
+      void shellMount?.dispose()
+      shellMount = undefined
+      shellFailed = messageForError(error)
+    }
     void import('../shell-conversation')
       .then(({ loadShellConversation }) => {
         shellMount = loadShellConversation({
           where: () => shellWhere(),
-          changed: (session) => (shellSession = session),
+          changed: (session, failure) => {
+            shellSession = session
+            if (failure !== undefined) failed(failure)
+          },
         })
       })
-      .catch((error: unknown) => (shellFailed = messageForError(error)))
+      .catch(failed)
       .finally(() => (shellLoading = false))
   })
   onDestroy(() => void shellMount?.dispose())
@@ -490,7 +498,7 @@
         <AiSettings
           focusRequest={settingsFocus}
           onReady={(first) => {
-            chooseAi('app')
+            chooseAppWhenApplied()
             if (first) void offerAssistant()
           }}
         />

@@ -182,8 +182,9 @@ export function providerFetch(): typeof fetch {
 let providerOpen = () => true
 /**
  * The shell's one-AI rule (docs/spec/ai.md, One AI at a time): while `open` answers false
- * (an outside AI is in use or still finishing) `keyedFetch` sends nothing but the user's own
- * tests, and the agent access is unavailable. Call the returned function when `open` changes.
+ * (an outside AI is in use or still finishing) the agent access is unavailable, so the panel
+ * sends nothing. An outside run itself never calls the provider (`BeginRequest.outside`). Call
+ * the returned function when `open` changes.
  */
 export function gateProvider(open: () => boolean): () => void {
   providerOpen = open
@@ -227,9 +228,6 @@ export async function keyedFetch(
     if (!shell) throw new TypeError('The AI is not available.')
     return shell.fetch(url, { ...init, headers: given })
   }
-  // before the key is read: an outside run never reaches the user's provider
-  if (mode !== 'test' && !providerOpen())
-    throw new TypeError('Refused a request: an outside AI is in use.')
   const send = platform.network?.fetch ?? fetch
   if (!heldKeyIn(given)) return send(url, { ...init, headers: given })
   let target: URL

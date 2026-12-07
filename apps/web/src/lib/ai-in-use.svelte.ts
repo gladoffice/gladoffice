@@ -48,11 +48,12 @@ export function onAppChosen(end: () => void): void {
   endOutside = end
 }
 
-/** The provider gate: this app's AI in use, and no outside call still finishing. */
-export const appAiOpen = (): boolean => ai.available && !pageBridge.finishing
+/** The gate of the panel's Send: this app's AI in use, and no outside call still finishing. */
+const appAiOpen = (): boolean => ai.available && !pageBridge.finishing
 
-/** Calls `changed` whenever `appAiOpen` may have changed. */
-export function watchAppAi(changed: () => void): void {
+/** Hands `appAiOpen` to the settings' gate and tells it each change (main.ts). */
+export function gateAppAi(gate: (open: () => boolean) => () => void): void {
+  const changed = gate(appAiOpen)
   $effect.root(() => {
     $effect(() => {
       appAiOpen()
@@ -94,6 +95,14 @@ export function setUsable(usable: boolean): void {
   // a change heard while returning applies with the choice read after it
   if (!returning) settle()
 }
+
+let refreshed: Promise<unknown> = Promise.resolve()
+/** main.ts: the settings refresh running now, which a choice after a save waits for. */
+export function settingsRefresh(running: Promise<unknown>): void {
+  refreshed = running
+}
+/** "Use these settings" passed: this app's AI, once the saved settings apply (Copy prompt too). */
+export const chooseAppWhenApplied = (): void => void refreshed.then(() => chooseAi('app'))
 
 export function chooseAi(which: 'app' | 'outside'): void {
   state.chosen = which

@@ -26,6 +26,8 @@ interface AgentSurface {
     runId: string
     selectionId?: string
     attachmentIds: string[]
+    // a run the bridge's control begins: it never calls the user's provider (ai.md)
+    outside?: boolean
   }): Promise<Reply<null>>
   execute(
     request: { runId: string; call: AgentToolCall },

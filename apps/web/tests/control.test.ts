@@ -852,6 +852,13 @@ describe('workspace control', () => {
     })
   })
 
+  it('a run the bridge begins is marked as an outside AI’s, so the editor never asks the user’s provider', async () => {
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    await bridge.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
+    expect(vi.mocked(surfaces.get('b')!.beginRun).mock.calls[0]![0].outside).toBe(true)
+  })
+
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {
     const { host, surfaces } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
@@ -866,6 +873,8 @@ describe('workspace control', () => {
     ).toEqual({ output: 'ran append', summary: 'Edited', mutated: true })
     await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: { text: 'y' } })
     expect(b.beginRun).toHaveBeenCalledTimes(1)
+    // a dock run is this app's own; only the bridge's runs are an outside AI's
+    expect(vi.mocked(b.beginRun).mock.calls[0]![0].outside).toBeUndefined()
     const runId = vi.mocked(b.beginRun).mock.calls[0]![0].runId
     expect(vi.mocked(b.execute).mock.calls.map(([request]) => request.runId)).toEqual([
       runId,

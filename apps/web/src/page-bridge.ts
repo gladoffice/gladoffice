@@ -298,6 +298,13 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     if (session.closing && !session.calls.size) bye(session, session.closing)
   }
 
+  /** No new call from now on; the running ones count until they settle (`unsettled`). */
+  function letGo(session: Session, reason: string): void {
+    if (session.closing) return
+    session.closing = reason
+    unsettled += session.calls.size
+  }
+
   function bye(session: Session, reason: string): void {
     send<ByeMessage>(session.key, { type: 'bye', reason })
     end(session)
@@ -355,7 +362,10 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
   })
   return {
     disconnect() {
-      for (const session of [...sessions.values()]) bye(session, 'disconnect')
+      for (const session of [...sessions.values()]) {
+        letGo(session, 'disconnect')
+        bye(session, 'disconnect')
+      }
       answers.clear()
     },
     close() {
@@ -363,9 +373,8 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     },
     release(reason) {
       for (const session of [...sessions.values()])
-        if (session.run === undefined && !session.closing) {
-          session.closing = reason
-          unsettled += session.calls.size
+        if (session.run === undefined) {
+          letGo(session, reason)
           if (!session.calls.size) bye(session, reason)
         }
       publish()

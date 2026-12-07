@@ -68,7 +68,7 @@ import {
   watchFailedChunks,
 } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
-import { appAiOpen, applyStoredOnReturn, setUsable, watchAppAi } from './lib/ai-in-use.svelte'
+import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
@@ -249,7 +249,7 @@ void import('@gladoffice/ai-web/settings')
     }) => {
       // an outside session still finishing its last call keeps the provider closed too
       // (docs/spec/ai.md, One AI at a time)
-      watchAppAi(gateProvider(appAiOpen))
+      gateAppAi(gateProvider)
       const configure = async () => {
         const configuration = await getConfiguration()
         ai.pictures = !configuration || modelReadsPictures(configuration) !== false
@@ -262,7 +262,7 @@ void import('@gladoffice/ai-web/settings')
         // Usable configuration; One AI at a time)
         return usableConfiguration(configuration)
       }
-      const refresh = () => void configure().then(setUsable, () => setUsable(false))
+      const refresh = () => settingsRefresh(configure().then(setUsable, () => setUsable(false)))
       onConfigurationChange(refresh)
       refresh()
       applyStoredOnReturn(() => rereadStored().then(configure))

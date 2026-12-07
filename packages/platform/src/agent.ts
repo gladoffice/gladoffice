@@ -124,6 +124,8 @@ export interface BeginRequest extends RunRequest {
   selectionId?: string
   /** Files the user attached to this run (readable through `AgentHostPort.readAttachment`). */
   attachmentIds: string[]
+  /** An outside AI's run (the live connection): it never calls the user's provider (ai.md). */
+  outside?: boolean
 }
 export interface CallRequest extends RunRequest {
   call: AgentToolCall

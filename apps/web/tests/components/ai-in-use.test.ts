@@ -99,6 +99,28 @@ describe('the AI in use', () => {
     Object.assign(use.ai, { prompt: false })
   })
 
+  it('Use these settings for Copy prompt chooses this app’s AI once the save applies, keeping the outside client', async () => {
+    const use = await load()
+    use.setUsable(true)
+    use.chooseAi('outside')
+    const endOutside = vi.fn()
+    use.onAppChosen(endOutside)
+    let apply!: () => void
+    use.settingsRefresh(
+      new Promise<void>((done) => (apply = done)).then(() => {
+        Object.assign(use.ai, { prompt: true })
+        use.setUsable(true)
+      }),
+    )
+    use.chooseAppWhenApplied()
+    await Promise.resolve()
+    expect(use.aiInUse()).toBe('outside')
+    apply()
+    await vi.waitFor(() => expect(use.aiInUse()).toBe('app'))
+    expect(endOutside).not.toHaveBeenCalled()
+    Object.assign(use.ai, { prompt: false })
+  })
+
   it('a client admitted under Copy prompt is ended once another provider is in use', async () => {
     const use = await load()
     const endOutside = vi.fn()
@@ -114,10 +136,12 @@ describe('the AI in use', () => {
   it('the provider stays closed while an outside call is still finishing', async () => {
     const use = await load()
     use.setUsable(true)
+    let open = () => false
+    use.gateAppAi((gate) => ((open = gate), () => {}))
     const { pageBridge } = await import('../../src/lib/page-bridge.svelte')
     pageBridge.finishing = true
-    expect(use.appAiOpen()).toBe(false)
+    expect(open()).toBe(false)
     pageBridge.finishing = false
-    expect(use.appAiOpen()).toBe(true)
+    expect(open()).toBe(true)
   })
 })

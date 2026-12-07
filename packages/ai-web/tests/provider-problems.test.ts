@@ -233,6 +233,23 @@ describe('Test connection reports key, address and model problems in plain words
     })
     expect(fetch.mock.calls[0]![0]).toBe('https://api.openai.com/v1/models/gpt-x')
   })
+  it.each([
+    ['a 403 (a key without model read permission)', () => new Response('', { status: 403 })],
+    ['an unreadable answer', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('a fixed provider’s completion decides after %s', async (_label, first) => {
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(first)
+      .mockResolvedValueOnce(
+        json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, provider: 'openai', model: 'gpt-x' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
   it('a fixed provider’s answer is let go, so the desktop app closes its request', async () => {
     let cancelled = false
     const body = new ReadableStream<Uint8Array>({

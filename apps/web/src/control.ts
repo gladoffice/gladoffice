@@ -752,6 +752,7 @@ export function createWorkspaceControl(
               ? { selectionId: input.selectionId as string }
               : {}),
             attachmentIds: [],
+            ...(bridge ? { outside: true } : {}),
           }),
         )
         held.set(target.id, run)

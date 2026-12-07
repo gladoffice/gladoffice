@@ -4016,7 +4016,7 @@ running in the shell conversation`). Meanwhile the document's own chips, Style a
     after it mounted does (`a panel mounted with an earlier focus request never takes the
 focus`, `packages/ai-web/tests/agent-panel.test.ts`). A copied prompt and a local agent's first prompt in
     the shell conversation name where the user is and the live workspace tools, never a
-    document (ai-copy-prompt.md, ai-acp.md). If the shell conversation cannot load (offline),
+    document (ai-copy-prompt.md, ai-acp.md). If the shell conversation or its session cannot load (offline),
     the assistant tab says "The AI assistant could not load" with Try again; reopening the
     dock tries again too.
   - If the configuration is removed (Forget) while the dock is open, the dock stays open on

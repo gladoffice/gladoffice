@@ -33,10 +33,12 @@ const shell = vi.hoisted(() => ({ current: undefined as unknown, failures: 0 }))
 vi.mock('../../src/shell-conversation', async () => {
   const { fakeSession } = await import('../agent-dock-fixtures')
   return {
-    loadShellConversation: (options: { changed(session: unknown): void }) => {
+    loadShellConversation: (options: { changed(session: unknown, failure?: unknown): void }) => {
+      // the session's own modules fail to load after the mount exists
       if (shell.failures > 0) {
         shell.failures -= 1
-        throw new Error('offline')
+        queueMicrotask(() => options.changed(undefined, new Error('offline')))
+        return { dispose: async () => {} }
       }
       const fake = fakeSession('shell')
       shell.current = fake

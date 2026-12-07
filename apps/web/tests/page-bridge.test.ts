@@ -406,9 +406,11 @@ describe('page bridge', () => {
     )
     transport.deliver({ type: 'call', id: 'c1', tool: 'open', input: {}, session: 's1' })
     await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(1))
-    bridge.release('in-app-ai')
-    bridge.release('in-app-ai')
+    // Disconnect first, then the switch: both let the call settle before this app's AI may send
     bridge.disconnect()
+    expect(finishing).toBe(true)
+    bridge.release('in-app-ai')
+    bridge.release('in-app-ai')
     expect(finishing).toBe(true)
     finish()
     await vi.waitFor(() => expect(finishing).toBe(false))

@@ -236,7 +236,7 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
     configuration exists, else none; storage that cannot be read means none, and the app
     still opens.
     - **Whichever was set up last.** "Use these settings" that passes its test chooses this
-      app's AI; allowing an outside client in the approval prompt chooses the outside AI
+      app's AI once the saved settings have applied (so Copy prompt is known); allowing an outside client in the approval prompt chooses the outside AI
       (not with Copy prompt, which hands its work to an outside AI anyway). With both set
       up (a usable configuration other than Copy prompt, and the outside AI chosen or the
       GladOffice connector on this page: the extension said `ext_ready`, or the desktop
@@ -251,13 +251,17 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
       gets `bye { reason: 'in-app-ai' }`. Send stays disabled until every such call has
       settled, even if the header's Disconnect ended its session first.
     - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
-      offers an AI action), and the provider gate (`appAiOpen`, handed to `gateProvider`) is
-      closed until this app's AI is in use and no released outside call is still finishing:
-      `keyedFetch` refuses every request before it reads the key, for the shell and every
-      editor frame, and the agent access every session checks per turn
-      (`getAgentAccess`) is unavailable, so a running local agent or API run stops. Only the
-      user's own Test connection and the test of "Use these settings" still go. So an outside run never calls the user's provider: a design's
-      template choice and `write_content` decide locally.
+      offers an AI action), and the gate of the panel's Send (`appAiOpen`, handed to
+      `gateProvider`) is closed until this app's AI is in use and no released outside call is
+      still finishing: the agent access every session checks per turn (`getAgentAccess`) is
+      unavailable, so a running local agent or API run stops.
+    - **Outside runs never use the key** (owner decision, 2026-12-06), whatever the gate
+      says: a run the bridge's control begins carries `outside: true` into the editor
+      (`BeginRequest`, `AgentSurfaceRun.outside`), and such a run asks the user's provider
+      nothing: a design's template choice and `write_content` decide locally (`a run the
+bridge begins is marked as an outside AI’s, so the editor never asks the user’s provider`,
+      `control.test.ts`; `a run an outside AI began never asks the user’s provider`,
+      `surface-templates.test.ts`).
     - Approvals of outside clients are never remembered beyond the page load
       (browser-bridge.md, Approval), and the MCP server never connects again by itself.
       Tests: `the AI in use is one saved value, and storage that cannot be read means none`,
@@ -265,8 +269,8 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
 sessions`, `Copy prompt saved in another window keeps this window's outside client when it
 comes back`, `a client admitted under Copy prompt is ended once another provider is in use`,
       `the provider stays closed while an outside call is still finishing`
-      (`apps/web/tests/components/ai-in-use.test.ts`), `an outside AI in use sends no keyed
-request and reads no key, and the user's test still goes`, `the agent access every session
+      `Use these settings for Copy prompt chooses this app’s AI once the save applies, keeping
+the outside client` (`apps/web/tests/components/ai-in-use.test.ts`), `the agent access every session
 checks is closed while the gate is, and its change reaches them`
       (`packages/ai-web/tests/settings-outside.test.ts`), `page bridge refuses outside clients
 while this app's AI is in use, and allowing one chooses the outside AI`, `choosing this app's
@@ -341,7 +345,11 @@ configuration`.
     words under the buttons, and the configuration is saved but not usable, so no check
     mark and no assistant tab. Test connection stays: it tests without saving. A connected
     provider that does not list the model passes (the model may still answer; the line
-    says it is not listed); a custom endpoint whose `/models` answer is any error (a missing
+    says it is not listed); a model lookup of any provider that is denied (401, 403: a key
+    with chat rights only) or that the browser may not read is checked with one tiny
+    completion instead (`a fixed provider’s completion decides after a 403 (a key without
+model read permission)`, `… after an unreadable answer`); a custom endpoint whose
+    `/models` answer is any error (a missing
     route, a gateway's 403 for a chat-only key, or no answer the browser may read, as without
     CORS headers on that route) or whose answer is no model list (an ordinary web page, a JSON status
     page, a list naming no model id) is checked with one tiny completion instead, and a

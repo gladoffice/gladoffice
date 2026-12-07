@@ -17,8 +17,8 @@ interface ShellConversationOptions {
   where(): string
   /** The workspace tools of a conversation with no tab. */
   workspace(): Promise<AgentSessionWorkspace>
-  /** The session came or went. */
-  changed(session: AgentSession | undefined): void
+  /** The session came or went; `failure` when it could not be created. */
+  changed(session: AgentSession | undefined, failure?: unknown): void
 }
 
 /** The shell surface's own system prompt; the assistant guide follows it at every Send. */
@@ -65,7 +65,7 @@ function createShellConversation(options: ShellConversationOptions): WorkspaceAg
     sessionId,
     send: (message) => queueMicrotask(() => server.receive(message)),
     alive: () => !disposed,
-    changed: (session) => options.changed(session),
+    changed: options.changed,
     // nothing in the shell conversation asks for a launch
     launch: () => {},
     kind: 'shell',
