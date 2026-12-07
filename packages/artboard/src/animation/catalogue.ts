@@ -1342,7 +1342,6 @@ export const GROUP_LABEL: Readonly<Record<MotionGroup, string>> = {
   transition: 'Page transition',
 }
 
-
 const ANIMATED: readonly MotionCategory[] = ['presentation', 'website', 'app', 'video', 'design']
 const STAGED: readonly MotionCategory[] = ['presentation', 'video', 'design']
 
