@@ -14,6 +14,9 @@ import {
   TOTAL_PAGES_MARK,
   type HeaderFooter,
 } from '@gladoffice/docx-engine'
+
+// the page sizes below are Letter's; a section without w:pgSz opens as A4
+const LETTER = { ...DEFAULT_SECTION, pageWidth: 12240, pageHeight: 15840 }
 import { measureBlocks, sliceWithLineSplit, type PageSlice } from '@gladoffice/docs-core/pagination'
 import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
@@ -75,7 +78,7 @@ async function setup(extra: Partial<PreviewProps> = {}) {
   const props = createComponentProps<PreviewProps>({
     lang: 'en' as Lang,
     source: pm,
-    section: { ...DEFAULT_SECTION },
+    section: { ...LETTER },
     canvasTop: 0,
     sections: [],
     hfParts: {},
@@ -254,7 +257,7 @@ it('Docs Svelte preview preserves section geometry rich header variants and page
     ],
   }
   const ui = await setup({
-    section: { ...DEFAULT_SECTION, marginLeft: 720, marginRight: 2160 },
+    section: { ...LETTER, marginLeft: 720, marginRight: 2160 },
     mirrorMargins: true,
     hf: {
       header: rich,
@@ -291,7 +294,7 @@ it('Docs Svelte preview preserves mixed paper sizes section numbering and pendin
     { start: 800, end: 1600, section: 1 },
   ])
   const section = (firstBlockIndex: number, lastBlockIndex: number) => ({
-    settings: { ...DEFAULT_SECTION },
+    settings: { ...LETTER },
     firstBlockIndex,
     lastBlockIndex,
     sectPrXml: '',
