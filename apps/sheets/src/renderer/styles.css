@@ -1060,17 +1060,6 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   z-index: 960;
 }
 
-/* plain color-well trigger (dialog / task-pane color pickers); the current
-   color is painted as an inline background on the button */
-.color-well {
-  width: 48px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  cursor: pointer;
-}
-
 /* invisible trigger stretched over the host tool (old cover-select markup) */
 .menu-select-cover {
   position: absolute;

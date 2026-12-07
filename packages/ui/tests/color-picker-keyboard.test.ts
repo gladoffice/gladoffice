@@ -63,21 +63,42 @@ describe('ColorPicker keyboard grid', () => {
     expect(onPick).toHaveBeenLastCalledWith(null)
   })
 
-  it('More Colors reports live input without closing, or picks on change without a live handler', () => {
+  it('More Colors opens our own colour square and hex field, never a native picker', () => {
+    document.documentElement.lang = 'de'
+    const c = render('#ff0000', { moreColors: 'More Colors…' })
+    expect(c.querySelector('input[type="color"]')).toBeNull()
+    expect(c.querySelector('[role="slider"]')).toBeNull()
+    const more = c.querySelector<HTMLButtonElement>('.gcp-more')!
+    more.click()
+    flushSync()
+    expect(more.getAttribute('aria-expanded')).toBe('true')
+    const names = [...c.querySelectorAll('[role="slider"]')].map((s) =>
+      s.getAttribute('aria-label'),
+    )
+    // the square and hue only: a field's colour is opaque
+    expect(names).toEqual(['Farbe', 'Farbton'])
+    expect(c.querySelector<HTMLInputElement>('.gcp-hex')!.value).toBe('#ff0000')
+    document.documentElement.lang = ''
+  })
+
+  it('More Colors reports live input without closing, or picks without a live handler', () => {
     const onPick = vi.fn()
     const onMoreInput = vi.fn()
+    const type = (c: HTMLElement, text: string) => {
+      c.querySelector<HTMLButtonElement>('.gcp-more')!.click()
+      flushSync()
+      const hex = c.querySelector<HTMLInputElement>('.gcp-hex')!
+      hex.value = text
+      hex.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
     let c = render(null, { onPick, onMoreInput, moreColors: 'More Colors…' })
-    let input = c.querySelector<HTMLInputElement>('.gcp-more input')!
-    input.value = '#123456'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    input.dispatchEvent(new Event('change', { bubbles: true }))
+    type(c, '#123456')
     expect(onMoreInput).toHaveBeenCalledWith('#123456')
     expect(onPick).not.toHaveBeenCalled()
     void unmount(app!)
     c = render(null, { onPick, moreColors: 'More Colors…' })
-    input = c.querySelector<HTMLInputElement>('.gcp-more input')!
-    input.value = '#abcdef'
-    input.dispatchEvent(new Event('change', { bubbles: true }))
+    type(c, '#abcdef')
     expect(onPick).toHaveBeenCalledWith('#ABCDEF')
   })
 })

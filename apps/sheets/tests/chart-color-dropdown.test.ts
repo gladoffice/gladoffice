@@ -54,12 +54,14 @@ it('a swatch picks the colour in lower case and closes the palette', () => {
 it('More Colors applies live and keeps the palette open', () => {
   const onPick = vi.fn()
   open(onPick, false)
-  const input = document.querySelector<HTMLInputElement>('.gcp-more input')!
+  act(() => document.querySelector<HTMLButtonElement>('.gcp-more')!.click())
+  flushSync()
+  const input = document.querySelector<HTMLInputElement>('.gcp-hex')!
   act(() => {
     input.value = '#ABCDEF'
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
   expect(onPick).toHaveBeenCalledWith('#abcdef')
-  // the same native input stays: the OS dialog it opened is not torn down
-  expect(document.querySelector('.gcp-more input')).toBe(input)
+  // the same field stays, so typing goes on
+  expect(document.querySelector('.gcp-hex')).toBe(input)
 })

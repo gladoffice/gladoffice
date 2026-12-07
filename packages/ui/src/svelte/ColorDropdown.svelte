@@ -3,15 +3,18 @@
      Sheets chrome (@gladoffice/ui/svelte/ColorDropdown.svelte); labels and palette come in
      as props. -->
 <!-- A colour tool and the Word-style palette anchored below it (.menu-select and the
-     `popClass` panel). A ribbon passes a glyph with a colour bar as `children`;
-     dialogs get a plain colour well. As an Excel split button the face applies the
-     current colour and the caret opens the palette. No close on window blur: the
-     native "More Colors" dialog blurs the window while it is open. -->
+     `popClass` panel, or kept in the window by `dropdownOf` without one). A ribbon passes a
+     glyph with a colour bar as `children`; fields and dialogs get a plain colour well, the
+     suite's colour field (docs/spec/shell.md, Colours are the shared picker). As an Excel
+     split button the face applies the current colour and the caret opens the palette. -->
 <script lang="ts">
+  import '../color-picker.css'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { Snippet } from 'svelte'
   import type { ColorSwatch } from '../color-palette'
+  import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
+  import { colorPickerLabels } from '../strings-color-picker'
   import ColorPicker from './ColorPicker.svelte'
   import { CARET_SVG } from '../caret'
 
@@ -22,6 +25,7 @@
     auto,
     disabled = false,
     split = false,
+    live = true,
     caretLabel,
     themeColors,
     standardColors,
@@ -33,6 +37,7 @@
     onPick,
     children,
     command,
+    ...rest
   }: {
     label: string
     tip?: string | undefined
@@ -42,12 +47,15 @@
     auto?: string | undefined
     disabled?: boolean
     split?: boolean
+    /** More Colors picks as it moves (a live preview); false holds the colour in the well and
+     *  picks it once when the palette closes (one undo step) */
+    live?: boolean
     /** aria-label of the split button's caret (e.g. "Font Color options"); defaults to `label` */
     caretLabel?: string | undefined
-    /** palette section titles (see ColorPicker) */
-    themeColors: string
-    standardColors: string
-    /** label of the native-picker row; omitted hides it */
+    /** palette section titles and the More Colors row (see ColorPicker); default to the
+     *  shared picker's own strings */
+    themeColors?: string | undefined
+    standardColors?: string | undefined
     moreColors?: string | undefined
     /** palette overrides (see ColorPicker); default to the Office palette */
     themeSwatches?: readonly ColorSwatch[] | undefined
@@ -59,25 +67,33 @@
     children?: Snippet
     /** the face's command id (`data-command`) */
     command?: string | undefined
+    /** other attributes for the face, such as a test's `data-*` hook */
+    [attribute: `data-${string}`]: string | undefined
   } = $props()
 
   let open = $state(false)
+  let held: string | null = $state(null)
   let wrap: HTMLDivElement | undefined = $state()
   let face: HTMLButtonElement | undefined = $state()
   let caret: HTMLButtonElement | undefined = $state()
+  const labels = $derived(open ? colorPickerLabels() : null)
 
+  function close(): void {
+    open = false
+    const hex = held
+    held = null
+    if (hex) onPick(hex)
+  }
+
+  // No close on window blur, which a dialog or another window can cause while it is open.
   $effect(() => {
     if (!open) return
-    return dismissPopover(
-      () => (open = false),
-      () => [wrap],
-      { blur: false },
-    )
+    return dismissPopover(close, () => [wrap], { blur: false })
   })
   $effect(() => {
     if (!open || !wrap) return
     return closeOnEscape(wrap, () => {
-      open = false
+      close()
       ;(split ? caret : face)?.focus()
     })
   })
@@ -85,6 +101,7 @@
 
 <div bind:this={wrap} class="menu-select" class:color-split={split}>
   <button
+    {...rest}
     bind:this={face}
     type="button"
     class={children ? 'color-tool' : 'color-well'}
@@ -94,8 +111,8 @@
     aria-haspopup={split ? undefined : 'dialog'}
     aria-expanded={split ? undefined : open}
     {disabled}
-    style:background={children ? undefined : value}
-    onclick={() => (split ? onPick(value) : (open = !open))}
+    style:background={children ? undefined : (held ?? value)}
+    onclick={() => (split ? onPick(value) : open ? close() : (open = true))}
   >
     {@render children?.()}
   </button>
@@ -109,27 +126,38 @@
       aria-haspopup="dialog"
       aria-expanded={open}
       {disabled}
-      onclick={() => (open = !open)}
+      onclick={() => (open ? close() : (open = true))}
     >
       {@html trustedHtml(CARET_SVG)}
     </button>
   {/if}
-  {#if open}
-    <ColorPicker
-      className={popClass}
-      {value}
-      {auto}
-      {themeColors}
-      {standardColors}
-      {moreColors}
-      {themeSwatches}
-      {themeShades}
-      {standardSwatches}
-      onPick={(hex) => {
-        onPick(hex ? hex.toLowerCase() : null)
-        open = false
-      }}
-      onMoreInput={(hex) => onPick(hex.toLowerCase())}
-    />
+  {#if open && labels}
+    {#snippet palette()}
+      <ColorPicker
+        className={popClass}
+        value={held ?? value}
+        {auto}
+        themeColors={themeColors ?? labels.themeColors}
+        standardColors={standardColors ?? labels.standardColors}
+        moreColors={moreColors ?? labels.moreColors}
+        {themeSwatches}
+        {themeShades}
+        {standardSwatches}
+        onPick={(hex) => {
+          held = null
+          onPick(hex ? hex.toLowerCase() : null)
+          open = false
+        }}
+        onMoreInput={(hex) => {
+          if (live) onPick(hex.toLowerCase())
+          else held = hex.toLowerCase()
+        }}
+      />
+    {/snippet}
+    {#if popClass}
+      {@render palette()}
+    {:else}
+      <div class="gcp-drop" {@attach dropdownOf(face)}>{@render palette()}</div>
+    {/if}
   {/if}
 </div>

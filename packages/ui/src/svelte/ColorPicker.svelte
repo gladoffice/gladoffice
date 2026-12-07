@@ -3,8 +3,12 @@
      moved from the Sheets chrome (@gladoffice/ui/svelte/ColorPicker.svelte); labels and
      palette come in as props. -->
 <!-- Automatic/None, theme colours with their tint and shade grid, standard colours
-     and a "More Colors…" native picker. The caller owns open state and anchoring. -->
+     and "More Colors…", which opens the suite's colour square and hex field in the panel
+     (no native picker: WebKitGTK opens a separate GTK dialog for one). The caller owns open
+     state and anchoring. -->
 <script lang="ts">
+  import { format } from '@gladoffice/i18n'
+  import { formatColor, parseColor, type Rgba } from '../color'
   import {
     STANDARD_COLORS,
     THEME_COLORS,
@@ -13,6 +17,9 @@
     swatchGridMove,
     type ColorSwatch,
   } from '../color-palette'
+  import { colorPickerLabels } from '../strings-color-picker'
+  import HexField from './HexField.svelte'
+  import HsvPicker from './HsvPicker.svelte'
 
   let {
     value,
@@ -36,7 +43,7 @@
     themeColors: string
     /** section title and grid name of the standard colours */
     standardColors: string
-    /** label of the native-picker row; omitted hides it */
+    /** label of the More Colors row; omitted hides it */
     moreColors?: string | undefined
     /** top row (hex without #); defaults to the Office theme */
     themeSwatches?: readonly ColorSwatch[] | undefined
@@ -46,9 +53,19 @@
     standardSwatches?: readonly ColorSwatch[] | undefined
     /** a swatch emits "#RRGGBB" (upper case); the automatic entry emits null */
     onPick: (hex: string | null) => void
-    /** live input from the native picker (it stays open, so the panel must too) */
+    /** live input from More Colors (#rrggbb), which keeps the panel open; without it each
+     *  change is a pick */
     onMoreInput?: (hex: string) => void
   } = $props()
+
+  let more = $state(false)
+  const labels = $derived(more ? colorPickerLabels() : null)
+  function moreInput(rgba: Rgba | null): void {
+    if (!rgba) return
+    const hex = formatColor({ ...rgba, a: 1 })
+    if (onMoreInput) onMoreInput(hex)
+    else onPick(normalizeSwatchHex(hex))
+  }
 
   interface Cell {
     hex: string
@@ -130,7 +147,33 @@
     {@render gridRow(themeShades.length + 1)}
   </div>
   {#if moreColors}
-    <label class="gcp-more">
+    {#if labels}
+      <div class="gcp-custom">
+        <HsvPicker
+          color={current ?? '#4472C4'}
+          height={150}
+          labels={{
+            area: labels.color,
+            areaText: (s, v) => format(labels.colorValue, { s, v }),
+            hue: labels.hue,
+          }}
+          onChange={moreInput}
+        />
+        <HexField
+          class="gcp-hex"
+          color={current ?? '#4472C4'}
+          label={labels.hex}
+          onChange={(hex) => moreInput(parseColor(hex))}
+        />
+      </div>
+    {/if}
+    <button
+      type="button"
+      class="gcp-more"
+      aria-expanded={more}
+      onmousedown={(event) => event.preventDefault()}
+      onclick={() => (more = !more)}
+    >
       <span class="gcp-more-icon">
         <svg
           width="16"
@@ -151,14 +194,6 @@
         </svg>
       </span>
       {moreColors}
-      <input
-        type="color"
-        value={(current ?? '#4472C4').toLowerCase()}
-        oninput={(event) => onMoreInput?.(event.currentTarget.value)}
-        onchange={(event) => {
-          if (!onMoreInput) onPick(normalizeSwatchHex(event.currentTarget.value))
-        }}
-      />
-    </label>
+    </button>
   {/if}
 </div>

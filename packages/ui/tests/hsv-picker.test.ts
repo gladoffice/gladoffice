@@ -66,6 +66,14 @@ describe('HsvPicker', () => {
     }
   })
 
+  it('without an opacity label it has no opacity bar', () => {
+    picker('#ff0000', { labels: { ...labels, alpha: undefined } })
+    const names = [...document.querySelectorAll('[role="slider"]')].map((s) =>
+      s.getAttribute('aria-label'),
+    )
+    expect(names).toEqual(['Color', 'Hue'])
+  })
+
   it('reads any CSS colour, and black for anything else', () => {
     expect(picker('rgb(0 0 255 / 50%)').slider('Hue').getAttribute('aria-valuenow')).toBe('240')
     void unmount(app!)

@@ -170,6 +170,7 @@ test('inline zh-TW labels match the generator', () => {
     'packages/ui/src/strings-file-menu.ts',
     'packages/ui/src/strings-image-viewer.ts',
     'packages/ui/src/strings-colours.ts',
+    'packages/ui/src/strings-color-picker.ts',
   ]) {
     const text = readFileSync(join(ROOT, file), 'utf8')
     const all = strings(file, text)

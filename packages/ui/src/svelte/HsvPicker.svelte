@@ -28,7 +28,8 @@
       /** the square's value, read out by screen readers */
       areaText: (saturation: number, brightness: number) => string
       hue: string
-      alpha: string
+      /** omitted: no opacity bar (an opaque #rrggbb field) */
+      alpha?: string | undefined
     }
   } = $props()
 
@@ -199,27 +200,29 @@
       </div>
     </div>
   </div>
-  <div class="hsv-bar hsv-alpha">
-    <div
-      class="hsv-alpha-ramp"
-      style:background-image="linear-gradient(90deg, {hsl(hsva, 0)}, {hsl(hsva, 1)})"
-    ></div>
-    <div
-      class="hsv-control"
-      role="slider"
-      tabindex="0"
-      aria-label={labels.alpha}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(hsva.a * 100)}
-      aria-valuetext="{Math.round(hsva.a * 100)}%"
-      {...alpha}
-    >
-      <div class="hsv-pointer hsv-checker" style:left="{hsva.a * 100}%" style:top="50%">
-        <div class="hsv-fill" style:background-color={hsl(hsva, hsva.a)}></div>
+  {#if labels.alpha}
+    <div class="hsv-bar hsv-alpha">
+      <div
+        class="hsv-alpha-ramp"
+        style:background-image="linear-gradient(90deg, {hsl(hsva, 0)}, {hsl(hsva, 1)})"
+      ></div>
+      <div
+        class="hsv-control"
+        role="slider"
+        tabindex="0"
+        aria-label={labels.alpha}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(hsva.a * 100)}
+        aria-valuetext="{Math.round(hsva.a * 100)}%"
+        {...alpha}
+      >
+        <div class="hsv-pointer hsv-checker" style:left="{hsva.a * 100}%" style:top="50%">
+          <div class="hsv-fill" style:background-color={hsl(hsva, hsva.a)}></div>
+        </div>
       </div>
     </div>
-  </div>
+  {/if}
 </div>
 
 <style>
@@ -281,7 +284,8 @@
       var(--hsv-red)
     );
   }
-  .hsv-alpha {
+  .hsv-alpha,
+  .hsv-hue:last-child {
     border-radius: 0 0 var(--hsv-radius, 8px) var(--hsv-radius, 8px);
   }
   .hsv-control {
