@@ -10516,6 +10516,7 @@
             "type": "string"
           },
           "blockIndex": {
+            "minimum": 0,
             "required": true,
             "type": "integer"
           },
@@ -11003,6 +11004,7 @@
       "replacePicture": {
         "fields": {
           "blockIndex": {
+            "minimum": 0,
             "required": true,
             "type": "integer"
           },
