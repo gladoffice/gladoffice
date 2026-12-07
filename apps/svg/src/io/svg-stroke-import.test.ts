@@ -49,6 +49,21 @@ describe('stroke cascade', () => {
       strokeOf(`<path id="p" d="M0 0H9" stroke="red" style="stroke-width:var(--w, 3)"/>`).stroke
         ?.width,
     ).toBe(3)
+    // a presentation attribute takes var() too; a :root palette reaches every layer
+    expect(
+      strokeOf(`<path id="p" d="M0 0H9" stroke="red" stroke-width="var(--w, 3)"/>`).stroke?.width,
+    ).toBe(3)
+    expect(
+      paint(
+        `<style>:root { --ink: blue } .line { stroke: var(--ink) }</style><path id="p" class="line" d="M0 0H9"/>`,
+      ),
+    ).toBe(blue)
+    // a custom property holding a var() is computed where it is set
+    expect(
+      paint(
+        `<g style="--base:red; --ink:var(--base)"><path id="p" d="M0 0H9" style="--base:blue; stroke:var(--ink)"/></g>`,
+      ),
+    ).toBe(red)
   })
 })
 
@@ -59,6 +74,11 @@ describe('stroke width units', () => {
     expect(width('1in')).toBeCloseTo(96)
     expect(width('3px')).toBe(3)
     expect(width('3')).toBe(3)
+    // a font unit is of the layer's font size
+    expect(
+      strokeOf(`<g font-size="32"><path id="p" d="M0 0H9" stroke="red" stroke-width=".25em"/></g>`)
+        .stroke?.width,
+    ).toBe(8)
     // an invalid value is ignored (the inherited width), never its numeric prefix
     const invalid = strokeOf(`<path id="p" d="M0 0 L50 50" stroke="red" stroke-width="4foo"/>`)
     expect(invalid.stroke?.width).toBe(1)

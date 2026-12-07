@@ -191,6 +191,7 @@ describe('an inherited kept paint is the layer’s own (Kept paints, Inheritance
     const { project } = importSvg(
       svg(`<g id="g" stroke-width="5" stroke-dasharray="4 2" stroke-linecap="round">
         <path id="p" d="M0 0H9" stroke="red"/><text stroke="blue">x<tspan dx="1">y</tspan></text>
+        <path id="solid" d="M0 0H9" stroke="red" stroke-dasharray="none"/>
       </g>`),
     )
     expect(attributesOf(project, 'g')).toMatchObject({
@@ -200,6 +201,8 @@ describe('an inherited kept paint is the layer’s own (Kept paints, Inheritance
       'stroke-linecap': 'round',
     })
     expect(attributesOf(project, 'p')).toMatchObject({ stroke: '#ff0000', 'stroke-width': '5' })
+    // a child's own reset stays, or it would take the group's dash
+    expect(attributesOf(project, 'solid')['stroke-dasharray']).toBe('none')
   })
 
   it('a layer leaving its group takes the kept paint it inherited', () => {

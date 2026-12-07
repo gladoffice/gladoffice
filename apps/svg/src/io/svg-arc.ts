@@ -57,29 +57,28 @@ export const PX: Record<string, number> = {
   pt: 96 / 72,
   pc: 16,
 }
-/** px in a font unit at the initial font size (16 px): a corner radius rarely has one. */
-const FONT_PX: Record<string, number> = { em: 16, rem: 16, ex: 8 }
-
 const LENGTH = /^([-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?)(%|[a-z]*)$/i
 
 /**
  * A length such as a `<rect>`'s `rx` or a `stroke-width` in user units, NaN when it is no
  * CSS length: a percentage is of the viewport's width, height or normalised diagonal
- * (`sqrt((w² + h²) / 2)`), as SVG resolves it; a physical or font unit is converted.
+ * (`sqrt((w² + h²) / 2)`), as SVG resolves it; a physical or font unit is converted, `em`
+ * and `ex` at `fontSize` (the initial 16 px where none is given: a corner radius rarely has one).
  */
 export function viewportLength(
   value: string,
-  viewport: { width: number; height: number },
+  viewport: { width: number; height: number; fontSize?: number },
   axis: 'x' | 'y' | 'diagonal',
 ): number {
   const match = LENGTH.exec(value.trim())
   if (!match) return Number.NaN
   const unit = match[2]!.toLowerCase()
-  const { width, height } = viewport
+  const { width, height, fontSize = 16 } = viewport
   const percent =
     axis === 'x' ? width : axis === 'y' ? height : Math.sqrt((width ** 2 + height ** 2) / 2)
+  const font: Record<string, number> = { em: fontSize, ex: fontSize / 2, rem: 16 }
   const scale =
-    unit === '%' ? percent / 100 : unit === '' ? 1 : (PX[unit] ?? FONT_PX[unit] ?? Number.NaN)
+    unit === '%' ? percent / 100 : unit === '' ? 1 : (PX[unit] ?? font[unit] ?? Number.NaN)
   return Number(match[1]) * scale
 }
 

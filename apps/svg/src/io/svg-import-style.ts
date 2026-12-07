@@ -439,7 +439,7 @@ function validNumber(parsed: number, fallback: number, warnings: WarningList, la
 export function lengthValue(
   value: string | null,
   fallback: number,
-  viewport: { width: number; height: number },
+  viewport: { width: number; height: number; fontSize?: number },
   axis: 'x' | 'y' | 'diagonal',
   warnings: WarningList,
   label: string,
@@ -456,6 +456,18 @@ export function parseColor(value: string): string | null {
   return color.a >= 0.999
     ? formatColor({ ...color, a: 1 })
     : `rgba(${Math.round(color.r)},${Math.round(color.g)},${Math.round(color.b)},${cleanNumber(color.a)})`
+}
+
+/**
+ * A paint the model cannot represent keeps its value in `attrs`: the resolved one, own or
+ * inherited, so a layer never depends on its group for it (svg-editor.md, Kept paints).
+ */
+export function preservedPaint(value: string, context: ImportContext): string | null {
+  const lower = value.toLowerCase()
+  if (lower === 'none' || lower === 'inherit') return null
+  const reference = value.match(URL_REFERENCE)
+  if (reference) return context.gradients.has(reference[1]!) ? null : value
+  return parseColor(value) === null ? value : null
 }
 
 /** Gradient stops have nowhere to preserve an unsupported color, so they warn. */
@@ -497,30 +509,39 @@ function cascaded(element: Element, context: ImportContext, warnings: WarningLis
 
 const VARIABLE = /var\(\s*(--[\w-]+)\s*(?:,((?:[^()]|\([^()]*\))*))?\)/g
 
+const ancestorStyles = new WeakMap<Element, Map<string, string>>()
+
 /**
- * The declarations that win over the presentation attributes, a `var()` read from a custom
- * property of the element or an ancestor, else its fallback; one that resolves to nothing
- * is `inherit`, as a browser treats it for the inherited paint and stroke properties.
+ * The declarations that win over the presentation attributes. In a property the importer
+ * maps (declared or a presentation attribute) a `var()` reads the custom property where the
+ * element or its nearest ancestor sets it, computed there, else its fallback; one that
+ * resolves to nothing is `inherit`, as a browser treats it for the inherited paint and
+ * stroke properties. Other properties keep their `var()` as written.
  */
 export function elementDeclarations(element: Element, context: ImportContext): Map<string, string> {
   const declarations = cascaded(element, context, context.warnings)
-  const custom = (name: string) => {
-    if (declarations.has(name)) return declarations.get(name)
-    for (let node = element.parentElement; node; node = node.parentElement) {
-      const value = cascaded(node, context, createWarningList()).get(name)
-      if (value !== undefined) return value
-    }
-    return undefined
+  const styleOf = (node: Element) => {
+    if (node === element) return declarations
+    let style = ancestorStyles.get(node)
+    if (!style) ancestorStyles.set(node, (style = cascaded(node, context, createWarningList())))
+    return style
   }
-  for (const [property, written] of declarations) {
-    let value = written
-    // innermost first, so a fallback or custom property holding a var() resolves too
-    for (let pass = 0; pass < 8 && value.includes('var('); pass += 1) {
-      value = value.replace(VARIABLE, (_, name: string, fallback?: string) =>
-        (custom(name) ?? fallback ?? 'var(').trim(),
-      )
-    }
-    if (value !== written) declarations.set(property, value.includes('var(') ? 'inherit' : value)
+  const resolve = (value: string, at: Element, depth: number): string | null => {
+    let missing = depth > 8
+    const result = value.replace(VARIABLE, (_, name: string, fallback?: string) => {
+      let node: Element | null = at
+      while (node && !styleOf(node).has(name)) node = node.parentElement
+      const found = node && !missing ? resolve(styleOf(node).get(name)!, node, depth + 1) : null
+      const used = found ?? (fallback === undefined ? null : resolve(fallback, at, depth + 1))
+      if (used === null) missing = true
+      return used?.trim() ?? ''
+    })
+    return missing || result.includes('var(') ? null : result
+  }
+  for (const property of [...MAPPED_PROPERTIES, 'color']) {
+    const written = declarations.get(property) ?? element.getAttribute(property)
+    if (written?.includes('var('))
+      declarations.set(property, resolve(written, element, 0) ?? 'inherit')
   }
   return declarations
 }
@@ -614,6 +635,12 @@ export function readStyle(
       { label, fallback: inherited.textAnchor },
     )
   }
+  const fontSize = numeric(
+    propertyValue(element, declarations, 'font-size'),
+    inherited.fontSize,
+    warnings,
+    `${label} font-size`,
+  )
 
   return {
     style: {
@@ -623,7 +650,7 @@ export function readStyle(
       strokeWidth: lengthValue(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
-        viewport,
+        { ...viewport, fontSize },
         'diagonal',
         warnings,
         `${label} stroke-width`,
@@ -650,12 +677,7 @@ export function readStyle(
         propertyValue(element, declarations, 'font-family'),
         inherited.fontFamily,
       ),
-      fontSize: numeric(
-        propertyValue(element, declarations, 'font-size'),
-        inherited.fontSize,
-        warnings,
-        `${label} font-size`,
-      ),
+      fontSize,
       fontWeight: parseFontWeight(
         propertyValue(element, declarations, 'font-weight'),
         inherited.fontWeight,

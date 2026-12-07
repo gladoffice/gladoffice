@@ -80,6 +80,7 @@ import {
   lengthValue,
   numeric,
   parseColor,
+  preservedPaint,
   normalizeColor,
   inlineDeclarations,
   elementDeclarations,
@@ -210,18 +211,6 @@ function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContex
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
   const stroke = strokePaint.kind === 'none' ? null : strokeFromStyle(strokePaint, style)
   return { fill, stroke }
-}
-
-/**
- * A paint the model cannot represent keeps its value in `attrs`: the resolved one, own or
- * inherited, so a layer never depends on its group for it (svg-editor.md, Kept paints).
- */
-function preservedPaint(value: string, context: ImportContext): string | null {
-  const lower = value.toLowerCase()
-  if (lower === 'none' || lower === 'inherit') return null
-  const reference = value.match(URL_REFERENCE)
-  if (reference) return context.gradients.has(reference[1]) ? null : value
-  return parseColor(value) === null ? value : null
 }
 
 /** Every attribute and declaration the importer could not map, kept verbatim. */
