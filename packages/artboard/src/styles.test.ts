@@ -50,4 +50,28 @@ describe('the artboard stylesheet', () => {
     })
     expect(heavy).toEqual([])
   })
+
+  // the shared menu's sheet weighs nothing too and goes first in the head (Select.svelte,
+  // styles-once.ts): a tie the reset won drew the libraries' New file list bare
+  it("the reset leaves the shared menu's list and rows to their own sheet", () => {
+    const MENU_OWN = /^(padding|margin|border|border-radius|background-color|font|outline)$/
+    const reaching: string[] = []
+    postcss.parse(read('reset.css')).walkRules((rule) => {
+      let own = false
+      rule.walkDecls((decl) => {
+        if (MENU_OWN.test(decl.prop)) own = true
+      })
+      if (!own) return
+      for (const sel of rule.selectors) {
+        const target = sel.replace(':where(.gladoffice-artboard) ', '')
+        const everything =
+          target === '*' ||
+          target.startsWith(':where(:not(') ||
+          target.startsWith(':-moz-focusring')
+        if ((everything || target.startsWith('button')) && !target.includes('.menu-select-drop'))
+          reaching.push(sel)
+      }
+    })
+    expect(reaching).toEqual([])
+  })
 })
