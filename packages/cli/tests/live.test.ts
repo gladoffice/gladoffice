@@ -306,17 +306,30 @@ describe('MCP live tools', () => {
         message: 'No.',
         detail: { app_code: 'forbidden' },
       })
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
+  })
 
-      // the tab closes: the next live call connects again (asking the user again)
+  it('a session that ended never connects again by itself', async () => {
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
       app.closeTab()
       await new Promise((resolve) => setTimeout(resolve, 50))
-      app.answer = () => ({ ok: true, value: { active: 't1', tabs: [] } })
+      const gone = await client.callTool({ name: 'live_tabs_list', arguments: {} })
+      expect(gone.isError).toBe(true)
+      expect(JSON.parse((gone.content as any)[0].text)).toMatchObject({ code: 'live_unavailable' })
+      expect(app.hellos).toEqual(['claude-code'])
+      // only live_connect connects again
+      await client.callTool({ name: 'live_connect', arguments: {} })
       const again = await client.callTool({ name: 'live_tabs_list', arguments: {} })
       expect(again.isError).toBeFalsy()
       expect(app.hellos).toEqual(['claude-code', 'claude-code'])
     } finally {
-      await client.close()
-      disposeContext(ctx)
+      await close()
     }
   })
 

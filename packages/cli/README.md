@@ -610,7 +610,10 @@ column or grid in a box), `renameDocument`, `picture_search` and `picture_replac
 GladOffice image library; nothing is generated) and the tab's `guide` with its
 `fonts` topic (the in-app guide; the CLI `guide` has no fonts topic); `write_content`
 splits pages whose lists outnumber the template's slots and lists what found no slot as
-`unplaced`. A tab the user allowed reconnects after a reload without asking again.
+`unplaced`. The user allows a client once per page load, and the MCP server never connects
+again by itself: after the tab reloads or the user disconnects, call `live_connect` again.
+While the page uses its own AI it refuses the connection (`in-app-ai`); the user chooses
+Outside AI in the AI panel first.
 
 `gladoffice mcp install` also registers the native messaging host
 `com.gladoffice.bridge` for every Chrome, Chromium, Edge, Brave and Firefox found

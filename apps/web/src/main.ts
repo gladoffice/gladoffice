@@ -68,6 +68,8 @@ import {
   watchFailedChunks,
 } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
+import { pageBridge } from './lib/page-bridge.svelte'
+import { setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
@@ -238,17 +240,22 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 void import('@gladoffice/ai-web/settings')
   .then(
     ({
+      gateProvider,
       getConfiguration,
       modelReadsPictures,
       noEndpoint,
       onConfigurationChange,
       usableConfiguration,
     }) => {
+      // an outside session still finishing its last call keeps the provider closed too
+      // (docs/spec/ai.md, One AI at a time)
+      gateProvider(() => ai.available && !pageBridge.clients.length)
       const refresh = () =>
         void getConfiguration()
           .then((configuration) => {
-            // only a usable configuration shows the assistant (docs/spec/ai.md, Usable configuration)
-            ai.available = usableConfiguration(configuration)
+            // only a usable configuration in use shows the assistant (docs/spec/ai.md,
+            // Usable configuration; One AI at a time)
+            setUsable(usableConfiguration(configuration))
             ai.pictures = !configuration || modelReadsPictures(configuration) !== false
             // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
             // docs/spec/ai-copy-prompt.md)
@@ -256,7 +263,7 @@ void import('@gladoffice/ai-web/settings')
             // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
             ai.prompt = configuration?.provider === 'prompt'
           })
-          .catch(() => (ai.available = false))
+          .catch(() => setUsable(false))
       onConfigurationChange(refresh)
       refresh()
     },

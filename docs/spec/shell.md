@@ -3966,7 +3966,9 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
     `tablist` of two `tab`s with the dock's content as their `tabpanel`:
     - the **key** tab (lucide `key-round`; name and tooltip "AI provider and key settings",
       `aiKeyTab`): the AI settings (`AiSettings.svelte` mounting `mountAiPanel` of
-      `@gladoffice/ai-web`; ai.md, Where they show);
+      `@gladoffice/ai-web`; ai.md, Where they show), under the "AI in use" choice when
+      both AIs are set up (`aiInUse`, `aiInUseApp`, `aiInUseOutside`; ai.md, One AI at a
+      time);
     - the **robot** tab (lucide `bot`; name and tooltip "AI assistant", `agentDock`): the
       assistant. It exists only while a usable configuration exists (ai.md, Usable
       configuration), or while the active conversation still has a transcript or an Undo

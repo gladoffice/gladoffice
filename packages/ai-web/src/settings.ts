@@ -180,6 +180,14 @@ export function isMobileAi(): boolean {
 export function providerFetch(): typeof fetch {
   return keyedFetch as typeof fetch
 }
+let providerOpen = () => true
+/**
+ * The shell's one-AI rule (docs/spec/ai.md, One AI at a time): while `open` answers false
+ * (an outside AI is in use) `keyedFetch` sends nothing but the user's own tests.
+ */
+export function gateProvider(open: () => boolean): void {
+  providerOpen = open
+}
 /** Whether headers (read once, as a `Headers`) carry the held key's placeholder. */
 const heldKeyIn = (headers: Headers): boolean => {
   let held = false
@@ -218,6 +226,9 @@ export async function keyedFetch(
     if (!shell) throw new TypeError('The AI is not available.')
     return shell.fetch(url, { ...init, headers: given })
   }
+  // before the key is read: an outside run never reaches the user's provider
+  if (mode !== 'test' && !providerOpen())
+    throw new TypeError('Refused a request: an outside AI is in use.')
   const send = platform.network?.fetch ?? fetch
   if (!heldKeyIn(given)) return send(url, { ...init, headers: given })
   let target: URL

@@ -441,6 +441,9 @@ export default {
   aiReadyMessage:
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'No se pudo cargar el asistente de IA: {error}',
   agentAnnotate: 'Annotate',
   agentAnnotateHint: 'Mark up this page for the AI',

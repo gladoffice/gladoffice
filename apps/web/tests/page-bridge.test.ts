@@ -95,12 +95,7 @@ function fakeUser() {
   }
 }
 
-function setup(
-  kind: EndpointKind = 'web',
-  failures = 0,
-  allowedNames?: PageBridgeOptions['allowedNames'],
-  extra: Partial<PageBridgeOptions> = {},
-) {
+function setup(kind: EndpointKind = 'web', failures = 0, extra: Partial<PageBridgeOptions> = {}) {
   const transport = memoryTransport(kind)
   const user = fakeUser()
   const controls: ReturnType<typeof fakeControl>[] = []
@@ -119,7 +114,6 @@ function setup(
     },
     ask: user.ask,
     onClients: (names) => void clients.push(names),
-    ...(allowedNames ? { allowedNames } : {}),
   })
   /** The messages sent to one session (undefined: the default one). */
   const to = (session?: string) =>
@@ -179,9 +173,7 @@ describe('page bridge', () => {
       { tabId: 't2', title: 'Other.docx', dirty: false, path: '/home/u/Other.docx' },
       { tabId: 't3', title: 'Untitled', dirty: false },
     ]
-    const { transport, user, to, controls } = setup('web', 0, undefined, {
-      tabPaths: () => tabs,
-    })
+    const { transport, user, to, controls } = setup('web', 0, { tabPaths: () => tabs })
     transport.deliver({ type: 'open_check', id: 'o1', path: '/home/u/Report.docx', session: 's1' })
     transport.deliver({
       type: 'open_check',
@@ -206,7 +198,7 @@ describe('page bridge', () => {
     // case is ignored only where the file system ignores it
     transport.deliver({ type: 'open_check', id: 'o3', path: '/HOME/u/report.DOCX', session: 's3' })
     expect(to('s3')[0]).toMatchObject({ open: [] })
-    const caseless = setup('desktop', 0, undefined, { tabPaths: () => tabs, caselessPaths: true })
+    const caseless = setup('desktop', 0, { tabPaths: () => tabs, caselessPaths: true })
     caseless.transport.deliver({ type: 'open_check', id: 'o4', path: '/HOME/u/report.DOCX' })
     expect(caseless.to()[0]).toMatchObject({ open: [{ tabId: 't1' }] })
   })
@@ -309,36 +301,91 @@ describe('page bridge', () => {
     }
   })
 
-  it('a reload restores an allowed name without asking and disconnect forgets it', async () => {
-    // the tab's sessionStorage, shared by the page loads of one tab
-    let stored: string[] = []
-    const storage = { load: () => [...stored], save: (names: string[]) => void (stored = names) }
-    const first = setup('web', 0, storage)
+  it('approvals last the page load: a new page asks again, and disconnect forgets them', async () => {
+    const first = setup()
     first.transport.deliver(hello('s1', 'Claude Code'))
-    first.transport.deliver(hello('s2', 'Codex', 'x'))
     await vi.waitFor(() => expect(first.user.questions).toHaveLength(1))
     first.user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(first.to('s1')).toEqual([welcome('s1')]))
+    first.bridge.disconnect()
+    first.transport.deliver(hello('s2', 'Claude Code'))
     await vi.waitFor(() => expect(first.user.questions).toHaveLength(2))
-    first.user.questions[1]!.answer(false)
-    await vi.waitFor(() => expect(first.to('s2')).toHaveLength(1))
-    // only the allowed name is kept: a decline lasts one page load
-    expect(stored).toEqual(['Claude Code'])
-
-    // the page reloads: the client says hello again and is welcomed without a prompt
-    const second = setup('web', 0, storage)
+    // the page reloads: nothing was kept
+    const second = setup()
     second.transport.deliver(hello('s3', 'Claude Code'))
-    await vi.waitFor(() => expect(second.to('s3')).toEqual([welcome('s3')]))
-    expect(second.user.ask).not.toHaveBeenCalled()
-    expect(second.clients.at(-1)).toEqual(['Claude Code'])
-    second.transport.deliver(hello('s4', 'Codex'))
     await vi.waitFor(() => expect(second.user.questions).toHaveLength(1))
+  })
 
-    // Disconnect forgets it, for this load and the next
-    second.bridge.disconnect()
-    expect(stored).toEqual([])
-    const third = setup('web', 0, storage)
-    third.transport.deliver(hello('s5', 'Claude Code'))
-    await vi.waitFor(() => expect(third.user.questions).toHaveLength(1))
+  it("page bridge refuses outside clients while this app's AI is in use, and allowing one chooses the outside AI", async () => {
+    let app = true
+    const onAllowed = vi.fn(() => void (app = false))
+    const { transport, user, to } = setup('web', 0, {
+      refuses: () => app,
+      onAllowed,
+      panelRuns: { welcomes: (client) => client.token, onEnd: () => undefined },
+    })
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() =>
+      expect(to('s1')).toEqual([
+        { v: 1, type: 'denied', id: 'h', session: 's1', reason: 'in-app-ai' },
+      ]),
+    )
+    expect(user.ask).not.toHaveBeenCalled()
+    // the AI panel's own agent is this app's AI
+    transport.deliver({
+      ...hello('s2', 'GladOffice AI panel'),
+      client: { name: 'p', version: '1', token: 't' },
+    })
+    await vi.waitFor(() => expect(to('s2')).toEqual([welcome('s2')]))
+    expect(onAllowed).not.toHaveBeenCalled()
+    // with no AI in use the user is asked, and Allow makes the outside AI the one in use
+    app = false
+    transport.deliver(hello('s3', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s3')).toEqual([welcome('s3')]))
+    expect(onAllowed).toHaveBeenCalledTimes(1)
+  })
+
+  it("choosing this app's AI lets a dispatched call finish, then closes the session", async () => {
+    let finish!: () => void
+    const { transport, user, to, controls, bridge } = setup()
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+    transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+    await vi.waitFor(() => expect(controls).toHaveLength(1))
+    controls[0]!.call.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ ok: true, value: 'done' }))),
+    )
+    transport.deliver({ type: 'call', id: 'c1', tool: 'edit', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(1))
+
+    bridge.release('in-app-ai')
+    transport.deliver({ type: 'call', id: 'c2', tool: 'edit', input: {}, session: 's1' })
+    await vi.waitFor(() =>
+      expect(to('s1').at(-1)).toMatchObject({ id: 'c2', reply: { code: 'forbidden' } }),
+    )
+    expect(controls[0]!.call).toHaveBeenCalledTimes(1)
+    expect(controls[0]!.call.mock.calls[0]![2]!.signal!.aborted).toBe(false)
+    finish()
+    await vi.waitFor(() =>
+      expect(to('s1').slice(-2)).toEqual([
+        { v: 1, type: 'result', id: 'c1', session: 's1', reply: { ok: true, value: 'done' } },
+        { v: 1, type: 'bye', reason: 'in-app-ai', session: 's1' },
+      ]),
+    )
+    await vi.waitFor(() => expect(controls[0]!.endRuns).toHaveBeenCalledTimes(1))
+  })
+
+  it('page bridge answers open_check whatever AI is in use', () => {
+    const { transport, to } = setup('web', 0, {
+      refuses: () => true,
+      tabPaths: () => [{ tabId: 't1', title: 'A.docx', dirty: false, path: '/a.docx' }],
+    })
+    transport.deliver({ type: 'open_check', id: 'o', path: '/a.docx', session: 's1' })
+    expect(to('s1')[0]).toMatchObject({ type: 'open_status', open: [{ tabId: 't1' }] })
   })
 
   it('disconnect sends bye to every session and ends their runs', async () => {
@@ -463,7 +510,7 @@ describe('page bridge', () => {
   it("page bridge welcomes the AI panel's own agent without asking only with its run's token and ends it with the run", async () => {
     const live = new Set(['t1'])
     let ended!: (token: string) => void
-    const { transport, user, to, controls } = setup('web', 0, undefined, {
+    const { transport, user, to, controls } = setup('web', 0, {
       panelRuns: {
         welcomes: (client) =>
           client.name === 'GladOffice AI panel' && client.token && live.has(client.token)

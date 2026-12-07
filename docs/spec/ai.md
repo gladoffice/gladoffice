@@ -228,6 +228,44 @@ through the shell, which adds the key for the provider only`
     (`packages/ai-web/tests/key-in-shell.test.ts`); Chromium and Firefox
     `an editor frame cannot read the key: it is on no global and requests go through the
 shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
+  - **One AI at a time** (owner decisions, 2026-12-06/07). Exactly one AI is in use: this
+    app's AI (the configuration of the key tab), an outside AI over the live connection
+    ([browser-bridge.md](browser-bridge.md)), or none. The shell keeps that one value in
+    `localStorage['gladoffice.ai.inUse']` (`app` or `outside`;
+    `apps/web/src/lib/ai-in-use.svelte.ts`). Nothing saved means this app's AI when a usable
+    configuration exists, else none; storage that cannot be read means none, and the app
+    still opens.
+    - **Whichever was set up last.** "Use these settings" that passes its test chooses this
+      app's AI; allowing an outside client in the approval prompt chooses the outside AI
+      (not with Copy prompt, which hands its work to an outside AI anyway). With both set
+      up (a usable configuration other than Copy prompt, and the outside AI chosen or the
+      GladOffice connector on this page: the extension said `ext_ready`, or the desktop
+      app) the key tab shows "AI in use" with "This app's AI" and "Outside AI". Choosing one
+      disconnects the other.
+    - **This app's AI in use.** The bridge refuses a `hello` with `denied { reason:
+'in-app-ai' }` without asking (an AI panel run's own agent and, with Copy prompt, every
+      client are still welcome). Choosing it, by the choice or by "Use these settings", ends
+      the outside sessions: they take no new call at once, a call already dispatched finishes
+      normally (its edits are ordinary undoable steps), then the session gets
+      `bye { reason: 'in-app-ai' }`.
+    - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
+      offers an AI action), and `keyedFetch` refuses every request before it reads the key,
+      for the shell and every editor frame, until this app's AI is in use and no outside
+      session is left. Only the user's own Test connection and the test of "Use these
+      settings" still go. So an outside run never calls the user's provider: a design's
+      template choice and `write_content` decide locally.
+    - Approvals of outside clients are never remembered beyond the page load
+      (browser-bridge.md, Approval), and the MCP server never connects again by itself.
+      Tests: `the AI in use is one saved value, and storage that cannot be read means none`
+      (`apps/web/tests/components/ai-in-use.test.ts`), `an outside AI in use sends no keyed
+request and reads no key, and the user's test still goes`
+      (`packages/ai-web/tests/settings-outside.test.ts`), `page bridge refuses outside clients
+while this app's AI is in use, and allowing one chooses the outside AI`, `choosing this app's
+AI lets a dispatched call finish, then closes the session`, `page bridge answers open_check
+whatever AI is in use`, `approvals last the page load: a new page asks again, and disconnect
+forgets them` (`apps/web/tests/page-bridge.test.ts`), `a session that ended never connects
+again by itself` (`packages/cli/tests/live.test.ts`); Chromium E2E
+      (`e2e/web/page-bridge.spec.ts`) `choosing this app's AI disconnects the outside client`.
   - **Usable configuration** (owner decision, 2026-12-05). A configuration is _usable_ when
     its key passed a connection test (`verified: true`, stored with the configuration and
     remembered with it), when it is a local agent (ACP) whose command was found (also

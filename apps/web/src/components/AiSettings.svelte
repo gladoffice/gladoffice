@@ -14,8 +14,8 @@
   }: {
     /** bumped to focus the provider menu once mounted */
     focusRequest?: number
-    /** Use these settings passed its test and no usable configuration existed before */
-    onReady?: () => void
+    /** Use these settings passed its test; `first`: no usable configuration existed before */
+    onReady?: (first: boolean) => void
   } = $props()
   let panel = $state<HTMLElement>()
   let status = $state('')
@@ -58,7 +58,7 @@
         const next = await mountAiPanel(container, {
           lang,
           formStyles: formStyles(),
-          onReady: () => onReady?.(),
+          onReady: (first) => onReady?.(first),
           ...(editor ? { editor } : {}),
           // a local agent's host: the desktop app's, else the browser extension's, loaded
           // with the page bridge's chunk on the first probe (docs/spec/ai-acp.md, Settings)

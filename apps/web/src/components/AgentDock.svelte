@@ -42,6 +42,7 @@
     type AgentDockTab,
   } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
+  import { aiInUse, bothSetUp, chooseAi } from '../lib/ai-in-use.svelte'
   import AiSettings from './AiSettings.svelte'
   import { agentDockActions } from '../agent-dock-actions'
 
@@ -469,7 +470,29 @@
     {#if agentDock.open}
       <!-- kept mounted while the assistant shows, so a save's message stays -->
       <div class="agent-dock-key" hidden={shown !== 'key'}>
-        <AiSettings focusRequest={settingsFocus} onReady={() => void offerAssistant()} />
+        {#if bothSetUp()}
+          <fieldset class="agent-dock-ai-in-use">
+            <legend>{t('aiInUse')}</legend>
+            {#each [['app', t('aiInUseApp')], ['outside', t('aiInUseOutside')]] as const as [which, label] (which)}
+              <label
+                ><input
+                  type="radio"
+                  name="agent-dock-ai-in-use"
+                  value={which}
+                  checked={aiInUse() === which}
+                  onchange={() => chooseAi(which)}
+                />{label}</label
+              >
+            {/each}
+          </fieldset>
+        {/if}
+        <AiSettings
+          focusRequest={settingsFocus}
+          onReady={(first) => {
+            chooseAi('app')
+            if (first) void offerAssistant()
+          }}
+        />
       </div>
     {/if}
     {#if shown === 'assistant'}
@@ -592,6 +615,28 @@
   }
   .agent-dock-key[hidden] {
     display: none;
+  }
+  .agent-dock-ai-in-use {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-block-end: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .agent-dock-ai-in-use legend {
+    float: inline-start;
+    margin-inline-end: var(--space-2);
+    padding: 0;
+    font-weight: 600;
+  }
+  .agent-dock-ai-in-use label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    cursor: pointer;
   }
   .agent-dock-note {
     margin: 0;

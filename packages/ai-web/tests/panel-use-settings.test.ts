@@ -23,7 +23,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
   await forgetConfiguration()
 })
-async function mount(onReady?: () => void) {
+async function mount(onReady?: (first: boolean) => void) {
   store.get.mockResolvedValue(null)
   const container = document.createElement('div')
   document.body.append(container)
@@ -78,25 +78,26 @@ it('a failing test saves the configuration unverified and names the problem', as
   expect(get('settings-status').textContent).not.toContain('bad key')
 })
 
-it('onReady fires only when no usable configuration existed before', async () => {
+it('onReady fires on every pass, first only when no usable configuration existed before', async () => {
   vi.stubGlobal('fetch', answer(200))
   const onReady = vi.fn()
   const get = await mount(onReady)
   await fill(get)
   get<HTMLFormElement>('settings').requestSubmit()
   await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(1))
+  expect(onReady).toHaveBeenLastCalledWith(true)
   // usable already: a second save passes without the offer
   get<HTMLFormElement>('settings').requestSubmit()
-  await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.savedSession))
-  await new Promise((done) => setTimeout(done, 20))
-  expect(onReady).toHaveBeenCalledTimes(1)
+  await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(2))
+  expect(onReady).toHaveBeenLastCalledWith(false)
   // Copy prompt is usable without a test; after an unverified key it is offered again
   await setConfiguration({ provider: 'openai', apiKey: 'k', model: 'gpt-x', remember: false })
   const provider = get<HTMLSelectElement>('provider')
   provider.value = 'prompt'
   provider.dispatchEvent(new Event('change'))
   get<HTMLFormElement>('settings').requestSubmit()
-  await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(2))
+  await vi.waitFor(() => expect(onReady).toHaveBeenCalledTimes(3))
+  expect(onReady).toHaveBeenLastCalledWith(true)
 })
 
 it('a connection test still pending in an old form never saves after Forget', async () => {

@@ -126,11 +126,11 @@ export interface AiPanelOptions {
    */
   agentHost?: () => AgentHost | undefined | Promise<AgentHost | undefined>
   /**
-   * "Use these settings" passed its connection test and no usable configuration existed
-   * before: the shell offers the assistant (docs/spec/ai.md, Use these settings runs the
-   * connection test).
+   * "Use these settings" passed its connection test: the shell makes this app's AI the one
+   * in use and, when `first` (no usable configuration existed before), offers the assistant
+   * (docs/spec/ai.md, Use these settings runs the connection test; One AI at a time).
    */
-  onReady?: () => void
+  onReady?: (first: boolean) => void
 }
 
 export interface AiPanelHandle {
@@ -629,7 +629,7 @@ export async function mountAiPanel(
             : 'savedSession',
       )
       status.textContent = [test.text, saved].filter(Boolean).join(' ')
-      if (!before) options.onReady?.()
+      options.onReady?.(!before)
     } catch (error) {
       if (revision !== settingsRevision) return
       status.textContent = failure(error)

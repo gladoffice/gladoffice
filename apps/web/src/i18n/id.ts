@@ -437,6 +437,9 @@ export default {
   aiReadyMessage:
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Asisten AI tidak dapat dimuat: {error}',
   agentAnnotate: 'Annotate',
   agentAnnotateHint: 'Mark up this page for the AI',
