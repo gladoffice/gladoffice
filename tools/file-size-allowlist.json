@@ -25,7 +25,7 @@
   "packages/artboard/src/export/html/flow.ts": 1399,
   "packages/artboard/src/layout/convert.ts": 1241,
   "packages/artboard/src/store/editorStore.svelte.ts": 1559,
-  "packages/artboard/src/template-rules/validate-rules.mjs": 1668,
+  "packages/artboard/src/template-rules/validate-rules.mjs": 1669,
   "packages/artboard/src/types.ts": 1727,
   "packages/artboard/src/utils/drawnReal.ts": 1604,
   "packages/artboard/src/utils/scheme.ts": 1090,

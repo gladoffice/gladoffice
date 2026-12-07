@@ -97,6 +97,11 @@ describe('boxProblems: one text as the page rendered it', () => {
     assert.equal(got.length, 1)
     assert.equal(got[0].kind, 'overflows-box')
     assert.match(got[0].detail, /260 px wide/)
+    // a taller box cannot fit a line that is too wide, also in a box that grows with its text
+    assert.equal(
+      boxProblems({ ...ok, auto: true, wraps: false, scrollW: 260 })[0]?.kind,
+      'overflows-box',
+    )
     // a wrapping text is not judged by its width (the lines fold)
     assert.deepEqual(boxProblems({ ...ok, scrollW: 260 }), [])
   })

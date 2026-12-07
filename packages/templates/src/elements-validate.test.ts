@@ -197,6 +197,13 @@ describe('validator: table, chart and media elements', () => {
     expect(errorsOf(doc([table({ rows })])).join()).toMatch(/one cell per column/)
     expect(errorsOf(doc([table({ columns: [] })])).join()).toMatch(/columns/)
     expect(errorsOf(doc([table({ borderColor: 'nope' })])).join()).toMatch(/invalid color/)
+    const border = { color: '#000000', width: 2, strokeDash: 'dash' }
+    const bareDash = [
+      { height: 100, cells: [{ text: 'A', borders: { top: border } }, { text: 'B' }] },
+    ]
+    expect(errorsOf(doc([table({ rows: bareDash })])).join()).toMatch(
+      /cell border: strokeDash must be \{ preset, values \}/,
+    )
     expect(errorsOf(doc([chart({ type: 'gantt' })])).join()).toMatch(/chart type/)
     expect(errorsOf(doc([chart({ series: [{ name: 'S' }] })])).join()).toMatch(/series/)
     expect(errorsOf(doc([media({ kind: 'film' })])).join()).toMatch(/kind/)

@@ -283,6 +283,8 @@ describe('.glad dash lines', () => {
     expect(read('sysDot')).toEqual({ preset: 'sysDot', values: [1, 1] })
     // a name the editor does not know is the plain dash
     expect(read('wavy')).toEqual({ preset: 'dash', values: [4, 3] })
+    // PowerPoint's "solid" is no dash
+    expect(read('solid')).toBeUndefined()
   })
 
   it('a well-formed dash stays as written; anything else is dropped', () => {

@@ -1031,6 +1031,7 @@ function checkElement(errors, el, W, H, path, cat) {
             if (cell?.borders && typeof cell.borders === 'object')
               for (const border of Object.values(cell.borders)) {
                 checkColor(errors, border?.color, `${where} cell border`)
+                strokeFieldErrors(errors, border ?? {}, `${where} cell border`)
                 if (!Number.isFinite(border?.width))
                   errors.push(`${where}: cell border width must be a finite number`)
               }

@@ -34,7 +34,8 @@ function validStrokeParams(v: unknown): boolean {
 
 /**
  * A dash that is a preset's name alone ("dash") reads as that preset (an unknown name as the
- * plain dash); anything else that is not the object form is dropped.
+ * plain dash; "solid", PowerPoint's name for no dash, as none); anything else that is not the
+ * object form is dropped.
  */
 function sanitizeStrokeDash(e: { strokeDash?: unknown }) {
   const d = e.strokeDash
@@ -47,7 +48,7 @@ function sanitizeStrokeDash(e: { strokeDash?: unknown }) {
     o.values.every((v) => isFiniteNumber(v) && v >= 0)
   )
     return
-  if (typeof d === 'string') {
+  if (typeof d === 'string' && d !== 'solid') {
     const known = Object.hasOwn(DASH_PRESETS, d)
     e.strokeDash = { preset: known ? d : 'dash', values: [...DASH_PRESETS[known ? d : 'dash']] }
   } else delete e.strokeDash

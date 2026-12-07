@@ -77,12 +77,14 @@ export function boxProblems(r) {
         kind: 'overflows-box',
         detail: `ink runs ${Math.round(past)} px past a box of ${Math.round(r.boxH)} px`,
       })
-    else if (r.wraps === false && r.scrollW > r.clientW * (1 + OVERFLOW) + 2)
+  }
+  // a taller box cannot fit a line that is too wide, so an auto-height box is judged too
+  if (!out.some((p) => p.kind === 'overflows-box'))
+    if (r.wraps === false && r.scrollW > r.clientW * (1 + OVERFLOW) + 2)
       out.push({
         kind: 'overflows-box',
         detail: `line ${Math.round(r.scrollW)} px wide in a box of ${Math.round(r.clientW)} px`,
       })
-  }
   return out
 }
 
