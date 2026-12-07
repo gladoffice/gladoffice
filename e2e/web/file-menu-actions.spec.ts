@@ -260,6 +260,8 @@ const targets: Record<string, Target> = {
       'Resize design': { dialog: /^Resize design/ },
       'Bulk create': { dialog: /^Bulk create/ },
       'Save as template': { status: /Saved as a template/ },
+      // picks a .glad deck (editors/design-slides-more.md, Open template file…)
+      'Open template file…': { chooser: true },
     },
   },
   design: {
