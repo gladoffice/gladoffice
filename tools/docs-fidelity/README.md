@@ -20,7 +20,9 @@ built web app after a layout change, or over a corpus before a release.
    scrolls to every page and clips it out of the editor's canvas (`ours.mjs` says how the editor
    lays pages out: one `.page-wrap`, a `.page-gap` between pages). Pages are taken at the
    editor's own 100 % zoom, 96 dpi, so the two pictures have the same scale. The words come
-   from the DOM (`Range` rects), with their page and their place on it.
+   from the DOM (`Range` rects), with their page and their place on it. In a document whose
+   pages differ in width the first page is clipped to its own sheet (`.page-sheet`), not to
+   the widest page, and a file with a password to modify is opened read-only, as Word prints it.
 3. **Scores** (`score.mjs`, no third-party dependency: PNGs are read with `node:zlib`):
    - page count, ours (the status bar's) against LibreOffice's and against Word's own (see
      Word pages);
