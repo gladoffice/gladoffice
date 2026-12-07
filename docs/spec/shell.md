@@ -2765,8 +2765,8 @@ never shows a download bar`.
     One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as "never had
     a file", `reopenedOnSave`, the recovery file in `tab.file`). Until every editor reports
     `onEdit`, a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
-    revision reported before it was asked; `saveAsFirst` remains only for a rename the file
-    cannot follow (the tab keeps `own`). The model follows, after its two exceptions to "another
+    revision reported before it was asked; `saveAsFirst` remains for a file the tab keeps as `own` but
+    must not save over unasked (a rename the file cannot follow, an import report, a newer file). The model follows, after its two exceptions to "another
     format is a copy" (kept from the earlier rules, coordinator decision 2026-12-07); a loss
     warning's choice of another format (`saveAsFormat`) is judged by the same rules once the
     capture answers:
@@ -2803,9 +2803,12 @@ never shows a download bar`.
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
-    - **Seeded tabs** (a template, a library piece, a duplicate, a newer file, an import report)
-      have `own` none plus `seed` (the file they started from, for the dialog's folder and name),
-      so their first Save asks where and is an adopt; a rename never changes this.
+    - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
+      picture whose host closed) have `own` none plus `seed` (the file they started from, for the
+      dialog's folder and name and the Save as type preselection), so their first Save asks where
+      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      file as `own` with `saveAsFirst` instead, because features that act on the document's file
+      (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
       unchanged); the editor's Save stays enabled while the tab is unsaved.
 
@@ -2819,7 +2822,9 @@ never shows a download bar`.
 while a save writes keeps the tab unsaved`, `a save marks saved only the revision its capture
 holds`, `a late answer to a capture the shell gave up on is dropped`, `the target own, copy or
 adopt is decided before the editor is asked`, `a recovery copy never becomes the file a Save
-As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`, `a rename
+As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`,
+    `Inspect document › Remove on an imported PowerPoint removes the notes`, `the first save of an
+imported file keeps the version it overwrites`, `Remove from list keeps an open deck's versions`, `a rename
 the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
 to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture

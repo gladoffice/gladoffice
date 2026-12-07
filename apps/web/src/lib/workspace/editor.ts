@@ -215,16 +215,16 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.importSummary = data.summary
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
-    if (!tab.reopenedOnSave) tab.seedFromFile()
+    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
   } else if (data.type === 'save-as-first') {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
-    if (!tab.reopenedOnSave) keepNewerFile(tab)
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'newer-format') {
     // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
     // scene's geometry): the strip says so, and the file is never saved over
     tab.newerFormat = data.newer
-    if (!tab.reopenedOnSave) keepNewerFile(tab)
+    if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
   } else if (data.type === 'font-report') {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
@@ -273,7 +273,7 @@ function receive(tab: Tab, data: EditorToShell): void {
  * newer version; Linked tabs).
  */
 function keepNewerFile(tab: Tab): void {
-  tab.seedFromFile()
+  tab.saveAsFirst = true
   tab.link = undefined
 }
 

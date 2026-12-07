@@ -308,8 +308,7 @@ const OFFICE_PACKAGES = {
 export function hiddenDataKind(tab: Tab): 'docx' | 'xlsx' | 'pptx' | undefined {
   const entry = OFFICE_PACKAGES[tab.kind as keyof typeof OFFICE_PACKAGES]
   const real = tab.named || tab.fromFile
-  const file = tab.file ?? tab.seed
-  return entry && real && file && entry[1].test(file.name) ? entry[0] : undefined
+  return entry && real && tab.file && entry[1].test(tab.file.name) ? entry[0] : undefined
 }
 
 /** File › Inspect document…: the shell's dialog for the tab, loaded on its first open. */

@@ -367,12 +367,13 @@ function formatByContent(formats: SaveFormat[], file: OfficeFile | undefined) {
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   // what the file's bytes are comes before any name; an unsaved document is in the editor's
   // first (default) format; an editor that opened its file as a copy in another format
-  // (Sheets' .xlsx of an .xls) names it
+  // (Sheets' .xlsx of an .xls) names it; a seeded tab's is its seed's (a duplicated project)
+  const file = tab.file ?? tab.seed
   return (
     tab.saveFormats &&
-    (formatByContent(tab.saveFormats, tab.file) ??
-      currentSaveFormat(tab.saveFormats, tab.title, tab.file?.form) ??
-      currentSaveFormat(tab.saveFormats, tab.file?.name, tab.file?.form) ??
+    (formatByContent(tab.saveFormats, file) ??
+      currentSaveFormat(tab.saveFormats, tab.title, file?.form) ??
+      currentSaveFormat(tab.saveFormats, file?.name, file?.form) ??
       tab.saveFormats[0])
   )
 }

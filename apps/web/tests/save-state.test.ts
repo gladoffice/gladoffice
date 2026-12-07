@@ -35,7 +35,9 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async (_id: string): Promise<unknown> => undefined),
     rename: vi.fn(async (): Promise<string> => 'none'),
     canSaveFolders: vi.fn(() => false),
+    forget: vi.fn(async () => {}),
   },
+  store: { record: vi.fn(async () => {}), forget: vi.fn(async () => {}) },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
 }))
@@ -43,6 +45,7 @@ vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
   platform: { settings: f.settings, autosave: f.autosave, files: f.files },
 }))
+vi.mock('../src/versions/store', () => ({ versionStore: () => f.store }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../src/lib/dialogs.svelte', () => ({
@@ -373,13 +376,55 @@ it("a loss warning's choice of the document's own type writes its own file, not 
   expect([tab.file?.id, tab.dirty]).toEqual(['new', false])
 })
 
-it('a seeded tab offers Open with and Inspect document on the file it started from', async () => {
+it('a seeded tab offers Open with on the file it started from', async () => {
   const notes = await mounted(file('notes', 'Notes.md'), { kind: 'code', seed: true })
   expect(workspace.fileMenuState(notes.tab).openWith.length).toBeGreaterThan(1)
-  const deck = await mounted(file('deck', 'Deck.pptx'), { kind: 'slides', seed: true })
-  deck.tab.fromFile = true
-  const { hiddenDataKind } = await import('../src/lib/workspace/tabs')
-  expect(hiddenDataKind(deck.tab)).toBe('pptx')
+})
+
+it("a duplicated Audio project's Save As starts on its project, not a flat WAV", async () => {
+  const formats: SaveFormat[] = [
+    { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+    { id: 'gladaudio', extensions: ['gladaudio'], mimeType: 'application/zip', project: true },
+  ]
+  const { tab } = await mounted(file('copy', 'Interview.gladaudio'), { kind: 'audio', seed: true })
+  tab.saveFormats = formats
+  tab.title = 'Interview (copy)'
+  expect(workspace.currentTabFormat(tab)?.id).toBe('gladaudio')
+})
+
+/** a PowerPoint the Slides editor imported: its first Save asks where */
+async function importedDeck() {
+  const opened = await mounted(file('deck', 'Deck.pptx'), { kind: 'slides' })
+  opened.editor.context.onImportReport!({ unsupported: [] } as never)
+  opened.tab.fromFile = true
+  return opened
+}
+
+it('Inspect document › Remove on an imported PowerPoint removes the notes', async () => {
+  const { tab } = await importedDeck()
+  const { hiddenDataKind, reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  expect(hiddenDataKind(tab)).toBe('pptx')
+  const cleaned = await reopenUnsaved(tab, file('cleaned', 'Deck.pptx', [9]), { carried: true })
+  expect(cleaned?.file).toMatchObject({ id: 'deck', bytes: new Uint8Array([9]) })
+  expect([cleaned?.dirty, cleaned?.saveAsFirst]).toEqual([true, true])
+})
+
+it('the first save of an imported file keeps the version it overwrites', async () => {
+  const original = file('deck', 'Deck.pptx', [7])
+  f.files.get.mockResolvedValue(original)
+  const { tab, editor } = await importedDeck()
+  editor.edit()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save.mock.calls[0]![1]).toMatchObject({ saveAs: true })
+  await vi.waitFor(() => expect(f.store.record).toHaveBeenCalled())
+  expect(await (f.store.record.mock.calls[0] as unknown[])[1]).toBe(original)
+})
+
+it("Remove from list keeps an open deck's versions", async () => {
+  await importedDeck()
+  await workspace.forgetRecent(file('deck', 'Deck.pptx'))
+  expect(f.files.forget).not.toHaveBeenCalled()
+  expect(f.store.forget).not.toHaveBeenCalled()
 })
 
 it("an import whose editor gives the document a new id goes by its recovery copy's id", async () => {

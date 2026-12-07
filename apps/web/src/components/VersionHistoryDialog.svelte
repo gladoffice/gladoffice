@@ -48,10 +48,8 @@
 
   const localRows = (entries: VersionEntry[]): Row[] =>
     entries.map((entry) => ({ id: entry.id, time: entry.savedAt, local: entry }))
-  const localVersions = (open: Tab) => {
-    const id = (open.file ?? open.seed)?.id
-    return id ? versionStore().list(id) : Promise.resolve([])
-  }
+  const localVersions = (open: Tab) =>
+    open.file?.id ? versionStore().list(open.file.id) : Promise.resolve([])
 
   /** a git folder's versions; the local ones when the document is in none */
   async function gitRows(open: Tab): Promise<Row[]> {

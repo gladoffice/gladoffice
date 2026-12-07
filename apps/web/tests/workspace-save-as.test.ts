@@ -683,16 +683,17 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
     ...deck,
     name: `Talk.${options?.format ?? 'ppt'}`,
   }))
+  // a deck with no file of its own adopts the file in another format (an import keeps its own)
   const tab = workspace.createTab('slides', deck)
+  tab.seedFromFile()
   await workspace.mountInPage(tab, document.createElement('div'), slides())
-  expect(tab.file).toBeUndefined()
   f.askSaveFormat.mockResolvedValueOnce(pptFormats[0])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
   const reopened = workspace.workspace.tabs.find((other) => other.file?.id === 'talk')!
   expect(reopened.file?.name).toBe('Talk.pptx')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
-  expect(reopened.file?.id).toBe('talk')
+  expect(reopened.saveAsFirst).toBe(false)
   f.files.save.mockClear()
   expect(await workspace.saveTab(reopened)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
@@ -713,20 +714,20 @@ const newerLoader = () => async () => ({
 it('an editor that reports save-as-first makes the first Save a Save As', async () => {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.file).toBeUndefined()
+  expect(tab.saveAsFirst).toBe(true)
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,
     saveAs: true,
   })
-  expect(tab.file).toBeDefined()
+  expect(tab.saveAsFirst).toBe(false)
 })
 
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {
   const tab = workspace.createTab('docs', source)
   tab.reopenedOnSave = true
   await workspace.mountInPage(tab, document.createElement('div'), newerLoader())
-  expect(tab.file).toBeDefined()
+  expect(tab.saveAsFirst).toBe(false)
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
     ...phases,

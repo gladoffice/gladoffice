@@ -38,10 +38,7 @@ export async function refreshRecent(): Promise<void> {
  * every recent file except those an open tab shows, which reopen from them.
  */
 export async function clearRecent(): Promise<void> {
-  const keep = new Set([
-    ...workspace.tabs.flatMap((tab) => [tab.file?.id, tab.seed?.id]),
-    ...recent.starred,
-  ])
+  const keep = new Set([...workspace.tabs.map((tab) => tab.file?.id), ...recent.starred])
   const ids = recent.files.map((file) => file.id).filter((id) => !keep.has(id))
   if (!ids.length) return
   const confirmed = await askConfirm({
