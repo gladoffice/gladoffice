@@ -608,14 +608,26 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- Moves: text moved away (`w:moveFrom`) and moved here (`w:moveTo`) look like deleted and
+  inserted text in every view; the paragraph around them keeps its other text
+  (`redline-move`: Simple Markup hid "baseline" with the moved "move it", an empty page). A
+  paragraph mark moved away (`w:pPr/w:rPr/w:moveFrom`) is a deleted mark (`tdf149711`: an empty
+  item "2." stayed where "Item 2" moved away from).
+- Text boxes: the box editor knows every revision mark the body does (inserted, deleted, format
+  change), so a tracked change inside a box shows like one in the body (`Comment042`: a tracked
+  format change left both boxes empty).
 
 Tests:
 
 - `packages/docs-core/tests/word-fidelity-render.test.ts`: `a whole-paragraph revision and a
-deleted paragraph mark are marked for the Markup views`
+deleted paragraph mark are marked for the Markup views`, `a text box with tracked changes shows
+its text in the box editor`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
 and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-next one in the final views`
+next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
+view`
+- `packages/docx-engine/tests/numbering-defs.test.ts`: `a paragraph mark moved away reads as a
+removed mark, a mark moved here does not`
 
 ## 11. Table of contents entries
 

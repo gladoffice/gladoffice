@@ -2442,18 +2442,6 @@ th.cell-rev-del {
   margin-left: -0.6em;
 }
 
-/* Move-from revision: strikethrough + light red background (content moved away) */
-.has-move-from {
-  background: var(--docs-paper-del-bg);
-  text-decoration: line-through;
-  text-decoration-color: var(--docs-paper-del-line);
-}
-
-/* Move-to revision: light green background (content moved in) */
-.has-move-to {
-  background: var(--docs-paper-ins-bg);
-}
-
 /* pPrChange (tracked paragraph format change): light amber left border + badge */
 .has-ppr-change {
   border-left: 3px solid var(--docs-paper-ppr);
@@ -3090,15 +3078,8 @@ th.cell-rev-del {
 }
 
 .rev-display-none .doc-del,
-.rev-display-none .has-move-from,
-.rev-display-simple .doc-del,
-.rev-display-simple .has-move-from {
+.rev-display-simple .doc-del {
   display: none;
-}
-
-.rev-display-none .has-move-to,
-.rev-display-simple .has-move-to {
-  background: none;
 }
 
 .rev-display-none .has-rpr-change,
@@ -3125,14 +3106,8 @@ th.cell-rev-del {
   opacity: 1;
 }
 
-.rev-display-original .doc-ins,
-.rev-display-original .has-move-to {
+.rev-display-original .doc-ins {
   display: none;
-}
-
-.rev-display-original .has-move-from {
-  background: none;
-  text-decoration: none;
 }
 
 .rev-display-original .has-rpr-change {
