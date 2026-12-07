@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Laat `pages` weg om elke pagina te nummeren (number). De eerste geselecteerde pagina krijgt `start`, standaard 1. De positie is relatief aan hoe elke pagina wordt weergegeven.",
   "9b1cc160a525949b": "Laat `pages` weg om op alle pagina’s (pages) een watermerk te plaatsen. Het watermerk blijft binnen elke zichtbare pagina. Als de tekst niet kan worden weergegeven, meldt de bewerking de niet-ondersteunde tekens.",
   "3d65b6d59f9334db": "Kopieert de vermelde pagina’s (pages) in de opgegeven volgorde. Bij een reeks die alleen pagina’s extraheert, geeft `--out out/last.pdf` de map en de basisnaam op. Het uiteindelijke bestand is `out/last-pages.pdf`. Lees het pad uit `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Voegt een tekstwatermerk toe aan de expliciet opgegeven pagina’s (pages). De paginanummering begint bij één."
+  "b0aacedb36e00745": "Voegt een tekstwatermerk toe aan de expliciet opgegeven pagina’s (pages). De paginanummering begint bij één.",
+  "b44935a8b7051681": "Documentinformatie: titel, auteurs, beschrijving, trefwoorden, taal en maker",
+  "13f9e54ed59396bf": "Informatie; \"\" of [] wist de waarde. authors {name}=Author, description=Subject, language=BCP 47 (eerste: /Lang)."
 }

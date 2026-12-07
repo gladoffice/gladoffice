@@ -113,6 +113,17 @@ describe('structure commands', () => {
     expect(getNodeWorldBBox(changed, 'child').height).toBeCloseTo(before.height)
   })
 
+  it('leaves the hierarchy untouched under a singular parent transform', () => {
+    const child = createRect({ id: 'child' })
+    const inner = createGroup({ id: 'inner', children: ['child'] })
+    const flat = createGroup({ id: 'flat', children: ['inner'], transform: { scaleX: 0 } })
+    const source = projectWith([flat, inner, child, a], ['flat', 'a'])
+    expect(ReorderCommand('a', 'flat', 0).apply(source)).toBe(source)
+    const ungrouped = UngroupCommand('inner').apply(source)
+    expect(ungrouped.rootIds).toEqual(['flat', 'a'])
+    expect(ungrouped.nodes).toEqual(source.nodes)
+  })
+
   it('deletes a group subtree and its tracks', () => {
     const group = createGroup({ id: 'group', children: ['a'] })
     const source = {

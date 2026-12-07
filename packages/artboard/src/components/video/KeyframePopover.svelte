@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import type { Unit } from '@gladoffice/ui/units'
   import { Trash2 } from 'lucide'
@@ -17,6 +17,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { clock } from './state.svelte'
   import { EASINGS } from '../../animation/easing-labels'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * A keyframe's popover on the timeline (docs/spec/video.md, 3, Keyframe lane): its time on
@@ -41,6 +42,7 @@
     /** why it closed: Esc, a click outside, Delete keyframe, or the keyframe is gone */
     onClose: (how: 'escape' | 'outside' | 'deleted' | 'gone') => void
   } = $props()
+  const uid = $props.id()
 
   const same = (a: KeyframeRef, b: KeyframeRef) =>
     a.id === b.id && a.index === b.index && a.key === b.key
@@ -149,7 +151,8 @@
       },
     )
     const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      // Escape in the open Easing list closes the list first (the next one the popover)
+      if (e.key !== 'Escape' || inOpenSelect(e)) return
       e.stopPropagation()
       onClose('escape')
     }
@@ -233,23 +236,20 @@
           </UnitBox>
         {/each}
       </fieldset>
-      <label class="field wide">
-        <span class="field-label">{t('Easing')}</span>
-        <select
-          class="artboard-select"
+      <div class="field wide">
+        <span class="field-label" id="{uid}-ease">{t('Easing')}</span>
+        <!-- a file's own easing (a CSS curve) is kept and shown as written -->
+        <Select
+          labelledby="{uid}-ease"
           value={ease}
           data-kf-field="ease"
+          options={[
+            ...EASINGS.map((o) => ({ value: o.id, label: t(o.label) })),
+            ...(EASINGS.some((o) => o.id === ease) ? [] : [{ value: ease, label: ease }]),
+          ]}
           onchange={(e) => setEase(e.currentTarget.value)}
-        >
-          {#each EASINGS as o (o.id)}
-            <option value={o.id}>{t(o.label)}</option>
-          {/each}
-          {#if !EASINGS.some((o) => o.id === ease)}
-            <!-- a file's own easing (a CSS curve) is kept and shown as written -->
-            <option value={ease}>{ease}</option>
-          {/if}
-        </select>
-      </label>
+        />
+      </div>
     </div>
     <button
       type="button"

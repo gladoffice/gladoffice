@@ -95,7 +95,9 @@ async function openGradient(page: Page, testInfo: TestInfo) {
 test('Save As PNG with 64 colors writes an indexed PNG', async ({ page }, testInfo) => {
   await openGradient(page, testInfo)
   const saved = await saveWith(page, testInfo, 'gradient.png', 'png', async (card) => {
-    await card.locator('[data-pe-save-colors]').selectOption('64')
+    // the shared Select: its trigger opens the list, a row picks
+    await card.locator('[data-pe-save-colors]').click()
+    await card.locator('[role="option"][data-value="64"]').click()
     await card.locator('[data-pe-save-dither]').check()
   })
   // colour type 3 with a PLTE of at most 64 entries
@@ -169,7 +171,8 @@ test('lossless WebP decodes to the same pixels and a Deflate TIFF opens again', 
   expect(pixels).toEqual(expected)
 
   const tiff = await saveWith(page, testInfo, 'gradient.tif', 'tiff', async (card) => {
-    await card.locator('[data-pe-save-compression]').selectOption('deflate')
+    await card.locator('[data-pe-save-compression]').click()
+    await card.locator('[role="option"][data-value="deflate"]').click()
   })
   expect(tiff.bytes.length).toBeLessThan(W * H * 4)
   await openFile(page, tiff.path)

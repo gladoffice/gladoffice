@@ -520,6 +520,8 @@ export const ar = {
   appDocsSaveAsUnsupported: 'لا يستطيع محرر المستندات الحفظ بصيغة {format}.',
   appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
   appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: 'يشير اسم الملف إلى {format}، لكن محتواه بتنسيق Word مختلف.',
   appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
   appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',

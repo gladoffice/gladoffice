@@ -28,12 +28,10 @@ const AI_CONTROLS: readonly (readonly [string, number])[] = [
   ['apps/docs/src/web-svelte/AiAskPopover.svelte', 1],
   // Review › Translate (the menu marked `ai`)
   ['apps/sheets/src/chrome/RibbonItem.svelte', 1],
-  // Ask AI and its presets, on the ribbon and on a selection
+  // Ask AI on a selection and its presets
   ['apps/pdf/src/app/components/ai/PdfAgentActions.svelte', 2],
   // Slides' AI review
   ['packages/artboard/src/components/toolbar/SlideReview.svelte', 1],
-  // Annotate for AI
-  ['packages/artboard/src/components/toolbar/TopBar.svelte', 1],
   // Generate semantic code
   ['packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte', 1],
 ]
@@ -64,11 +62,13 @@ it('every control that sends content to the AI provider shows the one AI mark', 
     const drawn = source.match(/<(?:AiMark|ai\.default|mark\.component)\b/g)?.length ?? 0
     expect(rendered ?? drawn, file).toBe(count)
   }
-  // Music's AI button, which carries the selected notes into the composer: the same component,
-  // loaded with the button (shown only with a provider), so not in Music's first open
-  const music = src('apps/music/src/MusicToolbar.svelte')
-  expect(music).toContain('lazyPart(loadAiMark)')
-  expect(music.match(/<aiMark\.component\b/g)).toHaveLength(1)
+  // the editors' own AI entries moved into the agent dock (owner design 2026-12-05): the top
+  // bar's Annotate for AI (kept only for an outside AI) and Music's AI button carry no mark
+  for (const file of [
+    'packages/artboard/src/components/toolbar/TopBar.svelte',
+    'apps/music/src/MusicToolbar.svelte',
+  ])
+    expect(src(file), file).not.toContain('loadAiMark')
   // Sheets' Ask AI on a selection is React: the same span, path and tooltip, loaded when shown
   const ask = src('apps/sheets/src/renderer/ai/AiSelectionAsk.tsx')
   expect(ask).not.toContain("from '@gladoffice/ui/ai-mark'")

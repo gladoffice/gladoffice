@@ -3,14 +3,16 @@
 // gesture merge keys, and the geometry helpers for selection, scaling and the pen tool.
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
-import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
+import { isHandledShape, transformIsFree, type HandledShape } from '../model/handled-shape'
+import type { BoneId, NodeId, Project, ShapeNode, TextNode, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
+import type { TextEditBox } from './text-edit-box'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export type TransformHandle = ScaleHandle | 'rotate'
 
 export interface ShapeDraft {
-  tool: 'rect' | 'ellipse' | 'line'
+  tool: 'rect' | 'ellipse' | 'line' | 'shape'
   start: Vec2
   end: Vec2
 }
@@ -25,10 +27,17 @@ export interface TextDraft {
   /** The baseline start of the input, in artboard units. */
   point: Vec2
   value: string
+  /** Whether the box was typed into since it opened. */
+  edited: boolean
   /** The text layer edited in place; a new text layer when absent. */
   nodeId?: NodeId
-  /** The text's size on the artboard, in artboard units. */
-  fontSize?: number
+  /**
+   * That layer as it was when the box opened: any change to it from outside (another
+   * object in its place) ends the edit without committing.
+   */
+  layer?: TextNode
+  /** Where the editing box draws the text (text-edit-box.ts). */
+  box: TextEditBox
 }
 
 export type Gesture =
@@ -57,6 +66,12 @@ export type Gesture =
       nodes: TransformSnapshot[]
       mergeKey: string
       targets: SnapTargets | null
+      /** a single rectangle or ellipse resized in its geometry, not scaled (Shape handles) */
+      resize?: HandledShape
+      /** gallery shapes drawn again at their new size (Design mode; shape-tool.ts) */
+      shapes: ReadonlyMap<NodeId, ShapeNode>
+      /** the last factors every shape allowed, held while none does */
+      held?: Vec2
     }
   | {
       kind: 'rotate'
@@ -152,6 +167,23 @@ export function positionFromWorldAnchor(
     x: parentPoint.x - snapshot.transform.anchorX,
     y: parentPoint.y - snapshot.transform.anchorY,
   }
+}
+
+/**
+ * The single rectangle or ellipse a scale drag resizes in its geometry (docs/spec/svg-editor.md,
+ * Shape handles): unskewed, its transform free of keys, bones and auto-key; else undefined.
+ */
+export function resizableShape(
+  project: Project,
+  nodes: readonly TransformSnapshot[],
+  autoKey: boolean,
+): HandledShape | undefined {
+  const node = nodes.length === 1 ? project.nodes[nodes[0]!.id] : undefined
+  return isHandledShape(node) &&
+    (node.transform.skewX ?? 0) === 0 &&
+    transformIsFree(node, project.tracks, autoKey)
+    ? node
+    : undefined
 }
 
 export function scaleFactors(

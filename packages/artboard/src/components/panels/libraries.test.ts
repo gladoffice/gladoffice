@@ -11,10 +11,9 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import type { EditorConfig } from '../config'
 import { editor } from '../../store/editorStore.svelte'
-import type { ArtboardDocument, MediaElement, Template, TemplateMeta } from '../../types'
+import type { MediaElement, Template, TemplateMeta } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
-import { finishDialog, overlays, pickInDialog } from '../overlays.svelte'
-import TemplateTile from './TemplateTile.svelte'
+import { ui } from '../uiState.svelte'
 import { createMedia } from '../../media/media'
 import { insertLibraryItem as prepare } from '../../library-insert'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
@@ -29,8 +28,6 @@ import { timeline } from '../video/state.svelte'
 import AddClipMenu from '../video/audio/AddClipMenu.svelte'
 import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
 import ElementsPanel from './ElementsPanel.svelte'
-import PanelContent from './PanelContent.svelte'
-import TemplatesPanel from './TemplatesPanel.svelte'
 import UploadsPanel from './UploadsPanel.svelte'
 
 const host = vi.hoisted(() => ({ config: {} as Partial<EditorConfig> }))
@@ -73,30 +70,6 @@ afterEach(() => document.body.replaceChildren())
 const command = (root: ParentNode, id: string) =>
   root.querySelector<HTMLElement>(`[data-command="${id}"]`)
 
-it('the Templates panel header has Open template library before Close', async () => {
-  const panel = render(PanelContent, { id: 'templates' })
-  flushSync()
-  const open = command(panel.container, 'panel.templates.Open template library')!
-  const close = command(panel.container, 'panel.content.Close panel')!
-  const title = panel.container.querySelector('h2')!
-  expect(open.getAttribute('aria-label')).toBe('Open template library')
-  expect(open.getAttribute('title')).toBe('Open template library')
-  // after the title, before Close
-  expect(title.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(open.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  await fireEvent.click(open)
-  // to use a template here: its editor asks how, as the panel's tiles do (5)
-  expect(openLibrary).toHaveBeenCalledWith('templates', { insert: true })
-  panel.unmount()
-
-  // no library to open (the dev harness, thumbnails): no button
-  host.config = { saveExport: vi.fn() }
-  const bare = render(PanelContent, { id: 'templates' })
-  flushSync()
-  expect(command(bare.container, 'panel.templates.Open template library')).toBeNull()
-  bare.unmount()
-})
-
 it('the Elements panel lists the image and SVG vector asset libraries', async () => {
   const panel = render(ElementsPanel)
   flushSync()
@@ -105,7 +78,7 @@ it('the Elements panel lists the image and SVG vector asset libraries', async ()
   const image = command(panel.container, 'panel.elements.Image library')!
   const svg = command(panel.container, 'panel.elements.SVG vector asset library')!
   expect(image.textContent?.trim()).toBe('Image library')
-  expect(svg.textContent?.trim()).toBe('SVG vector asset library')
+  expect(svg.textContent?.trim()).toBe('SVG asset library')
   await fireEvent.click(image)
   expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
   await fireEvent.click(svg)
@@ -126,6 +99,7 @@ it('the sound effects library is where audio is added', async () => {
   flushSync()
   const sounds = command(panel.container, 'panel.elements.Sound effects library')!
   expect(sounds.closest('.pairs')!.querySelector('[data-insert-media="audio"]')).not.toBeNull()
+  expect(sounds.textContent?.trim()).toBe('Sound library')
   await fireEvent.click(sounds)
   expect(openLibrary).toHaveBeenLastCalledWith('sounds', { insert: true })
   panel.unmount()
@@ -142,6 +116,7 @@ it('the sound effects library is where audio is added', async () => {
   const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add: vi.fn(), onclose, onlibrary })
   flushSync()
   const button = command(menu.container, 'video.audio.Sound effects library')!
+  expect(button.textContent?.trim()).toBe('Sound library')
   const sounds2 = menu.container.querySelector('[aria-label="Sounds"]')!
   expect(sounds2.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await fireEvent.click(button)
@@ -152,60 +127,6 @@ it('the sound effects library is where audio is added', async () => {
   flushSync()
   expect(command(bare.container, 'video.audio.Sound effects library')).toBeNull()
   bare.unmount()
-})
-
-const deckTemplate = (name: string, width: number, height: number): Template => ({
-  id: name.toLowerCase().replace(/\s+/g, '-'),
-  name,
-  category: 'presentation',
-  tags: [],
-  width,
-  height,
-  palette: ['#ffffff'],
-  pages: [
-    {
-      id: `${name}-page`,
-      background: '#ffffff',
-      elements: [createText({ text: name, x: 40, y: 40, width: 400 })],
-    },
-  ],
-})
-
-it("Slides' template sizes are a dropdown", async () => {
-  const catalog = [
-    deckTemplate('Wide one', 1920, 1080),
-    deckTemplate('Wide two', 1920, 1080),
-    deckTemplate('Square deck', 1024, 768),
-  ]
-  host.config = {
-    saveExport: vi.fn(),
-    templates: {
-      index: catalog,
-      loadCategory: async (c: string) => catalog.filter((m) => m.category === c),
-      load: async (id: string) => catalog.find((m) => m.id === id)!,
-    } as unknown as EditorConfig['templates'],
-  }
-  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
-  const panel = render(TemplatesPanel)
-  flushSync()
-  const select = await vi.waitFor(() => {
-    const found = panel.container.querySelector<HTMLSelectElement>(
-      'select[data-command="panel.templates.Size"]',
-    )
-    expect(found).not.toBeNull()
-    return found!
-  })
-  expect(select.classList.contains('artboard-select')).toBe(true)
-  expect(select.getAttribute('aria-label')).toBe('Size')
-  expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
-    'All sizes',
-    expect.stringMatching(/\(2\)$/),
-    expect.stringMatching(/\(1\)$/),
-  ])
-  expect(select.value).toBe('all')
-  // no switch buttons any more
-  expect(panel.container.querySelector('[data-command="panel.templates.All sizes"]')).toBeNull()
-  panel.unmount()
 })
 
 it('the Uploads panel no longer lists the SVG assets', () => {
@@ -348,108 +269,49 @@ function oneTemplate(category: string, width: number, height: number, tr?: strin
   return { meta, templates, loads }
 }
 
-/** what the open Use this template dialog asks, without its callbacks */
-async function asked() {
-  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
-  const { title, message, choices, picker } = overlays.dialog!
-  const shown = {
-    title,
-    message,
-    choices,
-    picker: picker && { label: picker.label, options: picker.options, value: picker.value },
-  }
-  finishDialog(null)
-  return shown
-}
-
-it("a template from the library offers the Templates panel's choices: a deck with content and a video", async () => {
-  const opened: ArtboardDocument[] = []
-  const onCreateDocument = (doc: ArtboardDocument) => void opened.push(doc)
-
-  // a deck with content and a presentation template translated into French
+it("a template from the shell's library opens on the editor's preview page", async () => {
+  // docs/spec/template-semantics.md, Entry points: the user's choice there is the edit
   const deck = oneTemplate('presentation', 1920, 1080, ['fr'])
-  host.config = { saveExport: vi.fn(), openLibrary, templates: deck.templates, onCreateDocument }
   const slides = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
   slides.pages[0]!.elements = [createText({ text: 'Quarterly results', placeholder: 'title' })]
   editor.loadDoc(slides)
-  const tile = render(TemplateTile, { meta: deck.meta })
-  await fireEvent.click(command(tile.container, 'panel.templates.apply')!)
-  const fromPanel = await asked()
-  tile.unmount()
-  expect(fromPanel.choices.map((c) => c.id)).toEqual(['keep', 'keep-page', 'add', 'design', 'new'])
-  void insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, host.config)
-  expect(await asked()).toEqual(fromPanel)
-  // the library's preview chose French: the list starts there, the template is in French
-  void insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'fr' }, host.config)
-  const inFrench = await asked()
-  expect(inFrench.picker?.value).toBe('fr')
-  expect(inFrench.choices).toEqual(fromPanel.choices)
-  expect(deck.loads).toContain('fr')
-  expect(opened).toEqual([])
-
-  // a video with content: only Replace the whole design and New file, from both
-  const video = oneTemplate('video', 1080, 1920)
-  host.config = { ...host.config, templates: video.templates }
-  const clip = { ...createDocument({ width: 1080, height: 1920 }), kind: 'video' as const }
-  clip.pages[0]!.elements = [createText({ text: 'My reel' })]
-  editor.loadDoc(clip)
-  const videoTile = render(TemplateTile, { meta: video.meta })
-  await fireEvent.click(command(videoTile.container, 'panel.templates.apply')!)
-  const videoPanel = await asked()
-  videoTile.unmount()
-  expect(videoPanel.choices.map((c) => c.id)).toEqual(['design', 'new'])
-  void insertLibraryItem({ library: 'templates', id: video.meta.id, lang: 'en' }, host.config)
-  expect(await asked()).toEqual(videoPanel)
-
-  // and the same behaviour: New file opens the template in a new tab, the video stays
   const before = editor.doc
-  const using = insertLibraryItem(
-    { library: 'templates', id: video.meta.id, lang: 'en' },
-    host.config,
-  )
-  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
-  finishDialog('new')
-  expect(await using).toBe(true)
-  await vi.waitFor(() => expect(opened.map((doc) => doc.template)).toEqual([video.meta.id]))
+  ui.templateLibrary = null
+  // in the language the shell's preview chose
+  const config = { templates: deck.templates }
+  expect(
+    await insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'fr' }, config),
+  ).toBe(true)
+  expect(ui.templateLibrary).toMatchObject({ id: deck.meta.id, lang: 'fr' })
+  // the preview's entry is in hand before the shell is told it opened
+  expect((ui.templateLibrary as { meta?: { id: string } } | null)?.meta?.id).toBe(deck.meta.id)
   expect(editor.doc).toBe(before)
-})
-
-it('a template whose chosen language arrives after the file was taken opens as a new file', async () => {
-  // review r5 P1: Replace with the sample content waits for the template in the chosen
-  // language; the frame went inert (another window's Edit here) meanwhile
-  const opened: ArtboardDocument[] = []
-  const deck = oneTemplate('presentation', 1920, 1080, ['fr'])
-  let release!: () => void
-  const gate = new Promise<void>((done) => (release = done))
-  const load = deck.templates.load
-  deck.templates.load = async (id: string, lang?: string) => {
-    if (lang === 'fr') await gate
-    return load(id, lang)
-  }
-  const options: unknown[] = []
-  const config = {
-    templates: deck.templates,
-    onCreateDocument: (d: ArtboardDocument, o?: unknown) => {
-      opened.push(d)
-      options.push(o)
+  // a catalogue that cannot load: refused, so the shell opens the template apart
+  ui.templateLibrary = null
+  const failing = {
+    templates: {
+      ...deck.templates,
+      loadCategory: async () => {
+        throw new Error('offline')
+      },
     },
   }
-  const slides = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
-  slides.pages[0]!.elements = [createText({ text: 'Quarterly results', placeholder: 'title' })]
-  editor.loadDoc(slides)
-  const before = editor.doc
-  const using = insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, config)
-  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
-  pickInDialog('fr')
-  finishDialog('design')
-  expect(await using).toBe(true)
-  document.body.inert = true
-  release()
-  await vi.waitFor(() => expect(opened.map((d) => d.template)).toEqual([deck.meta.id]))
-  expect(editor.doc).toBe(before)
-  // review r6 P2: opened late, under the refused items' rule (never over Settings)
-  expect(options).toEqual([{ untitled: true, late: true }])
-  document.body.inert = false
+  expect(
+    await insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, failing),
+  ).toBe(false)
+  expect(ui.templateLibrary).toBeNull()
+  // a template the library does not hold is refused for the shell to open apart
+  ui.templateLibrary = null
+  expect(await insertLibraryItem({ library: 'templates', id: 'missing', lang: 'en' }, config)).toBe(
+    false,
+  )
+  // in Slide Master view nothing opens
+  editor.enterMasterView()
+  expect(
+    await insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, config),
+  ).toBe(false)
+  editor.closeMasterView()
+  expect(ui.templateLibrary).toBeNull()
 })
 
 it('a file taken by another window while the item was prepared gets nothing', async () => {
@@ -476,7 +338,7 @@ it('a file taken by another window while the item was prepared gets nothing', as
   }
   expect(editor.past.length).toBe(steps)
   expect(editor.doc.pages[0]!.elements).toEqual([])
-  expect(overlays.dialog).toBeNull()
+  expect(ui.templateLibrary).toBeNull()
 })
 
 it('an item that cannot be read is refused for the shell to open apart, never a toast alone', async () => {

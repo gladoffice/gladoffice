@@ -16,13 +16,17 @@ test('annotating a slide sends the marks and pictures to the dock', async ({ pag
   const slides = await editor(page, 'slides')
   const viewport = slides.locator('.artboard-viewport')
   await expect(viewport.locator('[data-artboard-page]').first()).toBeVisible()
-  // no AI yet: no button
-  await expect(slides.locator('[data-annotate-open]')).toHaveCount(0)
   const requests = await mockMessages(page, [textReply('I made the title bigger.')])
   await configureProvider(page)
-  const open = slides.locator('[data-annotate-open]')
-  await expect(open).toBeVisible()
+  // Annotate starts from the assistant's composer; the top bar has none with a provider
+  // (shell.md, Agent dock, Composer tool buttons)
+  await expect(slides.locator('[data-annotate-open]')).toHaveCount(0)
+  await page.locator('#ai-button').click()
+  const open = page.locator('#agent-dock [data-agent-action="annotate"]')
+  await expect(open).toHaveText('Annotate')
+  await expect(open).toHaveAttribute('aria-pressed', 'false')
   await open.click()
+  await expect(open).toHaveAttribute('aria-pressed', 'true')
   const bar = slides.locator('[data-annotate-bar]')
   await expect(bar).toContainText('Annotating · Esc to finish')
 
@@ -83,6 +87,7 @@ test('annotating a slide sends the marks and pictures to the dock', async ({ pag
   expect(images).toHaveLength(2)
   // the marks stay, faded, until the AI's change lands; nothing entered the document
   await expect(bar).toHaveCount(0)
+  await expect(open).toHaveAttribute('aria-pressed', 'false')
   await expect(layer).toHaveAttribute('data-faded', 'true')
   await expect(page.locator('#agent-dock')).toBeVisible()
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/annotate-sent.png` })

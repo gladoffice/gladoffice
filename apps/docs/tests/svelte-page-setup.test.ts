@@ -15,6 +15,7 @@ import Ruler from '../src/web-svelte/Ruler.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { IndentAttrs } from '../src/renderer/ruler-model'
 import { setMeasurementUnit } from '../src/renderer/units'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Svelte page setup must not load React')
@@ -160,11 +161,7 @@ it('Svelte page setup validates margins and applies mirror settings on Enter', (
   expect(ok.disabled).toBe(true)
   key(input(target, 'Left'), 'Enter')
   expect(onApply).not.toHaveBeenCalled()
-  const select = target.querySelector('select')!
-  flushSync(() => {
-    select.value = 'mirror'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  pickOption(target.querySelector<HTMLElement>('[role="combobox"]')!, 'mirror')
   expect(input(target, 'Inside')).not.toBeNull()
   expect(input(target, 'Outside')).not.toBeNull()
   type(input(target, 'Inside'), '2 cm')
@@ -185,7 +182,7 @@ it('Svelte paper size preserves orientation, validates limits and applies scope'
   })
   expect(input(target, 'Width').value).toBe('11')
   expect(input(target, 'Height').value).toBe('8.5')
-  const scope = target.querySelector('select')!
+  const scope = target.querySelector<HTMLButtonElement>('[role="combobox"]')!
   expect(scope.value).toBe('section')
   const ok = target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   type(input(target, 'Width'), '23 in')
@@ -197,10 +194,7 @@ it('Svelte paper size preserves orientation, validates limits and applies scope'
     translate('en', 'ribbonMarginTooLarge'),
   )
   type(input(target, 'Width'), '10 in')
-  flushSync(() => {
-    scope.value = 'document'
-    scope.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  pickOption(scope, 'document')
   type(input(target, 'Height'), '7 in')
   key(input(target, 'Height'), 'Enter')
   expect(onApply).toHaveBeenCalledExactlyOnceWith(14400, 10080, 'document')
@@ -216,7 +210,7 @@ it('Svelte paper size defaults to document scope for a single section and keeps 
     onClose: vi.fn(),
     lang: 'en',
   })
-  expect(target.querySelector('select')?.value).toBe('document')
+  expect(target.querySelector<HTMLButtonElement>('[role="combobox"]')?.value).toBe('document')
   type(input(target, 'Width'), '8 in')
   type(input(target, 'Height'), '8 in')
   flushSync(() => target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
@@ -484,7 +478,7 @@ it('page setup dialogs reject a draft submission after entering read-only mode',
       view.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled,
     ).toBe(true)
     expect(field.disabled).toBe(true)
-    expect(view.target.querySelector('select')!.disabled).toBe(true)
+    expect(view.target.querySelector<HTMLButtonElement>('[role="combobox"]')!.disabled).toBe(true)
     expect(onClose).not.toHaveBeenCalled()
   }
 })

@@ -282,8 +282,8 @@ export default {
   'Slide {n} of {count}': 'Slide {n} de {count}',
   'Elapsed time': 'Tempo decorrido',
   'Restart timer': 'Reiniciar temporizador',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Abrir o modo de exibição do apresentador',
+  'Click or press F for full screen': 'Clique ou pressione F para entrar em tela cheia',
   'End show': 'Terminar apresentação',
   'Next slide': 'Próximo slide',
   'End of slides': 'Fim dos slides',
@@ -443,20 +443,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     'Não foi possível baixar {count} imagens. Verifique a conexão e reabra o modelo.',
   '{count} pages': '{count} páginas',
-  'No templates available.': 'Nenhum modelo disponível.',
-  'Search templates': 'Pesquisar modelos',
   Styles: 'Estilos',
   'Loading styles…': 'Carregando estilos…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Este tamanho ({count})',
   'All sizes': 'Todos os tamanhos',
   Category: 'Categoria',
-  'All categories': 'Todas as categorias',
   'Language of the design': 'Idioma do design',
   Orientation: 'Orientação',
   'My language first': 'Meu idioma primeiro',
   'All languages': 'Todos os idiomas',
-  'No templates match “{query}”.': 'Nenhum modelo corresponde a “{query}”.',
   'Add a heading': 'Adicione um título',
   'Add a supporting line of body text': 'Adicione uma linha de texto de apoio',
   'Font combinations': 'Combinações de fontes',
@@ -468,7 +462,6 @@ export default {
   'Remove upload': 'Remover upload',
   'Laid out to fit your current size': 'Organizado para o tamanho atual',
   'Use this template': 'Usar este modelo',
-  'This template has {count} pages.': 'Este modelo tem {count} páginas.',
   'Replace the current page': 'Substituir a página atual',
   'Add as new pages': 'Adicionar como novas páginas',
   'Replace the whole design': 'Substituir o design inteiro',
@@ -547,9 +540,9 @@ export default {
   'Landscape Video': 'Vídeo horizontal',
   'Mobile Video': 'Vídeo para celular',
   'Photo Collage': 'Colagem de fotos',
-  Doc: 'Documento',
+  'Printable page': 'Página para impressão',
   Whiteboard: 'Quadro branco',
-  'Worksheet & Sheet': 'Planilha de atividades',
+  Worksheet: 'Ficha de atividades',
   'Mobile App': 'App para celular',
   'Quote|template category': 'Citação',
   // ── toolbar
@@ -1190,7 +1183,7 @@ export default {
   'Return to zoom': 'Voltar ao zoom',
   'Slide show options': 'Opções da apresentação de slides',
   'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Loop until Esc': 'Repetir até pressionar Esc',
   'From beginning': 'Do começo',
   'From current slide': 'Do slide atual',
   'Next placeholder': 'Próximo espaço reservado',
@@ -1616,18 +1609,20 @@ export default {
     'Slide traduzido. Parágrafos alterados: {count}.',
   // ── My templates
   'My templates': 'Meus modelos',
-  'Template name': 'Nome do modelo',
   'Save as template': 'Salvar como modelo',
   Save: 'Salvar',
-  'Save this presentation’s design as one of your templates':
-    'Salvar o design desta apresentação como um dos seus modelos',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Salve o design desta apresentação para reutilizá-lo em outras apresentações.',
   'Delete template': 'Excluir modelo',
   'Saved as a template: {name}': 'Salvo como modelo: {name}',
   'Open template file…': 'Abrir arquivo de modelo…',
-  'Kept in this browser. Save also writes a template file.':
-    'Salvos neste navegador. “Salvar” também cria um arquivo de modelo.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Este tamanho',
+  'Add this page': 'Adicionar esta página',
+  'Use this layout on the current page': 'Usar este layout na página atual',
+  'Page added': 'Página adicionada',
+  'Choose a template': 'Escolher um modelo',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Ou {button}',
+  'From this template': 'Deste modelo',
   'Search 1,500+ icons (English)': 'Pesquise mais de 1.500 ícones (em inglês)',
   'Icon set': 'Conjunto de ícones',
   Lucide: 'Lucide',
@@ -2203,11 +2198,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Uma imagem animada de outro aplicativo aparece estática no vídeo.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Codificado com {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Ou ative “{credit}” em Configurações › Exportação de vídeo para salvar em MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Não foi possível baixar ou carregar o OpenH264 da Cisco, por isso ele não foi usado. Consulte Configurações › Exportação de vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Alguns sons não puderam ser lidos e foram omitidos: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2893,11 +2888,10 @@ export default {
   Prefix: 'Prefixo',
   Suffix: 'Sufixo',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Abrir a biblioteca de modelos',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imagens',
-  'SVG vector asset library': 'Biblioteca de recursos vetoriais SVG',
-  'Sound effects library': 'Biblioteca de efeitos sonoros',
+  'SVG asset library': 'Biblioteca de recursos SVG',
+  'Sound library': 'Biblioteca de sons',
   'Choose from image library': 'Escolher da biblioteca de imagens',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Reduzir o volume durante a fala',
@@ -2985,6 +2979,9 @@ export default {
   Author: 'Autor',
   'Tags (comma separated)': 'Tags (separadas por vírgulas)',
   Draft: 'Rascunho',
+  'Choose a date': 'Choose a date',
+  'Previous month': 'Previous month',
+  'Next month': 'Next month',
   'Top bar': 'Barra superior',
   Toolbar: 'Barra de ferramentas',
   'Status bar': 'Barra de status',

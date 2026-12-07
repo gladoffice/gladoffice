@@ -13,6 +13,7 @@ const config: AiConfiguration = {
   model: 'reasoner',
   baseUrl: 'https://llm.example/v1',
   remember: false,
+  verified: true,
 }
 const request = {
   system: 'trusted',
@@ -56,9 +57,11 @@ describe('output limit', () => {
   it('a DeepSeek endpoint gets its full output limit', () => {
     const deepseek = { ...config, baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-pro' }
     const limit = (maxTokens?: number) =>
-      (buildRequest(deepseek, { ...request, ...(maxTokens ? { maxTokens } : {}) }).body as {
-        max_tokens?: number
-      }).max_tokens
+      (
+        buildRequest(deepseek, { ...request, ...(maxTokens ? { maxTokens } : {}) }).body as {
+          max_tokens?: number
+        }
+      ).max_tokens
     expect(limit()).toBe(393216)
     expect(limit(300)).toBe(300)
     expect(limit(1_000_000)).toBe(393216)

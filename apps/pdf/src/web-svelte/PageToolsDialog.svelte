@@ -3,6 +3,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { PAPER_PRESETS, nupCell, nupSheet, pageGrid } from '@/engine/pdfdoc/page-tools-layout';
   import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
   import type { GridCount } from '@/engine/pdfdoc/page-tools-grid';
@@ -176,27 +177,34 @@
     <form onsubmit={submit}>
       <fieldset disabled={pending || !allowed}>
         {#if mode === 'size'}
-          <label
-            >{t('dialogs.insert.size')}
-            <select bind:value={paper} data-testid="page-tools-paper">
-              {#each PAPER_PRESETS as preset}
-                <option value={preset.name}
-                  >{preset.name === 'Letter'
+          <div class="field">
+            <span id={`${id}-paper`}>{t('dialogs.insert.size')}</span>
+            <Select
+              bind:value={paper}
+              labelledby={`${id}-paper`}
+              data-testid="page-tools-paper"
+              options={PAPER_PRESETS.map((preset) => ({
+                value: preset.name,
+                label:
+                  preset.name === 'Letter'
                     ? t('pageTools.letter')
                     : preset.name === 'Legal'
                       ? t('pageTools.legal')
-                      : preset.name}</option
-                >
-              {/each}
-            </select>
-          </label>
-          <label
-            >{t('pageTools.orientation')}
-            <select bind:value={orientation}>
-              <option value="portrait">{t('pageTools.portrait')}</option>
-              <option value="landscape">{t('pageTools.landscape')}</option>
-            </select>
-          </label>
+                      : preset.name,
+              }))}
+            />
+          </div>
+          <div class="field">
+            <span id={`${id}-orientation`}>{t('pageTools.orientation')}</span>
+            <Select
+              bind:value={orientation}
+              labelledby={`${id}-orientation`}
+              options={[
+                { value: 'portrait', label: t('pageTools.portrait') },
+                { value: 'landscape', label: t('pageTools.landscape') },
+              ]}
+            />
+          </div>
         {:else if mode === 'nup'}
           <label
             >{t('pageTools.perSheet')}
@@ -214,25 +222,32 @@
           {#if !validCount}<p id={`${id}-count-error`} class="error" role="alert">
               {t('pageTools.countError')}
             </p>{/if}
-          <label
-            >{t('pageTools.direction')}
-            <select bind:value={direction}>
-              <option value="horizontal">{t('pageTools.horizontal')}</option>
-              <option value="vertical">{t('pageTools.vertical')}</option>
-            </select>
-          </label>
+          <div class="field">
+            <span id={`${id}-direction`}>{t('pageTools.direction')}</span>
+            <Select
+              bind:value={direction}
+              labelledby={`${id}-direction`}
+              options={[
+                { value: 'horizontal' as const, label: t('pageTools.horizontal') },
+                { value: 'vertical' as const, label: t('pageTools.vertical') },
+              ]}
+            />
+          </div>
           <label class="checkbox"
             ><input type="checkbox" bind:checked={separator} />{t('pageTools.separator')}</label
           >
         {:else}
-          <label
-            >{t('pageTools.perPage')}
-            <select bind:value={gridCount}>
-              {#each [2, 4, 9] as cells}<option value={cells}
-                  >{t('pageTools.splitCount', { count: cells })}</option
-                >{/each}
-            </select>
-          </label>
+          <div class="field">
+            <span id={`${id}-cells`}>{t('pageTools.perPage')}</span>
+            <Select
+              bind:value={gridCount}
+              labelledby={`${id}-cells`}
+              options={([2, 4, 9] as const).map((cells) => ({
+                value: cells,
+                label: t('pageTools.splitCount', { count: cells }),
+              }))}
+            />
+          </div>
         {/if}
       </fieldset>
       {#if mode !== 'size'}
@@ -301,14 +316,15 @@
     padding: 0;
     border: 0;
   }
-  label {
+  label,
+  .field {
     display: grid;
     gap: 4px;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  /* the fields' look is the shared form look (form-controls.css) */
-  select,
+  /* the fields' look is the shared form look (form-controls.css); a Select's trigger fills the
+     field as the grid stretches its list */
   input {
     inline-size: 100%;
     min-inline-size: 0;

@@ -4,8 +4,9 @@ import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
 import type { Bounds } from './xlsx-formulas'
+import type { DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 export { readSheet } from './xlsx-read'
-export { chartPathsById, sheetToCsv } from './xlsx-csv'
+export { fileVisuals, type FileChart, type FileVisual, sheetToCsv } from './xlsx-csv'
 export {
   FORMAT_ONLY_STYLE,
   isoDateSerial,
@@ -59,7 +60,11 @@ export interface OpenedWorkbook {
     kind: string
     /** the chart part (xl/charts/chartN.xml) of a chart that came with the file */
     chartPath?: string
-    anchor: { fromRow: number; fromColumn: number }
+    /** where the visual's anchor sits in the file: the drawing part and its index there */
+    drawingPath?: string
+    drawingIndex?: number
+    anchor: DrawingAnchor
+    text?: string
     chart?: { chartTypes: string[]; title: string; series: unknown[] }
   }[]
   date1904?: boolean
@@ -205,10 +210,21 @@ export async function workbookSummary(path: string): Promise<WorkbookSummary> {
   }))
 }
 
-/** Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. */
+/**
+ * Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. The values
+ * are the source's, not Excel's, so the xlsx keeps none and recalculates on open
+ * (docs/spec/editors/spreadsheet.md, Conversions); written once.
+ */
 export async function convertLegacyWorkbook(
   path: string,
   targetPath: string,
 ): Promise<{ sheets: number }> {
-  return withSidecar((client) => client.convertWorkbook({ path, targetPath }))
+  const { sheets, bytes } = await withSidecar((client) =>
+    client.convertWorkbook({ path, targetPath }),
+  )
+  const { withoutFormulaValues } = await import('./xlsx-save-operations')
+  // through the open-file guard like every other write (Codex review 12)
+  const { writeChecked } = await import('../fs')
+  await writeChecked(targetPath, (await withoutFormulaValues(Buffer.from(bytes))).bytes)
+  return { sheets }
 }

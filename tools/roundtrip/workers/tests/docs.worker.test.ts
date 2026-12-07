@@ -2,7 +2,8 @@
 // The Word worker of the round-trip harness (tools/roundtrip/README.md). run.mjs starts it
 // under the checked checkout's own apps/docs Vitest config (jsdom, its aliases), so every
 // product module below is that checkout's: parseDocx, blocksToPmDoc into a Tiptap editor,
-// pmDocToSavePlan and saveDocx, the way the Docs editor opens and saves. Skipped unless
+// pmDocToSavePlan, saveDocx and the save's field checks (a refusal is a failed save), the way
+// the Docs editor opens and saves. Skipped unless
 // RT_LIST names the files to run; one JSON line per file goes to RT_OUT.
 import { readFileSync } from 'node:fs'
 import { describe, it, vi } from 'vitest'
@@ -40,7 +41,12 @@ async function load() {
   const tiptap: Any = await import(
     /* @vite-ignore */ `${repo}/node_modules/@tiptap/core/dist/index.js`
   )
-  return { engine, convert, extensions, large, Editor: tiptap.Editor }
+  // the save's field check, as the app runs it after the writer (a checkout without it saves
+  // without)
+  const fields: Any = await import(
+    /* @vite-ignore */ `${repo}/packages/docs-core/src/editor/convert/field-check.ts`
+  ).catch(() => null)
+  return { engine, convert, extensions, large, Editor: tiptap.Editor, fields }
 }
 
 type Mods = Awaited<ReturnType<typeof load>>
@@ -96,7 +102,7 @@ function inside(xml: string, marker: string, name: string): boolean {
 }
 
 async function roundTrip(mods: Mods, file: string) {
-  const { engine, convert, extensions, large, Editor } = mods
+  const { engine, convert, extensions, large, Editor, fields } = mods
   const bytes = new Uint8Array(readFileSync(file))
   let original: Record<string, Uint8Array>
   let parsed: Any
@@ -140,6 +146,7 @@ async function roundTrip(mods: Mods, file: string) {
     let out: Uint8Array
     try {
       out = await timed(engine.saveDocx(parsed, plan.saveBlocks))
+      fields?.checkFields(parsed.internal.originalBytes, out)
     } catch (error) {
       return { problems: [`save failed: ${String((error as Error)?.message ?? error)}`] }
     }

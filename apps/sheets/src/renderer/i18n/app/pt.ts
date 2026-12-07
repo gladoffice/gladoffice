@@ -299,6 +299,8 @@ export const pt = {
   appPivotCellNoEdit:
     'Esta célula faz parte de uma Tabela Dinâmica — a edição ainda não é suportada.',
   appChartSheetNoEdit: 'Esta é uma folha de gráfico — as suas células não podem ser editadas.',
+  appMacroSheetNoEdit:
+    'A planilha “{sheet}” é uma folha de diálogo ou de macros, portanto não é possível editar nem duplicar suas células.',
   appChartSheetNoDuplicate:
     'Não é possível duplicar folhas de gráfico. Duplique a planilha de origem em vez disso.',
   appAreaStreaming:
@@ -1308,4 +1310,10 @@ export const pt = {
   appClipboardAccess: 'Permita que o GladOffice acesse sua área de transferência.',
   appAdvancedOptions: 'Opções avançadas',
   appKeyboardShortcuts: 'Atalhos de teclado',
+  appSaveOverFileLimit:
+    'A pasta de trabalho salva ultrapassaria o limite de entrada do navegador de 128 MiB e não poderia ser aberta novamente.',
+  appSaveOverExpandedLimit:
+    'A pasta de trabalho salva ultrapassaria o limite de 256 MiB do navegador para dados descompactados e não poderia ser aberta novamente.',
+  appSaveOverPartLimit:
+    'A pasta de trabalho salva ultrapassaria o limite do navegador de 10.000 partes e não poderia ser aberta novamente.',
 } satisfies Record<keyof typeof zh, string>

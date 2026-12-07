@@ -3,7 +3,7 @@ import type { LazyWorkbookState } from './univer-state'
 
 /**
  * Runs an export once the workbook's full load ends (docs/spec/editors/spreadsheet.md,
- * Sheets output): while one runs, `waiting` shows and the export follows it. Without a
+ * Formats and output): while one runs, `waiting` shows and the export follows it. Without a
  * full load running it runs at once and refuses with its own message, which nothing
  * replaces. A workbook replaced meanwhile drops the export.
  */

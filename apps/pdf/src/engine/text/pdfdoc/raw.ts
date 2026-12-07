@@ -13,7 +13,7 @@
  * makes every accessor return null, and the calling pass leaves the bytes
  * untouched rather than guessing.
  */
-import { fromLatin1, inflate, toLatin1, undoPngPredictor } from './bytes';
+import { concatBytes, fromLatin1, inflate, toLatin1, undoPngPredictor } from './bytes';
 
 /** No legitimate PDF object body runs longer than this. */
 const MAX_OBJECT_BYTES = 32 * 1024 * 1024;
@@ -528,15 +528,7 @@ export class RawPdf {
       parts.push(data);
       parts.push(fromLatin1('\n'));
     }
-    let total = 0;
-    for (const p of parts) total += p.length;
-    const out = new Uint8Array(total);
-    let at = 0;
-    for (const p of parts) {
-      out.set(p, at);
-      at += p.length;
-    }
-    return out;
+    return concatBytes(parts);
   }
 
   /** Object numbers backing a page's `/Contents`, in order. */

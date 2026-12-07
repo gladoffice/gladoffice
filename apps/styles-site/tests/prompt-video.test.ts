@@ -11,6 +11,7 @@ import { REVIEW_REQUEST, videoGuides } from '../src/lib/prompt-guide'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
+import { pick } from './select-helpers'
 
 afterEach(() => {
   cleanup()
@@ -79,12 +80,12 @@ it('Made for Video composes the video prompt with the page controls', async () =
   const writeText = vi.fn(async (_text: string) => {})
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   const { container } = render(StylePromptBox, PROPS)
-  const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
+  const kind = container.querySelector<HTMLButtonElement>('.prompt-kind')!
   expect(en.promptKindVideo).toBe('Video')
   expect(
     await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
   ).toBeTruthy()
-  await fireEvent.change(kind, { target: { value: 'video' } })
+  await pick(kind, 'video')
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Motion'))
   // made with a stand-in guide, cut before it: a guide also drops the check list's look-and-fix
@@ -137,11 +138,11 @@ it('Made for Video ends with the design guide, then the motion guide and the rev
     vi.fn(async () => new Response(JSON.stringify({ risograph: data }))),
   )
   const { container } = render(StylePromptBox, PROPS)
-  const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
+  const kind = container.querySelector<HTMLButtonElement>('.prompt-kind')!
   expect(
     await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
   ).toBeTruthy()
-  await fireEvent.change(kind, { target: { value: 'video' } })
+  await pick(kind, 'video')
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Video motion guide\n'))
   expect(area.value.trimEnd().endsWith(REVIEW_REQUEST)).toBe(true)

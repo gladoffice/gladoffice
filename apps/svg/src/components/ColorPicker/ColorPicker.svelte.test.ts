@@ -124,6 +124,42 @@ describe('the colour picker', () => {
     fireEvent.focus(angle)
     angle.value = '180'
     fireEvent.input(angle)
+    fireEvent.blur(angle)
+    expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
+  })
+
+  it('closing the popover from its swatch keeps the focus on the swatch', () => {
+    const { trigger } = setup()
+    trigger.focus()
+    trigger.click()
+    flushSync()
+    trigger.click()
+    flushSync()
+    expect(document.activeElement).toBe(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('a number typed and not left is sent when a click outside closes the popover', () => {
+    const changes: Paint[] = []
+    const view = render(ColorPicker, {
+      context: editorContext(new Editor()),
+      props: {
+        label: 'Fill',
+        paint: defaultGradient('#4f8cff'),
+        box: { x: 0, y: 0, width: 200, height: 100 },
+        onChange: (paint: Paint) => changes.push(paint),
+      },
+    })
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const angle = view.getByRole('textbox', { name: 'Angle' }) as HTMLInputElement
+    angle.focus()
+    angle.value = '180'
+    fireEvent.input(angle)
+    // the popover blurs the field before closing: Firefox would remove it with no blur
+    fireEvent.pointerDown(document.body)
+    flushSync()
+    expect(view.queryByRole('textbox', { name: 'Angle' })).toBeNull()
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 
@@ -185,17 +221,21 @@ describe('the colour picker', () => {
     fireEvent.focus(field('Center X'))
     field('Center X').value = '12.5'
     fireEvent.input(field('Center X'))
+    fireEvent.blur(field('Center X'))
     expect(changes.at(-1)).toMatchObject({ center: { x: 12.5, y: 20 }, radius: 40 })
     field('Center Y').value = '7'
     fireEvent.input(field('Center Y'))
+    fireEvent.blur(field('Center Y'))
     expect(changes.at(-1)).toMatchObject({ center: { x: 40, y: 7 } })
     field('Radius').value = '60'
     fireEvent.input(field('Radius'))
+    fireEvent.blur(field('Radius'))
     expect(changes.at(-1)).toMatchObject({ radius: 60 })
     // a radius of 0 or less is not a circle: nothing is sent
     const count = changes.length
     field('Radius').value = '0'
     fireEvent.input(field('Radius'))
+    fireEvent.blur(field('Radius'))
     expect(changes).toHaveLength(count)
   })
 })

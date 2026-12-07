@@ -147,7 +147,7 @@ describe('video scores in the view', () => {
     expect(labels[at - 1]).not.toMatch(/^(Background|Genres|Games|World)/)
     expect(labels.slice(at + 1).some((label) => label?.startsWith('Background'))).toBe(true)
     expect(count('Video scores')).toBe('2')
-    expect(entry('Video scores').getAttribute('href')).toBe('#/music-library?style=video-score')
+    expect(entry('Video scores').getAttribute('href')).toBe('#/music-lib?style=video-score')
     expect(shardLoaded()).toBe(false)
     await fireEvent.click(entry('Video scores'))
     await waitFor(() => expect(names()).toEqual(['Zephyrine Opening', 'Zephyrine Finale']))

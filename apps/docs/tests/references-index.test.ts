@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
-import { insertReferencesIndex } from '../src/renderer/references-actions'
+import { insertReferencesIndex } from '@gladoffice/docs-core/editor/references'
 
 function entries(lang: 'en' | 'zh') {
   const editor = new Editor({

@@ -6,6 +6,7 @@
    * volume, full screen and the frame grab.
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import {
     Camera,
     ImagePlus,
@@ -226,15 +227,14 @@
           <Icon icon={ImagePlus} size={16} />
         </button>
       {/if}
-      <select
+      <Select
         class="vv-speed"
         aria-label={t('speed')}
         title={t('speed')}
         value={rate}
+        options={SPEEDS.map((s) => ({ value: s, label: `${s}×` }))}
         onchange={(e) => (video.playbackRate = Number(e.currentTarget.value))}
-      >
-        {#each SPEEDS as s (s)}<option value={s}>{s}×</option>{/each}
-      </select>
+      />
       <button
         type="button"
         class="vv-btn"
@@ -373,11 +373,9 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  /* the shared select (@gladoffice/ui/form-controls.css): height, border, chevron */
-  .vv-speed {
-    font: inherit;
+  /* the shared Select brings its height, border and chevron */
+  .vv-row :global(.vv-speed) {
     font-size: var(--text-sm);
-    cursor: pointer;
   }
   .vv-volume {
     width: 80px;

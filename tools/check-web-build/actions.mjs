@@ -72,8 +72,8 @@ export const COMMON_ACTIONS = Object.freeze([
   },
   {
     kind: 'slides',
-    name: 'template gallery',
-    module: /\/packages\/artboard\/src\/gallery\/TemplateGallery\.svelte$/,
+    name: 'template library',
+    module: /\/packages\/artboard\/src\/components\/library\/TemplateLibrary\.svelte$/,
   },
   {
     kind: 'slides',

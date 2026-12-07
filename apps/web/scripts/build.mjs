@@ -8,8 +8,7 @@ const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
 // Rollup keeps every module it loads until the files are written: about 5 GiB of live heap
-// (docs/spec/architecture.md, Build memory). 8 GiB since 2026-11-28; it was 12 GiB from
-// 2026-11-26, when the build still loaded modules it then dropped
+// (docs/spec/architecture.md, Build memory), so the default heap limit is 8 GiB.
 const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '8192'
 const result = spawnSync(
   process.execPath,

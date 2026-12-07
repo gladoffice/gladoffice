@@ -684,7 +684,6 @@ export function validateReferences(doc: MusicDoc): void {
 
 // ── serializing ───────────────────────────────────────────────────────
 
-/** The file's text (`writeMusicText`). */
 export const serializeText = writeMusicText
 
 export function serialize(doc: MusicDoc): Uint8Array {

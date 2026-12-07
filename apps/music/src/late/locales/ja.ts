@@ -31,11 +31,10 @@ export default {
   humNothing:
     'メロディを聴き取れませんでした。もう少し大きな声で、一音ずつ歌うかハミングしてください。',
   humFailed: 'メロディを録音できませんでした：{reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
-  noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+  noteValues: '音価',
+  noteValuesDouble: '2倍にする',
+  noteValuesHalve: '半分にする',
+  noteValuesTooShort: 'すでに最短の64分音符が含まれているため、音価を半分にできません。',
+  noteValuesTuplet: '連符が小節線をまたいでしまいます。先に連符を変更してください。',
+  noteValuesRefused: 'ここでは音価を変更できません。',
 } satisfies Record<keyof typeof en, string>

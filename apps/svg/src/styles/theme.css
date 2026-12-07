@@ -27,6 +27,8 @@
   --svg-snap: #f25585;
   --svg-page: #ffffff;
   --svg-handle: #ffffff;
+  /* a gallery shape's yellow adjust handles, as in Design (svg-editor.md, Basic shapes) */
+  --svg-adjust: #ffc000;
   --svg-shadow: #1f232d;
   --svg-none-slash: #f25585;
   --svg-text-edit-ink: #172033;

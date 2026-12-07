@@ -12,6 +12,7 @@ import TablePropertiesDialog from '../src/web-svelte/TablePropertiesDialog.svelt
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { setMeasurementUnit } from '../src/renderer/units'
 import { createTableDialogSession } from '../src/renderer/table-dialog-session'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Svelte table dialogs must not load React')
@@ -94,12 +95,6 @@ function type(input: HTMLInputElement, value: string) {
     input.focus()
     input.value = value
     input.dispatchEvent(new InputEvent('input', { bubbles: true }))
-  })
-}
-function change(select: HTMLSelectElement, value: string) {
-  flushSync(() => {
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
   })
 }
 interface HostOptions {
@@ -267,7 +262,10 @@ it('Svelte table properties commits row and column navigation independently', ()
   const view = properties('row')
   click(field(view.target, 'ribbonRowSpecifyHeight'))
   type(field(view.target, 'ribbonRowHeight'), '0.5 in')
-  change(view.target.querySelector('select')!, 'exact')
+  pickOption(
+    view.target.querySelector<HTMLElement>('.table-properties-inline [role="combobox"]')!,
+    'exact',
+  )
   click(field(view.target, 'ribbonAllowRowBreak'))
   click(field(view.target, 'ribbonRepeatHeaderRows'))
   click(button(view.target, 'ribbonNextRow'))

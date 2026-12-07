@@ -449,7 +449,8 @@ describe('resolveLayout', () => {
   })
 
   it('a text deep in hugging groups is measured once per width', () => {
-    // each hugging level used to measure its content before placing it, and again inside
+    // a hugging level that measured its content before placing it, and again inside, would
+    // measure the text once per level
     let calls = 0
     const counted: MeasureText = (el, w, f) => (calls++, measure(el, w, f))
     let inner: CanvasElement = text('t', 300)

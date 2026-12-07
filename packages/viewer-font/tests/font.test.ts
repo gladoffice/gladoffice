@@ -8,7 +8,7 @@ import { decompress } from 'woff2-encoder'
 import { beforeAll, expect, test } from 'vitest'
 import { groupByBlock, scriptsOf } from '../src/blocks'
 import { fontFile } from '../src/load'
-import { readFont, tables } from '../src/sfnt'
+import { collectionCount, collectionFace, readFont, tables } from '../src/sfnt'
 import { woffToSfnt } from '../src/woff'
 import { collectionOf } from './collection'
 import { sfntToWoff2 } from '../src/woff2-write'
@@ -191,4 +191,11 @@ test('a font collection opens as its first face and lists every face', async () 
     readFont(mono).family,
     readFont(variable).family,
   ])
+})
+
+test('one face of a collection is written out without the others', () => {
+  const ttc = collectionOf([mono, variable])
+  expect(collectionCount(ttc)).toBe(2)
+  expectSameTables(collectionFace(ttc, 1), variable)
+  expect(() => collectionFace(ttc, 2)).toThrow()
 })

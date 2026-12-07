@@ -68,8 +68,10 @@ import {
   watchFailedChunks,
 } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
+import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
 // before anything awaits: Chromium offers its install prompt once, early
@@ -126,16 +128,20 @@ const [language] = await Promise.all([
   platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
 ])
 applyDocumentLanguage(language)
+// the icons' hover motion plays only at full motion (shell.md, Icon hover motion)
+followMotionLevel()
 // the top bar is the title bar of the desktop app and the installed app (shell.md, Header)
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
 shellUp()
 // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
-// Links to routes) and the libraries' search in any language (libraries.md, 9)
+// Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
+// hover motion (shell.md, Icon hover motion)
 setTimeout(() => {
   void import('./middle-click').then((module) => module.followMiddleClicks())
   void import('./library-search').then((module) => module.provideLibrarySearch())
+  void import('./icon-motion')
 }, 500)
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')
@@ -236,22 +242,37 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
-  .then(({ getConfiguration, modelReadsPictures, noEndpoint, onConfigurationChange }) => {
-    const refresh = () =>
-      void getConfiguration()
-        .then((configuration) => {
-          ai.available = configuration !== null
-          ai.pictures = !configuration || modelReadsPictures(configuration) !== false
-          // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
-          // docs/spec/ai-copy-prompt.md)
-          ai.direct = !noEndpoint(configuration?.provider)
-          // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
-          ai.prompt = configuration?.provider === 'prompt'
-        })
-        .catch(() => (ai.available = false))
-    onConfigurationChange(refresh)
-    refresh()
-  })
+  .then(
+    ({
+      gateProvider,
+      getConfiguration,
+      modelReadsPictures,
+      noEndpoint,
+      onConfigurationChange,
+      rereadStored,
+      usableConfiguration,
+    }) => {
+      // an outside session still finishing its last call keeps the provider closed too
+      // (docs/spec/ai.md, One AI at a time)
+      gateAppAi(gateProvider)
+      const configure = async () => {
+        const configuration = await getConfiguration()
+        ai.pictures = !configuration || modelReadsPictures(configuration) !== false
+        // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
+        // docs/spec/ai-copy-prompt.md)
+        ai.direct = !noEndpoint(configuration?.provider)
+        // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
+        ai.prompt = configuration?.provider === 'prompt'
+        // only a usable configuration in use shows the assistant (docs/spec/ai.md,
+        // Usable configuration; One AI at a time)
+        return usableConfiguration(configuration)
+      }
+      const refresh = () => settingsRefresh(configure().then(setUsable, () => setUsable(false)))
+      onConfigurationChange(refresh)
+      refresh()
+      applyStoredOnReturn(() => rereadStored().then(configure))
+    },
+  )
   .catch(() => {
     /* AI stays hidden if its settings cannot load. */
   })

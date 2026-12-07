@@ -6,10 +6,12 @@
      colour range), colour pickers (`colors`) and on/off boxes (`toggles`). -->
 <script lang="ts">
   import Buttons from './Buttons.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustDialogProps } from './registry'
 
   let { ctx, close, def, values: start, session }: AdjustDialogProps = $props()
+  const uid = $props.id()
 
   // svelte-ignore state_referenced_locally
   let values = $state(structuredClone(start) as Record<string, unknown>)
@@ -40,13 +42,15 @@
   cancel={() => (cancel(), close())}
 >
   {#if def.parts}
-    <label class="pe-adjust-slider"
-      ><span>{ctx.t(def.parts.label)}</span>
-      <select bind:value={part} data-pe-part>
-        {#each def.parts.options as option (option)}<option value={option}>{ctx.t(option)}</option
-          >{/each}
-      </select></label
-    >
+    <div class="pe-adjust-slider pe-field">
+      <span id="{uid}-part">{ctx.t(def.parts.label)}</span>
+      <Select
+        bind:value={part}
+        labelledby="{uid}-part"
+        options={def.parts.options.map((option) => ({ value: option, label: ctx.t(option) }))}
+        data-pe-part=""
+      />
+    </div>
     {#each def.parts.sliders as { key, min, max, unit } (key)}
       <SliderField
         class="pe-adjust-slider"
@@ -99,7 +103,6 @@
     flex: 1;
   }
   .pe-adjust-slider input[type='color'],
-  .pe-adjust-slider select,
   label:has(> input[type='checkbox']) {
     cursor: pointer;
   }

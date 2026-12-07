@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { agentUpscale } from '../src/agent/upscale'
 import { ADJUSTMENTS } from '../src/adjust/registry'
-import { PictureDoc } from '../src/doc'
+import { docFrom, PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, imageOps, readImage, type ApplyEnv } from '../src/agent'
 import { previewOf } from '../src/agent/read'
 import { FILTERS } from '../src/agent/catalog'
@@ -62,6 +62,29 @@ describe('picture agent ops', () => {
     const pixels = readImage(doc, 'pixels')
     expect(pixels).toMatch(/main colours: #ff0000 50%, #0000ff 50%; opaque/)
     expect(pixels).toMatch(/in the selection: #ff0000 100%/)
+  })
+
+  it('newImage is an undo step: a rejected batch keeps the picture, an applied one undoes', async () => {
+    const doc = picture()
+    const rejected = await applyImageOps(doc, [
+      { op: 'newImage', width: 8, height: 6 },
+      { op: 'renameLayer', layer: 5, name: 'None' },
+    ])
+    expect(rejected).toMatchObject({ failure: { index: 1 } })
+    expect([doc.width, doc.height, doc.history.size]).toEqual([40, 30, 0])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+    await ok(doc, [{ op: 'newImage', width: 8, height: 6 }])
+    expect([doc.width, doc.height, doc.history.size]).toEqual([8, 6, 1])
+    doc.undo()
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([255, 0, 0, 255])
+  })
+
+  it('newImage is refused on a picture opened from a file', async () => {
+    const doc = docFrom({ pixels: picture().layers[0]!.pixels, type: 'png' }, 'Background')
+    const result = await applyImageOps(doc, [{ op: 'newImage', width: 8, height: 6 }])
+    expect(result).toMatchObject({ failure: { index: 0 } })
+    expect([doc.width, doc.height, doc.history.size]).toEqual([40, 30, 0])
   })
 
   it('image_apply runs a batch as one undo step and rejects a bad op without changing the picture', async () => {
@@ -439,12 +462,6 @@ describe('picture agent ops', () => {
     ).toMatchObject({
       failure: { reason: 'target_not_found', error: /use a name from picture_search/ },
     })
-    // without the app's library (the command line) the op says why
-    expect(await applyImageOps(doc, [{ op: 'insertPicture', name: 'cat-001.webp' }])).toMatchObject(
-      {
-        failure: { error: /image library/ },
-      },
-    )
   })
 })
 

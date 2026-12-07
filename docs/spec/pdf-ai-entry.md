@@ -2,8 +2,10 @@
 
 # PDF selection and preset entry points
 
-The PDF ribbon and completed native text selection expose the shared agent launch
-port. They do not own a provider, conversation, edit pipeline or save command.
+Completed native text selection exposes the shared agent launch port (Ask AI and its
+Suggested prompts beside the selection). The ribbon has no AI controls: its Ask AI and
+Suggested prompts moved into the agent dock, whose chips are the whole-document presets
+(owner design, 2026-12-05; shell.md, Agent dock). The controls do not own a provider, conversation, edit pipeline or save command.
 All visible controls remain hidden until the real surface accepts current provider
 access. Revocation hides synchronously; late/replayed activation cannot resurrect
 controls. The wrapper preserves every surface method and its receiver.
@@ -24,7 +26,7 @@ labels reuse the reviewed 21-language shared loader. Selection edits also requir
 modify permission, form filling requires fill permission, and every launch needs
 copy permission. The real surface/host remain the final authority at dispatch.
 
-The Svelte TextLayer and Ribbon mount AI controls directly. Language updates apply labels and preset rows atomically and discard late
+The Svelte TextLayer mounts the AI controls directly. Language updates apply labels and preset rows atomically and discard late
 locale loads. Theme styles use shared tokens. The shared production visual dock
 is an external ownership dependency; mounted producer tests do not claim its final
 acceptance.
@@ -36,7 +38,8 @@ Acceptance test names:
 - PDF native selection Ask AI preserves captured text after focus without sending
 - PDF preset opening prepares nothing remotely and an explicit preset sends once
 - PDF selection controls hide on clear, source replacement, revoke and disposal
-- PDF ribbon has one-click document presets and follows live language and access
+- PDF selection Ask AI follows live language and access
+- the PDF ribbon has no Ask AI or Suggested prompts
 
 A mounted entry acceptance fixture also connects the native TextLayer to the real
 shared launcher, composer model and AgentSession with a mocked provider. Ask AI

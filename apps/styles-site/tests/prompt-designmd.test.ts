@@ -7,6 +7,7 @@ import { stylePrompt } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
+import { entries, pick } from './select-helpers'
 
 afterEach(() => {
   cleanup()
@@ -85,9 +86,9 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
       },
     },
   })
-  const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
+  const kind = container.querySelector<HTMLButtonElement>('.prompt-kind')!
   // after Card, before Picture
-  expect([...kind.options].map((option) => option.value)).toEqual([
+  expect((await entries(kind)).map((option) => option.value)).toEqual([
     'any',
     'deck',
     'site',
@@ -105,7 +106,7 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
   ).toBeTruthy()
   // no download for other choices
   expect(screen.queryByRole('button', { name: en.promptDownloadDesignMd })).toBeNull()
-  await fireEvent.change(kind, { target: { value: 'designmd' } })
+  await pick(kind, 'designmd')
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('```css'))
   // made with a stand-in guide, cut before it: a guide also drops the check list's look-and-fix
@@ -139,7 +140,7 @@ it('Made for DESIGN.md shows Download DESIGN.md and the file matches the copied 
   const bytes = new Uint8Array(await blobs[0]!.arrayBuffer())
   expect(new TextDecoder('utf-8').decode(bytes)).toBe(copied)
   // back to another kind: the button goes
-  await fireEvent.change(kind, { target: { value: 'site' } })
+  await pick(kind, 'site')
   await waitFor(() =>
     expect(screen.queryByRole('button', { name: en.promptDownloadDesignMd })).toBeNull(),
   )

@@ -90,6 +90,16 @@ const IN_APP: [string, Wording][] = [
     { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },
   ],
   ['read_notes', { cli: '`gladoffice docs read --notes`', mcp: 'docs_read with notes' }],
+  // the PDF assistant's readers and its in-place text tool, named by the shared PDF op texts
+  [
+    'as pdf_pages_list reports',
+    { cli: 'as `gladoffice pdf read --with sizes` reports', mcp: 'as pdf_read with sizes reports' },
+  ],
+  [
+    'from pdf_notes_list',
+    { cli: 'from `gladoffice pdf read --with notes`', mcp: 'from pdf_read with notes' },
+  ],
+  ['; use pdf_text_insert to add text to the page content itself', ''],
   // the image editor's library search (its op notes name the app's tool)
   ['picture_search', { cli: '`gladoffice design pictures`', mcp: 'design_pictures' }],
   // the design critic's guide: measuring needs the browser's fonts, which only the app has

@@ -9,7 +9,8 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { dismissReadyOffer } from './agent-helpers'
 import { useExtension } from './extension-helpers'
 import { editor, homeCardName, repoRoot } from './helpers'
 
@@ -60,7 +61,7 @@ async function turnAgentsOn(context: BrowserContext, agents: string[] = ['custom
 async function localAgentSettings(page: Page) {
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('acp')
+  await chooseProvider(panel, 'acp')
   return panel
 }
 
@@ -77,9 +78,10 @@ async function docsOnLocalAgent(page: Page, baseURL: string) {
   await expect(panel.locator('#acp-status')).toHaveAttribute('data-status', 'found', {
     timeout: 30_000,
   })
-  await expect(panel.locator('#acp-agent')).toHaveValue('custom')
+  await expect(panel.locator('#acp-agent')).toHaveAttribute('value', 'custom')
   await expect(panel.locator('#acp-status')).toContainText(`Found: ${process.execPath}`)
   await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await dismissReadyOffer(page)
   await closeAiDock(page)
   await page.locator('#ai-button').click()
   const dock = page.locator('#agent-dock')
@@ -230,7 +232,10 @@ test('the extension refuses an agent that is not ticked and a program sent by th
       timeout: 30_000,
     })
     // only the ticked agent is offered
-    await expect(panel.locator('#acp-agent option')).toHaveText(['Custom agent'])
+    // (the shared Select: its rows show while its list is open)
+    await panel.locator('#acp-agent').click()
+    await expect(panel.locator('[role="option"]')).toHaveText(['Custom agent'])
+    await panel.locator('#acp-agent').click()
     const marker = join(profiles.root(), 'acp-ticked-ran')
     const touch = ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '')`]
     const answers = await postAgentMessages(page, [

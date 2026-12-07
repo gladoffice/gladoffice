@@ -24,7 +24,8 @@
   import Button from '@/app/components/dialogs/Button.svelte';
   import Modal from '@/app/components/dialogs/Modal.svelte';
   import NumberInput from '@/app/components/dialogs/NumberInput.svelte';
-  import { field, input } from '@/app/components/dialogs/form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, input, selectField } from '@/app/components/dialogs/form';
   import { addFilesActions } from './actions';
   import { pictureUrl, previewPdf } from './preview';
   import {
@@ -58,6 +59,7 @@
     onClose: () => void;
     payload?: { mode?: 'create' | 'insert'; position?: InsertPosition; files?: OpenedFile[] };
   } = $props();
+  const uid = $props.id();
 
   const KIND_ICONS: Record<SourceKind, IconNode> = {
     pdf: FileText,
@@ -339,23 +341,23 @@
                   }
                 />
               </label>
-              <label class="size-label">
-                <span class="sr-only">{t('addFiles.blankSize')}</span>
-                <select
-                  class={input}
+              <div class="size-label">
+                <Select
+                  label={t('addFiles.blankSize')}
                   value={blank.size}
+                  options={[
+                    ...(mode === 'insert' && hasDoc
+                      ? [{ value: 'current' as const, label: t('addFiles.sizeCurrent') }]
+                      : []),
+                    { value: 'a4' as const, label: t('addFiles.sizeA4') },
+                    { value: 'letter' as const, label: t('addFiles.sizeLetter') },
+                  ]}
                   onchange={(event) =>
                     (entries = updateEntry<BlankEntry>(entries, blank.id, {
                       size: event.currentTarget.value as BlankEntry['size'],
                     }))}
-                >
-                  {#if mode === 'insert' && hasDoc}
-                    <option value="current">{t('addFiles.sizeCurrent')}</option>
-                  {/if}
-                  <option value="a4">{t('addFiles.sizeA4')}</option>
-                  <option value="letter">{t('addFiles.sizeLetter')}</option>
-                </select>
-              </label>
+                />
+              </div>
             {:else}
               {@const file = entry as FileEntry}
               <div class="file">
@@ -434,18 +436,19 @@
         {#if kinds.has('image')}
           <fieldset class="picture-options">
             <legend class="legend">{t('addFiles.pictures')}</legend>
-            <label class={[field, 'image-page']}>
-              <span class="field-caption">{t('addFiles.imagePage')}</span>
-              <select
-                class={input}
+            <div class={[selectField, 'image-page']}>
+              <span class="field-caption" id="{uid}-image-page">{t('addFiles.imagePage')}</span>
+              <Select
                 bind:value={options.imagePage}
+                labelledby="{uid}-image-page"
                 data-testid="add-files-image-page"
-              >
-                <option value="fit">{t('addFiles.imageFit')}</option>
-                <option value="a4">{t('addFiles.sizeA4')}</option>
-                <option value="letter">{t('addFiles.sizeLetter')}</option>
-              </select>
-            </label>
+                options={[
+                  { value: 'fit' as const, label: t('addFiles.imageFit') },
+                  { value: 'a4' as const, label: t('addFiles.sizeA4') },
+                  { value: 'letter' as const, label: t('addFiles.sizeLetter') },
+                ]}
+              />
+            </div>
             <label class={[field, 'margin']}>
               <span class="field-caption">{t('addFiles.margin')}</span>
               <NumberInput
@@ -464,13 +467,17 @@
         {#if kinds.has('html') || kinds.has('markdown')}
           <fieldset class="options">
             <legend class="legend">{t('addFiles.webPages')}</legend>
-            <label class={field}>
-              <span class="field-caption">{t('addFiles.paper')}</span>
-              <select class={input} bind:value={options.paper}>
-                <option value="a4">{t('addFiles.sizeA4')}</option>
-                <option value="letter">{t('addFiles.sizeLetter')}</option>
-              </select>
-            </label>
+            <div class={selectField}>
+              <span class="field-caption" id="{uid}-paper">{t('addFiles.paper')}</span>
+              <Select
+                bind:value={options.paper}
+                labelledby="{uid}-paper"
+                options={[
+                  { value: 'a4' as const, label: t('addFiles.sizeA4') },
+                  { value: 'letter' as const, label: t('addFiles.sizeLetter') },
+                ]}
+              />
+            </div>
           </fieldset>
         {/if}
       </div>

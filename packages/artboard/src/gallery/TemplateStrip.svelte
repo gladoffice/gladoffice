@@ -103,7 +103,9 @@
     style:top="{rowHeight / 2 - 18}px"
     class="scroll-arrow {direction === 1 ? 'end' : 'start'}"
   >
+    <!-- Home's arrows poke out on hover (the shell's icon-motion.css; shell.md, Icon hover motion) -->
     <svg
+      data-icon-motion={direction === 1 ? 'arrow-right' : 'arrow-left'}
       viewBox="0 0 24 24"
       width="18"
       height="18"
@@ -142,6 +144,7 @@
                   )
                 : t('See all')}
               <svg
+                data-icon-motion="arrow-right"
                 width="16"
                 height="16"
                 viewBox="0 0 24 24"

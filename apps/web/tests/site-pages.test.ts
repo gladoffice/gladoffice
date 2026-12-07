@@ -32,7 +32,7 @@ import {
 import { SITE_DICTIONARIES, type SiteStrings } from '../site'
 import { en } from '../site/en'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
-import { githubMark, icon } from '../src/icons'
+import { githubMark, movingIcon } from '../src/icons'
 import { en as shellEn } from '../src/i18n/en'
 import shellZh from '../src/i18n/zh'
 import shellZhTW from '../src/i18n/zh-TW'
@@ -614,13 +614,13 @@ describe('site pages', () => {
         expect(
           toggle
             .querySelector(`[data-icon="${name}"]`)!
-            .isEqualNode(JSDOM.fragment(icon(name)).firstChild),
+            .isEqualNode(JSDOM.fragment(movingIcon(name)).firstChild),
           file,
         ).toBe(true)
       expect(
         bar
           .querySelector('#github-link')!
-          .firstElementChild!.isEqualNode(JSDOM.fragment(githubMark()).firstChild),
+          .firstElementChild!.isEqualNode(JSDOM.fragment(githubMark(true)).firstChild),
         file,
       ).toBe(true)
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
@@ -641,13 +641,13 @@ describe('site pages', () => {
           runScripts: 'dangerously',
           beforeParse(window) {
             if (saved) window.localStorage.setItem('gladoffice.ui.theme', saved)
-            window.matchMedia = () =>
+            window.matchMedia = (query: string) =>
               ({
                 get matches() {
-                  return dark
+                  return query.includes('color-scheme') && dark
                 },
                 addEventListener(_name: string, listener: () => void) {
-                  schemeChanged = listener
+                  if (query.includes('color-scheme')) schemeChanged = listener
                 },
               }) as unknown as MediaQueryList
           },
@@ -690,6 +690,36 @@ describe('site pages', () => {
     doc.querySelector<HTMLButtonElement>('#theme-button')!.click()
     expect(doc.documentElement.dataset.theme).toBe('light')
     dom.window.close()
+  })
+
+  // docs/spec/shell.md, Icon hover motion
+  it('the static pages carry the icon motion stylesheet and mark the motion level', async () => {
+    const sheet = readFileSync(resolve('../../packages/ui/src/icon-motion.css'), 'utf8')
+    for (const [file, html] of Object.entries({ ...files, ...notFound }))
+      expect(new JSDOM(html).window.document.querySelector('style')!.textContent, file).toContain(
+        sheet,
+      )
+    for (const [saved, reduce, level] of [
+      [null, false, 'full'],
+      [null, true, 'reduced'],
+      ['full', true, 'full'],
+      ['off', false, 'off'],
+    ] as const) {
+      const dom = new JSDOM(files['about.html']!, {
+        url: 'https://gladoffice.com/about',
+        runScripts: 'dangerously',
+        beforeParse(window) {
+          if (saved) window.localStorage.setItem('gladoffice.ui.motion', saved)
+          window.matchMedia = (query: string) =>
+            ({
+              matches: query.includes('reduced-motion') && reduce,
+              addEventListener() {},
+            }) as unknown as MediaQueryList
+        },
+      })
+      expect(dom.window.document.documentElement.dataset.motion, `${saved} ${reduce}`).toBe(level)
+      dom.window.close()
+    }
   })
 
   it('all static page external links open safely in a new tab', () => {
@@ -1043,7 +1073,7 @@ describe('site pages', () => {
       expect(menu, file).not.toBeNull()
       const summary = menu.querySelector('summary.language-button')!
       expect(
-        summary.firstElementChild!.isEqualNode(JSDOM.fragment(icon('language')).firstChild),
+        summary.firstElementChild!.isEqualNode(JSDOM.fragment(movingIcon('language')).firstChild),
         file,
       ).toBe(true)
       expect(

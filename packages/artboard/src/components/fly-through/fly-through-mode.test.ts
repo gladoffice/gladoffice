@@ -15,6 +15,7 @@ import { flyThroughOf } from '../../fly-through/edit'
 import { ui } from '../uiState.svelte'
 import { closeEditor, cmd, openEditor, pointer, stubBrowser } from '../test-editor'
 import { flyThroughView } from './state.svelte'
+import { pick, rows } from '../../../tests/select'
 
 /** every library asset, as the platformer's panel reads it here */
 const SVG =
@@ -47,6 +48,9 @@ const settle = async () => {
   }
   flushSync()
 }
+/** the visible label a Select's trigger points at (`aria-labelledby`) */
+const labelOf = (trigger: Element) =>
+  document.getElementById(trigger.getAttribute('aria-labelledby')!)?.textContent?.trim()
 /** wait until `selector` is in the document (Fly-through mode loads with import()) */
 const shown = (selector: string) =>
   vi.waitFor(
@@ -158,7 +162,7 @@ describe('Fly-through mode in a video', () => {
     await shown('[data-fly-through-panel="road"]')
     expect(editor.doc.flyThrough).toEqual({ kind: 'road', theme: 'neon' })
     expect(editor.past.length).toBe(before + 1)
-    expect(document.querySelector<HTMLSelectElement>('[data-fly-through-slides]')?.value).toBe(
+    expect(document.querySelector<HTMLButtonElement>('[data-fly-through-slides]')?.value).toBe(
       'scene',
     )
     // the ribbon has a marker per scene; the timeline keeps its place
@@ -255,8 +259,8 @@ describe('the ribbon', () => {
       d.pages[0]!.flyThrough = strip()
     })
     await enterFlyThrough()
-    const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
-    expect(select.labels?.[0]?.textContent?.trim()).toMatch(/^Sections/)
+    const select = await shown('[data-fly-through-slides]')
+    expect(labelOf(select)).toMatch(/^Sections/)
     expect(document.querySelector('[data-fly-through-mode]')!.textContent).toContain(
       'Sections are the stops',
     )
@@ -296,10 +300,7 @@ describe('edits', () => {
     expect(editor.past.length).toBe(before + 1)
     // the ease
     before = editor.past.length
-    const ease = document.querySelector<HTMLSelectElement>('[data-fly-through-ease]')!
-    ease.value = 'overshoot'
-    ease.dispatchEvent(new Event('change', { bubbles: true }))
-    flushSync()
+    pick(document.querySelector('[data-fly-through-ease]')!, 'overshoot')
     expect(flyThroughOf(editor.doc)!.stops!.b!.ease).toBe('overshoot')
     expect(editor.past.length).toBe(before + 1)
     // a model's motion
@@ -395,16 +396,14 @@ describe('Preview transition', () => {
 it('the Slides control sets slides in one undo step and offers no 2D canvas on a canvas kind', async () => {
   await openDeck([page('a'), page('b')], { kind: 'road', theme: 'night' })
   await enterFlyThrough()
-  const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
-  expect(Array.from(select.options, (option) => option.textContent)).toEqual([
+  const select = (await shown('[data-fly-through-slides]')) as HTMLButtonElement
+  expect(rows(select).map((option) => option.label)).toEqual([
     'In the scene',
     'On a 2D canvas',
     'Normal transitions',
   ])
   const past = editor.past.length
-  select.value = 'canvas'
-  select.dispatchEvent(new Event('change', { bubbles: true }))
-  flushSync()
+  pick(select, 'canvas')
   const map = await shown('[data-canvas-map]')
   expect(map.querySelectorAll('.map-world')).toHaveLength(1)
   expect(editor.doc.flyThrough).toMatchObject({ kind: 'road', slides: 'canvas' })
@@ -418,7 +417,7 @@ it('the Slides control sets slides in one undo step and offers no 2D canvas on a
     d.flyThrough = { kind: 'canvas' }
   })
   flushSync()
-  expect([...select.options].map((o) => o.value)).toEqual(['scene', 'flat'])
+  expect(rows(select).map((o) => o.value)).toEqual(['scene', 'flat'])
 })
 
 it('Preview transition plays a flat slide transition over the moving fly-through', async () => {
@@ -448,11 +447,9 @@ it('the Scenes control is offered on a video', async () => {
     doc.flyThrough = strip()
   })
   await enterFlyThrough()
-  const select = (await shown('[data-fly-through-slides]')) as HTMLSelectElement
-  expect(select.labels?.[0]?.textContent?.trim()).toMatch(/^Scenes/)
-  expect([...select.options].map((option) => option.value)).toEqual(['scene', 'canvas', 'flat'])
-  select.value = 'flat'
-  select.dispatchEvent(new Event('change', { bubbles: true }))
-  flushSync()
+  const select = (await shown('[data-fly-through-slides]')) as HTMLButtonElement
+  expect(labelOf(select)).toMatch(/^Scenes/)
+  expect(rows(select).map((option) => option.value)).toEqual(['scene', 'canvas', 'flat'])
+  pick(select, 'flat')
   expect(editor.doc.flyThrough?.slides).toBe('flat')
 })

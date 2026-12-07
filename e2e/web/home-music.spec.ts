@@ -103,7 +103,7 @@ test('Home music search submits from its inset button and Enter into the library
   await input.fill('Ode to Joy')
   await search.click()
   await expect(library).toBeVisible()
-  await expect(page).toHaveURL(/#\/music-library\?q=Ode\+to\+Joy$/)
+  await expect(page).toHaveURL(/#\/music-lib\?q=Ode\+to\+Joy$/)
   await expect(words).toHaveValue('Ode to Joy')
   await library.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(library).toBeHidden()

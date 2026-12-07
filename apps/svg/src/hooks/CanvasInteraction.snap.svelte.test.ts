@@ -2,12 +2,16 @@
 // Snapping and move modifiers of the canvas gestures (docs/spec/svg-editor.md, Editing:
 // Snapping, Move modifiers).
 import { flushSync } from 'svelte'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createRect } from '../model/factories'
 import type { Project, RectNode, SceneNode } from '../model/types'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
 import { CanvasInteraction } from './CanvasInteraction.svelte'
+
+// the shape handles load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 
 type PointerArgs = Parameters<CanvasInteraction['onPointerDown']>[0]
 interface Keys {
@@ -124,11 +128,36 @@ describe('snapping while dragging', () => {
   it('a resize snaps the dragged edge', () => {
     const editor = editorOf(square('a', 100, 100), square('b', 300, 300))
     editor.selection.select(['a'])
-    // the right edge dragged to 297 lands on b's left edge at 300: twice as wide
+    // the right edge dragged to 297 lands on b's left edge at 300: twice as wide (one
+    // rectangle resizes, it does not stretch: Shape handles)
     const { during } = drag(editor, target('data-transform-handle', 'e'), [200, 150], [297, 150])
-    expect(rect(editor, 'a').transform.scaleX).toBeCloseTo(2)
-    expect(rect(editor, 'a').transform.scaleY).toBe(1)
+    expect(rect(editor, 'a').width).toBeCloseTo(200)
+    expect(rect(editor, 'a').height).toBe(100)
+    expect(rect(editor, 'a').transform.scaleX).toBe(1)
     expect(during).toContainEqual({ axis: 'x', position: 300, from: 100, to: 400 })
+  })
+
+  it("a rectangle's corner handle snaps the corner it drags", () => {
+    const editor = editorOf(square('a', 100, 100), square('b', 300, 300))
+    editor.selection.select(['a'])
+    // the bottom-right corner dragged to 297, 200 lands on b's left edge at 300
+    const { during, after } = drag(
+      editor,
+      target('data-shape-handle', 'rect-size'),
+      [200, 200],
+      [297, 203],
+    )
+    expect(rect(editor, 'a').width).toBe(200)
+    expect(rect(editor, 'a').height).toBe(103)
+    expect(during).toContainEqual(expect.objectContaining({ axis: 'x', position: 300 }))
+    expect(after).toEqual([])
+    // Ctrl suspends it
+    const held = editorOf(square('a', 100, 100), square('b', 300, 300))
+    held.selection.select(['a'])
+    drag(held, target('data-shape-handle', 'rect-size'), [200, 200], [297, 203], {
+      ctrlKey: true,
+    })
+    expect(rect(held, 'a').width).toBe(197)
   })
 
   it('Ctrl suspends snapping and View › Snap turns it off', () => {

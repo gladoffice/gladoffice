@@ -69,7 +69,7 @@ const cases: {
     // moved by the same fraction does not reproduce: the graphemes land within 1 px of the
     // player's (mean 0.4 px, ink equal), SSIM 0.9858-0.9882 (2026-11-14; Chromium 0.993-0.996).
     // Before the pictures' places were measured with the capture's spans in place it was
-    // 0.979-0.984 with graphemes up to 2.2 px off (editors.md, Frames)
+    // 0.979-0.984 with graphemes up to 2.2 px off (editors/design-animation.md, Frames)
     min: { webkit: 0.985 },
   },
 ]

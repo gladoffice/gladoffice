@@ -2,6 +2,8 @@
 // The Help pages' top bar (docs/spec/help-site.md, Rules › Help menu) and their interface
 // strings in every language (Languages).
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { SITE_DICTIONARIES } from '@gladoffice/web/site'
 import en from '../src/help/i18n/en'
@@ -63,6 +65,21 @@ it('the Help link has a menu of Apps, File formats and Conversions on Help pages
   // on a docs page: "/ Docs" to the docs' home, the Docs link current (German label)
   expect(bars.docs).toMatch(/class="brand brand-section" href="\/docs"/)
   expect(bars.docs).toContain(`data-label="${SITE_DICTIONARIES.de!.navDocs}" aria-current="page"`)
+  // the top-right icons move on hover as in the app (docs/spec/shell.md, Icon hover motion)
+  for (const bar of Object.values(bars))
+    for (const motion of ['language', 'sun', 'moon', 'github'])
+      expect(bar).toContain(`data-icon-motion="${motion}"`)
+})
+
+it('the style, Help and docs pages load the icon motion stylesheet', () => {
+  for (const layout of [
+    'src/layouts/Page.astro',
+    'src/help/layouts/HelpPage.astro',
+    'src/docs/layouts/DocsPage.astro',
+  ])
+    expect(readFileSync(join(REPO, 'apps/styles-site', layout), 'utf8'), layout).toContain(
+      "import '@gladoffice/ui/icon-motion.css'",
+    )
 })
 
 it("every language has the Help interface strings, with English's placeholders and marks", () => {

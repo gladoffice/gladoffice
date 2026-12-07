@@ -280,7 +280,7 @@ search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotli
   Transform): its opener is the command, made findable by what it holds through its aliases
   ("align left" finds Position), so its contents are not typed into the adapter.
 - **Artboard side panels** (owner, 2026-11-26): the actions and settings of every side panel
-  of the left rail (Templates, Design, Elements, Text, Uploads, Draw, Animate, Comments) are
+  of the left rail (Design, Elements, Text, Uploads, Draw, Animate, Comments) are
   commands of their own, by their `data-command`, whether their panel is open or not. The
   open panel is read as drawn; a closed one's commands come from a small static list beside
   the panels (`panels/commands.ts`: command id, name key, panel, when it is drawn: the
@@ -293,9 +293,12 @@ search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotli
   items are not commands: each template, picture, icon, shape, line preset, font pairing,
   upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
   a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
-  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment and
-  Delete template (owner, 2026-11-27) are each row's own button: the search shows the first
-  row's, and as they delete without asking they have no Run. The Draw panel's pen widths are
+  id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment
+  (owner, 2026-11-27) is each row's own button: the search shows the first row's, and as it
+  deletes without asking it has no Run. The rail's Templates button is a command
+  (`panel.tab.templates`) that opens the template library over the editor (editors/design.md,
+  Template library in the editor; owner decision, 2026-12-05); the library's own controls
+  (`data-command="library.*"`: Close and Delete template) are not listed. The Draw panel's pen widths are
   named "Thickness 4 px" (Thickness and {width} px, `penWidthName`).
 - **Menu buttons' rows** (owner, 2026-11-23): a menu button whose menu's rows are the
   commands, not the button (a image editor rail group with more than one tool, the zoom
@@ -417,8 +420,67 @@ English as the source, loaded with the popover. The button's name in English shi
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
 `noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`,
-`saveAsType` ("Save as {format}").
+`saveAsType` ("Save as {format}"), `topBar` ("Top bar", the path of the shell's header
+controls the assistant finds).
 The aliases are translated with them (the TR12 package).
+
+## The assistant asks where (owner design, 2026-12-05)
+
+The in-app assistant (the shell's agent dock) and outside agents answer "where is X?" and
+"how do I …?" from this index, and point at the control as acting on a row does. No second
+index and no hand-written list: the same adapter (`commands()`, `reveal`), the shared File
+menu and quick-access rows, the alias files and the ranking of `buildIndex` and `search`.
+
+- **Two workspace tools** (agent-rpc.md, Workspace control): `find_control { query, tabId?,
+limit? }` answers the ranked matches of the tab's index (id, name in the interface
+  language, English name, path, shortcut, place, disabled and its reason), and `show_control
+{ id, tabId? }` shows one: what holds it opens (a ribbon tab, a menu, a panel) and it is
+  spotlit, exactly as Enter on its row does, with the same notes ("Shortcut: X", "In the
+  right-click menu", "Not available here right now"). Neither ever runs a command: Run is not
+  offered to an agent; the assistant explains the steps by the names shown, or does the work
+  with the editor's own tools.
+- **Reaching the editor's index.** `QuickAccess` keeps its `search` provider, its interface
+  language and the loader of the assistant's entry on the group it draws
+  (`.gladoffice-quick-access`, `CommandSearchHost` in `command-search/types.ts`): a property,
+  a few bytes in the quick-access code. The shell asks the tab's editor over the editor
+  control RPC (`findControls`, `showControl`, agent-rpc.md); the editor endpoint finds the
+  quick access drawn in the editor's root (the frame's document, or an in-page editor's
+  container) and runs the entry it loads (`command-search/assistant.ts`, in the lazy
+  `command-search` chunk with the checks of the requests: nothing in a first open). An editor
+  with no quick access (a viewer) answers `unsupported`, which the shell words: "There is no
+  controls index in this tab: its editor has no command search."
+- **The shell's own controls.** Without a tab (a conversation on Home), and beside a tab's
+  matches, the shell's controls are searched by the generic adapter (`domSource`) over the
+  shell: the header's controls and Home. A header control's stable `id` (`ai-button`,
+  `settings-button`, `theme-button`, `language-button`, `bar-open-button` (New tab "+"),
+  `download-button`, …) is its command id, as the index rule allows (The index and the
+  adapters); Home's create cards carry `data-command="home.new.<kind>"`. Their ids answer with
+  the prefix `shell:` (`shell:ai-button`), which `show_control` takes back to the shell. The
+  header's controls have the path **Top bar** (`topBar`, the search's dictionary), and the
+  names' English forms come by key from the shell's dictionaries. The generic adapter reads
+  them through its `byId` option (a selector of controls whose `id` is their command id).
+  Where the bar is narrow (a phone) its buttons are hidden and their rows sit in the bar's
+  **Menu**: the Language, Theme, AI, Download & storage and Settings rows carry their buttons' ids as
+  `data-command`, so the same id is found there, with the path **Top bar › Menu**, and
+  `show_control` opens the Menu and spotlights the row (`menuRows`; `on a phone the assistant
+finds Settings in the bar Menu and shows its row`, `e2e/web/ai-assistant-where.spec.ts`).
+- **The assistant's guide.** A short trusted paragraph (`ASSISTANT_GUIDE`,
+  `apps/web/src/assistant-guide.ts`) passed as the session's system suffix: for "where" and
+  "how do I" questions, call `find_control`, then `show_control` to point at it, and explain
+  the steps by the names shown; or, when the user asks for the result, do it with the editor's
+  tools.
+- A shown control in a tab that is not in front brings that tab to the front first.
+
+Tests: `the assistant finds a control by the command search's ranking, with its names, path
+and place`, `the assistant shows a control as a row does: it is revealed and spotlit, and
+nothing runs`, `the assistant hears the note of a shortcut-only, a context-only and an
+unavailable command`, `an editor without quick access has no controls index`
+(`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
+the tab's editor and the shell's controls`, `the assistant guide sends where and how questions
+to find_control and show_control` (`apps/web/tests/control.test.ts`); `the generic adapter
+reads a control whose stable id is its command id, and shows it`
+(`packages/ui/tests/command-search-assistant.test.ts`); E2E `the
+assistant shows where a control is and spotlights it` (`e2e/web/ai-assistant-where.spec.ts`).
 
 ## Acceptance (test names)
 

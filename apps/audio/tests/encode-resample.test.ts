@@ -2,7 +2,7 @@
 // docs/spec/audio.md, Formats: M4A and Ogg Opus mix down and resample in the encode Worker,
 // the channel buffers moved there in a transfer list; WebCodecs then encodes on the page.
 import { afterEach, expect, it, vi } from 'vitest'
-import { encode } from '../src/formats'
+import { encode } from '../src/encode/save'
 import { stubOpusEncoder } from '../../../packages/audio-core/tests/opus-fake'
 
 const aac = vi.hoisted(() => ({ calls: [] as { rate: number; frames: number[] }[] }))

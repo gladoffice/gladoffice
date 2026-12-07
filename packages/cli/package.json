@@ -82,6 +82,7 @@
     "@gladoffice/stylepick": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",
+    "@gladoffice/trace-wasm": "*",
     "@gladoffice/viewer-archive": "*",
     "@gladoffice/viewer-cad": "*",
     "@gladoffice/viewer-calendar": "*",

@@ -517,6 +517,8 @@ export const he = {
   appDocsSaveAsUnsupported: 'עורך המסמכים אינו יכול לשמור בפורמט {format}.',
   appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
   appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: 'שם הקובץ מציין {format}, אך התוכן שלו בתבנית Word אחרת.',
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',

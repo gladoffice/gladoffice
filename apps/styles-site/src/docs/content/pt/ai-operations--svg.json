@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Adiciona cinemática inversa (IK) a um osso (bone) e ao pai, que formam um membro; id identifica a restrição. Cria um osso-alvo (bone, campo target) na ponta: defina os quadros-chave no alvo, não na restrição. Enquanto a IK estiver ativa, os quadros-chave de rotação da cadeia serão ignorados, com um aviso no resultado",
   "a614bc0f99e37fa6": "Remove uma restrição de cinemática inversa, mas mantém o osso-alvo",
   "ffa22c1b4ca4a04d": "Inverte o sentido de flexão de um membro de dois ossos com cinemática inversa",
-  "45a71185f1586007": "Define o tamanho da prancheta e a cor de fundo (background)"
+  "45a71185f1586007": "Define o tamanho da prancheta e a cor de fundo (background)",
+  "a017948e6e0d9297": "tamanho e fundo da prancheta e informações",
+  "5e5adbc518be0341": "Adicione uma elipse ou um círculo com centro em cx, cy; com os dois ângulos definidos, adicione um arco",
+  "f9dfa384ec540b90": "Informações do desenho: metadados comuns aos formatos do GladOffice, salvos no modelo e como Dublin Core. svg_read os retorna em info. Os campos informados são atualizados; uma cadeia vazia ou [] remove um campo; os demais permanecem. authors contém entradas {name, role?} com função autor (padrão), compositor, letrista, arranjador, artista, editor, tradutor ou ilustrador. license é uma expressão SPDX (use licenseText para outros termos ou um URL). language é uma lista de etiquetas BCP 47, com o idioma principal em primeiro lugar",
+  "e4fb2512eb027115": "Adicione uma forma da galeria (estrela, coração, seta, balão de chamada, forma de fluxograma…) mantendo seus parâmetros ajustáveis; x, y são as coordenadas do canto superior esquerdo"
 }

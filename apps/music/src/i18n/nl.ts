@@ -56,8 +56,6 @@ export default {
     'De muziek kon niet worden gerenderd: {reason}. Open de partituur opnieuw en probeer het nogmaals.',
   renderInvalidSettings:
     'De muziek kon niet worden gerenderd. Corrigeer het tempo of de geluidsinstellingen die bij de partituurproblemen staan en probeer het opnieuw.',
-  ai: 'AI',
-  aiOpenAssistant: 'AI-assistent openen',
   aiWroteBars: 'Maten geschreven in {track}: {count}',
   aiWroteBarsTracks: 'Maten geschreven: {count} (sporen: {tracks})',
   aiChangedChords: 'Maten met gewijzigde akkoorden: {count}',
@@ -616,5 +614,20 @@ export default {
     'Het instrument “{preset}” ontbreekt in deze versie. Dit spoor wordt afgespeeld met {fallback}.',
   issueUnusedParam: 'De instelling “{parameter}” van {preset} wordt niet meer gebruikt.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'De partituur is niet opgeslagen, omdat die niet opnieuw zou kunnen worden geopend. Maak de laatste wijziging ongedaan en sla opnieuw op.',
+  lyricsVersions: 'Songtekstversie',
+  lyricsNewVersion: 'Nieuwe versie…',
+  lyricsRenameVersion: 'Naam wijzigen…',
+  lyricsDeleteVersion: 'Versie verwijderen',
+  lyricsVersionLanguage: 'Taal',
+  lyricsVersionName: 'Naam (optioneel)',
+  keepSounds: 'Instrumentklanken in het bestand bewaren',
+  issueVoiceSampled:
+    'Dit bestand gebruikt gesamplede instrumenten die deze versie nog niet kan afspelen. De track klinkt in plaats daarvan als {fallback}.',
+  issueVoiceUnplayable:
+    'De klank die voor deze track is bewaard, vereist een nieuwere versie van GladOffice. De track klinkt in plaats daarvan als {fallback}.',
+  sampledFile:
+    'Dit nummer gebruikt gesamplede instrumenten die deze versie nog niet kan afspelen. Het is hier alleen-lezen. Gebruik Opslaan als om een kopie zonder samples te bewaren.',
+  infoDropped:
+    'Dit formaat ondersteunt {fields} niet. Het bestand is zonder die velden geschreven.',
 } satisfies MusicStrings

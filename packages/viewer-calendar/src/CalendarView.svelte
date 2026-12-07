@@ -1,5 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import {
+    firstWeekday as weekStart,
+    monthDays,
+    weekdayNames as weekdays,
+  } from '@gladoffice/i18n/calendar'
   import { text, uiLang, type Strings } from './i18n'
   import { expand, type CalEvent, type Occurrence } from './ics'
   import { describeRule } from './rule-text'
@@ -34,17 +39,7 @@
   }
   let shown = $state(firstMonth())
 
-  const firstWeekday = $derived.by(() => {
-    try {
-      const locale = new Intl.Locale(lang) as Intl.Locale & {
-        weekInfo?: { firstDay: number }
-        getWeekInfo?: () => { firstDay: number }
-      }
-      return (locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? 1
-    } catch {
-      return 1
-    }
-  })
+  const firstWeekday = $derived(weekStart(lang))
 
   /** a day's key in the reader's calendar */
   const localKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
@@ -52,14 +47,7 @@
     `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`
 
   const grid = $derived.by(() => {
-    const first = new Date(shown.y, shown.m, 1)
-    const offset = (first.getDay() - (firstWeekday % 7) + 7) % 7
-    const length = new Date(shown.y, shown.m + 1, 0).getDate()
-    const weeks = Math.ceil((offset + length) / 7)
-    const days = Array.from(
-      { length: weeks * 7 },
-      (_, i) => new Date(shown.y, shown.m, 1 - offset + i),
-    )
+    const days = monthDays(shown.y, shown.m, firstWeekday)
     const from = new Date(days[0]!.getTime() - DAY)
     const to = new Date(days[days.length - 1]!.getTime() + 2 * DAY)
     const byDay = new Map<string, Occurrence[]>()
@@ -79,13 +67,7 @@
     }))
   })
 
-  const weekdayNames = $derived(
-    Array.from({ length: 7 }, (_, i) =>
-      new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(
-        Date.UTC(2023, 0, 1 + ((firstWeekday + i) % 7)),
-      ),
-    ),
-  )
+  const weekdayNames = $derived(weekdays(lang, firstWeekday))
   const monthTitle = $derived(
     new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
       new Date(shown.y, shown.m, 1),

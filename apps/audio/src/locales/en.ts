@@ -27,7 +27,7 @@ export const en = {
   // effects); each sound's preview button ({name}: the sound's name)
   soundEffects: 'Sound effects',
   playSound: 'Play {name}',
-  soundLibrary: 'Sound effects library…',
+  soundLibrary: 'Sound library…',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoomFit: 'Zoom to fit',
@@ -174,4 +174,6 @@ export const en = {
   projectUnplayable:
     '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
   mixTooLong: 'This project is too long to mix in memory.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } as const

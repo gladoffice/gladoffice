@@ -767,9 +767,10 @@ function applyLayoutOp(snapshot: WorkbookSnapshot, op: LayoutOperation): void {
       }
     }
     const series = (op.seriesData ?? []).map((entry) => {
-      if (entry.index >= chartVisual.chart.series.length) {
+      // adding or removing a series is the editor's and the CLI's (sheets-core chart-series)
+      if (entry.remove || entry.index >= chartVisual.chart.series.length) {
         throw new WorkbookConflictError(
-          `Chart ${op.chartPath} has no series #${entry.index} (it has ${chartVisual.chart.series.length}).`,
+          `Chart ${op.chartPath} renames and repoints its ${chartVisual.chart.series.length} series here; adding or removing one needs an imported workbook.`,
         )
       }
       const sourceSheet =

@@ -68,7 +68,7 @@ function designFontCatalog(root) {
   return byHash
 }
 
-function requireLicense(label, texts) {
+export function requireLicense(label, texts) {
   // A metadata SPDX identifier, URL, copyright line, or NOTICE is not a license.
   const licenses = texts.filter(({ file }) =>
     /^(?:licen[cs]e|copying|ofl)(?:[._-]|$)/i.test(basename(file)),
@@ -257,6 +257,84 @@ function repository(pkg) {
     pkg.homepage ||
     ''
   )
+}
+
+/** GladOffice's own WASM wrapper crates: covered by the distribution's root licences. */
+const WASM_WRAPPERS = [
+  'gladoffice-xlsx-wasm',
+  'xlsx-sidecar',
+  'gladoffice-mp3-wasm',
+  'gladoffice-trace-wasm',
+]
+
+/**
+ * The Rust standard library and every locked wasm32 crate of the given WASM manifests
+ * (relative to `root`) as notice components, the wrapper crates left out; `crates` counts the
+ * crates. The web build's notices and the CLI package's THIRD-PARTY-LICENSES.txt both use it.
+ */
+export function rustComponents(root, manifests) {
+  const crates = [
+    ...new Map(
+      manifests
+        .flatMap((manifest) => rustPackages(cargoMetadata(root, manifest)))
+        .map((pkg) => [pkg.id, pkg]),
+    ).values(),
+  ].filter((pkg) => !WASM_WRAPPERS.includes(pkg.name))
+  const standardLibrary = rustStandardLibrary(root)
+  const components = [
+    {
+      name: standardLibrary.name,
+      license: 'MIT OR Apache-2.0, with original third-party exceptions',
+      source: 'https://github.com/rust-lang/rust',
+      texts: standardLibrary.texts,
+      description:
+        'Complete standard-library notice inventory from the active Rust toolchain, conservatively including its platform-specific components. The wasm32 binary uses a subset.',
+    },
+  ]
+  const byName = new Map(crates.map((pkg) => [pkg.name, pkg]))
+  for (const pkg of crates) {
+    const directory = dirname(pkg.manifest_path)
+    let texts = textsAt(directory, true)
+    if (pkg.license_file && !texts.some(({ file }) => file === pkg.license_file)) {
+      texts.push({
+        file: `LICENSE (${pkg.license_file})`,
+        text: read(resolve(directory, pkg.license_file)),
+      })
+    }
+    if (pkg.name === 'bitcode_derive' && pkg.version === '0.6.9' && !texts.length) {
+      const parent = byName.get('bitcode')
+      if (
+        parent?.version === pkg.version &&
+        parent.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, '') &&
+        samePublishedRevision(directory, dirname(parent.manifest_path))
+      ) {
+        texts = textsAt(dirname(parent.manifest_path))
+      }
+    }
+    if (pkg.name === 'flo_curves' && pkg.version === '0.3.1' && !texts.length) {
+      // The 0.3.1 release (Apache-2.0 in its manifest) predates the repository's LICENSE
+      // file; the same repository's later release in the lock carries that Apache-2.0 text.
+      const later = crates.find(
+        (other) =>
+          other.name === 'flo_curves' &&
+          other.version !== '0.3.1' &&
+          other.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, ''),
+      )
+      if (later) texts = textsAt(dirname(later.manifest_path))
+    }
+    components.push({
+      name: `Rust/WASM: ${pkg.name}@${pkg.version}`,
+      license:
+        ['bitcode', 'bitcode_derive'].includes(pkg.name) && pkg.version === '0.6.9'
+          ? 'MIT (selected from MIT OR Apache-2.0)'
+          : spdx(pkg),
+      source: repository(pkg),
+      texts,
+      description:
+        'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
+    })
+  }
+  return { components, crates: crates.length }
 }
 
 export function generateWebNotices({
@@ -465,79 +543,11 @@ export function generateWebNotices({
     modules.some((id) => /packages\/trace-wasm\//.test(slash(id)))
   )
     manifests.push('packages/trace-wasm/rust/Cargo.toml')
-  let crates = []
-  const wrappers = [
-    'gladoffice-xlsx-wasm',
-    'xlsx-sidecar',
-    'gladoffice-mp3-wasm',
-    'gladoffice-trace-wasm',
-  ]
+  let rustCrates = 0
   if (manifests.length) {
-    crates = [
-      ...new Map(
-        manifests
-          .flatMap((manifest) => rustPackages(cargoMetadata(root, manifest)))
-          .map((pkg) => [pkg.id, pkg]),
-      ).values(),
-    ]
-    const standardLibrary = rustStandardLibrary(root)
-    add(
-      standardLibrary.name,
-      'MIT OR Apache-2.0, with original third-party exceptions',
-      'https://github.com/rust-lang/rust',
-      standardLibrary.texts,
-      'Complete standard-library notice inventory from the active Rust toolchain, conservatively including its platform-specific components. The wasm32 binary uses a subset.',
-    )
-    const byName = new Map(crates.map((pkg) => [pkg.name, pkg]))
-    for (const pkg of crates) {
-      // The new wrapper and the Apache-licensed upstream engine crate are covered by
-      // the distribution's root licenses, not presented as third-party MIT.
-      if (wrappers.includes(pkg.name)) continue
-      const directory = dirname(pkg.manifest_path)
-      let texts = textsAt(directory, true)
-      if (pkg.license_file && !texts.some(({ file }) => file === pkg.license_file)) {
-        texts.push({
-          file: `LICENSE (${pkg.license_file})`,
-          text: read(resolve(directory, pkg.license_file)),
-        })
-      }
-      if (pkg.name === 'ironcalc_base' && pkg.version === '0.7.1' && !texts.length) {
-        // Both crates belong to the same upstream 0.7.1 source tree. The
-        // published base crate omits the repository's two root license files.
-        const parent = join(root, 'packages/xlsx-wasm/vendor/ironcalc')
-        if (samePublishedRevision(directory, parent)) texts = textsAt(parent)
-      }
-      if (pkg.name === 'bitcode_derive' && pkg.version === '0.6.9' && !texts.length) {
-        const parent = byName.get('bitcode')
-        if (
-          parent?.version === pkg.version &&
-          parent.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, '') &&
-          samePublishedRevision(directory, dirname(parent.manifest_path))
-        ) {
-          texts = textsAt(dirname(parent.manifest_path))
-        }
-      }
-      if (pkg.name === 'flo_curves' && pkg.version === '0.3.1' && !texts.length) {
-        // The 0.3.1 release (Apache-2.0 in its manifest) predates the repository's LICENSE
-        // file; the same repository's later release in the lock carries that Apache-2.0 text.
-        const later = crates.find(
-          (other) =>
-            other.name === 'flo_curves' &&
-            other.version !== '0.3.1' &&
-            other.repository?.replace(/\/$/, '') === pkg.repository?.replace(/\/$/, ''),
-        )
-        if (later) texts = textsAt(dirname(later.manifest_path))
-      }
-      add(
-        `Rust/WASM: ${pkg.name}@${pkg.version}`,
-        ['bitcode', 'bitcode_derive'].includes(pkg.name) && pkg.version === '0.6.9'
-          ? 'MIT (selected from MIT OR Apache-2.0)'
-          : spdx(pkg),
-        repository(pkg),
-        texts,
-        'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
-      )
-    }
+    const rust = rustComponents(root, manifests)
+    rustCrates = rust.crates
+    for (const c of rust.components) add(c.name, c.license, c.source, c.texts, c.description)
   }
 
   // the bundled AAC encoder (tools/aac-wasm): a copied asset built from a C library, so no
@@ -587,7 +597,7 @@ export function generateWebNotices({
   return {
     output,
     npmPackages: packages.length,
-    rustCrates: crates.filter((pkg) => !wrappers.includes(pkg.name)).length,
+    rustCrates,
     components: components.length,
   }
 }

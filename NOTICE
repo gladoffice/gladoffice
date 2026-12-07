@@ -5,7 +5,7 @@ https://gladoffice.com
 This product includes software developed for GladOffice.
 
 Dot created the native-alpha pictures in template library packs PX-C01 through PX-C04,
-PX-D01 through PX-D28 and PX-CR1 for GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
+PX-D01 through PX-D28, PX-E01 through PX-E30, PX-CR1, PX-ER1 and PX-RD1 for GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
 packages/templates/assets/manifest.json.
 
 GenOffice
@@ -103,6 +103,14 @@ viewer (packages/viewer-video) writes WebM and MP4 with Mediabunny and GIFs with
 gifenc listed above. All are listed with their full licences in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Lucide icons
+
+The app's icons drawn from Lucide (https://lucide.dev, ISC License, Copyright (c) Lucide
+Icons and Contributors; some derived from Feather, MIT, Copyright (c) 2013-present Cole
+Bemis), among them the agent dock's key-round, bot and square-pen, are vendored with their
+licence beside them (apps/web/src/vendor/lucide/LICENSE and the other vendor/lucide
+folders); ASSET-MODIFICATIONS.md lists each set.
+
 Data formats
 
 Code & Text (apps/code) converts between JSON, YAML, TOML, XML and CSV on Save As. YAML
@@ -155,6 +163,19 @@ libeot (https://github.com/umanwizard/libeot, by Brennan T. Vincent, Mozilla Pub
 License 2.0), used to read embedded EOT fonts in .pptx files. Its licence is in
 that folder's LICENSE and in licenses/THIRD-PARTY-NOTICES.txt. The Source Code Form of
 the port is in the GladOffice repository at that path (https://github.com/gladoffice/gladoffice).
+
+Spreadsheet formula engine
+
+The Sheets engine (packages/xlsx-wasm, used by the browser, the desktop app and the CLI)
+includes IronCalc 0.7.1 (https://github.com/ironcalc/IronCalc, MIT OR Apache-2.0,
+Copyright (c) 2023 EqualTo GmbH, 2023 Nicolás Hatcher), its crates `ironcalc` and
+`ironcalc_base` vendored in packages/xlsx-wasm/vendor with both licence texts. GladOffice
+modified them: a smaller ZIP configuration, a fix for LibreOffice relationship files, and
+formula functions IronCalc lacks; each changed file says so, and
+packages/xlsx-wasm/vendor/README.md lists every change. The full licences are also in
+licenses/THIRD-PARTY-NOTICES.txt of the web build; the gladoffice npm package
+(packages/cli) ships the same WebAssembly, and its THIRD-PARTY-LICENSES.txt carries both
+IronCalc licence texts and those of every other crate in it and the Rust standard library.
 
 Remove Background model and runtime
 
@@ -314,8 +335,8 @@ it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
 
 SVG library artwork
 
-Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08, SVG-H01 and
-SVG-H02v2 through SVG-H65v2 illustrations, icons, decorations, backgrounds and
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08, SVG-H01,
+SVG-H02v2 through SVG-H65v2, SVG-J01 through SVG-J103, SVG-RD1 and SVG-STYLEPILOT1 illustrations, icons, decorations, backgrounds and
 patterns for GladOffice and supplied the SVG-GR1 and SVG-GR2 redraws. Duet
 (Claude Opus 5.5) drew the SVG-H66v2 through SVG-H85v2 drawings for Dot's briefs.
 The artwork is dedicated to the public domain under CC0 1.0 Universal. Dot (GPT-6.2

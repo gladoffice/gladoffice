@@ -340,6 +340,7 @@ export const cs = {
   dlgFnDescSum: 'Sečte všechna čísla v oblasti.',
   dlgFnDescSumif: 'Sečte buňky splňující podmínku.',
   dlgFnDescSumifs: 'Sečte buňky splňující více podmínek.',
+  dlgFnDescRegextest: 'Zkontroluje, zda některá část textu odpovídá regulárnímu výrazu.',
   dlgFnDescSumproduct: 'Sečte součiny odpovídajících prvků polí.',
   dlgFnDescSubtotal: 'Agreguje seznam a ignoruje ostatní souhrny (9 = SUM).',
   dlgFnDescRound: 'Zaokrouhlí číslo na zadaný počet číslic.',

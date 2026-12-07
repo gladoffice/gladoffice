@@ -464,7 +464,7 @@ function officeRelationshipPrefix(
   const taken = (prefix: string) => scope.has(prefix) || declared.has(`xmlns:${prefix}`)
   let prefix = 'r'
   for (let n = 2; taken(prefix); n++) prefix = `r${n}`
-  return { prefix, declare: (text) => ensureRelationshipNamespace(text, prefix) }
+  return { prefix, declare: (text) => ensureRelationshipNamespace(text, 'xl/workbook.xml', prefix) }
 }
 
 /// Toggles a `<sheet>` element's state attribute. Unhiding also clears

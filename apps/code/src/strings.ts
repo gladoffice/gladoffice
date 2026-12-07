@@ -81,6 +81,18 @@ export function translate(strings: CodeStrings, key: CodeKey, params?: Params): 
 }
 
 /**
+ * Why a data conversion wrote nothing (a `ConvertError` of ./convert/error.ts): Save As's
+ * status line and the CLI's `convert` (English) say the same.
+ */
+export function convertReason(error: unknown, strings: CodeStrings = en): string {
+  const { code, params } = error as { code?: string; params?: Record<string, string> }
+  if (code === 'csvRecords') return translate(strings, 'convertCsvRecords')
+  if (code === 'tomlObject') return translate(strings, 'convertTomlObject')
+  if (code === 'xmlName') return translate(strings, 'convertXmlName', params)
+  return error instanceof Error ? error.message : String(error)
+}
+
+/**
  * CodeMirror's own words in the search and go-to-line panels (`EditorState.phrases`), in
  * the interface language. CodeMirror writes `$` where a number goes.
  */

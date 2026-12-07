@@ -164,6 +164,10 @@ export function scrubPlan(
     const p = params(a)
     const pin = pinOf(el.id)
     const s: Step = { ...step, kind: 'scroll', rm: 'none' }
+    /** a window on a section the element is placed outside of names it (flow-scroll.ts) */
+    const onBand = () => {
+      if (band.id && band.id !== el.id && !box.parents.includes(band.id)) s.sec = band.id
+    }
     switch (a.effect) {
       case 'pin-scrub':
         continue
@@ -188,7 +192,10 @@ export function scrubPlan(
         // a first slice plays while the section comes in, so it never arrives empty (9.19)
         if (p.over === 'page') Object.assign(s, { over: 'page', w: [0, 0, ctx.height, -1] })
         else if (pin !== undefined) Object.assign(s, { pin, w: [from, from > 0 ? 0 : -1, to, 0] })
-        else s.w = [...passage(band, from), ...passage(band, to)] as Step['w']
+        else {
+          s.w = [...passage(band, from), ...passage(band, to)] as Step['w']
+          onBand()
+        }
         break
       }
       case 'h-scroll': {
@@ -238,6 +245,7 @@ export function scrubPlan(
       case 'scroll-fade':
         Object.assign(s, compiled(a, el), { kind: 'scroll', rm: 'none' })
         s.w = [band.top, 0, band.top, Number(p.over)]
+        onBand()
         break
       case 'scroll-value': {
         if (el.type !== 'text') continue
@@ -248,7 +256,10 @@ export function scrubPlan(
         else if (p.over === 'page') {
           s.w = [0, 0, ctx.height, -1]
           s.count.over = 'page'
-        } else s.w = [...passage(band, 0), ...passage(band, 1)] as Step['w']
+        } else {
+          s.w = [...passage(band, 0), ...passage(band, 1)] as Step['w']
+          onBand()
+        }
         break
       }
       default:

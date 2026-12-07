@@ -2,21 +2,24 @@
 import { on } from 'svelte/events'
 import { createEllipse, createLine, createPath, createRect, createText } from '../model/factories'
 import {
+  applyMatrix,
   getNodeWorldBBox,
   getNodeWorldMatrix,
   normalizedBox,
+  parentIndex,
   unionBBoxes,
   type BBox,
 } from '../model/geometry'
 import {
   SNAP_PX,
   snapBox,
+  snapGuides,
   snapOffset,
   snapTargets,
   type SnapGuide,
   type SnapTargets,
 } from '../model/snap'
-import type { NodeId, PathNode, Project, Vec2 } from '../model/types'
+import type { NodeId, PathNode, Project, TextNode, Vec2 } from '../model/types'
 import { boneTip } from '../bones/edit'
 import {
   addBoneByDrag,
@@ -24,7 +27,7 @@ import {
   moveBonePivot,
   rotateBoneToward,
 } from '../store/bone-actions'
-import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
+import { byNode, forAll, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
 import { ZOOM_STEP } from './useKeyboardShortcuts.svelte'
@@ -52,7 +55,12 @@ import {
   scaleFixedPoint,
   scaledEdgeGuides,
   penPath,
+  resizableShape,
 } from './canvas-interaction-helpers'
+import { resizeShapePatch } from '../model/handled-shape'
+import { overlayHandle, ShapeHandles } from './ShapeHandles.svelte'
+import { drawnShape, gestureFactors, resizedShapePatch, shapeSnapshots } from './shape-tool'
+import { measureTextEditBox, textEditBoxFor } from './text-edit-box'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -74,6 +82,8 @@ export class CanvasInteraction {
   /** A rotate handle drag is on: the viewport wears the rotate cursor. */
   isRotating = $state(false)
   readonly nodeEditing: NodeEditing
+  /** A single rectangle's or ellipse's own handles (docs/spec/svg-editor.md, Shape handles). */
+  readonly shapeHandles: ShapeHandles
   /** Guide lines of the snap in force while a move or resize drags. */
   snapGuides = $state.raw<SnapGuide[]>([])
   #marquee = $state.raw<BBox | null>(null)
@@ -94,6 +104,12 @@ export class CanvasInteraction {
     this.#svg = svg
     this.#displayProject = displayProject
     this.nodeEditing = new NodeEditing(editor, displayProject, this.toProjectPoint)
+    this.shapeHandles = new ShapeHandles(
+      editor,
+      displayProject,
+      this.toProjectPoint,
+      this.#snapPoint,
+    )
 
     // Keys reach this tab's editor only: another tab's editor has its own target.
     $effect(() => {
@@ -140,12 +156,14 @@ export class CanvasInteraction {
     return this.spacePressed ? 'hand' : this.#editor.tool.active
   }
 
-  // Paths under the Node tool wear anchors instead of a selection box.
+  // Paths under the Node tool wear anchors instead of a selection box, a rectangle or
+  // ellipse its own handles.
   selectionBBox = $derived.by(() => {
     const project = this.#displayProject()
+    const shape = this.shapeHandles.hidesSelectionBox
     return unionBBoxes(
       this.#editor.selection.selectedIds
-        .filter((id) => !this.nodeEditing.editedIds.has(id))
+        .filter((id) => !this.nodeEditing.editedIds.has(id) && id !== shape)
         .map((id) => getNodeWorldBBox(project, id)),
     )
   })
@@ -174,8 +192,10 @@ export class CanvasInteraction {
   /** What the moving shapes snap to: every other visible shape and the artboard. */
   #snapTargets(moving: NodeId[]): SnapTargets {
     const project = this.#displayProject()
+    // one parent index for all the boxes: a search per box is quadratic in a large drawing
+    const parents = parentIndex(project)
     const boxes = visibleLeafIds(project, true, new Set(moving)).map((id) =>
-      getNodeWorldBBox(project, id),
+      getNodeWorldBBox(project, id, parents),
     )
     return snapTargets(boxes, project.width, project.height)
   }
@@ -184,6 +204,34 @@ export class CanvasInteraction {
   #onCanvasSurface(event: Event): boolean {
     const target = event.target instanceof Node ? event.target : null
     return target === this.#workspace() || !!(target && this.#svg()?.contains(target))
+  }
+
+  /** The targets of the shape-handle drag in progress (cleared when it ends). */
+  #pointTargets: { nodeId: NodeId; targets: SnapTargets } | null = null
+
+  /** A dragged corner snaps on each axis, as a resized edge does, and shows its guides. */
+  #snapPoint = (point: Vec2, nodeId: NodeId, event: CanvasPointerEvent): Vec2 => {
+    if (!this.#snapping(event)) {
+      this.snapGuides = []
+      return point
+    }
+    if (this.#pointTargets?.nodeId !== nodeId)
+      this.#pointTargets = { nodeId, targets: this.#snapTargets([nodeId]) }
+    const { targets } = this.#pointTargets
+    const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
+    const snapped = {
+      x: point.x + (snapOffset([point.x], targets.x, threshold) ?? 0),
+      y: point.y + (snapOffset([point.y], targets.y, threshold) ?? 0),
+    }
+    const guides = snapGuides({ ...snapped, width: 0, height: 0 }, targets)
+    // a point's box repeats its edges: one guide each
+    this.snapGuides = guides.filter(
+      (guide, index) =>
+        guides.findIndex(
+          (other) => other.axis === guide.axis && other.position === guide.position,
+        ) === index,
+    )
+    return snapped
   }
 
   #removeDraftPoint = (): boolean => {
@@ -231,11 +279,14 @@ export class CanvasInteraction {
     if (!this.textDraft) return
     const { nodeId } = this.textDraft
     if (nodeId) {
-      // an edit in place: one undo step; an empty input keeps the old text
+      // an edit in place: one undo step; an empty input keeps the old text, and a box left
+      // untouched commits nothing (an undo or an agent's edit meanwhile stays)
+      const { edited, layer } = this.textDraft
       this.textDraft = null
+      if (!edited || !this.isEditingLayerIntact(nodeId, layer)) return
       const node = this.#editor.document.project.nodes[nodeId]
       if (node?.type !== 'text' || !value.trim() || value === node.text) return
-      const command = SetNodePropsCommand([nodeId], { text: value })
+      const command = SetNodePropsCommand([nodeId], forAll({ text: value }))
       command.label = 'Edit text'
       this.#editor.document.execute(command)
       return
@@ -254,33 +305,60 @@ export class CanvasInteraction {
   }
 
   /**
+   * Whether the layer edited in place is still the one the box opened on, and editable: not
+   * replaced, changed, hidden, locked or removed from outside (docs/spec/svg-editor.md, Text).
+   */
+  isEditingLayerIntact(nodeId: NodeId, layer: TextNode | undefined): boolean {
+    const project = this.#editor.document.project
+    return project.nodes[nodeId] === layer && isEditableNode(project, nodeId)
+  }
+
+  /**
+   * The edited layer changed from outside (undo, redo, an agent, the layer deleted,
+   * another document): the edit ends without committing and the canvas takes the focus.
+   */
+  endTextFromOutside(): void {
+    this.textDraft = null
+    this.#workspace()?.focus({ preventScroll: true })
+  }
+
+  /**
    * A double-click on a text layer with the Select tool edits it in place
    * (docs/spec/svg-editor.md, Text). The click that starts the selection captures the
-   * pointer, so the text is looked up by position.
+   * pointer, so the text is looked up by position, through the selection's handles only (a
+   * small text's handles cover it once the first click selects it).
    */
   #editTextAt(event: MouseEvent): boolean {
     if (this.#editor.tool.active !== 'select') return false
-    const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
-    const nodeId =
-      hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId : undefined
+    const hits = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [
+      document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target,
+    ]
+    const top = hits.find((hit) => !(hit instanceof Element && hit.closest('.selection-overlay')))
+    const layer = top instanceof Element ? top.closest<SVGElement>('[data-node-id]') : null
+    const nodeId = layer?.dataset.nodeId
     const project = this.#editor.document.project
     const node = nodeId ? project.nodes[nodeId] : undefined
     if (!nodeId || node?.type !== 'text' || !isEditableNode(project, nodeId)) return false
     event.preventDefault()
-    const box = getNodeWorldBBox(this.#displayProject(), nodeId)
+    const drawn = this.#displayProject().nodes[nodeId]
+    const shown = drawn?.type === 'text' ? drawn : node
     const matrix = getNodeWorldMatrix(this.#displayProject(), nodeId)
+    const element = layer?.querySelector('text')
     this.#editor.selection.select([nodeId])
     this.textDraft = {
-      point: { x: box.x, y: box.y + box.height * 0.8 },
+      point: { x: matrix.e, y: matrix.f },
       value: node.text,
+      layer: node,
+      edited: false,
       nodeId,
-      fontSize: node.fontSize * Math.hypot(matrix.a, matrix.b),
+      // the drawn text as the canvas shows it (docs/spec/svg-editor.md, Text)
+      box: element ? measureTextEditBox(element, shown, matrix) : textEditBoxFor(shown, matrix),
     }
     return true
   }
 
   setTextValue(value: string): void {
-    if (this.textDraft) this.textDraft = { ...this.textDraft, value }
+    if (this.textDraft) this.textDraft = { ...this.textDraft, value, edited: true }
   }
 
   zoomAtViewportPoint(nextZoom: number, viewportX: number, viewportY: number): void {
@@ -389,6 +467,7 @@ export class CanvasInteraction {
       )
       return
     }
+    if (this.shapeHandles.onPointerDown(event)) return
     if (activeTool === 'node' && this.nodeEditing.onPointerDown(event)) return
 
     const start = this.toProjectPoint(event.clientX, event.clientY)
@@ -401,7 +480,12 @@ export class CanvasInteraction {
       this.boneDraft = { start: from, end: from }
       return
     }
-    if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
+    if (
+      activeTool === 'rect' ||
+      activeTool === 'ellipse' ||
+      activeTool === 'line' ||
+      (activeTool === 'shape' && this.#editor.tool.shapeId)
+    ) {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
       this.#gesture = {
@@ -427,7 +511,13 @@ export class CanvasInteraction {
     }
     if (activeTool === 'text') {
       event.preventDefault()
-      this.textDraft = { point: start, value: 'Text' }
+      // the box draws the new text where it will be: its baseline starts at the click
+      this.textDraft = {
+        point: start,
+        value: 'Text',
+        edited: false,
+        box: textEditBoxFor(createText(), { a: 1, b: 0, c: 0, d: 1, e: start.x, f: start.y }),
+      }
       return
     }
     if (activeTool !== 'select') return
@@ -436,9 +526,7 @@ export class CanvasInteraction {
     const currentProject = this.#editor.document.project
     const currentSelection = this.#editor.selection.selectedIds
     const target = event.target instanceof Element ? event.target : null
-    const handle = target
-      ?.closest('[data-transform-handle]')
-      ?.getAttribute('data-transform-handle') as TransformHandle | null
+    const handle = overlayHandle(target, 'data-transform-handle') as TransformHandle | null
     const selectionBox = unionBBoxes(
       currentSelection.map((id) => getNodeWorldBBox(displayProject, id)),
     )
@@ -463,6 +551,7 @@ export class CanvasInteraction {
         }
         this.isRotating = true
       } else {
+        const resize = resizableShape(displayProject, nodes, this.#editor.timeline.autoKey)
         this.#gesture = {
           kind: 'scale',
           pointerId: event.pointerId,
@@ -471,6 +560,15 @@ export class CanvasInteraction {
           nodes,
           mergeKey: nextMergeKey('scale'),
           targets: null,
+          ...(resize ? { resize } : {}),
+          // in Animate mode a resize keys the scale, as any layer's
+          shapes:
+            this.#editor.mode.mode === 'design'
+              ? shapeSnapshots(
+                  displayProject,
+                  nodes.map((snapshot) => snapshot.id),
+                )
+              : new Map(),
         }
       }
       return
@@ -517,6 +615,7 @@ export class CanvasInteraction {
   }
 
   onPointerMove = (event: CanvasPointerEvent): void => {
+    if (this.shapeHandles.onPointerMove(event)) return
     if (this.nodeEditing.onPointerMove(event)) return
     const current = this.#gesture
     // Between clicks the pen draft follows the pointer with its next segment.
@@ -573,7 +672,8 @@ export class CanvasInteraction {
       return
     }
 
-    const patches: Record<NodeId, NodePropsPatch> = {}
+    // no prototype: a layer id such as __proto__ or constructor is an ordinary key
+    const patches: Record<NodeId, NodePropsPatch> = Object.create(null)
     const snapping = this.#snapping(event)
     const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
     if (current.kind === 'move') {
@@ -631,23 +731,48 @@ export class CanvasInteraction {
         const dy = vertical ? snapOffset([point.y], current.targets.y, threshold) : null
         edge = { x: point.x + (dx ?? 0), y: point.y + (dy ?? 0) }
       }
-      const factors = scaleFactors(handle, bbox, edge, event.shiftKey)
+      // one factor per axis that every shape allows; none fits: hold at the last that did
+      const fitted = gestureFactors(
+        current.shapes.values(),
+        scaleFactors(handle, bbox, edge, event.shiftKey),
+        event.shiftKey,
+      )
+      const x = fitted.x ?? current.held?.x
+      const y = fitted.y ?? current.held?.y
+      if (x === undefined || y === undefined) return
+      const factors = { x, y }
+      current.held = factors
       const fixed = scaleFixedPoint(handle, bbox)
       this.snapGuides = snapping
         ? scaledEdgeGuides(handle, bbox, fixed, factors, current.targets!)
         : []
       current.nodes.forEach((snapshot) => {
+        const shape = current.shapes.get(snapshot.id)
         const anchorWorld = {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
           y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
         }
-        patches[snapshot.id] = {
-          transform: {
-            ...positionFromWorldAnchor(snapshot, anchorWorld),
-            scaleX: snapshot.transform.scaleX * factors.x,
-            scaleY: snapshot.transform.scaleY * factors.y,
-          },
+        // a single rectangle or ellipse changes its geometry (Shape handles)
+        const resized =
+          current.resize &&
+          resizeShapePatch(
+            current.resize,
+            factors,
+            applyMatrix(snapshot.parentInverse, anchorWorld),
+          )
+        if (resized) {
+          patches[snapshot.id] = resized
+          return
         }
+        const transform = {
+          ...positionFromWorldAnchor(snapshot, anchorWorld),
+          scaleX: snapshot.transform.scaleX * factors.x,
+          scaleY: snapshot.transform.scaleY * factors.y,
+        }
+        // a gallery shape draws its outline again at the new size (Basic shapes)
+        patches[snapshot.id] = shape
+          ? resizedShapePatch(shape, { ...shape.transform, ...transform })
+          : { transform }
       })
     } else {
       const angle = Math.atan2(point.y - current.pivot.y, point.x - current.pivot.x)
@@ -673,7 +798,7 @@ export class CanvasInteraction {
       })
     }
 
-    const command = SetNodePropsCommand(Object.keys(patches), patches)
+    const command = SetNodePropsCommand(Object.keys(patches), byNode(patches))
     command.mergeKey = current.mergeKey
     command.label =
       current.kind === 'move'
@@ -686,6 +811,11 @@ export class CanvasInteraction {
 
   /** Pointer up and pointer cancel both end the gesture. */
   onPointerUp = (event: CanvasPointerEvent): void => {
+    if (this.shapeHandles.onPointerUp(event)) {
+      this.#pointTargets = null
+      this.snapGuides = []
+      return
+    }
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
     // a second pointer may have taken over a rotate: its cursor goes with it
@@ -713,7 +843,11 @@ export class CanvasInteraction {
       this.#marquee = null
     } else if (current.kind === 'draw') {
       const end = constrainedEnd(current.tool, current.start, current.current, event.shiftKey)
-      if (current.tool === 'line') {
+      const { shapeId } = this.#editor.tool
+      if (current.tool === 'shape') {
+        const node = shapeId && drawnShape(shapeId, current.start, end, this.#editor.viewport.zoom)
+        if (node) this.#addAndSelect(node)
+      } else if (current.tool === 'line') {
         this.#addAndSelect(
           createLine({
             transform: { x: current.start.x, y: current.start.y },

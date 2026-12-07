@@ -13,7 +13,6 @@ export const SUBTITLE_TYPES: Record<SubtitleFormat, string> = {
   ass: 'text/x-ssa',
 }
 
-/** the cues in `format` */
 const writeSubtitles = (cues: readonly SubtitleCue[], format: SubtitleFormat): string =>
   format === 'srt' ? writeSrt(cues) : format === 'vtt' ? writeVtt(cues) : writeAss(cues)
 

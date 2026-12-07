@@ -298,6 +298,8 @@ export const de = {
   appPivotCellNoEdit:
     'Diese Zelle gehört zu einer PivotTable — ihre Bearbeitung wird noch nicht unterstützt.',
   appChartSheetNoEdit: 'Dies ist ein Diagrammblatt — seine Zellen können nicht bearbeitet werden.',
+  appMacroSheetNoEdit:
+    '„{sheet}“ ist ein Dialog- oder Makroblatt – seine Zellen lassen sich weder bearbeiten noch duplizieren.',
   appChartSheetNoDuplicate:
     'Diagrammblätter können nicht dupliziert werden. Duplizieren Sie stattdessen das Quellarbeitsblatt.',
   appAreaStreaming:
@@ -1314,4 +1316,10 @@ export const de = {
   appClipboardAccess: 'Bitte erlauben Sie GladOffice den Zugriff auf Ihre Zwischenablage.',
   appAdvancedOptions: 'Erweiterte Optionen',
   appKeyboardShortcuts: 'Tastenkombinationen',
+  appSaveOverFileLimit:
+    'Die gespeicherte Arbeitsmappe würde das Eingabelimit des Browsers von 128 MiB überschreiten und ließe sich nicht wieder öffnen.',
+  appSaveOverExpandedLimit:
+    'Die gespeicherte Arbeitsmappe würde entpackt das Browserlimit von 256 MiB überschreiten und ließe sich nicht wieder öffnen.',
+  appSaveOverPartLimit:
+    'Die gespeicherte Arbeitsmappe würde das Browserlimit von 10.000 Bestandteilen überschreiten und ließe sich nicht wieder öffnen.',
 } satisfies Record<keyof typeof zh, string>

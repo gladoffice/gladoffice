@@ -385,6 +385,9 @@ kept for later Sends; New chat starts a new ACP session in the same process.
   MCP server's live tools (`live_connect`, then `live_tab_inspect` and
   `live_tab_execute` on that tab), never files on disk; then the user's standing
   instructions for the editor, then the user's text. Later prompts carry only the text.
+  In the shell conversation (no document) the preamble names where the user is and the
+  live workspace tools instead (`the Home conversation’s first prompt says where the user
+is and names no document`).
   Attachments are not sent (the composer hides them for this provider).
 - **Streaming.** `agent_message_chunk` text adds to `snapshot.text`;
   `agent_thought_chunk` sets `phase: 'thinking'` (its text is never shown);

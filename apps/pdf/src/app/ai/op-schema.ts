@@ -45,7 +45,7 @@ export const schema = {
     properties: Object.fromEntries(
       ['left', 'bottom', 'right', 'top'].map((key) => [
         key,
-        { type: 'number', minimum: -14400, maximum: 14400 },
+        { type: 'number', minimum: -14400, maximum: 14400, description: 'PDF points' },
       ]),
     ),
     required: ['left', 'bottom', 'right', 'top'],
@@ -64,17 +64,6 @@ export const schema = {
     description: "Zero-based index in this Send's attachment list.",
   },
 };
-
-export const PDF_WATERMARK_TOOL = opTool(
-  'pdf_watermark_add',
-  'Add a text watermark to explicit one-based pages.',
-  {
-    pages: schema.pages(),
-    text: schema.text(),
-    opacity: { type: 'number', minimum: 0, maximum: 1, description: '0 to 1 fraction.' },
-    rotation: { type: 'number', minimum: -360, maximum: 360, description: 'Degrees.' },
-  },
-);
 
 /** a string's length in code points (UTF-16 surrogate pairs count once) */
 const codePoints = (value: string): number => {

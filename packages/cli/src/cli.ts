@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
+import { withWrites } from './fs'
 import { failOnExit, failOnLevel } from './check'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
@@ -214,6 +215,17 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
       ),
     )
   }
+  // a value option given without its value is refused before the command does anything (a
+  // render would write its pictures first); an option whose value may be left out says so
+  const bare = (def.options ?? []).find(
+    (o) => o.value && !o.optional && args.flags[o.name] === true,
+  )
+  if (bare)
+    return fail(
+      new CliError(EXIT.usage, `--${bare.name} needs a value`, undefined, {
+        reason: 'missing_argument',
+      }),
+    )
 
   tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []
@@ -237,7 +249,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     })
   try {
     const failOn = failOnLevel(args, tool)
-    const run = await withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx))
+    const run = await withWrites(() => withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx)))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

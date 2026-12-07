@@ -8,6 +8,7 @@
 import { basename } from 'node:path'
 import { htmlToMarkdown } from './markdown'
 import { clipText } from '../preview'
+import type { CommandContext } from '../registry'
 import { CliError, EXIT, unavailable } from '../result'
 import { decodeEntities, EbookError, openEpub, openFb2, type Ebook } from './epub'
 
@@ -29,6 +30,15 @@ interface ViewerReader {
   /** the part shown with the description when no part is asked for */
   defaultPart?: string
   read(part: string, offset: number, limit: number): Promise<ReadResult>
+  /** `--out`: the file's own parts written to disk (an archive's files, a message's attachments) */
+  save?(
+    part: string | undefined,
+    out: string,
+    /** the file read, never written over */
+    source: string,
+    ctx: CommandContext,
+    force: boolean,
+  ): Promise<Record<string, unknown>>
 }
 
 /** the default cap of one read, in characters (as the in-app `viewer_read`) */
@@ -233,6 +243,11 @@ async function emailReader(ext: string, bytes: Uint8Array): Promise<ViewerReader
       if (part === 'body') return pageText(await bodyText(), offset, limit)
       throw unknownPart(part, parts)
     },
+    async save(part, out, source, ctx, force) {
+      if (part !== undefined && part !== 'attachments') throw unknownPart(part, 'attachments')
+      const { attachmentEntries, extractEntries } = await import('./viewer-save')
+      return extractEntries(attachmentEntries(message.attachments), out, source, ctx, force)
+    },
   }
 }
 
@@ -385,6 +400,17 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
   }))
   const files = archive.entries.filter((e) => !e.dir)
   const parts = 'entries (offset: the first entry index), entry:<path>'
+  const entryAt = (part: string) => {
+    if (!part.startsWith('entry:')) throw unknownPart(part, parts)
+    const path = part.slice('entry:'.length)
+    const entry = files.find((e) => e.path === path)
+    if (!entry)
+      throw new CliError(EXIT.usage, `no entry ${path} in the archive`, undefined, {
+        reason: 'target_not_found',
+        suggestion: 'take a path from the entries list',
+      })
+    return entry
+  }
   return {
     defaultPart: 'entries',
     async info() {
@@ -398,14 +424,8 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
     },
     async read(part, offset, limit) {
       if (part === 'entries') return pageItems(listing, offset, limit)
-      if (!part.startsWith('entry:')) throw unknownPart(part, parts)
-      const path = part.slice('entry:'.length)
-      const entry = files.find((e) => e.path === path)
-      if (!entry)
-        throw new CliError(EXIT.usage, `no entry ${path} in the archive`, undefined, {
-          reason: 'target_not_found',
-          suggestion: 'take a path from the entries list',
-        })
+      const entry = entryAt(part)
+      const path = entry.path
       if (entry.blocked || entry.size > ENTRY_READ_LIMIT)
         throw new CliError(
           EXIT.usage,
@@ -413,7 +433,8 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
           undefined,
           {
             reason: 'resource_limit',
-            suggestion: 'convert the archive to zip and unpack it yourself',
+            // an entry past the unpacking limits is never unpacked, to a file neither
+            ...(entry.blocked ? {} : { suggestion: 'write it to a file with out (--out <file>)' }),
           },
         )
       const data = await entry.read()
@@ -424,10 +445,17 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
       } catch {
         throw new CliError(EXIT.usage, `${path} is not a text entry`, undefined, {
           reason: 'unsupported',
-          suggestion: 'only UTF-8 text entries are read; list the entries for sizes and types',
+          suggestion:
+            'only UTF-8 text entries are read; write it to a file with out (--out <file>)',
         })
       }
       return pageText(text, offset, limit)
+    },
+    async save(part, out, source, ctx, force) {
+      const { extractEntries, extractEntry } = await import('./viewer-save')
+      return part === undefined
+        ? extractEntries(archive.entries, out, source, ctx, force)
+        : extractEntry(entryAt(part), out, source, ctx, force)
     },
   }
 }

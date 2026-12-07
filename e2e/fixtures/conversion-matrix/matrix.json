@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "Item": "Widget", "Qty": 42, "Price": 3.5 },
+    { "Item": "Gadget, large", "Qty": 7, "Price": 12 }
+  ]
+}

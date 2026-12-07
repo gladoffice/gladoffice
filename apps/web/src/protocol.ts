@@ -3,6 +3,7 @@ import type {
   AgentRpcProgress,
   AgentRpcRequest,
   AgentRpcResponse,
+  AnnotateReport,
   DesignBlank,
   EditorKind,
   EditorSaveOptions,
@@ -122,6 +123,8 @@ export type ShellToEditor =
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean; pictures?: boolean; direct?: boolean; prompt?: boolean }
   | { type: 'outside-ai'; names: string[] }
+  /** the dock's Annotate: annotate mode on or off (`EditorHandle.annotate`; ai.md, Annotate for AI) */
+  | { type: 'annotate' }
   /** what the File menu offers (docs/spec/shell.md, New and Open with) */
   | {
       type: 'file-menu'
@@ -189,6 +192,8 @@ export type EditorToShell =
    * playback (`EditorContext.onPlaying`)
    */
   | { type: 'playing'; playing: boolean; detail?: PlaybackDetail }
+  /** whether the editor offers annotate mode and whether it is on (`EditorContext.onAnnotate`) */
+  | ({ type: 'annotate' } & AnnotateReport)
   /**
    * Escape pressed in the editor: an open popover of the shell closes too (the tab's
    * playback popover; shell.md, Playback control on the tab). The editor still has the key.

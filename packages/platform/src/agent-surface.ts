@@ -44,6 +44,8 @@ export interface AgentSurfaceRun<S> {
   readonly attachmentIds: readonly string[]
   /** Aborted by Stop (end of run) and disposal. */
   readonly signal: AbortSignal
+  /** An outside AI's run: it never calls the user's provider (docs/spec/ai.md, One AI at a time). */
+  readonly outside: boolean
   /**
    * Report how far the running tool call has come; each report keeps the call alive
    * past the RPC's 30-second deadline (docs/spec/agent-rpc.md, Long calls). Report per
@@ -190,7 +192,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         return failure(error)
       }
     },
-    async beginRun({ runId, selectionId, attachmentIds }) {
+    async beginRun({ runId, selectionId, attachmentIds, outside }) {
       if (disposed) return closed()
       if (active) return fail('busy', 'Another AI run is active in this editor.')
       if (selectionId !== undefined && !selections.has(selectionId))
@@ -201,6 +203,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         selection: selectionId !== undefined ? selections.get(selectionId)! : null,
         attachmentIds: [...attachmentIds],
         signal: controller.signal,
+        outside: outside === true,
         controller,
         progress(progress) {
           try {

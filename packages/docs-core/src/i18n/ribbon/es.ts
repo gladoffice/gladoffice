@@ -258,8 +258,8 @@ export const es = {
   ribbonPictureTip: 'Insertar una imagen',
   ribbonPictureLabel: 'Imagen ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Subir imagen…',
+  ribbonPictureImageLibrary: 'Biblioteca de imágenes…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Gráfico',
   ribbonChartTip: 'Insertar un gráfico (de columnas, de líneas o circular)',

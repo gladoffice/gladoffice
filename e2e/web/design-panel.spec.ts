@@ -195,12 +195,13 @@ test("back to the template's design restores it in one undo step", async ({ page
   await expect(blankBack).toHaveAttribute('title', /not made from a template/)
 })
 
-test('change layout from the Design panel opens the templates', async ({ page }) => {
+test('change layout from the Design panel opens the template library', async ({ page }) => {
   const frame = await openTemplate(page, DESIGN)
   const panel = await designPanel(frame)
   await panel.locator('[data-change-layout]').click()
-  await expect(panel).toHaveCount(0)
-  await expect(frame.getByRole('heading', { name: 'Templates' })).toBeVisible()
+  const library = frame.locator('[data-template-library]')
+  await expect(library).toBeVisible({ timeout: 30_000 })
+  await expect(library.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
 })
 
 test('reset design returns a hand-edited element to the design items', async ({

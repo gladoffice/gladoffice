@@ -28,12 +28,15 @@ export async function encodeAudio(
   format: EncodeFormat,
   {
     bits = 16,
+    float,
     kbps,
     wasm,
     progress,
   }: {
-    /** WAV and FLAC: the sample depth */
+    /** WAV and FLAC: the PCM sample depth */
     bits?: 16 | 24
+    /** WAV: 32-bit IEEE float instead, every sample as it is (One save rule) */
+    float?: 32
     /** MP3: the constant bitrate, kbit/s (the encoder's default 192) */
     kbps?: number
     /**
@@ -45,9 +48,19 @@ export async function encodeAudio(
     progress?: (share: number) => void
   } = {},
 ): Promise<Uint8Array> {
-  if (format === 'wav') return writeWav(channels, rate, bits)
-  if (format === 'flac')
-    return (await import('../flac')).encodeFlacFile(channels, rate, bits, progress)
+  if (format === 'wav')
+    return float
+      ? (await import('../project-media')).writeFloatWav(channels, rate)
+      : writeWav(channels, rate, bits)
+  if (format === 'flac') {
+    // every FLAC export carries a comment block and PADDING, so Info can later be written
+    // in place (docs/format/gladaudio.md, The project's tags)
+    const [{ encodeFlacFile }, { withTags }] = await Promise.all([
+      import('../flac'),
+      import('../tags'),
+    ])
+    return withTags(encodeFlacFile(channels, rate, bits, progress), undefined)
+  }
   if (format === 'm4a') {
     // AAC-LC at 192 kbit/s, mono or stereo at 44.1 or 48 kHz (others resampled to 48 kHz)
     const { AAC_MAX_CHANNELS, AAC_RATES } = await import('./aac-choice')

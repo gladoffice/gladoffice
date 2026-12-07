@@ -7,9 +7,37 @@
  */
 import type { AgentHostPort, AgentToolDef, OfficeFile } from '@gladoffice/platform';
 import type { AgentSurfaceRun } from '@gladoffice/platform/agent-surface';
-import type { DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
+import type { DocumentOpGuard } from '../document/op-refused';
+import type { PdfDocument } from '../../engine/pdfium/document';
+import type { ImageSource } from '../../engine/pdfium/objects';
+import type { AnnotStyle } from '../annotations/annotation-style';
+import { PdfAgentFailure, type PdfAgentPermissions } from './agent-failure';
 import { schemaProblem, type Schema } from './op-schema';
+
+/** The document an op is prepared against, in the app or headless. */
+export interface PdfOpTarget {
+  doc: PdfDocument;
+  pageCount: number;
+  /** the annotation tools' style: the Review tab's, or the defaults headless */
+  style: AnnotStyle;
+  /** the op's picture: a Send attachment in the app, a file headless */
+  image?: ImageSource;
+  /** the PDF's file name, for header and footer macros */
+  fileName?: string;
+}
+
+/**
+ * An op whose check and edit need no store (docs/spec/pdf-agent.md, Command line and MCP):
+ * `prepare` refuses an input with a PdfAgentFailure or returns the edit, which the app runs
+ * through the user's own command and the command line on its document.
+ */
+export interface SharedPdfOp<E> {
+  tool: AgentToolDef;
+  needs: (keyof PdfAgentPermissions)[];
+  /** takes a picture: `attachment` in the app, `file` headless */
+  picture?: 'required' | 'optional';
+  prepare(input: Record<string, unknown>, target: PdfOpTarget): { edit: E; done: string };
+}
 
 export interface PdfOpContext {
   pageCount: number;

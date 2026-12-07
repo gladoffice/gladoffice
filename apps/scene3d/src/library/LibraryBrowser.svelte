@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
   import {
@@ -239,31 +240,43 @@
       data-library-search
     />
     <div class="l3-filters">
-      <label
-        >{strings.libraryCategory}
-        <select bind:value={category} disabled={phase !== 'ready'} data-library-category>
-          <option value="">{t('libraryAll', { count: sum(byCategory) })}</option>
-          {#each categories as id (id)}
-            <option value={id} disabled={!byCategory.get(id) && category !== id}
-              >{t('libraryCount', {
+      <div class="l3-field">
+        <span id="l3-category">{strings.libraryCategory}</span>
+        <Select
+          bind:value={category}
+          labelledby="l3-category"
+          disabled={phase !== 'ready'}
+          data-library-category=""
+          options={[
+            { value: '' as const, label: t('libraryAll', { count: sum(byCategory) }) },
+            ...categories.map((id) => ({
+              value: id,
+              label: t('libraryCount', {
                 name: strings[`libraryCategory_${id}`],
                 count: byCategory.get(id) ?? 0,
-              })}</option
-            >
-          {/each}
-        </select></label
-      >
-      <label
-        >{strings.librarySource}
-        <select bind:value={source} disabled={phase !== 'ready'} data-library-source>
-          <option value="">{t('libraryAll', { count: sum(bySource) })}</option>
-          {#each MODEL_SOURCES as id (id)}
-            <option value={id} disabled={!bySource.get(id) && source !== id}
-              >{t('libraryCount', { name: SOURCE_NAMES[id], count: bySource.get(id) ?? 0 })}</option
-            >
-          {/each}
-        </select></label
-      >
+              }),
+              disabled: !byCategory.get(id) && category !== id,
+            })),
+          ]}
+        />
+      </div>
+      <div class="l3-field">
+        <span id="l3-source">{strings.librarySource}</span>
+        <Select
+          bind:value={source}
+          labelledby="l3-source"
+          disabled={phase !== 'ready'}
+          data-library-source=""
+          options={[
+            { value: '' as const, label: t('libraryAll', { count: sum(bySource) }) },
+            ...MODEL_SOURCES.map((id) => ({
+              value: id,
+              label: t('libraryCount', { name: SOURCE_NAMES[id], count: bySource.get(id) ?? 0 }),
+              disabled: !bySource.get(id) && source !== id,
+            })),
+          ]}
+        />
+      </div>
     </div>
     {#if phase === 'ready'}
       <div
@@ -404,19 +417,10 @@
     gap: 6px 16px;
     font-size: var(--text-sm);
   }
-  .l3-filters label {
+  .l3-field {
     display: flex;
     align-items: center;
     gap: 6px;
-  }
-  .l3-filters select {
-    padding: 3px 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
   }
   .l3-grid {
     flex: 1;

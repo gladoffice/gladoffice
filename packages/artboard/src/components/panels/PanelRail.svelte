@@ -7,7 +7,7 @@
   import PanelContent from './PanelContent.svelte'
   import { SIDE_PANEL } from './paneSize'
   import Splitter from './Splitter.svelte'
-  import { shownTabs } from './tabs'
+  import { pressTab, shownTabs } from './tabs'
 
   /** Left edge: icon rail + the active panel drawer next to it, resizable on its inner edge. */
   let { kind }: { kind: string } = $props()
@@ -20,9 +20,10 @@
       <button
         type="button"
         title={t(tab.label)}
-        aria-pressed={active}
+        aria-pressed={tab.id === 'templates' ? undefined : active}
+        aria-haspopup={tab.id === 'templates' ? 'dialog' : undefined}
         data-command="panel.tab.{tab.id}"
-        onclick={() => (editor.activePanel = active ? null : tab.id)}
+        onclick={() => pressTab(tab.id)}
         class="tab"
         class:active
       >

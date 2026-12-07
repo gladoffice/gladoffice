@@ -57,8 +57,6 @@ export default {
     'No se pudo generar el audio: {reason}. Vuelve a abrir la partitura e inténtalo de nuevo.',
   renderInvalidSettings:
     'No se pudo generar el audio. Corrige el tempo o los ajustes de sonido indicados en los problemas de la partitura e inténtalo de nuevo.',
-  ai: 'AI',
-  aiOpenAssistant: 'Abrir asistente de IA',
   aiWroteBars: 'Compases escritos en {track}: {count}',
   aiWroteBarsTracks: 'Compases escritos: {count} (pistas: {tracks})',
   aiChangedChords: 'Compases con acordes cambiados: {count}',
@@ -618,5 +616,19 @@ export default {
     'Esta versión no incluye el instrumento «{preset}». En su lugar, la pista se reproduce con {fallback}.',
   issueUnusedParam: 'Ya no se usa el ajuste «{parameter}» de {preset}.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'No se guardó la partitura porque no se podría volver a abrir. Deshaz el último cambio y vuelve a guardarla.',
+  lyricsVersions: 'Versión de la letra',
+  lyricsNewVersion: 'Nueva versión…',
+  lyricsRenameVersion: 'Cambiar nombre…',
+  lyricsDeleteVersion: 'Eliminar versión',
+  lyricsVersionLanguage: 'Idioma',
+  lyricsVersionName: 'Nombre (opcional)',
+  keepSounds: 'Conservar los sonidos de los instrumentos en el archivo',
+  issueVoiceSampled:
+    'Este archivo usa instrumentos basados en muestras que esta versión aún no puede reproducir. En su lugar, la pista suena con {fallback}.',
+  issueVoiceUnplayable:
+    'El sonido guardado para esta pista requiere una versión más reciente de GladOffice. En su lugar, la pista suena con {fallback}.',
+  sampledFile:
+    'Esta canción usa instrumentos basados en muestras que esta versión aún no puede reproducir. Aquí es de solo lectura. Usa «Guardar como» para conservar una copia sin las muestras.',
+  infoDropped: 'Este formato no admite {fields}, así que el archivo se guardó sin esos datos.',
 } satisfies MusicStrings

@@ -1,30 +1,41 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Gradient: Type, Colors, Reverse, Opacity. -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { GradientHandler } from '../gradient.svelte'
 
   let { ctx, handler }: ToolOptionsProps = $props()
   const state = $derived((handler as GradientHandler).state)
+  const uid = $props.id()
 </script>
 
-<label
-  >{ctx.t('gradientType')}
-  <select bind:value={state.type} data-pe-gradient-type>
-    <option value="linear">{ctx.t('linear')}</option>
-    <option value="radial">{ctx.t('radial')}</option>
-    <option value="angle">{ctx.t('angle')}</option>
-    <option value="diamond">{ctx.t('diamond')}</option>
-  </select></label
->
-<label
-  >{ctx.t('gradientColors')}
-  <select bind:value={state.colors}>
-    <option value="background">{ctx.t('foregroundToBackground')}</option>
-    <option value="transparent">{ctx.t('foregroundToTransparent')}</option>
-  </select></label
->
+<span class="pe-field">
+  <span id="{uid}-type">{ctx.t('gradientType')}</span>
+  <Select
+    bind:value={state.type}
+    labelledby="{uid}-type"
+    options={[
+      { value: 'linear', label: ctx.t('linear') },
+      { value: 'radial', label: ctx.t('radial') },
+      { value: 'angle', label: ctx.t('angle') },
+      { value: 'diamond', label: ctx.t('diamond') },
+    ]}
+    data-pe-gradient-type=""
+  />
+</span>
+<span class="pe-field">
+  <span id="{uid}-colors">{ctx.t('gradientColors')}</span>
+  <Select
+    bind:value={state.colors}
+    labelledby="{uid}-colors"
+    options={[
+      { value: 'background', label: ctx.t('foregroundToBackground') },
+      { value: 'transparent', label: ctx.t('foregroundToTransparent') },
+    ]}
+  />
+</span>
 <label><input type="checkbox" bind:checked={state.reverse} /> {ctx.t('reverse')}</label>
 <SliderField
   label={ctx.t('opacity')}

@@ -104,6 +104,22 @@ export async function inlineTemplateImages<T extends { pages: Page[] }>(
 }
 
 /**
+ * The template with page `n`'s pictures inlined (`inlineTemplateImages`), the other pages
+ * as they are: one template page going into a document (Add this page, Use this layout, the
+ * New slide menu and the agent's `templatePage`), which waits only for its own pictures.
+ */
+export async function inlineTemplatePage<T extends { pages: Page[] }>(
+  t: T,
+  n: number,
+  fetchImpl: typeof fetch = fetch,
+  missing?: (urls: string[]) => void,
+): Promise<T> {
+  if (!t.pages[n]) return t
+  const [page] = (await inlineTemplateImages({ pages: [t.pages[n]] }, fetchImpl, missing)).pages
+  return { ...t, pages: t.pages.map((p, i) => (i === n ? page! : p)) }
+}
+
+/**
  * The template's library models (`model:<id>`: a model fly-through's, a space object's or a 3D
  * model element's `src`) fetched from our own origin and embedded as GLB data URLs
  * (docs/spec/fly-through.md, 4.1, Library models in templates); a model that cannot be

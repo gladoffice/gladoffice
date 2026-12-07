@@ -49,6 +49,22 @@ describe('Code & Text editor', () => {
     handle.dispose()
   })
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the text is already unsaved
+    const ctx = context(file('notes.txt', new TextEncoder().encode('one')))
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, ctx)
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    editor.dispatch({ changes: { from: 0, insert: 'a' } })
+    flushSync()
+    await handle.save()
+    vi.mocked(ctx.onDirty).mockClear()
+    editor.dispatch({ changes: { from: 0, insert: 'b' } })
+    flushSync()
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
   it('keeps Windows line endings through an edit', async () => {
     const original = file('crlf.txt', new TextEncoder().encode('one\r\ntwo\r\n'))
     const host = document.body.appendChild(document.createElement('div'))

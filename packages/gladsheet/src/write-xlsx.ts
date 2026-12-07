@@ -62,7 +62,6 @@ const escAttr = (s: string) =>
   escText(s).replace(/"/g, '&quot;').replace(/\n/g, '&#10;').replace(/\t/g, '&#9;')
 const compact = (text: string, where: string) => XML_DECL + serializeXml(parseXml(text, where))
 
-/** Build the xlsx bytes of a workbook. */
 export function buildXlsx(wb: Workbook): Uint8Array {
   const wbPart = wb.workbookPart
   const wbDir = wbPart.includes('/') ? wbPart.slice(0, wbPart.lastIndexOf('/')) : ''

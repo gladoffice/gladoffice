@@ -2,11 +2,10 @@
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { inModal } from '@gladoffice/ui/modal'
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { isVideo } from '../../video/model'
-  import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
@@ -22,8 +21,6 @@
   import { tabChangesLevel } from '../../text/runs'
   import { shapeTextOf } from '../../utils/shape-text'
   import { documentLang } from '../../layout/direction'
-  import { resolveKind } from '../../export/html/kind'
-  import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
@@ -31,6 +28,7 @@
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import {
+    comeUp,
     fitCanvas,
     insertElements,
     nextPlaceholder,
@@ -50,6 +48,7 @@
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
+  import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { batcher, nextFrame } from './frameBatch'
@@ -59,7 +58,7 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { guardMiddlePaste } from './middlePaste'
-  import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
+  import { markCopy, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -211,7 +210,7 @@
       editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
       // a canvas nobody zoomed or scrolled fits the new size (a panel or the notes opened);
       // else the page stays horizontally centred as the viewport resizes (panel drawer)
-      if (fitted && !preview.active) fitCanvas(editor.fitMode)
+      if (fitted) fitCanvas(editor.fitMode)
       else editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
       prev = el.clientWidth
     })
@@ -219,36 +218,21 @@
     return () => ro.disconnect()
   })
 
-  // fit whenever another document, page or document size comes up. Only these values: the
-  // doc object is new after every edit, and a page that grows or shrinks as it is edited (a
-  // hugging website page) keeps its zoom and scroll, so no edit moves the canvas. Another
-  // slide of the same deck keeps the deck's view (a fit, or the zoom; editor.showPage)
-  const docKey = $derived(`${editor.doc.id} ${editor.doc.width} ${editor.doc.height}`)
-  const pageKey = $derived(page?.id)
-  let shownDocKey = ''
+  // the fit a whole document, a page size or another page comes up with (actions.ts, comeUp).
+  // Only these values: no other edit moves the canvas, and a remount keeps the view
+  const pageKey = $derived(page?.id ?? '')
+  const sizeKey = $derived(`${editor.doc.width}x${editor.doc.height}`)
   $effect(() => {
-    const doc = docKey
-    void pageKey
-    untrack(() => {
-      const sameDeck = doc === shownDocKey && resolveKind(editor.doc) === 'deck'
-      shownDocKey = doc
-      // a preview width keeps its own fit (the stored height is the desktop's)
-      if (preview.active) return
-      if (sameDeck) editor.showPage()
-      // a new design's or video's empty page shows whole, its size chooser in view
-      else editor.fit(offersNewSizes(editor.doc) ? 'page' : 'auto')
-    })
+    const [shownPage, size] = [pageKey, sizeKey, editor.opened]
+    untrack(() => comeUp(shownPage, size))
   })
 
-  // another document opens at its own width; a preview width keeps the page centred
-  const docId = $derived(editor.doc.id)
-  $effect(() => {
-    void docId
-    untrack(() => preview.reset())
-  })
-  // another preview width keeps the zoom (website-app.md, Width preview)
+  // another preview width keeps the zoom (website-app.md, Width preview); a remount moves nothing
+  let centredWidth = untrack(() => preview.width)
   $effect(() => {
     const w = preview.width
+    if (w === centredWidth) return
+    centredWidth = w
     untrack(() => {
       const vw = editor.viewportSize.width
       if (vw) editor.pan = { x: (vw - w * editor.zoom) / 2, y: editor.pan.y }
@@ -814,6 +798,8 @@
 
   $effect(() => {
     const onPaste = async (e: ClipboardEvent) => {
+      // a modal dialog over the editor (the template library) owns its clipboard
+      if (inModal(e)) return
       const data = e.clipboardData
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
@@ -894,14 +880,8 @@
     }
     // elements copied on the canvas mark the system clipboard, so a later paste takes them
     // rather than whatever another app copied before
-    const onCopy = (e: ClipboardEvent) => {
-      if (isEditableTarget(e.target) || !e.clipboardData) return
-      if (document.getSelection()?.toString()) return
-      e.clipboardData.setData(GLAD_CLIPBOARD, '1')
-      e.preventDefault()
-    }
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isEditableTarget(e.target)) return
+      if (e.code !== 'Space' || inModal(e) || isEditableTarget(e.target)) return
       e.preventDefault()
       spaceDown = true
     }
@@ -909,14 +889,14 @@
       if (e.code === 'Space') spaceDown = false
     }
     document.addEventListener('paste', onPaste)
-    document.addEventListener('copy', onCopy)
-    document.addEventListener('cut', onCopy)
+    document.addEventListener('copy', markCopy)
+    document.addEventListener('cut', markCopy)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => {
       document.removeEventListener('paste', onPaste)
-      document.removeEventListener('copy', onCopy)
-      document.removeEventListener('cut', onCopy)
+      document.removeEventListener('copy', markCopy)
+      document.removeEventListener('cut', markCopy)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }
@@ -1008,51 +988,7 @@
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
     <CommentBadges />
-    {#if page.elements.length === 0}
-      {@const video = isVideo(editor.doc)}
-      <div
-        class="artboard-empty-hint"
-        style:width="{editor.doc.width}px"
-        style:height="{currentHeight}px"
-      >
-        <div style:transform="scale({1 / editor.zoom})">
-          <div aria-hidden="true" class:artboard-empty-video={video}>
-            <p class="artboard-empty-title">
-              {video ? t('Your scene is empty') : t('Your page is empty')}
-            </p>
-            {#if video}
-              <!-- a video's first screen (docs/spec/video.md, 1) -->
-              <p class="artboard-empty-sub">
-                {t(
-                  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
-                )}
-              </p>
-            {:else}
-              <p class="artboard-empty-sub">
-                {t('Press T for text, R for a rectangle — or drop an image here')}
-              </p>
-            {/if}
-            <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
-            <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
-              {t('Right-click or press ⌘K for every command')}
-            </p>
-          </div>
-          {#if offersNewSizes(editor.doc)}
-            <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
-            {#await import('./SizeChooser.svelte') then chooser}
-              <!-- its presses are its own, not the canvas's marquee or pan -->
-              <div
-                class="artboard-empty-action"
-                role="presentation"
-                onpointerdown={(e) => e.stopPropagation()}
-              >
-                <chooser.default />
-              </div>
-            {/await}
-          {/if}
-        </div>
-      </div>
-    {/if}
+    {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->
     {#each editor.snapLines as line, i (i)}
       {#if line.kind === 'gap'}

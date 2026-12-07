@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Penggunaan luar talian dan editor yang membuka setiap format',
   settingsCategory_updates: 'Kemas kini',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Eksport video',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Membolehkan GladOffice mengeksport MP4 (H.264) pada komputer ini jika sistem tiada pengekod H.264. Apabila diaktifkan, codec dimuat turun daripada Cisco (kira-kira 0.6 MB). Apabila dinyahaktifkan, codec dipadam. Lesen Cisco meliputi kegunaan peribadi dan kegunaan yang tidak menjana pendapatan.',
+  settingsOpenH264Licence: 'Lesen',
+  settingsOpenH264Downloading: 'Memuat turun daripada Cisco…',
+  settingsOpenH264Ready: 'Sedia · versi {version}',
+  settingsOpenH264Failed: 'Tidak dapat memuat turun atau memuatkannya: {reason}',
+  settingsOpenH264Retry: 'Cuba lagi',
+  settingsOpenH264ConfirmTitle: 'Muat turun OpenH264 daripada Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice akan menyambung ke ciscobinary.openh264.org dan memuat turun pengekod H.264 Cisco (kira-kira 0.6 MB) untuk mengeksport MP4. Hanya nama dan versi aplikasi dihantar.',
+  settingsOpenH264Download: 'Muat turun',
 } satisfies Record<keyof typeof en, string>

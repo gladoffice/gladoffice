@@ -43,11 +43,9 @@ function render(values: DocInfo, office = false) {
   return { target, field, fields, last: () => last }
 }
 
-function type(field: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string) {
+function type(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
   field.value = value
-  field.dispatchEvent(
-    new Event(field instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
-  )
+  field.dispatchEvent(new Event('input', { bubbles: true }))
   flushSync()
 }
 const change = (field: Element) => {
@@ -91,12 +89,18 @@ describe('DocInfoFields', () => {
     const rows = () => [...view.target.querySelectorAll('[data-author-name]')] as HTMLInputElement[]
     expect(rows().map((r) => r.value)).toEqual(['Ann', 'Kim'])
     // a role this version does not name is listed and kept
+    // (each role is the shared Select: its trigger's value is the role)
     const roles = () =>
-      [...view.target.querySelectorAll('[data-author-role]')] as HTMLSelectElement[]
+      [...view.target.querySelectorAll('[data-author-role]')] as HTMLButtonElement[]
     expect(roles()[1]!.value).toBe('voice')
+    click(roles()[1]!)
+    const listed = [...view.target.querySelectorAll<HTMLElement>('[role="option"]')]
+    expect(listed.map((row) => row.dataset.value)).toContain('voice')
+    click(roles()[1]!)
     click(view.target.querySelector('[data-author-add]')!)
     type(rows()[2]!, 'Bo')
-    type(roles()[2]!, 'illustrator')
+    click(roles()[2]!)
+    click(view.target.querySelector('[role="option"][data-value="illustrator"]')!)
     expect(view.last()!.authors).toEqual([
       { name: 'Ann' },
       { name: 'Kim', role: 'voice' },

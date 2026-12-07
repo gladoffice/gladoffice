@@ -7,8 +7,12 @@ import {
   generateSemanticCode,
   SEMANTIC_SYSTEM,
   semanticPrompt,
+  type SemanticAsk,
   type SemanticRequest,
 } from './semantic'
+
+/** the request an ask carries: given, or made once the provider is entered */
+const asked = async (ask: SemanticAsk) => (typeof ask === 'function' ? ask() : ask)
 
 // drawing the page needs a browser: the picture is a stand-in here
 vi.mock('../annotate/draw', () => ({
@@ -33,26 +37,43 @@ describe('semantic code from a web design', () => {
   })
 
   it('sends the description and a render, and returns the HTML file of the reply', async () => {
-    const complete = vi.fn(
-      async (_request: SemanticRequest) =>
-        'Here it is:\n```html\n<!doctype html><title>Bakery</title><main>Hi</main>\n```',
-    )
+    let request: SemanticRequest | undefined
+    const complete = vi.fn(async (ask: SemanticAsk) => {
+      request = await asked(ask)
+      return 'Here it is:\n```html\n<!doctype html><title>Bakery</title><main>Hi</main>\n```'
+    })
     const render = vi.fn(async () => ({ base64: 'iVBOR', mime: 'image/png' }))
     const html = await generateSemanticCode(site(), 'site', { complete, renderFirstPage: render })
     expect(html).toBe('<!doctype html><title>Bakery</title><main>Hi</main>\n')
-    const request = complete.mock.calls[0]![0]
-    expect(request.system).toMatch(/semantic/i)
-    expect(request.text).toContain('Fresh bread daily')
-    expect(request.image).toEqual({ base64: 'iVBOR', mime: 'image/png' })
+    expect(request!.system).toMatch(/semantic/i)
+    expect(request!.text).toContain('Fresh bread daily')
+    expect(request!.image).toEqual({ base64: 'iVBOR', mime: 'image/png' })
+  })
+
+  it('enters the provider at the click, before the page renders', async () => {
+    // the provider chosen when Generate was pressed is the one that gets the design
+    const order: string[] = []
+    const complete = vi.fn(async (ask: SemanticAsk) => {
+      order.push('provider')
+      await asked(ask)
+      return '<!doctype html><p>x</p>'
+    })
+    const render = vi.fn(async () => (order.push('render'), undefined))
+    await generateSemanticCode(site(), 'site', { complete, renderFirstPage: render })
+    expect(order).toEqual(['provider', 'render'])
   })
 
   // a full-size picture of a long page was 10 MB, and the provider refused it
   it('sends the first page as a model picture by default (long side at most 1,568 px)', async () => {
-    const complete = vi.fn(async (_request: SemanticRequest) => '<!doctype html><p>x</p>')
+    let request: SemanticRequest | undefined
+    const complete = vi.fn(async (ask: SemanticAsk) => {
+      request = await asked(ask)
+      return '<!doctype html><p>x</p>'
+    })
     const doc = site()
     await generateSemanticCode(doc, 'site', { complete })
     expect(pagePicture).toHaveBeenCalledWith(doc, 0)
-    expect(complete.mock.calls[0]![0].image).toEqual({ base64: '/9j/', mime: 'image/jpeg' })
+    expect(request!.image).toEqual({ base64: '/9j/', mime: 'image/jpeg' })
   })
 
   it('takes a bare HTML reply, and refuses a reply without one', async () => {

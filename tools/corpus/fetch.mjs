@@ -6,9 +6,11 @@
  * same way. Each file must match the manifest's size and SHA-256; files already present
  * and correct are skipped, so an interrupted run is simply started again. Downloads are
  * untrusted data: only their bytes are written, nothing is opened or run. With `--from <dir>`
- * a `<dir>/word-pdf/` folder (Word's own PDFs, made on Windows: no URL, no hash) is linked too.
+ * the `<dir>/word-pdf/` and `<dir>/office-pdf/` folders (Word's and Excel's own PDFs, made on
+ * Windows: no URL, no hash) are linked too.
  *
- *   node tools/corpus/fetch.mjs [--from <dir>] [--source a,b] [--kind docx,xlsx,other,word-pdf]
+ *   node tools/corpus/fetch.mjs [--from <dir>] [--source a,b]
+ *                               [--kind docx,xlsx,other,word-pdf,office-pdf]
  *                               [--jobs 4] [--limit N] [--dest <dir>] [--no-download]
  */
 import {
@@ -182,13 +184,20 @@ export async function fetchCorpus(
 }
 
 /**
- * Links the Word reference sets (`word-pdf/<set>/…`, fixtures/corpus/README.md) from a local
- * copy into `dest`. Word's PDFs have no URL and no hash in the manifest and cannot be made
- * again without Windows and Word, so they only ever come from a local copy. A file already the
- * same inode is skipped; any other file under the same name is replaced. Returns counts
- * { present, linked, copied } (all 0 when `from` has no word-pdf folder).
+ * The folders of Office's own PDFs of corpus files, next to the corpus folders: `word-pdf/<set>/`
+ * (a Word kit set) and `office-pdf/<set>/` (Word's and Excel's PDFs of the whole corpus).
+ * Not corpus files: not in MANIFEST.tsv, and the sweeps skip them.
  */
-export function linkWordPdfs(from, dest) {
+const REFERENCE_FOLDERS = ['word-pdf', 'office-pdf']
+
+/**
+ * Links the reference sets (`word-pdf/<set>/…`, `office-pdf/<set>/…`, fixtures/corpus/README.md)
+ * of `folders` from a local copy into `dest`. Office's PDFs have no URL and no hash in the
+ * manifest and cannot be made again without Windows and Office, so they only ever come from a
+ * local copy. A file already the same inode is skipped; any other file under the same name is
+ * replaced. Returns counts { present, linked, copied } (all 0 when `from` has none of the folders).
+ */
+export function linkReferencePdfs(from, dest, folders = REFERENCE_FOLDERS) {
   const counts = { present: 0, linked: 0, copied: 0 }
   const walk = (dir) => {
     for (const entry of readdirSync(join(from, dir), { withFileTypes: true })) {
@@ -200,7 +209,7 @@ export function linkWordPdfs(from, dest) {
       }
     }
   }
-  if (existsSync(join(from, 'word-pdf'))) walk('word-pdf')
+  for (const folder of folders) if (existsSync(join(from, folder))) walk(folder)
   return counts
 }
 
@@ -234,11 +243,14 @@ async function main(argv) {
       .map(([k, v]) => `${k} ${v}`)
       .join(', ') + `, failed ${failed.length}`,
   )
-  if (from && (!list('--kind').length || list('--kind').includes('word-pdf'))) {
-    const words = linkWordPdfs(from, dest)
-    if (words.present + words.linked + words.copied)
+  const folders = REFERENCE_FOLDERS.filter(
+    (folder) => !list('--kind').length || list('--kind').includes(folder),
+  )
+  if (from && folders.length) {
+    const links = linkReferencePdfs(from, dest, folders)
+    if (links.present + links.linked + links.copied)
       console.log(
-        `word-pdf: ${Object.entries(words)
+        `${folders.join(', ')}: ${Object.entries(links)
           .map(([k, v]) => `${k} ${v}`)
           .join(', ')}`,
       )

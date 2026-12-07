@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Jangan isi `pages` untuk menjalankan number pada semua halaman. Halaman terpilih pertama mendapat nomor `start`, dengan nilai bawaan 1. Posisi dihitung relatif terhadap tampilan setiap halaman.",
   "9b1cc160a525949b": "Jangan isi `pages` untuk memberi tanda air pada semua pages. Tanda air tetap berada dalam bagian yang terlihat dari setiap halaman. Jika teks tidak bisa dirender, operasi akan melaporkan karakter yang tidak didukung.",
   "3d65b6d59f9334db": "Salin pages yang tercantum sesuai urutannya. Untuk batch yang hanya mengekstrak, `--out out/last.pdf` menentukan direktori dan nama dasar. File yang dihasilkan adalah `out/last-pages.pdf`; baca jalurnya dari `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Tambahkan tanda air teks pada pages yang ditentukan secara eksplisit dengan penomoran dari satu."
+  "b0aacedb36e00745": "Tambahkan tanda air teks pada pages yang ditentukan secara eksplisit dengan penomoran dari satu.",
+  "b44935a8b7051681": "info dokumen: judul, penulis, deskripsi, kata kunci, bahasa, dan pembuat",
+  "13f9e54ed59396bf": "Info; nilai \"\" atau [] menghapus bidang. authors {name}=Author, description=Subject, language=BCP 47 (tag pertama: /Lang)."
 }

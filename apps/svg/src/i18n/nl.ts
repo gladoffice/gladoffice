@@ -31,7 +31,7 @@ export default {
   'menu.view.runScriptPreview': 'Voorbeeld met script uitvoeren',
   'preview.close': 'Voorbeeld sluiten',
   'menu.assets': 'Grafische elementen',
-  'menu.assetsTip': 'Invoegen vanuit SVG-assets',
+  'menu.assetsTip': 'Invoegen vanuit de SVG-materiaalbibliotheek',
 
   'mode.switch': 'Editormodus',
   'mode.design': 'Ontwerp',
@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rechthoek',
   'tool.ellipse': 'Ellips',
   'tool.line': 'Lijnsegment',
+  'tool.shapes': 'Basisvormen',
+  'shapes.loadFailed': 'De vormen konden niet worden geladen.',
   'tool.pen': 'Pen',
   'tool.text': 'Tekst',
   'tool.pan': 'Verschuiven',
@@ -66,7 +68,7 @@ export default {
   'canvas.hint.shape': 'Sleep om te tekenen. Shift behoudt de verhoudingen.',
   'canvas.hint.line': 'Sleep om een lijn te tekenen. Shift rondt de hoek af op 45°.',
   'canvas.hint.pen':
-    'Klik voor een hoekpunt, sleep voor een curve. Klik op het eerste punt om te sluiten, druk op Enter of Esc om af te ronden. Backspace verwijdert het laatste punt.',
+    'Klik voor een hoekpunt, sleep voor een kromme. Klik op het eerste punt of dubbelklik om de vorm te sluiten. Druk op Enter of Esc om een open pad af te ronden. Met Backspace verwijder je het laatste punt.',
   'canvas.hint.text': 'Klik waar de tekst moet beginnen, typ en druk op Enter.',
 
   'side.inspector': 'Inspector',
@@ -124,10 +126,15 @@ export default {
   'props.dash': 'Streepjes',
   'props.dashExample': 'bijv. 8 4',
   'props.rectangle': 'Rechthoek',
-  'props.radius': 'Straal',
   'props.ellipse': 'Ellips',
   'props.radiusX': 'Straal X',
   'props.radiusY': 'Straal Y',
+  'props.arcStart': 'Begin',
+  'props.arcEnd': 'Einde',
+  'props.arcType': 'Boogtype',
+  'props.arcType.slice': 'Sector',
+  'props.arcType.arc': 'Boog',
+  'props.arcType.chord': 'Koorde',
   'props.polygon': 'Veelhoek',
   'props.pointCount': 'Aantal punten',
   'props.path': 'Pad',
@@ -172,6 +179,7 @@ export default {
   'props.type.line': 'Lijnsegment',
   'props.type.polygon': 'Veelhoek',
   'props.type.path': 'Pad',
+  'props.type.shape': 'Vorm',
   'props.type.text': 'Tekst',
   'props.type.image': 'Afbeelding',
   'props.type.foreign': 'Vreemd element',
@@ -359,7 +367,7 @@ export default {
     'Deze browser kan geen MP4 schrijven, dus de video is opgeslagen als WebM.',
   'export.video.fallbackMp4':
     'Deze browser kan geen WebM schrijven, dus de video is opgeslagen als MP4.',
-  'export.video.openh264': 'Encoded with {credit}',
+  'export.video.openh264': 'Gecodeerd met {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Lettertypen insluiten',
   'export.text.embedHint': 'Tekst blijft tekst en ziet er overal goed uit.',
@@ -445,7 +453,7 @@ export default {
   'shortcuts.nextFrame': 'Eén frame vooruit',
   'shortcuts.start': 'Naar het begin springen',
   'shortcuts.end': 'Naar het einde springen',
-  'shortcuts.finishPath': 'De actieve veelhoek of het actieve pad afronden',
+  'shortcuts.finishPath': 'Actief pad afronden',
   'shortcuts.panCanvas': 'Het canvas verschuiven',
   'shortcuts.constrain': 'Verhoudingen bij tekenen of schalen vasthouden',
   'shortcuts.toggleSelection': 'Een item aan de selectie toevoegen of eruit verwijderen',
@@ -459,8 +467,7 @@ export default {
   'shortcuts.sendBackward': 'Geselecteerde lagen naar achteren sturen',
   'shortcuts.bringToFront': 'Geselecteerde lagen vooraan plaatsen',
   'shortcuts.sendToBack': 'Geselecteerde lagen achteraan plaatsen',
-  'shortcuts.removeLastPoint':
-    'Het laatste punt van de actieve veelhoek of het actieve pad verwijderen',
+  'shortcuts.removeLastPoint': 'Laatste punt van het actieve pad verwijderen',
   'shortcuts.zoomIn': 'Inzoomen',
   'shortcuts.zoomOut': 'Uitzoomen',
   'shortcuts.zoomFit': 'Tekengebied in het venster passen',
@@ -704,6 +711,8 @@ export default {
   'props.booleanDisabled':
     'Selecteer twee of meer rechthoeken, ellipsen, veelhoeken of paden; tekst, afbeeldingen, lijnen en groepen kunnen niet worden gecombineerd',
   'boolean.empty': 'Het resultaat is leeg, dus er is niets gewijzigd.',
+  'boolean.keptPaint':
+    'De kleur van de onderste vorm wordt precies bewaard zoals die in het bestand staat; stel de vulling en omlijning in en probeer het opnieuw.',
   'boolean.loadFailed':
     'De functie voor het combineren van vormen kan niet worden geladen. Probeer het opnieuw.',
   'trace.loadFailed': 'Het overtrekgereedschap kon niet worden geladen. Probeer het opnieuw.',

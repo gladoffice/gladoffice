@@ -22,10 +22,13 @@ import {
   pdfIdle,
   playbackReport,
   platformBasics,
+  renderToolEntry,
   editorControlChunk,
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
+  soundTags,
+  menuSelect,
   synthPrng,
   uiShapes,
   upscaleParts,
@@ -55,10 +58,13 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // React's core, which only the editors written in React load: on its own, it stays out
   // of the shared chunks Docs opens with (quality.md, Budgets)
   if (reactCore.test(path)) return 'react'
-  // the shared MenuSelect with the renamed-kinds table (config/shared-helpers.ts)
+  // the renamed-kinds table, and apart from it the shared MenuSelect (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
+  if (menuSelect.test(path)) return 'menu-select'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the render tool's catalog entry with the export settings (config/shared-helpers.ts)
+  if (renderToolEntry.test(path)) return 'export-settings'
   // the formats' version rule with the newer-file error (config/shared-helpers.ts)
   if (formatVersion.test(path)) return 'format-version'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
@@ -92,6 +98,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (audioEffectParts.test(path)) return 'effect-run'
   // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
   if (audioModelParts.test(path)) return 'peaks'
+  // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)
+  if (soundTags.test(path)) return 'sound-tags'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

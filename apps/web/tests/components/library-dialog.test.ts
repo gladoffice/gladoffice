@@ -155,7 +155,7 @@ async function open() {
 }
 
 it('the dialog opens modally at its address, and a chosen asset opens in a new SVG tab and closes it', async () => {
-  expect(location.hash).toBe('#/svg-assets')
+  expect(location.hash).toBe('#/svg-lib')
   const { dialog, asset } = await open()
   expect(dialog.open).toBe(true)
   expect(dialog.dataset.library).toBe('svg-assets')
@@ -198,8 +198,22 @@ it('Close and a click on the backdrop close the dialog', async () => {
 })
 
 /** the mode dropdown at the right of the view's title */
+/** (the shared Select's trigger, its `value` the chosen mode) */
 const modeSelect = (dialog: HTMLDialogElement) =>
-  dialog.querySelector<HTMLSelectElement>('[data-library-mode] select')!
+  dialog.querySelector<HTMLButtonElement>('[data-library-mode] [role="combobox"]')!
+/** the mode dropdown's rows, opened */
+function modeRows(dialog: HTMLDialogElement): HTMLElement[] {
+  if (modeSelect(dialog).getAttribute('aria-expanded') !== 'true') modeSelect(dialog).click()
+  flushSync()
+  return [...dialog.querySelectorAll<HTMLElement>('[data-library-mode] [role="option"]')]
+}
+/** picks a mode as the user does: open the list, click its row */
+function pickMode(dialog: HTMLDialogElement, value: string): void {
+  modeRows(dialog)
+    .find((row) => row.dataset.value === value)!
+    .click()
+  flushSync()
+}
 
 it('the mode dropdown lists New file and the tabs that can insert', async () => {
   const { dialog } = await open()
@@ -208,24 +222,26 @@ it('the mode dropdown lists New file and the tabs that can insert', async () => 
   // from Home: New file; the SVG drawing and the design insert SVG assets; the sheet, the
   // drawing another window edits and the design still loading do not (libraries.md, 3)
   expect(select.value).toBe('')
-  expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+  expect(modeRows(dialog).map((o) => [o.dataset.value, o.textContent!.trim()])).toEqual([
     ['', 'New file'],
     ['drawing', 'Insert into Logo'],
     ['poster', 'Insert into Poster'],
   ])
+  modeSelect(dialog).click()
+  flushSync()
   // there and back: from Home, New file is the bare address
-  fireEvent.change(select, { target: { value: 'drawing' } })
-  expect(location.hash).toBe('#/svg-assets?insert=drawing')
-  fireEvent.change(select, { target: { value: '' } })
-  expect(location.hash).toBe('#/svg-assets')
+  pickMode(dialog, 'drawing')
+  expect(location.hash).toBe('#/svg-lib?insert=drawing')
+  pickMode(dialog, '')
+  expect(location.hash).toBe('#/svg-lib')
 })
 
 it('changing the mode replaces the address and the item goes to the chosen tab', async () => {
   const { dialog, asset } = await open()
   const replace = vi.spyOn(history, 'replaceState')
   const push = vi.spyOn(history, 'pushState')
-  fireEvent.change(modeSelect(dialog), { target: { value: 'poster' } })
-  expect(location.hash).toBe('#/svg-assets?insert=poster')
+  pickMode(dialog, 'poster')
+  expect(location.hash).toBe('#/svg-lib?insert=poster')
   expect(replace).toHaveBeenCalled()
   expect(push).not.toHaveBeenCalled()
   flushSync()
@@ -248,10 +264,10 @@ it('changing the mode replaces the address and the item goes to the chosen tab',
 
 it('an address naming a tab that cannot take the items opens in New file with a notice', async () => {
   libraries.view = undefined
-  history.replaceState(null, '', '#/svg-assets?insert=locked')
+  history.replaceState(null, '', '#/svg-lib?insert=locked')
   expect(followLibraryRoute(location.hash)).toBe(true)
   expect(libraries.view).toEqual({ library: 'svg-assets' })
-  expect(location.hash).toBe('#/svg-assets')
+  expect(location.hash).toBe('#/svg-lib')
   expect(calls.notices).toEqual([false])
 })
 
@@ -259,8 +275,24 @@ it('a library opened to insert starts on that tab and New file keeps the tab', a
   openLibrary('svg-assets', { insert: 'drawing' })
   const { dialog } = await open()
   expect(modeSelect(dialog).value).toBe('drawing')
-  fireEvent.change(modeSelect(dialog), { target: { value: '' } })
-  expect(location.hash).toBe('#/svg-assets?new=drawing')
+  pickMode(dialog, '')
+  expect(location.hash).toBe('#/svg-lib?new=drawing')
+})
+
+it("a category link keeps the library's mode: its insert tab and the background", async () => {
+  openLibrary('pictures', { insert: 'poster', into: 'background' })
+  libraries.view = { ...libraries.view!, query: 'cat' }
+  const { dialog } = await open()
+  expect(dialog.querySelector('.stub-category')!.getAttribute('href')).toBe(
+    '#/image-lib?category=animals&q=cat&insert=poster&into=background',
+  )
+  // the switch's link to the library in view is this view's own address
+  libraries.view = { ...libraries.view!, category: 'nature', type: 'photo' }
+  await vi.waitFor(() =>
+    expect(dialog.querySelector('[data-library-switch-to="pictures"]')!.getAttribute('href')).toBe(
+      '#/image-lib?category=nature&q=cat&type=photo&insert=poster&into=background',
+    ),
+  )
 })
 
 it('the Pictures | SVG switch keeps the search words and the mode', async () => {
@@ -273,10 +305,10 @@ it('the Pictures | SVG switch keeps the search words and the mode', async () => 
     ['SVG', 'page'],
   ])
   // a link to the other library's address, for a modified click
-  expect(links()[0]!.getAttribute('href')).toBe('#/pictures?q=cat&insert=poster')
+  expect(links()[0]!.getAttribute('href')).toBe('#/image-lib?q=cat&insert=poster')
   links()[0]!.click()
   expect(libraries.view).toEqual({ library: 'pictures', query: 'cat', insert: 'poster' })
-  expect(location.hash).toBe('#/pictures?q=cat&insert=poster')
+  expect(location.hash).toBe('#/image-lib?q=cat&insert=poster')
   // the picture library's view, its mode still Insert into the design
   await vi.waitFor(() => expect(dialog.dataset.library).toBe('pictures'))
   await vi.waitFor(() => expect(modeSelect(dialog)?.value).toBe('poster'))
@@ -364,6 +396,6 @@ it('Close voids a choice still loading at once, before the dialog’s close even
 
 it('a malformed insert address opens the library, never an error (review r2 P2-11)', () => {
   libraries.view = undefined
-  expect(() => followLibraryRoute('#/pictures?insert=%')).not.toThrow()
+  expect(() => followLibraryRoute('#/image-lib?insert=%')).not.toThrow()
   expect(libraries.view).toEqual({ library: 'pictures' })
 })

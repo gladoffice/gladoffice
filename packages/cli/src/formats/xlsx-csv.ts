@@ -2,9 +2,23 @@
 // Modified by GladOffice.
 // A sheet as CSV, with charts and display text (xlsx.ts).
 import { displayText } from '@gladoffice/sheets-core/display-text'
-import { CliError, EXIT } from '../result'
-import { readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
-import { type NotEvaluated, boundingBox, recalcBands, recalcRangeForRead } from './xlsx-formulas'
+import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { CliError, EXIT, type Warning } from '../result'
+import {
+  readRangeIndexed,
+  type OpenedWorkbook,
+  type SheetMeta,
+  pickSheet,
+  withOpenWorkbook,
+} from './xlsx'
+import {
+  type NotEvaluated,
+  arrayFormulaCells,
+  arrayFormulasWarning,
+  boundingBox,
+  recalcBands,
+  recalcRangeForRead,
+} from './xlsx-formulas'
 
 // ── csv ────────────────────────────────────────────────────────────────
 
@@ -21,6 +35,8 @@ interface SheetCsv {
   formulas: number
   /** formulas left empty because the formula engine could not load the workbook */
   not_evaluated?: NotEvaluated
+  /** for the command's warnings, not its detail */
+  warnings?: Warning[]
   csv: string
 }
 
@@ -30,11 +46,42 @@ interface SheetCsv {
  * same shape the app's Export as CSV writes. Rows are produced band by band so
  * a wide, sparse used range never needs a dense grid of the whole sheet.
  */
-/** The chart parts of a workbook by the visual id sheet read lists (visual-1 → xl/charts/chart1.xml). */
-export async function chartPathsById(path: string): Promise<Map<string, string>> {
+/** A chart that came with the file: its part, sheet, plot types and series. */
+export interface FileChart {
+  chartPath: string
+  sheetName: string
+  chartTypes: string[]
+  series: ChartSeriesVisualState[]
+}
+
+/** A chart, picture or shape that came with the file, where its drawing holds it. */
+export type FileVisual = Omit<NonNullable<OpenedWorkbook['visuals']>[number], 'chart'> & {
+  sheetName: string
+  /** a chart's part, plot types and series */
+  chart?: FileChart
+}
+
+/** The visuals of a workbook by the id sheet read lists (visual-1). */
+export async function fileVisuals(path: string): Promise<Map<string, FileVisual>> {
   return withOpenWorkbook(path, async (_client, wb) => {
-    const out = new Map<string, string>()
-    for (const v of wb.visuals ?? []) if (v.chartPath) out.set(v.id, v.chartPath)
+    const out = new Map<string, FileVisual>()
+    for (const { chart, ...v } of wb.visuals ?? []) {
+      const sheetName = wb.sheets.find((s) => s.id === v.sheetId)?.name ?? ''
+      out.set(v.id, {
+        ...v,
+        sheetName,
+        ...(v.chartPath
+          ? {
+              chart: {
+                chartPath: v.chartPath,
+                sheetName,
+                chartTypes: chart?.chartTypes ?? [],
+                series: (chart?.series ?? []) as ChartSeriesVisualState[],
+              },
+            }
+          : {}),
+      })
+    }
     return out
   })
 }
@@ -55,6 +102,10 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
     let chars = 0
     let formulas = 0
     let notEvaluated: NotEvaluated | undefined
+    // a workbook with array formulas gets no recomputed result: its formulas show what it
+    // stores, and the export warns even where every one is stored (it may be stale, also one
+    // read from an array on another sheet), so every sheet is checked
+    const arrays = await arrayFormulaCells(client, wb)
     if (meta.rowCount > 0 && meta.columnCount > 0) {
       const whole = {
         startRow: 0,
@@ -81,7 +132,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           const format = styleIndex === undefined ? undefined : styles[styleIndex]?.numberFormat
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
         }
-        if (pending.length) {
+        if (pending.length && !arrays.length) {
           const evaluated = await recalcRangeForRead(
             client,
             path,
@@ -118,6 +169,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
+      ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays)] } : {}),
       csv: lines.join(''),
     }
   })

@@ -29,8 +29,12 @@ test('image editor recognizes the text of a generated PNG', async ({ page }) => 
     data.items.add(new File([blob], 'words.png', { type: 'image/png' }))
     const box = canvas.getBoundingClientRect()
     const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
-    canvas.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data, ...at }))
-    canvas.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data, ...at }))
+    canvas.dispatchEvent(
+      new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
+    )
+    canvas.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
+    )
   })
   const layers = root.locator('[data-pe-layer]')
   await expect(layers).toHaveCount(2)
@@ -41,7 +45,7 @@ test('image editor recognizes the text of a generated PNG', async ({ page }) => 
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('[data-pe-ocr-area]')).toHaveText('Whole image')
   // the UI is English: English alone, no choice needed
-  await expect(dialog.locator('[data-pe-ocr-language]')).toHaveValue('eng')
+  await expect(dialog.locator('[data-pe-ocr-language]')).toHaveAttribute('value', 'eng')
   await dialog.locator('[data-pe-ocr-recognise]').click()
   const text = dialog.locator('[data-pe-ocr-text]')
   await expect(text).toBeVisible({ timeout: 60_000 })

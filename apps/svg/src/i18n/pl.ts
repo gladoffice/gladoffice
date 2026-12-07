@@ -31,7 +31,7 @@ export default {
   'menu.view.runScriptPreview': 'Uruchom podgląd ze skryptem',
   'preview.close': 'Zamknij podgląd',
   'menu.assets': 'Zasoby',
-  'menu.assetsTip': 'Wstaw z zasobów SVG',
+  'menu.assetsTip': 'Wstaw z biblioteki zasobów SVG',
 
   'mode.switch': 'Tryb edytora',
   'mode.design': 'Projektowanie',
@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Prostokąt',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Linia',
+  'tool.shapes': 'Kształty podstawowe',
+  'shapes.loadFailed': 'Nie udało się wczytać kształtów.',
   'tool.pen': 'Pióro',
   'tool.text': 'Tekst',
   'tool.pan': 'Przesuwanie',
@@ -66,7 +68,7 @@ export default {
   'canvas.hint.shape': 'Przeciągnij, aby narysować. Klawisz Shift zachowuje proporcje.',
   'canvas.hint.line': 'Przeciągnij, aby narysować linię. Klawisz Shift przyciąga kąt do 45°.',
   'canvas.hint.pen':
-    'Kliknij, aby dodać punkt narożny, przeciągnij, aby utworzyć krzywą. Kliknij pierwszy punkt, aby zamknąć; naciśnij Enter lub Esc, aby zakończyć. Backspace usuwa ostatni punkt.',
+    'Kliknij, aby utworzyć narożnik, lub przeciągnij, aby utworzyć krzywą. Kliknij pierwszy punkt lub kliknij dwukrotnie, aby zamknąć kształt. Naciśnij Enter lub Esc, aby zakończyć otwartą ścieżkę. Backspace usuwa ostatni punkt.',
   'canvas.hint.text':
     'Kliknij miejsce, w którym ma zaczynać się tekst, wpisz go, a następnie naciśnij Enter.',
 
@@ -125,10 +127,15 @@ export default {
   'props.dash': 'Kreski',
   'props.dashExample': 'np. 8 4',
   'props.rectangle': 'Prostokąt',
-  'props.radius': 'Promień',
   'props.ellipse': 'Elipsa',
   'props.radiusX': 'Promień X',
   'props.radiusY': 'Promień Y',
+  'props.arcStart': 'Kąt początkowy',
+  'props.arcEnd': 'Kąt końcowy',
+  'props.arcType': 'Typ łuku',
+  'props.arcType.slice': 'Wycinek',
+  'props.arcType.arc': 'Łuk',
+  'props.arcType.chord': 'Odcinek koła',
   'props.polygon': 'Wielokąt',
   'props.pointCount': 'Liczba punktów',
   'props.path': 'Ścieżka',
@@ -173,6 +180,7 @@ export default {
   'props.type.line': 'Linia',
   'props.type.polygon': 'Wielokąt',
   'props.type.path': 'Ścieżka',
+  'props.type.shape': 'Kształt',
   'props.type.text': 'Tekst',
   'props.type.image': 'Obraz',
   'props.type.foreign': 'Element obcy',
@@ -359,7 +367,7 @@ export default {
     'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
   'export.video.fallbackMp4':
     'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
-  'export.video.openh264': 'Encoded with {credit}',
+  'export.video.openh264': 'Zakodowano za pomocą {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Osadź czcionki',
   'export.text.embedHint': 'Tekst pozostaje tekstem i wszędzie wygląda poprawnie.',
@@ -446,7 +454,7 @@ export default {
   'shortcuts.nextFrame': 'Przejdź o jedną klatkę do przodu',
   'shortcuts.start': 'Przejdź na początek',
   'shortcuts.end': 'Przejdź na koniec',
-  'shortcuts.finishPath': 'Zakończ bieżący wielokąt lub bieżącą ścieżkę',
+  'shortcuts.finishPath': 'Zakończ aktywną ścieżkę',
   'shortcuts.panCanvas': 'Przesuń płótno',
   'shortcuts.constrain': 'Zachowaj proporcje podczas rysowania lub skalowania',
   'shortcuts.toggleSelection': 'Dodaj element do zaznaczenia lub go z niego usuń',
@@ -460,7 +468,7 @@ export default {
   'shortcuts.sendBackward': 'Przesuń zaznaczone warstwy do tyłu',
   'shortcuts.bringToFront': 'Przesuń zaznaczone warstwy na wierzch',
   'shortcuts.sendToBack': 'Przesuń zaznaczone warstwy na spód',
-  'shortcuts.removeLastPoint': 'Usuń ostatni punkt bieżącego wielokąta lub bieżącej ścieżki',
+  'shortcuts.removeLastPoint': 'Usuń ostatni punkt aktywnej ścieżki',
   'shortcuts.zoomIn': 'Powiększ',
   'shortcuts.zoomOut': 'Pomniejsz',
   'shortcuts.zoomFit': 'Dopasuj obszar roboczy do okna',
@@ -709,6 +717,8 @@ export default {
   'props.booleanDisabled':
     'Zaznacz co najmniej dwa prostokąty, elipsy, wielokąty lub ścieżki; tekstu, obrazów, linii i grup nie można łączyć',
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
+  'boolean.keptPaint':
+    'Kolor dolnego kształtu jest zachowany w postaci zapisanej w pliku; ustaw jego wypełnienie i obrys, a następnie spróbuj ponownie.',
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
   'trace.loadFailed': 'Nie udało się załadować narzędzia do wektoryzacji. Spróbuj ponownie.',

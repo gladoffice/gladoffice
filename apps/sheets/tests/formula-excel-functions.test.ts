@@ -8,8 +8,20 @@ import {
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import { describe, expect, it } from 'vitest'
 
+import { FALLBACK_CATALOG } from '../src/chrome/function-fallback'
 import { installFormulaExcelFixes, roundToMultiple } from '../src/renderer/formula-excel-fixes'
 import { groupBy, installExtraFunctions } from '../src/renderer/formula-extra-functions'
+import { buildFunctionCatalog } from '../src/renderer/function-catalog'
+import { regexBudget, regexTest } from '../src/renderer/regex-subset'
+import cases from './regextest-cases.json'
+
+const REGEXTEST_CASES = cases as {
+  text?: string
+  textFormula?: string
+  pattern: string
+  case?: number | string
+  expect: boolean | string
+}[]
 import { installDateFunctions } from '../src/renderer/formula-functions'
 import { computeWorkbook } from './helpers/univer-formulas'
 
@@ -412,5 +424,194 @@ describe('GROUPBY', () => {
       ['Total', 3],
     ])
     expect(groupBy(keys, values, 'NOSUCH')).toBe('#VALUE!')
+  })
+})
+
+// docs/spec/editors/spreadsheet.md, Formula functions the headless engine adds: the editor gives
+// the same values as the headless engine (packages/xlsx-wasm/vendor/ironcalc_base).
+describe('functions the headless engine adds', () => {
+  it('the editor computes LET, HYPERLINK, FORECAST.LINEAR, SUMPRODUCT and XIRR over array constants', async () => {
+    const cells = { A1: 'a', A2: 'b', A3: 'a', B1: 1, B2: 2, B3: 3, C1: 4, C2: 5, C3: 6 }
+    expect(
+      await results(
+        [
+          '=LET(x,2,rate,B2,x*rate+3)',
+          // a HYPERLINK cell holds a link, not a plain value: its text is read through LEN
+          '=LEN(HYPERLINK("https://example.com","Example"))',
+          '=FORECAST.LINEAR(4,C1:C3,B1:B3)',
+          '=SUMPRODUCT((A1:A3="a")*C1:C3)',
+          '=SUMPRODUCT(--(B1:B3>1))',
+          '=ROUND(XIRR({-100,110},{45658,46023}),6)',
+        ],
+        cells,
+      ),
+    ).toEqual([7, 7, 7, 10, 2, 0.1])
+  }, 30_000)
+
+  it('REGEXTEST matches with optional case, refuses bad patterns and answers per cell', async () => {
+    expect(
+      await results(
+        [
+          '=REGEXTEST("abc","^a")',
+          '=REGEXTEST("ABC","^a")',
+          '=REGEXTEST("ABC","^a",1)',
+          '=REGEXTEST("abc","(")',
+          '=REGEXTEST("abc","a",2)',
+          '=REGEXTEST(B1,"^[0-9]+$")',
+          '=INDEX(REGEXTEST(A1:A2,"^a"),2,1)',
+          '=INDEX(REGEXTEST({"ab";"cd"},{"^a";"^c"}),2,1)',
+          '=INDEX(REGEXTEST({"ab";"AB"},"^a",{0;1}),2,1)',
+          '=REGEXTEST("a","A","0x1")',
+        ],
+        { A1: 'ab', A2: 'cd', B1: 42 },
+      ),
+    ).toEqual([true, false, true, '#VALUE!', '#VALUE!', true, false, true, true, '#VALUE!'])
+  }, 30_000)
+
+  it('regexTest matches with optional case and refuses patterns outside the shared subset', () => {
+    expect(regexTest('abc', 'b')).toBe(true)
+    expect(regexTest('abc', '^B')).toBe(false)
+    expect(regexTest('Bcd', '^b', 1)).toBe(true)
+    expect(regexTest('abc', '(')).toBe('refused')
+    expect(regexTest('abc', 'a', 2)).toBeNull()
+    // catastrophic backtracking is refused before it runs, and fast
+    const start = performance.now()
+    expect(regexTest(`${'a'.repeat(40)}!`, '(a+)+$')).toBe('refused')
+    expect(regexTest('a'.repeat(30_000), '^(a|aa)*$')).toBe('refused')
+    expect(regexTest('a'.repeat(30_000), '.*.*.*x')).toBe('refused')
+    expect(performance.now() - start).toBeLessThan(1000)
+  })
+
+  it('regexTest reads \\v as PCRE2 does and refuses $ before a final line feed', () => {
+    expect(regexTest('a\nb', 'a\\vb')).toBe(true)
+    expect(regexTest('a\u000bb', 'a\\vb')).toBe(true)
+    expect(regexTest('a\rb', '^a[\\v]b$')).toBe(true)
+    expect(regexTest('a b', 'a\\vb')).toBe(false)
+    // PCRE2's `$` also matches before a final line feed; the engines do not, so they refuse
+    expect(regexTest('ab\n', 'b$')).toBe('refused')
+    expect(regexTest('ab\n', '[$]')).toBe(false)
+  })
+
+  it('checking a pattern of many counted atoms takes linear time', () => {
+    const pattern = 'a{1}'.repeat(20_000)
+    const start = performance.now()
+    // V8 refuses to compile a pattern this long: refused, never thrown
+    expect(regexTest('a'.repeat(20_000), pattern)).toBe('refused')
+    expect(regexTest('a'.repeat(200), 'a{1}'.repeat(200))).toBe(true)
+    expect(regexTest('aa', 'a{2}')).toBe(true)
+    // 1,000 characters at most, in both engines (regex_subset.rs MAX_PATTERN)
+    expect(regexTest('a'.repeat(1000), 'a'.repeat(1000))).toBe(true)
+    expect(regexTest('a'.repeat(1001), 'a'.repeat(1001))).toBe('refused')
+    expect(performance.now() - start).toBeLessThan(500)
+  })
+
+  it('the elements of one REGEXTEST call share one cost budget', () => {
+    const text = 'a'.repeat(900)
+    // 901 × 1001 steps each: under the per-text cap, 55 of them within one call's budget
+    const budget = regexBudget()
+    const answers = Array.from({ length: 80 }, () => regexTest(text, 'a{0,1000}b', 0, budget))
+    expect(answers.slice(0, 55)).toEqual(Array(55).fill(false))
+    expect(answers.slice(55)).toEqual(Array(25).fill('refused'))
+    // separate calls each have their own
+    expect(regexTest(text, 'a{0,1000}b')).toBe(false)
+  })
+
+  it('reading a text and a pattern spends the budget too, refused or not', () => {
+    const long = 'x'.repeat(100_000)
+    const budget = regexBudget()
+    // a pattern outside the subset: refused, but its reading is paid for
+    expect(regexTest('a', `${long}(?=a)`, 0, budget)).toBe('refused')
+    expect(budget.left).toBeLessThanOrEqual(5e7 - 100_000)
+    // once the budget is spent, nothing more is read
+    budget.left = 10
+    expect(regexTest('a', long, 0, budget)).toBe('refused')
+    expect(budget.left).toBe(10)
+  })
+
+  it('REGEXTEST reads a reference size before building its values', async () => {
+    expect(
+      await results(
+        [
+          '=ERROR.TYPE(REGEXTEST(A1:XFD1048576,"a"))',
+          '=ERROR.TYPE(REGEXTEST(A:A,"a"))',
+          '=ERROR.TYPE(REGEXTEST("a",A:A))',
+          // a whole row or column is refused, as a range is headless: the editor's sheet is
+          // narrower than Excel's 16,384 columns, so its result would have another width
+          '=ERROR.TYPE(REGEXTEST(9:9,"a"))',
+          '=ISERROR(COLUMNS(REGEXTEST(9:9,"a")))',
+          '=ERROR.TYPE(REGEXTEST(A$1:A$1048576,"a"))',
+        ],
+        { A1: 'ab', A9: 'ab' },
+      ),
+    ).toEqual([3, 3, 3, 3, true, 3])
+  }, 60_000)
+
+  it('REGEXTEST refuses a result grid too big before building it; HYPERLINK keeps its friendly name type; MIRR at -100 %', async () => {
+    expect(
+      await results(
+        [
+          '=ERROR.TYPE(REGEXTEST(A1:A500,B1:SF1))',
+          '=ISNUMBER(HYPERLINK("https://example.com",42))',
+          '=HYPERLINK("https://example.com",42)+1',
+          '=ISLOGICAL(HYPERLINK("https://example.com",TRUE))',
+          '=ISTEXT(HYPERLINK("https://example.com","x"))',
+          '=MIRR({-100,110},0,-1)',
+          '=MIRR({-100,110},-1,0)',
+        ],
+        { A1: 'ab' },
+      ),
+    ).toEqual([3, true, 43, true, true, '#DIV/0!', '#DIV/0!'])
+  }, 60_000)
+
+  it('MIRR at -100 % is #DIV/0! inside an array result too', async () => {
+    const got = await results([
+      '=ERROR.TYPE(INDEX(MIRR({-100,110},{-1,0},0),1,1))',
+      '=ISNUMBER(INDEX(MIRR({-100,110},{-1,0},0),1,2))',
+    ])
+    expect(got).toEqual([2, true])
+  }, 60_000)
+
+  it('a blank cell equals FALSE, as in the headless engine', async () => {
+    // (`=FALSE=A9`, the logical first, still differs in Univer: an open item)
+    expect(
+      await results(['=A9=FALSE', '=A9=TRUE', '=A9<>FALSE', '=SUMPRODUCT(--(A3:A4=FALSE))']),
+    ).toEqual([true, false, false, 2])
+  }, 30_000)
+
+  // The same table runs through the headless engine (test_gladoffice_functions.rs,
+  // regextest_case_table_matches_the_editor), so both engines give the same results.
+  it('REGEXTEST gives the case table results both engines share', async () => {
+    const quote = (text: string) => `"${text.replaceAll('"', '""')}"`
+    const formulas = REGEXTEST_CASES.map((entry) => {
+      const text = entry.textFormula ?? quote(entry.text ?? '')
+      const mode =
+        entry.case === undefined
+          ? ''
+          : `,${typeof entry.case === 'string' ? quote(entry.case) : entry.case}`
+      return `=REGEXTEST(${text},${quote(entry.pattern)}${mode})`
+    })
+    const expected = REGEXTEST_CASES.map((entry) =>
+      entry.expect === 'refused' ? '#VALUE!' : entry.expect,
+    )
+    const got = await results(formulas)
+    const wrong = REGEXTEST_CASES.flatMap((entry, index) =>
+      got[index] === expected[index] ? [] : [`${JSON.stringify(entry)} gave ${String(got[index])}`],
+    )
+    expect(wrong).toEqual([])
+  }, 30_000)
+
+  it('Insert Function lists REGEXTEST from the fallback catalog', () => {
+    const fallback = FALLBACK_CATALOG.map((spec) => ({
+      name: spec.name,
+      category: spec.category,
+      syntax: spec.syntax,
+      abstract: spec.descKey,
+      description: spec.descKey,
+    }))
+    const regex = buildFunctionCatalog([], fallback).find((spec) => spec.name === 'REGEXTEST')
+    expect(regex).toMatchObject({
+      category: 'Text',
+      syntax: 'REGEXTEST(text, pattern, [case_sensitivity])',
+    })
   })
 })

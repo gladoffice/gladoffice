@@ -80,7 +80,26 @@ const rows = (target: HTMLElement) =>
   [...target.querySelectorAll<HTMLElement>('[data-convert-files] li')].map((row) =>
     [...row.querySelectorAll('span')].map((span) => span.textContent!.trim()),
   )
-const values = (select: HTMLSelectElement) => [...select.options].map((option) => option.value)
+/** a shared Select's rows, by its trigger (`value` on the trigger is the chosen value) */
+const selectRows = (trigger: HTMLElement) => {
+  if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger)
+  flushSync()
+  return [...trigger.closest('.menu-select')!.querySelectorAll<HTMLElement>('[role="option"]')]
+}
+/** a Select's values, in order; leaves the list closed */
+const values = (trigger: HTMLElement) => {
+  const entries = selectRows(trigger).map((row) => row.dataset.value)
+  fireEvent.click(trigger)
+  flushSync()
+  return entries
+}
+/** picks a value in a Select as the user does: open the list, click the row */
+const pick = (trigger: HTMLElement, value: string) => {
+  selectRows(trigger)
+    .find((row) => row.dataset.value === value)!
+    .click()
+  flushSync()
+}
 /** a format menu (the shared MenuSelect): its chosen value, its entries and a pick */
 const formatMenu = (menu: HTMLElement) => {
   const open = () => {
@@ -210,19 +229,17 @@ it('options show only for chosen targets that have them', async () => {
   expect(target.querySelector<HTMLInputElement>('[data-convert-quality]')!.value).toBe('90')
   // MP3: Audio's bitrates and default
   choose('audio', 'mp3')
-  const bitrate = target.querySelector<HTMLSelectElement>('[data-convert-bitrate]')!
+  const bitrate = target.querySelector<HTMLButtonElement>('[data-convert-bitrate]')!
   expect(values(bitrate)).toEqual(['96', '128', '160', '192', '256', '320'])
   expect(bitrate.value).toBe('192')
   // pictures to PDF: page size, and a margin on A4 and Letter only
   choose('images', 'pdf')
   expect(has('[data-convert-quality]')).toBe(false)
   expect(has('[data-convert-resize]')).toBe(false)
-  const page = target.querySelector<HTMLSelectElement>('[data-convert-page-size]')!
+  const page = target.querySelector<HTMLButtonElement>('[data-convert-page-size]')!
   expect(page.value).toBe('fit')
   expect(has('[data-convert-margin]')).toBe(false)
-  page.value = 'a4'
-  fireEvent.change(page)
-  flushSync()
+  pick(page, 'a4')
   expect(target.querySelector<HTMLInputElement>('[data-convert-margin]')!.value).toBe('10')
   // the run takes them
   fireEvent.click(target.querySelector('[data-convert-run]')!)
@@ -355,17 +372,15 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   const field = <T extends HTMLElement>(name: string) =>
     target.querySelector<T>(`[data-convert-setting="${name}"]`)!
   // each prefilled with its start value (EXPORT_OPTIONS)
-  expect(values(field<HTMLSelectElement>('gif.width'))).toEqual(['360', '480', '720'])
-  expect(field<HTMLSelectElement>('gif.width').value).toBe('720')
-  expect(field<HTMLSelectElement>('gif.fps').value).toBe('15')
+  expect(values(field<HTMLButtonElement>('gif.width'))).toEqual(['360', '480', '720'])
+  expect(field<HTMLButtonElement>('gif.width').value).toBe('720')
+  expect(field<HTMLButtonElement>('gif.fps').value).toBe('15')
   expect(field<HTMLInputElement>('images.quality').value).toBe('92')
-  expect(field<HTMLSelectElement>('images.scale').value).toBe('2')
+  expect(field<HTMLButtonElement>('images.scale').value).toBe('2')
   expect(field<HTMLInputElement>('epub.toc').checked).toBe(true)
   expect(target.querySelector('[data-convert-setting^="video."]')).toBeNull()
   // changed values go to the run
-  const width = field<HTMLSelectElement>('gif.width')
-  width.value = '360'
-  fireEvent.change(width)
+  pick(field<HTMLButtonElement>('gif.width'), '360')
   const quality = field<HTMLInputElement>('images.quality')
   quality.value = '70'
   fireEvent.input(quality)
@@ -382,9 +397,9 @@ it("Settings starts at each group's defaults and passes the chosen values to the
   })
   // a video starts at 1080p, 30 fps and high quality
   choose('slides', 'mp4')
-  expect(field<HTMLSelectElement>('video.resolution').value).toBe('1080')
-  expect(field<HTMLSelectElement>('video.fps').value).toBe('30')
-  expect(field<HTMLSelectElement>('video.videoQuality').value).toBe('high')
+  expect(field<HTMLButtonElement>('video.resolution').value).toBe('1080')
+  expect(field<HTMLButtonElement>('video.fps').value).toBe('30')
+  expect(field<HTMLButtonElement>('video.videoQuality').value).toBe('high')
 })
 
 // the formats map (10.8)
@@ -524,8 +539,10 @@ function chooser(target: HTMLElement) {
 /** choose the one format for all */
 const chooseAll = (target: HTMLElement, ext: string) =>
   formatMenu(target.querySelector<HTMLElement>('[data-convert-all-target]')!).pick(ext)
+/** types into an input, or picks in a Select (its trigger is a combobox) */
 function setValue(target: HTMLElement, selector: string, value: string, type = 'input'): void {
-  const field = target.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!
+  const field = target.querySelector<HTMLInputElement>(selector)!
+  if (field.getAttribute('role') === 'combobox') return pick(field, value)
   field.value = value
   fireEvent[type === 'change' ? 'change' : 'input'](field)
   flushSync()

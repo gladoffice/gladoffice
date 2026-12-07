@@ -342,6 +342,7 @@ export const it = {
   dlgFnDescSum: 'Somma tutti i numeri di un intervallo.',
   dlgFnDescSumif: 'Somma le celle che soddisfano una condizione.',
   dlgFnDescSumifs: 'Somma le celle che soddisfano più condizioni.',
+  dlgFnDescRegextest: 'Controlla se una parte del testo corrisponde a un’espressione regolare.',
   dlgFnDescSumproduct: 'Somma i prodotti dei componenti corrispondenti delle matrici.',
   dlgFnDescSubtotal: 'Aggrega un elenco ignorando gli altri subtotali (9 = SUM).',
   dlgFnDescRound: 'Arrotonda un numero a un numero specificato di cifre.',

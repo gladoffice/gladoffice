@@ -13,12 +13,11 @@
     insertReferenceCaption,
     insertReferenceIndexMark,
     insertReferencesIndex,
-  } from '../renderer/references-actions'
+  } from '@gladoffice/docs-core/editor/references'
   import { closeMenuOnEscape, keepDocumentFocus } from '../renderer/ribbon-focus'
   import type { ReferencesProps } from './references-props'
   import Icon from './ReferencesIcon.svelte'
-  import CaptionDialog from './ReferencesCaptionDialog.svelte'
-  import SourceDialog from './ReferencesSourceDialog.svelte'
+  import { docsDialogs } from './docs-dialogs'
   import IndexDialog from './ReferencesIndexDialog.svelte'
   let props: ReferencesProps = $props()
   const t: TFunc = (key, params) => translate(props.lang, key, params)
@@ -48,6 +47,9 @@
     at: number
   }
   let dialog = $state.raw<DialogState | null>(null)
+  // the Caption and Source dialogs load when they first open (docs-dialogs.ts)
+  const CaptionDialog = $derived(docsDialogs.caption.component)
+  const SourceDialog = $derived(docsDialogs.source.component)
   const buttons: Partial<Record<StringKey, HTMLButtonElement>> = {}
   const closeMenu = () => props.setDropdown(() => null)
   const alert = (message: string) => props.onAlert?.(message)
@@ -235,28 +237,28 @@
   {#if dialog}
     {@const active = dialog}
     {#key active}
-      {#if active.kind === 'caption'}<CaptionDialog
-          editor={props.editor}
-          blocks={props.blocks}
-          {revision}
-          lang={props.lang}
-          disabled={!writable}
-          onInsert={(label, text) => caption(active, label, text)}
-          onClose={() => {
-            if (dialog === active) dialog = null
-          }}
-          returnFocus={active.opener}
-        />
-      {:else if active.kind === 'source'}<SourceDialog
-          sources={props.sources}
-          lang={props.lang}
-          disabled={!writable}
-          onAdd={(value) => source(active, value)}
-          onClose={() => {
-            if (dialog === active) dialog = null
-          }}
-          returnFocus={active.opener}
-        />
+      {#if active.kind === 'caption'}{#if docsDialogs.caption.need() && CaptionDialog}<CaptionDialog
+            editor={props.editor}
+            blocks={props.blocks}
+            {revision}
+            lang={props.lang}
+            disabled={!writable}
+            onInsert={(label, text) => caption(active, label, text)}
+            onClose={() => {
+              if (dialog === active) dialog = null
+            }}
+            returnFocus={active.opener}
+          />{/if}
+      {:else if active.kind === 'source'}{#if docsDialogs.source.need() && SourceDialog}<SourceDialog
+            sources={props.sources}
+            lang={props.lang}
+            disabled={!writable}
+            onAdd={(value) => source(active, value)}
+            onClose={() => {
+              if (dialog === active) dialog = null
+            }}
+            returnFocus={active.opener}
+          />{/if}
       {:else}<IndexDialog
           initial={active.initial}
           lang={props.lang}

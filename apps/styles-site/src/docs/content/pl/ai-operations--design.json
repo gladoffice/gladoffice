@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Edytuje wzorzec slajdów i układy prezentacji tak jak widok wzorca slajdów; zmiany są stosowane na slajdach (kształty ze wzorca na każdym slajdzie, zmienione położenie i styl symboli zastępczych, dziedziczone tła)",
   "becacc265d2d58a6": "Dodaje układ slajdu; zwraca identyfikator układu (created) dla setSlideLayout",
   "4ea6ff72ae3647c7": "Zmienia nazwę układu slajdu (layout)",
-  "784c30ddab6dbd12": "Usuwa układ slajdu (layout), którego nie używa żaden slajd (w prezentacji zostaje co najmniej jeden układ)"
+  "784c30ddab6dbd12": "Usuwa układ slajdu (layout), którego nie używa żaden slajd (w prezentacji zostaje co najmniej jeden układ)",
+  "5b56fe2f485cbc93": "Nazwa, motyw, znajdowanie i zamiana, nagłówek i stopka, sekcje, ustawienia pokazu slajdów",
+  "d55da72fb3b753a2": "Ustawienia konfiguracji pokazu slajdów prezentacji; niepodane pola zachowują dotychczasowe wartości",
+  "13607d192e91f28d": "Informacje o dokumencie (Plik › Właściwości dokumentu): wspólne metadane oraz pola Office subject, category i company (zapisywane w PowerPoint prezentacji). design_read zwraca je jako info. Podane pola są ustawiane; \"\" lub [] usuwa pole, pozostałe nie zmieniają się. authors to {name, role?} z jedną z ról: author (autor, domyślnie), composer (kompozytor), lyricist (autor tekstu), arranger (aranżer), artist (artysta), editor (redaktor), translator (tłumacz) lub illustrator (ilustrator). license to wyrażenie SPDX (licenseText dla innych warunków lub URL). language jest listą znaczników BCP 47 z językiem głównym na początku"
 }

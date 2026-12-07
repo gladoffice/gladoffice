@@ -9,6 +9,7 @@
 import { didYouMean } from '@gladoffice/platform/op-catalog'
 import { orderedBoneIds, poseAt, validIk } from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
+import { isPartialEllipse } from '../model/arc'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
 import type { KeyframeValue, NodeId, Paint, Project, SceneNode, Stroke } from '../model/types'
 
@@ -107,6 +108,7 @@ const DEFAULT_NAMES: Record<SceneNode['type'], string> = {
   line: 'Line',
   polygon: 'Polygon',
   path: 'Path',
+  shape: 'Shape',
   text: 'Text',
   image: 'Image',
   group: 'Group',
@@ -115,7 +117,7 @@ const DEFAULT_NAMES: Record<SceneNode['type'], string> = {
 
 /** Where a layer turns by default: a rectangle's or image's centre, else its origin. */
 function defaultAnchor(node: SceneNode): { x: number; y: number } {
-  return node.type === 'rect' || node.type === 'image'
+  return node.type === 'rect' || node.type === 'image' || node.type === 'shape'
     ? { x: node.width / 2, y: node.height / 2 }
     : { x: 0, y: 0 }
 }
@@ -130,6 +132,7 @@ function geometry(node: SceneNode, full: boolean): Json {
         width: r(node.width),
         height: r(node.height),
         ...(node.rx ? { rx: r(node.rx) } : {}),
+        ...(node.ry !== undefined && node.ry !== node.rx ? { ry: r(node.ry) } : {}),
       }
     case 'image':
       return {
@@ -140,7 +143,19 @@ function geometry(node: SceneNode, full: boolean): Json {
         ...cut('href', node.href, HREF_CHARS),
       }
     case 'ellipse':
-      return { cx: r(x), cy: r(y), rx: r(node.rx), ry: r(node.ry) }
+      return {
+        cx: r(x),
+        cy: r(y),
+        rx: r(node.rx),
+        ry: r(node.ry),
+        ...(isPartialEllipse(node)
+          ? {
+              startAngle: r(node.startAngle),
+              endAngle: r(node.endAngle),
+              arcType: node.arcType ?? 'slice',
+            }
+          : {}),
+      }
     case 'line':
       return { x1: r(x), y1: r(y), x2: r(x + node.x2), y2: r(y + node.y2) }
     case 'polygon':
@@ -162,6 +177,16 @@ function geometry(node: SceneNode, full: boolean): Json {
         fontFamily: node.fontFamily,
         ...(node.fontWeight === 400 ? {} : { fontWeight: node.fontWeight }),
         ...(node.textAnchor === 'start' ? {} : { align: node.textAnchor }),
+      }
+    case 'shape':
+      // a gallery shape: its parameters, not its outline (docs/spec/svg-editor.md, Basic shapes)
+      return {
+        shapeId: node.shapeId,
+        x: r(x),
+        y: r(y),
+        width: r(node.width),
+        height: r(node.height),
+        ...(node.adjust ? { adjust: node.adjust } : {}),
       }
     case 'group':
       return x || y ? { x: r(x), y: r(y) } : {}

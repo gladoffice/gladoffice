@@ -491,8 +491,8 @@ export default {
   'edit.case.sentence': '문장의 첫 글자를 대문자로',
   'edit.image.insert': '이미지',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': '이미지 업로드…',
+  'edit.image.imageLibrary': '이미지 라이브러리…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '바꾸기',
   'edit.image.extract': '추출',

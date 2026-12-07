@@ -2,12 +2,11 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Ajustes del proveedor de IA y de la clave local',
-  statusKeyRemembered: 'clave guardada',
-  statusKeySession: 'clave solo para esta sesión',
-  byokTitle: 'Usa tu propia clave',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice no tiene servidor de IA, cuenta ni créditos. Solo Enviar y Probar conexión se comunican con el proveedor que elijas, que puede cobrar por su uso.',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'Proveedor',
   customProvider: 'Personalizado compatible con OpenAI',
   customBaseUrl: 'URL base de la API personalizada',

@@ -726,7 +726,7 @@ code {
   font-weight: 650;
   color: var(--m);
 }
-.browse-field select {
+.browse-select {
   width: 100%;
   height: 40px;
   padding: 0 10px;
@@ -738,10 +738,9 @@ code {
   font-weight: 500;
   font-size: 15px;
 }
-.browse-field select:focus {
+.browse-select:focus {
   border-color: var(--t);
 }
-.browse select,
 .browse input[type='range'],
 .browse button {
   cursor: pointer;
@@ -2560,9 +2559,7 @@ code {
   gap: 8px;
   color: var(--m);
 }
-.prompt-field select {
-  min-width: 0;
-  max-width: 100%;
+.prompt-field .gladoffice-select > button {
   height: 38px;
   padding: 0 10px;
   border: 1.5px solid var(--hair);
@@ -2572,7 +2569,7 @@ code {
   font: inherit;
   cursor: pointer;
 }
-.prompt-field select:hover {
+.prompt-field .gladoffice-select > button:hover {
   border-color: var(--t);
 }
 .prompt-links {
@@ -2683,7 +2680,7 @@ code {
   border: var(--today-border);
   border-radius: var(--today-sketch-radius, var(--today-control));
 }
-:root[data-today] :is(.browse-field select, .calendar select) {
+:root[data-today] :is(.browse-select, .calendar select) {
   border-radius: min(var(--today-control), 12px);
 }
 :root[data-today] .style-card {
@@ -2704,7 +2701,7 @@ code {
 }
 /* form fields stay neutral: the site's surface and text in light and dark, the theme only on
    their border and focus ring, so a bright theme never becomes a field's background */
-:root[data-today] :is(.search input, .browse-search input, .browse-field select, .calendar select) {
+:root[data-today] :is(.search input, .browse-search input, .browse-select, .calendar select) {
   background: var(--field-bg);
   color: var(--field-fg);
 }

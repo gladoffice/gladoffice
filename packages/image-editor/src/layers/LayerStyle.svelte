@@ -4,6 +4,7 @@
      OK is one undo step. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
   import type { Key } from '../i18n'
@@ -17,6 +18,7 @@
     values: start,
     session,
   }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
+  const uid = $props.id()
 
   // svelte-ignore state_referenced_locally
   let values = $state(structuredClone(start))
@@ -92,14 +94,19 @@
           /></label
         >
         {#if section.name === 'stroke'}
-          <label class="pe-adjust-slider"
-            ><span>{ctx.t('strokePosition')}</span>
-            <select bind:value={values.stroke.position} data-pe-style-position>
-              <option value="outside">{ctx.t('strokeOutside')}</option>
-              <option value="inside">{ctx.t('strokeInside')}</option>
-              <option value="center">{ctx.t('strokeCenter')}</option>
-            </select></label
-          >
+          <div class="pe-adjust-slider pe-field">
+            <span id="{uid}-position">{ctx.t('strokePosition')}</span>
+            <Select
+              bind:value={values.stroke.position}
+              labelledby="{uid}-position"
+              options={[
+                { value: 'outside', label: ctx.t('strokeOutside') },
+                { value: 'inside', label: ctx.t('strokeInside') },
+                { value: 'center', label: ctx.t('strokeCenter') },
+              ]}
+              data-pe-style-position=""
+            />
+          </div>
         {/if}
         {#each section.sliders as { key, label, min, max, unit } (key)}
           <SliderField

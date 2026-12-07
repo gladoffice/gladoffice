@@ -55,8 +55,6 @@ export default {
     'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
   renderInvalidSettings:
     'Nie udało się wyrenderować muzyki. Popraw tempo lub ustawienia dźwięku wskazane w problemach partytury i spróbuj ponownie.',
-  ai: 'AI',
-  aiOpenAssistant: 'Otwórz asystenta AI',
   aiWroteBars: 'Zapisano taktów w ścieżce {track}: {count}',
   aiWroteBarsTracks: 'Zapisano taktów: {count} (liczba ścieżek: {tracks})',
   aiChangedChords: 'Zmieniono akordy w taktach: {count}',
@@ -615,5 +613,19 @@ export default {
     'W tej wersji nie ma instrumentu „{preset}”. Zamiast niego na ścieżce słychać instrument „{fallback}”.',
   issueUnusedParam: 'Ustawienie „{parameter}” instrumentu „{preset}” nie jest już używane.',
   scoreNotSaved:
-    'The score was not saved: it would not open again. Undo the last change, then save again.',
+    'Nie zapisano partytury, bo nie można byłoby jej ponownie otworzyć. Cofnij ostatnią zmianę, a następnie ponów zapis.',
+  lyricsVersions: 'Wersja tekstu piosenki',
+  lyricsNewVersion: 'Nowa wersja…',
+  lyricsRenameVersion: 'Zmień nazwę…',
+  lyricsDeleteVersion: 'Usuń wersję',
+  lyricsVersionLanguage: 'Język',
+  lyricsVersionName: 'Nazwa (opcjonalnie)',
+  keepSounds: 'Zachowaj brzmienia instrumentów w pliku',
+  issueVoiceSampled:
+    'Ten plik zawiera instrumenty próbkowane, których ta wersja nie potrafi jeszcze odtworzyć. Zamiast nich na ścieżce słychać instrument „{fallback}”.',
+  issueVoiceUnplayable:
+    'Brzmienie zachowane na tej ścieżce wymaga nowszej wersji GladOffice. Zamiast niego słychać instrument „{fallback}”.',
+  sampledFile:
+    'W utworze użyto instrumentów próbkowanych, których ta wersja nie potrafi jeszcze odtworzyć. Utwór jest tu tylko do odczytu. Wybierz Zapisz jako, aby zachować kopię bez próbek.',
+  infoDropped: 'Ten format nie obsługuje pól: {fields}. Plik zapisano bez nich.',
 } satisfies MusicStrings

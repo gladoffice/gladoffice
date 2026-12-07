@@ -144,7 +144,9 @@ test('Docs find browser shortcuts replace and navigate Go To targets', async ({ 
     'aria-selected',
     'true',
   )
-  await panel.getByRole('combobox', { name: 'Go to what', exact: true }).selectOption('heading')
+  const what = panel.getByRole('combobox', { name: 'Go to what', exact: true })
+  await what.click()
+  await panel.locator('[role="option"][data-value="heading"]').click()
   const number = panel.getByRole('textbox', { name: 'Number, or +N / -N', exact: true })
   await number.fill('3')
   await number.press('Enter')
@@ -157,10 +159,12 @@ test('Docs find browser shortcuts replace and navigate Go To targets', async ({ 
       ),
     )
     .toBe('Last')
-  await panel.getByRole('combobox', { name: 'Go to what', exact: true }).selectOption('bookmark')
+  await what.click()
+  await panel.locator('[role="option"][data-value="bookmark"]').click()
   const bookmark = panel.getByRole('combobox', { name: 'Bookmark', exact: true })
   await expect(bookmark).toBeFocused()
-  await bookmark.selectOption('last_anchor')
+  await bookmark.click()
+  await panel.locator('[role="option"][data-value="last_anchor"]').click()
   await bookmark.press('Enter')
   await content.focus()
   await expect

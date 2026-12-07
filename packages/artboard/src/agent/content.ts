@@ -101,7 +101,6 @@ const CONTENT_SLIDE_SCHEMA = {
   },
 } as const
 
-/** write_content's input */
 export const WRITE_CONTENT_INPUT = {
   type: 'object',
   properties: {

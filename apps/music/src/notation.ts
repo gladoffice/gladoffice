@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Drawing the score with VexFlow (docs/spec/music.md, Editor and One score): one SVG per
+ * Drawing the score with VexFlow (docs/spec/music/editor.md, Editor and One score): one SVG per
  * system, one staff per track or part, with the positions our hit-testing, selection and
  * playback cursor need. Loaded on demand with VexFlow from `vexflow/core` only (no
  * bundled fonts) and the Bravura font, served from our own origin.

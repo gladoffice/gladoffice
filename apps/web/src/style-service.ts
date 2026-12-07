@@ -174,7 +174,7 @@ export async function stylePickerService(): Promise<StylePickerService> {
     prompt: async (style, options) => (await prompts())(style, options),
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
-    // the style site is on the app's own origin (styles-site.md; editors.md, Style card)
+    // the style site is on the app's own origin (styles-site.md; editors/design-styles.md, Style card)
     stylePage: (style, locale) =>
       new URL(styleSitePagePath(style, isLang(locale) ? locale : 'en'), document.baseURI).href,
   })

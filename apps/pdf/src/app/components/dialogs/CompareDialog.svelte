@@ -15,7 +15,8 @@
   import BitmapCanvas from '../BitmapCanvas.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { field, input } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { input, selectField } from './form';
 
   let {
     onClose,
@@ -25,7 +26,8 @@
     /** `file`: a version Version history hands over (docs/spec/version-history.md) */
     payload?: Record<string, unknown>;
   } = $props();
-  let file = $state.raw<OpenedFile | undefined>(untrack(() => payload?.file as OpenedFile | undefined));
+  const id = $props.id();
+  let file =$state.raw<OpenedFile | undefined>(untrack(() => payload?.file as OpenedFile | undefined));
   let password = $state('');
   let error = $state('');
   let progress = $state('');
@@ -127,30 +129,29 @@
         })}
       </p>
       <div class="pair">
-        <label class={field}>
-          <span class="caption">{t('compare.page')} </span>
-          <select
-            class={input}
+        <div class={selectField}>
+          <span class="caption" id="{id}-page">{t('compare.page')} </span>
+          <Select
+            labelledby="{id}-page"
             value={String(preview?.page ?? 0)}
+            options={reports.map((r) => ({
+              value: String(r.page),
+              label: `${r.page + 1} · ${t(`compare.status.${r.status}`)}`,
+            }))}
             onchange={(e) => selectPage(Number(e.currentTarget.value))}
-          >
-            {#each reports as r (r.page)}
-              <option value={String(r.page)}>
-                {r.page + 1} · {t(`compare.status.${r.status}`)}
-              </option>
-            {/each}
-          </select>
-        </label>
-        <label class={field}>
-          <span class="caption">{t('compare.view')} </span>
-          <select class={input} bind:value={mode}>
-            {#each ['difference', 'sideBySide', 'text'] as v}
-              <option value={v}>
-                {t(`compare.${v}`)}
-              </option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
+        <div class={selectField}>
+          <span class="caption" id="{id}-view">{t('compare.view')} </span>
+          <Select
+            bind:value={mode}
+            labelledby="{id}-view"
+            options={['difference', 'sideBySide', 'text'].map((v) => ({
+              value: v,
+              label: t(`compare.${v}`),
+            }))}
+          />
+        </div>
       </div>
       <p class="legend">{t('compare.legend')}</p>
       {#if mode === 'text'}

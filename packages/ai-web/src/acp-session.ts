@@ -9,6 +9,7 @@
 import type { AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
 import type { AgentHost, AgentHostEvent, AgentSurface, Reply } from '@gladoffice/platform'
 import { acpAgent } from './acp-agents'
+import { noDocumentLines } from './acp-settings'
 import {
   AcpFailure,
   createAcpClient,
@@ -52,6 +53,8 @@ export interface AcpSessionOptions {
   surface?: AgentSurface
   /** The dock's tab, named in the first prompt of each ACP session. */
   tab?(): { id: string; title: string; kind: string } | undefined
+  /** A conversation with no document (the shell's): where the user is, named in the first prompt. */
+  where?(): string
   /** The user's standing instructions for this editor (`instructionsPrompt`); '' without any. */
   instructions?(): Promise<string>
   /** GladOffice's version, for ACP `clientInfo`. */
@@ -104,7 +107,11 @@ function contentText(value: unknown): string {
 }
 
 /** The first prompt's preamble: the app, the tab and how to edit it (docs/spec/ai-acp.md, Prompt). */
-function acpPreamble(tab: { id: string; title: string; kind: string } | undefined): string {
+function acpPreamble(
+  tab: { id: string; title: string; kind: string } | undefined,
+  home: string | undefined,
+): string {
+  if (home && !tab) return noDocumentLines(home, 'live_connect').join('\n')
   const where = tab
     ? `The user's open tab is ${JSON.stringify(tab.title)} (a ${tab.kind} document, tab id ${JSON.stringify(tab.id)}).`
     : "The user's open tab is GladOffice's active tab."
@@ -441,7 +448,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
         if (!started.acpSession) {
           started.acpSession = await started.client.newSession(started.cwd, [started.mcp])
           const standing = options.instructions ? await options.instructions().catch(() => '') : ''
-          prompt = `${acpPreamble(options.tab?.())}${standing}\n\n${text}`
+          prompt = `${acpPreamble(options.tab?.(), options.where?.())}${standing}\n\n${text}`
         }
         if (run.canceled) return end('canceled')
         state.status = 'running'

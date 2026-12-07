@@ -23,14 +23,14 @@ export default {
   importAudio: 'Import audio',
   soundEffects: 'Kesan bunyi',
   playSound: 'Mainkan {name}',
-  soundLibrary: 'Pustaka kesan bunyi…',
+  soundLibrary: 'Pustaka bunyi…',
   zoomIn: 'Zum masuk',
   zoomOut: 'Zum keluar',
   play: 'Main',
   pause: 'Jeda',
   stop: 'Henti',
   loop: 'Ulang pilihan',
-  time: 'Masa',
+  time: 'Kedudukan',
   ruler: 'Pembaris masa',
   tracks: 'Trek',
   trackName: 'Trek {n}',
@@ -96,7 +96,7 @@ export default {
   emptyTrack: 'Buka fail bunyi, import audio ke dalam trek, atau rakam.',
   totalLength: 'Panjang {time}',
   selectionRange: 'Pilihan {from} – {to} ({length})',
-  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  selectionTip: 'Pilihan dari {from} hingga {to}, tempoh {length}',
   seconds: '{n} s',
   zoomFit: 'Muat pada lebar',
   crossfade: 'Pudar silang',
@@ -159,4 +159,7 @@ export default {
   projectUnplayable:
     '{count, plural, other {Versi ini tidak dapat memainkan # bunyi dalam projek. Klip yang menggunakannya tidak berbunyi di sini.}}',
   mixTooLong: 'Projek ini terlalu panjang untuk diadun dalam memori.',
+  infoNotWritten: 'Maklumat tidak dapat ditulis ke dalam fail ini: {reason}',
+  infoDropped:
+    'Format ini tidak dapat menyimpan {fields}, jadi fail disimpan tanpa medan tersebut.',
 } satisfies Record<keyof typeof en, string>

@@ -123,5 +123,8 @@
   "5de2ca2cc3a9f29b": "Modifiez le masque des diapositives et les dispositions comme dans le mode Masque des diapositives. Les diapositives suivent les modifications (formes du masque sur chaque diapositive, déplacement et mise en forme des espaces réservés, arrière-plans hérités)",
   "becacc265d2d58a6": "Ajoute une disposition de diapositive et renvoie son identifiant (created) pour setSlideLayout",
   "4ea6ff72ae3647c7": "Renomme une disposition de diapositive (layout)",
-  "784c30ddab6dbd12": "Supprime une disposition de diapositive (layout) qu’aucune diapositive n’utilise (une présentation conserve au moins une disposition)"
+  "784c30ddab6dbd12": "Supprime une disposition de diapositive (layout) qu’aucune diapositive n’utilise (une présentation conserve au moins une disposition)",
+  "5b56fe2f485cbc93": "Nom, thème, recherche et remplacement, en-tête et pied de page, sections, réglages du diaporama",
+  "d55da72fb3b753a2": "Réglages de configuration du diaporama d’une présentation ; les champs non précisés conservent leur valeur",
+  "13607d192e91f28d": "Informations sur le document (Fichier › Propriétés du document) : métadonnées communes et champs Office subject, category et company, inscrits dans le fichier PowerPoint d’une présentation. design_read les renvoie dans info. Les champs fournis sont définis ; \"\" ou [] efface un champ et les autres restent inchangés. Chaque entrée du champ authors prend la forme {name, role?}. Les rôles possibles sont auteur (par défaut), compositeur, parolier, arrangeur, artiste, éditeur, traducteur ou illustrateur. license est une expression SPDX (licenseText pour d’autres conditions ou une URL). language est une liste de balises BCP 47, la langue principale en premier"
 }

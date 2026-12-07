@@ -23,7 +23,6 @@ export function maskSize(photoW: number, photoH: number): { w: number; h: number
   return { w: Math.max(1, Math.round(photoW * s)), h: Math.max(1, Math.round(photoH * s)) }
 }
 
-/** empty masks for a photo of photoW × photoH */
 export function emptyMasks(photoW: number, photoH: number): Masks {
   const { w, h } = maskSize(photoW, photoH)
   const data = new Uint8ClampedArray(w * h * 4)

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
+import { SHAPE_ID_NOTE } from '../data/shape-id-note'
+import { isShapeId, resolveShapeId } from '../data/shapes'
 import { newImageSource } from '../media/slot'
 import { ELEMENT_ROLES, SECTION_KINDS, type ElementRole } from '../roles'
 import { NUMBER_STYLES } from '../text/list'
@@ -45,9 +46,6 @@ const textStyle = {
  * needs more than a field (effects, animations, links, picture fills, table and chart
  * contents) has an op of its own.
  */
-/** the shape names of the guide and of an unknown name's error */
-const SHAPE_ID_NOTE = `shapeId takes ${SHAPE_NAMES.join(', ')}; or a PowerPoint preset as prst:<preset> (prst:star7, prst:flowChartDecision, prst:wedgeRectCallout, …)`
-
 const SETTABLE = {
   x: z.number().describe('px, any'),
   y: z.number().describe('px, any'),

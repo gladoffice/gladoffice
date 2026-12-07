@@ -116,6 +116,21 @@ function pptxPayload(bytes: Uint8Array): string {
 }
 
 describe('mountEditor', () => {
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the design is already unsaved
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    flushSync()
+    await handle.save()
+    flushSync()
+    vi.mocked(ctx.onDirty).mockClear()
+    editor.addElements([createText({ id: 'two', text: 'Two' })])
+    flushSync()
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
   it('mounts a blank design, edits it and saves it as .glad bytes', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
@@ -279,7 +294,7 @@ describe('mountEditor', () => {
       loadCategory: async () => [template],
       load: async () => template,
     }
-    // through the template library the Templates panel opened
+    // the shell's template library in insert mode opens the editor's own on its preview
     const ctx = context({
       blank: { width: 800, height: 600, name: 'Unbenanntes Design' },
       templates,
@@ -289,27 +304,18 @@ describe('mountEditor', () => {
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
     const item = { library: 'templates', id: template.id, lang: 'en' } as const
     expect(await deliverLibraryItem(handle, item, () => true)).toBe(true)
-    await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1))
+    expect(ui.templateLibrary).toMatchObject({ id: template.id, lang: 'en' })
+    // its Use this template (an empty design) takes it whole
+    const { useTemplate } = await import('./components/panels/templates')
+    expect(await useTemplate(template, 'design')).toBe(true)
     flushSync()
     expect(editor.doc.pages[0]!.elements.map((e) => (e as { text?: string }).text)).toEqual([
       'Sewn',
     ])
     expect(editor.doc.name).toBe('Unbenanntes Design')
+    expect(ctx.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
     expect(ctx.onTitle).not.toHaveBeenCalledWith('Six Moments Sewn', true)
     handle.dispose()
-
-    // through a Templates panel tile (the same path)
-    const tile = context({
-      blank: { width: 800, height: 600, name: 'Unbenanntes Design' },
-      templates,
-    })
-    const again = await mountEditor(container(), tile)
-    const { useLibraryTemplate } = await import('./components/panels/templates')
-    await useLibraryTemplate(template, templates.load)
-    flushSync()
-    expect(editor.doc.name).toBe('Unbenanntes Design')
-    expect(tile.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
-    again.dispose()
   })
 
   it('a document made from a template keeps the untitled name', async () => {

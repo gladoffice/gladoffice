@@ -5,6 +5,7 @@
      ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import DialogHeader from '../DialogHeader.svelte'
@@ -33,6 +34,7 @@
     /** the shell's export: it picks the destination */
     exportFile: (file: OfficeFile) => Promise<boolean>
   } = $props()
+  const uid = $props.id()
 
   const NAMES: Record<Exclude<BatchTarget, 'keep'>, string> = {
     png: 'PNG',
@@ -132,7 +134,12 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || !(e.target as Element).closest('input, select')) return
+    // a Select counts as the select it replaced while its list is closed (the open list keeps it)
+    if (
+      e.key !== 'Escape' ||
+      !(e.target as Element).closest('input, [role="combobox"]:not([aria-expanded="true"])')
+    )
+      return
     e.preventDefault()
     e.stopPropagation()
     close()
@@ -180,19 +187,20 @@
         {/each}
       </ul>
     {/if}
-    <label
-      ><span>{ctx.t('batchFormat')}</span>
-      <select
+    <div class="pe-field">
+      <span id="{uid}-format">{ctx.t('batchFormat')}</span>
+      <Select
         value={target}
+        labelledby="{uid}-format"
         disabled={running}
+        options={targets.map((t) => ({
+          value: t,
+          label: t === 'keep' ? ctx.t('batchKeep') : NAMES[t],
+        }))}
         onchange={(e) => chooseTarget(e.currentTarget.value as BatchTarget)}
-        data-pe-batch-format
-      >
-        {#each targets as t (t)}
-          <option value={t}>{t === 'keep' ? ctx.t('batchKeep') : NAMES[t]}</option>
-        {/each}
-      </select></label
-    >
+        data-pe-batch-format=""
+      />
+    </div>
     {#if hasQuality(target) || target === 'keep'}
       <label
         ><span>{ctx.t('quality')}</span>
@@ -206,14 +214,20 @@
         /><span class="pe-num">{quality}</span></label
       >
     {/if}
-    <label
-      ><span>{ctx.t('batchResize')}</span>
-      <select bind:value={mode} disabled={running} data-pe-batch-resize>
-        <option value="none">{ctx.t('batchNone')}</option>
-        <option value="percent">{ctx.t('percent')}</option>
-        <option value="fit">{ctx.t('batchFit')}</option>
-      </select></label
-    >
+    <div class="pe-field">
+      <span id="{uid}-resize">{ctx.t('batchResize')}</span>
+      <Select
+        bind:value={mode}
+        labelledby="{uid}-resize"
+        disabled={running}
+        options={[
+          { value: 'none', label: ctx.t('batchNone') },
+          { value: 'percent', label: ctx.t('percent') },
+          { value: 'fit', label: ctx.t('batchFit') },
+        ]}
+        data-pe-batch-resize=""
+      />
+    </div>
     {#if mode === 'percent'}
       <div class="pe-batch-sub">
         <UnitField
@@ -311,25 +325,20 @@
     font-weight: 600;
   }
   label,
+  .pe-field,
   .pe-batch-fit {
     display: flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
-  label > span:first-child {
+  :is(label, .pe-field) > span:first-child {
     min-width: 72px;
   }
-  label input[type='range'] {
+  label input[type='range'],
+  .pe-field :global(.gladoffice-select) {
     flex: 1;
     min-width: 0;
-  }
-  select {
-    flex: 1;
-    min-width: 0;
-    box-sizing: border-box;
-    height: 28px;
-    cursor: pointer;
   }
   .pe-batch-sub {
     padding-inline-start: 78px;

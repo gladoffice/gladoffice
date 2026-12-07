@@ -38,7 +38,7 @@ const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
 /**
  * An image save or copy that did not happen for a reason other than the user closing
- * the picker: an error toast, never silence (docs/spec/editors.md, Select picks images).
+ * the picker: an error toast, never silence (docs/spec/editors/pdf.md, Select picks images too).
  */
 function saveFailed(error?: unknown): false {
   const message = error === undefined ? t('dialogs.error.unexpected') : errorMessage(error);

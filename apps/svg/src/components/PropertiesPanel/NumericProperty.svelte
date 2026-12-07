@@ -1,10 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
-  import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
+  import type { Unit } from '@gladoffice/ui/units'
   import { getEditor } from '../../store/editor.svelte'
 
-  import { nextMergeKey } from './fields'
+  import NumberInput from '../NumberInput.svelte'
   import type { KeyframeControl } from './fields'
   import KeyframeButton from './KeyframeButton.svelte'
   const editor = getEditor()
@@ -14,6 +13,7 @@
     label,
     value,
     onChange,
+    onCommit,
     step = 1,
     min,
     max,
@@ -25,6 +25,8 @@
     label: string
     value: number | ''
     onChange(value: number, mergeKey: string): void
+    /** the typing is done (the field is left, or Enter): a tidy-up that must not run per key */
+    onCommit?(mergeKey: string): void
     step?: number
     min?: number
     max?: number
@@ -34,13 +36,6 @@
     keyframe?: KeyframeControl
     disabled?: boolean
   } = $props()
-
-  let mergeKey = ''
-
-  function change(next: number): void {
-    if (!mergeKey) mergeKey = nextMergeKey(fieldKey)
-    onChange(next, mergeKey)
-  }
 </script>
 
 <!-- the number field is the shared form control, its unit inside (shell.md, UI consistency) -->
@@ -53,35 +48,18 @@
   ]}
 >
   <span>{label}</span>
-  <UnitBox {unit} class="property-input-wrap"
-    >{#snippet children(unitId)}<input
-        aria-label={label}
-        aria-describedby={unitId}
-        type="text"
-        inputmode="decimal"
-        autocomplete="off"
-        {value}
-        {disabled}
-        placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-        onfocus={() => {
-          mergeKey = nextMergeKey(fieldKey)
-        }}
-        oninput={(event) => {
-          const next = parseUnitValue(event.currentTarget.value, unit)
-          if (next !== null) change(next)
-        }}
-        onkeydown={(event) => {
-          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-          event.preventDefault()
-          const base = parseUnitValue(event.currentTarget.value, unit) ?? (value === '' ? 0 : value)
-          const stepped = Number((base + (event.key === 'ArrowUp' ? step : -step)).toFixed(6))
-          change(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, stepped)))
-        }}
-        onblur={(event) => {
-          // a half-typed value shows the value again
-          event.currentTarget.value = String(value)
-        }}
-      />{/snippet}</UnitBox
-  >
+  <NumberInput
+    aria-label={label}
+    {value}
+    {fieldKey}
+    {onChange}
+    {onCommit}
+    {unit}
+    {min}
+    {max}
+    {step}
+    {disabled}
+    placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
+  />
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}
 </div>

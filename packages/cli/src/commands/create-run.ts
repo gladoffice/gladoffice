@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, extname } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
 import { absolutePath, isAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import {
@@ -140,8 +140,11 @@ async function createPptx(
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
-  const fieldErrors = await slidesFieldErrors(parsed)
-  const ops = inlineLocalFiles(parsed, ctx)
+  const { ops, errors: fieldErrors } = await inlineLocalFiles(
+    parsed,
+    ctx,
+    await slidesFieldErrors(parsed),
+  )
   const opened = await blankDeck()
   // one transaction per op (runEach); nothing is written unless every op applies, and
   // every rejected op comes back at once
@@ -241,25 +244,47 @@ async function createXlsx(
   const base = csv
     ? Buffer.from(await csvToXlsx(readFileSync(source), sheetName, ctx.warn))
     : await blankWorkbook(first.name)
-  let r = await writeWorkbook(base, edits, output, {
-    plan: additionPlan(
-      first.name,
-      rest.map((t) => t.name),
-    ),
-  })
-  if (flagBool(args, 'header')) {
-    const ops = tables.flatMap((t) => headerOps(t))
-    const dsl = await runWorkbookDsl(readFileSync(output), ops, first.name, ctx, {
-      sourcePath: output,
+  const plan = additionPlan(
+    first.name,
+    rest.map((t) => t.name),
+  )
+  const header = flagBool(args, 'header')
+  let r: Awaited<ReturnType<typeof writeWorkbook>>
+  const notes: { code: string; message: string }[] = []
+  if (!header) {
+    r = await writeWorkbook(base, edits, output, { plan })
+    notes.push(...(r.notes ?? []))
+  } else {
+    // the header pass reads the table's workbook from a temporary copy, so the output is
+    // written once, with both passes in it (spreadsheet.md, Conversions)
+    const { withTempDir } = await import('../formats/gladsheet')
+    r = await withTempDir(async (dir) => {
+      const table = join(dir, basename(output).replace(/\.[^.]*$/, '') + '.xlsx')
+      const made = await writeWorkbook(base, edits, table, { plan })
+      const ops = tables.flatMap((t) => headerOps(t))
+      const dsl = await runWorkbookDsl(readFileSync(table), ops, first.name, ctx, {
+        sourcePath: table,
+      })
+      const w = await writeWorkbook(readFileSync(table), dsl.edits, output, {
+        plan: dsl.sheetPlan,
+        structuralOps: dsl.structuralOps,
+        gateway: dsl.gateway,
+      })
+      // a note both passes give is not repeated
+      notes.push(...(made.notes ?? []))
+      notes.push(
+        ...(w.notes ?? []).filter(
+          (n) => !notes.some((m) => m.code === n.code && m.message === n.message),
+        ),
+      )
+      return {
+        ...made,
+        warning: made.warning ?? w.warning,
+        formulaError: made.formulaError ?? w.formulaError,
+      }
     })
-    const w = await writeWorkbook(readFileSync(output), dsl.edits, output, {
-      plan: dsl.sheetPlan,
-      structuralOps: dsl.structuralOps,
-      gateway: dsl.gateway,
-    })
-    r = { ...r, warning: r.warning ?? w.warning, formulaError: r.formulaError ?? w.formulaError }
-    for (const note of w.notes ?? []) ctx.warn(note)
   }
+  for (const note of notes) ctx.warn(note)
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
   if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })

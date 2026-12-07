@@ -70,7 +70,7 @@ test('each create card names its file types in two bubbles, and the template edi
   // and the Image card its image library (shell.md, Library count buttons)
   await expect(slot('image').locator('.card-templates')).toHaveText(/^[\d,]+ images$/)
   // and the Audio card its sound effects (shell.md, Library count buttons)
-  await expect(slot('audio').locator('.card-templates')).toHaveText(/^[\d,]+ sound effects$/)
+  await expect(slot('audio').locator('.card-templates')).toHaveText(/^[\d,]+ sounds$/)
   await expect(
     page.locator('.create-slot:not(:has(.create-card.music)) .card-templates'),
   ).toHaveCount(7 + cards3d)
@@ -466,12 +466,12 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       ['design', /templates$/, 'Design', '#/templates?category=designs'],
       ['web', /templates$/, 'Website & App', '#/templates?category=website-app'],
       ['movie', /templates$/, 'Video', '#/templates?category=videos'],
-      ['music', /pieces$/, 'Music library', '#/music-library'],
+      ['music', /pieces$/, 'Music library', '#/music-lib'],
     ] as const) {
       const slot = page.locator(`.create-slot:has(.create-card.${id})`)
-      // the template counts are links to the gallery's addresses, Music's a button
-      const button = slot.getByRole(id === 'music' ? 'button' : 'link', { name: count })
-      if (id !== 'music') await expect(button).toHaveAttribute('href', address)
+      // every count is a link to its library's address (shell.md, Library count buttons)
+      const button = slot.getByRole('link', { name: count })
+      await expect(button).toHaveAttribute('href', address)
       await expect(button).toHaveAttribute(
         'title',
         id === 'music' ? 'Open the music library' : 'Open the template library',
@@ -482,7 +482,7 @@ test('Home count buttons open their libraries and return with Back', async ({ pa
       await expect(button).toHaveCSS('outline-style', 'solid')
       // Exercise the native keyboard activation keys and pointer activation.
       if (width === 390) await button.click()
-      else await button.press(id === 'music' ? 'Space' : 'Enter')
+      else await button.press('Enter')
       const library = page.getByRole('dialog', {
         name: id === 'music' ? 'Music library' : 'Template library',
         exact: true,
@@ -703,9 +703,11 @@ test("the preview's language list redraws the template and opens it in that lang
   const preview = page.getByRole('dialog', { name: 'Dieppe Kite Festival Poster' })
   await expect(preview).toBeVisible({ timeout: 15_000 })
   const list = preview.getByRole('combobox', { name: 'Language' })
-  // the interface language, which the template has
-  await expect(list).toHaveValue('en')
-  await expect(list.locator('option')).toHaveText([
+  // the interface language, which the template has (the shared Select: the trigger holds
+  // the value, the rows show while its list is open)
+  await expect(list).toHaveAttribute('value', 'en')
+  await list.click()
+  await expect(preview.locator('[role="option"]')).toHaveText([
     'French (original)',
     'English',
     'Simplified Chinese',
@@ -714,7 +716,7 @@ test("the preview's language list redraws the template and opens it in that lang
     'Japanese',
     'Korean',
   ])
-  await list.selectOption('zh')
+  await preview.locator('[role="option"][data-value="zh"]').click()
   await expect(page.getByRole('dialog', { name: '迪耶普国际风筝节海报' })).toBeVisible()
   // nothing else changes: the interface and the address stay
   await expect(page.locator('html')).toHaveAttribute('lang', /^en/)

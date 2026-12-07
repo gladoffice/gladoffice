@@ -23,6 +23,9 @@ import { schemaError } from './schema'
 import { SVG_INFO_OP, svgInfoError } from './info-op'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
+import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
+import { traceBatch, type HrefTracer, type Traced } from './trace-op'
+export type { HrefTracer } from './trace-op'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
@@ -86,17 +89,32 @@ const needsClipper = (ops: unknown[]) =>
 
 /**
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.
- * Async only because a boolean op loads its clipper on first use.
+ * Async because a boolean op loads its clipper on first use and traceImage traces its
+ * picture with `tracer` (the app's worker, or the pipeline in Node) before the batch runs.
  */
-export async function applySvgOps(project: Project, given: unknown[]): Promise<SvgOpsResult> {
+export async function applySvgOps(
+  project: Project,
+  given: unknown[],
+  tracer?: HrefTracer,
+): Promise<SvgOpsResult> {
   const ops = canonicalSvgOps(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
-  return applySvgOpsWith(project, ops, clip)
+  const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
+  return applySvgOpsWith(project, ops, clip, shapes, await traceBatch(project, ops, tracer))
 }
 
-/** The same, synchronous, with the clipper already loaded (or no boolean op in the batch). */
-export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipper): SvgOpsResult {
+/**
+ * The same, synchronous, with the clipper (for a boolean op), the shape gallery (for a
+ * shape op) and the traces (for a traceImage op, by index) already loaded.
+ */
+export function applySvgOpsWith(
+  project: Project,
+  given: unknown[],
+  clip?: Clipper,
+  shapes?: ShapeKit,
+  traced?: Map<number, Traced>,
+): SvgOpsResult {
   const ops = canonicalSvgOps(given)
   let next = project
   const records: SvgOpRecord[] = []
@@ -104,7 +122,13 @@ export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipp
     const name = String((ops[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(ops[index])
-      const context: Context = { ...(clip ? { clip } : {}), created: [], warnings: [] }
+      const context: Context = {
+        ...(clip ? { clip } : {}),
+        ...(shapes ? { shapes } : {}),
+        ...(traced?.has(index) ? { traced: traced.get(index)! } : {}),
+        created: [],
+        warnings: [],
+      }
       next = APPLY[op.op](next, op as never, context)
       records.push({
         op: op.op,

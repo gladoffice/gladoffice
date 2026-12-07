@@ -12,6 +12,7 @@ import { PdfiumAnnotationReader } from '@/engine/text/pdfium/PdfiumAnnotationRea
 import { primeFontGlyphMap } from '@/engine/text/charcode/CmapResolver';
 import type { Affine, GroupingMode, PageRect, RGBA } from '@/engine/text/types';
 import { readUtf16 } from '@/engine/text/pdfiumShim';
+import { composeAffine, transformRectAABB } from '@/engine/text/model/affine';
 import { registerEmbeddedFace } from '@/engine/text/util/embeddedFace';
 import { isStandardFontName } from '@/engine/text/util/fontFamily';
 
@@ -397,43 +398,6 @@ function walkObjects(
 /** Identity affine - the page-level transform. */
 const IDENTITY: Affine = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
-// Compose two affines: returns `parent ∘ child` (child applied first, then
-// parent).
-function composeAffine(parent: Affine, child: Affine): Affine {
-  return {
-    a: parent.a * child.a + parent.c * child.b,
-    b: parent.b * child.a + parent.d * child.b,
-    c: parent.a * child.c + parent.c * child.d,
-    d: parent.b * child.c + parent.d * child.d,
-    e: parent.a * child.e + parent.c * child.f + parent.e,
-    f: parent.b * child.e + parent.d * child.f + parent.f,
-  };
-}
-
-/** Map a point through an affine. */
-function applyAffine(t: Affine, x: number, y: number): { x: number; y: number } {
-  return { x: t.a * x + t.c * y + t.e, y: t.b * x + t.d * y + t.f };
-}
-
-// Transform an axis-aligned rect by an affine and return the new AABB (all four
-// corners mapped, then min/max).
-function transformRect(t: Affine, r: PageRect): PageRect {
-  const c0 = applyAffine(t, r.x, r.y);
-  const c1 = applyAffine(t, r.x + r.width, r.y);
-  const c2 = applyAffine(t, r.x, r.y + r.height);
-  const c3 = applyAffine(t, r.x + r.width, r.y + r.height);
-  const xs = [c0.x, c1.x, c2.x, c3.x];
-  const ys = [c0.y, c1.y, c2.y, c3.y];
-  const minX = Math.min(...xs);
-  const minY = Math.min(...ys);
-  return {
-    x: minX,
-    y: minY,
-    width: Math.max(...xs) - minX,
-    height: Math.max(...ys) - minY,
-  };
-}
-
 /** True when the affine is (close to) the identity - skip work if so. */
 function isIdentity(t: Affine): boolean {
   return t.a === 1 && t.b === 0 && t.c === 0 && t.d === 1 && t.e === 0 && t.f === 0;
@@ -651,7 +615,7 @@ function readTextRun(
     // Lift form-local coordinates into page space. For page-level text
     // `transform` is identity and these are no-ops.
     const ident = isIdentity(transform);
-    const bounds = ident ? localBounds : transformRect(transform, localBounds);
+    const bounds = ident ? localBounds : transformRectAABB(transform, localBounds);
     const matrix = ident ? localMatrix : composeAffine(transform, localMatrix);
 
     const sizePtr = m.pdfium.wasmExports.malloc(4);
@@ -730,7 +694,7 @@ function readImage(
     id: `p${page.index}-i${index}`,
     pageIndex: page.index,
     pdfiumObjPtr: objPtr,
-    bounds: ident ? localBounds : transformRect(transform, localBounds),
+    bounds: ident ? localBounds : transformRectAABB(transform, localBounds),
     matrix: ident ? localMatrix : composeAffine(transform, localMatrix),
     containerPtr,
   });

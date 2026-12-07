@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { StylePickerService } from '../stylepicker/types'
 import type { Template, TemplateMeta, UseNames } from '../types'
+import { pick, rows } from '../../tests/select'
 
 const template: Template = {
   id: 'poster-link',
@@ -416,21 +417,21 @@ describe('TemplateLinkPreview', () => {
   it('choosing a language draws the template and its name in that language', async () => {
     const library = kitesLibrary()
     render(TemplateLinkPreview, { meta: kites, library, onOpen: vi.fn(), onClose: vi.fn() })
-    const list = screen.getByRole('combobox', { name: 'Language' }) as HTMLSelectElement
+    const list = screen.getByRole('combobox', { name: 'Language' }) as HTMLButtonElement
     // the interface language, which the template has
     expect(list.value).toBe('en')
-    expect([...list.options].map((o) => [o.value, o.text])).toEqual([
+    expect(rows(list).map((o) => [o.value, o.label])).toEqual([
       ['fr', 'French (original)'],
       ['en', 'English'],
       ['zh', 'Simplified Chinese'],
       ['zh-TW', 'Traditional Chinese'],
     ])
     await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'en'))
-    await fireEvent.change(list, { target: { value: 'zh-TW' } })
+    pick(list, 'zh-TW')
     await waitFor(() => expect(library.load).toHaveBeenCalledWith('poster-kites', 'zh-TW'))
     await waitFor(() => expect(screen.getByRole('dialog', { name: '風箏節海報' })).toBeTruthy())
     // the original: the template's own text, named from the catalogue
-    await fireEvent.change(list, { target: { value: 'fr' } })
+    pick(list, 'fr')
     await waitFor(() =>
       expect(screen.getByRole('dialog', { name: 'Affiche des cerfs-volants' })).toBeTruthy(),
     )
@@ -448,7 +449,7 @@ describe('TemplateLinkPreview', () => {
       onClose: vi.fn(),
     })
     const list = screen.getByRole('combobox', { name: 'Language' })
-    await fireEvent.change(list, { target: { value: 'zh' } })
+    pick(list, 'zh')
     const use = screen.getByRole('button', { name: 'Use this template' })
     await waitFor(() => expect(use.hasAttribute('disabled')).toBe(false))
     await fireEvent.click(use)
@@ -498,5 +499,64 @@ describe('TemplateLinkPreview of an entry another editor opens', () => {
     await fireEvent.click(use)
     expect(onOpen).toHaveBeenCalledWith(sample, 'und')
     expect(load).not.toHaveBeenCalled()
+  })
+
+  it('a translation that did not load is never taken for that language, and Retry loads it', async () => {
+    const translated: Template = { ...template, id: 'poster-tr', lang: 'en', tr: ['fr'] }
+    const french = { ...translated, name: 'Affiche', lang: 'fr' }
+    // the loader leaves a template in its own language when the translation fails
+    const load = vi
+      .fn<(id: string, lang?: string) => Promise<Template>>()
+      .mockResolvedValueOnce(translated)
+      .mockResolvedValue(french)
+    const onTemplate = vi.fn()
+    render(TemplateLinkPreview, {
+      meta: translated as TemplateMeta,
+      library: { index: [translated], loadCategory: async () => [translated], load },
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+      onTemplate,
+      initialLang: 'fr',
+      actions: undefined,
+    })
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    expect(screen.getByRole('alert').textContent).toContain('Could not load template')
+    expect(onTemplate).not.toHaveBeenCalledWith(expect.objectContaining({ lang: 'en' }), 'fr')
+    await fireEvent.click(retry)
+    await waitFor(() =>
+      expect(onTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'fr' }), 'fr'),
+    )
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it('a language switch that fails shows Retry, even over the page drawn before', async () => {
+    // jsdom lays nothing out: the stage has a size, so the page is drawn
+    const sized = (name: 'clientWidth' | 'clientHeight') =>
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 400 })
+    sized('clientWidth')
+    sized('clientHeight')
+    try {
+      const own: Template = { ...template, id: 'poster-switch', lang: 'en', tr: ['fr'] }
+      const load = vi.fn(async (_id: string, lang?: string) => {
+        if (lang === 'fr') throw new Error('offline')
+        return own
+      })
+      const onTemplate = vi.fn()
+      const { container } = render(TemplateLinkPreview, {
+        meta: own as TemplateMeta,
+        library: { index: [own], loadCategory: async () => [own], load },
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+        onTemplate,
+      })
+      await waitFor(() => expect(container.querySelector('.page-frame')).not.toBeNull())
+      pick(container.querySelector('[role="combobox"]')!, 'fr')
+      await screen.findByRole('button', { name: 'Retry' })
+      expect(container.querySelector('.page-frame')).toBeNull()
+      expect(onTemplate).toHaveBeenLastCalledWith(null, 'fr')
+    } finally {
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+      delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+    }
   })
 })

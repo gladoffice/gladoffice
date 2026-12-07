@@ -60,3 +60,23 @@ const PRESETS: Record<ImageKind, Partial<TraceSettings>> = {
 export function presetSettings(kind: ImageKind, base: TraceSettings = DEFAULTS): TraceSettings {
   return { ...base, ...PRESETS[kind], preset: kind }
 }
+
+/** An agent's trace (svg_trace, svg_apply's traceImage): Automatic or a preset, a fixed colour count if asked */
+export type TracePreset = 'auto' | ImageKind
+export interface TraceRequest {
+  preset: TracePreset
+  colors?: number
+}
+export const TRACE_PRESETS: readonly TracePreset[] = [
+  'auto',
+  'flat',
+  'illustration',
+  'photo',
+  'lineart',
+]
+
+/** an agent's request as settings; `auto` gives Automatic's settings for the picture */
+export function requestSettings(request: TraceRequest, auto: () => TraceSettings): TraceSettings {
+  const settings = request.preset === 'auto' ? auto() : presetSettings(request.preset)
+  return request.colors === undefined ? settings : { ...settings, colors: request.colors }
+}

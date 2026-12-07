@@ -4,6 +4,7 @@ import { buildRequest, complete } from '../src/client'
 import {
   forgetConfiguration,
   getConfiguration,
+  KEY_HELD_BY_SHELL,
   setConfiguration,
   validateConfiguration,
 } from '../src/settings'
@@ -16,6 +17,7 @@ const config: AiConfiguration = {
   apiKey: 'private-test-value',
   model: 'model-test',
   remember: false,
+  verified: true,
 }
 const request: CompletionRequest = {
   system: 'Office helper',
@@ -211,7 +213,8 @@ describe('explicit local key storage', () => {
     const store = storage()
     await setConfiguration(config)
     expect(store.set).toHaveBeenCalledWith('gladoffice.ai.configuration', null)
-    expect((await getConfiguration())?.apiKey).toBe(config.apiKey)
+    // the view is key-free: the key stays in the vault (Keys stay in the shell)
+    expect((await getConfiguration())?.apiKey).toBe(KEY_HELD_BY_SHELL)
   })
   it('writes a key only after the user chooses remember and forget removes it', async () => {
     const store = storage()
@@ -241,8 +244,9 @@ describe('explicit local key storage', () => {
     expect(result.warning).toContain('previously saved key may remain')
     expect(result.warning).toContain('return after reload')
     const reads = store.get.mock.calls.length
-    expect(await getConfiguration()).toEqual(config)
-    expect(await getConfiguration()).toEqual(config)
+    const held = { ...config, apiKey: KEY_HELD_BY_SHELL }
+    expect(await getConfiguration()).toEqual(held)
+    expect(await getConfiguration()).toEqual(held)
     expect(store.get).toHaveBeenCalledTimes(reads)
     const fetch = vi.fn().mockResolvedValue(
       response({

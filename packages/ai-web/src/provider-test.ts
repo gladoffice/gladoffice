@@ -6,7 +6,7 @@
 import { complete, ProviderError } from './client'
 import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-problems'
 import { object, array, string } from './provider-stream'
-import { providerFetch, validateConfiguration } from './settings'
+import { keyedFetch, secretOf, validateConfiguration } from './settings'
 import type { AiConfiguration } from './types'
 import { platform } from '@gladoffice/platform'
 
@@ -28,9 +28,13 @@ function picturesOf(entry: Record<string, unknown>): boolean | undefined {
   return modalities.length ? modalities.includes('image') : undefined
 }
 
+/** A connection test's request: it may carry a held key that has not passed a test yet. */
+const testFetch = ((input: RequestInfo | URL, init?: RequestInit) =>
+  keyedFetch(input, init, 'test')) as typeof fetch
+
 async function get(url: string, headers: Record<string, string>, signal?: AbortSignal) {
   try {
-    return await providerFetch()(url, {
+    return await testFetch(url, {
       headers,
       credentials: 'omit',
       redirect: 'error',
@@ -76,17 +80,20 @@ export async function testConnection(
             ]
           : [`${config.baseUrl}/models`, { authorization: `Bearer ${config.apiKey}` }]
   const response = await get(url, headers, signal)
-  if (!response) return { ok: false, problem: 'unreachable' }
-  if (!response.ok) {
-    const problem = classifyStatus(
-      response.status,
-      await readErrorBody(response),
-      config.provider !== 'custom',
-    )
-    // a custom endpoint without a model list: one tiny completion instead
-    if (problem === 'not-found' && config.provider === 'custom')
+  if (!response?.ok) {
+    // a model lookup that was denied or could not be read (a key with chat rights only, no
+    // CORS headers on that route), or a custom endpoint's missing route: one tiny completion
+    // decides; a fixed provider's 404 is the model. An aborted test sends nothing more.
+    const denied = !response || response.status === 401 || response.status === 403
+    if ((denied || config.provider === 'custom') && !signal?.aborted) {
+      await response?.body?.cancel().catch(() => undefined)
       return completionTest(config, signal)
-    return { ok: false, problem }
+    }
+    if (!response) return { ok: false, problem: 'unreachable' }
+    return {
+      ok: false,
+      problem: classifyStatus(response.status, await readErrorBody(response), true),
+    }
   }
   if (config.provider !== 'custom') {
     // the answer itself is not needed: let it go, so the desktop app closes the request
@@ -95,11 +102,23 @@ export async function testConnection(
   }
   let entries: Record<string, unknown>[]
   try {
-    entries = array(object(await response.json()).data).map(object)
+    const list = object(await response.json()).data
+    if (!Array.isArray(list)) throw new TypeError('no model list')
+    entries = array(list).map(object)
   } catch {
-    return { ok: true, listed: false }
+    // not a model list (an ordinary web page answers 200 too): one tiny completion decides
+    return completionTest(config, signal)
   }
-  const models = entries.map((entry) => string(entry.id)).filter(Boolean)
+  // an id that repeats the key is never offered as a suggestion (it would show the key)
+  const secret = secretOf(config)
+  const models = entries
+    .map((entry) => string(entry.id))
+    .filter((id) => id && !(secret && id.includes(secret)))
+  // a list naming no model is no model list either
+  if (!models.length) return completionTest(config, signal)
+  // a model list can be public: only a completion shows that the key itself works
+  const answered = await completionTest(config, signal)
+  if (!answered.ok) return answered
   const entry = entries.find((e) => e.id === config.model)
   const pictures = entry && picturesOf(entry)
   return {
@@ -118,7 +137,7 @@ async function completionTest(
     await complete(
       config,
       { system: 'Answer with one word.', messages: [{ role: 'user', text: 'Hi' }], maxTokens: 16 },
-      signal ? { signal } : {},
+      { fetch: testFetch, ...(signal ? { signal } : {}) },
     )
     return { ok: true, listed: true }
   } catch (error) {

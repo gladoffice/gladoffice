@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Libraries everywhere (docs/spec/libraries.md): every library has its own address and opens
-// from Home; the design editors open the libraries from their panels, plainly or to insert;
-// a chosen item does what the mode dropdown says (New file or Insert into a tab), never asking.
+// from Home; the design editors open the libraries from their panels, plainly or to insert,
+// and the template library over the editor from the rail; a chosen item does what the mode
+// dropdown says (New file or Insert into a tab), never asking; a template sent to an editor
+// opens on that editor's preview with its choices.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, homeCardName } from './helpers'
+import {
+  chooseEditorTemplate,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  homeCardName,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+} from './helpers'
 
 test.setTimeout(180_000)
 
@@ -30,18 +40,15 @@ async function elementsPanel(frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
 }
 
-/** the template library from the editor's Templates panel (Open template library) */
-async function openTemplateLibrary(frame: FrameLocator) {
-  const open = frame.locator('[data-command="panel.templates.Open template library"]')
-  await expect(async () => {
-    if (!(await open.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
-    await expect(open).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  await open.click()
+/** the tab the insert-mode library was opened for (its address's `insert`) */
+function insertTarget(page: Page): string {
+  const query = new URL(page.url()).hash.split('?')[1] ?? ''
+  const id = new URLSearchParams(query).get('insert')
+  expect(id).toBeTruthy()
+  return id!
 }
 
-/** the gallery's first template, through its preview's Use this template */
+/** the shell's gallery's first template, through its preview's Use this template */
 async function useFirstTemplate(page: Page): Promise<string> {
   const card = gallery(page).getByTestId('template-card').first()
   await expect(card).toBeVisible({ timeout: 30_000 })
@@ -57,16 +64,16 @@ async function useFirstTemplate(page: Page): Promise<string> {
 test('each library opens at its address from Home', async ({ page }) => {
   await page.goto('/')
   const cards = [
-    ['image', 'pictures'],
-    ...(featureSvg ? [['svg', 'svg-assets']] : []),
-    ['audio', 'sounds'],
+    ['image', 'pictures', 'image-lib'],
+    ...(featureSvg ? [['svg', 'svg-assets', 'svg-lib']] : []),
+    ['audio', 'sounds', 'sound-lib'],
   ] as const
-  for (const [card, address] of cards) {
+  for (const [card, id, address] of cards) {
     const count = page.locator(`.create-slot:has(.create-card.${card}) a.card-templates`)
     await expect(count).toHaveAttribute('href', `#/${address}`)
     await count.click()
     await expect(library(page)).toBeVisible()
-    await expect(library(page)).toHaveAttribute('data-library', address)
+    await expect(library(page)).toHaveAttribute('data-library', id)
     await expect(page).toHaveURL(new RegExp(`#/${address}$`))
     // the rail's entries are links; a category replaces the address, so Back closes it at once
     const entry = library(page).locator('[data-gallery-frame] aside nav a.category-link').nth(1)
@@ -83,22 +90,32 @@ test('each library opens at its address from Home', async ({ page }) => {
     page.locator('.create-slot:has(.create-card.design) a.card-templates'),
   ).toHaveAttribute('href', '#/templates?category=designs')
   // an address opens its view; the old new-link is rewritten to it
-  await page.goto('/#/sounds?q=pop')
+  await page.goto('/#/sound-lib?q=pop')
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
   await page.goto('/#/new/image?library')
-  await expect(page).toHaveURL(/#\/pictures$/)
+  await expect(page).toHaveURL(/#\/image-lib$/)
   await expect(library(page)).toHaveAttribute('data-library', 'pictures')
 })
 
-test("the template library opens from a design editor's Templates panel", async ({ page }) => {
+test("the template library opens over a design editor from its rail's Templates", async ({
+  page,
+}) => {
   const frame = await newDesign(page, 'New Design')
   const tab = page.locator('.tab[aria-selected="true"]')
-  await openTemplateLibrary(frame)
-  await expect(gallery(page)).toBeVisible()
-  // on the editor's entry, to use a template in this tab
-  await expect(page).toHaveURL(/#\/templates\?category=designs&insert=/)
-  await page.keyboard.press('Escape')
+  const address = page.url()
+  const library = await openEditorTemplateLibrary(frame)
+  await expect(library.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
+  // the editor's own library: no shell gallery, no address of its own
   await expect(gallery(page)).toBeHidden()
+  expect(page.url()).toBe(address)
+  // Escape closes the preview first, then the library
+  await library.getByTestId('template-card').first().click()
+  await expect(library.locator('.template-preview')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(library.locator('.template-preview')).toBeHidden()
+  await expect(library).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(library).toBeHidden()
   // back to the editor
   await expect(tab).toHaveAttribute('aria-selected', 'true')
   await expect(
@@ -111,7 +128,7 @@ test('an image library picture inserts into a design as one undo step', async ({
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Image library"]').click()
   await expect(library(page)).toHaveAttribute('data-library', 'pictures')
-  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
   await library(page).locator('[data-pe-library-item]').first().click()
   await expect(library(page)).toHaveCount(0)
   // back in the design, the picture on its page, one tab
@@ -130,11 +147,14 @@ test("the image library's mode inserts into another open tab", async ({ page }) 
   // Home's image count, a control: the library adds a history entry over Home
   await page.goto('/#/home')
   await page.locator('.create-slot:has(.create-card.image) a.card-templates').click()
-  const mode = library(page).locator('[data-library-mode] select')
-  await expect(mode).toHaveValue('')
-  await expect(mode.locator('option')).toHaveText(['New file', `Insert into ${title}`])
-  await mode.selectOption({ label: `Insert into ${title}` })
-  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  // the shared Select: its trigger carries the value, its rows open under it
+  const mode = library(page).locator('[data-library-mode] [role="combobox"]')
+  await expect(mode).toHaveAttribute('value', '')
+  await mode.click()
+  const rows = library(page).locator('[data-library-mode] [role="option"]')
+  await expect(rows).toHaveText(['New file', `Insert into ${title}`])
+  await rows.filter({ hasText: `Insert into ${title}` }).click()
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
   // never a question: the picture goes into the design, no new tab
   await library(page).locator('[data-pe-library-item]').first().click()
   await expect(library(page)).toHaveCount(0)
@@ -171,7 +191,7 @@ test('a sound effects library sound inserts into a slide', async ({ page }) => {
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Sound effects library"]').click()
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
-  await expect(page).toHaveURL(/#\/sounds\?insert=/)
+  await expect(page).toHaveURL(/#\/sound-lib\?insert=/)
   await library(page).locator('[data-sound="pop"] [data-sound-choose]').click()
   await expect(library(page)).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
@@ -186,9 +206,13 @@ test('a template chosen for an empty design applies in place and keeps the untit
 }) => {
   const frame = await newDesign(page, 'New Design')
   const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
-  await openTemplateLibrary(frame)
-  const name = await useFirstTemplate(page)
-  // no question: the editor takes the template whole, as its Templates panel does
+  const library = await openEditorTemplateLibrary(frame)
+  const preview = await previewEditorTemplate(library)
+  const name = (await preview.getByRole('heading').first().textContent())!.trim()
+  // no question: the empty design offers one Use this template and takes the template whole
+  await expect(library.locator('[data-template-choice]')).toHaveCount(1)
+  await chooseEditorTemplate(library, 'use')
+  await expect(frame.locator('.artboard-viewport [data-el-id]').first()).toBeVisible()
   await expect(page.locator('.tab')).toHaveCount(1)
   // never the template's name (docs/spec/shell.md, Names never come from a template)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(title)
@@ -196,27 +220,39 @@ test('a template chosen for an empty design applies in place and keeps the untit
   await editor(page, 'design')
 })
 
-test("a template chosen for a design with content offers the Templates panel's choices", async ({
+test("a template the shell's library sends to a design with content opens on the editor's preview with its choices", async ({
   page,
 }) => {
   const frame = await newDesign(page, 'New Design')
-  // content: a picture from the image library
+  // content: a picture from the image library, which names this tab as its insert target
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Image library"]').click()
+  await expect(page).toHaveURL(/#\/image-lib\?insert=/)
+  const target = insertTarget(page)
   await library(page).locator('[data-pe-library-item]').first().click()
   await expect(elements(frame, 'image')).toHaveCount(1)
   const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
 
-  await openTemplateLibrary(frame)
-  await useFirstTemplate(page)
-  // back in the editor, which asks as its Templates panel does; never the shell's question
+  // the shell's template library in insert mode for this tab (its address)
+  await page.evaluate((id) => {
+    location.hash = `#/templates?category=designs&insert=${encodeURIComponent(id)}`
+  }, target)
+  await expect(gallery(page)).toBeVisible()
+  const name = await useFirstTemplate(page)
+  // back in the editor, its library open on that template's preview; never the shell's
+  // question, never applied without a choice
   await expect(gallery(page)).toBeHidden()
-  const ask = frame.getByRole('alertdialog', { name: 'Use this template' })
-  await expect(ask).toBeVisible()
-  await expect(ask.getByRole('button', { name: /Apply to this page/ })).toBeVisible()
-  await expect(ask.getByRole('button', { name: /Replace the whole design/ })).toBeVisible()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  const editorLibrary = frame.locator('[data-template-library]')
+  const preview = editorLibrary.locator('.template-preview')
+  await expect(preview).toBeVisible({ timeout: 30_000 })
+  await expect(preview.getByRole('heading', { name, exact: true })).toBeVisible()
+  await expect(frame.getByRole('alertdialog')).toHaveCount(0)
+  await expect(elements(frame, 'image')).toHaveCount(1)
+  await expect(editorLibrary.locator('[data-template-choice="design"]')).toBeVisible()
+  await expect(editorLibrary.locator('[data-template-choice="add"]')).toBeVisible()
   // New file: a new tab beside it, the design as it was
-  await ask.getByRole('button', { name: /New file/ }).click()
+  await chooseEditorTemplate(editorLibrary, 'new')
   await expect(page.locator('.tab')).toHaveCount(2)
   await expect(page.locator('.tab').first()).toContainText(title)
 })

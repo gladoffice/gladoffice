@@ -13,7 +13,7 @@
   import type { ColorSwatch } from '../color-palette'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import ColorPicker from './ColorPicker.svelte'
-  import { CARET_SVG } from './menu'
+  import { CARET_SVG } from '../caret'
 
   let {
     label,

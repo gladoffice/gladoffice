@@ -496,8 +496,8 @@ export default {
   'edit.case.sentence': 'Primeira letra da frase em maiúscula',
   'edit.image.insert': 'Imagem',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Enviar imagem…',
+  'edit.image.imageLibrary': 'Biblioteca de imagens…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Substituir',
   'edit.image.extract': 'Extrair',

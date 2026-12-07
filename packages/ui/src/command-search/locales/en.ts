@@ -20,4 +20,6 @@ export const en = {
   quickAccess: 'Quick access',
   /** a Save as type entry: the type's name from the Save As dialog fills {format} */
   saveAsType: 'Save as {format}',
+  /** the path of the shell's header controls the assistant finds (The assistant asks where) */
+  topBar: 'Top bar',
 }

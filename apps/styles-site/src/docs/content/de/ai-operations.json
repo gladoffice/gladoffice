@@ -72,5 +72,14 @@
   "9fc2c5b94064f739": "Füllung, Verlauf, Form, Text; Pinsel-, Radiergummi- und Wischstriche entlang von Punkten. Sie bearbeiten nur die Pixel der Ebene, nie ihre Maske. editText ändert eine Textebene; shapeLayer fügt eine bearbeitbare Formebene hinzu",
   "07a5a5a78069e4d5": "Seiten (pages) drehen, löschen, neu anordnen, nummerieren oder mit Wasserzeichen versehen",
   "c7c665413ae846f8": "Wasserzeichen auf Seiten",
-  "6923bcfbfd8b2ee5": "Folienmaster und Layouts"
+  "6923bcfbfd8b2ee5": "Folienmaster und Layouts",
+  "d9ed5f3a10fa9d68": "Projekt-Tags: Titel, Autoren, Lizenz, Album, Datum und weitere Angaben",
+  "5b56fe2f485cbc93": "Name, Design, Suchen und Ersetzen, Kopf- und Fußzeile, Abschnitte, Einstellungen der Bildschirmpräsentation",
+  "09868e621faa9da3": "Pixelgrafik mit exakten Pixeln ohne Kantenglättung: Pixelgrafikmodus, Bleistiftstriche, Pixel aus einer Liste oder aus Zeilen mit Farbpalette setzen, Fülleimer",
+  "9bd350d4683202a4": "Hintergrund entfernen, vergrößern oder verbessern, picture aus der Bibliothek einfügen",
+  "9ef5fcb1f230fb22": "Bildinformationen (Titel, Autoren, Beschreibung, Lizenz, Quelle), gespeichert in einer PNG-Datei",
+  "751f131f585fb1d3": "gesungene Silben pro Note und Strophe sowie Liedtextversionen (Sprachen)",
+  "853c4ad4428090cb": "Tempo (notierte Tempoangaben folgen der Änderung), Tonart, Taktart, Titel, Transposition des gesamten Stücks, Verdoppeln oder Halbieren der Notenwerte",
+  "b44935a8b7051681": "Dokumentinformationen: Titel, Autoren, Beschreibung, Schlagwörter, Sprache, Ersteller",
+  "a017948e6e0d9297": "Größe und Hintergrund der Zeichenfläche, Dokumentinformationen"
 }

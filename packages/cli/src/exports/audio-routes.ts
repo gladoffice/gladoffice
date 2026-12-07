@@ -7,8 +7,11 @@ import type { ExportArea } from './types'
 
 /** the sound files the CLI decodes in Node (formats/audio.ts, decodeAudioFile) */
 const NODE_DECODED = ['wav', 'flac']
-/** the ones the Audio editor's decoder opens in the local browser (formats/audio-decode.ts) */
-const BROWSER_DECODED = ['mp3', 'm4a', 'aac', 'ogg', 'opus']
+/**
+ * the ones the Audio editor's decoder opens in the local browser (formats/audio-decode.ts),
+ * a video's sound among them (docs/spec/audio.md, Opens)
+ */
+const BROWSER_DECODED = ['mp3', 'm4a', 'aac', 'ogg', 'opus', 'mp4', 'webm']
 /** every sound file `audio` and convert read; a new decoder adds its extension and its routes follow */
 export const AUDIO_SOURCES: readonly string[] = [...NODE_DECODED, ...BROWSER_DECODED]
 /** what `audio render` writes (formats/audio.ts, RENDER_FORMATS) */

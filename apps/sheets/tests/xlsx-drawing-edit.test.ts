@@ -735,4 +735,48 @@ describe('applyVisualEdits on default-namespace (openpyxl) drawings', () => {
     expect(entries.has(PATH)).toBe(false)
     expect(entries.get('xl/worksheets/sheet1.xml')).not.toContain('<drawing')
   })
+
+  // docs/spec/sheets-agent.md, A file's own tables, shapes and visuals
+  it("sets a file shape's text and fill and refuses a picture", async () => {
+    const entries = packageWithDrawing()
+    // the drawing binds a: as every real file does; a drawing that binds none gets xmlns:a on
+    // the new elements (packages/xlsx-gateway/tests/xlsx-drawing-shape-edit.test.ts)
+    entries.set(
+      PATH,
+      DRAWING.replace(
+        '<xdr:wsDr ',
+        '<xdr:wsDr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ',
+      ).replace(
+        '<xdr:sp><xdr:txBody/></xdr:sp>',
+        '<xdr:sp><xdr:spPr><a:xfrm/><a:prstGeom prst="rect"/><a:gradFill/>' +
+          '<a:ln><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln></xdr:spPr>' +
+          '<xdr:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/>' +
+          '<a:r><a:rPr sz="1400"/><a:t>Old</a:t></a:r></a:p><a:p><a:r><a:t>more</a:t></a:r></a:p>' +
+          '</xdr:txBody></xdr:sp>',
+      ),
+    )
+    await applyVisualEdits(
+      fakePackage(entries),
+      [{ drawingPath: PATH, drawingIndex: 2, text: 'New\n<two>', fillColor: '#ff0000' }],
+      new Set(),
+    )
+    const xml = entries.get(PATH)!
+    expect(xml).toContain(
+      '<a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill><a:ln>',
+    )
+    expect(xml).not.toContain('gradFill')
+    expect(xml).toContain('<a:srgbClr val="000000"/>')
+    expect(xml).toContain(
+      '<xdr:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/>' +
+        '<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="1400"/><a:t>New</a:t></a:r></a:p>' +
+        '<a:p><a:pPr algn="ctr"/><a:r><a:rPr sz="1400"/><a:t>&lt;two&gt;</a:t></a:r></a:p></xdr:txBody>',
+    )
+    await expect(
+      applyVisualEdits(
+        fakePackage(packageWithDrawing()),
+        [{ drawingPath: PATH, drawingIndex: 1, text: 'x' }],
+        new Set(),
+      ),
+    ).rejects.toThrow('not a shape')
+  })
 })

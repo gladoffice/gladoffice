@@ -238,7 +238,7 @@
           class="insert-embed"
         >
           <Icon icon={Shapes} size={16} />
-          {t('SVG vector asset library')}
+          {t('SVG asset library')}
         </button>
       {/if}
     </div>
@@ -328,7 +328,7 @@
           class="insert-embed"
         >
           <Icon icon={AudioLines} size={16} />
-          {t('Sound effects library')}
+          {t('Sound library')}
         </button>
       {/if}
     {/if}

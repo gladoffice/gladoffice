@@ -14,6 +14,11 @@ export interface SemanticRequest {
   text: string
   image?: { base64: string; mime: string } | undefined
 }
+/**
+ * What `askAi` takes: a request, or one made only once the provider is entered, so the
+ * provider chosen at the click gets it however long the request takes to make (ai.md).
+ */
+export type SemanticAsk = SemanticRequest | (() => Promise<SemanticRequest>)
 
 /** What the HTML file must be, the same for the in-app request and a copied prompt. */
 export const SEMANTIC_RULES = [
@@ -72,19 +77,19 @@ export async function generateSemanticCode(
   doc: ArtboardDocument,
   kind: DocKind,
   io: {
-    complete: (request: SemanticRequest) => Promise<string>
+    complete: (request: SemanticAsk) => Promise<string>
     /** the first page's picture; by default the model picture of `pagePicture` */
     renderFirstPage?: () => Promise<{ base64: string; mime: string } | undefined>
   },
 ): Promise<string> {
   const render =
     io.renderFirstPage ?? (async () => (await import('../annotate/draw')).pagePicture(doc, 0))
-  const image = await render().catch(() => undefined)
-  const reply = await io.complete({
+  // the page renders after the provider is entered
+  const reply = await io.complete(async () => ({
     system: SEMANTIC_SYSTEM,
     text: semanticPrompt(doc, kind),
-    image,
-  })
+    image: await render().catch(() => undefined),
+  }))
   const html = extractHtml(reply)
   if (!html) throw new Error(t('The AI reply had no HTML file.'))
   return html

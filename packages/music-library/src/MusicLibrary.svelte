@@ -49,7 +49,7 @@
     onClose,
     params = '',
     onParamsChange,
-    base = '#/music-library',
+    base = '#/music-lib',
   }: {
     lang: string
     files?: LibraryFiles

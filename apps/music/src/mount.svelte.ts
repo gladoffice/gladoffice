@@ -135,7 +135,7 @@ export async function mountEditor(
   /**
    * whether the song is a file of its own: an opened or saved .gladmusic file shows its file
    * name in the tab, anything else (new, imported, a library piece) its name alone
-   * (docs/spec/music.md, New song › One name)
+   * (docs/spec/music/editor.md, New song › One name)
    */
   let ownFile = !!original && !context.unsaved
   const tabName = () => (ownFile ? name : sourceBase(name))
@@ -213,9 +213,11 @@ export async function mountEditor(
     bits: 16 | 24 = 16,
     step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
     signal?: AbortSignal,
-  ): Promise<OfficeFile> {
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
+    // the song fields an audio export leaves out: its format cannot hold them
+    let dropped: string[] = []
     let bytes: Uint8Array
     if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
       // the score as it is now: the converters load on first use, off the first open
@@ -258,9 +260,16 @@ export async function mountEditor(
           progress: (share) => step?.({ encoded: share }),
         })
       }
-      // the song's metadata in the file's own tags (interchange.md, Song metadata)
-      const { withTags } = await import('@gladoffice/audio-core/tags')
-      bytes = withTags(bytes, soundTags(controller.doc.meta))
+      // the song's metadata in the file's own tags (interchange.md, Song metadata), through
+      // the one writer of sound files with Info: what the format cannot hold is left out and
+      // named, what it holds is read back
+      const { writeSoundInfo } = await import('@gladoffice/audio-core/sound-write')
+      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), {
+        keep: false,
+        toSource: false,
+      })
+      bytes = tagged.bytes
+      dropped = tagged.dropped
     }
     signal?.throwIfAborted()
     return {
@@ -269,6 +278,13 @@ export async function mountEditor(
       bytes,
       mimeType: descriptor.mimeType,
       lastModified: Date.now(),
+      // returned to every caller: the toolbar's note, a live export's `infoDropped`
+      ...(dropped.length
+        ? {
+            infoDropped: dropped,
+            notices: [translate(props.strings, 'infoDropped', { fields: dropped.join(', ') })],
+          }
+        : {}),
     }
   }
 
@@ -303,24 +319,12 @@ export async function mountEditor(
     player,
     strings,
     lang: context.lang,
-    aiAvailable: false,
-    onAi() {
-      // the surface loads with the first press; the selection is the one of the press
-      void agent!.captureSelection().then((selectionId) =>
-        context.agentHost!.requestAgent({
-          requestId: crypto.randomUUID(),
-          sessionId: context.agentSessionId!,
-          intent: 'compose',
-          ...(selectionId ? { selectionId } : {}),
-        }),
-      )
-    },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
     audioFormats,
     // the shell's music library at its route (docs/spec/music-library.md, Shell)
-    musicLibrary: { href: '#/music-library', open: () => context.request?.('music-library') },
+    musicLibrary: { href: '#/music-lib', open: () => context.request?.('music-library') },
     async onImport() {
       // an export or import already running: Import starts nothing (Editor wiring)
       if (props.busy) return
@@ -413,7 +417,11 @@ export async function mountEditor(
           },
           abort.signal,
         )
-        await context.exportFile(file)
+        const { infoDropped, notices: _notices, ...written } = file
+        // the song's fields this format cannot hold, named in the status line once the file
+        // is written (a cancelled save writes nothing, so says nothing)
+        if ((await context.exportFile(written)) && infoDropped?.length)
+          props.failure = { key: 'infoDropped', params: { fields: infoDropped.join(', ') } }
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {
@@ -498,7 +506,7 @@ export async function mountEditor(
   }
 
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md); it
-  // loads with the first agent call or AI press.
+  // loads with the first agent call.
   if (context.agentSessionId) {
     flushSync()
     agent = createLazyMusicAgentSurface(
@@ -579,9 +587,6 @@ export async function mountEditor(
     },
     setTheme() {
       // chrome follows the shared tokens; the score is always black on white paper
-    },
-    setAi(available) {
-      props.aiAvailable = available && !!agent && !!context.agentHost
     },
     ...(agent ? { agent } : {}),
     /** whether the score shows the accompaniment, for the PDF and image export */

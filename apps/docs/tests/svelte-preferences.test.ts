@@ -21,6 +21,7 @@ import Preferences from '../src/web-svelte/Preferences.svelte'
 import Shortcuts from '../src/web-svelte/Shortcuts.svelte'
 import AutoCorrect from '../src/web-svelte/AutoCorrect.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { pickOption } from './helpers/select'
 vi.mock('react', () => {
   throw new Error('Svelte preference dialogs must not import React')
 })
@@ -51,20 +52,27 @@ function setup(
     }
   }
   disposers.push(dispose)
-  const change = async (input: HTMLInputElement | HTMLSelectElement, value: string) => {
-    input.value = value
-    input.dispatchEvent(
-      new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
-    )
+  const change = async (input: HTMLInputElement | HTMLButtonElement, value: string) => {
+    // the shared Select: pick the option, as the user does
+    if (input.getAttribute('role') === 'combobox') pickOption(input, value)
+    else {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
     await tick()
   }
   return { target, props, close, opener, dispose, change }
 }
 it('Docs Svelte Preferences persists all measurement units and follows external changes', async () => {
   const ui = setup(Preferences)
-  const select = ui.target.querySelector<HTMLSelectElement>('select')!
-  expect(select.options.length).toBe(5)
-  for (const unit of MEASUREMENT_UNITS) {
+  const select = ui.target.querySelector<HTMLButtonElement>('[role="combobox"]')!
+  select.click()
+  flushSync()
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(5)
+  select.click()
+  flushSync()
+  // picking the unit already shown changes nothing, as on a select: start from the last one
+  for (const unit of [...MEASUREMENT_UNITS].reverse()) {
     await ui.change(select, unit)
     expect(measurementUnit()).toBe(unit)
     expect(localStorage.getItem(MEASUREMENT_UNIT_KEY)).toBe(unit)
@@ -78,7 +86,7 @@ it('Docs Svelte Preferences persists all measurement units and follows external 
   expect(select.value).toBe('mm')
   await ui.dispose()
   const reopened = setup(Preferences)
-  expect(reopened.target.querySelector<HTMLSelectElement>('select')!.value).toBe('mm')
+  expect(reopened.target.querySelector<HTMLButtonElement>('[role="combobox"]')!.value).toBe('mm')
 })
 it('Docs Svelte AutoCorrect persists every rule and paste mode and restores defaults', async () => {
   const ui = setup(AutoCorrect)
@@ -154,8 +162,10 @@ it('Docs Svelte Shortcuts lists the complete registry and filters names and plat
 it('Docs Svelte preference dialogs preserve focus and state across all 21 languages', async () => {
   for (const View of [Preferences, Shortcuts, AutoCorrect]) {
     const ui = setup(View)
-    const control = ui.target.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!
-    if (control instanceof HTMLSelectElement) await ui.change(control, 'pi')
+    const control = ui.target.querySelector<HTMLInputElement | HTMLButtonElement>(
+      'input, [role="combobox"]',
+    )!
+    if (control.getAttribute('role') === 'combobox') await ui.change(control, 'pi')
     else if (control.type === 'search') await ui.change(control, 'F9')
     else {
       control.click()

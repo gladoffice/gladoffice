@@ -58,13 +58,15 @@ export interface PageBridgeOptions {
   createControl(): WorkspaceControl | Promise<WorkspaceControl>
   /** Ask the user whether `name` may control the page; an aborted `signal` closes the prompt. */
   ask(name: string, signal: AbortSignal): Promise<boolean>
-  /** The names of the welcomed clients, once each, in the order they were welcomed. */
-  onClients(names: string[]): void
   /**
-   * Where the allowed client names outlive a reload of this tab (the shell's
-   * `sessionStorage`); without it they last one page load. Declines are never kept.
+   * The names of the welcomed clients, once each, in the order they were welcomed; `finishing`
+   * while a released session still runs its last call.
    */
-  allowedNames?: { load(): string[]; save(names: string[]): void }
+  onClients(names: string[], finishing: boolean): void
+  /** This app's AI is in use: refuse an outside `hello` without asking (docs/spec/ai.md, One AI at a time). */
+  refuses?(): boolean
+  /** An outside client was allowed: the outside AI becomes the one in use. */
+  onAllowed?(): void
   /**
    * The open tabs with the real path the page knows for each (docs/spec/agent-connector.md,
    * Open files), to answer `open_check`; without it every check answers that nothing is open.
@@ -89,6 +91,11 @@ export interface PageBridge {
   disconnect(): void
   /** The page is going away: end every session and its runs (no `bye`: the extension tells the clients). */
   close(): void
+  /**
+   * End the outside sessions (not the AI panel's runs): no new call from now on, a call
+   * already running finishes and is answered, then `bye { reason }`.
+   */
+  release(reason: string): void
 }
 
 interface Session {
@@ -104,6 +111,8 @@ interface Session {
   calls: Map<string, AbortController>
   /** Stop waiting for a prompt (the session left before the user answered). */
   leave?: () => void
+  /** Released: the `bye` reason it gets once its running calls are answered. */
+  closing?: string
 }
 
 interface Prompt {
@@ -124,17 +133,14 @@ const fail = (code: 'forbidden' | 'invalid', text: string): Reply => ({
 export function createPageBridge(options: PageBridgeOptions): PageBridge {
   const { transport } = options
   const sessions = new Map<string, Session>()
-  /** The user's answers, by client name: the allowed ones of this tab, the declines of this page load. */
-  const answers = new Map<string, boolean>(
-    (options.allowedNames?.load() ?? []).map((name) => [name, true] as const),
-  )
-  /** Keep the allowed names for the next load of this tab. */
-  const remember = () =>
-    options.allowedNames?.save([...answers].filter(([, allowed]) => allowed).map(([n]) => n))
+  /** The user's answers by client name, for this page load only (never stored). */
+  const answers = new Map<string, boolean>()
   /** Open or queued prompts by client name; one is shown at a time. */
   const prompts = new Map<string, Prompt>()
   let queue: Promise<unknown> = Promise.resolve()
   let welcomes = 0
+  /** Calls of released sessions still running, Disconnect or not (`onClients`' `finishing`). */
+  let unsettled = 0
 
   const send = <M extends BridgeMessage>(key: string, fields: Unversioned<M>) =>
     transport.send(message<M>({ ...fields, ...(key ? { session: key } : {}) } as Unversioned<M>))
@@ -144,7 +150,7 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     const welcomed = [...sessions.values()]
       .filter((session) => session.welcomed !== undefined)
       .sort((a, b) => a.welcomed! - b.welcomed!)
-    options.onClients([...new Set(welcomed.map((session) => session.name!))])
+    options.onClients([...new Set(welcomed.map((session) => session.name!))], unsettled > 0)
   }
 
   /** The user's answer for `name`: remembered, or asked once while sessions wait for it. */
@@ -164,7 +170,6 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
         }
         if (stop.signal.aborted) return undefined
         answers.set(name, allowed)
-        if (allowed) remember()
         return allowed
       })
       const created: Prompt = { answer, waiters: 0, stop }
@@ -202,10 +207,15 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     session.leave?.()
     const run = options.panelRuns?.welcomes(msg.client)
     session.run = run
+    const id = msg.id !== undefined ? { id: msg.id } : {}
+    if (run === undefined && options.refuses?.()) {
+      end(session)
+      return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'in-app-ai' })
+    }
     const allowed = run !== undefined || (await approval(session, msg.client.name))
     if (!current(session) || allowed === undefined) return
-    const id = msg.id !== undefined ? { id: msg.id } : {}
     if (!allowed) return send<DeniedMessage>(key, { type: 'denied', ...id, reason: 'declined' })
+    if (run === undefined) options.onAllowed?.()
     session.name = msg.client.name
     session.welcomed ??= ++welcomes
     send<WelcomeMessage>(key, {
@@ -261,6 +271,10 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
     const session = sessions.get(key)
     if (session?.welcomed === undefined)
       return answer(fail('forbidden', 'Send hello and wait until the user allows the connection.'))
+    if (session.closing)
+      return answer(
+        fail('forbidden', 'The user chose GladOffice’s own AI; this connection is closing.'),
+      )
     if (session.calls.has(msg.id))
       return answer(fail('invalid', 'A call with this id is still running.'))
     const abort = new AbortController()
@@ -273,8 +287,27 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
       reply = fail('invalid', 'The workspace could not answer.')
     } finally {
       if (session.calls.get(msg.id) === abort) session.calls.delete(msg.id)
+      // a released session takes no new call: this one was running when it was released
+      if (session.closing) {
+        unsettled -= 1
+        publish()
+      }
     }
-    if (current(session)) answer(reply)
+    if (!current(session)) return
+    answer(reply)
+    if (session.closing && !session.calls.size) bye(session, session.closing)
+  }
+
+  /** No new call from now on; the running ones count until they settle (`unsettled`). */
+  function letGo(session: Session, reason: string): void {
+    if (session.closing) return
+    session.closing = reason
+    unsettled += session.calls.size
+  }
+
+  function bye(session: Session, reason: string): void {
+    send<ByeMessage>(session.key, { type: 'bye', reason })
+    end(session)
   }
 
   /** Forget a session: its prompt, its pending calls and its runs. */
@@ -325,22 +358,26 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
   transport.listen(receive)
   options.panelRuns?.onEnd((token) => {
     for (const session of [...sessions.values()])
-      if (session.run === token) {
-        send<ByeMessage>(session.key, { type: 'bye', reason: REASONS.agentEnded })
-        end(session)
-      }
+      if (session.run === token) bye(session, REASONS.agentEnded)
   })
   return {
     disconnect() {
       for (const session of [...sessions.values()]) {
-        send<ByeMessage>(session.key, { type: 'bye', reason: 'disconnect' })
-        end(session)
+        letGo(session, 'disconnect')
+        bye(session, 'disconnect')
       }
       answers.clear()
-      remember()
     },
     close() {
       for (const session of [...sessions.values()]) end(session)
+    },
+    release(reason) {
+      for (const session of [...sessions.values()])
+        if (session.run === undefined) {
+          letGo(session, reason)
+          if (!session.calls.size) bye(session, reason)
+        }
+      publish()
     },
   }
 }

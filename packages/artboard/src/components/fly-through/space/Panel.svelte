@@ -22,9 +22,11 @@
   import { createPage } from '../../../utils/factory'
   import type { Vec3 } from '../../../types-fly-through-space'
   import { flyThroughView } from '../state.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /** The 3D space's side panel in Fly-through mode (docs/spec/fly-through.md, 9.6). */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
+  const uid = $props.id()
 
   const W = 200
   const H = 260
@@ -359,23 +361,24 @@
           0.01,
           '×',
         )}
-        <label class="field-row">
-          <span>{t('Shape|fly-through board')}</span>
-          <select
-            class="artboard-select"
-            data-board-shape
+        <div class="field-row">
+          <span id="{uid}-shape">{t('Shape|fly-through board')}</span>
+          <Select
+            labelledby="{uid}-shape"
+            data-board-shape=""
             value={own?.shape ?? 'none'}
+            options={[
+              { value: 'rounded', label: t('Rounded|board shape') },
+              { value: 'rect', label: t('Rectangle|board shape') },
+              { value: 'circle', label: t('Circle|board shape') },
+              { value: 'none', label: t('None|board shape') },
+            ]}
             onchange={(e) => {
               const shape = e.currentTarget.value
               editStop(id, { shape: shape === 'none' ? null : shape })
             }}
-          >
-            <option value="rounded">{t('Rounded|board shape')}</option>
-            <option value="rect">{t('Rectangle|board shape')}</option>
-            <option value="circle">{t('Circle|board shape')}</option>
-            <option value="none">{t('None|board shape')}</option>
-          </select>
-        </label>
+          />
+        </div>
         <button type="button" disabled={!own?.board} onclick={() => editStop(id, { board: null })}>
           {t('Default place|3D space')}
         </button>
@@ -429,20 +432,22 @@
         onchange={(e) => setShow(e.currentTarget.checked)}
       />
     </label>
-    <label class="field-row">
-      <span>{t('Scenery|3D space')}</span>
-      <select
-        class="artboard-select"
+    <div class="field-row">
+      <span id="{uid}-scenery">{t('Scenery|3D space')}</span>
+      <Select
+        labelledby="{uid}-scenery"
         data-command="fly-through.space.Scenery"
         value={space.environment?.theme ?? ''}
+        options={[
+          { value: '', label: t('None|3D space scenery') },
+          ...ROAD_THEMES.map((theme) => ({
+            value: theme.id as string,
+            label: t(THEME_NAMES[theme.id] ?? theme.id),
+          })),
+        ]}
         onchange={(e) => setTheme(e.currentTarget.value)}
-      >
-        <option value="">{t('None|3D space scenery')}</option>
-        {#each ROAD_THEMES as theme (theme.id)}
-          <option value={theme.id}>{t(THEME_NAMES[theme.id] ?? theme.id)}</option>
-        {/each}
-      </select>
-    </label>
+      />
+    </div>
     <Objects {space} {target} {stop} />
     <Environment {space} {target} {stop} />
     <GlobeStop {space} {target} {stop} />
@@ -542,8 +547,7 @@
     gap: 0.5rem;
   }
   .toggle,
-  input,
-  select {
+  input {
     cursor: pointer;
   }
 </style>

@@ -31,6 +31,7 @@
   import { errorToast } from '../../overlays.svelte'
   import { flyThroughView } from '../state.svelte'
   import { libraryAssets, readAsset } from '../strip/library'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   let { target }: { target: FlyThroughTarget } = $props()
 
@@ -194,11 +195,20 @@
     })
   }
 
-  function choosePreset(select: HTMLSelectElement) {
-    const id = select.value
-    const name = select.selectedOptions[0]!.text
-    select.value = ''
+  /** the Presets menu: the landscapes, then the platformers under their heading */
+  const presetOptions = $derived([
+    { value: '', label: t('Presets|fly-through layers') },
+    ...landscapes.map(({ id }) => ({ value: id, label: t(LANDSCAPE_NAMES[id]!) })),
+    ...platformers.map(({ id }) => ({
+      value: id,
+      label: t(THEME_NAMES[id.slice('platformer-'.length)]!),
+      group: t('Platformer|fly-through kind'),
+    })),
+  ])
+
+  function choosePreset(id: string) {
     if (!id) return
+    const name = presetOptions.find((option) => option.value === id)!.label
     void load(name, async (before) => {
       const next: CanvasFlyThrough = { kind: 'canvas', assets: before.assets }
       await applyPreset(next, id, neededAsset)
@@ -383,42 +393,31 @@
       >
     </div>
   {:else if menu === 'pieces'}
-    <select
-      class="artboard-select"
+    <Select
+      action
+      value=""
       aria-label={t('Theme pieces|fly-through layer')}
       disabled={busy}
+      options={[
+        { value: '', label: t('Theme pieces|fly-through layer') },
+        ...STRIP_THEMES.map(({ id }) => ({ value: id as string, label: t(THEME_NAMES[id]!) })),
+      ]}
       onchange={(e) => {
         const theme = STRIP_THEMES.find(({ id }) => id === e.currentTarget.value)
-        e.currentTarget.value = ''
         if (theme) addPieces(theme)
       }}
-    >
-      <option value="">{t('Theme pieces|fly-through layer')}</option>
-      {#each STRIP_THEMES as { id } (id)}
-        <option value={id}>{t(THEME_NAMES[id]!)}</option>
-      {/each}
-    </select>
+    />
   {/if}
   {#if landscapes.length || platformers.length}
-    <select
-      class="artboard-select"
-      data-layer-preset
+    <Select
+      action
+      value=""
+      data-layer-preset=""
       aria-label={t('Presets|fly-through layers')}
       disabled={busy}
-      onchange={(e) => choosePreset(e.currentTarget)}
-    >
-      <option value="">{t('Presets|fly-through layers')}</option>
-      {#each landscapes as { id } (id)}
-        <option value={id}>{t(LANDSCAPE_NAMES[id]!)}</option>
-      {/each}
-      {#if platformers.length}
-        <optgroup label={t('Platformer|fly-through kind')}>
-          {#each platformers as { id } (id)}
-            <option value={id}>{t(THEME_NAMES[id.slice('platformer-'.length)]!)}</option>
-          {/each}
-        </optgroup>
-      {/if}
-    </select>
+      options={presetOptions}
+      onchange={(e) => choosePreset(e.currentTarget.value)}
+    />
   {/if}
 </section>
 

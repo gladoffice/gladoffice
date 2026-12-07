@@ -2,12 +2,11 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'ผู้ให้บริการ AI และการตั้งค่าคีย์ในเครื่อง',
-  statusKeyRemembered: 'บันทึกคีย์แล้ว',
-  statusKeySession: 'ใช้คีย์เฉพาะเซสชันนี้',
-  byokTitle: 'ใช้คีย์ของคุณเอง',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice ไม่มีเซิร์ฟเวอร์ AI บัญชี หรือเครดิต มีเพียง “ส่ง” และ “ทดสอบการเชื่อมต่อ” เท่านั้นที่ติดต่อผู้ให้บริการที่คุณเลือก ซึ่งผู้ให้บริการอาจคิดค่าใช้จ่ายในการใช้งาน',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'ผู้ให้บริการ',
   customProvider: 'กำหนดเองที่เข้ากันได้กับ OpenAI',
   customBaseUrl: 'URL หลักของ API ที่กำหนดเอง',

@@ -556,6 +556,8 @@ export const ja = {
   appDocsSaveAsUnsupported: 'Docsでは{format}として保存できません。',
   appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
   appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: 'ファイル名は{format}ですが、内容は別のWord形式です。',
   appDocsInvalidPackage: 'このWordファイルは破損しているか、Wordファイルではありません。',
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',

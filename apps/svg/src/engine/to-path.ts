@@ -1,18 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EllipseNode, LineNode, PolygonNode, RectNode, SceneNode, Vec2 } from '../model/types'
-import { serializeEditablePath, type EditablePath, type PathAnchor } from './path-edit'
+import type {
+  EllipseNode,
+  LineNode,
+  PolygonNode,
+  RectNode,
+  SceneNode,
+  ShapeNode,
+  Vec2,
+} from '../model/types'
+import { arcPathData, isPartialEllipse, rectRadii } from '../model/arc'
+import {
+  parseEditablePath,
+  serializeEditablePath,
+  type EditablePath,
+  type PathAnchor,
+} from './path-edit'
 
 /** Control point distance that turns a cubic into a quarter circle. */
 const KAPPA = 0.5523
 
 export function isConvertibleToPath(
   node: SceneNode,
-): node is RectNode | EllipseNode | LineNode | PolygonNode {
+): node is RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode {
   return (
     node.type === 'rect' ||
     node.type === 'ellipse' ||
     node.type === 'line' ||
-    node.type === 'polygon'
+    node.type === 'polygon' ||
+    node.type === 'shape'
   )
 }
 
@@ -26,8 +41,8 @@ function anchor(
 
 function rectPath(node: RectNode): EditablePath {
   const { width, height } = node
-  const radius = Math.max(0, Math.min(node.rx, width / 2, height / 2))
-  if (radius === 0) {
+  const { rx, ry } = rectRadii(node)
+  if (rx === 0) {
     return {
       subpaths: [
         {
@@ -43,20 +58,21 @@ function rectPath(node: RectNode): EditablePath {
     }
   }
 
-  const pull = radius * KAPPA
+  const pullX = rx * KAPPA
+  const pullY = ry * KAPPA
   return {
     subpaths: [
       {
         closed: true,
         anchors: [
-          anchor({ x: radius, y: 0 }, { x: radius - pull, y: 0 }),
-          anchor({ x: width - radius, y: 0 }, null, { x: width - radius + pull, y: 0 }),
-          anchor({ x: width, y: radius }, { x: width, y: radius - pull }),
-          anchor({ x: width, y: height - radius }, null, { x: width, y: height - radius + pull }),
-          anchor({ x: width - radius, y: height }, { x: width - radius + pull, y: height }),
-          anchor({ x: radius, y: height }, null, { x: radius - pull, y: height }),
-          anchor({ x: 0, y: height - radius }, { x: 0, y: height - radius + pull }),
-          anchor({ x: 0, y: radius }, null, { x: 0, y: radius - pull }),
+          anchor({ x: rx, y: 0 }, { x: rx - pullX, y: 0 }),
+          anchor({ x: width - rx, y: 0 }, null, { x: width - rx + pullX, y: 0 }),
+          anchor({ x: width, y: ry }, { x: width, y: ry - pullY }),
+          anchor({ x: width, y: height - ry }, null, { x: width, y: height - ry + pullY }),
+          anchor({ x: width - rx, y: height }, { x: width - rx + pullX, y: height }),
+          anchor({ x: rx, y: height }, null, { x: rx - pullX, y: height }),
+          anchor({ x: 0, y: height - ry }, { x: 0, y: height - ry + pullY }),
+          anchor({ x: 0, y: ry }, null, { x: 0, y: ry - pullY }),
         ],
       },
     ],
@@ -106,12 +122,20 @@ function polygonPath(node: PolygonNode): EditablePath {
 }
 
 /** Path data for a shape in its own local coordinates, already normalised. */
-export function shapeToPathData(node: RectNode | EllipseNode | LineNode | PolygonNode): string {
+export function shapeToPathData(
+  node: RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode,
+): string {
   switch (node.type) {
+    // a gallery shape's outline is already path data (docs/spec/svg-editor.md, Basic shapes)
+    case 'shape':
+      return node.d
     case 'rect':
       return serializeEditablePath(rectPath(node))
-    case 'ellipse':
-      return serializeEditablePath(ellipsePath(node))
+    case 'ellipse': {
+      // an arc, slice or chord: its own outline, the arc as cubics
+      const arc = isPartialEllipse(node) ? parseEditablePath(arcPathData(node)) : null
+      return serializeEditablePath(arc ?? ellipsePath(node))
+    }
     case 'line':
       return serializeEditablePath(linePath(node))
     case 'polygon':

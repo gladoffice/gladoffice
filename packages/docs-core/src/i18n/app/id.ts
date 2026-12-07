@@ -531,6 +531,8 @@ export const id = {
   appDocsSaveAsUnsupported: 'Editor Dokumen tidak dapat menyimpan sebagai {format}.',
   appDocsChangedWhileSaving: 'Dokumen berubah saat disimpan. Simpan lagi.',
   appDocsSaveNotReady: 'Dokumen belum siap disimpan.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Nama file menyebutkan {format}, tetapi isinya berformat Word yang berbeda.',
   appDocsInvalidPackage: 'File Word ini rusak atau bukan file Word.',

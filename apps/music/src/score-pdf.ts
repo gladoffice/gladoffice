@@ -245,7 +245,7 @@ export function parseColor(value: string | null): [number, number, number] | nul
 }
 
 /** The attribute an element has or inherits from its groups. */
-function inherited(element: Element, name: string): string | null {
+export function inherited(element: Element, name: string): string | null {
   for (let at: Element | null = element; at; at = at.parentElement) {
     const value = at.getAttribute(name)
     if (value) return value

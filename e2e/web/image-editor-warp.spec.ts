@@ -14,14 +14,18 @@ test.beforeEach(async ({ page }) => {
 async function chooseTool(root: Locator, group: string, tool: string) {
   await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
   await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
 }
 
 /** the red channel in the middle of the editor's canvas */
 async function centre(canvas: Locator): Promise<number> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[0]!
+    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1)
+      .data[0]!
   })
 }
 
@@ -54,7 +58,9 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   // the Move group has one tool, so no flyout: a click chooses it
   await root.locator('[data-pe-group="move"]').click()
   await root.locator('[data-pe-mode="meshWarp"]').click()
-  await root.locator('[data-pe-mesh-grid]').selectOption('2')
+  // the shared Select: its trigger opens the list, a row picks
+  await root.locator('[data-pe-mesh-grid]').click()
+  await root.locator('[role="option"][data-value="2"]').click()
   await drag(page, canvas, [0, 0], [120, 0])
   await expect.poll(() => centre(canvas)).toBeLessThan(grey - 20)
   await root.locator('[data-pe-warp-apply]').click()
@@ -66,7 +72,10 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   // Liquify (Ctrl+Shift+X): Push from left to right through the middle, OK
   await canvas.hover()
   await page.keyboard.press('Control+Shift+X')
-  await expect(root.locator('[data-pe-liquify-tool="push"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(root.locator('[data-pe-liquify-tool="push"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   // (a stroke at size 100 and strength 50 carries the dark side about 25 px into the middle)
   await drag(page, canvas, [-60, 0], [60, 0])
   await expect.poll(() => centre(canvas)).toBeLessThan(grey - 5)

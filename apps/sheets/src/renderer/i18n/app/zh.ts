@@ -253,6 +253,7 @@ export const zh = {
   // Streaming load / edit gating
   appPivotCellNoEdit: '该单元格属于数据透视表——暂不支持编辑。',
   appChartSheetNoEdit: '这是图表工作表——其单元格无法编辑。',
+  appMacroSheetNoEdit: '工作表“{sheet}”是对话框工作表或宏表，无法编辑或复制其中的单元格。',
   appChartSheetNoDuplicate: '无法复制图表工作表。请改为复制源工作表。',
   appAreaStreaming: '该区域还在流式加载——稍后再试。',
   appFormulaRecordedPartial:
@@ -1206,4 +1207,7 @@ export const zh = {
   appClipboardAccess: '请允许GladOffice访问剪贴板。',
   appAdvancedOptions: '高级选项',
   appKeyboardShortcuts: '键盘快捷键',
+  appSaveOverFileLimit: '工作簿保存后会超过浏览器128 MiB的输入大小上限，将无法重新打开。',
+  appSaveOverExpandedLimit: '工作簿保存后解压大小会超过浏览器256 MiB的上限，将无法重新打开。',
+  appSaveOverPartLimit: '工作簿保存后会超过浏览器10,000个组成部分的上限，将无法重新打开。',
 }

@@ -35,7 +35,6 @@ type Attrs = Record<string, unknown>
 export const model3dOf = (attrs: Attrs | null | undefined): DocModel3d | null =>
   attrs?.blockType === 'image' && attrs.model3d ? (attrs.model3d as DocModel3d) : null
 
-/** a node is a 3D picture */
 export const isModel3dPicture = (node: PmNode | null | undefined): boolean =>
   node?.type.name === 'docProtected' && !!model3dOf(node.attrs)
 

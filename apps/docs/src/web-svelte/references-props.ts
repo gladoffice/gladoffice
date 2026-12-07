@@ -27,10 +27,3 @@ export const CAPTION_LABEL_KEYS = [
   'ribbonCaptionTable',
   'ribbonCaptionEquation',
 ] as const
-export const SOURCE_TYPES = [
-  { key: 'Book', nameKey: 'ribbonSourceBook' },
-  { key: 'JournalArticle', nameKey: 'ribbonSourceJournal' },
-  { key: 'InternetSite', nameKey: 'ribbonSourceWebsite' },
-  { key: 'Report', nameKey: 'ribbonSourceReport' },
-  { key: 'Misc', nameKey: 'ribbonSourceMisc' },
-] as const

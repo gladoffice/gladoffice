@@ -93,6 +93,13 @@ describe("the editors' shared helpers", () => {
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
       expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
+    // the render tool's catalog entry rides with the export settings: Docs, PDF and Code
+    // load both, so it is no file of its own in their first opens
+    for (const file of [
+      'packages/platform/src/agent-render-tool.ts',
+      'packages/platform/src/export-settings.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('export-settings')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
@@ -146,6 +153,22 @@ describe("the editors' shared helpers", () => {
         file,
       ).toBe(true)
     }
+    // the Motion setting: the shell and the artboard's player read it, Audio does not; in the
+    // svelte chunk it put Audio's first open over its budget (build 28: 811 ms of 810). It
+    // imports only local-pref, which is in the svelte chunk every opening loads.
+    const motion = 'packages/platform/src/motion-level.ts'
+    expect(sharedHelpers.test(`/repo/${motion}`)).toBe(false)
+    expect(sharedLibraryChunk(`/repo/${motion}`)).toBe('platform-text')
+    expect(
+      [
+        ...readFileSync(resolve(repo, motion), 'utf8').matchAll(
+          /^import\s(?!type\s)[^;'"]*\sfrom\s'([^']+)'/gm,
+        ),
+      ].map((match) => match[1]),
+    ).toEqual(['./local-pref'])
+    expect(readFileSync(resolve(repo, 'packages/platform/src/local-pref.ts'), 'utf8')).not.toMatch(
+      /motion/i,
+    )
     expect(sharedLibraryChunk('/repo/packages/platform/src/text-legacy.ts')).toBeUndefined()
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
@@ -164,6 +187,46 @@ describe("Audio's effect chunk", () => {
     // the Effects menu's list stays in the first open; the Worker is bundled on its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
     expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
+  })
+})
+
+describe('the sound-tags chunk', () => {
+  it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
+    // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
+    for (const file of ['tags-file.ts', 'sound-write.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
+    // the Audio editor's use of them joins it: no request of its own
+    expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.ts')).toBe('sound-tags')
+    // every save of a sound loads the chunk before it encodes (build 27: Audio's first open
+    // was 812 ms of its 810 ms budget with the encoder in it)
+    expect(sharedLibraryChunk('/repo/apps/audio/src/encode/save.ts')).toBe('sound-tags')
+    expect(sharedLibraryChunk('/repo/apps/audio/src/formats.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/encode/m4a.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/tags.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.test.ts')).toBeUndefined()
+  })
+
+  it('the Audio editor loads it with an opened sound file, out of its first open, preloaded after it', () => {
+    const mount = readFileSync(resolve(repo, 'apps/audio/src/mount.svelte.ts'), 'utf8')
+    // no value import: only types come statically (Audio's first open budget)
+    expect(mount).not.toMatch(
+      /^import \{[^}]*\} from '(?:@gladoffice\/audio-core\/(?:tags-file|sound-write)|\.\/sound-info)'$/m,
+    )
+    expect(mount).toMatch(/import\(\s*'\.\/sound-info'\s*\)/)
+    // nor the save encoder: it comes with the chunk (soundInfoParts)
+    expect(mount).not.toMatch(/^\s*encode,$/m)
+    // nor the One save rule's choice of bytes (build 28: Audio 810 ms of 810 with it)
+    expect(mount).not.toMatch(/planSave\(|withWavLabels|MixTooLongError/)
+    expect(mount).toMatch(/const \{ soundBytes \} = tagParts \?\? \(await loadTagParts\(\)\)/)
+    expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
+      /export async function encode\(/,
+    )
+    const rules = readFileSync(resolve(repo, 'apps/web/src/kind-build-rules.ts'), 'utf8')
+    expect(rules).toContain(
+      String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/`,
+    )
   })
 })
 

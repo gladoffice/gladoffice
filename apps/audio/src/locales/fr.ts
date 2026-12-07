@@ -23,14 +23,14 @@ export default {
   importAudio: 'Importer un fichier audio',
   soundEffects: 'Effets sonores',
   playSound: 'Lire {name}',
-  soundLibrary: 'Bibliothèque d’effets sonores…',
+  soundLibrary: 'Bibliothèque de sons…',
   zoomIn: 'Zoom avant',
   zoomOut: 'Zoom arrière',
   play: 'Lecture',
   pause: 'Pause',
   stop: 'Arrêt',
   loop: 'Lire la sélection en boucle',
-  time: 'Temps',
+  time: 'Position',
   ruler: 'Règle temporelle',
   tracks: 'Pistes',
   trackName: 'Piste {n}',
@@ -96,7 +96,7 @@ export default {
   emptyTrack: 'Ouvrez un fichier audio, importez-en un dans une piste ou lancez un enregistrement.',
   totalLength: 'Durée {time}',
   selectionRange: 'Sélection {from} – {to} ({length})',
-  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  selectionTip: 'Début de la sélection : {from}, fin : {to}, durée : {length}',
   seconds: '{n} s',
   zoomFit: 'Ajuster à la largeur',
   crossfade: 'Fondu enchaîné',
@@ -161,4 +161,7 @@ export default {
   projectUnplayable:
     '{count, plural, one {Cette version ne peut pas lire # son du projet. Les clips qui l’utilisent restent silencieux ici.} many {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.} other {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.}}',
   mixTooLong: 'Ce projet est trop long pour être mixé en mémoire.',
+  infoNotWritten: 'Impossible d’enregistrer les informations dans ce fichier : {reason}',
+  infoDropped:
+    'Ce format ne prend pas en charge les champs suivants : {fields}. Le fichier a été enregistré sans eux.',
 } satisfies Record<keyof typeof en, string>

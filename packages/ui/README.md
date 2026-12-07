@@ -32,6 +32,10 @@ Many subpath exports (see `package.json`); the ones that matter:
   closes it" listener), `./show-modal` (`showModalWhen`, a `<dialog>` open while wanted),
   `./menu-position`, `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
   `./shape-library`, `./color-palette`.
+- `./css-baseline`: where CSS sets a line's baseline (`baselineInLine`: half the leading plus
+  the ascent; `fontExtents`, a canvas font's ascent and descent), so a text drawn on a canvas or
+  in SVG and the HTML box that edits it line up (the image editor's Text tool, SVG's editing
+  box; docs/spec/image-editor.md, Tools › Text; docs/spec/svg-editor.md, Text).
 - `./region-keys`: F6, the key between the top bar and the open editor: `isRegionKey` for the
   shell's binding, `REGION_KEYS` for every editor's Keyboard shortcuts list
   (docs/spec/accessibility.md, No trap).

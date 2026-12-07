@@ -10,6 +10,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import FlipButtons from './FlipButtons.svelte'
   import PictureFillPopover from './PictureFillPopover.svelte'
@@ -27,6 +28,7 @@
   } from '../../utils/shapeStyles'
 
   let { els, ids }: { els: ShapeElement[]; ids: string[] } = $props()
+  const uid = $props.id()
 
   const s = $derived(els[0])
   const set = (patch: Partial<ShapeElement>, transient = false) =>
@@ -285,37 +287,33 @@
           disabled={isLayeredKind(s.strokeKind)}
         />
       </div>
-      <label class="select-field" data-outline="strokeKind">
-        <span class="field-label">{t('Line kind')}</span>
-        <select
-          class="kind-select artboard-select"
+      <div class="select-field" data-outline="strokeKind">
+        <span class="field-label" id="{uid}-strokeKind">{t('Line kind')}</span>
+        <LazySelect
+          class="kind-select"
+          labelledby="{uid}-strokeKind"
           value={lineKindValue(s)}
+          options={LINE_KINDS.map((o) => ({ value: o.value, label: t(o.label) }))}
           onchange={(e) => {
             const value = e.currentTarget.value
             editor.updateElements(ids, (el) => {
               if (el.type === 'shape') setLineKind(el, value)
             })
           }}
-        >
-          {#each LINE_KINDS as o (o.value)}
-            <option value={o.value}>{t(o.label)}</option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
       {#each OUTLINE as row (row.key)}
-        <label class="select-field" data-outline={row.key}>
-          <span class="field-label">{t(row.label)}</span>
-          <select
-            class="kind-select artboard-select"
+        <div class="select-field" data-outline={row.key}>
+          <span class="field-label" id="{uid}-{row.key}">{t(row.label)}</span>
+          <LazySelect
+            class="kind-select"
+            labelledby="{uid}-{row.key}"
             disabled={row.key === 'strokeCompound' && isLayeredKind(s.strokeKind)}
-            value={s[row.key] ?? ''}
+            value={(s[row.key] ?? '') as string}
+            options={row.options.map((o) => ({ value: o.value as string, label: t(o.label) }))}
             onchange={(e) => setOutline(row.key, e.currentTarget.value)}
-          >
-            {#each row.options as o (o.value)}
-              <option value={o.value}>{t(o.label)}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
       {/each}
     </div>
   {/snippet}
@@ -379,7 +377,8 @@
     gap: 0.5rem;
   }
 
-  .kind-select {
+  /* the LazySelect's trigger (a child component's button) */
+  .select-field :global(.kind-select) {
     width: 7rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);

@@ -40,7 +40,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [pptx-3d.md](pptx-3d.md)                       | PowerPoint 365 3D models: am3d:model3d, the GLB part, open and save, camera mapping                               |
 | [scene3d-embed.md](scene3d-embed.md)           | 3D models in Slides and Design: the model3d element, poster, orbit, PowerPoint, AI ops                            |
 | [docs-model3d.md](docs-model3d.md)             | 3D models in Docs: a picture with its model beside it, Word's am3d, Turn, ops                                     |
-| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound effects library                |
+| [libraries.md](libraries.md)                   | Libraries everywhere: addresses, entry points, the choose rule, insert mode, sound library                        |
 | [music-library.md](music-library.md)           | The music library: import, served files, facets, search, preview, view                                            |
 | [author-names.md](author-names.md)             | Claude model names as authors (family, version, effort), the `check:author-names` guard                           |
 | [assets-sources.md](assets-sources.md)         | Approved content sources for music, sounds and pictures, their conditions, the `check:asset-sources` guard        |
@@ -303,6 +303,11 @@ One line each; the details are in the spec named, and the open questions are in
   replaces the note warning); one check before every write refuses a newer project and one
   whose version cannot be read, and passes only a target that is not there; one limits table
   and one ZIP reader for every reader, which counts only the sounds `project.json` names.
+
+- 2026-12-06/07: one AI at a time: this app's AI, an outside AI over the live connection, or
+  none; outside clients' approvals last the page load only (replacing 2026-10-23), and the
+  MCP server never connects again by itself ([ai.md](ai.md), One AI at a time;
+  [browser-bridge.md](browser-bridge.md), Approval).
 
 ### Decided by the agent (change if you disagree)
 

@@ -188,6 +188,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentEndpoint = createEditorAgentEndpoint({
     sessionId,
     handle: () => handle,
+    root: () => document,
     send,
     setAvailability: setAiAvailable,
   })
@@ -373,6 +374,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     else if (data.type === 'document-properties') handle?.documentProperties?.()
     // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
     else if (data.type === 'playback') handle?.playback?.(data.command)
+    else if (data.type === 'annotate') handle?.annotate?.()
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
       // 'mounted' would come a round trip and the editor's first tasks late, and the first
@@ -427,6 +429,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
       onPlaying: (playing, detail) =>
         send({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
+      onAnnotate: (state) => send({ type: 'annotate', ...state }),
       onBusy: (message: string | null) => send({ type: 'busy', message }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       onOpenFailed: (message: string, limit?: boolean) =>

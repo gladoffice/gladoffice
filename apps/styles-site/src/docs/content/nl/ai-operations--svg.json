@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Voegt inverse kinematica (IK) toe aan een bot (bone) en het bovenliggende bot, die samen een ledemaat vormen. Het veld id benoemt de beperking. Aan de punt komt een nieuw doelbot (bone, parameter target). Zet de sleutelframes op het doel, niet op de beperking. Zolang IK actief is, worden de rotatiesleutelframes van de keten genegeerd; het resultaat bevat een waarschuwing",
   "a614bc0f99e37fa6": "Verwijdert een IK-beperking, maar behoudt het doelbot",
   "ffa22c1b4ca4a04d": "Keert de buigrichting van een IK-ledemaat met twee botten om",
-  "45a71185f1586007": "Stelt de afmetingen en de achtergrondkleur (background) van het tekengebied in"
+  "45a71185f1586007": "Stelt de afmetingen en de achtergrondkleur (background) van het tekengebied in",
+  "a017948e6e0d9297": "Grootte en achtergrond van het tekengebied, informatie",
+  "5e5adbc518be0341": "Voeg een ellips of cirkel toe rond het middelpunt (cx, cy). Geef beide hoeken op voor een boog.",
+  "f9dfa384ec540b90": "Informatie over de tekening: de gemeenschappelijke metagegevens van alle GladOffice-formaten, opgeslagen in het model en als Dublin Core. svg_read geeft dit terug als info. Opgegeven velden worden ingesteld, \"\" of [] wist een veld; andere velden blijven behouden. De items in authors hebben vorm {name, role?} en als rol auteur (standaard), componist, tekstschrijver, arrangeur, artiest, redacteur, vertaler of illustrator. license is een SPDX-expressie (gebruik licenseText voor andere voorwaarden of een URL); language is een lijst met BCP 47-tags met de hoofdtaal eerst.",
+  "e4fb2512eb027115": "Voeg een vorm uit de galerie toe (ster, hart, pijl, tekstballon, stroomdiagram…) die parametrisch bewerkbaar blijft. x en y geven de linkerbovenhoek aan."
 }

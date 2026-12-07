@@ -42,24 +42,32 @@ export async function openLanguageList(page: Page): Promise<Locator> {
 }
 
 /** the AI button: the bar's, or on a narrow bar the Menu's row (docs/spec/shell.md, Header) */
-async function pressAiButton(page: Page): Promise<void> {
+/** The AI button, or its row in the Menu where the bar is narrow. */
+export async function pressAiButton(page: Page): Promise<void> {
   if (await narrowBar(page))
     await (await openBarMenu(page)).locator('a[href="#/ai-settings"]').click()
   else await page.locator('#ai-button').click()
 }
 
-/**
- * Opens the agent dock with its AI settings expanded: the AI button, then the settings'
- * summary where a provider is configured and they sit collapsed over the assistant.
- */
+/** Opens the agent dock on its key tab, which holds the AI settings. */
 export async function openAiSettings(page: Page): Promise<void> {
   const dock = page.locator('#agent-dock')
   if (!(await dock.isVisible())) await pressAiButton(page)
   await expect(dock).toBeVisible()
-  const details = page.locator('#ai-panel #settings-details')
-  await expect(details).toBeAttached()
-  if ((await details.getAttribute('open')) === null) await details.locator('summary').click()
+  // the key tab holds the AI settings (shell.md, Agent dock › One AI button, two tabs)
+  const key = page.locator('#agent-dock-key-tab')
+  if ((await key.getAttribute('aria-selected')) !== 'true') await key.click()
   await expect(page.locator('#ai-panel #provider')).toBeVisible()
+}
+
+/**
+ * Picks an entry of the AI settings' Provider menu, the shared Select (docs/spec/shell.md,
+ * Selects are our own), inside `scope` (the AI panel or the agent dock).
+ */
+export async function chooseProvider(scope: Locator, value: string): Promise<void> {
+  await scope.locator('#provider').click()
+  await scope.locator(`[role="option"][data-value="${value}"]`).click()
+  await expect(scope.locator('#provider')).toHaveAttribute('aria-expanded', 'false')
 }
 
 /** Closes the agent dock with the AI button, as a person would. */

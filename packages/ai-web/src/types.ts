@@ -22,6 +22,11 @@ export interface AiConfiguration {
   pictures?: boolean
   /** Local agents only: the agent list's id (`acp-agents.ts`). */
   agent?: string
+  /**
+   * The key passed a connection test, or the local agent's command was found, when this
+   * configuration was saved: it is usable (docs/spec/ai.md, Usable configuration).
+   */
+  verified?: boolean
   remember: boolean
 }
 export interface ToolDefinition {

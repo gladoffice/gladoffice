@@ -33,6 +33,10 @@ imports it from here and never keeps its own.
   `readDublinCore(root)`, the same read back from a parsed SVG root as data, with a plain
   `<title>`/`<desc>` as fallbacks (docs/spec/svg-editor.md, File format, Info). The SVG
   editor's exports write it; its tests (`apps/svg/src/io/svg-info.test.ts`) cover it.
+- The Info op (`@gladoffice/gladformat/metadata-op`): every domain's `setDocumentInfo`
+  catalog entry, check and patch. Its check alone, `infoOpError`, is also
+  `@gladoffice/gladformat/metadata-op-check`, for an editor whose first open checks ops and
+  carries no catalog text (Audio's).
 
 ## Tests
 

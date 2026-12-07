@@ -54,7 +54,7 @@ it('a new link ignores case and sends an unknown type to Home', () => {
   expect(route('#/new/DocX')).toEqual({ target: { category: 'docs', format: 'docx' } })
   expect(route('#/new/Word/')).toEqual({ target: { category: 'docs', format: 'docx' } })
   expect(route('#/new/slides?x=1')).toEqual({ target: { category: 'slides' } })
-  // Home: `new`, an unknown type, and html, which no longer is an alias
+  // Home: `new`, an unknown type, and html, which is no alias
   for (const hash of ['#/new', '#/new/', '#/new/nothing', '#/new/html', '#/new/doc/extra'])
     expect(route(hash), hash).toEqual({})
   // other routes are not new links

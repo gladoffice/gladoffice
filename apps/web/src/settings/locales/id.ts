@@ -40,16 +40,16 @@ export default {
   settingsCategory_offline: 'Penggunaan luring dan editor untuk tiap format',
   settingsCategory_updates: 'Pembaruan',
   // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video export',
+  settingsVideoExport: 'Ekspor video',
   settingsOpenH264Hint:
-    'Lets GladOffice export MP4 (H.264) on this computer when the system has no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it off deletes it. Cisco’s licence covers personal use and uses that earn no money.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Downloading from Cisco…',
-  settingsOpenH264Ready: 'Ready · version {version}',
-  settingsOpenH264Failed: 'Could not download or load it: {reason}',
-  settingsOpenH264Retry: 'Try again',
-  settingsOpenH264ConfirmTitle: 'Download OpenH264 from Cisco?',
+    'Memungkinkan GladOffice mengekspor MP4 (H.264) di komputer ini jika sistem tidak memiliki enkoder H.264. Saat diaktifkan, kodek diunduh dari Cisco (sekitar 0.6 MB); saat dinonaktifkan, kodek dihapus. Lisensi Cisco mencakup penggunaan pribadi dan penggunaan yang tidak menghasilkan uang.',
+  settingsOpenH264Licence: 'Lisensi',
+  settingsOpenH264Downloading: 'Mengunduh dari Cisco…',
+  settingsOpenH264Ready: 'Siap · versi {version}',
+  settingsOpenH264Failed: 'Tidak dapat mengunduh atau memuat: {reason}',
+  settingsOpenH264Retry: 'Coba lagi',
+  settingsOpenH264ConfirmTitle: 'Unduh OpenH264 dari Cisco?',
   settingsOpenH264ConfirmText:
-    'GladOffice will connect to ciscobinary.openh264.org and download Cisco’s H.264 encoder (about 0.6 MB) to export MP4. Nothing is sent except the app’s name and version.',
-  settingsOpenH264Download: 'Download',
+    'GladOffice akan terhubung ke ciscobinary.openh264.org dan mengunduh enkoder H.264 dari Cisco (sekitar 0.6 MB) untuk mengekspor MP4. Hanya nama dan versi aplikasi yang dikirim.',
+  settingsOpenH264Download: 'Unduh',
 } satisfies Record<keyof typeof en, string>

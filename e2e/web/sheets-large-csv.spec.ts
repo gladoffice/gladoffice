@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 // (a worker option, so this test has its own file).
 test.use({ trace: 'off' })
 
-// editors.md, Large CSVs: 1,048,576 rows produce a 190 MiB worksheet part.
+// editors/spreadsheet.md, Large CSVs: 1,048,576 rows produce a 190 MiB worksheet part.
 test('a 40 MB CSV edits saves and reopens within its time budget', async ({
   page,
   browserName,

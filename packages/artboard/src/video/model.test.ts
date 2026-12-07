@@ -12,7 +12,7 @@ import { readGlad, writeGlad } from '../export/glad-package'
 import { planVideo } from '../export/video/plan'
 import { sampleAt } from '../export/video/scene'
 import { splitLayers } from '../export/video/split'
-import { panelTemplates } from '../components/panels/panelTemplates'
+import { editorTemplates } from '../components/library/scope'
 import { resizePresets } from '../data/presets'
 import { docKindFor } from '../utils/pages'
 import {
@@ -337,8 +337,8 @@ describe('the video kind', () => {
     const all = ['poster', 'presentation', 'social-story', 'website', 'video'].map((c) => ({
       category: c,
     }))
-    expect(panelTemplates(all, 'video').map((m) => m.category)).toEqual(['social-story', 'video'])
-    expect(panelTemplates(all, 'design').map((m) => m.category)).toEqual(['poster'])
+    expect(editorTemplates(all, 'video').map((m) => m.category)).toEqual(['social-story', 'video'])
+    expect(editorTemplates(all, 'design').map((m) => m.category)).toEqual(['poster'])
   })
 
   it('resize offers a video the video sizes', () => {

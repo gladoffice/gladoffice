@@ -31,11 +31,12 @@ export default {
   humNothing:
     'Žádná melodie nebyla rozpoznána. Zazpívejte nebo zabroukejte trochu hlasitěji, tón po tónu.',
   humFailed: 'Melodii se nepodařilo nahrát: {reason}',
-  noteValues: 'Note values',
-  noteValuesDouble: 'Double',
-  noteValuesHalve: 'Halve',
+  noteValues: 'Notové hodnoty',
+  noteValuesDouble: 'Zdvojnásobit',
+  noteValuesHalve: 'Zkrátit na polovinu',
   noteValuesTooShort:
-    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
-  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
-  noteValuesRefused: 'The note values cannot be changed here.',
+    'Některé noty už mají nejkratší zapisovatelnou hodnotu (1/64), takže notové hodnoty nelze zkrátit na polovinu.',
+  noteValuesTuplet:
+    'Nepravidelná rytmická skupina by přesáhla taktovou čáru. Nejprve upravte tuto skupinu.',
+  noteValuesRefused: 'Zde nelze změnit notové hodnoty.',
 } satisfies Record<keyof typeof en, string>

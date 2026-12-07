@@ -256,8 +256,8 @@ export const th = {
   ribbonPictureTip: 'แทรกรูปภาพ',
   ribbonPictureLabel: 'รูปภาพ ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'อัปโหลดรูปภาพ…',
+  ribbonPictureImageLibrary: 'คลังรูปภาพ…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'แผนภูมิ',
   ribbonChartTip: 'แทรกแผนภูมิ (คอลัมน์ เส้น หรือวงกลม)',

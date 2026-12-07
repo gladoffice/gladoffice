@@ -310,6 +310,8 @@ export const fr = {
     "Cette cellule fait partie d'un tableau croisé dynamique — sa modification n'est pas encore prise en charge.",
   appChartSheetNoEdit:
     'Ceci est une feuille de graphique — ses cellules ne peuvent pas être modifiées.',
+  appMacroSheetNoEdit:
+    'La feuille « {sheet} » est une feuille de dialogue ou de macros — ses cellules ne peuvent être ni modifiées ni dupliquées.',
   appChartSheetNoDuplicate:
     'Les feuilles de graphique ne peuvent pas être dupliquées. Dupliquez plutôt la feuille de calcul source.',
   appAreaStreaming:
@@ -1329,4 +1331,10 @@ export const fr = {
   appClipboardAccess: 'Veuillez autoriser GladOffice à accéder à votre presse-papiers.',
   appAdvancedOptions: 'Options avancées',
   appKeyboardShortcuts: 'Raccourcis clavier',
+  appSaveOverFileLimit:
+    'Le classeur enregistré dépasserait la limite de lecture du navigateur (128 MiB) et ne pourrait pas être rouvert.',
+  appSaveOverExpandedLimit:
+    'Une fois décompressé, le classeur enregistré dépasserait la limite de 256 MiB du navigateur et ne pourrait pas être rouvert.',
+  appSaveOverPartLimit:
+    'Le classeur enregistré dépasserait la limite de 10 000 parties du navigateur et ne pourrait pas être rouvert.',
 } satisfies Record<keyof typeof zh, string>

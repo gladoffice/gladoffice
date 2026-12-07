@@ -69,7 +69,7 @@ async function assetLibrary(page: Page, frame: FrameLocator): Promise<Locator> {
   await frame.locator('[data-command="panel.elements.SVG vector asset library"]').click()
   const dialog = page.locator('#library-dialog')
   await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
-  await expect(page).toHaveURL(/#\/svg-assets\?insert=/)
+  await expect(page).toHaveURL(/#\/svg-lib\?insert=/)
   return dialog.locator('[data-svg-assets]')
 }
 
@@ -238,7 +238,10 @@ test.describe('the SVG library in the SVG assets source', () => {
     // the grid shows the first 60; the filters below bring the asset into it
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
     // its style and category find it; a sample has no style (the rail's categories are links)
-    await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-style] [role="combobox"]').click()
+    await picker
+      .locator(`[data-svg-assets-style] [role="option"][data-value="${asset.style}"]`)
+      .click()
     const category = asset.category[0]!.toUpperCase() + asset.category.slice(1)
     await picker
       .locator('aside nav')
@@ -264,8 +267,8 @@ test.describe('the SVG library in the SVG assets source', () => {
     )
 
     // the SVG Vector editor opens it rigged: the rig's bones and the Motion menu
-    await page.goto('/#/svg-assets')
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    await page.goto('/#/svg-lib')
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await dialog.locator('[data-svg-assets-search]').fill(asset.name)
     await dialog.locator(`[data-svg-asset="${asset.id}"]`).click()
     const svg = await editor(page, 'svg')
@@ -298,7 +301,10 @@ test.describe('provenance of an inserted library asset', () => {
     const frame = await editor(page, 'design')
     const picker = await assetLibrary(page, frame)
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
-    await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
+    await picker.locator('[data-svg-assets-style] [role="combobox"]').click()
+    await picker
+      .locator(`[data-svg-assets-style] [role="option"][data-value="${asset.style}"]`)
+      .click()
     await picker.locator('[data-svg-assets-search]').fill(asset.name)
     await picker.locator(`[data-svg-asset="${asset.id}"]`).click()
     await expect(frame.locator('[data-asset-swatches] [data-asset-swatch]').first()).toBeVisible()
@@ -338,9 +344,9 @@ test.describe('the SVG assets are not templates', () => {
     // the samples and the library (svg-editor.md, SVG assets), at the library's address
     // (libraries.md, 1)
     await expect(count).toHaveText(`${pickerCount.toLocaleString('en')} assets`)
-    await expect(count).toHaveAttribute('href', '#/svg-assets')
+    await expect(count).toHaveAttribute('href', '#/svg-lib')
     await count.click()
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
       `${pickerCount.toLocaleString('en')} `,
     )
@@ -349,8 +355,8 @@ test.describe('the SVG assets are not templates', () => {
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)
     // the old new link is rewritten to the library's address
     await page.goto('/#/new/svg?assets')
-    await expect(page).toHaveURL(/#\/svg-assets$/)
-    await expect(page.getByRole('dialog', { name: 'SVG vector asset library' })).toBeVisible()
+    await expect(page).toHaveURL(/#\/svg-lib$/)
+    await expect(page.getByRole('dialog', { name: 'SVG asset library' })).toBeVisible()
   })
 })
 

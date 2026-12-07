@@ -43,6 +43,9 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
     }
   }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
+  // a field the editor does not model, lost, refuses the save (docs-source-roundtrip.md)
+  const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')
+  checkFields(request.parsed.internal.originalBytes, bytes)
   const withModels = await savePass(bytes, request.pmJson)
   const { repairPackage } = await import('@gladoffice/ooxml-repair')
   const fixed = await repairPackage(withModels, 'docx')

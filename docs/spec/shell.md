@@ -64,10 +64,13 @@ phone with four documents open the tabs scroll and the "+" and Menu stay in the 
   pages. Accessible name "AI assistant" (`agentDock`), title "Open AI assistant" or "Close AI
   assistant" (`agentDockOpen`, `agentDockClose`), `aria-pressed` while the dock is open. It is
   an `<a href>` to `#/ai-settings`; an unmodified click opens or closes the agent dock (Agent
-  dock, below), which is the AI settings until a provider is configured and the assistant
-  under its collapsed settings after. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
-  `one AI button, always shown in the app, toggles the agent dock and says whether it is
-open`;
+  dock, below) on its key tab until a usable configuration exists and on its assistant tab
+  after. With a usable configuration the star carries a small check mark (`.ai-ready-check`,
+  the same mark as the dock's key tab; the accessible name gains nothing, the check is
+  `aria-hidden`, and the title says "Open AI assistant"). Acceptance
+  (`apps/web/tests/components/top-bar.test.ts`): `one AI button, always shown in the app,
+toggles the agent dock and says whether it is open`, `the AI button shows a check once a
+usable configuration exists`;
 - **Information** (an info icon; owner decision, 2026-11-20, replacing the About button
   and its About dialog): shown everywhere in the app, on Home and inside the editors alike,
   the same button in the same bar, and not on the static pages, the style site or the
@@ -801,15 +804,15 @@ closes`, `File › Rename renames the tab`, `Close tabs to the right closes only
     Website & App and Video a template gives a document its content, never its name:
     - a new document from a template (Home's gallery and its "Use this template", a
       `#/templates/<id>` link, the workspace control's `document_new` with a template,
-      the Templates panel's New file) is "Untitled …" of the template's kind, in the
+      the editor template library's New file) is "Untitled …" of the template's kind, in the
       interface language, as a blank document of that kind is: "Untitled presentation",
       "Untitled design", "Untitled website" (sites and apps) or "Untitled video"
       (`untitled_slides`, `untitled_design`, `untitled_web`, `untitled_movie`, chosen by
       `templateEditor`; there is no numbering);
-    - a template taken in place by an empty document (a Templates panel tile, the template
-      library the panel opens) and every apply to a document with content (Apply to every
-      slide or page, Apply to this slide or page, Replace the whole design) leaves the
-      name as it was.
+    - a template taken in place by an empty document (Use this template on the editor
+      template library's preview page) and every apply to a document with content (Apply
+      to every slide or page, Apply to this slide or page, Replace the whole design, Add
+      this page, Use this layout on the current page) leaves the name as it was.
 
     Tests: `a document made from a template keeps the untitled name`, `a template from
 Home is named as a blank of its kind in the interface language`, `the Templates panel's
@@ -929,6 +932,59 @@ the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
 in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
     (`apps/web/tests/theme-reveal.test.ts`).
+- **Icon hover motion** (owner decision, 2026-12-05). Some icons inside links and buttons
+  move when hovered or focused from the keyboard (`:focus-visible`), the same everywhere
+  they appear: the top bar's tools on Home, the static site pages, the style site, the Help
+  site and the developer docs (they share the top bar), the top bar's New "+" and its other
+  "x" (the Agent bridge's Disconnect, the desktop window's Close), and on Home every arrow
+  (move a card left or right, a section up or down, the strips' scroll arrows and See all),
+  every "x" (hide a card or section, remove a recent file, dismiss the install hint), every
+  magnifier (the template, music and recent-file searches) and the Music cards' play
+  triangle.
+  - Per icon: GitHub, the filled mark split into body, ears and tail, moves its ears and
+    tail continuously; the language icon (a Chinese character and an A) draws its strokes by
+    hand, both glyphs at the same time, once; the sun's rays extend outward and back; the
+    moon's crescent rocks and a small star twinkles once; Download's arrow moves down and
+    back; AI flashes two small sparkles at its top right and bottom left, once; the gear
+    turns slowly and continuously; the circled i rocks clockwise then anticlockwise once; "+"
+    draws its horizontal then its vertical stroke; "x" draws its left-falling stroke (top
+    right to bottom left) then its right-falling one; every arrow pokes out in its direction
+    and back; the magnifier and the play triangle grow while hovered and shrink back on
+    leave.
+  - Continuous motions play only while hovered or focused; a one-shot motion plays again on
+    each new hover. Nothing moves the layout; colours stay theme tokens.
+  - Not animated: the editor, viewer, card and file-tab kind icons, "…" menus, the favourite
+    star, the phone menu and its items, the file tabs' "x", and every icon elsewhere.
+  - Only at full motion: the page carries its motion level as `<html data-motion>`
+    (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
+    1.5), set by the app at start and on every change of the setting or the system, and by
+    the sites' theme script; a Motion choice changed in another page of the origin (the
+    `storage` event) or by a settings import applies at once, the Settings dialog's Motion
+    choice included, and a choice made in the page lasts for the visit where storage refuses
+    it, for the players too (`motionLevel()` returns it; Follow the system included). The recent files' magnifier also grows while its field
+    has keyboard focus. One stylesheet, `packages/ui/src/icon-motion.css`, keyed by
+    `data-icon-motion` on the `svg` (and `data-icon-part` on its parts), plays only under
+    `data-motion="full"`; the static pages, the style site, the Help site and the developer
+    docs load it with their CSS, the app after its first paint (with the middle-click chunk,
+    so no first open carries it).
+  - Acceptance (`apps/web/tests/components/icon-motion.test.ts`): `every listed top bar icon
+carries its motion and the excluded ones none` (the phone menu's included), `the top bar's
+"+" and the window's Close carry their motion, the other window buttons none`, `the drawn
+strokes are the icons as at rest, in writing order`, `the motion level follows the setting
+and the system`, `the motions play only at full motion and use no colour of their own`;
+    `Home's arrows, x, magnifiers and play triangle carry their motion`
+    (`apps/web/tests/components/home.test.ts`), `the Home music play triangle, search and
+arrows carry their hover motion` (`home-music.test.ts`), with the template strip's arrows
+    (`packages/artboard/src/gallery/TemplateStrip.test.ts`) and search
+    (`template-shelf.test.ts`); `the static pages carry the icon motion stylesheet and mark
+the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
+    `e2e/web/icon-motion.spec.ts`) `hovering a top bar icon animates it at full motion` and
+    `hovering a top bar icon animates nothing at reduced or no motion`, in the app and on a
+    static page (each GitHub part with its own motion), `the recent files' magnifier grows
+while its field has keyboard focus`; `a motion choice lasts for the visit when storage
+refuses it`, `another tab's or an imported motion choice applies at once`
+    (`icon-motion.test.ts`), `the Motion choice shown follows an import or another tab while
+the dialog is open` (`settings-dialog.test.ts`); the style and Help sites' builds carry the stylesheet.
 
 ## Site footer
 
@@ -1205,7 +1261,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         and subtitle conversions) is an export. Rule (owner decision, 2026-11-25): a format
         that a conversion can lose data in is an export, and its in-place save (the opened
         file of that format saved back) is not listed separately under Saves: Code & Text's
-        `.json .yaml .toml .xml .csv .srt .vtt` are exports only, since each conversion drops
+        `.json .yaml .toml .xml .csv .tsv .srt .vtt` are exports only, since each conversion drops
         comments, value types or cue numbers from some source. The SVG editor's `.svg` stays
         the one `alsoSaved` exception below: its Save writes the `.svg` losing nothing, and
         Optimized SVG is a separate, lossy writer of the same extension, so `.svg` is in both
@@ -1220,7 +1276,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         overlap both. Every format listed
         has a real reader or writer: the conversion table (`@gladoffice/platform/conversions`,
         generated from each editor's Save As and Export lists) for writers (a target only for
-        its own extension, such as Code & Text's `tsv` with `from: ["tsv"]`, is the opened
+        its own extension, such as Sheets' `xlsm` with `from: ["xlsm"]`, is the opened
         file saved in place and writes no other file as that format), `kindRegistry`,
         `openWithChoices` and `imports` for readers; the few writers the table cannot hold
         (dialog-only exports: the SVG editor's PNG and PDF, the 3D editor's Render image and Export video) are
@@ -1238,7 +1294,7 @@ and keeps focus and its link` (`e2e/web/home-card-move.spec.ts`).
         | PDF               | `.pdf`                                                                                 | `.pdf`                                            | `.docx .pptx .xlsx .png .jpg .txt`                                     |
         | Image             | the image formats, HEIC, JPEG XL, camera RAW, `.svg`                                   | `.png .jpg .webp .gif .avif .tif .psd .bmp .tga`  | `.ico`                                                                 |
         | SVG Vector        | `.svg .lottie .json`                                                                   | `.svg`                                            | `.png .pdf .svg .json .lottie .mp4 .webm .gif` (`.svg`: Optimized SVG) |
-        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .srt .vtt`                    |
+        | Code & Text       | its text formats, `.csv .tsv`                                                          | its text formats but the exports                  | `.docx .epub .json .yaml .toml .xml .csv .tsv .srt .vtt`               |
         | Music             | `.musicxml .gladmusic .mid .mxl .abc .xml`                                             | `.gladmusic`                                      | `.musicxml .mid .abc .mp3 .wav .ogg .m4a .flac .pdf .svg .png`         |
         | Audio             | `.mp3 .wav .m4a .flac .ogg .aac .opus .mp4 .webm .mov .m4v`                            | `.mp3 .wav .m4a .flac .ogg .opus`                 | none                                                                   |
         | 3D (off in Alpha) | `.glb .gltf .obj .stl`                                                                 | `.glb`                                            | `.obj .stl .png .jpg .webp .mp4 .webm .gif`                            |
@@ -1315,7 +1371,7 @@ extension after resizing and in right-to-left`,
     Presentation, Design, Website & App and Video ("256 templates") is a link to the
     gallery's address on that editor's entry in the category list (Category groups, below):
     `#/templates?category=presentation`, `?category=designs`, `?category=website-app` and
-    `?category=videos`, separate from the card's own link. Music's is a native button.
+    `?category=videos`, separate from the card's own link. Music's is a link to `#/music-lib`.
     Counts follow the editor each
     template opens in: presentations; websites and app screens; videos (Landscape Video,
     Mobile Video and Story, which open as video documents; [video.md](video.md), 2); every
@@ -1331,10 +1387,17 @@ extension after resizing and in right-to-left`,
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
     Since 2026-11-18 the Image, SVG Vector and Audio counts link to their libraries
-    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2). The shell redirects
-    the older library addresses to those routes.
-    The SVG Vector card's "{n} assets" link (`assetCount`, title "Open the SVG assets")
-    opens the SVG assets dialog at `#/svg-assets`. Its count is the sample manifest's
+    (`#/image-lib`, `#/svg-lib`, `#/sound-lib`; libraries.md, 2). The shell redirects
+    the older new-links (`#/new/image?library` and its kin) to those routes.
+    **Every count is a link** (owner decision, 2026-12-04, "unify the libraries"): the
+    template counts, the Image, SVG Vector and Audio counts and Music's piece count are each
+    an `<a href>` to the library's own address (`#/templates?category=…`, `#/image-lib`,
+    `#/svg-lib`, `#/sound-lib`, `#/music-lib`), handled in-app on a plain click
+    (`plainClick`), so a modified or middle click opens the library in a new browser tab
+    and the address can be copied; none is a `<button>`. Acceptance: `every library count
+on Home is a link to its library's address` (`apps/web/tests/components/libraries-home.test.ts`).
+    The SVG Vector card's "{n} assets" link (`assetCount`, title "Open the SVG asset
+    library") opens the SVG asset library at `#/svg-lib`. Its count is the sample manifest's
     length plus the library's `index.json` entry count, which Vite writes into the web
     build as `GLADOFFICE_SVG_LIBRARY_COUNT`. Home reads the number without fetching the
     library index. Acceptance: `the svg card counts assets`
@@ -1356,8 +1419,9 @@ in the SVG assets dialog` (`apps/web/tests/components/libraries-home.test.ts`).
     `the picture count is what the library browser lists`
     (`packages/templates/src/picture-library.test.ts`), `Home's image count opens the Image
 editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
-    The Audio card counts the built-in sound effects: "{n} sound effects"
-    (`soundEffectCount`, title "Open the sound effects", `openSoundEffects`), a link to
+    The Audio card counts the built-in sound effects: "{n} sounds" (since 2026-12-04, the
+    sound library's own word; formerly "{n} sound effects") (`soundEffectCount`, title "Open
+    the sound library", `openSoundEffects`), a link to
     `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
     length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,
@@ -1463,8 +1527,7 @@ on Home and in the library in LTR and RTL` (`e2e/web/template-card-caption.spec.
     is fitted and cropped like page 1. The template JSON already holds every page, so
     nothing more is fetched: the other pages (and their fonts) are drawn on the card's
     first hover or focus only. With `prefers-reduced-motion: reduce` the card does not
-    cycle and stays on page 1. The editor's Templates
-    panel tiles (`TemplateTile`) are not these cards and keep their own shapes.
+    cycle and stays on page 1. An editor's template library uses these same cards.
     Acceptance: `mobile app cards are 9:16 on Home and in the gallery`, `website cards
 stay 16:10 and scroll through the page on hover`, `mobile app cards cycle through their
 screens on hover and focus`, `mobile app cards draw their other screens on first hover
@@ -1789,8 +1852,10 @@ pressed while its thumbnail arrives still opens its preview` (`e2e/web/shell.spe
 template's address`, `a plain click previews; a modified click is left to the browser`
     (`packages/artboard/src/gallery/TemplateCard.test.ts`), `See all and the category chips
 are links to the gallery's addresses` (`packages/artboard/src/gallery/TemplateStrip.test.ts`).
-    The editor's own Templates panel is not this card: its tiles
-    apply a layout to the open design (`docs/spec/template-semantics.md`).
+    An editor's own template library shows these same cards (editors/design.md, Template
+    library in the editor); there a click opens the template's preview page over the
+    editor, whose choices apply it to the open design (`docs/spec/template-semantics.md`,
+    The choice), and the category rail's entries are not links (`links=false`).
     Tests: `a card asks the host to preview the template when clicked`, `previews from
 the keyboard` (`packages/artboard/src/gallery/TemplateCard.test.ts`), `Use this template
 opens once on a double click, and again after the host is done`, `a template that fails
@@ -1985,11 +2050,11 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
   page scroll), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
-  with the words, trimmed, as its search (`#/music-library?q=<words>`; empty words open
+  with the words, trimmed, as its search (`#/music-lib?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
   (mirrored in RTL), `n` the library's piece count in the interface language's number
   format ("See all" until the catalogue loads), and the template See all's look (bold,
-  small, accent colour, pointer cursor); it is a link to `#/music-library`: a plain click
+  small, accent colour, pointer cursor); it is a link to `#/music-lib`: a plain click
   opens the library, a modified click is the browser's. Acceptance
   (`apps/web/tests/components/home-music.test.ts`): `the Home music search opens the
 library with its words and See all opens the library`; browser (`e2e/web/home-music.spec.ts`):
@@ -2087,7 +2152,7 @@ sorted by name and removed on its own`.
   pointer leaving closes it. Every row offers Restore, which returns the item permanently;
   every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
   document or opens the install guide; for Templates and Music it opens their library (the
-  template gallery, `#/templates`, and the music library, `#/music-library`), as links to
+  template gallery, `#/templates`, and the music library, `#/music-lib`), as links to
   those addresses (a plain click opens the library here, a modified one is the browser's).
   Opening keeps the saved hidden choice. With two or more items listed, a **Restore all**
   button at the end of the list returns them all at once (with the restore motion; the
@@ -2453,8 +2518,8 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
 - **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
-  `#/new/audio?sounds` are rewritten to the library addresses `#/pictures`, `#/svg-assets` and
-  `#/sounds` (libraries.md, 1); the two items below describe them before that change.
+  `#/new/audio?sounds` are rewritten to the library addresses `#/image-lib`, `#/svg-lib` and
+  `#/sound-lib` (libraries.md, 1); the two items below describe them before that change.
 - **Sound effects** (owner, 2026-11-17). `#/new/audio?sounds` opens a new Audio tab with its
   Sound effects list open, as the Home Audio card's count does (audio.md, Sound effects); the
   shell's tab template is `sounds`, as `library` is the Image tab's. Only Audio takes it; on
@@ -2667,6 +2732,11 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
+  - Every editor tells the shell of every edit (`onDirty(true)`), also one made while the
+    document is already unsaved, never only when its unsaved state turns: a Save clears
+    the tab only if no edit was told while it wrote, so an edit made during the write keeps
+    the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
+    3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
   - A save picker that fails to open is never silent. Chrome on Linux shows its picker
@@ -2703,8 +2773,10 @@ never shows a download bar`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   An editor may also select another advertised format in its loss warning
-  (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
-  file, as for an explicit type choice.
+  (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
+  A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
+  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
+  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -3267,8 +3339,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
-  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
-  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
+  own; the shared closed-select look, the pointer cursor on hover) named by the
   section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
@@ -3728,16 +3800,191 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
 describes it`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
   Artboard per kind, SVG Vector, Image, PDF).
-- **Long lists are menus.** A native select whose list is long (the Batch convert
-  formats, the Save As and Export formats, the template filters) is cut off by the desktop
-  app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
-  Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
-  closed select's look and its list the menu look below; the list is fixed to its trigger
-  and kept inside the window (Menus stay in the window, `dropdownOf`), so no dialog, scrolling
-  page or phone-wide window cuts it off.
-  The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
-  The AI settings panel lives in a shadow root: the shell passes the page's
-  `form-controls.css` rules in as text, so its fields look like every other form.
+- **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
+  native list is drawn by the system, a GTK menu window as wide as the longest label and as
+  tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
+  prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
+  Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
+  suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
+  ribbons and the Convert and Save As format menus use directly. `Select` behaves as a bound
+  native select, so a conversion changes the markup only: `bind:value` with string or number
+  values (an undefined binding takes the first enabled option; a value that is no option shows
+  and submits nothing and stays in the binding); `options` (value, label, `disabled`,
+  `group`; options may share a value, the first of them is shown); `disabled` (no list,
+  nothing submitted); a `name` sent with a form as a hidden field while an enabled option holds
+  the value and the select is enabled; every other attribute (`id`, `class`, `title`, `style`,
+  `aria-*`, `data-*`, focus and key listeners) on the trigger; `label`, `labelledby`,
+  `aria-label`, `aria-labelledby` or a `<label for>` for its name (the list's too);
+  `bind:this` gives `focus()`. A pick sets the binding, the trigger's `value` (the chosen
+  value as text) and the form field, then fires `input` and `change` on the trigger
+  (`oninput`, `onchange`), bubbling and composed (they leave a shadow root), before Svelte
+  redraws, so a pick that removes the select still reaches the form; after the listeners the
+  trigger and the form field follow the binding as they left it (a listener that sets it back
+  sends that value, as a native select does). A pick-to-run select (`action`: insert a style,
+  add a piece) fires the events with the picked value, also for the value it shows, and keeps
+  showing the value it is given, so the same choice runs again; the code never writes the
+  value back on the element. A row picked after the options changed is checked by its typed
+  value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
+  rows or groups before it come and go (rows are keyed by their group and their value with its
+  type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
+  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
+  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
+  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
+  select closes its list. The one difference: when the chosen option is removed, a native
+  select falls back to its first enabled option on screen and in the form while its binding
+  keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
+  `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
+  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  letters opens it at the first match and jumps to the next match while open (each opening
+  starts a new search), arrows, Home,
+  End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
+  Enter or Space picks, Escape closes, Tab closes and moves on; after a pick by key or pointer
+  the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
+  most the window, or the `contain: strict` editor pane that holds it, less the menu margin
+  (also when either narrows while it is open, and it follows its trigger when only the pane
+  resizes, also across a shadow root), kept
+  inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
+  rows are 44 px under a coarse pointer. The closed look is the shared closed select
+  (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
+  puts into its own document or shadow root (the AI settings panel) once, so it needs no
+  stylesheet import and no `gladoffice-form` container. A field an editor shows at its
+  opening (a ribbon or toolbar field, an always-open panel) is `LazySelect`
+  (`packages/ui/src/svelte/LazySelect.svelte`), so the opening never waits for the list code
+  (first-open budgets): it draws the closed Select at once with the same markup, in the
+  closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
+  imports), and loads `Select` while the page is idle (the kind lists it in
+  `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
+  place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
+  only asks for the list (the field takes the focus and shows it as expanded, so a popover
+  leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
+  Escape or a second press takes the request back; typed letters and other keys are not
+  replayed and reach the page uncancelled (coordinator decision, 2026-12-07: an emulation of
+  the open list before it exists kept missing cases). While a press is down on the drawn
+  field `Select` waits, so the browser's own click (none after a scroll) reaches it.
+  Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
+  outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
+  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  Options may carry `lang` for a label in another language (a language named in its own
+  words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
+clicked button), so Escape closes the list and only it`, `Select › closes its list when the
+focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
+its list when the focus moves to another field of its shadow root (AI settings)`,
+  `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
+the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
+modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
+and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
+  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
+  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
+  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+  `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
+before Select was in, with focus on the field`). A list is not virtualised until a
+  measured list needs it. Tests: the parity table `Select parity with a native select`
+  (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
+  `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
+Page keys reach the next enabled row however far it is`, `Select › an open list follows its
+options: a removed or disabled row is no pick`, `Select › a pick fires its events across a
+shadow root`, `Select › a stale row whose value changed type is no pick`, `Select › the
+focused row keeps the focus while other rows come and go`, `Select › an action select runs
+each pick and keeps showing the value it is given`, `Select › every other attribute a select
+carried goes on the trigger; aria-label names it`, `Select › focus() focuses the trigger, as on
+a select`, `Select › a change listener that sets the binding back leaves the form at that
+value` (parity table), `Select › the focused row keeps the focus when a group before it goes`,
+  `Select › each opening starts a new type-ahead search`, `Select › a row keeps the focus when an
+equal-looking value of another type goes in another group`, `Select › a removed focused row
+passes the focus to the next enabled row, else the previous one`, `Select › a removed focused row
+passes the focus to the nearest row that stays, in the old order`, `Select › a focused row that
+becomes disabled passes the focus on, as a removed one does`, `Select › a focused row stays
+focused when the plain runs around a removed group join`, `Menus stay in the window › dropdownOf
+finds its pane across a shadow root (the AI settings)`, `Select › the trigger's value
+follows a change listener that sets the binding back`, `Select › an action select runs a pick
+of the value it shows too`, `Menus stay in the window › dropdownOf follows its trigger when only
+the pane it opens in resizes`, `editable-target › the shared Select counts as a select: its trigger takes typed
+letters`, `Select › a pointer pick leaves the focus on
+the trigger, as a native select does`, `Select › brings its look into a shadow root and names
+itself by labelledby`,
+  `MenuSelect › a long row wraps inside the window`, `provider-settings › the provider menu is
+the shared Select`, `narrow-shell-dialogs › Shell phone AI settings apply and forget a
+custom provider`.
+- **Dates are a shared field** (owner decisions, 2026-12-05: native date, time and month inputs
+  look and work differently in Chromium, WebKit and WebKitGTK, where no calendar opens). A date
+  is the shared `DateField` (`packages/ui/src/svelte/DateField.svelte`): a text field that
+  shows and reads the date in the interface language's order (`Intl.DateTimeFormat`
+  `formatToParts`, Gregorian, a four-digit year in the language's own digits, which are read
+  too; a date
+  typed as digits only reads two for the day and the month and the rest as the year, in the
+  language's order, as a phone's number keyboard has no separator), takes and gives an ISO
+  `YYYY-MM-DD` value for the years 1 to 9999 (counted as calendar days, so no time zone's
+  skipped day and no year below 100 moves it; a text that is no date gives the last one back), and a button that opens
+  a month grid kept in the window (`dropdownOf`). The grid is an ARIA grid: arrows move a day
+  or a week (mirrored right to left), Page Up and Page Down a month (with Shift a year), Home
+  and End the week's first and last day, Enter or Space picks, Escape closes the grid but not
+  the dialog around it, and focus goes back to the button; leaving the grid (Tab, Shift+Tab back to the button, a
+  click on the text field or elsewhere) closes it; days before year 1 or after 9999 in the first
+  or last month's grid are blank and no move reaches them; the week starts on the language's
+  first day (`Intl.Locale` week info, Monday when unknown). The date helpers are
+  `@gladoffice/i18n/calendar`, shared with the Calendar viewer's month view. Our own, not a
+  library: bits-ui's DatePicker with `@internationalized/date` measured 244 KB (58 KB gzip)
+  in a minified build against 14 KB (5 KB gzip) for `DateField` with its helpers and the
+  shared menu positioning; the owner asked for no wholesale library and Intl instead of a
+  date library. A time field is written the same way when the first one is needed; none
+  exists. Tests: `DateField › parses a typed date in the language's order`, `DateField › the
+month grid moves with the arrow and page keys`, `DateField › keeps a year before 100 in its
+own century in the field and the grid`, `DateField › leaving the grid with Tab closes it, so a
+later Escape reaches the dialog`, `DateField › a day past 9999 or before year 1 cannot be picked or
+reached`, `DateField › moving back to the field or the calendar button closes the grid`,
+  `calendar › writes and reads a date in the language's
+order`, `calendar › reads a date typed as digits only, in the language's order`, `calendar ›
+a month's grid has every day once in any time zone`.
+- **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
+  native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
+  the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
+  an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
+  are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
+  native: each is hidden behind our own button and opens the system's file dialog.
+- **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
+  in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
+  JSX or an HTML string) or `createElement('select')`, counted as a `listbox` (its own kind and
+  plan) when it has a `multiple` or `size` attribute; an `<input>` whose `type` attribute (in
+  any case; not `data-type`) is date, time, datetime-local, month, week or color, or such a
+  `.type = '…'`; and `alert(…)`,
+  `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
+  bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
+  end, past the `>` of a Svelte expression. Svelte markup, and each tag found in code, is read by
+  Svelte's own parser (`svelte/compiler` `parse`), so attributes are what Svelte reads (text
+  inside a value, `title="set type=color"`, is none) and HTML comments are none; JS comments in
+  scripts and code are skipped, but `//` inside a string is no comment; a dialog in a markup
+  expression (a handler) counts; a tag Svelte cannot read alone (typed TSX) is read plainly.
+  The check is a ratchet, not a proof: a computed tag name or type, an alias of a dialog or
+  markup inside `{@html}` is not seen (the tool's header lists its limits). Files still to convert are listed in
+  `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
+  with more than its count fails, a count above what the file holds fails until it is lowered,
+  and an entry or a kind added or raised against the list at the merge base with `next` (the
+  parent commit on `next` itself; in CI the base the workflow computed, `NATIVE_CONTROLS_BASE`, the
+  only one then; `none` on the repository's first push, when nothing is compared) fails, each
+  kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
+  how to fetch it, never comparing the list with itself; a merge base without the list means
+  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
+native select, date input or colour input fails`, `check-native-controls › a Svelte
+expression with > in the tag does not hide its type`, `check-native-controls › a control
+built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
+function does not`, `check-native-controls › a second control in a pending file fails`,
+  `check-native-controls › the list may not grow against the base branch`,
+  `check-native-controls › only the type attribute counts, in any case, whatever comments look
+like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
+  `check-native-controls › text inside an attribute value is not an attribute`,
+  `check-native-controls › markup is read as Svelte reads it`, `check-native-controls › a browser
+dialog in a markup expression fails too`, `check-native-controls › a tag Svelte cannot read
+alone (typed TSX) is still read`, `check-native-controls › a first push has no base: the growth
+rule is skipped with a note`, `check-native-controls › a base
+the workflow names is the only one used`,
+  `check-native-controls › each kind is compared on its own: a listbox may not become a second
+select`, `check-native-controls › the base is the list at the real merge base with next`,
+  `check-native-controls › with no merge base the check fails closed, never comparing the list
+with itself`, `check-native-controls › a merge base without the list: this change brings it,
+so nothing can have grown`, `check-native-controls › on next itself the base is the parent
+commit`, `check-native-controls › without a list to compare with, the check fails rather than
+skip the rule`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.
@@ -3808,13 +4055,15 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
-  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
-  the range's look themselves, and every closed select, number field and range in the
-  artboard package carries its class with no rule of its own for border, padding,
-  background, outline or height; a form element drawn on the page is document content and
-  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
-select, number field and range in the editor takes the shared look`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-number` and
+  `.artboard-range` (`editor.css`) state the number field's and the range's look
+  themselves, and every number field and range in the artboard package carries its class
+  with no rule of its own for border, padding, background, outline or height. Its selects
+  are the shared Select (LazySelect in the context toolbar), which brings the closed-select
+  look itself, and the editor keeps no select look of its own; a form element drawn on the
+  page is document content and keeps its own look (`the panels' selects are the shared
+Select, with no look of the editor's own`, `every number field and range in the editor
+takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
@@ -3961,40 +4210,88 @@ The shared agent panel (`packages/ai-web` `AgentPanel.svelte`,
 docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 `apps/web/src/components/AgentDock.svelte`, beside the active editor.
 
-- **One AI button, two states** (owner decision, 2026-11-30). The header's AI button, its
-  Menu row and the palette's AI entry open and close the dock; the AI settings modal is gone.
-  The dock code loads lazily the first time a provider is configured or the AI button opens
-  it; the initial bundle carries only the button.
-  - **No provider configured, and on Home** (no editor to assist): the dock is the AI
-    settings, expanded (`AiSettings.svelte` mounting `mountAiPanel` of `@gladoffice/ai-web`,
-    the content the modal had: provider, model, key, Thinking, pictures, Remember, Forget,
-    Test connection, the allowed hosts, the local agent (ACP) and Copy prompt choices, and
-    every message they show), under a heading "AI assistant" with a close button; an explicit
-    open focuses the provider menu, and Escape closes it and returns the focus to the AI
-    button. Nothing else of the assistant shows and no other AI control appears anywhere.
-  - **A provider configured, on an editor tab:** the assistant, with the AI settings at the
-    dock's top **collapsed** to their summary line: "AI provider and local key settings"
-    and a status line, provider · model · "key remembered" or "key for this session only"
-    (`statusKeyRemembered`, `statusKeySession`; a local agent shows its agent, Copy prompt
-    only its name, and neither says anything about a key), updated on every configuration
-    change. Clicking the summary expands the whole form, the Instructions section included,
-    in the dock; it scrolls in at most half the dock above the assistant. The shell only
-    ever expands the settings (on Home and when the provider goes away): a save keeps the
-    form and its message in view until the user collapses it.
-  - If the provider is removed (Forget) while the dock is open, the dock stays open: a tab
-    with a transcript or an Undo run keeps it reachable under the expanded settings, the
-    composer replaced by the panel's "configure a provider" note; without one the dock is the
-    settings.
-  - The `#/ai-settings` address opens the dock over Home, so with its settings expanded.
-  - Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `without a provider the dock is
-the AI settings, expanded, on a tab and on Home`, `with a provider the dock is the assistant
-under its collapsed AI settings; on Home the settings expand`, `after Forget the dock keeps
-the conversation under the AI settings, then shows only the settings`;
-    (`packages/ai-web/tests/panel-summary.test.ts`) `the collapsed AI settings say provider,
-model and whether the key is remembered`; (`apps/web/tests/components/dialog-routes.test.ts`)
-    `#/ai-settings opens the agent dock with its AI settings expanded`;
-    (`e2e/web/ai-visibility.spec.ts`) `one AI button: settings before a provider, the assistant
-under collapsed settings after`.
+- **One AI button, two tabs** (owner design, 2026-12-05, replacing the collapsed settings
+  of 2026-11-30). The header's AI button, its Menu row and the palette's AI entry open and
+  close the dock. The dock code loads lazily the first time a usable configuration exists or
+  the AI button opens it; the initial bundle carries only the button.
+  - **The head** (`.agent-dock-head`): the title **AI** (`aiPanelTitle`) at the inline
+    start, then two icon tabs, then the close button at the inline end. The tabs are a
+    `tablist` of two `tab`s with the dock's content as their `tabpanel`:
+    - the **key** tab (lucide `key-round`; name and tooltip "AI provider and key settings",
+      `aiKeyTab`): the AI settings (`AiSettings.svelte` mounting `mountAiPanel` of
+      `@gladoffice/ai-web`; ai.md, Where they show), under the "AI in use" choice when
+      both AIs are set up (`aiInUse`, `aiInUseApp`, `aiInUseOutside`; ai.md, One AI at a
+      time);
+    - the **robot** tab (lucide `bot`; name and tooltip "AI assistant", `agentDock`): the
+      assistant. It exists only while a usable configuration exists (ai.md, Usable
+      configuration), or while the active conversation still has a transcript or an Undo
+      run after Forget.
+    - Both look like the top bar's file tabs, from the same rules (`styles.css`, the tab
+      shape: rounded top corners and foot curves; the dock's tabs only size themselves to
+      their icon): the selected one is filled with the dock's colour and opens into the
+      content under it. With a usable configuration the key tab's icon carries the small
+      check mark the AI button carries (`.ai-ready-check`).
+    - Arrow keys move between the two tabs, Home and End too (the shared `tab-keys`).
+  - **Which tab opens.** Without a usable configuration the AI button opens the key tab,
+    even while a kept conversation still shows the assistant tab after Forget (`the AI
+button opens the key tab until a usable configuration exists, history or not`,
+    `header-open.test.ts`); with one it always opens the assistant tab. The user can switch to the
+    key tab while the dock is open; the next open is on the assistant again. The
+    `#/ai-settings` address opens the dock on the key tab. An explicit open focuses the
+    provider menu on the key tab and the composer on the assistant tab; Escape on the key
+    tab closes the dock and returns the focus to the AI button.
+  - **Ready.** When "Use these settings" passes its connection test and no usable
+    configuration existed before, the shell shows a modal (the shared dialog), title "The AI
+    assistant is ready" (`aiReadyTitle`), the line "Congratulations! You can now ask the AI
+    assistant about this page, find any control or let it do the work." (`aiReadyMessage`),
+    buttons **Go to AI assistant** (`aiReadyGo`, the dock switches to the assistant tab and
+    focuses its composer) and **Cancel** (stays on the key tab).
+  - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
+    viewer. On an editor tab with an agent surface it is that tab's conversation, with the
+    editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
+    surface (an editor whose `agent-ready` says `available: false`, or one that is still
+    loading), it is the **shell conversation**: one session kept for the page
+    (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
+    workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
+    control, new documents, templates, recent files, tabs; loaded at each Send, as an editor
+    tab's are) and a context line naming Home
+    or the tab the user is in. Every API conversation's system prompt ends with the
+    assistant guide (`assistant-guide.ts`, the session's `systemSuffix`): it tells the
+    model to find a control with `find_control`, point at it with `show_control` and
+    explain the steps by the names the user sees, or to do the work with its tools when
+    asked. Per-editor differences are small: extra composer actions and
+    chips only where that editor is open. While the shell conversation runs, the dock stays
+    on it even when its own tools bring a document tab forward (`tab_activate`); when the run
+    ends it follows the active tab again (`a Home run that brings a document forward keeps
+running in the shell conversation`). Meanwhile the document's own chips, Style and tool
+    buttons stay hidden and an editor launch waits for the document's conversation. A panel
+    the dock remounts (a conversation change) never takes the focus: only an open asked for
+    after it mounted does (`a panel mounted with an earlier focus request never takes the
+focus`, `packages/ai-web/tests/agent-panel.test.ts`). A copied prompt and a local agent's first prompt in
+    the shell conversation name where the user is and the live workspace tools, never a
+    document (ai-copy-prompt.md, ai-acp.md). If the shell conversation or its session cannot load (offline),
+    the assistant tab says "The AI assistant could not load" with Try again; reopening the
+    dock tries again too.
+  - If the configuration is removed (Forget) while the dock is open, the dock stays open on
+    the key tab: a conversation with a transcript or an Undo run keeps the assistant tab,
+    its composer replaced by the panel's "configure a provider" note; without one the
+    assistant tab goes.
+  - Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `without a usable configuration
+the dock is the key tab alone, on a tab and on Home`, `with a usable configuration the dock
+opens on the assistant tab, on Home too`, `the key tab and the AI button show a check with a
+usable configuration`, `after Forget the dock keeps the conversation, then shows only the key
+tab`, `a passing Use these settings offers the ready modal, and Go to AI assistant switches
+tabs`, `a tab whose editor has no agent session shows the shell conversation, and closing a tab
+removes its panel`, `a shell conversation that could not load says so, and Try again or
+reopening loads it again`; (`apps/web/tests/shell-conversation.test.ts`) `the shell surface has
+no editor tools and names where the user is`, `the shell conversation loads its workspace tools
+only when a Send needs them`; (`apps/web/tests/components/top-bar.test.ts`) `the
+AI button shows a check once a usable configuration exists`;
+    (`apps/web/tests/components/dialog-routes.test.ts`) `#/ai-settings opens the agent
+dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
+tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
+assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
+and a viewer`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
@@ -4005,12 +4302,11 @@ under collapsed settings after`.
   for it, keyed by that session, and shows the active tab's model. Switching tabs swaps
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
-  its model and launcher. On Home the dock is the AI settings.
-- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
-  Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
-  show a short note under the collapsed settings instead of a composer.
+  its model and launcher. On Home the dock shows the shell conversation (above).
+- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`)
+  get the shell conversation, as Home does (One AI button, two tabs › Everywhere).
 - **Opening.** The AI button, its Menu row, the palette entry and an editor's own AI action
-  open the dock and focus the composer (the provider menu while the dock is the settings). Nothing else moves focus: switching tabs, a session
+  open the dock and focus the composer (the provider menu on the key tab). Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from
   the editor. Closing the dock (its close button, or Escape while idle) returns focus
   where it was. Opening, closing, switching tabs and changing language or theme never
@@ -4021,9 +4317,29 @@ under collapsed settings after`.
   selection itself. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
   localized PDF presets; other editors' launches without a preset compose only. The
-  dock's PDF composer chips are the whole-document presets except Fill form: whether a
-  PDF has a form is known in the editor, whose own AI actions offer Fill form only then
-  (docs/spec/pdf-agent.md).
+  dock's PDF chips are every whole-document preset, Fill form included: the PDF ribbon's
+  Ask AI and Suggested prompts are gone (owner design, 2026-12-05), so the dock is their
+  one place, and on a PDF without a form the model finds no fields and says so
+  (docs/spec/pdf-agent.md, Presets). Acceptance (`apps/web/tests/components/agent-dock.test.ts`):
+  `the pdf dock chips are every whole-document preset, Fill form included`.
+- **One place for an editor's AI** (owner design, 2026-12-05). Editors, viewers and Home have
+  no AI entry of their own beside the dock, except Ask AI on a selection (Docs, Sheets, PDF),
+  which captures the selection where it is. What those entries did lives in the assistant,
+  shown only while that editor's tab is active: PDF's suggested prompts are its chips (shown
+  in the empty conversation), Annotate is a composer tool button, and Music's AI button is
+  gone because Send already reads the live selection (music/editor.md, Agent surface).
+- **Composer tool buttons** (`agent-dock-actions.ts`, the panel's `actions`). On a Design,
+  Website & App, Slides or Video tab (the artboard editors) the composer has **Annotate**
+  (a pen-on-page icon, tooltip "Mark up this page for the AI") while the editor offers
+  annotate mode (an AI is reachable and Slide Master view is off; the editor reports it,
+  `EditorContext.onAnnotate`). It toggles the editor's annotate mode (`EditorHandle.annotate`,
+  shell message `annotate`) and is pressed while the mode is on; the annotate bar's Send then
+  hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
+  (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
+artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
+pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
+on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
+  dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.
 - **Suggested-prompt chips for whole-document actions** (owner decision, 2026-11-30). Docs'
   chips are AI Summarize, AI Polish and AI Format (`docs.summarize`, `docs.polish`,
   `docs.tidy`), Sheets' AI Check and AI Analyze (`sheets.check`, `sheets.analyze`): the
@@ -4392,10 +4708,14 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
   (the music library; unchanged look); Image: **Image library** (the image library picker in
   insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
   effects** (the built-in sound effects at the playhead; Audio's former Sound effects
-  button moves here, Import audio stays). Acceptance: `the library button shows its icon,
-short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+  button moves here, Import audio stays). Music's, Image's and SVG's buttons open a route, so
+  each is a link to the library's address (Links to routes; Image and SVG: the insert
+  address from the host's `libraryHref`); a modified click is the browser's. Acceptance: `the library button shows its icon,
+short label and tooltip` (`packages/ui/tests/library-button.test.ts`), `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
-  SVG, Audio and Music).
+  SVG, Audio and Music), `Insert from image library opens the shell's image library to insert
+here` (`packages/image-editor/tests/library.test.ts`) and `the Assets button is a link to the
+shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts`).
 - **Slider field** (owner decisions, 2026-11-23 and 2026-11-24;
   `packages/ui/src/svelte/SliderField.svelte`): a value with a slider is a number field with a
   small dropdown arrow, exactly Photoshop's Opacity control. The field takes a typed value (an
@@ -4514,7 +4834,7 @@ sends its trusted prompt`
 - `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
-- `a PDF AI action opens the dock and its trusted preset sends`
+- `a PDF chip in the empty dock fills the trusted prompt and Send sends it`
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`
@@ -4545,9 +4865,10 @@ Svelte in jsdom):
 - `an editor launch opens the dock with the captured selection`
 - `a failed editor launch leaves the dock closed and reports it`
 - `the attach button registers picked files with the tab session registry`
-- `after Forget the dock keeps the conversation under the AI settings, then shows only the settings`
-- `without a provider the dock is the AI settings, expanded, on a tab and on Home`
-- `with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand`
-- `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`
+- `after Forget the dock keeps the conversation, then shows only the key tab`
+- `without a usable configuration the dock is the key tab alone, on a tab and on Home`
+- `with a usable configuration the dock opens on the assistant tab, on Home too`
+- `a tab whose editor has no agent session shows the shell conversation, and closing a tab removes its panel`
+- `a Home run that brings a document forward keeps running in the shell conversation`
 - `New chat in the dock footer clears the transcript and keeps the draft`
 - `queue Clear asks in a shell dialog and Cancel keeps every row`

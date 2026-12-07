@@ -40,7 +40,6 @@ export const AUDIO_TRACKS = ['music', 'sfx', 'voice'] as const
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-/** whether the document is a video */
 export const isVideo = (doc: Pick<ArtboardDocument, 'kind'> | null | undefined): boolean =>
   doc?.kind === 'video'
 

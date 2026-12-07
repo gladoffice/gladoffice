@@ -29,7 +29,12 @@ async function drawn(canvas: Locator) {
         y1 = Math.max(y1, y)
         if (r > 200 && g < 80 && b < 80) red++
       }
-    return { width: x1 - x0 + 1, height: y1 - y0 + 1, right: (x1 + 1) / (window.devicePixelRatio || 1), red }
+    return {
+      width: x1 - x0 + 1,
+      height: y1 - y0 + 1,
+      right: (x1 + 1) / (window.devicePixelRatio || 1),
+      red,
+    }
   })
 }
 
@@ -41,9 +46,14 @@ test('vertical text with a stroke and a shadow becomes a layer', async ({ page }
   await expect.poll(async () => (await drawn(canvas)).red).toBe(0)
 
   await root.locator('[data-pe-group="text"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'text')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'text',
+  )
   const options = root.locator('[data-pe-options]')
-  await options.locator('[data-pe-text-orientation]').selectOption('vertical')
+  // the shared Select: its trigger opens the list, a row picks
+  await options.locator('[data-pe-text-orientation]').click()
+  await options.locator('[role="option"][data-value="vertical"]').click()
   await options.locator('[data-pe-text-stroke]').fill('4')
   await options.getByLabel('Stroke color').fill('#ff0000')
   await options.locator('[data-pe-text-shadow]').check()
@@ -78,7 +88,9 @@ test('vertical text with a stroke and a shadow becomes a layer', async ({ page }
 
 // Text stays editable (docs/spec/image-editor.md, Tools › Text stays editable; owner decision
 // 2026-11-14, #32)
-test('a committed text is edited again with the Text tool and undo brings back the old text', async ({ page }) => {
+test('a committed text is edited again with the Text tool and undo brings back the old text', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -98,7 +110,9 @@ test('a committed text is edited again with the Text tool and undo brings back t
   // a click on the lettering opens it again, with its text
   await page.mouse.click(at.x + 8, at.y + 12)
   await expect(text).toBeFocused()
-  await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('\u200b', ''))).toBe('Hi')
+  await expect
+    .poll(() => text.evaluate((node) => node.textContent!.replaceAll('\u200b', '')))
+    .toBe('Hi')
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Hello')
   await page.keyboard.press('Control+Enter')
@@ -113,7 +127,9 @@ test('a committed text is edited again with the Text tool and undo brings back t
 })
 
 // Styles on selected characters (docs/spec/image-editor.md, Tools › Text; owner, 2026-11-23)
-test('selected words take their own colour and size and undo brings the text back', async ({ page }) => {
+test('selected words take their own colour and size and undo brings the text back', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
@@ -148,7 +164,11 @@ test('selected words take their own colour and size and undo brings the text bac
   await size.press('Enter')
   await expect(text).toBeFocused()
   // the box shows two runs: "one " as it was, then the restyled words
-  await expect.poll(() => text.evaluate((node) => node.querySelectorAll('span:not([data-pe-text-end])').length)).toBe(2)
+  await expect
+    .poll(() =>
+      text.evaluate((node) => node.querySelectorAll('span:not([data-pe-text-end])').length),
+    )
+    .toBe(2)
   await page.keyboard.press('Control+Enter')
   await expect(text).toHaveCount(0)
 
@@ -197,11 +217,17 @@ test('a double-click with the Move tool edits a text', async ({ page }) => {
 
   // the Move tool: a double-click on the lettering opens its box with the Text tool
   await page.keyboard.press('v')
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'move',
+  )
   await page.mouse.dblclick(at.x + 8, at.y + 12)
   await expect(text).toBeFocused()
   await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('​', ''))).toBe('Hi')
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'text')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'text',
+  )
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Ho')
   await page.keyboard.press('Control+Enter')
@@ -209,7 +235,10 @@ test('a double-click with the Move tool edits a text', async ({ page }) => {
   await expect(layer).toContainText('Ho')
   await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
   // the Move tool is back
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'move',
+  )
 })
 
 test('a transformed text stays editable', async ({ page }) => {
@@ -239,7 +268,9 @@ test('a transformed text stays editable', async ({ page }) => {
   await page.mouse.dblclick(at.x + 8, at.y + 12)
   await expect(text).toBeFocused()
   await expect.poll(() => text.evaluate((node) => node.textContent!.replaceAll('​', ''))).toBe('Hi')
-  await expect.poll(() => text.evaluate((node) => (node as HTMLElement).style.transform)).toContain('matrix(-1')
+  await expect
+    .poll(() => text.evaluate((node) => (node as HTMLElement).style.transform))
+    .toContain('matrix(-1')
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Ho')
   await page.keyboard.press('Control+Enter')

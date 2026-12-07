@@ -40,6 +40,9 @@ export async function setLanguage(lang: Lang): Promise<Lang> {
   return lang
 }
 
+/** The strings shown now: the shell's controls get their English names by key from them. */
+export const shownStrings = (): ShellStrings => state.strings
+
 /** Translate; inside markup this re-renders when the language changes. */
 export function t(key: ShellKey, params?: Params): string {
   return format(state.strings[key] ?? en[key], params, state.lang)

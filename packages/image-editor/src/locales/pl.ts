@@ -10,8 +10,8 @@ export default {
   redo: 'Ponów',
   tools: 'Narzędzia',
   brush: 'Pędzel',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
+  pencil: 'Ołówek',
+  setPixels: 'Ustaw piksele',
   pixelArt: 'Pixel art',
   eraser: 'Gumka',
   smudge: 'Rozmazywanie',
@@ -452,5 +452,6 @@ export default {
   rasterizeLayer: 'Rasteryzuj warstwę',
   editShape: 'Edytuj kształt',
   makeShape: 'Utwórz kształt',
-  documentInfo: 'Document info',
+  documentInfo: 'Informacje o dokumencie',
+  pngTextDamaged: 'Nie zapisano obrazu: jego tekst lub struktura PNG są uszkodzone ({chunk}).',
 } satisfies Record<keyof typeof en, string>

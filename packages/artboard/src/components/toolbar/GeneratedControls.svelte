@@ -15,6 +15,7 @@
   import GestureSlider from '../ui/GestureSlider.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   /** Toolbar for editor-drawn pictures: recolor icons, re-encode QR codes. */
   let { el }: { el: ImageElement } = $props()
@@ -56,19 +57,19 @@
 
 {#if g.kind === 'icon' && g.library === 'phosphor'}
   <ColorPickerPopover label="Icon color" value={g.color} onChange={color('color')} />
-  <select
+  <LazySelect
     value={g.weight ?? 'regular'}
+    options={ICON_WEIGHTS.map((weight) => ({
+      value: weight,
+      label: t(ICON_WEIGHT_LABELS[weight]),
+    }))}
     onchange={(e) => setWeight(e.currentTarget.value as IconWeight)}
-    data-icon-weight
+    data-icon-weight=""
     data-command="toolbar.generated.Icon weight"
     aria-label={t('Icon weight')}
     title={t('Icon weight')}
-    class="icon-weight artboard-select"
-  >
-    {#each ICON_WEIGHTS as weight (weight)}
-      <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
-    {/each}
-  </select>
+    class="icon-weight"
+  />
   {#if g.weight === 'duotone'}
     <ColorPickerPopover
       label="Icon accent color"
@@ -129,7 +130,8 @@
 {/if}
 
 <style>
-  .icon-weight {
+  /* the LazySelect's trigger (a child component's button) */
+  :global(button.icon-weight) {
     flex-shrink: 0;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);

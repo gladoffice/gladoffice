@@ -113,7 +113,7 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(body).not.toContain('Make something with your hands')
     expect(body).not.toContain('Workshops')
     expect(files.has('src/content/posts/second.md')).toBe(true)
-    // the posts are not designed pages any more
+    // the posts are not designed pages
     expect(files.has('src/pages/first-steps.astro')).toBe(false)
     expect(files.has('src/content/first-steps.json')).toBe(false)
     expect(files.has('src/styles/first-steps.css')).toBe(false)

@@ -57,12 +57,25 @@ describe('paths outside the allowed roots are refused before they are probed', (
     expect(() => inlinePictureSources(ops(missing), ctx, null)).toThrow(OUTSIDE)
   })
 
-  it('a slide picture: a file there is left as it is, like a missing one', () => {
+  it('a slide picture: a file there is left as it is, like a missing one', async () => {
     const { present, missing, ctx } = setup()
     for (const bytes of [present, missing]) {
-      const [op] = inlineLocalFiles([{ op: 'addPicture', bytes } as never], ctx)
+      const [op] = (await inlineLocalFiles([{ op: 'addPicture', bytes } as never], ctx)).ops
       expect((op as unknown as { bytes: unknown }).bytes).toBe(bytes)
     }
+  })
+
+  it('a reused slide: a deck there and a missing one get the same refusal', async () => {
+    const { present, missing, ctx } = setup()
+    const refusals = await Promise.all(
+      [present, missing].map((from) =>
+        inlineLocalFiles([{ op: 'pasteSlide', afterIndex: 0, from } as never], ctx).then(
+          ({ errors }) => errors[0]!.replace(from, '<from>'),
+        ),
+      ),
+    )
+    expect(refusals[0]).toContain('from must be a .pptx file you can read')
+    expect(refusals[1]).toBe(refusals[0])
   })
 
   it('a sheet image: a file there and a missing one get the same refusal', async () => {

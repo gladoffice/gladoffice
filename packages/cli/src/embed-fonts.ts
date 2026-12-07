@@ -11,6 +11,7 @@ import { CliError, EXIT } from './result'
 export const EMBED_FONTS_OPTION = {
   name: 'embed-fonts',
   value: 'all|families',
+  optional: true,
   description:
     "docx, pptx, .gladdoc, .glad: embed fonts; all = the GladOffice and already embedded families, or a comma-separated list of families (default: the file's stored setting)",
 } as const

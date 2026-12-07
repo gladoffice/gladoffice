@@ -14,6 +14,7 @@ import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { computedValues } from './xlsx'
+import { computedForOp } from './xlsx-formulas'
 import { sortWithFormulas } from './xlsx-sort'
 import { unknownOpField } from './xlsx-catalog'
 import { shiftBounds, shiftsAfter, type BatchOp } from './xlsx-batch-order'
@@ -145,7 +146,7 @@ export async function expandConvertToValues(
     )
   }
   if (sourcePath === undefined) reject('needs the workbook file on disk')
-  const values = await computedValues(sourcePath!, sheetName, bounds)
+  const values = await computedForOp(computedValues(sourcePath!, sheetName, bounds), reject)
   const replacements: NormalizedOp[] = []
   const errors: string[] = []
   for (const address of formulaCells) {
@@ -217,7 +218,10 @@ export async function expandFormulaSort(
       )
     }
     if (sourcePath === undefined) reject('needs the workbook file on disk')
-    values = await computedValues(sourcePath!, namesById[sheetId] ?? sheetName, bounds)
+    values = await computedForOp(
+      computedValues(sourcePath!, namesById[sheetId] ?? sheetName, bounds),
+      reject,
+    )
   }
   try {
     const writes = sortWithFormulas(
@@ -354,6 +358,14 @@ export function normalizeOp(
   }
   nameToId(op, 'sourceSheet', 'sourceSheetId')
   nameToId(op, 'targetSheet', 'targetSheetId')
+  // editChart.seriesData names the sheet of its ranges as an op names its own
+  if (op.op === 'editChart' && Array.isArray(op.seriesData))
+    op.seriesData = op.seriesData.map((entry: unknown) => {
+      if (!entry || typeof entry !== 'object') return entry
+      const copy = { ...(entry as Record<string, unknown>) }
+      nameToId(copy, 'sheet', 'sheetId')
+      return copy
+    })
   if (!NO_SHEET.has(op.op)) {
     nameToId(op, 'sheet', 'sheetId')
     if (op.sheetId === undefined) op.sheetId = fallbackId

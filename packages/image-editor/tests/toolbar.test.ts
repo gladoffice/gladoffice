@@ -293,8 +293,11 @@ describe('tool rail', () => {
         else await fireEvent.click($(`[data-pe-group="${g.group.id}"]`)!)
         if (!view) expect(pressed(root)).toBe(def.id)
         expect($('[data-pe-options]')).toBe(bar)
-        // only inline controls in it, and no menu (they sit beside File)
-        expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
+        // only inline controls in it (the shared Select's own box aside), and no menu (they sit
+        // beside File)
+        expect(
+          bar.querySelector(':is(div, p, ul, ol, section, table, br):not(.gladoffice-select)'),
+        ).toBeNull()
         expect(
           bar.querySelector('[aria-haspopup="menu"][data-pe-edit-menu], [data-pe-image-menu]'),
         ).toBeNull()

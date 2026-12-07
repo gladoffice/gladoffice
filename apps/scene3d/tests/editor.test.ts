@@ -174,6 +174,26 @@ describe('3D editor', () => {
     expect(host.querySelector('[role="treeitem"]')).toBeNull()
   })
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
+    // one made while the scene is already unsaved (docs/spec/shell.md, Saving)
+    const ctx = await open()
+    const addCube = async () => {
+      button('Add')!.click()
+      flushSync()
+      menuItem('Cube')!.click()
+      await settle()
+    }
+    await addCube()
+    await handle!.save()
+    vi.mocked(ctx.onDirty).mockClear()
+    await addCube()
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+  })
+
+  // Codex r17 P3, r18: saved() marks the whole history step saved (TODO.md, Editor save bytes)
+  it.todo('an edit made while a save writes is in the next save, after that save completes')
+
   it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {
     // owner decision 2026-11-12: a small object (the 8 cm mug) is not left tiny
     await open()
@@ -237,7 +257,6 @@ describe('3D editor', () => {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'rename', id: 'a', name: 'Table top' }])
-    // hide
     row('b').querySelector<HTMLButtonElement>('button[aria-label="Hide"]')!.click()
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'visible', id: 'b', visible: false }])

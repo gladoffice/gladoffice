@@ -535,6 +535,8 @@ export const zh = {
   appDocsSaveAsUnsupported: '“文档”编辑器无法另存为{format}。',
   appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
   appDocsSaveNotReady: '文档尚未准备好保存。',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: '文件名显示为{format}，但其内容是另一种Word格式。',
   appDocsInvalidPackage: '此Word文件已损坏，或不是Word文件。',
   appDocsConversionFailed: '无法转换文档。详细信息：{details}',

@@ -12,6 +12,7 @@
     type PaperScope,
     type PaperSizeDialogProps,
   } from '../renderer/page-setup'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import LengthInput from './LengthInput.svelte'
 
@@ -84,13 +85,18 @@
     </label>
   </div>
   <div class="modal-row margin-row">
-    <label>
+    <div class="select-field">
       {t('ribbonPaperApplyTo')}
-      <select bind:value={scope} disabled={!canEdit}>
-        <option value="document">{t('ribbonPaperApplyDocument')}</option>
-        <option value="section">{t('ribbonPaperApplySection')}</option>
-      </select>
-    </label>
+      <Select
+        bind:value={scope}
+        label={t('ribbonPaperApplyTo')}
+        disabled={!canEdit}
+        options={[
+          { value: 'document', label: t('ribbonPaperApplyDocument') },
+          { value: 'section', label: t('ribbonPaperApplySection') },
+        ]}
+      />
+    </div>
   </div>
   {#if outOfRange}
     <div class="modal-error" role="alert">

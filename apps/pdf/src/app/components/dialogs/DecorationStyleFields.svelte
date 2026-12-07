@@ -3,7 +3,8 @@
      margin from the page edge, the first number and the pages it goes on. -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { input, field, BASE14_OPTIONS, type PageScopeValue } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, selectField, BASE14_OPTIONS, type PageScopeValue } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import NumberInput from './NumberInput.svelte';
   import type { Base14 } from '@/engine/pdfium/objects';
@@ -23,19 +24,14 @@
     start: number;
     scope: PageScopeValue;
   } = $props();
+  const id = $props.id();
 </script>
 
 <div class="look">
-  <label class={[field, 'wide']}>
-    <span class="pdf-label">{t('dialogs.text.font')}</span>
-    <select class={input} bind:value={font}>
-      {#each BASE14_OPTIONS as option (option.value)}
-        <option value={option.value}>
-          {option.label}
-        </option>
-      {/each}
-    </select>
-  </label>
+  <div class={[selectField, 'wide']}>
+    <span class="pdf-label" id="{id}-font">{t('dialogs.text.font')}</span>
+    <Select bind:value={font} labelledby="{id}-font" options={BASE14_OPTIONS} />
+  </div>
   <label class={field}>
     <span class="pdf-label">{t('dialogs.text.size')}</span>
     <NumberInput min={4} max={72} unit="pt" bind:value={size} />

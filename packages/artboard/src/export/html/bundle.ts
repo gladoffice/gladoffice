@@ -733,7 +733,6 @@ export async function htmlFolder(
   )
 }
 
-/** files by path as one zip */
 export function zipFiles(files: Map<string, string | Uint8Array>): Blob {
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data

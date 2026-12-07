@@ -295,6 +295,8 @@ export const ja = {
   // Streaming load / edit gating
   appPivotCellNoEdit: 'このセルはピボットテーブルの一部です — 編集には未対応です。',
   appChartSheetNoEdit: 'これはグラフ シートです — セルは編集できません。',
+  appMacroSheetNoEdit:
+    'シート「{sheet}」はダイアログシートまたはマクロシートのため、セルを編集・複製できません。',
   appChartSheetNoDuplicate:
     'グラフ シートは複製できません。代わりに元のワークシートを複製してください。',
   appAreaStreaming: 'この範囲はまだストリーミング読み込み中です — しばらくしてからお試しください。',
@@ -1308,4 +1310,10 @@ export const ja = {
   appClipboardAccess: 'GladOfficeによるクリップボードへのアクセスを許可してください。',
   appAdvancedOptions: '詳細オプション',
   appKeyboardShortcuts: 'キーボードショートカット',
+  appSaveOverFileLimit:
+    '保存後のブックがブラウザーの入力サイズ上限（128 MiB）を超え、開き直せなくなります。',
+  appSaveOverExpandedLimit:
+    '保存後のブックがブラウザーの展開後サイズ上限（256 MiB）を超え、開き直せなくなります。',
+  appSaveOverPartLimit:
+    '保存後のブックがブラウザーのパーツ数上限（10,000個）を超え、開き直せなくなります。',
 } satisfies Record<keyof typeof zh, string>

@@ -11,6 +11,8 @@ import type { GroupElement, TextElement } from '../../types'
 import { textParagraphs } from '../../text/runs'
 import { selectOffsets } from '../../text/dom'
 import { closeEditor, cmd, drag, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
+import { preview } from '../responsive/preview.svelte'
+import { fitCanvas } from '../actions'
 
 beforeAll(stubBrowser)
 afterEach(() => closeEditor())
@@ -75,6 +77,90 @@ describe('pages', () => {
     flushSync()
     expect(editor.pageIndex).toBe(0)
     expect(editor.pan.y).toBe(pan - 100)
+  })
+
+  it('at a preview width the wheel measures the laid-out page: a phone page longer than its screen scrolls', async () => {
+    await openEditor([], { kind: 'site', width: 1440, height: 700 })
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = viewport()
+    Object.defineProperty(v, 'clientHeight', { configurable: true, value: 700 })
+    Object.defineProperty(v, 'clientWidth', { configurable: true, value: 1200 })
+    editor.viewportSize = { width: 1200, height: 700 }
+    // Phone: the desktop page is 700 px tall, its phone layout stacks to 1600 px
+    preview.set(390)
+    preview.setHeight(844)
+    vi.spyOn(preview, 'layout', 'get').mockReturnValue({
+      boxes: new Map(),
+      height: 1600,
+      page: editor.page,
+    })
+    fitCanvas('viewport')
+    flushSync()
+    const pan = editor.pan.y
+    v.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))
+    flushSync()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(editor.pageIndex).toBe(0)
+    expect(editor.pan.y).toBe(pan - 100)
+    vi.restoreAllMocks()
+    preview.reset()
+  })
+
+  it('a phone page laid out to no height turns the page, not the desktop height', async () => {
+    // the desktop page (3000 px) is far longer than the canvas; at Phone its content is hidden
+    await openEditor([], { kind: 'site', width: 1440, height: 3000 })
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = viewport()
+    Object.defineProperty(v, 'clientHeight', { configurable: true, value: 700 })
+    Object.defineProperty(v, 'clientWidth', { configurable: true, value: 1200 })
+    editor.viewportSize = { width: 1200, height: 700 }
+    preview.set(390)
+    preview.setHeight(844)
+    vi.spyOn(preview, 'layout', 'get').mockReturnValue({
+      boxes: new Map(),
+      height: 0,
+      page: editor.page,
+    })
+    fitCanvas('viewport')
+    flushSync()
+    v.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))
+    flushSync()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(editor.pageIndex).toBe(1)
+    vi.restoreAllMocks()
+    preview.reset()
+  })
+
+  it('a fitted phone page whose bottom is below a 400 × 900 canvas scrolls', async () => {
+    await openEditor([], { kind: 'site', width: 1440, height: 900 })
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = viewport()
+    Object.defineProperty(v, 'clientHeight', { configurable: true, value: 900 })
+    Object.defineProperty(v, 'clientWidth', { configurable: true, value: 400 })
+    editor.viewportSize = { width: 400, height: 900 }
+    preview.set(390)
+    preview.setHeight(844)
+    // drawn shorter than the canvas, but it starts below the top: its bottom is out of view
+    vi.spyOn(preview, 'layout', 'get').mockReturnValue({
+      boxes: new Map(),
+      height: 960,
+      page: editor.page,
+    })
+    fitCanvas('viewport')
+    flushSync()
+    const pan = editor.pan.y
+    expect(960 * editor.zoom).toBeLessThanOrEqual(900)
+    expect(pan + 960 * editor.zoom).toBeGreaterThan(900)
+    v.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))
+    flushSync()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(editor.pageIndex).toBe(0)
+    expect(editor.pan.y).toBe(pan - 100)
+    vi.restoreAllMocks()
+    preview.reset()
   })
 })
 

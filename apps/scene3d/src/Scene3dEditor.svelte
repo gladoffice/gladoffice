@@ -76,7 +76,13 @@
   /** the editor's keys (scene3d.md, Viewport); never while typing or in a menu */
   function keydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement
-    if (target.closest('input, select, textarea, [role="dialog"], [role="menu"]')) return
+    // a Select's trigger and its open list keep their keys (type-ahead uses letters)
+    if (
+      target.closest(
+        'input, select, textarea, [role="combobox"], [role="listbox"], [role="dialog"], [role="menu"]',
+      )
+    )
+      return
     const mod = IS_MAC ? event.metaKey : event.ctrlKey
     const key = event.key.toLowerCase()
     const run = (fn: () => unknown) => {

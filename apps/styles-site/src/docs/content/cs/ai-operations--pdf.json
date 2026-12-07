@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Vynechte `pages`, aby se očíslovaly všechny stránky (number). První vybraná stránka dostane hodnotu `start`, ve výchozím nastavení 1. Poloha se určuje vzhledem ke každé stránce tak, jak je zobrazena.",
   "9b1cc160a525949b": "Vynechte `pages`, aby se vodoznak přidal na všechny stránky (pages). Vodoznak zůstane uvnitř viditelné plochy každé stránky. Pokud text nelze vykreslit, operace oznámí nepodporované znaky.",
   "3d65b6d59f9334db": "Zkopírujte uvedené stránky (pages) v zadaném pořadí. U dávek obsahujících jen extrakci určuje `--out out/last.pdf` adresář a základ názvu souboru. Skutečný soubor je `out/last-pages.pdf`; jeho cestu přečtěte z `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Přidejte textový vodoznak na výslovně uvedené stránky (pages), číslované od jedné."
+  "b0aacedb36e00745": "Přidejte textový vodoznak na výslovně uvedené stránky (pages), číslované od jedné.",
+  "b44935a8b7051681": "informace o dokumentu: název, autoři, popis, klíčová slova, jazyk a původce",
+  "13f9e54ed59396bf": "Informace o dokumentu; \"\" nebo [] pole vymaže. authors {name}=Author, description=Subject, language=BCP 47 (první: /Lang)."
 }

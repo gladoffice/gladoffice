@@ -18,7 +18,8 @@ const HOW_TO: Record<string, string[]> = {
     'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
     'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
     'clip groups the layers; the top-most becomes the clipping shape (not drawn) and the others show only inside it. releaseClip draws the shape again; svg_read marks a clipping group clip: true.',
-    'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
+    'Rotation and scale turn about the anchor: a rectangle’s, image’s or shape’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
+    'Rounded corners: rx, and ry for elliptical ones (default rx). A pie, an open arc or a chord is an ellipse with startAngle and endAngle (degrees clockwise from the right; the outline runs from start to end) and arcType slice, arc or chord; equal angles make it whole again. It stays an editable ellipse; toPath turns it into a path.',
   ],
   style: [
     'How to: gradients use the shape’s own coordinates (px).',
@@ -47,10 +48,24 @@ const HOW_TO: Record<string, string[]> = {
   ],
 }
 
-/** The how-to lines of a group (after its ops), for a guide that renders the ops its own way. */
-export const svgGuideHowTo = (group: string): readonly string[] => HOW_TO[group] ?? []
+/**
+ * The how-to lines of a group (after its ops), for a guide that renders the ops its own way.
+ * `shapeNote` names the gallery's shapes (`SHAPE_ID_NOTE`, which comes with the gallery
+ * itself, so a reader that does not show the shapes topic need not load it).
+ */
+export function svgGuideHowTo(group: string, shapeNote: string): readonly string[] {
+  const lines = HOW_TO[group] ?? []
+  if (group !== 'shapes') return lines
+  return [
+    ...lines,
+    `addShape draws a shape of the Design editor’s gallery and keeps it parametric: update its width, height, adjust or shapeId and the outline is drawn again; toPath makes it a plain path. ${shapeNote}. Stars are the star-<n> shapes and the presets prst:star4 to prst:star32; a heart is heart.`,
+  ]
+}
 
 /** The guide topics of a catalog: one per group, with the how-to lines after its ops. */
-export function svgGuideTopics(catalog: Pick<OpCatalogBody, 'groups' | 'ops'>): GuideTopic[] {
-  return opGroupTopics(catalog, HOW_TO)
+export function svgGuideTopics(
+  catalog: Pick<OpCatalogBody, 'groups' | 'ops'>,
+  shapeNote: string,
+): GuideTopic[] {
+  return opGroupTopics(catalog, { ...HOW_TO, shapes: [...svgGuideHowTo('shapes', shapeNote)] })
 }

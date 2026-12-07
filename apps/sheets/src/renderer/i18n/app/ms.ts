@@ -282,6 +282,8 @@ export const ms = {
   appReadyInitial: 'Sedia untuk perintah AI setempat yang berketentuan.',
   appPivotCellNoEdit: 'Sel ini sebahagian daripada Jadual Pangsi — pengeditannya belum disokong.',
   appChartSheetNoEdit: 'Ini ialah helaian carta — selnya tidak boleh diedit.',
+  appMacroSheetNoEdit:
+    'Helaian “{sheet}” ialah helaian dialog atau helaian makro — selnya tidak boleh diedit atau diduplikasi.',
   appChartSheetNoDuplicate:
     'Helaian carta tidak boleh diduplikasi. Duplikasi helaian kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Kawasan itu masih dimuatkan secara penstriman — cuba edit lagi sebentar.',
@@ -1269,4 +1271,10 @@ export const ms = {
   appClipboardAccess: 'Sila benarkan GladOffice mengakses papan keratan anda.',
   appAdvancedOptions: 'Opsyen lanjutan',
   appKeyboardShortcuts: 'Pintasan papan kekunci',
+  appSaveOverFileLimit:
+    'Buku kerja yang hendak disimpan akan melebihi had input penyemak imbas sebanyak 128 MiB dan tidak dapat dibuka semula.',
+  appSaveOverExpandedLimit:
+    'Buku kerja yang hendak disimpan akan melebihi had 256 MiB bagi saiz selepas dinyahmampat dalam penyemak imbas dan tidak dapat dibuka semula.',
+  appSaveOverPartLimit:
+    'Buku kerja yang hendak disimpan akan melebihi had 10,000 bahagian dalam penyemak imbas dan tidak dapat dibuka semula.',
 } satisfies Record<keyof typeof zh, string>

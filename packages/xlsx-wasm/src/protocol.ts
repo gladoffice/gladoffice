@@ -73,6 +73,7 @@ export type Command =
   | 'readEntries'
   | 'readSheetRows'
   | 'scanEntries'
+  | 'arrayRanges'
   | 'saveArchive'
   | 'convertWorkbook'
   /** drops held archives by handle; no reply */

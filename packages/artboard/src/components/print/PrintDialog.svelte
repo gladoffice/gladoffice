@@ -99,7 +99,6 @@
 
 <Modal {open} onClose={close} title={t('Print')} width={760}>
   <div class="print-dialog" data-print-dialog>
-    <!-- preview -->
     <div class="preview-column">
       <div
         class="print-preview"
@@ -155,7 +154,6 @@
       </div>
     </div>
 
-    <!-- options -->
     <div class="options">
       {#if deck}
         <div>

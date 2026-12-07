@@ -265,7 +265,7 @@ describe('design panels', () => {
     })
   })
 
-  it('website template category counts follow the interface language', async () => {
+  it('website template categories follow the interface language', async () => {
     const { host, button } = await open({
       lang: 'fr',
       templates: {
@@ -285,9 +285,12 @@ describe('design panels', () => {
     button('Modèles')!.click()
     flushSync()
     await tick()
-    const number = new Intl.NumberFormat('fr').format(1000)
-    expect(host.textContent).toContain(`Site web (${number})`)
-    expect(host.textContent).toContain('Appli mobile (1)')
+    // the template library over the editor (docs/spec/editors/design.md)
+    await vi.waitFor(() => {
+      const library = host.querySelector('[data-template-library]')
+      expect(library?.textContent).toContain('Site web')
+      expect(library?.textContent).toContain('Appli mobile')
+    })
   })
 
   it('editor dialogs are named modal dialogs that take focus and give it back', async () => {

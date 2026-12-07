@@ -40,7 +40,9 @@ async function setup(page: Page) {
       (node, [x, y]) => {
         const c = node as HTMLCanvasElement
         const k = c.width / c.getBoundingClientRect().width
-        const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+        const d = c
+          .getContext('2d')!
+          .getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
         return [d[0]!, d[1]!, d[2]!]
       },
       [ox + dx, oy + dy],
@@ -55,7 +57,9 @@ async function setup(page: Page) {
   const done = () =>
     root
       .locator('[data-pe-panel="history"] [data-pe-history-step]')
-      .evaluateAll((rows) => rows.filter((r) => !r.classList.contains('pe-undone')).map((r) => r.textContent!.trim()))
+      .evaluateAll((rows) =>
+        rows.filter((r) => !r.classList.contains('pe-undone')).map((r) => r.textContent!.trim()),
+      )
   /** keys go to the editor, not to a focused field */
   const keys = async (...presses: string[]) => {
     await canvas.focus()
@@ -64,7 +68,10 @@ async function setup(page: Page) {
   const choose = async (group: string, tool: string) => {
     await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
     await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+      'data-pe-tool',
+      tool,
+    )
   }
 
   await expect.poll(() => colour(0, 0)).toEqual(WHITE)
@@ -78,7 +85,10 @@ async function setup(page: Page) {
 /** the Move tool with its options (Flip horizontally, Flip vertically, the pending Apply) */
 async function moveTool(root: Locator) {
   await root.locator('[data-pe-group="move"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'move',
+  )
   return {
     flipH: root.locator('[data-pe-flip-h]'),
     flipV: root.locator('.pe-options [aria-label="Flip vertically"]'),
@@ -86,7 +96,9 @@ async function moveTool(root: Locator) {
   }
 }
 
-test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a click outside commits', async ({ page }) => {
+test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a click outside commits', async ({
+  page,
+}) => {
   const { root, canvas, colour, done, keys } = await setup(page)
   const { flipH, flipV, apply } = await moveTool(root)
   // the rectangle is a shape layer, whose flips turn about its own centre (Layer bounds):
@@ -142,7 +154,9 @@ test('free transform: Ctrl+Z steps back, Ctrl+Shift+Z redoes, Escape cancels, a 
   await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
 })
 
-test('free transform: Enter commits, a tool switch commits without a question, and Ctrl+Z never undoes the step before', async ({ page }) => {
+test('free transform: Enter commits, a tool switch commits without a question, and Ctrl+Z never undoes the step before', async ({
+  page,
+}) => {
   const { root, colour, done, keys } = await setup(page)
   const { flipH, flipV, apply } = await moveTool(root)
   // the rectangle is a shape layer, whose flips turn about its own centre (Layer bounds):
@@ -167,13 +181,20 @@ test('free transform: Enter commits, a tool switch commits without a question, a
   await flipH.click()
   await expect.poll(() => colour(-160, 70)).toEqual(BLACK)
   await root.locator('[data-pe-group="brush"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'brush')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'brush',
+  )
   await expect(root.locator('[data-pe-dialog]')).toHaveCount(0)
-  await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down', 'Free transform', 'Free transform'])
+  await expect
+    .poll(done)
+    .toEqual(['Open', 'Rectangle', 'Merge down', 'Free transform', 'Free transform'])
   await expect.poll(() => colour(-160, 70)).toEqual(BLACK)
 })
 
-test('crop: Ctrl+Z steps back the frame, then cancels, and never undoes the step before', async ({ page }) => {
+test('crop: Ctrl+Z steps back the frame, then cancels, and never undoes the step before', async ({
+  page,
+}) => {
   const { root, done, keys } = await setup(page)
   const status = root.locator('.pe-status')
   await expect(status).toContainText('1200 × 800 px')
@@ -183,20 +204,22 @@ test('crop: Ctrl+Z steps back the frame, then cancels, and never undoes the step
   await expect(apply).toBeDisabled()
 
   // two adjustments
-  await aspect.selectOption('1:1')
-  await aspect.selectOption('4:3')
+  await aspect.click()
+  await root.locator('[role="option"][data-value="1:1"]').click()
+  await aspect.click()
+  await root.locator('[role="option"][data-value="4:3"]').click()
   await expect(apply).toBeEnabled()
   // each Ctrl+Z steps back one, Ctrl+Shift+Z redoes it
   await keys('Control+z')
-  await expect(aspect).toHaveValue('1:1')
+  await expect(aspect).toHaveAttribute('value', '1:1')
   await keys('Control+z')
-  await expect(aspect).toHaveValue('free')
+  await expect(aspect).toHaveAttribute('value', 'free')
   await expect(apply).toBeDisabled()
   await keys('Control+Shift+Z')
-  await expect(aspect).toHaveValue('1:1')
+  await expect(aspect).toHaveAttribute('value', '1:1')
   await expect(apply).toBeEnabled()
   await keys('Control+z')
-  await expect(aspect).toHaveValue('free')
+  await expect(aspect).toHaveAttribute('value', 'free')
   // the crop is still pending: this Ctrl+Z cancels it and leaves the rectangle
   await keys('Control+z')
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
@@ -207,23 +230,30 @@ test('crop: Ctrl+Z steps back the frame, then cancels, and never undoes the step
   await expect(status).toContainText('1200 × 800 px')
 })
 
-test('crop: Escape cancels, Enter commits, and a tool switch commits without a question', async ({ page }) => {
+test('crop: Escape cancels, Enter commits, and a tool switch commits without a question', async ({
+  page,
+}) => {
   const { root, done, keys } = await setup(page)
   const status = root.locator('.pe-status')
   await root.locator('[data-pe-group="crop"]').click()
   const aspect = root.locator('[data-pe-crop-aspect]')
 
   // Escape: no longer pending, so a tool switch crops nothing
-  await aspect.selectOption('16:9')
+  await aspect.click()
+  await root.locator('[role="option"][data-value="16:9"]').click()
   await keys('Escape')
   await root.locator('[data-pe-group="brush"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'brush')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'brush',
+  )
   await expect(status).toContainText('1200 × 800 px')
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
 
   // Enter crops to a square
   await root.locator('[data-pe-group="crop"]').click()
-  await aspect.selectOption('1:1')
+  await aspect.click()
+  await root.locator('[role="option"][data-value="1:1"]').click()
   await keys('Enter')
   await expect(status).toContainText('800 × 800 px')
   await expect.poll(done).toEqual(['Open', 'Rectangle', 'Crop'])
@@ -232,16 +262,23 @@ test('crop: Escape cancels, Enter commits, and a tool switch commits without a q
   await expect.poll(done).toEqual(['Open', 'Rectangle'])
 
   // a changed frame is applied when another tool is chosen, with no question
-  await aspect.selectOption('free')
-  await aspect.selectOption('1:1')
+  await aspect.click()
+  await root.locator('[role="option"][data-value="free"]').click()
+  await aspect.click()
+  await root.locator('[role="option"][data-value="1:1"]').click()
   await root.locator('[data-pe-group="move"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'move')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'move',
+  )
   await expect(root.locator('[data-pe-dialog]')).toHaveCount(0)
   await expect(status).toContainText('800 × 800 px')
   await expect.poll(done).toEqual(['Open', 'Rectangle', 'Crop'])
 })
 
-test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step', async ({ page }) => {
+test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and the fill is one step', async ({
+  page,
+}) => {
   const { at, colour, done, keys, choose } = await setup(page)
   // the rectangle is a shape layer: merged into the picture, so the fill works on its pixels
   await keys('Control+e')
@@ -258,7 +295,8 @@ test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and th
     ]
     await page.mouse.move(...(await at(...corners[0]!)))
     await page.mouse.down()
-    for (const corner of corners.slice(1)) await page.mouse.move(...(await at(...corner)), { steps: 6 })
+    for (const corner of corners.slice(1))
+      await page.mouse.move(...(await at(...corner)), { steps: 6 })
     if (key) await page.keyboard.press(key)
     await page.mouse.up()
   }
@@ -272,7 +310,9 @@ test('content-aware fill: Ctrl+Z and Escape drop the outline being drawn, and th
 
   // released, the outline's inside is filled from round it: one step
   await outline()
-  await expect.poll(done, { timeout: 60_000 }).toEqual(['Open', 'Rectangle', 'Merge down', 'Content-aware fill'])
+  await expect
+    .poll(done, { timeout: 60_000 })
+    .toEqual(['Open', 'Rectangle', 'Merge down', 'Content-aware fill'])
   await expect.poll(async () => (await colour(-160, -70))[0]!).toBeGreaterThan(200)
   await keys('Control+z')
   await expect.poll(() => colour(-160, -70)).toEqual(BLACK)
@@ -300,7 +340,8 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
   try {
     await page.mouse.move(...(await at(...corners[0]!)))
     await page.mouse.down()
-    for (const corner of corners.slice(1)) await page.mouse.move(...(await at(...corner)), { steps: 6 })
+    for (const corner of corners.slice(1))
+      await page.mouse.move(...(await at(...corner)), { steps: 6 })
     await page.mouse.up()
     const notice = root.locator('.pe-notice')
     await expect(notice).toHaveText(/^Filling… \d+\s?%$/, { timeout: 30_000 })

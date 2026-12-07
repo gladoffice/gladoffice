@@ -248,7 +248,7 @@ const CHECKS = {
   async 'content-site-headers'() {
     // the content origin (docs/spec/architecture.md, Outside content): the pages of this
     // build's dist-usercontent/, each with its own policy, an opaque origin and the app as
-    // its only framer; nothing else is served there, and the app no longer has these pages
+    // its only framer; nothing else is served there, and the app does not have these pages
     const pages = Object.keys(
       JSON.parse(readFileSync(resolve(repoRoot, 'dist-usercontent/desktop-headers.json'), 'utf8')),
     )

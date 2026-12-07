@@ -143,13 +143,99 @@ describe('SVG editor', () => {
   })
 
   it('an svg opened and saved without edits returns its original bytes', async () => {
-    const file = svgFile(SOURCE)
+    // its copyright comment included (Codex r15 P2.3)
+    const file = svgFile(SOURCE.replace('<rect', '<!-- © Ana Löw 2026 --><rect'))
     const tab = await open(file)
     expect(await tab.handle.save()).toBe(file)
     // an edit undone is no edit
     await deleteTopLayer(tab)
     undo(tab)
+    const again = await tab.handle.save()
+    expect(again).toBe(file)
+    expect(new TextDecoder().decode(again.bytes)).toContain('© Ana Löw 2026')
+    tab.handle.dispose()
+  })
+
+  it('Ctrl+S with a typed number not yet left saves that number', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')
+    expect(width).not.toBeNull()
+    width!.focus()
+    width!.value = '77'
+    width!.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    // the key goes to the focused field, as a keyboard sends it
+    let dirtyWhenAsked: unknown
+    vi.mocked(tab.context.request!).mockImplementationOnce(() => {
+      dirtyWhenAsked = vi.mocked(tab.context.onDirty).mock.lastCall?.[0]
+    })
+    width!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
+    )
+    flushSync()
+    expect(tab.context.request).toHaveBeenCalledWith('save')
+    // the change was reported before the save was asked for
+    expect(dirtyWhenAsked).toBe(true)
+    // the shell then asks the editor for its bytes
+    const saved = await tab.handle.save()
+    expect(saved).not.toBe(file)
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(77)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    // a recovery capture never takes the field from the user
+    width!.focus()
+    await tab.handle.save({ background: true })
+    expect(document.activeElement).toBe(width)
+    tab.handle.dispose()
+  })
+
+  it('a save asked for in code leaves a number typed and not left out, and it still counts', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')!
+    width.focus()
+    width.value = '88'
+    width.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    // an AI's save or a recovery capture: the draft is not part of the document
+    expect(await tab.handle.save({ background: true })).toBe(file)
     expect(await tab.handle.save()).toBe(file)
+    expect(document.activeElement).toBe(width)
+    // leaving the field afterwards sends it
+    width.blur()
+    flushSync()
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    const saved = await tab.handle.save()
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(88)
+    tab.handle.dispose()
+  })
+
+  it('a recovery capture holds a committed edit and leaves out a pending one', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const field = (name: string) =>
+      tab.host.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!
+    const type = (input: HTMLInputElement, value: string) => {
+      input.focus()
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
+    type(field('Height'), '70')
+    field('Height').blur()
+    flushSync()
+    type(field('Width'), '88')
+    const read = (file: OfficeFile) =>
+      readSvgFile(new TextDecoder().decode(file.bytes), 'drawing.svg').project
+    expect(read(await tab.handle.save({ background: true }))).toMatchObject({
+      width: 100,
+      height: 70,
+    })
+    // the typed width is still there to send
+    expect(document.activeElement).toBe(field('Width'))
+    expect(field('Width').value).toBe('88')
+    field('Width').blur()
+    flushSync()
+    expect(read(await tab.handle.save())).toMatchObject({ width: 88, height: 70 })
     tab.handle.dispose()
   })
 
@@ -226,6 +312,18 @@ describe('SVG editor', () => {
     undo(tab)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
     expect(await tab.handle.save()).toBe(saving)
+    tab.handle.dispose()
+  })
+
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
+    // one made while the drawing is already unsaved (docs/spec/shell.md, Saving)
+    const tab = await open(svgFile(SOURCE))
+    await deleteTopLayer(tab)
+    await tab.handle.save()
+    vi.mocked(tab.context.onDirty).mockClear()
+    await deleteTopLayer(tab)
+    expect(tab.context.onDirty).toHaveBeenCalledWith(true)
     tab.handle.dispose()
   })
 

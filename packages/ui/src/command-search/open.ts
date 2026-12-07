@@ -12,12 +12,12 @@ import { stylesOnce } from '../styles-once'
 import css from './command-search.css?inline'
 import CommandSearch from './CommandSearch.svelte'
 import { aliasesFor } from './aliases'
-import { buildIndex } from './build'
+import { buildIndex, type IndexEntry } from './build'
 import { revealFileMenuRow, shownRow, sharedCommands } from './file-menu'
 import { recentFor, remember } from './recent'
 import { commandSelector, frame } from './reveal'
 import { searchStrings, type SearchStrings } from './strings'
-import type { CommandSearchProvider, SearchCommand } from './types'
+import type { CommandSearchProvider, CommandSearchSource, SearchCommand } from './types'
 
 export interface OpenOptions {
   /** the quick-access Search commands button */
@@ -60,14 +60,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   // a ribbon tab off screen to read it)
   const ready = (async () => {
     const source = await provider()
-    const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
-    const shared = sharedCommands(group, strings, lang)
-    return {
-      source,
-      sharedIds: new Set(shared.map((command) => command.id)),
-      entries: buildIndex([...own, ...shared], aliases),
-      recent: recentFor(source.editor),
-    }
+    return { ...(await loadIndex(source, group, strings, lang)), recent: recentFor(source.editor) }
   })()
 
   const host = button.ownerDocument.createElement('div')
@@ -120,10 +113,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   }
 
   /** The command's control, opened where it lives (a menu, a ribbon tab, a More menu). */
-  async function locate(command: SearchCommand) {
-    const { source, sharedIds } = await ready
-    return sharedIds.has(command.id) ? revealShared(group, command.id) : source.reveal(command.id)
-  }
+  const locate = async (command: SearchCommand) => locateIn(await ready, group, command.id)
 
   /**
    * Run (docs/spec/command-search.md, Run): the very control the search shows is activated, as
@@ -156,18 +146,74 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   }
 
   async function show(command: SearchCommand) {
-    if (command.place === 'shortcut' || command.place === 'context') {
-      note(button, place(command, strings, lang))
+    if ((await showCommand(command, () => locate(command), button, strings, lang)) !== 'shown')
       button.focus()
-      return
-    }
-    const element = await locate(command)
-    if (element) await highlight(element)
-    else {
-      note(button, strings.unavailable)
-      button.focus()
-    }
   }
+}
+
+/** An editor's index: its own commands and the shared File menu and quick-access rows. */
+export interface LoadedIndex {
+  source: CommandSearchSource
+  /** the ids of the shared rows, shown by the shared code */
+  sharedIds: Set<string>
+  entries: IndexEntry[]
+}
+
+/**
+ * Reads the index (docs/spec/command-search.md, The index and the adapters): the adapter's live
+ * commands, the File menu's and quick access's rows of `group` (none without a group: the
+ * shell's own controls) and the editor's aliases.
+ */
+export async function loadIndex(
+  source: CommandSearchSource,
+  group: Element | null,
+  strings: SearchStrings,
+  lang: string,
+): Promise<LoadedIndex> {
+  const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
+  const shared = group ? sharedCommands(group, strings, lang) : []
+  return {
+    source,
+    sharedIds: new Set(shared.map((command) => command.id)),
+    entries: buildIndex([...own, ...shared], aliases),
+  }
+}
+
+/** The control of command `id`, opened where it lives. */
+export function locateIn(
+  index: LoadedIndex,
+  group: Element | null,
+  id: string,
+): Promise<Element | null | undefined> | Element | null | undefined {
+  return group && index.sharedIds.has(id) ? revealShared(group, id) : index.source.reveal(id)
+}
+
+/** What showing a command did: spotlit it, or said one of the notes. */
+type ShowOutcome = 'shown' | 'shortcut' | 'context' | 'unavailable'
+
+/**
+ * Shows a command as acting on its row does (Acting on a result): the place of a shortcut-only
+ * or context-only command is said in a note under `button`, any other is located and
+ * spotlit, or "Not available here right now" is said. Never runs it.
+ */
+export async function showCommand(
+  command: SearchCommand,
+  locate: () => Promise<Element | null | undefined> | Element | null | undefined,
+  button: HTMLElement | null,
+  strings: SearchStrings,
+  lang: string,
+): Promise<ShowOutcome> {
+  if (command.place === 'shortcut' || command.place === 'context') {
+    if (button) note(button, placeNote(command, strings, lang))
+    return command.place
+  }
+  const element = await locate()
+  if (element) {
+    await highlight(element)
+    return 'shown'
+  }
+  if (button) note(button, strings.unavailable)
+  return 'unavailable'
 }
 
 /** Closes the search `button` opened, if it is open (a second click on the button). */
@@ -177,7 +223,8 @@ export function closeCommandSearch(button: HTMLButtonElement): boolean {
   return true
 }
 
-function place(command: SearchCommand, strings: SearchStrings, lang: string): string {
+/** The note of a shortcut-only ("Shortcut: X") or context-only command. */
+export function placeNote(command: SearchCommand, strings: SearchStrings, lang: string): string {
   return command.place === 'shortcut'
     ? format(strings.shortcut, { key: command.shortcut ?? '' }, isLang(lang) ? lang : 'en')
     : strings.contextMenu

@@ -124,11 +124,13 @@ test('no agent dock loads until a provider is configured or the AI button opens 
   // Escape while idle closes the dock.
   await composer(page).press('Escape')
   await expect(dock(page)).toBeHidden()
-  // On Home the AI button opens the AI settings: there is no editor to assist.
+  // On Home the AI button opens the assistant too: the shell conversation (shell.md, Agent
+  // dock › Everywhere); nothing is sent until Send
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('#ai-button').click()
-  await expect(page.locator('#ai-panel #provider')).toBeVisible()
-  await expect(composer(page)).toHaveCount(0)
+  await expect(page.locator('#agent-dock-assistant-tab')).toHaveAttribute('aria-selected', 'true')
+  await expect(composer(page)).toBeVisible()
+  await expect(page.locator('#ai-panel #provider')).toBeHidden()
   expect(requests).toHaveLength(0)
 })
 
@@ -188,7 +190,9 @@ test('Stop cancels a slow agent stream', async ({ page }) => {
   const requests = await mockProvider(page, [slow])
   const aborted: string[] = []
   page.on('requestfailed', (request) => {
-    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+    // the message stream only, not the connection test of Use these settings
+    if (request.url().startsWith('https://api.anthropic.com/v1/messages'))
+      aborted.push(request.url())
   })
   await configureProvider(page)
   const frame = await newDoc(page)
@@ -215,7 +219,9 @@ test('each tab keeps its own agent conversation and closing a tab disposes it', 
   const requests = await mockProvider(page, [text('Reply for the first document.'), pending])
   const aborted: string[] = []
   page.on('requestfailed', (request) => {
-    if (request.url().startsWith('https://api.anthropic.com/')) aborted.push(request.url())
+    // the message stream only, not the connection test of Use these settings
+    if (request.url().startsWith('https://api.anthropic.com/v1/messages'))
+      aborted.push(request.url())
   })
   await configureProvider(page)
   await newDoc(page)
@@ -285,22 +291,24 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport()
 })
 
-test('a PDF AI action opens the dock and its trusted preset sends', async ({ page }) => {
+test('a PDF chip in the empty dock fills the trusted prompt and Send sends it', async ({
+  page,
+}) => {
   const requests = await mockProvider(page, [text('A short summary of the PDF.')])
   await configureProvider(page)
   const frame = await openPdf(page)
-  const actions = frame.getByTestId('pdf-ai-ribbon')
-  // Compose opens the dock and focuses the composer without a provider request.
-  await actions.getByRole('button', { name: 'Ask AI', exact: true }).click()
-  await expect(dock(page)).toBeVisible()
-  await expect(composer(page)).toBeFocused()
+  // the ribbon has no AI controls of its own (shell.md, Agent dock)
+  await expect(frame.locator('[data-testid^="pdf-ai-"]')).toHaveCount(0)
+  await openDock(page)
+  const chip = transcript(page)
+    .getByRole('group', { name: 'Suggested prompts' })
+    .getByRole('button', { name: 'Summarize', exact: true })
+  await chip.click()
+  await expect
+    .poll(() => composer(page).inputValue())
+    .toContain('Summarize the captured selection, or the PDF')
   expect(requests).toHaveLength(0)
-  await composer(page).press('Escape')
-  await expect(dock(page)).toBeHidden()
-  // A trusted preset is an explicit send.
-  await actions.locator('summary').click()
-  await frame.getByTestId('pdf-ai-preset-pdf.summarize').click()
-  await expect(dock(page)).toBeVisible()
+  await composer(page).press('Enter')
   await expect(transcript(page)).toContainText('A short summary of the PDF.')
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Summarize the captured selection, or the PDF')

@@ -17,6 +17,7 @@ import {
   parseAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { CHART_EDIT_TYPES, chartDataFromValues } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { seriesDataProblem } from '@gladoffice/sheets-core/chart-series'
 import type { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
 import { sortKeyError, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import {
@@ -201,29 +202,16 @@ export function proposeOperations(
               return { ok: false, error: 'Only bar, line, and area charts support grouping.' }
             }
           }
+          const seriesProblem = seriesDataProblem(
+            visual.chart?.series.length ?? 0,
+            visual.chart?.chartTypes ?? [],
+            operation.seriesData ?? [],
+          )
+          if (seriesProblem)
+            return { ok: false, error: `Chart ${operation.chartPath}: ${seriesProblem}` }
           for (const entry of operation.seriesData ?? []) {
-            const seriesCount = visual.chart?.series.length ?? 0
-            if (entry.index >= seriesCount) {
-              return {
-                ok: false,
-                error: `Chart ${operation.chartPath} has no series #${entry.index} (it has ${seriesCount}).`,
-              }
-            }
             if (entry.sheetId !== undefined && !workbook?.getSheetBySheetId(entry.sheetId)) {
               return { ok: false, error: `Unknown sheet: ${entry.sheetId}` }
-            }
-            for (const vector of [entry.valuesRange, entry.categoriesRange]) {
-              if (vector === undefined) continue
-              const bounds = parseRange(vector)
-              if (bounds.startRow !== bounds.endRow && bounds.startColumn !== bounds.endColumn) {
-                return {
-                  ok: false,
-                  error: `${vector} must be a single row or a single column of cells.`,
-                }
-              }
-              if (rangeCellCount(bounds) > 1000) {
-                return { ok: false, error: `${vector} covers more than 1000 cells.` }
-              }
             }
           }
           continue

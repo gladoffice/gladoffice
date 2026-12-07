@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isPartialEllipse, rectRadii } from '../model/arc'
 import { drawnChildren } from '../model/clip'
+import { shapeToPathData } from '../engine/to-path'
 import { hasEffects } from '../model/effects'
 import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
@@ -13,10 +15,12 @@ import {
   type AnimTrack,
   type BoneId,
   type Easing,
+  type EllipseNode,
   type GroupNode,
   type Keyframe,
   type Paint,
   type Project,
+  type RectNode,
   type SceneNode,
   type Stroke,
   type Vec2,
@@ -140,7 +144,31 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
   })
 }
 
-function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
+/**
+ * A gallery shape's contours as SVG splits them: a drawing command after Z starts a new one
+ * at the closed one's start (SVG 2, 9.3.4), so an imported frame keeps its hole. Only for
+ * gallery shapes; the shared parser (engine/path.ts) keeps its own reading for everything
+ * else (docs/spec/svg-editor.md, Basic shapes).
+ */
+function galleryContours(d: string): CubicPath[] | null {
+  // after Z the pen is at the closed contour's start, so a relative move by nothing starts the
+  // next contour there; one pass over the text, then one parse
+  return pathDataToCubicPaths(d.replace(/[Zz](?=[\s,]*[ACHLQSTVachlqstv])/g, '$&m0 0'))
+}
+
+function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonObject[] | null {
+  // Lottie's rectangle has one corner radius and its ellipse no arc: those go as outlines
+  const radii = node.type === 'rect' ? rectRadii(node) : null
+  if (isPartialEllipse(node) || (radii && radii.rx !== radii.ry)) {
+    return {
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      smId: node.id,
+      ks: { a: 0, k: shapeForPath(shapeToPathData(node as RectNode | EllipseNode), node, context) },
+    }
+  }
   if (node.type === 'rect') {
     return {
       ty: 'rc',
@@ -150,7 +178,7 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
       smId: node.id,
       p: { a: 0, k: [node.width / 2, node.height / 2] },
       s: { a: 0, k: [node.width, node.height] },
-      r: { a: 0, k: node.rx },
+      r: { a: 0, k: radii!.rx },
     }
   }
   if (node.type === 'ellipse') {
@@ -201,6 +229,36 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
       mn: 'gladoffice:path',
       smId: node.id,
       ks: pathProperty(node, context),
+    }
+  }
+  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes); a ring's hole is
+  // its second subpath, one `sh` each, which the layer's fill paints together
+  const subpaths = node.type === 'shape' ? (galleryContours(node.d) ?? []) : []
+  if (node.type === 'shape' && subpaths.length > 1) {
+    return subpaths.map((subpath, index) => ({
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      ...(index === 0 ? { smId: node.id } : {}),
+      ks: { a: 0, k: shapeFromCubic(subpath) },
+    }))
+  }
+  if (node.type === 'shape') {
+    return {
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      smId: node.id,
+      // parsed once: one contour is the path itself, keeping its data for a re-import
+      ks: {
+        a: 0,
+        k:
+          subpaths.length === 1
+            ? shapeFromCubic(subpaths[0]!, node.d)
+            : shapeForPath(node.d, node, context),
+      },
     }
   }
   return null
@@ -286,9 +344,12 @@ function gradientItem(
   return properties && { o: { a: 0, k: 100 }, ...properties }
 }
 
-function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
+function fillItem(node: SceneNode, context: ExportContext, contours: number): JsonObject | null {
   const gradient = gradientItem(node.fill, 'fill', node, context)
-  if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r: 1, ...gradient }
+  // Lottie's fill rule: 1 non-zero, 2 even-odd; only for a gallery shape of several contours
+  // (a ring's), everything else exports as it always has (docs/spec/svg-editor.md, Basic shapes)
+  const r = node.type === 'shape' && contours > 1 && node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
+  if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r, ...gradient }
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null
   return {
@@ -296,7 +357,7 @@ function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
     nm: `${node.name} Fill`,
     c: colorProperty(node, 'fillColor', color, context),
     o: { a: 0, k: color.a * 100 },
-    r: 1,
+    r,
   }
 }
 
@@ -355,8 +416,9 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   const geometry = shapeItem(node, context)
   if (!geometry) return []
   // The first item is on top in Lottie: the stroke goes before the fill so it covers it.
-  const result = [geometry]
-  const fill = fillItem(node, context)
+  const result = Array.isArray(geometry) ? geometry : [geometry]
+  // a gallery shape of several contours is one `sh` per contour, as the parser split them
+  const fill = fillItem(node, context, Array.isArray(geometry) ? geometry.length : 1)
   const stroke = strokeItem(node, context)
   if (stroke) result.push(stroke)
   if (fill) result.push(fill)

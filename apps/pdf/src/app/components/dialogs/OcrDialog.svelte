@@ -2,7 +2,8 @@
 <script lang="ts">
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { lang as uiLanguage, t } from '@/web-svelte/reactive';
-  import { input, field, defaultScope, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { selectField, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
@@ -14,6 +15,7 @@
   import { convertActions } from '@/app/convert/convertActions';
   import { filesInApp } from '@gladoffice/heavy-files/in-app';
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
   let lang = $state(rememberedOcrLanguage(uiLanguage() || 'en'));
   let scope = $state(defaultScope('all'));
@@ -39,27 +41,22 @@
   {onClose}
 >
   <div class="pdf-fields">
-    <label class={field}>
-      <span class="pdf-label">{t('dialogs.ocr.language')}</span>
-      <select
-        class={input}
+    <div class={selectField}>
+      <span class="pdf-label" id="{id}-language">{t('dialogs.ocr.language')}</span>
+      <Select
         data-testid="ocr-language"
         bind:value={lang}
+        labelledby="{id}-language"
+        options={OCR_LANGUAGES.map((option) => ({ value: option.code, label: option.name }))}
         onchange={() => rememberOcrLanguage(lang)}
-      >
-        {#each OCR_LANGUAGES as option (option.code)}
-          <option value={option.code}>
-            {option.name}
-          </option>
-        {/each}
-      </select>
+      />
       <!-- every language downloads on first use in a browser; the desktop and mobile apps carry them -->
       {#if !filesInApp()}
         <span class="pdf-hint">
           {t('dialogs.ocr.downloadHint')}
         </span>
       {/if}
-    </label>
+    </div>
     <PageScopeField bind:value={scope} />
     <label class="choice">
       <input type="checkbox" bind:checked={skip} data-testid="ocr-skip" class="check" />

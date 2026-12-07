@@ -18,7 +18,7 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
 - `./engine`: the synthesizer engine. `./data`: loading its data files on demand.
 - `./conform`: film timing, `conformPlan(anchors, options)` (a bar plan and its ops from a film's
   anchors) and `scoreTimeline(doc)` (each played bar's start second, tempo and meter).
-- `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids` also has each sound's category and tags, `SFX_CATEGORIES`). `./sfx-search`: `searchSfx(query, names, lang, positions?)`, the sound effects library's search, and `sfxBrowseOrder(uses?)`, its order without a query (docs/spec/libraries.md, 8; the counts in `src/sfx/usage.json`, written by the template build). `./flac`: the FLAC encoder.
+- `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids` also has each sound's category and tags, `SFX_CATEGORIES`). `./sfx-search`: `searchSfx(query, names, lang, positions?)`, the sound library's search, and `sfxBrowseOrder(uses?)`, its order without a query (docs/spec/libraries.md, 8; the counts in `src/sfx/usage.json`, written by the template build). `./flac`: the FLAC encoder.
 
 ## Layout
 

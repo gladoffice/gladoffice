@@ -52,13 +52,14 @@ describe('office page modules', () => {
 
   it("office pages leave out pdf.js, other languages' hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs", () => {
     // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only
-    // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts) are no
-    // codec: the Docs Info tool reads them (docs/format/README.md, Common metadata)
+    // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts,
+    // metadata-op-check.ts) are no codec: the Docs Info tool reads them (docs/format/README.md,
+    // Common metadata)
     expect(
       inputs.filter(
         (p) =>
           /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p) &&
-          !/gladformat[\\/]src[\\/]metadata(-op)?\.ts$/.test(p),
+          !/gladformat[\\/]src[\\/]metadata(-op(-check)?)?\.ts$/.test(p),
       ),
     ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)
@@ -73,6 +74,8 @@ describe('office page modules', () => {
       ),
     ).toEqual([])
     expect([...files.keys()].filter((name) => /pdf\.worker|markup-worker/.test(name))).toEqual([])
+    // nor the SVG samples' names in other languages (svg/samples.ts imports one file each)
+    expect(inputs.filter((p) => /samples[\\/]translations[\\/]/.test(p))).toEqual([])
   })
 
   it('the Sheets engine worker on the office page is the engine without its save tasks', () => {
@@ -139,15 +142,16 @@ describe('office page modules', () => {
     expect(asset('Missing.ttf')).toBeUndefined()
   })
 
-  it('office pages stay within 21.5 MB', () => {
+  it('office pages stay within 22.1 MB', () => {
     // the files dist/ already ships beside the bundle are not copied (build.mjs)
     // 21.5 MB since 2026-11-25 (owner decision): +13 KB from Document properties Info (doc-info
     // read/write), which the page may need for PDF metadata; stubbing risks silently dropping
-    // Info; npm download size impact negligible. Further growth must first find savings, not
-    // another raise.
+    // Info; npm download size impact negligible. 22.1 MB since 2026-12-06 (owner decision): the
+    // md/html/txt → pdf layout page, ~570 KB (measured 21,652,438 B). Further growth must
+    // first find savings, not another raise.
     const shared = new Set(['gladoffice_xlsx_wasm_bg.wasm', 'pdfium.wasm', 'harfbuzz-subset.wasm'])
     let total = 0
     for (const [name, file] of files) if (!shared.has(name)) total += bytesOf(file)
-    expect(total).toBeLessThan(21_500_000)
+    expect(total).toBeLessThan(22_100_000)
   })
 })

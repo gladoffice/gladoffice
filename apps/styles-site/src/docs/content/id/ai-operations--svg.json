@@ -52,5 +52,9 @@
   "bc422d099be9560e": "Tambahkan IK (id menamai kendala) ke tulang (bone) dan induknya sebagai satu anggota gerak, dengan tulang sasaran (bone, target) baru pada ujungnya. Beri kunci pada sasaran, bukan pada kendala. Kunci rotasi rantai diabaikan saat IK aktif (hasil memberi peringatan).",
   "a614bc0f99e37fa6": "Hapus kendala IK; tulang sasarannya tetap.",
   "ffa22c1b4ca4a04d": "Balik arah tekukan anggota gerak IK dua tulang.",
-  "45a71185f1586007": "Atur ukuran papan gambar dan warna latar (background)."
+  "45a71185f1586007": "Atur ukuran papan gambar dan warna latar (background).",
+  "a017948e6e0d9297": "ukuran dan latar belakang bidang gambar, serta info dokumen",
+  "5e5adbc518be0341": "Tambahkan elips atau lingkaran berpusat di cx, cy; jika kedua sudut ditentukan, hasilnya busur",
+  "f9dfa384ec540b90": "info gambar vektor: metadata umum setiap format GladOffice, disimpan di model dan sebagai Dublin Core. svg_read mengembalikannya sebagai info. Bidang yang diberikan diterapkan. Nilai \"\" atau [] menghapus bidang, sedangkan bidang lain tidak berubah. authors berisi entri {name, role?} dengan peran author (penulis, bawaan), composer (komponis), lyricist (penulis lirik), arranger (pengaransemen), artist (artis), editor (penyunting), translator (penerjemah), atau illustrator (ilustrator). license adalah ekspresi SPDX (licenseText untuk ketentuan lain atau URL). language adalah daftar tag BCP 47 dengan bahasa utama di awal",
+  "e4fb2512eb027115": "Tambahkan bentuk dari galeri (bintang, hati, panah, balon keterangan, bagan alir, dan lain-lain) dan pertahankan parameter yang dapat disesuaikan; x dan y adalah koordinat sudut kiri atasnya"
 }

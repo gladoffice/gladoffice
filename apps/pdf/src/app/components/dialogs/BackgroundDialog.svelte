@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { field, input, defaultScope, hexToRgba, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, selectField, defaultScope, hexToRgba, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import NumberInput from './NumberInput.svelte';
   import ImagePicker from './ImagePicker.svelte';
@@ -10,6 +11,7 @@
   import type { ImageSource } from '@/engine/pdfium/objects';
   import { decorationActions } from '@/app/document/decoration-actions';
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   let useColor = $state(true);
   let color = $state('#fff7e0');
   let image: ImageSource | null = $state.raw(null);
@@ -45,13 +47,17 @@
     </div>
     <ImagePicker label={t('dialogs.background.image')} bind:value={image} />
     <div class="pdf-pair">
-      <label class={field}>
-        <span class="caption">{t('dialogs.background.fit')}</span>
-        <select class={input} bind:value={fit}>
-          <option value="fit">{t('dialogs.background.fitKeep')}</option>
-          <option value="fill">{t('dialogs.background.fitStretch')}</option>
-        </select>
-      </label>
+      <div class={selectField}>
+        <span class="caption" id="{id}-fit">{t('dialogs.background.fit')}</span>
+        <Select
+          bind:value={fit}
+          labelledby="{id}-fit"
+          options={[
+            { value: 'fit' as const, label: t('dialogs.background.fitKeep') },
+            { value: 'fill' as const, label: t('dialogs.background.fitStretch') },
+          ]}
+        />
+      </div>
       <label class={field}>
         <span class="caption">{t('dialogs.watermark.opacity')}</span>
         <NumberInput min={1} max={100} unit="%" bind:value={opacity} />

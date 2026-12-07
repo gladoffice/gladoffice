@@ -259,7 +259,7 @@ export const en = {
   // Insert › Picture's menu (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Upload image…',
   ribbonPictureImageLibrary: 'Image library…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'SVG asset library…',
   ribbonChart: 'Chart',
   ribbonChartTip: 'Insert a chart (column, line or pie)',
   ribbonShapes: 'Shapes',

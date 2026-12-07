@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
+import { noCopyPdf } from './pdf-helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const ENCRYPTED = join(REPO, 'fixtures/pdf/testPassword4Spaces.pdf')
@@ -121,10 +122,88 @@ describe('gladoffice pdf read', () => {
       expect(locked.json(), to).toMatchObject({ code: 'missing_argument' })
       expect(locked.json().suggestion, to).toContain('--password')
     }
-    const wrong = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'w.docx'), '--password', 'nope', '--json'])
+    const wrong = await run([
+      'convert',
+      ENCRYPTED,
+      '--to',
+      'docx',
+      '--out',
+      join(dir, 'w.docx'),
+      '--password',
+      'nope',
+      '--json',
+    ])
     expect(wrong.json()).toMatchObject({ code: 'invalid_argument' })
-    const ok = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'ok.docx'), '--password', '    ', '--json'])
+    const ok = await run([
+      'convert',
+      ENCRYPTED,
+      '--to',
+      'docx',
+      '--out',
+      join(dir, 'ok.docx'),
+      '--password',
+      '    ',
+      '--json',
+    ])
     expect(ok.code, ok.stdout).toBe(0)
+  })
+
+  it('render of a PDF that does not allow copying is refused, as convert is', async () => {
+    const pdf = await noCopyPdf(undefined, '')
+    const r = await run(['render', pdf, '--out', join(tempDir(), 'shots'), '--json'])
+    expect(r.json()).toMatchObject({
+      code: 'unsupported',
+      message: expect.stringMatching(/copying/),
+    })
+  })
+
+  it('a fill of a missing field lists no field names when the PDF does not allow copying', async () => {
+    const pdf = await noCopyPdf(async (doc) => {
+      doc.getForm().createTextField('SecretField').addToPage(doc.getPage(0), { x: 72, y: 600 })
+    }, '')
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'pdf_fields_set', page: 1, fieldIndex: 0, name: 'Wrong', value: 'x' }]),
+    )
+    const r = await run(['pdf', 'apply', pdf, '--ops', ops, '--dry-run', '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).not.toContain('SecretField')
+  })
+
+  it('convert of a PDF that does not allow copying needs its owner password', async () => {
+    const pdf = await noCopyPdf()
+    const dir = tempDir()
+    for (const to of ['docx', 'txt']) {
+      const out = join(dir, `user.${to}`)
+      const r = await run([
+        'convert',
+        pdf,
+        '--to',
+        to,
+        '--out',
+        out,
+        '--password',
+        'user',
+        '--json',
+      ])
+      expect(r.json(), to).toMatchObject({
+        code: 'unsupported',
+        message: expect.stringMatching(/copying/),
+      })
+    }
+    const owner = await run([
+      'convert',
+      pdf,
+      '--to',
+      'docx',
+      '--out',
+      join(dir, 'owner.docx'),
+      '--password',
+      'owner',
+      '--json',
+    ])
+    expect(owner.code, owner.stdout).toBe(0)
   })
 
   it('rejects a missing file, a non-PDF and an unknown verb with the documented reasons', async () => {

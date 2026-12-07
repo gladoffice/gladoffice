@@ -307,6 +307,17 @@ tab. The rule:
   batch with a rejected op and a dry run write nothing, so they are never refused here.
 - **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
   tab itself has open; another tab with the same path open refuses it.
+- **Asked first and last.** The writer asks the app (and checks for a newer version)
+  before it makes the bytes, and again once they are made (the Office repair and its
+  picture conversion included), right before the synchronous write: temp file, mode
+  taken from the target, rename. A refusal at either point leaves the target as it was
+  (`a file a tab opens while the repair runs is refused, and nothing is written`, `a file
+a tab has open before the repair is refused, even if the tab closes meanwhile`,
+  `packages/cli/tests/write-checked.test.ts`).
+- **Malformed input is refused.** A live MCP save or export whose `tabId`, `format` or
+  `path` is given but is not a non-empty string is refused (`invalid_argument`), never
+  dropped, so it never picks the active tab (`a live save with a malformed path or tab is
+refused`, `packages/cli/tests/live.test.ts`).
 - **Routing edits into the open document automatically is not done.** File ops and the
   editors' live tools are close but not the same catalog, a connection asks the user
   first (an approval prompt in the middle of a file tool would surprise them), and the
@@ -398,6 +409,21 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
   (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
+- **Downloads over HTTP** (`gladoffice mcp --http`): `output_url`, a `url` on each
+  `detail.files`, `detail.previews` and `detail.outputs` entry and `detail.file_urls` (for a
+  list of bare paths) are given only for a file the call wrote (`withWrites` in `fs.ts`
+  records each). A path a dry run only planned, an input's name and a file that merely
+  exists at a listed path never get one. Tests in `packages/cli/tests/mcp-http.test.ts`:
+  - `links only the files the request wrote, never an input or a planned path`
+  - `hands back no file a dry run only planned, even when one exists at that path`
+  - `hands back every page picture of a batch conversion`
+- **New outputs.** Every write goes through `writeOutput` in `fs.ts`. An output that did
+  not exist when the command resolved it (an `--out`, a new file at the input's path, a file
+  beside it, a video's WebM fallback, an `.srt`) is created only if it still does not exist
+  when the bytes are written, unless `--force`: of two callers creating one file the second
+  gets `output_exists` and the first file stays. Test in
+  `packages/cli/tests/write-scope.test.ts`:
+  - `of two concurrent creators of one file, one writes it and the other is refused`
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
   `busy`, `stale`, `unsupported`); no app is `live_unavailable`.
@@ -526,7 +552,8 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
   needs an "Added" line, including a new canonical op name. A bound (`minimum`, `maximum`,
   `minItems`, `maxItems`) that is loosened or dropped is additive, one that is added or
-  tightened breaking. Moving the old name to
+  tightened breaking. An op that needed the app took no call, so the required fields it gains
+  when it runs headless are additive. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
   coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
@@ -536,7 +563,8 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`, `a dropped bound is additive, an added bound breaking`).
+addition an Added line`, `a dropped bound is additive, an added bound breaking`, `an op that
+needed the app gains its required fields as an addition`).
 
 ## Alpha scope
 

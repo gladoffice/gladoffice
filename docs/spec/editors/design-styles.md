@@ -11,7 +11,7 @@ abandoned; its results were judged ugly. In the editors the user changes **one d
 item at a time**, independent of any style: colour (a palette), fonts (a pairing), lines
 and borders, shapes and frames, icons, charts, photos (a treatment) and motion. Texture
 and ornaments are not offered. Layout is the editor's existing Change layout (another
-template's layout, the content kept: Templates panel, Keeping content). A style id stays
+template's layout, the content kept: the template library, Keeping content). A style id stays
 only as the template gallery's filter (Style picker, below). The editor's side of
 stylepick's item engine: the engine (`@gladoffice/stylepick/engine`) writes one or more
 items into a document; the editor finishes what needs a browser (fonts, measuring, icon
@@ -102,7 +102,7 @@ geometry) and commits the result as one undo step. The code is in
   (`writeTheme`).
 - **Back to the template's design** (Design panel): the engine cannot take items off, so
   the template the document was made from (`ArtboardDocument.template`) is applied again
-  keeping the content (Keeping content, every page, as the Templates panel's "Apply to
+  keeping the content (Keeping content, every page, as the template library's "Apply to
   every page"), and in the same commit `doc.design` is removed (and a deck's `theme`, which
   the items wrote; templates carry none): one undo step. A template that cannot be loaded
   leaves the document as it is, with a notice. When the template is unknown (a blank
@@ -205,8 +205,9 @@ below: the panel reads `optionsFor`, `optionName` and the preview worker from it
   step; while it runs the options are disabled. A failure says "The design could not be
   changed.". In Slide Master view the options are disabled and not previewed.
 - **Layout**, last: "Another template's layout; your content stays." and **Change layout**,
-  which opens the Templates panel, where choosing a template offers Apply to every page
-  (or slide) keeping the content (Keeping content). No engine is involved.
+  which opens the editor's template library (design.md, Template library in the editor),
+  whose preview page offers Apply to every page (or slide) keeping the content (Keeping
+  content). No engine is involved.
 - There is no style, no picker, no favourites and no "Also change pictures" in the
   editors any more; Reset design stays a command (Changing design items).
 - **Live previews** (`stylepicker/previews.ts`): a worker
@@ -232,7 +233,7 @@ lists the eight items with their current options`, `an option applies just its i
 one undo step`, `options come current first and show more on demand`, `back to the
 template's design re-applies the source template keeping content in one undo step`,
   `back to the template's design is disabled without a source template`, `change layout
-opens the Templates panel`, `the preview worker answers each request with the asked pages
+opens the template library`, `the preview worker answers each request with the asked pages
 in order`, `a cancelled preview request is never applied`, `a document is sent to the
 worker once`, `a design look previews one item through applyItems`, `the worker finds the
 engine module in its chunk, named or as a shared namespace`.

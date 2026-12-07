@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
-import { fallbackFileApis, repoRoot, useTemplate, homeCardName } from './helpers'
+import {
+  chooseEditorTemplate,
+  editor,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+  repoRoot,
+  useTemplate,
+  homeCardName,
+} from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { lexiconQueryShards } from '../../packages/artboard/src/search/lexicon-shards.mjs'
@@ -145,23 +154,27 @@ test("a search in All fetches each category's own index file and no combined fil
   ).toBeVisible()
 })
 
-test('editor template panels load only their category scope', async ({ page }) => {
+test('editor template libraries load only their category scope', async ({ page }) => {
   const paths = categoryPaths(page)
   await page.goto('/')
   await page.locator('.create-card.web').click()
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(search).toBeVisible()
-  await expect(frame.getByRole('button', { name: /^Website \([\d,]+\)$/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
+  const frame = await editor(page, 'design')
+  const library = await openEditorTemplateLibrary(frame)
+  const nav = library.locator('[data-gallery-frame] aside nav')
+  await expect(nav.locator('.category-link').filter({ hasText: /^Website/ })).toHaveAttribute(
+    'aria-current',
+    'page',
   )
-  await expect(frame.locator('button.template-tile[title]').first()).toBeVisible()
+  const cards = library.getByTestId('template-card')
+  await expect(cards.first()).toBeVisible()
   expect([...paths]).toEqual(['/catalog/website.json'])
-  await frame.getByRole('button', { name: /^Mobile App \([\d,]+\)$/ }).click()
-  await search.fill('app')
-  await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-  await expect(frame.locator('button.template-tile[title]').first()).toBeVisible()
+  await nav
+    .locator('.category-link')
+    .filter({ hasText: /^Mobile App/ })
+    .click()
+  await library.locator('[data-gallery-search]').fill('app')
+  await expect(library.getByTestId('template-count')).not.toHaveText('Searching…')
+  await expect(cards.first()).toBeVisible()
   expect([...paths].sort()).toEqual(
     // an English word under the English UI needs only the English shard
     [
@@ -171,7 +184,9 @@ test('editor template panels load only their category scope', async ({ page }) =
       '/search/mobile-app.idx',
     ].sort(),
   )
-  await frame.locator('button.template-tile[title]').first().click()
+  // an empty website takes the template whole
+  await previewEditorTemplate(library)
+  await chooseEditorTemplate(library, 'use')
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
 })
@@ -296,23 +311,22 @@ for (const kind of ['slides', 'design'] as const) {
         name: homeCardName(kind === 'slides' ? 'New Slides' : 'New Design'),
       })
       .click()
-    const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
-    const search = frame.getByPlaceholder('Search templates')
-    await expect(async () => {
-      if (!(await search.isVisible()))
-        await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-      await expect(search).toBeVisible({ timeout: 2000 })
-    }).toPass()
+    const frame = await editor(page, kind)
+    const library = await openEditorTemplateLibrary(frame)
     if (kind === 'design') {
-      await frame.getByRole('combobox', { name: 'Category', exact: true }).selectOption('poster')
-      await frame
-        .getByRole('combobox', { name: 'Size', exact: true })
-        .selectOption({ label: 'All sizes' })
+      await library
+        .locator('[data-gallery-frame] aside nav .category-link')
+        .filter({ hasText: /^Poster/ })
+        .click()
+      await library.locator('[data-filter-button="size"]').click()
+      await library.locator('[data-filter-panel="size"] [data-size="all"]').click()
     }
-    await search.fill(kind === 'slides' ? 'annual report' : '海报')
-    await expect(frame.getByText('Searching…', { exact: true })).toHaveCount(0)
-    const tile = frame.locator('button.template-tile[title]').first()
-    await expect(tile).toBeVisible()
+    await library
+      .locator('[data-gallery-search]')
+      .fill(kind === 'slides' ? 'annual report' : '海报')
+    await expect(library.getByTestId('template-count')).not.toHaveText('Searching…')
+    const card = library.getByTestId('template-card').first()
+    await expect(card).toBeVisible()
     const searchPaths = [...paths].filter((path) => path.startsWith('/search/')).sort()
     expect(searchPaths).toEqual(
       kind === 'slides'
@@ -323,7 +337,9 @@ for (const kind of ['slides', 'design'] as const) {
       expect([...paths].filter((path) => path.startsWith('/catalog/'))).toEqual([
         '/catalog/presentation.json',
       ])
-    await tile.click()
+    // a new document of empty placeholders takes the template whole
+    await card.click()
+    await chooseEditorTemplate(library, 'use')
     await expect(frame.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
     await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/is-dirty/)
   })

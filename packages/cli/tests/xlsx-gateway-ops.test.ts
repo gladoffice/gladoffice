@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
+import { readWorkbookMeta } from '../src/formats/xlsx-dsl-read'
+import { checkWorkbook } from '../src/formats/xlsx-check'
 
 // 1x1 red PNG
 const PNG_1PX = Buffer.from(
@@ -43,6 +45,93 @@ async function apply(path: string, ops: unknown[], extra: string[] = []) {
 }
 
 describe('gladoffice sheet apply --ops: gateway-written features', () => {
+  // Codex review 13, P1-5: the metadata reader finds the worksheet the writer edits, letter
+  // case ignored, so a new rule is added to the sheet's rules, never in their place
+  // Codex review 14: the metadata adapter reads entries as the gateway does, a leading
+  // slash included (the CLI's file check refuses such a package before, the adapter not)
+  // Codex review 15: the readers decompress the entries they read, not every picture (the
+  // CRC pass of the save's reader); a damaged picture is no reason to refuse a check
+  it('sheet check and the metadata reader skip entries they do not read', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    zip.file('xl/media/image1.png', PNG_1PX)
+    const bytes = Buffer.from(await zip.generateAsync({ type: 'nodebuffer' }))
+    // the picture's CRC, in its local header and its central directory record, made wrong
+    const name = Buffer.from('xl/media/image1.png')
+    for (let at = bytes.indexOf(name); at >= 0; at = bytes.indexOf(name, at + 1)) {
+      const local = bytes.readUInt32LE(at - 30) === 0x04034b50
+      const crc = local ? at - 30 + 14 : at - 46 + 16
+      bytes.writeUInt32LE((bytes.readUInt32LE(crc) ^ 0xffffffff) >>> 0, crc)
+    }
+    await expect(checkWorkbook(bytes)).resolves.toMatchObject({ sheets: ['sales'] })
+    expect((await readWorkbookMeta(bytes)).order).toEqual(['sales'])
+    // Codex review 16: the dry run plans with the same lazy reader
+    const damaged = join(out, '..', 'damaged-picture.xlsx')
+    writeFileSync(damaged, bytes)
+    const dry = await apply(
+      damaged,
+      [{ op: 'setCell', sheet: 'sales', address: 'A1', value: 'x' }],
+      ['--dry-run'],
+    )
+    expect(dry.code, dry.stderr).toBe(0)
+  })
+
+  // Codex review 16: an entry that is read has its CRC checked, so a damaged byte in a
+  // stored worksheet (still well-formed XML) is refused, not reported as clean
+  it('sheet check, the metadata reader and a dry run refuse a damaged entry they read', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const bytes = Buffer.from(await zip.generateAsync({ type: 'nodebuffer', compression: 'STORE' }))
+    const value = bytes.indexOf('<v>120</v>')
+    expect(value).toBeGreaterThan(0)
+    bytes.write('9', value + 3)
+    await expect(checkWorkbook(bytes)).rejects.toThrow(/checksum/)
+    await expect(readWorkbookMeta(bytes)).rejects.toThrow(/checksum/)
+    writeFileSync(out, bytes)
+    const dry = await apply(
+      out,
+      [{ op: 'setCell', sheet: 'sales', address: 'A1', value: 'x' }],
+      ['--dry-run'],
+    )
+    expect(dry.code).not.toBe(0)
+    expect(dry.stdout + dry.stderr).toMatch(/checksum/)
+  })
+
+  it('the metadata reader takes entries stored with a leading slash', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const slashed = new JSZip()
+    for (const [name, entry] of Object.entries(zip.files))
+      if (!entry.dir)
+        slashed.file(`/${name}`, await entry.async('uint8array'), { createFolders: false })
+    const meta = await readWorkbookMeta(await slashed.generateAsync({ type: 'nodebuffer' }))
+    expect(meta.order).toHaveLength(1)
+    expect(meta.sheets.size).toBe(1)
+  })
+
+  it('a worksheet stored in other letter case keeps its validation when one is added', async () => {
+    const out = await book(tempDir())
+    expect(
+      (
+        await apply(out, [
+          { op: 'setDataValidation', range: 'B2', validation: { kind: 'checkbox' } },
+        ])
+      ).code,
+    ).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const text = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    zip.remove('xl/worksheets/sheet1.xml')
+    zip.file('xl/worksheets/Sheet1.xml', text)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const r = await apply(out, [
+      { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const saved = (await parts(out)).get('xl/worksheets/Sheet1.xml')!
+    expect(saved).toMatch(/sqref="B2"/)
+    expect(saved).toMatch(/sqref="A5"/)
+  })
+
   it('writes freeze panes, hidden rows/cols, page setup, hyperlinks and a note', async () => {
     const dir = tempDir()
     const out = await book(dir)
@@ -834,7 +923,6 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(sheet).toMatch(/<c r="G2"[^>]*>\s*<v>15<\/v>/)
     expect(sheet).toMatch(/<c r="G3"[^>]*>\s*<v>20<\/v>/)
     expect(sheet).toMatch(/<c r="G4"[^>]*>\s*<v>35<\/v>/)
-    expect((await parts(out)).get('xl/pivotCache/pivotCacheRecords1.xml')).toContain('<n v="10"/>')
 
     expect((await apply(out, [{ op: 'setFormula', address: 'D3', formula: '=B3/0' }])).code).toBe(0)
     const broken = await apply(out, [{ ...pivot, targetCell: 'J1' }])

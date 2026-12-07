@@ -9,6 +9,10 @@ import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { formatShown } from '../beta-formats'
 import { EMBED_FONTS_OPTION } from '../embed-fonts'
 
+/** the font files the Font viewer opens, and what its Save As writes (viewers.md, Font) */
+export const FONT_FILES = ['ttf', 'otf', 'woff', 'woff2', 'ttc', 'otc']
+const FONT_TARGETS = ['ttf', 'otf', 'woff2']
+
 /**
  * Conversions that run in this process. The app's own exports (PDF, pictures, video
  * and more of designs, decks, Word, Excel and SVG files) are the headless export areas
@@ -28,22 +32,21 @@ export const ROUTES: Record<string, readonly string[]> = {
   xlsx: ['csv', 'gladsheet'],
   xlsm: ['csv', 'gladsheet'],
   // music (docs/spec/music.md, Command line and MCP)
-  gladmusic: ['musicxml', 'mid', 'abc'],
+  gladmusic: ['musicxml', 'mid', 'midi', 'abc'],
   abc: ['gladmusic'],
   musicxml: ['gladmusic'],
   mxl: ['gladmusic'],
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
-  // a design or video as an MP4 by the app's video export (docs/spec/video.md, 6), in a
-  // local browser; its other exports are the design area's (exports/design-routes.ts)
-  glad: ['mp4'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
-  msg: ['eml'],
-  ics: ['csv'],
-  vcf: ['csv'],
-  ipynb: ['py', 'html'],
+  eml: ['pdf'],
+  msg: ['eml', 'pdf'],
+  ics: ['csv', 'xlsx'],
+  vcf: ['csv', 'xlsx'],
+  ipynb: ['py', 'html', 'pdf'],
+  ...Object.fromEntries(FONT_FILES.map((from) => [from, FONT_TARGETS.filter((to) => to !== from)])),
   '7z': ['zip'],
   tar: ['zip'],
   tgz: ['zip'],
@@ -65,23 +68,27 @@ export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, reado
   // docs/spec/conversions.md, 11)
   all.gladdoc = ['docx', 'docm', ...all.docx!.filter((to) => to !== 'gladdoc')]
   all.gladsheet = ['xlsx', 'xlsm', ...all.xlsx!.filter((to) => to !== 'gladsheet')]
-  // a macro-enabled file converts as its family's file: to that file and to its targets
-  for (const [macro, plain] of Object.entries(MACRO_FAMILY))
-    all[macro] = [...new Set([plain, ...(all[macro] ?? []), ...all[plain]!])]
+  // a macro-enabled file or a template converts as its family's file: to that file and to its
+  // targets
+  for (const [form, plain] of Object.entries(OFFICE_FAMILY))
+    all[form] = [...new Set([plain, ...(all[form] ?? []), ...all[plain]!])]
   return all
 }
 
 /**
- * The macro-enabled files `convert` reads and their family without macros
+ * The macro-enabled files and templates `convert` reads, and their family's document
  * (docs/spec/conversions.md, 11): the macros are dropped first, except into .gladdoc and
- * .gladsheet, which keep them.
+ * .gladsheet, which keep them, and a template becomes the new document Office makes from it.
  */
-export const MACRO_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
+export const OFFICE_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> = {
   docm: 'docx',
   dotm: 'docx',
+  dotx: 'docx',
   xlsm: 'xlsx',
   xltm: 'xlsx',
+  xltx: 'xlsx',
   pptm: 'pptx',
+  potx: 'pptx',
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
@@ -103,9 +110,9 @@ function describeRoutes(): string {
 export const convertCommand: CommandDef = {
   name: 'convert',
   summary:
-    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, SVG, Word, video, animated pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, for a .glad alias zip, is a HyperFrames video composition, not a website; --to zip is a .pptx's slide pictures, a .pdf's page pictures, an .svg's frames, an archive's files). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -126,7 +133,7 @@ export const convertCommand: CommandDef = {
       description:
         'gladdoc, gladsheet: write the folder form (also when the output ends in / or is a folder)',
     },
-    { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
+    { name: 'password', value: 'pw', description: 'password for an encrypted PDF or .docx' },
     {
       name: 'sheet',
       value: 'name',
@@ -137,7 +144,7 @@ export const convertCommand: CommandDef = {
       name: 'scale',
       value: '1|2|3',
       description:
-        'pdf, png, jpg of a .glad or .pptx: picture density, the Export dialog Quality (default 2)',
+        'pdf, png, jpg of a .glad or .pptx (and a .pptx zip): picture density, the Export dialog Quality (default 2); png, jpg of a .pdf: × 72 dpi',
     },
     {
       name: 'html-format',
@@ -150,16 +157,21 @@ export const convertCommand: CommandDef = {
     {
       name: 'fps',
       value: 'n',
-      description: "mp4: frames a second, 1-60 (default 30; svg: 1-120, the drawing's)",
+      description:
+        "mp4, webm: frames a second, 1-60 (default 30; gif, apng, webp 15; svg: 1-120, the drawing's)",
     },
     {
       name: 'resolution',
       value: 'px|page',
       description:
-        "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
+        "mp4, webm, gif, apng, webp: the frame's short side in px (default 1080; animated pictures 720 wide), or page (svg: the height, default page)",
     },
-    // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
-    { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
+    // svg: `svg export`'s options (docs/spec/svg-editor.md, Samples, (f))
+    { name: 'time', value: 'ms', description: 'svg→pdf/png/webp: the moment drawn (default 0)' },
+    { name: 'width', value: 'px', description: 'svg: output width (or --height, or --scale)' },
+    { name: 'height', value: 'px', description: 'svg: output height' },
+    { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
+    { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },
     // svg → svg (docs/spec/svg-editor.md, Optimized SVG)
     {
       name: 'svgo',
@@ -170,11 +182,11 @@ export const convertCommand: CommandDef = {
       name: 'quality',
       value: 'n|medium|high|very-high',
       description:
-        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4: medium, high or very-high (default high)',
+        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4, webm: medium, high or very-high (default high)',
     },
-    { name: 'no-sound', description: 'mp4: leave the sound out' },
-    { name: 'no-captions', description: 'mp4: do not burn the captions in' },
-    { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
+    { name: 'no-sound', description: 'mp4, webm: leave the sound out' },
+    { name: 'no-captions', description: 'video, gif: do not burn the captions in' },
+    { name: 'srt', description: 'video: also write the captions as <name>.srt beside it' },
     // the picture routes' other save options (exports/image-routes.ts)
     ...IMAGE_SAVE_OPTIONS.filter((o) => o.name !== 'quality'),
     ...AUDIO_OPTIONS,

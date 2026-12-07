@@ -162,29 +162,62 @@ function nameTokens(f: string): Token[] {
   return tokens
 }
 
-/** the top-level arguments of the call whose `(` is at `open`, and the call's end */
-function callArguments(f: string, open: number): { args: string[]; end: number } {
+/** the top-level arguments of the call whose `(` is at `open`, where each starts, and the
+ * call's end */
+function callArguments(f: string, open: number): { args: string[]; starts: number[]; end: number } {
   const args: string[] = []
+  const starts: number[] = []
   let depth = 0
   let from = open + 1
+  const push = (to: number) => {
+    args.push(f.slice(from, to))
+    starts.push(from)
+  }
   for (let j = open; j < f.length; j = skip(f, j)) {
     const c = f[j]
     if (c === '(' || c === '{') depth++
     else if (c === ')' || c === '}') {
       if (--depth === 0) {
-        args.push(f.slice(from, j))
-        return { args, end: j + 1 }
+        push(j)
+        return { args, starts, end: j + 1 }
       }
     } else if (c === ',' && depth === 1) {
-      args.push(f.slice(from, j))
+      push(j)
       from = j + 1
     }
   }
-  args.push(f.slice(from))
-  return { args, end: f.length }
+  push(f.length)
+  return { args, starts, end: f.length }
 }
 
 const PARAMETER = /^\s*(?:_xlpm\.)?([\p{L}_][\p{L}\p{N}_.]*)\s*$/iu
+const COLUMN_LETTERS = /^\$?([A-Za-z]{1,3})$/
+/** Excel's last column, XFD */
+const LAST_COLUMN = 16_384
+
+/** letters naming a column Excel has (`A` to `XFD`, `$` allowed); `zzz` is past it, a name */
+function isColumn(token: string): boolean {
+  const letters = COLUMN_LETTERS.exec(token)?.[1]
+  if (!letters) return false
+  let column = 0
+  for (const letter of letters.toUpperCase()) column = column * 26 + letter.charCodeAt(0) - 64
+  return column <= LAST_COLUMN
+}
+
+/** whether the token is one end of a column range (`X:X`, `a:$C`, `X : X`), which Excel reads
+ * as columns even where a LET name is spelt the same */
+function inColumnRange(f: string, token: Token, tokens: readonly Token[]): boolean {
+  const text = (t: Token) => f.slice(t.start, t.end)
+  if (!isColumn(text(token))) return false
+  const index = tokens.indexOf(token)
+  const before = tokens[index - 1]
+  const after = tokens[index + 1]
+  const colon = (from: number, to: number) => /^\s*:\s*$/.test(f.slice(from, to))
+  return (
+    (after !== undefined && colon(token.end, after.start) && isColumn(text(after))) ||
+    (before !== undefined && colon(before.end, token.start) && isColumn(text(before)))
+  )
+}
 
 /** LET/LAMBDA get `_xlfn.`, their parameters `_xlpm.` within the call */
 function parameters(f: string): string {
@@ -198,22 +231,31 @@ function parameters(f: string): string {
     while (/\s/.test(f[open] ?? '')) open++
     if (f[open] !== '(') continue
     if (plain === name.toUpperCase()) inserts.set(token.start, '_xlfn.')
-    const { args, end } = callArguments(f, open)
-    const declared = args.filter((_, index) =>
-      plain === 'LET' ? index % 2 === 0 && index < args.length - 1 : index < args.length - 1,
-    )
-    const names = new Set(
-      declared.flatMap((arg) => {
-        const m = PARAMETER.exec(arg)
-        return m ? [m[1]!.toLowerCase()] : []
-      }),
-    )
+    const { args, starts, end } = callArguments(f, open)
+    // each name: its declaration, and where it comes into scope (a LET name after its own
+    // value, which still reads an outer name of the same spelling; a LAMBDA one at once)
+    const names = new Map<string, { declaration: [number, number]; from: number }>()
+    args.forEach((arg, index) => {
+      const declares =
+        plain === 'LET' ? index % 2 === 0 && index < args.length - 1 : index < args.length - 1
+      const m = declares ? PARAMETER.exec(arg) : null
+      if (!m || names.has(m[1]!.toLowerCase())) return
+      names.set(m[1]!.toLowerCase(), {
+        declaration: [starts[index]!, starts[index + 1] ?? end],
+        from: plain === 'LET' ? (starts[index + 2] ?? end) : open,
+      })
+    })
     if (names.size === 0) continue
     for (const use of tokens) {
       if (use.start <= open || use.end >= end) continue
-      if (!names.has(f.slice(use.start, use.end).toLowerCase())) continue
+      const scope = names.get(f.slice(use.start, use.end).toLowerCase())
+      if (!scope) continue
+      const [declared, valueStart] = scope.declaration
+      const declaring = use.start >= declared && use.start < valueStart
+      if (!declaring && use.start < scope.from) continue
       // a sheet name, a name on a sheet, or a table
       if (f[use.start - 1] === '!' || f[use.end] === '!' || f[use.end] === '[') continue
+      if (inColumnRange(f, use, tokens)) continue
       inserts.set(use.start, '_xlpm.')
     }
   }

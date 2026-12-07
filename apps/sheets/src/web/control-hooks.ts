@@ -49,7 +49,7 @@ export function sheetsControlHooks(
     async exportAs(format, options) {
       if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
       // asked by an AI or a batch: a partly loaded workbook loads in full first, as the
-      // File menu's exports wait for a running full load (spreadsheet.md, Sheets output)
+      // File menu's exports wait for a running full load (spreadsheet.md, Formats and output)
       await actions().fullLoad()
       if (closed()) throw new AgentSurfaceError('disposed', 'The workbook was closed.')
       if (format === 'pdf') {

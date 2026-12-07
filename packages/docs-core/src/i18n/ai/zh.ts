@@ -81,8 +81,8 @@ export const zh = {
   aiSumApplyCommands: '执行格式命令',
   aiSumFindText: '搜索文档',
   // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
-  aiSumPictureSearch: 'Searched the picture library for “{query}”',
-  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
+  aiSumPictureSearch: '已在图片库中搜索“{query}”',
+  aiSumSvgAssetSearch: '已在SVG素材库中搜索“{query}”',
   aiSumReadGuide: '阅读编辑指南',
   aiSumRenderedPage: '渲染第{pages}页',
   aiSumRenderedPages: '渲染第{pages}页',

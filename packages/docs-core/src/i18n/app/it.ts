@@ -538,6 +538,8 @@ export const it = {
   appDocsSaveAsUnsupported: 'Docs non può salvare come {format}.',
   appDocsChangedWhileSaving: 'Il documento è cambiato durante il salvataggio. Salva di nuovo.',
   appDocsSaveNotReady: 'Il documento non è ancora pronto per il salvataggio.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Il nome del file indica {format}, ma il contenuto è in un altro formato Word.',
   appDocsInvalidPackage: 'Questo file Word è danneggiato oppure non è un file Word.',

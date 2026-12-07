@@ -33,8 +33,7 @@
   import Menu from './PageRibbonMenu.svelte'
   import LengthInput from './LengthInput.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
-  import MarginDialog from './MarginDialog.svelte'
-  import PaperSizeDialog from './PaperSizeDialog.svelte'
+  import { docsDialogs } from './docs-dialogs'
 
   let {
     editor,
@@ -52,6 +51,9 @@
   }: LayoutTabProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
   const measure = createLengthMeasurement()
+  // the page setup dialogs load when they first open (docs-dialogs.ts)
+  const MarginDialog = $derived(docsDialogs.margins.component)
+  const PaperSizeDialog = $derived(docsDialogs.paperSize.component)
   const ribbon = createPageRibbonState(
     () => editor,
     () => hasDoc,
@@ -548,7 +550,7 @@
   </div>
   <div class="ribbon-group-label">{t('ribbonGroupArrange')}</div>
 </div>
-{#if dialog?.kind === 'margins' && dialog.section}
+{#if dialog?.kind === 'margins' && dialog.section && docsDialogs.margins.need() && MarginDialog}
   <MarginDialog
     margins={{
       top: dialog.section.marginTop,
@@ -571,7 +573,7 @@
       dialog = null
     }}
   />
-{:else if dialog?.kind === 'paper' && dialog.section}
+{:else if dialog?.kind === 'paper' && dialog.section && docsDialogs.paperSize.need() && PaperSizeDialog}
   <PaperSizeDialog
     section={dialog.section}
     multiSection={dialog.index !== null}

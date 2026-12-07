@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: 'Pustaka kesan bunyi',
+  title: 'Pustaka bunyi',
   categories: 'Kategori',
   all: 'Semua',
   search: 'Cari bunyi',

@@ -547,6 +547,8 @@ export const de = {
   appDocsChangedWhileSaving:
     'Das Dokument wurde während des Speicherns geändert. Speichern Sie erneut.',
   appDocsSaveNotReady: 'Das Dokument ist noch nicht bereit zum Speichern.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'Der Dateiname gibt {format} an, der Inhalt ist jedoch ein anderes Word-Format.',
   appDocsInvalidPackage: 'Diese Word-Datei ist beschädigt oder keine Word-Datei.',

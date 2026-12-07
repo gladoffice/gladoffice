@@ -10,8 +10,8 @@ export default {
   redo: 'Ripristina',
   tools: 'Strumenti',
   brush: 'Pennello',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
+  pencil: 'Matita',
+  setPixels: 'Imposta pixel',
   pixelArt: 'Pixel art',
   eraser: 'Gomma',
   smudge: 'Sfumino',
@@ -452,5 +452,7 @@ export default {
   rasterizeLayer: 'Rasterizza livello',
   editShape: 'Modifica forma',
   makeShape: 'Crea forma',
-  documentInfo: 'Document info',
+  documentInfo: 'Informazioni sul documento',
+  pngTextDamaged:
+    'L’immagine non è stata salvata: il PNG contiene testo o dati strutturali danneggiati ({chunk}).',
 } satisfies Record<keyof typeof en, string>

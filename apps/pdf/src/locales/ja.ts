@@ -495,8 +495,8 @@ export default {
   'edit.case.sentence': '文頭を大文字',
   'edit.image.insert': '画像',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': '画像をアップロード…',
+  'edit.image.imageLibrary': '画像ライブラリ…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '置換',
   'edit.image.extract': '抽出',

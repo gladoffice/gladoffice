@@ -259,8 +259,8 @@ export const nl = {
   ribbonPictureTip: 'Een afbeelding invoegen',
   ribbonPictureLabel: 'Afbeelding ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Afbeelding uploaden…',
+  ribbonPictureImageLibrary: 'Afbeeldingenbibliotheek…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Grafiek',
   ribbonChartTip: 'Een grafiek invoegen (kolom, lijn of cirkel)',

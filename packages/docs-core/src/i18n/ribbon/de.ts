@@ -258,8 +258,8 @@ export const de = {
   ribbonPictureTip: 'Bild einfügen',
   ribbonPictureLabel: 'Bild ({name})',
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
-  ribbonPictureUpload: 'Upload image…',
-  ribbonPictureImageLibrary: 'Image library…',
+  ribbonPictureUpload: 'Bild hochladen…',
+  ribbonPictureImageLibrary: 'Bildbibliothek…',
   ribbonPictureSvgLibrary: 'SVG library…',
   ribbonChart: 'Diagramm',
   ribbonChartTip: 'Diagramm einfügen (Säulen-, Linien- oder Kreisdiagramm)',

@@ -29,6 +29,12 @@
   color: var(--text-secondary);
 }
 
+/* A field holding the shared Select: the caption above, the trigger as wide as the column. */
+.pdf-select-field {
+  display: flex;
+  flex-direction: column;
+}
+
 /* A dialog's layout (shared by the dialogs, which copied these rules before):
    its fields in a column, two fields side by side from 480px, a field's caption and
    hint (the action buttons are the shared dialog frame's `gladoffice-dialog-actions`). */

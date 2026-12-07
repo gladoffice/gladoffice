@@ -68,6 +68,7 @@ export default defineConfig({
           '../../packages/ooxml-repair/src/doc-info-op.ts',
         ),
         '@gladoffice/ooxml-repair/doc-info': local('../../packages/ooxml-repair/src/doc-info.ts'),
+        '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
@@ -81,6 +82,9 @@ export default defineConfig({
         ),
         '@gladoffice/ui/svelte/lazy-part': local(
           '../../packages/ui/src/svelte/lazy-part.svelte.ts',
+        ),
+        '@gladoffice/ui/svelte/lazy-select': local(
+          '../../packages/ui/src/svelte/lazy-select.svelte.ts',
         ),
         '@gladoffice/ui/svelte/latex-error': local(
           '../../packages/ui/src/svelte/latex-error.svelte.ts',

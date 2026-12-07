@@ -3,6 +3,7 @@
      height in pixels, or a percent, with Keep proportions on; OK resizes every layer as one
      undo step. Loaded when the command is first chosen. -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { MAX_SIDE } from '../doc'
   import DialogHeader from '../DialogHeader.svelte'
@@ -11,6 +12,7 @@
   import { imageSize, ofRatio, type Ratio, type Resample } from './resize'
 
   let { ctx, close }: DialogProps = $props()
+  const uid = $props.id()
   const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
   // Resampling: nearest neighbour by default in Pixel art mode (docs/spec/image-editor.md, Pixel art)
   // svelte-ignore state_referenced_locally
@@ -117,13 +119,18 @@
       ><input type="checkbox" bind:checked={keep} data-pe-size-keep />
       {ctx.t('keepProportions')}</label
     >
-    <label
-      ><span>{rt('resampling')}</span>
-      <select bind:value={resample} data-pe-size-resample>
-        <option value="smooth">{rt('resampleSmooth')}</option>
-        <option value="nearest">{rt('resampleNearest')}</option>
-      </select></label
-    >
+    <div class="pe-field">
+      <span id="{uid}-resample">{rt('resampling')}</span>
+      <Select
+        bind:value={resample}
+        labelledby="{uid}-resample"
+        options={[
+          { value: 'smooth', label: rt('resampleSmooth') },
+          { value: 'nearest', label: rt('resampleNearest') },
+        ]}
+        data-pe-size-resample=""
+      />
+    </div>
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
@@ -142,7 +149,7 @@
     flex-direction: column;
     gap: 8px;
   }
-  .pe-size label span {
+  .pe-size :is(label, .pe-field) span {
     flex: 1;
     min-width: 72px;
   }

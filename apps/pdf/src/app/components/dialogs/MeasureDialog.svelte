@@ -19,9 +19,11 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import NumberInput from './NumberInput.svelte';
-  import { field, input } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import { field, selectField } from './form';
 
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   const document = documentStore;
   let page = $state(viewStore.getState().currentPage);
   let kind = $state<MeasureKind>('distance');
@@ -82,50 +84,43 @@
 <Modal {onClose} title={t('measure.title')} width="lg" testId="measure-dialog">
   <div class="panel">
     <div class="settings">
-      <label class={field}>
-        <span class="pdf-label">{t('compare.page')} </span>
-        <select
-          class={input}
+      <div class={selectField}>
+        <span class="pdf-label" id="{id}-page">{t('compare.page')} </span>
+        <Select
+          labelledby="{id}-page"
           value={String(page)}
+          options={Array.from({ length: count }, (_, i) => ({ value: String(i), label: String(i + 1) }))}
           onchange={(e) => {
             bitmap = undefined;
             points = [];
             page = Number(e.currentTarget.value);
           }}
-        >
-          {#each Array.from({ length: count }, (_, i) => i) as i}
-            <option value={String(i)}>
-              {i + 1}
-            </option>
-          {/each}
-        </select>
-      </label>
-      <label class={field}>
-        <span class="pdf-label">{t('measure.mode')} </span>
-        <select
-          class={input}
+        />
+      </div>
+      <div class={selectField}>
+        <span class="pdf-label" id="{id}-mode">{t('measure.mode')} </span>
+        <Select
+          labelledby="{id}-mode"
           value={kind}
+          options={(['distance', 'perimeter', 'area'] as const).map((v) => ({
+            value: v,
+            label: t(`measure.${v}`),
+          }))}
           onchange={(e) => {
             kind = e.currentTarget.value as MeasureKind;
             points = [];
           }}
           disabled={calibrating}
-        >
-          {#each ['distance', 'perimeter', 'area'] as v}
-            <option value={v}>
-              {t(`measure.${v}`)}
-            </option>
-          {/each}
-        </select>
-      </label>
-      <label class={field}>
-        <span class="pdf-label">{t('measure.unit')} </span>
-        <select class={input} bind:value={unit}>
-          {#each Object.keys(UNITS) as v}
-            <option value={v}>{v} </option>
-          {/each}
-        </select>
-      </label>
+        />
+      </div>
+      <div class={selectField}>
+        <span class="pdf-label" id="{id}-unit">{t('measure.unit')} </span>
+        <Select
+          bind:value={unit}
+          labelledby="{id}-unit"
+          options={(Object.keys(UNITS) as MeasureUnit[]).map((v) => ({ value: v, label: v }))}
+        />
+      </div>
       <label class={field}>
         <span class="pdf-label">{t('measure.scale')} </span>
         <NumberInput bind:value={ratio} min={0.000001} max={1e9} step={0.001} />

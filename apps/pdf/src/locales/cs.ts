@@ -493,8 +493,8 @@ export default {
   'edit.case.sentence': 'Věty začínají velkým písmenem',
   'edit.image.insert': 'Obrázek',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Nahrát obrázek…',
+  'edit.image.imageLibrary': 'Knihovna obrázků…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Nahradit',
   'edit.image.extract': 'Extrahovat',

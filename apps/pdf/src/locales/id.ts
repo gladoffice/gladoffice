@@ -496,8 +496,8 @@ export default {
   'edit.case.sentence': 'Huruf kapital di awal kalimat',
   'edit.image.insert': 'Gambar',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Unggah gambar…',
+  'edit.image.imageLibrary': 'Pustaka gambar…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Ganti',
   'edit.image.extract': 'Ekstrak',

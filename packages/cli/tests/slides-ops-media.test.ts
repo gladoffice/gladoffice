@@ -4,7 +4,8 @@
 // are what the engine's copy functions make: JSON with base64 parts.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { inlineLocalFiles } from '../src/formats/pptx'
 import {
   copyElementData,
   copySlide,
@@ -28,6 +29,19 @@ import {
   part,
   readDeck,
 } from './slides-ops-helpers'
+
+/** how many decks the engine opened */
+const opens = vi.hoisted(() => ({ count: 0 }))
+vi.mock('@gladoffice/pptx-engine', async (original) => {
+  const engine = await original<typeof import('@gladoffice/pptx-engine')>()
+  return {
+    ...engine,
+    openPptx: (...args: Parameters<typeof engine.openPptx>) => {
+      opens.count++
+      return engine.openPptx(...args)
+    },
+  }
+})
 
 const T = 60_000
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
@@ -73,6 +87,75 @@ describe('slides ops: duplicate, paste and import', () => {
       expect(deck.pages[2].elements[0].text).toBe('Agenda')
       const bad = await applyOps(file, [{ op: 'pasteSlide', afterIndex: 0 }])
       expect(bad.code).not.toBe(0)
+    },
+    T,
+  )
+
+  it(
+    'pasteSlide from another deck file: its slide in the destination theme, or with mode source its own',
+    async () => {
+      const { dir, file } = businessDeck()
+      // a source deck whose theme differs from the business deck's
+      const zip = await JSZip.loadAsync(
+        readFileSync(join(REPO, 'packages/pptx-engine/tests/fixtures/05_unicode_cjk_emoji.pptx')),
+      )
+      const theme = await zip.file('ppt/theme/theme1.xml')!.async('string')
+      zip.file('ppt/theme/theme1.xml', theme.replace('4F81BD', '123456'))
+      const other = join(dir, 'other.pptx')
+      writeFileSync(other, await zip.generateAsync({ type: 'uint8array' }))
+      const masters = async () =>
+        Object.keys((await JSZip.loadAsync(readFileSync(file))).files).filter((p) =>
+          /^ppt\/slideMasters\/slideMaster\d+\.xml$/.test(p),
+        ).length
+      const before = await masters()
+      const sourceText = (await readDeck(other)).pages[0].elements[0].text
+      expect(sourceText).toBeTruthy()
+      await applyOk(file, [{ op: 'pasteSlide', afterIndex: -1, from: other, slide: 0 }])
+      let deck = await readDeck(file)
+      expect(deck.slides).toBe(6)
+      expect(deck.pages[0].elements[0].text).toBe(sourceText)
+      expect(await masters()).toBe(before)
+      await applyOk(file, [{ op: 'pasteSlide', afterIndex: 5, from: other, mode: 'source' }])
+      deck = await readDeck(file)
+      expect(deck.slides).toBe(7)
+      expect(await masters()).toBe(before + 1)
+      const bad = await applyOps(file, [
+        { op: 'pasteSlide', afterIndex: 0, from: other, slide: 99 },
+      ])
+      expect(bad.code).not.toBe(0)
+      expect(bad.json.message).toMatch(/slide must be 0-\d+: other\.pptx has \d+ slides/)
+      const missing = await applyOps(file, [{ op: 'pasteSlide', afterIndex: 0, from: 'nope.pptx' }])
+      expect(missing.json.message).toContain('from must be a .pptx file you can read')
+      // a paste from a missing slide is one rejected op: best-effort applies the rest
+      const partial = await applyOps(
+        file,
+        [
+          { op: 'duplicateSlide', target: { slide: 0 } },
+          { op: 'pasteSlide', afterIndex: 0, from: other, slide: 99 },
+        ],
+        ['--mode', 'best-effort'],
+      )
+      expect(partial.json.detail.batch).toMatchObject({ applied: 1, failed: 1 })
+      expect(partial.json.detail.failures[0]).toMatchObject({ index: 1, op: 'pasteSlide' })
+      expect((await readDeck(file)).slides).toBe(8)
+    },
+    T,
+  )
+
+  it(
+    'pasteSlide opens a source deck once per batch',
+    async () => {
+      const { dir } = businessDeck()
+      const other = join(dir, 'other.pptx')
+      writeFileSync(other, readFileSync(BUSINESS))
+      opens.count = 0
+      const { ops, errors } = await inlineLocalFiles(
+        [0, 1, 2].map((slide) => ({ op: 'pasteSlide', afterIndex: 0, from: other, slide })),
+        { cwd: dir, env: {} },
+      )
+      expect(opens.count).toBe(1)
+      expect(errors).toEqual([null, null, null])
+      expect(ops.every((op) => 'bundle' in op)).toBe(true)
     },
     T,
   )

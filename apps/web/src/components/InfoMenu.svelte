@@ -3,7 +3,7 @@
      the interface language, each in a new tab so open documents stay. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { icon } from '../icons'
+  import { movingIcon } from '../icons'
   import { HoverMenu } from '../lib/hover-menu.svelte'
   import type { InfoLink } from '../topbar'
 
@@ -40,7 +40,7 @@
     onclick={(event) => {
       event.preventDefault()
       menu.press(event)
-    }}>{@html trustedHtml(icon('info'))}</summary
+    }}>{@html trustedHtml(movingIcon('info'))}</summary
   >
   <div
     class="info-list menu-pop"

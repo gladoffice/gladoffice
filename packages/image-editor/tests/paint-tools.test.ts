@@ -434,7 +434,10 @@ describe('blur, sharpen, dodge and burn', () => {
         ).toBe(id)
         // the tool loads when first chosen
         if (id !== 'smudge') await waitFor(() => expect(bar.querySelector('label')).not.toBeNull())
-        expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
+        // one row (the shared Select's own box aside)
+        expect(
+          bar.querySelector(':is(div, p, ul, ol, section, table, br):not(.gladoffice-select)'),
+        ).toBeNull()
       }
     }
   })

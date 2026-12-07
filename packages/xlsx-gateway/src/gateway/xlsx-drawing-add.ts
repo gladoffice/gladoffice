@@ -228,7 +228,7 @@ async function insertWorksheetDrawingElement(
   if (/<drawing[\s/>]/.test(xml)) {
     throw new VisualAddError(`${worksheetPath} already has a drawing element but no drawing rel.`)
   }
-  xml = ensureRelationshipNamespace(xml)
+  xml = ensureRelationshipNamespace(xml, worksheetPath)
   const element = `<drawing r:id="${escapeXmlAttribute(relId)}"/>`
   let insertAt = xml.lastIndexOf('</worksheet>')
   if (insertAt < 0) throw new VisualAddError(`${worksheetPath} has no closing worksheet tag.`)
@@ -865,7 +865,7 @@ export async function registerContentTypeOverride(
   touchedEntries.add(path)
 }
 
-function escapeXmlText(input: string): string {
+export function escapeXmlText(input: string): string {
   return input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 

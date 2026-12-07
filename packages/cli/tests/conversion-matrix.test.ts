@@ -4,16 +4,29 @@
 // says how each was made) and the output is checked on its own terms: the zip and every XML
 // part parse, the EPUB's OPF and spine resolve, the key content (a heading, a table cell, a
 // picture, the counts) survived. The routes the CLI refuses name the command that does work.
-import { copyFileSync, existsSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
+import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { encodeTga } from '@gladoffice/image-editor/formats/tga'
 import { parseMusicFile } from '@gladoffice/music-core'
 import { ROUTES } from '../src/commands/convert'
+import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
+import { PDF_EXPORTS } from '../src/exports/pdf-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
-import { deckAs, readGladFile, run, tempDir, writeGladFile } from './helpers'
+import { sfntToWoff2 } from '@gladoffice/viewer-font/woff2-write'
+import {
+  deckAs,
+  fontCollection,
+  readGladFile,
+  run,
+  storedWoff,
+  tempDir,
+  writeGladFile,
+} from './helpers'
 
 // every route, the Beta formats' too (docs/spec/architecture.md, Feature switches)
 vi.mock(import('@gladoffice/platform/features'), async (original) => ({
@@ -30,6 +43,9 @@ const repo = (path: string) => join(REPO, path)
  * file: fixtures stay text in git)
  */
 const MATRIX_GLAD = join(tempDir(), 'matrix.glad')
+/** the same page as a deck and as a website, for the handouts and Astro rows */
+const MATRIX_DECK_GLAD = join(tempDir(), 'matrix-deck.glad')
+const MATRIX_SITE_GLAD = join(tempDir(), 'matrix-site.glad')
 
 type Files = Record<string, Uint8Array>
 const zip = (path: string): Files => unzipSync(new Uint8Array(readFileSync(path)))
@@ -175,6 +191,8 @@ interface Row {
   browser?: true
   /** `alias` is a PowerPoint form: the source is that real form of the deck (helpers deckAs) */
   deckForm?: true
+  /** more `convert` options */
+  args?: string[]
   check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
 }
 
@@ -191,7 +209,110 @@ async function pdfText(path: string) {
 
 const isJpeg = (path: string) =>
   expect([...readFileSync(path).subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+/** an SVG file parses as SVG; its text */
+function svgText(bytes: Uint8Array) {
+  const doc = new DOMParser().parseFromString(strFromU8(bytes), 'image/svg+xml')
+  expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+  expect(doc.documentElement.localName).toBe('svg')
+  return doc.documentElement.textContent ?? ''
+}
+
+/** where `tag` occurs in `b` */
+function places(b: Buffer, tag: string | number[]): number[] {
+  const needle = typeof tag === 'string' ? Buffer.from(tag, 'latin1') : Buffer.from(tag)
+  const at: number[] = []
+  for (let i = b.indexOf(needle); i >= 0; i = b.indexOf(needle, i + 1)) at.push(i)
+  return at
+}
+
+/**
+ * An animation's frames and the ms they last, read from the file: a GIF's graphic control
+ * extensions, an APNG's fcTL chunks, an animated WebP's ANMF chunks, a WebM's Duration
+ * (frames 0: a WebM is checked by its length). Null when the file is not of that kind.
+ */
+function animation(b: Buffer, to: string): { frames: number; ms: number } | null {
+  const sum = (at: number[], ms: (i: number) => number) => ({
+    frames: at.length,
+    ms: at.reduce((total, i) => total + ms(i), 0),
+  })
+  if (to === 'gif')
+    return b.toString('latin1', 0, 6) === 'GIF89a'
+      ? sum(places(b, '\x21\xf9\x04'), (i) => b.readUInt16LE(i + 4) * 10)
+      : null
+  if (to === 'apng')
+    // fcTL data: sequence, width, height, x, y, then the delay's numerator and denominator
+    return b.toString('latin1', 1, 4) === 'PNG' && b.includes('acTL')
+      ? sum(
+          places(b, 'fcTL'),
+          (i) => (b.readUInt16BE(i + 24) * 1000) / (b.readUInt16BE(i + 26) || 100),
+        )
+      : null
+  if (to === 'webp')
+    // ANMF data: x, y, width - 1, height - 1, then the 24-bit duration
+    return b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'
+      ? sum(places(b, 'ANMF'), (i) => b.readUIntLE(i + 20, 3))
+      : null
+  if (b.readUInt32BE(0) !== 0x1a45dfa3) return null
+  // the Segment Info's Duration (0x4489), a float of TimecodeScale units (1 ms by default)
+  const [at] = places(b, [0x44, 0x89])
+  if (at === undefined) return null
+  const duration = b[at + 2] === 0x84 ? b.readFloatBE(at + 3) : b.readDoubleBE(at + 3)
+  return { frames: 0, ms: duration }
+}
+const TIF = repo('packages/image-editor/tests/fixtures/tiny-lzw.tif')
+/** a TGA has no fixture: written from pixels before the rows run */
+const MATRIX_TGA = join(tempDir(), 'matrix.tga')
+/** the data rows' sources: the same two records in each format (matrix.csv has a third) */
+const DATA_SOURCES: Record<string, string> = {
+  json: 'matrix.json',
+  yaml: 'matrix.yaml',
+  yml: 'matrix.yaml',
+  toml: 'matrix.toml',
+  xml: 'matrix-data.xml',
+  csv: 'matrix.csv',
+  tsv: 'matrix.tsv',
+}
+
+/** a data file in `format` is well formed and holds the records */
+function dataParses(source: string, format: string) {
+  expect(source).toContain('Widget')
+  expect(source).toContain('42')
+  if (format === 'json') JSON.parse(source)
+  // YAML and TOML parse back in the round-trip test, through convert
+  else if (format === 'yaml' || format === 'yml') expect(source).toMatch(/^\s*(- )?Item: Widget$/m)
+  else if (format === 'toml') expect(source).toMatch(/^Item = "Widget"$/m)
+  else if (format === 'xml') {
+    const doc = new DOMParser().parseFromString(source, 'application/xml')
+    expect(doc.getElementsByTagName('parsererror')).toHaveLength(0)
+  } else
+    expect(source.split('\n')[0]).toBe(['Item', 'Qty', 'Price'].join(format === 'tsv' ? '\t' : ','))
+}
 const EVENTS = repo('packages/music-core/tests/fixtures/musicxml/events.musicxml')
+
+/** a font of each form the Font viewer opens; the WOFF, WOFF2 and collections written in beforeAll */
+const CARLITO = repo('packages/ui/src/fonts/Carlito-Regular.ttf')
+const FONT_DIR = tempDir()
+const FONTS: Record<string, string> = {
+  ttf: CARLITO,
+  otf: fx('viewers/matrix.otf'),
+  ...Object.fromEntries(
+    ['woff', 'woff2', 'ttc', 'otc'].map((ext) => [ext, join(FONT_DIR, `matrix.${ext}`)]),
+  ),
+}
+
+/** a font route's output: the format asked, and the font read again with its outlines */
+async function fontOut(path: string, to: string, from: string) {
+  const bytes = new Uint8Array(readFileSync(path))
+  const { fontFile } = await import('@gladoffice/viewer-font/load')
+  const { readFont } = await import('@gladoffice/viewer-font/sfnt')
+  const font = await fontFile(bytes)
+  expect(font.format).toBe(to === 'woff2' ? 'woff2' : 'sfnt')
+  expect(readFont(font.sfnt).cff).toBe(from === 'otf')
+}
+
+/** the matrix design as a video with a caption (video.md, 10) */
+const CAPTIONED_GLAD = join(tempDir(), 'captioned.glad')
 
 const ROWS: Row[] = [
   {
@@ -366,16 +487,16 @@ const ROWS: Row[] = [
       await musicRoundTrip(out)
     },
   },
-  {
+  ...['mid', 'midi'].map((to) => ({
     source: MORNING,
-    to: 'mid',
-    check: async (out) => {
+    to,
+    check: async (out: string) => {
       const b = readFileSync(out)
       expect(b.toString('latin1', 0, 4)).toBe('MThd')
       expect(b.readUInt16BE(8)).toBe(1)
       await musicRoundTrip(out)
     },
-  },
+  })),
   {
     source: MORNING,
     to: 'abc',
@@ -483,6 +604,43 @@ const ROWS: Row[] = [
       expect(html).toContain("default-src 'none'")
     },
   },
+  {
+    source: fx('matrix.ipynb'),
+    to: 'pdf',
+    check: async (out) => expect((await pdfText(out)).text).toContain('Matrix Notebook'),
+  },
+  ...[
+    [fx('viewers/mail.eml'), 'revenue rose 12 percent'],
+    [fx('matrix.msg'), 'Matrix body line.'],
+  ].map(([source, body]) => ({
+    source: source!,
+    to: 'pdf',
+    check: async (out: string) => expect((await pdfText(out)).text).toContain(body),
+  })),
+  {
+    source: fx('matrix.ics'),
+    to: 'xlsx',
+    check: (out) => {
+      const x = xlsx(out)
+      expect(x.sheets).toEqual(['Events'])
+      expect(x.cells).toMatchObject({ A1: 'Title', A2: 'Matrix Review' })
+    },
+  },
+  {
+    source: fx('matrix.vcf'),
+    to: 'xlsx',
+    check: (out) => {
+      const x = xlsx(out)
+      expect(x.sheets).toEqual(['Contacts'])
+      expect(x.cells).toMatchObject({ A2: 'Ada Matrix', B2: 'Example Org' })
+    },
+  },
+  // every font file to TrueType, OpenType and WOFF2, as the Font viewer saves it
+  ...Object.entries(FONTS).flatMap(([from, source]) =>
+    ['ttf', 'otf', 'woff2']
+      .filter((to) => to !== from)
+      .map((to) => ({ source, to, check: (out: string) => fontOut(out, to, from) })),
+  ),
   {
     source: repo('packages/viewer-archive/tests/fixtures/copy.7z'),
     to: 'zip',
@@ -644,6 +802,122 @@ const ROWS: Row[] = [
     browser: true,
     check: (out) => isJpeg(out.replace(/\.jpg$/, '-01.jpg')),
   },
+  // a design's and a deck's other dialog exports (AB1-AB3, SL1); video and animated pictures
+  // at 2 fps, 120 px, so a five-slide deck stays quick
+  {
+    source: MATRIX_GLAD,
+    to: 'svg',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'svg', pages: 1 })
+      expect(svgText(readFileSync(out))).toContain('Conversion Matrix')
+    },
+  },
+  // a video's captions as Export subtitles writes them (no browser)
+  {
+    source: CAPTIONED_GLAD,
+    to: 'srt',
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'srt', cues: 1 })
+      expect(text(out)).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
+    },
+  },
+  {
+    source: CAPTIONED_GLAD,
+    to: 'vtt',
+    check: (out) =>
+      expect(text(out)).toMatch(/^WEBVTT[\s\S]*00:00:00\.200 --> 00:00:01\.500\s+A caption/),
+  },
+  {
+    source: DECK,
+    to: 'svg',
+    browser: true,
+    check: (out, detail) => {
+      // several pages: one SVG each in <stem>-svg.zip
+      expect(detail).toMatchObject({ format: 'svg pages (zip)', pages: 5 })
+      const files = Object.values(zip(out.replace(/\.svg$/, '-svg.zip')))
+      expect(files).toHaveLength(5)
+      for (const file of files) svgText(file)
+    },
+  },
+  ...(['glad', 'pptx'] as const).flatMap((from): Row[] => {
+    const [source, pages] = from === 'glad' ? [MATRIX_GLAD, 1] : [DECK, 5]
+    const motion = (to: string): Row => ({
+      source,
+      to,
+      browser: true,
+      args: ['--fps', '2', '--resolution', '120'],
+      check: (out, detail) => {
+        // five seconds a page at 2 fps; an animated picture holds a still page as one frame,
+        // so the file has a frame or more a page and lasts every page's five seconds
+        expect(detail).toMatchObject({ format: to, fps: 2, frames: pages * 10 })
+        const made = animation(readFileSync(out), to)
+        expect(made).not.toBeNull()
+        expect(made!.ms).toBeGreaterThanOrEqual(pages * 5000 - 500)
+        expect(made!.ms).toBeLessThanOrEqual(pages * 5000 + 500)
+        if (to !== 'webm') expect(made!.frames).toBeGreaterThanOrEqual(pages)
+        expect(made!.frames).toBeLessThanOrEqual(pages * 10)
+      },
+    })
+    return [
+      motion('webm'),
+      motion('gif'),
+      motion('apng'),
+      motion('webp'),
+      {
+        source,
+        to: 'docx',
+        browser: true,
+        check: (out, detail) => {
+          expect(detail).toMatchObject({ format: 'docx', pages })
+          const d = docx(out)
+          if (from === 'glad') expect(d.text).toContain('Conversion Matrix')
+          else expect(d.text.trim().length).toBeGreaterThan(20)
+        },
+      },
+    ]
+  }),
+  {
+    source: DECK,
+    to: 'mp4',
+    browser: true,
+    args: ['--fps', '2', '--resolution', '120'],
+    check: (out, detail) => {
+      expect(text(out).slice(4, 8)).toBe('ftyp')
+      expect(detail).toMatchObject({ format: 'mp4', frames: 50 })
+    },
+  },
+  {
+    source: DECK,
+    to: 'html',
+    browser: true,
+    check: (out, detail) => {
+      // a deck is one self-contained file
+      expect(detail.format).toBe('html')
+      expect(text(out).slice(0, 15).toLowerCase()).toBe('<!doctype html>')
+    },
+  },
+  {
+    source: DECK,
+    to: 'hyperframes',
+    browser: true,
+    check: (out) => {
+      const html = strFromU8(zip(out.replace(/\.hyperframes$/, '-hyperframes.zip'))['index.html']!)
+      expect(html).toContain('data-composition-id')
+    },
+  },
+  {
+    source: DECK,
+    to: 'zip',
+    browser: true,
+    check: (out, detail) => {
+      // a deck's zip is its slides as pictures, as Slides exports it
+      expect(detail.pages).toBe(5)
+      const files = Object.entries(zip(out))
+      expect(files).toHaveLength(5)
+      for (const [, png] of files) expect(strFromU8(png.subarray(1, 4))).toBe('PNG')
+    },
+  },
   // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
   ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map((form): Row => ({
     source: DECK,
@@ -655,6 +929,133 @@ const ROWS: Row[] = [
       expect(detail).toMatchObject({ format: 'glad', pages: 5 })
     },
   })),
+  // Slides' handouts and a website's Astro project (SL2, AB13), under the dialog's names
+  ...(
+    [
+      [MATRIX_DECK_GLAD, 1],
+      [DECK, 5],
+    ] as const
+  ).map(([source, slides]): Row => ({
+    source,
+    to: 'handouts',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ format: 'handouts (docx)', slides })
+      const d = docx(out.replace(/\.handouts$/, '-handouts.docx'))
+      expect([d.tables, d.media]).toEqual([1, slides])
+      expect(d.text).toContain(`Slide ${slides}`)
+    },
+  })),
+  {
+    source: MATRIX_SITE_GLAD,
+    to: 'astro',
+    browser: true,
+    check: (out) => {
+      const files = zip(out.replace(/\.astro$/, '-astro.zip'))
+      expect(strFromU8(files['package.json']!)).toContain('"astro"')
+      expect(Object.keys(files).some((n) => /^src\/pages\/.+\.astro$/.test(n))).toBe(true)
+    },
+  },
+  // the PDF editor's Add files layout, in the local browser (conversions.md, Headless exports,
+  // PDF editor): the pages are pictures of the laid-out text
+  ...(['md', 'markdown', 'html', 'htm', 'txt'] as const).map((from): Row => ({
+    source: fx(
+      from === 'txt' ? 'matrix.txt' : from.startsWith('htm') ? 'matrix.html' : 'matrix.md',
+    ),
+    ...(from === 'markdown' || from === 'htm' ? { alias: from } : {}),
+    to: 'pdf',
+    browser: true,
+    check: async (out, detail) => {
+      const { pages } = await pdfText(out)
+      // the HTML's second heading starts a page
+      expect(pages).toBe(from.startsWith('htm') ? 2 : 1)
+      expect(detail.pages).toBe(pages)
+      // the first page has the text drawn on it: dark pixels, not a blank page
+      const png = out.replace(/\.pdf$/, '-page.png')
+      const r = await run(['convert', out, '--to', 'png', '--scale', '1', '--out', png])
+      expect(r.code, r.stdout).toBe(0)
+      const first = PNG.sync.read(readFileSync(pages > 1 ? png.replace(/\.png$/, '-01.png') : png))
+      let dark = 0
+      for (let i = 0; i < first.data.length; i += 4) if (first.data[i]! < 128) dark++
+      expect(dark).toBeGreaterThan(500)
+    },
+  })),
+  // Images → PDF: one page the size of the picture (16 × 12 px at 96 dpi = 12 × 9 pt)
+  ...(
+    [
+      ['png', fx('viewers/photo.png')],
+      ['jpg', fx('viewers/photo.jpg')],
+      ['jpeg', fx('viewers/photo.jpg')],
+      ['webp', fx('viewers/photo.webp')],
+      ['bmp', fx('viewers/photo.bmp')],
+      ['gif', fx('viewers/anim.gif')],
+      ['tif', TIF],
+      ['tiff', TIF],
+      ['psd', repo('packages/image-editor/tests/fixtures/layers.psd')],
+      ['tga', MATRIX_TGA],
+    ] as const
+  ).map(([from, source]): Row => ({
+    source,
+    ...(extname(source) === `.${from}` ? {} : { alias: from }),
+    to: 'pdf',
+    // the browser decodes JPEG (when PDFium does not embed it), WebP and BMP
+    ...(['webp', 'bmp'].includes(from) ? { browser: true as const } : {}),
+    check: async (out, detail) => {
+      expect((await pdfText(out)).pages).toBe(1)
+      if (source.includes('photo.')) expect([detail.width, detail.height]).toEqual([16, 12])
+      else expect(detail.width).toBeGreaterThan(0)
+    },
+  })),
+  // the Convert tab's page pictures and text, with PDFium in Node
+  {
+    source: fx('matrix.pdf'),
+    to: 'png',
+    check: (out, detail) => {
+      // two pages: <stem>-NN.png beside the output, at 2 × 72 dpi
+      expect(detail).toMatchObject({ pages: 2, dpi: 144 })
+      for (const n of ['01', '02']) {
+        const png = PNG.sync.read(readFileSync(out.replace(/\.png$/, `-${n}.png`)))
+        expect(png.width).toBeGreaterThan(1000)
+      }
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'jpg',
+    browser: true,
+    check: (out, detail) => {
+      expect(detail).toMatchObject({ pages: 2, quality: 92 })
+      isJpeg(out.replace(/\.jpg$/, '-02.jpg'))
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'zip',
+    check: (out) => {
+      expect(zipNames(out)).toEqual(['matrix-1.png', 'matrix-2.png'])
+      expect([...zip(out)['matrix-1.png']!.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47])
+    },
+  },
+  {
+    source: fx('matrix.pdf'),
+    to: 'txt',
+    check: (out, detail) => {
+      expect(detail.pages).toBe(2)
+      const pages = text(out).split('\f')
+      expect(pages).toHaveLength(2)
+      expect(pages[0]).toContain('Conversion Matrix')
+      expect(pages[1]).toContain('Second Page')
+    },
+  },
+  // Code & Text's Save As (conversions.md, 5): the output parses, the records are there
+  ...Object.entries(DATA_EXPORTS.routes).flatMap(([from, tos]) =>
+    tos.map((to): Row => ({
+      source: fx(DATA_SOURCES[from]!),
+      ...(from === 'yml' ? { alias: 'yml' } : {}),
+      to,
+      check: (out) => dataParses(text(out), to),
+    })),
+  ),
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -663,16 +1064,32 @@ const routeOf = (row: { source: string; alias?: string; to: string }) =>
 let dir: string
 beforeAll(async () => {
   dir = tempDir()
-  await writeGladFile(MATRIX_GLAD, JSON.parse(text(fx('matrix.glad.json'))))
+  const design = JSON.parse(text(fx('matrix.glad.json')))
+  await writeGladFile(MATRIX_GLAD, design)
+  await writeGladFile(MATRIX_DECK_GLAD, { ...design, kind: 'deck' })
+  await writeGladFile(MATRIX_SITE_GLAD, { ...design, kind: 'site' })
+  await writeGladFile(CAPTIONED_GLAD, {
+    ...design,
+    captions: { cues: [{ id: 'c1', start: 200, end: 1500, text: 'A caption' }] },
+  })
+  const sfnt = new Uint8Array(readFileSync(CARLITO))
+  writeFileSync(FONTS.woff!, storedWoff(sfnt))
+  writeFileSync(FONTS.woff2!, sfntToWoff2(sfnt))
+  writeFileSync(FONTS.ttc!, fontCollection(sfnt))
+  writeFileSync(FONTS.otc!, fontCollection(sfnt))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it
   copyFileSync(fx('pic.png'), join(dir, 'pic.png'))
+  writeFileSync(
+    MATRIX_TGA,
+    encodeTga({ width: 4, height: 3, data: new Uint8ClampedArray(48).fill(200) }),
+  )
   await ensureDom()
 })
 
 describe('conversion matrix (gladoffice convert)', () => {
   it('every ROUTES pair has a row', () => {
-    const all = [ROUTES, DESIGN_EXPORTS.routes].flatMap((table) =>
-      Object.entries(table).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`)),
+    const all = [ROUTES, DESIGN_EXPORTS.routes, PDF_EXPORTS.routes, DATA_EXPORTS.routes].flatMap(
+      (table) => Object.entries(table).flatMap(([from, tos]) => tos.map((to) => `${from}→${to}`)),
     )
     expect(new Set(ROWS.map(routeOf))).toEqual(new Set(all))
   })
@@ -689,7 +1106,10 @@ describe('conversion matrix (gladoffice convert)', () => {
         copyFileSync(row.source, source)
       }
       const out = join(dir, `${route.replace('→', '-to-')}-out.${row.to}`)
-      const r = await run(['convert', source, '--to', row.to, '--out', out, '--json'], { cwd: dir })
+      const r = await run(
+        ['convert', source, '--to', row.to, '--out', out, ...(row.args ?? []), '--json'],
+        { cwd: dir },
+      )
       expect(r.code, r.stdout).toBe(0)
       const json = r.json()
       await row.check(out, json.detail ?? {}, json.warnings ?? [])
@@ -708,33 +1128,53 @@ describe('conversion matrix (gladoffice convert)', () => {
       'gladoffice create --type docx --from matrix.html',
     )
     // a dedicated command that makes the target (exports/dedicated.ts)
-    expect(await refused(fx('matrix.pdf'), 'png')).toContain('gladoffice render matrix.pdf')
+    expect(await refused(fx('matrix.docx'), 'png')).toContain('gladoffice render matrix.docx')
     // docx and xlsx write PDF headless (exports/office.ts); other sources point to the app
     expect(await refused(fx('matrix.ods'), 'pdf')).toContain('GladOffice app')
-    expect(await refused(fx('matrix.md'), 'pdf')).toContain(
-      'gladoffice convert matrix.md --to docx',
-    )
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
+    // a design without captions has no subtitle file
+    const r = await run(['convert', MATRIX_GLAD, '--to', 'srt', '--json'], { cwd: dir })
+    expect(r.json().code).toBe('target_not_found')
+    expect(existsSync(MATRIX_GLAD.replace(/\.glad$/, '.srt'))).toBe(false)
+  })
+
+  it("data round trips through convert as through Code & Text's Save As", async () => {
+    const json = JSON.parse(text(fx('matrix.json')))
+    const convert = async (source: string, to: string) => {
+      const out = join(dir, `round-${extname(source).slice(1)}-to.${to}`)
+      const r = await run(['convert', source, '--to', to, '--out', out, '--force', '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      return out
+    }
+    for (const via of ['yaml', 'toml'])
+      expect(
+        JSON.parse(text(await convert(await convert(fx('matrix.json'), via), 'json'))),
+      ).toEqual(json)
+    // CSV in gives typed records; XML gives its elements as text
+    expect(JSON.parse(text(await convert(fx('matrix.tsv'), 'json')))).toEqual(json.items)
+    expect(JSON.parse(text(await convert(fx('matrix-data.xml'), 'json')))).toEqual({
+      items: {
+        item: [
+          { Item: 'Widget', Qty: '42', Price: '3.5' },
+          { Item: 'Gadget, large', Qty: '7', Price: '12' },
+        ],
+      },
+    })
+    // data the target cannot hold writes nothing and says why, as Save As does
+    const list = join(dir, 'list.json')
+    writeFileSync(list, '[1, 2]')
+    const r = await run(['convert', list, '--to', 'toml', '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toContain('TOML needs an object at the top level')
+    expect(existsSync(join(dir, 'list.toml'))).toBe(false)
   })
 
   it("the CLI's design PDF is the app's own export", () => {
     // editors/design.md, PDF and print page size: the app's export is the one page-size rule,
     // so a design's or deck's PDF is never an in-process route of the CLI's own
-    expect(ROUTES.glad).not.toContain('pdf')
+    expect(ROUTES.glad ?? []).not.toContain('pdf')
     expect(ROUTES.pptx ?? []).not.toContain('pdf')
     expect(DESIGN_EXPORTS.routes.glad).toContain('pdf')
     expect(DESIGN_EXPORTS.routes.pptx).toContain('pdf')
-  })
-
-  it("an app-only dialog export points to the app's Batch convert", async () => {
-    // conversions.md 10.7: drawn pages and video are app-only
-    for (const [source, to] of [
-      [MATRIX_GLAD, 'webm'],
-      [fx('matrix.pdf'), 'jpg'],
-    ] as const) {
-      const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
-      expect(r.code).toBe(1)
-      expect(r.json().suggestion).toContain(`#/convert?to=${to}`)
-    }
   })
 })

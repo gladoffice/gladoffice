@@ -13,6 +13,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceFlyThrough } from '../../../types-fly-through'
 import { createDocument } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { pick, shown } from '../../../../tests/select'
 
 const space = () => editor.doc.flyThrough as SpaceFlyThrough
 const start = { at: [10, 20, 30], turn: [0, 25, 0], scale: 2 } as const
@@ -143,19 +144,19 @@ it('the sky, stars, fog and clouds write the environment and keep its other fiel
     flyThrough: { ...space(), environment: { ...preserved, sky: 'aurora' } },
   })
   const { getByRole, getByLabelText } = panel()
-  const sky = getByRole('combobox', { name: 'Sky' }) as HTMLSelectElement
+  const sky = getByRole('combobox', { name: 'Sky' })
   const stars = getByRole('slider', { name: 'Stars' })
   const fog = getByRole('checkbox', { name: 'Fog' }) as HTMLInputElement
   const clouds = getByRole('combobox', { name: 'Clouds' })
   const past = editor.past.length
-  expect(sky.selectedOptions[0]!.text).toBe('aurora')
+  expect(shown(sky)).toBe('aurora')
   await fireEvent.change(stars, { target: { value: '0.6' } })
   expect(space().environment?.sky).toBe('aurora')
-  await fireEvent.change(sky, { target: { value: 'space' } })
+  pick(sky, 'space')
   await fireEvent.click(fog)
   expect(space().environment?.fog).toEqual({ near: 2000, far: 20000 })
   await fireEvent.change(getByLabelText('Fog colour'), { target: { value: '#123456' } })
-  await fireEvent.change(clouds, { target: { value: 'particles' } })
+  pick(clouds, 'particles')
   expect(space().environment).toEqual({
     ...preserved,
     sky: 'space',
@@ -165,7 +166,7 @@ it('the sky, stars, fog and clouds write the environment and keep its other fiel
   })
   expect(editor.past.length).toBe(past + 5)
 
-  await fireEvent.change(clouds, { target: { value: '' } })
+  pick(clouds, '')
   expect(space().environment?.clouds).toBeUndefined()
   await fireEvent.click(fog)
   expect(fog.checked).toBe(false)

@@ -25,9 +25,8 @@ test('Docs References fields sources and notes persist through save and reopen',
   await frame.getByRole('button', { name: 'Insert Citation', exact: true }).click()
   await frame.getByRole('button', { name: 'Add New Source…', exact: true }).click()
   let dialog = frame.getByRole('dialog', { name: 'Create Source', exact: true })
-  await dialog
-    .getByRole('combobox', { name: 'Type of Source', exact: true })
-    .selectOption('InternetSite')
+  await dialog.getByRole('combobox', { name: 'Type of Source', exact: true }).click()
+  await dialog.locator('[role="option"][data-value="InternetSite"]').click()
   await dialog.getByRole('textbox', { name: 'Author', exact: true }).fill('Reference Author')
   await dialog.getByRole('textbox', { name: 'Title', exact: true }).fill('Reference source')
   await dialog.getByRole('textbox', { name: 'Year', exact: true }).fill('2026')
@@ -61,9 +60,8 @@ test('Docs References fields sources and notes persist through save and reopen',
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await frame.getByRole('button', { name: 'Caption', exact: true }).click()
   dialog = frame.getByRole('dialog', { name: 'Insert Caption', exact: true })
-  await dialog
-    .getByRole('combobox', { name: 'Label', exact: true })
-    .selectOption('ribbonCaptionTable')
+  await dialog.getByRole('combobox', { name: 'Label', exact: true }).click()
+  await dialog.locator('[role="option"][data-value="ribbonCaptionTable"]').click()
   await dialog.getByRole('textbox', { name: 'Caption', exact: true }).fill('Reference results')
   await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
   for (const command of ['Table of Contents', 'Bibliography'] as const) {

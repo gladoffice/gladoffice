@@ -82,7 +82,7 @@ test('svg opens, edits and saves', async ({ page }, testInfo) => {
   expect(saved).toContain('<circle')
   expect(saved).toContain('<rect')
   // the editor's project model rides along in a GladOffice namespace, laid out for git
-  // the model's JSON starts with its format and schema (docs/format/README.md, SVG drawings)
+  // the model's JSON starts with its format and schema (docs/format/README.md)
   expect(saved).toMatch(
     /\n {2}<metadata>\n {4}<gladoffice:svg [^>]*>\n\{\n {2}"format": "glad-svg",\n {2}"schema": 1,/,
   )
@@ -293,7 +293,7 @@ test('File › New from asset in the SVG Vector editor applies an asset in the b
   await expect(svg.getByRole('menuitem', { name: /^New from template/ })).toHaveCount(0)
   await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
   // the shell's shared library dialog at the SVG asset library's address (libraries.md, 1)
-  const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+  const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
   await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
   const tiles = dialog.locator('[data-svg-asset]')
   // the grid shows a page at a time; the status line counts them all

@@ -3,7 +3,6 @@
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
-  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
@@ -15,9 +14,11 @@
     paintPreview,
     parseColor,
     rgbaString,
+    stopColor,
   } from './color'
   import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
+  import NumberInput from '../NumberInput.svelte'
 
   let colorEditSequence = 0
   /** loaded on the first opening of any colour picker, then shared by all */
@@ -46,6 +47,8 @@
     kinds = ALL_KINDS,
     box,
     compact = false,
+    mixed = false,
+    several = false,
     command,
     onChange,
   }: {
@@ -60,6 +63,14 @@
     box?: { x: number; y: number; width: number; height: number }
     /** the chip alone, without the value (the swatch panel) */
     compact?: boolean
+    /**
+     * several layers are selected: only None or Solid is offered, and a solid colour once
+     * Solid is the shared paint; a shared gradient is shown, not edited (its geometry is
+     * one layer's box)
+     */
+    several?: boolean
+    /** the selected layers' paints differ: shown as Mixed, with no colour to edit */
+    mixed?: boolean
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
@@ -72,31 +83,39 @@
   let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
-  const gradient = $derived(isGradient(paint) ? paint : null)
+  // a gradient is edited on one layer only, and only with a stop (a file may hold none)
+  const gradient = $derived(
+    !several && !mixed && isGradient(paint) && paint.stops.length > 0 ? paint : null,
+  )
+  const offered = $derived(
+    several || mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
+  )
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
+  /** The stop a gradient's colour is read from: the selected one, or the first where shown. */
+  const shownStop = $derived(isGradient(paint) ? paint.stops[gradient ? stopIndex : 0] : undefined)
+  // a gradient's colour is its selected stop's (the first where it is only shown), with the
+  // alpha of an rgba() or #rrggbbaa stop colour times its opacity
   const activeColor = $derived(
     paint.kind === 'solid'
       ? parseColor(paint.color)
-      : gradient
-        ? { ...parseColor(gradient.stops[stopIndex].color), a: gradient.stops[stopIndex].opacity }
+      : shownStop
+        ? stopColor(shownStop)
         : parseColor('#4f8cff'),
   )
   const colorString = $derived(rgbaString({ ...activeColor, a: 1 }))
   const paintLabel = $derived(
-    paint.kind === 'none'
-      ? t('color.none')
-      : paint.kind === 'solid'
-        ? paint.color.replace(/^#/, '').toUpperCase()
-        : t(paint.kind === 'radial-gradient' ? 'color.radialGradient' : 'color.linearGradient'),
+    mixed
+      ? t('props.mixed')
+      : paint.kind === 'none'
+        ? t('color.none')
+        : paint.kind === 'solid'
+          ? paint.color.replace(/^#/, '').toUpperCase()
+          : t(paint.kind === 'radial-gradient' ? 'color.radialGradient' : 'color.linearGradient'),
   )
 
   $effect(() => {
     if (!open) return
-    return onPressOutside(
-      () => root,
-      () => (open = false),
-      { capture: false },
-    )
+    return onPressOutside(() => root, close, { capture: false })
   })
 
   // The popover stays inside the window and the panel (docs/spec/svg-editor.md, Colour
@@ -127,10 +146,19 @@
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      open = false
+      close()
       trigger?.focus()
     })
   })
+
+  /** Closes the popover; a number typed in it is sent first (a removed field gets no blur in Firefox). */
+  function close() {
+    // a number field focused in the popover sends what was typed on blur
+    const focused = document.activeElement
+    // (only one in the popover: the swatch keeps its focus, so the keyboard can open it again)
+    if (focused instanceof HTMLElement && popover?.contains(focused)) focused.blur()
+    open = false
+  }
 
   function beginEdit() {
     colorEditSequence += 1
@@ -143,6 +171,7 @@
   }
 
   function updateActiveColor(color: string, alpha: number) {
+    if (mixed) return
     if (paint.kind === 'solid') {
       emit({ kind: 'solid', color: rgbaString({ ...parseColor(color), a: alpha }) })
     } else if (gradient) {
@@ -155,21 +184,17 @@
     }
   }
 
-  /** the selected stop's offset, from the Stop field's percentage */
-  function setStop(percent: number) {
-    if (!gradient) return
-    emit({
-      ...gradient,
-      stops: gradient.stops.map((stop, index) =>
-        index === stopIndex ? { ...stop, offset: clamp(percent / 100) } : stop,
-      ),
-    })
-  }
-
   function chooseKind(kind: Paint['kind']) {
     beginEdit()
     if (kind === 'none') emit({ kind: 'none' })
-    if (kind === 'solid') emit({ kind: 'solid', color: colorString })
+    // from the paint's own colour and alpha (a gradient's first stop), not a stock blue
+    if (kind === 'solid')
+      emit({
+        kind: 'solid',
+        color: rgbaString(
+          isGradient(paint) && paint.stops[0] ? stopColor(paint.stops[0]) : activeColor,
+        ),
+      })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
@@ -186,16 +211,17 @@
     aria-expanded={open}
     title={t('color.edit', { target: label })}
     onclick={() => {
-      open = !open
+      if (open) close()
+      else open = true
     }}
   >
     <span
-      class={['paint-chip', paint.kind === 'none' && 'is-none']}
-      style:background={paintPreview(paint)}
+      class={['paint-chip', !mixed && paint.kind === 'none' && 'is-none']}
+      style:background={mixed ? undefined : paintPreview(paint)}
     ></span>
     {#if !compact}
       <code class="paint-value">{paintLabel}</code>
-      {#if paint.kind !== 'none'}<span class="paint-opacity"
+      {#if paint.kind !== 'none' && !mixed}<span class="paint-opacity"
           >{Math.round(activeColor.a * 100)}%</span
         >{/if}
     {/if}
@@ -206,17 +232,17 @@
       class={['color-popover', placement?.above && 'is-above']}
       style:max-height={placement ? `${placement.maxHeight}px` : undefined}
     >
-      {#if kinds.length > 1}
+      {#if offered.length > 1}
         <div
           class="paint-kind-tabs"
           style:--paint-kinds={Math.max(3, kinds.length)}
           role="group"
           aria-label={t('color.paintType', { target: label })}
         >
-          {#each kinds as kind (kind)}
+          {#each offered as kind (kind)}
             <button
               type="button"
-              class={paint.kind === kind ? 'is-active' : ''}
+              class={!mixed && paint.kind === kind ? 'is-active' : ''}
               onclick={() => chooseKind(kind)}>{t(KIND_LABEL[kind])}</button
             >
           {/each}
@@ -239,16 +265,24 @@
             {/each}
           </div>
           <div class="gradient-stop-controls">
-            <label onfocusin={beginEdit}>
+            <label>
               <span>{t('color.stop')}</span>
-              <UnitField
+              <NumberInput
+                fieldKey="gradient-stop"
                 unit="%"
                 min={0}
                 max={100}
-                decimals={0}
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
-                oninput={setStop}
-                onCommit={(percent) => percent !== null && setStop(percent)}
+                onChange={(value, key) =>
+                  onChange(
+                    {
+                      ...gradient,
+                      stops: gradient.stops.map((stop, index) =>
+                        index === stopIndex ? { ...stop, offset: clamp(value / 100) } : stop,
+                      ),
+                    },
+                    key,
+                  )}
               />
             </label>
             <button
@@ -281,42 +315,54 @@
               class="gradient-vector-grid gradient-radial"
               style:grid-template-columns="repeat(3, 1fr)"
             >
-              {#each ['x', 'y'] as const as axis (axis)}
-                {@const set = (value: number) =>
-                  emit({ ...gradient, center: { ...gradient.center, [axis]: value } })}
-                <label onfocusin={beginEdit}>
-                  <span>{t(axis === 'x' ? 'color.centerX' : 'color.centerY')}</span>
-                  <UnitField
-                    unit="px"
-                    value={gradient.center[axis]}
-                    oninput={set}
-                    onCommit={(value) => value !== null && set(value)}
-                  />
-                </label>
-              {/each}
-              <label onfocusin={beginEdit}>
+              <label>
+                <span>{t('color.centerX')}</span>
+                <NumberInput
+                  fieldKey="gradient-center-x"
+                  unit="px"
+                  step={1}
+                  value={gradient.center.x}
+                  onChange={(x, key) =>
+                    onChange({ ...gradient, center: { ...gradient.center, x } }, key)}
+                />
+              </label>
+              <label>
+                <span>{t('color.centerY')}</span>
+                <NumberInput
+                  fieldKey="gradient-center-y"
+                  unit="px"
+                  step={1}
+                  value={gradient.center.y}
+                  onChange={(y, key) =>
+                    onChange({ ...gradient, center: { ...gradient.center, y } }, key)}
+                />
+              </label>
+              <label>
                 <span>{t('color.radius')}</span>
-                <UnitField
+                <NumberInput
+                  fieldKey="gradient-radius"
                   unit="px"
                   min={0.1}
+                  step={1}
                   value={gradient.radius}
-                  oninput={(radius) => emit({ ...gradient, radius })}
-                  onCommit={(radius) => radius !== null && emit({ ...gradient, radius })}
+                  onChange={(radius, key) => {
+                    if (radius > 0) onChange({ ...gradient, radius }, key)
+                  }}
                 />
               </label>
             </div>
           {:else}
             <div class="gradient-vector-grid gradient-angle">
-              <label onfocusin={beginEdit}>
+              <label>
                 <span>{t('color.angle')}</span>
-                <UnitField
+                <NumberInput
+                  fieldKey="gradient-angle"
                   unit="°"
                   min={0}
                   max={359}
+                  step={1}
                   value={gradientAngle(gradient)}
-                  oninput={(angle) => emit(gradientAtAngle(gradient, angle, box))}
-                  onCommit={(angle) =>
-                    angle !== null && emit(gradientAtAngle(gradient, angle, box))}
+                  onChange={(angle, key) => onChange(gradientAtAngle(gradient, angle, box), key)}
                 />
               </label>
               <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>
@@ -336,7 +382,7 @@
         </div>
       {/if}
 
-      {#if paint.kind !== 'none' && ColorControls}
+      {#if !mixed && (paint.kind === 'solid' || gradient) && ColorControls}
         <ColorControls
           color={colorString}
           alpha={activeColor.a}

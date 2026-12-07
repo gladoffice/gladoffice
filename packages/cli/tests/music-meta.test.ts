@@ -36,6 +36,19 @@ describe('music metadata', () => {
     expect(text((await renderMusic(plain, 'flac', { end: 1 })).bytes)).toContain('ARTIST=Cy')
   })
 
+  it('music render leaves out and names the song fields the format cannot hold, never refusing', async () => {
+    // review r8 (product rule): one writer for every sound file with Info
+    const doc = song()
+    doc.meta = { ...doc.meta, keywords: ['choir'] }
+    const flac = await renderMusic(doc, 'flac', { end: 1 })
+    expect(flac.dropped).toEqual(['keywords'])
+    expect(text(flac.bytes)).toContain('TITLE=Harbour Song')
+    // a WAV holds the keywords, and its one name tag the artist: the composer is named
+    const wav = await renderMusic(doc, 'wav', { end: 1 })
+    expect(text(wav.bytes)).toMatch(/IKEY.{4}choir/s)
+    expect(wav.dropped).toEqual(['authors: Ann Lee (composer)'])
+  })
+
   it('music read gives the common metadata', () => {
     const { transcription: _t, ...meta } = song().meta
     expect(

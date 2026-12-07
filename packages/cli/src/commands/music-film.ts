@@ -16,7 +16,8 @@ import {
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { batchCounts, rejectedBatch } from '../batch'
 import { musicIssueDrafts, parseMusic, refuseNewerInPlace } from '../formats/music'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { readInput, resolveInput, writeChecked } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import type { OpFailure } from '../op-errors'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext } from '../registry'
@@ -148,12 +149,7 @@ export async function conform(
         reason: result.failure.reason,
       },
     )
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   refuseNewerInPlace(doc, path, output)
   // never a file that does not open again (format-ops.md, setBar)
   let bytes: Uint8Array

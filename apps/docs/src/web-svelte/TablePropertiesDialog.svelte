@@ -29,6 +29,7 @@
     type CellValue,
   } from '../renderer/table-dialog-values'
   import { createTableDialogSession } from '../renderer/table-dialog-session'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import LengthInput from './LengthInput.svelte'
 
@@ -352,16 +353,18 @@
           (n) => updateRow({ heightCm: n, specifyHeight: true }),
           !row.specifyHeight,
         )}
-        <label
-          >{t('ribbonRowHeightIs')}<select
+        <div class="select-field">
+          {t('ribbonRowHeightIs')}<Select
+            label={t('ribbonRowHeightIs')}
             value={row.rule}
             disabled={!row.specifyHeight}
+            options={[
+              { value: 'atLeast', label: t('ribbonHeightAtLeast') },
+              { value: 'exact', label: t('ribbonHeightExactly') },
+            ]}
             onchange={(event) => updateRow({ rule: event.currentTarget.value as RowValue['rule'] })}
-            ><option value="atLeast">{t('ribbonHeightAtLeast')}</option><option value="exact"
-              >{t('ribbonHeightExactly')}</option
-            ></select
-          ></label
-        >
+          />
+        </div>
       </div>
       <label class="table-dialog-check"
         ><input

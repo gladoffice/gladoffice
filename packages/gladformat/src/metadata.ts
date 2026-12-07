@@ -235,7 +235,6 @@ const split = (s: string, at: RegExp) =>
     .filter(Boolean)
 /** Names from one string: split at `;` (a comma belongs to "Doe, Jane"). */
 export const splitNames = (s: string): string[] => split(s, /;/)
-/** Keywords from one string: split at `;` or `,`. */
 export const splitKeywords = (s: string): string[] => split(s, /[;,]/)
 
 /**

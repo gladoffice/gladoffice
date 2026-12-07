@@ -30,9 +30,11 @@ const FRAMES_REFUSED =
 const needRefused = (need: Need) =>
   `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)`
 
+const INSERT_FILE_ONLY = 'a picture file (its path) as a new layer, scaled down to fit and centred'
+
 /**
- * The catalogue; without the image library (`pictures` false) the ops that take a library
- * picture are left out (docs/spec/ai.md, Without the image library).
+ * The catalogue; without the image library (`pictures` false) insertPicture names no library
+ * picture (docs/spec/ai.md, Without the image library).
  */
 function catalogFor(pictures: boolean): OpCatalog {
   let catalog = cached.get(pictures)
@@ -55,14 +57,15 @@ function catalogFor(pictures: boolean): OpCatalog {
           : e
       }),
     }
-    const library = new Set([...needs].filter(([, need]) => need === 'library').map(([op]) => op))
+    // insertPicture takes a picture file's path here, and a library picture's id only with the library
     catalog = withFingerprint(
       pictures
         ? body
         : {
             ...body,
-            groups: body.groups.map((g) => ({ ...g, ops: g.ops.filter((op) => !library.has(op)) })),
-            ops: body.ops.filter((e) => !library.has(e.op)),
+            ops: body.ops.map((e) =>
+              e.op === 'insertPicture' ? { ...e, note: INSERT_FILE_ONLY } : e,
+            ),
           },
     )
     cached.set(pictures, catalog)

@@ -68,6 +68,8 @@ export interface TopBarProps {
   aiHref?: string
   /** whether the agent dock the AI button toggles is open */
   aiOpen?: boolean
+  /** a usable AI configuration exists: the AI button shows a check (shell.md, Header › AI) */
+  aiReady?: boolean
   /** the Install dialog's address for Download & storage; none hides the button */
   installHref?: string
   installFileHref?: string

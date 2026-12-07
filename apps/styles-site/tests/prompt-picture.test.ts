@@ -6,6 +6,7 @@ import { stylePrompt } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
+import { entries, pick } from './select-helpers'
 
 afterEach(() => {
   cleanup()
@@ -71,8 +72,9 @@ it('Image comes before DESIGN.md and hides page controls while composing, copyin
       },
     },
   })
-  const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
-  expect([...kind.options].map((option) => option.value)).toEqual([
+  const kind = container.querySelector<HTMLButtonElement>('.prompt-kind')!
+  const rows = await entries(kind)
+  expect(rows.map((option) => option.value)).toEqual([
     'any',
     'deck',
     'site',
@@ -84,12 +86,12 @@ it('Image comes before DESIGN.md and hides page controls while composing, copyin
     'picture',
     'designmd',
   ])
-  expect(kind.options[kind.options.length - 2]!.textContent).toBe('Image')
+  expect(rows.at(-2)!.label).toBe('Image')
   // the controls appear once the page's prompt carries its guide
   expect(
     await screen.findByRole('combobox', { name: en.promptFonts }, { timeout: 10_000 }),
   ).toBeTruthy()
-  await fireEvent.change(kind, { target: { value: 'picture' } })
+  await pick(kind, 'picture')
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   const picture = await stylePrompt({ memphis: data }, 'memphis', {
     lang: 'en',
@@ -107,7 +109,7 @@ it('Image comes before DESIGN.md and hides page controls while composing, copyin
   expect(writeText).toHaveBeenLastCalledWith(`${picture} Edited subject.`)
   await fireEvent.click(screen.getByRole('button', { name: en.promptRestore }))
   expect(area.value).toBe(picture)
-  await fireEvent.change(kind, { target: { value: 'any' } })
+  await pick(kind, 'any')
   await waitFor(() => expect(area.value).toContain('https://example.test/style'))
   expect(screen.getByRole('combobox', { name: en.promptFonts })).toBeTruthy()
   expect(screen.getByRole('checkbox', { name: en.promptExamples })).toBeTruthy()

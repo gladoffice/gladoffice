@@ -15,10 +15,12 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { ZOOM, type TimelineState } from './model.svelte'
 
   /** The timeline's transport row (docs/spec/scene3d.md, Phase 2: animation › Timeline). */
   let { timeline }: { timeline: TimelineState } = $props()
+  const uid = $props.id()
   const s = $derived(timeline)
   const t = $derived(s.strings)
 
@@ -83,18 +85,16 @@
       onchange={(e) => void s.setDuration(Number(e.currentTarget.value))}
     /></label
   >
-  <label class="tl-field" title={t.tlFps}
-    >{t.tlFps}
-    <select
+  <div class="tl-field" title={t.tlFps}>
+    <span id="{uid}-fps">{t.tlFps}</span>
+    <Select
+      labelledby="{uid}-fps"
       value={s.fps}
+      options={FRAME_RATES.map((rate) => ({ value: rate, label: String(rate) }))}
       data-testid="tl-fps"
       onchange={(e) => void s.setFps(Number(e.currentTarget.value))}
-    >
-      {#each FRAME_RATES as rate (rate)}
-        <option value={rate}>{rate}</option>
-      {/each}
-    </select></label
-  >
+    />
+  </div>
   <span class="tl-sep"></span>
   <button
     type="button"
@@ -185,20 +185,14 @@
     padding: 0 4px;
     color: var(--text-secondary);
   }
-  .tl-field input,
-  .tl-field select {
+  .tl-field input {
+    width: 64px;
     padding: 2px 4px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text);
     font: inherit;
-  }
-  .tl-field input {
-    width: 64px;
-  }
-  .tl-field select {
-    cursor: pointer;
   }
   .tl-sep {
     width: 1px;

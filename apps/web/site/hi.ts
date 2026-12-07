@@ -193,10 +193,10 @@ export default {
     'GitHub ({github}) पर इश्यू और चर्चाओं के रूप में या {email} पर ईमेल के ज़रिए सुझावों और सवालों का स्वागत है।',
   updated: 'आखिरी अपडेट: {date}',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Heading: 'OpenH264 (Linux पर डेस्कटॉप ऐप)',
   openH264Text:
-    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
-  openH264LicenseLink: 'OpenH264 binary licence',
+    'Linux पर सिस्टम में H.264 एनकोडर न होने पर डेस्कटॉप ऐप MP4 एक्सपोर्ट करने के लिए “{credit}” का उपयोग कर सकता है। यह कोडेक GladOffice के डाउनलोड में शामिल नहीं होता। सेटिंग्स › वीडियो एक्सपोर्ट में इसे चालू करने के बाद ही ऐप इसे सीधे Cisco से डाउनलोड करता है। Cisco इसे अपने लाइसेंस के तहत उपलब्ध कराता है। इसमें निजी इस्तेमाल और ऐसे इस्तेमाल के लिए उसका AVC/H.264 पेटेंट लाइसेंस शामिल है जिससे आमदनी न हो: {license}।',
+  openH264LicenseLink: 'OpenH264 बाइनरी का लाइसेंस',
   desktopOpenH264:
-    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
+    'Linux पर सेटिंग्स › वीडियो एक्सपोर्ट में OpenH264 चालू करने पर डेस्कटॉप ऐप यह वीडियो कोडेक Cisco (ciscobinary.openh264.org) से डाउनलोड करता है। ऐप केवल अपना संस्करण नंबर भेजता है। विकल्प बंद हो तो कुछ डाउनलोड नहीं होता। इसे बंद करने पर कोडेक हटा दिया जाता है।',
 } satisfies SiteStrings

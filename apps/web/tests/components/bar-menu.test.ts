@@ -144,6 +144,15 @@ it('the Menu lists every icon of the bar as a row with its icon and label', () =
   expect(handlers.onTheme).toHaveBeenCalledTimes(1)
 })
 
+it("the Menu's AI row shows the check of a usable configuration", async () => {
+  open()
+  expect(row('AI assistant').querySelector('.ai-ready-check')).toBeNull()
+  await unmount(component!)
+  open({ aiReady: true })
+  const check = row('AI assistant').querySelector('.ai-ready > .ai-ready-check')
+  expect(check?.getAttribute('aria-hidden')).toBe('true')
+})
+
 it('the Menu opens on hover and its submenu on hovering its row', () => {
   vi.useFakeTimers()
   open()

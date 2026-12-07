@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { command, queryCommand } from './helpers/commands';
+import { command, pickOption, queryCommand } from './helpers/commands';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
@@ -63,7 +63,7 @@ async function saved(): Promise<AnnotationInfo[]> {
     doc.dispose();
   }
 }
-function choose(input: HTMLInputElement | HTMLSelectElement, value: string, type = 'input') {
+function choose(input: HTMLInputElement, value: string, type = 'input') {
   flushSync(() => fireEvent[type === 'change' ? 'change' : 'input'](input, { target: { value } }));
 }
 function drag(layer: HTMLElement, from: [number, number], to: [number, number]) {
@@ -76,7 +76,7 @@ it('ribbon highlight colour and opacity reach a new highlight, saved bytes and u
   await open('text');
   renderSvelte(ReviewTab, {});
   choose(command<HTMLInputElement>('ribbon.review.highlightColor'), '#00c853');
-  choose(command<HTMLSelectElement>('ribbon.review.opacity'), '0.5', 'change');
+  await pickOption('ribbon.review.opacity', '0.5');
   expect(annotationStore.getState().style).toMatchObject({
     highlightColor: '#00c853',
     opacity: 0.5,
@@ -109,8 +109,8 @@ it('ribbon stroke, fill, width and opacity reach a new rectangle and its saved b
   renderSvelte(ReviewTab, {});
   choose(command<HTMLInputElement>('ribbon.review.stroke'), '#123456');
   choose(command<HTMLInputElement>('ribbon.review.fill'), '#abcdef');
-  choose(command<HTMLSelectElement>('ribbon.review.strokeWidth'), '4', 'change');
-  choose(command<HTMLSelectElement>('ribbon.review.opacity'), '0.75', 'change');
+  await pickOption('ribbon.review.strokeWidth', '4');
+  await pickOption('ribbon.review.opacity', '0.75');
   expect(annotationStore.getState().style).toMatchObject({
     strokeColor: '#123456',
     fillColor: '#abcdef',

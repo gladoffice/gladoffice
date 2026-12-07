@@ -133,6 +133,27 @@ it('the shell control saves in the chosen format without the type dialog', async
   })
 })
 
+it('a live Save As names the Info fields the file could not hold, through the real save flow', async () => {
+  // review r10: the result had saved, name and method only; the dropped keywords were lost
+  handle = {
+    save: vi.fn(async (options?: EditorSaveOptions) => ({
+      ...source,
+      name: `Report.${options?.format ?? 'docx'}`,
+      infoDropped: ['keywords'],
+      notices: ['This format cannot hold keywords.'],
+    })),
+  }
+  const tab = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const reply = await control.call('document_save_as', { tabId: tab.id, format: 'md' })
+  expect(reply).toMatchObject({ ok: true, value: { saved: true, infoDropped: ['keywords'] } })
+  // never written into the file the shell stores
+  expect(f.files.save).toHaveBeenCalledWith(
+    expect.not.objectContaining({ infoDropped: expect.anything() }),
+    expect.anything(),
+  )
+})
+
 it("an AI save, Save As or export tells the editor it is the AI's", async () => {
   const save = vi.fn(async (options?: EditorSaveOptions) => ({
     ...source,
@@ -203,6 +224,29 @@ it('the shell control creates an SVG drawing as Home does', async () => {
     ok: true,
     value: { tabId: created.id, kind: 'svg', title: 'untitled_svg' },
   })
+})
+
+it("the shell control creates a video, a picture and a sound as Home's cards do", async () => {
+  const control = host.createShellControl({ caller: 'bridge' })
+  for (const [kind, tabKind, title] of [
+    ['video', 'design', 'untitled_movie'],
+    ['image', 'image', 'untitled_image'],
+    ['audio', 'audio', 'untitled_audio'],
+  ] as const) {
+    const before = new Set(workspace.workspace.tabs)
+    const pending = control.call('document_new', { kind })
+    const created = await vi.waitFor(() => {
+      const tab = workspace.workspace.tabs.find((other) => !before.has(other))
+      if (!tab) throw new Error('not yet')
+      return tab
+    })
+    expect(created.kind).toBe(tabKind)
+    await workspace.mountInPage(created, document.createElement('div'), loader())
+    expect(await pending).toEqual({
+      ok: true,
+      value: { tabId: created.id, kind: tabKind, title },
+    })
+  }
 })
 
 it('the shell control names a new document as a rename of its tab', async () => {

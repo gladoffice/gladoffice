@@ -7,6 +7,8 @@ import { editorExtensions, searchPluginKey } from '@gladoffice/docs-core/editor/
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import Find from '../src/web-svelte/Find.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
+import { pickOption } from './helpers/select'
 
 vi.mock('react', () => {
   throw new Error('Svelte Find must not import React')
@@ -73,7 +75,18 @@ function setup(
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey, bubbles: true }))
     await tick()
   }
-  return { editor, target, props, button, fill, enter, dispose }
+  // the Go To fields are LazySelect: Select itself loads, then a pick is the user's
+  const combobox = async (selector = '[role="combobox"]') => {
+    await loadSelect()
+    await tick()
+    return target.querySelector<HTMLButtonElement>(selector)!
+  }
+  const pick = async (trigger: HTMLElement, value: string) => {
+    pickOption(trigger, value)
+    await tick()
+    await tick()
+  }
+  return { editor, target, props, button, fill, enter, combobox, pick, dispose }
 }
 it('Docs Svelte Find refreshes options, validates patterns and navigates capped results', async () => {
   const ui = setup()
@@ -253,13 +266,8 @@ it('Docs Svelte Find routes every Go To target and relative movement', async () 
   ui.props.focusGoToNonce = 1
   await tick()
   await tick()
-  const select = ui.target.querySelector<HTMLSelectElement>('select')!
-  const selectTarget = async (value: string) => {
-    select.value = value
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-    await tick()
-    await tick()
-  }
+  const select = await ui.combobox()
+  const selectTarget = (value: string) => ui.pick(select, value)
   const go = async (value: string) => {
     const input = await ui.fill('.find-goto-input', value)
     await ui.enter(input)
@@ -284,10 +292,11 @@ it('Docs Svelte Find routes every Go To target and relative movement', async () 
     expect(ui.editor.state.selection.$from.nodeAfter?.attrs.kind, target).toBe(target)
   }
   await selectTarget('bookmark')
-  const bookmarks = ui.target.querySelector<HTMLSelectElement>('.find-goto-input')!
+  const bookmarks = ui.target.querySelector<HTMLButtonElement>('.find-goto-input')!
+  expect(bookmarks.getAttribute('role')).toBe('combobox')
   expect(document.activeElement).toBe(bookmarks)
-  bookmarks.value = 'anchor'
-  bookmarks.dispatchEvent(new Event('change', { bubbles: true }))
+  await ui.pick(bookmarks, 'anchor')
+  expect(bookmarks.value).toBe('anchor')
   await ui.enter(bookmarks)
   expect(ui.editor.state.selection.$from.parent.textContent).toBe('Bookmark text')
   await selectTarget('heading')
@@ -342,11 +351,7 @@ it('Docs Svelte Go To synchronizes the document caret without losing field focus
   ui.props.focusGoToNonce = 1
   await tick()
   await tick()
-  const target = ui.target.querySelector<HTMLSelectElement>('select')!
-  target.value = 'heading'
-  target.dispatchEvent(new Event('change', { bubbles: true }))
-  await tick()
-  await tick()
+  await ui.pick(await ui.combobox(), 'heading')
   const input = await ui.fill('.find-goto-input', '2')
   await ui.enter(input)
   expect(ui.editor.state.selection.$from.parent.textContent).toBe('Last')

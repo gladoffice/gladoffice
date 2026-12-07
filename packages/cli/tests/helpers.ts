@@ -228,3 +228,52 @@ export function deckAs(ext: keyof typeof DECK_TYPES, dir: string, name = 'deck')
   writeFileSync(path, zipSync(zip))
   return path
 }
+
+/** a font collection (.ttc) of `sfnt` twice: a 20-byte header, both faces at one directory */
+export function fontCollection(sfnt: Uint8Array): Uint8Array {
+  const ttc = new Uint8Array(20 + sfnt.length)
+  const view = new DataView(ttc.buffer)
+  ttc.set(strToU8('ttcf'))
+  view.setUint32(4, 0x00010000)
+  view.setUint32(8, 2)
+  view.setUint32(12, 20)
+  view.setUint32(16, 20)
+  ttc.set(sfnt, 20)
+  // the tables' offsets move by the header
+  const tables = view.getUint16(24)
+  for (let i = 0; i < tables; i++)
+    view.setUint32(32 + 16 * i + 8, view.getUint32(32 + 16 * i + 8) + 20)
+  return ttc
+}
+
+/** `sfnt` as a WOFF 1.0 file with every table stored as it is (WOFF allows it uncompressed) */
+export function storedWoff(sfnt: Uint8Array): Uint8Array {
+  const source = new DataView(sfnt.buffer, sfnt.byteOffset, sfnt.byteLength)
+  const count = source.getUint16(4)
+  const pad = (n: number) => (n + 3) & ~3
+  const tables = Array.from({ length: count }, (_, i) => ({
+    record: 12 + 16 * i,
+    offset: source.getUint32(12 + 16 * i + 8),
+    length: source.getUint32(12 + 16 * i + 12),
+  }))
+  const size = 44 + 20 * count + tables.reduce((n, t) => n + pad(t.length), 0)
+  const woff = new Uint8Array(size)
+  const view = new DataView(woff.buffer)
+  woff.set(strToU8('wOFF'))
+  view.setUint32(4, source.getUint32(0))
+  view.setUint32(8, size)
+  view.setUint16(12, count)
+  view.setUint32(16, 12 + 16 * count + tables.reduce((n, t) => n + pad(t.length), 0))
+  let at = 44 + 20 * count
+  tables.forEach((t, i) => {
+    const entry = 44 + 20 * i
+    woff.set(sfnt.subarray(t.record, t.record + 4), entry)
+    view.setUint32(entry + 4, at)
+    view.setUint32(entry + 8, t.length)
+    view.setUint32(entry + 12, t.length)
+    view.setUint32(entry + 16, source.getUint32(t.record + 4))
+    woff.set(sfnt.subarray(t.offset, t.offset + t.length), at)
+    at += pad(t.length)
+  })
+  return woff
+}

@@ -122,6 +122,19 @@ describe('data conversions', () => {
     expect(await convertText('a,b\n1,x\n2,y\n', 'csv', 'xml')).toBe(recordsXml)
     expect(await convertText('a\tb\n1\tx\n2\ty\n', 'tsv', 'yaml')).toBe(records)
     expect(await convertText('a\tb\n1\tx\n2\ty\n', 'tsv', 'xml')).toBe(recordsXml)
+    // TSV out: tab-separated, a cell holding a tab quoted (CLI parity, 2026-12-06)
+    expect(await convertText('[{"a": 1, "b": "x\\ty"}]', 'json', 'tsv')).toBe('a\tb\n1\t"x\ty"\n')
+    expect(await convertText('a,b\n1,x\n', 'csv', 'tsv')).toBe('a\tb\n1\tx\n')
+  })
+
+  it('CSV and TSV swap delimiters cell by cell, as text', async () => {
+    // duplicate headers, a big integer and empty cells stay as they are
+    expect(await convertText('Cost,Cost,id\n1,2,9007199254740993\n,"x\ty",\n', 'csv', 'tsv')).toBe(
+      'Cost\tCost\tid\n1\t2\t9007199254740993\n\t"x\ty"\t\n',
+    )
+    // a header-only file keeps its header
+    expect(await convertText('a\tb\n', 'tsv', 'csv')).toBe('a,b\n')
+    expect(await convertText('"a,b"\tc\n', 'tsv', 'csv')).toBe('"a,b",c\n')
   })
 
   it('SRT becomes WebVTT and back', async () => {
@@ -137,7 +150,9 @@ describe('data conversions', () => {
     )
     const withExtras =
       'WEBVTT - title\n\nNOTE a comment\n\nintro\n01:02.000 --> 01:03.000 align:start line:0\n<v Ann>Hi <b>you</b> &amp; me\n'
-    expect(await convertText(withExtras, 'vtt', 'srt')).toBe('1\n00:01:02,000 --> 00:01:03,000\nHi <b>you</b> & me\n')
+    expect(await convertText(withExtras, 'vtt', 'srt')).toBe(
+      '1\n00:01:02,000 --> 00:01:03,000\nHi <b>you</b> & me\n',
+    )
   })
 
   it('Save As writes the matrix subtitles as the CLI convert does', async () => {
@@ -182,25 +197,25 @@ describe('Save As in Code & Text', () => {
       codeSaveFormats(name)!
         .filter((format) => format.export)
         .map((format) => format.id)
-    expect(copies('a.json')).toEqual(['toml', 'xml', 'csv'])
-    expect(copies('a.yml')).toEqual(['json', 'toml', 'xml', 'csv'])
+    expect(copies('a.json')).toEqual(['toml', 'xml', 'csv', 'tsv'])
+    expect(copies('a.yml')).toEqual(['json', 'toml', 'xml', 'csv', 'tsv'])
     expect(copies('a.toml')).toEqual(['json', 'yaml', 'xml'])
     expect(copies('a.xml')).toEqual(['json', 'yaml'])
-    expect(copies('a.csv')).toEqual(['json', 'yaml', 'xml'])
-    expect(copies('a.tsv')).toEqual(['json', 'yaml', 'xml'])
+    expect(copies('a.csv')).toEqual(['json', 'yaml', 'xml', 'tsv'])
+    expect(copies('a.tsv')).toEqual(['json', 'yaml', 'xml', 'csv'])
     expect(copies('a.srt')).toEqual(['vtt'])
     expect(copies('a.vtt')).toEqual(['srt'])
   })
 
   it("Save As offers the conversions of the open file's format", async () => {
     const ids = (name: string) => codeSaveFormats(name)?.map((format) => format.id)
-    expect(ids('a.json')).toEqual(['json', 'yaml', 'toml', 'xml', 'csv'])
-    expect(ids('a.yml')).toEqual(['yaml', 'json', 'toml', 'xml', 'csv'])
+    expect(ids('a.json')).toEqual(['json', 'yaml', 'toml', 'xml', 'csv', 'tsv'])
+    expect(ids('a.yml')).toEqual(['yaml', 'json', 'toml', 'xml', 'csv', 'tsv'])
     expect(codeSaveFormats('a.yml')![0]!.extensions[0]).toBe('yml')
     expect(ids('a.toml')).toEqual(['toml', 'json', 'yaml', 'xml'])
     expect(ids('a.xml')).toEqual(['xml', 'json', 'yaml'])
-    expect(ids('a.CSV')).toEqual(['csv', 'json', 'yaml', 'xml'])
-    expect(ids('a.tsv')).toEqual(['tsv', 'json', 'yaml', 'xml'])
+    expect(ids('a.CSV')).toEqual(['csv', 'json', 'yaml', 'xml', 'tsv'])
+    expect(ids('a.tsv')).toEqual(['tsv', 'json', 'yaml', 'xml', 'csv'])
     expect(ids('a.srt')).toEqual(['srt', 'vtt'])
     expect(ids('a.vtt')).toEqual(['vtt', 'srt'])
     expect(ids('a.txt')).toBeUndefined()

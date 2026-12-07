@@ -334,6 +334,7 @@ export const ko = {
   dlgFnDescSum: '범위에 있는 모든 수를 더합니다.',
   dlgFnDescSumif: '조건에 맞는 셀의 합을 구합니다.',
   dlgFnDescSumifs: '여러 조건에 맞는 셀의 합을 구합니다.',
+  dlgFnDescRegextest: '텍스트의 일부가 정규식과 일치하는지 확인합니다.',
   dlgFnDescSumproduct: '대응하는 배열 요소의 곱의 합을 반환합니다.',
   dlgFnDescSubtotal: '목록의 부분합을 반환하며 다른 부분합은 무시합니다(9 = SUM).',
   dlgFnDescRound: '수를 지정한 자릿수로 반올림합니다.',

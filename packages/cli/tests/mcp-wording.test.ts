@@ -81,7 +81,10 @@ interface Vocabulary {
 }
 
 async function vocabulary(mcpTools: string[]): Promise<Vocabulary> {
-  const tools = new Set([...mcpTools, ...FAKE_TOOLS.map((t) => `live_${t.name}`)])
+  // every live tool the app gives an outside AI (the API snapshot), not only the fake app's
+  const snapshot = readFileSync(new URL('../api/live-tools.json', import.meta.url), 'utf8')
+  const live = Object.keys((JSON.parse(snapshot) as { live_tools: object }).live_tools)
+  const tools = new Set([...mcpTools, ...FAKE_TOOLS.map((t) => `live_${t.name}`), ...live])
   const ops = new Set<string>()
   for (const domain of DOMAINS) for (const e of (await loadCatalog(domain)).ops) ops.add(e.op)
   const inAppOnly = appToolNames().filter((n) => !tools.has(n) && !ops.has(n))

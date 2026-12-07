@@ -282,6 +282,8 @@ export const hi = {
   appReadyInitial: 'स्थानीय, नियतात्मक AI कमांड के लिए तैयार।',
   appPivotCellNoEdit: 'यह सेल पिवट टेबल का हिस्सा है — इसका संपादन अभी समर्थित नहीं है।',
   appChartSheetNoEdit: 'यह चार्ट शीट है — इसकी सेल का संपादन नहीं किया जा सकता।',
+  appMacroSheetNoEdit:
+    'शीट “{sheet}” डायलॉग या मैक्रो शीट है — इसके सेल संपादित नहीं किए जा सकते और न ही उनकी प्रतिलिपि बनाई जा सकती है।',
   appChartSheetNoDuplicate:
     'चार्ट शीट की प्रतिलिपि नहीं बनाई जा सकती। इसके बजाय स्रोत वर्कशीट की प्रतिलिपि बनाएँ।',
   appAreaStreaming:
@@ -1269,4 +1271,10 @@ export const hi = {
   appClipboardAccess: 'कृपया GladOffice को अपने क्लिपबोर्ड तक पहुँचने की अनुमति दें।',
   appAdvancedOptions: 'उन्नत विकल्प',
   appKeyboardShortcuts: 'कीबोर्ड शॉर्टकट',
+  appSaveOverFileLimit:
+    'सहेजी गई कार्यपुस्तिका ब्राउज़र की 128 MiB इनपुट सीमा से बड़ी होती, इसलिए इसे दोबारा नहीं खोला जा सकता था।',
+  appSaveOverExpandedLimit:
+    'सहेजी गई कार्यपुस्तिका का आकार अनपैक करने पर ब्राउज़र की 256 MiB सीमा से अधिक होता, इसलिए इसे दोबारा नहीं खोला जा सकता था।',
+  appSaveOverPartLimit:
+    'सहेजी गई कार्यपुस्तिका में ब्राउज़र की 10,000 हिस्सों की सीमा पार हो जाती, इसलिए इसे दोबारा नहीं खोला जा सकता था।',
 } satisfies Record<keyof typeof zh, string>

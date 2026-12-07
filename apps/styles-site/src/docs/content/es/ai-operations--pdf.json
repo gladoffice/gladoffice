@@ -16,5 +16,7 @@
   "1f2d131dc1e74e72": "Omitan `pages` para numerar todas las páginas (number). La primera página seleccionada recibe `start`, cuyo valor predeterminado es 1. La posición es relativa a cada página tal como se muestra.",
   "9b1cc160a525949b": "Omitan `pages` para estampar la marca de agua en todas las páginas (pages). La marca de agua queda dentro del área visible de cada página. Si no se puede mostrar el texto, la operación indica qué caracteres no admite.",
   "3d65b6d59f9334db": "Copia las páginas enumeradas en pages, en el orden indicado. En lotes que solo extraen páginas, `--out out/last.pdf` indica la carpeta y el nombre base. El archivo resultante es `out/last-pages.pdf`; consulten su ruta en `detail.outputs[0].path`.",
-  "b0aacedb36e00745": "Añade una marca de agua de texto a las páginas indicadas explícitamente en pages. La numeración empieza en uno."
+  "b0aacedb36e00745": "Añade una marca de agua de texto a las páginas indicadas explícitamente en pages. La numeración empieza en uno.",
+  "b44935a8b7051681": "información del documento: título, autores, descripción, palabras clave, idioma y creador",
+  "13f9e54ed59396bf": "Información; \"\" o [] borra el valor. authors {name}=Author, description=Subject, language=BCP 47 (primero: /Lang)."
 }

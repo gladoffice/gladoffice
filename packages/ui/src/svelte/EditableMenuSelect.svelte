@@ -8,7 +8,8 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { dropdownOf } from '../menu-position'
   import { dismissPopover } from '../popover-dismiss'
-  import { CARET_SVG, type EditableMenuOption } from './menu'
+  import { CARET_SVG } from '../caret'
+  import type { EditableMenuOption } from './menu'
   import type { Unit } from '../units'
   import UnitBox from './UnitBox.svelte'
 

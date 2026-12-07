@@ -3,6 +3,7 @@
      transport at its left, a thumbnail a frame in play order with its number, eye (skip) and
      delay, and the actions. Loaded with src/animation/ (Budgets). -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import Icon from '../Icon.svelte'
   import type { EditorState } from '../editor/state.svelte'
@@ -131,17 +132,17 @@
           /></label
         >
       {/if}
-      <select
+      <Select
         aria-label={ed.t('previewSpeed')}
         title={ed.t('previewSpeed')}
         value={anim.speed}
+        options={SPEEDS.map((speed) => ({
+          value: speed,
+          label: `${new Intl.NumberFormat(ed.code).format(speed)}×`,
+        }))}
         onchange={(e) => (anim.speed = Number(e.currentTarget.value))}
         data-command="image.frames.speed"
-      >
-        {#each SPEEDS as speed (speed)}<option value={speed}
-            >{new Intl.NumberFormat(ed.code).format(speed)}×</option
-          >{/each}
-      </select>
+      />
       <button
         type="button"
         aria-label={ed.t('onionSkin')}
@@ -299,11 +300,6 @@
     gap: 4px;
     white-space: nowrap;
   }
-  .pe-frames select {
-    box-sizing: border-box;
-    height: 28px;
-    cursor: pointer;
-  }
   /* a unit inside a field (UnitField) adds its own room */
   .pe-frames-set :global(.pe-number),
   .pe-frames-transport .pe-number {
@@ -416,7 +412,7 @@
       overscroll-behavior-x: contain;
     }
     .pe-frames-bar > *,
-    .pe-frames-bar :global(:is(button, input, select, label)) {
+    .pe-frames-bar :global(:is(button, input, label, .gladoffice-select)) {
       flex: none;
     }
     .pe-frames-transport,

@@ -283,8 +283,8 @@ export default {
   'Slide {n} of {count}': 'Diapositive {n} sur {count}',
   'Elapsed time': 'Temps écoulé',
   'Restart timer': 'Réinitialiser le chronomètre',
-  'Open presenter view': 'Open presenter view',
-  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Ouvrir le mode Présentateur',
+  'Click or press F for full screen': 'Cliquez ou appuyez sur F pour passer en plein écran',
   'End show': 'Terminer le diaporama',
   'Next slide': 'Diapositive suivante',
   'End of slides': 'Fin des diapositives',
@@ -444,20 +444,14 @@ export default {
   'Images that could not be downloaded: {count}. Check your connection and open the template again.':
     '{count} images n’ont pas pu être téléchargées. Vérifiez la connexion et rouvrez le modèle.',
   '{count} pages': '{count} pages',
-  'No templates available.': 'Aucun modèle disponible.',
-  'Search templates': 'Rechercher des modèles',
   Styles: 'Styles',
   'Loading styles…': 'Chargement des styles…',
-  '{category} ({count})': '{category} ({count})',
-  'This size ({count})': 'Cette taille ({count})',
   'All sizes': 'Tous les formats',
   Category: 'Catégorie',
-  'All categories': 'Toutes les catégories',
   'Language of the design': 'Langue du design',
   Orientation: 'Orientation',
   'My language first': 'Ma langue d’abord',
   'All languages': 'Toutes les langues',
-  'No templates match “{query}”.': 'Aucun modèle ne correspond à « {query} ».',
   'Add a heading': 'Ajouter un titre',
   'Add a supporting line of body text': 'Ajouter une ligne de texte secondaire',
   'Font combinations': 'Combinaisons de polices',
@@ -469,7 +463,6 @@ export default {
   'Remove upload': "Supprimer l'import",
   'Laid out to fit your current size': 'Remis en page pour votre format actuel',
   'Use this template': 'Utiliser ce modèle',
-  'This template has {count} pages.': 'Ce modèle compte {count} pages.',
   'Replace the current page': 'Remplacer la page actuelle',
   'Add as new pages': 'Ajouter comme nouvelles pages',
   'Replace the whole design': 'Remplacer tout le design',
@@ -548,9 +541,9 @@ export default {
   'Landscape Video': 'Vidéo paysage',
   'Mobile Video': 'Vidéo mobile',
   'Photo Collage': 'Pêle-mêle photo',
-  Doc: 'Document',
+  'Printable page': 'Page à imprimer',
   Whiteboard: 'Tableau blanc',
-  'Worksheet & Sheet': 'Fiche de travail',
+  Worksheet: 'Fiche d’exercices',
   'Mobile App': 'Appli mobile',
   'Quote|template category': 'Citation',
   // ── toolbar
@@ -1190,7 +1183,7 @@ export default {
   'Return to zoom': 'Retour au zoom',
   'Slide show options': 'Options du diaporama',
   'Normal|slide show': 'Normal',
-  'Loop until Esc': 'Loop until Esc',
+  'Loop until Esc': 'Lire en boucle jusqu’à Esc',
   'From beginning': 'Depuis le début',
   'From current slide': 'À partir de la diapositive actuelle',
   'Next placeholder': 'Espace réservé suivant',
@@ -1616,18 +1609,20 @@ export default {
     'Diapositive traduite. Paragraphes modifiés : {count}.',
   // ── My templates
   'My templates': 'Mes modèles',
-  'Template name': 'Nom du modèle',
   'Save as template': 'Enregistrer comme modèle',
   Save: 'Enregistrer',
-  'Save this presentation’s design as one of your templates':
-    'Enregistrer la conception de cette présentation parmi vos modèles',
-  'Save this presentation’s design to reuse it in other presentations.':
-    'Enregistrez la conception de cette présentation pour la réutiliser dans d’autres présentations.',
   'Delete template': 'Supprimer le modèle',
   'Saved as a template: {name}': 'Enregistré comme modèle : {name}',
   'Open template file…': 'Ouvrir un fichier de modèle…',
-  'Kept in this browser. Save also writes a template file.':
-    'Stockés dans ce navigateur. « Enregistrer » crée aussi un fichier de modèle.',
+  // ── the template library in the editor (docs/spec/editors/design.md)
+  'This size': 'Même format',
+  'Add this page': 'Ajouter cette page',
+  'Use this layout on the current page': 'Appliquer cette mise en page à la page active',
+  'Page added': 'Page ajoutée',
+  'Choose a template': 'Choisir un modèle',
+  // the empty deck's pill: {button} is the Choose a template button
+  'Or {button}': 'Ou {button}',
+  'From this template': 'À partir de ce modèle',
   'Search 1,500+ icons (English)': 'Rechercher parmi 1 500+ icônes (en anglais)',
   'Icon set': 'Jeu d’icônes',
   Lucide: 'Lucide',
@@ -2216,11 +2211,11 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
   // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
+  'Encoded with {credit}': 'Encodé avec {credit}',
   'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+    'Vous pouvez aussi activer « {credit} » dans Paramètres › Export vidéo pour enregistrer en MP4.',
   'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    'Impossible de télécharger ou de charger OpenH264 de Cisco. Il n’a donc pas été utilisé. Consultez Paramètres › Export vidéo.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':
@@ -2911,11 +2906,10 @@ export default {
   Prefix: 'Préfixe',
   Suffix: 'Suffixe',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Ouvrir la bibliothèque de modèles',
   Libraries: 'Bibliothèques',
   'Image library': 'Bibliothèque d’images',
-  'SVG vector asset library': 'Bibliothèque de ressources vectorielles SVG',
-  'Sound effects library': 'Bibliothèque d’effets sonores',
+  'SVG asset library': 'Bibliothèque de ressources SVG',
+  'Sound library': 'Bibliothèque de sons',
   'Choose from image library': 'Choisir dans la bibliothèque d’images',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atténuer le fond sonore pendant la parole',
@@ -3005,6 +2999,9 @@ export default {
   Author: 'Auteur',
   'Tags (comma separated)': 'Étiquettes (séparées par des virgules)',
   Draft: 'Brouillon',
+  'Choose a date': 'Choose a date',
+  'Previous month': 'Previous month',
+  'Next month': 'Next month',
   'Top bar': 'Barre supérieure',
   Toolbar: 'Barre d’outils',
   'Status bar': 'Barre d’état',

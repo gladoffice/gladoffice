@@ -2,7 +2,7 @@
 // The style site in a browser (docs/spec/styles-site.md, Acceptance). Our picture, font and
 // thumbnail sites are other origins: their requests are answered empty here, and any request
 // to an origin that is not ours fails the test.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
@@ -13,6 +13,12 @@ import zhSite from '../../apps/web/site/zh'
 import { brandText } from '../../apps/web/src/wordmark'
 import { CATEGORY_ORDER } from '../../apps/styles-site/src/lib/template-groups'
 import { guard } from './guard'
+
+/** the shared Select: its list opened and the row picked (the trigger carries the value) */
+async function choose(trigger: Locator, value: string): Promise<void> {
+  await trigger.click()
+  await trigger.page().locator(`[role="option"][data-value="${value}"]`).click()
+}
 
 // Firefox reads the clipboard through its testing preference, not a permission
 test.use(clipboardTestOptions)
@@ -254,7 +260,7 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   await expect(page.locator('.browse')).toBeVisible()
   const sub = await cards(page).count()
   expect(sub).toBeLessThan(painting)
-  await page.locator('select[data-filter="complexity"]').selectOption('1')
+  await choose(page.locator('[data-filter="complexity"]'), '1')
   await expect(page).toHaveURL(/\/c\/painting\/east-asian-painting\?complexity=1$/)
   expect(await cards(page).count()).toBeLessThanOrEqual(sub)
   // a mood axis narrows the family's page in place
@@ -273,11 +279,7 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   await expect(page).toHaveURL(/\/styles\/$/)
   await expect(cards(page)).toHaveCount(48)
   // every control has a pointer cursor
-  for (const control of [
-    'select[data-filter="era"]',
-    '.browse .family-tab',
-    '[data-axis="era"] input',
-  ])
+  for (const control of ['[data-filter="era"]', '.browse .family-tab', '[data-axis="era"] input'])
     await expect(page.locator(control).first()).toHaveCSS('cursor', 'pointer')
   expect(foreign).toEqual([])
 })
@@ -320,7 +322,7 @@ test('the pager moves through the pages', async ({ page }) => {
   await expect(page).toHaveURL(/\/c\/crafts-folk\/page\/2$/)
   await expect(cards(page)).toHaveCount(48)
   // changing a filter goes back to page 1
-  await page.locator('select[data-filter="complexity"]').selectOption('5')
+  await choose(page.locator('[data-filter="complexity"]'), '5')
   await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)
 })
 
@@ -329,8 +331,8 @@ test('a shared address opens with its filters selected', async ({ page }) => {
   await browser(page, '/zh/styles/c/art-movements?era=1920s-1930s&complexity=4&mood=boldness:1')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('.browse .family-tab[aria-current="true"]')).toContainText('艺术流派')
-  await expect(page.locator('select[data-filter="era"]')).toHaveValue('1920s-1930s')
-  await expect(page.locator('select[data-filter="complexity"]')).toHaveValue('4')
+  await expect(page.locator('[data-filter="era"]')).toHaveAttribute('value', '1920s-1930s')
+  await expect(page.locator('[data-filter="complexity"]')).toHaveAttribute('value', '4')
   await expect(page.locator('[data-axis="boldness"] input')).toHaveValue('1')
   // the picker's own labels, in the page's language
   await expect(
@@ -392,7 +394,7 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
   await expect(toggle).toHaveCSS('cursor', 'pointer')
   await toggle.click()
   await expect(panel).toBeVisible()
-  await page.locator('select[data-filter="use"]').selectOption('business')
+  await choose(page.locator('[data-filter="use"]'), 'business')
   await expect(toggle).toContainText('1')
   for (const path of [
     '/styles/',
@@ -430,7 +432,7 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   await page.locator('.facts a.fact[href="/zh/styles/?use=business"]').click()
   await expect(page.locator('.browse')).toBeVisible()
   await expect(page).toHaveURL(/\/zh\/\?use=business$/)
-  await expect(page.locator('select[data-filter="use"]')).toHaveValue('business')
+  await expect(page.locator('[data-filter="use"]')).toHaveAttribute('value', 'business')
   // the family opens its page
   await page.goBack()
   await page.locator('.facts a.fact').first().click()
@@ -999,29 +1001,30 @@ test('the prompt can be edited, restored, and shown in another language or for a
   // another language: all 21 interface languages in menu order (docs/spec/styles-site.md,
   // `the prompt language select lists all 21 languages and shares data buckets`)
   const language = section.getByRole('combobox', { name: 'Language of the prompt' })
-  await expect(language).toHaveValue('en')
+  await expect(language).toHaveAttribute('value', 'en')
   await expect(language).toHaveCSS('cursor', 'pointer')
+  await language.click()
   expect(
-    await language
-      .locator('option')
-      .evaluateAll((list) => list.map((o) => (o as HTMLOptionElement).value)),
+    await page
+      .locator('[role="option"]')
+      .evaluateAll((list) => list.map((o) => (o as HTMLElement).dataset.value)),
   ).toEqual([...LANGS])
-  await language.selectOption('ja')
+  await page.locator('[role="option"][data-value="ja"]').click()
   await expect(text).toHaveValue(/## /)
   await expect(text).not.toHaveValue(original)
   await expect(text).toHaveValue(/[ぁ-んァ-ン一-龯]/)
   // made for a kind: that kind's opening line and page plan (docs/spec/stylepick.md, the
   // `user` prompt: "Design a website in the … style.")
   const kind = section.getByRole('combobox', { name: 'Made for' })
-  await expect(kind).toHaveValue('any')
-  await language.selectOption('en')
+  await expect(kind).toHaveAttribute('value', 'any')
+  await choose(language, 'en')
   await expect(text).toHaveValue(original)
-  await kind.selectOption('site')
+  await choose(kind, 'site')
   await expect(text).toHaveValue(/Design a website in the .+ style\./)
   await expect(text).toHaveValue(/The hero as /)
-  await kind.selectOption('deck')
+  await choose(kind, 'deck')
   await expect(text).toHaveValue(/Plan the slides/)
-  await kind.selectOption('any')
+  await choose(kind, 'any')
   await expect(text).toHaveValue(original)
   // every page language has its own prompt (docs/spec/styles-site.md, `every page language
   // gets its own prompt frame with the data language`); the choices above are remembered
@@ -1030,8 +1033,8 @@ test('the prompt can be edited, restored, and shown in another language or for a
   await page.goto('/de/styles/rubberhose')
   await page.locator('section.prompt').scrollIntoViewIfNeeded()
   await expect(page.locator('[data-prompt-copy]')).toBeVisible()
-  await expect(page.locator('.prompt-lang')).toHaveValue('de')
-  await page.locator('.prompt-kind').selectOption('poster')
+  await expect(page.locator('.prompt-lang')).toHaveAttribute('value', 'de')
+  await choose(page.locator('.prompt-kind'), 'poster')
   await expect(page.locator('.prompt-text')).toHaveValue(/Gestalten Sie ein Plakat im Stil /)
   expect(foreign).toEqual([])
 })

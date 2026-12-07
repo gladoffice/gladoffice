@@ -64,8 +64,8 @@ it('a refused template decides its tab after its catalog loads: Settings opened 
 })
 
 it('a refusal that comes while the library’s Back is under way is decided where it lands', async () => {
-  // review r6 P2: the library closed, its Back not landed yet: the address still reads #/pictures
-  history.replaceState(null, '', '#/pictures')
+  // review r6 P2: the library closed, its Back not landed yet: the address still reads #/image-lib
+  history.replaceState(null, '', '#/image-lib')
   let land!: () => void
   vi.spyOn(history, 'back').mockImplementation(() => {
     land = () => {
@@ -87,7 +87,7 @@ it('an item refused while a library is open opens in the background, the library
   // review r4 and r5 P2: a late refusal never changes the address under a library opened
   // since, the music library, a template preview or Settings included
   const shown = () => state.tabs.at(-1)!.shown
-  for (const over of ['#/pictures', '#/music-library', '#/templates/t1', '#/settings']) {
+  for (const over of ['#/image-lib', '#/music-lib', '#/templates/t1', '#/settings']) {
     history.replaceState(null, '', over)
     openLibraryItem(picture)
     expect(shown()).toBe(false)
@@ -98,7 +98,7 @@ it('an item refused while a library is open opens in the background, the library
     expect(shown()).toBe(true)
   }
   // the library that chose it closing now: shown
-  history.replaceState(null, '', '#/pictures')
+  history.replaceState(null, '', '#/image-lib')
   openLibraryItem(picture, true)
   expect(shown()).toBe(true)
   expect(state.tabs.every((tab) => (tab as { saveAsFirst?: boolean }).saveAsFirst)).toBe(true)

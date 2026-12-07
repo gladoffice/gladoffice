@@ -506,8 +506,8 @@ export default {
   'edit.case.sentence': 'Erster Buchstabe im Satz groß',
   'edit.image.insert': 'Bild',
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
-  'edit.image.upload': 'Upload image…',
-  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.upload': 'Bild hochladen…',
+  'edit.image.imageLibrary': 'Bildbibliothek…',
   'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Ersetzen',
   'edit.image.extract': 'Extrahieren',

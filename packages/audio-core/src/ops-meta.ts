@@ -6,12 +6,10 @@
  * the catalogue; it commits with the rest of its batch as one undo step, so the editor, the
  * in-app agent, the live tab and the CLI set it the same way.
  */
-import {
-  METADATA_FIELDS,
-  METADATA_JSON_SCHEMA,
-  readMetadata,
-} from '@gladoffice/gladformat/metadata'
-import { unknownFieldMessage, type JsonSchema } from '@gladoffice/platform/op-catalog'
+import { METADATA_FIELDS, METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
+// the check alone: the editor's first open carries no catalog text (docs/spec/audio.md, Budgets)
+import { infoOpError } from '@gladoffice/gladformat/metadata-op-check'
+import { OpError, type JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { AudioDoc } from './model'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
@@ -55,38 +53,35 @@ export const META_OPS = {
 }
 
 const NAMES = [...METADATA_FIELDS, ...Object.keys(OWN)]
-
-const removes = (v: unknown) => v === '' || (Array.isArray(v) && !v.length)
+const INFO_OPTIONS = { extra: Object.keys(OWN) }
 
 /**
- * What is wrong with a setDocumentInfo op's fields, or undefined: the checks of every domain's
- * setDocumentInfo (the shared reader's, `""` and `[]` removing a field) and the length of a
- * sound's own fields. The op parser calls it in place of the schema check, which refuses an
- * empty string.
+ * What is wrong with a setDocumentInfo op's fields, or undefined: every domain's check
+ * (`infoOpError`, `""` and `[]` removing a field, a sound's own fields as its extra strings),
+ * at least one field, and the length of a sound's own fields as the project reader counts it.
+ * The op parser calls it in place of the schema check, which refuses an empty string.
  */
 export function metaOpFault(op: Record<string, unknown>): string | undefined {
-  const unknown = Object.keys(op).find((key) => key !== 'op' && !NAMES.includes(key))
-  if (unknown) return unknownFieldMessage(unknown, NAMES)
-  const given = NAMES.filter((field) => op[field] !== undefined)
-  if (!given.length) return `give at least one of ${NAMES.join(', ')}`
-  const bad: string[] = []
-  for (const field of Object.keys(OWN)) {
-    const v = op[field]
-    if (v !== undefined && (typeof v !== 'string' || [...v].length > LIMITS.text)) bad.push(field)
-  }
-  const values = Object.fromEntries(
-    METADATA_FIELDS.filter((f) => op[f] !== undefined && !removes(op[f])).map((f) => [f, op[f]]),
-  )
-  readMetadata(values, (path) => bad.push(path))
-  return bad.length
-    ? `${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (strings, lists of strings; authors [{name, role?}]; license an SPDX expression; language a list of BCP 47 tags; album and date at most ${LIMITS.text} characters)`
+  const error = infoOpError(op, INFO_OPTIONS)
+  if (error) return error
+  if (!NAMES.some((field) => op[field] !== undefined))
+    return `give at least one of ${NAMES.join(', ')}`
+  // in UTF-16 units, as the common metadata's limits and the tag reader's cut count
+  const long = Object.keys(OWN).find((f) => ((op[f] as string) ?? '').length > LIMITS.text)
+  return long
+    ? `${META_OP}: ${long} is longer than ${LIMITS.text} UTF-16 units (a character outside the BMP counts two)`
     : undefined
 }
 
 /** One checked setDocumentInfo op on `doc`: its fields over the tags; the summary line. */
 export function applyMetaOp(doc: AudioDoc, op: Record<string, unknown>): string {
+  if (doc.infoLocked) throw new OpError(`${META_OP}: ${doc.infoLocked}`, 'op_rejected')
   const given = NAMES.filter((field) => op[field] !== undefined)
   const patch = Object.fromEntries(given.map((f) => [f, op[f]])) as ProjectMeta
-  doc.setMeta(cleanProjectMeta({ ...doc.meta, ...patch }))
+  const meta = cleanProjectMeta({ ...doc.meta, ...patch })
+  // the sound file takes all of it in place, or nothing is set (docs/spec/audio.md, Tags)
+  const fault = doc.infoCheck?.(meta)
+  if (fault) throw new OpError(`${META_OP}: ${fault}`, 'op_rejected')
+  doc.setMeta(meta)
   return `set the project's ${given.join(', ')}`
 }

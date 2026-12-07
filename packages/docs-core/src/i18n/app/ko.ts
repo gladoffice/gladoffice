@@ -553,6 +553,8 @@ export const ko = {
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
   appDocsChangedWhileSaving: '저장하는 동안 문서가 변경되었습니다. 다시 저장하세요.',
   appDocsSaveNotReady: '문서를 아직 저장할 수 없습니다.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: '파일 이름은 {format}인데 내용은 다른 Word 형식입니다.',
   appDocsInvalidPackage: '이 Word 파일이 손상되었거나 Word 파일이 아닙니다.',
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',

@@ -132,7 +132,8 @@ test('a picture resized by percent and saved as JPEG comes out at that size', as
   await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
   await page.locator('[data-convert-mode="all"]').check()
   await pickMenu(page.locator('[data-convert-all-target]'), 'jpg')
-  await page.locator('[data-convert-resize]').selectOption('percent')
+  await page.locator('[data-convert-resize]').click()
+  await page.locator('.menu-select-drop [role="option"][data-value="percent"]').click()
   await page.locator('[data-convert-percent]').fill('50')
   await page.locator('[data-convert-percent]').dispatchEvent('change')
   const download = page.waitForEvent('download', { timeout: 120_000 })
@@ -143,7 +144,8 @@ test('a picture resized by percent and saved as JPEG comes out at that size', as
   expect(jpeg.subarray(0, 3).toString('hex')).toBe('ffd8ff')
   // the frame header (SOF0/SOF2) holds the height and width
   let at = 2
-  while (at < jpeg.length && ![0xc0, 0xc2].includes(jpeg[at + 1]!)) at += 2 + jpeg.readUInt16BE(at + 2)
+  while (at < jpeg.length && ![0xc0, 0xc2].includes(jpeg[at + 1]!))
+    at += 2 + jpeg.readUInt16BE(at + 2)
   expect([jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)]).toEqual([20, 15])
 })
 

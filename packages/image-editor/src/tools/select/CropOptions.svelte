@@ -2,6 +2,7 @@
 <!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import Icon from '../../Icon.svelte'
   import { ArrowLeftRight } from '../../vendor/lucide/icons'
@@ -9,6 +10,7 @@
   import { ASPECTS, type Aspect, type CropHandler } from '../crop.svelte'
 
   let { ctx, handler }: ToolOptionsProps = $props()
+  const uid = $props.id()
   const tool = $derived(handler as CropHandler)
   const s = $derived(tool.state)
   // the frame follows the picture's size through undo and redo
@@ -21,16 +23,16 @@
   const value = (e: Event) => Number((e.currentTarget as HTMLInputElement).value)
 </script>
 
-<label
-  >{ctx.t('aspect')}
-  <select
+<span class="pe-field">
+  <span id="{uid}-aspect">{ctx.t('aspect')}</span>
+  <Select
     value={s.aspect}
+    labelledby="{uid}-aspect"
+    options={ASPECTS.map((a) => ({ value: a, label: label(a) }))}
     onchange={(e) => tool.setAspect(e.currentTarget.value as Aspect)}
-    data-pe-crop-aspect
-  >
-    {#each ASPECTS as a (a)}<option value={a}>{label(a)}</option>{/each}
-  </select></label
->
+    data-pe-crop-aspect=""
+  />
+</span>
 {#if s.aspect === 'custom'}
   <input
     type="number"

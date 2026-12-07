@@ -714,7 +714,7 @@ count in) is written as a token index in hashed shards, `keywords-0.json` …
 its tokens (`lexiconBucket(token, n)`, the lexicon's FNV-1a hash) to the positions of the
 keywords they stand for (one number, or the positions in rising order, each after the first
 as its distance from the one before). n is the fewest shards that keep each within **24 KB
-gzip**, half the file budget, so a search reads little. A search reads only the shards of
+gzip** as the file is written (with its closing newline), half the file budget, so a search reads little. A search reads only the shards of
 its tokens: the folded concepts of its positions after the lexicon expansion, and their
 singulars (`textures` → `texture`); a picture has a keyword token when one of its keyword
 positions is listed under it. Never for a ranking, a restyle or a browse without a query.
@@ -775,14 +775,15 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 through PX-C04, PX-D01 through PX-D28 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E30, PX-CR1, PX-ER1 and PX-RD1 deliveries supply native-alpha PNGs for the picture library (section 11a).
 Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
 it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
 step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
-grey cloud on a dark ground and as a solid white fill on a light one. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
+grey cloud on a dark ground and as a solid white fill on a light one. The haze gate (pale half-transparent pixels over 5 percent of the canvas or in a blob of 30,000 pixels) sends a picture to the dark-ground look; the owner may reinstate a picture over the limit after looking at it: PX-E17-042 (caramels in clear twist wraps, 8.049 percent, blob 8,864 pixels, the pale pixels are the cellophane itself) is in by the owner's decision of 2026-12-06, in its own pack `img-20261206pxe17b-01`. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
 carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
 `square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
-the record, not in the sidecar. Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
+the record, not in the sidecar. A PX-E record keeps the sidecar's tags instead (minus the meta tags): its brief asks Dot to keep the
+suggested tags that are visible and add the missing ones, five to ten in all (PX-E briefs; approved by the coordinator, 2026-12-04). Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
 shard when one would pass it: a search reads only the shard of each query token (coordinator decision, 2026-12-02).
 Review the whole subject on light and dark backgrounds and its edges at native size.
 At least 8 % of the pixels must have alpha below 16, with fully transparent padding on

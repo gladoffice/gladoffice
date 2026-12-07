@@ -10,9 +10,9 @@ export default {
   redo: 'やり直し',
   tools: 'ツール',
   brush: 'ブラシ',
-  pencil: 'Pencil',
-  setPixels: 'Set pixels',
-  pixelArt: 'Pixel art',
+  pencil: '鉛筆',
+  setPixels: 'ピクセルを設定',
+  pixelArt: 'ドット絵',
   eraser: '消しゴム',
   smudge: '指先',
   text: 'テキスト',
@@ -450,5 +450,7 @@ export default {
   rasterizeLayer: 'レイヤーをラスタライズ',
   editShape: 'シェイプを編集',
   makeShape: 'シェイプを作成',
-  documentInfo: 'Document info',
+  documentInfo: 'ドキュメント情報',
+  pngTextDamaged:
+    'PNGのテキストまたは構造が破損しているため、画像を保存しませんでした（{chunk}）。',
 } satisfies Record<keyof typeof en, string>

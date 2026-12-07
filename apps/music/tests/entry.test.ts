@@ -358,7 +358,7 @@ describe('a click or tap at a rest (owner decision #8)', () => {
     expect(touch({ restSelected: true, sameRest: false, trackChanged: false })).toBe(false)
     expect(touch({ restSelected: true, sameRest: true, trackChanged: false })).toBe(true)
 
-    // the trial behind the desktop choice (docs/spec/music.md, Desktop: select first, kept)
+    // the trial behind the desktop choice (docs/spec/music/editor.md, Desktop: select first, kept)
     const melody = [1, 2, 3, 4, 5, 6, 7, 8]
     // a first melody of 8 notes: select first needs one click more (9 against 8)
     expect(session(firstClickWrites, melody).written).toBe(8)

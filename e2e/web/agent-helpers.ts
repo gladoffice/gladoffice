@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mocked AI providers for the shell agent dock: nothing leaves the machine.
 import { expect, type Page } from '@playwright/test'
-import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 const ANTHROPIC = 'https://api.anthropic.com/v1/messages'
 
@@ -46,15 +46,49 @@ export const sseTextEnd = () =>
 export const sseReply = (text: string) => sseTextStart() + sseText(text) + sseTextEnd()
 
 export async function configureProvider(page: Page): Promise<void> {
+  await passConnectionTest(page)
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('anthropic')
+  await chooseProvider(panel, 'anthropic')
   await panel.locator('#model').fill('test-model')
   // Memory only; every provider request is answered by a mock.
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()
-  await expect(panel.locator('#settings-status')).not.toBeEmpty()
+  // Use these settings tests the key: a pass makes the configuration usable (the check on
+  // the AI button) and, the first time, offers the assistant in a modal (shell.md, Agent dock)
+  await dismissReadyOffer(page)
   await closeAiDock(page)
+}
+
+/**
+ * After a passing Use these settings: the check on the AI button, then Cancel on the ready
+ * offer when it comes (only when no usable configuration existed before).
+ */
+export async function dismissReadyOffer(page: Page): Promise<void> {
+  // attached, not visible: on a phone the AI button is a row of the bar's Menu
+  await expect(page.locator('#ai-button .ai-ready-check')).toBeAttached()
+  const ready = page.getByRole('dialog', { name: 'The AI assistant is ready' })
+  const offered = await ready.waitFor({ timeout: 2_000 }).then(
+    () => true,
+    () => false,
+  )
+  if (offered) await ready.getByRole('button', { name: 'Cancel' }).click()
+  await expect(ready).toBeHidden()
+}
+
+const tested = new WeakSet<Page>()
+/** The connection test of Use these settings (Anthropic's model lookup) passes. */
+export async function passConnectionTest(page: Page): Promise<void> {
+  if (tested.has(page)) return
+  tested.add(page)
+  await page.route('https://api.anthropic.com/v1/models/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ id: 'test-model', type: 'model' }),
+    }),
+  )
 }
 
 type Stream = {

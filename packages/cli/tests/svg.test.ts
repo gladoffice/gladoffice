@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { applySvgOps } from '@gladoffice/svg/agent-ops'
 import { boneWorldMatrices, poseAt } from '@gladoffice/svg/bones/pose'
@@ -159,6 +160,28 @@ describe('svg command', () => {
     expect(read.json().code).toBe('target_not_found')
   })
 
+  it("svg apply reads a picture file into an image's href", async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '400', '--height', '300'], dir)).code,
+    ).toBe(0)
+    // a 1×1 PNG, named relative to the working directory
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    writeFileSync(join(dir, 'dot.png'), png)
+    const image = { op: 'addImage', id: 'pic', href: 'dot.png', x: 0, y: 0, width: 10, height: 10 }
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, [image])], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(file, 'utf8')).toContain(`data:image/png;base64,${png.toString('base64')}`)
+    // a missing file rejects its op
+    const missing = { ...image, id: 'gone', href: 'nope.png' }
+    const bad = await cli(['svg', 'apply', file, '--ops', writeOps(dir, [missing])], dir)
+    expect(bad.json().detail.failures[0]).toMatchObject({ index: 0, code: 'file_not_found' })
+  })
+
   it('svg apply warns when addIk ignores rotation keys of its chain', async () => {
     const dir = tempDir()
     const file = join(dir, 'leg.svg')
@@ -219,6 +242,38 @@ describe('svg command', () => {
       const saved = await cli(['svg', 'apply', file, '--ops', ops, '--out', copy], dir)
       expect(saved.code, `${what}: ${saved.stdout}`).toBe(0)
     }
+  })
+
+  it('svg apply traceImage traces an embedded picture into one group per colour', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'logo.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '200', '--height', '200'], dir)).code,
+    ).toBe(0)
+    // a 40 × 40 PNG: red left half, blue right half
+    const png = new PNG({ width: 40, height: 40 })
+    for (let i = 0; i < 40 * 40; i++)
+      png.data.set(i % 40 < 20 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)
+    const href = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 200, height: 200 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const trace = [{ op: 'traceImage', image: 'pic', preset: 'flat' }]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, trace, 'trace.json')], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const [id] = r.json().detail.created as string[]
+    const { project } = opened(file)
+    const group = project.nodes[id!]
+    expect(group).toMatchObject({ type: 'group', name: 'Traced image' })
+    const colours = (group as { children: string[] }).children.map((c) => project.nodes[c]!.name)
+    expect(colours.sort()).toEqual(['#0000ff', '#ff0000'])
+    expect(project.nodes.pic!.visible).toBe(false)
+    // a layer that is not an image is refused with the op's index
+    const bad = await cli(
+      ['svg', 'apply', file, '--ops', writeOps(dir, [{ op: 'traceImage', image: id }], 'bad.json')],
+      dir,
+    )
+    expect(bad.code).not.toBe(0)
+    expect(bad.json().message).toContain('is not an image layer')
   })
 
   it('svg create writes a blank drawing that the editor opens', async () => {
@@ -314,7 +369,10 @@ describe('svg command', () => {
     let total = 0
     for (const group of ['shapes', 'style', 'arrange', 'path', 'animate', 'bones', 'document'])
       total += (await run(['guide', 'svg', group], { cwd: dir, env })).stdout.length
-    expect(total).toBeLessThan(24_000) // the raw JSON Schema form was about 37 KB
+    // the raw JSON Schema form was about 37 KB; 24,000 until rectangle radii and ellipse arcs
+    // (shape handles) and addShape with the gallery's ids (Basic shapes) met in build 26:
+    // 25,375 together
+    expect(total).toBeLessThan(26_000)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)

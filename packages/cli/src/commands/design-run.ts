@@ -50,6 +50,7 @@ import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, isGladFolder, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { inPlaceOutput } from '../in-place-output'
 import { pack, unpack } from './design-pack'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
@@ -278,12 +279,7 @@ async function apply(
         suggestion: withFontHint('fix the ops; `--dry-run` shows the verdict', fresh),
       },
     )
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   assertNotOverNewer(notes, path, output)
   await saveDesign(output, result.doc, writesFolder(output, isGladFolder(path)))
   return done({
@@ -584,12 +580,7 @@ async function save(
   args: ParsedArgs,
   ctx: CommandContext,
 ) {
-  const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const output = inPlaceOutput(args, ctx, path)
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
   const dry = flagBool(args, 'dry-run')
   // --embed-fonts: the chosen fonts go into the saved .glad (docs/spec/font-embedding.md, 6)
@@ -795,7 +786,21 @@ async function applyTemplate(
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
       reason: 'missing_argument',
     })
-  const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
+  const templatePage = flagString(args, 'template-page')
+  const page = flagString(args, 'page')
+  // one page's flags without the page never apply the whole template instead
+  if (templatePage === undefined && (page !== undefined || flagBool(args, 'layout')))
+    throw new CliError(EXIT.usage, '--page and --layout need --template-page <n>', undefined, {
+      reason: 'missing_argument',
+    })
+  const result = applyTemplateTo(
+    doc,
+    template,
+    flagBool(args, 'sample-content'),
+    templatePage === undefined
+      ? undefined
+      : { templatePage, page, layout: flagBool(args, 'layout') },
+  )
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)

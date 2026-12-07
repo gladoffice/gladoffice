@@ -26,6 +26,13 @@ const DOCUMENT_PRESETS = {
   'pdf.process-notes': 'Read the PDF review notes within the current scope',
   'pdf.fill-form': 'Inspect the editable form fields',
 } as const
+const DOCUMENT_LABELS = {
+  'pdf.summarize': 'Summarize',
+  'pdf.key-points': 'Key points',
+  'pdf.review-summary': 'Review summary',
+  'pdf.process-notes': 'Process notes',
+  'pdf.fill-form': 'Fill form',
+} as const
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -42,7 +49,7 @@ async function selectHeading(page: Page, frame: FrameLocator) {
   return selection
 }
 
-test('PDF AI controls appear only with a provider, send presets only on click and hide again on Forget', async ({
+test('PDF suggested prompts are dock chips with a provider, send only on Send and go on Forget', async ({
   page,
 }) => {
   const requests = await mockMessages(page, [
@@ -52,29 +59,36 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   ])
   const frame = await openPdf(page)
   await expect(frame.getByTestId('tab-home')).toBeVisible()
-  await expect(frame.getByTestId('pdf-ai-ribbon')).toHaveCount(0)
-
-  // Configuring a provider shows the PDF entry live, without reopening the file.
   await configureProvider(page)
-  const ribbon = frame.getByTestId('pdf-ai-ribbon')
-  await expect(ribbon).toBeVisible()
-  await ribbon.locator('summary').click()
-  for (const id of Object.keys(DOCUMENT_PRESETS))
-    await expect(frame.getByTestId(`pdf-ai-preset-${id}`)).toBeVisible()
-  // Fill form is disabled when the PDF has no form (docs/spec/pdf-agent.md, Presets).
-  await expect(frame.getByTestId('pdf-ai-preset-pdf.fill-form')).toBeDisabled()
+  // The ribbon has no AI controls: the dock is their one place (shell.md, Agent dock).
+  await expect(frame.locator('[data-testid^="pdf-ai-"]')).toHaveCount(0)
+  await expect(frame.getByRole('button', { name: 'Ask AI', exact: true })).toHaveCount(0)
+
+  await page.locator('#ai-button').click()
+  await expect(dock(page)).toBeVisible()
+  // The empty conversation shows every whole-document prompt, Fill form included.
+  const chips = dock(page).getByRole('group', { name: 'Suggested prompts' })
+  await expect(transcript(page).getByRole('group', { name: 'Suggested prompts' })).toBeVisible()
+  for (const label of Object.values(DOCUMENT_LABELS))
+    await expect(chips.getByRole('button', { name: label, exact: true })).toBeVisible()
   // Selection presets need a captured selection.
-  await expect(frame.getByTestId('pdf-ai-preset-pdf.explain')).toHaveCount(0)
-  await ribbon.locator('summary').click()
+  await expect(chips.getByRole('button', { name: 'Explain selection' })).toHaveCount(0)
   expect(requests).toHaveLength(0)
 
   let sent = 0
   for (const [id, prompt] of Object.entries(DOCUMENT_PRESETS)) {
     if (id === 'pdf.summarize') continue // agent-dock.spec.ts covers it.
-    if (id === 'pdf.fill-form') continue // disabled: the sample has no form
-    await ribbon.locator('summary').click()
-    await frame.getByTestId(`pdf-ai-preset-${id}`).click()
-    await expect(dock(page)).toBeVisible()
+    if (id === 'pdf.fill-form') continue // the sample has no form: the model would say so
+    await chips
+      .getByRole('button', {
+        name: DOCUMENT_LABELS[id as keyof typeof DOCUMENT_LABELS],
+        exact: true,
+      })
+      .click()
+    // A chip only fills the composer; Send sends it.
+    await expect.poll(() => composer(page).inputValue()).toContain(prompt)
+    expect(requests).toHaveLength(sent)
+    await composer(page).press('Enter')
     await expect.poll(() => requests.length).toBe(++sent)
     expect(requests.at(-1)).toContain(prompt)
     // The request carries the PDF tools, not another editor's.
@@ -83,11 +97,11 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   }
   await expect(transcript(page)).toContainText('Process reply.')
 
-  // Forgetting the key hides the PDF entry live.
+  // Forgetting the key takes the chips away live.
   await openAiSettings(page)
   await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
+  await expect(chips).toHaveCount(0)
   await closeAiDock(page)
-  await expect(frame.getByTestId('pdf-ai-ribbon')).toHaveCount(0)
   expect(requests).toHaveLength(sent)
 })
 

@@ -171,9 +171,12 @@ vi.mock('../src/web/save-plan', () => ({
     return { touchedEntries: [] }
   },
 }))
-// the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
-vi.mock('../src/web/formula-cache', () => ({
-  cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+// the save requests here are partial: the formula-result rule has its own tests
+// (formula-results-save.test.ts, bridge-engine.test.ts)
+vi.mock('../src/web/formula-results', () => ({
+  changesValues: () => false,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
+  requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({
   pagesToPdf: vi.fn(),
