@@ -370,7 +370,7 @@ it('workspace releases the selection of a dropped launch', async () => {
     remember: false,
     verified: true,
   })
-  const launch =(requestId: string, selectionId?: string) =>
+  const launch = (requestId: string, selectionId?: string) =>
     context!.agentHost!.requestAgent({
       sessionId: a.agentSessionId,
       requestId,
