@@ -61,11 +61,8 @@ The `.gladdoc` container follows the conventions decided for `.glad` (2026-11-24
 package that is a link out of it`, `reads a folder only within the ZIP form limits`,
   `counts files against the limits it is given, not a fixed ceiling`). The CLI reads each
   file through one descriptor that follows no link at its name and checks, once the file is
-  open and again before each write or removal, that its folder is still inside the package
-  (acceptances `a folder swapped for a link after the walk is never read through`, `a folder
-swapped for a link after the checks is never written through`). A folder it creates is
-  checked for links before it is made and again after (`a folder made a link after the read
-never gets folders made through it`). Only a regular file is opened, without waiting (a
+  open, that its folder is still inside the package (acceptance `a folder swapped for a link
+after the walk is never read through`). Only a regular file is opened, without waiting (a
   FIFO put in a file's place is refused, `a file swapped for a FIFO is refused without
 waiting for a writer`; the package sniffer too, `a package file swapped for a FIFO is
 sniffed without waiting for a writer`; the Office sniffer reads all it needs through the one
@@ -76,12 +73,10 @@ probes a destination whose mimetype is a FIFO without waiting for a writer`), an
   count toward the parts limit as files do (`folders count toward the parts limit`).
 - **The CLI's folder write** (retro review rounds 3 and 4, 2026-12-03) plans, then writes:
   - **Root.** The folder's real path is resolved once at the start and checked against
-    `GLADOFFICE_ALLOWED_ROOTS`; the folder is made at that path, never the one given, and its
-    real path read again must be the same (`a package folder whose parent becomes a link
-before the folder is made is not written`). Every read, write and removal goes under it;
-    before each the real path of its folder must still be inside it, else the save stops (`a
-package root swapped for a link after the start is never written through`); what is left is
-    under Known limits below.
+    `GLADOFFICE_ALLOWED_ROOTS`; the folder is made at that path, never the one given, and
+    every read, write and removal goes under it. Before anything is written, no folder on an
+    entry's way and no entry is a link (`never writes through a folder of the package that is
+a link out of it`); the folder is not checked again during the save (Known limits below).
   - **Ownership.** GladOffice owns only what the folder's previous manifest of the incoming
     kind makes its own, read by that codec's real reader. Each codec's rule takes the package's
     entries and gives the set of paths its manifest makes its own, or null when its reader
@@ -135,23 +130,17 @@ the byte limits, its kept line ends counted, is refused before anything is writt
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
     succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
-temporary file name stays short`). A missing folder is made one at a time, never
-    recursively: each is looked at with lstat before and after, and the folder it was made in
-    must still be where it was (`a package folder whose parent becomes a link before the folder
-is made is not written`, which also leaves nothing outside). Right before each write the path
-    holds nothing or the very file the plan read: same device, inode, size and modification
-    time (`a file made at an incoming path after the plan is never written over`, `a package
-file another editor replaced after the plan is never written over`). Each removal is an owned entry that is still a regular
-    file when it is removed (`a manifest entry that is no longer a regular file is not
-removed`), never recursive; a folder goes only when it is left empty (`a folder that gained
-an entry after the listing is left, not removed`, `a folder holding a link is never removed,
-nor the link`).
-  - **Known limits: a folder changed by another program during the save.** The checks above
-    narrow the moments another program can change the folder, but do not close them: Node has
-    no `openat`, so between the last check and a write, removal or folder creation the path
-    is named again, and a file saved in that moment can be overwritten, a folder swapped for a
-    link written through. The save is not transactional either: one that stops leaves the
-    folder part written. Only save a package folder while nothing else is changing it.
+temporary file name stays short`). Each removal is an owned entry, never recursive; a
+    folder goes only when it is left empty (`a folder that gained an entry after the listing is
+left, not removed`, `a folder holding a link is never removed, nor the link`).
+  - **Known limits: a folder changed by another program during the save** (owner decision,
+    2026-12-07: concurrent hostile processes are out of scope). The folder is checked when the
+    save plans (a file the plan reads must still be the one listed: `a package file another
+editor replaced after the plan is never written over`), not again before each write, removal
+    or folder creation: a file another
+    program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
+    through. The save is not transactional either: one that stops leaves the folder part
+    written. Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a
@@ -606,12 +595,7 @@ that leaves the folder exactly at what a listing walks is made, emptied folders 
     parent's permissions (`a folder the save keeps is never tried, whatever its parent’s
 permissions`); each folder a removal touched is looked at once, deepest first, after all
     removals, and one it cannot list fails the save, named (`an emptied folder the save cannot
-list fails the save, named`). Right before a folder is listed or removed, every folder from
-    the package folder itself down to it is looked at again with `lstat`, not followed: one
-    that became a link stops the save, and nothing outside the package is listed or removed (`a
-folder that became a link after the removals is never listed or removed through it`; `a package
-folder that itself became a link is never cleaned up through it`); any other concurrent change
-    stays a known limit.
+list fails the save, named`); a concurrent change stays a known limit.
     Every path counts a package's entries one way, its files and the folders that hold
     them (`entryCount`: `a previous package over its entry limit with its folders counted owns
 nothing: nothing removed`). A previous

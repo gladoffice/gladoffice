@@ -602,28 +602,6 @@ describe('package folders', () => {
     ).rejects.toThrow(/media\.png.*save under another name/)
   })
 
-  it('a file made at an incoming path after the plan is never written over', async () => {
-    const dir = join(tempDir(), 'doc.gladdoc')
-    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
-    // another program makes new.txt while the previous manifest is read
-    const meanwhile = listing(() => {
-      writeFileSync(join(dir, 'new.txt'), 'theirs')
-      return new Set(['mimetype'])
-    })
-    await expect(
-      writePackageFolder(
-        dir,
-        new Map([
-          ['mimetype', bytes('m')],
-          ['new.txt', bytes('ours')],
-        ]),
-        undefined,
-        meanwhile,
-      ),
-    ).rejects.toThrow(/new\.txt/)
-    expect(readFileSync(join(dir, 'new.txt'), 'utf-8')).toBe('theirs')
-  })
-
   it.skipIf(!canChmod)(
     'a save run again after one that stopped is refused over what it wrote, and leaves no marker',
     async () => {
@@ -653,6 +631,24 @@ describe('package folders', () => {
       )
     },
   )
+
+  it('a new file whose name the walk skips is never written over: save under another name', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    await writePackageFolder(dir, new Map([['mimetype', bytes('m')]]))
+    writeFileSync(join(dir, 'desktop.ini'), 'theirs')
+    await expect(
+      writePackageFolder(
+        dir,
+        new Map([
+          ['mimetype', bytes('m')],
+          ['desktop.ini', bytes('ours')],
+        ]),
+        undefined,
+        everyFile,
+      ),
+    ).rejects.toThrow(/desktop\.ini.*save under another name/)
+    expect(readFileSync(join(dir, 'desktop.ini'), 'utf-8')).toBe('theirs')
+  })
 
   it('a package file another editor replaced after the plan is never written over', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
