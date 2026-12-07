@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { durationTicks, TICKS_PER_QUARTER } from '../../src/model'
 import { estimateKey, transcribeHum } from '../../src/hum'
+import { segmentNotes } from '../../src/hum/notes'
 import { BPM, measureHum } from './measure'
 import { MINOR, ODE, synthHum, transpose, writtenNotes, type HumVoice } from './synth-hum'
 
@@ -65,6 +66,24 @@ describe('hum to score', () => {
       downbeat: hum.downbeat,
     })
     expect(result.quantized.map((n) => n.midi)).toEqual(melody.map((n) => n.midi))
+  })
+
+  it('hum folds a pitch piece under 200 ms into its neighbour', () => {
+    // D4 and F#4 for half a second each, with an E4 between them at one level (no dip)
+    const track = (frames: number) => {
+      const n = 120 + frames
+      const f0 = new Float32Array(n)
+      for (let i = 10; i < n - 10; i++)
+        f0[i] = 293.66 * 2 ** ((i < 60 ? 0 : i < 60 + frames ? 2 : 4) / 12)
+      return {
+        hop: 0.01,
+        f0,
+        voicing: new Float32Array(n).fill(1),
+        db: new Float32Array(n).fill(-20),
+      }
+    }
+    expect(segmentNotes(track(18)).map((n) => n.midi)).toEqual([62, 66])
+    expect(segmentNotes(track(20)).map((n) => n.midi)).toEqual([62, 64, 66])
   })
 
   it('hum quantises early and late onsets to the grid', () => {

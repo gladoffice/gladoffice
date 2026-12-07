@@ -20,7 +20,9 @@ export interface HumNote {
 const SPLIT = 0.75 // semitones away from the note's recent median …
 const SPLIT_FRAMES = 4 // … for 40 ms
 const CENTER_FRAMES = 25 // the median of the note's last 250 ms
-const GLIDE_FRAMES = 15 // a pitch piece under 150 ms joins a neighbour
+// a pitch piece under 200 ms joins a neighbour; owner decision 2026-12-07 (hum.md, step 4),
+// knowing that legato eighths above about 150 BPM may merge
+const GLIDE_FRAMES = 20
 const VIBRATO_HALF = 8 // frames each side: a 170 ms window, one cycle of a 6 Hz vibrato
 const DIP_DB = 4
 const DIP_FRAMES = 15 // the fall before and the rise after a dip come within 150 ms
