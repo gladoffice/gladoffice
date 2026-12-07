@@ -114,10 +114,12 @@ export function formatPattern(
     }
   }
   const meridiem = singleLetterMeridiem(pattern)
+  const exponent = lowercaseExponentPattern(pattern)
   try {
-    const text = numfmt.format(hostLocalePattern(meridiem?.pattern ?? pattern), value, {
+    const text = numfmt.format(hostLocalePattern(exponent ?? meridiem?.pattern ?? pattern), value, {
       nbsp: options.nbsp === true,
       throws: false,
+      ...(exponent ? { locale: LOWERCASE_EXPONENT_LOCALE } : {}),
     })
     if (!meridiem) return text
     let index = 0
@@ -128,6 +130,24 @@ export function formatPattern(
   } catch {
     return null
   }
+}
+
+// numfmt accepts only language-territory tags; no real locale has this territory
+const LOWERCASE_EXPONENT_LOCALE = 'en-lowerexp'
+numfmt.addLocale({ ...numfmt.getLocale('en'), exponent: 'e' }, LOWERCASE_EXPONENT_LOCALE)
+
+/**
+ * Excel's TEXT reads `e+` and `e-` in a number pattern as the exponent, shown in lowercase
+ * (3.14159 under `0.00e+00` is 3.14e+00); numfmt reads the `e` as an era year and rejects the
+ * pattern. The pattern with `E` instead, or null when it has no such exponent or is a date.
+ */
+function lowercaseExponentPattern(pattern: string): string | null {
+  if (!/e[+-]/.test(pattern) || patternType(pattern) !== 'error') return null
+  const upper = pattern.replace(
+    /("[^"]*"|\[[^\]]*\]|[\\_*].)|e(?=[+-])/g,
+    (_, kept?: string) => kept ?? 'E',
+  )
+  return patternType(upper) === 'error' || patternType(upper) === 'unknown' ? null : upper
 }
 
 // eslint-disable-next-line no-control-regex -- match the delimiters around a meridiem marker
