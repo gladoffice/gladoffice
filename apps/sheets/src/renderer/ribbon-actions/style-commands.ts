@@ -423,7 +423,7 @@ export function handleStyleCommand(
           const source = autosumRange(
             row,
             column,
-            (r, c) => typeof worksheet.getRange(r, c).getValue() === 'number',
+            (r, c) => typeof worksheet.getRange(r, c).getRawValue() === 'number',
           )
           if (!source) {
             ctx.setMessage(t('appAutofnSelectCells', { fn: argument }))

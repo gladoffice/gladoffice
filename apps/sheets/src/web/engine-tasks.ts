@@ -10,7 +10,6 @@ import { partCaseTask } from './part-case-task'
 // the part-name pass over any entry reader (the tests and the browser save helper use it)
 export { partCaseFixed } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
-import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
 export interface TextOpenOptions {
@@ -59,6 +58,8 @@ export const sheetsTasks = {
   ): Promise<TextOpened | null> {
     const { blankXlsxBuffer, decodeCsvBuffer } =
       await import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    const { regionFormats, useRegionFormats } =
+      await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
     if (options.kind === 'json') text = (await import('../shared/json-table')).jsonTableCsv(text)
@@ -99,7 +100,11 @@ export const sheetsTasks = {
     sheetNames: [string, string][],
     request: WorkbookSaveRequest,
     generated: boolean,
+    shortDate: string,
   ): Promise<Uint8Array> {
+    // the short date the workbook opened with is written back as builtin 14 (spreadsheet.md,
+    // Region formats)
+    ;(await import('@gladoffice/xlsx-gateway/shared/short-date')).setSystemShortDate(shortDate)
     const { applyBrowserPlan, browserEntrySource } = await import('./archive-source')
     const client = archiveClient(context, generated)
     const source = await browserEntrySource(client, bytes)

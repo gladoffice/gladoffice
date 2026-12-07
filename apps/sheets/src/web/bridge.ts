@@ -487,6 +487,7 @@ export async function createSheetsBridge(
           [...sourceSession.sheetNames],
           request,
           sourceSession.officeInput === null,
+          regionFormats().shortDate,
         ],
         { keep: true, onProgress: () => saveProgress() },
       )
