@@ -3,6 +3,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
 import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/dom';
+import { pickColor } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { RotateCw } from 'lucide';
 import RibbonMenuButton from '@/app/components/ribbon/RibbonMenuButton.svelte';
@@ -200,22 +201,22 @@ describe('Ribbon', () => {
     }
   });
 
-  it('PDF colour button keeps its hidden input inside the scrolling band', () => {
-    renderSvelte(ColorButton, {
+  it('PDF colour button is the shared colour field, with no native colour input', () => {
+    const view = renderSvelte(ColorButton, {
       label: 'Colour',
       value: '#ff0000',
       onChange: () => {},
       testId: 'colour',
     });
-    // An absolute input with no positioned ancestor would widen the page on phones.
-    const input = screen.getByTestId('colour');
-    expect(input).toHaveClass('sr-only');
-    expect(input.closest('label')).toHaveClass('color-button');
-    expect(rule(colorButtonSource, 'sr-only')).toContain('position: absolute;');
-    expect(rule(colorButtonSource, 'color-button')).toContain('position: relative;');
+    const button = screen.getByTestId('colour');
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(button.closest('.color-button')).not.toBeNull();
+    expect(view.container.querySelector('input[type="color"]')).toBeNull();
+    expect(colorButtonSource).toContain('ColorDropdown');
   });
 
-  it('PDF no-colour checker follows the theme and choosing a colour updates the swatch', () => {
+  it('PDF no-colour checker follows the theme and choosing a colour updates the swatch', async () => {
     const props = createComponentProps({
       label: 'Fill colour',
       value: null as string | null,
@@ -225,12 +226,10 @@ describe('Ribbon', () => {
       testId: 'fill-colour',
     });
     const view = renderSvelte(ColorButton, props);
-    const swatch = view.container.querySelector<HTMLElement>('label > span')!;
+    const swatch = view.container.querySelector<HTMLElement>('.swatch')!;
     expect(swatch).toHaveClass('no-colour');
-    flushSync(() =>
-      fireEvent.input(screen.getByTestId('fill-colour'), { target: { value: '#123456' } }),
-    );
-    expect(swatch).toHaveStyle({ background: '#123456' });
+    await pickColor(screen.getByTestId('fill-colour'), 'Dark Blue');
+    expect(swatch).toHaveStyle({ background: '#002060' });
     expect(swatch).not.toHaveClass('no-colour');
     flushSync(() => {
       props.value = null;

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import {
     input,
@@ -85,10 +86,16 @@
           <span class="pdf-label">{t('dialogs.text.size')}</span>
           <NumberInput min={6} max={300} bind:value={size} />
         </label>
-        <label class={field}>
+        <div class={field}>
           <span class="pdf-label">{t('dialogs.text.color')}</span>
-          <input type="color" bind:value={color} class="color" />
-        </label>
+          <ColorDropdown
+            label={t('dialogs.text.color')}
+            value={color}
+            onPick={(hex) => {
+              if (hex) color = hex;
+            }}
+          />
+        </div>
       </div>
     {:else}
       <ImagePicker label={t('dialogs.watermark.imageFile')} bind:value={image} />
@@ -170,18 +177,6 @@
 
   .wide {
     grid-column: span 2 / span 2;
-  }
-
-  .color {
-    height: 1.75rem;
-    width: 3.5rem;
-    cursor: pointer;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-strong);
-    background-color: var(--surface);
-    padding: 0.125rem;
   }
 
   .placement {
