@@ -85,6 +85,12 @@ describe('docs apply runs the assistant tools headless', () => {
       const r = await apply(dir, docx, [{ op: 'replacePicture', blockIndex: 1, url: PNG_2X3 }])
       expect(r.code, r.stdout).toBe(0)
       expect(r.json().detail.results[0].output).toContain('now 200x300px')
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).filter((name) => name.startsWith('word/media/'))
+      const newBytes = Buffer.from(PNG_2X3.split(',')[1]!, 'base64')
+      expect(media.some((name) => Buffer.from(files[name]!).equals(newBytes))).toBe(true)
+      // 200 x 300 px in EMU
+      expect(part(docx, 'word/document.xml')).toContain('cx="1905000" cy="2857500"')
       const notPicture = await apply(dir, docx, [
         { op: 'replacePicture', blockIndex: 0, url: PNG_2X3 },
       ])

@@ -44,6 +44,17 @@ it('setCoverPage inserts a gallery cover with the given texts, replaces it and r
   editor.destroy()
 })
 
+it('setCoverPage keeps given texts that spell a placeholder word', () => {
+  const editor = editorWith('<p>Body text.</p>')
+  const done = executeOps(editor, [
+    { op: 'setCoverPage', preset: 'classic', title: 'Author Guidelines', author: 'Ana Lee' },
+  ])
+  expect(done.ok, JSON.stringify(done)).toBe(true)
+  expect(texts(editor)).toContain('Author Guidelines')
+  expect(texts(editor)).toContain('Ana Lee')
+  editor.destroy()
+})
+
 it('setCoverPage refuses an unknown preset and a removal without a cover', () => {
   const editor = editorWith('<p>Body text.</p>')
   const unknown = executeOps(editor, [{ op: 'setCoverPage', preset: 'fancy' }])
