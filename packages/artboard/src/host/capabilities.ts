@@ -93,6 +93,8 @@ export interface SvgAsset {
   url: string
   /** a library asset's style (svg-asset-library.md, 4) */
   style?: string
+  /** its category, the picker's (gallery-frame.md, The SVG assets picker) */
+  category?: string
   /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
   pack?: string
   /** a library asset (not a sample) */

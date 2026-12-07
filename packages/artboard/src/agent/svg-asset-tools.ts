@@ -49,6 +49,7 @@ export interface SvgAssetHit {
   name: string
   tags: string[]
   style: string | undefined
+  category: string | undefined
   animated: boolean
   aspect: number
 }
@@ -75,15 +76,16 @@ export function svgAssetInsertTool(
 }
 
 /**
- * The hits of `query` (a word of any language, through the lexicon; libraries.md, 9), at
- * most `limit` (1-20, default 8), or null when the query is empty.
+ * The hits of `query` (a word of any language, through the lexicon; libraries.md, 9) of the
+ * `style` and `category` given, if any, at most `limit` (1-20, default 8), or null when the
+ * query is empty. `input` is svg_asset_search's.
  */
 export async function svgAssetHits(
   samples: AssetSearch,
-  query: unknown,
-  limit: unknown,
+  input: { query?: unknown; limit?: unknown; style?: unknown; category?: unknown },
   lang: string,
 ): Promise<{ assets: SvgAssetHit[] } | null> {
+  const { query, limit, ...filter } = input
   const text = typeof query === 'string' ? query.trim() : ''
   if (!text) return null
   const n = Number.isInteger(limit) ? Math.min(20, Math.max(1, limit as number)) : 8
@@ -94,12 +96,18 @@ export async function svgAssetHits(
   await samples.prepareSvgNames(assets)
   const hits = samples
     .searchSvgAssets(assets, text, positions, lang)
+    .filter(
+      (asset) =>
+        (filter.style === undefined || asset.style === filter.style) &&
+        (filter.category === undefined || asset.category === filter.category),
+    )
     .slice(0, n)
-    .map(({ id, name, tags, style, animated, width, height }) => ({
+    .map(({ id, name, tags, style, category, animated, width, height }) => ({
       id,
       name,
       tags,
       style,
+      category,
       animated,
       aspect: Math.round((width / height) * 100) / 100,
     }))

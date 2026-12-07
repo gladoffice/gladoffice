@@ -406,6 +406,14 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
 - **Lottie import** does not create bones: a parented layer imports inside one group per
   parent, with the parent's transform and tracks; null layers draw nothing.
 
+## Motions for agents (2026-12-07)
+
+An opened rigged asset's motions (the Bones panel's Motion menu, svg-asset-library.md, 10;
+a pixel asset's clips, 15) are `svg_read`'s `motions` (`motionsFor`) and `svg_apply`'s
+`applyMotion {motion, at?}` (`ApplyMotionCommand`), in the app, the CLI and MCP alike
+(svg-editor.md, AI, `bones`). The keys it writes are the menu's, so the checks below read them
+as they read the menu's.
+
 ## Checks for agents (2026-12-02)
 
 From the comparison of 2D bone editors (2026-12-02, items 2 and 12): the agent reads what is
