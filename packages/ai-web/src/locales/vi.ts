@@ -2,11 +2,10 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  helpAbout: 'About: {topic}',
-  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
+  helpAbout: 'Về {topic}',
+  notReady: 'Đã lưu cài đặt, nhưng trợ lý AI vẫn tắt cho đến khi kiểm tra kết nối thành công.',
   byokNote:
-    // TODO TR38 (Dot): translate
-    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
+    'GladOffice không cung cấp máy chủ AI, tài khoản hay tín dụng. Chỉ khi bạn nhấn “Dùng các cài đặt này”, “Kiểm tra kết nối” hoặc “Gửi”, ứng dụng mới liên hệ với nhà cung cấp đã chọn và có thể bạn sẽ phải trả phí sử dụng.',
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',

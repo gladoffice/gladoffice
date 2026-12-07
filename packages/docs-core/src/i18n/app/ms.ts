@@ -535,7 +535,7 @@ export const ms = {
   appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
   appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Dokumen tidak disimpan kerana tindakan itu akan menyebabkan salah satu medannya hilang (tarikh, nombor halaman, rujukan silang atau medan borang). Buat asal perubahan atau simpan salinan dalam format lain.',
   appDocsFormatMismatch:
     'Nama fail menyatakan {format}, tetapi kandungannya ialah format Word yang lain.',
   appDocsInvalidPackage: 'Fail Word ini rosak atau bukan fail Word.',

@@ -554,7 +554,7 @@ export const ko = {
   appDocsChangedWhileSaving: '저장하는 동안 문서가 변경되었습니다. 다시 저장하세요.',
   appDocsSaveNotReady: '문서를 아직 저장할 수 없습니다.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    '저장하면 문서의 필드(날짜, 페이지 번호, 상호 참조 또는 양식 필드)가 사라지므로 저장하지 않았습니다. 변경을 실행 취소하거나 다른 형식으로 사본을 저장하세요.',
   appDocsFormatMismatch: '파일 이름은 {format}인데 내용은 다른 Word 형식입니다.',
   appDocsInvalidPackage: '이 Word 파일이 손상되었거나 Word 파일이 아닙니다.',
   appDocsConversionFailed: '문서를 변환할 수 없습니다. 세부 정보: {details}',

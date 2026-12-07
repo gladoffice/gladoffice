@@ -2,11 +2,10 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  helpAbout: 'About: {topic}',
-  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
+  helpAbout: 'เกี่ยวกับ: {topic}',
+  notReady: 'บันทึกการตั้งค่าแล้ว แต่ผู้ช่วย AI จะยังปิดอยู่จนกว่าจะทดสอบการเชื่อมต่อสำเร็จ',
   byokNote:
-    // TODO TR38 (Dot): translate
-    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
+    'GladOffice ไม่มีเซิร์ฟเวอร์ AI บัญชี หรือเครดิตของตัวเอง เฉพาะปุ่ม “ใช้การตั้งค่านี้” “ทดสอบการเชื่อมต่อ” และ “ส่ง” เท่านั้นที่จะติดต่อผู้ให้บริการที่คุณเลือก ซึ่งอาจเรียกเก็บค่าบริการ',
   provider: 'ผู้ให้บริการ',
   customProvider: 'กำหนดเองที่เข้ากันได้กับ OpenAI',
   customBaseUrl: 'URL หลักของ API ที่กำหนดเอง',

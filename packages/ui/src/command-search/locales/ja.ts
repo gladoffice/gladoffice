@@ -12,5 +12,5 @@ export default {
   runCommand: 'コマンドを実行',
   quickAccess: 'クイックアクセス',
   saveAsType: '{format}として保存',
-  topBar: 'Top bar',
+  topBar: '上部バー',
 } satisfies Record<keyof typeof en, string>

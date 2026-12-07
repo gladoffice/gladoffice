@@ -12,5 +12,5 @@ export default {
   runCommand: 'เรียกใช้คำสั่ง',
   quickAccess: 'เข้าถึงด่วน',
   saveAsType: 'บันทึกเป็น {format}',
-  topBar: 'Top bar',
+  topBar: 'แถบด้านบน',
 } satisfies Record<keyof typeof en, string>

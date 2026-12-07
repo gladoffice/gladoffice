@@ -12,5 +12,5 @@ export default {
   runCommand: 'تنفيذ الأمر',
   quickAccess: 'الوصول السريع',
   saveAsType: 'حفظ بصيغة {format}',
-  topBar: 'Top bar',
+  topBar: 'الشريط العلوي',
 } satisfies Record<keyof typeof en, string>

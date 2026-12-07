@@ -532,7 +532,7 @@ export const id = {
   appDocsChangedWhileSaving: 'Dokumen berubah saat disimpan. Simpan lagi.',
   appDocsSaveNotReady: 'Dokumen belum siap disimpan.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Dokumen tidak disimpan karena penyimpanan akan menghilangkan salah satu bidang, misalnya tanggal, nomor halaman, referensi silang, atau bidang formulir. Urungkan perubahan atau simpan salinan dalam format lain.',
   appDocsFormatMismatch:
     'Nama file menyebutkan {format}, tetapi isinya berformat Word yang berbeda.',
   appDocsInvalidPackage: 'File Word ini rusak atau bukan file Word.',

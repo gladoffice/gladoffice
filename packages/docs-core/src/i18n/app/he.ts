@@ -518,7 +518,7 @@ export const he = {
   appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
   appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'המסמך לא נשמר כי השמירה הייתה גורמת לאובדן שדה, למשל תאריך, מספר עמוד, הפניה מקושרת או שדה טופס. יש לבטל את השינוי או לשמור עותק בפורמט אחר.',
   appDocsFormatMismatch: 'שם הקובץ מציין {format}, אך התוכן שלו בתבנית Word אחרת.',
   appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
   appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',

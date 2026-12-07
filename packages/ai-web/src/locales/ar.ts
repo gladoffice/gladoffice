@@ -2,11 +2,10 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  helpAbout: 'About: {topic}',
-  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
+  helpAbout: 'حول: {topic}',
+  notReady: 'حُفظت الإعدادات، لكن مساعد الذكاء الاصطناعي سيبقى معطلا إلى أن ينجح اختبار الاتصال.',
   byokNote:
-    // TODO TR38 (Dot): translate
-    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
+    'لا يوفّر GladOffice خادم ذكاء اصطناعي ولا حسابا ولا أرصدة. لا تتصل بالمزوّد الذي اخترته إلا أزرار «استخدام هذه الإعدادات» و«اختبار الاتصال» و«إرسال»، وقد يتقاضى المزوّد رسوما مقابل الاستخدام.',
   provider: 'المزوّد',
   customProvider: 'مخصص متوافق مع OpenAI',
   customBaseUrl: 'عنوان URL الأساسي لواجهة API المخصصة',

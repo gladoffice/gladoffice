@@ -531,7 +531,7 @@ export const cs = {
   appDocsChangedWhileSaving: 'Dokument se během ukládání změnil. Uložte jej znovu.',
   appDocsSaveNotReady: 'Dokument ještě není připraven k uložení.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Při uložení by se ztratilo jedno z polí dokumentu (datum, číslo stránky, křížový odkaz nebo formulářové pole), proto se dokument neuložil. Vraťte změnu zpět nebo uložte kopii v jiném formátu.',
   appDocsFormatMismatch: 'Název souboru uvádí {format}, ale obsah je v jiném formátu Wordu.',
   appDocsInvalidPackage: 'Tento soubor Wordu je poškozený nebo to není soubor Wordu.',
   appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
