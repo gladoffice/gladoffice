@@ -2680,7 +2680,7 @@ code {
   border: var(--today-border);
   border-radius: var(--today-sketch-radius, var(--today-control));
 }
-:root[data-today] :is(.browse-select, .calendar select) {
+:root[data-today] .browse-select {
   border-radius: min(var(--today-control), 12px);
 }
 :root[data-today] .style-card {
@@ -2701,7 +2701,7 @@ code {
 }
 /* form fields stay neutral: the site's surface and text in light and dark, the theme only on
    their border and focus ring, so a bright theme never becomes a field's background */
-:root[data-today] :is(.search input, .browse-search input, .browse-select, .calendar select) {
+:root[data-today] :is(.search input, .browse-search input, .browse-select) {
   background: var(--field-bg);
   color: var(--field-fg);
 }
@@ -3342,7 +3342,8 @@ code {
     justify-self: end;
   }
 }
-/* the month and the year of the title: each a native select, transparent over its text */
+/* the month and the year of the title: each the shared Select, its trigger transparent over its
+   text and its list below it */
 .calendar-part {
   position: relative;
   display: inline-block;
@@ -3355,10 +3356,10 @@ code {
   text-underline-offset: 0.18em;
 }
 .calendar-part:hover,
-.calendar-part:has(select:focus-visible) {
+.calendar-part:has(.calendar-pick:focus-visible) {
   text-decoration-color: var(--m);
 }
-.calendar-part:has(select:focus-visible) {
+.calendar-part:has(.calendar-pick:focus-visible) {
   outline: 3px solid var(--a2);
   outline-offset: 2px;
 }
@@ -3371,22 +3372,22 @@ code {
   border-top: 0.22em solid var(--m);
   border-inline: 0.16em solid transparent;
 }
-.calendar-pick {
+.calendar-part > .menu-select {
   position: absolute;
   inset: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+.calendar-part .calendar-pick {
   width: 100%;
+  min-width: 0;
   height: 100%;
+  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
   opacity: 0;
-  font: inherit;
-  font-size: 16px;
   cursor: pointer;
-}
-.calendar-pick option {
-  background: var(--g);
-  color: var(--t);
 }
 .calendar-step,
 .calendar-this-month {

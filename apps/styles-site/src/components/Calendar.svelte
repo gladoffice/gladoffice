@@ -14,6 +14,7 @@
   } from '../lib/day-card'
   import { occasion, type OccasionLinks, type OccasionStrings } from '../lib/occasion.svelte'
   import DayCard from './DayCard.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   interface Props {
     lang: string
@@ -45,9 +46,14 @@
   let year = $state(new Date().getFullYear())
   let month = $state(new Date().getMonth())
 
-  const monthNames = Array.from({ length: 12 }, (_, m) =>
-    new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2001, m, 1)),
-  )
+  const monthOptions = Array.from({ length: 12 }, (_, m) => ({
+    value: m,
+    label: new Intl.DateTimeFormat(lang, { month: 'long' }).format(new Date(2001, m, 1)),
+  }))
+  const yearOptions = Array.from({ length: LAST - FIRST + 1 }, (_, y) => ({
+    value: FIRST + y,
+    label: (FIRST + y).toString(),
+  }))
   // weeks start on Monday in every language (owner, 2026-11-01); 2001-01-01 was a Monday
   const weekdays = Array.from({ length: 7 }, (_, d) =>
     new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2001, 0, 1 + d)),
@@ -55,7 +61,7 @@
   const headingFormat = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' })
   const heading = $derived(headingFormat.format(new Date(year, month, 1)))
   /** the title's parts in the language's order ("November 2026", "2026年11月"): the month and
-   * the year each a native select over its text, the rest plain */
+   * the year each a Select, transparent over its text, the rest plain */
   const headingParts = $derived(headingFormat.formatToParts(new Date(year, month, 1)))
   const dayLabel = (d: number) =>
     new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', weekday: 'long' }).format(
@@ -159,31 +165,27 @@
           {#each headingParts as part, k (k)}
             {#if part.type === 'month'}
               <span class="calendar-part"
-                ><span aria-hidden="true">{part.value}</span><select
+                ><span aria-hidden="true">{part.value}</span><Select
                   id="calendar-month"
                   class="calendar-pick"
                   aria-label={strings.month}
                   title={strings.month}
                   value={month}
+                  options={monthOptions}
                   onchange={(e) => goTo(year, Number(e.currentTarget.value))}
-                >
-                  {#each monthNames as name, m (m)}<option value={m}>{name}</option>{/each}
-                </select></span
+                /></span
               >
             {:else if part.type === 'year'}
               <span class="calendar-part"
-                ><span aria-hidden="true">{part.value}</span><select
+                ><span aria-hidden="true">{part.value}</span><Select
                   id="calendar-year"
                   class="calendar-pick"
                   aria-label={strings.year}
                   title={strings.year}
                   value={year}
+                  options={yearOptions}
                   onchange={(e) => goTo(Number(e.currentTarget.value), month)}
-                >
-                  {#each { length: LAST - FIRST + 1 } as _, y (y)}<option value={FIRST + y}
-                      >{(FIRST + y).toString()}</option
-                    >{/each}
-                </select></span
+                /></span
               >
             {:else}<span aria-hidden="true">{part.value}</span>{/if}
           {/each}
