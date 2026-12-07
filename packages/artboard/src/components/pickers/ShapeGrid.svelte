@@ -11,11 +11,14 @@
     draggable = false,
     current,
     ids,
+    commands = false,
   }: {
     onPick: (shapeId: string) => void
     draggable?: boolean
     current?: string
     ids?: readonly string[]
+    /** each shape is a command of the Elements panel (docs/spec/command-search.md) */
+    commands?: boolean
   } = $props()
 
   const groups = $derived(
@@ -45,6 +48,7 @@
           aria-label={t(def.name)}
           aria-pressed={current === def.id}
           data-shape={def.id}
+          data-command={commands ? `panel.elements.shape.${def.id}` : undefined}
           {draggable}
           ondragstart={draggable ? dragPayload({ kind: 'shape', shapeId: def.id }) : undefined}
           onclick={() => onPick(def.id)}

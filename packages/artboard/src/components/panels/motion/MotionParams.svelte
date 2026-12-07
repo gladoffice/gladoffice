@@ -20,6 +20,7 @@
     params,
     defaults: given,
     split,
+    command,
     onChange,
   }: {
     row: CatalogueRow
@@ -27,6 +28,11 @@
     defaults?: Record<string, ParamValue>
     /** the step's split (ElementAnimation.split) */
     split?: EffectContext['split']
+    /**
+     * the start of its controls' command ids, as `data-command` (`<command>.param.<key>`, a
+     * choice's options `<command>.param.<key>.<value>`)
+     */
+    command?: string
     onChange: (key: string, value: ParamValue | undefined) => void
   } = $props()
 
@@ -45,6 +51,7 @@
   /** the value being dragged, shown before it is committed */
   let dragging = $state<{ key: string; value: number } | null>(null)
   const HEX = /^#[0-9a-f]{6}$/i
+  const idOf = (p: ParamSpec) => command && `${command}.param.${p.key}`
 </script>
 
 <div class="motion-params" data-motion-params={row.id}>
@@ -59,6 +66,8 @@
         </span>
         <input
           type="range"
+          aria-label={t(p.label)}
+          data-command={idOf(p)}
           class="range artboard-range"
           min={p.min}
           max={p.max}
@@ -78,11 +87,16 @@
           <Segmented
             value={String(v)}
             onChange={(o) => commit(p, o)}
-            options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
+            options={p.options.map((o) => ({
+              value: o.value,
+              label: t(o.label),
+              command: idOf(p) && `${idOf(p)}.${o.value}`,
+            }))}
           />
         {:else}
           <Select
             aria-label={t(p.label)}
+            data-command={idOf(p)}
             value={String(v)}
             options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
             onchange={(e) => commit(p, e.currentTarget.value)}
@@ -94,6 +108,7 @@
         <span>{t(p.label)}</span>
         <input
           type="checkbox"
+          data-command={idOf(p)}
           class="check"
           checked={v === true}
           onchange={(e) => commit(p, e.currentTarget.checked)}
@@ -104,6 +119,7 @@
         <span>{t(p.label)}</span>
         <input
           type="color"
+          data-command={idOf(p)}
           class="colour"
           value={typeof v === 'string' && HEX.test(v) ? v : '#000000'}
           onchange={(e) => commit(p, e.currentTarget.value)}
@@ -114,6 +130,7 @@
         <span class="param-label">{t(p.label)}</span>
         <input
           type="text"
+          data-command={idOf(p)}
           class="select"
           placeholder={p.placeholder}
           maxlength={p.max}

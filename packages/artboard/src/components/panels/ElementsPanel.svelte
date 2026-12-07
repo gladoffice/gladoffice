@@ -565,7 +565,7 @@
     {/each}
   </div>
 
-  <ShapeGrid onPick={addShape} draggable current={ui.drawShape ?? undefined} />
+  <ShapeGrid onPick={addShape} draggable commands current={ui.drawShape ?? undefined} />
 </div>
 
 <style>

@@ -6,11 +6,18 @@
 // `data-command` in the panels' markup is here or is a library item, so the list cannot drift.
 import { CHART_TYPES } from '../../chart/data'
 import { CHART_TYPE_UI } from '../../chart/types-ui'
+import { SHAPES } from '../../data/shapes'
 import { resolveKind } from '../../export/html/kind'
+import { t } from '../../i18n'
+import { offersModel3d } from '../../model3d/host'
 import { SMARTART_LAYOUTS } from '../../smartart/smartart'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
-import { HIGHLIGHTER_WIDTHS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
+import { WORDART } from '../../text/wordArt'
+import { DESIGN_ITEMS, SCHEME_ROLES } from '../../types'
+import { HIGHLIGHTER_WIDTHS, PEN_COLORS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
 import { isVideo } from '../../video/model'
+import { POLICIES } from './animate/policies'
+import { ITEM_LABELS, ROLE_LABELS } from './design-labels'
 
 interface PanelCommand {
   /** the control's `data-command` */
@@ -55,6 +62,17 @@ const TEXT_PRESETS = [
   ['subheading', 'Add a subheading'],
   ['body', 'Add a little body text'],
 ] as const
+/**
+ * an effect's starts (Segmented in AnimatePanel.svelte), named as `triggerLabel` names them
+ * (animation/catalogue.ts, not loaded here: commands.test.ts checks the names match)
+ */
+export const TRIGGER_LABELS = {
+  auto: () => (kind() === 'site' ? 'When scrolled into view' : 'With the page'),
+  click: () => 'On click',
+  loop: () => 'Loop',
+  hover: () => 'On hover',
+  scroll: () => 'On scroll',
+} as const
 
 export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Design
@@ -75,6 +93,32 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     panel: 'design',
   },
   { id: 'panel.design.Change layout', label: 'Change layout', panel: 'design' },
+  ...DESIGN_ITEMS.map((item) => ({
+    id: `panel.design.item.${item}`,
+    label: ITEM_LABELS[item],
+    panel: 'design' as const,
+  })),
+  // an open item's
+  { id: 'panel.design.Show more', label: 'Show more', panel: 'design', stateful: true },
+  // Light and dark, where the document's colours are worked out
+  ...(['light', 'dark'] as const).map((set) => ({
+    id: `panel.design.scheme.${set}`,
+    label: set === 'light' ? 'Light|color scheme' : 'Dark|color scheme',
+    panel: 'design' as const,
+    stateful: true as const,
+  })),
+  ...SCHEME_ROLES.map((role) => ({
+    id: `panel.design.colour.${role}`,
+    label: ROLE_LABELS[role],
+    panel: 'design' as const,
+    stateful: true as const,
+  })),
+  {
+    id: 'panel.design.Use these colors',
+    label: 'Use these colors',
+    panel: 'design',
+    stateful: true,
+  },
   // Elements
   { id: 'panel.elements.Image library', label: 'Image library', panel: 'elements', stateful: true },
   {
@@ -119,6 +163,20 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   { id: 'panel.elements.Insert light field', label: 'Insert light field', panel: 'elements' },
+  {
+    id: 'panel.elements.Insert 3D model',
+    label: 'Insert 3D model',
+    panel: 'elements',
+    when: () => offersModel3d(editor.doc),
+  },
+  {
+    // the host's model library
+    id: 'panel.elements.From the model library',
+    label: 'From the model library',
+    panel: 'elements',
+    when: () => offersModel3d(editor.doc),
+    stateful: true,
+  },
   ...SMARTART_LAYOUTS.map((layout) => ({
     id: `panel.elements.smartart.${layout.id}`,
     label: layout.label,
@@ -149,6 +207,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   { id: 'panel.icons.Add a QR code', label: 'Add a QR code', panel: 'elements' },
+  ...SHAPES.filter((shape) => !shape.hidden).map((shape) => ({
+    id: `panel.elements.shape.${shape.id}`,
+    label: shape.name,
+    panel: 'elements' as const,
+  })),
   // Text
   ...TEXT_PRESETS.map(([id, label]) => ({
     id: `panel.text.preset.${id}`,
@@ -157,6 +220,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   })),
   { id: 'panel.text.Slide number', label: 'Slide number', panel: 'text', when: notVideo },
   { id: 'panel.text.header-footer', label: 'Header & Footer…', panel: 'text', when: notVideo },
+  ...WORDART.map((_, i) => ({
+    id: `panel.text.wordart.${i}`,
+    label: () => `${t('WordArt')} ${i + 1}`,
+    panel: 'text' as const,
+  })),
   // Uploads
   { id: 'panel.uploads.Upload', label: 'Upload images, video or audio', panel: 'uploads' },
   {
@@ -173,6 +241,13 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   ...[...PEN_WIDTHS, ...HIGHLIGHTER_WIDTHS].map((width) => ({
     id: `panel.draw.width.${width}`,
     label: () => penWidthName(width),
+    panel: 'draw' as const,
+    stateful: true as const,
+  })),
+  // the colours of the pen taken up
+  ...PEN_COLORS.map(({ name }) => ({
+    id: `panel.draw.color.${name}`,
+    label: name,
     panel: 'draw' as const,
     stateful: true as const,
   })),
@@ -222,9 +297,46 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     when: nothingSelected,
   },
   { id: 'panel.animate.camera.none', label: 'None', panel: 'animate', stateful: true },
+  {
+    id: 'panel.animate.transition.Search',
+    label: 'Search transitions',
+    panel: 'animate',
+    when: nothingSelected,
+    stateful: true,
+  },
+  // Animation for viewers, where the document animates at all
+  ...POLICIES.map(({ value, label }) => ({
+    id: `panel.animate.policy.${value}`,
+    label,
+    panel: 'animate' as const,
+    when: nothingSelected,
+    stateful: true as const,
+  })),
   // with something selected, its effects
   { id: 'panel.animate.Add animation', label: 'Add animation', panel: 'animate', stateful: true },
   { id: 'panel.animate.Change effect', label: 'Change effect', panel: 'animate', stateful: true },
+  { id: 'panel.animate.effect.Search', label: 'Search effects', panel: 'animate', stateful: true },
+  // the starts the effect offers, and a text's sequence; an effect's own parameters
+  // (`panel.animate.effect.param.<key>`, motion/MotionParams.svelte) differ by effect and are
+  // read only as drawn
+  ...Object.entries(TRIGGER_LABELS).map(([trigger, label]) => ({
+    id: `panel.animate.trigger.${trigger}`,
+    label,
+    panel: 'animate' as const,
+    stateful: true as const,
+  })),
+  {
+    id: 'panel.animate.sequence.one',
+    label: 'As one object',
+    panel: 'animate',
+    stateful: true,
+  },
+  {
+    id: 'panel.animate.sequence.paragraph',
+    label: 'By paragraph',
+    panel: 'animate',
+    stateful: true,
+  },
   { id: 'panel.animate.effect.Duration', label: 'Duration', panel: 'animate', stateful: true },
   { id: 'panel.animate.effect.Delay', label: 'Delay', panel: 'animate', stateful: true },
   { id: 'panel.animate.effect.Sound', label: 'Sound', panel: 'animate', stateful: true },

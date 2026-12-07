@@ -91,9 +91,11 @@ it('Make shades from the selection adds a ramp of the selected colour, waiting f
   expect(editor.doc.ramps).toEqual([{ base: ramp[3], colors: ramp }])
   // the ramp's shades are in the panel, ready to colour the selection
   expect(
-    [...item().querySelectorAll<HTMLButtonElement>('[data-ramp] button:not([data-command])')].map(
-      (b) => b.title,
-    ),
+    [
+      ...item().querySelectorAll<HTMLButtonElement>(
+        '[data-ramp] [data-command="panel.design.shade"]',
+      ),
+    ].map((b) => b.title),
   ).toEqual(ramp)
   editor.undo()
   expect(editor.doc.ramps).toBeUndefined()

@@ -38,6 +38,8 @@ const SKIP = [
   '[data-command="panel.uploads.insert"]',
   '[data-command="panel.uploads.Remove upload"]',
   '[data-command="panel.icons.insert"]',
+  '[data-command="panel.design.option"]',
+  '[data-command="panel.design.shade"]',
   '[data-command^="panel.layers."]',
 ].join(', ')
 
@@ -168,10 +170,12 @@ function closedPanels(): SearchCommand[] {
   ).map((command) => {
     const key = typeof command.label === 'function' ? command.label() : command.label
     const name = t(key)
+    // a key's context after "|" is no part of its English name
+    const nameEn = key.split('|')[0]!
     return {
       id: command.id,
       name,
-      ...(name === key ? {} : { nameEn: key }),
+      ...(name === nameEn ? {} : { nameEn }),
       path: [tabs.get(command.panel)!],
       place: 'panel' as const,
     }

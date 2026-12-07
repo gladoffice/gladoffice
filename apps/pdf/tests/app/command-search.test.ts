@@ -16,6 +16,10 @@ import {
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
+import LeftPanel from '@/app/components/panels/LeftPanel.svelte';
+import ImageHandle from '@/app/editor/components/ImageHandle.svelte';
+import { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+import { exitEditMode } from '@/app/editor/editorSession';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -46,6 +50,16 @@ const DIRECT: string[] = [
   'forms-fill.finish',
   'forms-fill.next',
   'forms-fill.previous',
+  'image-menu.cutout',
+  'image-menu.edit',
+  'pages-menu.duplicate',
+  'pages-menu.extract',
+  'pages-menu.insertAfter',
+  'pages-menu.insertBefore',
+  'pages-menu.insertFile',
+  'pages-menu.rotate180',
+  'pages-menu.rotateLeft',
+  'pages-menu.rotateRight',
   'ribbon-menu.edit.arrange.alignBottom',
   'ribbon-menu.edit.arrange.alignCenter',
   'ribbon-menu.edit.arrange.alignLeft',
@@ -207,17 +221,32 @@ const DIRECT: string[] = [
 ];
 const CLICKABLE = 'button, a[href], [role^="menuitem"], input[type="checkbox"]';
 
-let statusBar: ReturnType<typeof mount> | undefined;
+/** what is drawn beside the ribbon: the status bar, the side panel, a picture */
+const beside: ReturnType<typeof mount>[] = [];
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   uiStore.setState({ dialog: null, busy: null });
-  viewStore.setState({ tab: 'pages', tool: 'hand', ribbonCollapsed: true });
+  viewStore.setState({
+    tab: 'pages',
+    tool: 'hand',
+    ribbonCollapsed: true,
+    leftPanel: null,
+    currentPage: 0,
+    selectedPages: [],
+  });
 });
 afterEach(async () => {
-  if (statusBar) await unmount(statusBar);
-  statusBar = undefined;
+  for (const component of beside.splice(0)) await unmount(component);
   await cleanupSvelte();
   documentStore.getState().close();
   vi.restoreAllMocks();
@@ -228,7 +257,7 @@ afterEach(async () => {
 async function open() {
   adapter = undefined;
   const view = renderSvelte(Ribbon, {});
-  statusBar = flushSync(() => mount(StatusBar, { target: view.container }));
+  beside.push(flushSync(() => mount(StatusBar, { target: view.container })));
   view.container.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!.click();
   const field = () =>
     view.container.querySelector<HTMLInputElement>(
@@ -237,6 +266,10 @@ async function open() {
   await vi.waitFor(() => expect(field()).toBeTruthy(), { timeout: 10000 });
   return { view, field: field()! };
 }
+
+/** the side panel beside the ribbon (Pages, with its thumbnail menu) */
+const withPanel = (container: Element) =>
+  beside.push(flushSync(() => mount(LeftPanel, { target: container })));
 
 const press = (target: Element, key: string) => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -267,7 +300,8 @@ describe('PDF command search', () => {
       name: 'search.pdf',
       bytes: await createBlankDocument(3, { width: 600, height: 800 }),
     });
-    const { field } = await open();
+    const { view, field } = await open();
+    withPanel(view.container);
     press(field, 'Escape');
     const commands = await adapter!.commands();
     // docs/spec/command-search.md, Ranking: a well-known command ranks first for its exact name
@@ -289,11 +323,15 @@ describe('PDF command search', () => {
       'ribbon.protect.password',
       'status.night',
       'shortcut.page',
+      'pages-menu.duplicate',
+      'image-menu.edit',
     ])
       expect(ids).toContain(id);
     for (const command of commands) {
       expect(command.id && command.name, command.id).toBeTruthy();
       if (command.place === 'shortcut' || command.place === 'context') continue;
+      // a blank document has no picture to show its menu on: the test below draws one
+      if (command.id.startsWith('image-menu.')) continue;
       // a control in the File row (Collapse the ribbon) has no group to name its place
       if (command.place === 'ribbon') expect(command.path.length, command.id).toBeGreaterThan(0);
       const element = await adapter!.reveal(command.id);
@@ -338,14 +376,74 @@ describe('PDF command search', () => {
       name: 'search.pdf',
       bytes: await createBlankDocument(3, { width: 600, height: 800 }),
     });
-    const { field } = await open();
+    const { view, field } = await open();
+    withPanel(view.container);
     press(field, 'Escape');
     const direct = (await adapter!.commands()).filter((command) => command.direct);
     expect(direct.map((command) => command.id).sort()).toEqual(DIRECT);
     for (const command of direct) {
+      if (command.id.startsWith('image-menu.')) continue;
       const element = await adapter!.reveal(command.id);
       expect(element?.matches(CLICKABLE), command.id).toBe(true);
       if (element?.closest('[role="menu"]')) press(element, 'Escape');
     }
+  }, 120000);
+
+  it('pdf: the page thumbnail menu and the picture menu are commands, shown open on the current page and on a picture', async () => {
+    await documentStore.getState().openBytes({
+      name: 'search.pdf',
+      bytes: await createBlankDocument(3, { width: 600, height: 800 }),
+    });
+    viewStore.setState({ currentPage: 1 });
+    const { view, field } = await open();
+    press(field, 'Escape');
+    // the Pages panel is closed: showing a row opens it, and the menu on the current page
+    withPanel(view.container);
+    const commands = await adapter!.commands();
+    expect(commands.find((command) => command.id === 'pages-menu.duplicate')).toMatchObject({
+      name: 'Duplicate',
+      path: ['Pages'],
+      place: 'panel',
+      direct: true,
+    });
+    // Delete acts at once, with nothing to confirm: no Run
+    expect(commands.find((command) => command.id === 'pages-menu.delete')?.direct).toBeUndefined();
+    const row = await adapter!.reveal('pages-menu.duplicate');
+    expect(viewStore.getState().leftPanel).toBe('pages');
+    expect(row?.closest('[role="menu"]')).not.toBeNull();
+    expect(row?.getAttribute('data-command')).toBe('pages-menu.duplicate');
+    press(row!, 'Escape');
+    // nothing ran
+    expect(documentStore.getState().pages).toHaveLength(3);
+
+    // a picture being edited: its menu opens on it
+    expect(await adapter!.reveal('image-menu.edit')).toBeNull();
+    beside.push(
+      flushSync(() =>
+        mount(ImageHandle, {
+          target: view.container,
+          props: {
+            image: {
+              id: 'picture',
+              pageIndex: 1,
+              bounds: { x: 45, y: 380, width: 90, height: 60 },
+              matrix: { a: 90, b: 0, c: 0, d: 60, e: 45, f: 380 },
+            },
+            pageHeight: 800,
+            transform: DisplayTransform.identity(600, 800),
+            scale: 1,
+            selected: false,
+            onSelect: () => {},
+            onTransformCommit: () => {},
+          },
+        }),
+      ),
+    );
+    const edit = await adapter!.reveal('image-menu.edit');
+    expect(edit?.closest('[role="menu"]')).not.toBeNull();
+    expect(edit?.getAttribute('data-command')).toBe('image-menu.edit');
+    expect(uiStore.getState().dialog).toBeNull();
+    press(edit!, 'Escape');
+    exitEditMode();
   }, 120000);
 });

@@ -21,6 +21,7 @@
     path,
     paths = [],
     sample,
+    command,
     onPick,
   }: {
     mode: 'effect' | 'transition' | 'camera'
@@ -33,6 +34,8 @@
     paths?: { id: string; label: string; path: string }[]
     /** the sample page an entry previews on (effects and camera moves) */
     sample?: (row: CatalogueRow, path?: string) => Page
+    /** the start of its search field's command id, as `data-command` (`<command>.Search`) */
+    command?: string
     onPick: (row: CatalogueRow, path?: string) => void
   } = $props()
 
@@ -147,6 +150,7 @@
     placeholder={mode === 'transition' ? t('Search transitions') : t('Search effects')}
     aria-label={mode === 'transition' ? t('Search transitions') : t('Search effects')}
     data-motion-search
+    data-command={command && `${command}.Search`}
     bind:value={query}
     onkeydown={(e) => {
       if (e.key !== 'ArrowDown') return
