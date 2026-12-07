@@ -33,8 +33,9 @@ test("every blend mode's name fits the Layers header's blend field in every lang
   await expect(root.locator('[data-pe-canvas]')).toBeVisible()
   // a new layer, unlocked, whose blend mode can change
   await root.locator('[data-pe-new-layer]').click()
-  const blend = root.locator('[data-pe-layers-head] select[data-pe-blend]')
+  const blend = root.locator('[data-pe-layers-head] [data-pe-blend]')
   await expect(blend).toBeVisible()
+  const rows = root.locator('[data-pe-layers-head] .menu-select-drop [role="option"]')
 
   // the UI languages as the bar's language menu lists them (each item's `lang`)
   await page.locator('#language-button').click()
@@ -54,31 +55,31 @@ test("every blend mode's name fits the Layers header's blend field in every lang
     await page.locator(`.language-menu [role="menuitemradio"][lang="${lang}"]`).click()
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     const strings = await editorStrings(lang)
-    const values = await blend
-      .locator('option')
-      .evaluateAll((rows) => rows.map((row) => (row as HTMLOptionElement).value))
-    await expect(blend.locator('option')).toHaveText(
-      values.map((value) => strings[blendKey(value)]!),
-    )
+    await blend.click()
+    await expect(rows.first()).toBeVisible()
+    const values = await rows.evaluateAll((list) => list.map((row) => row.dataset.value!))
+    await expect(rows).toHaveText(values.map((value) => strings[blendKey(value)]!))
+    await page.keyboard.press('Escape')
     return values
   }
   /**
    * picks `value` and notes its name when it overflows the closed field: the name's width in
-   * the field's font against the field's content box (a native select draws its text out of
-   * reach of scrollWidth; the form controls' chevron sits in the select's own end padding)
+   * the field's font against the value's box beside the chevron (it would end in an ellipsis)
    */
   async function measure(lang: string, value: string) {
-    await blend.selectOption(value)
-    await expect(blend).toHaveValue(value)
+    await blend.click()
+    await rows.and(root.locator(`[data-value="${value}"]`)).click()
+    await expect(blend).toHaveAttribute('value', value)
     const [need, room, text] = await blend.evaluate((field) => {
-      const select = field as HTMLSelectElement
-      const style = getComputedStyle(select)
+      const shown = field.querySelector<HTMLElement>('.menu-select-value')!
       const pen = document.createElement('canvas').getContext('2d')!
-      pen.font = style.font
-      const name = select.selectedOptions[0]!.text
-      const inner =
-        select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-      return [Math.ceil(pen.measureText(name).width), Math.floor(inner), name] as const
+      pen.font = getComputedStyle(shown).font
+      const name = shown.textContent!
+      return [
+        Math.ceil(pen.measureText(name).width),
+        Math.floor(shown.getBoundingClientRect().width),
+        name,
+      ] as const
     })
     if (need > room) overflows.push(`${lang} ${value} "${text}": ${need} > ${room} px`)
   }
@@ -95,7 +96,7 @@ test("every blend mode's name fits the Layers header's blend field in every lang
   await blend.blur()
   await page.keyboard.press('Control+g')
   await expect(root.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
-  await expect(blend).toHaveValue('passThrough')
+  await expect(blend).toHaveAttribute('value', 'passThrough')
   for (const lang of langs) {
     await speak(lang)
     await measure(lang, 'passThrough')

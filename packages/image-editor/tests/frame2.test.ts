@@ -73,7 +73,13 @@ describe('frame additions', () => {
       cancel: () => log.push(`${name} cancel`) > 0,
       options: FakeOptions,
     })
-    const warp: ModeDef = { id: 'meshWarp', name: 'meshWarp', tool: 'move', shortcut: ['Mod+Shift+R'], load: async () => () => handler('warp') }
+    const warp: ModeDef = {
+      id: 'meshWarp',
+      name: 'meshWarp',
+      tool: 'move',
+      shortcut: ['Mod+Shift+R'],
+      load: async () => () => handler('warp'),
+    }
     const pack: Pack = { tools: [], commands: [], panels: [], modes: [warp] }
     const { $ } = mountEditor({ packs: [pack] })
     // the button is in the Move tool's options only
@@ -84,7 +90,13 @@ describe('frame additions', () => {
     await waitFor(() => expect(log).toEqual(['warp on']))
     expect($('[data-fake-options]')).not.toBeNull()
     const canvas = $('[data-pe-canvas]')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
     // no tool can be chosen meanwhile
     await press('b')
@@ -105,7 +117,14 @@ describe('frame additions', () => {
     const liquify: Pack = {
       tools: [],
       panels: [],
-      commands: [{ id: 'liquify', name: 'liquify', menu: 'filter', run: (ctx) => ((context = ctx), ctx.enterMode!(handler('liquify'))) }],
+      commands: [
+        {
+          id: 'liquify',
+          name: 'liquify',
+          menu: 'filter',
+          run: (ctx) => ((context = ctx), ctx.enterMode!(handler('liquify'))),
+        },
+      ],
     }
     const second = mountEditor({ packs: [liquify] })
     await clickMenu(second.$, 'filter')
@@ -120,21 +139,34 @@ describe('frame additions', () => {
       tools: [],
       commands: [],
       panels: [],
-      options: [{ tool: 'text', load: async () => (await import('./fixtures/FakeTextOptions.svelte')).default }],
+      options: [
+        {
+          tool: 'text',
+          load: async () => (await import('./fixtures/FakeTextOptions.svelte')).default,
+        },
+      ],
     }
     const { $ } = mountEditor({ packs: [extra] })
     await press('t')
     await waitFor(() => expect($('[data-fake-text-options]')).not.toBeNull())
     await fireEvent.click($('[data-fake-text-options]')!)
     const canvas = $('[data-pe-canvas]')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await waitFor(() => expect($<HTMLElement>('[data-pe-text]')).not.toBeNull())
     const box = $<HTMLElement>('[data-pe-text]')!
     expect(box.getAttribute('style')).toContain('writing-mode: vertical-rl')
   })
 
   it('the catalogue has Quick selection first in the Select group and the Pen group after Text', () => {
-    const quick = defineTool('quickSelect', { create: () => ({ down: noop, move: noop, up: noop }) })
+    const quick = defineTool('quickSelect', {
+      create: () => ({ down: noop, move: noop, up: noop }),
+    })
     const pen = defineTool('pen', { create: () => ({ down: noop, move: noop, up: noop }) })
     const rail = railGroups([...BUILTIN, pen, quick])
     const select = rail.find((g) => g.group.id === 'select')!
@@ -143,7 +175,10 @@ describe('frame additions', () => {
     expect(ids.indexOf('pen')).toBe(ids.indexOf('text') + 1)
     expect(rail.find((g) => g.group.id === 'pen')!.group.letter).toBe('P')
     const rows = keyTable(rail, layers.commands)
-    expect(rows.find((r) => r.id === 'command:groupLayers')!).toMatchObject({ section: 'layers', keys: ['Mod+G'] })
+    expect(rows.find((r) => r.id === 'command:groupLayers')!).toMatchObject({
+      section: 'layers',
+      keys: ['Mod+G'],
+    })
     expect(rows.find((r) => r.id === 'command:ungroupLayers')!.keys).toEqual(['Mod+Shift+G'])
     expect(rows.find((r) => r.id === 'repeatFilter')!.keys).toEqual(['Mod+Alt+F'])
   })
@@ -159,7 +194,7 @@ describe('frame additions', () => {
     expect(doc.layers.map((l) => l.kind)).toEqual([undefined, undefined, 'group'])
     expect(doc.history.steps.at(-1)!.label).toBe('groupLayers')
     // the blend select offers Pass through for the group
-    const blend = $<HTMLSelectElement>('[data-pe-blend]')!
+    const blend = $<HTMLButtonElement>('[data-pe-blend]')!
     expect(blend.value).toBe('passThrough')
     // fold and unfold
     await fireEvent.click($('[data-pe-fold]')!)
@@ -171,10 +206,18 @@ describe('frame additions', () => {
     await fireEvent.click($('[data-pe-add-mask]')!)
     await waitFor(() => expect(doc.layers[1]!.mask).toBeDefined(), { timeout: 10_000 })
     expect(doc.target).toBe('mask')
-    await waitFor(() => expect($('[data-pe-mask-thumb]')!.classList.contains('pe-target')).toBe(true))
+    await waitFor(() =>
+      expect($('[data-pe-mask-thumb]')!.classList.contains('pe-target')).toBe(true),
+    )
     await press('b')
     const canvas = $('[data-pe-canvas]')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
     const painted = at(doc.layers[1]!.mask!.pixels, 10, 5)
     expect(painted[0]).toBe(painted[1])

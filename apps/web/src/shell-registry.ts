@@ -862,6 +862,7 @@ export const kindBuild = {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
+      lazySelect("the Layers header's blend mode"),
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
