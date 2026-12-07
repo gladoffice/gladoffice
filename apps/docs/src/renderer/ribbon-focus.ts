@@ -8,7 +8,13 @@ export function keepDocumentFocus(
 ): void {
   const target = event.target
   if (!(target instanceof Element)) return
-  if (target.closest('input, select, textarea, [contenteditable="true"], .gs-dd')) return
+  // the shared Select's trigger and open list keep their own keys and focus
+  if (
+    target.closest(
+      'input, select, textarea, [contenteditable="true"], .gs-dd, [role="combobox"], [role="listbox"]',
+    )
+  )
+    return
   if (!target.closest('button')) return
   event.preventDefault()
   // Focus now, while the shell permits this pointer gesture. A deferred Tiptap

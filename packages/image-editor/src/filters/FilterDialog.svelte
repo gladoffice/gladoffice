@@ -4,12 +4,15 @@
      Reset, Cancel and OK. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
   import type { DialogProps } from '../tools/context'
   import type { FilterDef, FilterValues } from './filter'
 
-  let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } = $props()
+  let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } =
+    $props()
+  const uid = $props.id()
 
   // svelte-ignore state_referenced_locally
   let values = $state(def.defaults() as Record<string, never>)
@@ -48,16 +51,20 @@
         fieldAttrs={{ 'data-pe-filter-field': field.key }}
       />
     {:else if field.kind === 'choice'}
-      <label class="pe-filter-row"
-        ><span>{ctx.t(field.key)}</span>
-        <select bind:value={values[field.key]} data-pe-filter-field={field.key}>
-          {#each field.options as option (option)}
-            <option value={option}>{ctx.t(option)}</option>
-          {/each}
-        </select></label
-      >
+      <div class="pe-filter-row pe-field">
+        <span id="{uid}-{field.key}">{ctx.t(field.key)}</span>
+        <Select
+          bind:value={values[field.key]}
+          labelledby="{uid}-{field.key}"
+          options={field.options.map((option) => ({ value: option, label: ctx.t(option) }))}
+          data-pe-filter-field={field.key}
+        />
+      </div>
     {:else}
-      <label><input type="checkbox" bind:checked={values[field.key]} data-pe-filter-field={field.key} /> {ctx.t(field.key)}</label>
+      <label
+        ><input type="checkbox" bind:checked={values[field.key]} data-pe-filter-field={field.key} />
+        {ctx.t(field.key)}</label
+      >
     {/if}
   {/each}
 </Buttons>

@@ -15,6 +15,12 @@ export class FakeTab {
         abandonWriter?(): void
       }
     | undefined = undefined
+  /** what the editor reported with `onAnnotate` */
+  annotate = $state.raw<{ offered: boolean; active: boolean } | undefined>()
+  sent: unknown[] = []
+  send(message: unknown) {
+    this.sent.push(message)
+  }
   constructor(
     readonly id: string,
     readonly kind: string,

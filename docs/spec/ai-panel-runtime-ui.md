@@ -49,6 +49,21 @@ references to `session.send`. It never fetches a model-supplied URL or path. Del
 attachment preparation after model disposal is ignored. Removing a chip changes
 only the unsent draft, not an already accepted run's captured attachments.
 
+## Suggestion chips and composer tool buttons
+
+The trusted presets the shell passes (`presets`) are suggestion chips. While the
+conversation is empty they show in the transcript's empty state, under its "empty" text;
+once it has a message they sit above the composer, as before. A chip only fills the draft
+either way (owner design, 2026-12-05: an editor's suggested prompts live in the assistant).
+
+`actions` (optional) are the host's composer tool buttons, shown after Attach, each with
+its trusted icon (markup from the shell's own icon set, never from a document or model),
+its label and, when it toggles a mode, `aria-pressed` from `pressed`. Pressing one calls its
+`run()` and sends nothing; the panel knows nothing of what it does (shell.md, Agent dock,
+Composer tool buttons). Acceptance (`packages/ai-web/tests/agent-panel-actions.test.ts`):
+`suggestion chips show in the empty state and above the composer once there is a message`,
+`composer tool buttons run their action, show their pressed state and never send`.
+
 ## Composer, activity and history
 
 Draft and queue state belong to the UI model. Runtime messages, streaming text,

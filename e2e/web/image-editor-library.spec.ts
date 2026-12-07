@@ -20,11 +20,15 @@ test('a library picture is found by a query and a kind and inserted as a layer',
   await root.locator('[data-pe-command-libraryInsert]').click()
   // the shell's image library, its mode on Insert into this tab (libraries.md, 3)
   const browser = page.locator('#library-dialog')
-  await expect(browser.locator('[data-library-mode] select')).not.toHaveValue('')
+  await expect(browser.locator('[data-library-mode] [role="combobox"]')).not.toHaveAttribute(
+    'value',
+    '',
+  )
   const items = browser.locator('[data-pe-library-item]')
   // without a query: 60 pictures in a fixed order
   await expect(items).toHaveCount(60)
-  await browser.locator('[data-pe-library-kind] select').selectOption('texture')
+  await browser.locator('[data-pe-library-kind] [role="combobox"]').click()
+  await browser.locator('[data-pe-library-kind] [role="option"][data-value="texture"]').click()
   await browser.locator('[data-pe-library-search]').fill('paper')
   await expect(browser.locator('[data-pe-library-query="paper"]')).toBeVisible()
   await expect(items.first()).toBeVisible()
@@ -87,7 +91,10 @@ test("the start card's Image library replaces the blank tab with the picture", a
   await library.click()
   const browser = page.locator('#library-dialog')
   await expect(page).toHaveURL(/#\/image-lib\?new=/)
-  await expect(browser.locator('[data-library-mode] select')).toHaveValue('')
+  await expect(browser.locator('[data-library-mode] [role="combobox"]')).toHaveAttribute(
+    'value',
+    '',
+  )
   const first = browser.locator('[data-pe-library-item]').first()
   const name = (await first.getAttribute('data-pe-library-item'))!
   await first.click()

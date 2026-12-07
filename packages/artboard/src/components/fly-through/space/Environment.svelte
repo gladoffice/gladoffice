@@ -13,6 +13,7 @@
   import { editor } from '../../../store/editorStore.svelte'
   import type { SpaceFlyThrough } from '../../../types-fly-through'
   import type { SpaceEnvironment } from '../../../types-fly-through-space'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   let {
     space,
@@ -60,22 +61,19 @@
 
 <section aria-labelledby={heading}>
   <h3 id={heading}>{t('Environment|3D space')}</h3>
-  <label>
-    <span>{t('Sky|3D space')}</span>
-    <select
-      class="artboard-select"
+  <div class="field">
+    <span id="{heading}-sky">{t('Sky|3D space')}</span>
+    <Select
+      labelledby="{heading}-sky"
       value={sky}
+      options={[
+        { value: '', label: t('None') },
+        ...SKIES.map(([value, label]) => ({ value: value as string, label: t(label) })),
+        ...(sky && !SKIES.some(([value]) => value === sky) ? [{ value: sky, label: sky }] : []),
+      ]}
       onchange={(e) => setEnvironment('sky', e.currentTarget.value || undefined)}
-    >
-      <option value="">{t('None')}</option>
-      {#each SKIES as [value, label] (value)}
-        <option {value}>{t(label)}</option>
-      {/each}
-      {#if sky && !SKIES.some(([value]) => value === sky)}
-        <option value={sky}>{sky}</option>
-      {/if}
-    </select>
-  </label>
+    />
+  </div>
   <label>
     <span>{t('Stars|3D space')}</span>
     <input
@@ -107,18 +105,19 @@
       />
     </label>
   {/if}
-  <label>
-    <span>{t('Clouds|3D space')}</span>
-    <select
-      class="artboard-select"
+  <div class="field">
+    <span id="{heading}-clouds">{t('Clouds|3D space')}</span>
+    <Select
+      labelledby="{heading}-clouds"
       value={clouds ? (clouds.kind === 'particles' ? 'particles' : 'puffs') : ''}
+      options={[
+        { value: '', label: t('None') },
+        { value: 'puffs', label: t('Puffs|3D space clouds'), disabled: index < 0 },
+        { value: 'particles', label: t('Particles|3D space clouds'), disabled: index < 0 },
+      ]}
       onchange={(e) => setClouds(e.currentTarget.value)}
-    >
-      <option value="">{t('None')}</option>
-      <option value="puffs" disabled={index < 0}>{t('Puffs|3D space clouds')}</option>
-      <option value="particles" disabled={index < 0}>{t('Particles|3D space clouds')}</option>
-    </select>
-  </label>
+    />
+  </div>
 </section>
 
 <style>
@@ -135,20 +134,20 @@
     font-weight: 600;
     color: var(--color-ink-600);
   }
-  label {
+  label,
+  .field {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
   }
-  select {
+  .field :global(.gladoffice-select) {
     max-width: 65%;
   }
   .artboard-range {
     width: 55%;
   }
-  input,
-  select {
+  input {
     cursor: pointer;
   }
 </style>

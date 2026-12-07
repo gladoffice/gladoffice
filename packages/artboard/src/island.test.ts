@@ -8,12 +8,23 @@ import { setLang } from './i18n'
 const ai = vi.hoisted(() => ({
   config: null as object | null,
   complete: vi.fn(),
+  generation: 1,
 }))
-vi.mock('@gladoffice/ai-web', async (original) => ({
-  ...(await original<object>()),
-  getConfiguration: async () => ai.config,
-  complete: ai.complete,
-}))
+vi.mock('@gladoffice/ai-web', async (original) => {
+  const real = await original<typeof import('@gladoffice/ai-web')>()
+  return {
+    ...real,
+    // the gate as the shell has it: a usable configuration only
+    withUsableConfiguration: async (
+      request: (config: object, signal: AbortSignal) => Promise<unknown>,
+    ) =>
+      real.usableConfiguration(ai.config as never)
+        ? request(ai.config!, new AbortController().signal)
+        : null,
+    complete: ai.complete,
+    getAgentAccess: () => ({ generation: ai.generation, available: true }),
+  }
+})
 
 const boot = vi.hoisted(() => ({
   warmGladWorker: vi.fn(),
@@ -34,8 +45,24 @@ const { askAi, mountEditor } = await import('./island')
 const request = { system: 'system', text: 'text' }
 
 beforeEach(() => {
-  ai.config = { provider: 'anthropic' }
+  ai.config = { provider: 'anthropic', verified: true }
   ai.complete.mockReset()
+})
+
+it('Generate semantic code sends nothing when the settings changed after the click', async () => {
+  // clicked at generation 1; another provider was chosen while the code loaded
+  ai.generation = 2
+  await expect(askAi(request, 1)).rejects.toThrow()
+  expect(ai.complete).not.toHaveBeenCalled()
+  ai.generation = 1
+})
+
+it('Generate semantic code sends nothing through a key that failed its connection test', async () => {
+  ai.config = { provider: 'anthropic' }
+  await expect(askAi(request)).rejects.toThrow(
+    'Configure a provider in settings to send a new request.',
+  )
+  expect(ai.complete).not.toHaveBeenCalled()
 })
 afterEach(() => setLang('en'))
 
@@ -44,7 +71,7 @@ it('AI failures in Generate semantic code are told in the UI language, never the
   await expect(askAi(request)).rejects.toThrow(
     'Configure a provider in settings to send a new request.',
   )
-  ai.config = { provider: 'anthropic' }
+  ai.config = { provider: 'anthropic', verified: true }
   ai.complete.mockRejectedValue(new ProviderError('unauthorized', 'Provider returned HTTP 401.'))
   await expect(askAi(request)).rejects.toThrow(/rejected the API key/)
   await setLang('de')

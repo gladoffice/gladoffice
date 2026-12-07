@@ -155,7 +155,8 @@ test('an arrow end chosen in Stroke draws on the canvas and is saved', async ({
   await openFile(page, path)
   const svg = await editor(page, 'svg')
   await selectLayers(svg, 'pointer')
-  await svg.getByRole('combobox', { name: 'End marker' }).selectOption('arrow')
+  await svg.getByRole('combobox', { name: 'End marker' }).click()
+  await svg.locator('[role="option"][data-value="arrow"]').click()
   const line = svg.locator('.artboard [data-node-id="pointer"] line')
   const markerId = /url\(#([^)]+)\)/.exec((await line.getAttribute('marker-end'))!)![1]
   await expect(svg.locator(`marker[id="${markerId}"] path`)).toHaveAttribute('stroke', '#cc0000')

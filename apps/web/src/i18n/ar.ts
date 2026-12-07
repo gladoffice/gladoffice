@@ -422,8 +422,18 @@ export default {
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
-  agentDockUnsupported: 'مساعد الذكاء الاصطناعي غير متاح في هذا المحرر بعد.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'تعذّر تحميل مساعد الذكاء الاصطناعي: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'تعذّر على مساعد الذكاء الاصطناعي بدء هذا الإجراء. حاول مرة أخرى.',
   agentNewChat: 'محادثة جديدة',
   bridgeAskTitle: 'هل تريد السماح بذكاء اصطناعي خارجي؟',
@@ -546,6 +556,9 @@ export default {
     'تحتوي بعض علامات التبويب المفتوحة على تغييرات غير محفوظة. احفظها أو أغلقها أولًا.',
   installClearAllConfirm: 'مسح كل البيانات',
   installClearAllFailed: 'تعذّر مسح بعض البيانات: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'كيفية إلغاء التثبيت',
   installUninstallIntro: 'لا يمكن لتطبيق الويب إزالة نفسه؛ يتم ذلك من المتصفح أو النظام:',
   installUninstall_chromium:

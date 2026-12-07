@@ -25,6 +25,7 @@
   import { onPlane } from './place'
   import { canvasMap } from './state.svelte'
   import Map from './Map.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
    * The canvas's side panel in Fly-through mode (docs/spec/fly-through.md, 10.8): add a decoration
@@ -32,6 +33,7 @@
    * selected decoration's lift and text, and Slight depth. The overview map covers the canvas.
    */
   let { target, stop }: { target: FlyThroughTarget; stop: string | undefined } = $props()
+  const uid = $props.id()
 
   const canvas = $derived(canvasOf(editableCanvas(editor.doc, target)))
   const track = $derived(
@@ -190,20 +192,21 @@
 >
   {#if boardId && canvas}
     {@const id = boardId}
-    <label class="row shape">
-      <span>{t('Shape|fly-through board')}</span>
-      <select
-        class="artboard-select"
-        data-board-shape
+    <div class="row shape">
+      <span id="{uid}-shape">{t('Shape|fly-through board')}</span>
+      <Select
+        labelledby="{uid}-shape"
+        data-board-shape=""
         value={canvas.boards?.[id]?.shape ?? 'rounded'}
+        options={[
+          { value: 'rounded', label: t('Rounded|board shape') },
+          { value: 'rect', label: t('Rectangle|board shape') },
+          { value: 'circle', label: t('Circle|board shape') },
+          { value: 'none', label: t('None|board shape') },
+        ]}
         onchange={(e) => setShape(id, e.currentTarget.value)}
-      >
-        <option value="rounded">{t('Rounded|board shape')}</option>
-        <option value="rect">{t('Rectangle|board shape')}</option>
-        <option value="circle">{t('Circle|board shape')}</option>
-        <option value="none">{t('None|board shape')}</option>
-      </select>
-    </label>
+      />
+    </div>
   {/if}
   {#if canvasMap.boards.length >= 2}
     <section class="arrange">

@@ -2,12 +2,11 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'AI服务商与本地密钥设置',
-  statusKeyRemembered: '已记住密钥',
-  statusKeySession: '密钥仅限本次会话',
-  byokTitle: '使用你自己的密钥',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice没有AI服务器、账号或额度。只有点击“发送”和“测试连接”时才会联系你选择的服务商，服务商可能会收取使用费用。',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: '服务商',
   customProvider: '自定义（兼容OpenAI）',
   customBaseUrl: '自定义API基础URL',

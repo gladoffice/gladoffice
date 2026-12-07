@@ -16,6 +16,7 @@ const config = {
   apiKey: 'MOCK_ONLY_KEY',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const response = (tool: boolean) =>
   new Response(

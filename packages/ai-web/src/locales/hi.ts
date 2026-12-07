@@ -2,12 +2,11 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'AI प्रदाता और लोकल कुंजी सेटिंग',
-  statusKeyRemembered: 'कुंजी सहेजी गई',
-  statusKeySession: 'कुंजी केवल इस सत्र के लिए',
-  byokTitle: 'अपनी कुंजी इस्तेमाल करें',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
-    'GladOffice का कोई AI सर्वर, खाता या क्रेडिट नहीं है। केवल “भेजें” और “कनेक्शन जाँचें” आपके चुने हुए प्रदाता से संपर्क करते हैं, और प्रदाता अपने उपयोग के लिए शुल्क ले सकता है।',
+    // TODO TR38 (Dot): translate
+    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
   provider: 'प्रदाता',
   customProvider: 'कस्टम OpenAI-संगत',
   customBaseUrl: 'कस्टम API बेस URL',

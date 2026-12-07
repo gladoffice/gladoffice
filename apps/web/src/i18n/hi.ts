@@ -426,8 +426,18 @@ export default {
   agentDock: 'AI सहायक',
   agentDockOpen: 'AI सहायक खोलें',
   agentDockClose: 'AI सहायक बंद करें',
-  agentDockUnsupported: 'AI सहायक अभी इस एडिटर में उपलब्ध नहीं है।',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'AI सहायक लोड नहीं हो सका: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI सहायक यह कार्रवाई शुरू नहीं कर सका। फिर कोशिश करें।',
   agentNewChat: 'नई चैट',
   bridgeAskTitle: 'बाहरी AI को अनुमति दें?',
@@ -551,6 +561,9 @@ export default {
   installClearAllUnsaved: 'कुछ खुले टैब में बिना सहेजे बदलाव हैं। पहले उन्हें सहेजें या बंद करें।',
   installClearAllConfirm: 'सारा डेटा साफ़ करें',
   installClearAllFailed: 'कुछ डेटा हटाया नहीं जा सका: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'अनइंस्टॉल कैसे करें',
   installUninstallIntro: 'वेब ऐप खुद को नहीं हटा सकता; यह काम आपका ब्राउज़र या सिस्टम करता है:',
   installUninstall_chromium:

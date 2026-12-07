@@ -6,6 +6,7 @@ import { flushSync } from 'svelte'
 import { MusicRenderer, renderScore, type MusicDoc } from '@gladoffice/music-core'
 import { en } from '../src/strings'
 import { open, setup, song } from './harness'
+import { entries } from './select-helpers'
 
 vi.mock('../src/notation', async (original) => ({
   ...(await original<typeof import('../src/notation')>()),
@@ -35,8 +36,8 @@ describe('music panel: track settings', () => {
     const ui = await open()
     const select = ui
       .row('melody')
-      .querySelector<HTMLSelectElement>(`select[aria-label="${en.instrument}"]`)!
-    const other = [...select.options].find((o) => o.value && o.value !== select.value)!.value
+      .querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${en.instrument}"]`)!
+    const other = entries(select).find((o) => o.value && o.value !== select.value)!.value
     ui.change(select, other)
     expect((await ui.saved()).tracks.find((t) => t.id === 'melody')!.instrument.preset).toBe(other)
     await ui.handle.undo!()
@@ -64,7 +65,7 @@ describe('music panel: track settings', () => {
     const ui = await open()
     ui.change(ui.field(en.reverbSend, ui.row('pad', true)), '0.6')
     expect((await ui.saved()).tracks.find((t) => t.id === 'pad')!.mix.reverbSend).toBeCloseTo(0.6)
-    ui.change(ui.field<HTMLSelectElement>(en.arpRate, ui.row('arp', true)), '16')
+    ui.change(ui.field<HTMLButtonElement>(en.arpRate, ui.row('arp', true)), '16')
     const arp = (await ui.saved()).tracks.find((t) => t.id === 'arp')!
     expect(arp.pattern).toMatchObject({ role: 'arp', rate: 16 })
     ui.change(ui.field(en.register, ui.row('pad', true)), '48')
@@ -211,7 +212,7 @@ describe('music panel: song', () => {
     ui.tab(en.song)
     ui.change(ui.field(en.title), 'Evening')
     ui.change(ui.field(en.composer), 'A. Writer')
-    ui.change(ui.field<HTMLSelectElement>(en.key), 'G major')
+    ui.change(ui.field<HTMLButtonElement>(en.key), 'G major')
     const doc = await ui.saved()
     expect(doc.meta).toMatchObject({
       title: 'Evening',
@@ -280,7 +281,9 @@ describe('music panel: song', () => {
     doc.sections.push({ ...structuredClone(doc.sections[0]!), id: 'b', name: 'B' })
     const ui = await open(doc)
     ui.tab(en.song)
-    const add = ui.host.querySelector<HTMLSelectElement>(`select[aria-label="${en.addToForm}"]`)!
+    const add = ui.host.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${en.addToForm}"]`,
+    )!
     ui.change(add, 'b')
     expect((await ui.saved()).form).toEqual([doc.sections[0]!.id, 'b'])
     flushSync(() =>

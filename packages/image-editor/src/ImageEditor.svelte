@@ -522,15 +522,18 @@
   .pe-head > :global(.pe-menubar) {
     padding: 4px 8px;
   }
-  /* the controls of the bar, of the packs' options, dialogs and panels share one look */
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label) {
+  /* the controls of the bar, of the packs' options, dialogs and panels share one look (a
+     .pe-field holds a Select and its name, as a label held a select) */
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label),
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) .pe-field) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
   /* hit sizes (usability review, 2026-11-13): a check box's whole row takes the click, selects
-     and number fields as high as the buttons, sliders 24 px */
+     and number fields as high as the buttons (a Select's trigger is that high itself), sliders
+     24 px */
   .pe-root
     :global(
       :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
@@ -587,7 +590,8 @@
             .gladoffice-tool-button,
             .gladoffice-dialog-close,
             .gladoffice-dialog-actions *,
-            .gladoffice-menu > button
+            .gladoffice-menu > button,
+            .gladoffice-select button
           )
         )
     ) {
@@ -606,8 +610,8 @@
     background: none;
   }
   /* never the shared menu bar's, menus' and toolbar buttons (menu-bar.css), the shared File
-     trigger, the quick-access buttons or a dialog's primary: they keep their own colours
-     (shell.md, Editor families; UI consistency) */
+     trigger, the quick-access buttons, a dialog's primary or a Select's trigger and rows: they
+     keep their own colours (shell.md, Editor families; UI consistency) */
   .pe-root
     :global(
       button:hover:not(
@@ -616,13 +620,22 @@
           .gladoffice-quick-access-button,
           .gladoffice-dialog-primary
         ):where(
-          :not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button)
+          :not(
+            .gladoffice-menubar-button,
+            .gladoffice-tool-button,
+            .gladoffice-menu > button,
+            .gladoffice-select button
+          )
         )
     ) {
     background: var(--bg-hover);
   }
   .pe-root
-    :global(button:disabled:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
+    :global(
+      button:disabled:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button):where(
+          :not(.gladoffice-select button)
+        )
+    ) {
     opacity: var(--disabled-opacity, 0.5);
   }
   .pe-root :global(.pe-text-button) {
@@ -734,7 +747,7 @@
             .pe-start,
             .pe-notices
           )
-          button:not(:where(.gladoffice-tool-button))
+          button:not(:where(.gladoffice-tool-button, .gladoffice-select [role='option']))
       ) {
       min-width: 44px;
       height: 44px;

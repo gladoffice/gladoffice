@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { LANGS } from '@gladoffice/i18n'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
+import zh from '../src/locales/zh'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -35,7 +36,7 @@ describe('AI panel languages', () => {
 
   it('shows the panel and validation errors in the requested language', async () => {
     const root = await mount('zh')
-    expect(root.querySelector('summary')!.textContent).toBe('AI服务商与本地密钥设置')
+    expect(root.querySelector('button[type=submit]')!.textContent).toBe(zh.useSettings)
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
       expect(root.getElementById('settings-status')!.textContent).toBe('请输入你自己的API密钥。'),
@@ -44,6 +45,6 @@ describe('AI panel languages', () => {
 
   it('falls back to English for unknown languages', async () => {
     const root = await mount('xx-unknown')
-    expect(root.querySelector('summary')!.textContent).toBe(en.settingsSummary)
+    expect(root.querySelector('button[type=submit]')!.textContent).toBe(en.useSettings)
   })
 })

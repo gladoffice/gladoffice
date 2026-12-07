@@ -12,6 +12,7 @@
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
   import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import {
     FEATURED_FONTS,
     FONT_CATEGORIES,
@@ -326,8 +327,12 @@
           {/each}
         {/if}
       </div>
-      <select
+      <!-- the shared Select, drawn at once and loaded while idle: Design's text toolbar holds
+           this picker at its opening (MIGRATION-native-controls.md, Fields of an opening) -->
+      <LazySelect
+        class="script-filter"
         value={script}
+        options={SCRIPT_FILTERS.map((s) => ({ value: s.id as string, label: t(s.label) }))}
         onchange={(e) => {
           const next = e.currentTarget.value
           restart(() => {
@@ -336,11 +341,7 @@
           })
         }}
         aria-label={t('Filter by script')}
-      >
-        {#each SCRIPT_FILTERS as s (s.id)}
-          <option value={s.id}>{t(s.label)}</option>
-        {/each}
-      </select>
+      />
     {/if}
   </div>
 
@@ -500,20 +501,14 @@
     background: var(--color-btn-primary);
     color: var(--color-btn-primary-text);
   }
-  select {
-    width: 100%;
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: var(--text-sm);
-    cursor: pointer;
+  /* the script filter's trigger (the shared Select): the whole width, in the secondary text */
+  .head :global(.menu-select) {
+    display: flex;
   }
-  select:focus {
-    border-color: var(--color-border-brand);
-    outline: none;
+  .head :global(.script-filter) {
+    width: 100%;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
   }
   .scroll {
     position: relative;

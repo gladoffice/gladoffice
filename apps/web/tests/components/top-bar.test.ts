@@ -104,6 +104,32 @@ it('one AI button, always shown in the app, toggles the agent dock and says whet
   expect(pressed.getAttribute('aria-controls')).toBe('agent-dock')
 })
 
+it('the AI button shows a check once a usable configuration exists', async () => {
+  expect(document.querySelector('#ai-button .ai-ready-check')).toBeNull()
+  await unmount(component!)
+  component = mount(TopBar, {
+    target: document.body,
+    props: {
+      labels: topBarLabels((key) => key),
+      version: '1.0.0',
+      lang: 'en',
+      languages: [{ code: 'en', href: '#/home' }],
+      homeHref: './',
+      aiHref: '#/ai-settings',
+      aiReady: true,
+      ...handlers,
+    },
+  })
+  flushSync()
+  const ai = document.querySelector('#ai-button')!
+  const check = ai.querySelector('.ai-ready-check')!
+  expect(check.getAttribute('aria-hidden')).toBe('true')
+  expect(ai.classList.contains('ai-ready')).toBe(true)
+  // the name and the title stay the button's own
+  expect(ai.getAttribute('aria-label')).toBe('agentDock')
+  expect(ai.getAttribute('title')).toBe('agentDockOpen')
+})
+
 it('the top bar brand, AI button and Download are links that handle only a plain click', () => {
   const links = [
     [document.querySelector('a.brand')!, './', handlers.onHome],
@@ -201,8 +227,9 @@ it('every bar has one compact height, read from the root', () => {
 it("a tab's outline, fill, curves and separators come from tokens and mirror in right-to-left text", () => {
   // docs/spec/shell.md, Header › Tabs › Look
   const tabs = css('src/styles.css')
+  // the file tabs and the AI dock's tabs share one set of rules (shell.md, Agent dock)
   expect(tabs).toMatch(
-    /\.tab \{ --tab-fill: transparent; --tab-line: transparent; --tab-curve: 8px;/,
+    /:is\(\.tab, \.tab-shape\) \{ --tab-fill: transparent; --tab-line: transparent; --tab-curve: 8px;/,
   )
   expect(tabs).toContain(
     'background: var(--tab-fill); border: 1px solid var(--tab-line); border-bottom: 0;',
@@ -214,15 +241,20 @@ it("a tab's outline, fill, curves and separators come from tokens and mirror in 
     ['after', 'right: calc\\(-1 \\* var\\(--tab-curve\\)\\);[^}]*circle at 100% 0'],
   ])
     expect(tabs).toMatch(
-      new RegExp(`\\.tab::${side} \\{ ${at}[^}]*var\\(--tab-line\\)[^}]*var\\(--tab-fill\\)`),
+      new RegExp(
+        `:is\\(\\.tab, \\.tab-shape\\)::${side} \\{ ${at}[^}]*var\\(--tab-line\\)[^}]*var\\(--tab-fill\\)`,
+      ),
     )
-  // hover: the hover tone, the bar's line kept; active: the bar's colour, outlined, opening down
+  // hover: the hover tone, the bar's line kept; active: the bar's colour (a dock's tabs: the
+  // dock's), outlined, opening down
   expect(tabs).toMatch(
-    /\.tab:hover \{ --tab-fill: var\(--hover\);[^}]*inset 0 -1px var\(--border\)/,
+    /:is\(\.tab, \.tab-shape\):hover \{ --tab-fill: var\(--hover\);[^}]*inset 0 -1px var\(--border\)/,
   )
   expect(tabs).toMatch(
-    /\.tab:is\(\[aria-selected='true'\], \.is-dragged\) \{ --tab-fill: var\(--chrome-bg\); --tab-line: var\(--border\); --tab-foot: 0px;/,
+    /:is\(\.tab, \.tab-shape\):is\(\[aria-selected='true'\], \.is-dragged\) \{[^}]*--tab-fill: var\(--tab-selected-fill, var\(--chrome-bg\)\); --tab-line: var\(--border\); --tab-foot: 0px;/,
   )
-  expect(tabs).toContain("[dir='rtl'] .tab + .tab { background-position: right center; }")
+  expect(tabs).toContain(
+    "[dir='rtl'] :is(.tab, .tab-shape) + :is(.tab, .tab-shape) { background-position: right center; }",
+  )
   expect(tabs).not.toMatch(/border-bottom-color: var\(--accent\)/)
 })

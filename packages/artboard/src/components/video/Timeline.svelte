@@ -306,6 +306,7 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       // a modal dialog over the editor (the template library) owns its keys
+      // a field, a Select and its open list keep their keys (Space picks, letters jump)
       if (e.defaultPrevented || inModal(e) || typing(e.target) || editor.editingTextId) return
       if (e.code === 'Space' && !e.repeat && !activates(e.target)) {
         e.preventDefault()

@@ -9,6 +9,7 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Segmented from '../ui/Segmented.svelte'
+  import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import { isLayeredKind, LINE_KINDS, lineKindValue, setLineKind, STROKE_STYLES } from './shared'
 
   let { els, ids }: { els: LineElement[]; ids: string[] } = $props()
@@ -79,24 +80,21 @@
   onChange={(v) => set({ strokeStyle: v, strokeDash: undefined })}
   disabled={isLayeredKind(l.strokeKind)}
 />
-<select
-  class="line-kind artboard-select"
+<LazySelect
+  class="line-kind"
   title={t('Line kind')}
   aria-label={t('Line kind')}
-  data-line-kind
+  data-line-kind=""
   data-command="toolbar.line.Line kind"
   value={lineKindValue(l)}
+  options={LINE_KINDS.map((o) => ({ value: o.value, label: t(o.label) }))}
   onchange={(e) => {
     const value = e.currentTarget.value
     editor.updateElements(ids, (el) => {
       if (el.type === 'line') setLineKind(el, value)
     })
   }}
->
-  {#each LINE_KINDS as o (o.value)}
-    <option value={o.value}>{t(o.label)}</option>
-  {/each}
-</select>
+/>
 {@render capPicker(
   t('Start cap style'),
   t('Start'),
@@ -193,7 +191,8 @@
     color: var(--color-brand-600);
   }
 
-  .line-kind {
+  /* the LazySelect's trigger (a child component's button) */
+  :global(button.line-kind) {
     width: 7rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);

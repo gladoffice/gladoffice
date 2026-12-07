@@ -56,10 +56,11 @@ describe('hosts in the AI settings', () => {
     expect(fetch).not.toHaveBeenCalled()
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() => expect(status.textContent).toContain(expected))
-    // a local server is allowed
+    // a local server is allowed (Use these settings tests it first)
+    fetch.mockImplementation(provider)
     fillCustom(root, 'http://127.0.0.1:1234/v1')
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(status.textContent).toContain(en.savedSession))
   })
 
   it('the hosts field saves valid hosts in this browser and says they need a reload', async () => {
@@ -78,22 +79,39 @@ describe('hosts in the AI settings', () => {
   it('has no hosts field where the page is not narrowed (the desktop app)', async () => {
     const root = await mount()
     expect(root.getElementById('hosts')!.closest('[hidden]')).not.toBeNull()
+    vi.spyOn(globalThis, 'fetch').mockImplementation(provider)
     fillCustom(root, 'https://api.groq.com/openai/v1')
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     const status = root.getElementById('settings-status')!
-    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(status.textContent).toContain(en.savedSession))
   })
 })
+/** A model list naming the model the form asks for. */
+function models() {
+  return new Response(JSON.stringify({ data: [{ id: 'some-model' }] }), { status: 200 })
+}
+/** The test's tiny completion, which shows the key works (the list may be public). */
+function answer() {
+  return new Response(
+    JSON.stringify({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+    { status: 200, headers: { 'content-type': 'application/json' } },
+  )
+}
+/** A provider: its model list on GET, its completion on POST. */
+const provider = async (_url: unknown, init?: RequestInit) =>
+  init?.method === 'POST' ? answer() : models()
 
 describe('Test connection', () => {
   it('says the key and model work with a stub provider, and why not when they do not', async () => {
     const fetch = vi.spyOn(globalThis, 'fetch')
-    fetch.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({ data: [{ id: 'some-model', input_modalities: ['text', 'image'] }] }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
-    )
+    fetch
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ data: [{ id: 'some-model', input_modalities: ['text', 'image'] }] }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(answer())
     const root = await mount()
     fillCustom(root, 'http://127.0.0.1:1234/v1')
     const status = root.getElementById('settings-status')!
@@ -104,19 +122,23 @@ describe('Test connection', () => {
         `${en.testOk.replace('{model}', 'some-model')} ${en.testPictures}`,
       ),
     )
-    // one request, to the endpoint's model list, with the key
-    expect(fetch).toHaveBeenCalledTimes(1)
+    // the endpoint's model list, then one tiny completion that shows the key works
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(String(fetch.mock.calls[0]![0])).toBe('http://127.0.0.1:1234/v1/models')
+    expect(String(fetch.mock.calls[1]![0])).toBe('http://127.0.0.1:1234/v1/chat/completions')
     expect((root.getElementById('pictures') as HTMLInputElement).checked).toBe(true)
     expect(test.disabled).toBe(false)
-    // a refused key says so
-    fetch.mockResolvedValueOnce(new Response('{"error":"bad key"}', { status: 401 }))
+    // a refused key says so (the model list, then the completion that decides)
+    const refused = () => new Response('{"error":"bad key"}', { status: 401 })
+    fetch.mockResolvedValueOnce(refused()).mockResolvedValueOnce(refused())
     test.click()
     await vi.waitFor(() => expect(status.textContent).toBe(en.problem_key))
     // a model the provider does not list says so
-    fetch.mockResolvedValueOnce(
-      new Response(JSON.stringify({ data: [{ id: 'other' }] }), { status: 200 }),
-    )
+    fetch
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ data: [{ id: 'other' }] }), { status: 200 }),
+      )
+      .mockResolvedValueOnce(answer())
     test.click()
     await vi.waitFor(() =>
       expect(status.textContent).toBe(en.testModelMissing.replace('{model}', 'some-model')),

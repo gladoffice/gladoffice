@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Params } from '@gladoffice/i18n'
   import { barTicks, clickBeats } from '@gladoffice/music-core'
   import {
@@ -319,13 +320,17 @@
       <p class="music-error" role="alert">{l('humNothing')}</p>
     {/if}
     <div class="music-hum-options">
-      <label class="music-field">
-        <span>{l('humGrid')}</span>
-        <select bind:value={grid}>
-          <option value={8}>{l('humEighths')}</option>
-          <option value={16}>{l('humSixteenths')}</option>
-        </select>
-      </label>
+      <div class="music-field">
+        <span id="{titleId}-grid">{l('humGrid')}</span>
+        <Select
+          bind:value={grid}
+          labelledby="{titleId}-grid"
+          options={[
+            { value: 8 as const, label: l('humEighths') },
+            { value: 16 as const, label: l('humSixteenths') },
+          ]}
+        />
+      </div>
       <div class="music-field" role="group" aria-label={l('humOctave')}>
         <span>{l('humOctave')}</span>
         <span class="music-hum-octave">

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Command search (docs/spec/command-search.md): what an editor's adapter gives the shared
-// search. Types only, so an editor's first open carries none of it.
+// search. Types and one constant, so an editor's first open carries none of it.
+
+/** The answer for an editor without a command search (a viewer), the shell's and the assistant's. */
+export const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
 
 /** Where a command lives, which decides how it is shown. */
 export type CommandPlace =
@@ -65,3 +68,17 @@ export interface CommandSearchSource {
 
 /** What `QuickAccess` takes: the adapter, often from a dynamic import (its code on use). */
 export type CommandSearchProvider = () => CommandSearchSource | Promise<CommandSearchSource>
+
+/**
+ * The quick-access group of an editor with a command search: it keeps the editor's search and
+ * its interface language, where the assistant's find_control reads them (command-search.md,
+ * The assistant asks where).
+ */
+export interface CommandSearchHost extends HTMLElement {
+  commandSearch?: {
+    provider: CommandSearchProvider
+    lang(): string
+    /** the assistant's entry, loaded as the search's own code is (the `command-search` chunk) */
+    assistant(): Promise<typeof import('./assistant')>
+  }
+}

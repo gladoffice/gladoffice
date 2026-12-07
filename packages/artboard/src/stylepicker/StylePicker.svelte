@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { inOpenSelect } from '@gladoffice/ui/popover-dismiss'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
   import { filterCards, isFiltering, type StyleFilter } from './filter'
@@ -272,7 +273,8 @@
   let panel = $state<HTMLDivElement>()
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      // Escape in a filter's open list closes the list first (the next one the picker)
+      if (e.key !== 'Escape' || inOpenSelect(e)) return
       e.stopPropagation()
       onClose()
     }

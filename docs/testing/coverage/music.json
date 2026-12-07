@@ -1051,16 +1051,6 @@
       "status": "covered"
     },
     {
-      "id": "toolbar.aiOpenAssistant",
-      "surface": "toolbar",
-      "defined": "apps/music/src/MusicToolbar.svelte",
-      "tests": [
-        "apps/music/tests/mount.test.ts › music AI button opens the shared composer for its mount session",
-        "e2e/web/music.spec.ts › music toolbar opens the shared dock and answers with music tools"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "toolbar.play",
       "surface": "toolbar",
       "defined": "apps/music/src/MusicToolbar.svelte",
@@ -2561,6 +2551,30 @@
         "packages/music-library/tests/view.test.ts › a library that could not load says so, and Try again loads it"
       ],
       "status": "covered"
+    },
+    {
+      "id": "file.countInOff",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInOne",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
+    },
+    {
+      "id": "file.countInTwo",
+      "surface": "file",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Count-in select (toolbar.countIn)"
     }
   ]
 }

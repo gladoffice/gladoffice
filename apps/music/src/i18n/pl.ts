@@ -55,8 +55,6 @@ export default {
     'Nie udało się wyrenderować muzyki: {reason}. Otwórz partyturę ponownie i spróbuj jeszcze raz.',
   renderInvalidSettings:
     'Nie udało się wyrenderować muzyki. Popraw tempo lub ustawienia dźwięku wskazane w problemach partytury i spróbuj ponownie.',
-  ai: 'AI',
-  aiOpenAssistant: 'Otwórz asystenta AI',
   aiWroteBars: 'Zapisano taktów w ścieżce {track}: {count}',
   aiWroteBarsTracks: 'Zapisano taktów: {count} (liczba ścieżek: {tracks})',
   aiChangedChords: 'Zmieniono akordy w taktach: {count}',

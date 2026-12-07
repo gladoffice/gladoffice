@@ -36,7 +36,10 @@ picker in Docs is not part of it) and no feature switch.
   properties (page size, margins, headers and footers repeat per record). The first copy's
   package carries the styles, numbering, pictures and the rest; later copies' bookmarks are
   renamed (`name_2`, ids offset) and their paragraph ids dropped so nothing repeats; drawing
-  ids are renumbered by the Office repair every save runs. A .pptx or .xlsx template with
+  ids are renumbered by the Office repair every save runs. A join where two bookmarks would
+  still share a name or an id (Word's hidden `_GoBack` aside, kept per record) is refused
+  with a suggestion of `--split`; headers and footers, their page numbers too, are shared by
+  every record as before. A .pptx or .xlsx template with
   records needs `--split` (refused with a suggestion otherwise).
 - **`--split`**: one file per record, for any of the three formats. `--out` is then a name
   pattern: `{n}` is the record's number (1-based), `{{key}}` a field of the record (characters
@@ -54,6 +57,10 @@ picker in Docs is not part of it) and no feature switch.
 
 `packages/cli/tests/merge-records.test.ts`: `an array of records makes one docx with a section
 per record`, `--split writes one file per record named by {n} or a field`, `a table row naming
-an array field repeats once per entry`, `records merge into one file for docx only`; the
+an array field repeats once per entry`, `records merge into one file for docx only`, `two
+records sharing a bookmark name are refused`, `two records sharing a bookmark id are refused`,
+`a bookmark in a text box and in its fallback copy is read once`, `bookmarks written with
+single quotes are read by their names and ids`, `each record keeps its own _GoBack, written
+as before`; the
 single-record tests in `packages/cli/tests/merge.test.ts` keep passing. No E2E: there is no
 app part.

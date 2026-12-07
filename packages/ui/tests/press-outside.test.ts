@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { onPressOutside } from '../src/popover-dismiss'
+import { inOpenSelect, onPressOutside } from '../src/popover-dismiss'
 
 const press = (target: EventTarget, type = 'pointerdown'): void => {
   target.dispatchEvent(new MouseEvent(type, { bubbles: true, composed: true, cancelable: true }))
@@ -229,6 +229,49 @@ describe('onPressOutside', () => {
     offPlain()
     offEscape()
     document.removeEventListener('keydown', below)
+  })
+
+  it("Escape in an open Select's list is the list's: the popover stays, a closed one closes", () => {
+    const { panel } = popover()
+    panel.insertAdjacentHTML(
+      'beforeend',
+      '<div class="menu-select"><button role="combobox" aria-haspopup="listbox" aria-expanded="true">Pear</button><div role="listbox"><button role="option">Plum</button></div></div>' +
+        '<input role="combobox" aria-expanded="true" aria-controls="fonts">',
+    )
+    const [trigger, search] = panel.querySelectorAll<HTMLElement>('[role="combobox"]')
+    const row = panel.querySelector<HTMLElement>('[role="option"]')!
+    const escape = (on: HTMLElement) =>
+      on.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    const close = vi.fn()
+    const off = onPressOutside(() => panel, close, { escape: true })
+    escape(row)
+    escape(trigger!)
+    expect(close).not.toHaveBeenCalled()
+    // once the list is closed, an expanded combobox of another kind (a font picker's search
+    // box) is not a Select: its Escape closes the popover, as the closed trigger's does
+    trigger!.setAttribute('aria-expanded', 'false')
+    escape(search!)
+    expect(close).toHaveBeenCalledTimes(1)
+    escape(trigger!)
+    expect(close).toHaveBeenCalledTimes(2)
+    expect(inOpenSelect(new KeyboardEvent('keydown'))).toBe(false)
+    off()
+  })
+
+  it('an open Select elsewhere in the document holds Escape too: WebKit leaves the focus out', () => {
+    const { panel, item } = popover()
+    panel.insertAdjacentHTML(
+      'beforeend',
+      '<div class="menu-select"><button role="combobox" aria-haspopup="listbox" aria-expanded="true">Pear</button><div role="listbox"></div></div>',
+    )
+    const close = vi.fn()
+    const off = onPressOutside(() => panel, close, { escape: true })
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(close).not.toHaveBeenCalled()
+    panel.querySelector('[role="combobox"]')!.setAttribute('aria-expanded', 'false')
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(close).toHaveBeenCalledTimes(1)
+    off()
   })
 
   it('the teardown removes every listener', () => {

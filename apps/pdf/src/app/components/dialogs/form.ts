@@ -13,6 +13,12 @@ export const input = 'pdf-input';
 /** Class of a dialog field's label (form.css). */
 export const field = 'pdf-field';
 
+/**
+ * Class of a dialog field holding the shared Select (a `div`: a `<label>` around its button
+ * would forward clicks), whose trigger fills the column as the select did (form.css).
+ */
+export const selectField = 'pdf-field pdf-select-field';
+
 export type PageScope = 'current' | 'selected' | 'all' | 'range';
 
 export interface PageScopeValue {

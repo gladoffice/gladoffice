@@ -436,8 +436,18 @@ export default {
   agentDock: 'AI-assistent',
   agentDockOpen: 'AI-assistent openen',
   agentDockClose: 'AI-assistent sluiten',
-  agentDockUnsupported: 'De AI-assistent is in deze editor nog niet beschikbaar.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'De AI-assistent kon niet worden geladen: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'De AI-assistent kon deze actie niet starten. Probeer het opnieuw.',
   agentNewChat: 'Nieuwe chat',
   bridgeAskTitle: 'Externe AI toestaan?',
@@ -566,6 +576,9 @@ export default {
     'Sommige geopende tabbladen hebben niet-opgeslagen wijzigingen. Sla ze eerst op of sluit ze.',
   installClearAllConfirm: 'Alle gegevens wissen',
   installClearAllFailed: 'Sommige gegevens konden niet worden gewist: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Hoe deïnstalleer je de app',
   installUninstallIntro:
     'Een web-app kan zichzelf niet verwijderen; dat doet je browser of je systeem:',

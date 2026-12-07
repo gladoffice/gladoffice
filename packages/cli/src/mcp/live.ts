@@ -11,7 +11,7 @@ import { z } from 'zod'
 import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
-import { CONTROL_UNAVAILABLE } from '../live/client'
+import { CONTROL_UNAVAILABLE, unavailable } from '../live/client'
 import { CliError, EXIT, jsonError, toJsonError } from '../result'
 import { strictInput, unknownParameters } from './strict'
 import {
@@ -167,9 +167,7 @@ function errorResult(tool: string, error: unknown): CallToolResult {
 /** Registers `live_status` and `live_connect`; the mirrored tools follow a connection. */
 export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   let session: LiveSession | undefined
-  let app: string | undefined
   const mirrored = new Map<string, RegisteredTool>()
-  let reconnecting: Promise<unknown> | undefined
 
   const clientName = () =>
     liveClientName(ctx.env, server.server.getClientVersion()?.name || CLI_NAME)
@@ -177,7 +175,6 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   const open = async (choice: { app?: string; pageId?: string }) => {
     session?.close()
     session = undefined
-    app = choice.app
     session = await LiveSession.start(ctx.env, {
       ...(choice.app ? { app: choice.app } : {}),
       ...(choice.pageId ? { pageId: choice.pageId } : {}),
@@ -236,13 +233,13 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
 
   const run = async (tool: string, args: JsonObject, signal: AbortSignal, name: string) => {
     try {
-      // the tab closed or reloaded since live_connect: connect again (the user may be asked)
-      // (one reconnection for calls that arrive together)
+      // never connects again by itself (docs/spec/browser-bridge.md, CLI)
       if (!session || session.closed)
-        await (reconnecting ??= connect(app ? { app } : {}).finally(() => {
-          reconnecting = undefined
-        }))
-      const live = session!
+        throw unavailable(
+          'not connected to GladOffice: the tab closed or reloaded, or the connection ended',
+          'call live_connect again',
+        )
+      const live = session
       switch (tool) {
         case 'file_open':
           if (typeof args.path === 'string' && args.recentId !== undefined)
@@ -316,7 +313,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
     'live_connect',
     {
       description:
-        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
+        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo, live_find_control and live_show_control to point the user at a control…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
       inputSchema: strictInput({
         app: APP,
         page_id: z

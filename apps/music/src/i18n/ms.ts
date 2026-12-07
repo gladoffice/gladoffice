@@ -53,8 +53,6 @@ export default {
   renderFailed: 'Gagal merender muzik: {reason}. Buka semula skor dan cuba lagi.',
   renderInvalidSettings:
     'Gagal merender muzik. Betulkan tempo atau tetapan bunyi yang disenaraikan dalam masalah skor, kemudian cuba lagi.',
-  ai: 'AI',
-  aiOpenAssistant: 'Buka pembantu AI',
   aiWroteBars: '{count} bar ditulis dalam {track}',
   aiWroteBarsTracks: '{count} bar ditulis dalam {tracks} trek',
   aiChangedChords: 'Kord diubah dalam {count} bar',

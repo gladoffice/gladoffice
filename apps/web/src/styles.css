@@ -96,8 +96,9 @@ input {
    rest neither shows; a hovered tab is filled with the hover tone above the bar's line; the
    active tab is the bar's own colour, outlined in the bar's line colour, and covers the line
    under it, so it opens into the toolbar below. Resting tabs are parted by a short line,
-   hidden beside a hovered or active tab. */
-.tab {
+   hidden beside a hovered or active tab. The AI dock's icon tabs (`.tab-shape`, shell.md, Agent
+   dock) take the same shape from these rules; only `.tab` sizes itself as a file tab. */
+:is(.tab, .tab-shape) {
   --tab-fill: transparent;
   --tab-line: transparent;
   --tab-curve: 8px;
@@ -106,22 +107,24 @@ input {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 100px;
-  max-width: 230px;
   background: var(--tab-fill);
   border: 1px solid var(--tab-line);
   border-bottom: 0;
   border-radius: var(--tab-curve) var(--tab-curve) 0 0;
-  padding: 0 12px;
-  font-size: 14px;
   color: var(--text-secondary);
   outline-offset: -2px;
 }
+.tab {
+  gap: 8px;
+  min-width: 100px;
+  max-width: 230px;
+  padding: 0 12px;
+  font-size: 14px;
+}
 /* a foot curve: a quarter circle from the bar's line up into the tab's side, its own column
    over the side's, filled outside the circle so the side and the line under it give way */
-.tab::before,
-.tab::after {
+:is(.tab, .tab-shape)::before,
+:is(.tab, .tab-shape)::after {
   content: '';
   position: absolute;
   bottom: var(--tab-foot);
@@ -129,7 +132,7 @@ input {
   height: var(--tab-curve);
   pointer-events: none;
 }
-.tab::before {
+:is(.tab, .tab-shape)::before {
   left: calc(-1 * var(--tab-curve));
   background: radial-gradient(
     circle at 0 0,
@@ -139,7 +142,7 @@ input {
     var(--tab-fill) var(--tab-curve)
   );
 }
-.tab::after {
+:is(.tab, .tab-shape)::after {
   right: calc(-1 * var(--tab-curve));
   background: radial-gradient(
     circle at 100% 0,
@@ -149,26 +152,27 @@ input {
     var(--tab-fill) var(--tab-curve)
   );
 }
-.tab + .tab {
+:is(.tab, .tab-shape) + :is(.tab, .tab-shape) {
   background-image: linear-gradient(var(--border), var(--border));
   background-repeat: no-repeat;
   background-position: left center;
   background-size: 1px 18px;
 }
-[dir='rtl'] .tab + .tab {
+[dir='rtl'] :is(.tab, .tab-shape) + :is(.tab, .tab-shape) {
   background-position: right center;
 }
-.tab:is(:hover, [aria-selected='true'], .is-dragged),
-.tab:is(:hover, [aria-selected='true'], .is-dragged) + .tab {
+:is(.tab, .tab-shape):is(:hover, [aria-selected='true'], .is-dragged),
+:is(.tab, .tab-shape):is(:hover, [aria-selected='true'], .is-dragged) + :is(.tab, .tab-shape) {
   background-image: none;
 }
-.tab:hover {
+:is(.tab, .tab-shape):hover {
   --tab-fill: var(--hover);
   /* the bar's line stays under a hovered tab */
   box-shadow: inset 0 -1px var(--border);
 }
-.tab:is([aria-selected='true'], .is-dragged) {
-  --tab-fill: var(--chrome-bg);
+:is(.tab, .tab-shape):is([aria-selected='true'], .is-dragged) {
+  /* a dock's tabs open into the dock's own colour */
+  --tab-fill: var(--tab-selected-fill, var(--chrome-bg));
   --tab-line: var(--border);
   --tab-foot: 0px;
   /* over its neighbours' curves */
@@ -179,6 +183,23 @@ input {
 .tab .icon {
   width: 20px;
   height: 20px;
+}
+/* a usable AI configuration: a small check on the AI button's star and the dock's key tab
+   (docs/spec/shell.md, Agent dock) */
+.ai-ready {
+  position: relative;
+}
+.ai-ready > .icon.ai-ready-check {
+  position: absolute;
+  inset-inline-end: 1px;
+  inset-block-end: 1px;
+  width: 12px;
+  height: 12px;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--surface);
+  stroke-width: 3.5;
 }
 .tab-title {
   text-overflow: ellipsis;

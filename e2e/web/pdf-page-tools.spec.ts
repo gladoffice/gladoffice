@@ -13,8 +13,10 @@ test('PDF paper dialog saves searchable vector pages at the selected landscape s
   await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('layout-page-size').click()
   const dialog = frame.getByTestId('page-tools-dialog')
-  await dialog.getByTestId('page-tools-paper').selectOption('A5')
-  await dialog.getByRole('combobox', { name: 'Orientation', exact: true }).selectOption('landscape')
+  await dialog.getByTestId('page-tools-paper').click()
+  await dialog.locator('[role="option"][data-value="A5"]').click()
+  await dialog.getByRole('combobox', { name: 'Orientation', exact: true }).click()
+  await dialog.locator('[role="option"][data-value="landscape"]').click()
   await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(frame.getByTestId('busy')).toHaveCount(0)
@@ -48,14 +50,12 @@ for (const mode of ['nup', 'grid'] as const) {
     ).toBeVisible()
     if (mode === 'nup') {
       await dialog.getByLabel('Pages per sheet', { exact: true }).fill('2')
-      await dialog
-        .getByRole('combobox', { name: 'Page sequence', exact: true })
-        .selectOption('vertical')
+      await dialog.getByRole('combobox', { name: 'Page sequence', exact: true }).click()
+      await dialog.locator('[role="option"][data-value="vertical"]').click()
       await dialog.getByLabel('Show separator lines', { exact: true }).check()
     } else {
-      await dialog
-        .getByRole('combobox', { name: 'Pages per source page', exact: true })
-        .selectOption('4')
+      await dialog.getByRole('combobox', { name: 'Pages per source page', exact: true }).click()
+      await dialog.locator('[role="option"][data-value="4"]').click()
     }
     await dialog.getByRole('button', { name: 'Open result', exact: true }).click()
     await expect(page.locator('.tab')).toHaveCount(2)

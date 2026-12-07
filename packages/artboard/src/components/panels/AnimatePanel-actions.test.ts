@@ -19,6 +19,7 @@ import {
   recordAnimations as animationsStarted,
   settled as ready,
 } from '../../../tests/animate-panel'
+import { pick } from '../../../tests/select'
 
 // sounds never play here
 vi.mock('../../sound/player', () => ({
@@ -212,11 +213,12 @@ it('the camera: a move, its options, and None', async () => {
   await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-camera="drift"]')!)
   expect(editor.page.camera).toEqual({ move: 'drift' })
   await ready()
-  const direction = document.querySelector<HTMLSelectElement>(
-    '[data-motion-params="drift"] [data-param="direction"] select',
-  )!
-  direction.value = 'up'
-  await fireEvent.change(direction)
+  pick(
+    document.querySelector(
+      '[data-motion-params="drift"] [data-param="direction"] [role="combobox"]',
+    )!,
+    'up',
+  )
   expect(editor.page.camera).toEqual({ move: 'drift', direction: 'up' })
   const amount = document.querySelector<HTMLInputElement>(
     '[data-motion-params="drift"] [data-param="amount"] input',

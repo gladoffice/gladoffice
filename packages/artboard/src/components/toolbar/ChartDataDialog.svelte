@@ -18,6 +18,7 @@
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Switch from '../ui/Switch.svelte'
 
   /**
@@ -134,11 +135,15 @@
                 <!-- PowerPoint's Combo: each series columns or a line, on either axis -->
                 {@const layout = comboLayout(draft)[j]!}
                 <div class="combo" data-combo-series={j}>
-                  <select
+                  <Select
                     aria-label={t('Chart type')}
                     data-command="dialog.chart-data.Chart type"
-                    class="combo-type artboard-select"
+                    class="combo-type"
                     value={layout.line ? 'line' : 'column'}
+                    options={[
+                      { value: 'column', label: t('Column') },
+                      { value: 'line', label: t('Line') },
+                    ]}
                     onchange={(e) => {
                       const now = comboLayout(draft)
                       draft.series.forEach((x, k) => {
@@ -151,10 +156,7 @@
                         x.secondary = now[k]!.secondary
                       })
                     }}
-                  >
-                    <option value="column">{t('Column')}</option>
-                    <option value="line">{t('Line')}</option>
-                  </select>
+                  />
                   <label class="secondary"
                     ><input
                       type="checkbox"

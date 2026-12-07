@@ -510,6 +510,7 @@
               class:drop-target={id === 'pdf' && dropDepth > 0}
               href={category ? newCardRoute(category.id) : page?.route}
               data-kind={id}
+              data-command="home.new.{id}"
               data-opens-document={category ? '' : undefined}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}

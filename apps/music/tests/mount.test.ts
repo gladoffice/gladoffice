@@ -55,32 +55,8 @@ const musicFile = (bytes: Uint8Array): OfficeFile => ({
 afterEach(() => document.body.replaceChildren())
 
 describe('music editor', () => {
-  it('music AI button follows provider availability', async () => {
-    const host = document.body.appendChild(document.createElement('div'))
-    const requestAgent = vi.fn()
-    const handle = await mountEditor(host, {
-      ...context(),
-      agentSessionId: 'music-session',
-      agentHost: { requestAgent },
-    })
-    const button = () =>
-      host.querySelector<HTMLButtonElement>('.music-toolbar [title="Open AI assistant"]')
-    try {
-      flushSync()
-      expect(button()).toBeNull()
-      handle.setAi!(true)
-      flushSync()
-      expect(button()?.textContent?.trim()).toBe('AI')
-      handle.setAi!(false)
-      flushSync()
-      expect(button()).toBeNull()
-      expect(requestAgent).not.toHaveBeenCalled()
-    } finally {
-      handle.dispose()
-    }
-  })
-
-  it('music AI button opens the shared composer for its mount session', async () => {
+  it('music has no AI button of its own', async () => {
+    // its AI lives in the agent dock (docs/spec/music/editor.md, Agent surface)
     const host = document.body.appendChild(document.createElement('div'))
     const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
     const handle = await mountEditor(host, {
@@ -90,23 +66,13 @@ describe('music editor', () => {
     })
     try {
       const before = await handle.save()
-      handle.setAi!(true)
+      handle.setAi?.(true)
       flushSync()
-      const button = host.querySelector<HTMLButtonElement>(
-        '.music-toolbar [title="Open AI assistant"]',
-      )!
-      expect(button).not.toBeNull()
-      button.click()
-      // the surface loads with the first press (docs/spec/music.md, AI)
+      expect(host.querySelector('.music-toolbar [title="Open AI assistant"]')).toBeNull()
+      expect(host.querySelector('[data-command="music.aiOpenAssistant"]')).toBeNull()
+      expect(host.querySelector('.gladoffice-ai-mark')).toBeNull()
+      // the surface loads with the first agent call; nothing is launched or changed
       // the first import of the surface module takes over a second under the test transform
-      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled(), { timeout: 10_000 })
-      expect(requestAgent).toHaveBeenCalledExactlyOnceWith({
-        requestId: expect.any(String),
-        sessionId: 'music-session',
-        intent: 'compose',
-      })
-      const request = requestAgent.mock.calls[0]![0]
-      expect(request.requestId).not.toBe('')
       const inspected = await handle.agent!.inspect({})
       expect(inspected).toMatchObject({
         ok: true,
@@ -120,9 +86,7 @@ describe('music editor', () => {
         'music_harmonize',
         'guide',
       ])
-      button.click()
-      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalledTimes(2))
-      expect(requestAgent.mock.calls[1]![0].requestId).not.toBe(request.requestId)
+      expect(requestAgent).not.toHaveBeenCalled()
       expect((await handle.save()).bytes).toEqual(before.bytes)
       expect(await handle.undo!()).toBe(false)
     } finally {
@@ -130,66 +94,41 @@ describe('music editor', () => {
     }
   })
 
-  it('music AI button captures selected notes for the shared composer', async () => {
+  it("the dock's Send in Music reads the selected notes when it is sent", async () => {
     const host = document.body.appendChild(document.createElement('div'))
-    const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
     const handle = await mountEditor(host, {
       ...context(musicFile(sampleBytes)),
       agentSessionId: 'music-selected',
-      agentHost: { requestAgent },
+      agentHost: { requestAgent: vi.fn() },
     })
     try {
       flushSync()
       const score = host.querySelector<HTMLElement>('.music-score')!
       score.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
       flushSync()
-      handle.setAi!(true)
-      flushSync()
-      const button = host.querySelector<HTMLButtonElement>(
-        '.music-toolbar [title="Open AI assistant"]',
-      )!
-      expect(button).not.toBeNull()
-      button.click()
-      // the first import of the surface module takes over a second under the test transform
-      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled(), { timeout: 10_000 })
-      const request = requestAgent.mock.calls[0]![0]
-      expect(request).toEqual({
-        requestId: expect.any(String),
-        sessionId: 'music-selected',
-        intent: 'compose',
-        selectionId: expect.any(String),
-      })
-      const inspected = await handle.agent!.inspect({ selectionId: request.selectionId })
+      // Send inspects without a captured selection: the live one is captured then
+      // (packages/platform agent-surface.ts) and scopes the run (agent-session.ts)
+      const inspected = await handle.agent!.inspect({})
       expect(inspected).toMatchObject({
         ok: true,
         value: {
           // the chip reads track, section and bars (docs/spec/music/editor.md, 2026-11-05)
           selection: {
-            id: request.selectionId,
+            id: expect.any(String),
             summary: expect.stringMatching(/^Melody, .*: bar 1/),
           },
         },
       })
+      if (!inspected.ok || !inspected.value.selection) throw new Error('no selection')
+      const begin = await handle.agent!.beginRun({
+        runId: 'r1',
+        selectionId: inspected.value.selection.id,
+        attachmentIds: [],
+      })
+      expect(begin).toMatchObject({ ok: true })
+      await handle.agent!.endRun({ runId: 'r1' })
     } finally {
       handle.dispose()
-    }
-  })
-
-  it('music AI button requires a mount session and agent host', async () => {
-    for (const extra of [
-      {},
-      { agentSessionId: 'music-session' },
-      { agentHost: { requestAgent: vi.fn() } },
-    ]) {
-      const host = document.body.appendChild(document.createElement('div'))
-      const handle = await mountEditor(host, { ...context(), ...extra })
-      try {
-        handle.setAi!(true)
-        flushSync()
-        expect(host.querySelector('.music-toolbar [title="Open AI assistant"]')).toBeNull()
-      } finally {
-        handle.dispose()
-      }
     }
   })
 

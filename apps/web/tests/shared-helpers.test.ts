@@ -93,6 +93,13 @@ describe("the editors' shared helpers", () => {
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
       expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
+    // the render tool's catalog entry rides with the export settings: Docs, PDF and Code
+    // load both, so it is no file of its own in their first opens
+    for (const file of [
+      'packages/platform/src/agent-render-tool.ts',
+      'packages/platform/src/export-settings.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('export-settings')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
@@ -188,6 +195,8 @@ describe('the sound-tags chunk', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
     for (const file of ['tags-file.ts', 'sound-write.ts'])
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    // a WAV's cue points: never in the MP3 encoder's chunk (docs/spec/audio.md, Budgets)
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/wav-labels.ts')).toBe('sound-tags')
     // the Audio editor's use of them joins it: no request of its own
     expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.ts')).toBe('sound-tags')
     // every save of a sound loads the chunk before it encodes (build 27: Audio's first open
@@ -214,8 +223,8 @@ describe('the sound-tags chunk', () => {
     expect(readFileSync(resolve(repo, 'apps/audio/src/formats.ts'), 'utf8')).not.toMatch(
       /export async function encode\(/,
     )
-    const registry = readFileSync(resolve(repo, 'apps/web/src/shell-registry.ts'), 'utf8')
-    expect(registry).toContain(
+    const rules = readFileSync(resolve(repo, 'apps/web/src/kind-build-rules.ts'), 'utf8')
+    expect(rules).toContain(
       String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/`,
     )
   })

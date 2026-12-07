@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AiConfiguration, Completion, CompletionUsage, Provider, ToolCall } from './types'
+// the held key, for the echo checks of a key-free configuration
+import { secretOf } from './settings'
 import {
   KIND_PROBLEM,
   PROVIDER_PROBLEMS,
@@ -63,17 +65,29 @@ const checkAbort = (signal?: AbortSignal) => {
 }
 const MAX_STREAM_BYTES = 16 * 1024 * 1024
 
-/** Inspect decoded values, not their escaped JSON representation. */
-export function assertNoKey(value: unknown, key: string): void {
+/**
+ * Best effort (docs/spec/ai.md, Keys stay in the shell): the assembled answer's decoded
+ * values, never their escaped JSON nor field names (a local key such as `token` would match
+ * `prompt_tokens`).
+ */
+function assertNoKey(value: unknown, key: string): void {
+  if (!key) return
   if (typeof value === 'string') {
     if (value.includes(key))
       throw new ProviderError('endpoint', 'The provider returned an unsafe response.')
   } else if (value && typeof value === 'object') {
-    for (const [name, child] of Object.entries(value)) {
-      assertNoKey(name, key)
-      assertNoKey(child, key)
-    }
+    for (const child of Object.values(value)) assertNoKey(child, key)
   }
+}
+
+/**
+ * The key in what the model sent: the answer, its reasoning and its tool calls. The rest of
+ * a completion (stop reason, usage) is the endpoint's or the app's own wording, never
+ * scanned: a key such as `token` would match `max_tokens` (docs/spec/ai.md, Keys stay in
+ * the shell).
+ */
+export function assertNoKeyInAnswer(completion: Completion, key: string): void {
+  assertNoKey([completion.text, completion.reasoning ?? '', completion.toolCalls], key)
 }
 
 /** Delay only the suffix that could become a key when the next delta arrives. */
@@ -339,7 +353,6 @@ export async function readProviderStream(
       } catch {
         throw invalid()
       }
-      assertNoKey(json, config.apiKey)
       if (json.error || json.type === 'error') throw invalid()
       if (config.provider === 'anthropic') {
         const type = string(json.type)
@@ -484,6 +497,6 @@ export async function readProviderStream(
     ...(reasoning ? { reasoning } : {}),
   }
   assertCompletedTools(config.provider, completion)
-  assertNoKey(completion, config.apiKey)
+  assertNoKeyInAnswer(completion, secretOf(config))
   return completion
 }

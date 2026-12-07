@@ -139,7 +139,9 @@ test('Trace image turns the picture into one group per colour, as one undo step'
   // a settings change traces again without fetching anything for the trace (the app may
   // load its own idle-time chunks meanwhile)
   requests.length = 0
-  await dialog.locator('[data-trace-setting="layers"]').selectOption('cutout')
+  // the shared Select: its trigger opens the list, a row picks
+  await dialog.locator('[data-trace-setting="layers"]').click()
+  await dialog.locator('[role="option"][data-value="cutout"]').click()
   await expect(dialog.locator('[data-trace-stats]')).not.toHaveAttribute('data-trace-busy', '')
   await traced(dialog)
   expect(

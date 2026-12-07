@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { MIN_SIZE, type FramePlayer, type RenderSource } from '@gladoffice/scene3d-core/render'
   import type { Video, VideoRequest } from './encode'
   import {
@@ -76,7 +77,7 @@
   const percent = $derived(Math.round(progress * 100))
 
   $effect(() => {
-    dialog?.querySelector<HTMLElement>('select, input, button')?.focus()
+    dialog?.querySelector<HTMLElement>('[role="combobox"], input, button')?.focus()
   })
 
   // the formats this browser writes at this size and length, probed again when they change
@@ -181,20 +182,21 @@
     }}
   >
     <h2 id="v3-title">{strings.videoTitle}</h2>
-    <label class="v3-field"
-      >{strings.renderSize}
-      <select
+    <div class="v3-field">
+      <span id="v3-preset">{strings.renderSize}</span>
+      <Select
+        class="v3-select"
+        labelledby="v3-preset"
         value={preset}
         disabled={busy}
+        options={[
+          ...VIDEO_PRESETS.map((p) => ({ value: p.id as string, label: strings[p.key] })),
+          { value: 'custom', label: strings.renderPresetCustom },
+        ]}
         onchange={(e) => pickPreset(e.currentTarget.value)}
         data-testid="video-preset"
-      >
-        {#each VIDEO_PRESETS as p (p.id)}
-          <option value={p.id}>{strings[p.key]}</option>
-        {/each}
-        <option value="custom">{strings.renderPresetCustom}</option>
-      </select></label
-    >
+      />
+    </div>
     <div class="v3-pair">
       <label class="v3-field"
         >{strings.renderWidth}
@@ -223,33 +225,39 @@
         /></label
       >
     </div>
-    <label class="v3-field"
-      >{strings.videoFrameRate}
-      <select
+    <div class="v3-field">
+      <span id="v3-fps">{strings.videoFrameRate}</span>
+      <Select
+        class="v3-select"
+        labelledby="v3-fps"
         value={String(fps)}
         disabled={busy}
+        options={VIDEO_FRAME_RATES.map((rate) => ({
+          value: String(rate),
+          label: strings.videoFps.replace('{fps}', String(rate)),
+        }))}
         onchange={(e) => (fps = Number(e.currentTarget.value))}
         data-testid="video-fps"
-      >
-        {#each VIDEO_FRAME_RATES as rate (rate)}
-          <option value={String(rate)}>{strings.videoFps.replace('{fps}', String(rate))}</option>
-        {/each}
-      </select></label
-    >
-    <label class="v3-field"
-      >{strings.videoRange}
-      <select
+      />
+    </div>
+    <div class="v3-field">
+      <span id="v3-range">{strings.videoRange}</span>
+      <Select
+        class="v3-select"
+        labelledby="v3-range"
         value={part ? 'part' : 'whole'}
         disabled={busy}
+        options={[
+          {
+            value: 'whole',
+            label: strings.videoRangeWhole.replace('{seconds}', String(round(duration))),
+          },
+          { value: 'part', label: strings.videoRangePart },
+        ]}
         onchange={(e) => (part = e.currentTarget.value === 'part')}
         data-testid="video-range"
-      >
-        <option value="whole"
-          >{strings.videoRangeWhole.replace('{seconds}', String(round(duration)))}</option
-        >
-        <option value="part">{strings.videoRangePart}</option>
-      </select></label
-    >
+      />
+    </div>
     {#if part}
       <div class="v3-pair">
         <label class="v3-field"
@@ -284,19 +292,21 @@
     {#if offered && offered.length === 0}
       <p class="v3-notice" role="status" data-testid="video-none">{strings.videoNoFormat}</p>
     {:else}
-      <label class="v3-field"
-        >{strings.renderFormat}
-        <select
+      <div class="v3-field">
+        <span id="v3-format">{strings.renderFormat}</span>
+        <Select
+          class="v3-select"
+          labelledby="v3-format"
           value={format}
           disabled={busy || !offered}
+          options={(offered ?? []).map((f) => ({
+            value: f.id as VideoFormatId | '',
+            label: LABELS[f.id],
+          }))}
           onchange={(e) => (format = e.currentTarget.value as VideoFormatId)}
           data-testid="video-format"
-        >
-          {#each offered ?? [] as f (f.id)}
-            <option value={f.id}>{LABELS[f.id]}</option>
-          {/each}
-        </select></label
-      >
+        />
+      </div>
       {#if seconds > GIF_MAX_SECONDS}
         <p class="v3-hint">{strings.videoGifShort.replace('{seconds}', String(GIF_MAX_SECONDS))}</p>
       {/if}
@@ -377,9 +387,11 @@
     display: grid;
     gap: 8px;
   }
-  .v3-field select,
-  .v3-field input {
+  .v3-field :global(.v3-select) {
     width: 190px;
+  }
+  .v3-field input {
+    width: 96px;
     padding: 4px 6px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -387,10 +399,6 @@
     color: var(--text);
     font: inherit;
   }
-  .v3-field input {
-    width: 96px;
-  }
-  .v3-field select,
   .v3-check,
   .v3-check input {
     cursor: pointer;

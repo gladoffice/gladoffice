@@ -12,4 +12,5 @@ export default {
   runCommand: 'Chạy lệnh',
   quickAccess: 'Truy cập nhanh',
   saveAsType: 'Lưu dưới dạng {format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

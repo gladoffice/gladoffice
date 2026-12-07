@@ -24,7 +24,9 @@ test('Render image writes a PNG of the asked size that shows the cube', async ({
   const dialog = root.getByRole('dialog')
   await dialog.locator('[data-testid="render-width"]').fill('320')
   await dialog.locator('[data-testid="render-height"]').fill('240')
-  await dialog.locator('[data-testid="render-format"]').selectOption('png')
+  // the shared Select: open the list, pick the row
+  await dialog.locator('[data-testid="render-format"]').click()
+  await dialog.locator('[role="option"][data-value="png"]').click()
   const download = page.waitForEvent('download')
   await dialog.locator('[data-testid="render-start"]').click()
   const file = await download

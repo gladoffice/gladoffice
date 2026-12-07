@@ -52,7 +52,10 @@ it('PDF Svelte file controls preserve preference and focus across live language 
   flushSync();
   const select = await view.findByRole('combobox');
   expect(select).toHaveFocus();
-  fireEvent.change(select, { target: { value: 'JP' } });
+  // the shared Select (docs/spec/shell.md, Selects are our own): open the list, pick JP
+  fireEvent.click(select);
+  flushSync();
+  fireEvent.click(view.getByRole('option', { name: t('file.cjkJP') }));
   flushSync();
   await waitFor(() => expect(preferences.getSnapshot()).toBe('JP'));
   expect(getCjkRegion()).toBe('JP');

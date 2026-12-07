@@ -428,8 +428,18 @@ export default {
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
-  agentDockUnsupported: 'Trợ lý AI chưa dùng được trong trình chỉnh sửa này.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
+  aiInUse: 'AI in use',
+  aiInUseApp: "This app's AI",
+  aiInUseOutside: 'Outside AI',
   agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',
   bridgeAskTitle: 'Cho phép AI bên ngoài?',
@@ -551,6 +561,9 @@ export default {
   installClearAllUnsaved: 'Một số thẻ đang mở có thay đổi chưa lưu. Hãy lưu hoặc đóng chúng trước.',
   installClearAllConfirm: 'Xóa toàn bộ dữ liệu',
   installClearAllFailed: 'Không thể xóa một số dữ liệu: {reason}',
+  // TODO TR38 (Dot): translate
+  appClearAllKeyRemains:
+    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
   installUninstall: 'Cách gỡ cài đặt',
   installUninstallIntro:
     'Ứng dụng web không thể tự gỡ bỏ; trình duyệt hoặc hệ thống sẽ làm việc này:',

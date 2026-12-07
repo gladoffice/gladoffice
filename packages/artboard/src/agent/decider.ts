@@ -12,14 +12,16 @@ export type Decider = (
   signal?: AbortSignal,
 ) => Promise<Record<string, unknown> | null>
 
-/** `decide()` with the user's provider; null without one or without an endpoint (ACP, copy prompt). */
+/**
+ * `decide()` with the user's usable provider, read now (a settings change or the run's end
+ * aborts it); null without one or without an endpoint (ACP, copy prompt).
+ */
 export const userDecider: Decider = async (state, questions, signal) => {
-  const [{ getConfiguration, noEndpoint }, { decide }] = await Promise.all([
-    import('@gladoffice/ai-web/settings'),
-    import('@gladoffice/ai-web/decide'),
-  ])
-  const configuration = await getConfiguration()
-  if (!configuration || noEndpoint(configuration.provider)) return null
-  const result = await decide(state, questions, { configuration, ...(signal ? { signal } : {}) })
-  return result.answers as Record<string, unknown>
+  const { withUsableConfiguration, noEndpoint } = await import('@gladoffice/ai-web/settings')
+  return withUsableConfiguration(async (configuration, changed) => {
+    if (noEndpoint(configuration.provider)) return null
+    const { decide } = await import('@gladoffice/ai-web/decide')
+    const run = AbortSignal.any([changed, signal ?? changed])
+    return (await decide(state, questions, { configuration, signal: run })).answers
+  })
 }

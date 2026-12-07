@@ -12,6 +12,16 @@ import type { AiPanelKey } from './locales/en'
 
 /** Where the extension and connector are explained (opened in a new tab). */
 export const CONNECTOR_PAGE = 'https://gladoffice.com/connector'
+/**
+ * A conversation that belongs to no document (the shell's, on Home): where the user is and
+ * the live workspace tools, for a copied prompt and a local agent's first prompt (English:
+ * the model reads it). `connect` is how to call live_connect.
+ */
+export const noDocumentLines = (where: string, connect: string): string[] => [
+  'The user works in GladOffice, an office suite, and asks about the app itself; no document is involved.',
+  where,
+  `Use the \`gladoffice\` MCP server: call live_status, then ${connect}; live_find_control and live_show_control point the user at a control, and the other live_ workspace tools (live_tabs_list, live_file_open…) open documents and tabs.`,
+]
 /** The command that installs the connector (the browser's native host, the `gladoffice` program). */
 const SETUP_COMMAND = 'npx gladoffice setup'
 

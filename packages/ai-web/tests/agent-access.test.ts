@@ -4,6 +4,7 @@ import {
   forgetConfiguration,
   getAgentAccess,
   getConfiguration,
+  KEY_HELD_BY_SHELL,
   onAgentAccessChange,
   setConfiguration,
 } from '../src/settings'
@@ -15,6 +16,7 @@ const config = {
   apiKey: 'KEY_SENTINEL',
   model: 'test',
   remember: false,
+  verified: true,
 }
 const deferred = () => {
   let resolve!: () => void
@@ -59,7 +61,7 @@ describe('key-free agent access', () => {
     pending.reject(new Error('Storage echoed KEY_SENTINEL'))
     await rejected
     expect(getAgentAccess()).toEqual({ generation: old.generation + 2, available: true })
-    expect(await getConfiguration()).toEqual(config)
+    expect(await getConfiguration()).toEqual({ ...config, apiKey: KEY_HELD_BY_SHELL })
   })
   it('a failed older replacement cannot restore access after Forget', async () => {
     await setConfiguration(config)

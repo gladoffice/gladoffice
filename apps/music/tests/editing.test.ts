@@ -6,6 +6,7 @@ import MusicEditor from '../src/MusicEditor.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
+import { pick } from './select-helpers'
 
 afterEach(() => document.body.replaceChildren())
 it('music editor edits 64ths, 32nds and dotted 16ths with MuseScore keys', async () => {
@@ -110,7 +111,7 @@ it('music marks tab edits the selection through undoable ops', async () => {
   )
   const marks = host.querySelector('.music-marks')!
   expect(marks.textContent).toContain('Select notes in the Melody score')
-  expect(marks.querySelector<HTMLSelectElement>('select')!.disabled).toBe(true)
+  expect(marks.querySelector<HTMLButtonElement>('[role="combobox"]')!.disabled).toBe(true)
 
   flushSync(() => controller.select({ section: 'a', bar: 1, note: 1 }))
   press('s')
@@ -123,14 +124,12 @@ it('music marks tab edits the selection through undoable ops', async () => {
   expect(event(1).hairpin).toBe('cresc')
   expect(event(3).hairpin).toBe('end')
 
-  const choose = (label: string, value: string) => {
-    const select = [...marks.querySelectorAll('label')]
+  /** the marks field whose label reads `label`: the shared Select's trigger */
+  const field = (label: string) =>
+    [...marks.querySelectorAll('.music-field')]
       .find((l) => l.querySelector('span')?.textContent === label)!
-      .querySelector('select')!
-    select.value = value
-    flushSync(() => select.dispatchEvent(new Event('change', { bubbles: true })))
-    return select
-  }
+      .querySelector<HTMLButtonElement>('[role="combobox"]')!
+  const choose = (label: string, value: string) => pick(field(label), value)
   choose('Ornament', 'trill')
   expect([event(1).orn?.type, event(2).orn?.type, event(3).orn?.type]).toEqual([
     'trill',
@@ -146,10 +145,7 @@ it('music marks tab edits the selection through undoable ops', async () => {
   flushSync(() => chip.click())
   expect(event(1).words).toEqual(['dolce'])
   // the controls show the first selected note's marks
-  const ornament = [...marks.querySelectorAll('label')]
-    .find((l) => l.querySelector('span')?.textContent === 'Ornament')!
-    .querySelector('select')!
-  expect(ornament.value).toBe('trill')
+  expect(field('Ornament').value).toBe('trill')
 
   // each change was one step: five undos take the marks back off
   for (let i = 0; i < 5; i++) flushSync(() => controller.undo())
@@ -158,7 +154,7 @@ it('music marks tab edits the selection through undoable ops', async () => {
   expect(event(1).orn).toBeUndefined()
   expect(event(1).tech).toBeUndefined()
   expect(event(1).words).toBeUndefined()
-  expect(ornament.value).toBe('none')
+  expect(field('Ornament').value).toBe('none')
   flushSync(() => controller.redo())
   expect(event(1).slur).toEqual({ start: [1] })
   await unmount(app)

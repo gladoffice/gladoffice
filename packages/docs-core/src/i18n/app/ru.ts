@@ -540,6 +540,8 @@ export const ru = {
   appDocsSaveAsUnsupported: 'Редактор документов не может сохранить файл в формате {format}.',
   appDocsChangedWhileSaving: 'Документ изменился во время сохранения. Сохраните его ещё раз.',
   appDocsSaveNotReady: 'Документ ещё не готов к сохранению.',
+  appDocsFieldLost:
+    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch:
     'В имени файла указан формат {format}, но содержимое относится к другому формату Word.',
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',

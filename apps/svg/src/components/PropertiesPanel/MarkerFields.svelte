@@ -1,12 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Start and end markers of the selected lines, paths and polygons (docs/spec/svg-effects.md, Markers). -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { MARKER_KINDS } from '../../model/markers'
   import type { MarkerKind, SceneNode } from '../../model/types'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
 
   let { nodes }: { nodes: SceneNode[] } = $props()
+  const uid = $props.id()
 
   const editor = getEditor()
   const { t } = editor
@@ -27,16 +29,16 @@
 </script>
 
 {#each ENDS as { field, labelKey } (field)}
-  <label class="wide-property-field">
-    <span>{t(labelKey)}</span>
-    <select
+  <div class="wide-property-field">
+    <span id="{uid}-{field}">{t(labelKey)}</span>
+    <Select
       value={nodes[0]?.[field] ?? 'none'}
+      labelledby="{uid}-{field}"
+      options={[
+        { value: 'none', label: t('props.marker.none') },
+        ...MARKER_KINDS.map((kind) => ({ value: kind, label: t(kindKey(kind)) })),
+      ]}
       onchange={(event) => change(field, event.currentTarget.value)}
-    >
-      <option value="none">{t('props.marker.none')}</option>
-      {#each MARKER_KINDS as kind (kind)}
-        <option value={kind}>{t(kindKey(kind))}</option>
-      {/each}
-    </select>
-  </label>
+    />
+  </div>
 {/each}

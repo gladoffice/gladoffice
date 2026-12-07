@@ -68,6 +68,7 @@ import {
   watchFailedChunks,
 } from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
+import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
@@ -241,22 +242,37 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
-  .then(({ getConfiguration, modelReadsPictures, noEndpoint, onConfigurationChange }) => {
-    const refresh = () =>
-      void getConfiguration()
-        .then((configuration) => {
-          ai.available = configuration !== null
-          ai.pictures = !configuration || modelReadsPictures(configuration) !== false
-          // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
-          // docs/spec/ai-copy-prompt.md)
-          ai.direct = !noEndpoint(configuration?.provider)
-          // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
-          ai.prompt = configuration?.provider === 'prompt'
-        })
-        .catch(() => (ai.available = false))
-    onConfigurationChange(refresh)
-    refresh()
-  })
+  .then(
+    ({
+      gateProvider,
+      getConfiguration,
+      modelReadsPictures,
+      noEndpoint,
+      onConfigurationChange,
+      rereadStored,
+      usableConfiguration,
+    }) => {
+      // an outside session still finishing its last call keeps the provider closed too
+      // (docs/spec/ai.md, One AI at a time)
+      gateAppAi(gateProvider)
+      const configure = async () => {
+        const configuration = await getConfiguration()
+        ai.pictures = !configuration || modelReadsPictures(configuration) !== false
+        // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
+        // docs/spec/ai-copy-prompt.md)
+        ai.direct = !noEndpoint(configuration?.provider)
+        // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
+        ai.prompt = configuration?.provider === 'prompt'
+        // only a usable configuration in use shows the assistant (docs/spec/ai.md,
+        // Usable configuration; One AI at a time)
+        return usableConfiguration(configuration)
+      }
+      const refresh = () => settingsRefresh(configure().then(setUsable, () => setUsable(false)))
+      onConfigurationChange(refresh)
+      refresh()
+      applyStoredOnReturn(() => rereadStored().then(configure))
+    },
+  )
   .catch(() => {
     /* AI stays hidden if its settings cannot load. */
   })

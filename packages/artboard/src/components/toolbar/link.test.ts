@@ -4,12 +4,17 @@
 // text's link (blue and underlined, as Office's), a typed address made safe, and removal.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { rangeStyle } from '../../text/runs'
 import type { TextElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import ContextToolbar from './ContextToolbar.svelte'
+import { loadSelect } from '@gladoffice/ui/svelte/lazy-select'
+import { pick } from '../../../tests/select'
+
+// the Link popover's LazySelect fields, as after the idle load
+beforeAll(async () => void (await loadSelect()))
 
 let bar: ReturnType<typeof render> | undefined
 
@@ -98,10 +103,7 @@ describe('an element’s link', () => {
   it('Go to page links the element to another page', async () => {
     const id = select(createShape())
     await openLink()
-    const pick = command<HTMLSelectElement>('Link', 'select')
-    pick.value = editor.doc.pages[1]!.id
-    await fireEvent.change(pick)
-    flushSync()
+    pick(command('Link', '[role="combobox"]'), editor.doc.pages[1]!.id)
     expect(el(id).link).toEqual({ page: editor.doc.pages[1]!.id })
   })
 

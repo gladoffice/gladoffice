@@ -133,6 +133,18 @@ it('no first-open module imports a dialog statically', () => {
   }
 })
 
+it('visiting the Layout or References tab loads none of their dialogs', () => {
+  // the dialogs bring the shared Select; they load when they first open
+  for (const key of ['margins', 'paperSize', 'caption', 'source']) expect(parts.has(key)).toBe(true)
+  for (const file of ['../src/web-svelte/Layout.svelte', '../src/web-svelte/References.svelte']) {
+    const text = source(file)
+    for (const dialog of parts.values())
+      expect(text, `${file} imports ${dialog}`).not.toMatch(
+        new RegExp(`^\\s*import (?!type ).+ from '${dialog.replaceAll('.', '\\.')}'`, 'm'),
+      )
+  }
+})
+
 it('each dialog loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsDialogs)) {
     const path = parts.get(key)!

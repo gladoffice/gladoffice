@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The closed Select (and a MenuSelect in a `gladoffice-form` container): the trigger, which
+   looks like the closed select of form-controls.css. Part of menu-select.css, which imports it;
+   on its own for LazySelect (./svelte/LazySelect.svelte), whose drawn field needs only this
+   until Select brings the whole sheet (docs/spec/shell.md, Selects are our own). Zero
+   specificity, like form-controls.css. */
+
+:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select)
+  > :where(button[aria-haspopup]) {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select)
+  > :where(button[aria-haspopup]:disabled) {
+  opacity: var(--disabled-opacity);
+}
+
+:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) :where(.menu-select-value) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.gladoffice-form .menu-select, .menu-select.gladoffice-select) :where(.chev) {
+  flex: none;
+}

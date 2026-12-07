@@ -94,4 +94,31 @@ describe('offline HTML conversion', () => {
     stop();
     container.remove();
   });
+  it('an embedded picture of the clone that completes after the frame load is still reported loaded', async () => {
+    const container = document.createElement('iframe');
+    container.className = 'html2canvas-container';
+    document.body.append(container);
+    const clone = container.contentDocument!;
+    clone.open();
+    clone.write('<html><body><img src="data:image/png;base64,AA=="></body></html>');
+    clone.close();
+    const img = clone.images[0]!;
+    let complete = false;
+    Object.defineProperty(img, 'complete', { get: () => complete });
+    // the shape of html2canvas: the clone's load first, then a wait on each unfinished picture
+    const rendered = new Promise<void>((resolve) => {
+      container.onload = () => {
+        container.onload = null;
+        if (img.complete) resolve();
+        else img.onload = () => resolve();
+      };
+    });
+    const stop = driveCloneLoad(document);
+    await vi.waitFor(() => expect(container.onload).toBeNull());
+    expect(img.onload).toBeTypeOf('function');
+    complete = true;
+    await rendered;
+    stop();
+    container.remove();
+  });
 });

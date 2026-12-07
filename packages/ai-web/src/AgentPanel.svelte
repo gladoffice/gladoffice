@@ -9,6 +9,8 @@
     CONFIRM_KEYS,
     CONFIRM_NAMED_KEYS,
     CONFIRM_UNIT_KEYS,
+    foldedSummary,
+    lastFailedNote,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
@@ -40,9 +42,11 @@
     focusRequest = 0,
     spellcheck = true,
     pictures = true,
+    heading = true,
     onClose,
     onNavigate,
     onChooseStyle,
+    actions = [],
   }: AgentPanelProps = $props()
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
   /** A copied prompt shows once: not again when the panel mounts later (ai-copy-prompt.md). */
@@ -62,7 +66,9 @@
   let copiedTimer: ReturnType<typeof setTimeout> | undefined
   let alive = true
   let previousFocus: Element | null = null
-  let seenFocusRequest = 0
+  // a request from before this panel mounted (the dock remounts it on a conversation change)
+  // is no explicit open: only a later one takes the focus
+  let seenFocusRequest = untrack(() => focusRequest)
   const id = $props.id()
   const busy = $derived(agentPanelBusy(snapshot.session.status))
   const available = $derived(
@@ -94,22 +100,11 @@
   // the selected item shows once, as the scope chip; the queue lists the others
   const waiting = $derived(snapshot.queue.filter((item) => item.id !== snapshot.activeId))
   const messages = $derived(snapshot.session.displayMessages ?? [])
+  // suggestion chips: in the empty conversation, else above the composer (ai-panel-runtime-ui.md)
+  const empty = $derived(!messages.length && !snapshot.session.text)
   const number = (value: number) => new Intl.NumberFormat(lang).format(value)
-  const lastFailed = $derived.by(() => {
-    for (let i = messages.length - 1; i >= 0; i--) {
-      const entry = messages[i]!
-      if (entry.role === 'user') return -1
-      if (entry.role === 'note' && entry.note === 'failed') return i
-    }
-    return -1
-  })
-  // the model's summary of a folded conversation, without its header line
-  const summaryText = $derived.by(() => {
-    const first = snapshot.session.messages[0]
-    return first?.role === 'user' && first.text.startsWith('[Summary of earlier conversation')
-      ? stripBidiControls(first.text.replace(/^\[[^\]\n]*\]\n?/, ''))
-      : ''
-  })
+  const lastFailed = $derived(lastFailedNote(messages))
+  const summaryText = $derived(foldedSummary(snapshot.session.messages))
   // provider problems in the panel's language (the settings dictionary, loaded on demand)
   // (a local agent's under `acp:<problem>`, docs/spec/ai-acp.md)
   let problemTexts = $state.raw<Record<string, string>>({})
@@ -325,6 +320,12 @@
   }
 </script>
 
+{#snippet chips()}{#if presets.length}<div class="presets" role="group" aria-label={t('presets')}>
+      {#each presets as preset (preset.id)}<button
+          type="button"
+          onclick={() => model.applyPreset(preset)}>{preset.label}</button
+        >{/each}
+    </div>{/if}{/snippet}
 {#if visible}
   <!-- Escape stops a run wherever the focus is in the panel (the Stop button too) -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -337,10 +338,12 @@
     dir={htmlDir(lang)}
     data-theme={theme}
   >
-    <header>
-      <h2>{t('title')}</h2>
-      {#if onClose}<button type="button" onclick={close} aria-label={t('close')}>×</button>{/if}
-    </header>
+    {#if heading}
+      <header>
+        <h2>{t('title')}</h2>
+        {#if onClose}<button type="button" onclick={close} aria-label={t('close')}>×</button>{/if}
+      </header>
+    {/if}
     <div
       class="transcript"
       bind:this={transcript}
@@ -353,9 +356,8 @@
       aria-live="polite"
       aria-relevant="additions"
     >
-      {#if !messages.length && !snapshot.session.text}<p class="muted">
-          {t('empty')}
-        </p>{/if}
+      {#if empty}<p class="muted">{t('empty')}</p>
+        {#if available}{@render chips()}{/if}{/if}
       {#each messages as message, index (index)}
         {#if message.role === 'note'}
           {#if message.note === 'summarized'}
@@ -588,14 +590,7 @@
           {/each}
         </section>
       {/if}
-      {#if presets.length}
-        <div class="presets" role="group" aria-label={t('presets')}>
-          {#each presets as preset (preset.id)}<button
-              type="button"
-              onclick={() => model.applyPreset(preset)}>{preset.label}</button
-            >{/each}
-        </div>
-      {/if}
+      {#if !empty}{@render chips()}{/if}
       <AgentComposer
         bind:composer
         {model}
@@ -607,6 +602,7 @@
         {attachmentStrings}
         {spellcheck}
         {onChooseStyle}
+        {actions}
         {busy}
         {stopping}
         {primaryDisabled}

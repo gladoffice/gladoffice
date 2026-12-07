@@ -64,10 +64,13 @@ phone with four documents open the tabs scroll and the "+" and Menu stay in the 
   pages. Accessible name "AI assistant" (`agentDock`), title "Open AI assistant" or "Close AI
   assistant" (`agentDockOpen`, `agentDockClose`), `aria-pressed` while the dock is open. It is
   an `<a href>` to `#/ai-settings`; an unmodified click opens or closes the agent dock (Agent
-  dock, below), which is the AI settings until a provider is configured and the assistant
-  under its collapsed settings after. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
-  `one AI button, always shown in the app, toggles the agent dock and says whether it is
-open`;
+  dock, below) on its key tab until a usable configuration exists and on its assistant tab
+  after. With a usable configuration the star carries a small check mark (`.ai-ready-check`,
+  the same mark as the dock's key tab; the accessible name gains nothing, the check is
+  `aria-hidden`, and the title says "Open AI assistant"). Acceptance
+  (`apps/web/tests/components/top-bar.test.ts`): `one AI button, always shown in the app,
+toggles the agent dock and says whether it is open`, `the AI button shows a check once a
+usable configuration exists`;
 - **Information** (an info icon; owner decision, 2026-11-20, replacing the About button
   and its About dialog): shown everywhere in the app, on Home and inside the editors alike,
   the same button in the same bar, and not on the static pages, the style site or the
@@ -3336,8 +3339,8 @@ keep their own controls in the top bar.
   (the `storage` event). Names already in documents and exported files stay as they were.
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
-  **Reduced motion** or **No motion**: a native select (the native-controls rule; the shared
-  closed-select look of `gladoffice-form`, the pointer cursor on hover) named by the
+  **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
+  own; the shared closed-select look, the pointer cursor on hover) named by the
   section's heading, for the player's levels (`gladoffice.ui.motion` = `full`, `reduced` or
   `off`; motion/principles.md, 1.5 Reduced motion). By default the system's
   `prefers-reduced-motion` decides; a choice overrides it. The player reads it each time it
@@ -3822,7 +3825,37 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
   puts into its own document or shadow root (the AI settings panel) once, so it needs no
-  stylesheet import and no `gladoffice-form` container. A list is not virtualised until a
+  stylesheet import and no `gladoffice-form` container. A field an editor shows at its
+  opening (a ribbon or toolbar field, an always-open panel) is `LazySelect`
+  (`packages/ui/src/svelte/LazySelect.svelte`), so the opening never waits for the list code
+  (first-open budgets): it draws the closed Select at once with the same markup, in the
+  closed look of its own small sheet (`menu-select-closed.css`, which `menu-select.css`
+  imports), and loads `Select` while the page is idle (the kind lists it in
+  `likelyAfterOpen`) or at the field's first focus, press or key; then `Select` takes its
+  place and the focus stays on it. Before that, a press, Enter, Space, an arrow or Alt+Down
+  only asks for the list (the field takes the focus and shows it as expanded, so a popover
+  leaves Escape to it); the list opens once `Select` is in if the field still has the focus;
+  Escape or a second press takes the request back; typed letters and other keys are not
+  replayed and reach the page uncancelled (coordinator decision, 2026-12-07: an emulation of
+  the open list before it exists kept missing cases). While a press is down on the drawn
+  field `Select` waits, so the browser's own click (none after a scroll) reaches it.
+  Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
+  outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
+  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  Options may carry `lang` for a label in another language (a language named in its own
+  words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
+clicked button), so Escape closes the list and only it`, `Select › closes its list when the
+focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
+its list when the focus moves to another field of its shadow root (AI settings)`,
+  `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
+the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
+modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
+and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
+  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
+  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
+  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+  `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
+before Select was in, with focus on the field`). A list is not virtualised until a
   measured list needs it. Tests: the parity table `Select parity with a native select`
   (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
   `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
@@ -3999,13 +4032,15 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
-  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
-  the range's look themselves, and every closed select, number field and range in the
-  artboard package carries its class with no rule of its own for border, padding,
-  background, outline or height; a form element drawn on the page is document content and
-  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
-select, number field and range in the editor takes the shared look`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-number` and
+  `.artboard-range` (`editor.css`) state the number field's and the range's look
+  themselves, and every number field and range in the artboard package carries its class
+  with no rule of its own for border, padding, background, outline or height. Its selects
+  are the shared Select (LazySelect in the context toolbar), which brings the closed-select
+  look itself, and the editor keeps no select look of its own; a form element drawn on the
+  page is document content and keeps its own look (`the panels' selects are the shared
+Select, with no look of the editor's own`, `every number field and range in the editor
+takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
@@ -4152,40 +4187,88 @@ The shared agent panel (`packages/ai-web` `AgentPanel.svelte`,
 docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 `apps/web/src/components/AgentDock.svelte`, beside the active editor.
 
-- **One AI button, two states** (owner decision, 2026-11-30). The header's AI button, its
-  Menu row and the palette's AI entry open and close the dock; the AI settings modal is gone.
-  The dock code loads lazily the first time a provider is configured or the AI button opens
-  it; the initial bundle carries only the button.
-  - **No provider configured, and on Home** (no editor to assist): the dock is the AI
-    settings, expanded (`AiSettings.svelte` mounting `mountAiPanel` of `@gladoffice/ai-web`,
-    the content the modal had: provider, model, key, Thinking, pictures, Remember, Forget,
-    Test connection, the allowed hosts, the local agent (ACP) and Copy prompt choices, and
-    every message they show), under a heading "AI assistant" with a close button; an explicit
-    open focuses the provider menu, and Escape closes it and returns the focus to the AI
-    button. Nothing else of the assistant shows and no other AI control appears anywhere.
-  - **A provider configured, on an editor tab:** the assistant, with the AI settings at the
-    dock's top **collapsed** to their summary line: "AI provider and local key settings"
-    and a status line, provider · model · "key remembered" or "key for this session only"
-    (`statusKeyRemembered`, `statusKeySession`; a local agent shows its agent, Copy prompt
-    only its name, and neither says anything about a key), updated on every configuration
-    change. Clicking the summary expands the whole form, the Instructions section included,
-    in the dock; it scrolls in at most half the dock above the assistant. The shell only
-    ever expands the settings (on Home and when the provider goes away): a save keeps the
-    form and its message in view until the user collapses it.
-  - If the provider is removed (Forget) while the dock is open, the dock stays open: a tab
-    with a transcript or an Undo run keeps it reachable under the expanded settings, the
-    composer replaced by the panel's "configure a provider" note; without one the dock is the
-    settings.
-  - The `#/ai-settings` address opens the dock over Home, so with its settings expanded.
-  - Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `without a provider the dock is
-the AI settings, expanded, on a tab and on Home`, `with a provider the dock is the assistant
-under its collapsed AI settings; on Home the settings expand`, `after Forget the dock keeps
-the conversation under the AI settings, then shows only the settings`;
-    (`packages/ai-web/tests/panel-summary.test.ts`) `the collapsed AI settings say provider,
-model and whether the key is remembered`; (`apps/web/tests/components/dialog-routes.test.ts`)
-    `#/ai-settings opens the agent dock with its AI settings expanded`;
-    (`e2e/web/ai-visibility.spec.ts`) `one AI button: settings before a provider, the assistant
-under collapsed settings after`.
+- **One AI button, two tabs** (owner design, 2026-12-05, replacing the collapsed settings
+  of 2026-11-30). The header's AI button, its Menu row and the palette's AI entry open and
+  close the dock. The dock code loads lazily the first time a usable configuration exists or
+  the AI button opens it; the initial bundle carries only the button.
+  - **The head** (`.agent-dock-head`): the title **AI** (`aiPanelTitle`) at the inline
+    start, then two icon tabs, then the close button at the inline end. The tabs are a
+    `tablist` of two `tab`s with the dock's content as their `tabpanel`:
+    - the **key** tab (lucide `key-round`; name and tooltip "AI provider and key settings",
+      `aiKeyTab`): the AI settings (`AiSettings.svelte` mounting `mountAiPanel` of
+      `@gladoffice/ai-web`; ai.md, Where they show), under the "AI in use" choice when
+      both AIs are set up (`aiInUse`, `aiInUseApp`, `aiInUseOutside`; ai.md, One AI at a
+      time);
+    - the **robot** tab (lucide `bot`; name and tooltip "AI assistant", `agentDock`): the
+      assistant. It exists only while a usable configuration exists (ai.md, Usable
+      configuration), or while the active conversation still has a transcript or an Undo
+      run after Forget.
+    - Both look like the top bar's file tabs, from the same rules (`styles.css`, the tab
+      shape: rounded top corners and foot curves; the dock's tabs only size themselves to
+      their icon): the selected one is filled with the dock's colour and opens into the
+      content under it. With a usable configuration the key tab's icon carries the small
+      check mark the AI button carries (`.ai-ready-check`).
+    - Arrow keys move between the two tabs, Home and End too (the shared `tab-keys`).
+  - **Which tab opens.** Without a usable configuration the AI button opens the key tab,
+    even while a kept conversation still shows the assistant tab after Forget (`the AI
+button opens the key tab until a usable configuration exists, history or not`,
+    `header-open.test.ts`); with one it always opens the assistant tab. The user can switch to the
+    key tab while the dock is open; the next open is on the assistant again. The
+    `#/ai-settings` address opens the dock on the key tab. An explicit open focuses the
+    provider menu on the key tab and the composer on the assistant tab; Escape on the key
+    tab closes the dock and returns the focus to the AI button.
+  - **Ready.** When "Use these settings" passes its connection test and no usable
+    configuration existed before, the shell shows a modal (the shared dialog), title "The AI
+    assistant is ready" (`aiReadyTitle`), the line "Congratulations! You can now ask the AI
+    assistant about this page, find any control or let it do the work." (`aiReadyMessage`),
+    buttons **Go to AI assistant** (`aiReadyGo`, the dock switches to the assistant tab and
+    focuses its composer) and **Cancel** (stays on the key tab).
+  - **Everywhere** (owner, 2026-12-05). The assistant exists on Home and in every editor and
+    viewer. On an editor tab with an agent surface it is that tab's conversation, with the
+    editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
+    surface (an editor whose `agent-ready` says `available: false`, or one that is still
+    loading), it is the **shell conversation**: one session kept for the page
+    (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
+    workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
+    control, new documents, templates, recent files, tabs; loaded at each Send, as an editor
+    tab's are) and a context line naming Home
+    or the tab the user is in. Every API conversation's system prompt ends with the
+    assistant guide (`assistant-guide.ts`, the session's `systemSuffix`): it tells the
+    model to find a control with `find_control`, point at it with `show_control` and
+    explain the steps by the names the user sees, or to do the work with its tools when
+    asked. Per-editor differences are small: extra composer actions and
+    chips only where that editor is open. While the shell conversation runs, the dock stays
+    on it even when its own tools bring a document tab forward (`tab_activate`); when the run
+    ends it follows the active tab again (`a Home run that brings a document forward keeps
+running in the shell conversation`). Meanwhile the document's own chips, Style and tool
+    buttons stay hidden and an editor launch waits for the document's conversation. A panel
+    the dock remounts (a conversation change) never takes the focus: only an open asked for
+    after it mounted does (`a panel mounted with an earlier focus request never takes the
+focus`, `packages/ai-web/tests/agent-panel.test.ts`). A copied prompt and a local agent's first prompt in
+    the shell conversation name where the user is and the live workspace tools, never a
+    document (ai-copy-prompt.md, ai-acp.md). If the shell conversation or its session cannot load (offline),
+    the assistant tab says "The AI assistant could not load" with Try again; reopening the
+    dock tries again too.
+  - If the configuration is removed (Forget) while the dock is open, the dock stays open on
+    the key tab: a conversation with a transcript or an Undo run keeps the assistant tab,
+    its composer replaced by the panel's "configure a provider" note; without one the
+    assistant tab goes.
+  - Acceptance (`apps/web/tests/components/agent-dock.test.ts`): `without a usable configuration
+the dock is the key tab alone, on a tab and on Home`, `with a usable configuration the dock
+opens on the assistant tab, on Home too`, `the key tab and the AI button show a check with a
+usable configuration`, `after Forget the dock keeps the conversation, then shows only the key
+tab`, `a passing Use these settings offers the ready modal, and Go to AI assistant switches
+tabs`, `a tab whose editor has no agent session shows the shell conversation, and closing a tab
+removes its panel`, `a shell conversation that could not load says so, and Try again or
+reopening loads it again`; (`apps/web/tests/shell-conversation.test.ts`) `the shell surface has
+no editor tools and names where the user is`, `the shell conversation loads its workspace tools
+only when a Send needs them`; (`apps/web/tests/components/top-bar.test.ts`) `the
+AI button shows a check once a usable configuration exists`;
+    (`apps/web/tests/components/dialog-routes.test.ts`) `#/ai-settings opens the agent
+dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
+tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
+assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
+and a viewer`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
@@ -4196,12 +4279,11 @@ under collapsed settings after`.
   for it, keyed by that session, and shows the active tab's model. Switching tabs swaps
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
-  its model and launcher. On Home the dock is the AI settings.
-- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
-  Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
-  show a short note under the collapsed settings instead of a composer.
+  its model and launcher. On Home the dock shows the shell conversation (above).
+- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`)
+  get the shell conversation, as Home does (One AI button, two tabs › Everywhere).
 - **Opening.** The AI button, its Menu row, the palette entry and an editor's own AI action
-  open the dock and focus the composer (the provider menu while the dock is the settings). Nothing else moves focus: switching tabs, a session
+  open the dock and focus the composer (the provider menu on the key tab). Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from
   the editor. Closing the dock (its close button, or Escape while idle) returns focus
   where it was. Opening, closing, switching tabs and changing language or theme never
@@ -4212,9 +4294,29 @@ under collapsed settings after`.
   selection itself. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
   localized PDF presets; other editors' launches without a preset compose only. The
-  dock's PDF composer chips are the whole-document presets except Fill form: whether a
-  PDF has a form is known in the editor, whose own AI actions offer Fill form only then
-  (docs/spec/pdf-agent.md).
+  dock's PDF chips are every whole-document preset, Fill form included: the PDF ribbon's
+  Ask AI and Suggested prompts are gone (owner design, 2026-12-05), so the dock is their
+  one place, and on a PDF without a form the model finds no fields and says so
+  (docs/spec/pdf-agent.md, Presets). Acceptance (`apps/web/tests/components/agent-dock.test.ts`):
+  `the pdf dock chips are every whole-document preset, Fill form included`.
+- **One place for an editor's AI** (owner design, 2026-12-05). Editors, viewers and Home have
+  no AI entry of their own beside the dock, except Ask AI on a selection (Docs, Sheets, PDF),
+  which captures the selection where it is. What those entries did lives in the assistant,
+  shown only while that editor's tab is active: PDF's suggested prompts are its chips (shown
+  in the empty conversation), Annotate is a composer tool button, and Music's AI button is
+  gone because Send already reads the live selection (music/editor.md, Agent surface).
+- **Composer tool buttons** (`agent-dock-actions.ts`, the panel's `actions`). On a Design,
+  Website & App, Slides or Video tab (the artboard editors) the composer has **Annotate**
+  (a pen-on-page icon, tooltip "Mark up this page for the AI") while the editor offers
+  annotate mode (an AI is reachable and Slide Master view is off; the editor reports it,
+  `EditorContext.onAnnotate`). It toggles the editor's annotate mode (`EditorHandle.annotate`,
+  shell message `annotate`) and is pressed while the mode is on; the annotate bar's Send then
+  hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
+  (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
+artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
+pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
+on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
+  dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.
 - **Suggested-prompt chips for whole-document actions** (owner decision, 2026-11-30). Docs'
   chips are AI Summarize, AI Polish and AI Format (`docs.summarize`, `docs.polish`,
   `docs.tidy`), Sheets' AI Check and AI Analyze (`sheets.check`, `sheets.analyze`): the
@@ -4709,7 +4811,7 @@ sends its trusted prompt`
 - `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
-- `a PDF AI action opens the dock and its trusted preset sends`
+- `a PDF chip in the empty dock fills the trusted prompt and Send sends it`
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`
@@ -4740,9 +4842,10 @@ Svelte in jsdom):
 - `an editor launch opens the dock with the captured selection`
 - `a failed editor launch leaves the dock closed and reports it`
 - `the attach button registers picked files with the tab session registry`
-- `after Forget the dock keeps the conversation under the AI settings, then shows only the settings`
-- `without a provider the dock is the AI settings, expanded, on a tab and on Home`
-- `with a provider the dock is the assistant under its collapsed AI settings; on Home the settings expand`
-- `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`
+- `after Forget the dock keeps the conversation, then shows only the key tab`
+- `without a usable configuration the dock is the key tab alone, on a tab and on Home`
+- `with a usable configuration the dock opens on the assistant tab, on Home too`
+- `a tab whose editor has no agent session shows the shell conversation, and closing a tab removes its panel`
+- `a Home run that brings a document forward keeps running in the shell conversation`
 - `New chat in the dock footer clears the transcript and keeps the draft`
 - `queue Clear asks in a shell dialog and Cancel keeps every row`

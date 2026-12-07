@@ -2,11 +2,13 @@
 <!-- The text pack's Text options (docs/spec/image-editor.md, Full image editor → Text):
      orientation, stroke and shadow; loaded when the Text tool is first chosen. -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ExtraOptionsProps } from '../tools/context'
   import { textDefaults, VERTICAL_CSS, type TextExtra } from './extra'
 
   let { ctx, text }: ExtraOptionsProps = $props()
+  const uid = $props.id()
   // the settings stay in the editor's text box from one choice of the tool to the next
   $effect.pre(() => {
     for (const [key, value] of Object.entries(textDefaults))
@@ -20,17 +22,19 @@
   }
 </script>
 
-<label
-  >{ctx.t('textOrientation')}
-  <select
+<span class="pe-field">
+  <span id="{uid}-orientation">{ctx.t('textOrientation')}</span>
+  <Select
     value={extra.vertical ? 'vertical' : 'horizontal'}
+    labelledby="{uid}-orientation"
+    options={[
+      { value: 'horizontal', label: ctx.t('horizontal') },
+      { value: 'vertical', label: ctx.t('vertical') },
+    ]}
     onchange={(e) => orient(e.currentTarget.value === 'vertical')}
-    data-pe-text-orientation
-  >
-    <option value="horizontal">{ctx.t('horizontal')}</option>
-    <option value="vertical">{ctx.t('vertical')}</option>
-  </select></label
->
+    data-pe-text-orientation=""
+  />
+</span>
 <label
   >{ctx.t('stroke')}
   <input

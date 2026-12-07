@@ -1,7 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '@/web-svelte/reactive';
-  import { input, field, BASE14_OPTIONS, defaultScope, hexToRgba, resolveScope } from './form';
+  import Select from '@gladoffice/ui/svelte/Select.svelte';
+  import {
+    input,
+    field,
+    selectField,
+    BASE14_OPTIONS,
+    defaultScope,
+    hexToRgba,
+    resolveScope,
+  } from './form';
   import PageScopeField from './PageScopeField.svelte';
   import ImagePicker from './ImagePicker.svelte';
   import NumberInput from './NumberInput.svelte';
@@ -12,6 +21,7 @@
   import { decorationActions } from '@/app/document/decoration-actions';
   import { decorationOperation } from './decoration-operation.svelte';
   let { onClose }: { onClose: () => void } = $props();
+  const id = $props.id();
   const operation = decorationOperation(() => onClose());
   let kind: 'text' | 'image' = $state('text');
   let text = $state('CONFIDENTIAL');
@@ -67,16 +77,10 @@
         <input data-testid="watermark-text" class={input} bind:value={text} />
       </label>
       <div class="typeface">
-        <label class={[field, 'wide']}>
-          <span class="pdf-label">{t('dialogs.text.font')}</span>
-          <select class={input} bind:value={font}>
-            {#each BASE14_OPTIONS as option (option.value)}
-              <option value={option.value}>
-                {option.label}
-              </option>
-            {/each}
-          </select>
-        </label>
+        <div class={[selectField, 'wide']}>
+          <span class="pdf-label" id="{id}-font">{t('dialogs.text.font')}</span>
+          <Select bind:value={font} labelledby="{id}-font" options={BASE14_OPTIONS} />
+        </div>
         <label class={field}>
           <span class="pdf-label">{t('dialogs.text.size')}</span>
           <NumberInput min={6} max={300} bind:value={size} />
@@ -102,16 +106,17 @@
         <span class="pdf-label">{t('dialogs.watermark.rotation')}</span>
         <NumberInput min={-180} max={180} bind:value={rotation} />
       </label>
-      <label class={field}>
-        <span class="pdf-label">{t('dialogs.watermark.position')}</span>
-        <select class={input} bind:value={position}>
-          {#each ['center', 'tile', 'top', 'bottom'] as option}
-            <option value={option}>
-              {t(`dialogs.watermark.${option}`)}
-            </option>
-          {/each}
-        </select>
-      </label>
+      <div class={selectField}>
+        <span class="pdf-label" id="{id}-position">{t('dialogs.watermark.position')}</span>
+        <Select
+          bind:value={position}
+          labelledby="{id}-position"
+          options={(['center', 'tile', 'top', 'bottom'] as const).map((option) => ({
+            value: option,
+            label: t(`dialogs.watermark.${option}`),
+          }))}
+        />
+      </div>
     </div>
     <label class="choice">
       <input type="checkbox" bind:checked={behind} class="tick" />

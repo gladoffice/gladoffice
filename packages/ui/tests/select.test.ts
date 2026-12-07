@@ -485,6 +485,47 @@ describe('Select', () => {
     expect(trigger.textContent?.trim()).toBe('Beet')
   })
 
+  it('takes the focus when its list opens (WebKit leaves it outside a clicked button), so Escape closes the list and only it', () => {
+    const { trigger, target } = setup()
+    const field = document.body.appendChild(document.createElement('input'))
+    cleanups.push(() => field.remove())
+    field.focus()
+    trigger.click()
+    flushSync()
+    expect(document.activeElement).toBe(trigger)
+    const later = vi.fn()
+    window.addEventListener('keydown', later)
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    window.removeEventListener('keydown', later)
+    expect(target.querySelector('[role="listbox"]')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(later).not.toHaveBeenCalled()
+  })
+
+  it('closes its list when the focus goes elsewhere (a dialog opened by a shortcut), as a native select', () => {
+    const { trigger, target } = setup()
+    const dialog = document.body.appendChild(document.createElement('button'))
+    cleanups.push(() => dialog.remove())
+    trigger.click()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).not.toBeNull()
+    dialog.focus()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
+  it('closes its list when the focus moves to another field of its shadow root (AI settings)', () => {
+    const { trigger, target } = setup({}, true)
+    const model = target.appendChild(document.createElement('input'))
+    trigger.click()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).not.toBeNull()
+    model.focus()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')).toBeNull()
+  })
+
   it('id, class and data attributes are on the trigger; a label for names it and its list', () => {
     const { trigger, target } = setup({
       label: undefined,

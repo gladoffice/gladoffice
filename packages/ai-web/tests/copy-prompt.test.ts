@@ -68,6 +68,13 @@ describe('copy prompt builder', () => {
     // without a tab it names the active one
     expect(prompt).toMatch(/active tab/)
   })
+
+  it('the Home conversation prompt says where the user is and names no document', () => {
+    const prompt = buildCopyPrompt({ text: 'Where are Settings?', app: 'web', where: 'On Home.' })
+    expect(prompt).toContain('On Home.')
+    expect(prompt).toContain('live_find_control')
+    expect(prompt).not.toMatch(/active tab|live_tab_inspect/)
+  })
 })
 
 describe('copy prompt countdown', () => {

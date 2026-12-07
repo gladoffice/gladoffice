@@ -304,6 +304,11 @@ One line each; the details are in the spec named, and the open questions are in
   whose version cannot be read, and passes only a target that is not there; one limits table
   and one ZIP reader for every reader, which counts only the sounds `project.json` names.
 
+- 2026-12-06/07: one AI at a time: this app's AI, an outside AI over the live connection, or
+  none; outside clients' approvals last the page load only (replacing 2026-10-23), and the
+  MCP server never connects again by itself ([ai.md](ai.md), One AI at a time;
+  [browser-bridge.md](browser-bridge.md), Approval).
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

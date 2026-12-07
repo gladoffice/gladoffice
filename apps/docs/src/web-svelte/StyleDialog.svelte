@@ -16,6 +16,7 @@
     type StyleFormValues,
   } from '../renderer/style-form'
   import { LINE_SPACINGS } from '../renderer/paragraph-group'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import FontField from './FontField.svelte'
 
@@ -104,35 +105,37 @@
         }}
       />
     </label>
-    <label
-      >{t('ribbonStyleDialogType')}
-      <select
+    <div class="select-field">
+      {t('ribbonStyleDialogType')}
+      <Select
+        label={t('ribbonStyleDialogType')}
         value={values.type}
         disabled={!creating}
+        options={[
+          { value: 'paragraph', label: t('ribbonStyleTypeParagraph') },
+          { value: 'character', label: t('ribbonStyleTypeCharacter') },
+        ]}
         onchange={(event) => {
           set('type', event.currentTarget.value as StyleFormValues['type'])
           set('basedOn', null)
         }}
-      >
-        <option value="paragraph">{t('ribbonStyleTypeParagraph')}</option>
-        <option value="character">{t('ribbonStyleTypeCharacter')}</option>
-      </select>
-    </label>
+      />
+    </div>
   </div>
   {#if nameTaken}<div class="style-dialog-error">{t('ribbonStyleDialogNameTaken')}</div>{/if}
   <div class="font-dialog-row">
-    <label
-      >{t('ribbonStyleDialogBasedOn')}
-      <select
+    <div class="select-field">
+      {t('ribbonStyleDialogBasedOn')}
+      <Select
+        label={t('ribbonStyleDialogBasedOn')}
         value={values.basedOn ?? ''}
+        options={[
+          { value: '', label: t('ribbonStyleDialogNoBase') },
+          ...bases.map((base) => ({ value: base.styleId, label: styleLabel(base, t) })),
+        ]}
         onchange={(event) => set('basedOn', event.currentTarget.value || null)}
-      >
-        <option value="">{t('ribbonStyleDialogNoBase')}</option>
-        {#each bases as base (base.styleId)}<option value={base.styleId}
-            >{styleLabel(base, t)}</option
-          >{/each}
-      </select>
-    </label>
+      />
+    </div>
   </div>
   <div class="font-dialog-row">
     <label
@@ -185,16 +188,16 @@
   </div>
   {#if values.type === 'paragraph'}
     <div class="font-dialog-row">
-      <label
-        >{t('appAlignment')}
-        <select
+      <div class="select-field">
+        {t('appAlignment')}
+        <Select
+          label={t('appAlignment')}
           value={values.align ?? ''}
-          onchange={(event) => set('align', (event.currentTarget.value || null) as Align | null)}
-        >
-          <option value="">&#8212;</option>
-          {#each ALIGNS as align (align)}
-            <option value={align}
-              >{t(
+          options={[
+            { value: '', label: '—' },
+            ...ALIGNS.map((align) => ({
+              value: align,
+              label: t(
                 align === 'left'
                   ? 'appAlignLeft'
                   : align === 'center'
@@ -202,11 +205,12 @@
                     : align === 'right'
                       ? 'appAlignRight'
                       : 'appAlignJustify',
-              )}</option
-            >
-          {/each}
-        </select>
-      </label>
+              ),
+            })),
+          ]}
+          onchange={(event) => set('align', (event.currentTarget.value || null) as Align | null)}
+        />
+      </div>
       <label class="style-dialog-num"
         >{t('appSpaceBefore')}
         <input
@@ -227,20 +231,22 @@
           oninput={(event) => set('spaceAfterPt', num(event.currentTarget.value))}
         />
       </label>
-      <label class="style-dialog-num"
-        >{t('appLineSpacingLabel')}
-        <select
+      <div class="style-dialog-num select-field">
+        {t('appLineSpacingLabel')}
+        <Select
+          label={t('appLineSpacingLabel')}
           value={values.lineSpacing ?? ''}
+          options={[
+            { value: '', label: '—' },
+            ...LINE_SPACINGS.map((value) => ({ value, label: String(value) })),
+          ]}
           onchange={(event) =>
             set(
               'lineSpacing',
               event.currentTarget.value === '' ? null : Number(event.currentTarget.value),
             )}
-        >
-          <option value="">&#8212;</option>
-          {#each LINE_SPACINGS as value (value)}<option {value}>{value}</option>{/each}
-        </select>
-      </label>
+        />
+      </div>
     </div>
   {/if}
   <div
@@ -267,15 +273,17 @@
     .font-dialog-row {
       flex-wrap: wrap;
     }
-    .font-dialog-row > label {
+    .font-dialog-row > label,
+    .font-dialog-row > .select-field {
       min-width: 0;
       max-width: 100%;
       overflow-wrap: anywhere;
     }
-    .font-dialog-row > label:not(.font-check) {
+    .font-dialog-row > label:not(.font-check),
+    .font-dialog-row > .select-field {
       flex-basis: 120px;
     }
-    .font-dialog-row select,
+    .font-dialog-row :global(.gladoffice-select),
     .font-dialog-row input:not([type='checkbox']) {
       min-width: 0;
       max-width: 100%;

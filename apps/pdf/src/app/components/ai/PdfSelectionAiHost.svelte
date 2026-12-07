@@ -27,7 +27,7 @@
     style:max-width="calc(100% - 8px)"
   >
     {#await loadPdfAgentControls() then { default: PdfAgentControls }}
-      <PdfAgentControls language={lang()} entry={entry.current} mode="selection" />
+      <PdfAgentControls language={lang()} entry={entry.current} />
     {:catch}<!-- no Ask AI when its code cannot load; kept for Report on GitHub -->{/await}
   </div>
 {/if}

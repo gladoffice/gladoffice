@@ -8,6 +8,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { SpaceFlyThrough } from '../../../types-fly-through'
 import { createDocument } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { pick, rows } from '../../../../tests/select'
 import { flyThroughView } from '../state.svelte'
 
 const space = () => editor.doc.flyThrough as SpaceFlyThrough
@@ -116,8 +117,8 @@ describe('3D space panel', () => {
 
   it('the Board Shape choice sets the current stop and None clears it, one undo step each', async () => {
     const { getByRole } = panel()
-    const select = getByRole('combobox', { name: 'Shape' }) as HTMLSelectElement
-    expect([...select.options].map((option) => option.text)).toEqual([
+    const select = getByRole('combobox', { name: 'Shape' }) as HTMLButtonElement
+    expect(rows(select).map((option) => option.label)).toEqual([
       'Rounded',
       'Rectangle',
       'Circle',
@@ -126,11 +127,11 @@ describe('3D space panel', () => {
     expect(select.value).toBe('none')
 
     const past = editor.past.length
-    await fireEvent.change(select, { target: { value: 'circle' } })
+    pick(select, 'circle')
     expect(space().stops!.b).toEqual({ duration: 2200, shape: 'circle' })
     expect(editor.past.length).toBe(past + 1)
 
-    await fireEvent.change(select, { target: { value: 'none' } })
+    pick(select, 'none')
     expect(space().stops!.b).toEqual({ duration: 2200 })
     expect(editor.past.length).toBe(past + 2)
     flushSync(() => editor.undo())
@@ -184,8 +185,8 @@ describe('3D space panel', () => {
 
   it('the Add planet menu adds a planet once, named in the object list', async () => {
     const { getByRole } = panel()
-    const select = getByRole('combobox', { name: 'Add planet' }) as HTMLSelectElement
-    expect([...select.options].map((o) => o.text)).toEqual([
+    const select = getByRole('combobox', { name: 'Add planet' }) as HTMLButtonElement
+    expect(rows(select).map((o) => o.label)).toEqual([
       'Add planet',
       'Mercury',
       'Venus',
@@ -195,18 +196,18 @@ describe('3D space panel', () => {
       'Uranus',
       'Neptune',
     ])
-    await fireEvent.change(select, { target: { value: 'saturn' } })
+    pick(select, 'saturn')
     expect(space().objects?.map((o) => o.body)).toEqual(['saturn'])
     expect(select.value).toBe('')
     expect(getByRole('button', { name: 'Saturn' })).toBeTruthy()
-    const saturn = [...select.options].find((o) => o.value === 'saturn')!
+    const saturn = rows(select).find((o) => o.value === 'saturn')!
     expect(saturn.disabled).toBe(true)
   })
 
   it('the scenery select sets the theme', async () => {
     const { getByRole } = panel()
-    const select = getByRole('combobox', { name: 'Scenery' }) as HTMLSelectElement
-    expect([...select.options].map((o) => [o.value, o.text])).toEqual([
+    const select = getByRole('combobox', { name: 'Scenery' }) as HTMLButtonElement
+    expect(rows(select).map((o) => [o.value, o.label])).toEqual([
       ['', 'None'],
       ['neon', 'Neon'],
       ['sunset', 'Sunset'],
@@ -221,9 +222,9 @@ describe('3D space panel', () => {
     expect(select.value).toBe('')
 
     const past = editor.past.length
-    await fireEvent.change(select, { target: { value: 'ice-night' } })
+    pick(select, 'ice-night')
     expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5, theme: 'ice-night' })
-    await fireEvent.change(select, { target: { value: '' } })
+    pick(select, '')
     expect(space().environment).toEqual({ sky: 'dusk', stars: 0.5 })
     expect(editor.past.length).toBe(past + 2)
   })

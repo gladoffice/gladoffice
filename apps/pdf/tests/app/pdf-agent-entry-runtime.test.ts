@@ -121,6 +121,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
     model: 'mock',
     apiKey: 'ENTRY_KEY_SENTINEL',
     remember: false,
+    verified: true,
   });
   entry!.setAvailable(true);
   await waitFor(() => expect(getPdfAgentEntry().available).toBe(true));

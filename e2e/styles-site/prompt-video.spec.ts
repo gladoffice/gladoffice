@@ -10,8 +10,13 @@ test('Made for Video ends the prompt with the tool-neutral motion guide and the 
   await text.scrollIntoViewIfNeeded()
   // the island adds the design guide once it runs
   await expect(text).toHaveValue(/\n## Design guide\n/)
+  // Made for is the shared Select: open the list, pick the row
   const kind = page.locator('.prompt-kind')
-  await kind.selectOption('video')
+  const choose = async (value: string) => {
+    await kind.click()
+    await page.locator(`[role="option"][data-value="${value}"]`).click()
+  }
+  await choose('video')
   await expect(text).toHaveValue(
     /\n## Design guide\n[\s\S]*\n## Video motion guide\n\nMotion for a video:[\s\S]*whatever tool/,
   )
@@ -19,6 +24,6 @@ test('Made for Video ends the prompt with the tool-neutral motion guide and the 
   expect(value).toMatch(/Review line and deliver the fixed version\.$/)
   // no GladOffice op names for an outside AI
   expect(value).not.toMatch(/setTransition|groupElements|design check/)
-  await kind.selectOption('any')
+  await choose('any')
   await expect(text).not.toHaveValue(/## Video motion guide/)
 })

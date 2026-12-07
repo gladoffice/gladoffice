@@ -9,6 +9,7 @@
    */
   import { onMount, untrack } from 'svelte'
   import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { FoliateBook, FoliateTocItem } from './foliate'
   import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
   import { en, text, uiLang, type Key, type Strings } from './i18n'
@@ -133,7 +134,8 @@
       return
     }
     const target = event.target as HTMLElement | null
-    if (target?.closest?.('input, textarea, select')) return
+    // a field keeps its keys, the shared Select's trigger and open list too
+    if (target?.closest?.('input, textarea, select, [role="combobox"], [role="listbox"]')) return
     const go = {
       ArrowLeft: () => view!.goLeft(),
       ArrowRight: () => view!.goRight(),
@@ -387,15 +389,15 @@
           onclick={() => setAppearance({ fontSize: appearance.fontSize + 10 })}>A+</button
         >
       </div>
-      <label class="eb-row">
-        <span>{t('lineSpacing')}</span>
-        <select
+      <div class="eb-row">
+        <span id="eb-line-spacing">{t('lineSpacing')}</span>
+        <Select
+          labelledby="eb-line-spacing"
           value={appearance.lineHeight}
+          options={SPACINGS.map((spacing) => ({ value: spacing, label: String(spacing) }))}
           onchange={(e) => setAppearance({ lineHeight: Number(e.currentTarget.value) })}
-        >
-          {#each SPACINGS as spacing (spacing)}<option value={spacing}>{spacing}</option>{/each}
-        </select>
-      </label>
+        />
+      </div>
       <div class="eb-row" role="radiogroup" aria-label={t('pageColors')}>
         <span>{t('pageColors')}</span>
         {#each ['light', 'sepia', 'night'] as const as colors (colors)}
@@ -687,10 +689,6 @@
   .eb-row > span:first-child {
     color: var(--text-muted);
     margin-inline-end: var(--space-1);
-  }
-  /* the shared select (the panel has gladoffice-form) */
-  .eb-row select {
-    cursor: pointer;
   }
   .eb-main {
     position: relative;

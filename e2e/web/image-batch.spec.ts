@@ -61,12 +61,13 @@ test('Batch convert turns two PNG files into a ZIP of WebP files', async ({ page
     { name: 'blue.png', mimeType: 'image/png', buffer: solidPng(30, 60, [0, 0, 255]) },
   ])
   await expect(dialog.locator('[data-pe-batch-files] li')).toHaveCount(2)
-  await expect(dialog.locator('[data-pe-batch-format] option[value="webp"]')).toHaveCount(
-    writesWebp ? 1 : 0,
-  )
-  await dialog.locator('[data-pe-batch-format]').selectOption(target)
+  // the shared Selects: a trigger opens its list, a row picks
+  await dialog.locator('[data-pe-batch-format]').click()
+  await expect(dialog.locator('[role="option"][data-value="webp"]')).toHaveCount(writesWebp ? 1 : 0)
+  await dialog.locator(`[role="option"][data-value="${target}"]`).click()
   // fit within 40 × 40: the first halves, the second shrinks to 20 × 40
-  await dialog.locator('[data-pe-batch-resize]').selectOption('fit')
+  await dialog.locator('[data-pe-batch-resize]').click()
+  await dialog.locator('[role="option"][data-value="fit"]').click()
   await dialog.locator('[data-pe-batch-width]').fill('40')
   await dialog.locator('[data-pe-batch-height]').fill('40')
 

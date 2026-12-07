@@ -50,6 +50,9 @@ Related: [ai.md](ai.md) (the in-app agent and its settings),
 3. **The prompt** is short and in English (it is for the model). In order:
    - that the user works in GladOffice and asks this, in the harness, through the
      GladOffice MCP server;
+   - in the shell conversation (Home, a tab without an agent surface; shell.md, Agent dock),
+     no document: where the user is, and the live workspace tools (`live_find_control`,
+     `live_show_control`, `live_tabs_list`…) in place of the target and the how below;
    - the target: the tab (its workspace tab id, the id the live tools take as `tabId`,
      its kind and its title) and, when the request carries one, the captured selection
      as its `selectionId` (`live_tab_inspect` and `live_tab_execute` take it and show
@@ -131,9 +134,8 @@ Every control that asks a provider, and what it does with this provider.
 | Docs: AI button (compose), Editor and Translate (ribbon presets), Proofread, Ask popover         | `apps/docs/src/renderer/document-ribbon-actions.svelte.ts:141`, `:265`; `document-lifecycle.svelte.ts:154`; `document-styles-agent.svelte.ts:185`; all through `ai/mount-controller.svelte.ts:227` | copy prompt (compose fills the composer; Send copies) |
 | Docs: context menu Synonyms and Translate                                                        | `apps/docs/src/renderer/context-menu-model.ts:323`                                                                                                                                                 | copy prompt, `[the selected text]` for the quote      |
 | Sheets: AI ribbon actions and presets                                                            | `apps/sheets/src/renderer/ai/shared-agent-binding.ts:135`                                                                                                                                          | copy prompt                                           |
-| PDF: AI actions and presets                                                                      | `apps/pdf/src/app/ai/presets.ts:142`                                                                                                                                                               | copy prompt                                           |
-| Music: AI button                                                                                 | `apps/music/src/mount.svelte.ts:284`                                                                                                                                                               | copy prompt (compose)                                 |
-| Design, Slides, Website & App, Video: Annotate for AI                                            | `packages/artboard/src/mount.ts:505`                                                                                                                                                               | copy prompt (comment and marks; pictures left out)    |
+| PDF: Ask AI on a selection and its presets                                                       | `apps/pdf/src/app/ai/presets.ts:142`                                                                                                                                                               | copy prompt                                           |
+| Design, Slides, Website & App, Video: the annotate bar's Send (Annotate in the dock's composer)  | `packages/artboard/src/mount.ts:601`                                                                                                                                                               | copy prompt (comment and marks; pictures left out)    |
 | Every other editor with an agent surface (Image, SVG Vector, Audio, Code & Text, viewers)        | the dock button in the shell (`apps/web/src/components/AgentDock.svelte`)                                                                                                                          | copy prompt                                           |
 | Slides: Check spelling, Translate slide                                                          | `packages/artboard/src/components/toolbar/SlideReview.svelte:48` → `island.ts:144` (`askAi`)                                                                                                       | copy prompt (`reviewPrompt`; 5)                       |
 | Website & App export: Generate semantic code                                                     | `packages/artboard/src/components/dialogs/ExportHtmlOptions.svelte:53` → `island.ts:144`                                                                                                           | copy prompt (`semanticCodePrompt`; 5)                 |
@@ -155,6 +157,7 @@ Unit (`packages/ai-web/tests/copy-prompt.test.ts`):
 - `the prompt carries the selection id and never the document or the selection text`
 - `the prompt ends with the user's text, after standing instructions and the style`
 - `the prompt says how to connect when the live connection is missing`
+- `the Home conversation prompt says where the user is and names no document`
 - `the countdown ticks from five, closes at zero and stops for good`
 - `prompt session copies on send, publishes the prompt and finishes without a run`
 - `prompt session reports a failed copy`

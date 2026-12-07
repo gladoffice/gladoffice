@@ -286,7 +286,7 @@ test('a road deck on a 2D canvas plays in Present: the board and the road move t
 }) => {
   const { frame, inner } = await openTemplate(page, CANVAS_ROAD)
   await enterFlyThrough(frame)
-  await expect(frame.locator('[data-fly-through-slides]')).toHaveValue('canvas')
+  await expect(frame.locator('[data-fly-through-slides]')).toHaveAttribute('value', 'canvas')
   await frame.locator('[data-command="fly-through.done"]').click()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
 

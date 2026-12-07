@@ -4685,7 +4685,7 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate button shows only while an AI is reachable"
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › the top bar offers Annotate for AI only to an outside AI without an in-app provider"
       ],
       "status": "covered"
     },
@@ -9166,6 +9166,60 @@
         "packages/artboard/src/stylepicker/controls.test.ts › the header Filters button opens and closes the filters drawer"
       ],
       "status": "covered"
+    },
+    {
+      "id": "dialog.chart-data.Column",
+      "label": "Column",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Chart type select (dialog.chart-data.Chart type)"
+    },
+    {
+      "id": "dialog.chart-data.Line",
+      "label": "Line",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/toolbar/ChartDataDialog.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Chart type select (dialog.chart-data.Chart type)"
+    },
+    {
+      "id": "toolbar.link.Top of the page",
+      "label": "Top of the page",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/LinkPopover.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the empty option of the link's place-on-page select"
+    },
+    {
+      "id": "panel.icons.Lucide",
+      "label": "Lucide",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Icon set select (panel.icons.Icon set)"
+    },
+    {
+      "id": "panel.icons.Phosphor",
+      "label": "Phosphor",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/IconsSection.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "an option of the Icon set select (panel.icons.Icon set)"
+    },
+    {
+      "id": "stylepicker.filters.Any",
+      "label": "Any",
+      "surface": "stylepicker",
+      "defined": "packages/artboard/src/stylepicker/StyleFilters.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the empty option of every facet select; Clear filters resets them (stylepicker.filters.Clear filters)"
     }
   ]
 }

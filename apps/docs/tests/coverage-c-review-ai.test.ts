@@ -54,7 +54,13 @@ const reply = (calls: Call[] = [], text = '') =>
   )
 
 async function dock(replies: Response[] = []) {
-  await setConfiguration({ provider: 'openai', apiKey: 'K', model: 'mock', remember: false })
+  await setConfiguration({
+    provider: 'openai',
+    apiKey: 'K',
+    model: 'mock',
+    remember: false,
+    verified: true,
+  })
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const release = runtimeRoot(() => {

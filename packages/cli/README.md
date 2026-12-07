@@ -601,8 +601,11 @@ Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
 `live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
-`live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
-`live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
+`live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run`,
+`live_tab_undo_run`, `live_find_control` and `live_show_control`; `live_tab_inspect` gives each
+editor's own tools. `live_find_control { query }` finds where a control is (the editor's command
+search, and the app's own top bar and Home) and `live_show_control { id }` opens what holds it
+and spotlights it for the user, never running it. `live_file_open` takes a `path`; `live_document_save`,
 `live_document_save_as` and `live_document_export` write the file to `path` (its
 extension must match the delivered file) and mark the tab saved in its own format.
 `live_tab_execute` answers the editor's output as text and its pictures as MCP image
@@ -614,7 +617,10 @@ column or grid in a box), `renameDocument`, `picture_search` and `picture_replac
 GladOffice image library; nothing is generated) and the tab's `guide` with its
 `fonts` topic (the in-app guide; the CLI `guide` has no fonts topic); `write_content`
 splits pages whose lists outnumber the template's slots and lists what found no slot as
-`unplaced`. A tab the user allowed reconnects after a reload without asking again.
+`unplaced`. The user allows a client once per page load, and the MCP server never connects
+again by itself: after the tab reloads or the user disconnects, call `live_connect` again.
+While the page uses its own AI it refuses the connection (`in-app-ai`); the user chooses
+Outside AI in the AI panel first.
 
 `gladoffice mcp install` also registers the native messaging host
 `com.gladoffice.bridge` for every Chrome, Chromium, Edge, Brave and Firefox found

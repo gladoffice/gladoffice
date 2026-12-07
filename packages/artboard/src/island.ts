@@ -9,7 +9,7 @@ import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import { isCompositionFile, isPptx } from './export/formats'
 import { warmGladWorker } from './export/glad-worker'
-import type { SemanticRequest } from './export/semantic'
+import type { SemanticAsk } from './export/semantic'
 import { pptx, templates } from './host/capabilities'
 import { loadPicture, officeRepaired, toPptx, withStills } from './export/pptx-file'
 import type { ArtboardEditorContext, ArtboardEditorHandle, PptxImport } from './mount'
@@ -137,26 +137,31 @@ async function fromPptx(
 
 /**
  * One request to the user's own provider, loaded only when asked. A failure is told in
- * the UI language with the AI panel's own messages; the provider's text never shows.
+ * the UI language with the AI panel's own messages; the provider's text never shows. `at`:
+ * the settings' generation at the click (`aiGenerationNow`); a change since sends nothing.
  */
-export async function askAi(request: SemanticRequest): Promise<string> {
-  const { complete, getConfiguration, ProviderError } = await import('@gladoffice/ai-web')
-  const config = await getConfiguration()
-  if (!config) throw await aiFailure('providerUnavailable')
+export async function askAi(ask: SemanticAsk, at?: number): Promise<string> {
+  const { complete, getAgentAccess, withUsableConfiguration, ProviderError } =
+    await import('@gladoffice/ai-web')
+  let reply: string | null
   try {
-    const reply = await complete(config, {
-      system: request.system,
-      messages: [
-        { role: 'user', text: request.text, images: request.image ? [request.image] : undefined },
-      ],
+    // only a usable configuration, the one of the click; a settings change aborts the request
+    reply = await withUsableConfiguration(async (config, signal) => {
+      if (at !== undefined && getAgentAccess().generation !== at) return null
+      const request = typeof ask === 'function' ? await ask() : ask
+      const messages = [
+        { role: 'user' as const, text: request.text, images: request.image && [request.image] },
+      ]
       // a reasoning model spends much of it thinking before the HTML file
-      maxTokens: 32_000,
+      const body = { system: request.system, messages, maxTokens: 32_000 }
+      return (await complete(config, body, { signal })).text
     })
-    return reply.text
   } catch (error) {
     const { agentPanelErrorKey } = await import('@gladoffice/ai-web/agent-panel')
     throw await aiFailure(agentPanelErrorKey(error instanceof ProviderError ? error.kind : null))
   }
+  if (reply === null) throw await aiFailure('providerUnavailable')
+  return reply
 }
 
 async function aiFailure(key: 'providerUnavailable' | ReturnType<typeof agentPanelErrorKey>) {

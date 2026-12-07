@@ -3,6 +3,7 @@
 // extension's content script is simulated: an init script posts and reads hop D envelopes
 // in the page, as the real one does from its isolated world.
 import { expect, test, type Frame, type Page } from '@playwright/test'
+import { configureProvider } from './agent-helpers'
 import { editor } from './helpers'
 
 type Msg = Record<string, unknown> & { type: string }
@@ -189,6 +190,37 @@ test('the page bridge ignores another origin and another frame', async ({ page }
   await page.locator('#bridge-dialog').getByRole('button', { name: 'Deny' }).click()
   expect(await answer(page, 'denied', 'h')).toMatchObject({ reason: 'declined' })
   await expect(page.locator('#bridge-status')).toBeHidden()
+})
+
+test.describe('one AI at a time', () => {
+  // the connection test's mock must not go through the service worker
+  test.use({ serviceWorkers: 'block' })
+
+  test("choosing this app's AI disconnects the outside client", async ({ page }) => {
+    await page.goto('/')
+    await answer(page, 'page_ready')
+    // the init script's ext_ready went before the page listened; the real one comes at document_idle
+    await send(page, { type: 'ext_ready' })
+    await configureProvider(page)
+    // this app's AI is in use: refused without asking
+    await send(page, hello('Test Harness'))
+    expect(await answer(page, 'denied', 'h')).toMatchObject({ reason: 'in-app-ai' })
+    await expect(page.locator('#bridge-dialog')).toBeHidden()
+
+    await page.locator('#ai-button').click()
+    await page.locator('#agent-dock-key-tab').click()
+    const choice = page.locator('.agent-dock-ai-in-use')
+    await choice.getByRole('radio', { name: 'Outside AI' }).check()
+    await expect(page.locator('#agent-dock-assistant-tab')).toHaveCount(0)
+    await send(page, hello('Test Harness', 'h2'))
+    await page.locator('#bridge-dialog').getByRole('button', { name: 'Allow' }).click()
+    await answer(page, 'welcome', 'h2')
+
+    await choice.getByRole('radio', { name: "This app's AI" }).check()
+    expect(await answer(page, 'bye')).toMatchObject({ session: 's1', reason: 'in-app-ai' })
+    await expect(page.locator('#bridge-status')).toBeHidden()
+    await expect(page.locator('#agent-dock-assistant-tab')).toBeVisible()
+  })
 })
 
 test.describe('on a phone', () => {

@@ -15,14 +15,19 @@ test.beforeEach(async ({ page }) => {
 async function chooseTool(root: Locator, group: string, tool: string) {
   await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
   await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
 }
 
 /** the colour in the middle of the editor's canvas */
 async function centre(canvas: Locator): Promise<number[]> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    const d = c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
+    const d = c
+      .getContext('2d')!
+      .getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
     return [d[0]!, d[1]!, d[2]!]
   })
 }
@@ -48,7 +53,7 @@ test('a gradient and a shape are drawn and each undoes in one step', async ({ pa
 
   // a linear gradient from the foreground (black) to the background (white): grey in the middle
   await chooseTool(root, 'fill', 'gradient')
-  await expect(root.locator('[data-pe-gradient-type]')).toHaveValue('linear')
+  await expect(root.locator('[data-pe-gradient-type]')).toHaveAttribute('value', 'linear')
   await drag(page, canvas, [-150, 0], [150, 0])
   await expect.poll(async () => (await centre(canvas))[0]).toBeGreaterThan(90)
   await expect.poll(async () => (await centre(canvas))[0]).toBeLessThan(165)
@@ -73,7 +78,10 @@ test('a mouse drag paints from the press point to the release point', async ({ p
   const canvas = root.locator('[data-pe-canvas]')
   await expect(canvas).toBeVisible()
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'brush')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'brush',
+  )
   /** the red channel along the canvas's middle row at viewport offsets from its centre */
   const row = (offsets: number[]) =>
     canvas.evaluate((node, xs) => {
@@ -81,7 +89,11 @@ test('a mouse drag paints from the press point to the release point', async ({ p
       const r = c.getBoundingClientRect()
       const k = c.width / r.width
       const ctx = c.getContext('2d')!
-      return xs.map((dx) => ctx.getImageData(Math.floor(c.width / 2 + dx * k), Math.floor(c.height / 2), 1, 1).data[0]!)
+      return xs.map(
+        (dx) =>
+          ctx.getImageData(Math.floor(c.width / 2 + dx * k), Math.floor(c.height / 2), 1, 1)
+            .data[0]!,
+      )
     }, offsets)
   /** how far right of the press point (-120) the painted run along the middle row reaches */
   const reach = async () => {

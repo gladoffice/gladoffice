@@ -421,6 +421,36 @@ it('an explicit focus request cannot steal a newer control focus', async () => {
   expect(document.activeElement).toBe(ui.getByRole('textbox'))
 })
 
+it('a panel mounted with an earlier focus request never takes the focus', async () => {
+  // the dock remounts its panel when the conversation changes; the request it carries is old
+  const outside = document.createElement('button')
+  document.body.append(outside)
+  outside.focus()
+  const session = fakeSession()
+  const model = createAgentPanelModel(session as unknown as AgentSession)
+  const target = document.createElement('div')
+  document.body.append(target)
+  mounted.push(
+    mount(PanelHost, {
+      target,
+      props: {
+        initial: {
+          model,
+          lang: 'en',
+          theme: 'light',
+          strings: agentPanelEnglish,
+          queueStrings: agentPanelQueueEnglish,
+          focusRequest: 3,
+        },
+      },
+    }),
+  )
+  flushSync()
+  await settle()
+  await settle()
+  expect(document.activeElement).toBe(outside)
+})
+
 it('closing does not override the host focus target', () => {
   const original = document.createElement('button')
   const hostTarget = document.createElement('button')

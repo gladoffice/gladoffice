@@ -131,7 +131,8 @@ test("Design: a closed side panel's control is found, its panel opens and it is 
   test.slow()
   await page.setViewportSize({ width: 1280, height: 800 })
   const root = await open(page, 'design', 'design')
-  await root.locator('[data-command="panel.content.Close panel"]').click()
+  // Design opens with no side panel (design.md, No side panel on open)
+  await expect(root.locator('[data-command="panel.content.Close panel"]')).toHaveCount(0)
   await show(page, root, 'eraser', 'Eraser')
   await expect(root.locator('[data-command="panel.tab.draw"]')).toHaveAttribute(
     'aria-pressed',

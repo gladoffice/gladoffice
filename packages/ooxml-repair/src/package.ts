@@ -2,7 +2,8 @@
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
 import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
-import { escapeAttribute, officeRelationshipKind } from './opc'
+import { escapeAttribute, officeRelationshipKind, resolveTarget } from './opc'
+export { resolveTarget }
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const KIND_MAIN = {
@@ -63,25 +64,6 @@ const DEFAULTS: Record<string, string> = {
 
 export type Kind = 'docx' | 'xlsx' | 'pptx'
 
-/** the part a relationship target names, from the .rels part that holds it */
-export function resolveTarget(relsPart: string, target: string): string {
-  let t: string
-  try {
-    t = decodeURIComponent(target.split('#')[0]!)
-  } catch {
-    t = target
-  }
-  if (t.startsWith('/')) return t.slice(1)
-  const base = relsPart
-    .replace(/_rels\/[^/]*\.rels$/, '')
-    .split('/')
-    .filter(Boolean)
-  for (const seg of t.split('/')) {
-    if (seg === '..') base.pop()
-    else if (seg && seg !== '.') base.push(seg)
-  }
-  return base.join('/')
-}
 const sourceOf = (relsPart: string) => relsPart.replace(/_rels\/([^/]*)\.rels$/, '$1')
 
 /**

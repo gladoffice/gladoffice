@@ -16,6 +16,17 @@ const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
 export const isProjectFormat = (id: FormatId): boolean =>
   id === 'gladaudio' || id === 'gladaudio_folder'
 
+/**
+ * A `.gladaudio` project (docs/format/gladaudio.md): a ZIP (no sound file starts `PK`) whose
+ * stored `mimetype` says so. Here, not with the decoder, so a project's opening waits for no
+ * decoder; the ZIP reader loads only for a ZIP, never in a sound file's first open
+ * (check-web-build's first-open budget).
+ */
+export async function isProject(bytes: Uint8Array): Promise<boolean> {
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return false
+  return (await import('@gladoffice/platform/zip-head')).isGladaudioPackage(bytes)
+}
+
 export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
   { id: 'wav24', extensions: ['wav'], mimeType: 'audio/wav' },

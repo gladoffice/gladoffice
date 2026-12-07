@@ -25,7 +25,7 @@
   import { GLADOFFICE_MIME, htmlOutputFor } from '../../export/formats'
   import { exportPdf } from '../../export/pdf'
   import { safeFileName } from '../../export/gladoffice-file'
-  import { copiesPrompt } from '../../host/ai-mode'
+  import { aiGenerationNow, copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
   import { withoutGenerated } from '../../site/standard'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
@@ -267,6 +267,8 @@
   let generating = $state(false)
   const generateCode = async () => {
     if (!config.askAi || !config.onOpenCode || generating) return
+    // the provider of this click gets the design, however long the code takes to load
+    const at = aiGenerationNow()
     // copy prompt: the user's own AI tool writes and opens the file (ai-copy-prompt.md, 5)
     if (copiesPrompt()) {
       const { semanticCodePrompt } = await import('../../export/semantic')
@@ -276,7 +278,10 @@
     generating = true
     try {
       const { generateSemanticCode } = await import('../../export/semantic')
-      const html = await generateSemanticCode(doc, kind, { complete: config.askAi })
+      const ask = config.askAi
+      const html = await generateSemanticCode(doc, kind, {
+        complete: (request) => ask(request, at),
+      })
       config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
       close()
     } catch (err) {

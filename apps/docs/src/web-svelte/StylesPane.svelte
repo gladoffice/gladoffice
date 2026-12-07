@@ -18,6 +18,7 @@
   } from '../renderer/style-gallery'
   import { applyGalleryStyle } from '../renderer/style-actions'
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import StyleMenu from './StyleMenu.svelte'
   import StylePreview from './StylePreview.svelte'
 
@@ -128,13 +129,17 @@
     {#if shown.length === 0}<div class="nav-empty">{t('ribbonStylesNoMatch')}</div>{/if}
   </div>
   <div class="styles-pane-foot gladoffice-form">
-    <label
-      >{t('ribbonStylesShow')}
-      <select bind:value={show}>
-        <option value="recommended">{t('ribbonStylesShowRecommended')}</option>
-        <option value="all">{t('ribbonStylesShowAll')}</option>
-      </select>
-    </label>
+    <div class="select-field">
+      {t('ribbonStylesShow')}
+      <Select
+        bind:value={show}
+        label={t('ribbonStylesShow')}
+        options={[
+          { value: 'recommended', label: t('ribbonStylesShowRecommended') },
+          { value: 'all', label: t('ribbonStylesShowAll') },
+        ]}
+      />
+    </div>
     <button
       class="styles-pane-new"
       disabled={!editable || !!fs.sub}

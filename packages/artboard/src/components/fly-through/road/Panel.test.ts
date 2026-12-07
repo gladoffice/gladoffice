@@ -9,6 +9,7 @@ import { editor } from '../../../store/editorStore.svelte'
 import type { RoadFlyThrough } from '../../../types-fly-through'
 import { createDocument } from '../../../utils/factory'
 import Panel from './Panel.svelte'
+import { pick, rows } from '../../../../tests/select'
 
 function deck() {
   const doc = createDocument({ width: 1920, height: 1080 })
@@ -56,14 +57,15 @@ describe('depth road route map', () => {
   })
 
   it('the scenery picker lists the four ice themes by name', () => {
-    const { getByRole } = render(Panel, { props: { target: {}, stop: 'a' } })
+    const { container } = render(Panel, { props: { target: {}, stop: 'a' } })
+    const offered = rows(container.querySelector('[data-command="fly-through.road.Scenery"]')!)
     for (const [id, name] of [
       ['ice-forest', 'Forest ice track'],
       ['ice-alpine', 'Alpine ice track'],
       ['ice-night', 'Floodlit ice track'],
       ['ice-oval', 'Ice oval'],
     ] as const) {
-      expect((getByRole('option', { name }) as HTMLOptionElement).value).toBe(id)
+      expect(offered.find((o) => o.label === name)?.value).toBe(id)
     }
   })
 
@@ -74,10 +76,8 @@ describe('depth road route map', () => {
     expect(road().stops!.c).toEqual({ bend: -0.05 })
     await fireEvent.keyDown(container.querySelector('[data-road-stop="c"]')!, { key: 'ArrowUp' })
     expect(road().stops!.c).toEqual({ bend: -0.05, gap: 3100 })
-    const select = container.querySelector<HTMLSelectElement>(
-      '[data-command="fly-through.road.Scenery"]',
-    )!
-    expect([...select.options].map((o) => o.value)).toEqual([
+    const select = container.querySelector('[data-command="fly-through.road.Scenery"]')!
+    expect(rows(select).map((o) => o.value)).toEqual([
       'neon',
       'sunset',
       'night',
@@ -88,7 +88,7 @@ describe('depth road route map', () => {
       'ice-night',
       'ice-oval',
     ])
-    await fireEvent.change(select, { target: { value: 'night' } })
+    pick(select, 'night')
     expect(road().theme).toBe('night')
     expect(editor.past.length).toBe(past + 3)
   })

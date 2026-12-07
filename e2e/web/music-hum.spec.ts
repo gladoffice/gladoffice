@@ -82,7 +82,9 @@ test('Record melody counts in, records, previews and inserts as one undo step', 
   expect(await dialog.locator('.music-hum-strip rect').count()).toBeGreaterThanOrEqual(4)
   // the preview's options rewrite at once
   const notes = await dialog.locator('.music-hum-strip rect').count()
-  await dialog.locator('select').selectOption('16')
+  // the Grid is the shared Select: open the list, pick the row
+  await dialog.locator('[role="combobox"]').click()
+  await dialog.locator('[role="option"][data-value="16"]').click()
   await dialog.locator('.music-hum-as-sung').check()
   expect(await dialog.locator('.music-hum-strip rect').count()).toBeGreaterThan(notes / 2)
 

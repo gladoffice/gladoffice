@@ -60,6 +60,7 @@ async function fixture(replies: Response[]) {
     apiKey: 'DOCS_DOCK_TEST_KEY',
     model: 'mock-model',
     remember: false,
+    verified: true,
   })
   const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))

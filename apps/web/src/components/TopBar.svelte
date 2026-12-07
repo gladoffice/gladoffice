@@ -2,7 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { gladofficeLogo } from '../logo'
-  import { githubMark, movingIcon } from '../icons'
+  import { githubMark, icon, movingIcon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
   import InfoMenu from './InfoMenu.svelte'
@@ -28,6 +28,7 @@
     homeFileHref,
     aiHref,
     aiOpen = false,
+    aiReady = false,
     installHref,
     installFileHref,
     settingsHref,
@@ -153,10 +154,12 @@
       >{@html trustedHtml(movingIcon('sun'))}{@html trustedHtml(movingIcon('moon'))}</button
     >
     {#if !staticPage}
-      <!-- the one AI button: it opens and closes the agent dock, which shows the AI
-           settings while no provider is configured (shell.md, Header, Agent dock) -->
+      <!-- the one AI button: it opens and closes the agent dock, on its key tab until a usable
+           configuration exists and on the assistant after, with a check (shell.md, Header,
+           Agent dock) -->
       <a
         class="icon-button"
+        class:ai-ready={aiReady}
         id="ai-button"
         role="button"
         onkeydown={pressOnSpace}
@@ -166,7 +169,9 @@
         aria-controls={aiOpen ? 'agent-dock' : undefined}
         title={aiOpen ? labels.agentDockClose : labels.agentDockOpen}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
-        >{@html trustedHtml(movingIcon('ai'))}</a
+        >{@html trustedHtml(movingIcon('ai'))}{#if aiReady}{@html trustedHtml(
+            icon('check', 'ai-ready-check'),
+          )}{/if}</a
       >
     {/if}
     {#if info}
@@ -219,6 +224,7 @@
       {info}
       aiHref={staticPage ? undefined : aiHref}
       {aiOpen}
+      {aiReady}
       {installHref}
       {installFileHref}
       {onLanguage}

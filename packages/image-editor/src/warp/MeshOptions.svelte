@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Mesh warp's options: Grid (patches a side), Cancel and Apply. -->
 <script lang="ts">
+  import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { ToolOptionsProps } from '../tools/context'
   import { GRIDS, type MeshHandler } from './mesh'
 
   let { ctx, handler }: ToolOptionsProps = $props()
+  const uid = $props.id()
   const tool = $derived(handler as MeshHandler)
   let grid = $state((() => (handler as MeshHandler).grid)())
   const end = (apply: boolean) =>
@@ -18,16 +20,16 @@
     )
 </script>
 
-<label
-  >{ctx.t('grid')}
-  <select
+<span class="pe-field">
+  <span id="{uid}-grid">{ctx.t('grid')}</span>
+  <Select
     bind:value={grid}
+    labelledby="{uid}-grid"
+    options={GRIDS.map((n) => ({ value: n, label: `${n} × ${n}` }))}
     onchange={() => ctx.enqueue(() => tool.setGrid(grid), { finish: false })}
-    data-pe-mesh-grid
-  >
-    {#each GRIDS as n (n)}<option value={n}>{n} × {n}</option>{/each}
-  </select></label
->
+    data-pe-mesh-grid=""
+  />
+</span>
 <span class="pe-pending"
   ><button type="button" class="pe-text-button" onclick={() => end(false)} data-pe-cancel
     >{ctx.t('cancel')}</button
