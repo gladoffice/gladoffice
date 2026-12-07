@@ -203,6 +203,65 @@ it("PDF agent changes an annotation's colour, width, opacity and font size throu
   expect(annotations(0)[0]!.color).toEqual({ r: 0, g: 0, b: 0 });
 });
 
+it('PDF agent draws polygons, polylines and callouts through the annotation command', async () => {
+  agent = await openAgent(await textPdf());
+  const action = vi.spyOn(annotationActions, 'createMany');
+  const points = [
+    { x: 100, y: 100 },
+    { x: 200, y: 100 },
+    { x: 150, y: 180 },
+  ];
+  const replies = await send(agent, 'draw', [
+    call('pdf_shape_add', { page: 1, shape: 'polygon', points }),
+    call('pdf_shape_add', { page: 1, shape: 'polyline', points }),
+    call('pdf_textbox_add', {
+      page: 1,
+      rect: { left: 300, bottom: 500, right: 450, top: 540 },
+      text: 'Look here',
+      pointTo: { x: 250, y: 450 },
+    }),
+    call('pdf_shape_add', { page: 1, shape: 'polygon', start: points[0], end: points[1] }),
+  ]);
+  expect(replies.map((reply) => reply.ok)).toEqual([true, true, true, false]);
+  expect(action).toHaveBeenCalledTimes(3);
+  expect(annotations(0).map((note) => note.subtype)).toEqual([
+    ANNOT.POLYGON,
+    ANNOT.POLYLINE,
+    ANNOT.FREETEXT,
+  ]);
+  expect(annotations(0)[0]!.vertices).toHaveLength(3);
+});
+
+it('PDF agent moves, resizes and retypes an annotation through the annotation command', async () => {
+  agent = await openAgent(await textPdf());
+  const { square, box, stamp } = await drawn();
+  const action = vi.spyOn(annotationActions, 'update');
+  const replies = await send(agent, 'move', [
+    call('pdf_annotation_update', {
+      page: 1,
+      name: box,
+      contents: 'Approved',
+      translate: { dx: 20, dy: -10 },
+    }),
+    call('pdf_annotation_update', {
+      page: 1,
+      name: square,
+      rect: { left: 50, bottom: 50, right: 150, top: 90 },
+    }),
+    call('pdf_annotation_update', { page: 2, name: stamp, translate: { dx: 5, dy: 5 } }),
+  ]);
+  expect(replies.map((reply) => reply.ok)).toEqual([true, true, true]);
+  expect(action).toHaveBeenCalledTimes(3);
+  const [resized, text] = annotations(0);
+  expect(text).toMatchObject({ contents: 'Approved' });
+  expect(text!.rect.left).toBeCloseTo(120, 0);
+  expect(text!.rect.top).toBeCloseTo(350, 0);
+  expect(resized!.rect).toMatchObject({ left: 50, bottom: 50, right: 150, top: 90 });
+  expect(annotations(1)[0]!.rect.left).toBeCloseTo(105, 0);
+  expect(await agent.undoRun({ runId: 'move' })).toEqual({ ok: true, value: 'undone' });
+  expect(annotations(0)[1]).toMatchObject({ contents: 'Reviewed' });
+});
+
 it("PDF agent refuses annotation properties the annotation's kind does not have", async () => {
   agent = await openAgent(await textPdf());
   const { square, stamp } = await drawn();
@@ -215,8 +274,14 @@ it("PDF agent refuses annotation properties the annotation's kind does not have"
     call('pdf_annotation_update', { page: 1, name: square }),
     call('pdf_annotation_update', { page: 1, name: square, opacity: 2 }),
     call('pdf_annotation_update', { page: 1, name: 'missing', opacity: 50 }),
+    call('pdf_annotation_update', {
+      page: 1,
+      name: square,
+      translate: { dx: 1, dy: 1 },
+      rect: { left: 0, bottom: 0, right: 10, top: 10 },
+    }),
   ]);
-  expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(7).fill('invalid'));
+  expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(8).fill('invalid'));
   expect(documentStore.getState().file!.bytes).toBe(before);
 });
 

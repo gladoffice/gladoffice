@@ -33,6 +33,17 @@ export const PDF_PAGES_INSERT_FILE_TOOL = opTool(
   ['pages'],
 );
 
+export const PDF_PAGES_REPLACE_TOOL = opTool(
+  'pdf_pages_replace',
+  'Replace pages of this PDF with pages of a PDF the user attached to this Send, like Replace pages. pages lists the one-based pages to replace; the new pages go where the first of them was. sourcePages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
+  {
+    attachment: schema.attachment,
+    pages: schema.pages(1000),
+    sourcePages: schema.pages(1000),
+  },
+  ['sourcePages'],
+);
+
 export const PDF_PAGES_EXTRACT_TOOL = opTool(
   'pdf_pages_extract',
   'Copy the listed pages, in the given order, into one new PDF opened as an unsaved tab. The source PDF is unchanged; delete pages separately when asked to move them.',

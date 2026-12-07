@@ -218,6 +218,7 @@ async function apply(
       return readInput(abs)
     },
     readPicture: pictures.read,
+    encodeJpeg: pictures.encodeJpeg,
   }
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
@@ -296,7 +297,8 @@ function newPdfPath(file: string, ctx: CommandContext): string {
 
 /**
  * The pictures ops name by path (a signature, a background): PNG read here, JPEG and WebP
- * by the local browser's decoder (formats/image-browser.ts), which starts on the first one.
+ * by the local browser's decoder (formats/image-browser.ts), which starts on the first one
+ * and also writes the JPEGs of pdf_compress.
  */
 function pdfPictures(ctx: CommandContext) {
   let browser: PictureBrowser | undefined
@@ -320,6 +322,12 @@ function pdfPictures(ctx: CommandContext) {
         // a JPEG goes into the PDF as it is, as the app embeds it
         ...(kind === 'webp' ? {} : { jpeg: bytes }),
       }
+    },
+    /** pdf_compress's JPEG encoder, as the app's canvas encodes */
+    async encodeJpeg(rgba: Uint8Array, width: number, height: number, quality: number) {
+      browser ??= pictureBrowser(ctx.env)
+      const data = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length)
+      return browser.encode({ data, width, height }, 'image/jpeg', quality)
     },
     close: async () => browser?.close(),
   }

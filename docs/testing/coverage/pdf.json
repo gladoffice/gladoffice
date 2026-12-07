@@ -3179,6 +3179,33 @@
       "status": "covered"
     },
     {
+      "id": "ai.pdf_links_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads links, attachments and security as pdf read does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_attachments_list",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads links, attachments and security as pdf read does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_security_read",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-file.test.ts › PDF agent reads links, attachments and security as pdf read does"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.pdf_bookmarks_set",
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
@@ -3233,7 +3260,8 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands"
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields through the form commands",
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent sets a field's colours and type flags as the field properties panel does"
       ],
       "status": "covered"
     },
@@ -3288,7 +3316,8 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws polygons, polylines and callouts through the annotation command"
       ],
       "status": "covered",
       "note": "Rectangle and arrow succeed; a valid ellipse is never created (only an invalid one is refused)."
@@ -3298,7 +3327,8 @@
       "surface": "ai-op",
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws shapes, text boxes and stamps and removes a named annotation",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent draws polygons, polylines and callouts through the annotation command"
       ],
       "status": "covered"
     },
@@ -3327,7 +3357,8 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent changes an annotation's colour, width, opacity and font size through the properties command",
-        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent refuses annotation properties the annotation's kind does not have"
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent refuses annotation properties the annotation's kind does not have",
+        "apps/pdf/tests/app/pdf-agent-markup.test.ts › PDF agent moves, resizes and retypes an annotation through the annotation command"
       ],
       "status": "covered"
     },
@@ -4710,7 +4741,8 @@
       "surface": "cli and MCP",
       "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
-        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does",
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply draws polygons, polylines and callouts as the drawing tools do"
       ],
       "status": "covered"
     },
@@ -4719,7 +4751,8 @@
       "surface": "cli and MCP",
       "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
-        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does",
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply draws polygons, polylines and callouts as the drawing tools do"
       ],
       "status": "covered"
     },
@@ -4755,7 +4788,8 @@
       "surface": "cli and MCP",
       "defined": "apps/pdf/src/headless/edit-ops.ts",
       "tests": [
-        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does"
+        "apps/pdf/tests/engine/headless-edits.test.ts › pdf apply adds, changes and removes annotations as the PDF assistant does",
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply moves, resizes and retypes annotations as the page and the comments panel do"
       ],
       "status": "covered"
     },
@@ -5055,6 +5089,42 @@
       "defined": "apps/pdf/src/headless/redact.ts",
       "tests": [
         "apps/pdf/tests/app/pdf-headless-redact.test.ts › pdf apply removes the metadata as Remove metadata does"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_bookmarks_set",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/edit-ops.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply replaces the bookmark outline from the flat list pdf read gives"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_pages_replace",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/apply.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply replaces pages with pages of another PDF file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.pdf_pages_replace",
+      "surface": "ai-op",
+      "defined": "apps/pdf/src/app/ai/",
+      "tests": [
+        "apps/pdf/tests/app/pdf-agent-page-files.test.ts › PDF agent replaces pages with pages of an attached PDF through the Replace pages command"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_compress",
+      "surface": "cli and MCP",
+      "defined": "apps/pdf/src/headless/apply.ts",
+      "tests": [
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply compresses with the given JPEG encoder and keeps a PDF that would not shrink"
       ],
       "status": "covered"
     }
