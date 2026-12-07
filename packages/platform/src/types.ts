@@ -627,12 +627,6 @@ export interface Platform {
   settings: {
     get<T>(key: string, fallback: T): Promise<T>
     set<T>(key: string, value: T): Promise<void>
-    /**
-     * Writes every entry of `writes` only while `key` still holds `expected` (undefined when
-     * missing), in one read-write transaction no other window's write interleaves with;
-     * whether it wrote. The AI settings' revision (docs/spec/ai.md, Use these settings).
-     */
-    swap?(key: string, expected: unknown, writes: Record<string, unknown>): Promise<boolean>
   }
   autosave: {
     put(file: OfficeFile): Promise<void>

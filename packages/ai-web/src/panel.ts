@@ -22,13 +22,11 @@ import {
   KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
   modelReadsPictures,
-  onAgentAccessChange,
   onConfigurationChange,
   onRevoked,
   providerOrigin,
   setConfiguration,
   setInstructions,
-  storedRevision,
   usableConfiguration,
   validateConfiguration,
   type AiInstructions,
@@ -394,10 +392,8 @@ export async function mountAiPanel(
   }
   // The key in the field belongs to the origin it was typed, loaded or saved for: once the
   // form points at another provider or address the field empties, so no key goes to another
-  // provider (docs/spec/ai.md, Settings). `keyEdits` counts every change of the field, so a
-  // save still pending never puts its placeholder back over a newer state.
+  // provider (docs/spec/ai.md, Settings).
   let keyFor: string | null = null
-  let keyEdits = 0
   let keyBefore = ''
   const formOrigin = () => providerOrigin(formFields())
   const clearMovedKey = () => {
@@ -406,22 +402,22 @@ export async function mountAiPanel(
     else if (origin !== keyFor) {
       key.value = keyBefore = ''
       keyFor = origin
-      keyEdits += 1
     }
   }
-  let settingsRevision = 0
-  let testAbort: AbortController | undefined
-  const stopAccess = onAgentAccessChange(() => testAbort?.abort())
-  // the key forgotten here or in another window: the field empties and a save or test still
-  // pending is dropped, so nothing sends or stores that key again. Listening before the form
-  // is filled, so a Forget while it loads is not missed.
-  let forgottenWhileLoading = false
+  // What the form has running (a test, a save) stops when a newer test or save starts, on
+  // Forget here or in another window, and when the form closes: no late step of it shows,
+  // sends or stores a key.
+  let work = new AbortController()
+  const restart = () => {
+    work.abort()
+    work = new AbortController()
+    return work.signal
+  }
+  // listening before the form is filled, so a Forget while it loads is not missed
+  const loading = work.signal
   const stopRevoked = onRevoked(() => {
-    forgottenWhileLoading = true
-    settingsRevision += 1
-    testAbort?.abort()
+    restart()
     key.value = keyBefore = ''
-    keyEdits += 1
     status.textContent = ''
   })
   try {
@@ -429,7 +425,7 @@ export async function mountAiPanel(
     if (saved) {
       provider.value = choiceOf(saved)
       model.value = saved.model
-      if (!forgottenWhileLoading) {
+      if (!loading.aborted) {
         key.value = keyBefore = saved.apiKey
         keyFor = providerOrigin(saved)
       }
@@ -485,7 +481,6 @@ export async function mountAiPanel(
     if (key.value === KEY_HELD_BY_SHELL) key.value = keyBefore = ''
   })
   key.addEventListener('input', () => {
-    keyEdits += 1
     if (keyBefore === KEY_HELD_BY_SHELL && key.value !== KEY_HELD_BY_SHELL) key.value = ''
     keyBefore = key.value
     keyFor = formOrigin()
@@ -526,25 +521,21 @@ export async function mountAiPanel(
    */
   const runTest = async (
     configuration: AiConfiguration,
-    revision: number,
+    signal: AbortSignal,
   ): Promise<{ ok: boolean; text: string; pictures?: boolean } | null> => {
-    // a newer test of any kind ends the one before: no late step of it sends a key
-    testAbort?.abort()
     if (configuration.provider === 'prompt') return { ok: true, text: '' }
     if (configuration.provider === 'acp') {
       // this probe's own answer, never an earlier one (the Status line says what was found)
       const found = await probe()
-      if (!found || revision !== settingsRevision) return null
+      if (!found || signal.aborted) return null
       // the agent being saved, never the one the menu falls back to
       const agent = found.found.find((entry) => entry.entry === configuration.agent)
       return { ok: !found.problem && !!agent?.path, text: '' }
     }
     const warning = blocked(configuration)
     if (warning) return { ok: false, text: warning }
-    // Forget, another save or a closed form aborts the test: no further step sends the key
-    const controller = (testAbort = new AbortController())
-    const result = await testConnection(configuration, controller.signal)
-    if (revision !== settingsRevision || controller.signal.aborted) return null
+    const result = await testConnection(configuration, signal)
+    if (signal.aborted) return null
     if (!result.ok) return { ok: false, text: t(providerProblemKey(result.problem)) }
     if (result.models) suggest(result.models)
     if (result.pictures !== undefined) pictures.checked = result.pictures
@@ -569,52 +560,37 @@ export async function mountAiPanel(
   // (docs/spec/ai.md, Use these settings runs the connection test).
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
-    const revision = ++settingsRevision
-    const editsAtStart = keyEdits
+    const signal = restart()
     const configuration = formFields()
     const button = get<HTMLButtonElement>('use')
     try {
       // the form's own problems first, before any request
       validateConfiguration(configuration)
       const before = usableConfiguration(await getConfiguration().catch(() => null))
-      if (revision !== settingsRevision) return
-      // Any settings change anywhere while the test runs (Forget in a newer form, another
-      // save) wins: this save is dropped, so a forgotten key never comes back.
-      // Another window's change moves the stored revision the save compares in its write.
-      const generation = getAgentAccess().generation
-      const stored = await storedRevision()
-      if (revision !== settingsRevision) return
+      if (signal.aborted) return
       status.textContent = t('testing')
       button.disabled = true
-      const test = await runTest(configuration, revision)
-      if (revision !== settingsRevision) return
-      if (!test || getAgentAccess().generation !== generation) {
+      const test = await runTest(configuration, signal)
+      if (signal.aborted) return
+      if (!test) {
         status.textContent = ''
         return
       }
-      const result = await setConfiguration(
-        {
-          ...configuration,
-          // the picture support the test found (a custom endpoint's model list)
-          ...(configuration.provider === 'custom' && test.pictures !== undefined
-            ? { pictures: test.pictures }
-            : {}),
-          verified: test.ok,
-        },
-        { revision: stored },
-      )
+      const result = await setConfiguration({
+        ...configuration,
+        // the picture support the test found (a custom endpoint's model list)
+        ...(configuration.provider === 'custom' && test.pictures !== undefined
+          ? { pictures: test.pictures }
+          : {}),
+        verified: test.ok,
+      })
       showInstructionsSection()
       // a committed save's key leaves the form, whatever started since (a test): the field
       // holds its placeholder, which a test or save resolves through the store (keyedFetch).
-      // A key the user typed since the save began stays as typed.
-      if (!result.dropped && result.configuration.apiKey && keyEdits === editsAtStart) {
+      // A key the user typed since the save began, or a Forget's empty field, stays.
+      if (result.configuration.apiKey && key.value === configuration.apiKey)
         key.value = keyBefore = result.configuration.apiKey
-      }
-      if (revision !== settingsRevision) return
-      if (result.dropped) {
-        status.textContent = ''
-        return
-      }
+      if (signal.aborted) return
       // a key that could not be cleared from storage is said whether or not the test passed
       const notStored = result.warning ? [t('sessionNotStored')] : []
       if (!test.ok) {
@@ -631,7 +607,7 @@ export async function mountAiPanel(
       status.textContent = [test.text, saved].filter(Boolean).join(' ')
       options.onReady?.(!before)
     } catch (error) {
-      if (revision !== settingsRevision) return
+      if (signal.aborted) return
       status.textContent = failure(error)
     } finally {
       button.disabled = false
@@ -639,16 +615,16 @@ export async function mountAiPanel(
   })
   // Tests without saving; a request only on this click (docs/spec/ai.md, Test connection).
   get<HTMLButtonElement>('test').addEventListener('click', async () => {
-    const revision = ++settingsRevision
+    const signal = restart()
     const button = get<HTMLButtonElement>('test')
     status.textContent = provider.value === 'acp' ? '' : t('testing')
     button.disabled = true
     try {
-      const test = await runTest(formFields(), revision)
+      const test = await runTest(formFields(), signal)
       if (test) status.textContent = test.text
-      else if (revision === settingsRevision) status.textContent = ''
+      else if (!signal.aborted) status.textContent = ''
     } catch (error) {
-      if (revision !== settingsRevision) return
+      if (signal.aborted) return
       status.textContent = failure(error)
     } finally {
       button.disabled = false
@@ -657,22 +633,20 @@ export async function mountAiPanel(
   get('forget').addEventListener('click', async () => {
     // Forget empties the field and drops what is pending (onRevoked, above), then says so
     const forgetting = forgetConfiguration()
-    const revision = ++settingsRevision
+    const signal = restart()
     try {
       const result = await forgetting
-      if (revision !== settingsRevision) return
+      if (signal.aborted) return
       status.textContent = t(result.warning ? 'forgetPartial' : 'forgotten')
     } catch {
-      if (revision !== settingsRevision) return
+      if (signal.aborted) return
       status.textContent = t('forgetFailed')
     }
   })
   return {
     dispose() {
       // a save or test still pending in this form never lands
-      settingsRevision += 1
-      testAbort?.abort()
-      stopAccess()
+      work.abort()
       stopRevoked()
       stopListening()
       key.value = ''

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Two windows of the app share the remembered settings and their revision (docs/spec/ai.md,
-// Use these settings runs the connection test): a Forget in one revokes the key in every
-// window, and a save prepared before it never writes the key back.
+// @vitest-environment jsdom
+// Two windows of the app share the remembered settings (docs/spec/ai.md, Other windows): a
+// change in one takes effect in the other when the user comes back to it, and a keyed request
+// always reads the store.
 import { afterEach, expect, it, vi } from 'vitest'
 
 // one browser's settings store, shared by both windows
@@ -11,11 +12,6 @@ vi.mock('@gladoffice/platform', () => ({
     settings: {
       get: async (key: string, fallback: unknown) => (stored.has(key) ? stored.get(key) : fallback),
       set: async (key: string, value: unknown) => void stored.set(key, value),
-      swap: async (key: string, expected: unknown, writes: Record<string, unknown>) => {
-        if (!Object.is(stored.get(key), expected)) return false
-        for (const [name, value] of Object.entries(writes)) stored.set(name, value)
-        return true
-      },
     },
   },
 }))
@@ -35,26 +31,21 @@ const key = {
 }
 afterEach(() => stored.clear())
 
-it("Forget in another window revokes this window's key at once", async () => {
+it("another window's Forget takes effect when this window comes back", async () => {
   const a = await openWindow()
   await a.setConfiguration(key)
-  expect(a.getAgentAccess().available).toBe(true)
   const b = await openWindow()
   expect((await b.getConfiguration())?.model).toBe('gpt-x')
   await b.forgetConfiguration()
+  await new Promise((done) => setTimeout(done, 20))
+  expect(a.getAgentAccess().available).toBe(true)
+  window.dispatchEvent(new Event('focus'))
   await vi.waitFor(() => expect(a.getAgentAccess().available).toBe(false))
   expect(await a.getConfiguration()).toBeNull()
-})
-
-it("a save prepared before another window's Forget never writes the key back", async () => {
-  const a = await openWindow()
-  await a.setConfiguration(key)
-  const before = await a.storedRevision()
-  const b = await openWindow()
-  await b.forgetConfiguration()
-  const result = await a.setConfiguration({ ...key, apiKey: 'sk-late' }, { revision: before })
-  expect(result.dropped).toBe(true)
-  expect(stored.get('gladoffice.ai.configuration')).toBeNull()
+  // a save elsewhere comes in when the page becomes visible again
+  stored.set('gladoffice.ai.configuration', { ...key, model: 'gpt-y' })
+  document.dispatchEvent(new Event('visibilitychange'))
+  await vi.waitFor(async () => expect((await a.getConfiguration())?.model).toBe('gpt-y'))
 })
 
 /** a keyed request as every caller builds it: the held key's placeholder in its header */
@@ -73,7 +64,6 @@ it('a keyed request reads the remembered key from its store: a key forgotten els
   expect(JSON.stringify(fetch.mock.calls[0])).toContain('sk-shared')
   // another window forgot it, and no message arrived
   stored.set('gladoffice.ai.configuration', null)
-  stored.set('gladoffice.ai.revision', Number(stored.get('gladoffice.ai.revision')) + 1)
   await expect(keyed(a)).rejects.toThrow(/Refused/)
   expect(fetch).toHaveBeenCalledTimes(1)
   // and this window has dropped it
@@ -94,7 +84,6 @@ it('another provider saved elsewhere with the same key: the old provider gets no
   await a.setConfiguration(cloud)
   // another window moved to a local gateway that takes the same token, and verified it
   stored.set('gladoffice.ai.configuration', { ...cloud, baseUrl: 'http://127.0.0.1:1234/v1' })
-  stored.set('gladoffice.ai.revision', Number(stored.get('gladoffice.ai.revision')) + 1)
   await expect(
     a.keyedFetch('https://cloud.example/v1/chat/completions', {
       method: 'POST',
@@ -140,6 +129,7 @@ it("a memory-only key is this window's own: another window's Forget leaves it", 
   await a.setConfiguration({ ...key, remember: false })
   const b = await openWindow()
   await b.forgetConfiguration()
+  window.dispatchEvent(new Event('focus'))
   await new Promise((done) => setTimeout(done, 20))
   expect(a.getAgentAccess().available).toBe(true)
 })

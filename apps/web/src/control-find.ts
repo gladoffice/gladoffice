@@ -6,6 +6,7 @@
  * of control.ts.
  */
 import type { EditorControlPort, FoundControl, Reply } from '@gladoffice/platform'
+import { NO_INDEX } from '@gladoffice/ui/command-search/types'
 import type { ControlTabInfo, WorkspaceControlHost } from './control'
 import { ControlError } from './control-catalog'
 
@@ -13,8 +14,6 @@ import { ControlError } from './control-catalog'
 const SHELL = 'shell:'
 /** Shell matches added beside a tab's. */
 const SHELL_BESIDE_TAB = 5
-/** An editor without a command search (a viewer): its answer, worded here. */
-const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
 
 interface FinderContext {
   host: WorkspaceControlHost

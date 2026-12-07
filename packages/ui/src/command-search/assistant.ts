@@ -7,7 +7,12 @@ import { search } from './build'
 import { loadIndex, locateIn, placeNote, showCommand } from './open'
 import { searchStrings } from './strings'
 import type { AgentErrorCode, FoundControl, Reply, ShownControl } from '@gladoffice/platform'
-import type { CommandSearchHost, CommandSearchSource, SearchCommand } from './types'
+import {
+  NO_INDEX,
+  type CommandSearchHost,
+  type CommandSearchSource,
+  type SearchCommand,
+} from './types'
 
 /** Where to search: an adapter, the quick-access group beside it and the interface language. */
 export interface SearchTarget {
@@ -89,7 +94,6 @@ async function editorIn(root: Node): Promise<SearchTarget | undefined> {
 
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
-const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
 
 /**
  * The editor control RPC's `findControls` for the editor drawn in `root` (agent-rpc.md): kept

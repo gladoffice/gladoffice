@@ -155,42 +155,6 @@ it('Forget during a pending test aborts it: no further request carries the key',
   expect(await getConfiguration()).toBeNull()
 })
 
-it('a save from a test that ran while another window changed the settings is dropped', async () => {
-  // the settings revision is shared storage: another window's Forget moves it
-  let release!: () => void
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(
-      () =>
-        new Promise<Response>((done) => {
-          release = () => done(new Response(JSON.stringify({ id: 'gpt-x' }), { status: 200 }))
-        }),
-    ),
-  )
-  const get = await mount()
-  // a transactional store, shared with the other window
-  const stored = new Map<string, unknown>()
-  store.get.mockImplementation(async (key: string, fallback: unknown) =>
-    stored.has(key) ? stored.get(key) : fallback,
-  )
-  const swap = vi.fn(async (key: string, expected: unknown, writes: Record<string, unknown>) => {
-    if (!Object.is(stored.get(key), expected)) return false
-    for (const [name, value] of Object.entries(writes)) stored.set(name, value)
-    return true
-  })
-  Object.assign(store, { swap })
-  await fill(get)
-  get<HTMLFormElement>('settings').requestSubmit()
-  await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.testing))
-  // the other window forgets
-  stored.set('gladoffice.ai.revision', 7)
-  release()
-  await new Promise((done) => setTimeout(done, 20))
-  expect(await getConfiguration()).toBeNull()
-  expect(stored.get('gladoffice.ai.configuration')).toBeUndefined()
-  delete (store as { swap?: unknown }).swap
-})
-
 it('a failing test still says when the key could not be cleared from storage', async () => {
   vi.stubGlobal('fetch', answer(401))
   const get = await mount()
@@ -381,32 +345,4 @@ it('Forget while a remembered save waits on storage leaves the field empty', asy
   await forgetting
   await new Promise((done) => setTimeout(done, 20))
   expect(get<HTMLInputElement>('key').value).toBe('')
-})
-
-it('Forget while a save reads the settings revision stops it before any request', async () => {
-  const fetch = answer(200)
-  vi.stubGlobal('fetch', fetch)
-  const get = await mount()
-  // a transactional store whose revision read the test releases
-  const stored = new Map<string, unknown>()
-  let releaseRead!: () => void
-  store.get.mockImplementation(async (name: string, fallback: unknown) => {
-    if (name === 'gladoffice.ai.revision') await new Promise<void>((done) => (releaseRead = done))
-    return stored.has(name) ? stored.get(name) : fallback
-  })
-  Object.assign(store, {
-    swap: vi.fn(async (name: string, expected: unknown, writes: Record<string, unknown>) => {
-      if (!Object.is(stored.get(name), expected)) return false
-      for (const [entry, value] of Object.entries(writes)) stored.set(entry, value)
-      return true
-    }),
-  })
-  await fill(get)
-  get<HTMLFormElement>('settings').requestSubmit()
-  await vi.waitFor(() => expect(releaseRead).toBeDefined())
-  get('forget').click()
-  releaseRead()
-  await new Promise((done) => setTimeout(done, 20))
-  expect(fetch).not.toHaveBeenCalled()
-  delete (store as { swap?: unknown }).swap
 })

@@ -18,18 +18,6 @@ beforeEach(() => {
 })
 
 describe('IndexedDB durability', () => {
-  it('two windows swapping the same expected setting at once: exactly one writes', async () => {
-    // two connections to one database, as two tabs have
-    const a = createPlatform({ storage: new IndexedDbStorage('swap-test', () => factory) })
-    const b = createPlatform({ storage: new IndexedDbStorage('swap-test', () => factory) })
-    const results = await Promise.all([
-      a.settings.swap!('rev', undefined, { rev: 1, key: 'from-a' }),
-      b.settings.swap!('rev', undefined, { rev: 1, key: 'from-b' }),
-    ])
-    expect(results.filter(Boolean)).toHaveLength(1)
-    expect(await a.settings.get('key', '')).toBe(results[0] ? 'from-a' : 'from-b')
-  })
-
   it('roundtrips binary bytes through a closed database and new platform instance', async () => {
     const firstStorage = new IndexedDbStorage('binary-test', () => factory)
     const first = createPlatform({

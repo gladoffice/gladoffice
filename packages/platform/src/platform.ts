@@ -28,7 +28,6 @@ import type {
   StorageMutation,
   StoredFile,
   StoredHandle,
-  TransactionalStorage,
 } from './types'
 
 /**
@@ -633,28 +632,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         visible('Save setting', () =>
           storage.write([{ store: 'settings', key, value: { value } }]),
         ),
-      swap: (key: string, expected: unknown, writes: Record<string, unknown>) =>
-        visible('Save setting', async () => {
-          const entries = Object.entries(writes).map(([name, value]) => ({
-            store: 'settings' as const,
-            key: name,
-            value: { value },
-          }))
-          const holds = (entry: { value: unknown } | undefined) => Object.is(entry?.value, expected)
-          const update = (storage as Partial<TransactionalStorage>).update?.bind(storage)
-          let wrote = false
-          if (update)
-            await update<{ value: unknown }>({ store: 'settings', key }, 'settings', (entry) => {
-              wrote = holds(entry)
-              return wrote ? entries : []
-            })
-          else {
-            // a storage without transactions (the tests' memory storage): read, then write
-            wrote = holds(await storage.get<{ value: unknown }>('settings', key))
-            if (wrote) await storage.write(entries)
-          }
-          return wrote
-        }),
     },
     autosave: {
       put(file) {

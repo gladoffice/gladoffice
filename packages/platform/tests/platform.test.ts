@@ -814,18 +814,6 @@ describe('browser platform', () => {
     }
   })
 
-  it('settings.swap writes only while the key still holds the expected value', async () => {
-    const { platform } = fixture()
-    // a missing key holds undefined
-    expect(await platform.settings.swap!('rev', undefined, { rev: 1, other: 'a' })).toBe(true)
-    expect(await platform.settings.get('other', '')).toBe('a')
-    // another writer moved it: nothing is written
-    expect(await platform.settings.swap!('rev', 0, { rev: 1, other: 'b' })).toBe(false)
-    expect(await platform.settings.get('other', '')).toBe('a')
-    expect(await platform.settings.swap!('rev', 1, { rev: 2, other: 'c' })).toBe(true)
-    expect(await platform.settings.get('rev', 0)).toBe(2)
-  })
-
   it('keeps permission failure and unsupported dialogs explicit', async () => {
     const { platform, storage } = fixture()
     storage.fail = new DOMException('Denied', 'NotAllowedError')

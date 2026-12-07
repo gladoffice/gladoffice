@@ -13,8 +13,6 @@ import {
 } from './settings-session'
 
 const STORAGE_KEY = 'gladoffice.ai.configuration'
-/** The settings revision all windows share (storedRevision). */
-const REVISION_KEY = 'gladoffice.ai.revision'
 /** The desktop app's keychain entry for the remembered configuration, keys included. */
 const KEYCHAIN_ENTRY = 'ai-configuration'
 /** Where the shell offers its AI to its editor frames: key-free calls, never the key. */
@@ -29,8 +27,6 @@ export type { AgentAccess, AgentAccessChangeReason } from './settings-session'
 export interface ConfigurationUpdateResult {
   configuration: AiConfiguration
   warning?: string
-  /** another window's save or Forget overtook this save: nothing was stored */
-  dropped?: true
 }
 export interface ForgetConfigurationResult {
   warning?: string
@@ -519,97 +515,34 @@ export function usableConfiguration(configuration: AiConfiguration | null | unde
  */
 export const noEndpoint = (provider: Provider | undefined): boolean =>
   provider === 'acp' || provider === 'prompt'
-// ---- the windows of one browser (docs/spec/ai.md, Use these settings runs the connection test)
-// The remembered configuration and its revision live together in the settings store: a save
-// and a Forget move the revision in the same transaction that writes the key, a save prepared
-// before another window's change is dropped, and every other window drops its key at once.
-
 /**
- * Whether this page keeps the shared revision: the shell, with a transactional settings
- * store (the browser's IndexedDB). The desktop and mobile apps keep the key in the keychain
- * and have one window; an editor frame asks the shell.
+ * Another window's save or Forget takes effect when this window comes back to the front
+ * (owner decision, 2026-12-07; docs/spec/ai.md, Other windows): it reads the remembered
+ * settings again and takes them when they differ. A memory-only key is this window's own and
+ * stays. `keyedFetch` reads the store before every keyed request anyway. The desktop and
+ * mobile apps keep the key in the keychain and have one window; an editor frame asks the shell.
  */
-const sharedRevision = (): boolean =>
-  !shellHost() && !platform.keychain && typeof platform.settings.swap === 'function'
-/** What this window last saw of the stored revision; undefined until first read. */
-let seenRevision: number | undefined
-/** The stored revision as stored (undefined before the first save); throws when storage does. */
-const readStoredRevision = (): Promise<unknown> =>
-  platform.settings.get<unknown>(REVISION_KEY, undefined)
-/** The stored settings revision, for a save prepared now (`setConfiguration`'s `revision`). */
-export async function storedRevision(): Promise<number> {
-  if (!sharedRevision()) return 0
-  return Number(await readStoredRevision().catch(() => 0)) || 0
-}
-/** Tells the other windows a save or Forget happened; null where there is no channel. */
-const channel = (() => {
-  if (typeof BroadcastChannel !== 'function' || shellHost()) return null
-  const opened = new BroadcastChannel('gladoffice-ai')
-  opened.addEventListener('message', () => void syncWithOtherWindows())
-  ;(opened as { unref?: () => void }).unref?.()
-  return opened
-})()
-// a window coming back to the front reads the settings again, with or without a channel
-if (typeof window !== 'undefined' && !shellHost())
-  window.addEventListener('focus', () => void syncWithOtherWindows())
-/**
- * Stores `value` (null forgets) and moves the revision in one transaction; false when
- * `expected` is given and the stored revision moved since (another window's change won).
- * The desktop and mobile apps keep the key in the keychain and have one window.
- */
-async function commitStored(
-  value: AiConfiguration | null,
-  expected?: number,
-  wanted?: () => boolean,
-): Promise<boolean> {
-  if (!sharedRevision()) {
-    await writeRemembered(value, wanted)
-    return true
-  }
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const raw = await readStoredRevision()
-    const current = Number(raw) || 0
-    if (expected !== undefined && current !== expected) return false
-    const writes = { [REVISION_KEY]: current + 1, [STORAGE_KEY]: value }
-    if (await platform.settings.swap!(REVISION_KEY, raw, writes)) {
-      seenRevision = current + 1
-      channel?.postMessage('changed')
-      return true
-    }
-    if (expected !== undefined) return false
-  }
-  throw new Error('AI settings could not be stored.')
-}
-/**
- * When another window says so, or this one comes to the front: a stored revision this window
- * has not seen means another window saved or forgot. A remembered key held here is dropped
- * (its requests abort, the key form empties), then the stored configuration is taken. A
- * memory-only key is this window's own and stays. `keyedFetch` reads the store anyway.
- */
-async function syncWithOtherWindows(): Promise<void> {
-  if (!sharedRevision()) return
-  let current: number
-  try {
-    current = Number(await readStoredRevision()) || 0
-  } catch {
-    return
-  }
-  if (seenRevision === undefined || current === seenRevision) {
-    seenRevision ??= current
-    return
-  }
-  seenRevision = current
-  if (session.configuration && !session.configuration.remember) return
-  takeStored(null)
+async function rereadStored(): Promise<void> {
+  const held = session.configuration
+  if (held === undefined || held?.remember === false) return
   const revision = session.revision
-  let saved: AiConfiguration | null
+  let stored: AiConfiguration | null
   try {
     const read = await readRemembered()
-    saved = read && validateConfiguration(read)
+    stored = read && validateConfiguration(read)
   } catch {
-    saved = null
+    return
   }
-  if (session.revision === revision && saved?.remember) takeStored(saved)
+  if (!stored?.remember) stored = null
+  if (session.revision !== revision) return
+  if (held && stored ? sameConfiguration(held, stored) : held === stored) return
+  takeStored(stored)
+}
+if (typeof window !== 'undefined' && !shellHost() && !platform.keychain) {
+  window.addEventListener('focus', () => void rereadStored())
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void rereadStored()
+  })
 }
 /** This window takes `stored` (null drops its key): requests abort, the key form empties. */
 function takeStored(stored: AiConfiguration | null): void {
@@ -656,10 +589,7 @@ export async function getConfiguration(): Promise<AiConfiguration | null> {
 async function vaultConfiguration(): Promise<AiConfiguration | null> {
   if (session.configuration !== undefined) return copyVault()
   const revision = session.revision
-  // the revision first: a change after it is one this window has not seen
-  const stored = sharedRevision() ? await storedRevision() : 0
   const saved = await readRemembered()
-  seenRevision ??= stored
   // A slow persisted read must not resurrect a key the user has just forgotten
   // or replace a newly chosen memory-only key.
   if (session.revision !== revision || session.configuration !== undefined) return copyVault()
@@ -675,15 +605,8 @@ async function vaultConfiguration(): Promise<AiConfiguration | null> {
     return null
   }
 }
-/**
- * Persistence is never implicit; failed removal of an older key is disclosed. With
- * `revision` (`storedRevision()` read when the save was prepared), a save another window's
- * change overtook is dropped: `dropped`, and this window takes the stored settings.
- */
-export async function setConfiguration(
-  input: AiConfiguration,
-  options: { revision?: number } = {},
-): Promise<ConfigurationUpdateResult> {
+/** Persistence is never implicit; failed removal of an older key is disclosed. */
+export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
   // an editor frame never writes settings: they are saved in the shell's key tab
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
   // the form's held key (`KEY_HELD_BY_SHELL`) is the key stored now, for the same provider
@@ -707,14 +630,7 @@ export async function setConfiguration(
   notifyAccess()
   try {
     // the write is wanted only while nothing changed since (a Forget queued after it wins)
-    const wanted = () => session.revision === revision
-    if (!(await commitStored(config.remember ? config : null, options.revision, wanted))) {
-      if (session.revision === revision) session.configuration = null
-      // this window takes whatever the winning change stored
-      seenRevision = -1
-      await syncWithOtherWindows()
-      return { configuration: keyFree(config), dropped: true }
-    }
+    await writeRemembered(config.remember ? config : null, () => session.revision === revision)
   } catch (error) {
     if (config.remember) {
       if (session.revision === revision) {
@@ -755,7 +671,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   notifyRevoked()
   notifyChange()
   try {
-    await commitStored(null)
+    await writeRemembered(null)
     return {}
   } catch {
     return {

@@ -291,26 +291,21 @@ frame's request is refused while the saved configuration is not usable`,
     `key-in-shell.test.ts`; `enters the provider at the click, before the page renders`,
     artboard `semantic.test.ts`; `Generate semantic code sends nothing when the settings
 changed after the click`, artboard `island.test.ts`).
-    **Other windows** (`settings-windows.test.ts`, `settings-focus.test.ts`): the remembered
-    configuration and a settings revision (`gladoffice.ai.revision`) live together in the
-    settings store (IndexedDB); a save and a Forget move the revision in the same read-write
-    transaction that writes the key (`settings.swap`; `two windows swapping the same expected
-setting at once: exactly one writes`, platform `storage.test.ts`), and a save prepared at
-    an earlier revision is dropped there. A window that sees a revision it did not write (a
-    message on the `gladoffice-ai` BroadcastChannel, or focus, with or without a channel)
-    drops its remembered key at once, which aborts its requests and empties the key form,
-    and reads the stored settings again; `keyedFetch` reads the store before every keyed
-    request anyway (`Forget in another window revokes this window's key at once`, `a save
-prepared before another window's Forget never writes the key back`, `a keyed request reads
-the remembered key from its store: a key forgotten elsewhere is not sent`, `a store that
-cannot be read sends no remembered key`, `a memory-only key is this window's own: another
-window's Forget leaves it`, `Forget in the same turn as a keyed request stops it before it
-starts`, `focus drops a key another window forgot, without a BroadcastChannel`). The key
-    form drops a save or test still pending when the key is forgotten, here or in another
-    window, and re-checks after every await before it sends (`the key field never holds a
-saved key, and Forget empties it`, `Forget while a save reads the settings revision stops it
-before any request`). The desktop and mobile apps keep the key in the keychain and have one
-    window. The top bar's AI
+    **Other windows** (`settings-windows.test.ts`; owner decision, 2026-12-07): a change in
+    another window takes effect when the user comes back to this one. On focus, or when the
+    page becomes visible, the window reads the remembered settings again and, when they
+    differ from what it holds, takes them: a remembered key it held is dropped, which aborts
+    its requests and empties the key form. `keyedFetch` reads the store before every keyed
+    request anyway, so a key forgotten elsewhere is never sent (`another window's Forget
+takes effect when this window comes back`, `a keyed request reads the remembered key from its
+store: a key forgotten elsewhere is not sent`, `a store that cannot be read sends no remembered
+key`, `a memory-only key is this window's own: another window's Forget leaves it`, `Forget
+in the same turn as a keyed request stops it before it starts`). The key form keeps one
+    abort signal for what it has running (a test, a save): a newer test or save, Forget here
+    or in another window, and closing the form abort it, and every step after an await
+    checks it before it shows, sends or stores anything (`the key field never holds a saved
+key, and Forget empties it`). The desktop and mobile apps keep the key in the keychain and
+    have one window. The top bar's AI
     button is the exception: it is always shown (shell.md, Agent dock). Document content is
     never hidden with them: a Docs block an outside AI edited carries the AI highlight class
     `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
@@ -336,21 +331,19 @@ configuration`.
     and only a completion shows the key itself works. A local
     agent passes only on this test's own probe, and only when the agent being saved was
     found, never the one the menu falls back to. The picture support the test found is saved
-    with the configuration. Any settings change while the test runs (Forget, another save,
-    in this form, a newer one or another window) drops the save: Forget, another save, a
-    newer test of any kind (a local agent's too) and a closed form abort the test's requests,
-    so no later step sends the key; another window's change moved the stored revision, so the
-    save is dropped in its own transaction (Other windows, above) and the line under the
-    buttons is cleared. A forgotten key never comes back. A key that
+    with the configuration. Forget (here, or in another window once this one comes back),
+    another save, a newer test of any kind (a local agent's too) and a closed form abort the
+    test and drop the save, so no later step sends the key. A forgotten key never comes
+    back. A key that
     could not be cleared from storage is said whether or not the test passed. Acceptance
     (`packages/ai-web/tests/panel-use-settings.test.ts`): `Use these settings tests first
 and saves a passing key as verified`, `a failing test saves the configuration unverified
-and names the problem`, `onReady fires only when no usable configuration existed before`,
+and names the problem`, `onReady fires on every pass, first only when no usable configuration
+existed before`,
     `a connection test still pending in an old form never saves after Forget`, `a failing test
 still says when the key could not be cleared from storage`, `the picture support the test
 found is saved with the configuration`, `Forget during a pending test aborts it: no
-further request carries the key`, `a save from a test that ran while another window changed
-the settings is dropped`; (`provider-problems.test.ts`) `a /models answer that is not a model
+further request carries the key`; (`provider-problems.test.ts`) `a /models answer that is not a model
 list is checked with one tiny completion`, `the completion decides after a list of entries
 with no model id`, `the completion decides after a 404 that names the route`, `the completion
 decides after a 405`, `a public model list with a key the completion refuses does not pass`;
