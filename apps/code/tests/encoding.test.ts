@@ -133,4 +133,18 @@ describe('encodings and line endings in Code & Text', () => {
     expect((await second.handle.save()).bytes).toBe(utf16.bytes)
     second.handle.dispose()
   })
+
+  it("an encoding chosen while a save writes is the next save's", async () => {
+    const { handle, editor, choose } = await open(file('cities.txt', gbk()))
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    const writing = await handle.save()
+    choose('encoding', 'save', 'gb18030')
+    handle.saved?.(writing, writing.rev)
+    flushSync()
+    expect([...(await handle.save()).bytes]).toEqual([
+      ...encodeText(`新${chinese}`, 'gb18030', false)!,
+    ])
+    handle.dispose()
+  })
 })

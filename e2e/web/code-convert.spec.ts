@@ -21,10 +21,8 @@ test('a JSON file saves as YAML and reopens as YAML', async ({ page }, info) => 
   const saved = await saveDownload(page, info, 'settings.yaml', 'yaml')
   expect(saved.download.suggestedFilename()).toBe('settings.yaml')
   expect(saved.bytes.toString('utf8')).toBe('name: GladOffice\ntags:\n  - docs\n  - sheets\n')
-  // the tab now edits the YAML file
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('settings.yaml')
-  const reopened = await editor(page, 'code')
-  await expect(reopened.locator('.cm-content')).toContainText('name: GladOffice')
+  // a copy: the tab keeps its own file (docs/spec/shell.md, Save as type)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('settings.json')
 })
 
 test('an SRT file saves as VTT', async ({ page }, info) => {

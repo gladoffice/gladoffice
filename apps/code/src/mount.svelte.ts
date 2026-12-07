@@ -351,11 +351,11 @@ export async function mountEditor(
         savedRev === undefined
           ? text !== decodeTextAs(file.bytes, written.encoding).text
           : savedRev !== rev
-      // the file on disk is now in the encoding that was written
-      // and the next Save writes it again
+      // the file on disk is now in the encoding that was written, and the next Save writes it
+      // again unless another one was chosen while it was written
       read = written
-      write = { ...written }
-      encodingChosen = false
+      if (!edited) write = { ...written }
+      encodingChosen &&= edited
       props.encoding = read.encoding
       props.bom = read.bom
       props.saveEncoding = write.encoding

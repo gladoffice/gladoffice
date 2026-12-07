@@ -83,9 +83,12 @@ export class Tab {
   set dirty(value: boolean) {
     this.savedRev = value ? Math.min(this.savedRev, this.editRev - 1) : this.editRev
   }
-  /** the id the document goes by (the session, a second open of it): its file's, else its copy's */
+  /**
+   * the id the document goes by (the session, its lock, a second open of it): its recovery
+   * copy's, which an import's editor may give a new id, else its file's, else its seed's
+   */
   get docId(): string | undefined {
-    return (this.file ?? this.recoveryFile ?? this.seed)?.id
+    return (this.recoveryFile ?? this.file ?? this.seed)?.id
   }
   /** what the editor opens: a restored tab's recovery copy, else the seed, else its own file */
   get opens(): OfficeFile | undefined {

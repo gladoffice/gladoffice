@@ -34,6 +34,7 @@ const f = vi.hoisted(() => ({
     lastSaveResult: vi.fn(),
     get: vi.fn(async (_id: string): Promise<unknown> => undefined),
     rename: vi.fn(async (): Promise<string> => 'none'),
+    canSaveFolders: vi.fn(() => false),
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
@@ -357,4 +358,46 @@ it('the capture keeper names only a capture its host still keeps', () => {
   expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'copy', clean: true })).toBe(
     undefined,
   )
+})
+
+it("a loss warning's choice of the document's own type writes its own file, not a copy", async () => {
+  const formats: SaveFormat[] = [
+    docFormats[0]!,
+    { id: 'txt', extensions: ['txt'], mimeType: 'text/plain', export: true },
+  ]
+  const { tab, editor } = await mounted(undefined, { formats })
+  editor.edit()
+  editor.capture = () => ({ ...file('new', 'Untitled.docx'), rev: 1, saveAsFormat: 'docx' })
+  expect(await workspace.saveTab(tab, true, { format: 'txt' })).toBe(true)
+  expect(f.files.save.mock.calls.at(-1)![0]).toMatchObject({ id: 'new' })
+  expect([tab.file?.id, tab.dirty]).toEqual(['new', false])
+})
+
+it("an import whose editor gives the document a new id goes by its recovery copy's id", async () => {
+  const { tab, editor } = await mounted(file('song', 'Song.mid'), { kind: 'music' })
+  editor.edit()
+  editor.capture = () => ({ ...file('score', 'Song.gladmusic', [3]), rev: editor.rev })
+  await workspace.autosave(tab)
+  expect([tab.docId, tab.file?.id]).toEqual(['score', 'song'])
+})
+
+it('an adopt left for an edit made while it was written asks where on the next Save', async () => {
+  // a package's ZIP file saved as its folder outside a git folder: its own target
+  f.files.canSaveFolders.mockReturnValueOnce(true)
+  const formats: SaveFormat[] = [
+    { id: 'gladdoc', extensions: ['gladdoc'], mimeType: 'application/zip' },
+    { id: 'gladdoc_folder', extensions: ['gladdoc'], mimeType: 'application/zip', folder: true },
+  ]
+  const { tab, editor } = await mounted(file('report', 'Report.gladdoc'), { formats })
+  editor.edit()
+  const finish = pendingWrite()
+  const saving = workspace.saveTab(tab, true, { format: 'gladdoc_folder' })
+  await vi.waitFor(() => expect(f.files.save).toHaveBeenCalled())
+  editor.edit()
+  finish()
+  expect(await saving).toBe(true)
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.dirty).toBe(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ saveAs: true })
 })

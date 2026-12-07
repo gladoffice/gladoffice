@@ -121,10 +121,9 @@ test('Save As xls writes an Excel 97 file that reopens', async ({ page }, info) 
   expect(saved.download.suggestedFilename()).toBe('styled-workbook.xls')
   expect([...saved.bytes.subarray(0, 8)]).toEqual(OLE2)
   await expect(chooser).toBeHidden()
-  // the tab reopens on the saved file, which converts again and stays an xls
-  await expectStyled(await sheets(page))
+  // a copy: the tab keeps its own file (docs/spec/shell.md, Save as type)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
-    'styled-workbook.xls',
+    'styled-workbook.ods',
   )
   // and the saved file opens on its own
   await closeActive(page)

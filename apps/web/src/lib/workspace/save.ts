@@ -481,7 +481,8 @@ export async function saveTab(
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
     const changedFormat = target && current && target.id !== current.id
-    const copy = decided || (!!saveAsFormat && isCopy(tab, target, current, !!here))
+    // the loss warning's choice is the last word on the type, so on copy or not
+    const copy = saveAsFormat ? isCopy(tab, target, current, !!here) : decided
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
@@ -525,9 +526,11 @@ export async function saveTab(
     for (const notice of notices) notify(notice)
     const rev = captureRev(file)
     // an adopt that would reopen the tab on a file without an edit made while it was written
-    // leaves the tab as it was: still unsaved, its next Save asks again
+    // leaves the tab as it was: still unsaved, and its next Save asks where, since the platform
+    // already binds the tab's id to the file written
     const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
     if (copy || (reopens && tab.editRev !== rev)) {
+      tab.saveAsFirst ||= !copy
       // the converted file is written, and the tab stays on its own file (a viewer's; an export
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)

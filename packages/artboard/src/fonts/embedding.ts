@@ -60,6 +60,8 @@ export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): 
   editor.mapDocument(
     (doc) => {
       doc.fonts = docFontsOf(setting, [])
+      // a change the shell counts as a revision, though not an undo step (shell.md, Save state)
+      doc.updatedAt = Math.max(Date.now(), editor.doc.updatedAt + 1)
     },
     { noHistory: true },
   )

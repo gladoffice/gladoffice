@@ -60,7 +60,7 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
   if (!locks) return
   const wanted = new Map<string, Tab>()
   for (const tab of tabs) {
-    const id = tab.file?.id
+    const id = tab.docId
     // a viewer never writes its file (docs/spec/viewers.md)
     if (id && !tab.closed && !isViewer(tab.kind) && !wanted.has(id)) wanted.set(id, tab)
   }
