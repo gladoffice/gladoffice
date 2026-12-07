@@ -2760,6 +2760,58 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
+
+  - **Save state** (design, 2026-12-07, for the owner's approval; TODO.md: Shell save state
+    machine). One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as
+    "never had a file", `reopenedOnSave`, the recovery file in `tab.file`):
+    - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
+      change the user or an agent makes, an undo and a redo included, never back. It reports
+      `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
+      `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
+      recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
+      the saved text is still unsaved until a Save, as in Audio today.
+    - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
+      committed document and its `rev` in one synchronous step before any await (never a live
+      preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
+      snapshot. A late answer to a capture the shell stopped waiting for (timeout, closed host)
+      is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+    - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
+      recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
+      `own`; Open with, rename, Save As and Discard read `own` only.
+    - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
+      editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
+      format), **copy** (another format while `own` exists, an export format, a viewer: a new id,
+      the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
+      and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
+      timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
+      written (the write decides it; a failed store of the record only warns),
+      `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
+      to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
+      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
+    - **Seeded tabs** (a template, a library piece, a duplicate, a newer file, an import report)
+      have `own` none plus `seed` (the file they started from, for the dialog's folder and name),
+      so their first Save asks where and is an adopt; a rename never changes this.
+    - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
+      unchanged); the editor's Save stays enabled while the tab is unsaved.
+
+    It closes TODO "Shell save state machine" (all its sub-items: recovery vs own file, seeded vs
+    never-saved, the reopen cases now only for adopt, decided-before-capture, storage failure,
+    the capture keeper, and the editor items through the revision rule: 3D's saved step, undo
+    during a write, a capture read before its await, previews kept out of captures, Code & Text's
+    encoding choice as a change) and TODO "SVG save during a slow save". Acceptance (shell,
+    `apps/web/tests/save-state.test.ts`): `unsaved is only an edit revision past the saved one`,
+    `an edit made while a save writes keeps the tab unsaved`, `an undo back to the saved state
+while a save writes keeps the tab unsaved`, `a save marks saved only the revision its capture
+holds`, `a late answer to a capture the shell gave up on is dropped`, `the target own, copy or
+adopt is decided before the editor is asked`, `a recovery copy never becomes the file a Save
+As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`, `a rename
+the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
+to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
+host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
+keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+    Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
+after that save completes`, `a capture reads the committed document before it awaits`, and the
+    editor tests listed under the TODO line keep their names.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
