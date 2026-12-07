@@ -740,7 +740,12 @@ does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20
 web build carries, which also reads Pages, Numbers, Keynote, Visio and Publisher
 ([viewers.md](viewers.md), More formats). The tarball is that `convert/` folder packed as
 `tar --sort=name --mtime='2026-11-13 00:00:00Z' --owner=0 --group=0 --numeric-owner -cf - convert | gzip -n -9`,
-so packing the same folder again gives the same hash. A tag is built only after the release gate (`release-gate.yml`: the commit passed the
+so packing the same folder again gives the same hash (repacked 2026-12-07 from
+`../convert-release-2026-11-13/convert`: the same 108,602,949 B and SHA-256, so the pin
+stands; the local copy is `../keep/assets-packs/release/assets-20261113/`, uploaded on push
+day). The web release (`release-web.yml`) builds gladoffice.com with the same pinned package:
+`the web release carries the desktop release's pinned office converter, checked against its
+hash` (`tools/tests/release-web-workflow.test.mjs`). A tag is built only after the release gate (`release-gate.yml`: the commit passed the
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
 installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and `latest.json` is checked

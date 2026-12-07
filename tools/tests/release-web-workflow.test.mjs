@@ -69,6 +69,7 @@ test("the web release builds with the runbook's addresses behind the gate and ke
   const steps = [
     'web-setup',
     'release-check.mjs "$GITHUB_REF_NAME"',
+    'GLADOFFICE_CONVERT_DIR=',
     'bun run build:site',
     'node tools/check-deploy.mjs',
     'node tools/release-manifest.mjs --out gladoffice-web-manifest.txt',
@@ -86,6 +87,15 @@ test("the web release builds with the runbook's addresses behind the gate and ke
     build,
     /name: gladoffice-web\s+path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt/,
   )
+})
+
+test("the web release carries the desktop release's pinned office converter, checked against its hash", () => {
+  const step = stepOf(build, 'Office converter package')
+  assert.match(step, /apps\/desktop\/converter\.json/)
+  assert.match(step, /gh release download "\$tag" --pattern "\$asset"/)
+  assert.match(step, /sha256sum -c -/)
+  assert.match(step, /GLADOFFICE_CONVERT_DIR=.*>> "\$GITHUB_ENV"/)
+  assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/)
 })
 
 test('the manifest and the tarball are attested by their digests and the manifest is attached to the release', () => {
