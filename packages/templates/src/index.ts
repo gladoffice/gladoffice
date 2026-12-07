@@ -279,6 +279,27 @@ export function loadSearchResources(category: string): Promise<SearchResources> 
   return pending
 }
 
+const tagsOf = (resources: SearchResources) =>
+  Object.fromEntries(Object.entries(resources.extras ?? {}).map(([id, extra]) => [id, extra.t]))
+
+const translatedTags = new Map<string, Promise<Record<string, string[] | undefined>>>()
+
+/** template id → its translated tags, for the gallery's tag filter (design.md, Prebuilt) */
+export function loadTranslatedTags(
+  category: string,
+): Promise<Record<string, string[] | undefined>> {
+  let pending = translatedTags.get(category)
+  if (!pending) {
+    const text = () => loadSearchResources(category).then(tagsOf)
+    pending = import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? readCategoryFile<Record<string, string[]>>(`search/${category}.tags.json`).catch(text)
+      : text()
+    translatedTags.set(category, pending)
+    void pending.catch(() => translatedTags.delete(category))
+  }
+  return pending
+}
+
 async function indexFile(path: string) {
   const bytes = await downloadBytes(new URL(path, filesBase()), path)
   const inflated = bytes.stream().pipeThrough(new DecompressionStream('gzip'))
@@ -406,6 +427,7 @@ export const templateLibrary: TemplateLibrary = {
   categoryLabel,
   loadSearchResources,
   loadSearchIndex: import.meta.env.GLADOFFICE_TEMPLATES_URL ? loadSearchIndex : undefined,
+  loadTranslatedTags,
   loadLookNames,
   loadUseNames,
   loadNames,

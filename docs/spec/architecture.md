@@ -1663,9 +1663,10 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
-    `search/<category>.json` (the text: the tag filter reads its translated tags, and it
+    `search/<category>.json` (the text: the build copies its translated tags into
+    `search/<category>.tags.json` for the tag filter, and it
     makes the files below). The template-site build (`writeTemplateFiles`) combines the
-    catalogue and search JSON into two output files per category,
+    catalogue and search JSON into two index files per category,
     `search/<category>.idx` and `search/<category>.cjk` (gzipped by us, since the host
     compresses text types only; the format and the fallback to the text are in
     editors/design.md, Templates › search index › Prebuilt; a search fetches the `.idx` of

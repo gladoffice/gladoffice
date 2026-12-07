@@ -467,7 +467,13 @@ names file of another language adds nothing` (`packages/artboard/src/gallery/cat
         `search/<category>.idx` (words without CJK) and `search/<category>.cjk` (CJK words)
         into the build output, `dist-tmpl/` or `dist/templates/`. These files live only in
         the built site. Generating all 64 takes 10–20 s on one core (10 s idle, 22 s under load). The gallery's tag
-        filter continues to read the search text's `t`. Each holds what `Stager` makes
+        filter reads the search text's `t` lists from a third file per category,
+        `search/<category>.tags.json` (template id → its translated tags, plain JSON the
+        host compresses; 1.27 MB Brotli for All against the text's 4.0 MB), through
+        `loadTranslatedTags`, and from the search text where that file is missing (a
+        checkout, an older template site). Acceptance: `the tag filter reads each
+category's translated tags from its tags file, the search text only without one`
+        (`packages/templates/src/search-index.test.ts`). The `.idx` and `.cjk` each hold what `Stager` makes
         (`StagedWords`, `StagedCjk`: each word's postings, (document, field, count)
         triples in the order `Stager` meets them, the words in the order they first occur,
         every document's field lengths), with documents numbered by their place among the
