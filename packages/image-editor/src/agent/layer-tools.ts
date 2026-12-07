@@ -71,10 +71,12 @@ export const LAYER_TOOL_OPS: OpDef[] = [
       strokeWidth: WIDTH('the stroke width'),
       lineWidth: WIDTH('the line or arrow width'),
       radius: num(0, 1000, 'corner radius, px'),
-      sides: int(3, 12),
-      points: int(3, 12),
+      sides: int(3, 12, 'polygon side count'),
+      points: int(3, 12, 'star point count'),
     },
-    examples: ['{"op":"editShape","fill":"#e63946","stroke":"#1d3557","strokeWidth":6}'],
+    examples: [
+      '[{"op":"shapeLayer","shape":"star","x":10,"y":10,"width":80,"height":80},{"op":"editShape","fill":"#e63946","stroke":"#1d3557","strokeWidth":6,"points":7}]',
+    ],
   },
   {
     op: 'rasterizeLayer',
