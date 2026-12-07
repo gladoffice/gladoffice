@@ -51,6 +51,7 @@ import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
+import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
 import { errorDetails } from '@gladoffice/platform/error-report'
@@ -175,6 +176,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     fontEmbeddingAnswer(tab, data.requestId, data.state)
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
+  } else if (data.type === 'confirm') {
+    const { requestId, message, alone } = data
+    void askConfirm({ message, confirm: t('ok'), ...(alone ? { alone } : {}) }).then((yes) =>
+      tab.send({ type: 'confirmed', requestId, yes }),
+    )
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {

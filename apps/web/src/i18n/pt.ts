@@ -188,6 +188,7 @@ export default {
   closeTitle: 'Salvar as alterações?',
   closeMessage: '“{name}” tem alterações que não foram salvas em um arquivo.',
   cancel: 'Cancelar',
+  ok: 'OK',
   discard: 'Descartar alterações',
   save: 'Salvar',
   saveReadyTitle: 'Seu arquivo está pronto',

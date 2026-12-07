@@ -188,6 +188,7 @@ export default {
   closeTitle: 'Änderungen speichern?',
   closeMessage: '„{name}“ enthält Änderungen, die nicht in einer Datei gespeichert wurden.',
   cancel: 'Abbrechen',
+  ok: 'OK',
   discard: 'Änderungen verwerfen',
   save: 'Speichern',
   saveReadyTitle: 'Ihre Datei ist bereit',

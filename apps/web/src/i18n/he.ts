@@ -185,6 +185,7 @@ export default {
   closeTitle: 'לשמור את השינויים?',
   closeMessage: 'ב-“{name}” יש שינויים שלא נשמרו לקובץ.',
   cancel: 'ביטול',
+  ok: 'OK',
   discard: 'ביטול השינויים',
   save: 'שמור',
   saveReadyTitle: 'הקובץ שלך מוכן',

@@ -187,6 +187,7 @@ export default {
   closeTitle: 'Uložit změny?',
   closeMessage: '„{name}“ obsahuje změny, které nebyly uloženy do souboru.',
   cancel: 'Zrušit',
+  ok: 'OK',
   discard: 'Zahodit změny',
   save: 'Uložit',
   saveReadyTitle: 'Soubor je připraven',

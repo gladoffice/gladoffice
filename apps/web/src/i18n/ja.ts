@@ -186,6 +186,7 @@ export default {
   closeTitle: '変更を保存しますか？',
   closeMessage: '「{name}」にはファイルに保存されていない変更があります。',
   cancel: 'キャンセル',
+  ok: 'OK',
   discard: '変更を破棄',
   save: '保存',
   saveReadyTitle: 'ファイルの準備ができました',

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { copyOfficeFile, createPlatform, SavePersistenceError } from '../src/platform'
+import {
+  copyOfficeFile,
+  createPlatform,
+  SavePersistenceError,
+  setDialogHost,
+} from '../src/platform'
 import {
   isPlatformCancellation,
   PlatformCancelledError,
@@ -827,6 +832,23 @@ describe('browser platform', () => {
     const platform = createPlatform({ confirm: () => false, alert: vi.fn() })
     expect(await platform.dialogs.confirm('Discard?')).toBe(false)
     await platform.dialogs.alert('Information')
+  })
+
+  it('asks the registered dialog host, never the browser', async () => {
+    const confirm = vi.fn(async () => true)
+    const alert = vi.fn()
+    vi.stubGlobal('window', { confirm: vi.fn(), alert: vi.fn() })
+    setDialogHost({ confirm, alert })
+    try {
+      const platform = createPlatform({ storage: new MemoryStorage() })
+      expect(await platform.dialogs.confirm('Discard?')).toBe(true)
+      await platform.dialogs.alert('Information')
+      expect(confirm).toHaveBeenCalledWith('Discard?')
+      expect(alert).toHaveBeenCalledWith('Information')
+    } finally {
+      setDialogHost({})
+      vi.unstubAllGlobals()
+    }
   })
 })
 

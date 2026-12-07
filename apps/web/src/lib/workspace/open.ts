@@ -24,6 +24,7 @@ import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
+import { askConfirm } from '../dialogs.svelte'
 import { refreshRecent } from './recent'
 import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
@@ -124,7 +125,10 @@ export async function openFile(
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
-      const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
+      const recover = await askConfirm({
+        message: t('newerRecovery', { name: file.name }),
+        confirm: t('restore'),
+      })
       if (recover) {
         const restored = createTab(
           kind,

@@ -186,6 +186,7 @@ export default {
   closeTitle: 'Сохранить изменения?',
   closeMessage: 'В «{name}» есть изменения, не сохранённые в файл.',
   cancel: 'Отмена',
+  ok: 'OK',
   discard: 'Отменить изменения',
   save: 'Сохранить',
   saveReadyTitle: 'Файл готов',

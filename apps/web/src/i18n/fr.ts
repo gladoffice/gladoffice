@@ -189,6 +189,7 @@ export default {
   closeMessage:
     '« {name} » contient des modifications qui n’ont pas été enregistrées dans un fichier.',
   cancel: 'Annuler',
+  ok: 'OK',
   discard: 'Ignorer les modifications',
   save: 'Enregistrer',
   saveReadyTitle: 'Votre fichier est prêt',

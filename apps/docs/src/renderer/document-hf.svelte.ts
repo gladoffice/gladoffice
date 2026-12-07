@@ -11,6 +11,7 @@ import {
   getActiveSubEditor,
 } from '@gladoffice/docs-core/editor/active-editor'
 import { writeLocalPref } from '@gladoffice/platform/local-pref'
+import { platform } from '@gladoffice/platform'
 import { SPELLCHECK_KEY } from './spellcheck-pref'
 import { SHOW_NAV_KEY } from './nav-pane-pref'
 import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
@@ -147,10 +148,12 @@ export function createDocumentHf(
     return true
   }
 
-  const setHfLink = (si: number, kind: 'header' | 'footer', variant: HfView, on: boolean) => {
+  const setHfLink = async (si: number, kind: 'header' | 'footer', variant: HfView, on: boolean) => {
     if (
       on &&
-      !window.confirm(t(kind === 'header' ? 'appHfLinkConfirmHeader' : 'appHfLinkConfirmFooter'))
+      !(await platform.dialogs.confirm(
+        t(kind === 'header' ? 'appHfLinkConfirmHeader' : 'appHfLinkConfirmFooter'),
+      ))
     )
       return
     // the open editor holds the strip being discarded: it must not commit it anywhere

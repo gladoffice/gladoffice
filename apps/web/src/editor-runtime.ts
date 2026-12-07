@@ -8,6 +8,7 @@ import { isRegionKey } from '@gladoffice/ui/region-keys'
 import {
   isBrowserLimit,
   platform,
+  setDialogHost,
   type EditorContext,
   type EditorHandle,
   type EditorKind,
@@ -175,6 +176,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   if (typeof sessionId !== 'string' || !sessionId.length || sessionId.length > 256) return
   port = event.ports[0]
   files = createEditorFileBridge({ kind: message.kind, send })
+  const asks = files
+  setDialogHost({
+    confirm: (text) => asks.ask(text),
+    alert: async (text) => void (await asks.ask(text, true)),
+  })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
   /** the shell said the file is edited in another window: library items are refused */

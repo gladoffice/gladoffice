@@ -159,7 +159,7 @@
 <dialog
   id="confirm-dialog"
   class="shell-dialog gladoffice-dialog"
-  aria-labelledby="confirm-title"
+  aria-labelledby={dialogs.confirm?.title ? 'confirm-title' : 'confirm-message'}
   aria-describedby="confirm-message"
   bind:this={confirmDialog}
   onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
@@ -192,10 +192,10 @@
         /></label
       >
     {:else}
-      <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+      <p id="confirm-message" class="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     {/if}
     <div class="gladoffice-dialog-actions">
-      <button value="cancel">{t('cancel')}</button>
+      {#if !dialogs.confirm?.alone}<button value="cancel">{t('cancel')}</button>{/if}
       <button value="confirm" class="gladoffice-dialog-primary"
         >{dialogs.confirm?.confirm ?? ''}</button
       >
@@ -295,6 +295,10 @@
     margin: var(--space-4) 0;
     font-size: 13px;
     color: var(--text-secondary);
+  }
+  /* an editor's message may hold lines (Music's interchange report) */
+  .confirm-message {
+    white-space: pre-line;
   }
   .save-format-fonts {
     margin-top: var(--space-4);

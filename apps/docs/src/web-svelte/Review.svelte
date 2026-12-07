@@ -7,6 +7,7 @@
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
   import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+  import { platform } from '@gladoffice/platform'
   import Icon from './ReviewIcon.svelte'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
@@ -42,12 +43,12 @@
   const escape = (event: KeyboardEvent) =>
     closeMenuOnEscape(event, !!props.dropdown, close, props.dropdown ? menus[props.dropdown] : null)
   /** Trusted dock presets: the `-selection` variant when text is selected. */
-  function rewrite(whole: string, selection: string) {
+  async function rewrite(whole: string, selection: string) {
     if (!props.aiAvailable || !loaded || props.readOnly || props.isProtected) return
     if (!props.editor.state.selection.empty) props.onAiPreset(selection)
     else {
       if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1') {
-        if (!window.confirm(t('ribbonAiRewriteConfirm'))) return
+        if (!(await platform.dialogs.confirm(t('ribbonAiRewriteConfirm')))) return
         writeLocalPref(AI_REWRITE_ACK_KEY, '1')
       }
       props.onAiPreset(whole)
@@ -125,7 +126,7 @@
         aria-label={t('ribbonEditorBtn')}
         disabled={!loaded || props.readOnly || props.isProtected}
         data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
-        onclick={() => rewrite('docs.proofread', 'docs.proofread-selection')}
+        onclick={() => void rewrite('docs.proofread', 'docs.proofread-selection')}
       >
         <span class="rb-big-icon"
           ><span class="ai-feature-icon" aria-hidden="true"
@@ -204,7 +205,7 @@
                 disabled={!loaded || props.readOnly || props.isProtected}
                 onclick={() => {
                   close()
-                  rewrite(`docs.translate:${code}`, `docs.translate-selection:${code}`)
+                  void rewrite(`docs.translate:${code}`, `docs.translate-selection:${code}`)
                 }}>{t('ribbonTranslateTo', { lang: t(ribbonLangKey(code)) })}</button
               >
             {/each}

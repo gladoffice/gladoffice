@@ -11,9 +11,10 @@ export const dialogs = $state<{
   close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
   saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
   confirm?: {
-    title: string
+    title?: string
     message: string
     confirm: string
+    alone?: boolean
     /** one text field, for `askText` (a version's note: docs/spec/git-folder.md) */
     field?: { label: string; value: string }
     answer(value: boolean): void
@@ -50,11 +51,14 @@ export interface SaveFontsChoice {
 /**
  * A modal yes/no question in the shell's own dialog (never a browser `confirm`).
  * The caller supplies already-translated text; a newer question cancels an older one.
+ * An editor's question through the platform has no title; `alone` is a message with only
+ * the one button (the platform's `alert`).
  */
 export function askConfirm(text: {
-  title: string
+  title?: string
   message: string
   confirm: string
+  alone?: boolean
 }): Promise<boolean> {
   dialogs.confirm?.answer(false)
   return new Promise((resolve) => {
