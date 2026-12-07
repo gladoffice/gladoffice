@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { ArrowDown, ArrowUp, Copy, Trash2, User, VolumeOff, type IconNode } from 'lucide'
 import { entries, pick } from './select-helpers'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile, rests, serializeText, type MusicDoc } from '@gladoffice/music-core'
@@ -248,14 +249,34 @@ describe('music new notes tracks', () => {
   })
 })
 
+/** A button's icon as drawn: no text, only the icon's elements and their attributes */
+function drawn(button: HTMLButtonElement) {
+  expect(button.textContent?.trim()).toBe('')
+  const svg = button.querySelector('svg[aria-hidden="true"]')!
+  return [...svg.children].map((el) => [
+    el.tagName,
+    Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])),
+  ])
+}
+const drawing = (icon: IconNode) =>
+  icon.map(([tag, attrs]) => [
+    tag,
+    Object.fromEntries(
+      Object.entries(attrs)
+        .filter(([, value]) => value !== undefined)
+        .map(([name, value]) => [name, String(value)]),
+    ),
+  ])
+
 describe('music track names and mix', () => {
   it('mute and solo are named in full, a muted staff is dimmed and the lowest note shows its name', async () => {
     const ui = await open(twinkle())
     await ui.barNumbers()
     const melody = ui.host.querySelector('.music-track[data-track="melody"]')!
     const mute = melody.querySelector<HTMLButtonElement>(`button[aria-label="${en.mute}"]`)!
-    expect(mute.textContent?.trim()).toBe(en.muteShort)
-    expect(melody.querySelector(`button[aria-label="${en.solo}"]`)).not.toBeNull()
+    const solo = melody.querySelector<HTMLButtonElement>(`button[aria-label="${en.solo}"]`)!
+    expect(drawn(mute)).toEqual(drawing(VolumeOff))
+    expect(drawn(solo)).toEqual(drawing(User))
     flushSync(() => mute.click())
     await vi.waitFor(() =>
       expect(
@@ -263,6 +284,14 @@ describe('music track names and mix', () => {
       ).toEqual([en.track_melody]),
     )
     for (const row of ui.host.querySelectorAll('.music-track')) settings(row)
+    const actions = [...melody.querySelectorAll<HTMLButtonElement>('.music-track-actions button')]
+    expect(actions.map((b) => b.getAttribute('aria-label'))).toEqual([
+      en.moveTrackUp,
+      en.moveTrackDown,
+      en.duplicateTrack,
+      en.deleteTrack,
+    ])
+    expect(actions.map(drawn)).toEqual([ArrowUp, ArrowDown, Copy, Trash2].map(drawing))
     const register = [...ui.host.querySelectorAll<HTMLLabelElement>('.music-panel label')].find(
       (l) => l.querySelector('span')?.textContent === en.register,
     )!

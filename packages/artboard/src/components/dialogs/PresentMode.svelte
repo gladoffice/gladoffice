@@ -3,7 +3,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
@@ -697,7 +697,7 @@
       class="round-btn show-mute"
       class:pressed={muted}
     >
-      <Icon icon={muted ? VolumeX : Volume2} size={16} />
+      <Icon icon={muted ? VolumeOff : Volume2} size={16} />
     </button>
     <button
       type="button"
