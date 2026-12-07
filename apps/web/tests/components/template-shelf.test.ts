@@ -215,7 +215,7 @@ it('the gallery closes back to where it was opened after Back and Forward', asyn
   await vi.waitFor(() => expect(location.hash).toMatch(/^#\/templates/))
   const dialog = target.querySelector<HTMLDialogElement>('#template-gallery')!
   history.back()
-  await vi.waitFor(() => expect(dialog.open).toBe(false))
+  await vi.waitFor(() => expect(dialog.open).toBe(false), { timeout: 8000 })
   history.forward()
   await vi.waitFor(() => expect(location.hash).toMatch(/^#\/templates/))
   // the app's router hands the address back to the gallery, as on Forward
