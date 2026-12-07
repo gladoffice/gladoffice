@@ -44,20 +44,6 @@
       "reason": "The accent copy of the wordmark is layered over it: the two are one mark (coordinator, 2026-12-05)."
     },
     {
-      "template": "presentation-year-in-pictures-slideshow-g34328",
-      "element": "month3",
-      "with": ["month5", "month6"],
-      "langs": ["source"],
-      "reason": "The month labels sit on stacked photo cards that overlap by design (coordinator, 2026-12-05)."
-    },
-    {
-      "template": "presentation-year-in-pictures-slideshow-g34328",
-      "element": "month5",
-      "with": ["month6"],
-      "langs": ["source"],
-      "reason": "The month labels sit on stacked photo cards that overlap by design (coordinator, 2026-12-05)."
-    },
-    {
       "template": "quote-local1000-typographic-editorial-g20989",
       "element": "quote",
       "with": ["emphasis"],
