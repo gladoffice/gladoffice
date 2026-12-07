@@ -56,8 +56,16 @@ test('the rotate handle shows the rotate cursor', async ({ page }) => {
   const root = await newDrawing(page)
   await draw(page, root, 'rect', [0.3, 0.4], [0.6, 0.7])
   const rotate = root.locator('.canvas-hit[data-transform-handle="rotate"]')
-  await page.mouse.move(...(await centre(rotate)))
-  expect(await rotate.evaluate((node) => getComputedStyle(node).cursor)).toContain('url(')
+  const [x, y] = await centre(rotate)
+  await page.mouse.move(x, y)
+  // the element the pointer is over, the drawn handle above its target
+  const cursor = await root
+    .locator('.canvas-viewport')
+    .evaluate(
+      (_, [px, py]) => getComputedStyle(document.elementFromPoint(px!, py!)!).cursor,
+      [x, y],
+    )
+  expect(cursor).toContain('url(')
 })
 
 test("a rectangle's size and corner handles resize and round it", async ({ page }) => {
@@ -145,12 +153,12 @@ test('a Basic shape is inserted and its yellow handle changes it, also when pres
   const shape = root.locator('[data-node-type="shape"] path')
   await expect(shape).toHaveCount(1)
   const first = await shape.getAttribute('d')
-  const handle = root.locator('.shape-adjust[data-adjust]').first()
+  const handle = root.locator('.shape-adjust-handle[data-adjust]').first()
   await expect(handle).toBeVisible()
-  await dragBy(page, handle.locator('.shape-adjust-handle'), 25, 0)
+  await dragBy(page, handle, 25, 0)
   await expect.poll(() => shape.getAttribute('d')).not.toBe(first)
   // the hit target is a 24 px square around the 10 px diamond
   const second = await shape.getAttribute('d')
-  await dragBy(page, handle.locator('.shape-adjust-handle'), 20, 0, [0, 9])
+  await dragBy(page, handle, 20, 0, [0, 9])
   await expect.poll(() => shape.getAttribute('d')).not.toBe(second)
 })

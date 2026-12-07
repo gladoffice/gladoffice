@@ -16,12 +16,14 @@
     zoom,
     toProjectPoint,
     coarse = false,
+    spacePressed = false,
   }: {
     project: Project
     zoom: number
     toProjectPoint: (clientX: number, clientY: number) => Vec2
     /** a coarse pointer: every hit target is 44 px (docs/spec/svg-editor.md, Look) */
     coarse?: boolean
+    spacePressed?: boolean
   } = $props()
 
   const editor = getEditor()
@@ -52,23 +54,35 @@
   const size = $derived(10 / zoom)
   const hit = $derived((coarse ? 44 : 24) / zoom)
 
-  let drag: { name: string; start: ShapeNode; mergeKey: string } | null = null
+  let drag: { name: string; start: ShapeNode; mergeKey: string; grab: Vec2 } | null = null
 
-  function begin(name: string, event: PointerEvent) {
-    if (!shape) return
+  function localPoint(event: PointerEvent): Vec2 | null {
+    const inverse = shape && invertMatrix(getNodeWorldMatrix(project, shape.id))
+    return inverse ? applyMatrix(inverse, toProjectPoint(event.clientX, event.clientY)) : null
+  }
+
+  function begin(event: PointerEvent) {
+    const name = (event.target as Element).closest('[data-adjust]')?.getAttribute('data-adjust')
+    // a middle-button or Space drag pans the canvas (CanvasInteraction)
+    if (!shape || !name || event.button !== 0 || spacePressed) return
+    const at = localPoint(event)
+    const handle = shapeKit.current?.shapeHandles(shape).find((h) => h.name === name)
+    if (!at || !handle) return
     event.preventDefault()
     event.stopPropagation()
     ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
-    drag = { name, start: shape, mergeKey: nextMergeKey('adjust') }
+    // a press beside the diamond moves it by the pointer's motion, without a jump
+    const grab = { x: handle.x - at.x, y: handle.y - at.y }
+    drag = { name, start: shape, mergeKey: nextMergeKey('adjust'), grab }
   }
 
   function move(event: PointerEvent) {
     const kit = shapeKit.current
     if (!drag || !kit) return
     event.stopPropagation()
-    const inverse = invertMatrix(getNodeWorldMatrix(project, drag.start.id))
-    if (!inverse) return
-    const local = applyMatrix(inverse, toProjectPoint(event.clientX, event.clientY))
+    const at = localPoint(event)
+    if (!at) return
+    const local = { x: at.x + drag.grab.x, y: at.y + drag.grab.y }
     const adjust = kit.adjustFromHandle(drag.start, drag.name, local)
     if (!adjust) return
     const { d } = kit.shapeOutline(drag.start.shapeId, drag.start.width, drag.start.height, adjust)
@@ -85,25 +99,29 @@
   }
 </script>
 
-{#each handles as handle (handle.name)}
-  <g
-    class="shape-adjust"
-    data-adjust={handle.name}
-    role="presentation"
-    onpointerdown={(event) => begin(handle.name, event)}
-    onpointermove={move}
-    onpointerup={end}
-    onpointercancel={end}
-  >
+<!-- every target before every diamond, so a target never covers a diamond (as SelectionOverlay) -->
+<g
+  class="shape-adjust"
+  role="presentation"
+  onpointerdown={begin}
+  onpointermove={move}
+  onpointerup={end}
+  onpointercancel={end}
+>
+  {#each handles as handle (handle.name)}
     <rect
       class="canvas-hit"
+      data-adjust={handle.name}
       x={handle.x - hit / 2}
       y={handle.y - hit / 2}
       width={hit}
       height={hit}
     />
+  {/each}
+  {#each handles as handle (handle.name)}
     <rect
       class="shape-adjust-handle"
+      data-adjust={handle.name}
       x={handle.x - size / 2}
       y={handle.y - size / 2}
       width={size}
@@ -111,8 +129,8 @@
       transform="rotate(45 {handle.x} {handle.y})"
       vector-effect="non-scaling-stroke"
     />
-  </g>
-{/each}
+  {/each}
+</g>
 
 <style>
   .shape-adjust {

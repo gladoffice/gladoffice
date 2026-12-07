@@ -423,6 +423,7 @@
             project={displayProject}
             {zoom}
             {coarse}
+            spacePressed={interaction.spacePressed}
             toProjectPoint={interaction.toProjectPoint}
           />
         {/if}

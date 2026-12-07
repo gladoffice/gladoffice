@@ -202,6 +202,37 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(app.project().nodes[arrow.id]).toEqual(arrow)
   })
 
+  it('a press beside a yellow handle moves it without a jump, and a middle press leaves it', async () => {
+    const app = mountApp()
+    await pick(app, 'arrow-right')
+    app.drag([
+      [100, 100],
+      [300, 200],
+    ])
+    const arrow = added(app) as ShapeNode
+    await adjustHandle(app)
+    // the head's handle, which moves along the arrow
+    const name = 'adj2'
+    const handle = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!
+    const target = app.viewport.querySelector(`.canvas-hit[data-adjust="${name}"]`)!
+    const x = Number(handle.getAttribute('x')) + Number(handle.getAttribute('width')) / 2
+    const y = Number(handle.getAttribute('y')) + Number(handle.getAttribute('height')) / 2 + 8
+    fireEvent.pointerDown(target, { pointerId: 1, button: 1, clientX: x, clientY: y })
+    fireEvent.pointerMove(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
+    fireEvent.pointerUp(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
+    flushSync()
+    expect(app.project().nodes[arrow.id]).toEqual(arrow)
+    // pressed 8 px off the diamond, a move of 10 px moves the diamond by 10 px
+    const before = [Number(handle.getAttribute('x')), Number(handle.getAttribute('y'))]
+    fireEvent.pointerDown(target, { pointerId: 2, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerMove(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
+    fireEvent.pointerUp(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
+    flushSync()
+    const moved = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!
+    expect(Number(moved.getAttribute('x'))).toBeCloseTo(before[0]! - 10, 0)
+    expect(Number(moved.getAttribute('y'))).toBeCloseTo(before[1]!, 0)
+  })
+
   it('in Animate mode a yellow handle drag keeps the outline with the handle', async () => {
     const app = mountApp()
     await pick(app, 'arrow-right')

@@ -507,7 +507,8 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   Design editor's translations, read from its dictionary of the UI language
   (`@gladoffice/artboard/strings-in`, which fetches only that language's artboard locale
   chunk, the one the Design editor loads, when the flyout opens; never a copy) and
-  following a language switch live; English until it has arrived or where it has none.
+  following a language switch live; English until the first dictionary has arrived and where
+  it has none, the names shown so far while a switch's dictionary loads.
   - Picking a shape chooses the **Shape** tool with it (the button shows as active). A drag
     on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
     it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
@@ -542,7 +543,10 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
     editor's own formulas, one undo step. The 10 px diamond sits on the hit target of the
     other handles (a 24 px square, 44 px with a coarse pointer; Look, Hit areas), drawn above
-    the scale handles, so it wins where they overlap. None on a shape in a locked or hidden group. In
+    the scale handles, so it wins where they overlap; every target is drawn before every
+    diamond, so a target never covers another handle's diamond. A press beside the diamond
+    moves it by the pointer's motion, without a jump; a middle-button or Space drag pans as
+    anywhere on the canvas. None on a shape in a locked or hidden group. In
     Animate mode the drag changes the base shape (an outline is never keyed). A file keeps
     the `d` it was saved with (formats need no backward compatibility before the release).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
@@ -582,7 +586,8 @@ shapes, and picking a shape chooses the shape tool`, `the flyout's shape and gro
 the Design editor's translations`, `a drag draws the shape at the
 dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
 default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
-the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
+the shape's adjustment`, `a press beside a yellow handle moves it without a jump, and a
+middle press leaves it`, `in Animate mode a yellow handle drag keeps the outline with the
 handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
 Properties draws the outline again, as the handles do`, `W in Properties on a scaled
 shape stores the size with scale 1, as the handles do`, `a resize looks shapes up by own

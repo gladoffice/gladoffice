@@ -60,12 +60,12 @@ function bones(coarse = false) {
   return container
 }
 
-/** A selected rounded rectangle's yellow handles, once the gallery has loaded. */
+/** A selected arrow's two yellow handles, once the gallery has loaded. */
 async function adjustHandles(coarse: boolean) {
   const kit = await loadShapeKit()
-  const { d } = kit.shapeOutline('rounded-rect', 100, 60)
+  const { d } = kit.shapeOutline('arrow-right', 100, 60)
   const project = createBlankProject()
-  project.nodes.s = createShape({ id: 's', shapeId: 'rounded-rect', width: 100, height: 60, d })
+  project.nodes.s = createShape({ id: 's', shapeId: 'arrow-right', width: 100, height: 60, d })
   project.rootIds = ['s']
   const editor = new Editor()
   editor.document.replaceProject(project, true)
@@ -164,12 +164,19 @@ describe('canvas hit areas', () => {
       [false, 24],
       [true, 44],
     ] as const) {
-      const handle = (await adjustHandles(coarse)).querySelector('[data-adjust]')
-      // the target and the drawn diamond are one handle: a press on either starts its drag
-      const hit = handle?.querySelector('rect.canvas-hit')
-      expect(number(hit ?? null, 'width')).toBe(side / ZOOM)
-      expect(number(hit ?? null, 'height')).toBe(side / ZOOM)
-      expect(number(handle?.querySelector('.shape-adjust-handle') ?? null, 'width')).toBe(10 / ZOOM)
+      const overlay = await adjustHandles(coarse)
+      const hits = [...overlay.querySelectorAll('rect.canvas-hit[data-adjust]')]
+      expect(hits).toHaveLength(2)
+      for (const hit of hits) {
+        expect(number(hit, 'width')).toBe(side / ZOOM)
+        expect(number(hit, 'height')).toBe(side / ZOOM)
+      }
+      expect(number(overlay.querySelector('.shape-adjust-handle'), 'width')).toBe(10 / ZOOM)
+      // every target comes before every diamond, so a target never covers another diamond
+      const order = [...overlay.querySelectorAll('[data-adjust]')].map((element) =>
+        element.classList.contains('canvas-hit'),
+      )
+      expect(order).toEqual([true, true, false, false])
       document.body.replaceChildren()
     }
   })
