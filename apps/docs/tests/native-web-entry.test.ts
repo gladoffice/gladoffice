@@ -8,8 +8,7 @@ import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import JSZip from 'jszip'
 import * as CFB from 'cfb'
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
@@ -1716,7 +1715,7 @@ it('Docs browser entry shows an HTML altChunk', async () => {
 // the fixtures' password, set before the product became GladOffice
 const PASSWORD = 'GladOffice pässwörd 1'
 function encryptedFile(): OfficeFile {
-  const here = dirname(fileURLToPath(import.meta.url))
+  const here = import.meta.dirname
   const fixture = join(here, '../../../packages/docs-core/tests/fixtures/encrypted/agile.docx')
   return {
     id: 'encrypted-source',
