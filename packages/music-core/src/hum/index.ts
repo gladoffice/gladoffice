@@ -146,21 +146,16 @@ export function writeHum(
   }
 }
 
+/** The metronome's tempo, when one played (a downbeat marks it), for hearing (step 4). */
+export const clickedBpm = (o: { bpm?: number; downbeat?: number }): number | undefined =>
+  o.bpm && o.downbeat !== undefined ? o.bpm : undefined
+
 /** Hear and write in one go (the command line, tests). */
 export const transcribeHum = (
   samples: Float32Array,
   sampleRate: number,
   options: HumOptions,
-): HumResult =>
-  writeHum(
-    hearHum(
-      samples,
-      sampleRate,
-      undefined,
-      options.downbeat !== undefined ? options.bpm : undefined,
-    ),
-    options,
-  )
+): HumResult => writeHum(hearHum(samples, sampleRate, undefined, clickedBpm(options)), options)
 
 /** Where a `transcribeAudio` op writes: its track, or the score's first notes track. */
 export const transcribeTarget = (
@@ -181,7 +176,8 @@ export const transcribeOps = (
   op: Extract<MusicOp, { op: 'transcribeAudio' }>,
   samples: Float32Array,
   sampleRate: number,
-): { ops: object[]; result: HumResult } => transcribeHeard(doc, op, hearHum(samples, sampleRate))
+): { ops: object[]; result: HumResult } =>
+  transcribeHeard(doc, op, hearHum(samples, sampleRate, undefined, clickedBpm(op)))
 
 /**
  * The ops of a `transcribeAudio` op from the notes heard (the editor hears them in Record

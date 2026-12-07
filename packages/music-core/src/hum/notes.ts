@@ -22,7 +22,7 @@ const SPLIT_FRAMES = 4 // … for 40 ms
 const CENTER_FRAMES = 25 // the median of the note's last 250 ms
 // a pitch piece under 200 ms joins a neighbour, under half an eighth when the metronome's tempo
 // is known, so fast legato eighths stay notes (owner decisions 2026-12-07, hum.md step 4)
-const GLIDE_FRAMES = 20
+const GLIDE_SECONDS = 0.2
 const VIBRATO_HALF = 8 // frames each side: a 170 ms window, one cycle of a 6 Hz vibrato
 const DIP_DB = 4
 const DIP_FRAMES = 15 // the fall before and the rise after a dip come within 150 ms
@@ -192,7 +192,7 @@ export function segmentNotes(track: PitchTrack, bpm?: number): HumNote[] {
     i = j
   }
   const notes: (HumNote & { fresh: boolean })[] = []
-  const glide = bpm ? Math.min(GLIDE_FRAMES, 60 / bpm / 4 / track.hop) : GLIDE_FRAMES
+  const glide = Math.min(GLIDE_SECONDS, bpm ? 60 / bpm / 4 : Infinity) / track.hop
   for (const { a, b, fresh } of foldGlides(m, pieces, glide)) {
     if (b - a < MIN_FRAMES) continue
     const pitch = piecePitch(m, a, b)

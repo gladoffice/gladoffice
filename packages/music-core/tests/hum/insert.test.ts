@@ -136,6 +136,35 @@ describe('hum insert', () => {
     expect(pitches(r.doc, 2)).toEqual([67, 65, 64, 62])
   })
 
+  it('transcribeAudio hears legato eighths at its metronome tempo', () => {
+    // one breath at one level: D4 for two beats, F#4 and A4 as eighths at 220 BPM, F#4 for two
+    const sampleRate = 16000
+    const beat = 60 / 220
+    const parts: [number, number][] = [
+      [62, 2 * beat],
+      [66, beat / 2],
+      [69, beat / 2],
+      [66, 2 * beat],
+    ]
+    const samples = new Float32Array(Math.ceil(5 * beat * sampleRate))
+    let at = 0
+    let phase = 0
+    for (const [midi, seconds] of parts) {
+      const f = 440 * 2 ** ((midi - 69) / 12)
+      for (let k = 0; k < seconds * sampleRate; k++, at++) {
+        phase += (2 * Math.PI * f) / sampleRate
+        samples[at] = 0.5 * Math.sin(phase)
+      }
+    }
+    const doc = newScore('t')
+    const op = { op: 'transcribeAudio' as const, file: 'x.wav', section: 'a', bar: 1, bpm: 220 }
+    const heard = (o: typeof op & { downbeat?: number }) =>
+      transcribeOps(doc, o, samples, sampleRate).result.quantized.map((n) => n.midi)
+    expect(heard({ ...op, downbeat: 0 })).toEqual([62, 66, 69, 66])
+    // without the downbeat the metronome's tempo is not known: 200 ms folds the eighths
+    expect(heard(op)).not.toContain(69)
+  })
+
   it('transcribeAudio is refused when no host read its file', () => {
     const r = applyMusicOps(newScore('t'), [
       { op: 'transcribeAudio', file: 'hum.wav', section: 'a', bar: 1 },

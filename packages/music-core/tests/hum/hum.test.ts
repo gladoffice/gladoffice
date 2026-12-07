@@ -89,6 +89,21 @@ describe('hum to score', () => {
     expect(segmentNotes(track(18), 60).map((n) => n.midi)).toEqual([62, 66])
   })
 
+  it('hum folds under 200 ms at the 44.1 kHz hop', () => {
+    // 88 samples at 8,820 Hz: 20 frames are 199.5 ms
+    const hop = 88 / 8820
+    const n = 140
+    const f0 = new Float32Array(n)
+    for (let i = 10; i < 130; i++) f0[i] = 293.66 * 2 ** ((i < 60 ? 0 : i < 80 ? 2 : 4) / 12)
+    const track = {
+      hop,
+      f0,
+      voicing: new Float32Array(n).fill(1),
+      db: new Float32Array(n).fill(-20),
+    }
+    expect(segmentNotes(track).map((x) => x.midi)).toEqual([62, 66])
+  })
+
   it('hum keeps legato eighths at 220 BPM as notes', () => {
     // D4, then F#4 and A4 as two eighths (136 ms each, no dip), then F#4
     const eighth = Math.round(60 / 220 / 2 / 0.01)

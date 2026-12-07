@@ -48,8 +48,9 @@ direction) and `inKey` (default on: notes move to the key's scale, step 6).
    than 200 ms, or than half an eighth note at the metronome's tempo when that is shorter, that
    touches a neighbour without a dip is a glide or scoop and joins the neighbour nearer in
    pitch (owner decisions, 2026-12-07: 150 ms before; the tempo bound keeps fast legato eighths,
-   which a fixed 200 ms merged above about 150 BPM; without a metronome, as for an attached
-   file, the singer's tempo is estimated only after the notes, so 200 ms holds). A note's pitch
+   which a fixed 200 ms merged above about 150 BPM; the tempo is known for a Record melody take
+   and for an audio file given `bpm` and `downbeat`; otherwise the singer's tempo is estimated
+   only after the notes, so 200 ms holds). A note's pitch
    is the median of its middle 60 %; a short note
    (under 150 ms) an octave away from both neighbours is moved to their octave.
 5. **Quantisation.** With the metronome (`bpm` and `downbeat`), onsets and ends are placed on
@@ -88,6 +89,8 @@ Acceptance:
 - `hum splits a repeated note at an energy dip`
 - `hum folds a pitch piece under 200 ms, or half an eighth at the metronome tempo`
 - `hum keeps legato eighths at 220 BPM as notes`
+- `hum folds under 200 ms at the 44.1 kHz hop`
+- `transcribeAudio hears legato eighths at its metronome tempo`
 - `hum quantises early and late onsets to the grid`
 - `hum drops notes shorter than half a grid step`
 - `hum writes sixteenths with the sixteenth grid`
