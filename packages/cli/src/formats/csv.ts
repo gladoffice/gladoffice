@@ -37,16 +37,18 @@ export async function csvToXlsx(
   sheetName: string,
   warn: (warning: Warning) => void,
 ): Promise<Uint8Array> {
+  // `convert --region` reads the fields as that region writes them; taken before any await,
+  // as one MCP server runs many conversions
+  const marks = regionCsvMarks()
+  const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
-  // `convert --region` reads the fields as that region writes them
-  const marks = regionCsvMarks()
   try {
     const opened = await client.openCsv(
       new TextEncoder().encode(decodeCsvBuffer(bytes)),
-      new Uint8Array(await blankXlsxBuffer(sheetName, marks !== undefined)),
+      new Uint8Array(await blankXlsxBuffer(sheetName, region !== undefined)),
       `${sheetName}.csv`,
-      marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate },
+      region,
     )
     if (opened.truncatedRows || opened.truncatedColumns)
       warn({

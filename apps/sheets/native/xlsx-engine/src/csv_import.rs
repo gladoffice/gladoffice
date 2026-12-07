@@ -146,13 +146,14 @@ fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
 /// Counts delimiter occurrences outside quotes over the first 20 lines (of the first
 /// 64 Ki characters) and picks the most frequent; ties favour the comma, then the
 /// semicolon. A `sep=` line wins.
+#[cfg(test)]
 pub(crate) fn sniff_delimiter(input: &str) -> char {
     sniff(input, false)
 }
 
-/// `semicolon_first`: any semicolon outside quotes wins over the comma, as where the
-/// region's decimal is a comma (Excel's list separator there).
-fn sniff(input: &str, semicolon_first: bool) -> char {
+/// `decimal_comma`: where the region's decimal is a comma, a comma between two digits is a
+/// decimal (`1,50;1,79`), not a delimiter.
+fn sniff(input: &str, decimal_comma: bool) -> char {
     let (text, declared) = split_sep_declaration(input);
     if let Some(delimiter) = declared {
         return delimiter;
@@ -167,10 +168,15 @@ fn sniff(input: &str, semicolon_first: bool) -> char {
     for line in text[..end].split('\n').take(20) {
         let bytes = line.as_bytes();
         let mut index = 0;
+        let digit = |at: Option<usize>| {
+            at.and_then(|at| bytes.get(at))
+                .is_some_and(u8::is_ascii_digit)
+        };
         while index < bytes.len() {
             match bytes[index] {
                 b'"' if quoted && bytes.get(index + 1) == Some(&b'"') => index += 1,
                 b'"' => quoted = !quoted,
+                b',' if decimal_comma && digit(index.checked_sub(1)) && digit(Some(index + 1)) => {}
                 b',' if !quoted => counts[0] += 1,
                 b';' if !quoted => counts[1] += 1,
                 b'\t' if !quoted => counts[2] += 1,
@@ -178,9 +184,6 @@ fn sniff(input: &str, semicolon_first: bool) -> char {
             }
             index += 1;
         }
-    }
-    if semicolon_first && counts[1] > 0 {
-        counts[0] = 0;
     }
     let mut best = 0;
     for (index, count) in counts.iter().enumerate() {
@@ -195,16 +198,17 @@ fn sniff(input: &str, semicolon_first: bool) -> char {
 /// notes hold stray semicolons or tabs (`resolveImportDelimiter`): when the sniffed
 /// delimiter opens a one-field first row, the body rows do not share a width, and a
 /// comma parse stays one column throughout, the text keeps one column.
+#[cfg(test)]
 pub(crate) fn resolve_delimiter(text: &str) -> char {
     resolve(text, false)
 }
 
-fn resolve(text: &str, semicolon_first: bool) -> char {
+fn resolve(text: &str, decimal_comma: bool) -> char {
     let (_, declared) = split_sep_declaration(text);
     if let Some(delimiter) = declared {
         return delimiter;
     }
-    let sniffed = sniff(text, semicolon_first);
+    let sniffed = sniff(text, decimal_comma);
     if sniffed == ',' {
         return sniffed;
     }
@@ -468,10 +472,6 @@ impl Row<'_> {
         }
     }
 
-    fn is_quoted(&self, index: usize) -> bool {
-        matches!(self.fields[index], Field::Scratch(..))
-    }
-
     fn is_blank(&self) -> bool {
         self.fields.iter().all(|field| match *field {
             Field::Text(start, end) | Field::Scratch(start, end) => start == end,
@@ -644,10 +644,9 @@ fn build_sheet(
             }
             column_count = column_count.max(column + 1);
             last_cell_row = current;
-            // a region reads unquoted fields only, as Excel's region import does
+            // quoted fields too, as Excel reads them: a comma delimiter quotes `"1,5"`
             let read = match region {
-                Some(region) if !row.is_quoted(column) => region.value(field),
-                Some(_) => None,
+                Some(region) => region.value(field),
                 None => numeric_value(field).map(|number| (number, None)),
             };
             chunk.cells.push(CellRecord {

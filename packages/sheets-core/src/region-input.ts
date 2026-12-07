@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Typed values and CSV fields read as the Region writes them, whole or not at all
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
-// CSV reader (`region_value`, apps/sheets/native/xlsx-engine/src/csv_import.rs) keeps the same
+// CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/csv_import.rs) keeps the same
 // rules. en-US is left to the grid's and the engine's own readers.
 import { regionFormats, type RegionFormats } from './region-formats'
 
@@ -52,8 +52,8 @@ export function regionValue(text: string, typed = false): RegionValue | null {
     // codes (`007`) and identifiers past Excel's 15 digits stay text
     if (!/\d/.test(digits + fraction) || /^0\d/.test(digits) || (plain && digits.length > 15))
       return null
-    if (percent && !typed) return null
     const v = Number(`${sign}${digits || '0'}.${fraction || '0'}e${exponent ?? 0}`)
+    if ((percent && !typed) || !Number.isFinite(v)) return null
     if (percent) return { v: v / 100, z: fraction ? '0.00%' : '0%' }
     if (exponent !== undefined) return { v, z: '0.00E+00' }
     if (digits.length < whole.length) return { v, z: fraction ? '#,##0.00' : '#,##0' }

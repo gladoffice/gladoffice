@@ -17,7 +17,8 @@ const DAYS_1904 = 1462
 export function regionEditorCell(cell: Cell): Cell {
   const { locale, decimal } = regionFormats()
   if (locale === 'en-US' || !cell || cell.f || cell.si) return cell
-  if (typeof cell.v !== 'number' && cell.t !== CellValueType.NUMBER) return cell
+  const number = cell.t === CellValueType.NUMBER || (typeof cell.v === 'number' && !cell.t)
+  if (!number) return cell
   const text = String(cell.v)
   return EN_NUMBER.test(text) ? { ...cell, v: text.replace('.', decimal) } : cell
 }
@@ -25,9 +26,11 @@ export function regionEditorCell(cell: Cell): Cell {
 /** The typed cell as the Region reads it; the cell itself in en-US, for formulas and text. */
 export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
   if (regionFormats().locale === 'en-US' || !cell || cell.f || cell.si) return cell
-  if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
   const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
-  if (typeof typed !== 'string' || typed.startsWith('=')) return cell
+  if (cell.t === CellValueType.FORCE_STRING || typeof typed !== 'string' || typed.startsWith('='))
+    return cell
+  // Univer checks the cell's own format only, not its row's or column's
+  if (isTextFormat(pattern)) return { ...cell, t: CellValueType.FORCE_STRING }
   const text = typed.trim()
   const read = regionValue(text, true)
   // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text

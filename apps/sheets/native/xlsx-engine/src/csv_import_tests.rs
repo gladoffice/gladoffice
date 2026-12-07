@@ -499,7 +499,7 @@ fn region_csv_reads_numbers_and_dates_and_keeps_the_rest_text() {
             json!("192.168.1.1"),
             json!("007"),
             json!(1234.0),
-            json!("1,5"),
+            json!(1.5),
             json!("1.5"),
         ]
     );
@@ -534,10 +534,14 @@ fn region_csv_reads_numbers_and_dates_and_keeps_the_rest_text() {
 }
 
 #[test]
-fn region_csv_prefers_the_semicolon_where_the_decimal_is_a_comma() {
+fn region_csv_does_not_split_at_a_decimal_comma() {
     let cells = german_cells("Netto;Brutto\n1,50;1,79\n2,50;2,98\n");
     assert_eq!(cells.len(), 6);
     assert_eq!(cells[2].0, serde_json::json!(1.5));
+    // a comma between words still delimits; the quoted decimal Save as CSV writes is read
+    let cells = german_cells("Name,Note,Preis\nAda,paid; receipt sent,\"1,5\"\nBob,pending,2\n");
+    assert_eq!(cells.len(), 9);
+    assert_eq!(cells[5].0, serde_json::json!(1.5));
     // a `sep=` line still names the delimiter
     let cells = german_cells("sep=|\nName|Preis\nApfel|1,50\n");
     assert_eq!(cells[3].0, serde_json::json!(1.5));

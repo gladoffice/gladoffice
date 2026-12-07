@@ -29,8 +29,11 @@ it('a typed value is read as the Region writes it', () => {
   // Univer's own reading goes on for the rest, a Text format and formulas keep the text
   const kept = [{ v: 'Apfel' }, { v: '14:30' }, { v: '007' }, { v: '=1.5*2' }, { f: '=A1' }]
   for (const cell of kept) expect(regionTypedCell(cell, undefined, false)).toBe(cell)
-  const text = { v: '1,5' }
-  expect(regionTypedCell(text, '@', false)).toBe(text)
+  // also where the Text format is the row's or column's, which Univer does not check
+  expect(regionTypedCell({ v: '12/03/2016' }, '@', false)).toEqual({
+    v: '12/03/2016',
+    t: CellValueType.FORCE_STRING,
+  })
 
   useRegionFormats(undefined)
   const typed = { v: '3/9/2016' }
@@ -42,8 +45,13 @@ it("the editor shows a number with the Region's decimal separator", () => {
   expect(regionEditorCell({ v: 1.5, t: NUMBER })).toEqual({ v: '1,5', t: NUMBER })
   // Univer's percent text for a percent-formatted cell
   expect(regionEditorCell({ v: '150.5%', t: NUMBER })).toEqual({ v: '150,5%', t: NUMBER })
-  for (const cell of [{ v: 1.5, f: '=3/2' }, { v: '1.5', t: CellValueType.STRING }, { v: 'x' }])
-    expect(regionEditorCell(cell)).toBe(cell)
+  const others = [
+    { v: 1.5, f: '=3/2' },
+    { v: '1.5', t: CellValueType.STRING },
+    { v: 1, t: CellValueType.BOOLEAN },
+    { v: 'x' },
+  ]
+  for (const cell of others) expect(regionEditorCell(cell)).toBe(cell)
   useRegionFormats('MX')
   expect(regionEditorCell({ v: 1.5 })).toEqual({ v: '1.5' })
   useRegionFormats(undefined)

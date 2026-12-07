@@ -621,14 +621,16 @@ last column (XFD) are LET names, not a column range`.
   separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
   Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
   as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
-  Univer. Formulas, Text-formatted cells, rows and columns, and the 1904 date system (a date
-  is 1,462 days less) are honoured. Formulas keep en-US syntax (`=1.5*2`).
+  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
+  column formatted as Text keeps the text; formulas keep en-US syntax (`=1.5*2`); a date in a
+  1904 date system workbook is 1,462 days less.
 
   CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
-  found as before, except that where the region's decimal is a comma, a semicolon outside
-  quotes wins over the comma (Excel's list separator there). Each unquoted field is then read
-  by the region's reader (the engine's `region_value`, the same rules without `%` or a
-  missing year); quoted fields and everything else stay text. Dates take format 14 (the CSV
+  found as before, except that where the region's decimal is a comma, a comma between two
+  digits is not counted (`1,50;1,79` splits at the semicolon). Each field, quoted or not (Save
+  as CSV quotes `"1,5"`, as Excel does), is then read by the region's reader (the engine's
+  `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
+  Dates take format 14 (the CSV
   skeleton's second cell style). `sep=`, the row limit and the cell limit work as before.
   A JSON table is read as before. Data › From Text/CSV still reads en-US (TODO.md).
 
@@ -638,7 +640,7 @@ numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US rea
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
   `the editor shows a number with the Region's decimal separator`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
-  `region_csv_prefers_the_semicolon_where_the_decimal_is_a_comma`;
+  `region_csv_does_not_split_at_a_decimal_comma`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
 writes it`; E2E `e2e/web/sheets-region.spec.ts`.
   Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):

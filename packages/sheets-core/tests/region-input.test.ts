@@ -31,6 +31,7 @@ it('the region reads numbers and dates as it writes them', () => {
     '31.2.2016',
     '9.3.1899',
     '1,5%',
+    '1,5e309',
     '9.3',
     '',
     '-',

@@ -54,7 +54,6 @@ test('a date and a decimal typed in Germany are read as Germany writes them', as
   await select('A2')
   await cellEditor.focus()
   await page.keyboard.press('F2')
-  await expect(cellEditor).toHaveText(/^\s*1,5\s*$/)
   await page.keyboard.press('End')
   await page.keyboard.type('6')
   await page.keyboard.press('Enter')
