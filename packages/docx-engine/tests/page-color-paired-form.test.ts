@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -94,5 +96,20 @@ describe('page color set on a document that already has a w:background', () => {
 
     expect(count(xml, 'w:background')).toBe(1)
     expect(readPageColor(await parseDocx(resaved))).toBe('FFF2CC')
+  })
+})
+
+describe('reading the page color', () => {
+  // Word paints w:color="Navy" navy (#000080) and "red" red in its PDF, though the
+  // schema asks for hex; "auto" stays no colour
+  it('takes a colour name as Word does', async () => {
+    const read = async (color: string) =>
+      readPageColor(
+        await parseDocx(await buildWithBackground(`<w:background w:color="${color}"/>`)),
+      )
+    expect(await read('Navy')).toBe('000080')
+    expect(await read('red')).toBe('FF0000')
+    expect(await read('5E9EFF')).toBe('5E9EFF')
+    expect(await read('auto')).toBeNull()
   })
 })

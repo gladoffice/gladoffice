@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type {
   ParsedDoc,
   SectionInfo,
@@ -7,6 +9,7 @@ import type {
   LineNumbering,
 } from './types'
 import { onOffTagIn } from './parse-xml-text'
+import { vmlColorHex } from './parse-vml'
 
 /** US Letter, portrait, 1-inch margins */
 export const DEFAULT_SECTION: SectionSettings = {
@@ -570,6 +573,7 @@ export function applyTitlePg(sectPrXml: string, on: boolean): string {
 
 /** Read the page color (w:background) from document.xml; null when unset. */
 export function readPageColor(parsed: ParsedDoc): string | null {
-  const m = /<w:background[^>]*w:color="([0-9A-Fa-f]{6})"/.exec(parsed.internal.documentXml)
-  return m ? m[1].toUpperCase() : null
+  const m = /<w:background[^>]*w:color="([^"]*)"/.exec(parsed.internal.documentXml)
+  // Word also takes a colour name there ("Navy"), as VML colours do
+  return vmlColorHex(m?.[1])?.toUpperCase() ?? null
 }

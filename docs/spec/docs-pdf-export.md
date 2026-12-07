@@ -58,7 +58,9 @@ export waits or renders hides it until the export ends (Progress above).
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
 - Every sheet paints the document's page colour, including `w:background` in an
-  opened DOCX, in both the preview and the PDF copy. Text-relative page borders
+  opened DOCX, in both the preview and the PDF copy. Its `w:color` is hex or, as Word
+  reads it, a colour name (`Navy` is `#000080`); a VML fill under it (gradient, picture,
+  pattern) is not drawn, and its `w:color` stands in. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
   above the body extends the bordered text area to the header distance, and a footer
   below it extends the area to the footer distance (Word surrounds both by default).
@@ -359,6 +361,10 @@ Unit (`apps/docs/tests/svelte-pagination-preview.test.ts`, `apps/docs/tests/pagi
 - `Docs preview and PDF copies extend a text-relative border round the footer`
 - `text-relative page border spacing is capped at 31 points`
 
+Unit (`packages/docx-engine/tests/page-color-paired-form.test.ts`):
+
+- `takes a colour name as Word does`
+
 Unit (`packages/pdf-text/tests/pdf-text.test.ts`):
 
 - `a repeated word is laid out once per face`
@@ -409,7 +415,7 @@ small module to the PDF export, which loads only when the user exports).
 - **On by default.** File › Export PDF and the preview's Export PDF always write them. The
   option lives where the PDF export's options already are: the `pdf` group of
   `@gladoffice/platform/export-settings` (`bookmarks`, start on), which `exportAs('pdf',
-  { settings })` (the AI's and the workspace control's export) and Batch convert's
+{ settings })` (the AI's and the workspace control's export) and Batch convert's
   Settings (conversions.md 10.7: "Bookmarks from headings") take. Export Pages as Images
   draws no outline.
 - **Headless docx → PDF:** the CLI's Word → PDF (`packages/cli/src/exports/office.ts` with
@@ -417,6 +423,6 @@ small module to the PDF export, which loads only when the user exports).
   Chromium or Edge, and its `exportAs('pdf')` makes the bytes) goes through this exporter
   (`renderSheets`), so it writes bookmarks too.
 - Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
-  by level and points at where each starts`, `a document without headings gets no
-  outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
-  headings`).
+by level and points at where each starts`, `a document without headings gets no
+outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the
+headings`).
