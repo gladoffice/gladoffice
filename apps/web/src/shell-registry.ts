@@ -15,6 +15,7 @@ export type { FeatureSwitch }
 import {
   artboardOnUse,
   artboardWorkers,
+  audioLikely,
   docsWorkers,
   lazySelect,
   pdfOutput,
@@ -877,22 +878,7 @@ export const kindBuild = {
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
-    likelyAfterOpen: [
-      {
-        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
-        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
-      },
-      {
-        module:
-          /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/,
-        why: "a sound file's tag reader, the one Info writer and the save encoder (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
-      },
-      {
-        module:
-          /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
-        why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
-      },
-    ],
+    likelyAfterOpen: audioLikely,
     workersOnUse: [
       {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
