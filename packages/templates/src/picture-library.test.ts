@@ -1185,8 +1185,9 @@ describe('every picture of the package index', () => {
     const records = JSON.parse(
       readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
     ).pictures as Record<string, LibraryRecord>
+    // a compound tag ("enamel teapot") has a Chinese term that contains the query, so it is found too
     for (const p of found.pictures.slice(0, 5))
-      expect(records[p.name]!.keywords).toContain('teapot')
+      expect(records[p.name]!.keywords!.some((k) => k.includes('teapot'))).toBe(true)
     // the tooltip: the English subject sentence, from the sentence file beside its shard
     const [hit] = found.pictures
     expect(await pictureSentence(hit!.name)).toBe(records[hit!.name]!.subjectSentence)
@@ -1231,7 +1232,7 @@ describe('every picture of the package index', () => {
       expect(found.total, query).toBeGreaterThan(0)
       for (const p of found.pictures.slice(0, 5))
         expect(
-          records[p.name]!.keywords!.some((k) => (concepts as readonly string[]).includes(k)),
+          records[p.name]!.keywords!.some((k) => concepts.some((concept) => k.includes(concept))),
           query,
         ).toBe(true)
     }
@@ -1280,7 +1281,7 @@ describe('every picture of the package index', () => {
       expect(hits.length, query).toBeGreaterThan(0)
       for (const hit of hits)
         expect(
-          records[hit.name]!.keywords!.some((k) => k === 'teapot' || k === 'kettle'),
+          records[hit.name]!.keywords!.some((k) => k.includes('teapot') || k.includes('kettle')),
           query,
         ).toBe(true)
     }
