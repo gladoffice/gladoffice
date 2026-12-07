@@ -25,8 +25,13 @@ const sources = import.meta.glob<string>('../src/**/*.svelte', {
   eager: true,
 })
 
-/** slider fields of plain counts and levels, which have no unit */
+/** slider fields of plain counts and levels, and the options bar's plain lengths (owner,
+ *  2026-12-07: a narrow toolbar shows no unit for a length), which have no unit */
 const UNITLESS = new Set([
+  'tools/BrushSize.svelte: ',
+  "tools/select/MagneticOptions.svelte: ctx.t('width')",
+  "pixel/PencilOptions.svelte: ctx.t('size')",
+  "warp/LiquifyOptions.svelte: ctx.t('size')",
   "tools/select/MagneticOptions.svelte: ctx.t('frequency')",
   "adjust/Threshold.svelte: ctx.t('level')",
   'adjust/ColorBalance.svelte: ctx.t(key)',
@@ -48,11 +53,11 @@ describe('units inside number fields', () => {
     expect(unitOf($('[data-pe-font-size]'))).toBe('px')
   })
 
-  it("the brush's size shows px and its opacity and hardness %", async () => {
+  it("the brush's size in the options bar shows no unit, its opacity and hardness %", async () => {
     const { $ } = mountEditor()
     await press('b')
     await waitFor(() => expect($('[data-pe-size-field]')).not.toBeNull(), { timeout: 5000 })
-    expect(unitOf($('[data-pe-size-field]'))).toBe('px')
+    expect(unitOf($('[data-pe-size-field]'))).toBeUndefined()
     expect(unitOf($('[data-pe-opacity]'))).toBe('%')
     expect(unitOf($('[data-pe-hardness]'))).toBe('%')
   })

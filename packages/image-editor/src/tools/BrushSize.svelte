@@ -14,7 +14,6 @@
   {label}
   min={1}
   max={300}
-  unit="px"
   bind:value={brush.size}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-size': '', 'data-pe-size-field': '' }}

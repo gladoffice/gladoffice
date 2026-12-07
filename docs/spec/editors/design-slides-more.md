@@ -271,11 +271,12 @@ copy, open the template file and apply it` (`e2e/web/my-templates-file.spec.ts`)
   the list. Acceptance: `a deck's size field
 shows points and accepts half points`, `the size list is PowerPoint's ladder`
   (`packages/artboard/src/utils/fontSteps.test.ts`).
-- **Units in the fields** (owner decision, 2026-12-05; shell.md, Units inside number
-  fields): every size field shows its unit inside it. A deck shows pt for the font size and
-  for paragraph space before and after (both stored as px, 2 per point); its X, Y, W and H
-  show px for now. Design, Website & App and Video show px for all of them, the font size,
-  paragraph spacing and the transform alike; the line height shows ×, letter spacing em.
+- **Units in the fields** (owner decisions, 2026-12-05 and 2026-12-07; shell.md, Units
+  inside number fields): a deck shows pt for the font size and for paragraph space before
+  and after (both stored as px, 2 per point), and px for its X, Y, W and H. Design, Website &
+  App and Video show px for the font size and paragraph spacing, and no unit for X, Y, W and
+  H (the canvas is px only); the line height shows ×, letter spacing em. The toolbar's line
+  width, corner radius and table border width show none.
   A typed value with a unit (`16px` in a deck's size field, `12pt` in a design's) converts to
   the field's unit. Acceptance: `artboard: the font size field shows pt in a deck and px in a
 design`, `artboard: paragraph spacing shows px outside a deck` (Design used to show pt next

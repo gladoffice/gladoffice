@@ -36,7 +36,9 @@
 <span
   class="gladoffice-unit-box {className}"
   class:gladoffice-unit-box-on={!!unit}
-  style:--unit-room={unit ? `${width}px` : undefined}
+  style:--unit-room={unit
+    ? `calc(${width}px - 3px${/^[°%×]/.test(unit) ? '' : ' + 0.25em'})`
+    : undefined}
   >{@render children(unit ? `${uid}-unit` : undefined)}{#if unit}<span
       id="{uid}-unit"
       class="gladoffice-unit"

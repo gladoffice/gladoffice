@@ -56,10 +56,10 @@
 
   type NumberProp = Exclude<keyof KeyframeValues, 'inset'>
   /** the fields: the property, its label, the factor from the stored value to the shown, and
-   *  the unit inside the field */
-  const FIELDS: { prop: NumberProp; label: string; scale: number; step: number; unit: Unit }[] = [
-    { prop: 'x', label: 'X', scale: 1, step: 1, unit: 'px' },
-    { prop: 'y', label: 'Y', scale: 1, step: 1, unit: 'px' },
+   *  the unit inside the field (none for a position: a video is px only, owner 2026-12-07) */
+  const FIELDS: { prop: NumberProp; label: string; scale: number; step: number; unit?: Unit }[] = [
+    { prop: 'x', label: 'X', scale: 1, step: 1 },
+    { prop: 'y', label: 'Y', scale: 1, step: 1 },
     { prop: 'scale', label: 'Scale', scale: 100, step: 1, unit: '%' },
     { prop: 'rotate', label: 'Rotation', scale: 1, step: 1, unit: '°' },
     { prop: 'opacity', label: 'Opacity', scale: 100, step: 1, unit: '%' },
@@ -195,7 +195,7 @@
       {#each FIELDS as f (f.prop)}
         <label class="field">
           <span class="field-label">{t(f.label)}</span>
-          <UnitBox unit={f.unit}>
+          <UnitBox unit={f.unit ?? ''}>
             {#snippet children(unitId)}
               <input
                 class="artboard-number"

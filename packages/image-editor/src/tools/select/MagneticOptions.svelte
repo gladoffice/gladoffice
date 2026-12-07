@@ -13,7 +13,6 @@
   label={ctx.t('width')}
   min={1}
   max={40}
-  unit="px"
   bind:value={o.width}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-magnetic-width': '' }}

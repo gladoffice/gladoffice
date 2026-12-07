@@ -31,7 +31,6 @@
   label={ctx.t('size')}
   min={4}
   max={600}
-  unit="px"
   bind:value={tool.state.size}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-liquify-size': '' }}

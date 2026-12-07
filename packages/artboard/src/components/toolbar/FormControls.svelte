@@ -220,7 +220,6 @@
     command="toolbar.form.Line width"
     value={el.strokeWidth}
     min={0}
-    unit="px"
     width={32}
     onCommit={(strokeWidth) => set({ strokeWidth })}
   />
@@ -229,7 +228,6 @@
     command="toolbar.form.Radius"
     value={el.radius}
     min={0}
-    unit="px"
     width={32}
     onCommit={(radius) => set({ radius })}
   />

@@ -46,6 +46,13 @@ it('the unit sits inside the field, muted, and describes it', () => {
   expect(field.value).not.toContain('pt')
 })
 
+it('a letter unit keeps a space from the number; °, % and × sit against it', () => {
+  const room = (unit: string) =>
+    (render({ unit }).field.parentElement as HTMLElement).style.getPropertyValue('--unit-room')
+  for (const unit of ['px', 'pt', 'cm', 'ms']) expect(room(unit), unit).toContain('0.25em')
+  for (const unit of ['°', '%', '×']) expect(room(unit), unit).not.toContain('em')
+})
+
 it('a hint of the field adds to the unit in its description', () => {
   const { target, field } = render({ attrs: { 'aria-describedby': 'hint' } })
   const unit = target.querySelector('.gladoffice-unit')!

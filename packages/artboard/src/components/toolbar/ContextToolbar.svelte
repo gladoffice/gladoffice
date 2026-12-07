@@ -57,6 +57,7 @@
   import { keepsItsGroup, writeLayout } from '../responsive/actions'
   import FrameControls from '../responsive/FrameControls.svelte'
   import { effectiveElement } from '../../layout/breakpoints'
+  import { resolveKind } from '../../export/html/kind'
 
   /**
    * Context-sensitive properties bar under the TopBar. Shows page controls with
@@ -67,6 +68,8 @@
   const ids = $derived(els.map((e) => e.id))
   const first = $derived(els[0])
   const single = $derived(els.length === 1)
+  // a deck's X, Y, W, H say px beside its pt text; other kinds are px only (owner, 2026-12-07)
+  const boxUnit = $derived(resolveKind(editor.doc) === 'deck' ? 'px' : undefined)
   const canFormat = $derived(!els.some((el) => el.type === 'unknown'))
   const allOf = (type: string) => els.every((e) => e.type === type)
   /** a native SVG asset the selection is in: its swatches (svg-asset-library.md, 11) */
@@ -350,18 +353,17 @@
             {#if single}
               <div class="{SECTION} spaced">{t('Transform')}</div>
               <div class="transform-grid">
-                <!-- px in every kind, a deck's too for now (design-slides-more.md, Units in the fields) -->
                 <NumberField
                   label="X"
                   value={shownBox!.x}
-                  unit="px"
+                  unit={boxUnit}
                   width={48}
                   onCommit={(v) => setBox(first.id, { x: v })}
                 />
                 <NumberField
                   label="Y"
                   value={shownBox!.y}
-                  unit="px"
+                  unit={boxUnit}
                   width={48}
                   onCommit={(v) => setBox(first.id, { y: v })}
                 />
@@ -370,7 +372,7 @@
                   command="toolbar.context.W"
                   value={shownBox!.width}
                   min={1}
-                  unit="px"
+                  unit={boxUnit}
                   width={48}
                   onCommit={(v) => setBox(first.id, { width: v })}
                 />
@@ -379,7 +381,7 @@
                   command="toolbar.context.H"
                   value={shownBox!.height}
                   min={1}
-                  unit="px"
+                  unit={boxUnit}
                   width={48}
                   onCommit={(v) => setBox(first.id, { height: v })}
                 />

@@ -43,7 +43,7 @@
   attrs: Record<string, string> = {},
 )}
   <UnitField
-    unit="px"
+    unit=""
     {min}
     {max}
     value={extra[key]}

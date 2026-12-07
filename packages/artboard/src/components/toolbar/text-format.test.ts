@@ -301,6 +301,23 @@ describe('units in the fields', () => {
     await commit(margin, '4')
     expect(el(id).insets?.l).toBe(8)
   })
+
+  it("artboard: a design's X, Y, W and H show no unit, a deck's show px", async () => {
+    const width = async () => {
+      await fireEvent.click(document.querySelector<HTMLElement>('[data-toolbar-position]')!)
+      flushSync()
+      return document.querySelector<HTMLInputElement>('[data-command="toolbar.context.W"]')!
+    }
+    textBox()
+    let field = await width()
+    expect(field.getAttribute('aria-describedby')).toBeNull()
+    bar?.unmount()
+
+    deck()
+    textBox()
+    field = await width()
+    expect(unitOf(field)).toBe('px')
+  })
 })
 
 describe('lists', () => {
