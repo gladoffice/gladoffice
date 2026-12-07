@@ -357,10 +357,13 @@ export function applyJournalOverlay(
     // delta over the just-installed original reproduces the edited look. A
     // formula takes its delta in the same write (after any reset): a
     // style-only write after a formula makes Univer's formula controller
-    // drop the formula.
-    const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
-    const formula = entry.hasValue && entry.formula ? entry.formula : null
+    // drop the formula. A style-only entry over a file formula rewrites that formula
+    // with it, for the same reason.
     const { row, column } = entry
+    const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
+    const formula = entry.hasValue
+      ? entry.formula || null
+      : (worksheet.getSheet().getCell(row, column)?.f ?? null)
     if (formula !== null) {
       if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
       contents.set(row, column, { f: formula, ...style })
