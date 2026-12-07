@@ -275,7 +275,8 @@ the file.
   viewer), and `viewer_save` (`part`; effect `edit` as `viewer_convert`; only where the
   reader has `save`): a part the reader's `info` lists under `saves`, written as a file of
   its own through the shell's export, as the viewer's own command writes it, with
-  `skipped` naming entries that could not be unpacked. Archive: `entry:<path>` (one file
+  `skipped` naming entries that could not be unpacked (the first ones within half a read's
+  cap) and `skippedCount` counting them all. Archive: `entry:<path>` (one file
   as itself; a blocked entry is refused, never unpacked) and `all` (every file in one zip
   named after the archive, as Extract all downloads them where the browser picks no
   folder; `zipOf`, `packages/viewer-archive/src/extract.ts`); email: `attachment:<n>`
