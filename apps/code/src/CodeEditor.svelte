@@ -273,6 +273,9 @@
           lineNumbers(),
           highlightActiveLineGutter(),
           highlightSpecialChars(),
+          // the listed Select the next match, Select every match and Add a cursor keys
+          // (shortcut-rows.ts) make several selections
+          EditorState.allowMultipleSelections.of(true),
           history(),
           drawSelection(),
           indentOnInput(),
