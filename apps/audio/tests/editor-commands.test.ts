@@ -274,7 +274,7 @@ describe('audio editor commands', () => {
     // nothing changed: Save hands back the opened file, with its revision (shell.md, Save state)
     const file = await ui.handle!.save()
     expect(file).toEqual({ ...ui.ctx.file, rev: expect.any(Number) })
-    expect(file.bytes).toBe(ui.ctx.file.bytes)
+    expect(file.bytes).toBe(ui.ctx.file!.bytes)
     setVolume('0.5')
     ui.handle!.saved!(file)
     expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
