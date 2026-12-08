@@ -263,9 +263,10 @@ its channels averaged into one. The limits are the command line's: a file over 1
 the browser cannot decode (convert it to WAV or FLAC). A 16 MiB file at a low bit rate may
 hold hours (a two-hour voice recording in 12 kbit/s Opus decodes to about 440 MB at 16 kHz),
 so before decoding, a media element reads the length the file's headers state (Codex review,
-2026-12-08): a stated length over 30 minutes is refused unread by the decoder. It is not
-held to 3 minutes, since a VBR MP3 without a Xing header can be estimated several times too
-long (Codex review r2); the decoded length is exact. A file that states no length (a
+2026-12-08): a stated length over 12 minutes (four times the limit; the browser decodes at
+the file's own rate before resampling, about 276 MB for 48 kHz stereo) is refused unread by
+the decoder. It is not held to 3 minutes, since a VBR MP3 without a Xing header can be
+estimated about 3.4 times too long (Codex review r2); the decoded length is exact. A file that states no length (a
 recording made in a browser, an answer not given within 5 s) is left to the decoded length:
 such a file at a very low bit rate (90 minutes of 16 kbit/s Opus in WebM) can still make the
 browser's decoder hold about 1 GB before the refusal, a limit of decoding in the browser

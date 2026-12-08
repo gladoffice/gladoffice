@@ -419,7 +419,7 @@ describe('music agent surface', () => {
         decodeAudioData = decode
       },
     )
-    const readAttachment = vi.fn(async () => ({
+    const readAttachment = vi.fn(async (_request: { accept: string[] }) => ({
       ok: true as const,
       value: { name: 'hum.mp3', bytes: new TextEncoder().encode('ID3 an mp3 stand-in') },
     }))

@@ -9,8 +9,11 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 
 /** the analysis decimates to 8 to 16 kHz anyway: decoding at 16 kHz keeps a long file small */
 export const HUM_FILE_RATE = 16_000
-/** 30 minutes: about 115 MB a channel at 16 kHz, still safe to decode and then refuse */
-const STATED_SECONDS_REFUSED = 10 * MAX_HUM_SECONDS
+/**
+ * 12 minutes: a browser decodes at the file's own rate before resampling, about 276 MB for
+ * 48 kHz stereo, still safe to decode and then refuse
+ */
+const STATED_SECONDS_REFUSED = 4 * MAX_HUM_SECONDS
 
 export class HumFileError extends Error {
   constructor(
