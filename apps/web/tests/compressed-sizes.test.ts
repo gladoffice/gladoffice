@@ -5,7 +5,16 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
-import { compressedSizes, mapLimited, sizedFile, sizeJobs } from '../config/compressed-sizes'
+import {
+  chunkHashes,
+  compressedSizes,
+  mapLimited,
+  sizedFile,
+  sizeJobs,
+} from '../config/compressed-sizes'
+
+const brotli = (bytes: Buffer) =>
+  brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length
 
 describe('compressed sizes', () => {
   it('sizes only the text, script and WebAssembly files', () => {
@@ -65,9 +74,8 @@ describe('compressed sizes', () => {
             file,
             raw: bytes.length,
             gzip: gzipSync(bytes, { level: 9 }).length,
-            brotli: brotliCompressSync(bytes, {
-              params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-            }).length,
+            brotli: brotli(bytes),
+            brotliServed: brotli(bytes),
           }
         }),
       )
@@ -81,14 +89,23 @@ describe('compressed sizes', () => {
     const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
     try {
       const bundle = (hashes: string[]) =>
-        `import{a}from"./FileMenu-${hashes[0]}.js";const deps=["assets/Select-${hashes[1]}.js","assets/Select-${hashes[2]}.css"];new URL("patch.worker-${hashes[3]}.js",import.meta.url);${'const value = a(deps);\n'.repeat(50)}`
+        `import{a}from"./FileMenu-${hashes[0]}.js";const deps=["assets/Select-${hashes[1]}.js","assets/Select-${hashes[2]}.css"];new URL("pdf.worker.min-${hashes[3]}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];${'const value = a(deps);\n'.repeat(50)}`
+      const one = ['B8OomkYz', 'Dvvsgt9o', 'DdDOG6BJ', 'CLrFZWeq']
+      const two = ['q-_Z0aa1', 'xYzzy123', 'A1b2C3d4', '_-_-_-_-']
       const first = join(folder, 'first.js')
       const second = join(folder, 'second.js')
-      writeFileSync(first, bundle(['B8OomkYz', 'Dvvsgt9o', 'DdDOG6BJ', 'CtOvhNu5']))
-      writeFileSync(second, bundle(['q-_Z0aa1', 'xYzzy123', 'A1b2C3d4', '_-_-_-_-']))
-      const [a, b] = await compressedSizes([first, second], 2)
+      writeFileSync(first, bundle(one))
+      writeFileSync(second, bundle(two))
+      const hashes = chunkHashes(
+        [...one, ...two].map((hash, n) => `assets${n % 2 ? '/' : '\\'}name-${hash}.js`),
+      )
+      expect(hashes).toEqual([...one, ...two])
+      const [a, b] = await compressedSizes([first, second], 2, hashes)
       expect(b.brotli).toBe(a.brotli)
       expect(b.gzip).toBe(a.gzip)
+      // only the emitted hashes change: `currency-eur-fill.svg` keeps its name
+      expect(a.brotli).toBe(brotli(Buffer.from(bundle(Array(4).fill('xxxxxxxx')))))
+      expect(a.brotliServed).toBe(brotli(Buffer.from(bundle(one))))
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }

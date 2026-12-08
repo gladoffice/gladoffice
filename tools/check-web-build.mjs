@@ -320,7 +320,7 @@ async function main() {
   const graph = manifestGraph(viteManifest)
   const sizeOf = new Map(report.sizes.map((entry) => [entry.file, entry]))
   const models = firstOpenModels(preload, graph, (file) => ({
-    brotli: sizeOf.get(file)?.brotli ?? 0,
+    brotli: sizeOf.get(file)?.brotliServed ?? sizeOf.get(file)?.brotli ?? 0,
     raw: sizeOf.get(file)?.raw ?? 0,
   }))
   errors.push(...firstOpenTimeErrors(models))
