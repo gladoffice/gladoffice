@@ -24,34 +24,37 @@ async function edge(page: Page, selector: string): Promise<number[]> {
   )
 }
 
-for (const [place, path] of [
-  ['Home', '/'],
-  ['an open document', '/#/new/docs'],
-] as const)
-  test(`a top bar button's hover shows on the bar in light theme (${place})`, async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('gladoffice.ui.theme', 'light')
-      localStorage.setItem('gladoffice.ui.motion', 'off')
+for (const theme of ['light', 'dark'] as const)
+  for (const [place, path] of [
+    ['Home', '/'],
+    ['an open document', '/#/new/docs'],
+  ] as const)
+    test(`a top bar button's hover shows on the bar in ${theme} theme (${place})`, async ({
+      page,
+    }) => {
+      await page.addInitScript((theme) => {
+        localStorage.setItem('gladoffice.ui.theme', theme)
+        localStorage.setItem('gladoffice.ui.motion', 'off')
+      }, theme)
+      await page.goto(path)
+      if (path !== '/') await expect(page.locator('.tab[aria-selected="true"]')).toBeVisible()
+      for (const selector of ['.brand', '#language-button', '#settings-button', '#github-link']) {
+        await page.mouse.move(0, 400)
+        await expect
+          .poll(() =>
+            page
+              .locator(selector)
+              .first()
+              .evaluate((e) => getComputedStyle(e).backgroundColor),
+          )
+          .toMatch(/rgba\(0, 0, 0, 0\)|transparent|none/)
+        const rest = await edge(page, selector)
+        await page.locator(selector).first().hover()
+        // past the 0.15 s background transition
+        await page.waitForTimeout(300)
+        const hovered = await edge(page, selector)
+        // at least the difference the solid --hover shows on Home's plain bar
+        const difference = Math.max(...rest.map((value, i) => Math.abs(value - hovered[i]!)))
+        expect(difference, `${selector} ${rest} -> ${hovered}`).toBeGreaterThanOrEqual(10)
+      }
     })
-    await page.goto(path)
-    if (path !== '/') await expect(page.locator('.tab[aria-selected="true"]')).toBeVisible()
-    for (const selector of ['.brand', '#language-button', '#settings-button', '#github-link']) {
-      await page.mouse.move(0, 400)
-      await expect
-        .poll(() =>
-          page
-            .locator(selector)
-            .first()
-            .evaluate((e) => getComputedStyle(e).backgroundColor),
-        )
-        .toMatch(/rgba\(0, 0, 0, 0\)|transparent|none/)
-      const rest = await edge(page, selector)
-      await page.locator(selector).first().hover()
-      // past the 0.15 s background transition
-      await page.waitForTimeout(300)
-      const hovered = await edge(page, selector)
-      // at least the difference the solid --hover shows on Home's plain bar
-      const difference = Math.max(...rest.map((value, i) => Math.abs(value - hovered[i]!)))
-      expect(difference, `${selector} ${rest} -> ${hovered}`).toBeGreaterThanOrEqual(10)
-    }
-  })

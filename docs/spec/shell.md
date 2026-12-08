@@ -199,7 +199,7 @@ read from the root`.
   (the logo, the icon buttons, the desktop window buttons) are filled with `--hover-overlay`
   when hovered, the text colour at 6 % (dark 8 %) over whatever is under it, so a hover shows
   as clearly on the shaded bar as on Home's (owner, 2026-12-08). Acceptance: `a top bar
-button's hover shows on the bar in light theme` (Home and an open document;
+button's hover shows on the bar in light theme` and `… in dark theme` (Home and an open document;
   `e2e/web/topbar-hover.spec.ts`). The active tab, and a tab being dragged, are `--chrome-bg`
   outlined in `--border`: the outline traces the rounded top and the foot curves and joins
   the bar's bottom line, which is cut under the tab, so the tab opens into the toolbar below.
