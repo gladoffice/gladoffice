@@ -273,8 +273,10 @@ describe('the recovery copy', () => {
           recovery,
         })
       await expect(build()).rejects.toMatchObject(refusal)
-      const copy = await build(true)
-      expect(strFromU8(unzipSync(copy)['word/document.xml']!)).toMatch(/2026/)
+      // the copy holds the edit: the formula column is gone, the DATE column stays
+      const copy = strFromU8(unzipSync(await build(true))['word/document.xml']!)
+      expect(copy).not.toMatch(/=SUM\(ABOVE\)/)
+      expect(copy).toMatch(/DATE/)
     } finally {
       editor.destroy()
     }
