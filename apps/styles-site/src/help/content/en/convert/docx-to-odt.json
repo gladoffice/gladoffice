@@ -28,7 +28,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "The first time, the converter downloads about 35 MB and shows its progress. The tab then edits the new `.odt`, and Save keeps that format.",
+      "text": "The first time, the converter downloads about 35 MB and shows its progress. The `.odt` is a copy: the tab stays on your `.docx`. Open the `.odt` to go on editing it.",
       "src": ["docs/spec/architecture.md › Heavy files on use", "docs/spec/docs-format-entry.md"]
     }
   ],
@@ -66,7 +66,7 @@
       "src": ["apps/docs/src/web/save-as.ts encodeDocsAs (converted from a docx copy)"]
     },
     {
-      "text": "Undo history and the tab's AI conversation end at the Save As, because the tab reopens on the new file.",
+      "text": "The `.docx` tab keeps its undo history and AI conversation; the `.odt` opens with none of its own.",
       "src": ["docs/spec/docs-format-entry.md"]
     }
   ],

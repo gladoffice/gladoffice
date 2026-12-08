@@ -1459,7 +1459,7 @@
       "defined": "apps/sheets/src/chrome/Chrome.svelte",
       "tests": [
         "e2e/web/roundtrip.spec.ts › sheets: edit A1, save and reopen workbook with the new value",
-        "e2e/web/sheets-converter.spec.ts › Save As xls writes an Excel 97 file that reopens",
+        "e2e/web/sheets-converter.spec.ts › Save As xls writes an Excel 97 copy that opens on its own",
         "e2e/web/sheets-csv-save.spec.ts › a Save As CSV writes a copy and the tab keeps both sheets and its xlsx"
       ],
       "status": "covered"

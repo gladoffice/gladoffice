@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Reabrir con codificación',
   saveWithEncoding: 'Guardar con codificación',
   lineEndingPicker: 'Finales de línea',
-  notInEncoding: 'Algunos caracteres no existen en {encoding}; guardado como UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'No se guardó como {format}: {reason}',
   convertCsvRecords: 'CSV necesita una lista de registros (una matriz de objetos o de matrices).',
   convertTomlObject: 'TOML necesita un objeto en el nivel superior.',

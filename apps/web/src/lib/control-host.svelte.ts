@@ -106,7 +106,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         kind: tab.kind,
         title: tab.title,
         dirty: tab.dirty,
-        named: tab.named && !!tab.file,
+        named: tab.named && !!tab.file && !tab.saveAsFirst,
         ready: tab.mounted,
         ai: tab.agentMount?.available === true,
         saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],
@@ -294,14 +294,15 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
       })
-      // a save in another format reopens the tab: its new tab shows the saved file
       // the Info fields the sound file could not hold, named (One save rule)
       const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
+      // a Save As that wrote a copy names the copy, not the tab's own file (shell.md, Save as type)
+      const method = tab.savedCopy ? tab.savedCopy.method : tab.saveMethod
       return saved
         ? {
             saved,
-            name: tab.title,
-            ...(tab.saveMethod ? { method: tab.saveMethod } : {}),
+            name: tab.savedCopy?.name ?? tab.title,
+            ...(method ? { method } : {}),
             ...dropped,
           }
         : { saved }

@@ -28,9 +28,9 @@
     },
     {
       "title": "Pick where to save",
-      "text": "The tab then shows the new YAML file.",
+      "text": "The YAML file is a copy: the tab stays on your JSON file. Open the YAML file to edit it.",
       "src": [
-        "docs/spec/conversions.md › 5 \"the shell reopens the tab on the saved file\"",
+        "docs/spec/shell.md › Save as type",
         "apps/code/tests/convert.test.ts Save As offers the conversions of the open file's format"
       ]
     }

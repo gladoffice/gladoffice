@@ -27,7 +27,7 @@
     },
     {
       "title": "Choose where to save",
-      "text": "The tab now edits the PPTX; your `.odp` stays as it was.",
+      "text": "The PPTX is a copy: the tab stays on your `.odp`, which stays as it was. Open the PPTX to go on editing it.",
       "src": ["docs/spec/shell.md › Save as type"]
     }
   ],

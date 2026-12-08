@@ -2765,6 +2765,58 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
+
+  - **Save state** (design, 2026-12-07, for the owner's approval; TODO.md: Shell save state
+    machine). One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as
+    "never had a file", `reopenedOnSave`, the recovery file in `tab.file`):
+    - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
+      change the user or an agent makes, an undo and a redo included, never back. It reports
+      `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
+      `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
+      recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
+      the saved text is still unsaved until a Save, as in Audio today.
+    - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
+      committed document and its `rev` in one synchronous step before any await (never a live
+      preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
+      snapshot. A late answer to a capture the shell stopped waiting for (timeout, closed host)
+      is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+    - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
+      recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
+      `own`; Open with, rename, Save As and Discard read `own` only.
+    - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
+      editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
+      format), **copy** (another format while `own` exists, an export format, a viewer: a new id,
+      the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
+      and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
+      timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
+      written (the write decides it; a failed store of the record only warns),
+      `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
+      to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
+      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
+    - **Seeded tabs** (a template, a library piece, a duplicate, a newer file, an import report)
+      have `own` none plus `seed` (the file they started from, for the dialog's folder and name),
+      so their first Save asks where and is an adopt; a rename never changes this.
+    - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
+      unchanged); the editor's Save stays enabled while the tab is unsaved.
+
+    It closes TODO "Shell save state machine" (all its sub-items: recovery vs own file, seeded vs
+    never-saved, the reopen cases now only for adopt, decided-before-capture, storage failure,
+    the capture keeper, and the editor items through the revision rule: 3D's saved step, undo
+    during a write, a capture read before its await, previews kept out of captures, Code & Text's
+    encoding choice as a change) and TODO "SVG save during a slow save". Acceptance (shell,
+    `apps/web/tests/save-state.test.ts`): `unsaved is only an edit revision past the saved one`,
+    `an edit made while a save writes keeps the tab unsaved`, `an undo back to the saved state
+while a save writes keeps the tab unsaved`, `a save marks saved only the revision its capture
+holds`, `a late answer to a capture the shell gave up on is dropped`, `the target own, copy or
+adopt is decided before the editor is asked`, `a recovery copy never becomes the file a Save
+As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`, `a rename
+the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
+to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
+host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
+keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+    Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
+after that save completes`, `a capture reads the committed document before it awaits`, and the
+    editor tests listed under the TODO line keep their names.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -2780,8 +2832,17 @@ never shows a download bar`.
   An editor may also select another advertised format in its loss warning
   (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
-  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
-  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
+  writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
+  state and undo history, unless the tab has no file of its own yet (never saved, or seeded
+  with a file it never saved: `saveAsFirst`). Such a tab takes the written file as its own:
+  Image, Audio and Music without reopening, every other editor (which writes one format per
+  document) reopened on it in the same place. A package's other form (its ZIP file or its
+  folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
+  reopens the tab on the written form. An AI's Save As that writes a copy answers with the
+  copy's name and method, not the tab's (`the shell control saves in the chosen format without
+the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
+copy and the tab keeps its own file`, `a never-saved document's cross-format Save As reopens
+the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -2844,22 +2905,22 @@ picture's first Save As in another format takes the written file as the tab's ow
   format: Save As in one writes the copy, and the tab stays on its workbook (its file,
   name, format, unsaved state and undo history), a never-saved workbook included, which
   stays unsaved and untitled rather than taking the copy's name. The full-fidelity types
-  (xlsx, xlsm, xls, ods) still reopen the tab on the saved file, and so does the loss
-  warning's **Save as .xlsx**. Acceptance: `a Sheets Save As in a text type writes a copy
+  (xlsx, xlsm, xls, ods) and the loss warning's **Save as .xlsx** follow the rule above: a
+  copy, unless the workbook has no file of its own yet. Acceptance: `a Sheets Save As in a text type writes a copy
 and the tab keeps its workbook`, `a never-saved workbook saved as CSV stays an unsaved
 workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one rule now
   holds for every editor: a Save As to a format that cannot hold the whole document writes
   a copy and never replaces the tab. In Docs the text types txt, md and html are export
   formats unless they are the tab's own format (a file opened as Markdown, text or HTML
-  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf still reopen the tab
+  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf follow the rule above
   ([docs-format-entry.md](docs-format-entry.md)). In Code & Text every conversion is an
   export format except JSON to YAML, which holds every JSON value
   ([conversions.md](conversions.md), 5). The tab keeps its file, name, format, unsaved
   state and undo history, a never-saved tab included, which stays unsaved. Acceptance:
   `a Docs Save As in a text type writes a copy and the tab keeps its document`,
   `a Code & Text lossy conversion writes a copy and the tab keeps its file`
-  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a save in another format
-  than the tab's reopens the tab on the saved file in the same place
+  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
+  own yet is reopened on the file a save in another format wrote, in the same place
   (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where

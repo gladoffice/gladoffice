@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Save As › Save as type in the shell (docs/spec/shell.md): the type is chosen before
 // the editor serializes, travels in the capture, restricts the picker, and a save in
-// another format reopens the tab on the saved file.
+// another format writes a copy unless the tab has no file of its own yet.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorCapture,
@@ -118,7 +118,7 @@ it('an editor format list reaches the tab once mounted', async () => {
   expect(tab.saveFormats).toEqual(formats)
 })
 
-it('a cross-format Save As reopens the tab on the saved file', async () => {
+it('a cross-format Save As writes a copy and the tab keeps its own file', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
@@ -128,14 +128,34 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
     format: 'md',
     onProgress: expect.any(Function),
   })
+  const [written, options] = f.files.save.mock.calls[0] as unknown as [OfficeFile, object]
+  expect(written.name).toBe('Report.md')
+  expect(written.id).not.toBe(source.id)
+  expect(options).toEqual({
+    ...phases,
+    saveAs: true,
+    extensions: ['md', 'markdown'],
+    startFrom: source.id,
+  })
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.file).toEqual(source)
+  expect(tab.title).toBe('Report.docx')
+})
+
+it('a never-saved document’s cross-format Save As reopens the tab on the saved file', async () => {
+  const tab = await mounted(null)
+  // its recovery copy is no file of its own (persistRecovery keeps it as the tab's file)
+  tab.file = { ...source, id: 'untitled', name: 'Untitled.docx' }
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
     { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === source.id)!
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Report.md')!
   expect(reopened.kind).toBe('docs')
-  expect(reopened.file?.name).toBe('Report.md')
   expect(reopened.title).toBe('Report.md')
   expect(reopened.dirty).toBe(false)
   expect(workspace.workspace.active).toBe(reopened.id)
@@ -570,7 +590,7 @@ it('Save never asks for a type and a closed chooser cancels without serializing'
 })
 
 it('a document edited during a cross-format save stays mounted and asks where next time', async () => {
-  const tab = await mounted()
+  const tab = await mounted(null)
   // the edit starts the 3 s input-rest timer; a real one would fire in whatever file this
   // worker runs next, where a node environment has no window for its idle callback; fake
   // timers that keep pace with the clock end with the test
@@ -738,7 +758,19 @@ it('a tab reopened after a cross-format Save As ignores save-as-first', async ()
   })
 })
 
-it('an editor-selected format uses Save As and reopens the saved tab', async () => {
+it('a cross-format Save As writes a copy also when both formats share an extension', async () => {
+  // a 24-bit WAV saved as a 16-bit one; only a package's ZIP and folder forms are one format
+  const tab = await mounted()
+  tab.saveFormats = [
+    { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+    { id: 'docx16', extensions: ['docx'], mimeType: 'application/docx' },
+  ]
+  expect(await workspace.saveTab(tab, true, { format: 'docx16' })).toBe(true)
+  expect((f.files.save.mock.calls[0]![0] as OfficeFile).id).not.toBe(source.id)
+  expect(tab.file).toEqual(source)
+})
+
+it('an editor-selected format uses Save As and writes a copy', async () => {
   const tab = await mounted()
   save.mockResolvedValueOnce({
     ...source,
@@ -750,12 +782,11 @@ it('an editor-selected format uses Save As and reopens the saved tab', async () 
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.md' }),
-    { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
+    { ...phases, saveAs: true, extensions: ['md', 'markdown'], startFrom: source.id },
   )
-  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  expect(workspace.workspace.tabs.find((other) => other.file?.id === source.id)?.title).toBe(
-    'Report.md',
-  )
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.file).toEqual(source)
 })
 
 // docs/spec/shell.md, Focus: the dialogs and the picker left Docs and Sheets without it

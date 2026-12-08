@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'エンコードを指定して開き直す',
   saveWithEncoding: 'エンコードを指定して保存',
   lineEndingPicker: '改行コード',
-  notInEncoding: '一部の文字は{encoding}に存在しないため、UTF-8で保存しました',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: '{format}として保存できませんでした: {reason}',
   convertCsvRecords: 'CSVにはレコードの一覧(オブジェクトの配列または配列の配列)が必要です。',
   convertTomlObject: 'TOMLにはトップレベルにオブジェクトが必要です。',

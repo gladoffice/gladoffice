@@ -54,7 +54,8 @@ export default {
   reopenWithEncoding: 'פתיחה מחדש עם קידוד',
   saveWithEncoding: 'שמירה עם קידוד',
   lineEndingPicker: 'סופי שורות',
-  notInEncoding: 'חלק מהתווים לא קיימים ב-{encoding}; נשמר כ-UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'לא נשמר כ-{format}: {reason}',
   convertCsvRecords: 'CSV דורש רשימת רשומות (מערך של אובייקטים או של מערכים).',
   convertTomlObject: 'TOML דורש אובייקט ברמה העליונה.',

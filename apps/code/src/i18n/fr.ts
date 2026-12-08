@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Rouvrir avec l’encodage',
   saveWithEncoding: 'Enregistrer avec l’encodage',
   lineEndingPicker: 'Fins de ligne',
-  notInEncoding: 'Certains caractères n’existent pas en {encoding} ; enregistré en UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Non enregistré en {format} : {reason}',
   convertCsvRecords:
     'Le CSV nécessite une liste d’enregistrements (un tableau d’objets ou de tableaux).',

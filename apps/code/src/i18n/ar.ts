@@ -54,7 +54,8 @@ export default {
   reopenWithEncoding: 'إعادة الفتح بالترميز',
   saveWithEncoding: 'الحفظ بالترميز',
   lineEndingPicker: 'نهايات الأسطر',
-  notInEncoding: 'بعض الأحرف غير موجودة في {encoding}؛ حُفظ الملف بترميز UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'لم يُحفظ بتنسيق {format}: {reason}',
   convertCsvRecords: 'يتطلب CSV قائمة سجلات (مصفوفة كائنات أو مصفوفات).',
   convertTomlObject: 'يتطلب TOML كائنًا في المستوى الأعلى.',

@@ -690,11 +690,11 @@ keeps both sheets and its xlsx` (`e2e/web/sheets-csv-save.spec.ts`).
     after `checkGladsheet`: an error refuses it with its entry and line, review issues
     show a notice naming at most eight cells (an info toast and the status line). It saves
     as `.gladsheet` again with the files it opened or last saved as `previous` and
-    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity, the tab
-    reopens on the saved file) and its folder form where folders can be written.
+    `reviewed` (not for a recovery copy). Save As lists it always (full fidelity: from another
+    format a copy, shell.md › Save as type) and its folder form where folders can be written.
     Acceptance (`apps/sheets/tests/gladsheet-bridge.test.ts`): `a .gladsheet opens in
 Sheets`, `saving a .gladsheet carries the row ids of the opened file`, `Save As
-.gladsheet reopens the tab on the saved file`, `a .gladsheet the check refuses does not
+.gladsheet writes a file that opens and saves with its ids`, `a .gladsheet the check refuses does not
 open, named with its file and line`, `opening a merged .gladsheet shows the review
 notice`, `names at most eight cells, then how many more`; E2E
     `e2e/web/sheets-gladsheet.spec.ts`.
@@ -722,8 +722,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       model and current visuals; built-in default cell styles do not count.
     - The modal says that CSV/TSV keeps only the current sheet's values, formulas
       become results, and formatting and other sheets are lost. **Save as CSV/TSV**
-      keeps the format; **Save as .xlsx** uses the shell's Save As picker and reopens
-      the tab as that XLSX. Cancel, backdrop or Escape write nothing.
+      keeps the format; **Save as .xlsx** uses the shell's Save As picker and writes an
+      XLSX copy, the tab keeping its own file (shell.md, Save as type). Cancel, backdrop or Escape write nothing.
     - **Don't ask again** is stored as `1` at
       `localStorage['gladoffice.sheets.delimitedSaveNoWarning']` only when the
       user chooses to keep CSV/TSV. It skips this warning for both formats, retaining
@@ -747,7 +747,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       `CSV and TSV saves keep their identity and use the text exporter`,
       `choosing xlsx captures a workbook and cancelling writes nothing`,
       `delimited recovery captures preserve workbook features as xlsx`,
-      `an editor-selected format uses Save As and reopens the saved tab`,
+      `an editor-selected format uses Save As and writes a copy`,
       `CSV and TSV Save writes edited values without a warning`,
       `CSV Save warns, cancels and saves formula results`,
       `CSV Save can switch to xlsx and remember keeping CSV`.

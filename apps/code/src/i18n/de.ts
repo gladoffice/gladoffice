@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Mit Codierung erneut öffnen',
   saveWithEncoding: 'Mit Codierung speichern',
   lineEndingPicker: 'Zeilenenden',
-  notInEncoding: 'Einige Zeichen gibt es in {encoding} nicht; als UTF-8 gespeichert',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Nicht als {format} gespeichert: {reason}',
   convertCsvRecords:
     'CSV benötigt eine Liste von Datensätzen (ein Array aus Objekten oder Arrays).',

@@ -30,10 +30,8 @@
     },
     {
       "title": "Choose where to save",
-      "text": "The tab now edits the new `.docx`.",
-      "src": [
-        "docs/spec/docs-format-entry.md (cross-format Save As reopens the tab on the saved file)"
-      ]
+      "text": "The new `.docx` is a copy: the tab stays on your `.doc`. Open the `.docx` to go on editing it.",
+      "src": ["docs/spec/docs-format-entry.md (a cross-format Save As writes a copy)"]
     }
   ],
   "kept": [
@@ -77,7 +75,7 @@
       ]
     },
     {
-      "text": "Undo history ends at the Save As, because the tab reopens on the new file.",
+      "text": "The `.doc` tab keeps its undo history; the `.docx` opens with none of its own.",
       "src": ["docs/spec/docs-format-entry.md"]
     }
   ],

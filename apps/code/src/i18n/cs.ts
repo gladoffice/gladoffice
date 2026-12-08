@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Znovu otevřít s kódováním',
   saveWithEncoding: 'Uložit s kódováním',
   lineEndingPicker: 'Konce řádků',
-  notInEncoding: 'Některé znaky v kódování {encoding} neexistují; uloženo jako UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Neuloženo jako {format}: {reason}',
   convertCsvRecords: 'CSV potřebuje seznam záznamů (pole objektů nebo polí).',
   convertTomlObject: 'TOML potřebuje na nejvyšší úrovni objekt.',

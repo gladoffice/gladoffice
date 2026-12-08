@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
-import { type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { EditorNotReadyError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { encodeText } from '@gladoffice/platform/text-legacy'
 import { mountEditor } from '../src/index'
 
@@ -72,14 +72,33 @@ describe('encodings and line endings in Code & Text', () => {
     expect([...(await handle.save()).bytes]).toEqual([
       ...encodeText(`新${chinese}`, 'gb18030', false)!,
     ])
-    // a character GBK cannot hold: Save writes UTF-8 and says so
+    expect(host.querySelector('.code-notice')).toBeNull()
+    handle.dispose()
+  })
+
+  it('a Save in an encoding that cannot hold a character is refused and writes nothing', async () => {
+    const western = 'Café crème, déjà vu.\n'
+    const { handle, editor, choose, picker, host } = await open(
+      file('notes.txt', encodeText(western, 'windows-1252', false)!),
+      'en',
+    )
+    choose('encoding', 'save', 'windows-1252')
+    // Windows-1252 has no emoji
     editor.dispatch({ changes: { from: 0, insert: '😀' } })
     flushSync()
-    const saved = await handle.save()
+    await expect(handle.save()).rejects.toThrow(/Not saved: .*Windows-1252/)
     flushSync()
-    expect(new TextDecoder().decode(saved.bytes)).toBe(`😀新${chinese}`)
-    expect(host.querySelector('.code-status')!.textContent).toContain('UTF-8')
-    expect(host.querySelector('.code-notice')).not.toBeNull()
+    expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
+    // the encoding stays the one chosen: nothing switched to UTF-8 behind the user's back
+    expect(picker('encoding').textContent?.trim()).toBe('Western')
+    // nor through a recovery copy a restored tab would save over the file: recovery waits
+    await expect(handle.save({ background: true })).rejects.toThrow(EditorNotReadyError)
+    expect(host.querySelector('.code-notice')!.textContent).toContain('Not saved')
+    // choosing an encoding that holds it saves, and the notice goes
+    choose('encoding', 'save', 'utf-8')
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`😀${western}`)
+    flushSync()
+    expect(host.querySelector('.code-notice')).toBeNull()
     handle.dispose()
   })
 

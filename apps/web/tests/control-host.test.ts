@@ -130,6 +130,7 @@ it('the shell control saves in the chosen format without the type dialog', async
     ...phases,
     saveAs: true,
     extensions: ['md'],
+    startFrom: source.id,
   })
 })
 

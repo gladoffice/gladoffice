@@ -55,7 +55,8 @@ export default {
   reopenWithEncoding: 'Открыть заново в кодировке',
   saveWithEncoding: 'Сохранить в кодировке',
   lineEndingPicker: 'Концы строк',
-  notInEncoding: 'Некоторые символы отсутствуют в кодировке {encoding}; сохранено в UTF-8',
+  notInEncoding:
+    'Not saved: some characters do not exist in {encoding}. Choose another encoding under Save with encoding.',
   convertFailed: 'Не сохранено как {format}: {reason}',
   convertCsvRecords: 'Для CSV нужен список записей (массив объектов или массивов).',
   convertTomlObject: 'Для TOML на верхнем уровне нужен объект.',
