@@ -32,7 +32,8 @@ function sectionAdded(doc: ArtboardDocument, created: Created[]): Sectioned[] {
   doc.pages.forEach((page, index) => {
     if (!page.autoLayout) return
     // one an op put at an index of its own (addFormControl `index`) stays where it was put
-    const last = page.elements.findLastIndex((el) => !wanted.has(el.id))
+    let last = page.elements.length - 1
+    while (last >= 0 && wanted.has(page.elements[last]!.id)) last--
     const added = page.elements.slice(last + 1)
     if (!added.length) return
     const top = Math.min(...added.map((el) => el.y))
