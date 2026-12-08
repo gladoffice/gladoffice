@@ -1274,6 +1274,22 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     take; `svg_asset_insert` places SVG icons), Slide, Section and Summary Zoom (a page
     picture drawn in the browser), PNG transparency, page ranges and seconds per page
     on the CLI's export, resized copies in the app (tests in `agent/action-ops.test.ts`).
+    In the CLI as in the app (`agent/settle.ts`, 2026-12-08, the parity-design review's
+    gaps): after each op glued connector ends follow their shapes and a video's music that
+    ended with it follows a new length (video.md, 3, V-N5); after a batch, new elements
+    appended to a laid-out page join the section around them (or a new one before the
+    footer) and the page is laid out again. Elements copied together (`cloneElements`, the
+    editor's and the op's) keep linked keyframes' `params.link` on the copies, and a copied
+    calculator's results read the copied inputs (`renameInputCopies`). `setRichText` takes
+    back an imported paragraph `marker`; `design read` gives `autofit` `none` and `shrink`
+    (absent: `resize`). New elements are those of `add…` ops; the in-app agent installs
+    the result without fitting the music again. Tests: `a duplicated group's linked
+keyframes follow the copies`, `a duplicated calculator's result reads the copied
+inputs`, `a move of a joined shape routes its connector`, `a longer video keeps its
+looped music to the end, in the CLI as in the app`, `design_apply keeps a music trim
+made after a longer scene in the same batch`, `setRichText takes back the marker an
+imported numbered paragraph reads with`, `design read tells autofit resize from none`,
+    `addSmartArt on a laid-out website page joins the section it is placed in`.
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
     `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
     checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;

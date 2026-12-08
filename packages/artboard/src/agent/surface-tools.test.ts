@@ -8,6 +8,7 @@ import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, GroupElement, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
+import { dropVideoOps, registerVideoOps } from './video-ops'
 
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -504,4 +505,26 @@ describe('new elements on a page laid out automatically', () => {
     const note = body.children.find((el) => el.id === 'note')!
     expect([note.x, note.y, note.layout?.absolute]).toEqual([900, 50, true])
   })
+})
+
+it('design_apply keeps a music trim made after a longer scene in the same batch', async () => {
+  const doc: ArtboardDocument = { ...createDocument({ name: 'V', width: 1920, height: 1080 }) }
+  doc.kind = 'video'
+  doc.pages[0]!.advanceAfter = 5000
+  doc.audio = [
+    { id: 'm', track: 'music', src: '', name: 'T', start: 0, duration: 5000, loop: true },
+  ]
+  editor.loadDoc(doc)
+  const agent = createArtboardAgentSurface({})
+  await agent.beginRun({ runId: 'v', attachmentIds: [] })
+  const ops = [
+    { op: 'setSceneLength', page: 0, length: 8000 },
+    { op: 'setAudioClip', id: 'm', duration: 2000 },
+  ]
+  registerVideoOps()
+  const reply = await agent
+    .execute({ runId: 'v', call: { id: 'c', name: 'design_apply', input: { ops } } })
+    .finally(dropVideoOps)
+  expect(reply.ok && JSON.parse(reply.value.output)).toMatchObject({ applied: true })
+  expect(editor.doc.audio![0]!.duration).toBe(2000)
 })

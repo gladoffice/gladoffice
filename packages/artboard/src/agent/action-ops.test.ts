@@ -5,16 +5,28 @@ import { describe, expect, it } from 'vitest'
 import { createChart } from '../chart/data'
 import type {
   ArtboardDocument,
+  CanvasElement,
   ChartElement,
+  FormControlElement,
   GroupElement,
   LineElement,
   ShapeElement,
   TextElement,
 } from '../types'
 import { connectorEnds } from '../utils/connectors'
-import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
+import {
+  cloneElements,
+  createDocument,
+  createFormControl,
+  createGroup,
+  createLine,
+  createPage,
+  createShape,
+  createText,
+} from '../utils/factory'
 import { applyDesignOps, describeDesign } from './design-ops'
 import { summarize } from './element-summary'
+import { dropVideoOps, registerVideoOps } from './video-ops'
 
 function deck(): ArtboardDocument {
   const d: ArtboardDocument = {
@@ -250,5 +262,198 @@ describe('fields the editor sets', () => {
     expect(doc.pages[0]!.backgroundImage).toMatchObject({
       texture: { kind: 'paper', base: '#f4efe6' },
     })
+  })
+})
+
+// gaps found by the parity-design review (TODO, Design ops; ../tmp/reviews/parity-design-r1..r3)
+describe('ops leave the design as the editor would', () => {
+  const pair = (children: CanvasElement[]) =>
+    createGroup({ id: 'pair', x: 0, y: 0, width: 400, height: 200, children })
+
+  it("a duplicated group's linked keyframes follow the copies", () => {
+    const d = deck()
+    const gearA = createShape({ id: 'gearA', x: 0, y: 0 })
+    const gearB = createShape({ id: 'gearB', x: 200, y: 0 })
+    gearB.animation = {
+      effect: 'keyframes',
+      duration: 1000,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      params: { link: JSON.stringify({ rotate: { from: 'gearA.rotate', ratio: -1 } }) },
+    }
+    d.pages[0]!.elements = [pair([gearA, gearB])]
+    const r = applyDesignOps(d, [{ op: 'duplicateElement', id: 'pair' }])
+    if ('failure' in r) throw new Error(r.failure.error)
+    const copies = r.records[0]!.copies!
+    const copyB = (r.doc.pages[0]!.elements[1] as GroupElement).children[1]!
+    expect(JSON.parse(String(copyB.animation!.params!.link))).toEqual({
+      rotate: { from: `${copies.gearA}.rotate`, ratio: -1 },
+    })
+    // two elements copied together (Duplicate, paste of a selection) follow each other too
+    const [a2, b2] = cloneElements([gearA, gearB])
+    expect(String(b2!.animation!.params!.link)).toContain(`"${a2!.id}.rotate"`)
+  })
+
+  it("a duplicated calculator's result reads the copied inputs", () => {
+    const d = deck()
+    const qty = createFormControl('number', { id: 'qty', fieldName: 'qty', value: '2' })
+    const total = Object.assign(createText({ id: 'total', text: '20' }), {
+      calc: { formula: 'qty * 10 + round(qty)', decimals: 2, prefix: '', suffix: '' },
+    })
+    d.pages[0]!.elements = [pair([qty, total])]
+    const doc = run([{ op: 'duplicateElement', id: 'pair' }], d)
+    const [input, result] = (doc.pages[0]!.elements[1] as GroupElement).children as [
+      FormControlElement,
+      TextElement,
+    ]
+    expect(input.fieldName).toBe('input1')
+    expect(result.calc!.formula).toBe('input1 * 10 + round(input1)')
+    const original = (doc.pages[0]!.elements[0] as GroupElement).children[1] as TextElement
+    expect(original.calc!.formula).toBe('qty * 10 + round(qty)')
+    // an input may be named like a function: the call keeps its name
+    const round = createFormControl('number', { id: 'r', fieldName: 'round' })
+    const call = Object.assign(createText({ id: 'call' }), {
+      calc: { formula: 'round(round)', decimals: 0, prefix: '', suffix: '' },
+    })
+    d.pages[0]!.elements = [pair([round, call])]
+    const copy = (
+      run([{ op: 'duplicateElement', id: 'pair' }], d).pages[0]!.elements[1] as GroupElement
+    ).children[1] as TextElement
+    expect(copy.calc!.formula).toBe('round(input1)')
+  })
+
+  it('a move of a joined shape routes its connector', () => {
+    const d = deck()
+    const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 300, y: 200, width: 100, height: 100 })
+    const line = createLine({
+      id: 'c',
+      connector: { kind: 'straight', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    d.pages[0]!.elements = [a, b, line]
+    const doc = run([{ op: 'move', id: 'b', dx: 100 }], d)
+    expect(connectorEnds(el<LineElement>(doc, 'c'))).toEqual({
+      start: { x: 100, y: 50 },
+      end: { x: 400, y: 250 },
+    })
+    // the next op of the batch reads the routed end
+    const later = run(
+      [
+        { op: 'move', id: 'b', dx: 100 },
+        { op: 'updateElement', id: 'c', set: { y2: 300 } },
+      ],
+      d,
+    )
+    expect(connectorEnds(el<LineElement>(later, 'c')).end).toEqual({ x: 400, y: 300 })
+  })
+
+  it('a longer video keeps its looped music to the end, in the CLI as in the app', () => {
+    const d: ArtboardDocument = { ...deck(), kind: 'video' }
+    d.pages[0]!.advanceAfter = 5000
+    d.audio = [
+      { id: 'm', track: 'music', src: '', name: 'Tune', start: 0, duration: 5000, loop: true },
+    ]
+    registerVideoOps()
+    try {
+      const doc = run([{ op: 'setSceneLength', page: 0, length: 8000 }], d)
+      expect(doc.audio![0]!.duration).toBe(8000)
+      // a trim later in the same batch stays, as in two batches
+      const trimmed = run(
+        [
+          { op: 'setSceneLength', page: 0, length: 8000 },
+          { op: 'setAudioClip', id: 'm', duration: 2000 },
+        ],
+        d,
+      )
+      expect(trimmed.audio![0]!.duration).toBe(2000)
+    } finally {
+      dropVideoOps()
+    }
+  })
+
+  it('setRichText takes back the marker an imported numbered paragraph reads with', () => {
+    const marker = { text: '1.', x: 0, indent: 24, width: 12, height: 20, numType: 'arabicPeriod' }
+    const doc = run([
+      { op: 'setRichText', id: 'title', paragraphs: [{ marker, runs: [{ text: 'First' }] }] },
+    ])
+    expect(el<TextElement>(doc, 'title').paragraphs![0]!.marker).toMatchObject(marker)
+    expect(
+      refused([
+        {
+          op: 'setRichText',
+          id: 'title',
+          paragraphs: [
+            { marker: { ...marker, image: 'data:image/webp;base64,AA' }, runs: [{ text: 'x' }] },
+          ],
+        },
+      ]),
+    ).toMatch(/image/)
+  })
+
+  it('design read tells autofit resize from none', () => {
+    const none = run([{ op: 'updateElement', id: 'title', set: { autofit: 'none' } }])
+    expect(summarize(el(none, 'title')).autofit).toBe('none')
+    const resize = run([{ op: 'updateElement', id: 'title', set: { autofit: 'resize' } }], none)
+    expect(summarize(el(resize, 'title')).autofit).toBeUndefined()
+  })
+
+  it('addSmartArt on a laid-out website page joins the section it is placed in', () => {
+    const column = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    } as const
+    const section = (id: string, y: number, height: number): GroupElement =>
+      createGroup({
+        id,
+        role: 'section',
+        ...(id === 'footer' ? { section: 'footer' } : {}),
+        x: 0,
+        y,
+        width: 1440,
+        height,
+        autoLayout: column,
+        layout: { width: 'fill', height: 'hug', minHeight: height },
+      })
+    const d = createDocument({ name: 'Site', width: 1440, height: 900 })
+    d.kind = 'site'
+    d.pages[0]!.height = 1400
+    d.pages[0]!.autoLayout = column
+    d.pages[0]!.elements = [
+      section('hero', 0, 600),
+      section('body', 600, 500),
+      section('footer', 1100, 300),
+    ]
+    const r = applyDesignOps(d, [
+      {
+        op: 'addSmartArt',
+        page: 0,
+        layout: 'basic-process',
+        x: 900,
+        y: 650,
+        width: 300,
+        height: 80,
+      },
+    ])
+    if ('failure' in r) throw new Error(r.failure.error)
+    const elements = r.doc.pages[0]!.elements
+    expect(elements.map((e) => e.id)).toEqual(['hero', 'body', 'footer'])
+    const art = (elements[1] as GroupElement).children.find((c) => c.id === r.records[0]!.created)
+    expect([art?.x, art?.y, art?.layout?.absolute]).toEqual([900, 50, true])
+    // a table too; side by side columns: the one around it in both directions
+    const side = { ...section('side', 600, 500), width: 400 }
+    const main = { ...section('main', 600, 500), x: 400, width: 1040 }
+    d.pages[0]!.elements = [section('hero', 0, 600), side, main, section('footer', 1100, 300)]
+    const t = run([{ op: 'addTable', page: 0, rows: 2, cols: 2, x: 900, y: 650, width: 300 }], d)
+    const [, sideAfter, mainAfter] = t.pages[0]!.elements as GroupElement[]
+    expect(t.pages[0]!.elements).toHaveLength(4)
+    expect(sideAfter!.children).toHaveLength(0)
+    expect(mainAfter!.children.map((c) => c.type)).toEqual(['table'])
+    // a group of elements already there stays a block of its own
+    const grouped = run([{ op: 'groupElements', ids: ['main', 'footer'], id: 'pair' }], d)
+    expect(grouped.pages[0]!.elements.map((e) => e.id)).toContain('pair')
   })
 })

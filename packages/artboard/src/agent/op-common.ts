@@ -116,6 +116,25 @@ export const paragraphs = z
         spaceAfter: paragraphFields.spaceAfter.optional(),
         level: paragraphFields.level.optional(),
         rtl: paragraphFields.rtl.optional(),
+        marker: textRun
+          .extend({
+            // an imported 1 pt marker reads about 1.33 px
+            fontSize: z.number().min(0.5).max(800).optional(),
+            x: z.number(),
+            indent: z.number(),
+            width: z.number(),
+            height: z.number(),
+            // the pictures paragraphProps keeps (text/runs.ts)
+            image: z
+              .string()
+              .regex(/^data:image\/(png|jpeg|gif);base64,/i)
+              .optional(),
+            numType: z.string().max(40).optional(),
+            startAt: z.number().int().optional(),
+            soft: z.boolean().optional(),
+          })
+          .optional()
+          .describe('an imported list marker, as design read gives it: send it back unchanged'),
       })
       .strict(),
   )

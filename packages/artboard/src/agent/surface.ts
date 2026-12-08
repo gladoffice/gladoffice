@@ -27,14 +27,12 @@ import {
   type ArtboardDocument,
   type CanvasElement,
   type DesignItem,
-  type GroupElement,
   type ImageElement,
   type Page,
   type Template,
   type TemplateMeta,
 } from '../types'
 import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils/pages'
-import { uid } from '../utils/id'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
@@ -242,82 +240,6 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
   }
 }
 
-/** Where a batch's new elements went on a page laid out automatically. */
-interface Sectioned {
-  page: number
-  section: string
-  ids: string[]
-  /** the section it was placed before (a new section only) */
-  before?: string
-}
-
-/**
- * On a page laid out automatically, each top-level element is a layout block: the
- * elements a batch adds there become one section in reading order instead (t06: an FAQ's
- * band, rule and texts stacked as separate blocks after the footer). Inside one section's
- * box they join it, out of its layout; otherwise they are a new section of the page's
- * width, before the first section starting below them and never after the footer.
- */
-function sectionAdded(
-  doc: ArtboardDocument,
-  created: { page?: string; created?: string }[],
-): Sectioned[] {
-  const out: Sectioned[] = []
-  doc.pages.forEach((page, index) => {
-    if (!page.autoLayout) return
-    const wanted = new Set(
-      created.filter((r) => r.page === page.id && r.created).map((r) => r.created!),
-    )
-    const added = page.elements.filter((el) => wanted.has(el.id))
-    if (!added.length) return
-    const top = Math.min(...added.map((el) => el.y))
-    const bottom = Math.max(...added.map((el) => el.y + el.height))
-    const rest = page.elements.filter((el) => !wanted.has(el.id))
-    const home = rest.find(
-      (el): el is GroupElement =>
-        el.type === 'group' && !el.layout?.absolute && el.y <= top && bottom <= el.y + el.height,
-    )
-    if (home) {
-      for (const el of added)
-        home.children.push({
-          ...el,
-          x: el.x - home.x,
-          y: el.y - home.y,
-          layout: { ...el.layout, absolute: true },
-        })
-      page.elements = rest
-      out.push({ page: index, section: home.id, ids: added.map((el) => el.id) })
-      return
-    }
-    const group: GroupElement = {
-      id: uid(),
-      type: 'group',
-      role: 'section',
-      x: 0,
-      y: top,
-      width: doc.width,
-      height: bottom - top,
-      rotation: 0,
-      opacity: 1,
-      layout: { width: 'fill' },
-      children: added.map((el) => ({ ...el, y: el.y - top })),
-    }
-    const footer = rest.findIndex((el) => el.type === 'group' && el.section === 'footer')
-    let at = rest.findIndex((el) => !el.layout?.absolute && el.y >= top)
-    if (at < 0) at = rest.length
-    if (footer >= 0 && at > footer) at = footer
-    rest.splice(at, 0, group)
-    page.elements = rest
-    out.push({
-      page: index,
-      section: group.id,
-      ids: added.map((el) => el.id),
-      ...(rest[at + 1] ? { before: rest[at + 1]!.id } : {}),
-    })
-  })
-  return out
-}
-
 /** after a design edit that drew a shape or picture over text */
 const HIDDEN_HINT =
   'These texts are now hidden under an element drawn above them. Move the covering element below the text (reorderElement), or move one of them, so no text is lost.'
@@ -437,8 +359,8 @@ export function createArtboardAgentSurface(
   const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
-  const install = (next: ArtboardDocument) => {
-    if (!store.replaceDocument(next)) return false
+  const install = (next: ArtboardDocument, settled = false) => {
+    if (!store.replaceDocument(next, { settled })) return false
     // an edit that removed pages (removePage, removeSection) keeps a page on show
     if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
@@ -986,8 +908,7 @@ export function createArtboardAgentSurface(
             if ('failure' in read) return opFailure(read.failure)
             context = { ...context, ...read }
           }
-          let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
-          let sectioned: Sectioned[] = []
+          let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [], sectioned: [] }
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
@@ -995,7 +916,6 @@ export function createArtboardAgentSurface(
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
               giveLengths(draft as ArtboardDocument, attached.lengths)
-              sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
             })
           } catch (value) {
             if (value !== REJECTED) throw value
@@ -1015,12 +935,12 @@ export function createArtboardAgentSurface(
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           // text the batch hid under a new card or shape ("look more modern" covered slides)
           const hidden = hiddenTexts(next, store.doc)
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next, true))
           return edited(
             {
               applied: true,
               records: outcome.records,
-              ...(sectioned.length ? { sectioned } : {}),
+              ...(outcome.sectioned.length ? { sectioned: outcome.sectioned } : {}),
               ...(lowContrast.length
                 ? { lowContrast: lowContrast.slice(0, 10), hint: LOW_CONTRAST_HINT }
                 : {}),
