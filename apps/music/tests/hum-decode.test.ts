@@ -6,8 +6,31 @@ import { MAX_HUM_SECONDS } from '@gladoffice/music-core/hum'
 import { MAX_HUM_BYTES } from '@gladoffice/audio-core/hum-audio'
 import { decodeHumFile, HUM_FILE_RATE, HumFileError } from '../src/hum/decode'
 
-/** A decoder that hands back `channels` at the rate it was asked for, or fails. */
-function fakeDecoder(channels: Float32Array[] | 'fail') {
+/**
+ * A decoder that hands back `channels` at the rate it was asked for, or fails; the media
+ * element reads `stated` seconds from the headers.
+ */
+function fakeDecoder(channels: Float32Array[] | 'fail', stated = NaN) {
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static override createObjectURL = () => 'blob:take'
+      static override revokeObjectURL = () => {}
+    },
+  )
+  vi.stubGlobal(
+    'Audio',
+    class {
+      duration = NaN
+      onloadedmetadata: (() => void) | null = null
+      onerror: (() => void) | null = null
+      removeAttribute() {}
+      set src(_: string) {
+        this.duration = stated
+        queueMicrotask(() => this.onloadedmetadata?.())
+      }
+    },
+  )
   const made: { sampleRate: number }[] = []
   const decode = vi.fn(async () => {
     if (channels === 'fail') throw new DOMException('Unable to decode audio data', 'EncodingError')
@@ -71,6 +94,13 @@ it('decodeHumFile refuses a decoded length over the limit', async () => {
   await expect(decodeHumFile(bytes, 'song.m4a')).resolves.toMatchObject({
     sampleRate: HUM_FILE_RATE,
   })
+  // two hours of a low bit rate in a few MB: refused by its stated length, never decoded
+  const { decode } = fakeDecoder([new Float32Array(4)], 7200)
+  await expect(decodeHumFile(bytes, 'lecture.opus')).rejects.toMatchObject({ reason: 'tooLong' })
+  expect(decode).not.toHaveBeenCalled()
+  // a recording that states no length (a stream) is left to the decoder
+  fakeDecoder([new Float32Array(4)], Infinity)
+  await expect(decodeHumFile(bytes, 'take.webm')).resolves.toBeTruthy()
 })
 
 it('decodeHumFile says when the browser cannot decode a file', async () => {
@@ -85,8 +115,15 @@ it('decodeHumFile says when the browser cannot decode a file', async () => {
 })
 
 it('decodeHumFile drops a decode its signal stops', async () => {
-  fakeDecoder([new Float32Array(4)])
+  const { decode } = fakeDecoder([new Float32Array(4)])
   const stop = new AbortController()
-  stop.abort()
-  await expect(decodeHumFile(bytes, 'take.mp3', stop.signal)).rejects.toThrow()
+  // stopped while the file is read: the decoder never starts
+  const picked = new File([bytes], 'take.mp3')
+  vi.spyOn(picked, 'arrayBuffer').mockImplementation(async () => {
+    stop.abort()
+    return bytes.slice().buffer
+  })
+  await expect(decodeHumFile(picked, 'take.mp3', stop.signal)).rejects.toThrow()
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(decode).not.toHaveBeenCalled()
 })

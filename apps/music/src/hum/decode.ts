@@ -36,6 +36,12 @@ export async function decodeHumFile(
       `${name} could not be decoded in this browser; convert it to WAV or FLAC first.`,
     )
   if (typeof OfflineAudioContext === 'undefined') throw undecodable()
+  const blob = file instanceof Blob ? file : new Blob([file.slice()])
+  // a small file at a low bit rate may hold hours: refused by the length its headers state
+  // before the decoder holds all of it (a recording made in a browser may state no length)
+  const stated = await untilAborted(statedSeconds(blob), signal)
+  if (Number.isFinite(stated) && stated > MAX_HUM_SECONDS + 1)
+    throw new HumFileError('tooLong', tooLong(name, MAX_HUM_SECONDS).message)
   const context = new OfflineAudioContext({
     numberOfChannels: 1,
     length: 1,
@@ -43,10 +49,12 @@ export async function decodeHumFile(
   })
   let buffer: AudioBuffer
   try {
-    // the decoder detaches what it is given; it cannot be stopped: an aborted signal only
-    // drops its answer
-    const data = file instanceof Blob ? await file.arrayBuffer() : file.slice().buffer
-    buffer = await untilAborted(context.decodeAudioData(data), signal)
+    const data = await untilAborted(blob.arrayBuffer(), signal)
+    signal?.throwIfAborted()
+    // the decoder cannot be stopped: an aborted signal only drops its answer
+    const decoding = context.decodeAudioData(data)
+    decoding.catch(() => {})
+    buffer = await untilAborted(decoding, signal)
   } catch (error) {
     if (signal?.aborted) throw error
     throw undecodable()
@@ -59,4 +67,28 @@ export async function decodeHumFile(
     for (let i = 0; i < samples.length; i++) samples[i]! += channel[i]! / buffer.numberOfChannels
   }
   return { samples, sampleRate: buffer.sampleRate }
+}
+
+/**
+ * The length a media element reads from the file's headers; NaN when it cannot say (no media
+ * element, a file it does not know, or no answer within 5 s), Infinity for a stream.
+ */
+function statedSeconds(blob: Blob): Promise<number> {
+  if (typeof Audio === 'undefined' || typeof URL.createObjectURL !== 'function')
+    return Promise.resolve(NaN)
+  const media = new Audio()
+  const url = URL.createObjectURL(blob)
+  return new Promise<number>((resolve) => {
+    const done = () => {
+      clearTimeout(timer)
+      media.onloadedmetadata = media.onerror = null
+      resolve(media.duration)
+      media.removeAttribute('src')
+      URL.revokeObjectURL(url)
+    }
+    const timer = setTimeout(done, 5000)
+    media.preload = 'metadata'
+    media.onloadedmetadata = media.onerror = done
+    media.src = url
+  })
 }

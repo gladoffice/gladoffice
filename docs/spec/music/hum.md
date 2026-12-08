@@ -260,17 +260,20 @@ analysis decimates to 8 to 16 kHz anyway; a decoded minute of stereo holds about
 its channels averaged into one. The limits are the command line's: a file over 16 MiB
 (`MAX_HUM_BYTES`) is refused before it is decoded, and a decoded length over
 `MAX_HUM_SECONDS` (3 minutes) after it, each said in the dialog with **Close**, as is a file
-the browser cannot decode (convert it to WAV or FLAC). The browser's decoder cannot be
-bounded before it runs: a 16 MiB file at an unusually low bit rate decodes to hours (an
-8 kbit/s MP3 is about 4.6 hours, about 1 GB at 16 kHz) before its length is refused; no real
-recording that small is that long. The samples are then heard in Record melody's Worker
+the browser cannot decode (convert it to WAV or FLAC). A 16 MiB file at a low bit rate may
+hold hours (a two-hour voice recording in 12 kbit/s Opus decodes to about 440 MB at 16 kHz),
+so before decoding, a media element reads the length the file's headers state (Codex review,
+2026-12-08): a stated length over the limit is refused unread by the decoder. A file that
+states none (a recording made in a browser, an answer not given within 5 s) is left to the
+decoded length. Closing the dialog while the file is read never starts the decoder. The samples are then heard in Record melody's Worker
 (`hearTake`). The decoder and the dialog load with Record melody's chunk on first use;
 Music's first open holds only the button, its check inline.
 
 Acceptance:
 `decodeHumFile mixes the decoded channels to mono at 16 kHz`,
 `decodeHumFile refuses a file over 16 MiB before it is decoded`,
-`decodeHumFile refuses a decoded length over the limit`,
+`decodeHumFile refuses a decoded length over the limit` (and a stated one, before decoding),
+`decodeHumFile drops a decode its signal stops`,
 `decodeHumFile says when the browser cannot decode a file`,
 `Melody from audio file transcribes a picked WAV as one undo step` (E2E,
 `e2e/web/music-hum.spec.ts`).
