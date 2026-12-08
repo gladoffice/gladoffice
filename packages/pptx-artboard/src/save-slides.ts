@@ -47,6 +47,71 @@ export interface PptxBase {
   snapshot: ArtboardDocument
 }
 
+const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+const NS_P = 'http://schemas.openxmlformats.org/presentationml/2006/main'
+
+/** A blank slide on the first layout, in a package saved with no slides: the new pages are
+ * inserted after it and `arrangeSlides` removes it, so the rest of the package (masters,
+ * layouts, a VBA project) keeps its bytes. */
+export function seedSlide(opened: OpenedPptx): boolean {
+  const { archive } = opened
+  const layout = listSlideLayouts(archive)[0]?.path
+  const pres = archive.readText('ppt/presentation.xml')
+  const presRels = archive.readText('ppt/_rels/presentation.xml.rels')
+  const types = archive.readText('[Content_Types].xml')
+  if (!layout || !pres || !presRels || !types) return false
+  let n = 1
+  while (archive.entries.has(`ppt/slides/slide${n}.xml`)) n++
+  const path = `ppt/slides/slide${n}.xml`
+  const rid = `rIdSeed${n}`
+  const rels = (body: string) =>
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${body}</Relationships>`
+  const encode = (xml: string) => new TextEncoder().encode(xml)
+  archive.entries.set(
+    path,
+    encode(
+      `<p:sld xmlns:a="${NS_A}" xmlns:r="${REL}" xmlns:p="${NS_P}"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld></p:sld>`,
+    ),
+  )
+  archive.entries.set(
+    `ppt/slides/_rels/slide${n}.xml.rels`,
+    encode(
+      rels(
+        `<Relationship Id="rId1" Type="${REL}/slideLayout" Target="../${escapeXmlAttr(layout.slice(4))}"/>`,
+      ),
+    ),
+  )
+  archive.entries.set(
+    '[Content_Types].xml',
+    encode(
+      types.replace(
+        '</Types>',
+        () =>
+          `<Override PartName="/${path}" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`,
+      ),
+    ),
+  )
+  archive.entries.set(
+    'ppt/_rels/presentation.xml.rels',
+    encode(
+      presRels.replace(
+        '</Relationships>',
+        () =>
+          `<Relationship Id="${rid}" Type="${REL}/slide" Target="slides/slide${n}.xml"/></Relationships>`,
+      ),
+    ),
+  )
+  // PowerPoint leaves the list out of a deck with no slides; it comes before the slide size
+  const list = `<p:sldIdLst><p:sldId id="256" r:id="${rid}"/></p:sldIdLst>`
+  const next = /<p:sldIdLst\s*\/>|<p:sldIdLst>\s*<\/p:sldIdLst>/.test(pres)
+    ? pres.replace(/<p:sldIdLst\s*\/>|<p:sldIdLst>\s*<\/p:sldIdLst>/, () => list)
+    : pres.replace(/<p:(sldSz|notesSz)\b/, (tag) => list + tag)
+  if (next === pres) return false
+  archive.entries.set('ppt/presentation.xml', encode(next))
+  return true
+}
+
 /** Put slides in page order: sourced slides moved, new pages inserted on their layout
  * (when the package has none such, as for a page on none: on the layout the page before
  * them is saved on), slides no page comes from removed. */

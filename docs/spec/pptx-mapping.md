@@ -569,15 +569,17 @@ layout`.
      background graphics were hidden) are
      written as the slide's own shapes, and the slide gets `showMasterSp="0"` so the
      layout's do not show as well. A deck saved with no slides has no slide to insert
-     after, so it exports afresh (`exportPptx`, which also returns a source map); its
-     theme comes along from the model. Acceptance: `a new slide is saved on its layout,
+     after, so it gets a blank slide on its first layout (`seedSlide`) that the save then
+     removes: the masters, layouts and a `.pptm`'s VBA project keep their bytes. Only a
+     package with no layout exports afresh (`exportPptx`, which also returns a source
+     map). Acceptance: `a new slide is saved on its layout,
 not on the layout of the slide before it`, `a slide duplicated after a slide on another
 layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
 keeps its own master graphics, save after save`, `a duplicated slide with hidden
 background graphics keeps them hidden`, `New Slide leaves the master and layout graphics
 to them, on a layout in use or not`, `a deck with no slides saves with the slides added to
-it`.
+it`, `a macro-enabled deck with no slides keeps its VBA project when slides are added`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed
      (`deleteElement`); changed and new ones are written as in Export and moved back to

@@ -586,4 +586,35 @@ describe('saving new slides onto the original', () => {
     expect((await importPptx(again.bytes)).doc.pages[0]!.elements).toHaveLength(1)
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
+
+  it('a macro-enabled deck with no slides keeps its VBA project when slides are added', async () => {
+    const zip = fixture()
+    const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
+    const vbaType = '<Default Extension="bin" ContentType="application/vnd.ms-office.vbaProject"/>'
+    const vbaRel = `<Relationship Id="rId99" Type="${VBA}" Target="vbaProject.bin"/>`
+    const project = new Uint8Array([0xcc, 0x61, 0xff, 0x00, 0x01, 0x02, 0x03])
+    edit(zip, 'ppt/presentation.xml', (xml) =>
+      xml.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, ''),
+    )
+    edit(zip, '[Content_Types].xml', (xml) =>
+      xml
+        .replace('<Default ', `${vbaType}<Default `)
+        .replace(
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml',
+          'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+        ),
+    )
+    edit(zip, 'ppt/_rels/presentation.xml.rels', (xml) =>
+      xml.replace('</Relationships>', `${vbaRel}</Relationships>`),
+    )
+    zip['ppt/vbaProject.bin'] = project
+    const { doc, base } = await load(zipSync(zip))
+    doc.pages.push(createPage())
+    const saved = unzipSync((await savePptxOnto(doc, base)).bytes)
+    expect(saved['ppt/vbaProject.bin']).toEqual(project)
+    expect(strFromU8(saved['[Content_Types].xml']!)).toContain(vbaType)
+    expect(strFromU8(saved['[Content_Types].xml']!)).toContain('presentation.macroEnabled.main+xml')
+    expect(strFromU8(saved['ppt/_rels/presentation.xml.rels']!)).toContain(vbaRel)
+    expect((await importPptx(zipSync(saved))).doc.pages).toHaveLength(2)
+  })
 })
