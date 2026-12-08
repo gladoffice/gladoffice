@@ -11,14 +11,15 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 // editors.md (Docs, First open): dialogs load when they first open.
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions)
-const parts = new Map(
-  [
-    ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
-      /(\w+): lazyPart\(\(\) => import\('((?:\.{1,2}|@gladoffice)\/[\w/-]+(?:\.svelte)?)'\)\)/g,
-    ),
-  ].map((match) => [match[1]!, match[2]!]),
-)
+// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions),
+// and the export it takes when not the default (the ribbon's unit parser)
+const registry = [
+  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
+    /(\w+): lazyPart\(\(\) =>\s*import\('((?:\.{1,2}|@gladoffice)\/[\w/-]+(?:\.svelte)?)'\)(?:\.then\(\(\w+\) => \(\{ default: \w+\.(\w+) \}\)\))?,?\s*\)/g,
+  ),
+]
+const parts = new Map(registry.map((match) => [match[1]!, match[2]!]))
+const named = new Map(registry.map((match) => [match[1]!, match[3] ?? 'default']))
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -150,11 +151,11 @@ it('each dialog loads as the very component it was before', async () => {
     const path = parts.get(key)!
     // the registry's own specifier, resolved from the registry's folder (a package's as it is)
     const specifier = path.startsWith('@') ? path : `../src/web-svelte/${path}`
-    const module = (await import(/* @vite-ignore */ specifier)) as {
-      default: unknown
-    }
-    expect(await part.load(), key).toBe(module.default)
-    expect(part.component, key).toBe(module.default)
+    const module = (await import(/* @vite-ignore */ specifier)) as Record<string, unknown>
+    const loaded = module[named.get(key)!]
+    expect(loaded, key).toBeDefined()
+    expect(await part.load(), key).toBe(loaded)
+    expect(part.component, key).toBe(loaded)
   }
 })
 
