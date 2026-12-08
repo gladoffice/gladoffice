@@ -1311,53 +1311,18 @@
       "reason": "would break the layout: card-d-alt wraps to 2 lines"
     },
     {
-      "template": "invitation-cartagena-boda-caribena",
-      "page": 1,
-      "size": 14,
-      "style": "Cormorant Garamond|500|rgba(46,90,70,0.78)",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "invitation-fresh-starts-market-g33333",
       "page": 1,
       "size": 22,
       "style": "DM Sans|800|#2B2B2B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "invitation-local1000-nihongo-onomatopoeia-class-g20126",
-      "page": 1,
-      "size": 21,
-      "style": "Noto Sans JP|700|#AC3D2C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "invitation-local1000-nihongo-onomatopoeia-class-g20126",
-      "page": 1,
-      "size": 25,
-      "style": "Noto Sans JP|700|#253331",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "invitation-primary-forms-gallery-map-g11107",
-      "page": 1,
-      "size": 25,
-      "style": "Nunito Sans|400|#EFD49F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (price-label: text 66px taller than its box 34px)"
     },
     {
       "template": "invitation-steep-into-sound-g33232",
       "page": 1,
       "size": 17,
       "style": "DM Sans|500|#1C2236",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "invitation-tea-pear-poetry-g33124",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|600|#2B2B2B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: price-label wraps to 2 lines"
     },
     {
       "template": "letterhead-deccan-sky-school-g31063",
