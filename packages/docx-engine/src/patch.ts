@@ -2812,11 +2812,16 @@ function maxBookmarkId(documentXml: string): number {
  * Re-point a drawing paragraph's first <a:blip> at a new image relationship
  * (external r:link becomes embedded) and drop a stale <a:srcRect> crop — the
  * editor shows the full image, so a Word-authored crop window applied to the
- * swapped bytes would show an arbitrary region.
+ * swapped bytes would show an arbitrary region. A VML picture (alone, or as the
+ * mc:Fallback beside the drawing) is re-pointed the same way, else its old
+ * uncropped bytes would stay in the file.
  */
 function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
   const blip = /<a:blip\b[^>]*\/?>/.exec(xml)
-  if (!blip) return xml
+  if (!blip) return retargetVmlImage(xml, 0, xml.length, rId)
+  // the mc:Fallback beside the drawing, in the same run, holds the same picture as VML
+  const runEnd = xml.indexOf('</w:r>', blip.index)
+  xml = retargetVmlImage(xml, blip.index, runEnd < 0 ? xml.length : runEnd, rId)
   let tag = blip[0]
   // Word "insert and link" pictures carry both attributes: a surviving r:link
   // would let Word refresh from the old external file, discarding the swap
@@ -2833,6 +2838,8 @@ function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
       // The replacement is always raster and Word prefers a leftover Office-2016
       // <asvg:svgBlip> extension over the retargeted r:embed — drop the extension
       .replace(/<a:ext\b[^>]*>\s*<\w+:svgBlip\b[\s\S]*?<\/a:ext>/, '')
+      // Word's artistic effects keep the old picture in their image layer
+      .replace(/<a:ext\b[^>]*>\s*<\w+:imgProps\b[\s\S]*?<\/a:ext>/, '')
       .replace(/<a:extLst>\s*<\/a:extLst>/, '')
       // a replacement with an SVG puts a new svgBlip on the re-pointed blip (extLst comes last)
       .replace(
@@ -2847,4 +2854,18 @@ function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
         },
       )
   )
+}
+
+const VML_PICTURE = /<v:imagedata\b[^>]*\br:id\s*=\s*["'][^>]*>/
+
+// v:imagedata holds the VML picture's bytes and crop; the first one with an r:id in [from, to)
+function retargetVmlImage(xml: string, from: number, to: number, rId: string): string {
+  const tag = VML_PICTURE.exec(xml.slice(from, to))
+  if (!tag) return xml
+  const at = from + tag.index
+  const next = tag[0]
+    // r:pict is a second copy of the old picture
+    .replace(/\s(?:r:id|r:pict|crop(?:top|bottom|left|right))\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
+    .replace(/^<v:imagedata\b/, `<v:imagedata r:id="${rId}"`)
+  return xml.slice(0, at) + next + xml.slice(at + tag[0].length)
 }

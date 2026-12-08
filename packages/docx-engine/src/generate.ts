@@ -91,6 +91,16 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
         tag.replace(/cx="\d+"/, `cx="${cx}"`).replace(/cy="\d+"/, `cy="${cy}"`)
       out = out.replace(/<wp:extent[^>]*\/?>/, resize)
       out = out.replace(/<a:ext[^>]*\/>/, resize)
+      // a VML-only picture keeps its size in its shape's style
+      const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
+      if (!/<wp:extent\b/.test(out))
+        out = out.replace(
+          /(<v:shape\b[^>]*\bstyle=")([^"]*)/,
+          (_whole, head, style: string) =>
+            `${head}${style
+              .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(patch.widthPx!)}`)
+              .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(patch.heightPx!)}`)}`,
+        )
     }
   }
   // Word lays the drawing out against the unrotated wp:extent plus
