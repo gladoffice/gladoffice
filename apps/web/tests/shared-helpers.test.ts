@@ -32,6 +32,9 @@ describe('shared helpers in the svelte chunk', () => {
       // the byte compare of the shell's storage and Audio's saves: in the platform's entry
       // chunk it brought that 9 KB chunk into Audio's first open, the only one without it
       'packages/platform/src/same-bytes.ts',
+      // the front signal of every tab: left to Rollup it brought a 70 KB shell chunk into
+      // Image's and SVG's first opens
+      'packages/platform/src/front.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
