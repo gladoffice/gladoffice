@@ -61,6 +61,44 @@ test('Sheets Paste Special formats copies the format and no values', async ({ pa
   expect((await cell(frame, 'D3')).v ?? null).toBeNull()
 })
 
+test("Sheets Paste Special formats keeps the target's formula", async ({ page }) => {
+  const frame = await copied(page)
+  await api(
+    frame,
+    `${sheet}; sheet.getRange('B3').setValue(4); sheet.getRange('D3').setValue('=B3*2')`,
+  )
+  await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(8)
+  await pasteSpecial(frame, 'sheet.command.paste-format')
+  await expect.poll(async () => (await cell(frame, 'D3')).bold).toBe(1)
+  expect(await cell(frame, 'D3')).toMatchObject({ v: 8, f: '=B3*2' })
+  await api(frame, `${sheet}; sheet.getRange('B3').setValue(5)`)
+  await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(10)
+  await api(frame, 'return api.undo()')
+  await api(frame, 'return api.undo()')
+  await expect.poll(async () => (await cell(frame, 'D3')).bold).toBe(0)
+  expect((await cell(frame, 'D3')).f).toBe('=B3*2')
+})
+
+test("the paste options popup's Format keeps the target's formula", async ({ page }) => {
+  const frame = await copied(page)
+  await api(
+    frame,
+    `${sheet}; sheet.getRange('B3').setValue(4); sheet.getRange('D3').setValue('=B3*2')`,
+  )
+  await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(8)
+  await pasteSpecial(frame, 'univer.command.paste')
+  await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(2)
+  // the popup's choice rolls the paste back and pastes again (sheet.command.optional-paste)
+  await api(
+    frame,
+    `return api.executeCommand('sheet.command.optional-paste', { type: 'SPECIAL_PASTE_FORMAT' })`,
+  )
+  await expect.poll(async () => (await cell(frame, 'D3')).bold).toBe(1)
+  expect(await cell(frame, 'D3')).toMatchObject({ v: 8, f: '=B3*2' })
+  await api(frame, `${sheet}; sheet.getRange('B3').setValue(5)`)
+  await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(10)
+})
+
 test('Sheets Paste Special column widths copies the width only', async ({ page }) => {
   const frame = await copied(page)
   await pasteSpecial(frame, 'sheet.command.paste-col-width')

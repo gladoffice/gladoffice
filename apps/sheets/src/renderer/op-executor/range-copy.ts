@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** The range-level copy op (op-executor.ts). */
+import type { IStyleData } from '@univerjs/core'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import {
@@ -11,6 +12,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { indexedFormulaText } from '../formula-view'
 import { carryCopyFormulasPlan } from '../plan-operations'
+import { replaceRangeStyles } from '../style-replay-undo'
 import {
   readCopySourceDirect,
   applyRangeInLoadedChunks,
@@ -290,12 +292,15 @@ export async function executeCopyRange(
         chunk.endRow - chunk.startRow + 1,
         chunk.endColumn - chunk.startColumn + 1,
       )
-      // Paste Special › Formats replaces the target's formats: reset them
-      // first (the journal records a style reset), then lay the source's.
+      // Paste Special › Formats replaces the target's formats and keeps its
+      // formulas (the journal records a style reset, then the source's).
       if (paste === 'formats')
-        target.setValues(matrix.map((cells) => cells.map(() => ({ s: null }))))
-      if (!pastesContent && matrix.every((cells) => cells.every((cell) => !cell.s))) return
-      target.setValues(matrix)
+        replaceRangeStyles(
+          runtime,
+          target,
+          matrix.map((cells) => cells.map((cell) => (cell.s as IStyleData | null) ?? null)),
+        )
+      else target.setValues(matrix)
     }),
     setMessage,
     { neighborColumns: copyWritesFormulas },

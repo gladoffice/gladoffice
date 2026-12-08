@@ -153,7 +153,16 @@ answer "not available headless … use the GladOffice app".
 - **Paste Special** is `copyRange` with `paste` (`all` by default, `values`, `formulas`,
   `formats`) and `transpose`. Values paste computed results, formulas paste formulas and
   constants, both keep the target's formats; formats reset the target's formats and lay the
-  source's, keeping its contents. Transpose swaps the target's size and shifts each formula by
+  source's, keeping its contents: a formula stays, in the grid and in the saved file, and
+  the selection, merges and conditional formats are left alone. The app's own Paste
+  Special › Format (ribbon, context menu, paste options) keeps formulas the same way: every
+  formats paste writes the styles as a local-only style mutation that Univer's formula
+  controllers skip. Its undo is the same mutation from one snapshot per cell: the cell
+  styles, then the text runs' formatting put back beside the mutation, never a value, a
+  formula or the rich text itself (`style-replay-undo.ts`). The paste options popup's
+  Format first rolls the ordinary paste back with Univer's whole-cell undo, as Undo would.
+  As with every style change, Univer re-reads a cached text result's type (`="00123"`
+  shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
   its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
   is refused and `values` over formula cells is rejected (the CLI holds no formula results).
 - **removeDuplicates** `{sheetId, range, hasHeader?, columns?}` runs the ribbon's Remove
@@ -546,6 +555,14 @@ editable and the shell host can read run attachments.
 - `paste 'values' writes computed values and keeps the target's formats`
 - `paste 'formulas' shifts formulas and keeps the target's formats`
 - `paste 'formats' replaces the target's formats and keeps its contents`
+- `paste 'formats' keeps the target's formulas and their values`
+- `paste 'formats' leaves the user's selection and merges outside the target alone`
+- `paste 'formats' saves a file whose target keeps its formula and other conditional formats`
+- `Univer's Paste Special formats keeps the target's formula through the wrapped hook`
+- `Undo, Redo, Undo of a formats paste keeps per-word bold and italic`
+- `the undo of a formats paste writes no value or formula`
+- `Sheets Paste Special formats keeps the target's formula` (E2E)
+- `the paste options popup's Format keeps the target's formula` (E2E)
 - `transpose turns source rows into target columns`
 - `pastes transposed and refuses Paste Special formats headless`
 - `convertToValues waits for a formula result the engine has not computed yet`

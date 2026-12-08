@@ -64,6 +64,7 @@ import { installTsvClipboardFix } from '../clipboard-tsv'
 import { installPastePrivacy } from '../paste-privacy'
 import { installRemoteImageGuard } from '../remote-image'
 import { installFilteredCopyHook } from '../filtered-copy'
+import { installFormulaSafeFormatPaste } from '../style-replay-undo'
 import { installFilterRangeOutlineSuppression } from '../filter-range-outline'
 import { installFormulaBarAutosize } from '../formula-bar-autosize'
 import { installFormulaDescriptions } from '../formula-descriptions'
@@ -379,6 +380,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Copying in a filtered sheet must skip hidden rows;
   // see filtered-copy.ts for why the built-in hook is not enough.
   const filteredCopyDisposable = installFilteredCopyHook(runtime)
+  const formatPasteDisposable = installFormulaSafeFormatPaste(runtime)
   // Excel-compatible TSV plain text (TRUE/FALSE, quoted newlines).
   const tsvClipboardDisposable = installTsvClipboardFix(runtime)
   // Pasted HTML: remote pictures become links, style imports go (paste-privacy.ts).
@@ -885,6 +887,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     prefersDark.removeEventListener('change', applyUniverDark)
     dateTextDisposable.dispose()
     filteredCopyDisposable.dispose()
+    formatPasteDisposable.dispose()
     tsvClipboardDisposable.dispose()
     pastePrivacyDisposable.dispose()
     remoteImageDisposable.dispose()
