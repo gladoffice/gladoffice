@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   commandlessControls,
   expectRanksFirst,
@@ -12,6 +12,7 @@ import {
 } from '../../../packages/ui/tests/command-guard'
 import { bone, makeProject, rect } from './bones/testing'
 import { source } from './command-search'
+import { loadLazyParts } from './lazy-parts'
 import { mountApp, stubCanvasLayout } from './hooks/test/app-testing'
 
 /** the alias file's keys (packages/ui/src/command-search/aliases/svg/en.ts), read as text */
@@ -41,6 +42,8 @@ async function mount() {
   return { ...app, header, search: source(app.editor, header) }
 }
 
+// Properties' Effects section (Shadow's toggle) is a lazy part
+beforeAll(() => loadLazyParts())
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()
