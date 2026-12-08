@@ -1346,179 +1346,102 @@
       "reason": "would break the layout: balance-label comes too close to balance-value"
     },
     {
-      "template": "menu-driftwood-market-brunch-g11080",
-      "page": 1,
-      "size": 17,
-      "style": "Source Sans 3|400|#203A39",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-goldene-krone-cellar-g11139",
-      "page": 1,
-      "size": 20,
-      "style": "Lato|400|#F1ECDB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "menu-knot-lobby-refuel-g33046",
       "page": 1,
       "size": 11.5,
       "style": "DM Sans|700|#3D2C20",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-lantern-snacks-chengdu-g10427",
-      "page": 1,
-      "size": 20,
-      "style": "Noto Sans SC|400|#222C46",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: bundle-price-unit wraps to 2 lines"
     },
     {
       "template": "menu-local1000-bachelorette-hen-party-prosecco-y2k-g20334",
       "page": 1,
       "size": 15,
       "style": "Work Sans|400|#F2E9E8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (b1: text 50px taller than its box 42px)"
     },
     {
       "template": "menu-local1000-brazilian-churrascaria-rodizio-tropicalia-g20324",
       "page": 1,
       "size": 20,
       "style": "Lato|700|#245a47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-brazilian-churrascaria-rodizio-tropicalia-g20324",
-      "page": 1,
-      "size": 25,
-      "style": "Fredoka|600|#245a47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-brazilian-churrascaria-rodizio-tropicalia-g20324",
-      "page": 1,
-      "size": 25,
-      "style": "Fredoka|600|#853b2c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-ethiopian-injera-feast-telsem-g20474",
-      "page": 1,
-      "size": 12,
-      "style": "Mukta|600|#A46142",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-ethiopian-injera-feast-telsem-g20474",
-      "page": 1,
-      "size": 15,
-      "style": "Mukta|700|#A46142",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: flame-label wraps to 2 lines"
     },
     {
       "template": "menu-local1000-hoi-an-vegetarian-menu-astra150-g20173",
       "page": 1,
       "size": 19,
       "style": "Be Vietnam Pro|400|#e6efe6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-kyoto-seasonal-wagashi-menu-astra150-g20168",
-      "page": 1,
-      "size": 16,
-      "style": "Noto Sans JP|400|#42382F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t13 runs into t11-rule"
     },
     {
       "template": "menu-local1000-lyon-cheese-counter-menu-astra150-g20331",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|400|#e9ede2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t6 runs into menu-rule-0"
     },
     {
       "template": "menu-local1000-mumbai-irani-cafe-retro-g20700",
       "page": 1,
       "size": 16,
       "style": "Noto Sans Devanagari|500|#9D442C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-local1000-sabaa-zaytounat-mezze-g20824",
-      "page": 1,
-      "size": 12,
-      "style": "Work Sans|500|#342A37",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sec1-dev comes too close to sec1"
     },
     {
       "template": "menu-local1000-vet-pet-cafe-doggo-treats-g20121",
       "page": 1,
       "size": 14,
       "style": "Lato|400|#FFF4DF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: d1-ingredients comes too close to d2-price"
     },
     {
       "template": "menu-local1000-wine-list-elegant-g20917",
       "page": 1,
       "size": 18,
       "style": "Noto Sans|500|#311D2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g1-price runs into rule-glass"
     },
     {
       "template": "menu-longer-table-lunch-g33140",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|600|#433B30",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (contribution-label: text 54px taller than its box 34px)"
     },
     {
       "template": "menu-longer-table-lunch-g33140",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|400|#433B30",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: sponsor-label meets \" Every extra plate helps equip our share\" (funding-note)"
     },
     {
       "template": "menu-love-with-seconds-g32081",
       "page": 1,
       "size": 18,
       "style": "Barlow|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (years-label: text 52px taller than its box 29px)"
     },
     {
       "template": "menu-nazca-pacific-sleeve-g3084",
       "page": 1,
       "size": 14,
       "style": "Source Sans 3|400|#23423E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (e165: text 50px taller than its box 31px)"
     },
     {
       "template": "menu-shimakaze-table-g10060",
       "page": 1,
       "size": 17,
       "style": "Noto Sans JP|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-shimakaze-table-g10060",
-      "page": 2,
-      "size": 20,
-      "style": "Noto Sans JP|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: p1-8 wraps to 2 lines"
     },
     {
       "template": "menu-smash-shack-griddle-o013",
       "page": 1,
       "size": 15,
       "style": "Open Sans|700|#22201e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "menu-velvet-room-port-chart-g5069",
-      "page": 1,
-      "size": 20,
-      "style": "Source Sans 3|400|#283B46",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: combo-body wraps to 2 lines"
     },
     {
       "template": "newsletter-bayou-spring-boil-g30472",
