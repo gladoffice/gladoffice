@@ -11,6 +11,7 @@ import {
   isUnicodeEncoding,
   LEGACY_ENCODING_BY_LANG,
   TEXT_ENCODING_LABELS,
+  TEXT_ENCODINGS,
   mimeTypeForName,
   type EditorCapture,
   type EditorContext,
@@ -78,6 +79,9 @@ async function markdownDocx(markdown: string): Promise<Uint8Array> {
  */
 const legacyText = () => import('@gladoffice/platform/text-legacy')
 
+/** the type parameter a capture names its encoding with (docs/spec/conversions.md) */
+const SAVE_ENCODING = /;\s*x-save-encoding=([\w-]+)/
+
 /** The Code & Text editor, mounted directly in the shell page. */
 export async function mountEditor(
   container: HTMLElement,
@@ -91,11 +95,17 @@ export async function mountEditor(
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
   const strings = await loadStrings(context.lang)
+  // a capture of ours names the save encoding it was written in, which a reload keeps; a
+  // file's own charset parameter is no choice of the user's (docs/spec/conversions.md)
+  const named = SAVE_ENCODING.exec(original?.mimeType ?? '')?.[1]
+  const kept = TEXT_ENCODINGS.find((encoding) => encoding === named)
   // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
-  const decoded = original
-    ? (decodeText(original.bytes) ??
-      (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
-    : { text: '', encoding: 'utf-8' as const, bom: false }
+  const decoded = !original
+    ? { text: '', encoding: 'utf-8' as const, bom: false }
+    : kept
+      ? decodeTextAs(original.bytes, kept)
+      : (decodeText(original.bytes) ??
+        (await legacyText()).decodeText(original.bytes, LEGACY_ENCODING_BY_LANG[context.lang]))
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
   let text = decoded.text
@@ -113,7 +123,7 @@ export async function mountEditor(
   let read = { encoding: decoded.encoding, bom: decoded.bom }
   const defaultSave = (from: typeof read) =>
     from.encoding === 'utf-8' || from.bom ? { ...from } : { encoding: 'utf-8' as const, bom: false }
-  let write: { encoding: TextEncodingName; bom: boolean } = defaultSave(read)
+  let write: { encoding: TextEncodingName; bom: boolean } = kept ? { ...read } : defaultSave(read)
   // the user picked the save encoding: an unedited file is then written, not returned
   let encodingChosen = false
   // what the last save() wrote, for saved()
@@ -320,8 +330,15 @@ export async function mountEditor(
       if (!options?.background) props.notice = null
       // the text, its encoding and its revision before any await (shell.md, Save state)
       const [source, encoding, captured] = [text, write, rev]
+      const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
+      const mimeType =
+        encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`
       // Unedited files go back byte for byte, whatever their encoding.
-      if (original && keepsOriginal()) return { ...original, rev: captured }
+      if (original && keepsOriginal()) {
+        // these bytes are in the encoding they were read in, not a cancelled capture's
+        if (!options?.background) written = read
+        return { ...original, mimeType, rev: captured }
+      }
       const bytes = isUnicodeEncoding(encoding.encoding)
         ? encodeText(source, encoding.encoding, encoding.bom)
         : (await legacyText()).encodeText(source, encoding.encoding, encoding.bom)
@@ -339,7 +356,7 @@ export async function mountEditor(
         id: original?.id ?? untitledId,
         name,
         bytes,
-        mimeType: original?.mimeType || mimeTypeForName(name),
+        mimeType,
         lastModified: Date.now(),
         rev: captured,
       }

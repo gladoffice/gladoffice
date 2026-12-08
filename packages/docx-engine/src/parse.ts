@@ -2135,8 +2135,11 @@ function buildTextParagraph(
   // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
   // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
   let paraMarkDel: Block['paraMarkDel']
+  let paraMarkIns: Block['paraMarkIns']
   {
     const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
+    // an inserted or moved-here mark: the paragraph did not exist before (Original view)
+    if (pRPr && (findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))) paraMarkIns = true
     const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
     if (delEl) {
       const a = attrsOf(delEl)
@@ -2156,6 +2159,7 @@ function buildTextParagraph(
     ...(moveRevision ? { moveRevision } : {}),
     ...(pPrChangeInfo ? { pPrChangeInfo } : {}),
     ...(paraMarkDel ? { paraMarkDel } : {}),
+    ...(paraMarkIns ? { paraMarkIns } : {}),
   }
   if (listRef) {
     const kind = listKindOf(ctx, listRef.numId, listRef.ilvl)

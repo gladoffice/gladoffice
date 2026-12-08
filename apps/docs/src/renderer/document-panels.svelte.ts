@@ -39,7 +39,7 @@ export interface DocumentPanelsLate {
  */
 export function createDocumentPanels(st: DocumentState, late: DocumentPanelsLate) {
   const { host, t } = st
-  const panes = createDocumentPanes(st, late)
+  const panes = createDocumentPanes(st)
 
   let compareResult = $state.raw<{
     otherName: string

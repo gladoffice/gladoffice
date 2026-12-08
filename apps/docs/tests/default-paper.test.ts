@@ -81,3 +81,23 @@ it('a section with a size keeps it', async () => {
   const parsed = await parseDocxOffThread(await buildDocx({ bodyXml: '<w:p/>' }))
   expect(readSections(parsed)[0].settings.pageWidth).toBe(11906)
 })
+
+it('a Markdown or HTML table fits the text width of the default paper', async () => {
+  localStorage.setItem(DEFAULT_PAPER_KEY, 'a5')
+  const { importMarkdownFile } = await import('../src/renderer/markdown-files')
+  const { htmlToDocxBytes } = await import('../src/renderer/html-import')
+  const markdown = await importMarkdownFile(
+    new TextEncoder().encode('| A | B |\n|---|---|\n| 1 | 2 |\n'),
+  )
+  if (!markdown.ok) throw new Error('the Markdown import failed')
+  const html = await htmlToDocxBytes(
+    '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>',
+  )
+  for (const bytes of [markdown.docxBytes, html!]) {
+    const xml = await pgSz(bytes)
+    const grid = [...xml.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))
+    expect(grid).toHaveLength(2)
+    // A5 is 8391 twips wide, less two 1440-twip margins
+    expect(grid.reduce((sum, width) => sum + width, 0)).toBeLessThanOrEqual(8391 - 2 * 1440)
+  }
+})
