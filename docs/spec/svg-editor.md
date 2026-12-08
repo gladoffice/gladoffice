@@ -1561,12 +1561,22 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
     own note, `SHAPE_ID_NOTE`, shared with the Design editor's guide);
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),
-    opacity;
-  - `arrange`: transform (position, rotation, scale), align and distribute (the editor's
+    opacity; `setSwatch {swatch, color}` recolours a swatch of an opened library asset
+    (`id`, or `id.tone` for one tone) and every use of it, as the Swatches panel does
+    (`SetSwatchCommand`; svg-asset-library.md, 12); `svg_read` lists the drawing's
+    `swatches` (2026-12-07, parity audit S6; `setSwatch recolours a swatch and every use of
+it, a tone alone by id.tone`);
+  - `arrange`: transform (position, rotation, scale, and the anchor `ax`, `ay`: the pivot
+    in the layer's own coordinates, moved first with `compensateTransformForAnchor` so the
+    layer stays where it is, as the Properties panel's Anchor X / Y; 2026-12-07, parity
+    audit S2; `transform ax, ay move the anchor and keep the layer in place; rotation then
+turns about it`), align and distribute (the editor's
     own `model/align.ts`). A transform of a property that has keys is rejected, naming
     `setKeys` (and `removeTrack`): the keys override the base value, so it would change
     nothing visible (decision, 2026-11-18, capability audit b-16; rejecting is simpler and
-    clearer than rescaling keys the agent did not name);
+    clearer than rescaling keys the agent did not name). Moving the anchor writes the base
+    position, so `ax`/`ay` on a layer with `x` or `y` keys is rejected the same way
+    (`transform ax, ay on a layer with position keys is rejected`);
   - `path`: replace path data, convert a shape to a path, **boolean** (union, subtract,
     intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
     clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
@@ -1581,8 +1591,22 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
     already have rotation keys, the keys stay (removeIk brings them back) and the result
     carries a warning `ik_ignores_keys` listing them (decision, 2026-11-18, audit b-17,
     b-18). An op's warnings go into its record (`SvgOpRecord.warnings`), the CLI and MCP
-    result's `warnings` and the in-app tool's output;
-  - `document`: artboard size and background.
+    result's `warnings` and the in-app tool's output. `applyMotion {motion, at?}` writes a
+    motion of an opened rigged asset or a pixel asset's clip at `at` ms, as the Bones
+    panel's Motion menu does (`ApplyMotionCommand`; svg-asset-library.md, 10 and 15);
+    `svg_read` lists the drawing's `motions` (`motionsFor`), and an unknown one is refused
+    naming them (2026-12-07, parity audit S1; `applyMotion writes a motion svg_read lists as
+the Motion menu does, and names the drawing's motions when refused`);
+  - `document`: artboard size and background; `importLottie {file}` replaces the drawing
+    with a Lottie JSON or dotLottie file, as File › Import Lottie does in a host that cannot
+    open a new tab (`importLottieBytes`, the menu's own reading; the drawing keeps its name,
+    the importer's notes are the op's `lottie_import` warnings). `file` is
+    `"attachment:<index>"` in the app (a `.json` or `.lottie` the user attached) and a file
+    path on the CLI and MCP; the surface reads it into a data URL before the batch, and
+    `lottieBatch` imports it before the ops run, as `traceBatch` traces (2026-12-07, parity
+    audit S5; `importLottie replaces the drawing with a Lottie JSON or dotLottie file,
+keeping its name; later ops edit it`, `importLottie replaces the drawing with an attached
+Lottie file in one undo step`).
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
   the editor's command history, like the user's own edits; the selection and playhead are
@@ -1604,12 +1628,24 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
     the picture hidden unless `keepOriginal`). `image` is an image layer of the drawing.
     `preset` is `auto` (the default: the settings Automatic picks for the picture), `flat`,
     `illustration`, `photo` or `lineart` (the dialog's presets); `colors` fixes the colour
-    count (2-32). The answer is `svg_apply`'s, the new group in `created`.
-  - `svg_asset_search {query, limit?}` and `svg_asset_insert {asset}` are the design
+    count (2-32). The dialog's other settings go over the preset's, with the dialog's
+    values and ranges (Trace image, Settings): `mode`, `detail`, `smoothness`, `corners`,
+    `layers`, `ignoreBackground` (`off` or `color`; Subject needs the subject model, which
+    runs in the app's dialog only), `draw`, `perfectShapes`, `gradients`, `quality` (the
+    long edge the picture is opened at), `palette {colors, strict?}` and `decimals`
+    (2026-12-07, parity audit S4; `traceImage passes the dialog's settings over the preset,
+its palette as channels`). `svg_trace`'s input is the op's fields. The answer is
+    `svg_apply`'s, the new group in `created`.
+  - `svg_asset_search {query, limit?, style?, category?}` and `svg_asset_insert {asset}` are the design
     agent's tools (SVG assets below): the same search (names and tags in the reader's
     language or English, the lexicon, the set styles' assets first), the same hits and the
     same description, from one module of `@gladoffice/artboard`
-    (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
+    (`agent/svg-asset-tools.ts`), which both agents use. `style` and `category` keep the
+    hits of one of the picker's styles or categories (the lists live with the tool's
+    definition, `@gladoffice/platform/library-search-tools`), each hit names its
+    `category`; the CLI's `svg assets` takes `--style` and `--category` (2026-12-07, parity
+    audit S8; `svg assets keeps the hits of one style or category, as the picker's filters
+do`). Here the insert is the Assets
     button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
     artboard, selected; the answer gives the group's id for `svg_apply`.
   - Outside agents trace with the op `traceImage {image, preset?, colors?, keepOriginal?}`
@@ -1620,7 +1656,7 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
     first, from the drawing as the batch finds it, so the image must be in the drawing
     before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker.
     On the command line the same pipeline runs in Node (`@gladoffice/trace-wasm/headless`:
-    the default Quality's long edge, Automatic or the preset, the WASM tracer, which the
+    the asked Quality's long edge, Automatic or the preset, the WASM tracer, which the
     CLI ships as `trace.wasm`) on the picture decoded as `image read` decodes it. The
     picture must be embedded (a `data:` URL); a JPEG or WebP needs the local browser's
     decoder. The asset tools are MCP tools
@@ -1644,8 +1680,9 @@ into an image's href`) or group; update geometry and text; remove, duplicate, re
 and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `packages/cli/tests/svg-info.test.ts`); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
-  tracks, and whether the editor's model was in it); `render` and `convert` take no
-  `.svg` and say to open it in a browser or edit it with `svg_apply`.
+  tracks, and whether the editor's model was in it); `render` takes no `.svg` and says
+  to open it in a browser or edit it with `svg_apply`; `convert` and `export` write the
+  editor's exports (Samples, (f)).
 - **Acceptance** (`apps/svg/src/agent/*.test.ts`, `packages/cli/tests/svg.test.ts`,
   `apps/web/tests`): `every svg op has a schema, a description and a guide group`,
   `svg_apply adds, styles, aligns and animates shapes in one undo step`,
@@ -1670,6 +1707,7 @@ and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
   `svg apply traceImage traces an embedded picture into one group per colour`,
   `svg_asset_search finds the same assets as the design agent`,
   `svg_asset_insert inserts an asset as one group, undone with the run`,
+  `svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless`,
   `the dock is available in an SVG tab once AI is configured` (E2E).
 
 ## Look

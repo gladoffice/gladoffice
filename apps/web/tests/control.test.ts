@@ -986,6 +986,26 @@ describe('workspace control', () => {
     expect(outsideEdit).toHaveBeenCalledTimes(1)
   })
 
+  it("a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses", async () => {
+    // docs/spec/agent-connector.md, live tools; packages/cli/tests/headless-parity.json
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const calls = [
+      { tool: 'image_apply', input: { ops: [{ op: 'recognizeText', addLayers: true }] } },
+      { tool: 'image_apply', input: { ops: [{ op: 'removeBackground' }] } },
+      { tool: 'pdf_ocr', input: { pages: [1], languages: ['deu'] } },
+      { tool: 'pdf_image_cutout', input: { page: 1, imageIndex: 0, value: 30 } },
+    ]
+    for (const { tool, input } of calls)
+      expect(await bridge.call('tab_execute', { tabId: 'b', tool, input })).toMatchObject({
+        ok: true,
+      })
+    const seen = vi
+      .mocked(surfaces.get('b')!.execute)
+      .mock.calls.map(([{ call }]) => ({ tool: call.name, input: call.input }))
+    expect(seen).toEqual(calls)
+  })
+
   it('a bridge caller gets compact JPEG pictures unless it asks for full ones', async () => {
     const { host, surfaces } = setup()
     const picture = { base64: 'YmlnIHBuZw==', mime: 'image/png' as const }

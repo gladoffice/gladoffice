@@ -10,16 +10,18 @@ import { fitInto, type Pixels } from '../pixels'
 /** the longest side the cut-out model is given, as Select subject does */
 const MODEL_SIDE = 2048
 
+/** the cut-out model's mask of a picture: the app's worker, or the command line's own run (`@gladoffice/cutout/node`) */
+type FindSubject = (picture: Pixels) => Promise<Uint8ClampedArray>
+
 /** the subject of `picture` as a mask of its size, by the cut-out model (at most MODEL_SIDE px) */
-export async function subject(picture: Pixels): Promise<Uint8Array> {
+export async function subject(picture: Pixels, find?: FindSubject): Promise<Uint8Array> {
   const { width, height } = picture
   const k = Math.min(1, MODEL_SIDE / Math.max(width, height))
   const small =
     k < 1
       ? fitInto(picture, Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
       : picture
-  const { findSubject } = await import('@gladoffice/cutout/subject')
-  const found = await findSubject(small)
+  const found = await (find ?? (await import('@gladoffice/cutout/subject')).findSubject)(small)
   if (small === picture) return Uint8Array.from(found)
   // the mask back at the picture's size
   const grey: Pixels = {

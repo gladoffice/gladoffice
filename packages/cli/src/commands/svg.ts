@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { SVG_ASSET_CATEGORIES, SVG_ASSET_STYLES } from '@gladoffice/platform/library-search-tools'
 import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
@@ -7,7 +8,7 @@ export const svgCommand: CommandDef = {
   summary:
     "Read, edit, create and export SVG drawings (.svg) with the GladOffice SVG Vector editor's operations: shapes, style, arrange, paths and booleans, keyframes, bones and IK. Saves the editor's own file, an SVG any browser plays; plain SVGs are imported. Export: a frame as PNG/WebP (local Chrome) or vector PDF; the animation as GIF, MP4, WebM or PNG frames (local Chrome), Lottie or dotLottie; an optimized plain SVG through SVGO. Assets: search the GladOffice SVG assets and insert one into a drawing or a .glad design.",
   usage:
-    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]',
+    'svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]',
   options: [
     {
       name: 'asset',
@@ -34,6 +35,16 @@ export const svgCommand: CommandDef = {
       name: 'limit',
       value: 'n',
       description: 'assets: at most this many hits, 1 to 20 (default 8)',
+    },
+    {
+      name: 'style',
+      value: 'style',
+      description: `assets: only this style (${SVG_ASSET_STYLES.join(', ')})`,
+    },
+    {
+      name: 'category',
+      value: 'category',
+      description: `assets: only this category (${SVG_ASSET_CATEGORIES.join(', ')})`,
     },
     {
       name: 'ids',

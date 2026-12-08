@@ -15,6 +15,7 @@ import {
 import type { PdfAgentPermissions } from '../app/ai/agent-failure';
 import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_INFO_TOOL, PDF_METADATA_REMOVE_TOOL } from '../app/ai/info-op';
+import { PDF_COMPRESS_TOOL } from '../app/ai/file-ops';
 import {
   PDF_REDACT_AREA_TOOL,
   PDF_REDACTION_TOOLS,
@@ -24,6 +25,7 @@ import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
   PDF_PAGES_INSERT_FILE_TOOL,
+  PDF_PAGES_REPLACE_TOOL,
   PDF_PAGES_SPLIT_TOOL,
 } from '../app/ai/page-file-tools';
 import { pdfEditCatalog } from './edit-ops';
@@ -53,14 +55,15 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   forms: 'fill, reset and flatten form fields',
   pages:
     'rotate, delete, insert blank, duplicate, reorder, reverse and resize pages; N-up and grid split into new files',
-  'page-files': 'insert pages of another PDF (merge), extract pages, split into files, crop',
+  'page-files':
+    'insert pages of another PDF (merge), replace pages with them, extract pages, split into files, crop',
   markup:
     'text markup, shapes, text boxes, stamps, notes and replies, links; change or remove annotations',
   signature: 'place a signature picture on a page or in a signature field',
   decoration:
     'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
-    "the document's Info: set title, authors, description, keywords, language, creator, or remove it",
+    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
@@ -83,17 +86,16 @@ const page = (name: string, tool = pageTool(name)) => ({
   needs: [pageDefinition(name).permission],
 });
 
-/** The app's insert tool with a file path in place of the Send attachment. */
-function insertFileTool(): AgentToolDef {
-  const input = PDF_PAGES_INSERT_FILE_TOOL.inputSchema as {
+/** An app tool that takes an attached PDF, with a file path in place of the Send attachment. */
+function withPdfFile(tool: AgentToolDef, description: string): AgentToolDef {
+  const input = tool.inputSchema as {
     properties: Record<string, unknown>;
     required: string[];
   };
   const { attachment: _attachment, ...rest } = input.properties;
   return {
-    name: PDF_PAGES_INSERT_FILE_TOOL.name,
-    description:
-      'Insert pages of another PDF file into this PDF, like Insert pages from file. after = 0 inserts before page 1; after = the page count appends (merge). pages picks one-based pages of the other PDF, in the given order; all pages when omitted.',
+    name: tool.name,
+    description,
     inputSchema: {
       ...input,
       properties: {
@@ -201,12 +203,27 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: ['{"op":"pdf_pages_split_grid","count":4}'],
     },
     {
-      tool: insertFileTool(),
+      tool: withPdfFile(
+        PDF_PAGES_INSERT_FILE_TOOL,
+        'Insert pages of another PDF file into this PDF, like Insert pages from file. after = 0 inserts before page 1; after = the page count appends (merge). pages picks one-based pages of the other PDF, in the given order; all pages when omitted.',
+      ),
       needs: ['modify'],
       group: 'page-files',
       examples: [
         '{"op":"pdf_pages_insert_file","file":"appendix.pdf","after":8}',
         '{"op":"pdf_pages_insert_file","file":"cover.pdf","after":0,"pages":[1]}',
+      ],
+    },
+    {
+      tool: withPdfFile(
+        PDF_PAGES_REPLACE_TOOL,
+        'Replace pages of this PDF with pages of another PDF file, like Replace pages. pages lists the one-based pages to replace; the new pages go where the lowest of them was. sourcePages picks one-based pages of the other PDF, in the given order; all pages when omitted.',
+      ),
+      needs: ['modify'],
+      group: 'page-files',
+      examples: [
+        '{"op":"pdf_pages_replace","file":"cover.pdf","pages":[1]}',
+        '{"op":"pdf_pages_replace","file":"appendix.pdf","pages":[2,3],"sourcePages":[1,2]}',
       ],
     },
     {
@@ -245,6 +262,18 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       needs: ['modify'],
       group: 'document',
       examples: ['{"op":"pdf_metadata_remove"}'],
+    },
+    {
+      tool: written(
+        PDF_COMPRESS_TOOL,
+        "Make the file smaller, like Compress. Images above the quality level's resolution (high 300, medium 150, low 96 dpi) are resampled and re-encoded as JPEG in a local Chrome, Chromium or Edge (needed only when an image is resampled). Optionally also removes metadata, or flattens annotations and form fields into page content. A result that is not smaller and removes nothing is dropped, with a warning.",
+      ),
+      needs: ['modify'],
+      group: 'document',
+      examples: [
+        '{"op":"pdf_compress","quality":"medium"}',
+        '{"op":"pdf_compress","quality":"low","removeMetadata":true,"flattenAnnotations":true}',
+      ],
     },
     {
       // the app's text speaks of its confirmation and of not saving; a batch writes the file

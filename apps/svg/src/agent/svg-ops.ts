@@ -25,6 +25,7 @@ import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from '.
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
 import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 import { traceBatch, type HrefTracer, type Traced } from './trace-op'
+import { lottieBatch, type Imported } from './lottie-op'
 export type { HrefTracer } from './trace-op'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
@@ -101,12 +102,14 @@ export async function applySvgOps(
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
   const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
-  return applySvgOpsWith(project, ops, clip, shapes, await traceBatch(project, ops, tracer))
+  const traced = await traceBatch(project, ops, tracer)
+  return applySvgOpsWith(project, ops, clip, shapes, traced, await lottieBatch(ops))
 }
 
 /**
  * The same, synchronous, with the clipper (for a boolean op), the shape gallery (for a
- * shape op) and the traces (for a traceImage op, by index) already loaded.
+ * shape op), the traces (for a traceImage op, by index) and the imports (for an importLottie
+ * op, by index) already loaded.
  */
 export function applySvgOpsWith(
   project: Project,
@@ -114,6 +117,7 @@ export function applySvgOpsWith(
   clip?: Clipper,
   shapes?: ShapeKit,
   traced?: Map<number, Traced>,
+  lotties?: Map<number, Imported>,
 ): SvgOpsResult {
   const ops = canonicalSvgOps(given)
   let next = project
@@ -126,6 +130,7 @@ export function applySvgOpsWith(
         ...(clip ? { clip } : {}),
         ...(shapes ? { shapes } : {}),
         ...(traced?.has(index) ? { traced: traced.get(index)! } : {}),
+        ...(lotties?.has(index) ? { lottie: lotties.get(index)! } : {}),
         created: [],
         warnings: [],
       }

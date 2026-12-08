@@ -57,6 +57,21 @@ export function selectByColor(
   return mask
 }
 
+/** the opaque pixels within `tolerance` % of a colour, wherever they are (the agent's selectColor) */
+export function nearColor(p: Pixels, rgb: readonly number[], tolerance: number): Uint8Array {
+  const max = (tolerance / 100) * MAX_DISTANCE
+  const mask = new Uint8Array(p.width * p.height)
+  for (let q = 0; q < mask.length; q++) {
+    const i = q * 4
+    if (
+      p.data[i + 3] &&
+      Math.hypot(p.data[i]! - rgb[0]!, p.data[i + 1]! - rgb[1]!, p.data[i + 2]! - rgb[2]!) <= max
+    )
+      mask[q] = 255
+  }
+  return mask
+}
+
 export type SelectMode = 'replace' | 'add' | 'subtract'
 
 /** how a new selection meets the current one: Shift adds, Alt subtracts */
@@ -207,6 +222,13 @@ export function copySelected(p: Pixels, mask: Uint8Array | null): Pixels {
   if (mask)
     for (let q = 0; q < mask.length; q++) data[q * 4 + 3] = (data[q * 4 + 3]! * mask[q]!) / 255
   return { width: p.width, height: p.height, data }
+}
+
+/** a layer's alpha as a selection (Ctrl/⌘-click on its thumbnail) */
+export function alphaMask(p: Pixels): Uint8Array {
+  const mask = new Uint8Array(p.width * p.height)
+  for (let q = 0; q < mask.length; q++) mask[q] = p.data[q * 4 + 3]!
+  return mask
 }
 
 /** the mask moved by whole pixels (dx, dy); what leaves the picture is gone */

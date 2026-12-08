@@ -25,6 +25,7 @@ import {
   readRunAttachment,
 } from '@gladoffice/platform/agent-attachment'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { ocrLanguagesWith, rememberedOcrLanguage } from '@gladoffice/i18n/ocr-languages'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
@@ -89,7 +90,7 @@ function pictureTools(): AgentToolCapability[] {
       tool: {
         name: 'image_read',
         description:
-          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture over a light checkerboard where it is transparent (models that read pictures only).',
+          'The picture as text: size, layers top first (index, name, kind, visibility, opacity, blend mode, mask, lock, content box, the active one), the selection, the history and the colours. section "pixels" describes the main colours; "preview" shows the picture over a light checkerboard where it is transparent (models that read pictures only).',
         inputSchema: {
           type: 'object',
           properties: { section: { enum: [...READ_SECTIONS, 'preview'] } },
@@ -144,8 +145,22 @@ export function createPictureAgentSurface(
     subject,
     // Smart Upscale & Enhance's model (docs/spec/image-editor.md), loaded on use
     upscale: (picture, scale) => agentUpscale(picture, scale, run.signal),
-    text: async (doc: PictureDoc, spec: TextSpec) =>
-      (await import('../text/commit')).commitText({ doc }, spec),
+    text: async (doc: PictureDoc, spec: TextSpec) => {
+      // a Stop between recognizeText's lines: the batch fails and rolls back
+      if (run.signal.aborted) throw new Error('the run was stopped: nothing changed')
+      return (await import('../text/commit')).commitText({ doc }, spec)
+    },
+    // Recognize text's reading and language files, from our own origin, loaded on use
+    ocr: async (pixels, language) => {
+      const { recognize } = await import('../ocr/engine')
+      const langs = ocrLanguagesWith(language ?? rememberedOcrLanguage(host.lang?.() ?? 'en'))
+      // each new tenth of a stage keeps the call alive past the RPC's deadline (agent-rpc.md, Long calls)
+      let tenth = -1
+      return recognize(pixels, langs, run.signal, (share) => {
+        const done = Math.floor(share * 10)
+        if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
+      })
+    },
     library: async (wanted) => {
       // a picture the user attached (image-editor.md, AI: picture), checked by its bytes
       if (isAttachmentReference(wanted)) {
@@ -256,7 +271,7 @@ export function createPictureAgentSurface(
       return doc.selection ? bounds(doc.selection, doc.width, doc.height) : null
     },
     summarize: (box) => `selection [${box.join(', ')}]`,
-    document: () => readImage(host.doc(), undefined, { name, colors: host.colors() }),
+    document: () => readImage(host.doc(), undefined, { name, colors: host.colors(), boxes: false }),
     async execute(call, run) {
       if (call.name === 'image_read') return read(call.input)
       if (call.name === 'image_apply') return apply(call.input.ops, run)

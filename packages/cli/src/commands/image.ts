@@ -9,7 +9,7 @@ const IMAGE_FORMATS =
 
 export const imageCommand: CommandDef = {
   name: 'image',
-  summary: `Read and edit an image file with the image editor's AI ops: its size, layers, selection and colours as text with a preview PNG to look at, and every op of image_apply as one batch, saved with the app's save options. ${IMAGE_FORMATS}; ops that need the app's browser or a model are refused here.`,
+  summary: `Read and edit an image file with the image editor's AI ops: its size, layers, selection and colours as text with a preview PNG to look at, and every op of image_apply as one batch, saved with the app's save options. ${IMAGE_FORMATS}; the cut-out model runs here; text, OCR, upscale and animation ops are refused.`,
   usage:
     'image read <file> [--part layers|selection|history|pixels|preview] [--preview <file.png>] | image apply <file> [--ops <file|->] [--dry-run] [--out <path>] [--quality n] [--lossless] [--colors n] [--dither] [--force]',
   options: [

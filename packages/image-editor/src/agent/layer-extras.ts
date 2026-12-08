@@ -11,7 +11,7 @@ import { addShapeLayer, numbered } from '../shape/layer'
 import { dragGeometry, type ShapeKind, type ShapeSource } from '../shape/model'
 import { clearSelected, copySelected } from '../selection'
 import { applyStyle, type StylePatch } from '../text/runs'
-import type { OpError } from '@gladoffice/platform/op-catalog'
+import type { OpError, OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
 import { COORD, int, LAYER, num, POINT } from './fields'
 
@@ -94,18 +94,19 @@ export const shapeLabel = (raw: Record<string, unknown>): Key =>
 
 type Raw = Record<string, unknown>
 
-/** what the ops get from `image_apply` */
-interface ExtraHelpers {
+/** what the ops (and those of ./layer-tools.ts) get from `image_apply` */
+export interface ExtraHelpers {
   pick(): number
   needPixels(editing?: boolean): void
   needUnlocked(): void
   /** a colour field's value as `#rrggbb` */
   color(color: string): string
+  rgb(color: string): [number, number, number]
   /** a dictionary string in the user's language */
   name(key: Key): string
   /** a late string in the user's language */
   late(key: 'shapeLayerName'): string
-  fail(message: string): OpError
+  fail(message: string, reason?: OpFailure['reason']): OpError
 }
 
 /** one op of LAYER_EXTRA_OPS, applied as its own named history step inside the batch; its summary line */

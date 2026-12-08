@@ -2,7 +2,7 @@
 /** Read and rewrite the document outline (bookmarks). */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { readUtf16, readUtf8, withUtf16 } from './memory';
+import { readF32, readI32, readUtf16, readUtf8, withAlloc, withUtf16 } from './memory';
 
 export interface Bookmark {
   title: string;
@@ -18,7 +18,23 @@ export interface Bookmark {
 export const PDFACTION_GOTO = 1;
 export const PDFACTION_URI = 3;
 
-function readAction(doc: PdfDocument, action: number): Pick<Bookmark, 'pageIndex' | 'uri'> {
+type Target = Pick<Bookmark, 'pageIndex' | 'y' | 'uri'>;
+
+/** The page and, when the destination sets one, the vertical position, so a rewrite keeps it. */
+function readDest(doc: PdfDocument, dest: number): Target {
+  const m = doc.m;
+  const pageIndex = m.FPDFDest_GetDestPageIndex(doc.handle, dest);
+  // hasX, hasY, hasZoom (FPDF_BOOL), then x, y, zoom (float)
+  const y = withAlloc(m, 24, (ptr) =>
+    m.FPDFDest_GetLocationInPage(dest, ptr, ptr + 4, ptr + 8, ptr + 12, ptr + 16, ptr + 20) &&
+    readI32(m, ptr + 4)
+      ? Math.round(readF32(m, ptr + 16) * 100) / 100
+      : undefined,
+  );
+  return y === undefined ? { pageIndex } : { pageIndex, y };
+}
+
+function readAction(doc: PdfDocument, action: number): Target {
   const m = doc.m;
   const type = m.FPDFAction_GetType(action);
   if (type === PDFACTION_URI) {
@@ -29,7 +45,7 @@ function readAction(doc: PdfDocument, action: number): Pick<Bookmark, 'pageIndex
   }
   if (type === PDFACTION_GOTO) {
     const dest = m.FPDFAction_GetDest(doc.handle, action);
-    if (dest) return { pageIndex: m.FPDFDest_GetDestPageIndex(doc.handle, dest) };
+    if (dest) return readDest(doc, dest);
   }
   return { pageIndex: null };
 }
@@ -77,9 +93,9 @@ function walkChildren<T>(
 function readNode(doc: PdfDocument, bm: number, depth: number, budget: OutlineBudget): Bookmark {
   const m = doc.m;
   const title = readUtf16(m, (buf, len) => m.FPDFBookmark_GetTitle(bm, buf, len));
-  let target: Pick<Bookmark, 'pageIndex' | 'uri'> = { pageIndex: null };
+  let target: Target = { pageIndex: null };
   const dest = m.FPDFBookmark_GetDest(doc.handle, bm);
-  if (dest) target = { pageIndex: m.FPDFDest_GetDestPageIndex(doc.handle, dest) };
+  if (dest) target = readDest(doc, dest);
   else {
     const action = m.FPDFBookmark_GetAction(bm);
     if (action) target = readAction(doc, action);

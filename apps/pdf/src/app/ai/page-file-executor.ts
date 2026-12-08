@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Page operations that take or make other PDFs, and cropping (docs/spec/pdf-agent.md):
- * inserting an attached PDF and cropping use pageActions; extracting and splitting
+ * inserting or replacing pages from an attached PDF and cropping use pageActions; extracting and splitting
  * read pages with the Extract command's reader and open the result as new tabs.
  */
 import { pageActions } from '@/app/document/pageActions';
@@ -10,12 +10,13 @@ import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages } from '@/engine/pdfium/pages';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
-import { edited, pageIndices, type PdfOpDefinition } from './ops';
+import { edited, pageIndices, type PdfOpContext, type PdfOpDefinition } from './ops';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_CROP_OP,
   PDF_PAGES_EXTRACT_TOOL,
   PDF_PAGES_INSERT_FILE_TOOL,
+  PDF_PAGES_REPLACE_TOOL,
   PDF_PAGES_SPLIT_TOOL,
 } from './page-file-tools';
 import { PdfAgentFailure } from './page-executor';
@@ -35,6 +36,31 @@ async function readRanges(ranges: number[][]): Promise<Uint8Array[]> {
   return files;
 }
 
+/** The attached PDF at `index` and its page count. */
+async function attachedPdf(context: PdfOpContext, index: number) {
+  const file = await context.attachment(index, ['pdf']);
+  let attached: PdfDocument;
+  try {
+    attached = await PdfDocument.open(file.bytes);
+  } catch {
+    throw new PdfAgentFailure(
+      'invalid',
+      `Attachment ${index} is not a PDF that opens without a password.`,
+    );
+  }
+  const count = attached.pageCount;
+  try {
+    // checked here too so the model reads why, not the editor's error dialog
+    assertCopyAllowed(attached);
+  } catch (err) {
+    throw new PdfAgentFailure('forbidden', (err as Error).message);
+  } finally {
+    attached.dispose();
+  }
+  context.guard.assertCurrent();
+  return { file, count };
+}
+
 export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
   {
     tool: PDF_PAGES_INSERT_FILE_TOOL,
@@ -44,26 +70,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
     async execute(input, context) {
       if ((input.after as number) > context.pageCount)
         throw new PdfAgentFailure('invalid', `This PDF has ${context.pageCount} pages.`);
-      const file = await context.attachment(input.attachment as number, ['pdf']);
-      let attached: PdfDocument;
-      try {
-        attached = await PdfDocument.open(file.bytes);
-      } catch {
-        throw new PdfAgentFailure(
-          'invalid',
-          `Attachment ${input.attachment as number} is not a PDF that opens without a password.`,
-        );
-      }
-      const count = attached.pageCount;
-      try {
-        // checked here too so the model reads why, not the editor's error dialog
-        assertCopyAllowed(attached);
-      } catch (err) {
-        throw new PdfAgentFailure('forbidden', (err as Error).message);
-      } finally {
-        attached.dispose();
-      }
-      context.guard.assertCurrent();
+      const { file, count } = await attachedPdf(context, input.attachment as number);
       const indices = input.pages ? pageIndices(input.pages, count) : undefined;
       return edited(
         await pageActions.insertFromFile(
@@ -73,6 +80,21 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
           context.guard,
         ),
         `Inserted ${indices?.length ?? count} pages from ${JSON.stringify(file.name)}.`,
+      );
+    },
+  },
+  {
+    tool: PDF_PAGES_REPLACE_TOOL,
+    needs: ['modify'],
+    effect: 'source-edit',
+    attachments: true,
+    async execute(input, context) {
+      const targets = pageIndices(input.pages, context.pageCount);
+      const { file, count } = await attachedPdf(context, input.attachment as number);
+      const source = input.sourcePages ? pageIndices(input.sourcePages, count) : undefined;
+      return edited(
+        await pageActions.replace(targets, file.bytes, source, context.guard),
+        `Replaced ${targets.length} pages with ${source?.length ?? count} pages from ${JSON.stringify(file.name)}.`,
       );
     },
   },

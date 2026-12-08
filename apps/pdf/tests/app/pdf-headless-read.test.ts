@@ -59,8 +59,9 @@ describe('pdf read sections', () => {
       ]),
     );
     expect(read.bookmarks).toEqual([
-      { title: 'Start', level: 1, page: 1 },
-      { title: 'Detail', level: 2, page: 2 },
+      // the page tops the outline writer set
+      { title: 'Start', level: 1, page: 1, y: 842 },
+      { title: 'Detail', level: 2, page: 2, y: 595 },
     ]);
     expect(read.attachments).toEqual([
       { name: 'data.csv', description: '', mimeType: 'text/csv', size: 8 },

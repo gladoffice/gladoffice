@@ -519,6 +519,52 @@ describe('image command', () => {
     })
   })
 
+  it('image apply runs the layer tools on a PSD without a browser', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'tools.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'removeColor', color: '#0000ff' },
+        { op: 'fitCanvas' },
+        { op: 'shapeLayer', shape: 'star', x: 2, y: 2, width: 10, height: 10, fill: '#ffff00' },
+        { op: 'editShape', fill: '#00ff00' },
+        { op: 'alignLayer', align: 'right' },
+        { op: 'flipLayer', direction: 'horizontal' },
+        { op: 'pickColor', point: [15, 7] },
+        { op: 'selectFromLayer', layer: 1 },
+        { op: 'selectNone' },
+        { op: 'setLayer', layer: 1, locked: true },
+        { op: 'groupLayer', layer: 0 },
+        { op: 'ungroupLayer' },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops, '--out', 'tools.psd'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const records = JSON.parse(r.stdout).detail.records as string[]
+    expect(records[1]).toBe('canvas fitted: 20 × 30')
+    expect(records[6]).toBe('colour at 15, 7: #00ff00, alpha 255')
+    const back = decodePsd(new Uint8Array(readFileSync(join(dir, 'tools.psd'))))
+    expect(back.width).toBe(20)
+    expect(back.layers.map((l) => l.name)).toEqual(['Background', 'Star 1'])
+    expect(back.layers[1]).toMatchObject({ locked: true, shape: { fill: '#00ff00' } })
+  })
+
+  it('image apply with only pickColor writes nothing back', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const before = readFileSync(path)
+    const ops = join(dir, 'pick.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'pickColor', point: [30, 5] }]))
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const body = JSON.parse(r.stdout)
+    expect(body.summary).toMatch(/nothing written/)
+    expect(body.detail.records).toEqual(['colour at 30, 5: #0000ff, alpha 255'])
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
   it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {
     const dir = tempDir()
     const path = png(dir)
@@ -658,18 +704,14 @@ describe('mcp image tools', () => {
     const read = await call('image_read', { file: path })
     expect(read.isError, read.text).toBe(false)
     expect(read.text).toContain('40 × 30 px')
+    // Smart Upscale & Enhance needs its model, which runs in the app
     const rejected = await call('image_apply', {
       file: path,
-      ops: [{ op: 'selectSubject' }, { op: 'invertColors' }],
+      ops: [{ op: 'upscale', scale: 2 }, { op: 'invertColors' }],
     })
     expect(rejected.isError).toBe(true)
-    expect(rejected.text).toMatch(/needs its model \(the cut-out or the upscale model\)/)
+    expect(rejected.text).toMatch(/upscale: needs its model \(the cut-out or the upscale model\)/)
     expect(rejected.text).toContain('live_connect')
-    expect(readFileSync(path).equals(before)).toBe(true)
-    // Smart Upscale & Enhance needs its model too
-    const upscaled = await call('image_apply', { file: path, ops: [{ op: 'upscale', scale: 2 }] })
-    expect(upscaled.isError).toBe(true)
-    expect(upscaled.text).toMatch(/upscale: needs its model/)
     expect(readFileSync(path).equals(before)).toBe(true)
     // an op that runs here is applied
     const applied = await call('image_apply', {

@@ -25,6 +25,7 @@ const INTRO = [
   'PDF ops (`gladoffice pdf apply <file.pdf> --ops`): a JSON array; every entry has "op". The ops and their fields are the PDF editor AI\'s. A batch runs in order on one document and is strict by default (one rejected op writes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Pages are one-based. Read the form first (`gladoffice pdf read <file.pdf> --json`, detail.fields): pdf_fields_set names a field by its page, fieldIndex and name as listed there. Rectangles are PDF points, origin bottom-left. A picture (signature, background) is a `file` path. A path that does not exist yet is a new PDF: start its batch with pdf_pages_insert_blank or pdf_pages_insert_file.',
   '`pdf read --with all` adds the page sizes, notes and replies, links, images, bookmarks, attachments, decorations and security (permissions, signatures); `--find <text>` gives where a phrase is before pdf_redact_text removes it. Redaction is permanent: ask the user first, and keep the original (`--out`).',
+  "Text recognition (OCR) of scanned pages and removing an image's background run in the app: with the PDF open in a GladOffice tab, connect with `live_connect` and call `live_tab_execute` with the editor's OCR or image cut-out tool (`live_tab_inspect` lists the tab's tools and their fields).",
   FIELD_NOTATION,
 ]
 

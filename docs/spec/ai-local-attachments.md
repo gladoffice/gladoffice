@@ -107,7 +107,8 @@ says that it is a sound or video file an editor tool takes as `attachment:<index
 reads no bytes. Its exact bytes reach an executing editor tool only through
 `capture.file` / `AgentHostPort.readAttachment`, as a picture's do; the editor checks
 them before the file joins the document (the design editors read a video's container
-and a sound's length, [video.md](video.md), 11; Audio decodes it).
+and a sound's length, [video.md](video.md), 11; Audio decodes it). A dotLottie file
+(`.lottie`, a zip) registers the same way, for the SVG editor's `importLottie`.
 
 ## Documents, PDF and OCR
 
@@ -193,6 +194,7 @@ text registry.
 - `a picture whose bytes are not a picture fails explicitly`
 - `a sound or video file registers and reaches an editor tool as exact bytes`
 - `read_attachment says a sound or video file has no text`
+- `a dotLottie file registers and reaches an editor tool as exact bytes`
 - `docx, pptx and xlsx attachments extract bounded text`
 - `xls and ods attachments convert locally before sheet text extraction`
 - `PDF attachments read the text layer page by page`

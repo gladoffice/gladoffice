@@ -98,15 +98,16 @@ function whereOf(asset: Pick<SvgAsset, 'url'>): { path: string } | { bundle: str
     : { bundle: fileURLToPath(asset.url.slice(0, hash)) }
 }
 
-/** The hits of `query` (any language), at most `limit`; null for an empty query. */
+/** The hits of `query` (any language) of `filter`'s style and category, at most `limit`; null for an empty query. */
 export async function searchSvgAssetLibrary(
   files: SvgAssetFiles,
   query: string,
   limit: number,
   lang: string,
+  filter: { style?: string; category?: string } = {},
 ): Promise<SvgAssetResult[] | null> {
   const { samples } = await source(files)
-  const found = await svgAssetHits(samples, query, limit, lang)
+  const found = await svgAssetHits(samples, { query, limit, ...filter }, lang)
   if (!found) return null
   return Promise.all(
     found.assets.map(async (hit) => {

@@ -322,6 +322,7 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.kind ? { kind: l.kind } : {}),
     ...(l.parent !== undefined ? { parent: l.parent } : {}),
     ...(l.folded ? { folded: l.folded } : {}),
+    ...(l.locked ? { locked: true } : {}),
     ...(l.adjustment ? { adjustment: l.adjustment } : {}),
     ...(l.style ? { style: l.style } : {}),
     ...(l.shape ? { shape: l.shape } : {}),

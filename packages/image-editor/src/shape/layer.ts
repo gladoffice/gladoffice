@@ -9,6 +9,49 @@ import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import { drawShape, mapShape, type ShapeSource } from './model'
 
+/** the shape tools' options (tools/shapes.svelte.ts) */
+export interface ShapeState {
+  /** a fill, in `fillColor` (the foreground colour until one is picked) */
+  fill: boolean
+  fillColor: string | null
+  /** a stroke inside the edge, in `strokeColor` */
+  stroke: boolean
+  strokeColor: string
+  /** the stroke's width, or the line's and the arrow's, 1–100 px */
+  width: number
+  /** the rounded rectangle's corner radius */
+  radius: number
+  /** the polygon's sides, 3–12 */
+  sides: number
+  /** the star's points, 3–12 */
+  points: number
+}
+
+/** `src` with the options' change applied (the options bar's Edit shape, and the agent's editShape) */
+export function changedShape(
+  src: ShapeSource,
+  c: Partial<ShapeState>,
+  s: ShapeState,
+  foreground: string,
+): ShapeSource {
+  const g = src.geometry
+  let { fill, stroke } = src
+  let geometry = g
+  if (c.fillColor) fill = c.fillColor
+  if (c.fill !== undefined) fill = c.fill ? (fill ?? s.fillColor ?? foreground) : null
+  if (c.strokeColor) stroke = { width: stroke?.width ?? s.width, color: c.strokeColor }
+  if (c.stroke !== undefined)
+    stroke = c.stroke ? (stroke ?? { color: s.strokeColor, width: s.width }) : null
+  if (c.width !== undefined) {
+    if (g.kind === 'line' || g.kind === 'arrow') geometry = { ...g, width: c.width }
+    else if (stroke) stroke = { ...stroke, width: c.width }
+  }
+  if (c.radius !== undefined && g.kind === 'rounded') geometry = { ...g, radius: c.radius }
+  if (c.sides !== undefined && g.kind === 'polygon') geometry = { ...g, sides: c.sides }
+  if (c.points !== undefined && g.kind === 'star') geometry = { ...g, points: c.points }
+  return { geometry, fill, stroke }
+}
+
 /** the first of name(1), name(2)… that no layer has */
 export function numbered(doc: PictureDoc, name: (n: number) => string): string {
   const taken = new Set(doc.layers.map((l) => l.name))

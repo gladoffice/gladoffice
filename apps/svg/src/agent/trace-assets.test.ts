@@ -143,7 +143,10 @@ describe('svg_asset_search and svg_asset_insert', () => {
     const found = out(await call('r', 'svg_asset_search', { query: 'bouncing ball', limit: 3 }))
     expect(found.assets[0]).toMatchObject({ id: 'svg-bouncing-ball', animated: true })
     // the one shared search of @gladoffice/artboard, as the design agent calls it
-    expect(found).toEqual(await svgAssetHits(samples, 'bouncing ball', 3, 'en'))
+    expect(found).toEqual(await svgAssetHits(samples, { query: 'bouncing ball', limit: 3 }, 'en'))
+    // the picker's filters
+    const other = { query: 'bouncing ball', category: 'people' }
+    expect(out(await call('r', 'svg_asset_search', other)).assets).toEqual([])
     expect((await call('r', 'svg_asset_search', {})).isError).toBe(true)
   })
 

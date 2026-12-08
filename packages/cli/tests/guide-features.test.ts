@@ -33,10 +33,10 @@ describe('guide and the feature switches', () => {
     )
   })
 
-  it('shows how to use a connected Image tab for cutout', async () => {
-    expect((await run(['guide', 'image', 'picture'])).stdout).toContain(
-      '`removeBackground` requires a connected GladOffice Image tab. Run `live_status` first.',
-    )
+  it('says the cut-out runs here and OCR in a connected Image tab', async () => {
+    const guide = (await run(['guide', 'image', 'picture'])).stdout
+    expect(guide).toContain('`removeBackground` runs the cut-out model here')
+    expect(guide).toContain('`recognizeText` (OCR) and `upscale` run in the app')
   })
 
   it('shows how to break Sheets sort ties with thenBy', async () => {

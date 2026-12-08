@@ -6,17 +6,17 @@
  * command assembles its answer (`pdfCopyAllowed`).
  */
 import { PdfDocument } from '../engine/pdfium/document';
-import { listAttachments } from '../engine/pdfium/attachments';
-import { readLinks } from '../engine/pdfium/links';
 import { readPageImages } from '../engine/pdfium/page-images';
-import { isEncrypted, readPermissions, userPermissions } from '../engine/pdfium/security';
-import { verifySignatures } from '../engine/sign/verify';
+import { userPermissions } from '../engine/pdfium/security';
 import {
   listBookmarks,
   listDecorations,
+  listFileAttachments,
+  listLinks,
   listNotes,
   listPages,
   MAX_LIST_ITEMS,
+  readSecurity,
   searchText,
 } from '../app/ai/read-lists';
 
@@ -52,20 +52,13 @@ const READERS: Record<
   // pdf_pages_list's items: the displayed size, rotation and label of each page read
   sizes: listPages,
   notes: listNotes,
-  links: (doc, indices) =>
-    indices.flatMap((index) =>
-      readLinks(doc, index).map(({ index: _annot, pageIndex, ...link }) => ({
-        page: index + 1,
-        ...link,
-        ...(pageIndex !== undefined && pageIndex >= 0 ? { target: pageIndex + 1 } : {}),
-      })),
-    ),
+  links: listLinks,
   images: (doc, indices) =>
     indices.flatMap((index) =>
       readPageImages(doc, index).map((image) => ({ page: index + 1, ...image })),
     ),
   bookmarks: (doc) => listBookmarks(doc),
-  attachments: (doc) => listAttachments(doc).map(({ index: _index, ...file }) => file),
+  attachments: listFileAttachments,
   decorations: (doc) => listDecorations(doc),
 };
 
@@ -98,18 +91,8 @@ export async function readPdfSections(
         out[section] = bounded(section, READERS[section](doc, indices));
         continue;
       }
-      const { raw: _raw, ...permissions } = readPermissions(doc);
-      out.security = {
-        encrypted: isEncrypted(doc),
-        permissions,
-        signatures: bounded(
-          'signatures',
-          verifySignatures(doc, bytes).map((report) => ({
-            ...report,
-            signingTime: report.signingTime?.toISOString(),
-          })),
-        ),
-      };
+      const security = readSecurity(doc, bytes);
+      out.security = { ...security, signatures: bounded('signatures', security.signatures) };
     }
     if (options.find) {
       // page by page, stopping once past the bound

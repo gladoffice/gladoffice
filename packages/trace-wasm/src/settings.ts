@@ -61,12 +61,28 @@ export function presetSettings(kind: ImageKind, base: TraceSettings = DEFAULTS):
   return { ...base, ...PRESETS[kind], preset: kind }
 }
 
-/** An agent's trace (svg_trace, svg_apply's traceImage): Automatic or a preset, a fixed colour count if asked */
+/**
+ * An agent's trace (svg_trace, svg_apply's traceImage): Automatic or a preset, then any of the
+ * dialog's settings over it. Ignore background › Subject is left out: it needs the subject
+ * model, which runs in the app only.
+ */
 export type TracePreset = 'auto' | ImageKind
-export interface TraceRequest {
-  preset: TracePreset
-  colors?: number
-}
+export type TraceRequest = { preset: TracePreset } & Partial<
+  Pick<
+    TraceSettings,
+    | 'mode'
+    | 'colors'
+    | 'detail'
+    | 'smoothness'
+    | 'corners'
+    | 'layers'
+    | 'draw'
+    | 'perfectShapes'
+    | 'gradients'
+    | 'quality'
+    | 'palette'
+  > & { ignoreBackground: 'off' | 'color' }
+>
 export const TRACE_PRESETS: readonly TracePreset[] = [
   'auto',
   'flat',
@@ -77,6 +93,9 @@ export const TRACE_PRESETS: readonly TracePreset[] = [
 
 /** an agent's request as settings; `auto` gives Automatic's settings for the picture */
 export function requestSettings(request: TraceRequest, auto: () => TraceSettings): TraceSettings {
-  const settings = request.preset === 'auto' ? auto() : presetSettings(request.preset)
-  return request.colors === undefined ? settings : { ...settings, colors: request.colors }
+  const { preset, ...given } = request
+  return { ...(preset === 'auto' ? auto() : presetSettings(preset)), ...given }
 }
+
+/** the Quality a request opens the picture at (the long edge it is traced at) */
+export const requestQuality = (request: TraceRequest) => request.quality ?? DEFAULTS.quality

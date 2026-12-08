@@ -18,6 +18,11 @@ import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+/** a rigged library asset with swatches (the asset checker's fixture) */
+const PERSON_ASSET = join(
+  __dirname,
+  '../../../tools/svg-assets/tests/fixtures/people-walker-jacket-flat-cut.svg',
+)
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
 function writeOps(dir: string, ops: unknown[], name = 'ops.json') {
@@ -267,6 +272,17 @@ describe('svg command', () => {
     const colours = (group as { children: string[] }).children.map((c) => project.nodes[c]!.name)
     expect(colours.sort()).toEqual(['#0000ff', '#ff0000'])
     expect(project.nodes.pic!.visible).toBe(false)
+    // the dialog's settings reach the tracer: a strict palette gives its own colours
+    const palette = { colors: ['#ee0000', '#0000ee'], strict: true }
+    const strict = [{ op: 'traceImage', image: 'pic', quality: 'low', palette }]
+    const p = await cli(['svg', 'apply', file, '--ops', writeOps(dir, strict, 'strict.json')], dir)
+    expect(p.code, p.stdout + p.stderr).toBe(0)
+    const [again] = p.json().detail.created as string[]
+    const traced = opened(file).project
+    const names = (traced.nodes[again!] as { children: string[] }).children.map(
+      (c) => traced.nodes[c]!.name,
+    )
+    expect(names.sort()).toEqual(['#0000ee', '#ee0000'])
     // a layer that is not an image is refused with the op's index
     const bad = await cli(
       ['svg', 'apply', file, '--ops', writeOps(dir, [{ op: 'traceImage', image: id }], 'bad.json')],
@@ -274,6 +290,91 @@ describe('svg command', () => {
     )
     expect(bad.code).not.toBe(0)
     expect(bad.json().message).toContain('is not an image layer')
+  })
+
+  it("svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless", async () => {
+    const dir = tempDir()
+    const person = join(dir, 'person.svg')
+    writeFileSync(person, readFileSync(PERSON_ASSET))
+    const read = await cli(['svg', 'read', person], dir)
+    expect(read.json().detail).toMatchObject({
+      motions: expect.arrayContaining(['walk']),
+      swatches: expect.arrayContaining([expect.objectContaining({ id: 'skin' })]),
+    })
+    const ops = [
+      { op: 'applyMotion', motion: 'walk' },
+      { op: 'setSwatch', swatch: 'skin', color: '#7fa0e9' },
+    ]
+    const r = await cli(['svg', 'apply', person, '--ops', writeOps(dir, ops)], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const app = await applySvgOps(opened(PERSON_ASSET).project, ops)
+    if ('failure' in app) throw new Error(app.failure.error)
+    const saved = opened(person).project
+    expect(saved.swatches).toEqual(app.project.swatches)
+    expect(stable(saved).tracks.map((t) => [t.boneId, t.property, t.keyframes.length])).toEqual(
+      stable(app.project).tracks.map((t) => [t.boneId, t.property, t.keyframes.length]),
+    )
+
+    // a Lottie file by its path replaces the drawing; the anchor moves without moving the layer
+    const { exportLottie } = await import('@gladoffice/svg/io/lottie-export')
+    const lottie = exportLottie({ ...createBlankProject(), width: 320, height: 240 }).lottie
+    writeFileSync(join(dir, 'intro.json'), JSON.stringify(lottie))
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '10', '--height', '10'], dir)).code,
+    ).toBe(0)
+    const more = [
+      { op: 'importLottie', file: 'intro.json' },
+      { op: 'addRect', id: 'arm', x: 100, y: 100, width: 80, height: 20 },
+      { op: 'transform', ids: ['arm'], ax: 0, ay: 10, rotation: 30 },
+    ]
+    const imported = await cli(
+      ['svg', 'apply', file, '--ops', writeOps(dir, more, 'more.json')],
+      dir,
+    )
+    expect(imported.code, imported.stdout + imported.stderr).toBe(0)
+    const drawing = opened(file).project
+    expect(drawing).toMatchObject({ width: 320, height: 240 })
+    expect(drawing.nodes.arm!.transform).toMatchObject({ x: 100, y: 100, anchorX: 0, anchorY: 10 })
+    const missing = await cli(
+      [
+        'svg',
+        'apply',
+        file,
+        '--ops',
+        writeOps(dir, [{ op: 'importLottie', file: 'none.json' }], 'x.json'),
+      ],
+      dir,
+    )
+    expect(missing.code).not.toBe(0)
+    expect(missing.json().message).toContain('none.json')
+  })
+
+  it('svg apply best-effort keeps the valid ops beside a missing Lottie file and a bad palette', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '40', '--height', '40'], dir)).code,
+    ).toBe(0)
+    const png = new PNG({ width: 4, height: 4 })
+    png.data.fill(255)
+    const href = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 4, height: 4 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const ops = [
+      { op: 'importLottie', file: 'none.json' },
+      { op: 'traceImage', image: 'pic', palette: { colors: ['red'] } },
+      { op: 'addRect', id: 'card', x: 1, y: 1, width: 10, height: 10 },
+    ]
+    const r = await cli(
+      ['svg', 'apply', file, '--ops', writeOps(dir, ops, 'mixed.json'), '--mode', 'best-effort'],
+      dir,
+    )
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const failures = r.json().detail.failures as { index: number; message: string }[]
+    expect(failures.map((f) => f.index)).toEqual([0, 1])
+    expect(failures[0]!.message).toContain('none.json')
+    expect(opened(file).project.nodes.card).toBeDefined()
   })
 
   it('svg create writes a blank drawing that the editor opens', async () => {
@@ -371,8 +472,9 @@ describe('svg command', () => {
       total += (await run(['guide', 'svg', group], { cwd: dir, env })).stdout.length
     // the raw JSON Schema form was about 37 KB; 24,000 until rectangle radii and ellipse arcs
     // (shape handles) and addShape with the gallery's ids (Basic shapes) met in build 26:
-    // 25,375 together
-    expect(total).toBeLessThan(26_000)
+    // 25,375 together; 27,280 with the parity ops (applyMotion, setSwatch, importLottie,
+    // transform's anchor, the Trace image dialog's settings; 2026-12-07)
+    expect(total).toBeLessThan(27_500)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)
