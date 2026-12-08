@@ -3924,7 +3924,9 @@ design's Choose a template opens the library over the whole window`
   always says which). It shows none for a plain length in a narrow toolbar (a line width, a
   corner radius, a border width, Image's options bar sizes) and for the position and size
   fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
-  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
+  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text, and there, as
+  in its Resize dialog, a typed length is read at the deck's own px, half a point (`a typed
+  inch is the deck's own inch (144 px) in a deck and 96 px elsewhere`). Docs' ribbon
   lengths keep their unit, which follows the measurement-unit preference. The unit is
   written inside the field at its end (the right in left-to-right languages) in
   `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It

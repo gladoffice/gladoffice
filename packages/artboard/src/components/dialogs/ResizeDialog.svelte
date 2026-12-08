@@ -13,6 +13,7 @@
     type SizePreset,
   } from '../../data/presets'
   import { resolveKind } from '../../export/html/kind'
+  import { parseBoxLength } from '../../utils/fontSteps'
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -45,6 +46,8 @@
   /** Design's dialog is large, the gallery frame's size; Slides and Video keep the small one
    * (presentation.md, Dialog size in a design) */
   const large = $derived(resolveKind(editor.doc) === 'design')
+  // a deck's px is half a point, so its inch is 144 px (as Position's fields read it)
+  const parseSize = (text: string) => parseBoxLength(text, resolveKind(editor.doc) === 'deck')
   const open = $derived(ui.dialog === 'resize')
   const close = () => (ui.dialog = null)
 
@@ -206,6 +209,7 @@
         min={50}
         max={8000}
         unit="px"
+        parse={parseSize}
         onCommit={(v) => {
           w = v
           presetId = null
@@ -218,6 +222,7 @@
         min={50}
         max={8000}
         unit="px"
+        parse={parseSize}
         onCommit={(v) => {
           h = v
           presetId = null

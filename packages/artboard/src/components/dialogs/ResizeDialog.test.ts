@@ -59,6 +59,28 @@ it('the orientation switch turns every size and the chosen one', async () => {
   view.unmount()
 })
 
+it("a typed inch is the deck's own inch (144 px) in a deck and 96 px elsewhere", async () => {
+  for (const [kind, width] of [
+    ['deck', 1440],
+    ['design', 960],
+  ] as const) {
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind })
+    ui.dialog = 'resize'
+    const view = render(ResizeDialog)
+    await settled()
+    const field = document.querySelector<HTMLInputElement>('[data-command="dialog.resize.W"]')!
+    field.value = '10in'
+    await fireEvent.input(field)
+    await fireEvent.keyDown(field, { key: 'Enter' })
+    await settled()
+    await fireEvent.click(document.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
+    expect(editor.doc.width, kind).toBe(width)
+    view.unmount()
+    ui.dialog = null
+    document.body.replaceChildren()
+  }
+})
+
 it('the Design resize dialog is large, Slides and Video keep the small one', async () => {
   for (const [kind, large] of [
     ['design', true],
