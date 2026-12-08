@@ -122,8 +122,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   overrides `shapeId` (kept as the nearest library shape for the panel). PowerPoint's
   presets without a library twin (arrows, callouts, stars…) and freeforms import this
   way, so custom geometry no longer sends a deck to compatibility mode. A path is
-  absolute commands and numbers only (M L H V C S Q T A Z), at most 2 000 000 characters
-  (a dense PowerPoint freeform, such as a hand-drawn fill's dots, runs to some 100 000s);
+  absolute commands and numbers only (M L H V C S Q T A Z), at most 20 000 characters;
   anything else is dropped on load.
 - Paragraph properties on `TextParagraph`, each optional and overriding the box for
   that paragraph: `align`, `spaceBefore` and `spaceAfter` (px), and `level` (0–8, a list

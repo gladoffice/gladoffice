@@ -300,8 +300,8 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
   never a line that would vanish), so a dense fill (up to 4,000 strokes or 20,000 dots)
   may stay over 6000 points. The groups go into the slide as written and the slide is parsed
   once at its end, so a slide of many sketch-filled shapes takes time in proportion to them.
-  A freeform reimported from PowerPoint keeps its path (a `.glad` path holds up to
-  2,000,000 characters). The shape's shadow and glow stay on the
+  A reimported freeform whose path runs past the `.glad` limit of 20,000 characters falls
+  back to its box (design-slides-more.md). The shape's shadow and glow stay on the
   unfilled shape, so PowerPoint draws them round its outline only, not under the strokes
   (approx; the canvas shadows the strokes too). Import brings back a group of the shape and a freeform; `fillSketch` is not recovered.
 - **The fill picker** (shape Fill color popover): a fifth tab, **Sketch**, after Texture.

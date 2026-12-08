@@ -256,14 +256,8 @@ function sanitizeMotion(raw: Record<string, unknown>) {
   else delete raw.motion
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
-/**
- * a shape path: SVG path commands and numbers only, and not too long (a dense freeform from
- * PowerPoint, such as a hand-drawn fill's dots, runs to some 100,000s of characters)
- */
-const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/
-const PATH_MAX = 2_000_000
-const validPath = (v: unknown) =>
-  typeof v === 'string' && v.length <= PATH_MAX && PATH_CHARS.test(v)
+/** a shape path: SVG path commands and numbers only, and not too long */
+const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
 
 /** a gradient of plain colours */
 function validGradient(v: unknown): boolean {
@@ -871,7 +865,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'image' && el.stretch !== undefined && !validStretch(el.stretch))
         delete el.stretch
       if (el.type === 'shape') {
-        if (el.path !== undefined && !validPath(el.path)) delete el.path
+        if (el.path !== undefined && !(typeof el.path === 'string' && PATH.test(el.path)))
+          delete el.path
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
         if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
