@@ -87,6 +87,14 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
+/** the .docx build worker's own lazy part (`workerPartsOnUse`) */
+export const docsWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/docs-core\/src\/editor\/convert\/field-check\.ts$/,
+    why: 'the field check the .docx build loads with every Save and recovery copy (docx-build-jobs.ts), so a new document made offline keeps its recovery copy',
+  },
+]
+
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
 export const colorWells: AfterOpenRule = {
   module: /\/packages\/ui\/src\/svelte\/ColorDropdown\.svelte$/,

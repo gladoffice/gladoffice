@@ -18,6 +18,7 @@ import {
   audioLikely,
   colorField,
   colorWells,
+  docsWorkerParts,
   docsWorkers,
   lazySelect,
   libraryAgentTools,
@@ -705,6 +706,7 @@ export const kindBuild = {
       colorField,
     ],
     workersOnUse: docsWorkers,
+    workerPartsOnUse: docsWorkerParts,
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
