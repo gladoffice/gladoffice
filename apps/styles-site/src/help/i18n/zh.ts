@@ -137,5 +137,5 @@ export default {
   shortcutsByApp: '各应用的快捷键',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    '在{app}中，点击工具栏里“缩小”前面的**键盘快捷键**按钮可查看此列表。窗口较窄时，该按钮位于工具栏的**更多**菜单中。',
 } satisfies Record<keyof typeof en, string>

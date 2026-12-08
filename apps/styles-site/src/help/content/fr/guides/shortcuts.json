@@ -32,7 +32,7 @@
       "h2": "Raccourcis communs aux applications",
       "list": [
         {
-          "text": "Les éditeurs qui affichent une liste de raccourcis (Document, Feuille de calcul, Présentation, PDF, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions) ont un bouton **Raccourcis clavier** dans la barre inférieure, juste avant les commandes de zoom. Son infobulle indique la touche qui ouvre la liste, lorsqu’il y en a une : `?`, ou Ctrl+/ (⌘/) dans l’application Document."
+          "text": "Dans les éditeurs qui proposent une liste de raccourcis (Document, Feuille de calcul, Présentation, PDF, Design, Site web et application, Vidéo, Image, SVG vectoriel, Code et texte, Musique et partitions et Audio), le bouton **Raccourcis clavier** se trouve généralement dans la barre inférieure, juste avant les commandes de zoom. Dans Audio, il se trouve dans la barre d’outils, avant Zoom arrière ; dans Code et texte, à la fin de la barre d’état. Son infobulle indique la touche qui ouvre la liste, s’il y en a une : `?` ou, dans Document, Ctrl+/ (⌘/)."
         },
         {
           "text": "Les raccourcis de zoom sont les mêmes dans l’application PDF et les éditeurs à zone de travail (Présentation, Design, Site web et application, Vidéo, Image, SVG vectoriel, Musique et partitions). Ctrl+= agrandit, Ctrl+− réduit, Ctrl+0 ajuste l’affichage à la page ou à la zone de travail entière, Ctrl+Alt+0 ajuste à la largeur et Ctrl+Alt+1 affiche à 100 %. Vous pouvez aussi utiliser Ctrl avec la molette ou faire un geste de pincement sur le pavé tactile. Sur Mac, utilisez ⌘ à la place de Ctrl."

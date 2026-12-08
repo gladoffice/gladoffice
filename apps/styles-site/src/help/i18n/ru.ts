@@ -144,5 +144,5 @@ export default {
   shortcutsByApp: 'Сочетания клавиш по приложениям',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'В приложении {app} этот список открывает кнопка **Сочетания клавиш** на панели инструментов перед кнопкой «Уменьшить». В узком окне она находится в меню **Ещё** на той же панели.',
 } satisfies Record<keyof typeof en, string>

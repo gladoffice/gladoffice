@@ -32,7 +32,7 @@
       "h2": "Phím dùng chung trong mọi ứng dụng",
       "list": [
         {
-          "text": "Các trình chỉnh sửa có danh sách phím tắt (Tài liệu, Bảng tính, Bản trình bày, PDF, Thiết kế, Trang web và ứng dụng, Video, Hình ảnh, Vectơ SVG và Nhạc và bản nhạc) có nút **Phím tắt** ở thanh dưới cùng, ngay trước các nút điều chỉnh thu phóng. Chú giải của nút cho biết phím mở danh sách nếu có: `?`, hoặc Ctrl+/ (⌘/) trong ứng dụng Tài liệu."
+          "text": "Các trình chỉnh sửa có danh sách phím tắt (Tài liệu, Bảng tính, Bản trình bày, PDF, Thiết kế, Trang web và ứng dụng, Video, Hình ảnh, Vectơ SVG, Mã và văn bản, Nhạc và bản nhạc, Âm thanh) có nút **Phím tắt** ở thanh dưới cùng, ngay trước các nút điều chỉnh thu phóng. Trong Âm thanh, nút này nằm trên thanh công cụ, trước nút Thu nhỏ; trong Mã và văn bản, nút nằm ở cuối thanh trạng thái. Nếu có phím để mở danh sách, chú giải của nút sẽ cho biết phím đó: `?`, hoặc Ctrl+/ (⌘/) trong ứng dụng Tài liệu."
         },
         {
           "text": "Các phím thu phóng giống nhau trong ứng dụng PDF và các trình chỉnh sửa có khung vẽ (Bản trình bày, Thiết kế, Trang web và ứng dụng, Video, Hình ảnh, Vectơ SVG, Nhạc và bản nhạc): Ctrl+= để phóng to, Ctrl+− để thu nhỏ, Ctrl+0 để xem trọn trang hoặc khung vẽ, Ctrl+Alt+0 để vừa chiều rộng và Ctrl+Alt+1 để hiển thị ở mức 100 %. Bạn cũng có thể giữ Ctrl khi cuộn con lăn chuột hoặc chụm hoặc tách hai ngón tay trên bàn di chuột. Trên Mac, dùng ⌘ thay cho Ctrl."

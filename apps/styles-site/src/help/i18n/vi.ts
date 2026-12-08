@@ -139,5 +139,5 @@ export default {
   shortcutsByApp: 'Phím tắt theo ứng dụng',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'Trong {app}, nút **Phím tắt** trên thanh công cụ, ngay trước nút Thu nhỏ, hiển thị danh sách này. Khi cửa sổ hẹp, nút này nằm trong trình đơn **Thêm** trên thanh công cụ.',
 } satisfies Record<keyof typeof en, string>

@@ -32,7 +32,7 @@
       "h2": "Kekunci yang dikongsi oleh semua aplikasi",
       "list": [
         {
-          "text": "Editor yang menyenaraikan pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka Bentuk, Laman Web dan Aplikasi, Video, Imej, Vektor SVG dan Muzik dan Skor) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Petua pada butang itu menyatakan kekunci untuk membuka senarai jika ada: `?`, atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
+          "text": "Editor yang menyenaraikan pintasan (Dokumen, Hamparan, Persembahan, PDF, Reka Bentuk, Laman Web dan Aplikasi, Video, Imej, Vektor SVG, Kod dan Teks, Muzik dan Skor serta Audio) mempunyai butang **Pintasan papan kekunci** pada bar bawah, betul-betul sebelum kawalan zum. Dalam Audio, butang itu terletak pada bar alat sebelum Zum keluar; dalam Kod dan Teks, butang itu terletak di hujung bar status. Jika ada kekunci untuk membuka senarai, petua pada butang menyatakannya: `?`, atau Ctrl+/ (⌘/) dalam aplikasi Dokumen."
         },
         {
           "text": "Kekunci zum adalah sama dalam aplikasi PDF dan editor kanvas (Persembahan, Reka Bentuk, Laman Web dan Aplikasi, Video, Imej, Vektor SVG, Muzik dan Skor): Ctrl+= zum masuk, Ctrl+− zum keluar, Ctrl+0 melaraskan paparan supaya seluruh halaman atau kanvas kelihatan, Ctrl+Alt+0 memadankan lebar dan Ctrl+Alt+1 memaparkan 100 %. Anda juga boleh mengezum dengan menekan Ctrl sambil memutar roda tetikus, atau dengan merapatkan atau merenggangkan dua jari pada pad jejak. Pada Mac, gunakan ⌘ sebagai ganti Ctrl."

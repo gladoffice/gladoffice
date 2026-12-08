@@ -143,5 +143,5 @@ export default {
   shortcutsByApp: 'Scelte rapide per app',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'In {app}, il pulsante **Scorciatoie da tastiera** nella barra degli strumenti, prima di Riduci, apre questo elenco. Se la finestra è stretta, lo trovi nel menu **Altro** della barra degli strumenti.',
 } satisfies Record<keyof typeof en, string>

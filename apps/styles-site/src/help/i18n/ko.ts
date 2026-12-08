@@ -140,5 +140,5 @@ export default {
   shortcutsByApp: '앱별 단축키',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    '{app}에서 도구 모음의 “축소” 앞에 있는 **키보드 단축키** 버튼을 누르면 이 목록이 표시됩니다. 창이 좁으면 도구 모음의 **더 보기** 메뉴에 있습니다.',
 } satisfies Record<keyof typeof en, string>

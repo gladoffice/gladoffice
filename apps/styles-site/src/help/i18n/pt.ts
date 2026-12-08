@@ -143,5 +143,5 @@ export default {
   shortcutsByApp: 'Atalhos por aplicativo',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'Em {app}, o botão **Atalhos de teclado** na barra de ferramentas, antes de Reduzir, mostra esta lista. Se a janela for estreita, ele fica no menu **Mais** da barra de ferramentas.',
 } satisfies Record<keyof typeof en, string>

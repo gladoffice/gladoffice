@@ -32,7 +32,7 @@
       "h2": "Atalhos comuns aos aplicativos",
       "list": [
         {
-          "text": "Nos editores com uma lista de atalhos (Documento, Planilha, Apresentação, PDF, Design, Site e aplicativo, Vídeo, Imagem, SVG Vetor e Música e partituras), o botão **Atalhos de teclado** fica na barra inferior, logo antes dos controles de zoom. Se houver um atalho para abrir a lista, a dica do botão o indica: `?` ou Ctrl+/ (⌘/) no aplicativo Documento."
+          "text": "Nos editores com lista de atalhos (Documento, Planilha, Apresentação, PDF, Design, Site e aplicativo, Vídeo, Imagem, SVG Vetor, Código e texto, Música e partituras e Áudio), o botão **Atalhos de teclado** fica na barra inferior, logo antes dos controles de zoom. No Áudio, ele fica na barra de ferramentas, antes de Reduzir; no Código e texto, no fim da barra de status. Quando há uma tecla para abrir a lista, a dica do botão a indica: `?` ou Ctrl+/ (⌘/) no aplicativo Documento."
         },
         {
           "text": "Os atalhos de zoom são os mesmos no aplicativo PDF e nos editores com tela de desenho (Apresentação, Design, Site e aplicativo, Vídeo, Imagem, SVG Vetor, Música e partituras): Ctrl+= amplia, Ctrl+− reduz, Ctrl+0 ajusta a página ou a tela de desenho inteira, Ctrl+Alt+0 ajusta à largura e Ctrl+Alt+1 exibe em 100 %. Ctrl com a rolagem do mouse ou um gesto de pinça no trackpad também altera o zoom. No Mac, use ⌘ no lugar de Ctrl."

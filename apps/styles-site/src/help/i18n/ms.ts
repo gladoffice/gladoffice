@@ -143,5 +143,5 @@ export default {
   shortcutsByApp: 'Pintasan papan kekunci mengikut aplikasi',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'Dalam {app}, butang **Pintasan papan kekunci** pada bar alat, sebelum Zum keluar, memaparkan senarai ini. Jika tetingkap sempit, butang itu berada dalam menu **Lagi** pada bar alat.',
 } satisfies Record<keyof typeof en, string>

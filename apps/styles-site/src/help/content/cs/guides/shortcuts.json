@@ -32,7 +32,7 @@
       "h2": "Zkratky společné všem aplikacím",
       "list": [
         {
-          "text": "Editory se seznamem zkratek (Dokument, Tabulka, Prezentace, PDF, Design, Weby a aplikace, Video, Obrázek, Vektorová grafika SVG a Hudba a noty) mají na dolní liště těsně před ovládáním přiblížení tlačítko **Klávesové zkratky**. Pokud lze seznam otevřít z klávesnice, najdete příslušnou zkratku v nápovědě k tlačítku: `?` nebo v aplikaci Dokument Ctrl+/ (⌘/)."
+          "text": "V editorech se seznamem zkratek (Dokument, Tabulka, Prezentace, PDF, Design, Weby a aplikace, Video, Obrázek, Vektorová grafika SVG, Kód a text, Hudba a noty a Zvuk) najdete tlačítko **Klávesové zkratky** na dolní liště těsně před ovládacími prvky přiblížení. V aplikaci Zvuk je na panelu nástrojů před tlačítkem Oddálit a v aplikaci Kód a text na konci stavového řádku. Pokud lze seznam otevřít z klávesnice, nápověda k tlačítku uvádí příslušnou zkratku: `?` nebo v aplikaci Dokument Ctrl+/ (⌘/)."
         },
         {
           "text": "Zkratky pro změnu přiblížení jsou stejné v aplikaci PDF a v editorech s plátnem (Prezentace, Design, Weby a aplikace, Video, Obrázek, Vektorová grafika SVG a Hudba a noty): Ctrl+= přiblíží, Ctrl+− oddálí, Ctrl+0 přizpůsobí zobrazení celé stránce nebo plátnu, Ctrl+Alt+0 přizpůsobí zobrazení šířce a Ctrl+Alt+1 nastaví přiblížení na 100 %. Přiblížení změníte také kolečkem myši se stisknutým Ctrl nebo sevřením či rozevřením prstů na touchpadu. Na Macu použijte místo Ctrl klávesu ⌘."

@@ -142,5 +142,5 @@ export default {
   shortcutsByApp: 'Zkratky podle aplikací',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'V aplikaci {app} tento seznam otevřete tlačítkem **Klávesové zkratky** na panelu nástrojů před tlačítkem Oddálit. V úzkém okně tlačítko najdete v nabídce **Více** na panelu nástrojů.',
 } satisfies Record<keyof typeof en, string>

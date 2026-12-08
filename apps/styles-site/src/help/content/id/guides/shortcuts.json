@@ -32,7 +32,7 @@
       "h2": "Tombol yang digunakan di semua aplikasi",
       "list": [
         {
-          "text": "Editor yang memiliki daftar pintasan (Dokumen, Spreadsheet, Presentasi, PDF, Desain, Situs Web dan Aplikasi, Video, Gambar, Vektor SVG, dan Musik dan Partitur) memiliki tombol **Pintasan keyboard** di bilah bawah, tepat sebelum kontrol zoom. Petunjuk pada tombol menyebutkan tombol pembuka daftar jika tersedia: `?`, atau Ctrl+/ (⌘/) di aplikasi Dokumen."
+          "text": "Editor yang memiliki daftar pintasan (Dokumen, Spreadsheet, Presentasi, PDF, Desain, Situs Web dan Aplikasi, Video, Gambar, Vektor SVG, Kode dan Teks, Musik dan Partitur, serta Audio) memiliki tombol **Pintasan keyboard** di bilah bawah, tepat sebelum kontrol zoom. Di Audio, tombol itu ada di bilah alat sebelum Perkecil, sedangkan di Kode dan Teks, letaknya di ujung bilah status. Jika daftar bisa dibuka dengan tombol keyboard, petunjuk pada tombol menyebutkannya: `?`, atau Ctrl+/ (⌘/) di aplikasi Dokumen."
         },
         {
           "text": "Pintasan zoom sama di aplikasi PDF dan editor kanvas (Presentasi, Desain, Situs Web dan Aplikasi, Video, Gambar, Vektor SVG, Musik dan Partitur): Ctrl+= memperbesar, Ctrl+− memperkecil, Ctrl+0 menyesuaikan tampilan dengan seluruh halaman atau kanvas, Ctrl+Alt+0 menyesuaikan dengan lebar, dan Ctrl+Alt+1 menampilkan 100 %. Anda juga bisa menahan Ctrl sambil memutar roda mouse atau merapatkan atau merenggangkan dua jari pada trackpad. Di Mac, gunakan ⌘ sebagai pengganti Ctrl."

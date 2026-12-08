@@ -32,7 +32,7 @@
       "h2": "Tastenkombinationen für alle Apps",
       "list": [
         {
-          "text": "Die Editoren mit einer Liste der Tastenkombinationen (Dokument, Tabellenkalkulation, Präsentation, PDF, Design, Website und App, Video, Bild, SVG-Vektorgrafik sowie Musik und Noten) haben in der unteren Leiste direkt vor den Zoom-Bedienelementen die Schaltfläche **Tastenkombinationen**. Der Hinweis nennt die Taste zum Öffnen der Liste, falls es eine gibt: `?` oder in der App Dokument Strg+/ (⌘/)."
+          "text": "Die Editoren mit einer Liste der Tastenkürzel (Dokument, Tabellenkalkulation, Präsentation, PDF, Design, Website und App, Video, Bild, SVG-Vektorgrafik, Code & Text, Musik und Noten sowie Audio) zeigen die Schaltfläche **Tastenkürzel** in der Regel in der unteren Leiste direkt vor den Zoom-Bedienelementen an. In Audio steht sie in der Symbolleiste vor „Verkleinern“, in Code & Text am Ende der Statusleiste. Gibt es eine Taste zum Öffnen der Liste, wird sie im Hinweistext genannt: `?` oder in der App Dokument Ctrl+/ (⌘/)."
         },
         {
           "text": "Die Tastenkombinationen für den Zoom sind in der PDF-App und den Editoren mit Arbeitsfläche gleich (Präsentation, Design, Website und App, Video, Bild, SVG-Vektorgrafik, Musik und Noten). Strg+= vergrößert, Strg+− verkleinert, Strg+0 passt die ganze Seite oder Arbeitsfläche ins Fenster ein, Strg+Alt+0 passt die Ansicht an die Breite an und Strg+Alt+1 zeigt sie mit 100 % an. Sie können auch mit Strg und dem Mausrad zoomen oder zwei Finger auf dem Trackpad zusammen- oder auseinanderziehen. Verwenden Sie auf dem Mac ⌘ statt Strg."

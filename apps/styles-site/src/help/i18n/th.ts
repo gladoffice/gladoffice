@@ -139,5 +139,5 @@ export default {
   shortcutsByApp: 'แป้นพิมพ์ลัดแยกตามแอป',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'ใน {app} กดปุ่ม **แป้นพิมพ์ลัด** บนแถบเครื่องมือก่อนปุ่มซูมออกเพื่อดูรายการนี้ หากหน้าต่างแคบ ปุ่มนี้จะอยู่ในเมนู **เพิ่มเติม** บนแถบเครื่องมือ',
 } satisfies Record<keyof typeof en, string>

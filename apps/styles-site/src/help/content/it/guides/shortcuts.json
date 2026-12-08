@@ -32,7 +32,7 @@
       "h2": "Scelte rapide comuni a tutte le app",
       "list": [
         {
-          "text": "Negli editor con un elenco di scelte rapide (Documento, Foglio di calcolo, Presentazione, PDF, Design, Sito web e app, Video, Immagine, SVG vettoriale e Musica e spartiti), il pulsante **Scelte rapide da tastiera** si trova nella barra inferiore, subito prima dei controlli dello zoom. Se c'è una scelta rapida per aprire l'elenco, la descrizione del pulsante la indica: `?` oppure Ctrl+/ (⌘/) nell'app Documento."
+          "text": "Negli editor con un elenco di scorciatoie (Documento, Foglio di calcolo, Presentazione, PDF, Design, Sito web e app, Video, Immagine, SVG vettoriale, Codice e testo, Musica e spartiti e Audio), il pulsante **Scorciatoie da tastiera** si trova nella barra inferiore, subito prima dei controlli dello zoom. In Audio si trova nella barra degli strumenti, prima di Riduci; in Codice e testo è alla fine della barra di stato. Se un tasto o una combinazione apre l’elenco, la descrizione del pulsante lo indica: `?` oppure Ctrl+/ (⌘/) nell’app Documento."
         },
         {
           "text": "I tasti dello zoom sono gli stessi nell'app PDF e negli editor con un'area di lavoro (Presentazione, Design, Sito web e app, Video, Immagine, SVG vettoriale, Musica e spartiti): Ctrl+= ingrandisce, Ctrl+− riduce, Ctrl+0 adatta l'intera pagina o area di lavoro, Ctrl+Alt+0 adatta alla larghezza e Ctrl+Alt+1 imposta lo zoom al 100 %. Puoi cambiare lo zoom anche con Ctrl e la rotellina del mouse, oppure avvicinando o allontanando due dita sul trackpad. Su Mac, usa ⌘ al posto di Ctrl."

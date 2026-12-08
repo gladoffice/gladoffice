@@ -32,7 +32,7 @@
       "h2": "Atajos comunes a todas las aplicaciones",
       "list": [
         {
-          "text": "Los editores con una lista de atajos (Documento, Hoja de cálculo, Presentación, PDF, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras) tienen un botón **Atajos de teclado** en la barra inferior, justo antes de los controles de zoom. El texto de ayuda del botón indica qué tecla abre la lista, si la hay: `?`, o Ctrl+/ (⌘/) en Documento."
+          "text": "En los editores con una lista de atajos (Documento, Hoja de cálculo, Presentación, PDF, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial, Código y texto, Música y partituras y Audio), el botón **Atajos de teclado** suele estar en la barra inferior, justo antes de los controles de zoom. En Audio está en la barra de herramientas, antes de Alejar, y en Código y texto, al final de la barra de estado. Si hay una tecla para abrir la lista, el texto de ayuda del botón la indica: `?` o, en Documento, Ctrl+/ (⌘/)."
         },
         {
           "text": "Los atajos de zoom son los mismos en la aplicación PDF y en los editores con lienzo (Presentación, Diseño, Sitio web y aplicación, Video, Imagen, SVG vectorial y Música y partituras). Ctrl+= amplía la vista, Ctrl+− la reduce, Ctrl+0 ajusta la vista a la página o al lienzo completo, Ctrl+Alt+0 ajusta la vista al ancho y Ctrl+Alt+1 muestra la vista al 100 %. También puedes usar Ctrl con la rueda del ratón o un gesto de pellizco en el panel táctil. En Mac, usa ⌘ en lugar de Ctrl."

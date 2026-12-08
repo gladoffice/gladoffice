@@ -145,5 +145,5 @@ export default {
   shortcutsByApp: 'Raccourcis par application',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'Dans {app}, le bouton **Raccourcis clavier** de la barre d’outils, juste avant Zoom arrière, affiche cette liste. Si la fenêtre est étroite, il se trouve dans le menu **Plus** de la barre d’outils.',
 } satisfies Record<keyof typeof en, string>

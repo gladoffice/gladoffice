@@ -138,5 +138,5 @@ export default {
   shortcutsByApp: 'קיצורי מקלדת לפי יישום',
   // English until translated (Dot; help/kb-code-audio)
   shortcutsOpenToolbar:
-    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
+    'ביישום {app}, הכפתור **קיצורי מקלדת** בסרגל הכלים, לפני הכפתור ״הקטנה״, מציג את הרשימה הזאת. בחלון צר הוא נמצא בתפריט **עוד** שבסרגל הכלים.',
 } satisfies Record<keyof typeof en, string>

@@ -32,7 +32,7 @@
       "h2": "Skróty wspólne dla wszystkich aplikacji",
       "list": [
         {
-          "text": "Edytory z listą skrótów (Dokument, Arkusz kalkulacyjny, Prezentacja, PDF, Projektowanie, Witryny i aplikacje, Wideo, Obraz, Wektor SVG oraz Muzyka i nuty) mają na dolnym pasku przycisk **Skróty klawiaturowe**, tuż przed przyciskami powiększania i pomniejszania. Jeśli listę można otworzyć z klawiatury, podpowiedź przy przycisku wskazuje skrót: `?` lub Ctrl+/ (⌘/) w aplikacji Dokument."
+          "text": "W edytorach z listą skrótów (Dokument, Arkusz kalkulacyjny, Prezentacja, PDF, Projektowanie, Witryny i aplikacje, Wideo, Obraz, Wektor SVG, Kod i tekst, Muzyka i nuty oraz Dźwięk) przycisk **Skróty klawiszowe** znajduje się na dolnym pasku, tuż przed przyciskami powiększania i pomniejszania. W aplikacji Dźwięk jest na pasku narzędzi przed przyciskiem „Pomniejsz”, a w aplikacji Kod i tekst na końcu paska stanu. Jeśli listę można otworzyć z klawiatury, podpowiedź przy przycisku wskazuje skrót: `?` lub Ctrl+/ (⌘/) w aplikacji Dokument."
         },
         {
           "text": "Skróty zmiany powiększenia są takie same w aplikacji PDF i edytorach z obszarem roboczym (Prezentacja, Projektowanie, Witryny i aplikacje, Wideo, Obraz, Wektor SVG oraz Muzyka i nuty): Ctrl+= powiększa widok, Ctrl+− go pomniejsza, Ctrl+0 dopasowuje całą stronę lub obszar roboczy, Ctrl+Alt+0 dopasowuje widok do szerokości, a Ctrl+Alt+1 ustawia powiększenie na 100 %. Powiększenie możesz też zmienić kółkiem myszy z wciśniętym klawiszem Ctrl lub gestem szczypania na gładziku. Na Macu używaj ⌘ zamiast Ctrl."
