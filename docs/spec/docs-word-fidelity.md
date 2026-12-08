@@ -104,12 +104,14 @@ Tests:
   that made the corpus PDFs; 86 corpus files depend on it. The app passes the paper in
   portrait twips to the parse (`parseDocx(bytes, { paper: { w, h } })`, in the parse
   worker's request too); without it, as in the CLI, it is A4. Saving such a file unchanged
-  writes no `w:pgSz`. A new document is made on the default paper too. Tests:
+  writes no `w:pgSz`. A new document is made on the default paper too, and so is a document
+  from the Markdown import: a Markdown or HTML file and the AI's `create_document`. Tests:
   `packages/docx-engine/tests/sections.test.ts`, `opens as A4 portrait, and saving writes no
 page size for it`, `opens as Letter when the parse is given Letter, and a stated size stays`;
   `apps/docs/tests/default-paper.test.ts`, `a new document and a file without a page size
 take the Region's paper, in the worker too`, `a chosen default paper wins for a new document
-and a section without a size`, `a section with a size keeps it`.
+and a section without a size`, `a section with a size keeps it`;
+  `apps/docs/tests/shared-agent-surface.test.ts`, `create_document takes the Default paper setting`.
 - **Page break before, in a table.** `w:pageBreakBefore` on the first paragraph of a table's
   first cell (set directly or through the paragraph's style) breaks the page before the whole
   table, as Word does (`tdf89377`). A page break before set on any other cell paragraph is

@@ -10,7 +10,9 @@ import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/a
 import { withLibrarySources } from '../src/renderer/ai/library-tools'
 import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
-import { parseDocx } from '@gladoffice/docx-engine'
+import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { REGION_KEY } from '@gladoffice/platform/region'
+import { DEFAULT_PAPER_KEY } from '@gladoffice/platform/region-settings'
 import { installListNumIdFill } from '../src/renderer/numbering-actions'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 
@@ -391,6 +393,23 @@ describe('Docs shared agent surface', () => {
     await f.end()
     // the output tab is not part of the run's undo
     expect(await f.undo()).toBe('gone')
+  })
+
+  it('create_document takes the Default paper setting', async () => {
+    localStorage.setItem(REGION_KEY, 'DE')
+    localStorage.setItem(DEFAULT_PAPER_KEY, 'letter')
+    try {
+      const openNew = vi.fn()
+      const f = fixture({ openNew })
+      await f.begin()
+      value(await f.call('create_document', { title: 'Letter', content: '<p>Hello</p>' }))
+      const [section] = readSections(await parseDocx(openNew.mock.calls[0][0].bytes))
+      expect([section.settings.pageWidth, section.settings.pageHeight]).toEqual([12240, 15840])
+      await f.end()
+    } finally {
+      localStorage.removeItem(REGION_KEY)
+      localStorage.removeItem(DEFAULT_PAPER_KEY)
+    }
   })
 
   it('create_document is not offered without openNew', async () => {

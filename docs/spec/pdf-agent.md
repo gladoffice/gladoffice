@@ -144,7 +144,13 @@ is one tagged history entry like the tools above.
   inserts all or listed pages of an attached PDF after a page
   (`pageActions.insertFromFile`; after the last page it is a merge). An
   attachment that does not open without a password is refused before anything
-  changes. `pdf_pages_extract` (listed pages, in order, into one PDF) and
+  changes, and so is one whose permissions do not allow copying (`forbidden`, with
+  `assertCopyAllowed`'s message, `src/engine/pdfium/security.ts`). Insert pages from file
+  and Replace pages in the editor take another PDF's pages through one function,
+  `importFilePages` (`src/engine/pdfium/pages.ts`), which refuses such a source the same
+  way. Tests: `PDF agent refuses pages of an attached PDF that does not allow copying`,
+  `PDF replace pages dialog refuses a source that does not allow copying`.
+  `pdf_pages_extract` (listed pages, in order, into one PDF) and
   `pdf_pages_split` (every N pages or explicit ranges, at most 20 parts) read
   pages with the Extract command's reader and open each result as a new unsaved
   tab behind the PDF; they are offered only when the mount has `openNew`, and
@@ -433,7 +439,7 @@ edit, which the app runs through the user's own command (`annotationActions`,
   (`convert` to pictures, text, Word, PowerPoint or Excel, `render`, and the other PDF that
   `pdf_pages_insert_file` takes pages from) opens it through one function,
   `openPdfForExport` (`src/headless/convert.ts`), which refuses it without the copy
-  permission, as the editor does; the owner password lifts every restriction.
+  permission with the editor's own check (`assertCopyAllowed`); the owner password lifts every restriction.
 - Decorations require owner access or modification permission, annotations annotation
   permission. One batch may decorate up to
   1,000 pages in total, counting each selected page once per operation, including implicit

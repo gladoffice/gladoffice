@@ -8,7 +8,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { getPageBoxes } from '@/engine/pdfium/pages';
-import { encryptDocument } from '@/engine/pdfium/security';
+import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { numberedPages } from '../engine/helpers/page-tools';
 import { call, openAgent, saved, send, textPdf, toolNames } from './helpers/agent-ops';
@@ -101,6 +101,32 @@ it('PDF agent refuses attachments that are not readable PDFs without a change', 
   agent.dispose();
   agent = await openAgent(await textPdf());
   expect(await toolNames(agent)).not.toContain('pdf_pages_insert_file');
+});
+
+it('PDF agent refuses pages of an attached PDF that does not allow copying', async () => {
+  const locked = await PdfDocument.open(await textPdf());
+  encryptDocument(locked, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+  });
+  const lockedBytes = locked.save();
+  locked.dispose();
+  agent = await openAgent(await textPdf(), {
+    readAttachment: attachments('locked.pdf', lockedBytes),
+  });
+  const [refused] = await send(
+    agent,
+    'run',
+    [call('pdf_pages_insert_file', { attachment: 0, after: 0 })],
+    { attachmentIds: ['a'] },
+  );
+  expect(refused).toMatchObject({
+    ok: false,
+    code: 'forbidden',
+    message: expect.stringMatching(/do not allow copying/),
+  });
+  expect(historyStore.getState().past).toHaveLength(0);
 });
 
 it('PDF agent extracts and splits pages into background tabs and leaves the source unchanged', async () => {

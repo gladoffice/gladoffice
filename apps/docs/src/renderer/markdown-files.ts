@@ -29,6 +29,7 @@ import {
 } from './markdown-metadata'
 import { builtInStyleId, type StyleMap } from './style-gallery'
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { defaultPaper } from '@gladoffice/platform/region-settings'
 
 export interface MarkdownDiagnostic {
   code: string
@@ -412,7 +413,7 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
       )
     })
     const docxBytes = await saveDocx(
-      await parseDocx(await buildBlankDocx()),
+      await parseDocx(await buildBlankDocx({ paperSize: defaultPaper() })),
       mapping.blocks,
       mapping.options,
     )

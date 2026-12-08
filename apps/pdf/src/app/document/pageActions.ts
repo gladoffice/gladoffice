@@ -11,7 +11,7 @@ import {
   cropPages,
   duplicatePages,
   extractPages,
-  importPages,
+  importFilePages,
   insertBlankPages,
   rotatePages,
 } from '@/engine/pdfium/pages';
@@ -131,7 +131,7 @@ export const pageActions = {
     return runDocumentOp(
       'insert',
       async (doc) => {
-        await importPages(doc, picked.bytes, index, indices);
+        await importFilePages(doc, picked.bytes, index, indices);
       },
       sourceGuard(guard),
     );
