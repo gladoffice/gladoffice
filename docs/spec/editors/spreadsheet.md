@@ -656,8 +656,10 @@ numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US rea
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
   `the editor shows a number with the Region's decimal separator`,
   `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
-  `keeps a text 1.5 text in recalculation`, `leaves no date format on Save after a typed date
-is undone`, `leaves no date format on Save after an undo removes it with remove.numfmt`;
+  `keeps a text 1.5 text in recalculation`, `keeps rich text text in recalculation`,
+  `leaves no date format on Save after a typed date is undone`, `leaves no date format on Save
+after an undo removes it with remove.numfmt`, `leaves no pending edit after an undo removes a
+format-only edit`;
   (`apps/sheets/tests/journal-overlay.test.ts`) `keeps a text 007 text after a reload and on
 Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,

@@ -103,8 +103,12 @@ export function recordRemoveNumfmt(
     for (const entry of journalEntriesInRange(journal, sheetId, range)) {
       if (entry.style?.numberFormat === undefined) continue
       const { numberFormat: _, ...style } = entry.style
+      const key = `${entry.row}:${entry.column}`
       const next = { ...entry, style }
-      entries.set(`${entry.row}:${entry.column}`, next)
+      // Still reported when dropped, so the listener refreshes the pending-edit count.
+      if (!entry.hasValue && !entry.styleReset && Object.keys(style).length === 0) {
+        entries.delete(key)
+      } else entries.set(key, next)
       recorded.push(next)
     }
   }

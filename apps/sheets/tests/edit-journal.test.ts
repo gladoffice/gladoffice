@@ -337,6 +337,19 @@ describe('recordSetRangeValues cell types', () => {
     expect(edit?.style).toEqual({ bold: true })
   })
 
+  it('leaves no pending edit after an undo removes a format-only edit', () => {
+    const journal = createEditJournal()
+    recordSetNumfmt(journal, 'sheet-2', {
+      refMap: { a: { pattern: 'm/d/yyyy' } },
+      values: { a: { ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }] } },
+    })
+    expect(journalSize(journal)).toBe(1)
+    recordRemoveNumfmt(journal, 'sheet-2', {
+      ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
+    })
+    expect(journalSize(journal)).toBe(0)
+  })
+
   it('keeps rich text text in recalculation', () => {
     const journal = createEditJournal()
     const [entry] = recordSetRangeValues(journal, 'sheet-2', {
