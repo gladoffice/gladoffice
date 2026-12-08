@@ -52,7 +52,7 @@ export default {
   settingsOpenH264ConfirmText:
     'GladOfficeはMP4を書き出すために、ciscobinary.openh264.orgに接続してCiscoのH.264エンコーダー（約0.6 MB）をダウンロードします。送信するのはアプリ名とバージョンだけです。',
   settingsOpenH264Download: 'ダウンロード',
-  settingsRegion: 'Region',
-  settingsDefaultPaper: 'Default paper (Docs)',
-  settingsDefaultPaperRegion: 'Region default',
+  settingsRegion: '地域',
+  settingsDefaultPaper: '既定の用紙サイズ（ドキュメント）',
+  settingsDefaultPaperRegion: '地域の既定値',
 } satisfies Record<keyof typeof en, string>
