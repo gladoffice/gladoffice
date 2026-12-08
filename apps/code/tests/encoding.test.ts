@@ -166,9 +166,31 @@ describe('encodings and line endings in Code & Text', () => {
     expect(picker('encoding').textContent?.trim()).toBe('GBK')
     editor.dispatch({ changes: { from: 0, insert: '旧' } })
     flushSync()
-    expect([...(await handle.save()).bytes]).toEqual([
-      ...encodeText(`旧新${chinese}`, 'gb18030', false)!,
+    const saved = await handle.save()
+    expect([...saved.bytes]).toEqual([...encodeText(`旧新${chinese}`, 'gb18030', false)!])
+    handle.dispose()
+    // a clean reload restores the saved file itself: it keeps the encoding too
+    const again = await open(saved, 'ja')
+    again.editor.dispatch({ changes: { from: 0, insert: '再' } })
+    flushSync()
+    expect([...(await again.handle.save()).bytes]).toEqual([
+      ...encodeText(`再旧新${chinese}`, 'gb18030', false)!,
     ])
+    again.handle.dispose()
+  })
+
+  it("a file's own charset parameter is not a save encoding the user chose", async () => {
+    const western = 'Café\n'
+    const { handle, editor } = await open(
+      {
+        ...file('notes.txt', encodeText(western, 'windows-1252', false)!),
+        mimeType: 'text/plain;charset=windows-1252',
+      },
+      'en',
+    )
+    editor.dispatch({ changes: { from: 0, insert: 'é' } })
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`é${western}`)
     handle.dispose()
   })
 

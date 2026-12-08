@@ -339,16 +339,6 @@ export const AnchorLineExtension = Extension.create({
   },
 })
 
-/** a paragraph a tracked move brought here, all its text moved in with it */
-function movedHere(node: PmNode): boolean {
-  if (node.attrs.moveRevision !== 'to' || !node.textContent) return false
-  let moved = true
-  node.descendants((child) => {
-    if (child.isText && !child.marks.some((mark) => mark.type.name === 'ins')) moved = false
-  })
-  return moved
-}
-
 export const ListNumberingExtension = Extension.create<object, ListNumberingStorage>({
   name: 'listNumbering',
   addStorage() {
@@ -361,15 +351,20 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
       const refs: ListItemRef[] = []
       const nodes: Array<{ pos: number; node: PmNode }> = []
       const original = revisionDisplayState.mode === 'original'
+      const decos: Decoration[] = []
       doc.descendants((node, pos) => {
         if (node.type.name === 'docListItem') {
           const revision = (node.attrs.blockRevision as { kind?: string } | null)?.kind
           // Original shows the document as if every change were rejected: a deleted or
           // moved-away item is back in the sequence, an inserted or moved-here one is gone
+          // (an empty data-marker also keeps the CSS counter fallback off it)
+          if (original && (revision === 'ins' || node.attrs.paraMarkIns)) {
+            decos.push(Decoration.node(pos, pos + node.nodeSize, { 'data-marker': '' }))
+            return false
+          }
           const deleted = !original && (!!node.attrs.paraMarkDel || revision === 'del')
-          const inserted = original && (revision === 'ins' || movedHere(node))
           refs.push({
-            numId: inserted ? null : ((node.attrs.numId as string | null) ?? null),
+            numId: (node.attrs.numId as string | null) ?? null,
             ilvl: Number(node.attrs.ilvl) || 0,
             ...(deleted ? { deleted: true } : {}),
           })
@@ -387,9 +382,8 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
         }
         return true
       })
-      if (refs.length === 0) return null
+      if (refs.length === 0 && decos.length === 0) return null
       const markers = computeListMarkerInfos(refs, storage.defs)
-      const decos: Decoration[] = []
       markers.forEach((marker, i) => {
         if (marker === null) return
         const styles: string[] = []

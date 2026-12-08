@@ -629,12 +629,15 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
-  counts again, and one inserted or moved here (all its text moved in) has no number
-  (`tdf149711`: Item 1, 2, 3, 4 in Original). A moved text run shows once in every view but
-  All Markup (redline-move).
-- Text boxes and headers draw the view too: in Original a tracked format change (`rPrChange`)
-  shows its previous formatting there as in the body; switching the view redraws every editor
-  that draws it (`setRevisionDisplay`).
+  counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
+  inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
+  into an item that was already there keeps its number. A moved text run shows once in every
+  view but All Markup (redline-move).
+- Text boxes draw the view too: in Original a tracked format change (`rPrChange`) shows its
+  previous formatting there as in the body (the same approximation: only what the old run
+  properties state is restored); switching the view redraws every editor that draws it
+  (`setRevisionDisplay`), a header being edited included. A header shown outside editing
+  keeps the revised formatting (TODO).
 
 Tests:
 

@@ -130,10 +130,10 @@ Code & Text (`apps/code`):
   the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
   never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
   in another encoding.
-- A recovery copy written in an encoding other than UTF-8 names it in its type
-  (`text/plain;charset=gb18030`); a tab restored from it after a reload reads the copy in
-  that encoding and keeps it as the save encoding, so the next Save does not fall back to
-  UTF-8.
+- A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
+  it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
+  reload reads it in that encoding and keeps it as the save encoding, so the next Save does
+  not fall back to UTF-8. A file's own `charset` parameter is not such a choice.
 - **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
   line ends so); choosing the other converts every line ending, counts as an edit and is
   what Save writes. A new file is LF.
@@ -158,6 +158,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
+- `a file's own charset parameter is not a save encoding the user chose`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.

@@ -69,6 +69,13 @@ describe('markdown pipeline', () => {
     const width = grid.reduce((sum, value) => sum + value, 0)
     expect(width).toBeLessThanOrEqual(11906 - 2 * 1440)
     expect(width).toBeGreaterThan(11906 - 2 * 1440 - 3)
+    // a span past the engine's limit of 1,000 columns still gets the page's width
+    const wide = documentXml(
+      await markdownToDocx('<table><tr><td colspan="1001">a</td></tr></table>\n'),
+    )
+    const cols = [...wide.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))
+    expect(cols.length).toBe(1000)
+    expect(cols.reduce((sum, value) => sum + value, 0)).toBeLessThanOrEqual(11906 - 2 * 1440)
   })
 
   it('keeps an image it can load and falls back to alt text otherwise', async () => {

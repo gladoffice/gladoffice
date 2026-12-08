@@ -189,6 +189,7 @@ describe('text files', () => {
 
   it('GB18030 writes the characters only its four-byte forms hold', () => {
     expect([...encodeText('😀', 'gb18030', false)!]).toEqual([0x94, 0x39, 0xfc, 0x36])
+    expect([...encodeText('�', 'gb18030', false)!]).toEqual([0x84, 0x31, 0xa4, 0x37])
     for (const text of ['À la carte 😀 中文', 'Āā \u{10ffff}']) {
       const encoded = encodeText(text, 'gb18030', false)
       expect(encoded, text).not.toBeNull()

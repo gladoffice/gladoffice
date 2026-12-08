@@ -30,7 +30,9 @@ const MOVED_ITEM =
   item('Item 2', 'w:moveFrom', 'w:moveFrom') +
   item('Item 3') +
   item('Item 2', 'w:moveTo', 'w:moveTo') +
-  item('Item 4')
+  item('Item 4') +
+  // text moved into an item that was already there: the item keeps its number
+  item('Item 5', '', 'w:moveTo')
 
 const TEXTBOX = (txbx: string) =>
   '<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
@@ -80,12 +82,14 @@ it('Original view numbers a moved list item where it was and drops the moved-to 
     ['Item 1', '1.'],
     ['Item 2', '2.'],
     ['Item 3', '3.'],
-    ['Item 2', null],
+    // an empty marker, so the CSS counter fallback draws none either
+    ['Item 2', ''],
     ['Item 4', '4.'],
+    ['Item 5', '5.'],
   ])
   // back to All Markup: the moved-away item takes no number of its own again
   setRevisionDisplay('all')
-  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '2.', '3.', '4.'])
+  expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '2.', '3.', '4.', '5.'])
 })
 
 it('Original view restores the previous formatting of a tracked format change in a text box', async () => {

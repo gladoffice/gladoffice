@@ -79,6 +79,9 @@ async function markdownDocx(markdown: string): Promise<Uint8Array> {
  */
 const legacyText = () => import('@gladoffice/platform/text-legacy')
 
+/** the type parameter a capture names its encoding with (docs/spec/conversions.md) */
+const SAVE_ENCODING = /;\s*x-save-encoding=([\w-]+)/
+
 /** The Code & Text editor, mounted directly in the shell page. */
 export async function mountEditor(
   container: HTMLElement,
@@ -92,10 +95,10 @@ export async function mountEditor(
   // an untitled file keeps one id, so each capture replaces the same recovery copy
   const untitledId = crypto.randomUUID()
   const strings = await loadStrings(context.lang)
-  // a recovery copy names the save encoding the user chose, which a reload keeps
-  // (docs/spec/conversions.md, Text encodings)
-  const charset = /;\s*charset=([\w-]+)/.exec(original?.mimeType ?? '')?.[1]
-  const kept = TEXT_ENCODINGS.find((encoding) => encoding === charset)
+  // a capture of ours names the save encoding it was written in, which a reload keeps; a
+  // file's own charset parameter is no choice of the user's (docs/spec/conversions.md)
+  const named = SAVE_ENCODING.exec(original?.mimeType ?? '')?.[1]
+  const kept = TEXT_ENCODINGS.find((encoding) => encoding === named)
   // the UI language breaks ties between legacy encodings (docs/spec/conversions.md)
   const decoded = !original
     ? { text: '', encoding: 'utf-8' as const, bom: false }
@@ -342,15 +345,13 @@ export async function mountEditor(
         throw new Error(props.notice)
       }
       if (!options?.background) written = encoding
-      const type = (original?.mimeType || mimeTypeForName(name)).replace(/;\s*charset=[\w-]+/, '')
+      const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
       return {
         id: original?.id ?? untitledId,
         name,
         bytes,
         mimeType:
-          options?.background && encoding.encoding !== 'utf-8'
-            ? `${type};charset=${encoding.encoding}`
-            : type,
+          encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`,
         lastModified: Date.now(),
         rev: captured,
       }

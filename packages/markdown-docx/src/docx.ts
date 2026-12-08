@@ -239,10 +239,12 @@ function mapTable(node: JSONContent, textWidth: number): TableModel {
       if (cell.type !== 'tableCell' && cell.type !== 'tableHeader') continue
       const isHeader = cell.type === 'tableHeader'
       const rich = tableParagraphs(cell)
+      // the engine's limit, so the widths below count the columns it writes
+      const span = Math.min(Math.floor(Number(cell.attrs?.colspan)) || 1, 1000)
       cells.push({
         paras: rich.map((p) => p.runs.map((r) => r.text).join('')),
         richParas: rich,
-        ...(Number(cell.attrs?.colspan) > 1 ? { colSpan: Number(cell.attrs?.colspan) } : {}),
+        ...(span > 1 ? { colSpan: span } : {}),
         ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
       })
     }

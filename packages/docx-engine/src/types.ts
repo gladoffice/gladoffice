@@ -1743,6 +1743,8 @@ export interface Block {
   blockRevision?: { kind: 'ins' | 'del' } & RevisionInfo
   /** Tracked deletion of the paragraph mark (w:pPr/w:rPr/w:del): Word joins the paragraph into the next one. */
   paraMarkDel?: { author: string; date?: string; id?: string }
+  /** The paragraph mark is a tracked insertion or moved here (w:pPr/w:rPr/w:ins or w:moveTo). */
+  paraMarkIns?: true
 }
 
 /** numbering marker of a textbox paragraph, resolved at parse time (display only) */

@@ -244,8 +244,11 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
     }
   }
   if (encoding === 'gb18030') {
-    for (let index = 0; index < FOUR_BYTE_BMP; index++)
-      add(decoder.decode(new Uint8Array(fourBytes(index))), FOUR_BYTE + index)
+    // every index below FOUR_BYTE_BMP is a character, U+FFFD itself included
+    for (let index = 0; index < FOUR_BYTE_BMP; index++) {
+      const code = decoder.decode(new Uint8Array(fourBytes(index))).codePointAt(0)!
+      if (!table.has(code)) table.set(code, FOUR_BYTE + index)
+    }
   }
   reverseTables.set(encoding, table)
   return table
@@ -253,7 +256,7 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
 
 function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | null {
   let table: Map<number, number> | undefined
-  const out = new Uint8Array(text.length * 4)
+  const out = new Uint8Array(text.length * (encoding === 'gb18030' ? 4 : 2))
   let length = 0
   for (const character of text) {
     const code = character.codePointAt(0)!
