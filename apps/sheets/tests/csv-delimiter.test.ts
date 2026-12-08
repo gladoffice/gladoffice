@@ -65,7 +65,7 @@ it('an ambiguous CSV opens with a notice that reopens it the other way', async (
   await vi.waitFor(() =>
     expect(openLazyWorkbook).toHaveBeenLastCalledWith(reopened, expect.anything()),
   )
-  expect(reopenText).toHaveBeenCalledWith(',')
+  expect(reopenText).toHaveBeenCalledWith({ delimiter: ',' })
   // the file opened the other way is no longer ambiguous: no second notice
   expect(toasts).toHaveLength(1)
 
@@ -83,4 +83,18 @@ it('an ambiguous CSV opens with a notice that reopens it the other way', async (
   toasts.length = 0
   await opener({ name: 'Plain.csv', textDelimiter: ',' }, {}).handleInspectWorkbook()
   expect(toasts).toEqual([])
+})
+
+it('a semicolon CSV with comma decimals offers to reopen with comma decimals', async () => {
+  const opened = { name: 'Prices.csv', textDelimiter: ';', commaDecimals: true }
+  const { handleInspectWorkbook, reopenText } = opener(opened, { name: 'Prices.csv' })
+  await handleInspectWorkbook()
+  expect(toasts).toHaveLength(1)
+  expect(toasts[0]).toMatchObject({
+    text: 'The numbers in this file look like they use commas as decimal marks.',
+    kind: 'info',
+    action: { label: 'Reopen with comma decimals' },
+  })
+  toasts[0]!.action!.onClick()
+  await vi.waitFor(() => expect(reopenText).toHaveBeenCalledWith({ delimiter: ';', decimal: ',' }))
 })

@@ -87,6 +87,7 @@ fn the_delimiter_follows_the_shared_case_table() {
         let expected = csv_import::CsvDelimiter {
             delimiter: first(&case["delimiter"]).unwrap(),
             alternative: first(&case["alternative"]),
+            comma_decimals: case["commaDecimals"].as_bool().unwrap_or(false),
         };
         assert_eq!(found, expected, "{}", case["name"]);
     }
@@ -455,6 +456,37 @@ fn csv_input_is_utf8_within_the_limits() {
 /// Each cell of a CSV opened in Germany (and of the package it saves) as its value and style.
 fn german_cells(csv: &str) -> Vec<(serde_json::Value, serde_json::Value)> {
     let region = csv_import::CsvRegion::new(",.", Some("d.m.yyyy")).unwrap();
+    region_cells(csv, Some(&region))
+}
+
+#[test]
+fn the_decimal_follows_the_shared_case_table() {
+    // the table `apps/sheets/tests/csv-decimal.test.ts` reads too
+    let table: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../../tests/fixtures/csv-decimals.json")).unwrap();
+    for case in &table {
+        let region = case["marks"]
+            .as_str()
+            .and_then(|marks| csv_import::CsvRegion::new(marks, None));
+        let values: Vec<_> = region_cells(case["text"].as_str().unwrap(), region.as_ref())
+            .into_iter()
+            .map(|(value, _)| value)
+            .collect();
+        let expected = case["values"].as_array().unwrap();
+        assert_eq!(values.len(), expected.len(), "{}", case["name"]);
+        for (value, want) in values.iter().zip(expected) {
+            match want.as_f64() {
+                Some(number) => assert_eq!(value.as_f64(), Some(number), "{}", case["name"]),
+                None => assert_eq!(value, want, "{}", case["name"]),
+            }
+        }
+    }
+}
+
+fn region_cells(
+    csv: &str,
+    region: Option<&csv_import::CsvRegion>,
+) -> Vec<(serde_json::Value, serde_json::Value)> {
     let mut sessions = WorkbookSessions::new();
     let opened = sessions
         .open_csv(
@@ -464,7 +496,7 @@ fn german_cells(csv: &str) -> Vec<(serde_json::Value, serde_json::Value)> {
             None,
             "en",
             None,
-            Some(&region),
+            region,
         )
         .unwrap();
     let sheet = &opened.metadata.sheets[0];

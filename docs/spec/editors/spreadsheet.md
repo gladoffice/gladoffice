@@ -689,6 +689,34 @@ last column (XFD) are LET names, not a column range`.
   (`packages/cli/tests/convert-region.test.ts`); E2E `an ambiguous CSV reopens the other way
 from its notice` (`e2e/web/sheets-csv-delimiter.spec.ts`).
 
+  **CSV decimal separator (owner decision, 2026-12-08).** The Delimiter dialog has a second
+  Select, **Decimal separator** (Automatic, Point, Comma), as Excel's text import has under
+  Advanced…; it starts at Automatic. Automatic reads the fields by the Region, as above.
+  Point or Comma reads them by the Region with that decimal and the other mark as the group
+  separator (Comma: `1.234,5` is 1234.5; Point: `1,234.5`), the Region's short date kept; a
+  choice equal to the Region's decimal is Automatic, so Point in en-US reads as before. The
+  delimiter rule takes the chosen decimal as the region's (Comma: a column of `1,5` is
+  ambiguous). Both readers take it: the engine through the marks it is given
+  (`regionCsvMarks(decimal)`, `CsvRegion`) and Data › From Text/CSV (`csvImportValues`,
+  `regionCsvFormats(decimal)`); one case table, which both test suites read, keeps them in step
+  (`apps/sheets/tests/fixtures/csv-decimals.json`).
+
+  The reverse notice: where the decimal read is a point (Automatic in a point region), a file
+  the rule splits at the semicolon whose commas outside quotes all sit between two digits
+  (`1,5;2,25`) is found to have **comma decimals** (the rule's `commaDecimals`). Its open shows
+  the same notice, "The numbers in this file look like they use commas as decimal marks." with
+  **Reopen with comma decimals**, which reopens the file at the same delimiter with Comma. A
+  decimal chosen by hand never shows it. The CLI takes the same choice: `convert --decimal
+auto|point|comma` for csv→xlsx (MCP `convert`'s `decimal`) and `sheet --decimal` for a `.csv`
+  it reads. (`create --from x.csv --decimal ,|.` keeps its own reading; conversions.md.)
+  Acceptance (unit): `the decimal follows the shared case table`
+  (`apps/sheets/tests/csv-decimal.test.ts`; Rust `the_decimal_follows_the_shared_case_table`),
+  `a semicolon CSV with comma decimals offers to reopen with comma decimals`
+  (`apps/sheets/tests/csv-delimiter.test.ts`), `From Text/CSV takes the chosen delimiter`
+  (`ribbon-home-insert.test.ts`, the decimal too), `convert --decimal reads the chosen decimal`
+  (`packages/cli/tests/convert-region.test.ts`); the delimiter table holds the `commaDecimals`
+  cases.
+
   Not region-dependent: formulas, copied text and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`;

@@ -502,6 +502,12 @@ export const en = {
   appCsvDelimiterTab: 'Tab',
   appCsvReopenAs: 'Reopen as…',
   appCsvReopenAsTitle: 'Open this CSV file again with another delimiter',
+  // the Delimiter dialog's decimal and a semicolon CSV's notice (spreadsheet.md, CSV decimal
+  // separator)
+  appCsvDecimal: 'Decimal separator',
+  appCsvDecimalPoint: 'Point',
+  appCsvCommaDecimals: 'The numbers in this file look like they use commas as decimal marks.',
+  appCsvOpenCommaDecimals: 'Reopen with comma decimals',
   appGladsheetInvalid: 'This GladOffice spreadsheet cannot be read: {details}',
   appGladsheetNewer:
     'This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a copy.',

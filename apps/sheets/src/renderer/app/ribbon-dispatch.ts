@@ -4,6 +4,7 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { storeCrossHighlightPreference } from '../cross-highlight'
 import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookVisualObject } from '../../shared/desktop-api'
@@ -60,7 +61,7 @@ export interface RibbonDispatchDeps {
   readonly setCrossHighlightVisible: Dispatch<SetStateAction<boolean>>
   readonly formulaBarVisible: boolean
   readonly setFormulaBarVisible: Dispatch<SetStateAction<boolean>>
-  readonly reopenText: (delimiter?: string) => void
+  readonly reopenText: (choice: CsvChoice) => void
 }
 
 /// The controller-level ribbon commands (Watch Window, view toggles, calculation) and the
@@ -149,9 +150,11 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
       togglePageBreakPreview()
       return
     }
-    // Reopen as…'s delimiter; none: the delimiter rule (spreadsheet.md, CSV delimiter)
+    // Reopen as…'s `csv-reopen:<delimiter>:<decimal>`; empty: Automatic (spreadsheet.md,
+    // CSV delimiter)
     if (command.startsWith('csv-reopen:')) {
-      reopenText(command.slice('csv-reopen:'.length) || undefined)
+      const [delimiter, decimal] = command.slice('csv-reopen:'.length).split(':')
+      reopenText({ delimiter: delimiter || undefined, decimal: decimal || undefined })
       return
     }
     if (command === 'toggle-cross-highlight') {

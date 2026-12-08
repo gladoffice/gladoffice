@@ -7,9 +7,10 @@
  * fresh per call so refs and state never go stale.
  */
 import type { ICellData } from '@univerjs/core'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
-import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionCsvFormats } from '@gladoffice/sheets-core/region-formats'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -78,9 +79,9 @@ export interface DataToolsContext {
 const CSV_IMPORT_MAX_CELLS = 50_000
 
 /// Data → From Text/CSV: reads a delimited file (encoding sniffed by the shared CSV pipeline;
-/// the delimiter chosen in its dialog, else found by the delimiter rule) into the active sheet
-/// at the selection.
-export function handleImportCsv(ctx: DataToolsContext, delimiter?: string): void {
+/// the delimiter and decimal chosen in its dialog, else the delimiter rule and the Region) into
+/// the active sheet at the selection.
+export function handleImportCsv(ctx: DataToolsContext, choice: CsvChoice = {}): void {
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain'
@@ -97,7 +98,7 @@ export function handleImportCsv(ctx: DataToolsContext, delimiter?: string): void
         const text = csv.decodeCsvBuffer(new Uint8Array(buffer), LEGACY_ENCODING_BY_LANG[getLang()])
         // a .tsv names its delimiter, as File › Open takes it
         const tsv = /\.tsv$/i.test(file.name) ? '\t' : undefined
-        importCsvText(ctx, text, csv, delimiter ?? tsv)
+        importCsvText(ctx, text, csv, { ...choice, delimiter: choice.delimiter ?? tsv })
       })
       .catch(() => ctx.setMessage(t('appCsvTooLarge')))
   }
@@ -107,23 +108,25 @@ export function handleImportCsv(ctx: DataToolsContext, delimiter?: string): void
 type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
 
 /**
- * The file's cells, read by the Region as an opened CSV is (spreadsheet.md, Region formats);
- * null past the import's cell limit.
+ * The file's cells, read by the Region (or the decimal chosen) as an opened CSV is
+ * (spreadsheet.md, Region formats, CSV decimal separator); null past the import's cell limit.
  */
 export function csvImportValues(
   text: string,
   { csvDelimiter, isNumericCell, parseCsv }: CsvModule,
   date1904: boolean,
-  delimiter = csvDelimiter(text, regionFormats().decimal === ',').delimiter,
+  { delimiter, decimal }: CsvChoice = {},
 ): ICellData[][] | null {
-  const rows = parseCsv(text, delimiter)
+  const formats = regionCsvFormats(decimal)
+  const rows = parseCsv(text, delimiter ?? csvDelimiter(text, formats?.decimal === ',').delimiter)
   const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
   if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
   return rows.map((row) =>
     Array.from({ length: columns }, (_, index) => {
       const cell = row[index] ?? ''
       return (
-        regionCsvCell(cell, date1904) ?? (isNumericCell(cell) ? { v: Number(cell) } : { v: cell })
+        regionCsvCell(cell, date1904, formats) ??
+        (isNumericCell(cell) ? { v: Number(cell) } : { v: cell })
       )
     }),
   )
@@ -133,7 +136,7 @@ function importCsvText(
   ctx: DataToolsContext,
   text: string,
   csv: CsvModule,
-  delimiter: string | undefined,
+  choice: CsvChoice,
 ): void {
   const runtime = ctx.univerRef.current
   const workbook = runtime?.univerAPI.getActiveWorkbook()
@@ -147,7 +150,7 @@ function importCsvText(
     text,
     csv,
     ctx.lazyWorkbookRef.current?.file.date1904 === true,
-    delimiter,
+    choice,
   )
   if (!values) {
     ctx.setMessage(t('appCsvTooLarge'))

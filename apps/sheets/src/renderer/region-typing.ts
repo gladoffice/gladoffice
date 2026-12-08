@@ -4,7 +4,7 @@
 // own editor (sheets-numfmt-ui) shows and reads en-US text only.
 import { CellValueType, isTextFormat, numfmt, type ICellData } from '@univerjs/core'
 import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
-import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionValue } from '@gladoffice/sheets-core/region-input'
 import type { UniverRuntime } from './univer-state'
 
@@ -51,12 +51,17 @@ export function regionTypedCell(cell: Cell, pattern: string | undefined, date190
 
 /**
  * A Data › From Text/CSV field read as the engine reads an opened CSV's (`CsvRegion`): a
- * number or date as the Region writes it, else text; null in en-US and for an empty field.
+ * number or date as `formats` (`regionCsvFormats`) writes it, else text; null without them
+ * (en-US) and for an empty field.
  * Only a date takes a format: a grouped number stays General, as the engine keeps it.
  */
-export function regionCsvCell(field: string, date1904: boolean): ICellData | null {
-  if (regionFormats().locale === 'en-US' || !field) return null
-  const read = regionValue(field)
+export function regionCsvCell(
+  field: string,
+  date1904: boolean,
+  formats: RegionFormats | undefined,
+): ICellData | null {
+  if (!formats || !field) return null
+  const read = regionValue(field, false, formats)
   if (!read) return { v: field, t: CellValueType.STRING }
   const t = CellValueType.NUMBER
   if (read.z === undefined || !numfmt.isDateFormat(read.z)) return { v: read.v, t }

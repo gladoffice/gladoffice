@@ -615,8 +615,7 @@ export function App({
       setCrossHighlightVisible,
       formulaBarVisible,
       setFormulaBarVisible,
-      reopenText: (delimiter) =>
-        void inspectWorkbook(inspectWorkbookDeps()).handleReopenText(delimiter),
+      reopenText: (choice) => void inspectWorkbook(inspectWorkbookDeps()).handleReopenText(choice),
     }
   }
 

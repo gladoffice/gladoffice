@@ -29,7 +29,10 @@ const worker = vi.hoisted(() => ({
     skeleton: Uint8Array
     name: string
     delimiter?: string | undefined
+    marks?: string | undefined
   }[],
+  /** what the engine's delimiter rule answers: the file has comma decimals */
+  csvCommaDecimals: false,
   /** what the editor's save plan writes */
   planned: new Uint8Array([9, 9]) as Uint8Array,
   /** archives the save plans wrote */
@@ -76,14 +79,16 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
               : archive.archive().then((engine) => engine.archiveManifest(bytes))
           }
           if (command !== 'openCsv') throw new Error(`no fake for ${command}`)
-          const [text, skeleton, name, , delimiter] = values as [
+          const [text, skeleton, name, , delimiter, , marks] = values as [
             Uint8Array,
             Uint8Array,
             string,
             string,
             string | undefined,
+            string,
+            string | undefined,
           ]
-          return this.openCsvNow(text, skeleton, name, { delimiter })
+          return this.openCsvNow(text, skeleton, name, { delimiter, marks })
         },
         progress: () => options.onProgress?.(),
       }
@@ -113,7 +118,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       text: Uint8Array,
       skeleton: Uint8Array,
       name: string,
-      options: { delimiter?: string | undefined },
+      options: { delimiter?: string | undefined; marks?: string | undefined },
     ) {
       worker.csv.push({ text: new TextDecoder().decode(text), skeleton, name, ...options })
       const sessionId = crypto.randomUUID()
@@ -123,6 +128,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
         bytes: worker.csvWorkbook,
         truncatedRows: 3,
         truncatedColumns: false,
+        ...(worker.csvCommaDecimals ? { delimiter: ';', commaDecimals: true } : {}),
       }
     }
     async close(sessionId: string) {
@@ -307,6 +313,7 @@ beforeEach(() => {
   worker.calamine.length = 0
   worker.csv.length = 0
   worker.csvWorkbook = new Uint8Array([7, 7])
+  worker.csvCommaDecimals = false
   worker.generated.length = 0
   reopen.refuse = false
   reopen.checked.length = 0
@@ -694,22 +701,36 @@ describe('the office converter', () => {
     const csv = { ...book('Prices.csv'), bytes: new TextEncoder().encode('1,5\n2,25\n') }
     const { api, metadata, confirm } = await mount({ file: csv })
     // an unedited tab reopens at once, split where asked
-    const reopened = await api.reopenText(',')
+    const reopened = await api.reopenText({ delimiter: ',' })
     expect(confirm).not.toHaveBeenCalled()
     expect(worker.csv.at(-1)).toMatchObject({ name: 'Prices.csv', delimiter: ',' })
     expect(reopened.sessionId).not.toBe(metadata.sessionId)
     // after an edit it asks; No keeps the tab as it is
     api.notifyPendingEdits(1)
     const opens = worker.csv.length
-    expect(await api.reopenText(';')).toBeNull()
+    expect(await api.reopenText({ delimiter: ';' })).toBeNull()
     expect(confirm).toHaveBeenCalledOnce()
     expect(worker.csv.length).toBe(opens)
     confirm.mockResolvedValueOnce(true)
-    expect(await api.reopenText(undefined)).not.toBeNull()
+    expect(await api.reopenText({ delimiter: undefined })).not.toBeNull()
     expect(worker.csv.at(-1)).toMatchObject({ delimiter: undefined })
     // a workbook that did not open from text has nothing to reopen
     const xlsx = await mount()
-    expect(await xlsx.api.reopenText(',')).toBeNull()
+    expect(await xlsx.api.reopenText({ delimiter: ',' })).toBeNull()
+  })
+
+  // spreadsheet.md, CSV decimal separator
+  it('a reopen with comma decimals reads them, and only Automatic offers them', async () => {
+    worker.csvCommaDecimals = true
+    const csv = { ...book('Prices.csv'), bytes: new TextEncoder().encode('1,5;2,25\n') }
+    const { api, metadata } = await mount({ file: csv })
+    expect(metadata).toMatchObject({ textDelimiter: ';', commaDecimals: true })
+    const reopened = await api.reopenText({ delimiter: ';', decimal: ',' })
+    expect(worker.csv.at(-1)).toMatchObject({ delimiter: ';', marks: ',.' })
+    expect(reopened.commaDecimals).toBeUndefined()
+    // a delimiter chosen later keeps the decimal
+    await api.reopenText({ delimiter: ',' })
+    expect(worker.csv.at(-1)).toMatchObject({ delimiter: ',', marks: ',.' })
   })
 
   it('a CSV reaches the engine worker as its raw bytes and the page decodes nothing', async () => {

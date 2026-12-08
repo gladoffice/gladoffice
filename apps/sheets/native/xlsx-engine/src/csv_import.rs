@@ -150,11 +150,13 @@ fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
     }
 }
 
-/// What the delimiter rule found; `alternative` is an ambiguous file's other reading.
+/// What the delimiter rule found; `alternative` is an ambiguous file's other reading, and
+/// `comma_decimals` a semicolon file whose commas read as decimals where the region's do not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CsvDelimiter {
     pub delimiter: char,
     pub alternative: Option<char>,
+    pub comma_decimals: bool,
 }
 
 impl CsvDelimiter {
@@ -162,6 +164,7 @@ impl CsvDelimiter {
         Self {
             delimiter,
             alternative: None,
+            comma_decimals: false,
         }
     }
 }
@@ -185,7 +188,7 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         .take(20)
         .collect();
     let (mut tab_lines, mut semicolon_lines, mut comma_lines, mut records) = (0, 0, 0, 0);
-    let mut decimal_commas = true;
+    let (mut digit_commas, mut many_commas) = (true, false);
     // Quote state carries across lines: a quoted field may span line breaks, its delimiters
     // never count, and its lines are one record.
     let mut quoted = false;
@@ -207,7 +210,7 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
                 b',' => {
                     commas += 1;
                     if !(digit(index.checked_sub(1)) && digit(Some(index + 1))) {
-                        decimal_commas = false;
+                        digit_commas = false;
                     }
                 }
                 _ => {}
@@ -217,9 +220,7 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         if quoted && at + 1 < lines.len() {
             continue;
         }
-        if commas > 1 {
-            decimal_commas = false;
-        }
+        many_commas |= commas > 1;
         tab_lines += usize::from(tabs > 0);
         semicolon_lines += usize::from(semicolons > 0);
         comma_lines += usize::from(commas > 0);
@@ -232,14 +233,18 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         return CsvDelimiter::plain('\t');
     }
     if on_most_lines(semicolon_lines) {
-        return CsvDelimiter::plain(';');
+        return CsvDelimiter {
+            comma_decimals: !decimal_comma && comma_lines > 0 && digit_commas,
+            ..CsvDelimiter::plain(';')
+        };
     }
     // only where the decimal is a comma can the other reading hold numbers; Excel's list
     // separator there keeps one column of decimals
-    if decimal_comma && comma_lines > 0 && decimal_commas {
+    if decimal_comma && comma_lines > 0 && digit_commas && !many_commas {
         return CsvDelimiter {
             delimiter: ';',
             alternative: Some(','),
+            comma_decimals: false,
         };
     }
     CsvDelimiter::plain(',')

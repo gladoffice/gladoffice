@@ -3,6 +3,7 @@
 /** The desktop bridge contract: its wire schemas live in desktop-api/. */
 import type { z } from 'zod'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 import type {
   workbookFileSchema,
@@ -187,9 +188,10 @@ export interface DesktopApi {
   /// Not the merge-source open: a recovered workbook is a normal session, and
   /// a csv/xls is imported as the workbook itself, not as a merge input.
   reopenWorkbook(path: string): Promise<WorkbookFile | null>
-  /// The tab's CSV or TSV again, split at `delimiter` (none: the delimiter rule); after an
-  /// edit it asks first, and null is the answer No (spreadsheet.md, CSV delimiter).
-  reopenText?(delimiter?: string): Promise<WorkbookFile | null>
+  /// The tab's CSV or TSV again, split and read as chosen (a key left out keeps the open's
+  /// choice; undefined: Automatic); after an edit it asks first, and null is the answer No
+  /// (spreadsheet.md, CSV delimiter and CSV decimal separator).
+  reopenText?(choice: CsvChoice): Promise<WorkbookFile | null>
   /// The sidecar process died: every session id this renderer holds is gone.
   /// A positive crash signal — the main process raises it only for an actual
   /// process death, never for a session it closed or swapped on purpose.

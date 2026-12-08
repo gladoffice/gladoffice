@@ -22,6 +22,11 @@ export const sheetCommand: CommandDef = {
       description: 'read: where a .csv splits (default: auto, found as Sheets finds it)',
     },
     {
+      name: 'decimal',
+      value: 'auto|point|comma',
+      description: "read: a .csv's decimal separator (default: auto, the region's)",
+    },
+    {
       name: 'max-rows',
       value: 'n',
       description: 'read: stop after n rows; the result says how many rows the range has',

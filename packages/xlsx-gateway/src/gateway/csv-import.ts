@@ -45,12 +45,24 @@ export function splitSepDeclaration(text: string): { text: string; delimiter?: s
 
 /** The CLI's `--delimiter` names; `auto` (none) is the delimiter rule. */
 export const DELIMITER_CHOICES = { comma: ',', semicolon: ';', tab: '\t' } as const
+/** The CLI's `--decimal` names; `auto` (none) is the Region's decimal. */
+export const DECIMAL_CHOICES = { point: '.', comma: ',' } as const
 
-/** What the delimiter rule found; an ambiguous file's other reading is `alternative`. */
+/** A CSV open chosen by hand (spreadsheet.md, CSV delimiter and CSV decimal separator). */
+export interface CsvChoice {
+  delimiter?: string | undefined
+  decimal?: string | undefined
+}
+
+/**
+ * What the delimiter rule found; an ambiguous file's other reading is `alternative`, and
+ * `commaDecimals` a semicolon file whose commas read as decimals where the region's do not.
+ */
 export interface CsvDelimiter {
   delimiter: string
   ambiguous: boolean
   alternative?: string
+  commaDecimals?: true
 }
 
 const isDigit = (character: string | undefined): boolean =>
@@ -70,7 +82,8 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   let tabLines = 0
   let semicolonLines = 0
   let commaLines = 0
-  let decimalCommas = true
+  let digitCommas = true
+  let manyCommas = false
   let records = 0
   // Quote state carries across lines: a quoted field may span line breaks, its delimiters
   // never count, and its lines are one record.
@@ -79,7 +92,7 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   let semicolons = 0
   let commas = 0
   const endRecord = () => {
-    if (commas > 1) decimalCommas = false
+    if (commas > 1) manyCommas = true
     if (tabs > 0) tabLines += 1
     if (semicolons > 0) semicolonLines += 1
     if (commas > 0) commaLines += 1
@@ -99,17 +112,21 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
       else if (character === ';') semicolons += 1
       else if (character === ',') {
         commas += 1
-        if (!isDigit(line[index - 1]) || !isDigit(line[index + 1])) decimalCommas = false
+        if (!isDigit(line[index - 1]) || !isDigit(line[index + 1])) digitCommas = false
       }
     }
     if (!quoted || at === lines.length - 1) endRecord()
   }
   const onMostLines = (count: number) => count > 0 && count * 2 >= records && count >= commaLines
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
-  if (onMostLines(semicolonLines)) return { delimiter: ';', ambiguous: false }
+  if (onMostLines(semicolonLines)) {
+    // a point region reads `1,5;2,25` as text: the open offers comma decimals
+    const offer = !decimalComma && commaLines > 0 && digitCommas
+    return { delimiter: ';', ambiguous: false, ...(offer ? { commaDecimals: true } : {}) }
+  }
   // only where the decimal is a comma can the other reading hold numbers; Excel's list
   // separator there keeps one column of decimals
-  if (decimalComma && commaLines > 0 && decimalCommas)
+  if (decimalComma && commaLines > 0 && digitCommas && !manyCommas)
     return { delimiter: ';', ambiguous: true, alternative: ',' }
   return { delimiter: ',', ambiguous: false }
 }

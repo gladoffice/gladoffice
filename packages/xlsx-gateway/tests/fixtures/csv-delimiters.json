@@ -160,6 +160,31 @@
     "delimiter": ";"
   },
   {
+    "name": "en-US: semicolons and comma decimals find comma decimals",
+    "text": "a;b\n1,5;2,25\n",
+    "decimalComma": false,
+    "delimiter": ";",
+    "commaDecimals": true
+  },
+  {
+    "name": "Germany: semicolons and comma decimals are its own",
+    "text": "a;b\n1,5;2,25\n",
+    "decimalComma": true,
+    "delimiter": ";"
+  },
+  {
+    "name": "en-US: a comma in text is no decimal",
+    "text": "name;qty\nSmith, John;3\n",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  {
+    "name": "en-US: a quoted comma is no decimal",
+    "text": "\"1,5\";2\n",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  {
     "name": "a title and a blank line over a tab table",
     "text": "Report\n\na\tb\n1\t2\n3\t4\n",
     "decimalComma": false,

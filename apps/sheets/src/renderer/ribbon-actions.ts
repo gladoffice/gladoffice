@@ -97,9 +97,13 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     ctx.setMessage(command.slice('error:'.length))
     return
   }
-  // From Text/CSV's dialog: the delimiter chosen, none for Automatic
+  // From Text/CSV's dialog: `import-csv:<delimiter>:<decimal>`, empty for Automatic
   if (command.startsWith('import-csv:')) {
-    handleImportCsv(ctx.dataToolsContext(), command.slice('import-csv:'.length) || undefined)
+    const [delimiter, decimal] = command.slice('import-csv:'.length).split(':')
+    handleImportCsv(ctx.dataToolsContext(), {
+      delimiter: delimiter || undefined,
+      decimal: decimal || undefined,
+    })
     return
   }
   if (command === 'chart-select-data' || command === 'chart-format-pane') {
@@ -476,7 +480,7 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       ctx.openDialog({ kind: 'equation' })
       return
     case 'import-csv':
-      // the delimiter first; its OK runs `import-csv:<delimiter>` (spreadsheet.md, CSV delimiter)
+      // the delimiter first; its OK runs `import-csv:<delimiter>:<decimal>` (spreadsheet.md, CSV delimiter)
       ctx.openDialog({ kind: 'csv-delimiter', reopen: false })
       return
     case 'insert-checkbox': {

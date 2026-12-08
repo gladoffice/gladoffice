@@ -531,6 +531,10 @@ describe('Data › From Text/CSV', () => {
         ['d,e', 'f'],
       ]),
     )
+    // and the chosen decimal (spreadsheet.md, CSV decimal separator)
+    pickFile(new File(['1,5;2\n'], 'prices.csv', { type: 'text/csv' }))
+    await f.run('import-csv:;:,')
+    await vi.waitFor(() => expect(values(f, 'A1:B1')).toEqual([[1.5, 2]]))
   })
 
   it('import-csv of an empty file says so and writes nothing', async () => {

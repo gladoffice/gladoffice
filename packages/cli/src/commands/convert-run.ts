@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { csvToXlsx, delimiterFlag, sheetNameFromStem } from '../formats/csv'
+import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, pdfLoadCliError, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
@@ -424,8 +424,7 @@ async function produce(
     try {
       if (from === 'csv') {
         const sheet = sheetNameFromStem(basename(input, extname(input)))
-        const delimiter = delimiterFlag(flagString(args, 'delimiter'))
-        const bytes = await csvToXlsx(readInput(input), sheet, ctx.warn, delimiter)
+        const bytes = await csvToXlsx(readInput(input), sheet, ctx.warn, csvChoiceFlags(args))
         return { bytes, detail: { sheet } }
       }
       const { csv, warnings, ...detail } = await sheetToCsv(input, {

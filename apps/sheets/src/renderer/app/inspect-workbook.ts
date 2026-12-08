@@ -5,6 +5,7 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { UniverRuntime } from '../univer-state'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookFile } from '../../shared/desktop-api'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { t } from '../i18n/locale'
 
 /** The review notice names at most this many cells, then how many more. */
@@ -64,12 +65,12 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
     runtime.univer.__getInjector().get(ILayoutService).focus()
   }
 
-  /// File › Open's workbook, or the tab's CSV again at another delimiter (Reopen as…, the
-  /// ambiguous CSV's notice; spreadsheet.md, CSV delimiter)
+  /// File › Open's workbook, or the tab's CSV again at another delimiter or decimal (Reopen
+  /// as…, the CSV notices; spreadsheet.md, CSV delimiter and CSV decimal separator)
   const handleInspectWorkbook = (): Promise<void> =>
     openFrom(() => window.desktopApi.selectWorkbook())
-  const handleReopenText = (delimiter?: string): Promise<void> =>
-    openFrom(async () => (await window.desktopApi.reopenText?.(delimiter)) ?? null)
+  const handleReopenText = (choice: CsvChoice): Promise<void> =>
+    openFrom(async () => (await window.desktopApi.reopenText?.(choice)) ?? null)
 
   async function openFrom(select: () => Promise<WorkbookFile | null>): Promise<void> {
     if (workbookOpeningRef.current) return
@@ -106,18 +107,27 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
       setNeedsSave(false)
       setMessage(t('appOpened', { name: selected.name }))
-      // a CSV larger than a sheet: say what was left out, as Excel does; an ambiguous CSV:
-      // one button opens it the other way (one toast shows at a time, so they share it)
+      // a CSV larger than a sheet: say what was left out, as Excel does; an ambiguous CSV or
+      // one with comma decimals: one button opens it the other way (one toast shows at a time,
+      // so they share it)
       const cut = selected.truncatedRows || selected.truncatedColumns ? t('appCsvCut') : ''
       const alternative = selected.delimiterAlternative
-      if (alternative !== undefined) {
+      const offer =
+        alternative !== undefined
+          ? (['appCsvOpenedDecimal', 'appCsvOpenSeparators', { delimiter: alternative }] as const)
+          : selected.commaDecimals
+            ? ([
+                'appCsvCommaDecimals',
+                'appCsvOpenCommaDecimals',
+                { delimiter: selected.textDelimiter, decimal: ',' },
+              ] as const)
+            : undefined
+      if (offer) {
+        const [text, label, choice] = offer
         const notice = () =>
-          showToast(`${cut} ${t('appCsvOpenedDecimal')}`.trim(), cut ? 'error' : 'info', null, {
+          showToast(`${cut} ${t(text)}`.trim(), cut ? 'error' : 'info', null, {
             duration: REVIEW_NOTICE_MS,
-            action: {
-              label: t('appCsvOpenSeparators'),
-              onClick: () => void handleReopenText(alternative),
-            },
+            action: { label: t(label), onClick: () => void handleReopenText(choice) },
           })
         if (opened) notice()
         else whenOpened = notice

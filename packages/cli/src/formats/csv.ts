@@ -3,12 +3,15 @@
 import {
   blankXlsxBuffer,
   csvDelimiter,
+  DECIMAL_CHOICES,
   decodeCsvBuffer,
   DELIMITER_CHOICES,
+  type CsvChoice,
   parseCsv,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import { CliError, EXIT, type Warning } from '../result'
+import { flagString, type ParsedArgs } from '../args'
 
 interface CsvInfo {
   rows: number
@@ -17,14 +20,25 @@ interface CsvInfo {
 }
 
 /**
- * `--delimiter auto|comma|semicolon|tab` as the delimiter a CSV open pins; none for auto, the
- * delimiter rule (spreadsheet.md, CSV delimiter).
+ * `--delimiter auto|comma|semicolon|tab` and `--decimal auto|point|comma` as the choice a CSV
+ * open takes; auto is none, the delimiter rule and the Region's decimal (spreadsheet.md, CSV
+ * delimiter and CSV decimal separator).
  */
-export function delimiterFlag(choice: string | undefined): string | undefined {
-  if (choice === undefined || choice === 'auto') return undefined
-  if (!Object.hasOwn(DELIMITER_CHOICES, choice))
-    throw new CliError(EXIT.usage, `--delimiter ${choice}: auto, comma, semicolon or tab`)
-  return DELIMITER_CHOICES[choice as keyof typeof DELIMITER_CHOICES]
+export function csvChoiceFlags(args: ParsedArgs): CsvChoice {
+  const pick = <T extends Record<string, string>>(flag: string, names: T) => {
+    const choice = flagString(args, flag)
+    if (choice === undefined || choice === 'auto') return undefined
+    if (!Object.hasOwn(names, choice))
+      throw new CliError(
+        EXIT.usage,
+        `--${flag} ${choice}: ${['auto', ...Object.keys(names)].join(', ')}`,
+      )
+    return names[choice]
+  }
+  return {
+    delimiter: pick('delimiter', DELIMITER_CHOICES),
+    decimal: pick('decimal', DECIMAL_CHOICES),
+  }
 }
 
 export function csvInfo(bytes: Uint8Array): CsvInfo {
@@ -42,18 +56,18 @@ export function csvInfo(bytes: Uint8Array): CsvInfo {
  * A CSV as the one-sheet workbook Sheets opens it as (docs/spec/conversions.md, CSV to a
  * workbook in the CLI): the text decoded as the app decodes it, then the spreadsheet engine's
  * `open_csv` on the blank package (apps/sheets/src/web/bridge.ts), in English. Rows and
- * columns past Excel's limits are not opened and warn `csv_truncated`. `delimiter` pins the
- * split (`--delimiter`, a .tsv); none: the delimiter rule.
+ * columns past Excel's limits are not opened and warn `csv_truncated`. `choice` pins the
+ * split (`--delimiter`, a .tsv) and the decimal (`--decimal`); none: the rule and the Region.
  */
 export async function csvToXlsx(
   bytes: Uint8Array,
   sheetName: string,
   warn: (warning: Warning) => void,
-  delimiter?: string,
+  { delimiter, decimal }: CsvChoice = {},
 ): Promise<Uint8Array> {
   // `convert --region` reads the fields as that region writes them; taken before any await,
   // as one MCP server runs many conversions
-  const marks = regionCsvMarks()
+  const marks = regionCsvMarks(decimal)
   const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()

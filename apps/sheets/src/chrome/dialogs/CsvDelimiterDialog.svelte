@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The delimiter by hand: Data › From Text/CSV before its file picker, Reopen as… for a CSV
-     tab (spreadsheet.md, CSV delimiter). An empty value is Automatic, the delimiter rule. -->
+     tab, and the decimal, as Excel's Advanced… (spreadsheet.md, CSV delimiter and CSV decimal
+     separator). An empty value is Automatic: the delimiter rule, the Region's decimal. -->
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { getChrome } from '../context'
@@ -16,6 +17,7 @@
     return opened !== null && [',', ';', '\t'].includes(opened) ? opened : ''
   }
   let delimiter = $state(initial())
+  let decimal = $state('')
   const title = $derived(t(reopen ? 'appCsvReopenAs' : 'appFromTextCsv'))
 </script>
 
@@ -34,6 +36,18 @@
         ]}
       />
     </label>
+    <label class="csv-delimiter-field">
+      {t('appCsvDecimal')}
+      <Select
+        bind:value={decimal}
+        label={t('appCsvDecimal')}
+        options={[
+          { value: '', label: t('appCsvDelimiterAuto') },
+          { value: '.', label: t('appCsvDecimalPoint') },
+          { value: ',', label: t('appCsvDelimiterComma') },
+        ]}
+      />
+    </label>
   </div>
   <footer class="gladoffice-dialog-actions">
     <button onclick={chrome.closeDialog}>{t('appCancel')}</button>
@@ -41,7 +55,7 @@
       class="gladoffice-dialog-primary"
       onclick={() => {
         // the picker needs this click's user activation: run before the dialog closes
-        chrome.run(`${reopen ? 'csv-reopen' : 'import-csv'}:${delimiter}`)
+        chrome.run(`${reopen ? 'csv-reopen' : 'import-csv'}:${delimiter}:${decimal}`)
         chrome.closeDialog()
       }}>{t('appOk')}</button
     >

@@ -6,17 +6,19 @@ import cases from './fixtures/csv-delimiters.json'
 
 describe('csvDelimiter', () => {
   it('the delimiter follows the shared case table', () => {
-    for (const { name, text, decimalComma, delimiter, alternative } of cases as {
+    for (const { name, text, decimalComma, delimiter, alternative, commaDecimals } of cases as {
       name: string
       text: string
       decimalComma: boolean
       delimiter: string
       alternative?: string
+      commaDecimals?: boolean
     }[]) {
       expect(csvDelimiter(text, decimalComma), name).toEqual({
         delimiter,
         ambiguous: alternative !== undefined,
         ...(alternative === undefined ? {} : { alternative }),
+        ...(commaDecimals ? { commaDecimals } : {}),
       })
     }
   })

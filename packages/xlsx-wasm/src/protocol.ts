@@ -42,6 +42,8 @@ export interface CsvOpenResult<T = unknown> {
   delimiter: string
   /** an ambiguous file's other reading (spreadsheet.md, CSV delimiter) */
   alternative?: string
+  /** a semicolon file whose commas read as decimals (spreadsheet.md, CSV decimal separator) */
+  commaDecimals?: true
 }
 export interface XmlSlice {
   start: number

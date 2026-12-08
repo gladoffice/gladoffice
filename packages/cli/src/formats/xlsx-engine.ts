@@ -5,6 +5,7 @@ import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 
 /**
  * The spreadsheet engine (Calamine reader, IronCalc recalculation) as the
@@ -58,7 +59,7 @@ export class XlsxEngineClient {
     path: string,
     locale = 'en',
     shortDateFormat?: string,
-    delimiter?: string,
+    csv: CsvChoice = {},
   ): Promise<unknown> {
     const engine = await this.instance()
     let bytes: Uint8Array = readFileSync(path)
@@ -69,8 +70,8 @@ export class XlsxEngineClient {
     if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const stem = basename(path, extname(path))
       // a sheet read has no warning channel here; convert and create warn `csv_truncated`
-      const pinned = delimiter ?? (ext === '.tsv' ? '\t' : undefined)
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {}, pinned)
+      const delimiter = csv.delimiter ?? (ext === '.tsv' ? '\t' : undefined)
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {}, { ...csv, delimiter })
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)

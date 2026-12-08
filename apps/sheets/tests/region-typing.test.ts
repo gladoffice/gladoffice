@@ -89,7 +89,7 @@ it('Data From Text/CSV reads by the Region', () => {
       { v: 3, t: NUMBER },
     ],
   ])
-  expect(csvImportValues('1,5\n', csv, false, ',')).toEqual([
+  expect(csvImportValues('1,5\n', csv, false, { delimiter: ',' })).toEqual([
     [
       { v: 1, t: NUMBER },
       { v: 5, t: NUMBER },

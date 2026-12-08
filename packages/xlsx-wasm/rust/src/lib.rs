@@ -159,6 +159,9 @@ impl XlsxEngine {
                 &alternative.to_string().into(),
             )?;
         }
+        if opened.delimiter.comma_decimals {
+            js_sys::Reflect::set(&result, &"commaDecimals".into(), &true.into())?;
+        }
         Ok(result.into())
     }
     pub fn read_range(

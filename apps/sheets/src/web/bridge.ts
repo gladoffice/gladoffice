@@ -13,6 +13,7 @@ import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { csvBytes } from './csv-bytes'
 import { captureDisplayFrame } from './screen-capture'
@@ -371,6 +372,10 @@ export async function createSheetsBridge(
         ...(csv.options.kind === 'json'
           ? {}
           : { textDelimiter: opened.delimiter, delimiterAlternative: opened.alternative }),
+        // only Automatic offers comma decimals (spreadsheet.md, CSV decimal separator)
+        ...(opened.commaDecimals && csv.options.decimal === undefined
+          ? { commaDecimals: true as const }
+          : {}),
       }
     } else {
       // the archive crosses once; the hash is the opened file's, taken from the worker's copy
@@ -583,12 +588,12 @@ export async function createSheetsBridge(
       }
       return reopened.metadata
     },
-    /** Reopen as… and an ambiguous CSV's notice (spreadsheet.md, CSV delimiter) */
-    reopenText: async (delimiter?: string) => {
+    /** Reopen as… and the CSV notices (spreadsheet.md, CSV delimiter) */
+    reopenText: async (choice: CsvChoice) => {
       const { csv, file } = current
       if (!csv || (edited && !(await context.platform.dialogs.confirm(t('appCsvReopenAsk')))))
         return null
-      current = await open({ file, csv: { ...csv, options: { ...csv.options, delimiter } } })
+      current = await open({ file, csv: { ...csv, options: { ...csv.options, ...choice } } })
       serializedFile = current.file
       edited = false
       return current.metadata

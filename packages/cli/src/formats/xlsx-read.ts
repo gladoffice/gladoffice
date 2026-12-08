@@ -4,6 +4,7 @@
 import JSZip from 'jszip'
 import { columnLabel, parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
+import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   echoStyleColor,
   fillDisplayColor,
@@ -119,8 +120,8 @@ interface ReadOptions {
   maxRows?: number
   where?: ReadWhere
   stats?: boolean
-  /** a .csv's delimiter, pinned; none: the delimiter rule */
-  delimiter?: string | undefined
+  /** a .csv's delimiter and decimal, pinned; none: the delimiter rule and the Region */
+  csv?: CsvChoice
 }
 
 interface MatchedCell {
@@ -414,7 +415,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       }
       return read
     },
-    opts.delimiter,
+    opts.csv,
   )
 }
 
