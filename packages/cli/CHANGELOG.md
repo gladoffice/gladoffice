@@ -33,6 +33,7 @@
 
 ### Added
 
+- MCP `audio_pack` (`folder`, `out`, `force`) and `audio_unpack` (`file`, `folder`) wrap `audio pack` and `audio unpack`: a `.gladaudio` folder into one file and back, the same bytes.
 - `docs apply` reaches more of Word's dialogs, with the Docs assistant's own code: `setParagraphFormat` takes `direction` (`ltr`, `rtl`), `lineExact`, `lineAtLeast`, `keepNext`, `keepLines`, `widowControl`, `suppressLineNumbers` and `outlineLevel`; `findReplace` takes `wholeWord` and `mode` (`literal`, `wildcard`, `regex`); new block ops `setTableProperties {align?, cellMargins?, allowRowBreak?}`, `deleteTableCells {range, shift}`, `setCoverPage {preset, title?, subtitle?, author?}`, `arrangeObject {order}` and `deleteBookmark {name}`; new content ops `findText` (reads only: a batch of only `findText` writes no file back), `insertBreak`, `setDesign`, `replacePicture` and `editComment`, and `resolveComment` takes `reopen` (docs/spec/docs-shared-agent.md).
 - `sheet apply` `formatRange` sets what Sheets' Format Cells sets: `border.type` `outline` and `border.style` (`thin`, `medium`, `thick`, `double`, `hair`, `dashed`, `dotted`) (S10); `horizontalAlign` `justify` and `distributed`, `verticalAlign` `distributed`, `justifyLastLine`, and cell protection `locked` / `hidden` (S11); `underlineStyle` `"single"` or `"double"` (S8). The older forms stay valid.
 - `sheet apply` `clearConditionalFormats` takes `range`: only the rules touching it go, so one rule can be deleted, or edited by clearing it and adding its replacement (S9).

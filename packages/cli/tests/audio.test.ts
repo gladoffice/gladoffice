@@ -276,6 +276,24 @@ describe('audio command', () => {
     expect(kept.json().detail.seconds).toBe(3)
   })
 
+  it('audio_unpack and audio_pack give the same project bytes back', async () => {
+    const project = join(dir, 'roundtrip.gladaudio')
+    const made = await call('audio_apply', {
+      file: voice(dir, 'roundtrip.wav'),
+      ops: [{ op: 'addLabel', text: 'A', at: 0 }],
+      out: project,
+    })
+    expect(made.isError, made.text).toBe(false)
+    const folder = join(dir, 'roundtrip-folder')
+    const un = await call('audio_unpack', { file: project, folder })
+    expect(un.isError, un.text).toBe(false)
+    expect(un.json().detail.tracks).toBe(1)
+    const back = join(dir, 'roundtrip-back.gladaudio')
+    const packed = await call('audio_pack', { folder, out: back })
+    expect(packed.isError, packed.text).toBe(false)
+    expect(Buffer.compare(readFileSync(back), readFileSync(project))).toBe(0)
+  })
+
   it('a failed addTrack reports its dependent ops once', async () => {
     const path = voice(dir, 'cascade.wav')
     const r = await call('audio_apply', {

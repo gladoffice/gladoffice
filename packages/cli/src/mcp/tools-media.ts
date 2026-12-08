@@ -496,6 +496,27 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'audio_pack',
+    command: 'audio',
+    verb: 'pack',
+    description: 'Pack a .gladaudio project folder into one .gladaudio file.',
+    positionals: [
+      { key: 'folder', description: 'path of the project folder' },
+      { key: 'out', description: 'output .gladaudio path' },
+    ],
+    options: ['force'],
+  },
+  {
+    name: 'audio_unpack',
+    command: 'audio',
+    verb: 'unpack',
+    description: 'Unpack a .gladaudio file into a new or empty folder, or update a project folder.',
+    positionals: [
+      { key: 'file', description: 'path of the .gladaudio file' },
+      { key: 'folder', description: 'output folder' },
+    ],
+  },
+  {
     name: 'tts',
     command: 'tts',
     description:

@@ -93,6 +93,8 @@ const COVERED: Record<string, string> = {
   audio_apply: 'audio.test.ts',
   audio_check: 'audio.test.ts',
   audio_render: 'audio.test.ts',
+  audio_pack: 'audio.test.ts',
+  audio_unpack: 'audio.test.ts',
   tts: 'tts.test.ts',
   guide: 'mcp-wording.test.ts',
   deck_start: 'mcp-workflows-office.test.ts',

@@ -28695,6 +28695,25 @@
         }
       }
     },
+    "audio_pack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "folder": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "audio_read": {
       "annotations": {
         "openWorldHint": false,
@@ -28743,6 +28762,22 @@
           "type": "boolean"
         },
         "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "audio_unpack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "folder": {
           "required": true,
           "type": "string"
         }
