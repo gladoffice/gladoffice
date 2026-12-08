@@ -350,6 +350,33 @@ describe('svg command', () => {
     expect(missing.json().message).toContain('none.json')
   })
 
+  it('svg apply best-effort keeps the valid ops beside a missing Lottie file and a bad palette', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '40', '--height', '40'], dir)).code,
+    ).toBe(0)
+    const png = new PNG({ width: 4, height: 4 })
+    png.data.fill(255)
+    const href = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+    const add = [{ op: 'addImage', id: 'pic', href, x: 0, y: 0, width: 4, height: 4 }]
+    expect((await cli(['svg', 'apply', file, '--ops', writeOps(dir, add)], dir)).code).toBe(0)
+    const ops = [
+      { op: 'importLottie', file: 'none.json' },
+      { op: 'traceImage', image: 'pic', palette: { colors: ['red'] } },
+      { op: 'addRect', id: 'card', x: 1, y: 1, width: 10, height: 10 },
+    ]
+    const r = await cli(
+      ['svg', 'apply', file, '--ops', writeOps(dir, ops, 'mixed.json'), '--mode', 'best-effort'],
+      dir,
+    )
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const failures = r.json().detail.failures as { index: number; message: string }[]
+    expect(failures.map((f) => f.index)).toEqual([0, 1])
+    expect(failures[0]!.message).toContain('none.json')
+    expect(opened(file).project.nodes.card).toBeDefined()
+  })
+
   it('svg create writes a blank drawing that the editor opens', async () => {
     const dir = tempDir()
     const file = join(dir, 'poster.svg')

@@ -427,6 +427,11 @@ const TRANSFORM_FIELDS = [
   ['rotation', 'rotation'],
   ['scaleX', 'scaleX'],
   ['scaleY', 'scaleY'],
+  // moving the anchor rewrites the base position (compensateTransformForAnchor)
+  ['ax', 'x'],
+  ['ax', 'y'],
+  ['ay', 'x'],
+  ['ay', 'y'],
 ] as const satisfies readonly (readonly [string, AnimatableProperty])[]
 
 const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>

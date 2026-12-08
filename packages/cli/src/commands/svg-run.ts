@@ -151,12 +151,28 @@ async function read(
   return { summary: `${summary}\n${JSON.stringify(outline)}` }
 }
 
+/** an importLottie file that cannot be read: that op's rejection, so best-effort goes on */
+class LottieFileError extends Error {
+  readonly op = 'importLottie'
+  constructor(
+    readonly index: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 /** importLottie's file read in as a data URL, as the app puts an attached file in */
 const inlineLottieFiles = (ops: unknown[], ctx: CommandContext) =>
-  ops.map((op) => {
+  ops.map((op, index) => {
     const { op: name, file } = (op ?? {}) as { op?: unknown; file?: unknown }
     if (name !== 'importLottie' || typeof file !== 'string' || file.startsWith('data:')) return op
-    const bytes = readInput(resolveInputPath(file, ctx))
+    let bytes
+    try {
+      bytes = readInput(resolveInputPath(file, ctx))
+    } catch (err) {
+      throw new LottieFileError(index, err instanceof Error ? err.message : String(err))
+    }
     return { ...(op as object), file: bytesToDataUrl(bytes, 'application/octet-stream') }
   })
 
@@ -210,7 +226,7 @@ async function apply(
           tracer,
         )
       } catch (err) {
-        if (!(err instanceof PictureSourceError)) throw err
+        if (!(err instanceof PictureSourceError || err instanceof LottieFileError)) throw err
         const { index, op, message } = err
         return { failure: { index, op, code: 'file_not_found' as const, message } }
       }

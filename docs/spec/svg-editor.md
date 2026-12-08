@@ -1571,7 +1571,9 @@ turns about it`), align and distribute (the editor's
     own `model/align.ts`). A transform of a property that has keys is rejected, naming
     `setKeys` (and `removeTrack`): the keys override the base value, so it would change
     nothing visible (decision, 2026-11-18, capability audit b-16; rejecting is simpler and
-    clearer than rescaling keys the agent did not name);
+    clearer than rescaling keys the agent did not name). Moving the anchor writes the base
+    position, so `ax`/`ay` on a layer with `x` or `y` keys is rejected the same way
+    (`transform ax, ay on a layer with position keys is rejected`);
   - `path`: replace path data, convert a shape to a path, **boolean** (union, subtract,
     intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
     clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
