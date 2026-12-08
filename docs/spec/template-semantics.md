@@ -716,7 +716,8 @@ have no website footer and get none.
   template's own language into the template and each translation's into its file, with its
   source hash and a font where the credit's own cannot draw it.
 - **Exceptions:** pages without a `footer` band get none; the hydrology symposium's fixed
-  footer has no room without moving its folio (`NO_ROOM` in the test).
+  footer has no room without moving its folio, and Pocket Post Parade's footer card, placed
+  per device, none without overlapping its links (`NO_ROOM` in the test).
 - **New templates:** `node tools/footer-credit.mjs insert <id> --write`, then
   `tools/settle-geometry.mjs <id> --write`; it lists the footers it cannot place (a row or
   fixed-height band without room) for placement by hand.

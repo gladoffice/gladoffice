@@ -80,7 +80,10 @@ const site = (text = 'Le Petit Four, boulangerie de quartier') => ({
 })
 
 /** footers with no room for it without moving or resizing what they hold (listed in the spec) */
-const NO_ROOM = new Set(['website-small-scale-hydrology-symposium-g39808'])
+const NO_ROOM = new Set([
+  'website-small-scale-hydrology-symposium-g39808',
+  'website-pocket-post-parade-g35382',
+])
 
 describe('footer credit', () => {
   it('every website footer has exactly one credit linking to gladoffice.com', () => {
