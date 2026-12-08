@@ -420,6 +420,57 @@ describe('image command', () => {
     ])
   })
 
+  it('a PSD saved in place keeps its text layers as type layers', async () => {
+    const dir = tempDir()
+    const paper = solid(40, 30, [255, 255, 255, 255])
+    const ink = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 6; y < 20; y++)
+      for (let x = 4; x < 30; x++) ink.data.set([17, 34, 51, 255], (y * 40 + x) * 4)
+    const style = {
+      font: 'Noto Sans',
+      size: 20,
+      bold: false,
+      italic: false,
+      underline: false,
+      color: '#112233',
+    }
+    const runs = [
+      { text: 'one ', style },
+      { text: 'two', style: { ...style, bold: true, color: '#ff0000' } },
+    ]
+    const text = {
+      spec: {
+        x: 4,
+        y: 5,
+        value: 'one two',
+        ...style,
+        runs,
+        box: { extra: { vertical: false }, css: '' },
+      },
+      box: [4, 6, 30, 20] as [number, number, number, number],
+    }
+    const path = join(dir, 'text.psd')
+    writeFileSync(
+      path,
+      encodePsd(
+        [
+          { name: 'Paper', visible: true, opacity: 1, pixels: paper },
+          { name: 'one two', visible: true, opacity: 1, pixels: ink, text },
+        ],
+        40,
+        30,
+        paper,
+      ),
+    )
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setLayer', layer: 0, opacity: 50 }]))
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const back = decodePsd(new Uint8Array(readFileSync(path))).layers
+    expect(back[0]!.opacity).toBeCloseTo(0.5, 2)
+    expect(back[1]!.text?.spec).toMatchObject({ value: 'one two', runs })
+  })
+
   it('image apply copies a layer, deletes a selection and adds a star shape layer to a PSD', async () => {
     const dir = tempDir()
     const path = png(dir)
