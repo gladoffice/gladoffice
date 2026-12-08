@@ -436,6 +436,16 @@ export const audioEffectParts =
   /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
 
 /**
+ * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
+ * each list with its key table, which the editor's command search reads too, and the shared
+ * table helper (`@gladoffice/ui/shortcut-table`), ONE chunk, `shortcut-table`, on first use
+ * (kindBuild `onUseAfterOpen`, `shortcutListOnUse`), in no first open. Both editors' lists are
+ * about 1 KB Brotli together: one request instead of a list and a shared table chunk each.
+ */
+export const shortcutTables =
+  /\/(?:apps\/(?:code|audio)\/src\/(?:ShortcutsList\.svelte|shortcut-rows\.ts)|packages\/ui\/src\/shortcut-table\.ts)(?:\?|$)/
+
+/**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
  * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
  * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by

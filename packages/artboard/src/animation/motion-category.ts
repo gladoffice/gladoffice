@@ -3,9 +3,28 @@
  * A document's motion category (docs/spec/motion.md): which effects, triggers and
  * transitions the Animate panel offers. Split from catalogue.ts, which re-exports it.
  */
-import type { ArtboardDocument } from '../types'
+import type { ArtboardDocument, ElementAnimation } from '../types'
 
 export type MotionCategory = 'presentation' | 'website' | 'app' | 'video' | 'design' | 'print'
+
+type Trigger = ElementAnimation['trigger']
+
+/** the triggers a category offers, in the order the panel shows them */
+export const CATEGORY_TRIGGERS: Readonly<Record<MotionCategory, readonly Trigger[]>> = {
+  presentation: ['auto', 'click', 'loop'],
+  website: ['auto', 'loop', 'hover', 'scroll'],
+  app: ['auto', 'hover'],
+  video: ['auto', 'loop'],
+  design: ['auto', 'loop'],
+  print: [],
+}
+
+/** a trigger's English label (websites play `auto` entrances as they scroll into view) */
+export function triggerLabel(trigger: Trigger, category: MotionCategory): string {
+  if (trigger === 'auto')
+    return category === 'website' ? 'When scrolled into view' : 'With the page'
+  return { click: 'On click', loop: 'Loop', hover: 'On hover', scroll: 'On scroll' }[trigger]
+}
 
 /** the motion category of each template category; every other one is print-first */
 const TEMPLATE_CATEGORIES: Readonly<Record<string, MotionCategory>> = {

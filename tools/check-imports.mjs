@@ -105,6 +105,7 @@ export const ALLOWED = [
   { target: 'packages/cutout/tests/', reason: TEST_HELPER },
   { target: 'packages/fonts/tests/', reason: TEST_HELPER },
   { target: 'packages/ui/tests/command-guard', reason: TEST_HELPER },
+  { target: 'packages/ui/tests/key-event', reason: TEST_HELPER },
   { target: 'packages/scene3d-core/tests/', reason: TEST_HELPER },
   { target: 'packages/music-library/library/pieces/', reason: TEST_HELPER },
   { target: 'packages/stylepick/tools/prompts/translate', reason: TEST_HELPER },

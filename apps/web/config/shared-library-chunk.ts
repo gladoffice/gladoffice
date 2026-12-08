@@ -27,6 +27,7 @@ import {
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
+  shortcutTables,
   soundTags,
   mp4Helpers,
   menuSelect,
@@ -97,6 +98,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageOnUse.test(path)) return 'long-actions'
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
+  // Code & Text's and Audio's Keyboard shortcuts lists, on first use (config/shared-helpers.ts)
+  if (shortcutTables.test(path)) return 'shortcut-table'
   // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
   if (audioModelParts.test(path)) return 'peaks'
   // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)

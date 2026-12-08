@@ -337,7 +337,12 @@
         <Segmented
           value={listTrigger}
           onChange={setTrigger}
-          options={offered.map((v) => ({ value: v, label: t(triggerLabel(v, category)) }))}
+          picker
+          options={offered.map((v) => ({
+            value: v,
+            label: t(triggerLabel(v, category)),
+            command: `panel.animate.trigger.${v}`,
+          }))}
         />
       </div>
     {/if}
@@ -349,6 +354,7 @@
           <span class="stack-label">{t('Sequence')}</span>
           <Segmented
             value={anim.byParagraph ? 'paragraph' : 'one'}
+            picker
             onChange={(v) =>
               editEffects((effects) => {
                 const e = effects[at]
@@ -356,8 +362,16 @@
                 else if (e) delete e.byParagraph
               })}
             options={[
-              { value: 'one', label: t('As one object') },
-              { value: 'paragraph', label: t('By paragraph') },
+              {
+                value: 'one',
+                label: t('As one object'),
+                command: 'panel.animate.sequence.one',
+              },
+              {
+                value: 'paragraph',
+                label: t('By paragraph'),
+                command: 'panel.animate.sequence.paragraph',
+              },
             ]}
           />
         </div>
@@ -388,6 +402,7 @@
       {#await motionUi then m}
         <m.MotionPicker
           mode="effect"
+          command="panel.animate.effect"
           {rows}
           value={adding ? undefined : anim?.effect}
           path={adding ? undefined : anim?.path}

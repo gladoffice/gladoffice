@@ -76,6 +76,7 @@
 {#if paramRow?.params?.length}
   {#await motion then m}
     <m.MotionParams
+      command="panel.animate.effect"
       row={paramRow}
       params={turn ?? anim.params}
       defaults={turn ? TURN_DEFAULTS : undefined}

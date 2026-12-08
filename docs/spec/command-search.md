@@ -290,8 +290,11 @@ search shows Slide Sorter and Fly-through there` (`e2e/web/command-search-spotli
   panel does not draw it, the note "Not available here right now" shows. Its path is the
   panel's name. Showing one opens its panel (on a phone, its sheet on that tab), waits for the
   control, scrolls it into view and spotlights it; closed panels' entries have no Run. Library
-  items are not commands: each template, picture, icon, shape, line preset, font pairing,
-  upload, layer row, comment, effect row and style option. `panels/commands.test.ts` fails when
+  items are not commands: each template, picture, icon, line preset, font pairing, upload,
+  layer row, comment, effect row, a design item's style option and a shade swatch. The shapes
+  of Insert › Shapes and the WordArt looks are commands (as PowerPoint's Insert gallery
+  items are): `panel.elements.shape.<id>`, named as the shape's tooltip, and
+  `panel.text.wordart.<n>` ("WordArt 3"). `panels/commands.test.ts` fails when
   a `data-command` in a panel's markup is neither in the list nor a library item, or a listed
   id is drawn by no panel. The transition's and camera's None are value pickers (`data-picker`): no Run. Delete comment
   (owner, 2026-11-27) is each row's own button: the search shows the first row's, and as it
@@ -319,17 +322,17 @@ Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 
 ### Per editor (adapter size, Run, reveal kinds)
 
-| Editor                               | Adapter (lines)              | Reads                                                                                                                                                                   | Reveal kinds                                                                                                                 |
-| ------------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                                                    | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                                           |
-| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                                                      | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected)                           |
-| PDF                                  | 148                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; shortcut list                                                                           | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row                                             |
-| Design, Slides, Website & App, Video | 218                          | top bar, toolbars, rail, status bar, open panel; closed side panels from their list; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown | toolbar button; side panel control (its panel or phone sheet opens); popover openers by alias; the Export dialog on a format |
-| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table                                   | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                                               |
-| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                                                   | menu row, toolbar, inspector tab                                                                                             |
-| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                                                           | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                                             |
-| Audio                                | 24                           | toolbar (More menu when folded), Edit and Effects menus, transport, track                                                                                               | toolbar, More menu row, menu row                                                                                             |
-| Code & Text                          | 39                           | toolbar, syntax menu, status pickers                                                                                                                                    | toolbar, syntax menu row, status bar                                                                                         |
+| Editor                               | Adapter (lines)              | Reads                                                                                                                                                                   | Reveal kinds                                                                                                                        |
+| ------------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Docs                                 | 247 + 9 (`ribbon-drawer.ts`) | shown tab; other tabs and their menus drawn off screen; File › Export; shortcut list                                                                                    | ribbon tab switch (collapsed ribbon expands), folded group, menu row; File submenu                                                  |
+| Sheets                               | 229                          | shown tab; other tabs drawn off screen from `RIBBON`; command menus; shortcut list                                                                                      | ribbon tab switch, folded group, menu row (contextual Chart Design only while a chart is selected)                                  |
+| PDF                                  | 216                          | shown tab, status bar, panels; other tabs drawn off screen; menu buttons' rows; page thumbnail and picture menus (their models); shortcut list                          | ribbon tab switch (Edit starts editing, as its tab does), folded group, menu row; right-click menu on the current page or a picture |
+| Design, Slides, Website & App, Video | 218                          | top bar, toolbars, rail, status bar, open panel; closed side panels from their list; shortcut list; right-click model; Export dialog formats; a deck's PageUp, PageDown | toolbar button; side panel control (its panel or phone sheet opens); popover openers by alias; the Export dialog on a format        |
+| Image                                | 128                          | Edit, Select, Image, Filter menus (submenus); rail, Layers, status bar; group tools, tool modes, New adjustment layer rows; key table                                   | menu and submenu row, tool flyout, tool options bar, New adjustment layer menu                                                      |
+| SVG Vector                           | 52                           | Edit and View menus; tools, inspector, transport, zoom; shortcut list                                                                                                   | menu row, toolbar, inspector tab                                                                                                    |
+| Music                                | 84                           | toolbar, palette, open panel tab, track controls; bar menu rows; File › Export; shortcut list                                                                           | toolbar, File submenu, bar menu (opened on the selected bar), panel tab by alias                                                    |
+| Audio                                | 31                           | toolbar (More menu when folded), Edit and Effects menus, transport, track; shortcut list (`shortcut-rows.ts`)                                                           | toolbar (Keyboard shortcuts before Zoom out), More menu row, menu row                                                               |
+| Code & Text                          | 39                           | toolbar, syntax menu, status pickers and Keyboard shortcuts; shortcut list (`shortcut-rows.ts`)                                                                         | toolbar, syntax menu row, status bar                                                                                                |
 
 Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
 
@@ -353,17 +356,44 @@ Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
   commands `shortcut.Previous page` and `shortcut.Next page`; the Export dialog's formats and
   the File rows are above.
 
-Known gaps (Alpha), left for the owner's decision or a later change: Code & Text and Audio
-have no Keyboard shortcuts list (editors.md › Keyboard shortcuts button: no list and no
-button until the owner decides), so the key is shown only in the button's tooltip and their
-shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys) are not commands; PDF's
-page thumbnail menu (`pages-menu.*`) and picture menu (`image-menu.*`) are `ActionMenu`
-entries built inside their components and are not listed (they need a model both the menu
-and the adapter read, and a reveal that opens the Pages panel and the menu on a page or an
-image); the 3D picture group (3D is off) is not listed. In the artboard side panels, the
-motion pickers and parameters (`panels/motion/`), the shape grid, the WordArt gallery, the 3D
-model insert, the motion policy, an effect's trigger and sequence, the Design panel's style
-options and colours and the Draw panel's pen colours carry no ids yet.
+Closed 2026-12-07:
+
+- **PDF**: the page thumbnail menu and the picture menu are one model each
+  (`PAGES_MENU`, `IMAGE_MENU` in `apps/pdf/src/app/context-menus.ts`: command id, name key,
+  when it is drawn, when it is disabled), which their `ActionMenu`s draw and the adapter lists:
+  `pages-menu.*` under Pages, `image-menu.*` under Edit, place `panel`. Showing a row opens
+  the menu as a right-click does, on its target: the Pages panel opens and the menu opens on
+  the current page's thumbnail; the picture menu opens on the picture selected while editing
+  (the Edit tab), as drawn. Its rows act on that picture alone, so nothing is guessed: not
+  editing, with no picture selected, or with the selected one scrolled out of view, the note
+  "Not available here right now" shows. Run is the row's click; Delete
+  (pages) acts at once and has none. Test: `pdf: the page thumbnail menu and the picture menu
+are commands, shown open on the current page and on a picture`
+  (`apps/pdf/tests/app/command-search.test.ts`).
+- **Artboard side panels**: the Design panel's items (`panel.design.item.<item>`, named as
+  the item; Run opens or closes it), Show more, Light and Dark (`panel.design.scheme.<set>`),
+  the scheme's colours (`panel.design.colour.<role>`, value pickers) and Use these colors;
+  the Draw panel's pen colours (`panel.draw.color.<name>`); the shapes and the WordArt looks
+  (above); Insert 3D model and From the model library; the motion policy's choices
+  (`panel.animate.policy.<policy>`); an effect's starts (`panel.animate.trigger.<trigger>`,
+  named as the panel names them, listed with something selected and only those the document's
+  motion category offers, its template's category included: the top bar gives the adapter the
+  template's category) and its sequence (`panel.animate.sequence.one`, `.paragraph`); the
+  policy's, the starts', the sequence's and a parameter's choices are value pickers
+  (`data-picker`): no Run; the motion pickers' search fields (`panel.animate.<effect|transition|camera>.Search`)
+  and the effects', transitions' and camera moves' parameters
+  (`panel.animate.<effect|transition|camera>.param.<key>`; a choice of up to three options is
+  segmented and each option is a command, `….param.<key>.<value>`, in a group named as the
+  parameter; a longer choice is a list, one command whose rows are values, as a font list). Parameters differ by effect, so they are listed only while drawn
+  (the open Animate panel), as is the camera picker's search; the rest are in the closed
+  panels' list too.
+
+- **Code & Text and Audio** (owner decision 2026-12-07): each has a Keyboard shortcuts button
+  and list like the other editors (editors.md › Keyboard shortcuts button), from its
+  `shortcut-rows.ts`; its shortcut-only keys (Audio's Home, End, ← →, Esc; Code's text keys)
+  are `shortcut.<id>` commands from that list.
+
+Known gap (Alpha): the 3D picture group is not listed (3D is off).
 
 ## Search quality
 

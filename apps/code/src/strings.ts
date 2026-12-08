@@ -66,6 +66,26 @@ export const en = {
   convertCsvRecords: 'CSV needs a list of records (an array of objects or of arrays).',
   convertTomlObject: 'TOML needs an object at the top level.',
   convertXmlName: '“{name}” cannot be an XML name.',
+  // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
+  shortcuts: 'Keyboard shortcuts',
+  scFindNext: 'Find next',
+  scFindPrevious: 'Find previous',
+  scSelectNext: 'Select the next match',
+  scSelectMatches: 'Select every match',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  scSelectAll: 'Select all',
+  scSelectLine: 'Select the line',
+  scMoveLine: 'Move the line up or down',
+  scCopyLine: 'Copy the line up or down',
+  scDeleteLine: 'Delete the line',
+  scAddCursor: 'Add a cursor above or below',
+  scIndent: 'Indent or outdent',
+  scComment: 'Comment or uncomment',
+  scBracket: 'Go to the matching bracket',
+  scTabFocus: 'Let Tab move the focus instead of indenting',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 }
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>

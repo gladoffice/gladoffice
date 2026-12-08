@@ -3,33 +3,12 @@
   import { editor } from '../../../store/editorStore.svelte'
   import { t } from '../../../i18n'
   import type { MotionPolicy } from '../../../types'
+  import { POLICIES } from './policies'
 
   /**
    * The motion policy: how the document's players treat motion (docs/spec/motion.md, 9.27).
    * The legend and the choices; the Animate panel holds the fieldset.
    */
-  const POLICIES: { value: MotionPolicy; label: string; hint: string }[] = [
-    {
-      value: 'never',
-      label: 'No animation',
-      hint: 'Pages show in their final state: no transitions, scroll effects or loops.',
-    },
-    {
-      value: 'hover-only',
-      label: 'No animation, keep hover effects',
-      hint: 'Pages show in their final state; hover effects still play as designed.',
-    },
-    {
-      value: 'system',
-      label: "When the viewer's system allows it",
-      hint: 'Viewers who ask their system for less motion see short fades only.',
-    },
-    {
-      value: 'always',
-      label: 'Always animate',
-      hint: 'Ignores that setting. Flashes stay under three a second.',
-    },
-  ]
   const policy = $derived<MotionPolicy>(editor.doc.motion?.policy ?? 'system')
   const setPolicy = (next: MotionPolicy) => {
     if (next === policy) return
@@ -52,11 +31,15 @@
       value={o.value}
       checked={policy === o.value}
       onchange={() => setPolicy(o.value)}
+      aria-label={t(o.label)}
+      aria-describedby="motion-policy-hint-{o.value}"
+      data-command="panel.animate.policy.{o.value}"
+      data-picker
       class="policy-radio"
     />
     <span class="policy-text">
       <span class="policy-name">{t(o.label)}</span>
-      <span class="policy-hint">{t(o.hint)}</span>
+      <span class="policy-hint" id="motion-policy-hint-{o.value}">{t(o.hint)}</span>
     </span>
   </label>
 {/each}

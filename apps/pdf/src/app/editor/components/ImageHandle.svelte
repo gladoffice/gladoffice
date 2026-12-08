@@ -6,7 +6,7 @@
   import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import { openImageTools } from '@/app/editor/open-image-tools';
-  import { linkHost } from '@/app/editor/link-host';
+  import { IMAGE_MENU, menuEntries } from '@/app/context-menus';
   import { t } from '@/web-svelte/reactive';
 
   interface ImageHandleProps {
@@ -143,8 +143,7 @@
     gesture = null;
   }}
   data-testid={`pdf-editor-image-${image.id}`}
-  data-locked={locked ? 'true' : undefined}
-  onpointerdown={start}
+  data-locked={locked ? 'true' : undefined}  onpointerdown={start}
   onpointermove={move}
   onpointerup={(e) => finish(e, true)}
   onpointercancel={(e) => finish(e, false)}
@@ -191,30 +190,9 @@
 </div>
 <ActionMenu
   bind:this={imageMenu}
-  entries={[
-    {
-      label: t('imageTools.cutout'),
-      command: 'image-menu.cutout',
-      onSelect: () => {
-        openImageTools('cutout');
-      },
-    },
-    {
-      label: t('imageTools.edit'),
-      command: 'image-menu.edit',
-      onSelect: () => {
-        openImageTools('edit');
-      },
-    },
-    // a linked tab (docs/spec/image-editor.md, Linked tab)
-    ...(linkHost.openLinked
-      ? [
-          {
-            label: t('imageTools.editInTab'),
-            command: 'image-menu.editInTab',
-            onSelect: () => void openImageTools('tab'),
-          },
-        ]
-      : []),
-  ]}
+  entries={menuEntries(IMAGE_MENU, t, {
+    'image-menu.cutout': () => void openImageTools('cutout'),
+    'image-menu.edit': () => void openImageTools('edit'),
+    'image-menu.editInTab': () => void openImageTools('tab'),
+  })}
 />

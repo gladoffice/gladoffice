@@ -79,6 +79,7 @@
   {#await motion then m}
     <m.MotionPicker
       mode="transition"
+      command="panel.animate.transition"
       rows={transitionRows}
       value={transition?.effect}
       onPick={(r) => pickTransition(r.id as TransitionEffect)}
@@ -99,6 +100,7 @@
   {#if transitionOptions?.params?.length}
     {#await motion then m}
       <m.MotionParams
+        command="panel.animate.transition"
         row={transitionOptions}
         params={transition.params}
         defaults={TRANSITIONS[transition.effect]?.params}

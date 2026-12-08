@@ -10,6 +10,7 @@
   import { Plus } from 'lucide';
   import { addFilesActions } from '@/app/add-files/actions';
   import { positionAtGap } from '@/app/add-files/model';
+  import { menuEntries, PAGES_MENU } from '@/app/context-menus';
   import PageThumb from './PageThumb.svelte';
 
   const DRAG_MIME = 'application/x-gladoffice-pdf-pages';
@@ -140,56 +141,18 @@
 </div>
 <ActionMenu
   bind:this={menu}
-  entries={[
-    {
-      label: t('layout.menu.rotateRight'),
-      command: 'pages-menu.rotateRight',
-      onSelect: () => void pageActions.rotate(menuTargets(), 1),
-    },
-    {
-      label: t('layout.menu.rotateLeft'),
-      command: 'pages-menu.rotateLeft',
-      onSelect: () => void pageActions.rotate(menuTargets(), -1),
-    },
-    {
-      label: t('layout.menu.rotate180'),
-      command: 'pages-menu.rotate180',
-      onSelect: () => void pageActions.rotate(menuTargets(), 2),
-    },
-    'separator',
-    {
-      label: t('layout.menu.insertBefore'),
-      command: 'pages-menu.insertBefore',
-      onSelect: () => void pageActions.insertBlank(menuAnchor()),
-    },
-    {
-      label: t('layout.menu.insertAfter'),
-      command: 'pages-menu.insertAfter',
-      onSelect: () => void pageActions.insertBlank(menuAnchor() + 1),
-    },
-    {
-      label: t('layout.menu.insertFile'),
-      command: 'pages-menu.insertFile',
-      onSelect: () => insertAt(menuAnchor() + 1),
-    },
-    {
-      label: t('layout.menu.duplicate'),
-      command: 'pages-menu.duplicate',
-      onSelect: () => void pageActions.duplicate(menuTargets()),
-    },
-    'separator',
-    {
-      label: t('layout.menu.extract'),
-      command: 'pages-menu.extract',
-      onSelect: () => uiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
-    },
-    {
-      label: t('layout.menu.delete'),
-      command: 'pages-menu.delete',
-      disabled: pages.length <= 1,
-      onSelect: () => void pageActions.delete(menuTargets()),
-    },
-  ]}
+  entries={menuEntries(PAGES_MENU, t, {
+    'pages-menu.rotateRight': () => void pageActions.rotate(menuTargets(), 1),
+    'pages-menu.rotateLeft': () => void pageActions.rotate(menuTargets(), -1),
+    'pages-menu.rotate180': () => void pageActions.rotate(menuTargets(), 2),
+    'pages-menu.insertBefore': () => void pageActions.insertBlank(menuAnchor()),
+    'pages-menu.insertAfter': () => void pageActions.insertBlank(menuAnchor() + 1),
+    'pages-menu.insertFile': () => insertAt(menuAnchor() + 1),
+    'pages-menu.duplicate': () => void pageActions.duplicate(menuTargets()),
+    'pages-menu.extract': () =>
+      uiStore.getState().openDialog('extractPages', { pages: menuTargets() }),
+    'pages-menu.delete': () => void pageActions.delete(menuTargets()),
+  })}
 />
 
 <style>

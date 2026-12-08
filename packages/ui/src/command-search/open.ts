@@ -113,7 +113,9 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   }
 
   /** The command's control, opened where it lives (a menu, a ribbon tab, a More menu). */
-  const locate = async (command: SearchCommand) => locateIn(await ready, group, command.id)
+  async function locate(command: SearchCommand) {
+    return locateIn(await ready, group, command.id)
+  }
 
   /**
    * Run (docs/spec/command-search.md, Run): the very control the search shows is activated, as

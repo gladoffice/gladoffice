@@ -11,8 +11,13 @@ import { PANEL_COMMANDS } from './commands'
 /** each side panel's markup: the panel and the parts it draws */
 const FILES: Record<string, string[]> = {
   design: ['DesignPanel'],
-  elements: ['ElementsPanel', 'IconsSection'],
-  text: ['TextPanel'],
+  elements: [
+    'ElementsPanel',
+    'IconsSection',
+    '../pickers/ShapeGrid',
+    '../../model3d/InsertModel3d',
+  ],
+  text: ['TextPanel', '../pickers/WordArtGallery'],
   uploads: ['UploadsPanel'],
   draw: ['DrawPanel'],
   animate: [
@@ -31,6 +36,8 @@ const FILES: Record<string, string[]> = {
 /** library items and rows of a list: no commands of their own (command-search.ts, SKIP) */
 const ITEMS = [
   'panel.design.Remove shades',
+  'panel.design.option',
+  'panel.design.shade',
   'panel.icons.insert',
   'panel.text.font-combination',
   'panel.uploads.insert',

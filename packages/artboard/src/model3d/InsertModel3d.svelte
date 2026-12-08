@@ -40,6 +40,7 @@
   <button
     type="button"
     data-insert-model3d
+    data-command="panel.elements.Insert 3D model"
     disabled={busy}
     onclick={() => input?.click()}
     class="insert"
@@ -51,6 +52,7 @@
     <button
       type="button"
       data-insert-model3d-library
+      data-command="panel.elements.From the model library"
       disabled={busy}
       onclick={() =>
         add(async () => {

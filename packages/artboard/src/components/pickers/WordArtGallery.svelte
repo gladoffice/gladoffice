@@ -6,7 +6,14 @@
   import { WORDART, wordArtLook } from '../../text/wordArt'
 
   /** PowerPoint's WordArt gallery in the deck's theme colours (docs/spec/editors.md, WordArt) */
-  let { onPick }: { onPick: (index: number) => void } = $props()
+  let {
+    onPick,
+    commands = false,
+  }: {
+    onPick: (index: number) => void
+    /** each look is a command of the Text panel (docs/spec/command-search.md) */
+    commands?: boolean
+  } = $props()
 
   const theme = $derived(themeOf(editor.doc))
 </script>
@@ -17,6 +24,7 @@
     <button
       type="button"
       data-wordart={i}
+      data-command={commands ? `panel.text.wordart.${i}` : undefined}
       title="{t('WordArt')} {i + 1}"
       aria-label="{t('WordArt')} {i + 1}"
       class="look"

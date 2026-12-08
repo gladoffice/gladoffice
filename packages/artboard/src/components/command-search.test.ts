@@ -169,8 +169,19 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   // showing each one gives back its control, connected and carrying its id (a closed side
   // panel's opens its panel; one its list marks stateful may not be drawn now)
   const panel = editor.activePanel
+  // one of a side panel's families (its shapes, pen colours, an effect's starts) is enough: they
+  // are shown the same way, and each stateful one not drawn now waits for its control
+  const families = new Set<string>()
   for (const command of commands) {
     if (command.place === 'shortcut' || command.place === 'context') continue
+    const family =
+      /^(panel\..+\.(?:shape|wordart|color|colour|policy|trigger|sequence|scheme|item|param))\./.exec(
+        command.id,
+      )?.[1]
+    if (family) {
+      if (families.has(family)) continue
+      families.add(family)
+    }
     const element = await search.reveal(command.id)
     if (!element && STATEFUL.has(command.id)) continue
     expect(element?.isConnected, `${command.id} is shown`).toBe(true)
@@ -551,4 +562,80 @@ it("pen widths are named by their thickness, and a row's Delete is listed withou
     direct: true,
   })
   ui.putToolsDown()
+})
+
+it('the side panels’ galleries, design items, colours and motion controls are commands, listed closed and read drawn', async () => {
+  const search = await open('deck', [text()], [])
+  // the host offers design services: the Design tab shows
+  const designTab = vi.spyOn(editor, 'hasDesignPanel', 'get').mockReturnValue(true)
+  editor.activePanel = null
+  await settle()
+  const closed = await search.commands()
+  designTab.mockRestore()
+  for (const [id, name, panel] of [
+    ['panel.elements.shape.rect', 'Rectangle', 'Elements'],
+    ['panel.text.wordart.2', 'WordArt 3', 'Text'],
+    ['panel.design.item.fonts', 'Font pairing', 'Design'],
+    ['panel.design.scheme.dark', 'Dark', 'Design'],
+    ['panel.design.colour.accent', 'Accent color', 'Design'],
+    ['panel.draw.color.Blue', 'Blue', 'Draw'],
+    ['panel.animate.policy.always', 'Always animate', 'Animate'],
+    ['panel.animate.sequence.paragraph', 'By paragraph', 'Animate'],
+  ])
+    expect(closed, id).toContainEqual(expect.objectContaining({ id, name, path: [panel] }))
+  // a key's context is no part of its English name
+  expect(
+    closed.find((command) => command.id === 'panel.design.scheme.dark')?.nameEn,
+  ).toBeUndefined()
+  const rect = await search.reveal('panel.elements.shape.rect')
+  expect(editor.activePanel).toBe('elements')
+  expect(rect?.getAttribute('data-shape')).toBe('rect')
+  // nothing ran: no shape was added
+  expect(editor.page.elements).toHaveLength(1)
+
+  // with something selected, the starts a deck offers (not a website's On hover)
+  editor.select(['text'])
+  await settle()
+  const starts = (await search.commands())
+    .map((command) => command.id)
+    .filter((id) => id.startsWith('panel.animate.trigger.'))
+  expect(starts.sort()).toEqual([
+    'panel.animate.trigger.auto',
+    'panel.animate.trigger.click',
+    'panel.animate.trigger.loop',
+  ])
+  // a print-first template's document offers none (Animate shows "Show effects anyway")
+  const printed = source({
+    bar: () => document.querySelector<HTMLElement>('.gladoffice-file-row')!,
+    toPptx: () => true,
+    templateCategory: () => 'menu',
+  })
+  expect(
+    (await printed.commands()).filter((command) => command.id.startsWith('panel.animate.trigger.')),
+  ).toEqual([])
+
+  // drawn: the selected text's effect, with its starts and parameters
+  editor.activePanel = 'animate'
+  await settle()
+  const add = await vi.waitFor(() => {
+    const entry = document.querySelector<HTMLElement>('[data-pick-effect="rise"]')
+    expect(entry).not.toBeNull()
+    return entry!
+  })
+  add.click()
+  await settle()
+  const drawn = await vi.waitFor(async () => {
+    const commands = await search.commands()
+    expect(
+      commands.find((command) => command.id === 'panel.animate.effect.param.distance'),
+    ).toMatchObject({
+      name: 'Distance',
+    })
+    return commands
+  })
+  // a start is a value chosen in place: shown, never run
+  const click = drawn.find((command) => command.id === 'panel.animate.trigger.click')
+  expect(click).toMatchObject({ name: 'On click' })
+  expect(click?.direct).toBeUndefined()
+  expect(drawn.find((command) => command.id === 'panel.animate.effect.Search')).toBeUndefined()
 })

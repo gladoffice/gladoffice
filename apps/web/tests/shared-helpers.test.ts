@@ -199,6 +199,21 @@ describe("Audio's effect chunk", () => {
   })
 })
 
+describe('the shortcut-table chunk', () => {
+  it("Code & Text's and Audio's shortcuts lists, their key tables and the table helper are one chunk", () => {
+    for (const file of [
+      'apps/code/src/ShortcutsList.svelte',
+      'apps/code/src/shortcut-rows.ts',
+      'apps/audio/src/ShortcutsList.svelte',
+      'apps/audio/src/shortcut-rows.ts',
+      'packages/ui/src/shortcut-table.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('shortcut-table')
+    // the other editors' lists keep their own chunks
+    expect(sharedLibraryChunk('/repo/apps/music/src/ShortcutsList.svelte')).toBeUndefined()
+  })
+})
+
 describe('the sound-tags chunk', () => {
   it('the tag reader, the one Info writer and the save encoder are one chunk, and nothing else joins it', () => {
     // review r10 P3: sound-write had no chunk of its own and loaded after tags-file

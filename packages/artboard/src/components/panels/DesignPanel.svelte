@@ -15,13 +15,8 @@
   } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
-  import {
-    DESIGN_ITEMS,
-    SCHEME_ROLES,
-    type DesignItem,
-    type SchemeName,
-    type SchemeRole,
-  } from '../../types'
+  import { DESIGN_ITEMS, SCHEME_ROLES, type DesignItem, type SchemeName } from '../../types'
+  import { ITEM_LABELS, ROLE_LABELS } from './design-labels'
   import type { StylePreviewService } from '../../stylepicker/previews'
   import StylePreview from '../../stylepicker/StylePreview.svelte'
   import type { StyleBrowse } from '../../stylepicker/types'
@@ -42,16 +37,6 @@
    * the Templates panel's Change layout; Back to the template's design re-applies the
    * source template.
    */
-  const ITEM_LABELS: Record<DesignItem, string> = {
-    colour: 'Color',
-    fonts: 'Font pairing',
-    lines: 'Lines and borders',
-    shapes: 'Shapes and frames',
-    icons: 'Icon style',
-    charts: 'Chart style',
-    photos: 'Photo treatment',
-    motion: 'Motion',
-  }
   /** options shown at first, and added by each Show more */
   const PAGE = 24
 
@@ -202,16 +187,6 @@
   }
 
   // ── Light and dark (docs/spec/editors.md, Light and dark colours)
-  const ROLE_LABELS = {
-    ground: 'Background',
-    surface: 'Cards and panels',
-    text: 'Text',
-    muted: 'Muted text',
-    primary: 'Main color',
-    accent: 'Accent color',
-    accent2: 'Second accent color',
-    line: 'Lines',
-  } as const satisfies Record<SchemeRole, string>
   const SETS: SchemeName[] = ['light', 'dark']
   const scheme = $derived(editor.colorScheme)
   /** the set the swatches show and edit: the previewed one, else the document's */
@@ -285,12 +260,15 @@
           type="button"
           class="item-toggle"
           aria-expanded={expanded}
+          aria-label={t(ITEM_LABELS[item])}
+          aria-describedby="design-option-{item}"
+          data-command="panel.design.item.{item}"
           onclick={() => toggle(item)}
         >
           <Icon icon={expanded ? ChevronDown : ChevronRight} size={13} class="chevron" />
           <span class="item-head">
             <span class="item-title">{t(ITEM_LABELS[item])}</span>
-            <span class="option" data-option
+            <span class="option" id="design-option-{item}" data-option
               >{chosen[item] ? optionName(item, chosen[item]) : t('As designed')}</span
             >
           </span>
@@ -308,6 +286,7 @@
                 disabled={busy || !!editor.masterView}
                 onclick={() => choose(item, option)}
                 data-design-option={option}
+                data-command="panel.design.option"
               >
                 {#if live}
                   <div class="option-preview">
@@ -328,7 +307,13 @@
             {/each}
           </div>
           {#if options.length > shown}
-            <button type="button" class="show-more" onclick={() => (shown += PAGE)} data-show-more>
+            <button
+              type="button"
+              class="show-more"
+              onclick={() => (shown += PAGE)}
+              data-show-more
+              data-command="panel.design.Show more"
+            >
               {t('Show more')}
             </button>
           {/if}
@@ -376,6 +361,7 @@
                 disabled={!!editor.masterView}
                 onclick={() => editor.previewScheme(set)}
                 data-scheme={set}
+                data-command="panel.design.scheme.{set}"
               >
                 <Icon icon={set === 'light' ? Sun : Moon} size={12} />
                 {t(set === 'light' ? 'Light|color scheme' : 'Dark|color scheme')}
@@ -394,6 +380,7 @@
                 aria-label={t(ROLE_LABELS[role])}
                 onchange={(e) => editor.setSchemeColour(previewed, role, e.currentTarget.value)}
                 data-scheme-role={role}
+                data-command="panel.design.colour.{role}"
               />
               <span class="role-name">{t(ROLE_LABELS[role])}</span>
             </label>
@@ -406,6 +393,7 @@
             disabled={!!editor.masterView}
             onclick={() => editor.useColorScheme(previewed)}
             data-use-scheme
+            data-command="panel.design.Use these colors"
           >
             {t('Use these colors')}
           </button>
@@ -431,6 +419,7 @@
                 aria-label={c}
                 disabled={!editor.selection.length}
                 class="shade"
+                data-command="panel.design.shade"
                 style:background={c}
                 onclick={() => colourSelection(c)}
               ></button>

@@ -19,11 +19,12 @@ import {
 } from '@gladoffice/ui/command-search';
 import { currentStrings, lang, t } from '@/app/i18n.svelte';
 import { en as pdfEnglish } from '@/locales/en';
-import { openEditTab } from '@/app/editor/editorSession';
+import { editorStore, openEditTab } from '@/app/editor/editorSession';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
 import { shortcutStrings } from '@/app/shortcuts/strings';
 import { en as shortcutEnglish } from '@/app/shortcuts/locales/en';
+import { IMAGE_MENU, PAGES_MENU, type ContextMenuRow } from '@/app/context-menus';
 import { RIBBON_MENU_ROWS, type RibbonMenuRows } from './ribbon-collapse';
 import { CONTENT, TABS } from './ribbon-tabs';
 
@@ -72,6 +73,56 @@ async function tabCommands(tab: RibbonTab): Promise<TabCommand[]> {
   return commands;
 }
 
+/** The current page's thumbnail, the Pages panel opened first. */
+async function thumbOfCurrentPage(app: Element): Promise<HTMLElement | null> {
+  const view = viewStore.getState();
+  if (view.leftPanel !== 'pages') view.setLeftPanel('pages');
+  return waitForElement(() =>
+    app.querySelector<HTMLElement>(`[data-testid="thumb-${viewStore.getState().currentPage}"]`),
+  );
+}
+
+/**
+ * The picture selected while editing, as drawn: the menu acts on it alone, so with none (not
+ * editing, nothing selected, or scrolled out of view) nothing is guessed.
+ */
+async function pictureToEdit(app: Element): Promise<HTMLElement | null> {
+  const [selected] = editorStore.selection.value.imageIds;
+  if (viewStore.getState().tab !== 'edit' || !selected) return null;
+  return (
+    [
+      ...app.querySelectorAll<HTMLElement>('[data-testid^="pdf-editor-image-"]:not([data-locked])'),
+    ].find((handle) => handle.dataset.testid === `pdf-editor-image-${selected}`) ?? null
+  );
+}
+
+/**
+ * Shows a right-click menu's row: the menu opens on its target as a right-click opens it
+ * (docs/spec/command-search.md, Known gaps closed 2026-12-07); null when there is no target.
+ */
+async function revealMenuRow(
+  root: HTMLElement,
+  id: string,
+  target: (app: Element) => Promise<HTMLElement | null>,
+): Promise<HTMLElement | null> {
+  const app = root.parentElement ?? root;
+  const on = await target(app);
+  if (!on) return null;
+  on.scrollIntoView?.({ block: 'nearest' });
+  const box = on.getBoundingClientRect();
+  on.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+    }),
+  );
+  return waitForElement(() =>
+    app.querySelector<HTMLElement>(`[role="menu"] ${commandSelector(id)}`),
+  );
+}
+
 export function source(ctx: { root: () => HTMLElement | undefined }) {
   /** the tab (and menu button) of each command read from a tab drawn off screen */
   const places = new Map<string, { tab: RibbonTab; menu?: string }>();
@@ -97,6 +148,23 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
           if (!places.has(command.id)) places.set(command.id, { tab, menu });
           commands.push(command);
         }
+      // the right-click menus of a page thumbnail and of a picture being edited
+      for (const [rows, path] of [
+        [PAGES_MENU, [t('panels.pages')]],
+        [IMAGE_MENU, [t('ribbon.tabs.edit')]],
+      ] as const)
+        for (const row of rows as readonly (ContextMenuRow | 'separator')[])
+          if (row !== 'separator' && row.when?.() !== false) {
+            const disabled = row.disabled?.() === true;
+            commands.push({
+              id: row.command,
+              name: t(row.label),
+              path: [...path],
+              ...(disabled ? { disabled } : {}),
+              place: 'panel',
+              ...(disabled || row.destructive ? {} : { direct: true }),
+            });
+          }
       for (const row of PDF_SHORTCUT_ROWS)
         if (!SHOWN.has(row.id))
           commands.push({
@@ -113,6 +181,8 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
     },
     async reveal(id) {
       const root = ctx.root();
+      if (root && id.startsWith('pages-menu.')) return revealMenuRow(root, id, thumbOfCurrentPage);
+      if (root && id.startsWith('image-menu.')) return revealMenuRow(root, id, pictureToEdit);
       const place = places.get(id);
       if (!root || !place) return null;
       const view = viewStore.getState();

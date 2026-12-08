@@ -160,4 +160,15 @@ export default {
   infoNotWritten: 'Không thể ghi thông tin tài liệu vào tệp này: {reason}',
   infoDropped:
     'Định dạng này không chứa được {fields}, nên tệp đã được lưu mà không có các trường đó.',
+  shortcuts: 'Keyboard shortcuts',
+  scPlayPause: 'Play or pause',
+  scMoveCursor: 'Move the cursor',
+  scTrackEdges: 'Go to the start or end of the track',
+  scExtend: 'Extend the selection',
+  scCursorOnly: 'Leave only the cursor',
+  scSelectAll: 'Select all',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

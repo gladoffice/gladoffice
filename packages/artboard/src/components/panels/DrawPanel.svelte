@@ -98,6 +98,7 @@
         <button
           type="button"
           data-pen-color={color}
+          data-command="panel.draw.color.{name}"
           aria-label={t(name)}
           aria-pressed={current.color === color}
           onclick={() => change({ color })}
