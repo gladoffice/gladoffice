@@ -811,7 +811,8 @@ Tests:
 ## 16. Data-bound content controls
 
 A content control with `w:dataBinding` shows the text of the node it is bound to, in a custom XML
-part (`customXml/itemN.xml`, found by the `ds:itemID` of its `itemPropsN.xml`) or in the core or
+part (the item whose relationship names the `itemProps` part with its `ds:itemID`; by file name
+when it has none) or in the core or
 extended properties (their fixed store ids), not the text cached in `w:sdtContent`. Word refreshes
 the control from the node on open and writes the control's text into the node when it saves
 (`paragraph-sdt`: the title "Android Security Final Design Report", where the file caches "This
@@ -820,8 +821,10 @@ is the contents of the SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`
 Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
 pass over the main document part, given to the engine as `documentPass` (`parseDocx` and
 `saveDocx` options; the Docs parse in the worker and inline, the Docs save job and the CLI pass
-it). Both passes read the same controls, by one rule: a plain path (`/prefix:name[n]/…`), a store
-without CDATA, a node with text and no child elements, and a control that is not a date,
+it, and so does the CLI's `info`). Both passes read the same controls, by one rule: a plain path
+(`/prefix:name[n]/…`; a step whose prefix `w:prefixMappings` names matches by local name and
+namespace, an unmapped prefix by local name, as Word reads `tdf151912`), a store without CDATA,
+a node with text and no child elements, and a control that is not a date,
 drop-down list, combo box, picture, check box, building block or group. Headers and footers are
 neither refreshed nor written.
 
@@ -838,17 +841,24 @@ neither refreshed nor written.
   and every control bound to that node keeps its binding, so all of them show the new value
   when the file is opened again, in GladOffice and in Word. A control the user did not change
   equals its node and is left alone, whatever happened around it (a deleted neighbour, a
-  formatting change, a joined paragraph).
+  formatting change, a joined paragraph: an inline control's key is unique in the document, so
+  two controls never merge). Each save compares with the file as it was opened, so it writes
+  what the document shows then.
 - Fail-safe: when the text cannot be written faithfully, the control drops its `w:dataBinding`
   and keeps its text, and the node keeps its value. That is when the content is not safe (see
-  Open; a tracked change made in GladOffice is one), when the text has a line break and the
-  control is not multi-line, and when controls bound to one node were edited to different texts.
-  An empty control is left as it is. An edit that removes the control keeps its text as plain
-  text; typing over the whole value of an inline control keeps the control (`InlineSdtMark`).
-- Not done: path prefixes are not resolved through `w:prefixMappings` (local names are
-  compared); stores are paired with their `itemProps` part by file name; check boxes, dates and
-  lists are not written to their node (an edit to one is undone when the file is opened again,
-  as before); a repeating section (`w15:repeatingSection`) is not expanded.
+  Open), when the text has a line break and the control is not multi-line, when controls bound
+  to one node were edited to different texts, and when a part of a control of that node lies in
+  a tracked insertion or deletion (the editor splits a control around a tracked change). An empty
+  control is left as it is. An edit that removes the control keeps its text as plain text;
+  typing over the whole value of an inline control keeps the control (`InlineSdtMark`).
+- Not done: check boxes, dates and lists are not written to their node (an edit to one is undone
+  when the file is opened again, as before); a repeating section (`w15:repeatingSection`) is not
+  expanded; a node that is empty or missing is not read, so text typed over the placeholder of
+  its control stays in the document only (a cached text cannot be told from typed text without
+  matching the control with its state at open; `tdf148111` caches "Placeholder" over an empty
+  subject); a Document Properties change saved with an edit to a control bound to the core
+  properties writes the dialog's value over the control's (the properties are written after the
+  save).
 
 Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 
@@ -860,10 +870,13 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `controls bound to one node keep their binding and value through a deleted neighbour, a format change and a joined paragraph`
 - `a tab, a line break and a no-break hyphen are written as the control shows them`
 - `a bound control that cannot be written faithfully drops its binding and keeps its text`
+- `the save reads a binding however it is spelled and writes only the node it names`
 - `typing over the whole value of an inline control keeps the control`
-- `Word's bound-control files keep their bindings and values through edits and a reopen` (the
-  corpus files `tdf138093B`, `hyperlink-binding-test`, `tdf81507` and `34a-mapped`; skipped
-  when the local corpus is absent)
+- `Word's bound-control files keep their bindings and values through edits and a reopen`: a
+  local check beside the hand-written fixtures, on the corpus files `tdf138093B`,
+  `hyperlink-binding-test`, `tdf81507`, `34a-mapped`, `paragraph-sdt` and `complex2005_12rtm`;
+  skipped when the local corpus is absent. An unedited save over the 87 corpus files with
+  bindings writes no store and drops no binding.
 
 ## Harness results
 

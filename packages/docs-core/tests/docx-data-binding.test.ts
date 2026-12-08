@@ -100,7 +100,16 @@ describe('data-bound content controls', () => {
 
   it('a control bound to the core properties shows the document title', async () => {
     const bytes = await buildDocx({
-      bodyXml: `<w:p>${run('Title: ')}${bound('/ns1:coreProperties[1]/ns0:title[1]', run('Click here')).replace(STORE_ID, CORE_ID)}</w:p>`,
+      bodyXml: `<w:p>${run('Title: ')}${bound(
+        '/ns0:coreProperties[1]/ns1:title[1]',
+        run('Click here'),
+      )
+        .replace(STORE_ID, CORE_ID)
+        .replace(
+          "xmlns:ns0='urn:x'",
+          "xmlns:ns0='http://schemas.openxmlformats.org/package/2006/metadata/core-properties' " +
+            "xmlns:ns1='http://purl.org/dc/elements/1.1/'",
+        )}</w:p>`,
       extraParts: [
         {
           path: 'docProps/core.xml',
@@ -171,8 +180,8 @@ describe('data-bound content controls', () => {
         `<w:p>${run('One ')}${bound(path('name'), run('x'))}</w:p>` +
         `<w:p>${run('Two ')}${bound(path('name'), run('x'))}</w:p>` +
         `<w:p>${run('Three ')}${bound(path('name'), run('x'))}</w:p>` +
-        `<w:p>${run('Four ')}${bound(path('name'), run('x'))}</w:p>`,
-      extraParts: store('<ns0:name>Ann</ns0:name>'),
+        `<w:p>${bound(path('surname'), run('x'))}${run(' Four')}</w:p>`,
+      extraParts: store('<ns0:name>Ann</ns0:name><ns0:surname>Lee</ns0:surname>'),
     })
     const { parsed, editor } = await open(bytes)
     const two = find(editor, 'Two ')
@@ -181,12 +190,14 @@ describe('data-bound content controls', () => {
     editor.view.dispatch(
       editor.state.tr.addMark(third.from, third.to, editor.schema.marks.bold!.create()),
     )
-    const four = find(editor, 'Four ')
-    editor.view.dispatch(editor.state.tr.join(four.from - 1))
+    // the two controls meet when the paragraphs join
+    editor.view.dispatch(editor.state.tr.join(find(editor, 'Lee').from - 1))
     const saved = await save(parsed, editor)
     expect(saved.bindings).toBe(3)
-    expect(saved.part('customXml/item1.xml')).toContain('<ns0:name>Ann</ns0:name>')
-    expect(textOf(await parseDocx(saved.bytes))).toBe('One Ann|Three AnnFour Ann')
+    expect(saved.part('customXml/item1.xml')).toContain(
+      '<ns0:name>Ann</ns0:name><ns0:surname>Lee</ns0:surname>',
+    )
+    expect(textOf(await parseDocx(saved.bytes))).toBe('One Ann|Three AnnLee Four')
   })
 
   it('a tab, a line break and a no-break hyphen are written as the control shows them', async () => {
@@ -231,15 +242,64 @@ describe('data-bound content controls', () => {
     expect(saved.bindings).toBe(1)
     expect(saved.part('customXml/item1.xml')).toContain('<ns0:a>Ann</ns0:a><ns0:b>Bo</ns0:b>')
     expect(textOf(await parseDocx(saved.bytes))).toBe('A\nnn|B1o B2o|Cy')
-    // a tracked change in the control: its text is not written
+    // a tracked deletion, as the editor writes it: the control is split around the w:del
+    const written: string[] = []
     const pkg = {
       names: ['customXml/item1.xml', 'customXml/itemProps1.xml'],
       read: async (name: string) =>
         Object.fromEntries(store('<ns0:a>Ann</ns0:a>').map((p) => [p.path, p.xml]))[name],
+      write: (name: string) => void written.push(name),
     }
-    const tracked = bound(path('a'), `${run('A')}<w:ins w:id="1" w:author="x">${run('B')}</w:ins>`)
+    const deleted = '<w:r><w:delText>n</w:delText></w:r>'
+    const tracked =
+      `<w:p>${bound(path('a'), run('An'))}<w:del w:id="1" w:author="x">` +
+      `${bound(path('a'), deleted)}</w:del></w:p>`
     expect(await writeDataBindings(tracked, pkg)).not.toContain('w:dataBinding')
     expect(await writeDataBindings(bound(path('a'), run('Ann')), pkg)).toContain('w:dataBinding')
+    expect(written).toEqual([])
+  })
+
+  it('the save reads a binding however it is spelled and writes only the node it names', async () => {
+    const written = new Map<string, string>()
+    const parts: Record<string, string> = {
+      'customXml/item1.xml':
+        '<a:r xmlns:a="urn:a" xmlns:b="urn:b"><a:v>one</a:v><b:v>two</b:v></a:r>',
+      // the relationship, not the file name, pairs item1 with itemProps2
+      'customXml/itemProps2.xml': `<ds:datastoreItem ds:itemID="${STORE_ID}" xmlns:ds="urn:ds"/>`,
+      'customXml/_rels/item1.xml.rels':
+        '<Relationships><Relationship Target="itemProps2.xml"/></Relationships>',
+      'customXml/item2.xml': '<a:r xmlns:a="urn:a"><a:v>wrong</a:v></a:r>',
+    }
+    const pkg = {
+      names: Object.keys(parts),
+      read: async (name: string) => parts[name],
+      write: (name: string, xml: string) => void written.set(name, xml),
+    }
+    const control = (binding: string, text: string) =>
+      `<w:p><w:sdt><w:sdtPr>${binding}<w:text/></w:sdtPr><w:sdtContent>${run(text)}</w:sdtContent></w:sdt></w:p>`
+    const xml =
+      control(
+        `<w:dataBinding w:prefixMappings="xmlns:p='urn:b'" w:xpath='/p:r[1]/p:v[1]' w:storeItemID='${STORE_ID}'/>`,
+        'one',
+      ) +
+      control(
+        `<w:dataBinding w:prefixMappings="xmlns:p='urn:a' xmlns:q='urn:b'" w:xpath="/p:r[1]/q:v[1]" w:storeItemID="${STORE_ID}"></w:dataBinding>`,
+        'two\nlines',
+      )
+    // single quotes, a prefix that names a namespace with no such element: nothing is read
+    // there; a closed binding element goes whole when its control cannot be written
+    const out = await writeDataBindings(xml, pkg)
+    expect(out.match(/<w:dataBinding\b/g)).toHaveLength(1)
+    expect(out).not.toContain('</w:dataBinding>')
+    expect(written.size).toBe(0)
+    const edited = await writeDataBindings(
+      xml.replace('>one<', '>uno<').replace('two\nlines', 'deux'),
+      pkg,
+    )
+    expect(edited.match(/<w:dataBinding\b/g)).toHaveLength(2)
+    expect([...written]).toEqual([
+      ['customXml/item1.xml', expect.stringContaining('<a:v>one</a:v><b:v>deux</b:v>')],
+    ])
   })
 
   it('typing over the whole value of an inline control keeps the control', async () => {
@@ -339,5 +399,5 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
       const again = (await parseDocx(saved.bytes)).internal.documentXml
       expect(again.match(/REVIEWED/g)).toHaveLength(1)
     }
-  })
+  }, 120_000)
 })

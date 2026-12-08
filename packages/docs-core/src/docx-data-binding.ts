@@ -73,26 +73,48 @@ async function loadStores(pkg: Pkg): Promise<Map<string, Store>> {
     if (xml) stores.set(id.toUpperCase(), { path, xml })
   }
   for (const [id, path] of Object.entries(BUILT_IN_STORES)) await add(id, path)
+  // an item names its properties part in its relationships; the file name is the fallback
+  const itemOf = new Map<string, string>()
+  for (const rels of pkg.names.filter((n) => /^customXml\/_rels\/[^/]+\.rels$/i.test(n))) {
+    const target = /Target\s*=\s*["'](?:[^"']*\/)?(itemProps[^"'/]*)["']/i.exec(
+      (await pkg.read(rels)) ?? '',
+    )?.[1]
+    if (target) itemOf.set(`customXml/${target}`, rels.replace(/_rels\/|\.rels$/gi, ''))
+  }
   for (const name of pkg.names.filter((n) => /^customXml\/itemProps[^/]*\.xml$/i.test(n))) {
     const id = /\bds:itemID\s*=\s*["']([^"']+)["']/.exec((await pkg.read(name)) ?? '')?.[1]
-    if (id) await add(id, name.replace(/itemProps/i, 'item'))
+    if (id) await add(id, itemOf.get(name) ?? name.replace(/itemProps/i, 'item'))
   }
   return stores
 }
 
-/** The element a plain /prefix:name[n]/… path selects, when it holds text only. */
-function boundNode(store: El, xpath: string): El | undefined {
+const namespaceOf = (el: El) => el.scope.get(/^<(?:([\w.-]+):)?/.exec(el.open)?.[1] ?? '')
+
+/** The element a plain /prefix:name[n]/… path selects, when it holds text only. A step whose
+ * prefix w:prefixMappings names matches the namespace too; Word reads a path with unmapped
+ * prefixes by local name (`tdf151912`). */
+function boundNode(store: El, xpath: string, mappings: string): El | undefined {
+  const ns = new Map(
+    [...mappings.matchAll(/xmlns:([\w.-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1], m[3]]),
+  )
   let nodes: El[] = [store]
   let node: El | undefined
   for (const step of xpath.split('/').filter(Boolean)) {
-    const m = /^(?:[\w.-]+:)?([\w.-]+)(?:\[(\d+)\])?$/.exec(step)
+    const m = /^(?:([\w.-]+):)?([\w.-]+)(?:\[(\d+)\])?$/.exec(step)
     if (!m) return undefined
-    node = nodes.filter((n) => localName(n) === m[1])[Number(m[2] ?? 1) - 1]
+    const uri = m[1] && ns.get(m[1])
+    node = nodes.filter((n) => localName(n) === m[2] && (!uri || namespaceOf(n) === uri))[
+      Number(m[3] ?? 1) - 1
+    ]
     if (!node) return undefined
     nodes = children(node)
   }
   return node && nodes.length === 0 ? node : undefined
 }
+
+// inside a tracked insertion or deletion: the editor splits a control around one
+const inRevision = (xml: string, at: number) =>
+  ['ins', 'del'].some((r) => xml.lastIndexOf(`<w:${r} `, at) > xml.lastIndexOf(`</w:${r}>`, at))
 
 /** End of the w:sdtContent that opens at `from` (nested controls have their own). */
 function contentEnd(xml: string, from: number): number {
@@ -106,21 +128,25 @@ function contentEnd(xml: string, from: number): number {
   return -1
 }
 
-/** The plain-text bound controls of the main part whose node has a value. */
+/** The plain-text bound controls of the main part whose node has a value. An empty node is
+ * not read: a control's cached text cannot be told from a value typed over its placeholder. */
 function controls(xml: string, stores: Map<string, Store>): Control[] {
   const out: Control[] = []
   const sdtPr =
     /<w:sdtPr>((?:(?!<\/w:sdtPr>)[\s\S])*)<\/w:sdtPr>(\s*(?:<w:sdtEndPr\/>|<w:sdtEndPr>[\s\S]*?<\/w:sdtEndPr>)?\s*)<w:sdtContent>/g
   for (let m = sdtPr.exec(xml); m; m = sdtPr.exec(xml)) {
-    const binding = /<w:dataBinding\b[^>]*>/.exec(m[1])?.[0]
+    const binding = /<w:dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/w:dataBinding>)/.exec(m[1])?.[0]
     if (!binding || NOT_PLAIN.test(m[1])) continue
-    const attr = (name: string) => new RegExp(`\\bw:${name}\\s*=\\s*"([^"]*)"`).exec(binding)?.[1]
-    const store = stores.get(attr('storeItemID')?.toUpperCase() ?? '')
+    const attr = (name: string) =>
+      new RegExp(`\\bw:${name}\\s*=\\s*(["'])(.*?)\\1`).exec(binding)?.[2] ?? ''
+    const store = stores.get(attr('storeItemID').toUpperCase())
     // a store is parsed on first use; textOf drops CDATA, so a store holding some is not read
     if (store) store.tree ??= (!store.xml.includes('<![CDATA[') && parse(store.xml)) || false
-    const node = store?.tree ? boundNode(store.tree.root, attr('xpath') ?? '') : undefined
-    const value = node && textOf(node)
+    const node = store?.tree
+      ? boundNode(store.tree.root, attr('xpath'), decode(attr('prefixMappings')))
+      : undefined
     const to = contentEnd(xml, sdtPr.lastIndex - '<w:sdtContent>'.length)
+    const value = node && textOf(node)
     if (!store || !node || !value || to < 0) continue
     const multi = /<w:text\b[^>]*\bw:multiLine\s*=\s*["'](?:1|true|on)["']/.test(m[1])
     out.push({
@@ -189,11 +215,15 @@ export const writeDataBindings: DocumentPass = async (xml, pkg) => {
   if (!xml.includes('<w:dataBinding')) return xml
   const unbound: Control[] = []
   const edited = new Map<El, { texts: Set<string>; controls: Control[] }>()
+  const tracked = new Set<El>()
   for (const c of controls(xml, await loadStores(pkg))) {
     const content = xml.slice(c.from, c.to)
     const text = controlText(content)
     if (text === shown(c)) continue
-    if (!safe(content) || (!c.multi && text.includes('\n'))) unbound.push(c)
+    if (inRevision(xml, c.at)) {
+      tracked.add(c.node)
+      unbound.push(c)
+    } else if (!safe(content) || (!c.multi && text.includes('\n'))) unbound.push(c)
     else if (text !== '') {
       const edit = edited.get(c.node) ?? { texts: new Set<string>(), controls: [] }
       edit.texts.add(text)
@@ -203,8 +233,9 @@ export const writeDataBindings: DocumentPass = async (xml, pkg) => {
   }
   const written = new Set<Store>()
   for (const [node, edit] of edited) {
-    // controls of one node edited to different texts: none of them is the value
-    if (edit.texts.size > 1) unbound.push(...edit.controls)
+    // controls of one node edited to different texts, or a part of one in a tracked change:
+    // none of them is the value
+    if (edit.texts.size > 1 || tracked.has(node)) unbound.push(...edit.controls)
     else {
       node.kids = [escapeText([...edit.texts][0]!)]
       touch(node)

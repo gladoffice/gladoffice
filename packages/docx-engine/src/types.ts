@@ -290,7 +290,7 @@ export type ParaAlign = 'left' | 'center' | 'right' | 'justify' | 'distribute'
 
 /** An inline content control: its properties as written and the text it held. */
 export interface InlineSdt {
-  /** tells controls of one paragraph apart */
+  /** tells the document's controls apart */
   key: number
   /** the w:sdtPr element ('' when the file had none) */
   pr: string

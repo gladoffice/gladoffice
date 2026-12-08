@@ -356,6 +356,10 @@ export type DocumentPass = (
   },
 ) => Promise<string>
 
+// an inline control's key is unique in the document, so joining two paragraphs never merges
+// two controls on the save
+let nextSdtKey = 0
+
 export async function parseDocx(
   bytes: Uint8Array,
   options: ParseOptions = {},
@@ -3933,7 +3937,6 @@ function extractRuns(
   const runs: Run[] = []
   let mathIndex = 0
   let rubyIndex = 0
-  let sdtKey = 0
   // paragraph-style rtl inherits into runs without their own flag
   const pStyleId = attrsOf(findChild(findChild(pNode, 'w:pPr') ?? {}, 'w:pStyle') ?? {})['w:val']
   const paraRtl = pStyleId ? ctx.styles?.get(pStyleId)?.display?.rtl : undefined
@@ -4406,7 +4409,7 @@ function extractRuns(
         walk(childrenOf(node), link, rev)
         const held = runs.slice(first).filter((run) => !run.sdt)
         const control: InlineSdt = {
-          key: sdtKey++,
+          key: nextSdtKey++,
           pr: pr ? serializeXNode(pr) : '',
           ...(endPr ? { endPr: serializeXNode(endPr) } : {}),
           text: held.map((run) => run.text).join(''),
