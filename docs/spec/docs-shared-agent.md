@@ -695,18 +695,25 @@ surfaces remain intact until the shared UI and full queue/preset bridge are read
 Loading (2026-12-08): the surface (`renderer/ai/agent-surface.ts`, with its tools, guide,
 op catalogue, reference and library tools) loads with the mount's first agent call, AI
 press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editors.md),
-Lifecycle). Docs' first open carries only the mount: its launch, queue and track ports.
+Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
+and track ports; the op registry, validators and runners stay in it, since the paragraph
+controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
+18 KB Brotli, like the other editors' surfaces: nothing else loads at that moment.
 Nothing needs following before the load: a run, a captured selection or a queued batch
 exists only once the surface is in, and the surface takes the editor and document
 generation it finds then. The store history (`installDocsStoreHistory`) is the editor's
 own: the ribbon's page layout and design changes install it, and the surface installs it
 again (a no-op) when it loads, so edits and store changes made before the load stay in the
 one undo history. A press over a selection before the load answers at once, then captures
-the selection and asks the dock when the surface is in; a failed load opens the dock without
-the selection, and the dock's own call reports the failure. The idle preload fetches the
+the selection and asks the dock when the surface is in, only if the document and the
+selection are still those of the press; a changed selection or a failed load drops the press
+(a preset needs its selection), and the next press tries again. An inspection checks again
+after the load that no other document started opening. The idle preload fetches the
 chunk (Docs' `onUseAfterOpen`), so a first call, offline too, finds it. The CLI and MCP do
 not use this surface; they call `@gladoffice/docs-core`. Acceptance
 (`apps/docs/tests/shared-agent-mount.test.ts`): `the assistant lists the Docs tools before
 they load`, `an op called right after open runs once the surface loads`, `edits and store
 history from before the load stay undoable around an agent run`, `an AI press over a
-selection before the load launches with it once loaded`.
+selection before the load launches with it once loaded`, `a selection changed while the
+agent loads drops the press`; the build fails when the surface, its tools or its guide enter
+Docs' opening (`docsOnUse`, tools/check-web-build/graph.mjs).

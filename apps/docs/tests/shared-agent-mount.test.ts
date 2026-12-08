@@ -244,6 +244,15 @@ it('an AI press over a selection before the load launches with it once loaded', 
   expect(captured.selection?.summary).toBe('Original')
 })
 
+it('a selection changed while the agent loads drops the press', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+  expect(f.binding.launch('send-preset', { presetId: 'docs.proofread-selection' }).ok).toBe(true)
+  f.controller.editor.commands.setTextSelection({ from: 10, to: 15 })
+  await f.binding.surface.inspect({})
+  expect(f.requestAgent).not.toHaveBeenCalled()
+})
+
 it('mount queue stays connected to controller changes and source replacement expires captures', async () => {
   const f = await fixture()
   const listener = vi.fn()

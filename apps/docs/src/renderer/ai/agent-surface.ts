@@ -60,7 +60,6 @@ import {
   buildQueueSummary,
   liveItems,
   resolveQueue,
-  selectionForAnchor,
   EDIT_QUEUE_MAX,
   EDIT_INSTRUCTION_MAX,
   type DocsEditQueueItem,
@@ -945,18 +944,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         items: structuredClone(resolved),
         consumeQids: items.map((item) => item.qid),
       })
-    },
-    locateQueue(qid: string): Reply<boolean> {
-      try {
-        current()
-      } catch {
-        return fail('disposed', 'The document was closed.')
-      }
-      const selection = selectionForAnchor(editor, qid)
-      if (!selection) return ok(false)
-      editor.view.dispatch(editor.state.tr.setSelection(selection).setMeta('addToHistory', false))
-      editor.view.focus()
-      return ok(true)
     },
     releaseSelection: surface.releaseSelection,
     dispose() {

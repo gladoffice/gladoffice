@@ -4,6 +4,7 @@ import {
   EDIT_INSTRUCTION_MAX,
   EDIT_QUEUE_MAX,
   resolveQueue,
+  selectionForAnchor,
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type {
@@ -21,7 +22,6 @@ interface DocsAgentQueueOptions {
     captureQueue(
       ...args: Parameters<Adapter['captureQueue']>
     ): ReturnType<Adapter['captureQueue']> | Promise<ReturnType<Adapter['captureQueue']>>
-    locateQueue(qid: string): unknown
   }
   getItems(): readonly DocsEditQueueItem[]
   /** Existing controller queueUpdate, queueConsume and queueClear callbacks. */
@@ -83,7 +83,11 @@ export function createDocsAgentQueue(options: DocsAgentQueueOptions): AgentPanel
       }
     },
     locate(id) {
-      if (!disposed) options.adapter.locateQueue(id)
+      const { editor } = options
+      const selection = disposed || editor.isDestroyed ? null : selectionForAnchor(editor, id)
+      if (!selection) return
+      editor.view.dispatch(editor.state.tr.setSelection(selection).setMeta('addToHistory', false))
+      editor.view.focus()
     },
     editInstruction(id, instruction) {
       if (disposed || !instruction.trim() || instruction.length > EDIT_INSTRUCTION_MAX) return

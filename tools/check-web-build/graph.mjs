@@ -59,7 +59,8 @@ export function slidesCssErrors(preload, sizeOf) {
 }
 
 // Docs loads picture decoders, extra ribbon tabs, dialogs, side panels, navigation, text-file
-// and chart parts, React, the paste parser, the PPTX writer and the export language detector on use.
+// and chart parts, React, the paste parser, the PPTX writer, the export language detector and
+// the agent surface with its tools and guide on use.
 const docsOnUse = new RegExp(
   [
     /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
@@ -67,6 +68,7 @@ const docsOnUse = new RegExp(
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,
     /apps\/docs\/src\/renderer\/(?:navigation-session|markdown-files|html-import|html-export)\.ts$/,
+    /apps\/docs\/src\/renderer\/ai\/(?:agent-surface|guide)\.ts$|packages\/docs-core\/src\/ai\/tools\/agent-tools\.ts$/,
     /apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)\.ts$/,
     /packages\/docs-core\/src\/editor\/(?:nav-outline|protected-render\/chart-(?:svg|axes|plots))\.ts$/,
     /packages\/ui\/src\/shape-(?:clip|library)\.ts$/,

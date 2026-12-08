@@ -144,11 +144,6 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
           () =>
             ({ ok: false, code: 'unsupported', message: 'The AI tools could not load.' }) as const,
         ),
-      locateQueue: (qid) =>
-        void loaded().then(
-          (made) => made.locateQueue(qid),
-          () => {},
-        ),
       releaseSelection: (id) => adapter?.releaseSelection(id),
     },
     getItems: () => controller.editQueue,
@@ -195,7 +190,12 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         ? { ok: false, code: 'forbidden', message: 'The document is still opening.' }
         : null
   const surface: AgentSurface = {
-    inspect: async (request) => unavailable() ?? lazy.inspect(request),
+    inspect: async (request) => {
+      if (unavailable()) return unavailable()!
+      // another document may have started opening while the surface loaded
+      await lazy.ready()
+      return unavailable() ?? lazy.inspect(request)
+    },
     beginRun: (request) => lazy.beginRun(request),
     execute: (request) => lazy.execute(request),
     endRun: (request) => lazy.endRun(request),
@@ -261,10 +261,16 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         }
       }
       if (adapter || controller.editor.state.selection.empty) return send()
-      // A press over a selection before the agent has loaded: captured once it is in; a
-      // failed load opens the dock without it, and the dock's own call reports the failure.
-      const later = (made?: typeof adapter) => void (unavailable() ?? send(made))
-      loaded().then(later, () => later())
+      // A press over a selection before the agent has loaded launches once it is in, only
+      // over the same selection of the same document: one changed meanwhile, or a failed load,
+      // drops the press (a preset needs its selection), and the next press tries again.
+      const { doc, selection } = controller.editor.state
+      const same = () =>
+        controller.editor.state.doc === doc && controller.editor.state.selection.eq(selection)
+      loaded().then(
+        (made) => void (unavailable() ?? (same() ? send(made) : null)),
+        () => {},
+      )
       return { ok: true, value: undefined }
     },
     releaseSelection: (id: string) => adapter?.releaseSelection(id),

@@ -62,7 +62,7 @@ export function lazyAgentSurface<T extends Disposable>(
   return {
     ...lazy,
     // for an editor's own calls beyond AgentSurface (Docs' selection capture and queue)
-    ready: surface,
+    ready: () => (disposed ? Promise.reject(new Error('disposed')) : surface()),
     dispose() {
       if (disposed) return
       disposed = true

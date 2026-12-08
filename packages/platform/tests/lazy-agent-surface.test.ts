@@ -113,5 +113,11 @@ describe('lazyAgentSurface', () => {
     expect(await lazy.ready()).toBe(surface)
     await lazy.inspect({})
     expect(load).toHaveBeenCalledTimes(1)
+    // after dispose it loads nothing more
+    const unused = vi.fn(() => Promise.resolve(fake()))
+    const closed = lazyAgentSurface(unused)
+    closed.dispose()
+    await expect(closed.ready()).rejects.toThrow()
+    expect(unused).not.toHaveBeenCalled()
   })
 })
