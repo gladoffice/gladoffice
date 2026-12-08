@@ -2,13 +2,21 @@
 // The save's field check (docs/spec/docs-source-roundtrip.md, Every field written once): the
 // writer is next's; after it, no part holds fewer of the fields the editor does not model
 // than the file did. Else the save refuses.
-import { PAGE_MARK } from '@gladoffice/docx-engine'
+import { PAGE_MARK, parseDocx, readSections } from '@gladoffice/docx-engine'
+import {
+  blocksToPmDoc,
+  pmDocOptions,
+  pmDocToSavePlan,
+  type PmNode,
+} from '@gladoffice/docs-core/editor/convert'
 import { checkFields, unmodeledFields } from '@gladoffice/docs-core/editor/convert/field-check'
-import type { Editor } from '@tiptap/core'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { Editor } from '@tiptap/core'
 import { deleteColumn, deleteRow } from '@tiptap/pm/tables'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { runDocxBuild } from '../src/renderer/docx-build-jobs'
 import { insertTableAt } from '../src/renderer/insert-actions'
 import { after, editAndSave, finisher, run, saved } from './helpers/checked-save'
 
@@ -236,6 +244,40 @@ describe('a field the editor does not model, lost, refuses', () => {
       },
     )
     expect(outcome.refused).toMatch(/=SUM\(ABOVE\)/)
+  })
+})
+
+describe('the recovery copy', () => {
+  it('a document the field guard refuses still gets its recovery copy', async () => {
+    const source = await buildDocx({
+      bodyXml: table([[field('=SUM(ABOVE)', '0'), field('DATE', '2026')]]),
+    })
+    const parsed = await parseDocx(source)
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
+    })
+    try {
+      editor.commands.setTextSelection(after(editor, '0'))
+      deleteColumn(editor.state, editor.view.dispatch)
+      const pmJson = editor.getJSON() as PmNode
+      const plan = pmDocToSavePlan(pmJson, parsed.blocks, parsed.extras.elements)
+      const build = (recovery?: boolean) =>
+        runDocxBuild({
+          parsed,
+          saveBlocks: plan.saveBlocks,
+          options: {},
+          pmJson,
+          chartPatches: [],
+          recovery,
+        })
+      await expect(build()).rejects.toMatchObject(refusal)
+      const copy = await build(true)
+      expect(strFromU8(unzipSync(copy)['word/document.xml']!)).toMatch(/2026/)
+    } finally {
+      editor.destroy()
+    }
   })
 })
 

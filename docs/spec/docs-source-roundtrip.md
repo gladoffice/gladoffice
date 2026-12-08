@@ -264,6 +264,8 @@ Known limits (accepted, 2026-12-07):
 
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
+recovery copy is not checked: it exists to keep unsaved edits, so a document whose save
+refuses still gets one (quality.md › Data safety). The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
 are not checked here (the corpus counts them). The writer changes that keep fields in place
 are the starting point of Beta's strict writer (TODO.md).
@@ -282,6 +284,7 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a footer link held as a HYPERLINK field, written as its text, refuses`
 - `a note holding a MERGEFIELD, written without it, refuses`
 - `a formula column deleted refuses (a known limit: deleted content is not excused)`
+- `a document the field guard refuses still gets its recovery copy`
 - `a header holding a running head, a page number and a DATE put beside it, saves`
 - `Enter between two fields saves`
 - `a new table with a field in each of two cells saves`
