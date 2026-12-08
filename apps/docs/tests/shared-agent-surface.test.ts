@@ -8,6 +8,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
 import { withLibrarySources } from '../src/renderer/ai/library-tools'
+import { createDocsAgentQueue } from '../src/renderer/ai/agent-queue'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { installListNumIdFill } from '../src/renderer/numbering-actions'
@@ -800,9 +801,20 @@ it('batch locate and release use real anchors and expired captures cannot run', 
   const batch = value(
     f.adapter.captureQueue([{ qid: 'item', instruction: 'Rewrite', capturedText: 'Alpha' }]),
   )
-  expect(value(f.adapter.locateQueue('item'))).toBe(true)
+  const queue = createDocsAgentQueue({
+    editor: f.editor,
+    adapter: f.adapter,
+    getItems: () => [],
+    update() {},
+    consume() {},
+    clear() {},
+  })
+  queue.locate('item')
   expect(f.editor.state.selection.from).toBe(1)
-  expect(value(f.adapter.locateQueue('missing'))).toBe(false)
+  f.editor.commands.setTextSelection(3)
+  queue.locate('missing')
+  expect(f.editor.state.selection.from).toBe(3)
+  queue.dispose()
   f.adapter.releaseSelection(batch.selectionId)
   expect(await f.surface.inspect({ selectionId: batch.selectionId })).toMatchObject({
     ok: false,

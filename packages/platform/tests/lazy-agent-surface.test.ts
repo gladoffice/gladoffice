@@ -105,4 +105,19 @@ describe('lazyAgentSurface', () => {
     await lazy.inspect({})
     expect(before).toHaveBeenCalledTimes(2)
   })
+
+  it('ready loads the surface once and gives the loaded object', async () => {
+    const surface = fake()
+    const load = vi.fn(() => Promise.resolve(surface))
+    const lazy = lazyAgentSurface(load)
+    expect(await lazy.ready()).toBe(surface)
+    await lazy.inspect({})
+    expect(load).toHaveBeenCalledTimes(1)
+    // after dispose it loads nothing more
+    const unused = vi.fn(() => Promise.resolve(fake()))
+    const closed = lazyAgentSurface(unused)
+    closed.dispose()
+    await expect(closed.ready()).rejects.toThrow()
+    expect(unused).not.toHaveBeenCalled()
+  })
 })

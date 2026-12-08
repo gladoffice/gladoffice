@@ -134,6 +134,8 @@ it('Docs Review Editor proofreads the selection through the dock, and the edit u
   ])
   f.controller.editor.commands.setTextSelection({ from: 1, to: 22 })
   f.controller.ribbonActions.onAiPreset('docs.proofread-selection')
+  // the first press loads the agent, then launches over the same selection
+  await vi.waitFor(() => expect(f.launches).toHaveLength(1))
   expect(f.launches.at(-1)).toMatchObject({
     intent: 'send-preset',
     presetId: 'docs.proofread-selection',

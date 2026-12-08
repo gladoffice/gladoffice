@@ -4,6 +4,7 @@ import {
   EDIT_INSTRUCTION_MAX,
   EDIT_QUEUE_MAX,
   resolveQueue,
+  selectionForAnchor,
   type DocsEditQueueItem,
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type {
@@ -13,9 +14,15 @@ import type {
 } from '@gladoffice/platform'
 import type { createDocsAgentSurface } from './agent-surface'
 
+type Adapter = ReturnType<typeof createDocsAgentSurface>
 interface DocsAgentQueueOptions {
   editor: Editor
-  adapter: ReturnType<typeof createDocsAgentSurface>
+  /** The mount's adapter loads with its first use, so a capture can wait for it. */
+  adapter: Pick<Adapter, 'releaseSelection'> & {
+    captureQueue(
+      ...args: Parameters<Adapter['captureQueue']>
+    ): ReturnType<Adapter['captureQueue']> | Promise<ReturnType<Adapter['captureQueue']>>
+  }
   getItems(): readonly DocsEditQueueItem[]
   /** Existing controller queueUpdate, queueConsume and queueClear callbacks. */
   update(id: string, instruction: string): void
@@ -76,7 +83,11 @@ export function createDocsAgentQueue(options: DocsAgentQueueOptions): AgentPanel
       }
     },
     locate(id) {
-      if (!disposed) options.adapter.locateQueue(id)
+      const { editor } = options
+      const selection = disposed || editor.isDestroyed ? null : selectionForAnchor(editor, id)
+      if (!selection) return
+      editor.view.dispatch(editor.state.tr.setSelection(selection).setMeta('addToHistory', false))
+      editor.view.focus()
     },
     editInstruction(id, instruction) {
       if (disposed || !instruction.trim() || instruction.length > EDIT_INSTRUCTION_MAX) return
@@ -99,7 +110,7 @@ export function createDocsAgentQueue(options: DocsAgentQueueOptions): AgentPanel
     async prepareBatch() {
       if (disposed) return null
       const captured = options.getItems().map((item) => ({ ...item }))
-      const result = options.adapter.captureQueue(captured, options.heading?.())
+      const result = await options.adapter.captureQueue(captured, options.heading?.())
       if (!result.ok) return null
       const value = result.value
       const batch: AgentPanelPreparedBatch = {
