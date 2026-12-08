@@ -147,18 +147,19 @@ function createFromOpenDocument() {
   return { close, openNew };
 }
 
-it('PDF Add files Create refuses an open document that does not allow copying, with a clear message', async () => {
+it('PDF Add files Create asks for the owner password of an open document that does not allow copying', async () => {
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes: await noCopyPdf() });
   const before = documentStore.getState().file!.bytes;
   const { close, openNew } = createFromOpenDocument();
-  await waitFor(() => expect(screen.getByText(t('addFiles.thisDocument'))).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByTestId('add-files-password')).toBeInTheDocument());
+  expect(screen.getByText(t('addFiles.passwordNeeded'))).toBeInTheDocument();
+  expect(screen.getByTestId('add-files-submit')).toBeDisabled();
+  const field = screen.getByTestId('add-files-password');
+  flushSync(() => fireEvent.change(field, { target: { value: 'owner' } }));
   await waitFor(() => expect(screen.getByTestId('add-files-submit')).toBeEnabled());
   click(screen.getByTestId('add-files-submit'));
-  await waitFor(() => expect(uiStore.getState().errorDialog).not.toBeNull());
-  expect(uiStore.getState().errorDialog!.message).toContain(t('dialogs.error.copyNotAllowed'));
-  expect(uiStore.getState().errorDialog!.message).not.toContain(t('dialogs.error.unexpected'));
-  expect(openNew).not.toHaveBeenCalled();
-  expect(close).not.toHaveBeenCalled();
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(openNew).toHaveBeenCalledOnce();
   expect(documentStore.getState().file!.bytes).toBe(before);
   expect(isEncrypted(documentStore.getState().doc!)).toBe(true);
 });

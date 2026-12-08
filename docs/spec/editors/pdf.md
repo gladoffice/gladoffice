@@ -320,9 +320,10 @@ open` (`e2e/web/pdf-layout.spec.ts`).
   sight, in a frame inside the asking editor's frame, and returns that editor's PDF
   export (the same export as File › Export PDF). Each converter loads on first use, so
   the PDF editor's first download does not grow.
-- A PDF whose permissions do not allow copying is refused like any failing file, with
-  the editor's own check (`assertCopyAllowed`, `src/engine/pdfium/security.ts`) unless its
-  owner password is typed in its row. In Create mode the open document is that entry
+- A PDF whose permissions do not allow copying asks for a password in its row, as a
+  locked one does, and is refused like any failing file, with the editor's own check
+  (`assertCopyAllowed`, `src/engine/pdfium/security.ts`), unless its owner password is
+  typed there. In Create mode the open document is that entry
   with its own security and password, never a copy saved without security, so its copy
   permission is checked the same way. The error dialog names the permission
   (`dialogs.error.copyNotAllowed`), here and wherever the check refuses a source (Insert
@@ -345,7 +346,7 @@ element took.
   - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
   - `PDF add-files build refuses a PDF that does not allow copying, naming it, unless the owner password is given` (unit)
   - `PDF Insert refuses pages of a PDF that does not allow copying and leaves the document as it was` (unit)
-  - `PDF Add files Create refuses an open document that does not allow copying, with a clear message` (unit)
+  - `PDF Add files Create asks for the owner password of an open document that does not allow copying` (unit)
   - `PDF Add files Create takes the open document with its own security and password` (unit)
   - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
   - `PDF ribbon layout collapses groups from the end until they fit` (unit)
