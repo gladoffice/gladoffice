@@ -82,7 +82,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'pages',
-    summary: 'pages: add, copy, remove, move, hide, roles, posts, notes, layout, background, size',
+    summary: 'add, copy, remove, move, hide, roles, posts, notes, layout, background, size',
     ops: [
       'addPage',
       'setPage',
