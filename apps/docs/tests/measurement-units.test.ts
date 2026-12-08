@@ -142,6 +142,27 @@ describe('LengthInput', () => {
     unmount()
   })
 
+  it('a live field typed 1, 2, then 1 again applies 1', () => {
+    setMeasurementUnit('in')
+    const onCommit = vi.fn()
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      value: 1440,
+      onCommit,
+      live: true,
+    })
+    const input = container.querySelector<HTMLInputElement>('input')!
+    flushSync(() => input.focus())
+    for (const text of ['2', '1']) {
+      input.value = text
+      flushSync(() => input.dispatchEvent(new Event('input', { bubbles: true })))
+    }
+    expect(onCommit).toHaveBeenLastCalledWith(1440)
+    flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+    expect(onCommit).toHaveBeenLastCalledWith(1440)
+    expect(input.value).toBe('1')
+    unmount()
+  })
+
   it('clamps to the bounds and steps on the unit grid with the arrow keys', () => {
     setMeasurementUnit('in')
     const onCommit = vi.fn()

@@ -108,7 +108,9 @@
   function handleInput() {
     if (!live || disabled) return
     const raw = input.value.trim()
-    if (isShown(raw)) return
+    // against the value applied last, not the text shown at focus: typed back to that text,
+    // the field applies it again
+    if (raw === (committed === null ? '' : measure.number(committed))) return
     if (raw === '' && allowEmpty) emit(null)
     else if (raw !== '') {
       const parsed = parse(raw)
