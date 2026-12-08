@@ -547,10 +547,13 @@ test('the validator warns about a small label beside its value unless the accept
   )
   assert.match(notes[0], /at least 28 px/)
   assert.match(notes[0], /label-sizes\.mjs floor --out \S+ --ids presentation-fixture-g1\)$/)
-  // listed by template, page and size: no warning; another size on the page still warns
-  const listed = (size) => [{ template: t.id, page: 1, size, reason: 'would break the layout' }]
+  // listed by template, page, size and style: no warning; another size or style still warns
+  const listed = (size, style = 'Mukta|400|#222222') => [
+    { template: t.id, page: 1, size, style, reason: 'would break the layout' },
+  ]
   assert.deepEqual(labelSizeNotes(t, listed(22)), [])
   assert.equal(labelSizeNotes(t, listed(20)).length, 1)
+  assert.equal(labelSizeNotes(t, listed(22, 'Mukta|700|#222222')).length, 1)
   // the web is left alone
   assert.deepEqual(labelSizeNotes({ ...t, category: 'website' }), [])
   assert.deepEqual(labelSizeNotes({ ...t, category: 'mobile-app' }), [])
@@ -637,6 +640,20 @@ test('the floor pass grows every value of the shared style and joins the sets th
     clusters[0].values.map((v) => v.id),
     ['v1', 'v2', 'v3', 'v4'],
   )
+})
+
+test('the floor pass never grows a label of one set as the value of another', () => {
+  // q1 is a 20 px label beside its 30 px value, and the 20 px style of the other set's value
+  const t = deck([
+    text('l1', 200, 300, 360, 30, 14, 'Water', { role: 'label', color: '#555555' }),
+    text('q1', 600, 296, 200, 30, 20, '12 kg', { role: 'label' }),
+    text('v1', 900, 290, 200, 50, 30, '280 mm', { role: 'stat' }),
+  ])
+  const clusters = floorPlan(t, scanTemplate(t).sets)
+  const asValue = clusters.flatMap((c) => c.values.map((v) => v.id))
+  assert.ok(!asValue.includes('q1'), JSON.stringify(clusters.map((c) => [c.labels, c.values])))
+  const paths = clusters.flatMap((c) => c.edits.map((e) => e.path.join('.')))
+  assert.equal(new Set(paths).size, paths.length)
 })
 
 test('known texts are labels whatever their role: an earlier pass left them under 1.8 times their value', () => {

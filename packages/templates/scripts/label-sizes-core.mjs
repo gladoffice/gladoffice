@@ -546,7 +546,7 @@ export const applyProposals = (t, sets) => withEdits(t, proposalEdits(sets))
  * (tools/label-sizes.mjs floor renders each and drops the ones that break the page). A value
  * stacked with its label grows away from it; every other box grows about its centre.
  * Returns `[{ page, size, valueSize, labels, values, edits }]`, `labels` and `values` as
- * `{ id, text, was }`.
+ * `{ id, text, was }` (a label also with its set's `style`, setStyle).
  */
 export function floorPlan(t, sets) {
   const size = Math.round(smallThreshold(t))
@@ -565,9 +565,15 @@ export function floorPlan(t, sets) {
       }
       parts.splice(0, parts.length, ...parts.filter((p) => !joined.includes(p)), part)
     }
-    const texts = flatten(t.pages[pi]).filter((l) => l.el.type === 'text' && !l.rot && !l.skip)
+    // a text that is a label of one set is never a value of another
+    const labelIds = new Set(
+      parts.flatMap((p) => p.sets.flatMap((s) => s.members.map((m) => m.id))),
+    )
+    const texts = flatten(t.pages[pi]).filter(
+      (l) => l.el.type === 'text' && !l.rot && !l.skip && !labelIds.has(l.el.id),
+    )
     for (const { sets: mine, styles } of parts) {
-      const members = mine.flatMap((s) => s.members)
+      const members = mine.flatMap((s) => s.members.map((m) => ({ ...m, style: setStyle(s) })))
       const edits = members.flatMap((m) => sizeEdits(pi, m, size, grownBox(m, size)))
       const values = texts.filter((v) => styles.has(styleKey(v.el)))
       for (const v of values) {
@@ -582,7 +588,7 @@ export function floorPlan(t, sets) {
         page: pi,
         size,
         valueSize,
-        labels: members.map((m) => ({ id: m.id, text: m.text, was: m.size })),
+        labels: members.map((m) => ({ id: m.id, text: m.text, was: m.size, style: m.style })),
         values: values.map((v) => ({ id: v.el.id, text: v.el.text, was: v.el.fontSize })),
         edits,
       })
@@ -594,9 +600,18 @@ export function floorPlan(t, sets) {
 /** web text has its own scale (AUTHORING.md, Web type scale) */
 const WEB_CATEGORIES = new Set(['website', 'mobile-app'])
 
-/** whether `accepted` (tools/accepted-label-sizes.json) lists the set: its template, page and size */
+/** a label set's style but its size: font, weight and colour */
+export const setStyle = (set) => [set.family, set.weight, set.color].join('|')
+
+/** whether `accepted` (tools/accepted-label-sizes.json) lists the set: template, page, size, style */
 const isAccepted = (accepted, t, set) =>
-  accepted.some((a) => a.template === t.id && a.page === set.page + 1 && a.size === set.size)
+  accepted.some(
+    (a) =>
+      a.template === t.id &&
+      a.page === set.page + 1 &&
+      a.size === set.size &&
+      a.style === setStyle(set),
+  )
 
 /**
  * The template validator's warnings for the labels of a template (never a website or mobile

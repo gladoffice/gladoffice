@@ -9,7 +9,7 @@
  *   node tools/label-sizes.mjs scan   --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]
  *   node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N] [--all-a] [--format webp|png]
  *   node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry] [--web]
- *   node tools/label-sizes.mjs floor  --out DIR [--ids a,b] [--since REV] [--dry]
+ *   node tools/label-sizes.mjs floor  --out DIR [--ids a,b] [--since REV] [--put-back FILE] [--dry] [--baseline]
  *
  * floor:  every label set under its page's floor at the floor, its values at 1.4 times it,
  *         where the drawn page shows nothing new broken (the function `floor` below).
@@ -60,6 +60,7 @@ import {
   measureSpec,
   proposalEdits,
   scanTemplate,
+  setStyle,
   smallThreshold,
   withEdits,
   withSize,
@@ -76,7 +77,7 @@ if (!['scan', 'render', 'apply', 'floor'].includes(command) || !out) {
     'usage: node tools/label-sizes.mjs scan --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]\n' +
       '       node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N] [--all-a] [--format webp|png]\n' +
       '       node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry] [--web]\n' +
-      '       node tools/label-sizes.mjs floor  --out DIR [--ids a,b] [--since REV] [--dry]',
+      '       node tools/label-sizes.mjs floor  --out DIR [--ids a,b] [--since REV] [--put-back FILE] [--dry] [--baseline]',
   )
   process.exit(2)
 }
@@ -502,7 +503,7 @@ function grownSince(t, rev) {
   t.pages.forEach((p, pi) => {
     const before = sizes(was.pages?.[pi]?.elements)
     for (const [id, size] of sizes(p.elements))
-      if (before.has(id) && before.get(id) !== size && size < floorPx) grown.add(`${pi}#${id}`)
+      if (before.get(id) < size && size < floorPx) grown.add(`${pi}#${id}`)
   })
   return grown
 }
@@ -514,6 +515,8 @@ function geometryInPage() {
   const ink = window.__inkBoxes()
   /** @type {Record<string, number[]>} */
   const boxes = {}
+  /** @type {Record<string, number[]>} */
+  const own = {}
   /** @type {Record<string, number>} */
   const sizes = {}
   const shown = []
@@ -522,17 +525,18 @@ function geometryInPage() {
   )) {
     const id = /** @type {string} */ (node.dataset.elId)
     if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    if (node.dataset.elType === 'group') continue
+    const r = node.getBoundingClientRect()
+    // as ink: [top, bottom, left, right]
+    const box = [r.top - pb.top, r.bottom - pb.top, r.left - pb.left, r.right - pb.left]
     if (node.dataset.elType === 'text') {
       shown.push(id)
+      own[id] = box
       sizes[id] = parseFloat(getComputedStyle(node.firstElementChild ?? node).fontSize)
-    } else if (node.dataset.elType !== 'group') {
-      const r = node.getBoundingClientRect()
-      // as ink: [top, bottom, left, right]
-      boxes[id] = [r.top - pb.top, r.bottom - pb.top, r.left - pb.left, r.right - pb.left]
-    }
+    } else boxes[id] = box
   }
   const lines = Object.fromEntries(shown.map((id) => [id, ink[id]?.lines ?? []]))
-  return { lines, boxes, sizes, page: [0, pb.height, 0, pb.width] }
+  return { lines, boxes, own, sizes, page: [0, pb.height, 0, pb.width] }
 }
 
 /** what the text-breaks scan finds on page `index` of `t`, and its geometry */
@@ -587,6 +591,10 @@ function breakage(b, a, ids) {
     if (now.length > was.length) return `${id} wraps to ${now.length} lines`
     if (was.every((l) => inside(l, b.page)) && !now.every((l) => inside(l, a.page)))
       return `${id} leaves the page`
+    // the detector forgives a line a little wider than a box that does not wrap; this does not
+    const across = (box) => (l) => l[2] >= box[2] - 1 && l[3] <= box[3] + 1
+    if (was.every(across(b.own[id])) && !now.every(across(a.own[id])))
+      return `${id} runs out of its box`
     const closer = (old, fresh, size) => {
       const before = gapBetween(was, old)
       const after = gapBetween(now, fresh)
@@ -617,13 +625,18 @@ const NOT_TRIED = 'made before the rule (2026-12-05); not tried yet'
  * its values at 1.4 times it, each page drawn before and after; a cluster that breaks the page
  * (breakage) is put back as it was. Then the template files are written (a cluster the
  * validator then objects to is put back too), the stored translation sizes under 70 % of a new
- * size are raised to 70 % (MIN_SCALE), and tools/accepted-label-sizes.json lists every set
- * still under the floor. `--since REV` takes only the sets with a label grown since REV;
- * `--dry` writes no template. In --out: floor.json (raised and put back), pages.json (for
- * tools/before-after.mjs).
+ * size are raised to 70 % (MIN_SCALE), and tools/accepted-label-sizes.json takes the sets put
+ * back (writeAccepted). `--since REV` takes only the sets with a label grown since REV;
+ * `--put-back FILE` puts back the sets it names with their reason (a translation that no
+ * longer fits: translations.mjs check); `--dry` writes no file. In --out: floor.json (raised
+ * and put back), pages.json (for tools/before-after.mjs).
  */
 async function floor() {
   const since = opt('--since')
+  if (since)
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${since}^{commit}`], {
+      cwd: TEMPLATES_ROOT,
+    })
   const plans = []
   for (const id of opt('--ids')?.split(',') ?? templateIds()) {
     const t = readTemplate(id)
@@ -638,6 +651,19 @@ async function floor() {
   const dropped = []
   const drop = (t, c, why) =>
     dropped.push({ template: t.id, page: c.page + 1, why, labels: c.labels, values: c.values })
+  // `--put-back FILE`: sets found to break elsewhere (a translation), `[{ template, page, label, why }]`
+  const putBack = opt('--put-back') ? JSON.parse(readFileSync(opt('--put-back'), 'utf8')) : []
+  for (const plan of plans)
+    plan.clusters = plan.clusters.filter((c) => {
+      const hit = putBack.find(
+        (p) =>
+          p.template === plan.t.id &&
+          p.page === c.page + 1 &&
+          c.labels.some((l) => l.id === p.label),
+      )
+      if (hit) drop(plan.t, c, hit.why)
+      return !hit
+    })
   await withRenderPage(
     async (page) => {
       for (const plan of plans) {
@@ -696,8 +722,6 @@ async function floor() {
       plan.clusters = bad.length ? plan.clusters.filter((c) => !bad.includes(c)) : []
       result = text
     }
-    if (!plan.clusters.length || rest.includes('--dry')) continue
-    writeFileSync(file, result)
     for (const c of plan.clusters)
       raised.push({
         template: t.id,
@@ -707,6 +731,8 @@ async function floor() {
         labels: c.labels,
         values: c.values,
       })
+    if (!plan.clusters.length || rest.includes('--dry')) continue
+    writeFileSync(file, result)
     raiseTranslationSizes(t, plan.clusters)
   }
   writeFileSync(join(out, 'floor.json'), JSON.stringify({ raised, dropped }, null, 1))
@@ -723,7 +749,7 @@ async function floor() {
       1,
     ),
   )
-  if (!rest.includes('--dry')) writeAccepted(dropped)
+  if (!rest.includes('--dry')) writeAccepted(raised, dropped)
   const sum = (list, f) => list.reduce((s, c) => s + f(c), 0)
   console.log(
     `${raised.length} clusters raised (${sum(raised, (c) => c.labels.length)} labels, ` +
@@ -755,37 +781,44 @@ function raiseTranslationSizes(t, clusters) {
 }
 
 /**
- * tools/accepted-label-sizes.json: every set the validator would warn about (labelSizeNotes),
- * with its reason: put back by this run, the reason it had, or not tried yet
+ * tools/accepted-label-sizes.json: its entries less the sets this run raised, and the sets it
+ * put back with their reason. `--baseline` also lists every other set the validator would warn
+ * about (labelSizeNotes) as not tried yet: once, when the list is started.
  */
-function writeAccepted(dropped) {
+function writeAccepted(raised, dropped) {
   const old = existsSync(ACCEPTED_FILE)
     ? JSON.parse(readFileSync(ACCEPTED_FILE, 'utf8'))
     : { labels: [] }
-  const labels = []
-  for (const id of templateIds()) {
-    const t = readTemplate(id)
-    if (APART.has(t.category)) continue
-    for (const set of scanTemplate(t).sets) {
-      if (!set.members.some((m) => m.partner)) continue
-      const entry = { template: id, page: set.page + 1, size: set.size }
-      const same = (e) => e.template === id && e.page === entry.page
-      const now = dropped.find(
-        (d) => same(d) && d.labels.some((l) => set.members.some((m) => m.id === l.id)),
-      )
-      const had = old.labels.find((e) => same(e) && e.size === entry.size)
-      labels.push({
-        ...entry,
-        reason: now ? `would break the layout: ${now.why}` : (had?.reason ?? NOT_TRIED),
-      })
+  const key = (e) => `${e.template}#${e.page}#${e.size}#${e.style}`
+  const entries = (list, reason) =>
+    list.flatMap((c) =>
+      [...new Set(c.labels.map((l) => `${l.was}#${l.style}`))].map((k) => {
+        const [size, style] = k.split(/#(.*)/s)
+        return { template: c.template, page: c.page, size: Number(size), style, reason: reason(c) }
+      }),
+    )
+  const gone = new Set(entries(raised, () => '').map(key))
+  const byKey = new Map(old.labels.filter((e) => !gone.has(key(e))).map((e) => [key(e), e]))
+  for (const e of entries(dropped, (c) => `would break the layout: ${c.why}`)) byKey.set(key(e), e)
+  if (rest.includes('--baseline'))
+    for (const id of templateIds()) {
+      const t = readTemplate(id)
+      if (APART.has(t.category)) continue
+      for (const set of scanTemplate(t).sets) {
+        if (!set.members.some((m) => m.partner)) continue
+        const e = { template: id, page: set.page + 1, size: set.size, style: setStyle(set) }
+        if (!byKey.has(key(e))) byKey.set(key(e), { ...e, reason: NOT_TRIED })
+      }
     }
-  }
+  const labels = [...byKey.values()].sort(
+    (a, b) => a.template.localeCompare(b.template) || a.page - b.page || a.size - b.size,
+  )
   writeFileSync(
     ACCEPTED_FILE,
     `${JSON.stringify(
       {
         about:
-          'Label sets left under the floor (TASTE.md, Labels beside a value): the template validator does not warn about a set listed here by template, page and label size. The list only shrinks; tools/label-sizes.mjs floor rewrites it.',
+          'Label sets left under the floor (TASTE.md, Labels beside a value): the template validator does not warn about a set listed here by template, page, label size and style (font, weight, colour). The list only shrinks; tools/label-sizes.mjs floor rewrites it.',
         labels,
       },
       null,
