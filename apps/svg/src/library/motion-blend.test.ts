@@ -123,7 +123,7 @@ describe('motion blending', () => {
     expect(worstReach(both, ['forearm-r', 'hand-r-target'])).toBeLessThan(1)
   })
 
-  it('a crossfade starts at the base, ends at the motion and turns each bone the short way', () => {
+  it('a crossfade starts at the base, ends at the motion and never flips a bone between frames', () => {
     const walk = applied(open(PERSON), 'walk')
     const plain = applied(walk, 'wave', 1000)
     const faded = applied(walk, 'wave', 1000, { crossfade: 400 })
@@ -151,24 +151,13 @@ describe('motion blending', () => {
     for (let i = 1; i < roots.length; i += 1)
       expect(roots[i]).toBeGreaterThanOrEqual(roots[i - 1] - 0.11)
 
-    // the shorter arc: a head turned to 350° fades to the motion's 0° through 355°, not 175°
-    const person = open(PERSON)
-    const setup = person.bones!.head.rotation
-    const head = {
-      ...newTrack('head-turn', { boneId: 'head' }, 'rotation'),
-      keyframes: [0, 3000].map((time, i) => ({
-        id: `h${i}`,
-        time,
-        value: setup + 350,
-        easing: { kind: 'linear' as const },
-      })),
-    }
-    const turned = applied({ ...person, tracks: [head] }, 'wave', 1000, { crossfade: 600 })
-    for (let t = 1000; t <= 1600; t += 50) {
-      const offset = turn(poseAt(turned, t).head.rotation - setup)
-      expect(offset, `head at ${t}`).toBeGreaterThanOrEqual(-10.2)
-      expect(offset, `head at ${t}`).toBeLessThanOrEqual(0.2)
-    }
+    // a half-weight wave over a run never flips an arm between frames, where the two are far
+    // apart (each source moves it a few degrees a frame)
+    const run = applied(open(PERSON), 'run')
+    const mixed = applied(run, 'wave', 0, { mask: 'upperBody', weight: 0.5 })
+    const arm = frames(mixed).map((t) => poseAt(mixed, t)['upper-arm-r'].rotation)
+    for (let i = 1; i < arm.length; i += 1)
+      expect(Math.abs(arm[i] - arm[i - 1]), `frame ${i}`).toBeLessThan(30)
   })
 
   it('a once motion with a crossfade blends back to the base before its end', () => {
@@ -329,6 +318,20 @@ describe('motion blending', () => {
     }
     const raised = applied({ ...person, tracks: [lowered] }, 'wave', 0, { weight: 0.5 })
     expect(poseAt(raised, 1500).root.y).toBeCloseTo(person.bones!.root.y + 75, 0)
+    // a root turned by earlier keys stays turned (its rotation is not written), and the body
+    // hangs from it as it plays: each hand's target at its hand
+    const tilt = {
+      ...newTrack('root-r', { boneId: 'root' }, 'rotation'),
+      keyframes: [0, 3000].map((time, i) => ({
+        id: `t${i}`,
+        time,
+        value: person.bones!.root.rotation + 30,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const tilted = applied({ ...person, tracks: [tilt] }, 'wave', 0, { weight: 0.5 })
+    expect(poseAt(tilted, 1000).root.rotation).toBeCloseTo(person.bones!.root.rotation + 30, 5)
+    expect(worstReach(tilted, ['forearm-r', 'hand-r-target'])).toBeLessThan(1)
     // a ball on the root rolls by the root's travel at half weight, and stops when the root does
     const ball = open(
       PERSON.replace(
@@ -350,6 +353,18 @@ describe('motion blending', () => {
     const stood = applied(applied(ball, 'walk'), 'wave', 1000)
     const roll = poseAt(stood, 1000)['x-ball'].rotation
     for (const t of [1500, 2500]) expect(poseAt(stood, t)['x-ball'].rotation).toBeCloseTo(roll, 0)
+    // a ball's own spin plays on under a walk at weight 0
+    const spin = {
+      ...newTrack('spin', { boneId: 'x-ball' }, 'rotation'),
+      keyframes: [0, 3000].map((time, i) => ({
+        id: `s${i}`,
+        time,
+        value: i * 270,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const spun = applied({ ...ball, tracks: [spin] }, 'walk', 0, { weight: 0 })
+    expect(poseAt(spun, 1000)['x-ball'].rotation).toBeCloseTo(90, 0)
     // with a crossfade it slows to a stop with the root, never turning back
     const slowed = applied(applied(ball, 'walk'), 'wave', 1000, { crossfade: 300 })
     const turns = frames(slowed).map((t) => poseAt(slowed, t)['x-ball'].rotation)

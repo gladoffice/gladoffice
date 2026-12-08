@@ -619,7 +619,6 @@ export function applyMotion(
             )),
       )
     : []
-  const rollFrom = poseAt(project, start)
 
   // Each frame: the base (the keys already there, IK solved) and the motion composed per bone,
   // then each written limb's target (a leg's in artboard space, any other at its tip).
@@ -640,6 +639,8 @@ export function applyMotion(
         pose[id] = additive
           ? addLocal(base[id], frame.pose[id], c.setup[id], w)
           : blendLocal(base[id], frame.pose[id], w)
+    // the root's rotation is never written (turned leaves it out), so it plays as the base's
+    if (c.root) pose[c.root] = { ...pose[c.root], rotation: base[c.root].rotation }
     const world = boneWorldMatrices(project, pose)
     for (const constraint of written) {
       const last = constraint.boneIds.at(-1)!
@@ -663,7 +664,7 @@ export function applyMotion(
       const local = parent ? applyMatrix(invertMatrix(world.get(parent)!) ?? IDENTITY, tip) : tip
       pose[constraint.targetId] = { ...pose[constraint.targetId], x: local.x, y: local.y }
     }
-    return { pose, world, baseWorld }
+    return { base, pose, world, baseWorld }
   }
 
   // Samples per bone; children of a chain keep the world angle forward kinematics gave them.
@@ -677,7 +678,7 @@ export function applyMotion(
   const angled = [...turned, ...planted]
   frames.forEach((frame, i) => {
     if (i < offset || i >= offset + times.length) return
-    const { pose: patch, world, baseWorld } = compose(i)
+    const { base, pose: patch, world, baseWorld } = compose(i)
     const solved = boneWorldMatrices(solvedProject, poseAt(solvedProject, null, patch))
     for (const id of angled) {
       const parent = c.bones[id].parentId
@@ -689,8 +690,9 @@ export function applyMotion(
       push(id, frame.time, patch[id].x, patch[id].y, nearTurn(rotation, patch[id].rotation))
     }
     for (const id of rolling) {
-      const roll = (patch[c.root!].x - rollFrom[c.root!].x) / c.bones[id].length
-      const rotation = rollFrom[id].rotation + roll * (180 / Math.PI)
+      // the base's own turn, plus the travel the written root adds to the base's
+      const roll = (patch[c.root!].x - base[c.root!].x) / c.bones[id].length
+      const rotation = base[id].rotation + roll * (180 / Math.PI)
       // whole turns count: no nearTurn, which would take a fast wheel the shorter way back
       samples.set(id, [...(samples.get(id) ?? []), { timeMs: frame.time, ...patch[id], rotation }])
     }

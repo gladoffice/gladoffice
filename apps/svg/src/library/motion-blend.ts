@@ -61,24 +61,17 @@ export function blendWeight(blend: MotionBlend, start: number, end: number, hand
   return { at, window }
 }
 
-/** The angle `w` of the way from `a` to `b`, the shorter way round. */
-function blendAngle(a: number, b: number, w: number): number {
-  if (w >= 1) return b
-  if (w <= 0) return a
-  const d = b - a - 360 * Math.round((b - a) / 360)
-  return a + d * w
-}
-
 export const lerp = (a: number, b: number, w: number) => (w >= 1 ? b : w <= 0 ? a : a + (b - a) * w)
 
-/** A bone `w` of the way from the base to the motion (rotation the shorter way). */
+/**
+ * A bone `w` of the way from the base to the motion. Angles go straight, as the tracks hold
+ * them (each continuous): a shorter way chosen per frame flips sides where they are 180° apart.
+ */
 export function blendLocal(base: BoneLocal, motion: BoneLocal, w: number): BoneLocal {
-  if (w >= 1) return motion
-  if (w <= 0) return base
   return {
     x: lerp(base.x, motion.x, w),
     y: lerp(base.y, motion.y, w),
-    rotation: blendAngle(base.rotation, motion.rotation, w),
+    rotation: lerp(base.rotation, motion.rotation, w),
   }
 }
 

@@ -1125,9 +1125,10 @@ document opened from an asset (section 11):
   the crossfade, or at the start without one. The `x` and `y` tracks of the motion's bones
   that earlier keys moved are written too (at the setup unless this motion lifts the bone),
   so walk, then wave, then sit stays where the walk stopped and does not bob. A ball or wheel
-  rolls on from the angle it had at the start by the root's travel as written (whole turns
+  turns as the base turns it plus the travel the written root adds to the base's (whole turns
   count), so it slows and stops with the root, and one with keys stops where a motion that
-  does not travel keys the root. Keys before and after the motion's span ease into and out of
+  does not travel keys the root. The root's rotation is never written: it plays as the base
+  has it, and the body is worked out on it. Keys before and after the motion's span ease into and out of
   its first and last keys as their easing says; a held key the motion ends inside of still
   holds after it.
 
@@ -1151,12 +1152,12 @@ frame before the motion is written (its tracks sampled, IK solved).
   only when a bone it hangs from is written: its bones keep their base angles and its target
   follows its tip, so it hangs from the moved body as it did before.
 - **`crossfade`** (ms): over the first N ms after the start the result goes from the base to
-  the motion, its weight eased from 0 to 1 (smoothstep). Each bone's rotation takes the shorter
-  arc between the two angles; positions, lifts and a leg's IK target (artboard px) go in a
-  straight line, so a foot moves straight from where the base plants it to where the motion
-  does. Any other limb's target follows the tip of its blended bones, so a hand swings on its
-  arm's arc. A
-  once motion that ends before the document does also blends back to the base over its last
+  the motion, its weight eased from 0 to 1 (smoothstep). Each bone's rotation goes straight
+  between the two angles as their tracks hold them (each continuous; a shorter way chosen per
+  frame would flip sides where the two are 180° apart); positions, lifts and a leg's IK target
+  (artboard px) go in a straight line too, so a foot moves straight from where the base plants
+  it to where the motion does. Any other limb's target follows the tip of its blended bones,
+  so a hand swings on its arm's arc. A once motion that ends before the document does also blends back to the base over its last
   N ms (the keys after it play on). N is at most half the motion's span.
 - **`additive: true`**: the motion's offsets from its rest pose (the setup pose: its rotations
   and lifts as the library writes them; never its travel) are added to the base, times
@@ -2186,7 +2187,7 @@ Blending (`apps/svg/src/library/motion-blend.test.ts`):
 - `a motion after a walk stands where the walk stopped and does not bob`
 - `an upper-body wave over a walk leaves the feet, legs, hips and root exactly as they were`
 - `a lower-body walk under a wave keeps the wave and carries the arms along`
-- `a crossfade starts at the base, ends at the motion and turns each bone the short way`
+- `a crossfade starts at the base, ends at the motion and never flips a bone between frames`
 - `a once motion with a crossfade blends back to the base before its end`
 - `an additive idle over a walk adds its offsets times the weight and keeps the feet planted`
 - `an additive idle on a walking dog keeps its paws planted`
