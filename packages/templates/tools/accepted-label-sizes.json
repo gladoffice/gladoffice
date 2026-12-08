@@ -3373,21 +3373,14 @@
       "page": 1,
       "size": 10.6,
       "style": "DM Sans|700|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "resume-amara-flight-path-g7133",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|600|#222e4e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: guest-label wraps to 2 lines"
     },
     {
       "template": "resume-andrade-solar-zine-g11226",
       "page": 1,
       "size": 11,
       "style": "Lato|400|#E9EEE2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: exp-head meets \" instalados em\nprojetos solares \" (m1-l)"
     },
     {
       "template": "resume-atlas-gate-leader-g30722",
@@ -3401,63 +3394,49 @@
       "page": 1,
       "size": 15,
       "style": "Open Sans|400|#e4eef3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: x1-date wraps to 2 lines"
     },
     {
       "template": "resume-beauty-retail-tiles-g33229",
       "page": 1,
       "size": 14,
       "style": "Inter|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "resume-beauty-retail-tiles-g33229",
-      "page": 1,
-      "size": 16,
-      "style": "Inter|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: engagement-stat-label \"engagement\" breaks between \"e\" and \"m\""
     },
     {
       "template": "resume-bright-local-places-g33274",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|600|#F4F1E8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "resume-elena-flight-record-g9068",
-      "page": 1,
-      "size": 19,
-      "style": "Source Sans 3|600|#E5E7DD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: occupancy-label runs into snapshot-rule"
     },
     {
       "template": "resume-ellsworth-operating-record-g7266",
       "page": 1,
       "size": 12,
       "style": "Source Sans 3|400|#efeee3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: text14 comes too close to text15"
     },
     {
       "template": "resume-interchange-paths-g32990",
       "page": 1,
       "size": 15,
       "style": "Spline Sans|400|#342C26",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (impact-label: text 85px taller than its box 67px)"
     },
     {
       "template": "resume-kobayashi-light-stage-g11198",
       "page": 1,
       "size": 14,
       "style": "Noto Sans JP|400|#233A3C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: c-email \"yui@madesign.studio\" breaks between \"s\" and \"t\""
     },
     {
       "template": "resume-kovac-system-atlas-g11212",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|400|#233D4D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: m1-lbl meets \" PROJECTS \" (proj-head)"
     },
     {
       "template": "resume-local1000-ai-ml-engineer-terminal-dark-g20116",
@@ -3471,77 +3450,70 @@
       "page": 1,
       "size": 13,
       "style": "Noto Sans SC|400|#304446",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sk1-t comes too close to sk2-t"
     },
     {
       "template": "resume-local1000-marketing-infographic-g20822",
       "page": 1,
       "size": 10.5,
       "style": "Inter|700|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: m3-label \"campaigns\" breaks between \"n\" and \"s\""
     },
     {
       "template": "resume-local1000-marketing-manager-watercolor-wash-g20829",
       "page": 1,
       "size": 9.5,
       "style": "DM Sans|400|#343F3C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: metric1-l meets \" 3.4M \" (metric2-v)"
     },
     {
       "template": "resume-local1000-pride-month-nonprofit-organizer-g20527",
       "page": 1,
       "size": 11.2,
       "style": "Public Sans|400|#E7ECEB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-1-l wraps to 2 lines"
     },
     {
       "template": "resume-local1000-sales-executive-pop-art-g20930",
       "page": 1,
       "size": 11.5,
       "style": "Source Sans 3|400|#303b43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: m1-label wraps to 2 lines"
     },
     {
       "template": "resume-local1000-sales-executive-vaporwave-synthwave-g20937",
       "page": 1,
       "size": 12,
       "style": "BIZ UDPGothic|400|#a7d7d1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "resume-local1000-tax-accountant-ledger-grid-g20363",
-      "page": 1,
-      "size": 16,
-      "style": "Noto Sans|400|#285b46",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: x1-date meets \" 営業統括本部長 ｜ ネオン精機株式会社 \" (x1-role)"
     },
     {
       "template": "resume-marcus-kade-work-record-g7225",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|400|#15283c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (text10: word 232px wider than box 219px)"
     },
     {
       "template": "resume-marlowe-vega-growth-folio-g7213",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|600|#e6e6d8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: text14 comes too close to text15"
     },
     {
       "template": "resume-marlowe-vega-growth-folio-g7213",
       "page": 1,
       "size": 14,
       "style": "Source Sans 3|400|#e6e6d8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: text8 wraps to 3 lines"
     },
     {
       "template": "resume-nina-fraser-listening-g33053",
       "page": 1,
       "size": 13.5,
       "style": "DM Sans|500|#3B2E1F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (seats-label: text 80px taller than its box 53px)"
     },
     {
       "template": "resume-prairie-winter-coach-g31340",
@@ -3555,14 +3527,14 @@
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|400|#eee1c8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: body wraps to 2 lines"
     },
     {
       "template": "resume-rei-sato-shipping-systems-g9195",
       "page": 1,
       "size": 13,
       "style": "Noto Sans JP|400|#e4edf0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: gauge-jp runs into e60"
     },
     {
       "template": "resume-rhythm-stride-coach-g33226",
@@ -3576,14 +3548,14 @@
       "page": 1,
       "size": 11.5,
       "style": "Source Sans 3|600|#4E5B3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: project-number-label wraps to 2 lines"
     },
     {
       "template": "resume-rowing-coordinator-resume-g8183",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|500|#E4ECDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: contact meets \" expériences détaillées \" (experience-anchor-label)"
     },
     {
       "template": "resume-thresholds-of-rome-g33137",
