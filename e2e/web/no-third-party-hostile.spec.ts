@@ -608,6 +608,10 @@ test(".glad website: an embed's Preview loads that embed and nothing else", asyn
   steps.preview = 'pressed'
   await settle(page, 5000)
   const seen = await report(testInfo, steps, new RegExp(`^ext-${EMBED_CASE}\\.`))
+  // the embed's own request is seen: Preview worked, and the recorder catches what a frame asks
+  expect(recorder.seen().map((s) => `${s.outcome} ${s.url}`)).toContain(
+    `sent https://ext-${EMBED_CASE}.example.net/player`,
+  )
   expect(
     seen.map((s) => `${s.outcome} ${s.type} ${s.url}`),
     'requests besides the embed',

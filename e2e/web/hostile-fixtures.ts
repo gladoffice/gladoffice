@@ -25,7 +25,6 @@ export const ext = (c: string, what: string) => ({
   http: `http://ext-${c}.invalid/${what}`,
   https: `https://ext-${c}.example.net/${what}`,
 })
-/** a sentinel address, http for even `n` and https for odd */
 export const sentinel = (c: string, what: string, secure = false) =>
   secure ? ext(c, what).https : ext(c, what).http
 

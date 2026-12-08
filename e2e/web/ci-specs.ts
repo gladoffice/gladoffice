@@ -55,6 +55,7 @@ export const SLOW = [
   'docs-layout.spec.ts', // 17.6
   'file-menu.spec.ts', // 12.8
   'docs-mobile.spec.ts', // 8.1
+  'no-third-party-hostile.spec.ts', // 7.6 (Chromium, local, 2026-12-09)
   'conversion-matrix.spec.ts', // 7.4
   'file-menu-actions.spec.ts', // 6.3
   'site-pages.spec.ts', // 5.0
