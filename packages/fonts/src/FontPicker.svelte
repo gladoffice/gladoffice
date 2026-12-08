@@ -329,7 +329,7 @@
         {/if}
       </div>
       <!-- the shared Select, drawn at once and loaded while idle: Design's text toolbar holds
-           this picker at its opening (MIGRATION-native-controls.md, Fields of an opening) -->
+           this picker at its opening (docs/spec/shell.md, Selects are our own) -->
       <LazySelect
         class="script-filter"
         value={script}

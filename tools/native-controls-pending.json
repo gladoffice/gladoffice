@@ -1,4 +1,4 @@
 {
-  "about": "Files that still hold a native control the suite replaces, with a count per kind (tools/check-native-controls.mjs; docs/spec/shell.md, UI consistency). The list only shrinks; empty before Alpha (owner decision, 2026-12-05). How to convert: MIGRATION-native-controls.md.",
+  "about": "Files that still hold a native control the suite replaces, with a count per kind (tools/check-native-controls.mjs; docs/spec/shell.md, UI consistency). The list only shrinks; empty before Alpha (owner decision, 2026-12-05).",
   "files": {}
 }

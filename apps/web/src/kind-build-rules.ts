@@ -128,7 +128,7 @@ export const websiteOnUse: AfterOpenRule = {
 
 /**
  * the shared Select behind a kind's LazySelect fields, loaded while idle (`likelyAfterOpen`;
- * MIGRATION-native-controls.md, Fields of an opening)
+ * docs/spec/shell.md, Selects are our own)
  */
 export const lazySelect = (fields: string): AfterOpenRule => ({
   module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,

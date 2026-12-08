@@ -47,7 +47,8 @@ it('the form controls carry zero specificity and inherit the font', () => {
         /^:where\(\.gladoffice-form\)(\s+:where\(|\s*$|\s*\{|$)/,
       )
   expect(css).toMatch(/font-family: inherit;\s*font-size: var\(--text-md\)/)
-  expect(css).toMatch(/select:not\(\[multiple\], \[size\]\)\)\s*\{[^}]*appearance: none/)
+  // every select is the shared Select, which brings its own closed look (menu-select.css)
+  expect(css).not.toMatch(/\bselect\b/)
   expect(css).toContain('::-webkit-inner-spin-button')
   expect(css).toContain('::-webkit-slider-thumb')
   expect(css).toContain('::-moz-range-thumb')

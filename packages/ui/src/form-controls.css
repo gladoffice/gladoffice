@@ -2,15 +2,15 @@
 /* Shared form controls (docs/spec/shell.md, UI consistency). A container opts in with the
    `gladoffice-form` class. Every selector has zero specificity, so a component's own
    styles always win. Only the controls that look different across Chromium, WebKit and
-   WebKitGTK are restyled (the owner's native-controls rule, 2026-11-17): the closed
-   select, number spin buttons, the range and the radio. The checkbox stays native and
-   takes the accent. */
+   WebKitGTK are restyled (the owner's native-controls rule, 2026-11-17): number spin
+   buttons, the range and the radio. The checkbox stays native and takes the accent; a
+   select is the shared Select, with its own look. */
 
 :where(.gladoffice-form) {
   accent-color: var(--accent);
 }
 
-:where(.gladoffice-form) :where(button, input, select, textarea) {
+:where(.gladoffice-form) :where(button, input, textarea) {
   /* the UI font at the controls' size, never the browser's Arial (a framed editor's dialog
      text may be larger; the page's own rules win in the shell) */
   font-family: inherit;
@@ -18,7 +18,7 @@
   color: inherit;
 }
 
-/* text-like fields and the closed select */
+/* text-like fields */
 :where(.gladoffice-form)
   :where(
     input:not([type]),
@@ -29,7 +29,6 @@
     input[type='url'],
     input[type='password'],
     input[type='tel'],
-    select:not([multiple], [size]),
     textarea
   ) {
   box-sizing: border-box;
@@ -43,29 +42,6 @@
 
 :where(.gladoffice-form) :where(textarea) {
   padding: 6px 8px;
-}
-
-/* the closed select: no OS look, a chevron in the text colour */
-:where(.gladoffice-form) :where(select:not([multiple], [size])) {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-inline-end: 26px;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 13px) 50%,
-    calc(100% - 9px) 50%;
-  background-size:
-    4px 4px,
-    4px 4px;
-  background-repeat: no-repeat;
-}
-
-:where(.gladoffice-form) :where(select:not([multiple], [size])):where(:dir(rtl)) {
-  background-position:
-    9px 50%,
-    13px 50%;
 }
 
 /* number fields: no spin buttons */

@@ -3906,9 +3906,9 @@ design's Choose a template opens the library over the whole window`
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
   `gladoffice-form` class on a container): the UI font (`font-family: inherit`) at 13 px
   (`--text-md`); text, number and search fields
-  and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
-  on `--surface`; a closed `<select>` has `appearance: none` and a chevron drawn in its
-  text colour; number fields show no spin buttons; a range has a CSS track and a thumb in
+  28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
+  on `--surface` (a select is the shared Select, which brings the same closed look:
+  Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
   `--accent`; a radio is drawn in CSS; a checkbox stays native with
   `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls

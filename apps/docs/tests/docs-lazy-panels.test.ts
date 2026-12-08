@@ -144,7 +144,7 @@ it('no first-open module imports a side panel statically', () => {
 })
 
 it('the Markdown toolbar, shown when a Markdown file opens, loads Select while idle', () => {
-  // its style field is LazySelect (MIGRATION-native-controls.md, Fields of an opening)
+  // its style field is LazySelect (docs/spec/shell.md, Selects are our own)
   const text = source('../src/web-svelte/MarkdownTools.svelte')
   expect(text).toMatch(/^\s*import LazySelect from '@gladoffice\/ui\/svelte\/LazySelect\.svelte'/m)
   expect(text).not.toMatch(/^\s*import \w+ from '@gladoffice\/ui\/svelte\/Select\.svelte'/m)
