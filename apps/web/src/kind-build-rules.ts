@@ -216,8 +216,4 @@ export const audioLikely: AfterOpenRule[] = [
     module: /\/(?:apps\/audio\/src\/project|packages\/audio-core\/src\/flac)\.ts$/,
     why: "the `.gladaudio` project reader and writer with its ZIP reader, and the FLAC encoder a save of an edited clip's source needs: opening or saving a project offline (audio.md, Budgets)",
   },
-  {
-    module: /\/(?:packages\/platform\/src\/write-guard\.ts|apps\/audio\/src\/LabelStrip\.svelte)$/,
-    why: "Save to a picked file's write guard and the label strip of a project or a WAV with labels: both offline too (audio.md, Budgets)",
-  },
 ]
