@@ -24,7 +24,7 @@ const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(reply.message)
   return reply.value
 }
-async function fixture(hostExtras: Partial<AgentHostPort> = {}) {
+async function fixture(hostExtras: Partial<AgentHostPort> = {}, aiAvailable = true) {
   const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
@@ -33,7 +33,7 @@ async function fixture(hostExtras: Partial<AgentHostPort> = {}) {
       host: api,
       lang: () => 'en',
       root: () => target,
-      aiAvailable: () => true,
+      aiAvailable: () => aiAvailable,
     })
     controller.editor.unmount()
     controller.editor.mount(target)
@@ -187,7 +187,7 @@ it('Docs launches omit the selection when nothing is selected', async () => {
 
 // docs-shared-agent.md, Browser adapter mount: the surface loads with its first use
 it('the assistant lists the Docs tools before they load', async () => {
-  const f = await fixture()
+  const f = await fixture({}, false)
   const { manifest } = value(await f.binding.surface.inspect({}))
   const names = manifest.tools.map((tool) => tool.name)
   for (const name of ['apply_ops', 'replace_blocks', 'guide', 'read_blocks'])
@@ -195,7 +195,7 @@ it('the assistant lists the Docs tools before they load', async () => {
 })
 
 it('an op called right after open runs once the surface loads', async () => {
-  const f = await fixture()
+  const f = await fixture({}, false)
   const run = await f.begin()
   const call = {
     id: 'first',
@@ -210,7 +210,7 @@ it('an op called right after open runs once the surface loads', async () => {
 })
 
 it('edits and store history from before the load stay undoable around an agent run', async () => {
-  const f = await fixture()
+  const f = await fixture({}, false)
   const { editor } = f.controller
   editor.commands.insertContentAt(1, 'Typed. ')
   const color = f.controller.pageColor
@@ -235,7 +235,7 @@ it('edits and store history from before the load stay undoable around an agent r
 })
 
 it('an AI press over a selection before the load launches with it once loaded', async () => {
-  const f = await fixture()
+  const f = await fixture({}, false)
   f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
   expect(f.binding.launch()).toEqual({ ok: true, value: undefined })
   await vi.waitFor(() => expect(f.requestAgent).toHaveBeenCalledTimes(1))
@@ -244,8 +244,26 @@ it('an AI press over a selection before the load launches with it once loaded', 
   expect(captured.selection?.summary).toBe('Original')
 })
 
+it('with a provider configured the surface loads while idle, before the first press; without one nothing loads', async () => {
+  const idle = vi.fn((run: () => void) => (run(), 0))
+  vi.stubGlobal('requestIdleCallback', idle)
+  try {
+    const off = await fixture({}, false)
+    expect(idle).not.toHaveBeenCalled()
+    off.binding.dispose()
+    const f = await fixture()
+    expect(idle).toHaveBeenCalledTimes(1)
+    await vi.dynamicImportSettled()
+    f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+    // loaded before the press: it captures at once
+    expect(value(f.binding.launch())).toEqual(expect.any(String))
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 it('a selection changed while the agent loads drops the press', async () => {
-  const f = await fixture()
+  const f = await fixture({}, false)
   f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
   expect(f.binding.launch('send-preset', { presetId: 'docs.proofread-selection' }).ok).toBe(true)
   f.controller.editor.commands.setTextSelection({ from: 10, to: 15 })

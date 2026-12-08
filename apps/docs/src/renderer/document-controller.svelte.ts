@@ -442,6 +442,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get showPagePreview() {
       return st.showPagePreview
     },
+    get aiAvailable() {
+      return !!options.aiAvailable?.()
+    },
     get setShowPagePreview() {
       return setShowPagePreview
     },

@@ -157,6 +157,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       }),
   })
   let writerPolicy = revision
+  let warmed = false
   const releaseEffects = $effect.root(() => {
     $effect.pre(() => {
       // Permission or loading changes are terminal for an active write.
@@ -172,6 +173,15 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         adapter?.refresh()
         queue.refresh()
       })
+    })
+    $effect.pre(() => {
+      // with a provider configured the surface loads while idle, so a first use finds it in
+      // and nothing happens in a load window (docs-shared-agent.md, Browser adapter mount)
+      if (warmed || !controller.aiAvailable) return
+      warmed = true
+      const warm = () => void lazy.ready().catch(() => {})
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 3000 })
+      else setTimeout(warm, 200)
     })
     $effect.pre(() => {
       const state = trackState()

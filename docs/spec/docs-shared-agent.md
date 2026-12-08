@@ -705,7 +705,11 @@ exists only once the surface is in, and the surface takes the editor and documen
 generation it finds then. The store history (`installDocsStoreHistory`) is the editor's
 own: the ribbon's page layout and design changes install it, and the surface installs it
 again (a no-op) when it loads, so edits and store changes made before the load stay in the
-one undo history. A press over a selection before the load answers at once, then captures
+one undo history. With a provider configured (the mount's AI availability), the mount loads
+the surface while the page is idle after the opening (coordinator, 2026-12-08), so the first
+press, dock Send, queue Send or outside call finds it in and nothing happens in a load
+window; without a provider nothing loads. A press over a selection before the load (the
+first idle moment, or a provider configured just now) answers at once, then captures
 the selection and asks the dock when the surface is in, only if the document and the
 selection are still those of the press; a changed selection or a failed load drops the press
 (a preset needs its selection), and the next press tries again. An inspection checks again
@@ -716,5 +720,6 @@ not use this surface; they call `@gladoffice/docs-core`. Acceptance
 they load`, `an op called right after open runs once the surface loads`, `edits and store
 history from before the load stay undoable around an agent run`, `an AI press over a
 selection before the load launches with it once loaded`, `a selection changed while the
-agent loads drops the press`; the build fails when the surface, its tools or its guide enter
+agent loads drops the press`, `with a provider configured the surface loads while idle,
+before the first press; without one nothing loads`; the build fails when the surface, its tools or its guide enter
 Docs' opening (`docsOnUse`, tools/check-web-build/graph.mjs).
