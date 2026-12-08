@@ -81,16 +81,17 @@ export class Animator {
       // opened behind its tab, it composes nothing until the tab comes to the front
       // (docs/spec/shell.md, Background tabs rest)
       const front = ed.host.front
-      const shown =
-        front && !front.front
-          ? new Promise<void>((go) => {
-              const unwatch = front.watch((now) => now && (unwatch(), go()))
-            })
-          : Promise.resolve()
-      void shown.then(nextPaint).then(() => {
-        const behind = front?.front === false
-        if (!behind && model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
-      })
+      const autoplay = (): void => {
+        if (front?.front === false) {
+          const unwatch = front.watch((now) => now && (unwatch(), autoplay()))
+          return
+        }
+        void nextPaint().then(() => {
+          if (front?.front === false) autoplay()
+          else if (model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
+        })
+      }
+      autoplay()
     }
   }
 

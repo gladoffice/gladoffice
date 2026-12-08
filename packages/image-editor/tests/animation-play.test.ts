@@ -186,6 +186,9 @@ describe('animation playback', () => {
     await new Promise((resolve) => setTimeout(resolve, 250))
     flushSync()
     expect(command(again.root, 'play')).not.toBeNull()
+    // and it plays when the tab comes back to stay
+    brief.set(true)
+    await waitFor(() => expect(command(again.root, 'pause')).not.toBeNull())
     again.unmount()
   })
 
