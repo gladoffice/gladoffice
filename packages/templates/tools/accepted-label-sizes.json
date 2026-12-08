@@ -1448,56 +1448,49 @@
       "page": 1,
       "size": 11,
       "style": "Archivo|600|#FFF8E9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: plate-label wraps to 2 lines"
     },
     {
       "template": "newsletter-before-the-city-wakes-g30850",
       "page": 2,
       "size": 15,
       "style": "Spline Sans|600|#F1E2C2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "newsletter-clear-ledger-january-n028",
-      "page": 2,
-      "size": 16,
-      "style": "Poppins|600|#2D3142",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: diary-event-0 comes too close to diary-detail-0"
     },
     {
       "template": "newsletter-holloway-autumn-garden-g3086",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|400|#2A526D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (e200: word 101px wider than box 86px)"
     },
     {
       "template": "newsletter-india-movement-field-letter-g6688",
       "page": 1,
       "size": 12,
       "style": "Source Sans 3|400|#E0E7DA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: count-label meets \" open-plan@example.org \" (contact)"
     },
     {
       "template": "newsletter-jamaica-skyline-outdoor-newsletter-g6122",
       "page": 2,
       "size": 15,
       "style": "Source Sans 3|400|#273f4c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: r2a runs into native-inventory-row-1"
     },
     {
       "template": "newsletter-jeju-market-letter-g6363",
       "page": 1,
       "size": 14,
       "style": "Gowun Dodum|400|#E8D7B5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: number-label wraps to 2 lines"
     },
     {
       "template": "newsletter-last-light-miles-g31418",
       "page": 2,
       "size": 15,
       "style": "Source Sans 3|400|#191919",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (schedule-note: text 81px taller than its box 74px)"
     },
     {
       "template": "newsletter-local1000-auto-detailing-garage-grunge-g20183",
@@ -1511,14 +1504,14 @@
       "page": 1,
       "size": 12,
       "style": "IBM Plex Sans|400|#28485e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: alert-pill-text meets \" $ driftwatch inspect --feature debt_rat\" (incident-prompt)"
     },
     {
       "template": "newsletter-local1000-mlops-drift-digest-g20409",
       "page": 1,
       "size": 12,
       "style": "IBM Plex Mono|400|#28485e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: alert-pill-text meets \" $ driftwatch inspect --feature debt_rat\" (incident-prompt)"
     },
     {
       "template": "newsletter-local1000-nonprofit-impact-g20202",
@@ -1526,13 +1519,6 @@
       "size": 17,
       "style": "Source Sans 3|600|#f2e8cd",
       "reason": "would break the layout: the es translation would not fit (stat1-label: text 52px taller than its box 41px)"
-    },
-    {
-      "template": "newsletter-local1000-real-estate-market-g20003",
-      "page": 1,
-      "size": 17,
-      "style": "Jost|600|#182952",
-      "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
       "template": "newsletter-local1000-real-estate-market-g20003",
@@ -1546,28 +1532,28 @@
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|400|#152F29",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date-16 comes too close to date-19"
     },
     {
       "template": "newsletter-marseille-night-letter-g6526",
       "page": 1,
       "size": 13,
       "style": "Hanken Grotesk|400|#DDE7E3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: number-label wraps to 5 lines"
     },
     {
       "template": "newsletter-new-zealand-festival-fieldnotes-g8122",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|400|#F4F6F1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: number-label wraps to 4 lines"
     },
     {
       "template": "newsletter-petal-post-valparaiso-g31039",
       "page": 1,
       "size": 15.5,
       "style": "Alegreya|400|#FFF7E7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (flowers-label: text 80px taller than its box 61px)"
     },
     {
       "template": "newsletter-petal-post-valparaiso-g31039",
@@ -1580,57 +1566,36 @@
       "template": "newsletter-quiet-current-kanazawa-g30663",
       "page": 1,
       "size": 15,
-      "style": "Karla|600|#F1E7D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "newsletter-quiet-current-kanazawa-g30663",
-      "page": 1,
-      "size": 15,
       "style": "Karla|400|#F1E7D0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "newsletter-quiet-current-kanazawa-g30663",
-      "page": 1,
-      "size": 16,
-      "style": "Karla|600|#204E43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: reserve-copy wraps to 3 lines"
     },
     {
       "template": "newsletter-quiet-current-kanazawa-g30663",
       "page": 2,
       "size": 17,
       "style": "Karla|400|#2A2622",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "newsletter-small-room-news-g10331",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|600|#12313B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: ledger-label-0 runs into ledger-line-0"
     },
     {
       "template": "newsletter-under-one-sky-g31604",
       "page": 1,
       "size": 13,
       "style": "Public Sans|500|#EEE5D4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: fund-label wraps to 2 lines"
     },
     {
       "template": "newsletter-under-one-sky-g31604",
       "page": 1,
       "size": 15,
       "style": "Public Sans|400|#EEE5D4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: books-label wraps to 4 lines"
     },
     {
       "template": "newsletter-under-one-sky-g31604",
       "page": 1,
       "size": 16,
       "style": "Public Sans|500|#EEE5D4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (yards-label: text 79px taller than its box 68px)"
     },
     {
       "template": "photo-collage-local1000-corporate-business-geometric-op-g20125",
