@@ -95,7 +95,7 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
       const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
       if (!/<wp:extent\b/.test(out))
         out = out.replace(
-          /(<v:(?:shape|rect)\b[^>]*\bstyle=")([^"]*)/,
+          /(<v:shape\b[^>]*\bstyle=")([^"]*)/,
           (_whole, head, style: string) =>
             `${head}${style
               .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(patch.widthPx!)}`)

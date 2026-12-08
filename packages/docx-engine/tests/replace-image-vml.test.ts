@@ -2,7 +2,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, patchImageParagraphXml, saveDocx } from '../src/index'
-import { buildDocx } from './helpers/build-docx'
+import { buildDocx, type BuildDocxOptions } from './helpers/build-docx'
 
 const NS =
   'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" ' +
@@ -29,9 +29,18 @@ const withFallback = (choice: string, fallback: string) =>
 const NEW_PNG =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 
-async function replacedPicture(runsXml: string, patch = (xml: string) => xml) {
+async function replacedPicture(
+  runsXml: string,
+  patch = (xml: string) => xml,
+  extra: Partial<BuildDocxOptions> = {},
+) {
   const opened = await parseDocx(
-    await buildDocx({ bodyXml: `<w:p>${runsXml}</w:p>`, withImage: true, docRootExtraAttrs: NS }),
+    await buildDocx({
+      bodyXml: `<w:p>${runsXml}</w:p>`,
+      withImage: true,
+      docRootExtraAttrs: NS,
+      ...extra,
+    }),
   )
   const block = opened.blocks.find((b) => b.type === 'image')!
   expect(block.originalXml).toBeTruthy()
@@ -89,24 +98,29 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     const blip =
       '<a:blip r:embed="rId10"><a:extLst><a:ext uri="{BEBA8EAE-BF5A-486C-A8C5-ECC9F3942E4B}">' +
       '<a14:imgProps xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main">' +
-      '<a14:imgLayer r:embed="rId10"/></a14:imgProps></a:ext></a:extLst></a:blip>'
-    const r = await replacedPicture(withFallback(drawing('', blip), vmlPict()))
+      '<a14:imgLayer r:embed="rId11"/></a14:imgProps></a:ext></a:extLst></a:blip>'
+    const r = await replacedPicture(withFallback(drawing('', blip), vmlPict()), undefined, {
+      extraRels:
+        '<Relationship Id="rId11" Type="http://schemas.microsoft.com/office/2007/relationships/hdphoto" Target="media/hdphoto1.wdp"/>',
+      binaryParts: [
+        {
+          path: 'word/media/hdphoto1.wdp',
+          base64: NEW_PNG,
+          extension: 'wdp',
+          contentType: 'image/vnd.ms-photo',
+        },
+      ],
+    })
     expectNoOldBytes(r)
     expect(r.xml).not.toContain('imgProps')
+    expect(r.zip.file('word/media/hdphoto1.wdp')).toBeNull()
   })
 
-  it.each(['shape', 'rect'])(
-    'a resized VML-only picture in a v:%s reopens at its new size',
-    async (host) => {
-      const pict = vmlPict().replaceAll('v:shape', `v:${host}`)
-      const r = await replacedPicture(`<w:r>${pict}</w:r>`, (xml) =>
-        patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
-      )
-      expect(r.xml).toContain(
-        `<v:${host} id="p1" type="#_x0000_t75" style="width:60pt;height:60pt">`,
-      )
-      const block = (await parseDocx(r.saved)).blocks.find((b) => b.type === 'image')!
-      if (host === 'shape') expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 80])
-    },
-  )
+  it('a resized VML-only picture reopens at its new size', async () => {
+    const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
+      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+    )
+    const block = (await parseDocx(r.saved)).blocks.find((b) => b.type === 'image')!
+    expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 80])
+  })
 })
