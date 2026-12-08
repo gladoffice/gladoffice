@@ -541,7 +541,7 @@ export const zh = {
   appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
   appDocsSaveNotReady: '文档尚未准备好保存。',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    '保存会导致文档中的某个域（日期、页码、交叉引用或表单域）丢失，因此未保存。请撤销更改，或将副本另存为其他格式。',
   appDocsFormatMismatch: '文件名显示为{format}，但其内容是另一种Word格式。',
   appDocsInvalidPackage: '此Word文件已损坏，或不是Word文件。',
   appDocsConversionFailed: '无法转换文档。详细信息：{details}',

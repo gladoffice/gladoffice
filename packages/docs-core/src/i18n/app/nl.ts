@@ -548,7 +548,7 @@ export const nl = {
   appDocsChangedWhileSaving: 'Het document is gewijzigd tijdens het opslaan. Sla opnieuw op.',
   appDocsSaveNotReady: 'Het document is nog niet klaar om te worden opgeslagen.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Het document is niet opgeslagen, omdat daarbij een veld verloren zou gaan (een datum, paginanummer, kruisverwijzing of formulierveld). Maak de wijziging ongedaan of sla een kopie in een andere indeling op.',
   appDocsFormatMismatch:
     'De bestandsnaam geeft {format} aan, maar de inhoud heeft een andere Word-indeling.',
   appDocsInvalidPackage: 'Dit Word-bestand is beschadigd of is geen Word-bestand.',

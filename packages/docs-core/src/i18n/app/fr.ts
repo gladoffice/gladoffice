@@ -548,7 +548,7 @@ export const fr = {
     'Le document a été modifié pendant l’enregistrement. Enregistrez à nouveau.',
   appDocsSaveNotReady: 'Le document n’est pas encore prêt à être enregistré.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Le document n’a pas été enregistré, car un champ serait perdu (date, numéro de page, renvoi ou champ de formulaire). Annulez la modification ou enregistrez une copie dans un autre format.',
   appDocsFormatMismatch:
     'Le nom du fichier indique {format}, mais son contenu est un autre format Word.',
   appDocsInvalidPackage: 'Ce fichier Word est endommagé ou n’est pas un fichier Word.',

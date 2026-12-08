@@ -542,7 +542,7 @@ export const es = {
   appDocsChangedWhileSaving: 'El documento cambió mientras se guardaba. Vuelve a guardarlo.',
   appDocsSaveNotReady: 'El documento aún no está listo para guardarse.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'No se ha guardado el documento porque se perdería uno de sus campos (una fecha, un número de página, una referencia cruzada o un campo de formulario). Deshaz el cambio o guarda una copia en otro formato.',
   appDocsFormatMismatch:
     'El nombre del archivo indica {format}, pero su contenido es de otro formato de Word.',
   appDocsInvalidPackage: 'Este archivo de Word está dañado o no es un archivo de Word.',

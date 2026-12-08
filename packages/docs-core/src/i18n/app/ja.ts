@@ -562,7 +562,7 @@ export const ja = {
   appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
   appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'このまま保存すると文書内のフィールド（日付、ページ番号、相互参照、フォームフィールドなど）が失われるため、保存しませんでした。変更を元に戻すか、別の形式でコピーを保存してください。',
   appDocsFormatMismatch: 'ファイル名は{format}ですが、内容は別のWord形式です。',
   appDocsInvalidPackage: 'このWordファイルは破損しているか、Wordファイルではありません。',
   appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',

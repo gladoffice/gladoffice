@@ -541,7 +541,7 @@ export const ru = {
   appDocsChangedWhileSaving: 'Документ изменился во время сохранения. Сохраните его ещё раз.',
   appDocsSaveNotReady: 'Документ ещё не готов к сохранению.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Документ не сохранён: при сохранении было бы потеряно одно из его полей (дата, номер страницы, перекрёстная ссылка или поле формы). Отмените изменение или сохраните копию в другом формате.',
   appDocsFormatMismatch:
     'В имени файла указан формат {format}, но содержимое относится к другому формату Word.',
   appDocsInvalidPackage: 'Этот файл Word повреждён или не является файлом Word.',

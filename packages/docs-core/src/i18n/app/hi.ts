@@ -535,7 +535,7 @@ export const hi = {
   appDocsChangedWhileSaving: 'सहेजते समय दस्तावेज़ बदल गया। फिर से सहेजें।',
   appDocsSaveNotReady: 'दस्तावेज़ अभी सहेजने के लिए तैयार नहीं है।',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'सहेजने पर दस्तावेज़ का कोई फ़ील्ड (तारीख, पृष्ठ संख्या, क्रॉस-रेफ़रेंस या फ़ॉर्म फ़ील्ड) खो जाता, इसलिए दस्तावेज़ नहीं सहेजा गया। बदलाव वापस लें या किसी दूसरे प्रारूप में प्रतिलिपि सहेजें।',
   appDocsFormatMismatch:
     'फ़ाइल नाम में {format} लिखा है, लेकिन इसकी सामग्री किसी दूसरे Word फ़ॉर्मैट में है।',
   appDocsInvalidPackage: 'यह Word फ़ाइल क्षतिग्रस्त है या Word फ़ाइल नहीं है।',

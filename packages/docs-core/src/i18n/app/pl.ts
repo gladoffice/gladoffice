@@ -543,7 +543,7 @@ export const pl = {
   appDocsChangedWhileSaving: 'Dokument zmienił się podczas zapisywania. Zapisz ponownie.',
   appDocsSaveNotReady: 'Dokument nie jest jeszcze gotowy do zapisania.',
   appDocsFieldLost:
-    'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
+    'Nie zapisano dokumentu, ponieważ utraciłby on jedno z pól (datę, numer strony, odsyłacz lub pole formularza). Cofnij zmianę lub zapisz kopię w innym formacie.',
   appDocsFormatMismatch:
     'Nazwa pliku wskazuje na {format}, ale jego zawartość ma inny format programu Word.',
   appDocsInvalidPackage:

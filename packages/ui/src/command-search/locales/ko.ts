@@ -12,5 +12,5 @@ export default {
   runCommand: '명령 실행',
   quickAccess: '빠른 실행',
   saveAsType: '{format} 형식으로 저장',
-  topBar: 'Top bar',
+  topBar: '상단 표시줄',
 } satisfies Record<keyof typeof en, string>

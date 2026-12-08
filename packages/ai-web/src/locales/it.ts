@@ -2,11 +2,11 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  helpAbout: 'About: {topic}',
-  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
+  helpAbout: 'Informazioni su {topic}',
+  notReady:
+    "Le impostazioni sono state salvate, ma l'assistente AI resta disattivato finché la prova di connessione non va a buon fine.",
   byokNote:
-    // TODO TR38 (Dot): translate
-    'GladOffice has no AI server, account, or credits. Only Use these settings, Test connection and Send contact your chosen provider, which may charge for its use.',
+    'GladOffice non ha server AI, account né crediti propri. Solo i pulsanti «Usa queste impostazioni», «Prova connessione» e «Invia» contattano il provider che hai scelto, che potrebbe addebitarti i costi di utilizzo.',
   provider: 'Fornitore',
   customProvider: 'Personalizzato compatibile con OpenAI',
   customBaseUrl: 'URL di base dell’API personalizzata',
