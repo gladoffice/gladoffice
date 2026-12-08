@@ -3891,105 +3891,84 @@
       "page": 1,
       "size": 12,
       "style": "Be Vietnam Pro|400|#3c4a5c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: participant-label wraps to 2 lines"
     },
     {
       "template": "worksheet-australia-job-cost-sheet-g12366",
       "page": 1,
       "size": 15,
       "style": "IBM Plex Sans|400|#263f3c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-balanced-week-o049",
-      "page": 1,
-      "size": 15,
-      "style": "Hanken Grotesk|700|#1f6e5a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (fields-field-0-label: text 51px taller than its box 29px)"
     },
     {
       "template": "worksheet-celebration-bench-sheet-g8574",
       "page": 1,
       "size": 18,
       "style": "Source Sans 3|400|#FCFEFA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: g8574-p1-e86 \"decorations\" breaks between \"o\" and \"n\""
     },
     {
       "template": "worksheet-chengdu-harvest-weigh-in-g30541",
       "page": 1,
       "size": 13,
       "style": "Manrope|500|#F5EFE4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: name-label \"Name\" breaks between \"m\" and \"e\""
     },
     {
       "template": "worksheet-colibri-arithmetic-route-g9153",
       "page": 1,
       "size": 16,
       "style": "Noto Sans|700|#a4433d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: b-label runs into e223"
     },
     {
       "template": "worksheet-counter-week-rota-o132",
       "page": 1,
       "size": 15,
       "style": "Hanken Grotesk|700|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (coverage: word 113px wider than box 108px)"
     },
     {
       "template": "worksheet-crayon-counting-trail-n006",
       "page": 1,
       "size": 17,
       "style": "Open Sans|400|#18395b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (name-label: word 79px wider than box 72px)"
     },
     {
       "template": "worksheet-four-paper-folds-t137",
       "page": 1,
       "size": 15,
       "style": "Inter|400|#282825",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-garden-writing-sheet-g8504",
-      "page": 1,
-      "size": 13,
-      "style": "Source Sans 3|400|#1F493E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: l00 \"Name\" breaks between \"m\" and \"e\""
     },
     {
       "template": "worksheet-good-game-team-g31033",
       "page": 1,
       "size": 13,
       "style": "B612|700|#2E6B3F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-kenya-reading-scoreboard-sheet-g4499",
-      "page": 1,
-      "size": 18,
-      "style": "Nunito Sans|600|#edf0de",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: round-1 comes too close to round-2"
     },
     {
       "template": "worksheet-linen-mending-appointment-t145",
       "page": 1,
       "size": 14,
       "style": "Source Sans 3|400|#1f2a44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (s0: text 74px taller than its box 50px)"
     },
     {
       "template": "worksheet-little-plan-budget-o017",
       "page": 1,
       "size": 15,
       "style": "Lato|700|#3a3f44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: income0 comes too close to income1"
     },
     {
       "template": "worksheet-local1000-brutalist-strength-log-g20118",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|600|#163b3c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: lift-label comes too close to lift-name"
     },
     {
       "template": "worksheet-local1000-brutalist-strength-log-g20118",
@@ -4003,266 +3982,119 @@
       "page": 1,
       "size": 14,
       "style": "IBM Plex Sans|400|#203E59",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the value of inv-count-lbl is a label itself (shop-q3)"
     },
     {
       "template": "worksheet-local1000-cinco-papel-picado-menu-g20137",
       "page": 1,
       "size": 15,
       "style": "IBM Plex Mono|400|#203E59",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-constructivist-moving-inventory-g20318",
-      "page": 1,
-      "size": 16,
-      "style": "Source Sans 3|400|#293b50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-constructivist-moving-inventory-g20318",
-      "page": 1,
-      "size": 19,
-      "style": "Roboto Condensed|600|#293b50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: shop-q1 runs into shop-rule-1"
     },
     {
       "template": "worksheet-local1000-gagyebu-budget-ledger-g20325",
       "page": 1,
       "size": 16,
       "style": "Gowun Dodum|400|#283d4d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: key-t1 comes too close to key-t3"
     },
     {
       "template": "worksheet-local1000-gagyebu-budget-ledger-g20325",
       "page": 1,
       "size": 17,
       "style": "Gowun Dodum|400|#365b79",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-gagyebu-budget-ledger-g20325",
-      "page": 1,
-      "size": 17,
-      "style": "Gowun Dodum|400|#f4f6f5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-habit-tracker-g20328",
-      "page": 1,
-      "size": 18,
-      "style": "Nunito Sans|700|#e5e9df",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-math-grade3-g20317",
-      "page": 1,
-      "size": 16,
-      "style": "Atkinson Hyperlegible Next|700|#c66b31",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-math-grade3-g20317",
-      "page": 1,
-      "size": 20,
-      "style": "Atkinson Hyperlegible Next|400|#35566b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-local1000-multiplication-table-g20308",
-      "page": 1,
-      "size": 12,
-      "style": "Atkinson Hyperlegible Next|400|#2b4146",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-marlowe-light-ledger-o124",
-      "page": 1,
-      "size": 17,
-      "style": "Work Sans|400|#22211f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-marlowe-light-ledger-o124",
-      "page": 1,
-      "size": 17,
-      "style": "Work Sans|700|#22211f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-match-window-workshop-g31626",
-      "page": 1,
-      "size": 15,
-      "style": "Barlow Semi Condensed|400|#24232B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-match-window-workshop-g31626",
-      "page": 1,
-      "size": 16,
-      "style": "Barlow Semi Condensed|600|#24232B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-museum-label-proof-t053",
-      "page": 1,
-      "size": 16,
-      "style": "Lato|700|#1E1E1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: key-t1 comes too close to key-t3"
     },
     {
       "template": "worksheet-napoli-colour-hunt-g32121",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|700|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (total-label: text 52px taller than its box 28px)"
     },
     {
       "template": "worksheet-nz-recipe-scale-g8262",
       "page": 1,
       "size": 15,
       "style": "Public Sans|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e5 wraps to 2 lines"
     },
     {
       "template": "worksheet-nz-recipe-scale-g8262",
       "page": 1,
       "size": 16,
       "style": "Public Sans|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e5 wraps to 2 lines"
     },
     {
       "template": "worksheet-paper-negative-quote-t100",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|700|#3E5361",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-paper-negative-quote-t100",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#3E5361",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-paper-negative-quote-t100",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|700|#3E5361",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-paris-playtest-garden-g8434",
-      "page": 1,
-      "size": 17,
-      "style": "Source Sans 3|400|#FAFCF5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (head-rate: text 52px taller than its box 31px)"
     },
     {
       "template": "worksheet-pasta-evening-notes-o119",
       "page": 1,
       "size": 13,
       "style": "Open Sans|400|#26221f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-pet-day-dials-g30740",
-      "page": 1,
-      "size": 13,
-      "style": "Spline Sans|600|#282622",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: minutes0 leaves timing-ribbon"
     },
     {
       "template": "worksheet-receipt-horizon-sheet-g8538",
       "page": 1,
       "size": 15,
       "style": "Noto Sans SC|500|#263E3D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-rhythm-weave-g12156",
-      "page": 1,
-      "size": 28,
-      "style": "Noto Sans Devanagari|400|#F4F7F8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-ridgeway-term-progress-o173",
-      "page": 1,
-      "size": 14,
-      "style": "Source Sans 3|700|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-sao-paulo-outdoor-conversation-sheet-g4327",
-      "page": 1,
-      "size": 15,
-      "style": "Noto Sans|600|#e2e8db",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (8538-p1-record-label-0: text 55px taller than its box 38px)"
     },
     {
       "template": "worksheet-singapore-seed-observation-sheet-g8296",
       "page": 1,
       "size": 15,
       "style": "Lato|400|#F2E7CE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: length0 comes too close to length1"
     },
     {
       "template": "worksheet-singapore-seed-observation-sheet-g8296",
       "page": 1,
       "size": 16,
       "style": "Lato|400|#F2E7CE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: length0 comes too close to length1"
     },
     {
       "template": "worksheet-six-game-festival-g31726",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|600|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (recorder-label: word 95px wider than box 92px)"
     },
     {
       "template": "worksheet-south-africa-three-table-examples-career-worksheet-g4637",
       "page": 1,
       "size": 13,
       "style": "Source Sans 3|600|#e7eee8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-south-africa-three-table-examples-career-worksheet-g4637",
-      "page": 1,
-      "size": 17,
-      "style": "Source Sans 3|600|#2b493e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: r1label runs into native-evidence-row-1"
     },
     {
       "template": "worksheet-wag-wash-booking-o199",
       "page": 1,
       "size": 15,
       "style": "Hanken Grotesk|500|#1E1E1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: time0 comes too close to time2"
     },
     {
       "template": "worksheet-wedding-team-relay-g30247",
       "page": 1,
       "size": 13,
       "style": "Spline Sans|400|#171411",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: moment-1-label wraps to 2 lines"
     },
     {
       "template": "worksheet-willow-row-room-review-o069",
       "page": 1,
       "size": 13,
       "style": "Nunito Sans|800|#2c3e50",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "worksheet-writing-growth-rubric-o079",
-      "page": 1,
-      "size": 16,
-      "style": "Source Sans 3|700|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: e14 \"GOOD\" breaks between \"O\" and \"D\""
     },
     {
       "template": "youtube-four-legs-zero-reps-g32310",
