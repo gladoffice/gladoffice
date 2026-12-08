@@ -3712,228 +3712,39 @@
       "reason": "would break the layout: overlaps-text: t-launch-date-304 meets \" 공식몰 단독 런칭 \" (t-launch-sub-307)"
     },
     {
-      "template": "vertical-post-airlock-departure-drop-g9200",
-      "page": 1,
-      "size": 24,
-      "style": "Figtree|400|#e4e8ee",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-batuque-shadow-stage-g13346",
-      "page": 1,
-      "size": 23,
-      "style": "Public Sans|400|#F3E6C6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-bolsillo-bravo-street-programme-g7390",
-      "page": 1,
-      "size": 25,
-      "style": "Source Sans 3|400|#203d3c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-bolsillo-bravo-street-programme-g7390",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|400|#203d3c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-clay-studio-night-sign-g13321",
-      "page": 1,
-      "size": 23,
-      "style": "Public Sans|600|#C7D6C8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-delacroix-garden-gouache-g9313",
-      "page": 1,
-      "size": 24,
-      "style": "Public Sans|400|#e6e5cd",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-dot-music-promo-aurora-gradient-g9356",
-      "page": 1,
-      "size": 27,
-      "style": "Noto Sans SC|400|#E8ECE8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-episode-drift-lines-g9320",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|400|#3a5b64",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-full-body-training-kit-g9296",
-      "page": 1,
-      "size": 23,
-      "style": "Public Sans|400|#e6e2d8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-ha-giang-water-horizon-g13042",
-      "page": 1,
-      "size": 26,
-      "style": "Be Vietnam Pro|500|#b8ced0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-last-kilometre-diary-g33261",
-      "page": 2,
-      "size": 25,
-      "style": "Inter|700|#E3E3E3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "vertical-post-local1000-hanoi-rescue-dog-homecoming-g20556",
       "page": 1,
       "size": 18,
       "style": "Be Vietnam Pro|500|#984036",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-local1000-hanoi-rescue-dog-homecoming-g20556",
-      "page": 1,
-      "size": 19,
-      "style": "Be Vietnam Pro|600|#A74D42",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (contact-frame-label: word 185px wider than box 170px)"
     },
     {
       "template": "vertical-post-local1000-kyoto-pixel-lighthouse-release-g20923",
       "page": 1,
       "size": 24,
       "style": "Noto Sans JP|400|#EEDCC5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (price: text 99px taller than its box 53px)"
     },
     {
       "template": "vertical-post-local1000-kyoto-pixel-lighthouse-release-g20923",
       "page": 1,
       "size": 26,
       "style": "Noto Sans JP|400|#EEDCC5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-local1000-marathon-charity-bauhaus-g20101",
-      "page": 1,
-      "size": 24,
-      "style": "Lato|700|#124737",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-local1000-real-estate-nordic-noir-g20935",
-      "page": 1,
-      "size": 23,
-      "style": "Zen Kaku Gothic New|400|#D5E8F0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (price: text 99px taller than its box 53px)"
     },
     {
       "template": "vertical-post-local1000-santorini-sailing-route-g20913",
       "page": 1,
       "size": 23,
       "style": "GFS Neohellenic|400|#EAF4C5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-local1000-skincare-routine-clinical-g20104",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|600|#123F43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (capacity-text: text 66px taller than its box 35px)"
     },
     {
       "template": "vertical-post-local1000-tax-accountant-refund-season-g20910",
       "page": 1,
       "size": 22,
       "style": "Source Sans 3|600|#315A47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-local1000-vector-database-explainer-g20255",
-      "page": 1,
-      "size": 24,
-      "style": "Figtree|400|#dce6e7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-neon-thread-hourglass-g13145",
-      "page": 1,
-      "size": 22,
-      "style": "Public Sans|400|#355961",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-northlight-learning-route-g13040",
-      "page": 1,
-      "size": 25,
-      "style": "Public Sans|600|#163d58",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-rose-apartment-salon-g33141",
-      "page": 4,
-      "size": 27,
-      "style": "DM Sans|500|#493E43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-shiguang-bowl-stage-g13041",
-      "page": 1,
-      "size": 24,
-      "style": "Noto Sans SC|500|#e7d4b8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-tally-filing-track-g11142",
-      "page": 1,
-      "size": 24,
-      "style": "Lato|400|#F3EEE6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-tumbuh-glaze-study-g13353",
-      "page": 1,
-      "size": 25,
-      "style": "Public Sans|400|#DCE1DA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-vektor-folded-package-g11127",
-      "page": 1,
-      "size": 22,
-      "style": "Rubik|400|#DDE1C7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-violet-crown-marble-game-g7387",
-      "page": 1,
-      "size": 22,
-      "style": "Noto Sans|400|#1e3940",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-voltaqui-garden-charge-g9258",
-      "page": 1,
-      "size": 25,
-      "style": "Noto Sans|400|#e6e9d9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-werkhalle-woven-chair-g13347",
-      "page": 1,
-      "size": 24,
-      "style": "Public Sans|700|#EAE6CE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "vertical-post-yuanyuan-lantern-garden-g3245",
-      "page": 1,
-      "size": 23,
-      "style": "Noto Sans SC|400|#EFE4C8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: ledger-head-r runs into rule-ledger-top"
     },
     {
       "template": "video-birch-shelf-modules-launch-g35042",
