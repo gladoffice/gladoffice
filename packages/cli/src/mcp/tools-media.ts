@@ -500,11 +500,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'pack',
     description: 'Pack a .gladaudio project folder into one .gladaudio file.',
-    positionals: [
-      { key: 'folder', description: 'path of the project folder' },
-      { key: 'out', description: 'output .gladaudio path' },
-    ],
-    options: ['force'],
+    positionals: [{ key: 'folder', description: 'path of the project folder' }],
+    options: [{ key: 'out', description: 'output .gladaudio path', required: true }, 'force'],
   },
   {
     name: 'audio_unpack',

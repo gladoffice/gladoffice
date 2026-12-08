@@ -382,6 +382,9 @@ describe('remote defaults', () => {
       const mix: Record<string, unknown> = { file: 'a.wav' }
       defaultOut(tools.get('audio_render')!, mix, ctx)
       expect(String(mix.out)).toMatch(/\.wav$/)
+      const packed: Record<string, unknown> = { folder: 'talk.gladaudio' }
+      defaultOut(tools.get('audio_pack')!, packed, ctx)
+      expect(String(packed.out)).toMatch(/\/talk\.gladaudio$/)
       const score: Record<string, unknown> = { file: 's.gladmusic', format: 'pdf' }
       defaultOut(tools.get('music_render')!, score, ctx)
       expect(String(score.out)).toMatch(/\.pdf$/)

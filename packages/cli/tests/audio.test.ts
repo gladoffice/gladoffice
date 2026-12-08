@@ -292,6 +292,9 @@ describe('audio command', () => {
     const packed = await call('audio_pack', { folder, out: back })
     expect(packed.isError, packed.text).toBe(false)
     expect(Buffer.compare(readFileSync(back), readFileSync(project))).toBe(0)
+    const again = await call('audio_pack', { folder, out: back })
+    expect(again.json().code).toBe('output_exists')
+    expect((await call('audio_pack', { folder, out: back, force: true })).isError).toBe(false)
   })
 
   it('a failed addTrack reports its dependent ops once', async () => {
