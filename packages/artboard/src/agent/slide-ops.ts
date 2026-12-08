@@ -3,8 +3,16 @@ import { z } from 'zod'
 import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { keyframesGuide } from './keyframes-guide'
 import { checkSteppedEases } from './kf-step-ease'
+import { effectRow } from '../animation/catalogue'
 import {
-  ANIMATION_EFFECTS,
+  CAMERA_NAMES,
+  EFFECT_NAMES,
+  TRANSITION_NAMES,
+  TRIGGER_NAMES,
+  checkPageMotion,
+  checkedTrigger,
+} from './motion-catalog'
+import {
   MEDIA_EFFECTS,
   effectsOf,
   freshEffect,
@@ -24,14 +32,12 @@ import { findLayout, layoutsOf } from '../layouts/layouts'
 import { placeOnLayout } from '../masters/masters'
 import { addSection, moveSection, removeSection, sectionRanges } from '../sections/sections'
 import type {
-  AnimationEffect,
   ArtboardDocument,
   CanvasElement,
   DocTheme,
   ElementAnimation,
   Page,
   ThemeColorSlot,
-  TransitionEffect,
 } from '../types'
 import { movePage } from '../utils/arrange'
 import { setShowLoop } from '../utils/pages'
@@ -53,6 +59,8 @@ import {
   picture,
   pictureOf,
   styleValue,
+  texture,
+  textureOf,
   type OpContext,
   type OpRecord,
 } from './op-common'
@@ -64,35 +72,14 @@ import {
  * commands, the dialogs' pure modules).
  */
 
-const TRANSITIONS = [
-  'none',
-  'fade',
-  'push',
-  'zoom',
-  'wipe',
-  'split',
-  'circle',
-  'cover',
-  'uncover',
-  'dissolve',
-  'random',
-  'morph',
-] as const satisfies readonly ('none' | TransitionEffect)[]
-
 /** the text effects with their own parameters (docs/spec/motion.md, 9.35) */
 const TEXT_EFFECTS = ['text-rise', 'text-blur', 'text-pop', 'word-swap', 'text-stream'] as const
 /** the effects that play on a chart's parts (docs/spec/motion/build-batches.md, 9.10, Chart focus) */
 const CHART_EFFECTS = ['chart-grow', 'chart-focus'] as const
 const effect = z
-  .enum([
-    ...ANIMATION_EFFECTS,
-    ...TEXT_EFFECTS,
-    ...CHART_EFFECTS,
-    'keyframes',
-    'draw-on',
-  ] as AnimationEffect[] as [AnimationEffect, ...AnimationEffect[]])
+  .enum(EFFECT_NAMES)
   .describe(
-    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts from 0), draw-on (a stroke draws); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop; charts only: chart-grow (bars rise, lines draw by category), chart-focus (a pointer tour: guide animation)',
+    'an effect id of the Animate panel (guide effects lists all, with triggers and params). Common: entrance fade, rise, fly-up/down/left/right, zoom, scale-in, wipe, typewriter, count-up, draw-on; emphasis pulse, spin, grow, teeter; exit disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only play, pause, stop; charts only chart-grow, chart-focus (a pointer tour: guide animation); custom keyframes (guide keyframes)',
   )
 const motionPath = z
   .string()
@@ -106,9 +93,11 @@ const sound = z
   .describe('a sound it plays as it starts (null: none)')
 const timing = {
   trigger: z
-    .enum(['auto', 'click'])
+    .enum(TRIGGER_NAMES)
     .optional()
-    .describe('auto: with the page or the previous effect; click: on the next click'),
+    .describe(
+      "auto: with the page or the previous effect; click: on the next click; loop, hover (websites, apps), scroll (websites): as the effect allows (guide effects). Default: auto for an element's first effect, else click, or the effect's own",
+    ),
   duration: z.number().min(0).max(20000).optional().describe('ms (default: the effect’s own)'),
   delay: z.number().min(0).max(10000).optional().describe('ms'),
   path: motionPath.optional(),
@@ -158,8 +147,13 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('setTransition'),
       page: pageRef,
-      effect: z.enum(TRANSITIONS).describe('none removes it'),
+      effect: z
+        .enum(TRANSITION_NAMES)
+        .describe('none removes it; the transitions a document offers: guide effects'),
       duration: z.number().min(100).max(3000).optional().describe('ms (default 600)'),
+      params: timing.params.describe(
+        "the transition's own options (guide effects), replacing its others ({}: none)",
+      ),
       advanceAfter: z
         .number()
         .min(0)
@@ -175,6 +169,30 @@ export const SLIDE_OP_SCHEMAS = {
         .describe('then give every page this transition, sound and timing'),
     })
     .describe("A page's transition in the show, and when it advances"),
+  setCamera: z
+    .object({
+      op: z.literal('setCamera'),
+      page: pageRef,
+      move: z.enum(CAMERA_NAMES).nullable().describe('the camera move (guide effects); null: none'),
+      amount: z
+        .number()
+        .min(0)
+        .max(0.1)
+        .optional()
+        .describe(
+          "share of the page width a layer at depth 1 moves (push-in, pull-out: the page's scale change), default the move's own",
+        ),
+      direction: z.enum(['right', 'left', 'up', 'down']).optional(),
+      duration: z
+        .number()
+        .min(0)
+        .max(120000)
+        .optional()
+        .describe('ms (default: the page’s own time)'),
+    })
+    .describe(
+      "A page's camera move (Animate › Camera): the page drifts, pushes in or pulls out while it shows",
+    ),
   addAnimation: z
     .object({ op: z.literal('addAnimation'), id: elementId, effect, ...timing })
     .describe(
@@ -240,6 +258,7 @@ export const SLIDE_OP_SCHEMAS = {
       reset: z.boolean().optional().describe('first: white, no picture, background graphics shown'),
       fill: fill.optional(),
       picture: picture.nullable().optional().describe('a picture over the fill; null removes it'),
+      texture: texture.optional().describe('or a procedural texture over the fill'),
       hideGraphics: z
         .boolean()
         .optional()
@@ -372,14 +391,19 @@ function timed(
   else if (t.at !== undefined) next.at = t.at
   if (next.at !== undefined && next.trigger !== 'auto')
     throw new OpError('at is for automatic steps (trigger auto)')
-  if (next.effect !== 'path') delete next.path
-  else if (!next.path) throw new OpError('effect path needs path (SVG path data)')
+  // a scroll scrub can play a motion path (docs/spec/motion.md, 9.11)
+  if (next.effect !== 'path' && !(next.effect === 'scroll-scrub' && next.params?.of === 'path'))
+    delete next.path
+  else if (!next.path) throw new OpError(`${next.effect} along a path needs path (SVG path data)`)
   if ((TEXT_EFFECTS as readonly string[]).includes(next.effect) && !text)
     throw new OpError(`${next.effect} is for text boxes`)
   if (MEDIA_EFFECTS.includes(next.effect) && type !== 'media')
     throw new OpError(`${next.effect} is for video and audio`)
   if ((CHART_EFFECTS as readonly string[]).includes(next.effect) && type !== 'chart')
     throw new OpError(`${next.effect} is for charts`)
+  const only = effectRow(next.effect)?.only
+  if (only && !(only as readonly string[]).includes(type))
+    throw new OpError(`${next.effect} is for ${only.join(', ')} elements`)
   return next
 }
 
@@ -418,7 +442,14 @@ export function applySlideOp(
   switch (op.op) {
     case 'setTransition': {
       const page = doc.pages[pageIndex(doc, op.page)]!
+      if (op.effect !== 'none') checkPageMotion(doc, 'transition', op.effect)
+      if (op.params !== undefined && !validParams(op.params))
+        throw new OpError('params: at most 16 names, each a number, true or false, or short text')
       setTransition(page, op.effect, op.duration)
+      if (page.transition && op.params !== undefined) {
+        if (Object.keys(op.params).length) page.transition.params = { ...op.params }
+        else delete page.transition.params
+      }
       if (op.advanceAfter === null) delete page.advanceAfter
       else if (op.advanceAfter !== undefined) page.advanceAfter = Math.round(op.advanceAfter)
       if (op.sound === null) delete page.transitionSound
@@ -426,16 +457,25 @@ export function applySlideOp(
       if (op.all) transitionToAll(doc, page)
       return { op: op.op, page: page.id }
     }
+    case 'setCamera': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (op.move === null) {
+        delete page.camera
+        return { op: op.op, page: page.id }
+      }
+      checkPageMotion(doc, 'camera', op.move)
+      // the panel's picker starts a move afresh; the same move keeps its options
+      const { op: _op, page: _page, ...set } = op
+      page.camera = { ...(page.camera?.move === op.move ? page.camera : {}), ...set, move: op.move }
+      return { op: op.op, page: page.id }
+    }
     case 'addAnimation': {
       const { el, page } = element(doc, op.id)
       const effects = effectsOf(el)
       // Add Animation: after everything on the page; a second effect waits for a click
-      const fresh = freshEffect(
-        op.effect,
-        nextOrder(page.elements),
-        effects.length ? 'click' : 'auto',
-      )
       const { op: _op, id: _id, effect: _effect, ...timing } = op
+      timing.trigger = checkedTrigger(doc, op.effect, op.trigger, effects.length ? 'click' : 'auto')
+      const fresh = freshEffect(op.effect, nextOrder(page.elements), timing.trigger)
       setEffects(el, [
         ...effects,
         focusChecked(el, timed(fresh, timing, el.type, el.type === 'text', lenient)),
@@ -453,6 +493,8 @@ export function applySlideOp(
           'out_of_range',
         )
       const { op: _op, id: _id, index: _index, effect: kind, ...timing } = op
+      if (kind || op.trigger)
+        timing.trigger = checkedTrigger(doc, kind ?? was.effect, op.trigger, was.trigger)
       // a new effect takes its own duration unless one is given, as in the Animations pane
       const base =
         kind && kind !== was.effect
@@ -529,14 +571,18 @@ export function applySlideOp(
         !op.reset &&
         op.fill === undefined &&
         op.picture === undefined &&
+        op.texture === undefined &&
         op.hideGraphics === undefined &&
         !op.all
       )
-        throw new OpError('give reset, fill, picture, hideGraphics or all')
+        throw new OpError('give reset, fill, picture, texture, hideGraphics or all')
+      if (op.picture !== undefined && op.texture !== undefined)
+        throw new OpError('give picture or texture, not both')
       if (op.reset) resetBackground(page)
       if (op.fill !== undefined) setBackgroundFill(page, op.fill)
       if (op.picture === null) setBackgroundPicture(page, undefined)
       else if (op.picture) setBackgroundPicture(page, pictureOf(doc, op.picture))
+      else if (op.texture) setBackgroundPicture(page, textureOf(doc, op.texture, page.background))
       if (op.hideGraphics !== undefined) hideBackgroundGraphics(page, op.hideGraphics)
       if (op.all) for (const other of doc.pages) copyBackground(page, other)
       return { op: op.op, page: page.id }

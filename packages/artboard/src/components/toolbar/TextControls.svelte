@@ -45,7 +45,7 @@
   import TextBoxOptions from './TextBoxOptions.svelte'
   import WordArtGallery from '../pickers/WordArtGallery.svelte'
   import WarpGallery from '../pickers/WarpGallery.svelte'
-  import { applyWordArt, wordArtLook } from '../../text/wordArt'
+  import { applyWordArt, setWarp, wordArtLook } from '../../text/wordArt'
   import { themeOf } from '../../utils/theme'
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
@@ -708,13 +708,7 @@
       <WarpGallery
         current={tx.warp?.preset}
         onPick={(preset) => {
-          update((el) => {
-            if (preset) {
-              el.warp = { preset }
-              // a warped box's text fills the box
-              el.autoHeight = false
-            } else delete el.warp
-          })
+          update((el) => setWarp(el, preset))
           close()
         }}
       />

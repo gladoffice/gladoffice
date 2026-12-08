@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
-import type { Fill, GradientFill, ShapeElement } from '../types'
+import type { BackgroundImage, Fill, GradientFill, PatternFill, ShapeElement } from '../types'
 import { mixColors } from './color'
 
 export function isGradient(fill: Fill): fill is GradientFill {
@@ -12,6 +12,24 @@ export function setShapeFill(el: ShapeElement, fill: Fill) {
   el.fill = fill
   delete el.fillPattern
   delete el.fillImage
+}
+
+/** A pattern fill: it replaces a picture or hand-drawn fill; the fill keeps its foreground. */
+export function setShapePattern(el: ShapeElement, pattern: PatternFill | null) {
+  if (pattern) {
+    el.fillPattern = { ...pattern }
+    el.fill = pattern.fg
+    delete el.fillImage
+    delete el.fillSketch
+  } else delete el.fillPattern
+}
+
+/** A texture fill: it replaces a pattern, picture or hand-drawn fill; the fill stays under it. */
+export function setShapeTexture(el: ShapeElement, image: BackgroundImage | null) {
+  delete el.fillPattern
+  delete el.fillSketch
+  if (image) el.fillImage = image
+  else delete el.fillImage
 }
 
 export function fillToCss(fill: Fill): string {

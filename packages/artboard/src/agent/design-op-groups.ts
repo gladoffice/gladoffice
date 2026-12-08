@@ -11,6 +11,7 @@ export const DESIGN_OP_GROUPS = [
     ops: [
       'addElement',
       'addEmbed',
+      'addSmartArt',
       'addModel3d',
       'setModel3dCamera',
       'setModel3dInteractive',
@@ -20,6 +21,7 @@ export const DESIGN_OP_GROUPS = [
       'addFormControl',
       'setFormControl',
       'updateElement',
+      'duplicateElement',
       'removeElement',
       'setText',
       'setRichText',
@@ -67,8 +69,16 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'animation',
-    summary: 'animations and transitions',
-    ops: ['addAnimation', 'setAnimation', 'removeAnimation', 'reorderAnimation', 'setTransition'],
+    summary: 'animations, transitions, camera moves',
+    ops: [
+      'addAnimation',
+      'setAnimation',
+      'removeAnimation',
+      'reorderAnimation',
+      'setTransition',
+      'setCamera',
+      'autoAnimate',
+    ],
   },
   {
     name: 'pages',

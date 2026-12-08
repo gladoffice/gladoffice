@@ -19,6 +19,7 @@ import {
   VIDEO_RECIPES_GUIDE,
 } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { EFFECTS_TOPIC } from '@gladoffice/artboard/agent/motion-catalog'
 import { FLY_THROUGH_GUIDE } from '@gladoffice/artboard/agent/fly-through-ops'
 import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
@@ -956,6 +957,12 @@ describe('mcp server', () => {
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
     expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(
       keyframesGuide(),
+    )
+    // the Animate panel's catalogue, generated from its rows (agent-editors.md, Motion catalogue)
+    const effects = await client.readResource({ uri: 'gladoffice://guide/design/effects' })
+    expect((effects.contents[0] as { text: string }).text).toBe(EFFECTS_TOPIC.text())
+    expect((await call('guide', { domain: 'design', topic: 'effects' })).text).toMatch(
+      /- whip-pan: [\s\S]*- drift: /,
     )
     const explainer = await client.readResource({
       uri: 'gladoffice://guide/design/video-explainer',

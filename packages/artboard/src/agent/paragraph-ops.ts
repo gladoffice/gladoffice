@@ -11,7 +11,7 @@ import { element, elementId, paragraphFields, type OpRecord } from './op-common'
  * of a text box, as the paragraph controls set them, without rewriting the text.
  */
 
-const KEYS = ['align', 'spaceBefore', 'spaceAfter', 'level'] as const
+const KEYS = ['align', 'spaceBefore', 'spaceAfter', 'level', 'rtl'] as const
 
 export const PARAGRAPH_OP_SCHEMAS = {
   formatParagraphs: z
@@ -27,16 +27,18 @@ export const PARAGRAPH_OP_SCHEMAS = {
       spaceBefore: paragraphFields.spaceBefore.nullable().optional(),
       spaceAfter: paragraphFields.spaceAfter.nullable().optional(),
       level: paragraphFields.level.nullable().optional(),
+      rtl: paragraphFields.rtl.nullable().optional(),
     })
     .describe(
-      'Format paragraphs of a text box: alignment, space before and after, list level; null hands one back to the box',
+      'Format paragraphs of a text box: alignment, space before and after, list level, text direction; null hands one back to the box',
     ),
 } as const
 
 type ParagraphOp = z.infer<typeof PARAGRAPH_OP_SCHEMAS.formatParagraphs>
 
 export const PARAGRAPH_NOTES = [
-  'setRichText paragraphs take align, spaceBefore, spaceAfter and level too, and runs baseline (super, sub) for superscript and subscript.',
+  'setRichText paragraphs take align, spaceBefore, spaceAfter, level and rtl too; runs take baseline (super, sub) for superscript and subscript, textTransform, highlight (a colour behind the run) and href (a link: page:<page id>, show:next, https://…), so design read paragraphs can be written back as they are.',
+  'Text direction: formatParagraphs rtl true (right to left) or null (left to right). Text box autofit (updateElement): none, shrink (Shrink text on overflow: the box keeps its height and the text draws smaller) or resize (the box grows with its text).',
   'Bullets and numbering are fields of the box (updateElement listStyle, bulletChar, bulletColor, bulletSize, numberStyle, numberStart); each paragraph level nests them.',
 ]
 
@@ -44,7 +46,7 @@ export function applyParagraphOp(doc: ArtboardDocument, op: ParagraphOp): OpReco
   const { el } = element(doc, op.id)
   if (el.type !== 'text') throw new OpError(`element "${op.id}" is a ${el.type}, not text`)
   if (KEYS.every((k) => op[k] === undefined))
-    throw new OpError('give align, spaceBefore, spaceAfter or level')
+    throw new OpError('give align, spaceBefore, spaceAfter, level or rtl')
   const count = textParagraphs(el).length
   const bad = op.paragraphs?.find((i) => i >= count)
   if (bad !== undefined)

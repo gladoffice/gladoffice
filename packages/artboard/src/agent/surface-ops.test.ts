@@ -565,6 +565,16 @@ const CASES: [string, unknown[], () => void][] = [
     },
   ],
   [
+    'setCamera',
+    [{ op: 'setCamera', page: 1, move: 'push-in', amount: 0.04 }],
+    () => expect(doc().pages[1]!.camera).toEqual({ move: 'push-in', amount: 0.04 }),
+  ],
+  [
+    'autoAnimate',
+    [{ op: 'autoAnimate', page: 0 }],
+    () => expect(el('t').animation ?? el('t').animations).toBeTruthy(),
+  ],
+  [
     'slide ops set and clear transition and effect sounds',
     [
       { op: 'setTransition', page: 0, effect: 'none', sound: 'applause' },

@@ -2,7 +2,18 @@
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { cleanVariation, STRETCH_MAX, STRETCH_MIN } from '../text/axes'
-import type { ArtboardDocument, BackgroundImage, CanvasElement, Page } from '../types'
+import { isRunHref } from '../text/runs'
+import {
+  TEXTURE_KINDS,
+  type ArtboardDocument,
+  type BackgroundImage,
+  type CanvasElement,
+  type Fill,
+  type Page,
+} from '../types'
+import { textureBase, textureSpec } from '../textures'
+import { textureFill } from '../textures/procedural'
+import { designScaleOf } from '../utils/pages'
 import { relaidOut } from '../store/relaid-out'
 
 /**
@@ -75,6 +86,16 @@ const textRun = z
     color: color.optional(),
     letterSpacing: z.number().min(-0.5).max(0.8).optional().describe('em'),
     baseline: z.enum(['none', 'super', 'sub']).optional().describe('superscript or subscript'),
+    textTransform: z.enum(['none', 'uppercase', 'lowercase', 'capitalize']).optional(),
+    highlight: color.optional().describe('Text Highlight Color behind the run'),
+    href: z
+      .string()
+      .refine(
+        isRunHref,
+        'page:<page id>, show:first|last|next|previous, or a web, mail or phone address',
+      )
+      .optional()
+      .describe('a link on the run: page:<page id>, show:next…, https://…, mailto:, tel:'),
   })
   .strict()
 /** a paragraph's own properties (absent: the box's), as the paragraph controls set them */
@@ -83,6 +104,7 @@ export const paragraphFields = {
   spaceBefore: z.number().min(0).max(2000).describe('px'),
   spaceAfter: z.number().min(0).max(2000).describe('px'),
   level: z.number().int().min(0).max(8).describe('list indent level, 0-8'),
+  rtl: z.boolean().describe('right to left (Text direction); absent: left to right'),
 }
 export const paragraphs = z
   .array(
@@ -93,6 +115,7 @@ export const paragraphs = z
         spaceBefore: paragraphFields.spaceBefore.optional(),
         spaceAfter: paragraphFields.spaceAfter.optional(),
         level: paragraphFields.level.optional(),
+        rtl: paragraphFields.rtl.optional(),
       })
       .strict(),
   )
@@ -370,6 +393,40 @@ export function relayIn(doc: ArtboardDocument, page: Page): void {
   if (index < 0) return
   const laid = relaidOut(doc, index)
   if (laid !== doc) doc.pages[index] = laid.pages[index]!
+}
+
+/** a procedural texture fill (the colour picker's Texture tab) */
+export const texture = z
+  .object({
+    kind: z.enum(TEXTURE_KINDS),
+    seed: z
+      .number()
+      .int()
+      .min(0)
+      .max(9999)
+      .optional()
+      .describe('index 0-9999 of the pattern (Shuffle)'),
+    scale: z.number().min(0.25).max(4).optional().describe('× the tile, default 1'),
+    contrast: z
+      .number()
+      .min(0)
+      .max(1)
+      .optional()
+      .describe('0–1: how strongly the marks show, default 0.5'),
+    colors: z.tuple([color, color]).optional().describe('Two colors: [marks, ground]'),
+    blend: z.enum(['normal', 'multiply', 'overlay']).optional().describe('default multiply'),
+    opacity: z.number().min(0).max(1).optional().describe('0–1 over the fill, default 0.6'),
+  })
+  .strict()
+  .describe(`a procedural texture over the fill: ${TEXTURE_KINDS.join(', ')}`)
+
+/** the Texture tab's fill made over `under` (the shape's fill or the page's background) */
+export function textureOf(
+  doc: ArtboardDocument,
+  { kind, ...settings }: z.infer<typeof texture>,
+  under: Fill | undefined,
+): BackgroundImage {
+  return textureFill(textureSpec(kind, textureBase(under), settings), designScaleOf(doc))
 }
 
 /** a picture op input as a stored picture: its own data URL or an image element's */

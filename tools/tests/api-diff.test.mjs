@@ -163,6 +163,22 @@ test('a changed usage or description text needs no line; a removed option stays 
   ])
 })
 
+test("a unit dropped from an enum field needs no line; a number's unit stays breaking", () => {
+  const field = (effect, size) =>
+    contract({
+      ops: { design: { animate: { group: 'motion', fields: { effect, size } } } },
+    })
+  const before = field(
+    { type: 'string', enum: ['fade', 'chart-grow'], unit: 'bars' },
+    { type: 'number', unit: 'px' },
+  )
+  const after = field({ type: 'string', enum: ['fade', 'chart-grow'] }, { type: 'number' })
+  assert.deepEqual(classes(before, after), [
+    'neutral removed ops.design.animate.fields.effect.unit',
+    'breaking removed ops.design.animate.fields.size.unit',
+  ])
+})
+
 test('reads the Unreleased section only', () => {
   assert.deepEqual(changelogLines(log(['a'], ['b', 'c']), 'Added'), ['- b', '- c'])
   assert.deepEqual(changelogLines(log([], []), 'Added'), [])

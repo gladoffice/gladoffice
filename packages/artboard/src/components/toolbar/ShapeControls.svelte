@@ -17,7 +17,7 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { isLayeredKind, LINE_KINDS, lineKindValue, setLineKind, STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
-  import { fillToCss, setShapeFill } from '../../utils/fills'
+  import { fillToCss, setShapeFill, setShapePattern, setShapeTexture } from '../../utils/fills'
   import { themeOf } from '../../utils/theme'
   import {
     applyShapeLook,
@@ -140,14 +140,7 @@
     editor.updateElements(
       ids,
       (el) => {
-        if (el.type !== 'shape') return
-        // a pattern replaces a picture fill; the fill keeps its foreground
-        if (pattern) {
-          el.fillPattern = { ...pattern }
-          el.fill = pattern.fg
-          delete el.fillImage
-          delete el.fillSketch
-        } else delete el.fillPattern
+        if (el.type === 'shape') setShapePattern(el, pattern)
       },
       { transient: true },
     )}
@@ -156,12 +149,7 @@
     editor.updateElements(
       ids,
       (el) => {
-        if (el.type !== 'shape') return
-        // a texture replaces a pattern, picture or hand-drawn fill; the fill stays the colour under it
-        delete el.fillPattern
-        delete el.fillSketch
-        if (image) el.fillImage = image
-        else delete el.fillImage
+        if (el.type === 'shape') setShapeTexture(el, image)
       },
       { transient },
     )}

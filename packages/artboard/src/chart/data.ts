@@ -90,6 +90,25 @@ export function changeChartType(chart: ChartData, type: ChartType): void {
   if (!has3D(chart)) delete chart.threeD
 }
 
+/** Chart elements › Axis titles: a blank title removes it */
+export function setAxisTitle(chart: ChartData, axis: 'category' | 'value', title: string): void {
+  const titles = { ...chart.axisTitles }
+  const v = title.trim()
+  if (v) titles[axis] = v
+  else delete titles[axis]
+  if (titles.category || titles.value) chart.axisTitles = titles
+  else delete chart.axisTitles
+}
+
+/** Chart colors: a palette recolours every series */
+export function setChartPalette(chart: ChartData, palette: ChartPalette): void {
+  chart.palette = palette
+  for (const s of chart.series) {
+    delete s.color
+    delete s.pointColors
+  }
+}
+
 /** Resize the data grid to `rows` categories by `cols` series, keeping what fits. */
 export function resizeChartData(chart: ChartData, rows: number, cols: number): void {
   rows = Math.max(1, rows)

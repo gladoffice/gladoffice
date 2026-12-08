@@ -50,6 +50,14 @@ export interface ElementSummary {
   /** a straight connector's ends (page px), as addElement takes them */
   ends?: { x1: number; y1: number; x2: number; y2: number }
   shape?: string
+  /** what the toolbar set, under the names updateElement and setWordArt take */
+  autofit?: string
+  warp?: unknown
+  adjust?: Record<string, number>
+  fillPattern?: unknown
+  strokeCap?: string
+  strokeJoin?: string
+  strokeCompound?: string
   src?: string
   /** a picture's filters that change it */
   filters?: Record<string, number>
@@ -159,6 +167,8 @@ export function summarize(el: CanvasElement): ElementSummary {
       if (el.paragraphs) out.paragraphs = el.paragraphs
       out.font = `${el.fontFamily} ${el.fontSize}px ${el.fontWeight}${el.italic ? ' italic' : ''}`
       out.color = el.color
+      if (el.autofit) out.autofit = el.autofit
+      if (el.warp) out.warp = el.warp
       if (isResult(el)) out.calc = el.calc
       break
     case 'form': {
@@ -191,6 +201,14 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.fill = el.fill
       if (el.fillImage) out.pictureFill = pictureSummary(el.fillImage)
       if (el.strokeWidth > 0 && el.stroke) out.stroke = el.stroke
+      for (const k of [
+        'adjust',
+        'fillPattern',
+        'strokeCap',
+        'strokeJoin',
+        'strokeCompound',
+      ] as const)
+        if (el[k] !== undefined) Object.assign(out, { [k]: el[k] })
       break
     case 'line':
       out.stroke = el.stroke
@@ -244,7 +262,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.chart = {
         type,
         categories,
-        series: series.map((s) => ({ name: s.name, values: s.values })),
+        series,
         ...(title ? { title } : {}),
         legend,
       }
