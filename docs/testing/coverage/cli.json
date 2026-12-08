@@ -1276,6 +1276,24 @@
       "status": "covered"
     },
     {
+      "id": "mcp.audio_pack",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_unpack and audio_pack give the same project bytes back"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.audio_unpack",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/audio.test.ts › audio_unpack and audio_pack give the same project bytes back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "mcp.tts",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",

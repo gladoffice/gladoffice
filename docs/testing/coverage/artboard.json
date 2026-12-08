@@ -1126,7 +1126,7 @@
       "files": ["packages/artboard/src/components/fly-through/fixed/Panel.svelte"],
       "pattern": "\\bon(?:click|change|input|pointerdown|keydown)=\\{(?:\\([\\w, ]*\\) =>\\s*)?(?:void )?(?:\\w+\\??\\.)*(?!stopPropagation\\b|click\\b|preventDefault\\b|close\\b|onClose\\b)(\\w+)(?=[(}])",
       "prefix": "fly-through.fixed.",
-      "min": 4
+      "min": 3
     },
     {
       "id": "fly-through.layers",
@@ -8426,7 +8426,8 @@
       "id": "fly-through.fixed.setHere",
       "label": "At this stop: place, size, turn, opacity, colour",
       "surface": "panel",
-      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte",
+      "defined": "packages/artboard/src/components/fly-through/fixed/Panel.svelte (the colour field's onPick)",
+      "manual": true,
       "tests": [
         "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › editing the picked object's place at a stop records its state there in one undo step",
         "packages/artboard/src/components/fly-through/fixed/Panel.test.ts › the colour at a stop keys the object's fill there"

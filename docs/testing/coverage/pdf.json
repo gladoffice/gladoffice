@@ -54,7 +54,7 @@
       "files": [
         "apps/pdf/src/app/components/panels/PagesPanel.svelte"
       ],
-      "pattern": "label: t\\('layout\\.menu\\.(\\w+)'\\)",
+      "pattern": "'pages-menu\\.(\\w+)':",
       "prefix": "pages-menu.",
       "min": 9
     },
@@ -63,7 +63,7 @@
       "files": [
         "apps/pdf/src/app/editor/components/ImageHandle.svelte"
       ],
-      "pattern": "label: t\\('imageTools\\.(\\w+)'\\)",
+      "pattern": "'image-menu\\.(\\w+)':",
       "prefix": "image-menu.",
       "min": 3
     },
