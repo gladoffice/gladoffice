@@ -36,19 +36,21 @@ const SETTINGS = [
   'quality',
 ] as const
 
-function traceRequest(op: Record<string, unknown>): TraceRequest {
+/** null when the palette is malformed: the op is not traced and its schema check rejects it */
+function traceRequest(op: Record<string, unknown>): TraceRequest | null {
   const given = Object.fromEntries(SETTINGS.filter((key) => key in op).map((key) => [key, op[key]]))
-  const palette = op.palette as { colors: string[]; strict?: boolean } | undefined
+  const palette = op.palette as { colors?: unknown; strict?: boolean } | undefined
+  const parsed = Array.isArray(palette?.colors)
+    ? palette.colors.map((color) => (typeof color === 'string' ? parseHexColor(color) : null))
+    : []
+  if (palette && (!parsed.length || parsed.some((rgb) => !rgb))) return null
   return {
     preset: (op.preset ?? 'auto') as TraceRequest['preset'],
     ...given,
     ...(palette
       ? {
           palette: {
-            colors: palette.colors.map((color) => {
-              const { r, g, b } = parseHexColor(color)!
-              return [r, g, b] as Rgb
-            }),
+            colors: parsed.map((rgb) => [rgb!.r, rgb!.g, rgb!.b] as Rgb),
             strict: palette.strict === true,
           },
         }
@@ -83,6 +85,7 @@ export async function traceBatch(
       continue
     }
     const request = traceRequest(op)
+    if (!request) continue
     try {
       traced.set(index, { result: await tracer(node.href, request), insert })
     } catch (error) {

@@ -85,7 +85,7 @@ export interface AgentAttachmentRegistry {
 /** Binary scores, sound and video: bytes for an editor tool (ai-local-attachments.md). */
 type AttachmentKind = 'text' | 'scoreText' | 'media' | DocumentKind
 const mediaExtensions = new Set(
-  'mp3 m4a aac wav ogg oga opus flac mp4 m4v webm mov mid midi mxl'.split(' '),
+  'mp3 m4a aac wav ogg oga opus flac mp4 m4v webm mov mid midi mxl lottie'.split(' '),
 )
 const MEDIA_HAS_NO_TEXT =
   'This attachment is a score, sound or video file and has no text; editor tools that import scores or place media take it as "attachment:<index>".'

@@ -92,4 +92,20 @@ describe('svg_apply on an opened asset', () => {
     expect(pivot(turned).x).toBeCloseTo(pivot(moved).x, 6)
     expect(pivot(turned).y).toBeCloseTo(pivot(moved).y, 6)
   })
+
+  it('transform ax, ay on a layer with position keys is rejected', () => {
+    const keyed = run(createBlankProject(), [
+      { op: 'addRect', id: 'arm', x: 100, y: 100, width: 80, height: 20, rotation: 90 },
+      {
+        op: 'setKeys',
+        node: 'arm',
+        property: 'y',
+        keys: [
+          { time: 0, value: 100 },
+          { time: 500, value: 200 },
+        ],
+      },
+    ])
+    expect(error(keyed, [{ op: 'transform', ids: ['arm'], ax: 0 }])).toContain('has y keys')
+  })
 })
