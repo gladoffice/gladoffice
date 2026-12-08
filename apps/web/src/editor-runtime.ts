@@ -427,6 +427,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onFontReport: (fonts) => send({ type: 'font-report', fonts }),
       onSaveAsFirst: () => send({ type: 'save-as-first' }),
+      onOpenedAsCopy: () => send({ type: 'opened-as-copy' }),
       onNewerFormat: (newer) => send({ type: 'newer-format', newer }),
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }

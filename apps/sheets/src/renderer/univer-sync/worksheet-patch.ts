@@ -320,6 +320,13 @@ class SparseCells {
       this.right - this.left + 1,
     )
     if (styleOnly) {
+      // Univer's merge retypes a value the write does not name: a text "007" (a cached
+      // formula result too) would become the number 7, so the write names its text type
+      const cells = worksheet.getSheet()
+      for (const [row, columns] of Object.entries(matrix))
+        for (const [column, cell] of Object.entries(columns))
+          if (cells.getCellRaw(+row, +column)?.t === CellValueType.STRING)
+            cell.t = CellValueType.STRING
       const { _commandService: commands } = range as unknown as { _commandService: ICommandService }
       commands.syncExecuteCommand(
         'sheet.mutation.set-range-values',

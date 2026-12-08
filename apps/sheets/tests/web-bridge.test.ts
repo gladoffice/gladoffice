@@ -231,6 +231,7 @@ async function mount({
   converter = noConverter(),
   container,
   onOpeningProgress = vi.fn(),
+  onOpenedAsCopy = vi.fn(),
   delimited,
   unchanged = false,
   fails,
@@ -243,6 +244,7 @@ async function mount({
   converter?: Converter
   container?: HTMLElement
   onOpeningProgress?: (shown: boolean) => void
+  onOpenedAsCopy?: () => void
 } = {}) {
   const put = vi.fn(async () => {})
   const onDirty = vi.fn()
@@ -255,6 +257,7 @@ async function mount({
       onDirty,
       onTitle: vi.fn(),
       onOpeningProgress,
+      onOpenedAsCopy,
       exportFile: vi.fn(),
     } as never,
     {
@@ -558,12 +561,15 @@ describe('the office converter', () => {
         seen.push(container.querySelector('[role="status"] p')!.textContent!)
       },
     })
+    const onOpenedAsCopy = vi.fn()
     const { bridge } = await mount({
       file: book('Old.xls'),
       converter,
       container,
       onOpeningProgress,
+      onOpenedAsCopy,
     })
+    expect(onOpenedAsCopy).not.toHaveBeenCalled()
     expect(converter.convert).toHaveBeenCalledWith(
       new Uint8Array([1, 2, 3]),
       'xls',
@@ -756,10 +762,13 @@ describe('the office converter', () => {
 
   it('xlsb never goes through the converter', async () => {
     const converter = fakeConverter()
-    await mount({ file: book('Old.xlsb'), converter })
+    const onOpenedAsCopy = vi.fn()
+    await mount({ file: book('Old.xlsb'), converter, onOpenedAsCopy })
     expect(converter.convert).not.toHaveBeenCalled()
     expect(worker.calamine).toHaveLength(1)
     expect(worker.files[0]!.name).toBe('Old.xlsx')
+    // the .xlsb is not the tab's own file (shell.md, Save as type)
+    expect(onOpenedAsCopy).toHaveBeenCalledOnce()
   })
 
   it('Save as type lists xls and ods only when the converter can write them', async () => {
