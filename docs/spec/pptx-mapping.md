@@ -637,10 +637,11 @@ children, only its frame changes`). Any other change to a group keeps the group 
      child's shapes go from the group (with what only they used and their timing); an
      added child is written like a changed one and goes in right after the child before
      it. A changed nested group that keeps its place in its group (in a group not
-     resized, with its link unchanged) is saved the same way, inside its group: it keeps
-     its XML and its unchanged children, and only its changed children are written again,
-     in its own child space (`a changed child of a nested group keeps the nested group and
-its other children`). A flipped group keeps its flip: the import mirrors its children, so the save
+     resized, with its link unchanged; not turned in a group scaled unevenly) is saved the
+     same way, inside its group: it keeps its XML and its unchanged children, and only its
+     changed children are written again, in its own child space, and its children keep
+     their animations (`a changed child of a nested group keeps the nested group and its
+other children`, `a child of a nested group keeps its animation when a sibling is changed`). A flipped group keeps its flip: the import mirrors its children, so the save
      mirrors them back before it compares or writes them (a child moved right is moved
      left in a group flipped horizontally). The group's own properties are written on
      the group: its name on its `p:cNvPr`, its link as the `a:hlinkClick` there, its

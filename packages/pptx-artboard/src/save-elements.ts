@@ -464,6 +464,8 @@ export async function patchGroup(
       model?.type === 'group' &&
       sx === sx0 &&
       sy === sy0 &&
+      // a turned group in an unevenly scaled one swaps its scale axes: written again
+      (!model.transform.rot || sx === sy) &&
       same(placementOf(c), placementOf(w))
     ) {
       const nvId = model.nvId!
@@ -484,6 +486,8 @@ export async function patchGroup(
         },
       )
       if (inPlace) {
+        // what it wrote again deeper down has new shape ids, or none
+        keepNested(c, false)
         Object.assign(ids, inPlace.ids)
         if (inPlace.written) rewritten = true
         previous = pieces

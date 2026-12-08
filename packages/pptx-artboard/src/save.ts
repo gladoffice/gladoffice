@@ -338,17 +338,17 @@ export async function savePptxOnto(
           (!!page.camera && !same(e.depth, oldById.get(e.id)?.depth)),
       )
     if (replaced || animationsChanged) {
+      // a kept group's children keep their own animations, in nested groups too
+      const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
+        els.flatMap((c) => {
+          const spid = children[c.id]?.[0]
+          const own = spid != null ? animatedOf(spid, c) : []
+          return c.type === 'group' ? own.concat(inKept(c.children)) : own
+        })
       const animated = page.elements.flatMap((e) => {
         const spids = map[e.id]
         const own = Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
-        // a kept group's children keep their own animations
-        if (e.type !== 'group' || !kept.has(e.id)) return own
-        return own.concat(
-          e.children.flatMap((c) => {
-            const spid = children[c.id]?.[0]
-            return spid != null ? animatedOf(spid, c) : []
-          }),
-        )
+        return e.type === 'group' && kept.has(e.id) ? own.concat(inKept(e.children)) : own
       })
       const targets = page.elements.flatMap((e) =>
         (Array.isArray(map[e.id]) ? (map[e.id] as (number | null)[]) : []).flatMap((spid) =>
