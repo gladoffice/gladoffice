@@ -86,7 +86,8 @@ test("the paste options popup's Format keeps the target's formula", async ({ pag
     `${sheet}; sheet.getRange('B3').setValue(4); sheet.getRange('D3').setValue('=B3*2')`,
   )
   await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(8)
-  await pasteSpecial(frame, 'univer.command.paste')
+  // the ribbon's Paste (ribbon-actions.ts)
+  await api(frame, `return api.executeCommand('univer.command.paste', { value: 'default-paste' })`)
   await expect.poll(async () => (await cell(frame, 'D3')).v).toBe(2)
   // the popup's choice rolls the paste back and pastes again (sheet.command.optional-paste)
   await api(
