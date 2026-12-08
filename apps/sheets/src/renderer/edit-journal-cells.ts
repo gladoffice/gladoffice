@@ -197,6 +197,7 @@ function mergeCellIntoEntry(
 
   let hasValue = previous?.hasValue ?? false
   let value: JournalEntry['value'] = previous?.value ?? null
+  let text = previous?.text
   let formula = previous?.formula
   const formulaText =
     typeof data.f === 'string' && data.f.length > 0
@@ -236,10 +237,16 @@ function mergeCellIntoEntry(
     ) {
       hasValue = true
       value = raw
+      text =
+        typeof raw === 'string' &&
+        (data.t === CellValueType.STRING || data.t === CellValueType.FORCE_STRING)
+          ? true
+          : undefined
       formula = undefined
       rich = undefined
     }
   }
+  if (formula !== undefined || rich !== undefined || value === null) text = undefined
 
   if (!hasValue && !style && !styleReset) return null
   return {
@@ -247,6 +254,7 @@ function mergeCellIntoEntry(
     column,
     hasValue,
     value,
+    ...(text ? { text } : {}),
     ...(formula === undefined ? {} : { formula }),
     ...(style === undefined ? {} : { style }),
     ...(rich === undefined ? {} : { rich }),
@@ -429,7 +437,7 @@ export function toRecalcUserInput(entry: JournalEntry): string {
   if (value === null) return ''
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE'
   if (typeof value === 'number') return String(value)
-  return value.startsWith('=') || value.startsWith("'") ? `'${value}` : value
+  return entry.text || value.startsWith('=') || value.startsWith("'") ? `'${value}` : value
 }
 
 export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {

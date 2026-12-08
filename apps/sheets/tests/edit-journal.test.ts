@@ -300,6 +300,28 @@ describe('recordSetRangeValues cell types', () => {
     expect(at(1, 2)).toEqual({ found: true, value: '1', formula: null })
     expect(toSaveEdits(journal).map((entry) => entry.value)).toEqual([true, false, 1, '1'])
   })
+
+  it('keeps a text 1.5 text in recalculation', () => {
+    const journal = createEditJournal()
+    const [entry] = recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: '1.5', t: CellValueType.STRING } },
+    })
+    expect(toRecalcUserInput(entry!)).toBe("'1.5")
+  })
+
+  it('leaves no date format on Save after a typed date is undone', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42438, t: CellValueType.NUMBER, s: { n: { pattern: 'd.m.yyyy' } } } },
+    })
+    // Univer's undo of the entry: the old cell, with keys it lacked set to null
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42, t: CellValueType.NUMBER, f: null, si: null, p: null, s: { n: null } } },
+    })
+    const [edit] = toSaveEdits(journal)
+    expect(edit?.value).toBe(42)
+    expect(edit?.style?.numberFormat ?? 'General').toBe('General')
+  })
 })
 
 describe('recordTableAdd', () => {

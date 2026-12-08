@@ -154,6 +154,9 @@ export function toNeutralStyle(s: Record<string, unknown>): WorkbookStyleEdit | 
     typeof s.n === 'object' && s.n !== null ? (s.n as Record<string, unknown>).pattern : undefined
   if (typeof pattern === 'string' && pattern.length > 0 && pattern.length <= 255) {
     style.numberFormat = pattern
+  } else if (s.n === null) {
+    // Univer's undo clears a format the cell lacked before with `n: null`
+    style.numberFormat = 'General'
   }
   if ('bd' in s && typeof s.bd === 'object' && s.bd !== null) {
     const bd = s.bd as Record<string, unknown>

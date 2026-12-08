@@ -70,6 +70,8 @@ export interface JournalEntry {
   /// true when the user changed the cell's content (not just its style).
   readonly hasValue: boolean
   readonly value: string | number | boolean | null
+  /// The value is text even where it reads as a number (`007`, a regional `1.5`).
+  readonly text?: true
   readonly formula?: string
   readonly style?: WorkbookStyleEdit
   /// Per-run styling of a rich-text cell; value holds the concatenated text.
