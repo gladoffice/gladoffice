@@ -334,7 +334,11 @@ export async function mountEditor(
       const mimeType =
         encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`
       // Unedited files go back byte for byte, whatever their encoding.
-      if (original && keepsOriginal()) return { ...original, mimeType, rev: captured }
+      if (original && keepsOriginal()) {
+        // these bytes are in the encoding they were read in, not a cancelled capture's
+        if (!options?.background) written = read
+        return { ...original, mimeType, rev: captured }
+      }
       const bytes = isUnicodeEncoding(encoding.encoding)
         ? encodeText(source, encoding.encoding, encoding.bom)
         : (await legacyText()).encodeText(source, encoding.encoding, encoding.bom)

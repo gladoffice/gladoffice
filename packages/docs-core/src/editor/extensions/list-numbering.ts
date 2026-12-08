@@ -339,18 +339,6 @@ export const AnchorLineExtension = Extension.create({
   },
 })
 
-/**
- * No text of the paragraph is older than its inserted mark. Accepting the insertion takes the
- * marks off its text, so an accepted paragraph counts again though the mark keeps its flag.
- */
-function allInserted(node: PmNode): boolean {
-  let older = false
-  node.descendants((child) => {
-    if (child.isText && !child.marks.some((mark) => mark.type.name === 'ins')) older = true
-  })
-  return !older
-}
-
 export const ListNumberingExtension = Extension.create<object, ListNumberingStorage>({
   name: 'listNumbering',
   addStorage() {
@@ -375,7 +363,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
           // Original shows the document as if every change were rejected: a deleted or
           // moved-away item is back in the sequence, an inserted or moved-here one is gone
           // (an empty data-marker also keeps the CSS counter fallback off it)
-          if (original && (revision === 'ins' || (node.attrs.paraMarkIns && allInserted(node)))) {
+          if (original && (revision === 'ins' || node.attrs.paraMarkIns)) {
             decos.push(Decoration.node(pos, pos + node.nodeSize, { 'data-marker': '' }))
             return false
           }

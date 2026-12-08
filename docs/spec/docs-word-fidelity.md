@@ -631,9 +631,11 @@ change were accepted (No Markup likewise; Original as if every change were rejec
 - List numbers follow the view: in Original a list item whose mark is deleted or moved away
   counts again, and one whose mark is inserted or moved here (`paraMarkIns`, or a whole
   inserted paragraph) has no number (`tdf149711`: Item 1, 2, 3, 4 in Original); text moved
-  into an item that was already there keeps its number, and so does an item whose insertion
-  was accepted (no inserted text left). A table row or cell the view hides takes no number in
-  any view. A moved text run shows once in every view but All Markup (redline-move).
+  into an item that was already there keeps its number. A table row or cell the view hides
+  takes no number. Not yet (TODO): an insertion accepted in the session keeps its
+  `paraMarkIns` until the file is saved and reopened; a paragraph mark revision inside a table
+  cell is not read; the print layout's balloon view hides deleted rows the counter still
+  visits. A moved text run shows once in every view but All Markup (redline-move).
 - Text boxes draw the view too: in Original a tracked format change (`rPrChange`) shows its
   previous formatting there as in the body (the same approximation: only what the old run
   properties state is restored); switching the view redraws every editor that draws it

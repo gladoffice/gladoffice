@@ -7,8 +7,6 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions, setRevisionDisplay } from '@gladoffice/docs-core/editor/extensions'
-import { acceptAllRevisions } from '@gladoffice/docs-core/editor/revisions'
-
 const NUMBERING =
   '<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
   '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/>' +
@@ -91,16 +89,6 @@ it('Original view numbers a moved list item where it was and drops the moved-to 
   // back to All Markup: the moved-away item takes no number of its own again
   setRevisionDisplay('all')
   expect(markers(editor).map(([, marker]) => marker)).toEqual(['1.', '2.', '2.', '3.', '4.', '5.'])
-  // once the move is accepted, Original numbers the item where it now is
-  acceptAllRevisions(editor)
-  setRevisionDisplay('original')
-  expect(markers(editor).map(([text, marker]) => `${marker} ${text}`)).toEqual([
-    '1. Item 1',
-    '2. Item 3',
-    '3. Item 2',
-    '4. Item 4',
-    '5. Item 5',
-  ])
 })
 
 it('a table row the view hides takes no list number', async () => {
