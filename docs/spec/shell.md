@@ -3933,12 +3933,12 @@ design's Choose a template opens the library over the whole window`
   are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
   repeated the unit, such as "Size (pt)", drops it). Typing a
   value with a unit converts it to the field's unit, with or without a space: `16px`,
-  `12 px`, `0.5cm`, `12pt`, `12磅`, `1in`, `2,5 cm`,
+  `12 px`, `0.5cm`, `12pt`, `12` with the Chinese point word, `1in`, `2,5 cm`,
   and the localized unit words a user may type (Chinese, Japanese, Korean, Russian, Hebrew,
   Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
   cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
   parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
-  lighter form: Docs' ribbon font size takes a number with pt or 磅 and draws its unit with
+  lighter form: Docs' ribbon font size takes a number with pt or the Chinese point word and draws its unit with
   the box loaded just after the first paint; SVG Vector's Properties and timeline stay number
   fields with the unit written at their end (`property-suffix`), px unless another; typed
   units there are Beta. Each editor keeps its

@@ -129,7 +129,7 @@
       "files": [
         "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte"
       ],
-      "pattern": "(?<=<span>\\{t\\('props\\.|fieldKey=\"|data-command=\"svg\\.)(blend|blur|shadow)(?=['\".])",
+      "pattern": "(?<=<span>\\{t\\('props\\.|<span id=\"\\{uid\\}-blend\">\\{t\\('props\\.|fieldKey=\"|data-command=\"svg\\.)(blend|blur|shadow)(?=['\".])",
       "prefix": "props.",
       "min": 3
     },

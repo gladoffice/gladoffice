@@ -256,7 +256,7 @@
       "files": [
         "packages/image-editor/src/animation/*.svelte"
       ],
-      "pattern": "data-command=\"image\\.frames\\.([\\w-]+)\"",
+      "pattern": "data-command'?[=:] ?[\"']image\\.frames\\.([\\w-]+)[\"']",
       "prefix": "frames."
     },
     {
