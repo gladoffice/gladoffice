@@ -195,14 +195,14 @@
       "page": 1,
       "size": 7,
       "style": "Noto Serif SC|400|#4A5A6B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: s0p0-pinyin \"LICHUN\" breaks between \"H\" and \"U\""
     },
     {
       "template": "calendar-afterimage-night-runs-g31416",
       "page": 1,
       "size": 13,
       "style": "Barlow|600|#07070D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: specimen-label runs into shoe-specimen"
     },
     {
       "template": "calendar-afterimage-night-runs-g31416",
@@ -216,126 +216,98 @@
       "page": 1,
       "size": 12,
       "style": "Instrument Sans|500|#E8EEF2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: session-8 meets \" 18:30 \" (time-8)"
     },
     {
       "template": "calendar-busan-growing-shop-november-g10695",
       "page": 1,
       "size": 13,
       "style": "Noto Sans KR|400|#224B35",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-busan-market-play-month-g6619",
-      "page": 1,
-      "size": 18,
-      "style": "Gowun Dodum|400|#203A40",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: number-8 runs into cell-bg"
     },
     {
       "template": "calendar-chalk-club-september-g31038",
       "page": 1,
       "size": 18,
       "style": "Spline Sans|500|#F2C14E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: mission-2 runs into week-rule-1"
     },
     {
       "template": "calendar-chalk-club-september-g31038",
       "page": 1,
       "size": 18,
       "style": "Spline Sans|500|#5FC8EE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: mission-9 runs into week-rule-2"
     },
     {
       "template": "calendar-chalk-club-september-g31038",
       "page": 1,
       "size": 18,
       "style": "Spline Sans|500|#F58F80",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: mission-16 runs into week-rule-3"
     },
     {
       "template": "calendar-chalk-club-september-g31038",
       "page": 1,
       "size": 18,
       "style": "Spline Sans|500|#AAD6A0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: mission-23 runs into week-rule-4"
     },
     {
       "template": "calendar-chalk-club-september-g31038",
       "page": 1,
       "size": 18,
       "style": "Spline Sans|500|#C4B0EB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: mission-30 runs into week-rule-5"
     },
     {
       "template": "calendar-coastal-club-calendar-g8182",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|600|#F8FAF6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-dechang-qingming-zine-g3049",
-      "page": 1,
-      "size": 17,
-      "style": "Noto Sans SC|400|#123A27",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-dechang-qingming-zine-g3049",
-      "page": 1,
-      "size": 19,
-      "style": "Noto Sans SC|400|#123A27",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: event-title-8 \"Préparer\" breaks between \"r\" and \"e\""
     },
     {
       "template": "calendar-dessau-year-construction-g7125",
       "page": 1,
       "size": 11.200000000000001,
       "style": "Source Sans 3|600|#315f85",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: text23 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-festival-pack-calendar-g8034",
       "page": 1,
       "size": 11,
       "style": "Public Sans|600|#315E65",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: event-title-4 \"Material\" breaks between \"i\" and \"a\""
     },
     {
       "template": "calendar-fukuoka-style-calendar-g6548",
       "page": 1,
       "size": 13,
       "style": "Noto Sans JP|400|#2F3F2B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-fukuoka-style-calendar-g6548",
-      "page": 1,
-      "size": 18,
-      "style": "Noto Sans JP|600|#2F3F2B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: event-note-0 wraps to 2 lines"
     },
     {
       "template": "calendar-good-fold-march-plan-n019",
       "page": 1,
       "size": 15,
       "style": "Inter|500|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: action-4 meets \" 11 \" (date-11)"
     },
     {
       "template": "calendar-good-fold-march-plan-n019",
       "page": 1,
       "size": 15,
       "style": "Inter|500|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: action-22 meets \" 29 \" (date-29)"
     },
     {
       "template": "calendar-hamburg-june-pocket-calendar-g12302",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|400|#183B48",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: idea11 runs into cell-rule11"
     },
     {
       "template": "calendar-hangzhou-studio-preparation-calendar-g6108",
@@ -345,123 +317,95 @@
       "reason": "would break the layout: overlaps-text: event4 meets \" 11 \" (d11)"
     },
     {
-      "template": "calendar-hangzhou-studio-preparation-calendar-g6108",
-      "page": 1,
-      "size": 20,
-      "style": "Noto Sans SC|600|#f0e9e2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-hokkaido-kitchen-coordination-calendar-g4325",
-      "page": 1,
-      "size": 17,
-      "style": "Noto Sans JP|600|#e4e8da",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "calendar-hokkaido-studio-calendar-g8474",
       "page": 1,
       "size": 13.5,
       "style": "Noto Sans JP|400|#F6F4EB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-ireland-listening-ticket-calendar-g6693",
-      "page": 1,
-      "size": 18,
-      "style": "Public Sans|600|#253A57",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: event-detail-0 wraps to 3 lines"
     },
     {
       "template": "calendar-june-paper-light-g32171",
       "page": 1,
       "size": 11.5,
       "style": "B612|400|#5E5B55",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: session-label-6 runs into week-rule-1"
     },
     {
       "template": "calendar-loadhatch-dispatch-rota-t091",
       "page": 1,
       "size": 17,
       "style": "Inter|700|#1a1a1a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date0 runs into chip0-E"
     },
     {
       "template": "calendar-local1000-2026-year-grid-minimal-g20289",
       "page": 1,
       "size": 12,
       "style": "Source Sans 3|700|#cf975f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m0-d10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-2027-twenty-four-solar-terms-g20286",
       "page": 1,
       "size": 11,
       "style": "Roboto Condensed|400|#283e38",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-local1000-2027-twenty-four-solar-terms-g20286",
-      "page": 1,
-      "size": 15,
-      "style": "Roboto Condensed|400|#edf0e7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: s1p2-pinyin \"MANGZHONG\" breaks between \"O\" and \"N\""
     },
     {
       "template": "calendar-local1000-2027-year-bold-modern-g20085",
       "page": 1,
       "size": 11.5,
       "style": "Public Sans|600|#243743",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m1-d11 \"11\" breaks between \"1\" and \"1\""
     },
     {
       "template": "calendar-local1000-2027-year-bold-modern-g20085",
       "page": 1,
       "size": 11.5,
       "style": "Public Sans|600|#345D78",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m1-d10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-andean-peru-textile-year-2027-g20281",
       "page": 1,
       "size": 10.5,
       "style": "Lato|400|#A35B43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: t-193 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-andean-peru-textile-year-2027-g20281",
       "page": 1,
       "size": 10.5,
       "style": "Lato|400|#383631",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: t-194 \"11\" breaks between \"1\" and \"1\""
     },
     {
       "template": "calendar-local1000-artdeco-jazz-supperclub-2027-g20278",
       "page": 1,
       "size": 11.5,
       "style": "Karla|400|#A96455",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: d_1028 \"20\" breaks between \"2\" and \"0\""
     },
     {
       "template": "calendar-local1000-devops-sprint-release-grid-g20282",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|700|#bcdde0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sc-3 runs into art"
     },
     {
       "template": "calendar-local1000-devops-sprint-release-grid-g20282",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|700|#bcdde0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sc-3 runs into art"
     },
     {
       "template": "calendar-local1000-hvac-home-services-year-2027-g20052",
       "page": 1,
       "size": 12,
       "style": "Source Sans 3|600|#A8C9CC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: day-1-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-japanese-traditional-2027-g20427",
@@ -475,7 +419,7 @@
       "page": 1,
       "size": 11,
       "style": "Noto Sans Tamil|600|#A44338",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: festival-label \"தீபாவளி\" breaks between \"வ\" and \"ள\""
     },
     {
       "template": "calendar-local1000-kyoto-momiji-2026-g20418",
@@ -489,161 +433,133 @@
       "page": 1,
       "size": 19,
       "style": "Noto Sans JP|400|#a6463e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: hol-bunka runs into date-rule-3"
     },
     {
       "template": "calendar-local1000-kyoto-momiji-2026-g20418",
       "page": 1,
       "size": 19,
       "style": "Noto Sans JP|400|#354b45",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: hol-bunka runs into date-rule-3"
     },
     {
       "template": "calendar-local1000-luberon-potager-avril-2027-g20419",
       "page": 1,
       "size": 10,
       "style": "Source Sans 3|400|#ae5e3d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-1l comes too close to t-1s"
     },
     {
       "template": "calendar-local1000-maori-koru-year-2027-aotearoa-g20114",
       "page": 1,
       "size": 12,
       "style": "Source Sans 3|600|#376D51",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: wd-70 runs into month-rule-1"
     },
     {
       "template": "calendar-local1000-ocean-observatory-daylight-almanac-g20423",
       "page": 1,
       "size": 11,
       "style": "Noto Sans|400|#2c516b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m0-d10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-petrykivka-ukraine-year-2027-g20426",
       "page": 1,
       "size": 12,
       "style": "Noto Sans|700|#315e8b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: md0_10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-pride-month-june-2027-riso-g20541",
       "page": 1,
       "size": 16,
       "style": "Karla|700|#283B54",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: t-110 runs into event-day-13"
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 11,
       "style": "IBM Plex Mono|500|#B8C7CC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m01-date-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 11.4,
       "style": "IBM Plex Mono|500|#F1A093",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m01-date-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 11.4,
       "style": "IBM Plex Mono|500|#A9D1BF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m01-date-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 11.4,
       "style": "IBM Plex Mono|500|#E9B96E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m01-date-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 11.4,
       "style": "Chivo|500|#A9D1BF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: m01-date-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-local1000-tax-accounting-firm-deadlines-2027-g20065",
       "page": 1,
       "size": 14,
       "style": "Chivo|400|#EFF0E7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: subject runs into horizon"
     },
     {
       "template": "calendar-local1000-veterinary-clinic-monthly-oct-2026-g20098",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|600|#A83223",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: appointment-17 \"Grooming\" breaks between \"i\" and \"n\""
     },
     {
       "template": "calendar-local1000-wycinanki-polish-year-2027-g20544",
       "page": 1,
       "size": 13,
       "style": "Karla|700|#343F4A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: t87 \"18\" breaks between \"1\" and \"8\""
     },
     {
       "template": "calendar-local1000-wycinanki-polish-year-2027-g20544",
       "page": 1,
       "size": 13,
       "style": "Karla|700|#BD443E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-luanda-december-walks-g8694",
-      "page": 1,
-      "size": 17,
-      "style": "Source Sans 3|600|#284b60",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-maker-side-a-g12031",
-      "page": 1,
-      "size": 19,
-      "style": "Karla|700|#193E43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-market-move-month-g8401",
-      "page": 1,
-      "size": 20,
-      "style": "Lato|700|#183D33",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: t79 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "calendar-may-front-desk-o136",
       "page": 1,
       "size": 17,
       "style": "Lato|700|#C8372D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-munich-festival-setlist-g6473",
-      "page": 1,
-      "size": 19,
-      "style": "Fira Sans|400|#E1E7D7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date-1 runs into week-rule-0"
     },
     {
       "template": "calendar-northgate-april-fixtures-o088",
       "page": 1,
       "size": 15,
       "style": "Inter|600|#3b2e5a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: opponent3 meets \" 10:30 AM \" (time3)"
     },
     {
       "template": "calendar-one-grain-at-time-g30094",
       "page": 1,
       "size": 19,
       "style": "Manrope|600|#36251D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (chance-label: text 151px taller than its box 79px)"
     },
     {
       "template": "calendar-one-grain-at-time-g30094",
@@ -657,140 +573,105 @@
       "page": 1,
       "size": 12,
       "style": "Vazirmatn|600|#27515A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-patio-comun-november-g10109",
-      "page": 1,
-      "size": 20,
-      "style": "Source Sans 3|400|#DAA26B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-porto-sinal-g10401",
-      "page": 1,
-      "size": 16,
-      "style": "Lato|700|#28455D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: e245 \"دوشنبه\" breaks between \"ب\" and \"ه\""
     },
     {
       "template": "calendar-prairie-cash-month-g8548",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|600|#D6AD61",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: g8548-p1-e13 runs into g8548-p1-e3"
     },
     {
       "template": "calendar-rise-editorial-march-o027",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|700|#8C2F23",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date1 runs into week-rule0"
     },
     {
       "template": "calendar-same-sky-club-g30282",
       "page": 1,
       "size": 12.5,
       "style": "Spline Sans|500|#1E5A8C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: activity-18 meets \" 25 \" (date-25)"
     },
     {
       "template": "calendar-scottish-loom-month-g8254",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|400|#030B10",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e42 comes too close to e43"
     },
     {
       "template": "calendar-sea-money-g30848",
       "page": 1,
       "size": 18,
       "style": "B612|400|#9CD4C9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: event-3 meets \" +180 JOD \" (amount-3)"
     },
     {
       "template": "calendar-sea-money-g30848",
       "page": 1,
       "size": 18,
       "style": "B612|400|#F4BCB1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: event-5 meets \" −140 JOD \" (amount-5)"
     },
     {
       "template": "calendar-sea-money-g30848",
       "page": 1,
       "size": 18,
       "style": "B612|400|#FFF0D7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: event-6 meets \" 15 JOD \" (amount-6)"
     },
     {
       "template": "calendar-sea-money-g30848",
       "page": 1,
       "size": 20,
       "style": "B612|400|#F4BCB1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (fund-unit: text 76px taller than its box 47px)"
     },
     {
       "template": "calendar-shanghai-kitchen-calendar-g8108",
       "page": 1,
       "size": 14,
       "style": "Noto Sans SC|400|#253F3A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-shanghai-kitchen-calendar-g8108",
-      "page": 1,
-      "size": 17,
-      "style": "Noto Sans SC|600|#253F3A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: event-note-0 runs into event-rule-0"
     },
     {
       "template": "calendar-slow-miles-g31227",
       "page": 1,
       "size": 17,
       "style": "Barlow|400|#0F3B2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: activity-1 runs into write-in-1"
     },
     {
       "template": "calendar-slow-miles-g31227",
       "page": 1,
       "size": 17,
       "style": "Barlow|600|#963C29",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: activity-3 wraps to 2 lines"
     },
     {
       "template": "calendar-slow-miles-g31227",
       "page": 1,
       "size": 20,
       "style": "Barlow|600|#0F3B2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: weekday-0 runs into week-rule-0"
     },
     {
       "template": "calendar-slow-miles-g31227",
       "page": 1,
       "size": 20,
       "style": "Barlow|600|#963C29",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-songkran-river-month-g9124",
-      "page": 1,
-      "size": 26,
-      "style": "Sarabun|600|#E4E5CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: weekday-5 runs into saturday-card-0"
     },
     {
       "template": "calendar-utsav-rangoli-year-g5119",
       "page": 1,
       "size": 11,
       "style": "Source Sans 3|500|#394A47",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "calendar-zurich-fashion-notes-calendar-g4689",
-      "page": 1,
-      "size": 16,
-      "style": "Noto Sans|400|#e3e8dc",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: date1-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
       "template": "card-bell-vale-relief-n170",
