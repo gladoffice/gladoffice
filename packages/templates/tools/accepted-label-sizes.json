@@ -3569,343 +3569,147 @@
       "page": 1,
       "size": 25,
       "style": "Hanken Grotesk|400|#1D1D1F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-noah-sunny-arrival-n178",
-      "page": 1,
-      "size": 22,
-      "style": "Lato|700|#2B3A67",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: metric-label runs into button"
     },
     {
       "template": "social-post-akatsuki-patient-compass-g7408",
       "page": 1,
       "size": 24,
       "style": "Noto Sans JP|400|#fff6e9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-akiba-paper-reserve-g13345",
-      "page": 1,
-      "size": 26,
-      "style": "Public Sans|700|#376357",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-arraia-ribbon-record-g13101",
-      "page": 1,
-      "size": 27,
-      "style": "Lato|400|#FFE5A2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: text11 runs into line9"
     },
     {
       "template": "social-post-arsita-ink-garden-g13358",
       "page": 1,
       "size": 22,
       "style": "Public Sans|700|#2F5960",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-daily-grind-latte-score-g9217",
-      "page": 1,
-      "size": 24,
-      "style": "Lato|400|#e8dfce",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-dot-korean-tech-conference-g13371",
-      "page": 1,
-      "size": 24,
-      "style": "Noto Sans KR|400|#303651",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: price-lab-230 meets \" Rp 9,8 Miliar \" (price-231)"
     },
     {
       "template": "social-post-fieldline-picnic-departures-g33202",
       "page": 1,
       "size": 20,
       "style": "IBM Plex Sans|500|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-forma-otto-glass-garden-g5275",
-      "page": 1,
-      "size": 26,
-      "style": "Source Sans 3|500|#EDE3D1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-gilded-age-glaze-g13054",
-      "page": 1,
-      "size": 26,
-      "style": "Noto Sans SC|500|#314b4c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (box-label: text 66px taller than its box 43px)"
     },
     {
       "template": "social-post-golden-ring-weather-window-g13055",
       "page": 1,
       "size": 23,
       "style": "PT Sans|400|#374f5e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-good-glass-returns-g32934",
-      "page": 1,
-      "size": 22,
-      "style": "Archivo|400|#153F35",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e203 comes too close to e202"
     },
     {
       "template": "social-post-halcyon-manuscript-memo-g11125",
       "page": 1,
       "size": 24,
       "style": "Karla|400|#2F5363",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-kaiho-night-section-g13369",
-      "page": 1,
-      "size": 22,
-      "style": "IBM Plex Sans JP|600|#D9B663",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (stat-lbl: text 105px taller than its box 79px)"
     },
     {
       "template": "social-post-kaiho-night-section-g13369",
       "page": 1,
       "size": 24,
       "style": "IBM Plex Sans JP|400|#A8C3C5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: row1-v-342 runs into b013-30-343"
     },
     {
       "template": "social-post-last-tram-tabletop-g33060",
       "page": 1,
       "size": 22,
       "style": "Archivo|500|#7A3B2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tea runs into ticket-rule"
     },
     {
       "template": "social-post-local1000-corporate-business-memphis-80s-g20525",
       "page": 1,
       "size": 22,
       "style": "Be Vietnam Pro|500|#E9E3CB",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat1-lbl wraps to 2 lines"
     },
     {
       "template": "social-post-local1000-deep-sea-conservation-data-g20211",
       "page": 1,
       "size": 22,
       "style": "Public Sans|400|#E7EBDE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat-1-lbl comes too close to stat-1-num"
     },
     {
       "template": "social-post-local1000-fitness-class-schedule-g20028",
       "page": 1,
       "size": 22,
       "style": "Public Sans|400|#183D52",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tuesday-coach comes too close to tuesday-class"
     },
     {
       "template": "social-post-local1000-fitness-class-schedule-g20028",
       "page": 1,
       "size": 22,
       "style": "Public Sans|400|#F0F4EC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: wednesday-coach comes too close to wednesday-class"
     },
     {
       "template": "social-post-local1000-fitness-class-schedule-g20028",
       "page": 1,
       "size": 24,
       "style": "Public Sans|400|#183D52",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-local1000-fitness-gym-bauhaus-geometric-g20029",
-      "page": 1,
-      "size": 22,
-      "style": "IBM Plex Sans JP|600|#183352",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-local1000-workshop-webinar-brutalist-raw-g20908",
-      "page": 1,
-      "size": 20,
-      "style": "Public Sans|600|#203C33",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-madobesha-garden-window-g3096",
-      "page": 1,
-      "size": 23,
-      "style": "Noto Sans JP|400|#E6EBD8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-maliyah-wallet-tool-roll-g7392",
-      "page": 1,
-      "size": 25,
-      "style": "Noto Sans Arabic|400|#352d51",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tuesday-coach comes too close to tuesday-class"
     },
     {
       "template": "social-post-meridian-dusk-soda-g33020",
       "page": 1,
       "size": 21,
       "style": "Spline Sans|400|#E8DDD0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-meridian-saffron-recipe-record-g7380",
-      "page": 1,
-      "size": 27,
-      "style": "Source Sans 3|400|#333e3a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-miruworks-defect-atlas-g13158",
-      "page": 1,
-      "size": 26,
-      "style": "Noto Sans JP|500|#2B5F58",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-neon-harbour-frequency-g7060",
-      "page": 1,
-      "size": 25,
-      "style": "Noto Sans JP|400|#e5e8e1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: date runs into footer-rule"
     },
     {
       "template": "social-post-neon-terra-solar-cutout-g7373",
       "page": 1,
       "size": 24,
       "style": "Source Sans 3|400|#183e51",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-overclock-quilt-lab-g13338",
-      "page": 1,
-      "size": 24,
-      "style": "Public Sans|700|#3E5867",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-pawlux-bath-dial-g9330",
-      "page": 1,
-      "size": 22,
-      "style": "Public Sans|400|#e2e1d9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-rang-daud-route-board-g3364",
-      "page": 1,
-      "size": 26.88,
-      "style": "Noto Sans Devanagari|400|#FFFDF4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-reykjavik-route-lace-g9033",
-      "page": 1,
-      "size": 25,
-      "style": "Exo 2|600|#F0E8D4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (text8: text 107px taller than its box 86px)"
     },
     {
       "template": "social-post-ridge-runner-shuttle-g33027",
       "page": 1,
       "size": 19,
       "style": "Archivo|700|#E8E0CC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (fare-label: text 48px taller than its box 41px)"
     },
     {
       "template": "social-post-slow-frame-sunday-g33109",
       "page": 1,
       "size": 20,
       "style": "DM Sans|700|#5A4636",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-slow-miles-tea-g33077",
-      "page": 1,
-      "size": 21,
-      "style": "DM Sans|500|#D9C59A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: seats comes too close to book"
     },
     {
       "template": "social-post-soft-landing-g33284",
       "page": 1,
       "size": 19,
       "style": "DM Sans|800|#2C2C3A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (sales-label: text 66px taller than its box 47px)"
     },
     {
       "template": "social-post-solar-salon-hours-g33080",
       "page": 1,
       "size": 21,
       "style": "Instrument Sans|650|#F4F7F9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-tea-totals-g33102",
-      "page": 1,
-      "size": 20,
-      "style": "Spline Sans|700|#7FE07A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-tea-totals-g33102",
-      "page": 1,
-      "size": 20,
-      "style": "Spline Sans|700|#F24A2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-tea-totals-g33102",
-      "page": 1,
-      "size": 25,
-      "style": "Spline Sans|500|#F5EEDD",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-two-rivers-clay-imprint-g13361",
-      "page": 1,
-      "size": 24,
-      "style": "Public Sans|400|#3C5B53",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-uji-matcha-contour-cup-g7346",
-      "page": 1,
-      "size": 27,
-      "style": "Noto Sans JP|400|#213b2c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-post-uzu-crossing-grid-g13020",
-      "page": 1,
-      "size": 27,
-      "style": "Noto Sans JP|500|#1a444b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: capacity-label leaves capacity-card"
     },
     {
       "template": "social-post-wild-lobby-g33036",
       "page": 1,
       "size": 17,
       "style": "DM Sans|800|#302046",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: all-skills wraps to 2 lines"
     },
     {
       "template": "social-post-yurigyeol-glaze-g13298",
       "page": 1,
       "size": 22,
       "style": "Noto Sans KR|700|#8AAB9B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "social-sunday-spring-cut-o011",
-      "page": 1,
-      "size": 27,
-      "style": "DM Sans|400|#3a2f2d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: t-launch-date-304 meets \" 공식몰 단독 런칭 \" (t-launch-sub-307)"
     },
     {
       "template": "vertical-post-airlock-departure-drop-g9200",
