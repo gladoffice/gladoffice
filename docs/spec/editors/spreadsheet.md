@@ -778,7 +778,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       copy ([viewers.md](../viewers.md), More formats). A dock attachment converts the same
       way, without the status box. Opening a new copy tells the shell
       (`onOpenedAsCopy`), so the opened file is not the tab's own and its first Save As in
-      any format takes the written file ([shell.md](../shell.md), Save as type).
+      a full-fidelity format takes the written file; CSV, TSV and JSON stay export copies
+      ([shell.md](../shell.md), Save as type).
     - **Save as type** ([shell.md](../shell.md), Save as type): the workbook's own format
       (`.xlsx`, or `.xlsm` for a macro-enabled workbook, which also lists `.xlsx` with the
       macros notice and writes it without the VBA project: [gladsheet.md](../gladsheet.md),

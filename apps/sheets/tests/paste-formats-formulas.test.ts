@@ -161,12 +161,12 @@ it('a pasted number format recalculates the formulas that read it, and so does i
   sheet.getRange('A1').setValue(45000)
   sheet.getRange('B1').setValue({ f: '=ISDATE(A1)' })
   // Univer keeps a boolean result as 0 or 1
-  const isDate = () => Boolean(sheet.getRange('B1').getValue())
-  await vi.waitFor(() => expect(sheet.getRange('B1').getValue()).toBe(0))
+  const isDate = () => sheet.getRange('B1').getValue()
+  await vi.waitFor(() => expect(isDate()).toBe(0))
   replaceRangeStyles(f.runtime, sheet.getRange('A1'), [[{ n: { pattern: 'yyyy-mm-dd' } }]])
-  await vi.waitFor(() => expect(isDate()).toBe(true))
+  await vi.waitFor(() => expect(isDate()).toBe(1))
   await f.runtime.univerAPI.undo()
-  await vi.waitFor(() => expect(isDate()).toBe(false))
+  await vi.waitFor(() => expect(isDate()).toBe(0))
 })
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'

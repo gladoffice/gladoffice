@@ -216,8 +216,8 @@ export interface EditorContext {
   onSaveAsFirst?(): void
   /**
    * The editor opened the file as a new copy in another format (Sheets' `.xlsx` of an
-   * `.xlsb`): the opened file is not the tab's own, so a Save As in any format takes the
-   * written file (docs/spec/shell.md, Save as type).
+   * `.xlsb`): the opened file is not the tab's own, so a Save As in another format takes the
+   * written file, an export format's excepted (docs/spec/shell.md, Save as type).
    */
   onOpenedAsCopy?(): void
   /**

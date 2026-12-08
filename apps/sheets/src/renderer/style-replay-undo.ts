@@ -94,6 +94,8 @@ function ensureStyleReplayMutation(runtime: UniverRuntime): void {
       commandId: STYLE_REPLAY_MUTATION,
       getDirtyData: ({ params }) => {
         const { unitId, subUnitId: sheetId, cellValue } = params as ReplayParams
+        // an empty write (a paste of the default style) has no range: Univer's would be A1
+        if (Object.keys(cellValue).length === 0) return {}
         const range = new ObjectMatrix(cellValue).getRealRange()
         return { dirtyRanges: [{ unitId, sheetId, range }] }
       },

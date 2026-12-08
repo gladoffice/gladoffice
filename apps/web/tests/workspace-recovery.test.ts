@@ -622,7 +622,8 @@ it('Clear history keeps the files open tabs show', async () => {
   await storage.write([
     { store: 'files', key: 'other', value: { id: 'other', file: other, accessedAt: 2 } },
   ])
-  workspace.createTab('docs', (await platform.files.get('report'))!)
+  // a file the tab only started from (Sheets' .xlsb, opened as a new copy) reopens from it too
+  workspace.createTab('docs', (await platform.files.get('report'))!).seedFromFile()
   await workspace.refreshRecent()
   expect(workspace.recent.files.map((file) => file.id).sort()).toEqual(['other', 'report'])
   // declining keeps everything

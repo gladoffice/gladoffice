@@ -18,11 +18,7 @@ import {
   journalEntriesInRange,
   fromNeutralStyle,
   recordSetRangeValues,
-  type StructuralJournalOp,
 } from '../edit-journal'
-import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { shiftFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
-import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { isPlainArithmeticFormula } from '../formula-cached-fallback'
 import { formatForMeasure, SHRINK_TO_FIT_KEY } from '../numfmt-fix'
@@ -344,49 +340,12 @@ class SparseCells {
   }
 }
 
-/**
- * A file formula as the sheet's own row and column inserts and removals rewrote it, or null
- * when another edit (a row move) leaves that unknown. The reload installs the file's text.
- */
-function fileFormulaShifted(
-  formula: string,
-  ops: readonly StructuralJournalOp[],
-  sheetName: string,
-): string | null {
-  let text = formula
-  for (const op of ops) {
-    if (!('index' in op)) continue
-    if (op.kind === 'move-rows') return null
-    const sheetId = ''
-    const { count } = op
-    const dsl: StructuralOperation =
-      op.kind === 'insert-rows' || op.kind === 'remove-rows'
-        ? {
-            op: op.kind === 'insert-rows' ? 'insert_rows' : 'delete_rows',
-            sheetId,
-            row: op.index + 1,
-            count,
-          }
-        : {
-            op: op.kind === 'insert-cols' ? 'insert_cols' : 'delete_cols',
-            sheetId,
-            column: columnLabel(op.index),
-            count,
-          }
-    const shifted = shiftFormulaRefs(text, dsl, true, sheetName)
-    if (shifted.hasRefError) return null
-    text = shifted.formula
-  }
-  return text
-}
-
 export function applyJournalOverlay(
   worksheet: UniverWorksheet,
   journal: EditJournal,
   range: IRange,
 ): void {
   const sheetId = worksheet.getSheetId()
-  const ops = journal.structuralOps.get(sheetId) ?? []
   const fills = journal.bulkConstantFills?.get(sheetId) ?? []
   for (const fill of fills) {
     const startRow = Math.max(range.startRow, fill.startRow)
@@ -426,22 +385,11 @@ export function applyJournalOverlay(
     // moved) gets only its style, so it keeps its cached value.
     const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
     const { row, column } = entry
-    const file = entry.formula ? worksheet.getSheet().getCellRaw(row, column) : undefined
-    const installed = !!entry.formula && file?.f === entry.formula
+    const installed =
+      !!entry.formula && worksheet.getSheet().getCellRaw(row, column)?.f === entry.formula
     if (entry.hasValue && entry.formula && !installed) {
       if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
-      // the file's formula that a row or column edit only shifted keeps its cached result
-      const shifted =
-        file?.f &&
-        file.v !== undefined &&
-        file.v !== null &&
-        ops.length > 0 &&
-        fileFormulaShifted(file.f, ops, worksheet.getSheetName()) === entry.formula
-      contents.set(row, column, {
-        f: entry.formula,
-        ...(shifted ? { v: file.v, ...(file.t ? { t: file.t } : {}) } : {}),
-        ...style,
-      })
+      contents.set(row, column, { f: entry.formula, ...style })
       continue
     }
     if (entry.hasValue && !entry.formula) {

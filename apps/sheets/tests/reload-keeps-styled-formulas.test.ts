@@ -109,7 +109,7 @@ describe('a reloaded window keeps a styled file formula', () => {
   })
 })
 
-describe('in Manual calculation a reloaded styled formula keeps its result', () => {
+describe('in Manual calculation a reloaded styled formula keeps its text result', () => {
   const reload = (
     f: ReturnType<typeof ribbonOpsFixture>,
     cells: WorkbookRangeResult['cells'],
@@ -128,33 +128,6 @@ describe('in Manual calculation a reloaded styled formula keeps its result', () 
       true,
       f.state.editJournal,
     )
-
-  it('a row insert that shifts its reference', async () => {
-    const f = ribbonOpsFixture()
-    fixtures.push(f)
-    setManualCalculation(f.runtime, true)
-    reload(f, [
-      { row: 2, column: 0, value: 6 },
-      { row: 2, column: 1, value: 6, formula: '=SUM(A3)' },
-    ])
-    f.select('B3')
-    await f.run('bold')
-    f.select('B2')
-    await f.run('insert-row-here')
-    // the file's cells one row down, the formula's text as the file holds it
-    reload(
-      f,
-      [
-        { row: 3, column: 0, value: 6 },
-        { row: 3, column: 1, value: 6, formula: '=SUM(A3)' },
-      ],
-      WINDOW,
-    )
-    const cell = f.sheet().getRange('B4')
-    expect(cell.getFormula()).toBe('=SUM(A4)')
-    expect(cell.getValue()).toBe(6)
-    expect(cell.getCellStyleData()?.bl).toBe(1)
-  })
 
   it('a text result such as "007"', async () => {
     const f = ribbonOpsFixture()

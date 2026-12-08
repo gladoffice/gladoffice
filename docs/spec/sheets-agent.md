@@ -59,10 +59,8 @@ lays a session style over a file formula as a style-only write that Univer's for
 controllers skip: the formula and its cached value stay (tests: "a reloaded window
 keeps a styled file formula"). A plain style write used to drop the formula, and the
 cell went blank. The style-only write names a text value's type, so a cached text result
-such as `"007"` stays text. A session formula over a file formula that only the sheet's
-own row and column inserts and removals shifted (`=SUM(A3)` that is now `=SUM(A4)`) keeps
-the file's cached result, so in Manual calculation it does not reload blank (tests: "in
-Manual calculation a reloaded styled formula keeps its result").
+such as `"007"` stays text (tests: "in Manual calculation a reloaded styled formula keeps
+its text result").
 
 ## Edits and undo
 
