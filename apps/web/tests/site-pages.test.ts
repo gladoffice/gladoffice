@@ -620,7 +620,7 @@ describe('site pages', () => {
       expect(
         bar
           .querySelector('#github-link')!
-          .firstElementChild!.isEqualNode(JSDOM.fragment(githubMark(true)).firstChild),
+          .firstElementChild!.isEqualNode(JSDOM.fragment(githubMark()).firstChild),
         file,
       ).toBe(true)
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(

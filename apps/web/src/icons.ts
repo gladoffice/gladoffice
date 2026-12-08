@@ -159,7 +159,7 @@ const moving = {
   ai: `${stroked(Astroid)}${sparkle('sparkle-1', 19.5, 4.5)}${sparkle('sparkle-2', 4.5, 19.5)}`,
   info: paths.info,
   install: '<path data-icon-part="arrow" d="M12 4v10m-4.5-4.5L12 14l4.5-4.5"/><path d="M5 19h14"/>',
-  settings: paths.settings,
+  settings: `<g data-icon-part="gear">${paths.settings}</g>`,
   // the left-falling stroke, then the right-falling one
   close: drawn('stroke-1', 'M18 6 6 18') + drawn('stroke-2', 'm6 6 12 12'),
   search: paths.search,
@@ -252,19 +252,7 @@ export function fileTile(kind: TileKind, className = ''): string {
   return `<svg class="icon file-tile ${kind} ${className}" viewBox="0 0 24 24" aria-hidden="true"><rect class="file-tile-bg" width="24" height="24" rx="4.8"/>${tileGlyphs[kind]}</svg>`
 }
 
-/**
- * The GitHub mark. `moving` (the top bar's link; shell.md, Icon hover motion) adds three copies
- * of the mark, hidden until hovered, which the motion's stylesheet clips to the ears and the
- * tail while it clips them out of the first; at rest the mark is drawn once, unchanged. Each
- * copy turns in a group of its own: WebKit misplaces a clip on an element that turns itself.
- */
-export function githubMark(moving = false): string {
-  if (!moving)
-    return `<svg class="icon" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path d="${markGithub}"/></svg>`
-  // the path itself in each copy: a `<use>` of one copy is an address the static pages' link
-  // checks refuse, and its fragment breaks under a page's base address
-  const parts = ['ear-left', 'ear-right', 'tail']
-    .map((part) => `<g data-icon-part="${part}" visibility="hidden"><path d="${markGithub}"/></g>`)
-    .join('')
-  return `<svg class="icon" data-icon-motion="github" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path data-icon-part="body" d="${markGithub}"/>${parts}</svg>`
+// never animated: GitHub's logo guidelines ask that the mark not be altered (owner, 2026-12-08)
+export function githubMark(): string {
+  return `<svg class="icon" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true"><path d="${markGithub}"/></svg>`
 }

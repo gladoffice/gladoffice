@@ -66,9 +66,11 @@ it('the Help link has a menu of Apps, File formats and Conversions on Help pages
   expect(bars.docs).toMatch(/class="brand brand-section" href="\/docs"/)
   expect(bars.docs).toContain(`data-label="${SITE_DICTIONARIES.de!.navDocs}" aria-current="page"`)
   // the top-right icons move on hover as in the app (docs/spec/shell.md, Icon hover motion)
-  for (const bar of Object.values(bars))
-    for (const motion of ['language', 'sun', 'moon', 'github'])
+  for (const bar of Object.values(bars)) {
+    for (const motion of ['language', 'sun', 'moon'])
       expect(bar).toContain(`data-icon-motion="${motion}"`)
+    expect(bar).not.toContain('data-icon-motion="github"')
+  }
 })
 
 it('the style, Help and docs pages load the icon motion stylesheet', () => {

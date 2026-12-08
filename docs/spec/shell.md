@@ -195,7 +195,12 @@ read from the root`.
   drawn by its `::before` and `::after` from two properties, its outline `--tab-line` and its
   fill `--tab-fill`, so they follow every state and mirror themselves in right-to-left text.
   A resting tab shows neither. A hovered tab is filled with `--hover` in the tab's shape
-  (`--tab-strip-hover` on the shaded bar), the bar's line kept under it. The active tab, and a tab being dragged, are `--chrome-bg`
+  (`--tab-strip-hover` on the shaded bar), the bar's line kept under it. The bar's buttons
+  (the logo, the icon buttons, the desktop window buttons) are filled with `--hover-overlay`
+  when hovered, the text colour at 6 % (dark 8 %) over whatever is under it, so a hover shows
+  as clearly on the shaded bar as on Home's (owner, 2026-12-08). Acceptance: `a top bar
+button's hover shows on the bar in light theme` and `… in dark theme` (Home and an open document;
+  `e2e/web/topbar-hover.spec.ts`). The active tab, and a tab being dragged, are `--chrome-bg`
   outlined in `--border`: the outline traces the rounded top and the foot curves and joins
   the bar's bottom line, which is cut under the tab, so the tab opens into the toolbar below.
   Resting tabs are parted by a short 1 px line in `--border` on their start side, hidden
@@ -947,19 +952,20 @@ in a circle`, `with reduced motion the theme switches without a transition`
   every "x" (hide a card or section, remove a recent file, dismiss the install hint), every
   magnifier (the template, music and recent-file searches) and the Music cards' play
   triangle.
-  - Per icon: GitHub, the filled mark split into body, ears and tail, moves its ears and
-    tail continuously; the language icon (a Chinese character and an A) draws its strokes by
+  - Per icon: the language icon (a Chinese character and an A) draws its strokes by
     hand, both glyphs at the same time, once; the sun's rays extend outward and back; the
     moon's crescent rocks and a small star twinkles once; Download's arrow moves down and
     back; AI flashes two small sparkles at its top right and bottom left, once; the gear
-    turns slowly and continuously; the circled i rocks clockwise then anticlockwise once; "+"
+    turns slowly and continuously about its own centre (the gear group turns inside the
+    icon, not the whole icon, which wobbled off its axis on screen; owner, 2026-12-08); the circled i rocks clockwise then anticlockwise once; "+"
     draws its horizontal then its vertical stroke; "x" draws its left-falling stroke (top
     right to bottom left) then its right-falling one; every arrow pokes out in its direction
     and back; the magnifier and the play triangle grow while hovered and shrink back on
     leave.
   - Continuous motions play only while hovered or focused; a one-shot motion plays again on
     each new hover. Nothing moves the layout; colours stay theme tokens.
-  - Not animated: the editor, viewer, card and file-tab kind icons, "…" menus, the favourite
+  - Not animated: the GitHub mark (GitHub's logo guidelines ask that it not be animated or
+    altered; owner decision, 2026-12-08), the editor, viewer, card and file-tab kind icons, "…" menus, the favourite
     star, the phone menu and its items, the file tabs' "x", and every icon elsewhere.
   - Only at full motion: the page carries its motion level as `<html data-motion>`
     (`full`, `reduced` or `off`: the Motion setting, else `prefers-reduced-motion`; motion.md
@@ -986,7 +992,7 @@ arrows carry their hover motion` (`home-music.test.ts`), with the template strip
 the motion level` (`apps/web/tests/site-pages.test.ts`); end to end (Chromium,
     `e2e/web/icon-motion.spec.ts`) `hovering a top bar icon animates it at full motion` and
     `hovering a top bar icon animates nothing at reduced or no motion`, in the app and on a
-    static page (each GitHub part with its own motion), `the recent files' magnifier grows
+    static page (the GitHub mark still, the gear's centre fixed while it turns), `the recent files' magnifier grows
 while its field has keyboard focus`; `a motion choice lasts for the visit when storage
 refuses it`, `another tab's or an imported motion choice applies at once`
     (`icon-motion.test.ts`), `the Motion choice shown follows an import or another tab while

@@ -24,32 +24,21 @@ async function open(page: Page, path: string, setting: string | null, reduce: bo
   // means a gate held it back, not a stylesheet still on its way
   await page.waitForFunction(() =>
     [...document.styleSheets].some((sheet) =>
-      [...sheet.cssRules].some((rule) => rule.cssText.includes('icon-motion-wag')),
+      [...sheet.cssRules].some((rule) => rule.cssText.includes('icon-motion-turn')),
     ),
   )
 }
 
-/** the names of the animations playing on the GitHub mark's moving parts */
-const githubParts = (page: Page) =>
-  page
-    .locator('#github-link svg')
-    .evaluate((svg) =>
-      Object.fromEntries(
-        [...svg.querySelectorAll('[data-icon-part]')].map((part) => [
-          part.getAttribute('data-icon-part'),
-          part
-            .getAnimations()
-            .map(
-              (animation) =>
-                `${(animation as CSSAnimation).animationName} after ${animation.effect!.getTiming().delay} ms`,
-            ),
-        ]),
-      ),
-    )
+/** the gear's centre on screen, rounded to a tenth of a pixel */
+const gearCentre = (page: Page) =>
+  page.locator('#settings-button [data-icon-part="gear"]').evaluate((gear) => {
+    const box = gear.getBoundingClientRect()
+    return [box.x + box.width / 2, box.y + box.height / 2].map((v) => Math.round(v * 10) / 10)
+  })
 
 for (const { place, path, controls } of [
-  { place: 'app', path: '/', controls: ['#github-link', '#settings-button', '#info-button'] },
-  { place: 'static page', path: '/about', controls: ['#github-link', '#language-button'] },
+  { place: 'app', path: '/', controls: ['#settings-button', '#info-button'] },
+  { place: 'static page', path: '/about', controls: ['#language-button'] },
 ]) {
   test(`hovering a top bar icon animates it at full motion (${place})`, async ({ page }) => {
     for (const [setting, reduce] of [
@@ -62,20 +51,28 @@ for (const { place, path, controls } of [
         await expect.poll(() => animations(page, control), control).toBeGreaterThan(0)
         await page.mouse.move(0, 400)
       }
-      // each of the mark's parts plays its own motion: the ears twitch, the tail wags
+      // GitHub's mark never moves (GitHub's logo guidelines)
       await page.locator('#github-link').hover()
-      await expect
-        .poll(() => githubParts(page))
-        .toEqual({
-          body: [],
-          'ear-left': ['icon-motion-ear after 0 ms'],
-          // the right ear follows the left a moment later
-          'ear-right': ['icon-motion-ear after 120 ms'],
-          tail: ['icon-motion-wag after 0 ms'],
-        })
+      await page.waitForTimeout(100)
+      expect(await animations(page, '#github-link')).toBe(0)
       await page.mouse.move(0, 400)
-      // a continuous motion stops when the pointer leaves
-      await expect.poll(() => animations(page, '#github-link')).toBe(0)
+      if (place === 'app') {
+        // the gear turns about its own centre, and stops when the pointer leaves
+        const rest = await gearCentre(page)
+        await page.locator('#settings-button').hover()
+        for (const turn of [0.125, 0.25, 0.5, 0.75]) {
+          await page.locator('#settings-button [data-icon-part="gear"]').evaluate((gear, ms) => {
+            for (const animation of gear.getAnimations()) {
+              animation.pause()
+              animation.currentTime = ms
+            }
+          }, turn * 6000)
+          const centre = await gearCentre(page)
+          for (const axis of [0, 1]) expect(Math.abs(centre[axis]! - rest[axis]!)).toBeLessThan(0.2)
+        }
+        await page.mouse.move(0, 400)
+        await expect.poll(() => animations(page, '#settings-button')).toBe(0)
+      }
     }
   })
 

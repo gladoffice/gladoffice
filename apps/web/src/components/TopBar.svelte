@@ -212,7 +212,7 @@
       rel="noopener noreferrer"
       aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
       aria-label={labels.github}
-      title={labels.github}>{@html trustedHtml(githubMark(true))}</a
+      title={labels.github}>{@html trustedHtml(githubMark())}</a
     >
     <!-- where the icons no longer fit, all of them are in this one menu (shell.md, Header) -->
     <BarMenu

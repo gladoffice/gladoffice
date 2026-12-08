@@ -151,6 +151,9 @@ html {
   --text-muted: #646970;
   --text-dim: #605e5c;
   --hover: #f5f5f5;
+  /* a hover that darkens whatever is under it: the top bar's buttons, whose bar takes a shade
+     close to --hover while a file's tab is active (docs/spec/shell.md, Header) */
+  --hover-overlay: color-mix(in srgb, var(--text) 6%, transparent);
   --pressed: #edebe9;
   --active-bg: #eaeaea;
   --bg-hover: #f5f5f5;
@@ -412,6 +415,7 @@ html {
   --text-muted: #acacac;
   --text-dim: #acacac;
   --hover: #333;
+  --hover-overlay: color-mix(in srgb, var(--text) 8%, transparent);
   --pressed: #3c3c3c;
   --active-bg: #454545;
   --bg-hover: #333;
@@ -567,6 +571,7 @@ html {
     --text-muted: #acacac;
     --text-dim: #acacac;
     --hover: #333;
+    --hover-overlay: color-mix(in srgb, var(--text) 8%, transparent);
     --pressed: #3c3c3c;
     --active-bg: #454545;
     --bg-hover: #333;

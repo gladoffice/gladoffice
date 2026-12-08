@@ -264,6 +264,7 @@ body:not(.home) > .shell-bar {
   --text: var(--bar-text);
   --text-secondary: var(--bar-muted);
   --hover: var(--bar-hover);
+  --hover-overlay: var(--bar-hover);
   --border: var(--bar-border);
   --brand-wordmark: var(--bar-brand);
   --color-border-brand: var(--bar-brand-border);
