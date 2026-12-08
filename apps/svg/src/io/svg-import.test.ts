@@ -360,6 +360,15 @@ describe('importSvg', () => {
     expect(warnings).toEqual([])
   })
 
+  it("a rect's radius in em is read at the rect's own font size", () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" font-size="10">
+        <rect id="r" width="50" height="50" rx="1em" style="font-size: 8px" />
+      </svg>
+    `)
+    expect(project.nodes.r).toMatchObject({ rx: 8 })
+  })
+
   it('leaves a stylesheet inside a foreignObject with its foreign markup', () => {
     const { project } = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
