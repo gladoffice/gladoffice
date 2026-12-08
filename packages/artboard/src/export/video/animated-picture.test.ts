@@ -104,13 +104,27 @@ describe('animated pictures in the video export', () => {
         ({ pictureFrames: async () => Promise.reject(new Error('bad')) }) as never,
     })
     expect((await animatedPictures(page)).size).toBe(0)
-    // a see-through or bordered picture (its frames carry neither), or one too big to keep
-    register()
+    // a see-through, bordered or shadowed picture, or one in a see-through group, keeps its
+    // still capture (its frames would carry none of these)
+    const group: CanvasElement = {
+      id: 'g',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 640,
+      height: 360,
+      rotation: 0,
+      opacity: 0.5,
+      children: [picture('d', APNG)],
+    }
     const kept = pageOf([
       picture('a', APNG, { opacity: 0.5 }),
       picture('b', APNG, { borderWidth: 2, borderColor: '#000000' }),
+      picture('c', APNG, { shadow: { x: 2, y: 2, blur: 4, color: '#000000' } as never }),
+      group,
     ])
-    expect((await animatedPictures(kept.page)).size).toBe(0)
+    const ids = new Set(['a', 'b', 'c', 'd'])
+    expect(metaOf(kept.doc, ids).layers.some((l) => l.artwork)).toBe(false)
     const huge = { width: 4096, height: 4096, data: { length: 4096 * 4096 * 4 } }
     registerArtboardCapabilities({
       imageEditor: async () =>

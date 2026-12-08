@@ -14,9 +14,8 @@ const MAX_FRAME_BYTES = 256 * 1024 * 1024
 
 /**
  * The page's shown pictures that are animations, by element id. A picture the decoder
- * cannot read, a host without the image editor (the CLI's page), a see-through or bordered
- * picture (its clip frame carries neither) and one whose frames outgrow MAX_FRAME_BYTES stay
- * still.
+ * cannot read, a host without the image editor (the CLI's page) and one whose frames
+ * outgrow MAX_FRAME_BYTES stay still; split.ts keeps still those its frame would misdraw.
  */
 export async function animatedPictures(page: Page): Promise<Map<string, PictureFrames>> {
   const out = new Map<string, PictureFrames>()
@@ -25,13 +24,7 @@ export async function animatedPictures(page: Page): Promise<Map<string, PictureF
     for (const el of els)
       if (el.hidden) continue
       else if (el.type === 'group') walk(el.children)
-      else if (
-        el.type === 'image' &&
-        el.src &&
-        MAYBE_ANIMATED.test(el.src) &&
-        el.opacity >= 1 &&
-        !(el.borderWidth && el.borderColor)
-      )
+      else if (el.type === 'image' && el.src && MAYBE_ANIMATED.test(el.src))
         pictures.push({ id: el.id, src: el.src })
   }
   walk(page.elements)

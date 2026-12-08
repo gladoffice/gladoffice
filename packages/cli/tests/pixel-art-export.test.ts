@@ -82,6 +82,10 @@ it.skipIf(!findBrowser())(
     expect([png.width, png.height]).toEqual([400, 400])
     const row = Array.from({ length: 400 }, (_, x) => png.data[(100 * 400 + x) * 4]!)
     expect(row.filter((v) => v > 8 && v < 247)).toEqual([])
+    // the checker itself: black then white, and the document places it
+    expect([row[10], row[390]]).toEqual([0, 255])
+    const body = await zip.file('word/document.xml')!.async('string')
+    expect(body).toMatch(/<a:blip r:embed=/)
   },
   120_000,
 )
