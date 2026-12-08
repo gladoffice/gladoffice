@@ -349,6 +349,10 @@ describe('project files', () => {
   it('IK mix and softness survive save and reopen and are written only when set', () => {
     const plain = serializeProject(rigged())
     expect(plain).not.toMatch(/"mix"|"softness"|ikMix|ikBend/)
+    // explicit defaults are dropped on reading, so the next save writes the same bytes
+    const explicit = JSON.parse(plain) as Record<string, any>
+    Object.assign(explicit.ik[0], { mix: 1, softness: 0 })
+    expect(serializeProject(deserializeProject(JSON.stringify(explicit)).project)).toBe(plain)
     const project = rigged()
     project.ik = [{ ...project.ik![0]!, mix: 0.25, softness: 4 }]
     project.tracks.push(

@@ -216,10 +216,10 @@ export function setIkSetting(
   const keyed = project.tracks.some(
     (track) => isTrackOf(track, target, property) && track.keyframes.length > 0,
   )
+  const bend: 1 | -1 = value < 0 ? -1 : 1
+  const mix = Math.min(1, Math.max(0, value))
   if (editor.mode.mode === 'design' || (!keyed && !editor.timeline.autoKey)) {
-    const bend: 1 | -1 = value < 0 ? -1 : 1
-    const own = property === 'ikMix' ? { mix: value } : { bend }
-    editor.document.execute(SetIkCommand(ikId, own, mergeKey))
+    editor.document.execute(SetIkCommand(ikId, property === 'ikMix' ? { mix } : { bend }, mergeKey))
     return
   }
   const time = editor.playback.currentTime
@@ -228,7 +228,7 @@ export function setIkSetting(
     ...(keyed || time === 0
       ? []
       : [SetKeyframeCommand(target, property, 0, property === 'ikMix' ? shown.mix : shown.bend)]),
-    SetKeyframeCommand(target, property, time, value),
+    SetKeyframeCommand(target, property, time, property === 'ikMix' ? mix : bend),
   ]
   editor.document.execute({
     label: 'Set keyframe',

@@ -14,7 +14,15 @@ import type { NodeId } from '../model/types'
 import { versionCache } from '../model/version-cache'
 import { sampleTrack } from '../engine/sample'
 import { mixRotation, solveOneBone, solveTwoBone } from './ik'
-import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose, PosePatch } from './types'
+import type {
+  BoneId,
+  BoneLocal,
+  BoneProject,
+  BoneTrack,
+  IkConstraint,
+  Pose,
+  PosePatch,
+} from './types'
 
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
 
@@ -89,11 +97,23 @@ export function ikKeyBoneId(constraint: IkConstraint): BoneId {
   return constraint.boneIds[constraint.boneIds.length - 1]!
 }
 
+// one scan of the tracks per document version: poseAt runs once per frame (review 2026-12-08)
+const ikTracks = new WeakMap<BoneProject, Map<string, BoneTrack>>()
+
+/** The keyed `ikMix` or `ikBend` track of a constraint, its keys sorted by time. */
 function ikTrack(project: BoneProject, constraint: IkConstraint, property: 'ikMix' | 'ikBend') {
-  const boneId = ikKeyBoneId(constraint)
-  return project.tracks.find(
-    (track) => track.boneId === boneId && track.property === property && track.keyframes.length,
-  )
+  let index = ikTracks.get(project)
+  if (!index) {
+    index = new Map()
+    for (const track of project.tracks)
+      if (track.boneId !== undefined && IK_PROPERTIES.has(track.property) && track.keyframes.length)
+        index.set(`${track.boneId}\0${track.property}`, {
+          ...track,
+          keyframes: [...track.keyframes].sort((a, b) => a.time - b.time),
+        })
+    ikTracks.set(project, index)
+  }
+  return index.get(`${ikKeyBoneId(constraint)}\0${property}`)
 }
 
 export interface IkSettings {
@@ -117,9 +137,7 @@ export function ikSettingsAt(
     const mixKeys = ikTrack(project, constraint, 'ikMix')
     const keyedMix = mixKeys && sampleTrack(mixKeys, timeMs)
     if (typeof keyedMix === 'number' && Number.isFinite(keyedMix)) mix = keyedMix
-    const bendKeys = [...(ikTrack(project, constraint, 'ikBend')?.keyframes ?? [])].sort(
-      (a, b) => a.time - b.time,
-    )
+    const bendKeys = ikTrack(project, constraint, 'ikBend')?.keyframes ?? []
     const held = bendKeys.filter((key) => key.time <= timeMs).at(-1) ?? bendKeys[0]
     if (typeof held?.value === 'number' && held.value !== 0) bend = held.value < 0 ? -1 : 1
   }

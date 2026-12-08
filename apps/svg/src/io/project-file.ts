@@ -685,8 +685,9 @@ function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
         boneIds: [...(entry.boneIds as string[])] as IkConstraint['boneIds'],
         targetId: entry.targetId as BoneId,
         bend: entry.bend as 1 | -1,
-        ...(entry.mix === undefined ? {} : { mix: entry.mix as number }),
-        ...(entry.softness === undefined ? {} : { softness: entry.softness as number }),
+        // defaults are never kept, so a save writes what a file without them writes
+        ...(entry.mix === undefined || entry.mix === 1 ? {} : { mix: entry.mix as number }),
+        ...(!entry.softness ? {} : { softness: entry.softness as number }),
       },
     ]
   })

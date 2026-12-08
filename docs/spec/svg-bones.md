@@ -144,7 +144,9 @@ interface AnimTrack {
     interpolates with each key's easing like any number, then is clamped to 0–1; `ikBend`
     holds each key's sign until the next key, and before the first key it is the first
     key's. Design mode uses the constraint's own values. Softness is not keyed. Removing a
-    constraint, or a bone of it, removes these tracks.
+    constraint, or a bone of it, removes these tracks; so does applying a library motion to
+    its chain (the motion is solved with the chain's own mix and bend). `redundant_keys`
+    skips `ikBend` (held keys), and motion paths count `ikMix` and `ikBend` keys as motion.
   - `mix` and `softness` are written only when they differ from their defaults, so a file
     without them saves the same bytes as before. The reader treats a mix outside 0–1 or a
     negative or non-finite softness as a malformed constraint (dropped with its warning, as
@@ -226,7 +228,8 @@ interface AnimTrack {
 - **Mix and Softness:** with a bone of a constraint selected, Properties › IK shows, under
   the constraint's name and Flip bend, number fields like the bone's own: **Mix** in
   percent (0–100 %, default 100) and, for a two-bone chain, **Softness** in px (at least 0,
-  default 0). One drag or one typed value is one undo step. Design mode sets the
+  default 0). One typed value is one undo step; a Mix out of range is clamped before it is
+  set or keyed. Design mode sets the
   constraint's own values. In Animate mode Mix shows the value at the playhead and has the
   keyframe button; an edit keys it at the playhead when it has keys or auto-key is on (a new
   track after 0 also keys the value before the edit at 0, as for bones), else it sets the

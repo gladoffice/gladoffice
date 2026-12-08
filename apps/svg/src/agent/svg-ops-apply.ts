@@ -353,7 +353,9 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
   if ((node === undefined) === (bone === undefined)) {
     // both: keep the bone when it can take the property; neither: name a layer
     const boneFits =
-      bone !== undefined && BONE_PROPERTIES.includes(op.property as AnimatableProperty)
+      bone !== undefined &&
+      (BONE_PROPERTIES.includes(op.property as AnimatableProperty) ||
+        IK_PROPERTIES.has(op.property as string))
     const target = boneFits ? { bone } : { node: node ?? project.rootIds[0] ?? 'layer' }
     throw new OpError(`give either node or bone (one of them).${tryOp(keyOpExample(op, target))}`)
   }

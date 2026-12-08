@@ -265,6 +265,10 @@ describe('IK mix and softness', () => {
     type(number(view, 'Mix'), ['60'])
     expect(track('ikMix')).toBeUndefined()
     expect(editor.document.project.ik![0]!.mix).toBe(0.6)
+    // a value out of range is keyed clamped, so the curve keeps its shape (review 2026-12-08)
+    editor.timeline.autoKey = true
+    type(number(view, 'Mix'), ['200'])
+    expect(track('ikMix')!.keyframes.at(-1)!.value).toBe(1)
   })
 })
 

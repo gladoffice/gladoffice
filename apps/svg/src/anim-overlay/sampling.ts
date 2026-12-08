@@ -124,6 +124,8 @@ const MOTION: ReadonlySet<AnimatableProperty> = new Set([
   'scaleX',
   'scaleY',
   'pathD',
+  'ikMix',
+  'ikBend',
 ])
 
 /**

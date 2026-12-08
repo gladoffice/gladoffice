@@ -4,7 +4,15 @@
 // feet on the ground stay planted, and the result is written as bone and IK-target tracks.
 // Pure: project in, project out; `ApplyMotionCommand` wraps it as one undo step.
 import { thinSamples, type BoneSample } from '../bones/bake'
-import { boneWorldMatrices, IDENTITY, poseAt, setupPose, validIk } from '../bones/pose'
+import {
+  boneWorldMatrices,
+  IDENTITY,
+  IK_PROPERTIES,
+  ikKeyBoneId,
+  poseAt,
+  setupPose,
+  validIk,
+} from '../bones/pose'
 import type { Pose } from '../bones/types'
 import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
@@ -581,7 +589,11 @@ export function applyMotion(
   for (const id of targets) written.push([id, 'x'], [id, 'y'])
   if (motion.travel && c.root) written.push([c.root, 'x'])
 
-  let tracks = project.tracks
+  // the motion is solved with each chain's own mix and bend, so their keys go (svg-bones.md)
+  const chainEnds = new Set(chains.map(ikKeyBoneId))
+  let tracks = project.tracks.filter(
+    (track) => !(IK_PROPERTIES.has(track.property) && chainEnds.has(track.boneId!)),
+  )
   for (const [boneId, property] of written) {
     // each track is thinned on its own value: a bone whose y moves keeps no rotation keys
     // for it (the redundant_keys check, svg-bones.md, found every frame kept)
