@@ -427,7 +427,7 @@ describe('motion blending', () => {
     expect(refused(coin, { motion: clip, crossfade: 100 })).toContain('clips')
   })
 
-  it('an additive or partial motion leaves a keyed Bend unchanged and the bake plays as the sampler', () => {
+  it('an additive or partial motion leaves keyed Mix and Bend unchanged and the bake plays as the sampler', () => {
     const person = applied(open(PERSON), 'walk')
     const arm = person.ik!.find((ik) => ik.id === 'arm-r-ik')!
     const end = arm.boneIds.at(-1)!
@@ -440,14 +440,23 @@ describe('motion blending', () => {
         easing: { kind: 'linear' as const },
       })),
     }
-    const keyed: Project = { ...person, tracks: [...person.tracks, bendTrack] }
+    const mixTrack = {
+      ...newTrack('mix', { boneId: end }, 'ikMix'),
+      keyframes: [0, 800].map((time, i) => ({
+        id: `m${i}`,
+        time,
+        value: i ? 1 : 0.2,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const keyed: Project = { ...person, tracks: [...person.tracks, bendTrack, mixTrack] }
     for (const blend of [{ additive: true, weight: 0.6 }, { weight: 0.5 }] as MotionBlend[]) {
       const project = applied(keyed, 'wave', 200, blend)
       expect(project.ik!.find((ik) => ik.id === arm.id)).toEqual(arm)
       expect(project.tracks.find((t) => t.boneId === end && t.property === 'ikBend')).toEqual(
         bendTrack,
       )
-      expect(project.tracks.some((t) => t.property === 'ikMix')).toBe(false)
+      expect(project.tracks.filter((t) => t.property === 'ikMix')).toEqual([mixTrack])
       for (const id of arm.boneIds) {
         const animation = boneAnimation(project, id, {
           fps: project.fps,
