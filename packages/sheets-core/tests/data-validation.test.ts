@@ -10,6 +10,7 @@ describe('dvRuleModel', () => {
       formula1: '5',
       allowBlank: true,
       showErrorMessage: true,
+      errorStyle: 1,
     })
     expect(
       dvRuleModel({ kind: 'textLength', operator: 'between', value: 2, value2: 10 }),

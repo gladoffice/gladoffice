@@ -270,6 +270,15 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).toMatch(
       /<dataValidation type="date" allowBlank="1"[^>]*sqref="C2:C4"><formula1>46023<\/formula1><formula2>46387<\/formula2>/,
     )
+    const open = await apply(out, [
+      {
+        op: 'setDataValidation',
+        range: 'B2:B4',
+        validation: { kind: 'number', operator: 'between', value: 10 },
+      },
+    ])
+    expect(open.code).not.toBe(0)
+    expect(open.stdout + open.stderr).toContain('value2')
   })
 
   it('writes conditional formats and data validation, adding to the rules a sheet already has', async () => {

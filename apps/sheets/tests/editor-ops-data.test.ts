@@ -433,7 +433,7 @@ it('clear_conditional_formats with a range removes only the rules touching it', 
 it.each([
   {
     validation: { kind: 'list' as const, values: ['West', 'East'] },
-    expected: { type: 'list', formula1: '["West","East"]' },
+    expected: { type: 'list', formula1: 'West,East', errorStyle: 1 },
   },
   {
     validation: { kind: 'numberBetween' as const, min: 0, max: 100 },

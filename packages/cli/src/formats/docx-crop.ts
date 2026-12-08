@@ -32,12 +32,13 @@ export async function cropPicture(
   try {
     const pixels = await decode(type, bytes, browser)
     const { sx, sy, sw, sh } = imageActions.cropBox(resolved.crop, pixels.width, pixels.height)
-    const width = Math.min(sw, pixels.width - sx)
-    const height = Math.min(sh, pixels.height - sy)
+    // the canvas's size: a box rounded past the edge keeps its transparent column or row
+    const [width, height] = [sw, sh]
     const kept = new PNG({ width, height })
-    for (let y = 0; y < height; y++) {
+    const inside = Math.min(sw, pixels.width - sx) * 4
+    for (let y = 0; y < Math.min(sh, pixels.height - sy); y++) {
       const from = ((sy + y) * pixels.width + sx) * 4
-      kept.data.set(pixels.data.subarray(from, from + width * 4), y * width * 4)
+      kept.data.set(pixels.data.subarray(from, from + inside), y * width * 4)
     }
     size = { width, height }
     // JPEG stays JPEG at the canvas's 0.92, the others become PNG (cropImageDataUrl)
@@ -78,7 +79,8 @@ async function decode(
     const png = PNG.sync.read(Buffer.from(bytes))
     return { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data) }
   }
-  const gif = (await import('@gladoffice/image-editor/formats/gif-frames')).gifFrames(bytes, true)
-  if (!gif?.layers[0]) throw new Error('no frame')
-  return gif.layers[0].pixels
+  // the canvas draws an animation's first frame
+  const first = (await import('@gladoffice/image-editor/formats/gif-frames')).firstGifFrame(bytes)
+  if (!first) throw new Error('no frame')
+  return first
 }

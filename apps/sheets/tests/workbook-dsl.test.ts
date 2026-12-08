@@ -515,10 +515,14 @@ describe('extended operations', () => {
         },
       ]),
     ).toThrow(/start/)
+    // the schema refuses them, so `sheet apply`, which does not expand this op, does too
     const dv = (validation: unknown) =>
-      expandToPrimitiveOps([
-        { op: 'set_data_validation', sheetId: 's', range: 'A1', validation: validation as never },
-      ])
+      workbookOperationSchema.parse({
+        op: 'set_data_validation',
+        sheetId: 's',
+        range: 'A1',
+        validation,
+      })
     expect(() => dv({ kind: 'number', operator: 'between', value: 1 })).toThrow(/value2/)
     expect(() => dv({ kind: 'textLength', operator: 'notBetween', value: 9, value2: 2 })).toThrow(
       /value ≤ value2/,
@@ -526,6 +530,7 @@ describe('extended operations', () => {
     expect(() =>
       dv({ kind: 'date', operator: 'equal', value: '2026-01-01', value2: '2026-02-01' }),
     ).toThrow(/value2/)
+    expect(() => dv({ kind: 'date', operator: 'equal', value: '2026-02-31' })).toThrow(/calendar/)
     expect(() => dv({ kind: 'any', errorStyle: 'stop', inputMessage: 'x' })).not.toThrow()
   })
 

@@ -170,6 +170,14 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const file = await platform.files.get(recentId)
       if (!file) return undefined
       const kind = openWith(file.name, editor)
+      // the file's tab is reused whatever the kind; switching it reopens the tab, which the
+      // user does from its File menu
+      const open = kind && workspace.tabs.find((tab) => !tab.closed && tab.file?.id === file.id)
+      if (open && open.kind !== kind)
+        throw new ControlError(
+          'invalid',
+          `${file.name} is open in ${open.kind}; its tab's File › Open with switches it.`,
+        )
       const tab = await openFile(file, { background: !show, ...(kind ? { kind } : {}) })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
       void refreshRecent()

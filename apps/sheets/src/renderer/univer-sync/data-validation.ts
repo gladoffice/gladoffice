@@ -89,36 +89,29 @@ export function toUniverDvRule(
   uid: string,
   file?: DvListSourceContext,
 ): Record<string, unknown> | null {
-  const type = rule.ruleType === 'none' ? 'any' : rule.ruleType
+  let type = rule.ruleType === 'none' ? 'any' : rule.ruleType
   if (!['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom'].includes(type)) {
     return null
   }
   let formula1 = rule.formulas[0]
-  const formula2 = rule.formulas[1]
+  let formula2 = rule.formulas[1]
   if (type === 'list' && formula1 !== undefined) {
     const literal = formula1.trim()
-    // The insert-checkbox degrade writes list "1,0" (xlsx-dv.ts); restore it.
+    // The insert-checkbox degrade writes list "1,0" (xlsx-dv.ts); restore it, its
+    // input message and error alert kept.
     if (literal === '"1,0"') {
-      return {
-        uid,
-        type: 'checkbox',
-        ranges: rule.ranges.map((area) => ({
-          startRow: area.startRow,
-          startColumn: area.startColumn,
-          endRow: area.endRow,
-          endColumn: area.endColumn,
-        })),
-        allowBlank: rule.allowBlank,
-      }
-    }
-    formula1 =
-      literal.startsWith('"') && literal.endsWith('"')
-        ? trimListItems(literal.slice(1, -1))
-        : `=${resolveDvListSource(literal.replace(/^=/, ''), file)}`
+      type = 'checkbox'
+      formula1 = formula2 = undefined
+    } else
+      formula1 =
+        literal.startsWith('"') && literal.endsWith('"')
+          ? trimListItems(literal.slice(1, -1))
+          : `=${resolveDvListSource(literal.replace(/^=/, ''), file)}`
   } else if (type === 'custom' && formula1 !== undefined) {
     formula1 = `=${formula1.replace(/^=/, '')}`
   }
-  const errorStyle = rule.errorStyle === undefined ? undefined : DV_ERROR_STYLES[rule.errorStyle]
+  // no errorStyle is OOXML's Stop, which Univer enforces only when it is set
+  const errorStyle = DV_ERROR_STYLES[rule.errorStyle ?? 'stop']
   return {
     uid,
     type,

@@ -193,19 +193,9 @@ export function applyAiDataValidation(
     range.setDataValidation(null)
     return
   }
-  const rule = op.validation
-  const builder = runtime.univerAPI.newDataValidation()
-  // the CLI's model (sheets-core), so both write one file; a list keeps Univer's own
-  // option list and range reference, which its dropdown reads
-  const { type, operator, formula1, formula2, ...options } = dvRuleModel(rule)
-  if (rule.kind === 'list') builder.requireValueInList([...rule.values], false)
-  else if (rule.kind === 'listRef')
-    builder.requireValueInRange(worksheet.getRange(rule.range), false)
+  // the CLI's model (sheets-core), so both write one file: a list as the file's comma list
+  // and a sheet-local reference, as a file's rules are installed (data-validation.ts);
   // setOptions assigns every field of the rule, the criteria too
-  builder.setOptions(
-    rule.kind === 'list' || rule.kind === 'listRef'
-      ? options
-      : { type, operator, formula1, formula2, ...options },
-  )
+  const builder = runtime.univerAPI.newDataValidation().setOptions(dvRuleModel(op.validation))
   range.setDataValidation(builder.build())
 }

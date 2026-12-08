@@ -340,7 +340,9 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   message). `editor` is File › Open with (headless parity H5, 2026-12-08): one of the
   file's Open with choices (`editorChoiceFor`, file-kind.ts, such as `docs` for a `.md`
   file or `audio` for a video), opened as `openFile`'s chosen kind, without changing the
-  editor the format remembers; another editor, or a file with no choice, is `invalid`.
+  editor the format remembers; another editor, or a file with no choice, is `invalid`, and
+  so is a recent file already open in another editor (its tab's File › Open with
+  switches it).
   The CLI's `live open --editor` and MCP `live_file_open` pass it. Acceptance
   (`apps/web/tests/control-host.test.ts`): `the shell control opens a file with another
 editor of its Open with choices`.
@@ -402,8 +404,9 @@ its caller ended is ended at once, so the tab is not left busy`, control.test.ts
   contents, PDF bookmarks) and a sound's MP3 or Ogg Opus `bitrate`, which Audio takes
   when the format offers that rate, else the last one chosen. The editor takes those its
   format has; a conversion (`via: "convert"`) takes none and refuses them (`invalid`).
-  The CLI's `live export --options` and MCP `live_document_export` pass them; the CLI's
-  own `convert` and `audio render` have flags for the same choices. Acceptance:
+  The CLI's `live export --options` and MCP `live_document_export` pass them; headless,
+  `convert` and `audio render` have flags for most of them (an MP3's bitrate, not Ogg
+  Opus, which Node cannot encode: headless-parity `convert:audio:ogg`). Acceptance:
   `apps/web/tests/control-host.test.ts`: `the shell control exports through the editor's
 own export with progress, as a file or bytes`; `apps/audio/tests/editor.test.ts`:
   `Save As MP3 takes the given bitrate`.

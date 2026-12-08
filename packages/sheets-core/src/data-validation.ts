@@ -58,7 +58,8 @@ function options(rule: DvRule): Record<string, unknown> {
     ...(input ? { showInputMessage: true } : {}),
     ...(rule.inputTitle !== undefined ? { promptTitle: rule.inputTitle } : {}),
     ...(rule.inputMessage !== undefined ? { prompt: rule.inputMessage } : {}),
-    ...(rule.errorStyle !== undefined ? { errorStyle: ERROR_STYLES[rule.errorStyle] } : {}),
+    // set even for Stop, the default: Univer refuses a wrong entry only when it is set
+    errorStyle: ERROR_STYLES[rule.errorStyle ?? 'stop'],
     ...(rule.errorTitle !== undefined ? { errorTitle: rule.errorTitle } : {}),
     ...(rule.errorMessage !== undefined ? { error: rule.errorMessage } : {}),
   }

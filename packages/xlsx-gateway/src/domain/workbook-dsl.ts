@@ -845,68 +845,93 @@ const dvOptions = {
   errorMessage: z.string().max(255).optional(),
 }
 
-export const dvRuleSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('list'),
-    values: z.array(z.string().min(1).max(255)).min(1).max(100),
-    showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('listRef'),
-    /** range whose cell values form the dropdown options */
-    range: cellRangeSchema,
-    showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('numberBetween'),
-    min: z.number().finite(),
-    max: z.number().finite(),
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('dateBetween'),
-    /** ISO dates, e.g. "2026-01-31" */
-    start: isoDateSchema,
-    end: isoDateSchema,
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('number'),
-    integer: z.boolean().optional().describe('whole numbers only'),
-    operator: comparisonSchema,
-    value: z.number().finite(),
-    value2: z.number().finite().optional().describe('only and always with between / notBetween'),
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('date'),
-    operator: comparisonSchema,
-    value: isoDateSchema,
-    value2: isoDateSchema.optional().describe('only and always with between / notBetween'),
-    ...dvOptions,
-  }),
-  z.object({
-    kind: z.literal('textLength'),
-    operator: comparisonSchema,
-    value: z.number().int().min(0),
-    value2: z
-      .number()
-      .int()
-      .min(0)
-      .optional()
-      .describe('only and always with between / notBetween'),
-    ...dvOptions,
-  }),
-  z.object({ kind: z.literal('checkbox'), ...dvOptions }),
-  z.object({
-    kind: z.literal('formula'),
-    formula: z.string().startsWith('=').max(8192),
-    ...dvOptions,
-  }),
-  z.object({ kind: z.literal('any').describe('any value: the input message only'), ...dvOptions }),
-])
+export const dvRuleSchema = z
+  .discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('list'),
+      values: z.array(z.string().min(1).max(255)).min(1).max(100),
+      showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('listRef'),
+      /** range whose cell values form the dropdown options */
+      range: cellRangeSchema,
+      showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('numberBetween'),
+      min: z.number().finite(),
+      max: z.number().finite(),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('dateBetween'),
+      /** ISO dates, e.g. "2026-01-31" */
+      start: isoDateSchema,
+      end: isoDateSchema,
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('number'),
+      integer: z.boolean().optional().describe('whole numbers only'),
+      operator: comparisonSchema,
+      value: z.number().finite(),
+      value2: z.number().finite().optional().describe('only and always with between / notBetween'),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('date'),
+      operator: comparisonSchema,
+      value: isoDateSchema,
+      value2: isoDateSchema.optional().describe('only and always with between / notBetween'),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('textLength'),
+      operator: comparisonSchema,
+      value: z.number().int().min(0),
+      value2: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe('only and always with between / notBetween'),
+      ...dvOptions,
+    }),
+    z.object({ kind: z.literal('checkbox'), ...dvOptions }),
+    z.object({
+      kind: z.literal('formula'),
+      formula: z.string().startsWith('=').max(8192),
+      ...dvOptions,
+    }),
+    z.object({
+      kind: z.literal('any').describe('any value: the input message only'),
+      ...dvOptions,
+    }),
+    // in the schema, so the dock and `sheet apply` (which does not expand this op) both refuse
+  ])
+  .superRefine((rule, ctx) => {
+    if (!('operator' in rule)) return
+    const range = rule.operator === 'between' || rule.operator === 'notBetween'
+    if (range !== (rule.value2 !== undefined))
+      ctx.addIssue({
+        code: 'custom',
+        message: `${rule.kind}: value2 goes with between and notBetween only, and they need it`,
+      })
+    else if (range && rule.value > rule.value2!)
+      ctx.addIssue({ code: 'custom', message: `${rule.kind} needs value ≤ value2` })
+    if (rule.kind !== 'date') return
+    for (const date of [rule.value, rule.value2]) {
+      const time = date === undefined ? NaN : Date.parse(`${date}T00:00:00Z`)
+      if (
+        date !== undefined &&
+        (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== date)
+      )
+        ctx.addIssue({ code: 'custom', message: `${date} is no calendar date` })
+    }
+  })
 
 // validation: null clears any rule on the range.
 const setDataValidationSchema = z.object({
@@ -2559,15 +2584,6 @@ export function expandToPrimitiveOps(
       }
       if (rule?.kind === 'dateBetween' && rule.start > rule.end) {
         throw new Error('set_data_validation dateBetween needs start ≤ end.')
-      }
-      if (rule && 'operator' in rule) {
-        const range = rule.operator === 'between' || rule.operator === 'notBetween'
-        if (range !== (rule.value2 !== undefined))
-          throw new Error(
-            `set_data_validation ${rule.kind}: value2 goes with between and notBetween only, and they need it.`,
-          )
-        if (range && rule.value > rule.value2!)
-          throw new Error(`set_data_validation ${rule.kind} needs value ≤ value2.`)
       }
       expanded.push(operation)
     } else if (operation.op === 'set_page_setup') {

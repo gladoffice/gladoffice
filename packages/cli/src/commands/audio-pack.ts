@@ -15,6 +15,7 @@ import {
   absolutePath,
   assertAllowed,
   isEmptyFolder,
+  realizedPath,
   resolveInput,
   resolveOutput,
   writeChecked,
@@ -108,7 +109,8 @@ export async function unpack(
       entries: entries.size,
       tracks,
       updated: update,
-      files: written.map((name) => join(output, ...name.split('/'))),
+      // the real path the writer recorded, so a link survives a symlinked folder
+      files: written.map((name) => join(realizedPath(output), ...name.split('/'))),
     },
   }
 }

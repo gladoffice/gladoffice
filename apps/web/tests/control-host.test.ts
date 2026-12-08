@@ -541,6 +541,11 @@ it('the shell control opens a file with another editor of its Open with choices'
   })
   await workspace.mountInPage(opened, document.createElement('div'), loader())
   expect(await pending).toMatchObject({ ok: true, value: { kind: 'docs' } })
+  // the file's open tab would be reused in its own editor: refused, never a wrong kind
+  f.files.get.mockResolvedValueOnce(opened.file as never)
+  expect(
+    await control.call('file_open', { recentId: opened.file!.id, editor: 'code' }),
+  ).toMatchObject({ ok: false, code: 'invalid', message: expect.stringContaining('open in docs') })
   expect(
     await control.call('file_open', { name: 'Notes.md', bytesBase64: btoa('#'), editor: 'sheets' }),
   ).toEqual({

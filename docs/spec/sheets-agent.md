@@ -477,9 +477,14 @@ older kinds stay valid.
   lengths (32 for a title, 255 for a message).
 - One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
-  it (`xlsx-dv.ts`), so the two write the same file. The dock keeps Univer's own list and
-  range-reference forms for `list` and `listRef`, which its dropdown reads. A date is
-  written as its serial number.
+  it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
+  reference as written, as a file's rules are installed. The rule always carries its
+  error style, Stop too: Univer refuses a wrong entry only when it is set, so a file's rule
+  without one (OOXML's default, Stop) is installed as Stop, and a checkbox read back from
+  its `"1,0"` list keeps its input message and alert. A date is written as its serial
+  number in the 1900 date system (a 1904-dated workbook is not converted: left, as for
+  the panel's dates). The `value2` and calendar-date checks are in the op's schema, so
+  `sheet apply`, which does not expand this op, refuses them too.
 
 Acceptance (test names):
 
