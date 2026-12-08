@@ -2,7 +2,7 @@
 // The AI dock's two tabs (docs/spec/shell.md, Agent dock › One AI button, two tabs): the key
 // tab until a configuration is usable, then the assistant tab, on Home and in every editor and
 // viewer. Every provider request is answered by a mock.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import {
   lastToolResult,
   mockMessages,
@@ -32,26 +32,43 @@ async function useKey(page: Page, key = 'fake-gladoffice-test-key', remember = f
   const panel = page.locator('#ai-panel')
   await chooseProvider(panel, 'anthropic')
   await panel.locator('#model').fill('test-model')
-  await panel.locator('#key').fill(key)
+  // typed, as a user replaces a held key (a fill without beforeinput leaves the field empty)
+  await panel.locator('#key').fill('')
+  await panel.locator('#key').pressSequentially(key)
   if (remember) await panel.locator('#remember').check()
   await panel.getByRole('button', { name: 'Use these settings' }).click()
 }
 
 const REFUSED = 'fake-refused-key'
-/** The connection test passes for every key but REFUSED. */
+/**
+ * The provider refuses REFUSED, in the model lookup and in the completion a denied lookup
+ * ends with, and passes every other key; install after `mockMessages`, whose replies the
+ * other keys' messages reach.
+ */
 async function testKeys(page: Page) {
-  await page.route('https://api.anthropic.com/v1/models/**', (route) => {
-    const refused = route.request().headers()['x-api-key'] === REFUSED
-    return route.fulfill({
-      status: refused ? 401 : 200,
-      headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
-      body: JSON.stringify(
-        refused
-          ? { type: 'error', error: { type: 'authentication_error' } }
-          : { id: 'test-model', type: 'model' },
-      ),
+  const refuse = (route: Route) =>
+    route.fulfill({
+      status: 401,
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': '*',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ type: 'error', error: { type: 'authentication_error' } }),
     })
-  })
+  const refused = (route: Route) => route.request().headers()['x-api-key'] === REFUSED
+  await page.route('https://api.anthropic.com/v1/models/**', (route) =>
+    refused(route)
+      ? refuse(route)
+      : route.fulfill({
+          status: 200,
+          headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+          body: JSON.stringify({ id: 'test-model', type: 'model' }),
+        }),
+  )
+  await page.route('https://api.anthropic.com/v1/messages', (route) =>
+    refused(route) ? refuse(route) : route.fallback(),
+  )
 }
 
 /** Go to AI assistant on the ready offer. */
@@ -72,13 +89,13 @@ async function send(page: Page, text: string, reply: string) {
 test('a kept conversation sends nothing after a failed replacement key, then sends with the next passing key', async ({
   page,
 }) => {
-  await testKeys(page)
   const keys: string[] = []
   const requests = await mockMessages(
     page,
     [textReply('Reply one.'), textReply('Reply two.')],
     keys,
   )
+  await testKeys(page)
   await page.goto('/')
   await aiButton(page).click()
   await useKey(page)
@@ -90,9 +107,12 @@ test('a kept conversation sends nothing after a failed replacement key, then sen
   await expect(page.locator('#ai-panel #settings-status')).toContainText(
     'stays off until the connection test passes',
   )
-  await expect(assistantTab(page)).toHaveCount(0)
+  // the conversation keeps its tab and transcript, its composer gone (shell.md, Agent dock)
+  await assistantTab(page).click()
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('Reply one.')
   await expect(composer(page)).toHaveCount(0)
   expect(requests).toHaveLength(1)
+  await keyTab(page).click()
   // a passing key: the kept conversation goes on, with the new key and its history
   await useKey(page, 'fake-second-key')
   await goToAssistant(page)
