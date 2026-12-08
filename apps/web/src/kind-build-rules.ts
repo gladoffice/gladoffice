@@ -140,12 +140,22 @@ export const websiteOnUse: AfterOpenRule = {
 
 /**
  * the shared Select behind a kind's LazySelect fields, loaded while idle (`likelyAfterOpen`;
- * MIGRATION-native-controls.md, Fields of an opening)
+ * docs/spec/shell.md, Selects are our own)
  */
 export const lazySelect = (fields: string): AfterOpenRule => ({
   module: /\/packages\/ui\/src\/svelte\/Select\.svelte$/,
   why: `the shared Select behind the LazySelect fields of the opening (${fields})`,
 })
+
+/** the image editor's lazy parts very likely needed soon (`likelyAfterOpen`) */
+export const imageLikely: AfterOpenRule[] = [
+  {
+    module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+    why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
+  },
+  colorWells,
+  lazySelect("the Layers header's blend mode"),
+]
 
 /** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
 export const pdfOutput: AfterOpenRule[] = [

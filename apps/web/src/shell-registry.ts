@@ -17,9 +17,9 @@ import {
   artboardWorkers,
   audioLikely,
   colorField,
-  colorWells,
   docsWorkerParts,
   docsWorkers,
+  imageLikely,
   lazySelect,
   libraryAgentTools,
   pdfOutput,
@@ -863,14 +863,7 @@ export const kindBuild = {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
     firstOpenMs: 866, // 860 → 866 on build 35: blend-mode LazySelect, its CSS, caret (pictures.mjs)
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
-        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
-      },
-      colorWells,
-      lazySelect("the Layers header's blend mode"),
-    ],
+    likelyAfterOpen: imageLikely,
     onUseAfterOpen: [colorField],
   },
   // the SVG editor (svg-editor.md, Shell)

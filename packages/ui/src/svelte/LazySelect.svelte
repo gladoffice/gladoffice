@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The shared Select for a field an editor shows at its opening (docs/spec/shell.md, UI
-     consistency: Selects are our own; MIGRATION-native-controls.md, Fields of an opening): it
+     consistency: Selects are our own): it
      draws the closed Select at once, in its own small sheet's closed look
      (menu-select-closed.css), and loads Select itself while the page is idle, or at the
      field's first focus, press or key, so the opening never waits for the list code. Then

@@ -146,8 +146,8 @@ composer field edits the composer authors and keeps the others`; key, time signa
   reorders tracks (Tracks in the panel).
 - **Transport**: a Play/Pause toggle, a separate Stop button, loop, a position scrubber, the metronome and count-in
   (Metronome in the transport), the tempo (a BPM field). A score that makes no sound
-  (no note in any notes track, and no accompaniment: no drum track and no chord symbol)
-  neither plays nor exports audio: Play and the audio exports (WAV, MP3, Ogg, M4A, FLAC)
+  (its Form, arranged as Play arranges it, holds no event in any track: no note, no drum
+  hit, no accompaniment of a chord) neither plays nor exports audio: Play and the audio exports (WAV, MP3, Ogg, M4A, FLAC)
   say "There are no notes to play yet." (`nothingToPlay`) in the status line instead of
   running seconds of silence. Tests: `an empty score says so instead of playing silence`
   (`apps/music/tests/editor.test.ts`), `an empty score exports no silent audio`
@@ -794,8 +794,9 @@ undoable step. `ACCOMPANIMENT_STYLES` and `accompanimentStyleOps(doc, style)` li
   its own mute and level; the section's bar overrides of auto tracks go, as a bar's own
   pattern would still play. A style keeps the bar overrides; a style that changes none of
   the band (a pad alone) is refused, saying so, so no empty undo step is kept. Other sections and the defaults are untouched.
-  A song whose auto tracks are silent in every section and that has no note is silent for
-  Play and audio export (Transport, `isSilent`).
+  A song whose Form, arranged as Play arranges it, holds no note and no accompaniment event
+  is silent for Play and audio export (Transport, `isSilent`): a bar override added back
+  after No accompaniment sounds, a section left out of the Form does not.
 - **Tracks tab**: an **Accompaniment style** select (`accompanimentStyle`) above Mix for,
   its first option "Choose a style…" (`chooseStyle`), then No accompaniment (`style_none`)
   and the styles that fit (`style_<id>`); choosing one
@@ -812,7 +813,8 @@ none silences it`; (`apps/music/tests/ui2.test.ts`): `an
 accompaniment style sets the band's patterns in one undoable step`, `No accompaniment in the
 Tracks tab removes the band in one undoable step`, `with a section in Mix for, the style
 applies to that section alone`; (`apps/music/tests/new-song.test.ts`): `a song silenced in
-every section by No accompaniment has nothing to play`.
+every section by No accompaniment has nothing to play`, `a bar override after No
+accompaniment plays, a section out of the Form does not`.
 
 ### Suggest chords
 

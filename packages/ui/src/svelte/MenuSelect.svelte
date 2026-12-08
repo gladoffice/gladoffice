@@ -189,6 +189,8 @@
     // outside a clicked button, where Escape would reach the page instead of the list. Not a
     // ribbon menu: those keep the document's selection and focus.
     if (open && combobox) trigger?.focus({ preventScroll: true })
+    // a long list opens at its chosen row, as a native select's popup does
+    if (open) void tick().then(() => rows()[chosenIndex()]?.scrollIntoView?.({ block: 'nearest' }))
   }
 
   const isChosen = (option: MenuOption, index: number) =>

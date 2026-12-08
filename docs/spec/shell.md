@@ -3918,9 +3918,9 @@ design's Choose a template opens the library over the whole window`
 - **Form controls** (`packages/ui/src/form-controls.css`, opted into with the
   `gladoffice-form` class on a container): the UI font (`font-family: inherit`) at 13 px
   (`--text-md`); text, number and search fields
-  and closed selects 28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
-  on `--surface`; a closed `<select>` has `appearance: none` and a chevron drawn in its
-  text colour; number fields show no spin buttons; a range has a CSS track and a thumb in
+  28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
+  on `--surface` (a select is the shared Select, which brings the same closed look:
+  Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
   `--accent`; a radio is drawn in CSS; a checkbox stays native with
   `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
@@ -4001,15 +4001,15 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
   type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
-  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
-  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
-  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding
   keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
-  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  `group`); a list opened by a pointer scrolls to the chosen row, the focus staying on the
+  trigger (`Select › a list opened by a pointer scrolls to the chosen row (the Calendar year
+list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
   letters opens it at the first match and jumps to the next match while open (each opening
   starts a new search), arrows, Home,
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
@@ -4128,8 +4128,14 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
   with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
   answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
+  A newer question replaces the one shown (answering it no); a message waits until the shell's
+  file dialog shown closes (a question or message, Save As, Close, the save click, the
+  bridge prompt: `dialogs.svelte.ts`), so two MusicXML imports with reports show both.
+  Settings and the shell's other modals are not in that queue.
   Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
-a frame's question is the shell's dialog: the answer comes back, a closed frame says no`. File inputs stay
+a frame's question is the shell's dialog: the answer comes back, a closed frame says no`,
+  `an editor's message waits for the dialog shown, so two reports show one after the other`
+  (`apps/web/tests/save-gesture.test.ts`). File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
@@ -4485,7 +4491,9 @@ AI button shows a check once a usable configuration exists`;
 dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
 tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
 assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
-and a viewer`.
+and a viewer`, `a kept conversation sends nothing after a failed replacement key, then sends
+with the next passing key`, `the first request after a reload carries the remembered key`,
+    `a Home run's tab_activate brings Docs forward and the run answers in Home's conversation`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,

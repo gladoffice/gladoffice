@@ -202,19 +202,41 @@ export const toolReply = (name: string, input: unknown): MessageReply => ({
   stop_reason: 'tool_use',
 })
 
+/** The JSON a tool answered, from the last tool result in a provider request body. */
+export function lastToolResult(body: string): Record<string, unknown> {
+  const { messages } = JSON.parse(body) as {
+    messages: { content: string | { type: string; content?: unknown }[] }[]
+  }
+  for (const message of [...messages].reverse()) {
+    if (typeof message.content === 'string') continue
+    const result = message.content.find((block) => block.type === 'tool_result')
+    if (!result) continue
+    const content = result.content
+    return JSON.parse(
+      typeof content === 'string'
+        ? content
+        : (content as { text: string }[]).map((part) => part.text).join(''),
+    ) as Record<string, unknown>
+  }
+  throw new Error('no tool result')
+}
+
 /**
  * Answer each provider request with the next buffered reply (or one made from the
- * request body); returns the request bodies in order. Nothing leaves the machine.
+ * request body); returns the request bodies in order, and `keys` the key each carried.
+ * Nothing leaves the machine.
  */
 export async function mockMessages(
   page: Page,
   replies: (MessageReply | ((body: string) => MessageReply))[],
+  keys: string[] = [],
 ): Promise<string[]> {
   const requests: string[] = []
   await page.route(ANTHROPIC, async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     const body = route.request().postData() ?? ''
     requests.push(body)
+    keys.push(route.request().headers()['x-api-key'] ?? '')
     const next = replies.shift() ?? textReply('Done.')
     const reply = typeof next === 'function' ? next(body) : next
     await route

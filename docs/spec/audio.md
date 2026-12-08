@@ -1088,7 +1088,8 @@ is in `sound-tags`), so the installed app's offline copy holds them. So does the
 encoder a save of an edited clip's source needs, fetched the same way, so a project never
 opened online opens and saves offline (`apps/web/tests/shared-helpers.test.ts`:
 `the Audio editor preloads the project reader after its opening, so a project opens
-offline`); to make room in every editor's first open, the preload list records its sizes
+offline`), and the installed app's idle prefetch holds Audio among the editors it copies for
+offline use, so a fresh install opens a sound file offline (shell.md, Installed app); to make room in every editor's first open, the preload list records its sizes
 in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
 loads the decoder before it asks for the microphone, so a take is never lost to a decoder
