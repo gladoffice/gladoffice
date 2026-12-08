@@ -863,7 +863,7 @@ export const kindBuild = {
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
-    firstOpenMs: 860,
+    firstOpenMs: 866, // 860 → 866 on build 35: blend-mode LazySelect, its CSS, caret (pictures.mjs)
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,

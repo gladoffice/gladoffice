@@ -27,7 +27,11 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // owner, 2026-11-23: the layers header, lock, thumbnails, Move auto-select, selection-in-history
 // and the healing icons are needed at first open (94.75 → 96 KiB, 97,024 → 98,304 B; measured
 // 95.8 KiB after seven other parts of that round were moved out of the first open)
-export const PICTURE_FIRST_OPEN_BROTLI = 96 * 1024
+// coordinator, 2026-12-07 (with the time budget 860 → 866 ms, AGENTS.md pitfall 9): the
+// owner-mandated shared Select for the Layers blend mode, which is on the open screen, from
+// chore/native-controls-left: LazySelect 2,114 B + its CSS 320 B + caret 166 B (96 KiB →
+// 99,038 B; measured on build 35)
+export const PICTURE_FIRST_OPEN_BROTLI = 99_038
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
