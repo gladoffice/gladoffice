@@ -277,9 +277,10 @@ test('the GladOffice intro shows its four points under the hero on a desktop and
     }
     expect(tops.size, path).toBe(1)
   }
-  // the hub opens on its three ways in, beside the h1
+  // the hub opens on its ways in, beside the h1: apps, formats, conversions and Guides
+  // (help-site.md, On the hub and in the menu)
   await page.goto('/help')
-  await expect(page.locator('.hero .ways a')).toHaveCount(3)
+  await expect(page.locator('.hero .ways a')).toHaveCount(4)
   // the words, word for word; "Works offline" links to the app's Install page
   await expect(page.locator('.glad-cards li span').first()).toHaveText(
     'Frontend-only, just static files: the whole app runs on your device, so no server ever sees your documents. Everything is local and not uploaded.',
