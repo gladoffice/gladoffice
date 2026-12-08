@@ -568,7 +568,7 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(notesOf(['holiday-greetings']).notes).toEqual([])
   })
 
-  it('a small label beside its value is a label-size warning on a new template, never an error', () => {
+  it('a small label beside its value is a label-size warning, never an error', () => {
     const t = (id: string, x: number, y: number, size: number, text: string, role: string) => ({
       id,
       type: 'text',
@@ -619,9 +619,9 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     const fresh = run('2026-12-05T00:00:00Z')
     expect(fresh.notes).toHaveLength(1)
     expect(fresh.notes[0]).toMatch(/2 labels at 22 px .*at least 28 px/)
-    // a warning: no error mentions it, and templates made before the rule are not asked
+    // a warning: no error mentions it; older templates are asked too
     expect(fresh.errors.join('\n')).not.toMatch(/label-size/)
-    expect(run('2026-12-04T23:59:59Z').notes).toEqual([])
+    expect(run('2026-12-04T23:59:59Z').notes).toHaveLength(1)
   })
 
   it('a self-hosted font in a deck still has to cover the text', () => {
