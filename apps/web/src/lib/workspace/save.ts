@@ -94,7 +94,9 @@ export function serialize(
   const asked = tab.editRev
   return new Promise<OfficeFile>((resolve, reject) => {
     const resolved = ({ rev, ...file }: EditorCapture) => {
-      if (ArrayBuffer.isView(file.bytes))
+      // a recovery capture that answers with the very bytes of a capture the host keeps (an
+      // unchanged SVG) never takes that capture's id: the host keeps only the other one
+      if (ArrayBuffer.isView(file.bytes) && !(background && captures.has(file.bytes)))
         captures.set(file.bytes, { id: requestId, rev: typeof rev === 'number' ? rev : asked })
       resolve(file)
     }
@@ -408,6 +410,8 @@ export async function saveTab(
     notify(() => t('openElsewhereSaveBlocked', { name: tab.title }), true)
     return false
   }
+  // an earlier Save As's copy is not what this save wrote, a linked save's included
+  tab.savedCopy = undefined
   // a linked tab's Save writes back into its host (docs/spec/shell.md, Linked tabs)
   // (never a newer GladOffice's file, which asks where first: editor.ts, keepNewerFile)
   if (tab.link && !saveAs && !tab.saveAsFirst) return (await linkedTabs()).saveLinked(tab)
@@ -482,7 +486,6 @@ export async function saveTab(
     } = (await serialize(tab, false, format?.id, options.agent, fonts, decided)) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped
-    tab.savedCopy = undefined
     // A loss warning inside the editor can choose another advertised format, as a type choice.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
@@ -542,6 +545,9 @@ export async function saveTab(
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
       // out; another format's while the tab has a file)
       tab.savedCopy = { name: saved.name, ...(result?.method ? { method: result.method } : {}) }
+      // no `saved` will name this capture, so its host lets the bytes go now
+      const kept = captures.get(file.bytes)
+      if (kept) tab.send({ type: 'capture-dropped', requestId: kept.id })
       // it records no version, so this save's read of the tab's file is not kept
       if (!failedFirst) tab.firstReplaced = undefined
       void refreshRecent()

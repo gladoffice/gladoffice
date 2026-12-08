@@ -415,11 +415,16 @@ export async function mountEditor(
     // the document's revision for the shell: one more on every unsaved report (an edit, an
     // undo, a setting), none for a clean one (docs/spec/shell.md, Save state)
     let rev = 0
+    // Markdown is unsaved while it differs from the file, so an edit back to the opened text
+    // reads clean; it is still a change the recovery copy must take (shell.md, Save state)
+    let markdownUnsaved = false
     const reportDirty = (dirty: boolean) => {
       if (disposed || loading) return
       const unsaved = untrack(() => (markdown ? markdown.dirty : dirty))
+      const backToFile = markdownUnsaved && !unsaved
+      markdownUnsaved = !!markdown && unsaved
       if (!context.onEdit) context.onDirty(unsaved)
-      else if (unsaved) context.onEdit((rev += 1))
+      else if (unsaved || backToFile) context.onEdit((rev += 1))
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -634,6 +639,7 @@ export async function mountEditor(
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
+        markdownUnsaved = false
         // the saved file was written by this version
         newerGladdoc = false
         lastTitle = file.name

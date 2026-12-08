@@ -192,8 +192,12 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (isViewer(kind) && !(data.file && kindForFile(data.file))) return
     const make = (show: boolean) => {
       const created = createTab(kind, data.file, undefined, show)
-      // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
-      if (data.file && !isViewer(kind)) created.dirty = true
+      // A derived copy exists nowhere yet: closing it asks to save, and its first save asks
+      // where and adopts the file (a viewer never edits it).
+      if (data.file && !isViewer(kind)) {
+        created.dirty = true
+        created.seedFromFile()
+      }
       // a template's New file: "Untitled …" of its kind, as a new document from Home
       // (shell.md, Names never come from a template); its first save asks where
       if (data.file && data.untitled) {
@@ -201,7 +205,6 @@ function receive(tab: Tab, data: EditorToShell): void {
         created.named = false
         created.fromFile = false
         created.openedAs = undefined
-        created.seedFromFile()
       }
     }
     // an item that could not go in, opening late: the refused items' rule (libraries.md, 3)

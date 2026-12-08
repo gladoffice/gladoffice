@@ -318,6 +318,26 @@ it('a Word recovery copy, unchecked by the field guard, is marked to save as a n
   expect((await view.handle.save()).saveAsFirst).toBeUndefined()
 })
 
+it('a Markdown undo back to the opened text reports a revision', async () => {
+  // else the recovery copy keeps the undone edit and a crash brings it back
+  const file = {
+    id: 'markdown-undo',
+    name: 'Notes.md',
+    mimeType: 'text/markdown',
+    lastModified: 1234,
+    bytes: new TextEncoder().encode('# Heading\n\nOriginal Markdown.\n'),
+  }
+  const view = await open({ file })
+  const onEdit = vi.fn<(rev: number) => void>()
+  view.ctx.onEdit = onEdit
+  const { editor } = await ready(view)
+  append(editor, ' Typed.')
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  const typed = onEdit.mock.lastCall![0]
+  flushSync(() => editor.commands.undo())
+  await vi.waitFor(() => expect(onEdit.mock.lastCall![0]).toBeGreaterThan(typed))
+})
+
 it('Docs New Window without a document asks the shell for a blank document', async () => {
   const view = await open()
   const { file } = await ready(view)

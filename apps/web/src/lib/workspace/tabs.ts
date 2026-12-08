@@ -31,7 +31,7 @@ import {
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, saveTab } from './save'
+import { captureTab, restoredFrom, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -46,12 +46,18 @@ import { refreshRecent } from './recent'
 import { saveBeforeClose } from '../../recovery'
 import { ui } from '../ui.svelte'
 
-type CloseOptions = { discard?: boolean; carried?: boolean; canClose?: () => boolean }
+type CloseOptions = {
+  discard?: boolean
+  carried?: boolean
+  keepRecovery?: boolean
+  canClose?: () => boolean
+}
 
 let closing = false
 /**
  * Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them);
- * `carried`: they go on in the tab that reopens in its place, so closing asks nothing of them.
+ * `carried`: they go on in the tab that reopens in its place, so closing asks nothing of them;
+ * `keepRecovery`: that tab opens this one's recovery copy, which stays.
  * Return the closed tab's foreground status, or undefined if it stayed open.
  */
 export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<boolean | undefined> {
@@ -80,7 +86,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
     if (!close || tab.closed) return
   }
   if (options.canClose?.() === false) return
-  if (tab.dirty && !options.carried) {
+  if (tab.dirty && !options.carried && !options.keepRecovery) {
     closing = true
     const answer = options.discard
       ? 'discard'
@@ -109,7 +115,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.recoveryFile) {
+  } else if (tab.recoveryFile && !options.keepRecovery) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
@@ -478,11 +484,17 @@ export const closeAllTabs = (): Promise<void> => closeTabs([...workspace.tabs])
 
 /** Close a tab that failed to start and open the same file again. */
 export function retryTab(tab: Tab): void {
-  const { file, seed, kind, template, templateLang } = tab
-  void closeTab(tab).then(() => {
+  const { file, seed, recoveryFile, kind, template, templateLang } = tab
+  const dirty = tab.dirty
+  // its editor never showed the recovery copy, so nothing is lost: the copy opens again
+  void closeTab(tab, recoveryFile ? { keepRecovery: true } : {}).then(() => {
     if (findTab(tab.id)) return
     const next = createTab(kind, file ?? seed, undefined, true, template, tab.blank, templateLang)
     if (!file) next.seedFromFile()
+    if (recoveryFile) {
+      restoredFrom(next, recoveryFile)
+      next.dirty = dirty
+    }
   })
 }
 

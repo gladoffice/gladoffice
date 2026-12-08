@@ -567,6 +567,37 @@ it('the next recovery copy of a tab that saves as a new file keeps that mark', a
   expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
 })
 
+it("Try again after an editor failed to load keeps a restored tab's recovery copy", async () => {
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
+  await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+  const tab = workspace.workspace.tabs[0]!
+  tab.failure = 'The editor could not load.'
+  workspace.retryTab(tab)
+  await vi.waitFor(() => expect(workspace.workspace.tabs[0]).not.toBe(tab))
+  const next = workspace.workspace.tabs[0]!
+  expect(text(next.opens)).toBe('recovered work')
+  expect(text(next.file)).toBe('v0')
+  expect(next.dirty).toBe(true)
+  expect(text(await platform.autosave.get('report'))).toBe('recovered work')
+})
+
+it('a restored import keeps the file it was imported from', async () => {
+  await workspace.restoreSession('home')
+  const tab = workspace.createTab('music', (await platform.files.get('report'))!)
+  // the editor gives the imported document a new id (Song.mid as Song.gladmusic)
+  const context = await mount(tab, () => officeFile('score', 'Report.gladmusic', 'edited'))
+  context.onDirty(true)
+  await workspace.prepareReload()
+  await loadShell()
+  await workspace.restoreSession('home')
+  const restored = workspace.workspace.tabs[0]!
+  expect([restored.file?.id, restored.docId, text(restored.opens)]).toEqual([
+    'report',
+    'score',
+    'edited',
+  ])
+})
+
 it('a declined recovery copy is not restored after a reload', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
   confirmAnswer = false

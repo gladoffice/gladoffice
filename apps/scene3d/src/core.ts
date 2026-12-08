@@ -70,6 +70,8 @@ export interface SceneDocLike {
   readonly stepId: number
   /** that step (by default the current one) is what the file holds */
   markSaved(step?: number): void
+  /** every operation asked so far has run */
+  settled(): Promise<void>
   save(): Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown
