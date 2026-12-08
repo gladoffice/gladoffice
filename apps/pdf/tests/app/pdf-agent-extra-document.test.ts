@@ -164,6 +164,8 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
   const file = await execute('guide', { topic: 'file' });
   expect(file.ok && file.value.output).toContain('pdf_security_read');
   expect(file.ok && file.value.output).not.toContain('pdf_metadata_set');
+  const security = await execute('pdf_security_read', {});
+  expect(security.ok && JSON.parse(security.value.output)).toMatchObject({ encrypted: true });
   expect(await execute('guide', { topic: 'pages' })).toMatchObject({
     ok: true,
     value: { isError: true },
