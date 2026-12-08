@@ -544,6 +544,18 @@ describe('viewer read tools', () => {
     const cli = await run(['email', 'read', path, '--out', 'again', '--json'], { cwd: dir })
     expect(cli.code, cli.stdout).toBe(0)
     expect(existsSync(join(dir, 'again/figures.pdf'))).toBe(true)
+    // one attachment by its place, as the app's Save attachment
+    const one = await run(
+      ['email', 'read', path, '--part', 'attachment:1', '--out', 'one.pdf', '--json'],
+      { cwd: dir },
+    )
+    expect(one.code, one.stdout).toBe(0)
+    expect(readFileSync(join(dir, 'one.pdf'), 'latin1')).toBe('%PDF-1.4 not really')
+    const none = await run(
+      ['email', 'read', path, '--part', 'attachment:2', '--out', 'two.pdf', '--json'],
+      { cwd: dir },
+    )
+    expect(none.code).not.toBe(0)
   })
 
   it('font_read gives the names and the glyph count', async () => {
