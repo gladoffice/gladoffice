@@ -34,6 +34,10 @@ let current = EN_US
 
 export const regionFormats = (): RegionFormats => current
 
+/** The decimal and group separator the engine reads a CSV file's fields by; none in en-US. */
+export const regionCsvMarks = (): string | undefined =>
+  current.locale === 'en-US' ? undefined : current.decimal + current.group
+
 /** Formats for a two-letter region (its main language's), en-US for none. */
 export function useRegionFormats(region: string | undefined): void {
   if (!region || region === 'US') {
@@ -47,10 +51,18 @@ export function useRegionFormats(region: string | undefined): void {
     current = EN_US
     return
   }
-  // the separators as numfmt writes them for the locale
-  const [group = ',', decimal = '.'] = [
+  // the separators as numfmt writes them for the locale, unless Intl's decimal differs (numfmt
+  // knows `es-MX` only as Spain): then Intl's, for numfmt too, so display and reading agree
+  let [group = ',', decimal = '.'] = [
     ...numfmt.format('#,##0.0', 1000, { locale }).replace(/\d/g, ''),
   ]
+  const parts = new Intl.NumberFormat(locale, { numberingSystem: 'latn' }).formatToParts(1234567.5)
+  const intlDecimal = parts.find((part) => part.type === 'decimal')?.value
+  if (intlDecimal && intlDecimal !== decimal) {
+    decimal = intlDecimal
+    group = parts.find((part) => part.type === 'group')?.value ?? ''
+    numfmt.addLocale({ ...numfmt.getLocale(locale), group, decimal }, locale)
+  }
   current = {
     locale,
     shortDate: shortDatePatternForSystemLocale(locale),

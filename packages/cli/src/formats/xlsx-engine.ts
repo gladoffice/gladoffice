@@ -78,9 +78,18 @@ export class XlsxEngineClient {
     csv: Uint8Array,
     skeleton: Uint8Array,
     name: string,
+    region?: { marks: string; shortDate: string },
   ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
     const engine = await this.instance()
-    const opened = engine.open_csv(csv, skeleton, name, 'en', undefined, undefined) as {
+    const opened = engine.open_csv(
+      csv,
+      skeleton,
+      name,
+      'en',
+      undefined,
+      region?.shortDate,
+      region?.marks,
+    ) as {
       metadata: { sessionId: string }
       bytes: Uint8Array
       truncatedRows: number

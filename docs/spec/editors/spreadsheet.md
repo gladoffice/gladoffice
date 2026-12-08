@@ -606,10 +606,53 @@ last column (XFD) are LET names, not a column range`.
     medium time, as Excel patterns: `dddd, d. mmmm yyyy` and `hh:mm:ss` in Germany);
   - every number shows the region's decimal and group separators and day and month names
     (numfmt's `locale`, in Univer's grid formatter and in ours alike), unless the format's
-    own `[$-LCID]` tag names another locale.
+    own `[$-LCID]` tag names another locale. The separators are `Intl`'s for the locale
+    (Mexico writes `1,234.5`, though numfmt's `es-MX` is Spain's); where numfmt's differ,
+    its locale takes `Intl`'s, so display and reading agree.
 
-  Not region-dependent: the formula bar and the cell editor (Univer's own), copied text and
-  chart labels. Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
+  **Typed values and CSV files (phase 3).** One strict reader,
+  `@gladoffice/sheets-core/region-input` (`regionValue`), reads a whole text as the region
+  writes it, or not at all:
+  - a number: `-`, digits with the region's group separator only between groups of three
+    (`1.234,5`, never `192.168.1.1` or `1.5` in Germany), the region's decimal separator, an
+    exponent; a typed one may end in `%`. A space-like group separator accepts any space, the
+    Swiss `’` also `'`. `+`, a leading `0` (`007`) and integers past 15 digits are not read;
+  - a date: day, month and year in the order of the region's short date, split by `.`, `/` or
+    `-` (`9.3.2016`, `09/03/16`), or year first with four digits (`2016-03-09`; day before month only where the short date
+    has it so, `yyyy-dd-mm` in Kyrgyzstan); two-digit
+    years are 1930–2029; the cell takes the region's short date (format 14). A typed date may
+    leave out the year (`9.3`, `9/3` in Britain: this year, format `d-mmm`).
+
+  Typing (`apps/sheets/src/renderer/region-typing.ts`; not in en-US, where Univer's own
+  reading stays): the cell editor and the formula bar show a number with the region's decimal
+  separator (`1,5`, a percent `150,5%`), and Enter reads the text with `regionValue` before
+  Univer does. A text the reader declines that holds a digit and `.`, `,` or `/` stays text,
+  as Univer would read it as en-US; anything else (`TRUE`, `14:30`, `5 %`) goes on to
+  Univer (a typed `007` or `+49` becomes 7 or 49, as in Excel and in en-US). A cell, row or
+  column formatted as Text is left to Univer (which, as in en-US, checks the cell's own
+  format only); formulas keep en-US syntax (`=1.5*2`); a date in a
+  1904 date system workbook is 1,462 days less.
+
+  CSV (the engine's `open_csv`, the app and `convert` alike; not in en-US): the delimiter is
+  found as before, except that where the region's decimal is a comma, a comma between two
+  digits is not counted (`1,50;1,79` splits at the semicolon) and a tie goes to the semicolon
+  (a single column of `1,50` stays one column). Each field, quoted or not (Save
+  as CSV quotes `"1,5"`, as Excel does), is then read by the region's reader (the engine's
+  `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
+  Dates take format 14 (the CSV
+  skeleton's second cell style). `sep=`, the row limit and the cell limit work as before.
+  A JSON table is read as before. Data › From Text/CSV still reads en-US (TODO.md).
+
+  Not region-dependent: formulas, copied text and chart labels.
+  Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
+numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`;
+  (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
+  `the editor shows a number with the Region's decimal separator`; (Rust,
+  `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
+  `region_csv_does_not_split_at_a_decimal_comma`;
+  (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region
+writes it`; E2E `e2e/web/sheets-region.spec.ts`.
+  Acceptance (unit, `packages/sheets-core/tests/region-formats.test.ts`):
   `a region brings its long date, time and separators`, `en-US stays the default`;
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
 Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and

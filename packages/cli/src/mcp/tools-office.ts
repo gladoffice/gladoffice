@@ -36,7 +36,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
       'password',
       'sheet',
-      { key: 'region', description: 'xlsx→csv: XX, e.g. DE (US)' },
+      { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {

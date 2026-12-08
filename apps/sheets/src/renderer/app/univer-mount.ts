@@ -119,6 +119,7 @@ import { installActiveCellDataValidationChrome } from '../data-validation-dropdo
 import { installInvalidDataMarkerSuppression } from '../data-validation-marker'
 import { installFormulaNullResultFix } from '../formula-null-result'
 import { installNumberFormatFix } from '../numfmt-fix'
+import { installRegionTyping } from '../region-typing'
 import { installIfsEmptySetFix } from '../ifs-empty-set'
 import { installCriteriaCompareCacheFix } from '../criteria-compare-cache'
 import { installRateFallback } from '../rate-function'
@@ -404,6 +405,10 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Excel-parity number-format display: empty sections, text section,
   // _/* padding, General digit fitting, 1904 date-system serial shift.
   const numberFormatFixDisposable = installNumberFormatFix(
+    runtime,
+    () => lazyWorkbookRef.current?.file.date1904 === true,
+  )
+  const regionTypingDisposable = installRegionTyping(
     runtime,
     () => lazyWorkbookRef.current?.file.date1904 === true,
   )
@@ -891,6 +896,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     formulaNewlineDisposable.dispose()
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
+    regionTypingDisposable.dispose()
     errorAlignDisposable.dispose()
     cellFilenameDisposable.dispose()
     rateFallbackDisposable.dispose()

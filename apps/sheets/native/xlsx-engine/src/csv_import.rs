@@ -47,7 +47,9 @@ impl WorkbookSessions {
     /// Opens CSV text (UTF-8) as a one-sheet workbook. `skeleton` is the blank
     /// one-sheet package the page builds (styles, theme, an empty sheet and shared
     /// strings part); `delimiter` pins the split (a .tsv), else it is resolved as
-    /// the text import does.
+    /// the text import does. With a `region`, fields are read as that region writes them,
+    /// and the skeleton's second cell style is the short date.
+    #[allow(clippy::too_many_arguments)]
     pub fn open_csv(
         &mut self,
         csv: &[u8],
@@ -56,6 +58,7 @@ impl WorkbookSessions {
         delimiter: Option<char>,
         locale: &str,
         short_date_format: Option<&str>,
+        region: Option<&CsvRegion>,
     ) -> Result<CsvOpen, SidecarError> {
         if csv.len() > MAX_CSV_BYTES {
             return Err(SidecarError::Workbook(format!(
@@ -69,7 +72,7 @@ impl WorkbookSessions {
         let mut metadata =
             self.open_bytes(Arc::clone(&skeleton), name, locale, short_date_format)?;
         let session_id = metadata.session_id.clone();
-        let filled = self.fill_csv_session(&mut metadata, text, &skeleton, delimiter);
+        let filled = self.fill_csv_session(&mut metadata, text, &skeleton, delimiter, region);
         match filled {
             Ok((bytes, truncated_rows, truncated_columns)) => Ok(CsvOpen {
                 metadata,
@@ -90,6 +93,7 @@ impl WorkbookSessions {
         text: &str,
         skeleton: &[u8],
         delimiter: Option<char>,
+        region: Option<&CsvRegion>,
     ) -> Result<(Arc<[u8]>, usize, bool), SidecarError> {
         let session = self
             .sessions
@@ -100,8 +104,9 @@ impl WorkbookSessions {
                 "The CSV skeleton must hold exactly one sheet.".into(),
             ));
         }
-        let delimiter = delimiter.unwrap_or_else(|| resolve_delimiter(text));
-        let sheet = build_sheet(text, delimiter)?;
+        let comma_decimal = region.is_some_and(|region| region.decimal == ',');
+        let delimiter = delimiter.unwrap_or_else(|| resolve(text, comma_decimal));
+        let sheet = build_sheet(text, delimiter, region)?;
         let (bytes, sheet_xml_bytes) =
             write_package(skeleton, &session.runtimes[0].worksheet_path, &sheet)?;
         let bytes: Arc<[u8]> = bytes.into();
@@ -141,7 +146,15 @@ fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
 /// Counts delimiter occurrences outside quotes over the first 20 lines (of the first
 /// 64 Ki characters) and picks the most frequent; ties favour the comma, then the
 /// semicolon. A `sep=` line wins.
+#[cfg(test)]
 pub(crate) fn sniff_delimiter(input: &str) -> char {
+    sniff(input, false)
+}
+
+/// `decimal_comma`: where the region's decimal is a comma, a comma between two digits is a
+/// decimal (`1,50;1,79`), not a delimiter, and ties favour the semicolon (Excel's list
+/// separator there), so a single column of `1,50` stays one column.
+fn sniff(input: &str, decimal_comma: bool) -> char {
     let (text, declared) = split_sep_declaration(input);
     if let Some(delimiter) = declared {
         return delimiter;
@@ -156,10 +169,15 @@ pub(crate) fn sniff_delimiter(input: &str) -> char {
     for line in text[..end].split('\n').take(20) {
         let bytes = line.as_bytes();
         let mut index = 0;
+        let digit = |at: Option<usize>| {
+            at.and_then(|at| bytes.get(at))
+                .is_some_and(u8::is_ascii_digit)
+        };
         while index < bytes.len() {
             match bytes[index] {
                 b'"' if quoted && bytes.get(index + 1) == Some(&b'"') => index += 1,
                 b'"' => quoted = !quoted,
+                b',' if decimal_comma && digit(index.checked_sub(1)) && digit(Some(index + 1)) => {}
                 b',' if !quoted => counts[0] += 1,
                 b';' if !quoted => counts[1] += 1,
                 b'\t' if !quoted => counts[2] += 1,
@@ -168,7 +186,7 @@ pub(crate) fn sniff_delimiter(input: &str) -> char {
             index += 1;
         }
     }
-    let mut best = 0;
+    let mut best = usize::from(decimal_comma);
     for (index, count) in counts.iter().enumerate() {
         if *count > counts[best] {
             best = index;
@@ -181,12 +199,17 @@ pub(crate) fn sniff_delimiter(input: &str) -> char {
 /// notes hold stray semicolons or tabs (`resolveImportDelimiter`): when the sniffed
 /// delimiter opens a one-field first row, the body rows do not share a width, and a
 /// comma parse stays one column throughout, the text keeps one column.
+#[cfg(test)]
 pub(crate) fn resolve_delimiter(text: &str) -> char {
+    resolve(text, false)
+}
+
+fn resolve(text: &str, decimal_comma: bool) -> char {
     let (_, declared) = split_sep_declaration(text);
     if let Some(delimiter) = declared {
         return delimiter;
     }
-    let sniffed = sniff_delimiter(text);
+    let sniffed = sniff(text, decimal_comma);
     if sniffed == ',' {
         return sniffed;
     }
@@ -269,6 +292,155 @@ pub(crate) fn numeric_value(value: &str) -> Option<f64> {
     let number = value.parse::<f64>().ok()?;
     // `+ 0.0` turns -0 into 0, as JavaScript's Number writes it
     number.is_finite().then_some(number + 0.0)
+}
+
+/// How a region writes numbers and dates (docs/spec/editors/spreadsheet.md, Region formats,
+/// Typed values and CSV files); the same rules as `regionValue` in
+/// `@gladoffice/sheets-core/region-input`, without a percent or a missing year.
+pub struct CsvRegion {
+    decimal: char,
+    groups: Vec<char>,
+    day_first: bool,
+    year_first: bool,
+}
+
+/// The cell style of a date read by the region: the CSV skeleton's second, format 14.
+const DATE_STYLE: usize = 1;
+
+impl CsvRegion {
+    /// `marks` is the region's decimal and group separator, `short_date` its short date.
+    pub fn new(marks: &str, short_date: Option<&str>) -> Option<Self> {
+        let mut chars = marks.chars();
+        let decimal = chars.next()?;
+        let groups = match chars.next() {
+            Some(group) if group.is_whitespace() => vec![' ', '\u{a0}', '\u{202f}'],
+            Some('\'' | '’') => vec!['\'', '’'],
+            Some(group) => vec![group],
+            None => Vec::new(),
+        };
+        let order: String = short_date
+            .unwrap_or("m/d/yyyy")
+            .chars()
+            .filter(|c| matches!(c, 'd' | 'm' | 'y'))
+            .collect();
+        Some(Self {
+            decimal,
+            groups,
+            day_first: order.find('d') < order.find('m'),
+            year_first: order.starts_with('y'),
+        })
+    }
+
+    /// A whole field as a number, or as a date with its style; None keeps it text.
+    pub(crate) fn value(&self, field: &str) -> Option<(f64, Option<usize>)> {
+        self.number(field)
+            .map(|number| (number, None))
+            .or_else(|| self.date(field).map(|serial| (serial, Some(DATE_STYLE))))
+    }
+
+    fn number(&self, field: &str) -> Option<f64> {
+        let all_digits = |text: &str| text.bytes().all(|byte| byte.is_ascii_digit());
+        let (sign, rest) = field
+            .strip_prefix('-')
+            .map_or(("", field), |rest| ("-", rest));
+        let (mantissa, exponent) = match rest.split_once(['e', 'E']) {
+            Some((mantissa, exponent)) => (mantissa, Some(exponent)),
+            None => (rest, None),
+        };
+        let exponent_digits = exponent.map(|e| e.strip_prefix(['+', '-']).unwrap_or(e));
+        if exponent_digits.is_some_and(|digits| digits.is_empty() || !all_digits(digits)) {
+            return None;
+        }
+        let (whole, fraction) = mantissa.split_once(self.decimal).unwrap_or((mantissa, ""));
+        let groups: Vec<&str> = whole.split(|c| self.groups.contains(&c)).collect();
+        // a group separator only between groups of three
+        let grouped = groups.len() > 1
+            && (1..=3).contains(&groups[0].len())
+            && groups[1..].iter().all(|group| group.len() == 3);
+        if (groups.len() > 1 && !grouped) || !groups.iter().all(|g| all_digits(g)) {
+            return None;
+        }
+        if !all_digits(fraction) {
+            return None;
+        }
+        let digits = groups.concat();
+        // codes ("007") and identifiers past Excel's 15 digits stay text
+        if (digits.is_empty() && fraction.is_empty())
+            || (digits.len() > 1 && digits.starts_with('0'))
+            || (fraction.is_empty() && exponent.is_none() && digits.len() > 15)
+        {
+            return None;
+        }
+        let or_zero = |text: &str| {
+            if text.is_empty() {
+                "0".to_owned()
+            } else {
+                text.to_owned()
+            }
+        };
+        let number = format!(
+            "{sign}{}.{}e{}",
+            or_zero(&digits),
+            or_zero(fraction),
+            exponent.unwrap_or("0")
+        )
+        .parse::<f64>()
+        .ok()?;
+        number.is_finite().then_some(number + 0.0)
+    }
+
+    fn date(&self, field: &str) -> Option<f64> {
+        let body = field.strip_suffix('.').unwrap_or(field);
+        let separator = body.chars().find(|c| matches!(c, '.' | '/' | '-'))?;
+        let parts: Vec<&str> = body.split(separator).collect();
+        let [a, b, c] = parts[..] else { return None };
+        let (b, c) = (
+            b.strip_prefix(' ').unwrap_or(b),
+            c.strip_prefix(' ').unwrap_or(c),
+        );
+        let digits = |text: &str, max: usize| {
+            (1..=max).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
+        };
+        if !digits(a, 4) || !digits(b, 2) || !digits(c, 4) {
+            return None;
+        }
+        // year first: the region's day and month order where its short date starts with the
+        // year (`yyyy-dd-mm` in Kyrgyzstan), else ISO's
+        let (year, month, day) = if a.len() == 4 {
+            if self.year_first && self.day_first {
+                (a, c, b)
+            } else {
+                (a, b, c)
+            }
+        } else if a.len() > 2 || self.year_first || c.len() == 3 {
+            return None;
+        } else if self.day_first {
+            (c, b, a)
+        } else {
+            (c, a, b)
+        };
+        let mut year: i64 = year.parse().ok()?;
+        if c.len() == 2 && a.len() != 4 {
+            year += if year < 30 { 2000 } else { 1900 };
+        }
+        let (month, day): (u32, u32) = (month.parse().ok()?, day.parse().ok()?);
+        if year < 1900 || !(1..=12).contains(&month) || day == 0 {
+            return None;
+        }
+        let first = crate::convert_formula::days_from_civil(year, month, 1);
+        let next = crate::convert_formula::days_from_civil(
+            year + i64::from(month / 12),
+            month % 12 + 1,
+            1,
+        );
+        if i64::from(day) > next - first {
+            return None;
+        }
+        let serial =
+            first + i64::from(day) - 1 - crate::convert_formula::days_from_civil(1899, 12, 30);
+        // Excel counts 29 February 1900, which never was
+        Some((if serial < 61 { serial - 1 } else { serial }) as f64)
+    }
 }
 
 #[cfg(test)]
@@ -432,7 +604,11 @@ struct CsvSheet {
 
 /// The sheet's cell index straight from the text, in chunks as the worksheet
 /// indexer builds them.
-fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
+fn build_sheet(
+    text: &str,
+    delimiter: char,
+    region: Option<&CsvRegion>,
+) -> Result<CsvSheet, SidecarError> {
     check_cell_count(text, delimiter)?;
     let mut index = SheetIndex::default();
     let mut chunk = ChunkData::default();
@@ -475,11 +651,16 @@ fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
             }
             column_count = column_count.max(column + 1);
             last_cell_row = current;
+            // quoted fields too, as Excel reads them: a comma delimiter quotes `"1,5"`
+            let read = match region {
+                Some(region) => region.value(field),
+                None => numeric_value(field).map(|number| (number, None)),
+            };
             chunk.cells.push(CellRecord {
                 row: current,
                 column,
-                value: Some(match numeric_value(field) {
-                    Some(number) => CellValue::Number(number),
+                value: Some(match read {
+                    Some((number, _)) => CellValue::Number(number),
                     // kept whole: a CSV saved in place must not lose text from cells the
                     // user never edited (no cut to Excel's cell limit here)
                     None => CellValue::String(field.into()),
@@ -487,7 +668,7 @@ fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
                 formula: None,
                 array_ref: None,
                 // the default xf, as the worksheet indexer reads an unstyled cell
-                style_index: Some(0),
+                style_index: Some(read.and_then(|(_, style)| style).unwrap_or(0)),
                 rich: None,
             });
         }
@@ -627,6 +808,10 @@ fn write_sheet<'a>(
             }
             let reference = &letters[cell.column];
             match &cell.value {
+                Some(CellValue::Number(number)) if cell.style_index == Some(DATE_STYLE) => write!(
+                    out,
+                    "<c r=\"{reference}{row_number}\" s=\"{DATE_STYLE}\"><v>{number}</v></c>"
+                )?,
                 Some(CellValue::Number(number)) => {
                     write!(out, "<c r=\"{reference}{row_number}\"><v>{number}</v></c>")?
                 }
