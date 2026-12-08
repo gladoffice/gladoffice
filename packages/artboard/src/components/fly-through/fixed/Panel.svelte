@@ -2,6 +2,7 @@
 <script lang="ts">
   import { formatColor, parseColor } from '@gladoffice/ui/color'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import type { Unit } from '@gladoffice/ui/units'
   import { t } from '../../../i18n'
   import type { MessageKey } from '../../../i18n/en'
   import { editor } from '../../../store/editorStore.svelte'
@@ -42,13 +43,13 @@
   )
 
   type Field = 'x' | 'y' | 'width' | 'height' | 'rotation' | 'opacity'
-  const FIELDS: [Field, MessageKey, number, number, number][] = [
-    ['x', 'X|fixed camera', -1e6, 1e6, 1],
-    ['y', 'Y|fixed camera', -1e6, 1e6, 1],
-    ['width', 'Width|fixed camera', 0, 1e6, 1],
-    ['height', 'Height|fixed camera', 0, 1e6, 1],
-    ['rotation', 'Rotation|fixed camera', -3600, 3600, 1],
-    ['opacity', 'Opacity|fixed camera', 0, 100, 1],
+  const FIELDS: [Field, MessageKey, number, number, number, Unit][] = [
+    ['x', 'X|fixed camera', -1e6, 1e6, 1, 'px'],
+    ['y', 'Y|fixed camera', -1e6, 1e6, 1, 'px'],
+    ['width', 'Width|fixed camera', 0, 1e6, 1, 'px'],
+    ['height', 'Height|fixed camera', 0, 1e6, 1, 'px'],
+    ['rotation', 'Rotation|fixed camera', -3600, 3600, 1, '°'],
+    ['opacity', 'Opacity|fixed camera', 0, 100, 1, '%'],
   ]
   const colourField = $derived(
     object?.element.type === 'shape' ? 'fill' : object?.element.type === 'text' ? 'color' : null,
@@ -174,7 +175,7 @@
   {#if here && stop}
     <div class="section">{t('At this stop|fixed camera')}</div>
     <div class="grid" data-fixed-state>
-      {#each FIELDS as [key, name, min, max, step] (key)}
+      {#each FIELDS as [key, name, min, max, step, unit] (key)}
         <NumberField
           label={t(name)}
           value={Math.round(
@@ -183,7 +184,8 @@
           {min}
           {max}
           {step}
-          width={58}
+          {unit}
+          width={48}
           blurOnEnter
           command="fly-through.fixed.{key}"
           onCommit={(v) => setField(key, v)}

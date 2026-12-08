@@ -9,7 +9,29 @@
   const o = $derived((handler as MagneticHandler).state)
 </script>
 
-<SliderField label={ctx.t('width')} min={1} max={40} bind:value={o.width} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-width': '' }} />
-<SliderField label={ctx.t('contrast')} min={1} max={100} bind:value={o.contrast} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-contrast': '' }} />
-<SliderField label={ctx.t('frequency')} min={0} max={100} bind:value={o.frequency} fieldClass="pe-number" fieldAttrs={{ 'data-pe-magnetic-frequency': '' }} />
+<SliderField
+  label={ctx.t('width')}
+  min={1}
+  max={40}
+  bind:value={o.width}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-magnetic-width': '' }}
+/>
+<SliderField
+  label={ctx.t('contrast')}
+  min={1}
+  max={100}
+  unit="%"
+  bind:value={o.contrast}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-magnetic-contrast': '' }}
+/>
+<SliderField
+  label={ctx.t('frequency')}
+  min={0}
+  max={100}
+  bind:value={o.frequency}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-magnetic-frequency': '' }}
+/>
 <span class="pe-hint">{ctx.t('magneticHint')}</span>

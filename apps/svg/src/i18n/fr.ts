@@ -264,7 +264,6 @@ export default {
   'timeline.currentTimeDuration': 'Temps actuel et durée',
   'timeline.duration': 'Durée',
   'timeline.frameRate': 'Fréquence d’images',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'i/s',
   'timeline.snapOn': 'Alignement sur les images activé',
   'timeline.snapHint': 'L’alignement sur les images est activé ; maintenez Alt pour l’ignorer',

@@ -263,7 +263,6 @@ export default {
   'timeline.currentTimeDuration': 'Huidig tijdstip en duur',
   'timeline.duration': 'Duur',
   'timeline.frameRate': 'Framesnelheid',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Uitlijnen op frames aan',
   'timeline.snapHint': 'Uitlijnen op frames is aan; houd Alt ingedrukt om het te omzeilen',

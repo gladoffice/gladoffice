@@ -5,6 +5,7 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import type { ExtraOptionsProps } from '../tools/context'
   import { textDefaults, VERTICAL_CSS, type TextExtra } from './extra'
 
@@ -36,16 +37,27 @@
     data-pe-text-orientation=""
   />
 </span>
+{#snippet px(
+  key: 'strokeWidth' | 'shadowX' | 'shadowY' | 'shadowBlur',
+  min: number,
+  max: number,
+  attrs: Record<string, string> = {},
+)}
+  <UnitField
+    unit=""
+    {min}
+    {max}
+    value={extra[key]}
+    oninput={(n) => (extra[key] = n)}
+    onCommit={(n) => n !== null && (extra[key] = n)}
+    class="pe-number"
+    {attrs}
+  />
+{/snippet}
+
 <label
   >{ctx.t('stroke')}
-  <input
-    type="number"
-    min="0"
-    max="250"
-    class="pe-number"
-    bind:value={extra.strokeWidth}
-    data-pe-text-stroke
-  /></label
+  {@render px('strokeWidth', 0, 250, { 'data-pe-text-stroke': '' })}</label
 >
 <span class="pe-text-color">
   <ColorDropdown
@@ -64,28 +76,15 @@
 {#if extra.shadow}
   <label
     >{ctx.t('offsetX')}
-    <input
-      type="number"
-      min="-1000"
-      max="1000"
-      class="pe-number"
-      bind:value={extra.shadowX}
-      data-pe-text-shadow-x
-    /></label
+    {@render px('shadowX', -1000, 1000, { 'data-pe-text-shadow-x': '' })}</label
   >
   <label
     >{ctx.t('offsetY')}
-    <input
-      type="number"
-      min="-1000"
-      max="1000"
-      class="pe-number"
-      bind:value={extra.shadowY}
-    /></label
+    {@render px('shadowY', -1000, 1000)}</label
   >
   <label
     >{ctx.t('blur')}
-    <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label
+    {@render px('shadowBlur', 0, 250)}</label
   >
   <span class="pe-text-color">
     <ColorDropdown
@@ -101,6 +100,7 @@
     label={ctx.t('opacity')}
     min={0}
     max={100}
+    unit="%"
     bind:value={extra.shadowOpacity}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-text-shadow-opacity': '' }}

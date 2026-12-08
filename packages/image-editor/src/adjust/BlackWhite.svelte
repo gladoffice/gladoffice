@@ -43,6 +43,7 @@
       label={ctx.t(key)}
       min={-200}
       max={300}
+      unit="%"
       bind:value={() => values[key] as number, (v) => ((values as Record<string, number>)[key] = v)}
       fieldClass="pe-number"
       fieldAttrs={{ 'data-pe-slider': key }}

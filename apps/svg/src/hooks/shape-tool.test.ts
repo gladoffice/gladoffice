@@ -295,7 +295,7 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     ])
     const before = added(app) as ShapeNode
     await adjustHandle(app).catch(() => null)
-    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    const width = app.view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '200'
     fireEvent.input(width)
@@ -320,7 +320,7 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
       SetNodePropsCommand([drawn.id], forAll({ transform: { ...drawn.transform, scaleX: 2 } })),
     )
     flushSync()
-    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    const width = app.view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
     expect(width.value).toBe('200')
     fireEvent.focus(width)
     width.value = '300'
@@ -348,7 +348,7 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
       ),
     )
     flushSync()
-    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    const width = app.view.getByRole('textbox', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '300'
     fireEvent.input(width)

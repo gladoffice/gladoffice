@@ -191,7 +191,10 @@ it('field properties set a tooltip, max length, font size and text colour with u
   commitInput(command<HTMLInputElement>('field-props.maxLen'), '8');
   await committed(2);
   expect(city().maxLen).toBe(8);
-  commitInput(command<HTMLInputElement>('field-props.fontSize'), '16');
+  const size = command<HTMLInputElement>('field-props.fontSize');
+  // the font size shows its unit, pt; a size typed in px converts (16pt)
+  expect(document.getElementById(size.getAttribute('aria-describedby')!)).toHaveTextContent('pt');
+  commitInput(size, '21.333px');
   await committed(3);
   expect(city().fontSize).toBeCloseTo(16, 0);
   await pickColor(command('field-props.textColor'), 'Blue');

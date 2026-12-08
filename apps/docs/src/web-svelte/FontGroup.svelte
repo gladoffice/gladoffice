@@ -12,7 +12,8 @@
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { homeCommandDefinitions } from '../renderer/home-commands'
   import { closeMenuOnEscape, focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
-  import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import {
     documentFonts,
     fontCandidates,
@@ -445,23 +446,27 @@
       </div>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="rb-split-wrap" onpointerdown={markComboPress}>
-        <input
-          class="rb-select rb-font-size"
-          type="text"
-          inputmode="decimal"
-          disabled={!writable}
-          value={sizeDraft ??
-            (props.fs.fontSizeMixed ? '' : fontSizeLabel(props.fs.fontSizePt, props.lang))}
-          aria-label={t('ribbonFontSizeTip')}
-          data-tip={t('ribbonFontSizeTip')}
-          data-command="home.fontSize"
-          oninput={(event) => {
-            if (begin()) sizeDraft = event.currentTarget.value
-          }}
-          onkeydown={sizeKey}
-          onfocus={comboFocus}
-          onblur={() => comboBlur('fontSize')}
-        />
+        <UnitBox unit="pt">
+          {#snippet children(unitId)}
+            <input
+              class="rb-select rb-font-size"
+              type="text"
+              inputmode="decimal"
+              disabled={!writable}
+              value={sizeDraft ?? (props.fs.fontSizeMixed ? '' : String(props.fs.fontSizePt))}
+              aria-label={t('ribbonFontSizeTip')}
+              aria-describedby={unitId}
+              data-tip={t('ribbonFontSizeTip')}
+              data-command="home.fontSize"
+              oninput={(event) => {
+                if (begin()) sizeDraft = event.currentTarget.value
+              }}
+              onkeydown={sizeKey}
+              onfocus={comboFocus}
+              onblur={() => comboBlur('fontSize')}
+            />
+          {/snippet}
+        </UnitBox>
         <button
           type="button"
           class="rb-caret rb-combo-caret"

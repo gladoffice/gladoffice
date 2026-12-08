@@ -176,7 +176,11 @@ it('Svelte bullet dialog preserves symbols and marker formatting at the caret le
       (button) => button.textContent === '✦',
     )!,
   )
-  type(field(view.target, 'ribbonMarkerSizePt'), '14.5')
+  // docs: the marker size field shows its unit inside and takes typed units
+  const size = field(view.target, 'ribbonMarkerSizePt')
+  expect(document.getElementById(size.getAttribute('aria-describedby')!)?.textContent).toBe('pt')
+  type(size, '16p')
+  type(size, '14.5')
   click(
     view.target.querySelector<HTMLButtonElement>(
       `.color-well[aria-label="${translate('en', 'ribbonMarkerColor')}"]`,

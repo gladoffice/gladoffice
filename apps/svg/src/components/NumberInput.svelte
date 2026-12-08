@@ -4,9 +4,13 @@
   Several layers selected): typing changes nothing in the document; leaving the field or
   Enter sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
   the same step). Text that is empty or not a number sends nothing and shows the value again.
+  With a unit, the unit is drawn inside and a typed value with another unit converts to it
+  (docs/spec/shell.md, Units inside number fields).
 -->
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
   import type { BoneId, NodeId } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
   import { nextMergeKey } from './PropertiesPanel/fields'
@@ -16,6 +20,7 @@
     fieldKey,
     onChange,
     onCommit,
+    unit,
     ...attributes
   }: {
     value: number | ''
@@ -24,6 +29,7 @@
     onChange(value: number, mergeKey: string): void
     /** the typing is done (the field is left, or Enter): a tidy-up that must not run per key */
     onCommit?(mergeKey: string): void
+    unit?: Unit
   } & Omit<
     HTMLInputAttributes,
     'value' | 'type' | 'onfocus' | 'onblur' | 'onkeydown' | 'oninput' | 'onchange'
@@ -52,7 +58,7 @@
   function commit() {
     const text = typed
     typed = null
-    const number = Number(text)
+    const number = text === null ? null : unit ? parseUnitValue(text, unit) : Number(text)
     const current =
       typedAt?.revision === editor.document.revision &&
       typedAt.ids === editor.selection.selectedIds &&
@@ -60,28 +66,49 @@
     if (current && text !== null && text.trim() !== '' && Number.isFinite(number)) {
       // one undo step per commit, also in a field still focused after Enter
       const key = nextMergeKey(fieldKey)
-      onChange(number, key)
+      onChange(number as number, key)
       onCommit?.(key)
     }
   }
-</script>
 
-<input
-  {...attributes}
-  type="number"
-  inputmode="decimal"
-  value={typed ?? value}
-  onblur={commit}
-  onkeydown={(event) => {
-    if (event.key === 'Enter') commit()
-  }}
-  oninput={(event) => {
+  function type(text: string) {
     if (typed === null)
       typedAt = {
         revision: editor.document.revision,
         ids: editor.selection.selectedIds,
         bone: editor.selection.selectedBoneId,
       }
-    typed = event.currentTarget.value
-  }}
-/>
+    typed = text
+  }
+
+  /** a text field with a unit has no spin keys of its own: ArrowUp and ArrowDown step what is shown */
+  function step(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    const by = Number(attributes.step ?? 1) * (event.key === 'ArrowUp' ? 1 : -1)
+    const base = parseUnitValue(event.currentTarget.value, unit ?? '') ?? (value === '' ? 0 : value)
+    const min = Number(attributes.min ?? -Infinity)
+    const max = Number(attributes.max ?? Infinity)
+    event.preventDefault()
+    type(String(Math.min(max, Math.max(min, Number((base + by).toFixed(6))))))
+  }
+</script>
+
+{#snippet field(unitId: string | undefined)}
+  <input
+    {...attributes}
+    type={unit ? 'text' : 'number'}
+    inputmode="decimal"
+    autocomplete={unit ? 'off' : undefined}
+    aria-describedby={[attributes['aria-describedby'], unitId].filter(Boolean).join(' ') ||
+      undefined}
+    value={typed ?? value}
+    onblur={commit}
+    onkeydown={(event) => {
+      if (event.key === 'Enter') commit()
+      else if (unit && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) step(event)
+    }}
+    oninput={(event) => type(event.currentTarget.value)}
+  />
+{/snippet}
+
+{#if unit}<UnitBox {unit}>{#snippet children(unitId)}{@render field(unitId)}{/snippet}</UnitBox
+  >{:else}{@render field(undefined)}{/if}

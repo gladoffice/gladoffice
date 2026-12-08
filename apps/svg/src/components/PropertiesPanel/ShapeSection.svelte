@@ -158,14 +158,14 @@
         fieldKey="ellipse-start"
         label={t('props.arcStart')}
         value={sharedValue(arcs.map((arc) => arc?.startAngle ?? 0))}
-        suffix="°"
+        unit="°"
         onChange={(value, mergeKey) => setAngle('start', value, mergeKey)}
       />
       <NumericProperty
         fieldKey="ellipse-end"
         label={t('props.arcEnd')}
         value={sharedValue(arcs.map((arc) => arc?.endAngle ?? 360))}
-        suffix="°"
+        unit="°"
         onChange={(value, mergeKey) => setAngle('end', value, mergeKey)}
       />
     </div>

@@ -1266,7 +1266,7 @@ export const pt = {
   appColWidth: 'Largura da coluna',
   appAutoFitRowHeight: 'Ajustar altura da linha automaticamente',
   appAutoFitColWidth: 'Ajustar largura da coluna automaticamente',
-  appRowHeightLabel: 'Altura da linha (pontos)',
+  appRowHeightLabel: 'Altura da linha',
   appColWidthLabel: 'Largura da coluna (caracteres)',
   appDeleteRow: 'Excluir linha',
   appInsertCol: 'Inserir coluna',

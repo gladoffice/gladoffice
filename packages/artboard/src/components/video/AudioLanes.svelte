@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { AudioLines, Mic, Music, Plus, Repeat, Trash2 } from 'lucide'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { t } from '../../i18n'
   import type { AudioClip, AudioDuck } from '../../types'
   import { DUCK_AMOUNT, DUCK_ATTACK, DUCK_RELEASE, duckOf, fitDuck } from '../../video/model'
@@ -263,11 +264,12 @@
     watch?.observe(node)
     return { destroy: () => watch?.disconnect() }
   }
-  /** the duck's number fields: key, label, range */
+  /** the duck's number fields: key, label, range, the unit inside (dB is no field unit: its
+   *  label says it) */
   const DUCK_FIELDS = [
-    { key: 'amount', label: 'Duck (dB)', range: DUCK_AMOUNT },
-    { key: 'attack', label: 'Attack (ms)', range: DUCK_ATTACK },
-    { key: 'release', label: 'Release (ms)', range: DUCK_RELEASE },
+    { key: 'amount', label: 'Duck (dB)', range: DUCK_AMOUNT, unit: '' },
+    { key: 'attack', label: 'Attack', range: DUCK_ATTACK, unit: 'ms' },
+    { key: 'release', label: 'Release', range: DUCK_RELEASE, unit: 'ms' },
   ] as const
 </script>
 
@@ -372,32 +374,42 @@
                 onChange={(rate) => setAudioClip(clip.id, { rate: rate === 1 ? undefined : rate })}
               />
               <label class="pop-field">
-                <span class="pop-label">{t('Fade in (s)')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={seconds(clip.fadeIn)}
-                  class="fade artboard-number"
-                  onchange={(e) =>
-                    setAudioClip(clip.id, {
-                      fadeIn: Math.max(0, Number(e.currentTarget.value) * 1000),
-                    })}
-                />
+                <span class="pop-label">{t('Fade in')}</span>
+                <UnitBox unit="s">
+                  {#snippet children(unitId)}
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={seconds(clip.fadeIn)}
+                      class="fade artboard-number"
+                      aria-describedby={unitId}
+                      onchange={(e) =>
+                        setAudioClip(clip.id, {
+                          fadeIn: Math.max(0, Number(e.currentTarget.value) * 1000),
+                        })}
+                    />
+                  {/snippet}
+                </UnitBox>
               </label>
               <label class="pop-field">
-                <span class="pop-label">{t('Fade out (s)')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={seconds(clip.fadeOut)}
-                  class="fade artboard-number"
-                  onchange={(e) =>
-                    setAudioClip(clip.id, {
-                      fadeOut: Math.max(0, Number(e.currentTarget.value) * 1000),
-                    })}
-                />
+                <span class="pop-label">{t('Fade out')}</span>
+                <UnitBox unit="s">
+                  {#snippet children(unitId)}
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.1"
+                      value={seconds(clip.fadeOut)}
+                      class="fade artboard-number"
+                      aria-describedby={unitId}
+                      onchange={(e) =>
+                        setAudioClip(clip.id, {
+                          fadeOut: Math.max(0, Number(e.currentTarget.value) * 1000),
+                        })}
+                    />
+                  {/snippet}
+                </UnitBox>
               </label>
               <label class="check pop-field">
                 <input
@@ -440,16 +452,21 @@
                     {#each DUCK_FIELDS as f (f.key)}
                       <label class="pop-field">
                         <span class="pop-label">{t(f.label)}</span>
-                        <input
-                          type="number"
-                          min={f.range[0]}
-                          max={f.range[1]}
-                          step={f.key === 'amount' ? 1 : 10}
-                          value={duck[f.key]}
-                          class="duck artboard-number"
-                          {...{ [`data-clip-duck-${f.key}`]: '' }}
-                          onchange={(e) => setDuck(clip.id, duck, f.key, e.currentTarget.value)}
-                        />
+                        <UnitBox unit={f.unit}>
+                          {#snippet children(unitId)}
+                            <input
+                              type="number"
+                              min={f.range[0]}
+                              max={f.range[1]}
+                              step={f.key === 'amount' ? 1 : 10}
+                              value={duck[f.key]}
+                              class="duck artboard-number"
+                              aria-describedby={unitId}
+                              {...{ [`data-clip-duck-${f.key}`]: '' }}
+                              onchange={(e) => setDuck(clip.id, duck, f.key, e.currentTarget.value)}
+                            />
+                          {/snippet}
+                        </UnitBox>
                       </label>
                     {/each}
                   {/if}
@@ -629,12 +646,13 @@
     width: 5rem;
   }
 
+  /* the number and its unit inside */
   .fade {
-    width: 3rem;
+    width: 3.75rem;
   }
 
   .duck {
-    width: 3.5rem;
+    width: 4.5rem;
   }
 
   .clip-delete {

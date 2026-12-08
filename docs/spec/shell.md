@@ -3914,6 +3914,41 @@ design's Choose a template opens the library over the whole window`
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
+- **Units inside number fields** (owner decisions, 2026-12-05, revised 2026-12-07: the
+  2026-12-07 rule supersedes "every numeric field"). A field shows its unit for an angle
+  (°), a percentage (%), a time (s, ms), a multiplier (×, a line height of 1.25), a length in
+  a dialog or a property panel (pt, cm, mm, in, px) and the font size everywhere (pt in
+  Docs, Sheets and Slides, px in Design, Website & App, Video, SVG Vector and Image, so it
+  always says which). It shows none for a plain length in a narrow toolbar (a line width, a
+  corner radius, a border width, Image's options bar sizes) and for the position and size
+  fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
+  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
+  lengths keep their unit, which follows the measurement-unit preference. The unit is
+  written inside the field at its end (the right in left-to-right languages) in
+  `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It
+  is the field's accessible description (`aria-describedby` on the unit). A letter unit
+  keeps a space's width from the number (12 px, 2.5 cm, 300 ms) and °, % and × sit against
+  it (90°, 50%, 1.5×), in the field (the room `UnitBox` keeps before the unit) and wherever a
+  value is written with its unit in text. The symbols are the same in every UI language and
+  are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
+  repeated the unit, such as "Size (pt)", drops it). Typing a
+  value with a unit converts it to the field's unit, with or without a space: `16px`,
+  `12 px`, `0.5cm`, `12pt`, `12磅`, `1in`, `2,5 cm`,
+  and the localized unit words a user may type (Chinese, Japanese, Korean, Russian, Hebrew,
+  Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
+  cannot convert (`em` into a pt field) leaves the value as it was. Each editor keeps its
+  domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
+  SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
+  pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
+  Docs' length fields follow its measurement-unit preference. One helper parses, converts
+  and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
+  number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
+  box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
+  `a typed value with a unit converts to the field unit`, `localized unit words convert`,
+  `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
+describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`;
+  `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
+  Artboard per kind, SVG Vector, Image, PDF).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the

@@ -9,13 +9,18 @@ type Mix = { red: number; green: number; blue: number; constant: number }
 type V = { red: Mix; green: Mix; blue: Mix; monochrome: boolean }
 const OUTPUTS = ['red', 'green', 'blue'] as const
 const mix = (red: number, green: number, blue: number): Mix => ({ red, green, blue, constant: 0 })
-const range = { min: -200, max: 200 }
+const range = { min: -200, max: 200, unit: '%' } as const
 
 export default defineAdjustment<V>({
   id: 'channelMixer',
   name: 'channelMixer',
   order: 120,
-  defaults: () => ({ red: mix(100, 0, 0), green: mix(0, 100, 0), blue: mix(0, 0, 100), monochrome: false }),
+  defaults: () => ({
+    red: mix(100, 0, 0),
+    green: mix(0, 100, 0),
+    blue: mix(0, 0, 100),
+    monochrome: false,
+  }),
   parts: {
     label: 'outputChannel',
     options: OUTPUTS,
@@ -46,7 +51,10 @@ export default defineAdjustment<V>({
   psd: {
     type: 'channel mixer',
     read: (a) => {
-      const row = (c: string, fallback: Mix): Mix => ({ ...fallback, ...((a[c] ?? {}) as Partial<Mix>) })
+      const row = (c: string, fallback: Mix): Mix => ({
+        ...fallback,
+        ...((a[c] ?? {}) as Partial<Mix>),
+      })
       return {
         // a monochrome mixer's mix is PSD's grey channel
         red: row(a.monochrome && a.gray ? 'gray' : 'red', mix(100, 0, 0)),
@@ -55,6 +63,13 @@ export default defineAdjustment<V>({
         monochrome: !!a.monochrome,
       }
     },
-    write: (v) => ({ type: 'channel mixer', monochrome: v.monochrome, red: v.red, green: v.green, blue: v.blue, gray: v.red }),
+    write: (v) => ({
+      type: 'channel mixer',
+      monochrome: v.monochrome,
+      red: v.red,
+      green: v.green,
+      blue: v.blue,
+      gray: v.red,
+    }),
   },
 })

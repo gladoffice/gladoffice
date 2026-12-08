@@ -9,7 +9,6 @@ import {
   formatLength,
   fromUnit,
   measurementUnit,
-  parseLength,
   setMeasurementUnit,
   toUnit,
 } from '../src/renderer/units'
@@ -78,9 +77,9 @@ describe('measurement units', () => {
     expect(fromUnit(3, 'pi')).toBe(720)
   })
 
-  it('formats with the unit suffix like Word', () => {
-    expect(formatLength(1440, 'in')).toBe('1"')
-    expect(formatLength(720, 'in')).toBe('0.5"')
+  it('formats with the untranslated unit symbol', () => {
+    expect(formatLength(1440, 'in')).toBe('1 in')
+    expect(formatLength(720, 'in')).toBe('0.5 in')
     expect(formatLength(1440, 'cm')).toBe('2.54 cm')
     expect(formatLength(567, 'cm')).toBe('1 cm')
     expect(formatLength(1440, 'mm')).toBe('25.4 mm')
@@ -88,43 +87,56 @@ describe('measurement units', () => {
     expect(formatLength(720, 'pi')).toBe('3 pi')
     expect(formatLength(-360, 'pt')).toBe('-18 pt')
     expect(formatLength(0, 'cm')).toBe('0 cm')
-    expect(formatLength(1440, 'cm', '\u5398\u7c73')).toBe('2.54 \u5398\u7c73')
-  })
-
-  it('parses any unit suffix, a bare number in the current unit and comma decimals', () => {
-    expect(parseLength('2cm', 'in')).toBe(1134)
-    expect(parseLength('1"', 'cm')).toBe(1440)
-    expect(parseLength('1 in', 'cm')).toBe(1440)
-    expect(parseLength('36pt', 'cm')).toBe(720)
-    expect(parseLength('3pi', 'cm')).toBe(720)
-    expect(parseLength('25.4 mm', 'in')).toBe(1440)
-    expect(parseLength('2,54', 'cm')).toBe(1440)
-    expect(parseLength('-0.5', 'in')).toBe(-720)
-    expect(parseLength('96px', 'cm')).toBe(1440)
-    expect(parseLength('2 \u5398\u7c73', 'in', { cm: '\u5398\u7c73' })).toBe(1134)
-    expect(parseLength('abc', 'cm')).toBeNull()
-    expect(parseLength('2 furlongs', 'cm')).toBeNull()
-    expect(parseLength('', 'cm')).toBeNull()
   })
 })
 
 describe('LengthInput', () => {
+  it('docs: a length field shows its unit inside and takes typed units', () => {
+    setMeasurementUnit('cm')
+    const onCommit = vi.fn()
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      value: 1440,
+      onCommit,
+      ariaLabel: 'Left',
+    })
+    const input = container.querySelector<HTMLInputElement>('input')!
+    const unit = container.querySelector<HTMLElement>('.gladoffice-unit')!
+    expect(input.value).toBe('2.54')
+    expect(unit.textContent).toBe('cm')
+    expect(input.getAttribute('aria-describedby')).toBe(unit.id)
+    typeAndBlur(input, '1 in')
+    expect(onCommit).not.toHaveBeenCalled()
+    typeAndBlur(input, '36pt')
+    expect(onCommit).toHaveBeenLastCalledWith(720)
+    typeAndBlur(input, '2 厘米')
+    expect(onCommit).toHaveBeenLastCalledWith(1134)
+    typeAndBlur(input, '96px')
+    expect(onCommit).toHaveBeenLastCalledWith(1440)
+    typeAndBlur(input, '2 furlongs')
+    expect(onCommit).toHaveBeenCalledTimes(3)
+    expect(input.value).toBe('2.54')
+    flushSync(() => input.blur())
+    flushSync(() => setMeasurementUnit('in'))
+    expect(unit.textContent).toBe('in')
+    expect(input.value).toBe('1')
+    unmount()
+  })
+
   it('shows the preferred unit, commits twips on blur and keeps untouched values exact', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
     const { container, cleanup: unmount } = mountSvelte(LengthInput, {
-      lang: 'en',
       value: 1080,
       onCommit,
       ariaLabel: 'Left',
     })
     const input = container.querySelector<HTMLInputElement>('input')!
-    expect(input.value).toBe('1.91 cm')
-    typeAndBlur(input, '1.91 cm')
+    expect(input.value).toBe('1.91')
+    typeAndBlur(input, '1.91')
     expect(onCommit).not.toHaveBeenCalled()
     typeAndBlur(input, '1"')
     expect(onCommit).toHaveBeenLastCalledWith(1440)
-    expect(input.value).toBe('2.54 cm')
+    expect(input.value).toBe('2.54')
     typeAndBlur(input, 'nonsense')
     expect(onCommit).toHaveBeenCalledTimes(1)
     unmount()
@@ -134,24 +146,23 @@ describe('LengthInput', () => {
     setMeasurementUnit('in')
     const onCommit = vi.fn()
     const { container, cleanup: unmount } = mountSvelte(LengthInput, {
-      lang: 'en',
       value: 1440,
       onCommit,
       min: -720,
       max: 2880,
     })
     const input = container.querySelector<HTMLInputElement>('input')!
-    expect(input.value).toBe('1"')
+    expect(input.value).toBe('1')
     typeAndBlur(input, '9')
     expect(onCommit).toHaveBeenLastCalledWith(2880)
-    expect(input.value).toBe('2"')
+    expect(input.value).toBe('2')
     typeAndBlur(input, '-3')
     expect(onCommit).toHaveBeenLastCalledWith(-720)
     flushSync(() => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
     })
     expect(onCommit).toHaveBeenLastCalledWith(-576)
-    expect(input.value).toBe('-0.4"')
+    expect(input.value).toBe('-0.4')
     unmount()
   })
 
@@ -159,7 +170,6 @@ describe('LengthInput', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
     const { container, cleanup: unmount } = mountSvelte(LengthInput, {
-      lang: 'en',
       value: 0,
       onCommit,
     })
@@ -170,7 +180,7 @@ describe('LengthInput', () => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     })
     // 1008 twips shows as 1.78 cm, which would re-parse to 1009
-    expect(input.value).toBe('1.78 cm')
+    expect(input.value).toBe('1.78')
     flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onCommit).toHaveBeenCalledWith(1008)
@@ -181,7 +191,6 @@ describe('LengthInput', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
     const { container, cleanup: unmount } = mountSvelte(LengthInput, {
-      lang: 'en',
       value: 0,
       onCommit,
       live: true,
@@ -193,7 +202,7 @@ describe('LengthInput', () => {
         input.value = v
         input.dispatchEvent(new InputEvent('input', { bubbles: true }))
       })
-    type('0 cm ')
+    type('0 ')
     expect(onCommit).not.toHaveBeenCalled()
     type('1"')
     expect(onCommit).toHaveBeenLastCalledWith(1440)
@@ -204,21 +213,21 @@ describe('LengthInput', () => {
     expect(input.value).toBe('2')
     flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
     expect(onCommit).toHaveBeenCalledTimes(2)
-    expect(input.value).toBe('2 cm')
+    expect(input.value).toBe('2')
     unmount()
   })
 
   it('re-renders in the new unit when the preference changes', () => {
     setMeasurementUnit('cm')
     const { container, cleanup: unmount } = mountSvelte(LengthInput, {
-      lang: 'en',
       value: 1440,
       onCommit: () => {},
     })
     const input = container.querySelector<HTMLInputElement>('input')!
-    expect(input.value).toBe('2.54 cm')
+    expect(input.value).toBe('2.54')
     flushSync(() => setMeasurementUnit('pt'))
-    expect(input.value).toBe('72 pt')
+    expect(input.value).toBe('72')
+    expect(container.querySelector('.gladoffice-unit')!.textContent).toBe('pt')
     unmount()
   })
 })
@@ -284,7 +293,7 @@ describe('MarginDialog', () => {
       onClose: () => {},
     })
     const inputs = container.querySelectorAll<HTMLInputElement>('input')
-    expect([...inputs].map((i) => i.value)).toEqual(['1"', '1"', '1"', '1"'])
+    expect([...inputs].map((i) => i.value)).toEqual(['1', '1', '1', '1'])
     typeAndBlur(inputs[2], '2 cm')
     const ok = [...container.querySelectorAll('button')].find((b) => b.textContent === 'OK')!
     flushSync(() => ok.click())
@@ -342,7 +351,7 @@ describe('Paragraph dialog Special indents', () => {
     const special = container.querySelector<HTMLButtonElement>('.gs-dd-btn[aria-label="Special"]')!
     expect(special.dataset.value).toBe('firstLine')
     const by = container.querySelector<HTMLInputElement>('input[aria-label="By"]')!
-    expect(by.value).toBe('1.27 cm')
+    expect(by.value).toBe('1.27')
     flushSync(() => special.click())
     flushSync(() =>
       container.querySelector<HTMLButtonElement>('.gs-dd-item[data-value="hanging"]')!.click(),

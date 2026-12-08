@@ -222,7 +222,7 @@ it('annotation properties change a text box font size with undo', async () => {
   });
   renderSvelte(AnnotationProperties, {});
   const size = command<HTMLInputElement>('annot-props.fontSize');
-  expect(size).toHaveValue(12);
+  expect(size).toHaveValue('12');
   fireEvent.input(size, { target: { value: '24' } });
   fireEvent.blur(size);
   await committed(2);

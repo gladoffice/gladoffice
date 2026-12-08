@@ -1229,7 +1229,7 @@ export const cs = {
   appColWidth: 'Šířka sloupce',
   appAutoFitRowHeight: 'Přizpůsobit výšku řádku',
   appAutoFitColWidth: 'Přizpůsobit šířku sloupce',
-  appRowHeightLabel: 'Výška řádku (body)',
+  appRowHeightLabel: 'Výška řádku',
   appColWidthLabel: 'Šířka sloupce (znaky)',
   appDeleteRow: 'Odstranit řádek',
   appInsertCol: 'Vložit sloupec',

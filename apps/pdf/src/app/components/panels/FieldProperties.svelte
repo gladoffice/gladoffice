@@ -6,6 +6,7 @@
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t } from '@/web-svelte/reactive';
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
 
   const document = documentStore;
   const form = formStore;
@@ -165,19 +166,15 @@
     {#if isText || isChoice}
       <label class="prop">
         <span class="key">{t('dialogs.text.size')}</span>
-        {#key `s${f.name}${f.fontSize}`}
-          <input
-            type="number"
-            min={0}
-            max={72}
-            class="number-input"
-            defaultValue={f.fontSize ?? 0}
-            data-command="field-props.fontSize"
-            onblur={(e) =>
-              Number(e.currentTarget.value) !== (f.fontSize ?? 0) &&
-              update({ fontSize: Number(e.currentTarget.value) })}
-          />
-        {/key}
+        <UnitField
+          value={f.fontSize ?? 0}
+          unit="pt"
+          min={0}
+          max={72}
+          class="unit-input"
+          attrs={{ 'data-command': 'field-props.fontSize' }}
+          onCommit={(n) => n !== null && n !== (f.fontSize ?? 0) && update({ fontSize: n })}
+        />
       </label>
       <div class="prop">
         <span class="key">{t('dialogs.text.color')}</span>
@@ -303,7 +300,8 @@
     font-size: 12px;
   }
 
-  .number-input {
+  .number-input,
+  .prop :global(.unit-input) {
     height: 1.5rem;
     width: 4rem;
     border-radius: 0.25rem;
@@ -313,6 +311,11 @@
     padding-inline: 0.25rem;
     text-align: right;
     font-size: 12px;
+  }
+
+  /* a UnitField's input (a child component's): room for the unit */
+  .prop :global(.unit-input) {
+    width: 5rem;
   }
 
   .swatches {

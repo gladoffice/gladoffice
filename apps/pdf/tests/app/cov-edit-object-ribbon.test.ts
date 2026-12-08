@@ -592,13 +592,20 @@ describe('PDF Properties panel › picture geometry', () => {
     select([], [images()[0]!.id]);
     const set = (k: string, value: string, viaEnter = false) => {
       const input = command<HTMLInputElement>(`properties-panel.image-geometry.${k}`);
-      input.value = value;
+      flushSync(() => fireEvent.input(input, { target: { value } }));
       if (viaEnter) {
         input.focus();
         fireEvent.keyDown(input, { key: 'Enter' });
       } else fireEvent.blur(input);
       flushSync();
     };
+    // every geometry field shows its unit, pt (docs/spec/shell.md, Units inside number fields)
+    for (const k of ['x', 'y', 'width', 'height']) {
+      const field = command<HTMLInputElement>(`properties-panel.image-geometry.${k}`);
+      expect(document.getElementById(field.getAttribute('aria-describedby')!)).toHaveTextContent(
+        'pt',
+      );
+    }
     const before = steps();
     set('x', '250');
     set('y', '300', true);

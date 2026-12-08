@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Fields with their unit inside (UnitBox; docs/spec/shell.md, UI consistency › Units inside
+   number fields). Loaded after styles.css, whose field rules these adjust. */
+
+/* The ribbon's font size box: the box around its input fills the room before the caret;
+   the `.inline-tools span` toggle rules (28px box, 15px type, hover fill) must not reach it
+   or its unit. */
+.menu-select-edit .menu-select-unit,
+.menu-select-edit .menu-select-unit:hover {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.menu-select-edit .gladoffice-unit {
+  min-width: 0;
+  height: auto;
+  font-size: 12px;
+}
+
+/* Format Cells' editable size box (EditableMenuSelect): the box wears the field look, not
+   its input. */
+.dialog-grid .menu-select > .menu-select-edit {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 26px;
+}
+
+.dialog-grid .menu-select-edit input:not([type='checkbox']):not([type='radio']) {
+  height: auto;
+  border: none;
+  border-radius: 0;
+  padding-block: 0;
+  padding-inline-start: 0;
+  background: transparent;
+}
+
+/* The row height (and the link and chart text fields, in a box without a unit) still fill
+   the dialog's row. */
+.link-dialog .dialog-body .gladoffice-unit-box > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The zoom dialog's custom percentage. */
+.zoom-dialog .zoom-custom .zoom-percent {
+  margin-left: 6px;
+}
+
+.zoom-dialog .zoom-custom .zoom-percent input {
+  width: 64px;
+}
+
+/* The dialog field rules above set a field's padding, so the room for the unit at its end
+   comes back here. */
+.gladoffice-dialog .gladoffice-unit-box-on > input:not([type='checkbox']):not([type='radio']) {
+  padding-inline-end: calc(var(--unit-room, 1em) + 10px);
+}

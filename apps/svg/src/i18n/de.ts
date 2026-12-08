@@ -265,7 +265,6 @@ export default {
   'timeline.currentTimeDuration': 'Aktuelle Zeit und Dauer',
   'timeline.duration': 'Dauer',
   'timeline.frameRate': 'Bildrate',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Einrasten an Bildern aktiv',
   'timeline.snapHint': 'Einrasten an Bildern ist aktiv; zum Umgehen Alt gedrückt halten',

@@ -66,6 +66,21 @@ const slide = async (id: string, value: number) => {
 /** a popover's trigger, beside the controls inside it that share its id (and say which they are) */
 const trigger = (e: HTMLElement) =>
   !e.dataset.direction && !e.dataset.columns && !e.closest('[data-list-gallery]')
+/** the document becomes a deck (sizes and spacing in points, 2 px each) */
+const deck = () =>
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+/** the value a slider row shows beside its name */
+const readout = (id: string) =>
+  command<HTMLInputElement>(id).closest('.slider-row')!.querySelector('.value')!.textContent
+/** the unit drawn inside a field: its accessible description */
+const unitOf = (field: HTMLInputElement) =>
+  document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent
+/** types into a field and presses Enter */
+const commit = async (field: HTMLInputElement, text: string) => {
+  await fireEvent.input(field, { target: { value: text } })
+  await fireEvent.keyDown(field, { key: 'Enter' })
+  flushSync()
+}
 /** select characters [start, end) of a box in the in-place editor */
 const selectChars = (id: string, start: number, end: number) => {
   editor.startTextEdit(id)
@@ -200,11 +215,12 @@ describe('paragraph formatting', () => {
   })
 
   it('Columns sets two columns with a gap from Spacing, and one column removes both', async () => {
+    deck()
     const id = textBox()
     await click('Columns', trigger)
     await click('Columns', (e) => e.dataset.columns === '2')
     expect(el(id)).toMatchObject({ columns: 2, autoHeight: false })
-    // Spacing is in points, stored in px (2 px a point)
+    // a deck's Spacing is in points, stored in px (2 px a point)
     await slide('Spacing', 12)
     expect(el(id).columnGap).toBe(24)
     await click('Columns', (e) => e.dataset.columns === '1')
@@ -213,16 +229,99 @@ describe('paragraph formatting', () => {
   })
 
   it('Line height & letter spacing: line height, letter spacing, space before and after', async () => {
+    deck()
     const id = textBox()
     await click('Line height & letter spacing')
     await slide('Line height', 1.8)
     expect(el(id).lineHeight).toBe(1.8)
     await slide('Letter spacing', 0.1)
     expect(whole(id).letterSpacing).toBe(0.1)
+    // a deck's paragraph spacing is in points, stored in px (2 px a point)
     await slide('Space before', 6)
     expect(textParagraphs(el(id))[0]!.spaceBefore).toBe(12)
+    expect(readout('Space before')).toBe('6 pt')
     await slide('Space after', 9)
     expect(textParagraphs(el(id))[0]!.spaceAfter).toBe(18)
+  })
+})
+
+// docs/spec/editors/design-slides-more.md, Units in the fields
+describe('units in the fields', () => {
+  it('artboard: paragraph spacing shows px outside a deck', async () => {
+    const id = textBox()
+    await click('Line height & letter spacing')
+    await slide('Space before', 6)
+    expect(textParagraphs(el(id))[0]!.spaceBefore).toBe(6)
+    expect(readout('Space before')).toBe('6 px')
+    await slide('Space after', 9)
+    expect(textParagraphs(el(id))[0]!.spaceAfter).toBe(9)
+    expect(readout('Space after')).toBe('9 px')
+    // the column gap and the box's margins too
+    await click('Columns', trigger)
+    await click('Columns', (e) => e.dataset.columns === '2')
+    await slide('Spacing', 12)
+    expect(el(id).columnGap).toBe(12)
+    expect(readout('Spacing')).toBe('12 px')
+    await fireEvent.click(
+      document.querySelector<HTMLElement>('[data-command="toolbar.textbox.Text box options"]')!,
+    )
+    flushSync()
+    const margin = document.querySelector<HTMLInputElement>('[data-inset="l"] input')!
+    expect(unitOf(margin)).toBe('px')
+    await commit(margin, '8')
+    expect(el(id).insets?.l).toBe(8)
+  })
+
+  it('artboard: the font size field shows pt in a deck and px in a design', async () => {
+    let id = textBox({ fontSize: 24 })
+    let field = command<HTMLInputElement>('Font size value')
+    expect(unitOf(field)).toBe('px')
+    expect(field.value).toBe('24')
+    await commit(field, '12pt')
+    expect(el(id).fontSize).toBe(16)
+    bar?.unmount()
+
+    deck()
+    id = textBox({ fontSize: 24 })
+    field = command<HTMLInputElement>('Font size value')
+    expect(unitOf(field)).toBe('pt')
+    expect(field.value).toBe('12')
+    await commit(field, '20')
+    expect(el(id).fontSize).toBe(40)
+    // a typed px is a deck px: 2 to the point
+    await commit(field, '24px')
+    expect(el(id).fontSize).toBe(24)
+    // a deck's margins are points too
+    await fireEvent.click(
+      document.querySelector<HTMLElement>('[data-command="toolbar.textbox.Text box options"]')!,
+    )
+    flushSync()
+    const margin = document.querySelector<HTMLInputElement>('[data-inset="l"] input')!
+    expect(unitOf(margin)).toBe('pt')
+    await commit(margin, '4')
+    expect(el(id).insets?.l).toBe(8)
+  })
+
+  it("artboard: a design's X, Y, W and H show no unit, a deck's show px", async () => {
+    const width = async () => {
+      await fireEvent.click(document.querySelector<HTMLElement>('[data-toolbar-position]')!)
+      flushSync()
+      return document.querySelector<HTMLInputElement>('[data-command="toolbar.context.W"]')!
+    }
+    let id = textBox()
+    let field = await width()
+    expect(field.getAttribute('aria-describedby')).toBeNull()
+    await commit(field, '120px')
+    expect(el(id).width).toBe(120)
+    bar?.unmount()
+
+    deck()
+    id = textBox()
+    field = await width()
+    expect(unitOf(field)).toBe('px')
+    // a deck's inch is 144 px, as its PPTX
+    await commit(field, '1in')
+    expect(el(id).width).toBe(144)
   })
 })
 

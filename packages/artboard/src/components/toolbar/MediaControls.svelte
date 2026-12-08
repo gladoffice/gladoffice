@@ -70,7 +70,7 @@
     min={0}
     max={100}
     width={34}
-    suffix="%"
+    unit="%"
     command="toolbar.media.Volume"
     onCommit={(v) =>
       change((m) => {

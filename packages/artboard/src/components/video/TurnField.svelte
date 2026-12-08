@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { t } from '../../i18n'
   import type { Model3dElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
@@ -27,17 +28,22 @@
 
 <label class="turn-field">
   <!-- a long translation is cut as the toolbar cuts long text, the whole of it in the tip -->
-  <span class="turn-label" title={t('Turn speed (°/s)')}>{t('Turn speed (°/s)')}</span>
-  <input
-    type="number"
-    min="-360"
-    max="360"
-    step="5"
-    value={el.turn ?? 0}
-    class="turn-input artboard-number"
-    data-model3d-turn-speed
-    onchange={(e) => void set(e.currentTarget)}
-  />
+  <span class="turn-label" title={t('Turn speed')}>{t('Turn speed')}</span>
+  <UnitBox unit="°/s">
+    {#snippet children(unitId)}
+      <input
+        type="number"
+        min="-360"
+        max="360"
+        step="5"
+        value={el.turn ?? 0}
+        class="turn-input artboard-number"
+        data-model3d-turn-speed
+        aria-describedby={unitId}
+        onchange={(e) => void set(e.currentTarget)}
+      />
+    {/snippet}
+  </UnitBox>
 </label>
 
 <style>
@@ -60,7 +66,7 @@
   }
 
   .turn-input {
-    width: 3.5rem;
+    width: 4.75rem;
   }
 
   /* 28 px high, as the clip fields */
