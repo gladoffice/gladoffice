@@ -30,7 +30,21 @@ export function isSilent(doc: MusicDoc): boolean {
   // does not arrange it again
   let known = silent.get(doc)
   if (known === undefined)
-    silent.set(doc, (known = arrange(doc).tracks.every((t) => t.events.length === 0)))
+    silent.set(
+      doc,
+      (known =
+        // a written note in the Form always sounds (a grace note before a rest does not):
+        // no arranging a whole symphony to find that out
+        !doc.sections.some(
+          (s) =>
+            doc.form.includes(s.id) &&
+            s.bars.some((b) =>
+              doc.tracks.some((t) =>
+                (b.notes[t.id] ?? []).some((e) => e.pitch !== null && !e.grace),
+              ),
+            ),
+        ) && arrange(doc).tracks.every((t) => t.events.length === 0)),
+    )
   return known
 }
 const silent = new WeakMap<MusicDoc, boolean>()
