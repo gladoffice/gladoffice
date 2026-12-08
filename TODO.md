@@ -1286,6 +1286,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Timing- and order-dependent tests made hermetic, so load never fakes a failure (examples: the Audio Ogg save test, DesignPanel.test.ts lazy parts, image menus-drop) (owner 2026-12-08)
 - [ ] Standing rule: after each review, any finding class a tool can decide becomes a check in the same branch (owner 2026-12-08)
 - [ ] Slides: saving onto the original writes a new or changed page's automatic steps at absolute times (`at`, video.md 1) with their relative delays only; `exportPptx` chains them first (`chained`, export-timing.ts), the save onto the original does not, so such a step starts too early in PowerPoint (Codex pptm-macros r1 P2, 2026-12-08; older than that branch, which made slide-less decks take this path too; packages/pptx-artboard/src/save.ts, save-slides.ts `writeNewPage`).
+- [ ] Audio editor multitrack project gets a score track: an embedded .gladmusic synthesised live in play/export, aligned with recorded tracks; double-click opens it in the Music editor and re-renders on return. The Music editor itself never becomes a multitrack recorder. (owner decision, 2026-12-08)
 
 ### In progress
 

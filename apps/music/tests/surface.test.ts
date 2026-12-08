@@ -69,20 +69,26 @@ async function open(
 const RATE = 22_050
 /** A sung line in stereo at 120 BPM, one quarter per pitch from 0 s, a breath between. */
 function sungWav(pitches: number[]): Uint8Array {
+  const left = sungLine(pitches, RATE)
+  return writeWav([left, left.slice()], RATE)
+}
+
+/** The line `sungWav` holds, as samples at `rate`. */
+function sungLine(pitches: number[], rate: number): Float32Array {
   const quarter = 0.5
-  const left = new Float32Array(Math.round((pitches.length * quarter + 0.5) * RATE))
+  const left = new Float32Array(Math.round((pitches.length * quarter + 0.5) * rate))
   pitches.forEach((midi, n) => {
     const f = 440 * 2 ** ((midi - 69) / 12)
-    const from = Math.round(n * quarter * RATE)
-    const length = Math.round((quarter - 0.06) * RATE)
+    const from = Math.round(n * quarter * rate)
+    const length = Math.round((quarter - 0.06) * rate)
     for (let i = 0; i < length; i++) {
       const env = Math.min(1, i / 400, (length - i) / 400)
-      const t = i / RATE
+      const t = i / rate
       left[from + i] =
         0.3 * env * (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(4 * Math.PI * f * t))
     }
   })
-  return writeWav([left, left.slice()], RATE)
+  return left
 }
 
 const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
@@ -396,7 +402,70 @@ describe('music agent surface', () => {
     }
   })
 
-  it("the editor's agent refuses transcribeAudio without an attached WAV or FLAC", async () => {
+  it("the editor's agent transcribes an attached MP3 through the browser's decoder", async () => {
+    // the browser's decoder, standing in: it hands back the line at the rate asked for
+    const decode = vi.fn(async () => {
+      const line = sungLine([67, 69, 71, 72], 16_000)
+      return {
+        numberOfChannels: 2,
+        length: line.length,
+        sampleRate: 16_000,
+        getChannelData: () => line,
+      }
+    })
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      class {
+        decodeAudioData = decode
+      },
+    )
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.mp3', bytes: new TextEncoder().encode('ID3 an mp3 stand-in') },
+    }))
+    const { handle, agent, value, score } = await open('transcribe', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const op = {
+        op: 'transcribeAudio',
+        file: 'attachment:0',
+        section: 'a',
+        bar: 1,
+        track: 'melody',
+        asSung: true,
+        bpm: 120,
+        downbeat: 0,
+      }
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: { id: 'apply', name: 'music_apply', input: { ops: [op] } },
+        }),
+      )
+      expect(result.isError, result.output).toBeFalsy()
+      expect(decode).toHaveBeenCalledOnce()
+      expect(readAttachment.mock.calls[0]![0]).toMatchObject({
+        accept: expect.arrayContaining(['wav', 'flac', 'mp3', 'm4a', 'ogg']),
+      })
+      const written = (await score()).sections
+        .find((s) => s.id === 'a')!
+        .bars[0]!.notes.melody!.filter((e) => e.pitch !== null)
+        .map((e) => e.pitch)
+      expect(written).toEqual([67, 69, 71, 72])
+      value(await agent.endRun({ runId: 'hum' }))
+      expect(await handle.undo!()).toBe(true)
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("the editor's agent refuses transcribeAudio without an attached audio file it can decode", async () => {
     const readAttachment = vi.fn(async () => ({
       ok: true as const,
       value: { name: 'hum.wav', bytes: new TextEncoder().encode('ID3 not a wave') },
@@ -435,10 +504,10 @@ describe('music agent surface', () => {
       const missing = await send([{ ...op, section: 'nowhere' }])
       expect(missing.isError).toBe(true)
       expect(readAttachment).not.toHaveBeenCalled()
-      // compressed or other audio is refused by its first bytes
+      // what is not WAV or FLAC goes to the browser's decoder; none here, so it is refused
       const mp3 = await send([op])
       expect(mp3.isError).toBe(true)
-      expect(mp3.output).toContain('is not a WAV or FLAC file')
+      expect(mp3.output).toContain('convert it to WAV or FLAC')
       expect(await score()).toEqual(before)
     } finally {
       handle.dispose()

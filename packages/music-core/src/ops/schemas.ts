@@ -107,7 +107,7 @@ export const OP_SCHEMAS = {
         .min(1)
         .max(1024)
         .describe(
-          'path of a local WAV or FLAC file; in the editor\'s AI panel a file attached to the message, "attachment:0"',
+          'path of a local WAV or FLAC file; in the editor\'s AI panel an audio file attached to the message (also MP3, M4A, Ogg), "attachment:0"',
         ),
       section: sectionRef,
       bar: barNo.describe("1-based bar of the section where the melody's first bar goes"),

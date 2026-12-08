@@ -237,6 +237,9 @@ export default {
   recordMelody: 'メロディを録音',
   recordMelodyTooltip:
     'メトロノームに合わせて鼻歌や歌でメロディを録音し、選択した小節に音符を書き込みます。',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',

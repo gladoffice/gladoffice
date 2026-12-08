@@ -242,6 +242,9 @@ export default {
   recordMelody: 'Enregistrer une mélodie',
   recordMelodyTooltip:
     'Fredonnez ou chantez une mélodie au rythme du métronome pour l’inscrire dans la partition à partir de la mesure sélectionnée',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Clavier de piano',

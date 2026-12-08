@@ -238,6 +238,43 @@ change. Acceptance:
 `editor-preload.json keeps Record melody for a first offline use of Music`,
 `Music's toolbar reaches no hum module statically`.
 
+## From an audio file
+
+**Melody from audio file…** sits right after Record melody (owner request, 2026-12-08): the
+same transcription for a recording the user already has. It is shown where the browser can
+decode audio (`OfflineAudioContext`), with or without a microphone, and disabled as Record
+melody is. Pressing it stops playback, takes where the take goes (`recordTarget`, as Record
+melody does) and opens the system file picker for `audio/*` (WAV, MP3, M4A/AAC, Ogg, Opus,
+FLAC: whatever the browser decodes); a cancelled picker opens nothing. The chosen file opens
+the Record melody dialog without its microphone: it goes straight to **Analysing**, then the
+same **Preview** (Grid, Octave, As sung, Transpose to the score's key) and **Insert**, one
+undo step at the same destination (Insert above); there is no Record again. With no
+metronome behind it, the tempo is the singer's, estimated (Analysis, step 5, without `bpm`
+and `downbeat`), and step 4's glide bound is the fixed 200 ms. While it analyses and in the
+preview, one line says that it works best for a single voice or instrument and that a full
+mix with accompaniment gives poor results.
+
+The file is decoded on the page by the browser's decoder (`decodeHumFile`,
+`apps/music/src/hum/decode.ts`): `decodeAudioData` of an `OfflineAudioContext` at 16 kHz (the
+analysis decimates to 8 to 16 kHz anyway; a decoded minute of stereo holds about 7.7 MB),
+its channels averaged into one. The limits are the command line's: a file over 16 MiB
+(`MAX_HUM_BYTES`) is refused before it is decoded, and a decoded length over
+`MAX_HUM_SECONDS` (3 minutes) after it, each said in the dialog with **Close**, as is a file
+the browser cannot decode (convert it to WAV or FLAC). The browser's decoder cannot be
+bounded before it runs: a 16 MiB file at an unusually low bit rate decodes to hours (an
+8 kbit/s MP3 is about 4.6 hours, about 1 GB at 16 kHz) before its length is refused; no real
+recording that small is that long. The samples are then heard in Record melody's Worker
+(`hearTake`). The decoder and the dialog load with Record melody's chunk on first use;
+Music's first open holds only the button, its check inline.
+
+Acceptance:
+`decodeHumFile mixes the decoded channels to mono at 16 kHz`,
+`decodeHumFile refuses a file over 16 MiB before it is decoded`,
+`decodeHumFile refuses a decoded length over the limit`,
+`decodeHumFile says when the browser cannot decode a file`,
+`Melody from audio file transcribes a picked WAV as one undo step` (E2E,
+`e2e/web/music-hum.spec.ts`).
+
 ## Agent and command line
 
 The `transcribeAudio` op (group clipboard) names an audio file and where to write it:
@@ -276,11 +313,15 @@ do) the op takes a file attached to the message, `"file":"attachment:0"`, as `im
 does (a path is refused: the panel reads no disk). It is sent alone: a batch holding it
 and other ops is refused for that, first, as the command line refuses it, whatever else
 in the batch is wrong. The checks run in the command line's order: the destination
-(`humTargetError`); the attachment, read as a `.wav` or `.flac` file; its first bytes (WAV
-or FLAC only, the same refusal as the command line's); its size (up to 16 MiB); and the
-length and samples (`MAX_HUM_SECONDS`, `MAX_HUM_SAMPLES`), from a WAV's header or each FLAC
-frame's before any samples are held. The file is read to mono PCM by the same reader as
-the command line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never the
+(`humTargetError`); the attachment, read as a `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`,
+`.ogg`, `.oga`, `.opus` or `.webm` file; its size (up to 16 MiB); and the length and
+samples. Unlike the command line, the panel takes compressed audio (owner request,
+2026-12-08): a file whose first bytes are not WAV or FLAC is decoded on the page by the
+browser's decoder as a picked file is (From an audio file, `decodeHumFile`, with its limits
+and refusals; the deadline drops a decode it cannot stop) and heard in Record melody's
+Worker (`hearTake`). A WAV or FLAC is held to the limits (`MAX_HUM_SECONDS`,
+`MAX_HUM_SAMPLES`) from its header or each FLAC frame's before any samples are held, and
+read to mono PCM by the same reader as the command line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never the
 browser decoder; a WAV's channels are mixed into its first, with no second buffer) in
 Record melody's Worker (`hum-worker.ts`, `hearFile`), with the pitch analysis, so the page
 never blocks and Stop ends both at once. The call reports itself alive every 10 seconds
@@ -306,7 +347,8 @@ is refused, unread, when the score changed before it ran (an Undo while the ques
 open), and is sent again to be asked again.
 Acceptance (`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an
 attached audio file as one undo step`, `the editor's agent refuses transcribeAudio
-without an attached WAV or FLAC`, `the editor's agent asks before a transcription writes
+without an attached audio file it can decode`, `the editor's agent transcribes an attached MP3
+through the browser's decoder`, `the editor's agent asks before a transcription writes
 over notes`, `the editor's agent transcribes a two-bar take at the last bar as one undo
 step`, `the editor's agent does not write a take over a score edited while it was read`,
 `the editor's agent reports a transcription's progress`, `the editor's agent does not write

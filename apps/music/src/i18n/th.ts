@@ -230,6 +230,9 @@ export default {
   countInTwo: 'นับนำ 2 ห้อง',
   recordMelody: 'บันทึกทำนอง',
   recordMelodyTooltip: 'ฮัมหรือร้องทำนองตามจังหวะเมโทรนอมเพื่อเขียนโน้ตลงในห้องเพลงที่เลือก',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'คีย์บอร์ดเปียโน',

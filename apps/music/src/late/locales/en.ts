@@ -31,6 +31,14 @@ export const en = {
   humUnsupported: 'This browser cannot record from a microphone.',
   humNothing: 'No melody was heard. Sing or hum a little louder, one note at a time.',
   humFailed: 'The melody could not be recorded: {reason}',
+  humFileTitle: 'Melody from audio file',
+  humFileNote:
+    'Works best for a single voice or instrument; a full mix with accompaniment gives poor results.',
+  humFileTooLarge: '{name} is larger than 16 MiB.',
+  humFileTooLong: '{name} is longer than 3 minutes. Choose a shorter recording of one melody line.',
+  humFileUndecodable: 'This browser cannot read {name}. Convert it to WAV or FLAC and try again.',
+  humFileNothing: 'No melody was heard in {name}.',
+  humFileFailed: '{name} could not be transcribed: {reason}',
   // Transpose › Note values (docs/spec/music/editor.md, Transpose; owner decision, 2026-12-03)
   noteValues: 'Note values',
   noteValuesDouble: 'Double',

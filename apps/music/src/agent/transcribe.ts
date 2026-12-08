@@ -10,7 +10,7 @@ import type { AgentHostPort } from '@gladoffice/platform'
 import type { AgentSurfaceRun } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { MAX_HUM_BYTES, isLosslessAudio, notHumAudio } from '@gladoffice/audio-core/hum-audio'
+import { MAX_HUM_BYTES, isLosslessAudio } from '@gladoffice/audio-core/hum-audio'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import {
   clickedBpm,
@@ -18,8 +18,12 @@ import {
   transcribeHeard,
   transcribeTarget,
 } from '@gladoffice/music-core/hum'
-import { hearFile } from '../hum/hear'
+import { decodeHumFile } from '../hum/decode'
+import { hearFile, hearTake } from '../hum/hear'
 import type { LongCall } from './surface'
+
+/** the audio the panel attaches that a browser decodes (compressed ones by its decoder) */
+const HUM_ATTACHMENTS = ['wav', 'flac', 'mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'webm']
 
 /** The ops the attached take stands for; throws the refusal, said as the command line says it. */
 export async function transcribeAttached<T>(
@@ -35,17 +39,22 @@ export async function transcribeAttached<T>(
   const { signal } = call
   // a read that never ends still ends with the call
   const { name, bytes } = await untilAborted(
-    readRunAttachment(read, run, op.file, ['wav', 'flac']),
+    readRunAttachment(read, run, op.file, HUM_ATTACHMENTS),
     signal,
   )
-  if (!isLosslessAudio(bytes.subarray(0, 12))) throw notHumAudio(name)
   if (bytes.byteLength > MAX_HUM_BYTES)
     throw new Error(`${name} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
-  const notes = await hearFile(bytes, name, {
+  const hearing = {
     signal,
-    progress: (share) => call.progress(Math.round(share * 10)),
+    progress: (share: number) => call.progress(Math.round(share * 10)),
     bpm: clickedBpm(op),
-  })
+  }
+  // WAV and FLAC by the command line's reader; other audio by the browser's decoder
+  const notes = isLosslessAudio(bytes.subarray(0, 12))
+    ? await hearFile(bytes, name, hearing)
+    : await decodeHumFile(bytes, name, signal).then(({ samples, sampleRate }) =>
+        hearTake(samples, sampleRate, hearing),
+      )
   signal.throwIfAborted()
   const ops = transcribeHeard(doc, op, { notes }).ops
   if (!ops.length) throw new Error(`No melody was heard in ${name}.`)

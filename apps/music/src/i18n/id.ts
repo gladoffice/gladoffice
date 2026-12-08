@@ -234,6 +234,9 @@ export default {
   recordMelody: 'Rekam melodi',
   recordMelodyTooltip:
     'Senandungkan atau nyanyikan melodi mengikuti metronom untuk menuliskan notnya pada birama yang dipilih',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Keyboard piano',
