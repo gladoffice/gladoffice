@@ -6,7 +6,9 @@
  * docs/spec/image-editor.md (Full image editor, Budgets): the whole editor with every
  * module loaded, and the patch worker, Brotli
  */
-export const IMAGE_EDITOR_BROTLI = 260 * 1024
+// coordinator, 2026-12-08 (260 → 264 KiB; measured 263.2 KiB on feat/parity-media): owner-mandated
+// AI parity and OCR for AI (2026-12-07); agent code loads only when the assistant is used
+export const IMAGE_EDITOR_BROTLI = 264 * 1024
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series

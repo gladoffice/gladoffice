@@ -2737,7 +2737,9 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
-- The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
+- The whole editor with every module loaded may reach 264 KiB Brotli (260 KiB until the
+  owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
+  assistant is used), and the first open
   stays within 99,300 B Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
   owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
