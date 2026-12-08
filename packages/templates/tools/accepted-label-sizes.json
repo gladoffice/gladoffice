@@ -6159,14 +6159,7 @@
       "page": 5,
       "size": 24,
       "style": "IBM Plex Mono|500|#3B4250",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "video-how-your-heart-pumps-g35216",
-      "page": 9,
-      "size": 22,
-      "style": "Archivo Narrow|600|#EDE6DA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tag4-u wraps to 2 lines"
     },
     {
       "template": "whiteboard-apricot-yard-supper-g31110",
