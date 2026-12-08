@@ -53,12 +53,20 @@ const SCRIPT_LETTERS: [Script | 'latin' | 'cjk', RegExp][] = [
   ['latin', /\p{Script=Latin}/gu],
 ]
 
-/** The dominant script by letter count; Latin, none or a tie → Latin; Han with any kana → ja. */
+const CJK_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
+
+/**
+ * The dominant script by letter count; Latin, none or a tie → Latin; Han with any kana → ja.
+ * Latin never outvotes a CJK letter: CJK faces carry Latin, Latin faces no CJK, so a mostly-Latin
+ * box would draw its kana in a fallback (terminal columns drift).
+ */
 export function scriptOf(text: string): Script | 'latin' {
   let best: string = 'latin'
   let most = 0
   let tie = false
+  const cjk = CJK_LETTER.test(text)
   for (const [script, re] of SCRIPT_LETTERS) {
+    if (script === 'latin' && cjk) continue
     const n = text.match(re)?.length ?? 0
     if (n > most) [best, most, tie] = [script, n, false]
     else if (n === most && n > 0) tie = true

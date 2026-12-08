@@ -54,7 +54,13 @@ describe('scripts', () => {
     expect(scriptOf('معرض الخريف')).toBe('arabic')
     expect(scriptOf('Осенняя выставка')).toBe('cyrillic')
     expect(scriptOf('')).toBe('latin')
-    expect(scriptOf('ab 秋日')).toBe('latin')
+    expect(scriptOf('ab Ω')).toBe('latin')
+  })
+
+  it('take a CJK face for any CJK letter, which Latin faces lack', () => {
+    expect(scriptOf('ab 秋日')).toBe('zh-Hans')
+    expect(scriptOf('かな  OK\nABCD  OK')).toBe('ja')
+    expect(scriptOf('Seoul 가을')).toBe('ko')
   })
 })
 
@@ -82,6 +88,9 @@ describe('text', () => {
     const q = text({ text: '秋日展览' })
     write(q, 'quote')
     expect(q.fontFamily).toBe(fonts.scripts['zh-Hans'].heading.family)
+    const mixed = text({ text: 'かな  OK\nABCD  OK' })
+    write(mixed, 'body')
+    expect(mixed.fontFamily).toBe(fonts.scripts.ja.body.family)
   })
 
   it('sets quotes in the accent face', () => {
