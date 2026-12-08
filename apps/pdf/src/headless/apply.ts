@@ -127,6 +127,8 @@ export interface PdfApplyState {
   /** whether any op changed the PDF */
   edited: boolean;
   decorationPagesLeft: number;
+  /** the file as it was read; null for a new PDF */
+  input: Uint8Array | null;
 }
 type State = PdfApplyState;
 
@@ -193,7 +195,8 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     return `set the Info (${Object.keys(info).join(', ')})`;
   },
   async pdf_compress(input, state, env, out) {
-    const before = saveDocument(state.doc);
+    // as the app, measured against the file as stored: a full rewrite alone may shrink it
+    const before = !state.edited && state.input ? state.input : saveDocument(state.doc);
     const options = {
       removeMetadata: input.removeMetadata === true,
       flattenAnnotations: input.flattenAnnotations === true,
@@ -369,6 +372,7 @@ export async function applyPdfOps(
     doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
+    input: bytes,
   };
   const records: string[] = [];
   const out = {
