@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
+
   let {
     label,
     value,
@@ -13,30 +15,28 @@
     onChange: (hex: string) => void;
     disabled?: boolean;
     testId?: string;
-    /** The coverage id (docs/testing/coverage/pdf.json): tests select the input by it. */
+    /** The coverage id (docs/testing/coverage/pdf.json): tests select the button by it. */
     command?: string;
   } = $props();
 </script>
 
-<!-- `relative` keeps the hidden input inside the scrolling ribbon band. -->
-<label title={label} class="color-button" data-disabled={disabled || undefined}>
-  <span class="swatch" class:no-colour={value === null} style:background={value ?? ''}></span>
-  <span class="caption">{label}</span>
-  <input
-    data-testid={testId}
-    data-command={command}
-    aria-label={label}
-    type="color"
-    class="sr-only"
+<span class="color-button">
+  <ColorDropdown
+    {label}
+    tip={label}
     value={value ?? '#000000'}
-    {disabled}
-    oninput={(event) => onChange(event.currentTarget.value)}
-  />
-</label>
+    disabled={disabled ?? false}
+    {command}
+    data-testid={testId}
+    onPick={(hex) => hex && onChange(hex)}
+  >
+    <span class="swatch" class:no-colour={value === null} style:background={value ?? ''}></span>
+    <span class="caption">{label}</span>
+  </ColorDropdown>
+</span>
 
 <style>
-  .color-button {
-    position: relative;
+  .color-button :global(.color-tool) {
     display: flex;
     height: 1.5rem;
     cursor: pointer;
@@ -48,13 +48,13 @@
     border-color: var(--border-strong);
     background-color: var(--surface);
     padding-inline: 0.375rem;
+    font: inherit;
     font-size: 12px;
     color: var(--text);
   }
 
-  .color-button[data-disabled] {
-    pointer-events: none;
-    opacity: var(--disabled-opacity);
+  .color-button :global(.menu-select) {
+    position: relative;
   }
 
   .swatch {
@@ -68,18 +68,6 @@
 
   .caption {
     white-space: nowrap;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 
   .no-colour {

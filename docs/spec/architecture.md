@@ -2858,7 +2858,10 @@ blur. Both carry no strings; sizes come from `--hsv-bar`, `--hsv-pointer` and
 default swatches, eyedropper, shades, gradients, patterns and textures; the SVG editor its
 paint types, gradient stops and fields, swatch row and alpha readout. The Word-style palette
 (`ColorPicker.svelte`) is the one palette of Sheets, Docs' shared controls and the 3D editor,
-the Sheets chart editor's React panel included (it mounts the Svelte palette).
+the Sheets chart editor's React panel included (it mounts the Svelte palette); its More Colors
+shows `HsvPicker` without the opacity bar (no opacity label) and `HexField`, and
+`ColorDropdown`'s well around it is every editor's plain colour field (shell.md, Colours are
+the shared picker).
 
 Acceptance (`packages/ui/tests/color.test.ts`, `packages/ui/tests/hsv-picker.test.ts`,
 `apps/svg/src/io/colour-adapters.test.ts`):
@@ -2869,5 +2872,6 @@ Acceptance (`packages/ui/tests/color.test.ts`, `packages/ui/tests/hsv-picker.tes
 `the opacity bar steps in hundredths: arrows one, Shift and Page keys ten, Home and End the ends`,
 `keeps its hue through black and grey`,
 `a pointer press or a focus starts an edit; an unchanged colour emits nothing`,
+`without an opacity label it has no opacity bar`,
 `applies #rgb, #rgba, #rrggbb and #rrggbbaa as typed and drops other characters`,
 `every CSS name, not only the basic ones`.

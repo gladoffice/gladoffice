@@ -2648,13 +2648,8 @@
   flex: 1;
 }
 
-.gladoffice-svg .export-video-background input[type='color'] {
-  width: 30px;
+.gladoffice-svg .export-video-background .color-well {
   height: var(--control-height);
-  padding: 2px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--hover);
 }
 
 .gladoffice-svg .export-file-meta {

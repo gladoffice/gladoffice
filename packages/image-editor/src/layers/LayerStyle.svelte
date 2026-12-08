@@ -4,6 +4,7 @@
      OK is one undo step. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
@@ -85,14 +86,17 @@
         ></legend
       >
       {#if values[section.name].on}
-        <label class="pe-adjust-slider"
-          ><span>{ctx.t('effectColor')}</span>
-          <input
-            type="color"
-            bind:value={values[section.name].color}
+        <div class="pe-adjust-slider">
+          <span>{ctx.t('effectColor')}</span>
+          <ColorDropdown
+            label={ctx.t('effectColor')}
+            value={values[section.name].color}
+            onPick={(hex) => {
+              if (hex) values[section.name].color = hex
+            }}
             data-pe-style-color={section.name}
-          /></label
-        >
+          />
+        </div>
         {#if section.name === 'stroke'}
           <div class="pe-adjust-slider pe-field">
             <span id="{uid}-position">{ctx.t('strokePosition')}</span>
@@ -141,8 +145,5 @@
   }
   .pe-adjust-slider span:first-child {
     flex: 1;
-  }
-  .pe-adjust-slider input[type='color'] {
-    cursor: pointer;
   }
 </style>

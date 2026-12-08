@@ -37,14 +37,22 @@ function PortalPop({
 }): React.JSX.Element {
   useLayoutEffect(() => {
     const el = popRef.current
-    if (!el) return
-    const r = anchor.getBoundingClientRect()
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - el.offsetWidth - 8)
-    let top = r.bottom + 4
-    if (top + el.offsetHeight > window.innerHeight - 8)
-      top = Math.max(8, r.top - el.offsetHeight - 4)
-    el.style.left = `${left}px`
-    el.style.top = `${top}px`
+    if (!el) return undefined
+    const place = (): void => {
+      const r = anchor.getBoundingClientRect()
+      const left = Math.min(Math.max(8, r.left), window.innerWidth - el.offsetWidth - 8)
+      let top = r.bottom + 4
+      if (top + el.offsetHeight > window.innerHeight - 8)
+        top = Math.max(8, r.top - el.offsetHeight - 4)
+      el.style.left = `${left}px`
+      el.style.top = `${top}px`
+    }
+    place()
+    // placed again when More Colors adds its square under the palette
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const sizes = new ResizeObserver(place)
+    sizes.observe(el)
+    return () => sizes.disconnect()
   }, [anchor, popRef])
   return createPortal(
     <div ref={popRef} className="sheets-color-pop-portal">

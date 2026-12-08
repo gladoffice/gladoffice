@@ -491,7 +491,7 @@ const barChart: ChartVisualState = {
 }
 
 describe('chart panels', () => {
-  it('the chart Format pane edits the selected element and commits fields on blur', () => {
+  it('the chart Format pane edits the selected element and commits fields on blur', async () => {
     const editChart = vi.fn()
     const closeChartPanel = vi.fn()
     const panel: ChartPanelState = {
@@ -512,6 +512,11 @@ describe('chart panels', () => {
 
     // the series fill: a palette swatch, lower-cased
     click(pane.querySelector('.color-well')!)
+    // the palette loads on first open
+    await vi.waitFor(() => {
+      flushSync()
+      expect(pane.querySelector('.gcp-swatch')).not.toBeNull()
+    })
     click(pane.querySelector('.gcp-swatch')!)
     expect(editChart).toHaveBeenLastCalledWith({ seriesColors: { '1': expect.any(String) } })
     const picked = editChart.mock.lastCall![0].seriesColors['1'] as string

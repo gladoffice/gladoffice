@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
+import { pickMoreColor } from './helpers/more-colors'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
@@ -535,9 +536,7 @@ it('commits theme and custom colors through the shared palette and reports remem
   expect(attrs(view.props.editor).color).toBe('156082')
   expect(onPenColorChange).toHaveBeenLastCalledWith('156082')
   await view.click('ribbonFontColor', '.rb-color-caret')
-  const input = view.target.querySelector<HTMLInputElement>('input[type="color"]')!
-  input.value = '#aabbcc'
-  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await pickMoreColor(view.target, '#aabbcc')
   await tick()
   expect(attrs(view.props.editor).color).toBe('AABBCC')
   expect(onPenColorChange).toHaveBeenLastCalledWith('AABBCC')

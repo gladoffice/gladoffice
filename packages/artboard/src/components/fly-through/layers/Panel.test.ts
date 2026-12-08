@@ -13,6 +13,7 @@ import { closeEditor, cmd, openEditor, stubBrowser } from '../../test-editor'
 import { ui } from '../../uiState.svelte'
 import { flyThroughView } from '../state.svelte'
 import Panel from './Panel.svelte'
+import { pickColour } from '../../../../tests/color'
 import { pick, rows } from '../../../../tests/select'
 
 beforeAll(async () => {
@@ -57,14 +58,14 @@ it('the panel adds, reorders, removes and sets the depth of a layer, one undo st
 
   await fireEvent.click(getByRole('button', { name: '+ Add layer' }))
   await fireEvent.click(getByRole('button', { name: 'Gradient' }))
-  const [first, second] = [...container.querySelectorAll('input[type="color"]')]
-  await fireEvent.input(first!, { target: { value: '#112233' } })
-  await fireEvent.input(second!, { target: { value: '#445566' } })
+  const [first, second] = [...container.querySelectorAll('.color-well')]
+  await pickColour(first!, 'Red')
+  await pickColour(second!, 'Blue')
   await fireEvent.click(getByRole('button', { name: 'Gradient' }))
   expect(row(1).querySelector<HTMLElement>('.thumbnail')?.style.background).toContain(
     'linear-gradient',
   )
-  const gradient = { colors: ['#112233', '#445566'], depth: 0 }
+  const gradient = { colors: ['#ff0000', '#0070c0'], depth: 0 }
   expect(layers()).toEqual([layer, gradient])
   expect(editor.past).toHaveLength(1)
 

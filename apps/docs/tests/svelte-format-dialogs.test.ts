@@ -15,6 +15,7 @@ import FontDialog from '../src/web-svelte/FontDialog.svelte'
 import ParagraphDialog from '../src/web-svelte/ParagraphDialog.svelte'
 import Dropdown from '../src/web-svelte/DialogDropdown.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { openColorWell, typeMoreColor } from './helpers/more-colors'
 
 vi.mock('react', () => {
   throw new Error('Svelte format dialogs must not load React')
@@ -291,7 +292,7 @@ it('Svelte Font dialog preserves mixed runs and applies both tabs in one undo st
   expect(editor.state.doc.toJSON()).toEqual(original)
 })
 
-it('Svelte Font dialog preserves every effect and character-spacing option', () => {
+it('Svelte Font dialog preserves every effect and character-spacing option', async () => {
   const { editor, target } = font()
   for (const label of [
     'Underline',
@@ -306,7 +307,8 @@ it('Svelte Font dialog preserves every effect and character-spacing option', () 
   click(input(target, 'Superscript'))
   click(input(target, 'Subscript'))
   expect(input(target, 'Superscript').checked).toBe(false)
-  type(input(target, 'Font color'), '#123456')
+  await openColorWell(target, 'Font color')
+  await typeMoreColor(target, '#123456')
   pick(target, 'Size', '14')
   const preview = target.querySelector<HTMLElement>('.font-preview')!
   expect(preview.style.color).toBe('rgb(18, 52, 86)')

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { command, pickOption, queryCommand } from './helpers/commands';
+import { command, pickColor, pickOption, queryCommand } from './helpers/commands';
 import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
@@ -75,10 +75,10 @@ function drag(layer: HTMLElement, from: [number, number], to: [number, number]) 
 it('ribbon highlight colour and opacity reach a new highlight, saved bytes and undo', async () => {
   await open('text');
   renderSvelte(ReviewTab, {});
-  choose(command<HTMLInputElement>('ribbon.review.highlightColor'), '#00c853');
+  await pickColor(command('ribbon.review.highlightColor'), 'Green');
   await pickOption('ribbon.review.opacity', '0.5');
   expect(annotationStore.getState().style).toMatchObject({
-    highlightColor: '#00c853',
+    highlightColor: '#00b050',
     opacity: 0.5,
   });
   flushSync(() => fireEvent.click(command('tool.highlight')));
@@ -97,7 +97,7 @@ it('ribbon highlight colour and opacity reach a new highlight, saved bytes and u
   for (const list of [live(), await saved()]) {
     expect(list).toHaveLength(1);
     expect(list[0]!.subtype).toBe(ANNOT.HIGHLIGHT);
-    expect(rgbToHex(list[0]!.color)).toBe('#00c853');
+    expect(rgbToHex(list[0]!.color)).toBe('#00b050');
     expect(list[0]!.opacity).toBeCloseTo(0.5, 2);
   }
   expect(await undoDocumentOp()).toBe(true);
@@ -107,13 +107,13 @@ it('ribbon highlight colour and opacity reach a new highlight, saved bytes and u
 it('ribbon stroke, fill, width and opacity reach a new rectangle and its saved bytes', async () => {
   await open('blank');
   renderSvelte(ReviewTab, {});
-  choose(command<HTMLInputElement>('ribbon.review.stroke'), '#123456');
-  choose(command<HTMLInputElement>('ribbon.review.fill'), '#abcdef');
+  await pickColor(command('ribbon.review.stroke'), 'Dark Blue');
+  await pickColor(command('ribbon.review.fill'), 'Light Blue');
   await pickOption('ribbon.review.strokeWidth', '4');
   await pickOption('ribbon.review.opacity', '0.75');
   expect(annotationStore.getState().style).toMatchObject({
-    strokeColor: '#123456',
-    fillColor: '#abcdef',
+    strokeColor: '#002060',
+    fillColor: '#00b0f0',
     strokeWidth: 4,
     opacity: 0.75,
   });
@@ -124,8 +124,8 @@ it('ribbon stroke, fill, width and opacity reach a new rectangle and its saved b
   for (const list of [live(), await saved()]) {
     const square = list[0]!;
     expect(square.subtype).toBe(ANNOT.SQUARE);
-    expect(rgbToHex(square.color)).toBe('#123456');
-    expect(rgbToHex(square.interiorColor)).toBe('#abcdef');
+    expect(rgbToHex(square.color)).toBe('#002060');
+    expect(rgbToHex(square.interiorColor)).toBe('#00b0f0');
     expect(square.strokeWidth).toBe(4);
     expect(square.opacity).toBeCloseTo(0.75, 2);
   }
@@ -137,13 +137,13 @@ it('ribbon no fill clears the default fill so a new ellipse has no interior colo
   await open('blank');
   renderSvelte(ReviewTab, {});
   expect(queryCommand('ribbon.review.noFill')).toBeNull();
-  choose(command<HTMLInputElement>('ribbon.review.fill'), '#ff8800');
+  await pickColor(command('ribbon.review.fill'), 'Orange');
   flushSync(() => viewStore.getState().setTool('ellipse'));
   const draw = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 });
   const layer = draw.getByTestId('draw-layer-0');
   drag(layer, [40, 40], [140, 100]);
   await committed(1);
-  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ff8800');
+  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffc000');
   flushSync(() => fireEvent.click(command('ribbon.review.noFill')));
   expect(annotationStore.getState().style.fillColor).toBeNull();
   expect(queryCommand('ribbon.review.noFill')).toBeNull();
@@ -151,7 +151,7 @@ it('ribbon no fill clears the default fill so a new ellipse has no interior colo
   await committed(2);
   const [filled, empty] = await saved();
   expect(filled!.subtype).toBe(ANNOT.CIRCLE);
-  expect(rgbToHex(filled!.interiorColor)).toBe('#ff8800');
+  expect(rgbToHex(filled!.interiorColor)).toBe('#ffc000');
   expect(empty!.subtype).toBe(ANNOT.CIRCLE);
   expect(empty!.interiorColor).toBeNull();
 });
@@ -171,14 +171,13 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
   let step = 1;
   const next = () => committed(++step);
 
-  choose(command<HTMLInputElement>('annot-props.color'), '#00aa00');
+  await pickColor(command('annot-props.color'), 'Green');
   await next();
-  expect(rgbToHex(live()[0]!.color)).toBe('#00aa00');
+  expect(rgbToHex(live()[0]!.color)).toBe('#00b050');
 
-  const fill = command<HTMLInputElement>('annot-props.fill');
-  choose(fill, '#ffee00');
+  await pickColor(command('annot-props.fill'), 'Yellow');
   await next();
-  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffee00');
+  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffff00');
 
   flushSync(() => fireEvent.click(command('annot-props.clearFill')));
   await next();
@@ -196,7 +195,7 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
   expect(live()[0]!.opacity).toBeCloseTo(0.4, 2);
 
   const [square] = await saved();
-  expect(rgbToHex(square!.color)).toBe('#00aa00');
+  expect(rgbToHex(square!.color)).toBe('#00b050');
   expect(square!.interiorColor).toBeNull();
   expect(square!.strokeWidth).toBe(6);
   expect(square!.opacity).toBeCloseTo(0.4, 2);
@@ -206,7 +205,7 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
   expect(await undoDocumentOp()).toBe(true);
   expect(live()[0]!.strokeWidth).toBe(2);
   expect(await undoDocumentOp()).toBe(true);
-  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffee00');
+  expect(rgbToHex(live()[0]!.interiorColor)).toBe('#ffff00');
   expect(await undoDocumentOp()).toBe(true);
   expect(rgbToHex(live()[0]!.interiorColor)).toBe('#0000ff');
   expect(await undoDocumentOp()).toBe(true);

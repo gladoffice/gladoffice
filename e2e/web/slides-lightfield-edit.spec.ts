@@ -54,11 +54,19 @@ test("a light field's preset, colour, speed and brightness edit and undo, and In
   const first = root.locator('[data-lightfield-color="1"]')
   const speed = root.getByRole('slider', { name: 'Speed' })
   const brightness = root.getByRole('slider', { name: 'Brightness' })
-  await expect(first).toHaveValue('#bd7652')
-  await first.fill('#ff0000')
+  const original = 'rgb(189, 118, 82)'
+  const red = 'rgb(255, 0, 0)'
+  await expect(first).toHaveCSS('background-color', original)
+  // the shared colour field: its well opens the palette, a swatch picks
+  await first.click()
+  await root
+    .locator('.menu-select', { has: first })
+    .locator('.gcp-standard-row')
+    .getByRole('gridcell', { name: 'Red', exact: true })
+    .click()
   await speed.fill('200')
   await brightness.fill('150')
-  await expect(first).toHaveValue('#ff0000')
+  await expect(first).toHaveCSS('background-color', red)
   await expect(speed).toHaveValue('200')
   await expect(brightness).toHaveValue('150')
 
@@ -69,9 +77,9 @@ test("a light field's preset, colour, speed and brightness edit and undo, and In
   await expect(speed).toHaveValue('200')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(speed).toHaveValue('100')
-  await expect(first).toHaveValue('#ff0000')
+  await expect(first).toHaveCSS('background-color', red)
   await page.keyboard.press('ControlOrMeta+z')
-  await expect(first).toHaveValue('#bd7652')
+  await expect(first).toHaveCSS('background-color', original)
   await expect(vortex).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(ribbons).toHaveAttribute('aria-pressed', 'true')

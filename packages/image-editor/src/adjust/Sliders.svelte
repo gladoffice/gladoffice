@@ -6,6 +6,7 @@
      colour range), colour pickers (`colors`) and on/off boxes (`toggles`). -->
 <script lang="ts">
   import Buttons from './Buttons.svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustDialogProps } from './registry'
@@ -64,14 +65,17 @@
     {/each}
   {/if}
   {#each def.colors ?? [] as { key, label } (key)}
-    <label class="pe-adjust-slider"
-      ><span>{ctx.t(label)}</span>
-      <input
-        type="color"
-        bind:value={() => values[key] as string, (v) => (values[key] = v)}
+    <div class="pe-adjust-slider">
+      <span>{ctx.t(label)}</span>
+      <ColorDropdown
+        label={ctx.t(label)}
+        value={values[key] as string}
+        onPick={(hex) => {
+          if (hex) values[key] = hex
+        }}
         data-pe-color={key}
-      /></label
-    >
+      />
+    </div>
   {/each}
   {#each def.sliders ?? [] as { key, min, max } (key)}
     <SliderField
@@ -100,7 +104,6 @@
   .pe-adjust-slider span:first-child {
     flex: 1;
   }
-  .pe-adjust-slider input[type='color'],
   label:has(> input[type='checkbox']) {
     cursor: pointer;
   }

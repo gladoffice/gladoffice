@@ -15,6 +15,7 @@ import { adjust } from '../src/packs/adjust'
 import { blank } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
 import { clickMenu, mountEditor, openSubmenu, press, solid, stubBrowser } from './harness'
+import { wellColor } from './color-field'
 import { entries, pick } from './pick'
 
 beforeEach(stubBrowser)
@@ -181,9 +182,7 @@ describe('further adjustments', () => {
     const other = render(P, {
       props: { ctx, close: () => {}, def: photo, values: photo.defaults(), session },
     })
-    expect(other.container.querySelector<HTMLInputElement>('[data-pe-color="color"]')!.value).toBe(
-      '#ec8a00',
-    )
+    expect(wellColor(other.container.querySelector('[data-pe-color="color"]')!)).toBe('#ec8a00')
   })
 
   it('PSD keeps photo filter, channel mixer and selective colour layers', () => {
