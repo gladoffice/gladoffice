@@ -416,6 +416,29 @@ describe('page bridge', () => {
     await vi.waitFor(() => expect(finishing).toBe(false))
   })
 
+  it("a client's own bye during a long call keeps the bridge finishing until the call settles", async () => {
+    let finish!: () => void
+    let finishing = false
+    const { transport, user, to, controls } = setup('web', 0, {
+      onClients: (_names, now) => void (finishing = now),
+    })
+    transport.deliver(hello('s1', 'Claude Code'))
+    await vi.waitFor(() => expect(user.questions).toHaveLength(1))
+    user.questions[0]!.answer(true)
+    await vi.waitFor(() => expect(to('s1')).toHaveLength(1))
+    transport.deliver({ type: 'list_tools', id: 't', session: 's1' })
+    await vi.waitFor(() => expect(controls).toHaveLength(1))
+    controls[0]!.call.mockImplementationOnce(
+      () => new Promise((resolve) => (finish = () => resolve({ ok: true, value: 'done' }))),
+    )
+    transport.deliver({ type: 'call', id: 'c1', tool: 'open', input: {}, session: 's1' })
+    await vi.waitFor(() => expect(controls[0]!.call).toHaveBeenCalledTimes(1))
+    transport.deliver({ type: 'bye', reason: 'done', session: 's1' })
+    expect(finishing).toBe(true)
+    finish()
+    await vi.waitFor(() => expect(finishing).toBe(false))
+  })
+
   it('page bridge answers open_check whatever AI is in use', () => {
     const { transport, to } = setup('web', 0, {
       refuses: () => true,
