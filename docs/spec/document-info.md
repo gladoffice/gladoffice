@@ -31,7 +31,8 @@ carries (docs/format/README.md, Common metadata: `title`, `description`, `keywor
 | `category`    | `core.xml` `cp:category`                              | `info.category`           |
 | `company`     | `app.xml` `Company`                                   | `info.company`            |
 
-A string is plain text, kept as typed (no trimming); an empty value is no value. Reading an
+A string is plain text, kept as typed (no trimming); an empty value is no value, and the Info
+dialog takes a value of spaces only as none. Reading an
 Office file splits `dc:creator` at `;` into authors (role `author`) and `cp:keywords` at `;`
 or `,`. A field Office cannot hold (license, license text, source, the roles, the further
 languages) is kept by `.glad`, `.gladdoc` and `.gladsheet` and is not written into a docx,
@@ -264,6 +265,7 @@ Editors:
   (`packages/ui/tests/doc-info-fields.test.ts`)
 - `characters XML cannot hold are dropped from every text it gives back`
   (`packages/ui/tests/doc-info-fields.test.ts`)
+- `a title or author name of spaces only is none` (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs)
 - `reads workbook properties from the engine's checked parts` (Sheets: read, then written by a save)

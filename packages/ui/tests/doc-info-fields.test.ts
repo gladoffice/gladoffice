@@ -66,6 +66,16 @@ describe('DocInfoFields', () => {
     expect(view.field('licenseText')!.maxLength).toBe(65536)
   })
 
+  it('a title or author name of spaces only is none', () => {
+    const view = render({ title: 'T', authors: [{ name: 'Ann' }] })
+    type(view.field('title')!, '   ')
+    type(view.target.querySelector<HTMLInputElement>('[data-author-name]')!, '  ')
+    expect(view.last()!.title).toBe('')
+    expect(view.last()!.authors).toEqual([])
+    type(view.field('title')!, ' A ')
+    expect(view.last()!.title).toBe(' A ')
+  })
+
   it('shows the common fields, and Office’s three only for Office kinds', () => {
     const common = [
       'title',
