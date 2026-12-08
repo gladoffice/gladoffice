@@ -3981,15 +3981,15 @@ describes it`, `a letter unit keeps a space from the number; °, % and × sit ag
   value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
   rows or groups before it come and go (rows are keyed by their group and their value with its
   type), or, when it goes or becomes disabled, passes it to the nearest row that stays and is
-  enabled, by the old order (next, then previous), else the trigger. Element APIs callers used on a select (`selectedOptions`, a value written
-  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
-  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
+  enabled, by the old order (next, then previous), else the trigger. `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding
   keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
-  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  `group`); a list opened by a pointer scrolls to the chosen row, the focus staying on the
+  trigger (`Select › a list opened by a pointer scrolls to the chosen row (the Calendar year
+  list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
   letters opens it at the first match and jumps to the next match while open (each opening
   starts a new search), arrows, Home,
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
