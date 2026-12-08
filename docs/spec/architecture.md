@@ -901,8 +901,8 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   source gets new hashes in every build and those bytes alone moved a chunk's Brotli size by
   about ±60 B; a size budget then moves with code only:
   `measures two bundles that differ only in chunk hashes at the same size`. The first-open
-  time model, which estimates the transfer, reads `brotliServed`, the Brotli size of the file
-  as served.
+  time model reads the same sizes, so hash jitter never decides a time budget either
+  (`the time model takes the hash-normalised Brotli sizes of the build report`).
   They are measured only: no `.br` or `.gz`
   file is written, since Cloudflare compresses responses itself and compressed copies would
   double the deployed file count. Other types (pictures, fonts, video, archives) are not

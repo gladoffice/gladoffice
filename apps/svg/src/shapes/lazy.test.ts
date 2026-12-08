@@ -29,16 +29,17 @@ describe('lazy shape gallery', () => {
     expect(shapeKit.current).toBeNull()
     app.view.getByRole('button', { name: 'Basic shapes' }).click()
     flushSync()
-    // the first import of the gallery is cold
+    // the first imports of the kit and of the gallery component are cold, and either may
+    // arrive first
     await vi.waitFor(
       () => {
         flushSync()
         expect(document.querySelector('.shapes-flyout')?.textContent).not.toMatch(/could not/)
         expect(shapeKit.current).not.toBeNull()
+        expect(document.querySelector('.shapes-flyout [data-shape="star-5"]')).not.toBeNull()
       },
       { timeout: 20_000 },
     )
-    expect(document.querySelector('.shapes-flyout [data-shape="star-5"]')).not.toBeNull()
   }, 30_000)
 
   it('the agent loads the gallery only for a batch or a guide that needs it', () => {

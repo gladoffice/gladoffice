@@ -75,7 +75,6 @@ describe('compressed sizes', () => {
             raw: bytes.length,
             gzip: gzipSync(bytes, { level: 9 }).length,
             brotli: brotli(bytes),
-            brotliServed: brotli(bytes),
           }
         }),
       )
@@ -105,7 +104,6 @@ describe('compressed sizes', () => {
       expect(b.gzip).toBe(a.gzip)
       // only the emitted hashes change: `currency-eur-fill.svg` keeps its name
       expect(a.brotli).toBe(brotli(Buffer.from(bundle(Array(4).fill('xxxxxxxx')))))
-      expect(a.brotliServed).toBe(brotli(Buffer.from(bundle(one))))
     } finally {
       rmSync(folder, { recursive: true, force: true })
     }
