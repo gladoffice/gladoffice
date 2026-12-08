@@ -193,6 +193,16 @@ async function ensureWritable(handle: BrowserFileHandle | DirectoryHandleLike): 
     )
 }
 
+let dialogHost: Pick<PlatformOptions, 'confirm' | 'alert'> = {}
+
+/**
+ * The app's own dialogs behind `dialogs` where the options give none: the shell registers
+ * its confirm dialog, an editor frame asks the shell (docs/spec/shell.md, no browser dialogs).
+ */
+export function setDialogHost(host: Pick<PlatformOptions, 'confirm' | 'alert'>): void {
+  dialogHost = host
+}
+
 /** No database, permissions or network request is made until a capability is invoked. */
 export function createPlatform(options: PlatformOptions = {}): Platform {
   const storage = options.storage ?? new IndexedDbStorage()
@@ -667,16 +677,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     dialogs: {
       confirm: (message) =>
         visible('Confirm', async () => {
-          if (options.confirm) return options.confirm(message)
-          if (typeof window === 'undefined')
-            throw new UnsupportedCapabilityError('Confirmation dialog')
-          return window.confirm(message)
+          const confirm = options.confirm ?? dialogHost.confirm
+          if (!confirm) throw new UnsupportedCapabilityError('Confirmation dialog')
+          return confirm(message)
         }),
       alert: (message) =>
         visible('Show alert', async () => {
-          if (options.alert) return options.alert(message)
-          if (typeof window === 'undefined') throw new UnsupportedCapabilityError('Alert dialog')
-          window.alert(message)
+          const show = options.alert ?? dialogHost.alert
+          if (!show) throw new UnsupportedCapabilityError('Alert dialog')
+          await show(message)
         }),
     },
     ...(options.keychain ? { keychain: options.keychain } : {}),

@@ -185,6 +185,7 @@ export default {
   closeTitle: 'บันทึกการเปลี่ยนแปลงหรือไม่?',
   closeMessage: '“{name}” มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกลงไฟล์',
   cancel: 'ยกเลิก',
+  ok: 'OK',
   discard: 'ละทิ้งการเปลี่ยนแปลง',
   save: 'บันทึก',
   saveReadyTitle: 'ไฟล์ของคุณพร้อมแล้ว',

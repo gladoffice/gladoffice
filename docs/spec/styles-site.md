@@ -1027,7 +1027,7 @@ in view moves.
   then **This month** (`calendarThisMonth`) to the right of next (owner decision, 2026-11-02;
   it was first), which only moves the month to today's and never changes the template; the
   whole row mirrored in a right-to-left language. The title's month and
-  its year are each a native select transparent over its text (named `calendarMonth`,
+  its year are each the shared Select, its trigger transparent over its text (named `calendarMonth`,
   `calendarYear`; the year 1901-2100, opening on the year shown), with a pointer cursor, a
   small caret, a dotted underline on hover and a focus ring; the title also is announced when
   it changes. Where the month is narrower than 520 px, This month takes a line of its own

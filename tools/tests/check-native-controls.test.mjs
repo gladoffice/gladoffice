@@ -122,6 +122,12 @@ test('a pending file may keep its controls; the list only shrinks', () => {
   assert.match(stale[0], /b\.svelte holds 0 native select now, the list 1; lower it/)
 })
 
+test('document content on the native list stays native, one control more fails', () => {
+  const file = 'packages/artboard/src/components/canvas/FormBody.svelte'
+  assert.deepEqual(run({ [file]: '<select></select>' }), [])
+  assert.equal(run({ [file]: '<select></select><select></select>' }).length, 1)
+})
+
 test('a second control in a pending file fails', () => {
   const files = { 'a.svelte': '<select></select><select></select>' }
   const problems = run(files, { 'a.svelte': { select: 1 } })

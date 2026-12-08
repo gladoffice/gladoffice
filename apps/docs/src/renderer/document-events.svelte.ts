@@ -347,7 +347,7 @@ export function createDocumentEvents(
         if (sub) insertHfInstrField(sub, action.instr, sect.fieldValue(action.instr))
         break
       case 'linkToPrevious':
-        if (cur) setHfLink(cur.section, cur.kind, cur.variant, action.on)
+        if (cur) void setHfLink(cur.section, cur.kind, cur.variant, action.on)
         if (!action.on) refocus()
         break
       case 'distance':

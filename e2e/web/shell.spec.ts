@@ -887,8 +887,9 @@ test('a recent file can be starred, sorted by name and removed on its own', asyn
   const names = () => page.locator('.recent-file-name').allTextContents()
   await expect(page.locator('.recent-file-name')).toHaveCount(3)
   expect(await names()).toEqual(['c-notes.txt', 'a-notes.txt', 'b-notes.txt'])
-  await page.getByRole('combobox', { name: 'Sort recent files' }).selectOption('name')
-  expect(await names()).toEqual(['a-notes.txt', 'b-notes.txt', 'c-notes.txt'])
+  await page.getByRole('combobox', { name: 'Sort recent files' }).click()
+  await page.locator('[role="option"][data-value="name"]').click()
+  await expect.poll(names).toEqual(['a-notes.txt', 'b-notes.txt', 'c-notes.txt'])
   await page.getByRole('button', { name: 'Star “c-notes.txt”' }).click()
   await expect(
     page.getByRole('button', { name: 'Remove the star from “c-notes.txt”' }),
@@ -900,5 +901,8 @@ test('a recent file can be starred, sorted by name and removed on its own', asyn
   await page.reload()
   await expect(page.locator('.recent-file-name')).toHaveCount(2)
   expect(await names()).toEqual(['c-notes.txt', 'b-notes.txt'])
-  await expect(page.getByRole('combobox', { name: 'Sort recent files' })).toHaveValue('name')
+  await expect(page.getByRole('combobox', { name: 'Sort recent files' })).toHaveAttribute(
+    'value',
+    'name',
+  )
 })

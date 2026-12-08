@@ -187,6 +187,7 @@ export default {
   closeTitle: 'Lưu thay đổi?',
   closeMessage: '“{name}” có thay đổi chưa được lưu vào tệp.',
   cancel: 'Hủy',
+  ok: 'OK',
   discard: 'Bỏ thay đổi',
   save: 'Lưu',
   saveReadyTitle: 'Tệp của bạn đã sẵn sàng',

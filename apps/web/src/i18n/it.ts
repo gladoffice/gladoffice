@@ -187,6 +187,7 @@ export default {
   closeTitle: 'Salvare le modifiche?',
   closeMessage: '«{name}» ha modifiche non salvate in un file.',
   cancel: 'Annulla',
+  ok: 'OK',
   discard: 'Ignora modifiche',
   save: 'Salva',
   saveReadyTitle: 'Il file è pronto',

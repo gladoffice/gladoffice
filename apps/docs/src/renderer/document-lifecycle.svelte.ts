@@ -22,7 +22,7 @@ import { isDocDirty } from './doc-dirty'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { cachedByDoc } from './doc-cache'
 import { collectRevisions } from '@gladoffice/docs-core/editor/revisions'
-import type { OfficeFile } from '@gladoffice/platform'
+import { platform, type OfficeFile } from '@gladoffice/platform'
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
 import type { JSONContent } from '@tiptap/core'
 import type { DocumentEditor } from './document-editor.svelte'
@@ -138,7 +138,7 @@ export function createDocumentLifecycle(
 
   const runAiProofread = $derived.by(() => {
     void []
-    return () => {
+    return async () => {
       if (
         st.disposed ||
         options.active?.() === false ||
@@ -149,7 +149,10 @@ export function createDocumentLifecycle(
         !options.aiAvailable?.()
       )
         return
-      if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1' && !window.confirm(t('ribbonAiRewriteConfirm')))
+      if (
+        readLocalPref(AI_REWRITE_ACK_KEY) !== '1' &&
+        !(await platform.dialogs.confirm(t('ribbonAiRewriteConfirm')))
+      )
         return
       writeLocalPref(AI_REWRITE_ACK_KEY, '1')
       late.launchAgent('send-preset', { presetId: 'docs.proofread' })

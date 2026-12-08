@@ -765,7 +765,8 @@ path inside the repository`.
   3 % is set. The bundle regroup (owner, 2026-11-28) re-set them lower-only by the same rule
   from its build, where that lowered them: Docs 5,560 (measured 5,401 ms), Slides and Design
   6,970 (6,771 ms), Audio 810 (796 ms); every other kind kept its budget, as its measured value
-  plus 3 % would have raised it. A change that pushes an editor over its time budget is trimmed, merged or
+  plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
+  Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of

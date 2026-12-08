@@ -187,6 +187,7 @@ export default {
   closeTitle: 'Simpan perubahan anda?',
   closeMessage: '“{name}” mempunyai perubahan yang belum disimpan ke fail.',
   cancel: 'Batal',
+  ok: 'OK',
   discard: 'Buang perubahan',
   save: 'Simpan',
   saveReadyTitle: 'Fail anda sudah sedia',

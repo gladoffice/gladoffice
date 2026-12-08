@@ -3987,10 +3987,10 @@ its list when the focus moves to another field of its shadow root (AI settings)`
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
 the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
 modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
-and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
-  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
-  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
-  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+and takes no focus once the user has gone on to another field`. The Home recent sort, the image
+  editor's Layers blend mode and the SVG editor's Properties and Effects fields are `LazySelect`s
+  too (2026-12-07); where one breaks a budget, other opening code moves to a later tier, never a
+  raise (AGENTS.md, pitfall 9). Its props, binding and events are
   `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
 before Select was in, with focus on the field`). A list is not virtualised until a
   measured list needs it. Tests: the parity table `Select parity with a native select`
@@ -4064,7 +4064,12 @@ a month's grid has every day once in any time zone`.
 never a native picker`, `ColorDropdown colour field › without live, More Colors shows in the well
 and picks once when the palette closes`. `alert`, `window.confirm` and `window.prompt` are
   an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
-  are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
+  are the shared toast or notice and questions the shell's confirm dialog. An editor asks through
+  the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
+  with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
+  answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
+  Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
+a frame's question is the shell's dialog: the answer comes back, a closed frame says no`. File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
@@ -4088,7 +4093,12 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   only one then; `none` on the repository's first push, when nothing is compared) fails, each
   kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
   how to fetch it, never comparing the list with itself; a merge base without the list means
-  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
+  the change brings it. It is empty before Alpha. Document content stays native for good, in
+  the check's own `NATIVE` list with its reason (owner decision, 2026-12-07): the PDF's combo
+  and list form fields (they lie transparent over the page picture and show their text only
+  while focused) and a design's form select on the canvas (the exported site writes it
+  native). Tests: `check-native-controls › document content on the native list stays native,
+one control more fails`, `check-native-controls › a
 native select, date input or colour input fails`, `check-native-controls › a Svelte
 expression with > in the tag does not hide its type`, `check-native-controls › a control
 built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm

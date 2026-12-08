@@ -146,12 +146,13 @@ export const pdfOutput: AfterOpenRule[] = [
 export const svgLikely: AfterOpenRule[] = [
   {
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
-    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns",
   },
   {
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
     why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
   },
+  lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
 /** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */

@@ -52,7 +52,6 @@
   const SourceDialog = $derived(docsDialogs.source.component)
   const buttons: Partial<Record<StringKey, HTMLButtonElement>> = {}
   const closeMenu = () => props.setDropdown(() => null)
-  const alert = (message: string) => props.onAlert?.(message)
   $effect(() => {
     const editor = props.editor
     const refresh = () => revision++
@@ -74,7 +73,7 @@
   function command(run: () => StringKey | void, close = false) {
     if (allowed()) {
       const errorKey = run()
-      if (errorKey) alert(t(errorKey))
+      if (errorKey) props.onAlert?.(t(errorKey))
     }
     if (close) closeMenu()
   }

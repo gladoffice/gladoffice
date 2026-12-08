@@ -866,6 +866,7 @@ export const kindBuild = {
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
       colorWells,
+      lazySelect("the Layers header's blend mode"),
     ],
     onUseAfterOpen: [colorField],
   },

@@ -186,6 +186,7 @@ export default {
   closeTitle: 'अपने बदलाव सहेजें?',
   closeMessage: '“{name}” में ऐसे बदलाव हैं जो फ़ाइल में सहेजे नहीं गए हैं।',
   cancel: 'रद्द करें',
+  ok: 'OK',
   discard: 'बदलाव छोड़ें',
   save: 'सहेजें',
   saveReadyTitle: 'आपकी फ़ाइल तैयार है',

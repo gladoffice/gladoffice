@@ -188,6 +188,7 @@ export default {
   closeTitle: 'Wijzigingen opslaan?',
   closeMessage: '‘{name}’ heeft wijzigingen die niet in een bestand zijn opgeslagen.',
   cancel: 'Annuleren',
+  ok: 'OK',
   discard: 'Wijzigingen verwerpen',
   save: 'Opslaan',
   saveReadyTitle: 'Je bestand is klaar',

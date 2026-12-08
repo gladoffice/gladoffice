@@ -3,6 +3,7 @@
 // header/footer commands, checked in the document and in the saved DOCX through the whole Docs root.
 import { expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { platform } from '@gladoffice/platform'
 import { strFromU8, unzipSync } from 'fflate'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -161,9 +162,10 @@ it('Header & Footer › Link to Previous relinks a later section and unlinks it 
     click(link)
   }
   // linking discards the section's own footer after the user confirms it
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const confirm = vi.spyOn(platform.dialogs, 'confirm').mockResolvedValue(true)
   await toggleLink()
   expect(confirm).toHaveBeenCalledOnce()
+  await Promise.resolve()
   expect(await footerRefs()).toEqual([false, false])
   expect((await saved(view)).parsed.footerText ?? '').not.toContain('Kept footer')
   // unlinking: the second section gets a footer part of its own again

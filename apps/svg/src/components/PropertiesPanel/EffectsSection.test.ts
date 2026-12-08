@@ -2,13 +2,17 @@
 // Properties › Effects: blur and drop shadow (docs/spec/svg-effects.md, Filters).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../../lazy-parts'
 import { makeProject, rect } from '../../bones/testing'
 import type { BoneNode } from '../../bones/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { editorCss, last } from '../../styles/testing'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
+import { pickOption } from './select-testing'
+
+beforeAll(loadLazyParts)
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -79,13 +83,11 @@ describe('Effects section', () => {
     expect(view.getByText(/Kept filter from the file/)).toBeTruthy()
   })
 
-  it("the Blend mode dropdown sets the selected layers' blend mode as one undo step", () => {
+  it("the Blend mode dropdown sets the selected layers' blend mode as one undo step", async () => {
     const { view, node, undo } = setup()
-    const select = view.getByRole('combobox', { name: 'Blend mode' }) as HTMLSelectElement
-    expect(select.value).toBe('normal')
-    select.value = 'overlay'
-    fireEvent.change(select)
-    flushSync()
+    const select = () => view.getByRole('combobox', { name: 'Blend mode' }) as HTMLButtonElement
+    expect(select().value).toBe('normal')
+    await pickOption(select, 'overlay')
     expect(node().blend).toBe('overlay')
     undo()
     expect(node().blend).toBeUndefined()

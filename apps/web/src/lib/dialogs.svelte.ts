@@ -11,12 +11,13 @@ export const dialogs = $state<{
   close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
   saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
   confirm?: {
-    title: string
+    title?: string
     message: string
     confirm: string
+    alone?: boolean
     /** one text field, for `askText` (a version's note: docs/spec/git-folder.md) */
     field?: { label: string; value: string }
-    answer(value: boolean): void
+    answer(value: boolean | undefined): void
   }
   bridge?: { name: string; answer(allowed: boolean): void }
   saveFormat?: {
@@ -49,17 +50,30 @@ export interface SaveFontsChoice {
 
 /**
  * A modal yes/no question in the shell's own dialog (never a browser `confirm`).
- * The caller supplies already-translated text; a newer question cancels an older one.
+ * The caller supplies already-translated text; a newer question cancels an older one (no).
+ * An editor's question through the platform has no title; `alone` is a message with only
+ * the one button (the platform's `alert`).
  */
-export function askConfirm(text: {
-  title: string
+export async function askConfirm(text: ConfirmText): Promise<boolean> {
+  return (await askConfirmAnswer(text)) === true
+}
+
+interface ConfirmText {
+  title?: string
   message: string
   confirm: string
-}): Promise<boolean> {
-  dialogs.confirm?.answer(false)
+  alone?: boolean
+}
+
+/**
+ * `askConfirm` for a question whose no discards something: a question a newer one cancels
+ * resolves undefined, never answered (a recovery copy stays).
+ */
+export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined> {
+  dialogs.confirm?.answer(undefined)
   return new Promise((resolve) => {
     // $state stores a proxy of the request, so it is recognized by its function
-    function answer(value: boolean): void {
+    function answer(value: boolean | undefined): void {
       if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
       resolve(value)
     }
@@ -77,9 +91,9 @@ export async function askText(text: {
   value?: string
   confirm: string
 }): Promise<string | undefined> {
-  dialogs.confirm?.answer(false)
+  dialogs.confirm?.answer(undefined)
   return new Promise((resolve) => {
-    function answer(value: boolean): void {
+    function answer(value: boolean | undefined): void {
       // the field is edited through the state's proxy: read it there, before it goes
       const typed = dialogs.confirm?.field?.value ?? ''
       if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined

@@ -233,7 +233,8 @@ export async function mountEditor(
       const { exportNotation } = await import('./import-score')
       const result = exportNotation(doc, format === 'midi' ? 'mid' : format)
       bytes = result.bytes
-      await showReport(result.report)
+      // the file goes out while the report is read: an agent's export has a deadline
+      void showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
       // characters no font could draw are never left out silently: the report lists them
@@ -252,7 +253,7 @@ export async function mountEditor(
         }),
         signal,
       )
-      if (missing) await showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
+      if (missing) void showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
       // a new whole percent only
       const buffer = await player.current(

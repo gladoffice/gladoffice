@@ -40,6 +40,7 @@ import { editorKinds, kindForFile, learnGladKind } from '../../file-kind'
 import { install } from '../install.svelte'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
+import { askConfirm } from '../dialogs.svelte'
 import { refreshRecent } from './recent'
 import { t } from '../../i18n/runtime.svelte'
 import { ui } from '../ui.svelte'
@@ -479,8 +480,11 @@ export async function prepareReload(): Promise<void> {
   reloading = true
 }
 
-export function confirmReload(): boolean {
-  return !hasUnsavedWork() || window.confirm(t('reloadConfirm'))
+export async function confirmReload(): Promise<boolean> {
+  return (
+    !hasUnsavedWork() ||
+    askConfirm({ title: t('reload'), message: t('reloadConfirm'), confirm: t('reload') })
+  )
 }
 
 /** Window-level listeners: editor handshakes, autosave cadence and leave-page protection. */

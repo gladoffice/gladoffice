@@ -189,6 +189,7 @@ export const en = {
   closeTitle: 'Save your changes?',
   closeMessage: '“{name}” has changes that haven’t been saved to a file.',
   cancel: 'Cancel',
+  ok: 'OK',
   discard: 'Discard changes',
   save: 'Save',
   saveReadyTitle: 'Your file is ready',

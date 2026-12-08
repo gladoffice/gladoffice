@@ -186,6 +186,7 @@ export default {
   closeTitle: 'Zapisać zmiany?',
   closeMessage: '„{name}” zawiera zmiany, które nie zostały zapisane w pliku.',
   cancel: 'Anuluj',
+  ok: 'OK',
   discard: 'Odrzuć zmiany',
   save: 'Zapisz',
   saveReadyTitle: 'Plik jest gotowy',

@@ -3410,9 +3410,8 @@ slider moves, as before. The format
 Quality dialog and Batch convert keep their own slider. Acceptance
 (`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
 **Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
-title and above the list, the header holds the blend-mode select (still the native select: the
-shared Select's code does not fit the first open's budget yet; no visible label; its name is
-Blend mode) on its own full-width
+title and above the list, the header holds the blend-mode select (the shared `LazySelect`, its
+`Select` loaded while idle; no visible label; its name is Blend mode) on its own full-width
 row, and under it the layer opacity: the Opacity label and a slider field
 (0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
 active layer's opacity as one undo step (one step a drag, not one a pixel). The column is
