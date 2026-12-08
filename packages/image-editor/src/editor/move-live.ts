@@ -149,7 +149,7 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
         // too large a frame for JavaScript: the pixels wait at their last place for the release
         if (area(now) > liveLimits.frame) return draw(ed)
         restore(p, m, placed)
-        placePixels(p, lifted, m.quad, undefined, now)
+        placePixels(p, lifted, m.quad, undefined, now, ed.pixel.snap)
         const dirty = pad(union(placed, now), reach)
         placed = now
         recomposite(ed, dirty)
@@ -157,7 +157,7 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
     },
     paint(ctx, x, y, zoom) {
       if (way !== 'fast' || !ed.moving) return
-      drawMoved(ctx, sprite, above, aboveBox, ed.moving.quad, x, y, zoom, doc.width, doc.height)
+      drawMoved(ctx, sprite, above, aboveBox, ed.moving.quad, x, y, zoom, doc.width, doc.height, ed.pixel.snap)
     },
   }
   const bw = moving.box[2] - moving.box[0]
@@ -224,7 +224,7 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
     p.data.set(moving.base)
     const q = grab.quad
     if (q.some(([x, y], k) => x !== boxQuad(moving.box)[k]![0] || y !== boxQuad(moving.box)[k]![1]))
-      transformPixels(p, moving.mask, moving.box, q, moving.copy)
+      transformPixels(p, moving.mask, moving.box, q, moving.copy, ed.pixel.snap)
     recomposite(ed)
   }
   return live
@@ -261,6 +261,8 @@ function drawMoved(
   zoom: number,
   width: number,
   height: number,
+  /** Snap to pixels: the sprite sampled nearest, as the release samples it */
+  nearest: boolean,
 ) {
   ctx.save()
   ctx.translate(x, y)
@@ -284,6 +286,7 @@ function drawMoved(
         ]
     for (const [o, u, v, k] of pieces) {
       ctx.save()
+      if (nearest) ctx.imageSmoothingEnabled = false
       if (!flat) {
         ctx.beginPath()
         ctx.moveTo(o[0], o[1])
