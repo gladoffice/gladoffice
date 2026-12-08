@@ -107,6 +107,11 @@ describe('the picture Info', () => {
     const text = pngChunk('tEXt', new TextEncoder().encode('Author\0Ada; Bo'))
     const other = concat([png.subarray(0, 33), text, png.subarray(33)])
     expect(readPngInfo(other)).toEqual({ authors: [{ name: 'Ada' }, { name: 'Bo' }] })
+    // ISO-8859-1, not windows-1252: 0x80 is U+0080, not €
+    const latin = pngChunk('tEXt', concat([new TextEncoder().encode('Title\0A'), [0x80, 0xe9]]))
+    expect(readPngInfo(concat([png.subarray(0, 33), latin, png.subarray(33)]))).toEqual({
+      title: 'A\u0080é',
+    })
   })
 
   it('a compressed iTXt is read, a malformed keyword is skipped and a save replaces the old Info', () => {

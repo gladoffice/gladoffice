@@ -198,7 +198,7 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
   chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
-  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`; the last chunk of a
+  `source`. Opening a PNG reads them back (`tEXt` and `zTXt` as ISO-8859-1, `iTXt` as UTF-8; the last chunk of a
   keyword that holds a text, read from the end so an earlier one is never decoded; a
   compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together; once
   that is spent no compressed text is inflated at all, the rest left unread; `Author` split

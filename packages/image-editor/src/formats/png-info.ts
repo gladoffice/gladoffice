@@ -27,6 +27,8 @@ function keywordsOf(info: ImageInfo): [string, string][] {
 
 const utf8 = new TextEncoder()
 const latin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+// not TextDecoder('latin1'): WHATWG maps that label to windows-1252 (0x80-0x9F become € …)
+const fromLatin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join('')
 
 /** the keywords the Info is written under; their text chunks are the picture's Info */
 const INFO_KEYWORDS = new Set(['Title', 'Author', 'Description', 'Copyright', 'Source'])
@@ -113,7 +115,7 @@ export class PngTextError extends Error {
 function keywordOf(chunk: Chunk): string | undefined {
   if (chunk.type !== 'tEXt' && chunk.type !== 'iTXt' && chunk.type !== 'zTXt') return undefined
   const nul = chunk.data.subarray(0, 80).indexOf(0)
-  return nul < 1 ? undefined : new TextDecoder('latin1').decode(chunk.data.subarray(0, nul))
+  return nul < 1 ? undefined : fromLatin1(chunk.data.subarray(0, nul))
 }
 
 /** the most a compressed text is inflated to (the longest Info string, in UTF-8) */
@@ -226,11 +228,11 @@ function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<stri
     const { data } = chunk
     const nul = keyword.length
     let text: string | undefined
-    if (chunk.type === 'tEXt') text = new TextDecoder('latin1').decode(data.subarray(nul + 1))
+    if (chunk.type === 'tEXt') text = fromLatin1(data.subarray(nul + 1))
     else if (chunk.type === 'zTXt') {
       // compression method 0, then the zlib Latin-1 text
       const bytes = data[nul + 1] === 0 ? inflate(data.subarray(nul + 2)) : undefined
-      if (bytes) text = new TextDecoder('latin1').decode(bytes)
+      if (bytes) text = fromLatin1(bytes)
     } else {
       // iTXt: compression flag and method, language tag, translated keyword, then the text
       const lang = data.indexOf(0, nul + 3)
