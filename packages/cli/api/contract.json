@@ -28247,14 +28247,41 @@
       },
       "applyMotion": {
         "fields": {
+          "additive": {
+            "type": "boolean"
+          },
           "at": {
             "minimum": 0,
             "type": "number",
             "unit": "ms"
           },
+          "crossfade": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "mask": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            ]
+          },
           "motion": {
             "required": true,
             "type": "string"
+          },
+          "weight": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
           }
         },
         "group": "bones"

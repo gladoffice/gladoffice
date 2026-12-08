@@ -1,0 +1,344 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/svg-asset-library.md, 10 (Motion library: Earlier motions and Blending).
+import { describe, expect, it } from 'vitest'
+import { applySvgOpsWith } from '../agent/svg-ops'
+import { boneWorldMatrices, poseAt, setupPose } from '../bones/pose'
+import { exportLottie } from '../io/lottie-export'
+import { readSvgFile } from '../io/svg-file'
+import type { Matrix } from '../model/geometry'
+import type { Project } from '../model/types'
+import { newTrack } from '../store/track-commands'
+import { RIGS } from './index'
+import { applyMotion, motionsFor } from './motion'
+import type { MotionBlend } from './motion-blend'
+import { COIN, DOG, PERSON } from './testing'
+
+const open = (text: string) => readSvgFile(text, 'asset.svg').project
+
+function applied(project: Project, motionId: string, at = 0, blend?: MotionBlend) {
+  let count = 0
+  return applyMotion(project, motionId, at, () => `${motionId}${at}-${(count += 1)}`, blend)
+}
+
+const worlds = (project: Project, time: number) => boneWorldMatrices(project, poseAt(project, time))
+
+/** Every frame time of the document. */
+const frames = (project: Project) =>
+  Array.from(
+    { length: Math.floor((project.duration * project.fps) / 1000) + 1 },
+    (_, i) => (i * 1000) / project.fps,
+  )
+
+const distance = (a: Matrix, b: Matrix) => Math.hypot(a.e - b.e, a.f - b.f)
+const angle = (m: Matrix) => (Math.atan2(m.b, m.a) * 180) / Math.PI
+const turn = (degrees: number) => degrees - 360 * Math.round(degrees / 360)
+const tracksOf = (project: Project, ids: string[]) =>
+  project.tracks.filter((track) => track.boneId && ids.includes(track.boneId))
+
+const LEGS = ['root', 'hips', 'thigh-l', 'shin-l', 'foot-l', 'thigh-r', 'shin-r', 'foot-r']
+const LEG_TARGETS = ['foot-l-target', 'foot-r-target']
+
+/** A limb's tip (the end of its last bone) from its target, in px, worst over the frames from `from`. */
+function worstReach(project: Project, limb: [string, string], from = 0) {
+  let worst = 0
+  for (const t of frames(project).filter((time) => time >= from)) {
+    const world = worlds(project, t)
+    const last = world.get(limb[0])!
+    const length = project.bones![limb[0]].length
+    const tip = { e: last.a * length + last.e, f: last.b * length + last.f } as Matrix
+    worst = Math.max(worst, distance(tip, world.get(limb[1])!))
+  }
+  return worst
+}
+
+describe('motion blending', () => {
+  it('the rig files name upperBody and lowerBody masks of their own bones', () => {
+    for (const rig of Object.values(RIGS)) {
+      const { upperBody, lowerBody } = rig.masks!
+      for (const id of [...upperBody, ...lowerBody]) expect(rig.bones[id], id).toBeDefined()
+      expect(upperBody.filter((id) => lowerBody.includes(id))).toEqual([])
+      // together they are the whole rig
+      expect([...upperBody, ...lowerBody].sort()).toEqual(Object.keys(rig.bones).sort())
+    }
+  })
+
+  it('a motion after a walk stands where the walk stopped and does not bob', () => {
+    const walk = applied(open(PERSON), 'walk')
+    const wave = applied(walk, 'wave', 1000)
+    // the wave alone: its hips only come down to its straight legs
+    const alone = applied(open(PERSON), 'wave', 1000)
+    const stop = poseAt(walk, 1000).root.x
+    for (const t of frames(wave).filter((time) => time >= 1000)) {
+      const pose = poseAt(wave, t)
+      expect(Math.abs(pose.root.x - stop), `root at ${t}`).toBeLessThan(0.11)
+      expect(Math.abs(pose.hips.y - poseAt(alone, t).hips.y), `hips at ${t}`).toBeLessThan(0.11)
+      // the feet stand under the body, not where the walk would have gone
+      const world = worlds(wave, t)
+      for (const target of LEG_TARGETS)
+        expect(Math.abs(world.get(target)!.e - world.get('root')!.e)).toBeLessThan(150)
+    }
+  })
+
+  it('an upper-body wave over a walk leaves the feet, legs, hips and root exactly as they were', () => {
+    const walk = applied(open(PERSON), 'walk')
+    const wave = applied(walk, 'wave', 500, { mask: 'upperBody' })
+    expect(tracksOf(wave, [...LEGS, ...LEG_TARGETS])).toEqual(
+      tracksOf(walk, [...LEGS, ...LEG_TARGETS]),
+    )
+    expect(wave.ik).toEqual(walk.ik)
+    let waved = 0
+    for (const t of frames(wave)) {
+      const before = worlds(walk, t)
+      const after = worlds(wave, t)
+      for (const id of [...LEGS, ...LEG_TARGETS]) {
+        expect(distance(after.get(id)!, before.get(id)!), `${id} at ${t}`).toBeLessThan(1e-9)
+        expect(Math.abs(turn(angle(after.get(id)!) - angle(before.get(id)!)))).toBeLessThan(1e-9)
+      }
+      waved = Math.max(waved, distance(after.get('hand-r')!, before.get('hand-r')!))
+    }
+    // the wave is there, and from its start its arms stay on the walking body (each target at
+    // its hand)
+    expect(waved).toBeGreaterThan(50)
+    expect(worstReach(wave, ['forearm-r', 'hand-r-target'], 500)).toBeLessThan(1)
+    expect(worstReach(wave, ['forearm-l', 'hand-l-target'], 500)).toBeLessThan(1)
+  })
+
+  it('a lower-body walk under a wave keeps the wave and carries the arms along', () => {
+    const wave = applied(open(PERSON), 'wave')
+    const both = applied(wave, 'walk', 0, { mask: 'lowerBody' })
+    const upper = ['spine', 'chest', 'neck', 'head', 'hand-l', 'hand-r']
+    expect(tracksOf(both, upper)).toEqual(tracksOf(wave, upper))
+    // it walks
+    expect(poseAt(both, both.duration).root.x).toBeGreaterThan(poseAt(both, 0).root.x + 500)
+    for (const t of frames(both)) {
+      const before = poseAt(wave, t)
+      const after = poseAt(both, t)
+      // the arms bend as the wave bends them, relative to the chest
+      for (const id of ['upper-arm-r', 'forearm-r', 'upper-arm-l', 'forearm-l'])
+        expect(
+          Math.abs(turn(after[id].rotation - before[id].rotation)),
+          `${id} at ${t}`,
+        ).toBeLessThan(0.5)
+    }
+    expect(worstReach(both, ['forearm-r', 'hand-r-target'])).toBeLessThan(1)
+  })
+
+  it('a crossfade starts at the base, ends at the motion and turns each bone the short way', () => {
+    const walk = applied(open(PERSON), 'walk')
+    const plain = applied(walk, 'wave', 1000)
+    const faded = applied(walk, 'wave', 1000, { crossfade: 400 })
+    const ids = Object.keys(walk.bones!)
+    // at the start: the walk
+    const start = { base: worlds(walk, 1000), faded: worlds(faded, 1000) }
+    for (const id of ids)
+      expect(distance(start.faded.get(id)!, start.base.get(id)!), id).toBeLessThan(0.5)
+    // after the window: the wave, where the character stands
+    for (const t of frames(faded).filter((time) => time >= 1400)) {
+      const a = worlds(plain, t)
+      const b = worlds(faded, t)
+      const [ra, rb] = [a.get('root')!, b.get('root')!]
+      for (const id of ids) {
+        const pa = a.get(id)!
+        const pb = b.get(id)!
+        const gap = Math.hypot(pa.e - ra.e - (pb.e - rb.e), pa.f - ra.f - (pb.f - rb.f))
+        expect(gap, `${id} at ${t}`).toBeLessThan(1)
+      }
+    }
+    // in between, the root slows down without going back
+    const roots = frames(faded)
+      .filter((time) => time >= 1000 && time <= 1400)
+      .map((time) => poseAt(faded, time).root.x)
+    for (let i = 1; i < roots.length; i += 1)
+      expect(roots[i]).toBeGreaterThanOrEqual(roots[i - 1] - 0.11)
+
+    // the shorter arc: a head turned to 350° fades to the motion's 0° through 355°, not 175°
+    const person = open(PERSON)
+    const setup = person.bones!.head.rotation
+    const head = {
+      ...newTrack('head-turn', { boneId: 'head' }, 'rotation'),
+      keyframes: [0, 3000].map((time, i) => ({
+        id: `h${i}`,
+        time,
+        value: setup + 350,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const turned = applied({ ...person, tracks: [head] }, 'wave', 1000, { crossfade: 600 })
+    for (let t = 1000; t <= 1600; t += 50) {
+      const offset = turn(poseAt(turned, t).head.rotation - setup)
+      expect(offset, `head at ${t}`).toBeGreaterThanOrEqual(-10.2)
+      expect(offset, `head at ${t}`).toBeLessThanOrEqual(0.2)
+    }
+  })
+
+  it('a once motion with a crossfade blends back to the base before its end', () => {
+    const walk = applied({ ...open(PERSON), duration: 6000 }, 'walk')
+    const wave = applied(walk, 'wave', 1000, { mask: 'upperBody', crossfade: 300 })
+    expect(wave.duration).toBe(6000)
+    /** the hand from the root (the walk carries both along) */
+    const hand = (project: Project, t: number) => {
+      const world = worlds(project, t)
+      const [a, b] = [world.get('hand-r')!, world.get('root')!]
+      return { ...a, e: a.e - b.e, f: a.f - b.f }
+    }
+    expect(distance(hand(wave, 2000), hand(walk, 2000))).toBeGreaterThan(50)
+    for (const t of [1000, 3400, 3500, 4000])
+      expect(distance(hand(wave, t), hand(walk, t)), `at ${t}`).toBeLessThan(1)
+    // no jump at the end, where the wave alone snaps back to the walk
+    const snapped = applied(walk, 'wave', 1000, { mask: 'upperBody' })
+    const jump = (project: Project) =>
+      distance(hand(project, 3400), hand(project, 3400 + 1000 / 30))
+    expect(jump(snapped)).toBeGreaterThan(50)
+    expect(jump(wave)).toBeLessThan(10)
+    let fastest = 0
+    for (let t = 3100; t <= 3500; t += 1000 / wave.fps)
+      fastest = Math.max(fastest, distance(hand(wave, t), hand(wave, t + 1000 / wave.fps)))
+    expect(fastest).toBeLessThan(60)
+  })
+
+  it('an additive idle over a walk adds its offsets times the weight and keeps the feet planted', () => {
+    const person = open(PERSON)
+    const walk = applied(person, 'walk')
+    const idle = applied(person, 'idle', 0)
+    const layered = applied(walk, 'idle', 0, { additive: true, weight: 0.5 })
+    const setup = setupPose(person)
+    for (const t of frames(layered)) {
+      const base = poseAt(walk, t)
+      const alone = poseAt(idle, t)
+      const result = poseAt(layered, t)
+      for (const id of ['head', 'chest', 'spine']) {
+        const wanted = base[id].rotation + 0.5 * (alone[id].rotation - setup[id].rotation)
+        expect(Math.abs(turn(result[id].rotation - wanted)), `${id} at ${t}`).toBeLessThan(0.15)
+      }
+      const lift = base.hips.y + 0.5 * (alone.hips.y - setup.hips.y)
+      expect(Math.abs(result.hips.y - lift), `hips at ${t}`).toBeLessThan(0.15)
+      // the travel is the walk's; each foot (ankle and toe) stays where the walk put it
+      expect(Math.abs(result.root.x - base.root.x)).toBeLessThan(1e-9)
+      const before = worlds(walk, t)
+      const after = worlds(layered, t)
+      for (const foot of ['foot-l', 'foot-r']) {
+        const length = person.bones![foot].length
+        const tip = (m: Matrix) => ({ x: m.a * length + m.e, y: m.b * length + m.f })
+        const [a, b] = [tip(before.get(foot)!), tip(after.get(foot)!)]
+        expect(distance(after.get(foot)!, before.get(foot)!), `${foot} at ${t}`).toBeLessThan(0.5)
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${foot} toe at ${t}`).toBeLessThan(0.5)
+      }
+    }
+    // weight 0 changes nothing that plays
+    const none = applied(walk, 'idle', 0, { additive: true, weight: 0 })
+    for (const t of [0, 700, 1900])
+      for (const [id, m] of worlds(walk, t))
+        expect(distance(worlds(none, t).get(id)!, m)).toBeLessThan(0.2)
+  })
+
+  it('an additive idle on a walking dog keeps its paws planted', () => {
+    const walk = applied(open(DOG), 'walk')
+    const layered = applied(walk, 'idle', 0, { additive: true })
+    for (const t of frames(layered))
+      for (const paw of ['paw-front-l', 'paw-front-r', 'paw-hind-l', 'paw-hind-r'])
+        expect(distance(worlds(layered, t).get(paw)!, worlds(walk, t).get(paw)!)).toBeLessThan(0.5)
+  })
+
+  it('the exported bone animation of a blended result matches the sampler', () => {
+    const walk = applied(open(PERSON), 'walk')
+    const project = applied(
+      applied(walk, 'wave', 500, { mask: 'upperBody', crossfade: 300 }),
+      'idle',
+      0,
+      {
+        additive: true,
+        weight: 0.6,
+      },
+    )
+    type Prop = { a: number; k: unknown; s?: boolean; x?: Prop; y?: Prop }
+    type Key = { t: number; s: number[]; h?: number }
+    const lottie = exportLottie(project).lottie as unknown as {
+      fr: number
+      layers: { mn?: string; nm: string; ks: { p: Prop; r: Prop } }[]
+    }
+    /** a property's value at `frame`: linear between its keys (the blend writes linear keys) */
+    const at = (prop: Prop, frame: number, index: number): number => {
+      if (!prop.a) return Array.isArray(prop.k) ? (prop.k as number[])[index] : (prop.k as number)
+      const keys = prop.k as Key[]
+      expect(keys.every((key) => !key.h)).toBe(true)
+      if (frame <= keys[0].t) return keys[0].s[index]
+      const next = keys.findIndex((key) => key.t >= frame)
+      if (next < 0) return keys.at(-1)!.s[index]
+      const [a, b] = [keys[next - 1], keys[next]]
+      return a.s[index] + ((b.s[index] - a.s[index]) * (frame - a.t)) / (b.t - a.t)
+    }
+    const byName = new Map(Object.values(project.bones!).map((bone) => [bone.name, bone.id]))
+    const bones = lottie.layers.filter((layer) => layer.mn === 'gladoffice:bone')
+    expect(bones).toHaveLength(Object.keys(project.bones!).length)
+    for (const t of frames(project)) {
+      const pose = poseAt(project, t)
+      const frame = (t * lottie.fr) / 1000
+      for (const layer of bones) {
+        const local = pose[byName.get(layer.nm)!]
+        const { p, r } = layer.ks
+        const x = p.s ? at(p.x!, frame, 0) : at(p, frame, 0)
+        const y = p.s ? at(p.y!, frame, 0) : at(p, frame, 1)
+        expect(Math.abs(x - local.x), `${layer.nm} x at ${t}`).toBeLessThan(0.02)
+        expect(Math.abs(y - local.y), `${layer.nm} y at ${t}`).toBeLessThan(0.02)
+        expect(
+          Math.abs(turn(at(r, frame, 0) - local.rotation)),
+          `${layer.nm} at ${t}`,
+        ).toBeLessThan(0.06)
+      }
+    }
+  })
+
+  it('applyMotion op: applies, blends and refuses what it cannot do', () => {
+    const person = open(PERSON)
+    const run = (project: Project, ops: unknown[]) => applySvgOpsWith(project, ops)
+    const walk = run(person, [{ op: 'applyMotion', motion: 'walk' }])
+    if ('failure' in walk) throw new Error(JSON.stringify(walk.failure))
+    // what the Motion menu writes, the ids aside
+    const shape = (project: Project) =>
+      project.tracks.map((track) => [
+        track.boneId,
+        track.property,
+        track.keyframes.map((key) => [key.time, key.value]),
+      ])
+    expect(shape(walk.project)).toEqual(shape(applied(person, 'walk')))
+    const ops = [{ op: 'applyMotion', motion: 'wave', at: 500, mask: 'upperBody', crossfade: 300 }]
+    const wave = run(walk.project, ops)
+    if ('failure' in wave) throw new Error(JSON.stringify(wave.failure))
+    expect(tracksOf(wave.project, LEGS)).toEqual(tracksOf(walk.project, LEGS))
+    // an explicit bone list works like a group
+    const listed = run(walk.project, [
+      {
+        ...ops[0],
+        mask: [
+          'spine',
+          'chest',
+          'neck',
+          'head',
+          'upper-arm-l',
+          'forearm-l',
+          'hand-l',
+          'upper-arm-r',
+          'forearm-r',
+          'hand-r',
+        ],
+      },
+    ])
+    if ('failure' in listed) throw new Error(JSON.stringify(listed.failure))
+    expect(poseAt(listed.project, 1500)).toEqual(poseAt(wave.project, 1500))
+    const refused = (project: Project, op: Record<string, unknown>) => {
+      const result = run(project, [{ op: 'applyMotion', ...op }])
+      expect('failure' in result, JSON.stringify(op)).toBe(true)
+      return 'failure' in result ? JSON.stringify(result.failure) : ''
+    }
+    expect(refused(person, { motion: 'wlak' })).toContain('walk')
+    expect(refused(person, { motion: 'walk', mask: 'upperBod' })).toContain('upperBody')
+    expect(refused(person, { motion: 'walk', mask: ['hed'] })).toContain('head')
+    const plain = { ...person, asset: undefined }
+    expect(refused(plain, { motion: 'walk' })).toContain('rig')
+    // a pixel asset plays its clips, unblended
+    const coin = open(COIN)
+    const clip = motionsFor(coin)[0].id
+    expect('failure' in run(coin, [{ op: 'applyMotion', motion: clip }])).toBe(false)
+    expect(refused(coin, { motion: clip, crossfade: 100 })).toContain('clips')
+  })
+})

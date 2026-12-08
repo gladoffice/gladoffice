@@ -45,6 +45,8 @@ export interface Rig {
   views: string[]
   bones: Record<string, RigBone>
   ik: RigIk[]
+  /** named bone groups a motion can be limited to when it is blended (`upperBody`, `lowerBody`) */
+  masks?: Record<string, string[]>
   poses: Record<string, RigPose>
 }
 

@@ -411,7 +411,8 @@ transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, o
 An opened rigged asset's motions (the Bones panel's Motion menu, svg-asset-library.md, 10;
 a pixel asset's clips, 15) are `svg_read`'s `motions` (`motionsFor`) and `svg_apply`'s
 `applyMotion {motion, at?}` (`ApplyMotionCommand`), in the app, the CLI and MCP alike
-(svg-editor.md, AI, `bones`). The keys it writes are the menu's, so the checks below read them
+(svg-editor.md, AI, `bones`); on a rigged asset its `mask`, `crossfade`, `additive` and
+`weight` blend the motion with the keys already there (svg-asset-library.md, 10, Blending). The keys it writes are the menu's, so the checks below read them
 as they read the menu's.
 
 ## Checks for agents (2026-12-02)

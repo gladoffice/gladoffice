@@ -793,12 +793,20 @@ export const OPS = {
   },
   applyMotion: {
     group: 'bones',
-    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…) at ms at, as the Motion menu does; the duration grows to fit',
+    note: 'Key a motion of a rigged or pixel asset (svg_read motions: walk, run…) at ms at, as the Motion menu does; the duration grows to fit; on a rig the other fields blend it with the keys there',
     fields: {
       motion: text('a motion id', { minLength: 1 }),
       at: num('ms, default 0', { minimum: 0 }),
+      crossfade: num('ms to blend in (and out)', { minimum: 0 }),
+      mask: {
+        anyOf: [{ type: 'string' }, refs('rig bone')],
+        description: 'upperBody, lowerBody or bone ids',
+      },
+      additive: bool('add its offsets to the keys there'),
+      weight: unit('default 1'),
     },
     required: ['motion'],
+    examples: ['{"op":"applyMotion","motion":"wave","at":1000,"mask":"upperBody","crossfade":300}'],
   },
   // document
   setArtboard: {

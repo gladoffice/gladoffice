@@ -179,6 +179,21 @@
       "bend": "elbow-back"
     }
   ],
+  "masks": {
+    "upperBody": [
+      "spine",
+      "chest",
+      "neck",
+      "head",
+      "upper-arm-l",
+      "forearm-l",
+      "hand-l",
+      "upper-arm-r",
+      "forearm-r",
+      "hand-r"
+    ],
+    "lowerBody": ["root", "hips", "thigh-l", "shin-l", "foot-l", "thigh-r", "shin-r", "foot-r"]
+  },
   "poses": {
     "walk-contact": {
       "views": ["side", "three-quarter"],

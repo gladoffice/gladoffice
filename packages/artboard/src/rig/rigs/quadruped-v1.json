@@ -186,6 +186,25 @@
       "bend": "knee-forward"
     }
   ],
+  "masks": {
+    "upperBody": ["neck", "head", "jaw", "ear-l", "ear-r", "tail-1", "tail-2"],
+    "lowerBody": [
+      "root",
+      "body",
+      "upper-front-l",
+      "lower-front-l",
+      "paw-front-l",
+      "upper-hind-l",
+      "lower-hind-l",
+      "paw-hind-l",
+      "upper-front-r",
+      "lower-front-r",
+      "paw-front-r",
+      "upper-hind-r",
+      "lower-hind-r",
+      "paw-hind-r"
+    ]
+  },
   "poses": {
     "trot-reach": {
       "views": ["side"],
