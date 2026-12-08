@@ -74,7 +74,7 @@ import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import * as more from './more-ops'
-import { beforeBatch, settleBatch, type Sectioned } from './settle'
+import { beforeOp, settleBatch, settleOp, type Sectioned } from './settle'
 import {
   createEmbed,
   embedSize,
@@ -847,7 +847,6 @@ export function applyDesignOpsInPlace(
   context: OpContext = {},
 ): { records: DesignOpRecord[]; sectioned: Sectioned[] } | { failure: OpFailure } {
   const records: DesignOpRecord[] = []
-  const before = beforeBatch(doc)
   for (let index = 0; index < rawOps.length; index++) {
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
@@ -862,7 +861,9 @@ export function applyDesignOpsInPlace(
       checkGivenPage(doc, raw, op)
       // the look an op sets on an element is the user's own, as if set by hand (utils/custom.ts)
       const targets = targetsOf(doc, op)
+      const video = beforeOp(doc)
       records.push(applyOne(doc, op, context))
+      settleOp(doc, video)
       for (const [id, before] of targets) {
         const el = locate(doc, id)?.el
         if (el) markChanges(el, before)
@@ -876,7 +877,7 @@ export function applyDesignOpsInPlace(
   }
   // results follow their inputs (ai.md, Interactive elements); a website's page grows to hold them
   interactive.syncResultTexts(doc)
-  const sectioned = settleBatch(doc, before, records)
+  const sectioned = settleBatch(doc, records)
   growSitePages(doc)
   return { records, sectioned }
 }

@@ -1274,12 +1274,12 @@ refuses one it lacks`, `setCamera sets, keeps and removes a page camera move`).
     take; `svg_asset_insert` places SVG icons), Slide, Section and Summary Zoom (a page
     picture drawn in the browser), PNG transparency, page ranges and seconds per page
     on the CLI's export, resized copies in the app (tests in `agent/action-ops.test.ts`).
-    After a batch, in the CLI as in the app (`agent/settle.ts`, 2026-12-08, the
-    parity-design review's gaps): new elements on a laid-out page join the section they
-    are placed in (or a new one before the footer) and the page is laid out again; glued
-    connector ends follow every op that moves a shape; a video's music that ended with it
-    follows a new length (video.md, 3, V-N5). A copy (`cloneElement`, the editor's and the
-    op's) keeps its linked keyframes' `params.link` on the copies, and a copied
+    In the CLI as in the app (`agent/settle.ts`, 2026-12-08, the parity-design review's
+    gaps): after each op glued connector ends follow their shapes and a video's music that
+    ended with it follows a new length (video.md, 3, V-N5); after a batch, new elements
+    appended to a laid-out page join the section around them (or a new one before the
+    footer) and the page is laid out again. Elements copied together (`cloneElements`, the
+    editor's and the op's) keep linked keyframes' `params.link` on the copies, and a copied
     calculator's results read the copied inputs (`renameInputCopies`). `setRichText` takes
     back an imported paragraph `marker`; `design read` gives `autofit` `none` and `shrink`
     (absent: `resize`). Tests: `ops leave the design as the editor would`.

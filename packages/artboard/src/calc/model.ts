@@ -100,8 +100,12 @@ export function renameInputCopies<T extends CanvasElement>(
     } else if (el.type === 'group') el.children.forEach(rename)
   }
   const reread = (el: CanvasElement) => {
+    // a name before "(" is a function, even where an input has that name too
     if (isResult(el))
-      el.calc.formula = el.calc.formula.replace(/\b[A-Za-z_]\w*\b/g, (w) => names.get(w) ?? w)
+      el.calc.formula = el.calc.formula.replace(
+        /\b[A-Za-z_]\w*\b(?!\s*\()/g,
+        (w) => names.get(w) ?? w,
+      )
     else if (el.type === 'group') el.children.forEach(reread)
   }
   els.forEach(rename)

@@ -21,7 +21,13 @@ import type {
 } from '../types'
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
-import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
+import {
+  createDocument,
+  createPage,
+  cloneElement,
+  cloneElements,
+  UNTITLED_DESIGN,
+} from '../utils/factory'
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
@@ -885,7 +891,7 @@ class EditorStore {
   }
 
   duplicateSelection() {
-    const copies = this.selectedElements.map((e) => cloneElement(e, 16))
+    const copies = cloneElements(this.selectedElements, 16)
     if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
   }
 
@@ -961,7 +967,7 @@ class EditorStore {
   paste(): boolean {
     if (!clipboard.length) return false
     pasteCount++
-    const copies = clipboard.map((e) => cloneElement(e, 16 * pasteCount))
+    const copies = cloneElements(clipboard, 16 * pasteCount)
     this.addElements(renameInputCopies(this.doc, copies))
     return true
   }

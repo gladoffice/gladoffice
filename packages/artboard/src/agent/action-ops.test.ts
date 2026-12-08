@@ -15,6 +15,7 @@ import type {
 } from '../types'
 import { connectorEnds } from '../utils/connectors'
 import {
+  cloneElements,
   createDocument,
   createFormControl,
   createGroup,
@@ -289,6 +290,9 @@ describe('ops leave the design as the editor would', () => {
     expect(JSON.parse(String(copyB.animation!.params!.link))).toEqual({
       rotate: { from: `${copies.gearA}.rotate`, ratio: -1 },
     })
+    // two elements copied together (Duplicate, paste of a selection) follow each other too
+    const [a2, b2] = cloneElements([gearA, gearB])
+    expect(String(b2!.animation!.params!.link)).toContain(`"${a2!.id}.rotate"`)
   })
 
   it("a duplicated calculator's result reads the copied inputs", () => {
@@ -307,6 +311,16 @@ describe('ops leave the design as the editor would', () => {
     expect(result.calc!.formula).toBe('input1 * 10 + round(input1)')
     const original = (doc.pages[0]!.elements[0] as GroupElement).children[1] as TextElement
     expect(original.calc!.formula).toBe('qty * 10 + round(qty)')
+    // an input may be named like a function: the call keeps its name
+    const round = createFormControl('number', { id: 'r', fieldName: 'round' })
+    const call = Object.assign(createText({ id: 'call' }), {
+      calc: { formula: 'round(round)', decimals: 0, prefix: '', suffix: '' },
+    })
+    d.pages[0]!.elements = [pair([round, call])]
+    const copy = (
+      run([{ op: 'duplicateElement', id: 'pair' }], d).pages[0]!.elements[1] as GroupElement
+    ).children[1] as TextElement
+    expect(copy.calc!.formula).toBe('round(input1)')
   })
 
   it('a move of a joined shape routes its connector', () => {
@@ -323,6 +337,15 @@ describe('ops leave the design as the editor would', () => {
       start: { x: 100, y: 50 },
       end: { x: 400, y: 250 },
     })
+    // the next op of the batch reads the routed end
+    const later = run(
+      [
+        { op: 'move', id: 'b', dx: 100 },
+        { op: 'updateElement', id: 'c', set: { y2: 300 } },
+      ],
+      d,
+    )
+    expect(connectorEnds(el<LineElement>(later, 'c')).end).toEqual({ x: 400, y: 300 })
   })
 
   it('a longer video keeps its looped music to the end, in the CLI as in the app', () => {
@@ -335,6 +358,15 @@ describe('ops leave the design as the editor would', () => {
     try {
       const doc = run([{ op: 'setSceneLength', page: 0, length: 8000 }], d)
       expect(doc.audio![0]!.duration).toBe(8000)
+      // a trim later in the same batch stays, as in two batches
+      const trimmed = run(
+        [
+          { op: 'setSceneLength', page: 0, length: 8000 },
+          { op: 'setAudioClip', id: 'm', duration: 2000 },
+        ],
+        d,
+      )
+      expect(trimmed.audio![0]!.duration).toBe(2000)
     } finally {
       dropVideoOps()
     }
@@ -352,7 +384,7 @@ describe('ops leave the design as the editor would', () => {
           op: 'setRichText',
           id: 'title',
           paragraphs: [
-            { marker: { ...marker, image: 'https://example.com/b.png' }, runs: [{ text: 'x' }] },
+            { marker: { ...marker, image: 'data:image/webp;base64,AA' }, runs: [{ text: 'x' }] },
           ],
         },
       ]),
@@ -411,5 +443,14 @@ describe('ops leave the design as the editor would', () => {
     expect(elements.map((e) => e.id)).toEqual(['hero', 'body', 'footer'])
     const art = (elements[1] as GroupElement).children.find((c) => c.id === r.records[0]!.created)
     expect([art?.x, art?.y, art?.layout?.absolute]).toEqual([900, 50, true])
+    // a table too; side by side columns: the one around it in both directions
+    const side = { ...section('side', 600, 500), width: 400 }
+    const main = { ...section('main', 600, 500), x: 400, width: 1040 }
+    d.pages[0]!.elements = [section('hero', 0, 600), side, main, section('footer', 1100, 300)]
+    const t = run([{ op: 'addTable', page: 0, rows: 2, cols: 2, x: 900, y: 650, width: 300 }], d)
+    const [, sideAfter, mainAfter] = t.pages[0]!.elements as GroupElement[]
+    expect(t.pages[0]!.elements).toHaveLength(4)
+    expect(sideAfter!.children).toHaveLength(0)
+    expect(mainAfter!.children.map((c) => c.type)).toEqual(['table'])
   })
 })

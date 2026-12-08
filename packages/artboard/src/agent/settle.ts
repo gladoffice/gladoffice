@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the app's store does after every change, done once after a batch of design ops, so the
+// What the app's store does after every change, done after each design op and batch, so the
 // CLI saves what the editor would show (docs/spec/agent-editors.md, Editor actions and fields).
 import type { ArtboardDocument, GroupElement } from '../types'
 import { routeConnectors } from '../utils/connectors'
 import { uid } from '../utils/id'
 import { followVideoEnd, isVideo } from '../video/model'
 import { relayIn } from './op-common'
+
+type Created = { created?: string; copies?: unknown }
 
 /** Where a batch's new elements went on a page laid out automatically. */
 export interface Sectioned {
@@ -23,24 +25,29 @@ export interface Sectioned {
  * box they join it, out of its layout; otherwise they are a new section of the page's
  * width, before the first section starting below them and never after the footer.
  */
-function sectionAdded(
-  doc: ArtboardDocument,
-  created: { page?: string; created?: string }[],
-): Sectioned[] {
+function sectionAdded(doc: ArtboardDocument, created: Created[]): Sectioned[] {
   const out: Sectioned[] = []
+  // a duplicate (`copies`) sits by its original already
+  const wanted = new Set(created.filter((r) => r.created && !r.copies).map((r) => r.created!))
   doc.pages.forEach((page, index) => {
     if (!page.autoLayout) return
-    const wanted = new Set(
-      created.filter((r) => r.page === page.id && r.created).map((r) => r.created!),
-    )
-    const added = page.elements.filter((el) => wanted.has(el.id))
+    // one an op put at an index of its own (addFormControl `index`) stays where it was put
+    const last = page.elements.findLastIndex((el) => !wanted.has(el.id))
+    const added = page.elements.slice(last + 1)
     if (!added.length) return
     const top = Math.min(...added.map((el) => el.y))
     const bottom = Math.max(...added.map((el) => el.y + el.height))
-    const rest = page.elements.filter((el) => !wanted.has(el.id))
+    const left = Math.min(...added.map((el) => el.x))
+    const right = Math.max(...added.map((el) => el.x + el.width))
+    const rest = page.elements.slice(0, last + 1)
     const home = rest.find(
       (el): el is GroupElement =>
-        el.type === 'group' && !el.layout?.absolute && el.y <= top && bottom <= el.y + el.height,
+        el.type === 'group' &&
+        !el.layout?.absolute &&
+        el.y <= top &&
+        bottom <= el.y + el.height &&
+        el.x <= left &&
+        right <= el.x + el.width,
     )
     if (home) {
       for (const el of added)
@@ -83,8 +90,8 @@ function sectionAdded(
   return out
 }
 
-/** what `settleBatch` compares with: a video's scene lengths and clips before the batch */
-export const beforeBatch = (doc: ArtboardDocument): ArtboardDocument | undefined =>
+/** what `settleOp` compares with: a video's scene lengths and clips before the op */
+export const beforeOp = (doc: ArtboardDocument): ArtboardDocument | undefined =>
   isVideo(doc)
     ? ({
         pages: doc.pages.map(({ hidden, advanceAfter }) => ({ hidden, advanceAfter })),
@@ -93,19 +100,25 @@ export const beforeBatch = (doc: ArtboardDocument): ArtboardDocument | undefined
     : undefined
 
 /**
- * In place, after a batch: new elements on a laid-out page join its sections and the page is
- * laid out again, glued connector ends follow their shapes on every page, and a video's music
- * that ended with it follows its new length (video.md, 3, V-N5).
+ * In place, after each op, as the store after each edit, so the next op reads the result:
+ * glued connector ends follow their shapes, and a video's music that ended with it follows
+ * its new length (video.md, 3, V-N5).
  */
-export function settleBatch(
-  doc: ArtboardDocument,
-  before: ArtboardDocument | undefined,
-  records: { page?: string; created?: string }[],
-): Sectioned[] {
-  const sectioned = sectionAdded(doc, records)
-  for (const s of sectioned) relayIn(doc, doc.pages[s.page]!)
+export function settleOp(doc: ArtboardDocument, before: ArtboardDocument | undefined): void {
   for (const page of doc.pages) routeConnectors(page)
   const followed = before && followVideoEnd(before, doc)
   if (followed && followed !== doc) doc.audio = followed.audio
+}
+
+/**
+ * In place, after a batch: its new elements on a laid-out page join its sections, and the
+ * page is laid out again.
+ */
+export function settleBatch(doc: ArtboardDocument, records: Created[]): Sectioned[] {
+  const sectioned = sectionAdded(doc, records)
+  for (const { page } of sectioned) {
+    relayIn(doc, doc.pages[page]!)
+    routeConnectors(doc.pages[page]!)
+  }
   return sectioned
 }
