@@ -541,12 +541,12 @@ export const applyProposals = (t, sets) => withEdits(t, proposalEdits(sets))
 /**
  * The floor pass (TASTE.md, Labels beside a value; owner decision 2026-12-07): every label of a
  * set at the page's floor, and every value beside one at least 1.4 times that, whole px. A value
- * grows with every text of its style on the page ("3,5 Zimmer" or "Difficile" beside "98 m²"),
- * so a row of figures keeps one size; sets whose values share a style are one cluster, kept or dropped together
- * (tools/label-sizes.mjs floor renders each and drops the ones that break the page). A value
- * stacked with its label grows away from it; every other box grows about its centre.
- * Returns `[{ page, size, valueSize, labels, values, edits }]`, `labels` and `values` as
- * `{ id, text, was }` (a label also with its set's `style`, setStyle).
+ * grows with every short text of its style on the page ("3,5 Zimmer" or "Difficile" beside
+ * "98 m²"), so a row of figures keeps one size; sets whose values share a style are one
+ * cluster, kept or dropped together (tools/label-sizes.mjs floor renders each and drops the
+ * ones that break the page). A cluster whose value is itself a label of another set has a
+ * `conflict` and is not raised. Returns `[{ page, size, valueSize, conflict, labels, values,
+ * edits }]`, `labels` and `values` as `{ id, text, was }` (a label also with its set's `style`).
  */
 export function floorPlan(t, sets) {
   const size = Math.round(smallThreshold(t))
@@ -575,19 +575,33 @@ export function floorPlan(t, sets) {
     for (const { sets: mine, styles } of parts) {
       const members = mine.flatMap((s) => s.members.map((m) => ({ ...m, style: setStyle(s) })))
       const edits = members.flatMap((m) => sizeEdits(pi, m, size, grownBox(m, size)))
-      const values = texts.filter((v) => styles.has(styleKey(v.el)))
+      // a short text of a value's style is one of the figures; a sentence of it is not
+      const values = texts.filter(
+        (v) =>
+          styles.has(styleKey(v.el)) &&
+          (isValueText(v.el.text) ||
+            (!/\n/.test(v.el.text) && [...v.el.text].length <= 2 * VALUE_CHARS)),
+      )
+      // every value of a style grows the same way, so a row stays on one line: away from a
+      // label stacked on one of them, else about its centre
+      const anchor = new Map()
+      for (const m of members)
+        if (m.partner?.kind === 'stack' && !anchor.has(m.partner.style))
+          anchor.set(m.partner.style, m.box.y < m.partner.box.y ? 'top' : 'bottom')
       for (const v of values) {
         const box = { x: v.x, y: v.y, w: v.w, h: (v.h * valueSize) / v.el.fontSize }
-        const label = members.find((m) => m.partner?.id === v.el.id && m.partner.kind === 'stack')
-        if (!label) box.y = v.y + v.h / 2 - box.h / 2
-        else if (label.box.y < v.y) box.y = v.y
-        else box.y = v.y + v.h - box.h
+        const how = anchor.get(styleKey(v.el))
+        if (!how) box.y = v.y + v.h / 2 - box.h / 2
+        else if (how === 'bottom') box.y = v.y + v.h - box.h
         edits.push(...sizeEdits(pi, { path: v.path, origin: { y: v.gy } }, valueSize, box))
       }
+      const torn = members.find((m) => labelIds.has(m.partner?.id) && m.partner.size < valueSize)
       clusters.push({
         page: pi,
         size,
         valueSize,
+        // its value is a label of another set: both rules cannot hold
+        conflict: torn && `the value of ${torn.id} is a label itself (${torn.partner.id})`,
         labels: members.map((m) => ({ id: m.id, text: m.text, was: m.size, style: m.style })),
         values: values.map((v) => ({ id: v.el.id, text: v.el.text, was: v.el.fontSize })),
         edits,

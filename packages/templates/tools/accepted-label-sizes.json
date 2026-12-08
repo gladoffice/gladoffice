@@ -69,7 +69,7 @@
       "page": 1,
       "size": 15,
       "style": "Inter|600|#25343D",
-      "reason": "would break the layout: spec-2-k comes too close to spec-2-v"
+      "reason": "would break the layout: overlaps-text: spec-2-v meets \" BAUJAHR · ENERGIE \" (spec-3-k)"
     },
     {
       "template": "announcement-local1000-rooftop-solar-coop-g20417",
@@ -107,11 +107,25 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "announcement-passo-lupo-night-route-g13219",
+      "page": 1,
+      "size": 25,
+      "style": "Public Sans|600|#364853",
+      "reason": "would break the layout: the en translation would not fit (t-climbLabel-409: text 67px taller than its box 46px)"
+    },
+    {
       "template": "brochure-afternoon-reading-corner-t058",
       "page": 2,
       "size": 15,
       "style": "Nunito Sans|800|#3e4a3d",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "brochure-alder-route-family-n027",
+      "page": 2,
+      "size": 19,
+      "style": "Lato|400|#2B2B2B",
+      "reason": "would break the layout: the fr translation would not fit (vans-label: text 53px taller than its box 28px)"
     },
     {
       "template": "brochure-alderbridge-school-journal-n125",
@@ -1199,6 +1213,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "certificate-welcome-weave-g33148",
+      "page": 1,
+      "size": 18,
+      "style": "DM Sans|400|#1E1E24",
+      "reason": "would break the layout: the es translation would not fit (stat-label-48: text 51px taller than its box 33px)"
+    },
+    {
       "template": "certificate-woven-together-anniversary-g33067",
       "page": 1,
       "size": 11,
@@ -1218,6 +1239,13 @@
       "size": 15,
       "style": "Schibsted Grotesk|800|#1b2733",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "doc-briar-clear-handoff-case-n020",
+      "page": 2,
+      "size": 19,
+      "style": "Source Sans 3|400|#1f2a44",
+      "reason": "would break the layout: the fr translation would not fit (stat-label2: text 59px taller than its box 41px)"
     },
     {
       "template": "doc-casa-vao-courtyard-g31829",
@@ -1959,7 +1987,7 @@
       "page": 1,
       "size": 14,
       "style": "Lato|400|#426F76",
-      "reason": "would break the layout: stat3-lbl comes too close to stat3-val"
+      "reason": "would break the layout: stat2-val comes too close to wp3-note"
     },
     {
       "template": "infographic-budget-breakdown-pie",
@@ -2039,6 +2067,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "infographic-local1000-specialty-coffee-brew-g20641",
+      "page": 1,
+      "size": 15,
+      "style": "Source Sans 3|600|#EFE3C7",
+      "reason": "would break the layout: the es translation would not fit (stat3-lbl: text 77px taller than its box 70px)"
+    },
+    {
       "template": "infographic-local1000-statistics-report-art-nouveau-g20642",
       "page": 1,
       "size": 17,
@@ -2051,6 +2086,13 @@
       "size": 14,
       "style": "Inter|700|#242729",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "infographic-local1000-statistics-report-bauhaus-geometric-g20769",
+      "page": 1,
+      "size": 20,
+      "style": "Inter|700|#F2EEE3",
+      "reason": "would break the layout: the es translation would not fit (b2-unit: text 50px taller than its box 33px)"
     },
     {
       "template": "infographic-local1000-tech-meetup-night-g20372",
@@ -2093,6 +2135,13 @@
       "size": 32,
       "style": "Work Sans|400|#e3e8df",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "infographic-recipe-visual-steps",
+      "page": 1,
+      "size": 18,
+      "style": "Work Sans|700|#FFFFFF",
+      "reason": "would break the layout: the fr translation would not fit (chip-prep-lbl: word 201px wider than box 175px)"
     },
     {
       "template": "infographic-sonnenweg-woven-payback-g3073",
@@ -2473,6 +2522,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "newsletter-local1000-auto-detailing-garage-grunge-g20183",
+      "page": 1,
+      "size": 15,
+      "style": "Source Sans 3|400|#173143",
+      "reason": "would break the layout: the fr translation would not fit (ceramic-stat-3l: text 52px taller than its box 32px)"
+    },
+    {
       "template": "newsletter-local1000-mlops-drift-digest-g20409",
       "page": 1,
       "size": 12,
@@ -2485,6 +2541,13 @@
       "size": 12,
       "style": "IBM Plex Mono|400|#28485e",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "newsletter-local1000-nonprofit-impact-g20202",
+      "page": 1,
+      "size": 17,
+      "style": "Source Sans 3|600|#f2e8cd",
+      "reason": "would break the layout: the es translation would not fit (stat1-label: text 52px taller than its box 41px)"
     },
     {
       "template": "newsletter-local1000-real-estate-market-g20003",
@@ -2527,6 +2590,13 @@
       "size": 15.5,
       "style": "Alegreya|400|#FFF7E7",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "newsletter-petal-post-valparaiso-g31039",
+      "page": 1,
+      "size": 19,
+      "style": "Alegreya|400|#FFF7E7",
+      "reason": "would break the layout: the fr translation would not fit (panels-label: text 80px taller than its box 62px)"
     },
     {
       "template": "newsletter-quiet-current-kanazawa-g30663",
@@ -5296,9 +5366,9 @@
     {
       "template": "presentation-open-your-carteira-g30723",
       "page": 4,
-      "size": 22,
-      "style": "Source Sans 3|600|#2B2B2A",
-      "reason": "would break the layout: cost-2 runs into rule-1"
+      "size": 20,
+      "style": "Source Sans 3|400|#2B2B2A",
+      "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
       "template": "presentation-open-your-carteira-g30723",
@@ -5551,6 +5621,13 @@
       "size": 20,
       "style": "Spline Sans|600|#E9D9A6",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "presentation-pressed-for-profit-g32040",
+      "page": 4,
+      "size": 23,
+      "style": "Spline Sans|400|#E9D9A6",
+      "reason": "would break the layout: the es translation would not fit (p4-m1-l: text 76px taller than its box 38px)"
     },
     {
       "template": "presentation-pressed-for-profit-g32040",
@@ -6020,6 +6097,13 @@
       "size": 24,
       "style": "Figtree|500|#1d2b4f",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "presentation-spindle-ledger-g31107",
+      "page": 4,
+      "size": 26,
+      "style": "Readex Pro|300|#1e1712",
+      "reason": "would break the layout: the fr translation would not fit (side-label-2: text 78px taller than its box 40px)"
     },
     {
       "template": "presentation-stillwell-cash-orbit-g33427",
@@ -6561,6 +6645,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "resume-atlas-gate-leader-g30722",
+      "page": 1,
+      "size": 19,
+      "style": "Source Sans 3|400|#173E40",
+      "reason": "would break the layout: the fr translation would not fit (field-label-2: text 55px taller than its box 31px)"
+    },
+    {
       "template": "resume-bayu-indigo-horizon-g9154",
       "page": 1,
       "size": 15,
@@ -6729,6 +6820,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "resume-rhythm-stride-coach-g33226",
+      "page": 1,
+      "size": 17,
+      "style": "Source Sans 3|500|#F8F3E7",
+      "reason": "would break the layout: the fr translation would not fit (participants-label: text 55px taller than its box 32px)"
+    },
+    {
       "template": "resume-rooted-produce-career-g33227",
       "page": 1,
       "size": 11.5,
@@ -6741,6 +6839,13 @@
       "size": 13,
       "style": "Source Sans 3|500|#E4ECDD",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "resume-thresholds-of-rome-g33137",
+      "page": 1,
+      "size": 18,
+      "style": "Source Sans 3|400|#F3EFE6",
+      "reason": "would break the layout: the fr translation would not fit (homes-label: text 55px taller than its box 34px)"
     },
     {
       "template": "social-liltway-find-words-n169",
@@ -7483,6 +7588,13 @@
       "size": 26,
       "style": "Source Sans 3|400|#4B4A47",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "whiteboard-second-life-saturday-g31249",
+      "page": 1,
+      "size": 26,
+      "style": "Spline Sans|400|#243734",
+      "reason": "would break the layout: the fr translation would not fit (booked-label: word 124px wider than box 120px)"
     },
     {
       "template": "whiteboard-seoul-jar-pace-g30021",

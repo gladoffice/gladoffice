@@ -654,6 +654,9 @@ test('the floor pass never grows a label of one set as the value of another', ()
   assert.ok(!asValue.includes('q1'), JSON.stringify(clusters.map((c) => [c.labels, c.values])))
   const paths = clusters.flatMap((c) => c.edits.map((e) => e.path.join('.')))
   assert.equal(new Set(paths).size, paths.length)
+  // l1's value is q1, a label: l1's set cannot have both its floor and a 1.4 times value
+  assert.match(clusters.find((c) => c.labels[0].id === 'l1')?.conflict ?? '', /q1/)
+  assert.equal(clusters.find((c) => c.labels[0].id === 'q1')?.conflict, undefined)
 })
 
 test('known texts are labels whatever their role: an earlier pass left them under 1.8 times their value', () => {

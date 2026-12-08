@@ -627,8 +627,9 @@ const NOT_TRIED = 'made before the rule (2026-12-05); not tried yet'
  * validator then objects to is put back too), the stored translation sizes under 70 % of a new
  * size are raised to 70 % (MIN_SCALE), and tools/accepted-label-sizes.json takes the sets put
  * back (writeAccepted). `--since REV` takes only the sets with a label grown since REV;
- * `--put-back FILE` puts back the sets it names with their reason (a translation that no
- * longer fits: translations.mjs check); `--dry` writes no file. In --out: floor.json (raised
+ * `--put-back FILE` leaves out the sets it names, with their reason (a translation that no
+ * longer fits: translations.mjs check), on a run from the templates as they were before the
+ * pass; `--dry` writes no file. In --out: floor.json (raised
  * and put back), pages.json (for tools/before-after.mjs).
  */
 async function floor() {
@@ -661,8 +662,9 @@ async function floor() {
           p.page === c.page + 1 &&
           c.labels.some((l) => l.id === p.label),
       )
-      if (hit) drop(plan.t, c, hit.why)
-      return !hit
+      const why = c.conflict ?? hit?.why
+      if (why) drop(plan.t, c, why)
+      return !why
     })
   await withRenderPage(
     async (page) => {

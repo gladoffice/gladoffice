@@ -1850,10 +1850,13 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   small text only with one 1.8× its size. `node tools/label-sizes.mjs floor --out DIR [--ids <id>]` raises
   each set to the floor and its values (with every value of their style on the page) to 1.4× it, draws the
   page before and after, and puts back every set whose page then shows a new overlap, overflow, wrap or
-  break inside a number or word; boxes are never moved or resized beyond the grown text. The validator
-  prints `label-size` as a warning for every set under the floor (`scripts/label-sizes-core.mjs`,
-  `labelSizeNotes`) unless `tools/accepted-label-sizes.json` lists it (template, page, label size, reason);
-  `floor` rewrites that list, which only shrinks. Acceptance (`scripts/label-sizes-core.test.mjs`): `the
+  break inside a number or word, or comes closer than half its font size to a neighbour; boxes are never
+  moved or resized beyond the grown text. A set whose translation then no longer fits
+  (`tools/translations.mjs check`) is put back too (`floor --put-back FILE`, run on the templates as they
+  were). The validator prints `label-size` as a warning for every set under the floor
+  (`scripts/label-sizes-core.mjs`, `labelSizeNotes`) unless `tools/accepted-label-sizes.json` lists it
+  (template, page, label size and style, reason); `floor` keeps that list, adds the sets it puts back and
+  drops the ones it raises, so it only shrinks. Acceptance (`scripts/label-sizes-core.test.mjs`): `the
 validator warns about a small label beside its value unless the accepted list names it`, `the floor pass:
 labels at the floor, values at 1.4 times it, one cluster per shared value style`, `a set that fits only
 under the floor is B: apply never leaves a label under 28 px`.
