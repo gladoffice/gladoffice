@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CommandType, ICommandService } from '@univerjs/core'
 import { journalRangeSnapshot, matrixBounds } from '../src/renderer/univer-sync'
-import { toSavePageSetupStates } from '../src/renderer/edit-journal'
+import { toSaveEdits, toSavePageSetupStates } from '../src/renderer/edit-journal'
 import { COLOR_SCHEMES } from '../src/renderer/themes'
 import { isManualCalculation } from '../src/renderer/calc-options'
 import { FFormula } from '@univerjs/engine-formula/facade'
@@ -135,6 +135,66 @@ describe('Paste Special through copyRange', () => {
     expect(await f.undo()).toBe('undone')
     expect(sheet.getRange('F2').getCellStyleData()?.it).toBe(1)
     expect(sheet.getRange('F2').getCellStyleData()?.bl).not.toBe(1)
+  })
+
+  it("paste 'formats' keeps the target's formulas and their values", async () => {
+    const { f, sheet } = pasteFixture()
+    sheet.getRange('E1:F1').setValues([
+      [
+        { f: '=B1+1', v: 2, s: { it: 1 } },
+        { f: '=B1*3', v: 3, s: { it: 1 } },
+      ],
+    ])
+    f.state.editJournal.cells.clear()
+    await f.begin()
+    value(
+      await f.execute(
+        run([
+          { op: 'copyRange', sheetId: 'data', source: 'B2:C2', target: 'E1', paste: 'formats' },
+        ]),
+      ),
+    )
+    expect(sheet.getRange('E1').getFormula()).toBe('=B1+1')
+    expect(sheet.getRange('F1').getFormula()).toBe('=B1*3')
+    expect(sheet.getRange('E1').getValue()).toBe(2)
+    expect(sheet.getRange('F1').getValue()).toBe(3)
+    expect(sheet.getRange('F1').getCellStyleData()?.bl).toBe(1)
+    expect(sheet.getRange('E1').getCellStyleData()?.it).not.toBe(1)
+    // the save rewrites only the style: the file keeps both formulas
+    const saved = toSaveEdits(f.state.editJournal).filter((edit) => edit.row === 0)
+    expect(saved).toHaveLength(2)
+    for (const edit of saved) {
+      expect(edit).toMatchObject({ writeValue: false, styleReset: true })
+      expect(edit.formula).toBeUndefined()
+    }
+    expect(saved.find((edit) => edit.column === 5)?.style).toMatchObject({ bold: true })
+    // the formulas still follow their precedent after the paste and after its undo
+    await f.end()
+    sheet.getRange('B1').setValue(4)
+    await vi.waitFor(() => expect(sheet.getRange('F1').getValue()).toBe(12))
+    await f.runtime.univerAPI.undo()
+    expect(await f.undo()).toBe('undone')
+    expect(sheet.getRange('F1').getCellStyleData()?.it).toBe(1)
+    expect(sheet.getRange('F1').getFormula()).toBe('=B1*3')
+    sheet.getRange('B1').setValue(5)
+    await vi.waitFor(() => expect(sheet.getRange('E1').getValue()).toBe(6))
+  })
+
+  it("paste 'formats' leaves the user's selection and merges outside the target alone", async () => {
+    const { f, sheet } = pasteFixture()
+    sheet.getRange('A10:B10').merge()
+    sheet.getRange('A10:B10').activate()
+    await f.begin()
+    value(
+      await f.execute(
+        run([
+          { op: 'copyRange', sheetId: 'data', source: 'B2:C2', target: 'E1', paste: 'formats' },
+        ]),
+      ),
+    )
+    expect(sheet.getRange('F1').getCellStyleData()?.bl).toBe(1)
+    expect(sheet.getMergedRanges().map((range) => range.getA1Notation())).toEqual(['A10:B10'])
+    expect(f.workbook.getActiveRange()?.getA1Notation()).toBe('A10:B10')
   })
 
   it('transpose turns source rows into target columns', async () => {

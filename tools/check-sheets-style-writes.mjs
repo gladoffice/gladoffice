@@ -25,14 +25,7 @@ const SKIP = /\/(?:tests?|__tests__|fixtures)\/|\.(?:test|spec)\.[cm]?[jt]sx?$|\
  * entry's fails, so the list only shrinks.
  * @type {{ file: string, count: number, reason: string }[]}
  */
-export const ALLOWED = [
-  {
-    file: 'apps/sheets/src/renderer/op-executor/range-copy.ts',
-    count: 1,
-    reason:
-      'live bug: Paste Special › Formats resets the target with { s: null } cells, which drops a target formula (TODO.md)',
-  },
-]
+export const ALLOWED = []
 
 /** @param {ts.Node} node */
 function unwrap(node) {
