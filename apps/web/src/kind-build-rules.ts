@@ -135,22 +135,12 @@ export const lazySelect = (fields: string): AfterOpenRule => ({
   why: `the shared Select behind the LazySelect fields of the opening (${fields})`,
 })
 
-/** a part a viewer imports with the opened file, with its Select: listed so it works offline */
-export const openedWithFile = (module: RegExp, what: string): AfterOpenRule => ({
-  module,
-  why: `the ${what} the opened file loads, with its Select: offline too`,
-})
-
 /** the image editor's lazy parts very likely needed soon (`likelyAfterOpen`) */
 export const imageLikely: AfterOpenRule[] = [
   {
     module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
     why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
   },
-  openedWithFile(
-    /\/packages\/image-editor\/src\/(?:StartCard\.svelte|animation\/strip\.svelte\.ts)$/,
-    "new image's start card or animation's frame strip",
-  ),
   colorWells,
   lazySelect("the Layers header's blend mode"),
 ]

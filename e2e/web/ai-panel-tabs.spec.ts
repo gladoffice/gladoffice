@@ -43,9 +43,10 @@ const REFUSED = 'fake-refused-key'
 /**
  * The provider refuses REFUSED, in the model lookup and in the completion a denied lookup
  * ends with, and passes every other key; install after `mockMessages`, whose replies the
- * other keys' messages reach.
+ * other keys' messages reach. Returns the bodies of the messages refused.
  */
-async function testKeys(page: Page) {
+async function testKeys(page: Page): Promise<string[]> {
+  const refusedBodies: string[] = []
   const refuse = (route: Route) =>
     route.fulfill({
       status: 401,
@@ -66,9 +67,12 @@ async function testKeys(page: Page) {
           body: JSON.stringify({ id: 'test-model', type: 'model' }),
         }),
   )
-  await page.route('https://api.anthropic.com/v1/messages', (route) =>
-    refused(route) ? refuse(route) : route.fallback(),
-  )
+  await page.route('https://api.anthropic.com/v1/messages', (route) => {
+    if (!refused(route)) return route.fallback()
+    refusedBodies.push(route.request().postData() ?? '')
+    return refuse(route)
+  })
+  return refusedBodies
 }
 
 /** Go to AI assistant on the ready offer. */
@@ -95,7 +99,7 @@ test('a kept conversation sends nothing after a failed replacement key, then sen
     [textReply('Reply one.'), textReply('Reply two.')],
     keys,
   )
-  await testKeys(page)
+  const refusedBodies = await testKeys(page)
   await page.goto('/')
   await aiButton(page).click()
   await useKey(page)
@@ -112,6 +116,8 @@ test('a kept conversation sends nothing after a failed replacement key, then sen
   await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('Reply one.')
   await expect(composer(page)).toHaveCount(0)
   expect(requests).toHaveLength(1)
+  // the refused key carried only the connection test, never the conversation
+  for (const body of refusedBodies) expect(body).not.toContain('First question')
   await keyTab(page).click()
   // a passing key: the kept conversation goes on, with the new key and its history
   await useKey(page, 'fake-second-key')

@@ -21,7 +21,6 @@ import {
   imageLikely,
   lazySelect,
   libraryAgentTools,
-  openedWithFile,
   pdfOutput,
   shortcutListOnUse,
   svgLikely,
@@ -904,7 +903,6 @@ export const kindBuild = {
     firstOpenMs: 630,
     ownCode: /packages\/ebook\/src\//,
     firstOpenBrotli: 250 * 1024,
-    likelyAfterOpen: [openedWithFile(/\/packages\/ebook\/src\/open\.svelte\.ts$/, 'reader')],
   },
   archive: {
     source: '/packages/viewer-archive/src/index.ts',
@@ -947,7 +945,6 @@ export const kindBuild = {
     firstOpenMs: 630,
     ownCode: /packages\/viewer-video\/src\//,
     firstOpenBrotli: 60 * 1024,
-    likelyAfterOpen: [openedWithFile(/\/viewer-video\/src\/viewer\.svelte\.ts$/, 'player')],
   },
   // three.js and foliate-js count with the model viewer and the e-book viewer
   model: {

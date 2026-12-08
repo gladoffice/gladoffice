@@ -72,6 +72,17 @@ it("an editor's message waits for the dialog shown, so two reports show one afte
   await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 3'))
   dialogs.dialogs.confirm!.answer(true)
   await expect(third).resolves.toBe(true)
+  // Save As open: the report waits for it too
+  const format = { id: 'docx', label: 'Word' } as never
+  const saving = dialogs.askSaveFormat('a.docx', [format], undefined)
+  const fourth = dialogs.askConfirm({ message: 'Report 4', confirm: 'OK', alone: true })
+  await Promise.resolve()
+  expect(dialogs.dialogs.confirm).toBeUndefined()
+  dialogs.dialogs.saveFormat!.answer(format)
+  await expect(saving).resolves.toBe(format)
+  await vi.waitFor(() => expect(dialogs.dialogs.confirm?.message).toBe('Report 4'))
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(fourth).resolves.toBe(true)
 })
 
 it('a newer confirm question answers the older one with no, or unanswered when asked so', async () => {
