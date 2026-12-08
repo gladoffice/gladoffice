@@ -544,9 +544,9 @@ export async function saveTab(
     const unsavedLinks = reopens
       ? workspace.tabs.filter((other) => other.link?.hostId === tab.id && other.dirty)
       : []
-    const kept =
+    const stays =
       unsavedLinks.length > 0 && !(await (await linkedTabs()).confirmCloseHost(tab, unsavedLinks))
-    if (copy || kept || (reopens && tab.editRev !== rev)) {
+    if (copy || stays || (reopens && tab.editRev !== rev)) {
       tab.saveAsFirst ||= !copy
       // the converted file is written, and the tab stays on its own file (a viewer's; an export
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO

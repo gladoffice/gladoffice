@@ -513,6 +513,10 @@ it("a cross-format Save As cancelled at a linked host's question keeps the tab o
   expect(workspace.workspace.tabs).toContain(host.tab)
   expect([host.tab.file, host.tab.dirty, host.tab.closed]).toEqual([undefined, true, false])
   expect(host.tab.savedCopy).toBeDefined()
+  // Close anyway: the host reopens on the file, asked once
+  expect(await workspace.saveTab(host.tab, true, { format: 'odt' })).toBe(true)
+  await vi.waitFor(() => expect(host.tab.closed).toBe(true))
+  expect(dialogs.askConfirm).toHaveBeenCalledTimes(2)
 })
 
 it("a copy's capture is let go once the copy is written", async () => {

@@ -219,7 +219,7 @@ it('Save in the close question saves the document, then closes the tab', async (
   tab.dirty = true
   f.askClose.mockResolvedValueOnce('save')
   await workspace.closeTab(tab)
-  expect(f.askClose).toHaveBeenCalledWith('Report.docx', 'docs')
+  expect(f.askClose).toHaveBeenCalledWith('Report.docx', 'docs', { discard: true })
   expect(f.files.save).toHaveBeenCalledTimes(1)
   expect(f.files.save.mock.calls[0]![0]).toMatchObject({ name: 'Report.docx' })
   expect(workspace.workspace.tabs).not.toContain(tab)

@@ -176,8 +176,8 @@ export function askSaveFormat(
 
 export function askClose(
   name: string,
-  kind: string | undefined,
-  { discard }: { discard: boolean },
+  kind?: string,
+  { discard = true }: { discard?: boolean } = {},
 ): Promise<CloseAnswer> {
   return new Promise((resolve) => {
     dialogs.close = {
