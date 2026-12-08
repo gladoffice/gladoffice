@@ -267,7 +267,9 @@ A refused save writes nothing; the edits stay in the open tab and the message
 recovery copy is not checked: it exists to keep unsaved edits, so a document whose save
 refuses still gets one (quality.md › Data safety). Such a copy is marked (`saveAsFirst`), so
 a tab restored from it saves as a new file first and never writes the unchecked copy over the
-file it came from, as Word saves a recovered document (shell.md › Save state). The
+file it came from, as Word saves a recovered document (shell.md › Save state). A `.gladdoc`
+folder restored so is saved as a `.gladdoc` file first (Save As › Save as type offers the
+folder): a folder picker would let the parent folder's pick write into the original package. The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
 are not checked here (the corpus counts them). The writer changes that keep fields in place
 are the starting point of Beta's strict writer (TODO.md).
@@ -290,8 +292,7 @@ are the starting point of Beta's strict writer (TODO.md).
 - `a Word recovery copy, unchecked by the field guard, is marked to save as a new file`
   (`native-derived-document.test.ts`); `a restored recovery copy no save check passed is saved
 as a new file, never over its own`, `the next recovery copy of a tab that saves as a new file
-keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`), `a package folder's Save that
-asks where first asks for a folder` (`apps/web/tests/save-state.test.ts`)
+keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `a header holding a running head, a page number and a DATE put beside it, saves`
 - `Enter between two fields saves`
 - `a new table with a field in each of two cells saves`

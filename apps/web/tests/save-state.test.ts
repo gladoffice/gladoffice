@@ -467,18 +467,3 @@ it('an adopt left for an edit made while it was written asks where on the next S
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ saveAs: true })
 })
-
-it("a package folder's Save that asks where first asks for a folder", async () => {
-  f.files.canSaveFolders.mockReturnValueOnce(true)
-  const formats: SaveFormat[] = [
-    { id: 'gladdoc', extensions: ['gladdoc'], mimeType: 'application/zip' },
-    { id: 'gladdoc_folder', extensions: ['gladdoc'], mimeType: 'application/zip', folder: true },
-  ]
-  const folder = { ...file('report', 'Report.gladdoc'), form: 'folder' as const }
-  const { tab, editor } = await mounted(folder, { formats })
-  // a recovery copy the field guard never checked was restored (docs-source-roundtrip.md)
-  tab.saveAsFirst = true
-  editor.edit()
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(f.files.save.mock.calls.at(-1)![1]).toMatchObject({ saveAs: true, folder: true })
-})

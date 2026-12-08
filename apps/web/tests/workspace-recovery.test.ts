@@ -514,10 +514,25 @@ it.each([
       ...officeFile('report', 'Report.docx', 'unchecked work'),
       saveAsFirst: true,
     })
+    // the save picker gives a new file
+    let copy = ''
+    const showSaveFilePicker = vi.fn(async () => ({
+      name: 'Copy.docx',
+      kind: 'file',
+      getFile: async () => new File([copy], 'Copy.docx'),
+      createWritable: async () => ({
+        write: async (bytes: Uint8Array) => void (copy = new TextDecoder().decode(bytes)),
+        close: async () => {},
+      }),
+    }))
+    const { createPlatform } = await import('@gladoffice/platform/platform')
+    platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker }) as never,
+      confirm: vi.fn(async () => true),
+    })
+    f.platform = platform
     if (opening) {
-      const { createPlatform } = await import('@gladoffice/platform/platform')
-      platform = createPlatform({ storage, pickers: () => ({}), confirm: vi.fn(async () => true) })
-      f.platform = platform
       await loadShell()
       await workspace.openFile((await platform.files.get('report'))!)
     } else await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
@@ -528,15 +543,12 @@ it.each([
       ...officeFile('report', 'Report.docx', 'unchecked work'),
       saveAsFirst: true,
     }))
-    // the picker gives a new file: the copy's edits go there, unmarked
-    const save = vi
-      .spyOn(platform.files, 'save')
-      .mockImplementation(async (file) => ({ ...file, id: 'copy', name: 'Copy.docx' }))
+    // the copy's edits go to the picked file, unmarked; the original keeps its bytes
     expect(await workspace.saveTab(tab)).toBe(true)
-    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ saveAs: true }))
-    expect(text(save.mock.calls[0]![0])).toBe('unchecked work')
-    expect(save.mock.calls[0]![0].saveAsFirst).toBeUndefined()
-    expect(tab.file?.id).toBe('copy')
+    expect(showSaveFilePicker).toHaveBeenCalledOnce()
+    expect(copy).toBe('unchecked work')
+    expect(tab.file?.name).toBe('Copy.docx')
+    expect(tab.file?.saveAsFirst).toBeUndefined()
     expect(disk).toBe('v0')
   },
 )

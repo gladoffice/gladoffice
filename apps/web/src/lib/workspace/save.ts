@@ -512,9 +512,8 @@ export async function saveTab(
       {
         saveAs: saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat,
         ...(target ? { extensions: target.extensions } : {}),
-        // a package written as a folder (docs/spec/gladdoc.md, Folder form); a folder's Save
-        // that asks where (saveAsFirst) keeps that form
-        ...((target ?? current)?.folder ? { folder: true } : {}),
+        // a package written as a folder (docs/spec/gladdoc.md, Folder form)
+        ...(target?.folder ? { folder: true } : {}),
         ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
         // a copy's dialog starts beside the tab's own file (docs/spec/desktop.md)
         ...(copy ? { startFrom: tab.file?.id ?? file.id } : {}),
