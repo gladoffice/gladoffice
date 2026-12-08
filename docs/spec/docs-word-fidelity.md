@@ -811,54 +811,53 @@ Tests:
 ## 16. Data-bound content controls
 
 A content control with `w:dataBinding` shows the text of the node it is bound to, in a custom XML
-part (the item whose relationship names the `itemProps` part with its `ds:itemID`; by file name
-when it has none) or in the core or
-extended properties (their fixed store ids), not the text cached in `w:sdtContent`. Word refreshes
-the control from the node on open and writes the control's text into the node when it saves
-(`paragraph-sdt`: the title "Android Security Final Design Report", where the file caches "This
-is the contents of the SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`).
+part (the item whose relationship of type `customXmlProps` names the properties part with its
+`itemID`; an id two items claim names neither) or in the core or extended properties (their
+fixed store ids), not the text cached in `w:sdtContent`. Word refreshes the control from the
+node on open and writes the control's text into the node when it saves (`paragraph-sdt`: the
+title "Android Security Final Design Report", where the file caches "This is the contents of the
+SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`).
 
 Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
 pass over the main document part, given to the engine as `documentPass` (`parseDocx` and
 `saveDocx` options; the Docs parse in the worker and inline, the Docs save job and the CLI pass
-it, and so does the CLI's `info`). Both passes read the same controls, by one rule: a plain path
+it, and so does the CLI's `info`). The save pass gets the main part as the open pass left it
+(`base`), and both read controls by one rule. A node is read through a plain path only
 (`/prefix:name[n]/…`; a step whose prefix `w:prefixMappings` names matches by local name and
-namespace, an unmapped prefix by local name, as Word reads `tdf151912`), a store without CDATA,
-a node with text and no child elements, and a control that is not a date,
-drop-down list, combo box, picture, check box, building block or group. Headers and footers are
-neither refreshed nor written.
+namespace, an unmapped prefix by local name, as Word reads `tdf151912`; `//`, predicates and
+other XPath select nothing), in a store without CDATA, and only when it has no child elements. A
+control is plain when it is not a date, drop-down list, combo box, picture, check box, building
+block or group and its content is safe to rewrite: one paragraph at most; no field, drawing or
+object, nested control, note reference, tracked change, comment range or `mc:AlternateContent`.
+Its text is its `w:t` (without `xml:space="preserve"`, trimmed, as the editor reads it), a run's
+`w:tab`, `w:br` or `w:cr`, `w:noBreakHyphen` as U+2011 and `w:softHyphen` as U+00AD; deleted
+text is not text. Headers and footers are neither refreshed nor written.
 
-- Open: a control whose content is safe to rewrite (one paragraph at most; no field, drawing or
-  object, nested control, note reference, tracked change, comment range or `mc:AlternateContent`)
-  shows the node's value: the first text run takes it in its own formatting, the other text runs
-  go, and `w:showingPlcHdr` is dropped. A line break in the value (LF, CRLF or CR) becomes `w:br`
-  only in a `w:multiLine` control; Word runs the lines of any other control together. Any other
-  control keeps its cached text.
-- Save: a control is never matched with the control it was at open, by position or otherwise.
-  The open pass made every safe control show its node's value, so a control whose text (`w:t`, a
-  run's `w:tab`, `w:br` or `w:cr`, `w:noBreakHyphen` as U+2011, `w:softHyphen` as U+00AD; not
-  deleted text) differs from the value as shown was edited. Its text is written into the node,
-  and every control bound to that node keeps its binding, so all of them show the new value
-  when the file is opened again, in GladOffice and in Word. A control the user did not change
-  equals its node and is left alone, whatever happened around it (a deleted neighbour, a
-  formatting change, a joined paragraph: an inline control's key is unique in the document, so
-  two controls never merge). Each save compares with the file as it was opened, so it writes
-  what the document shows then.
-- Fail-safe: when the text cannot be written faithfully, the control drops its `w:dataBinding`
-  and keeps its text, and the node keeps its value. That is when the content is not safe (see
-  Open), when the text has a line break and the control is not multi-line, when controls bound
-  to one node were edited to different texts, and when a part of a control of that node lies in
-  a tracked insertion or deletion (the editor splits a control around a tracked change). An empty
-  control is left as it is. An edit that removes the control keeps its text as plain text;
-  typing over the whole value of an inline control keeps the control (`InlineSdtMark`).
-- Not done: check boxes, dates and lists are not written to their node (an edit to one is undone
-  when the file is opened again, as before); a repeating section (`w15:repeatingSection`) is not
-  expanded; a node that is empty or missing is not read, so text typed over the placeholder of
-  its control stays in the document only (a cached text cannot be told from typed text without
-  matching the control with its state at open; `tdf148111` caches "Placeholder" over an empty
-  subject); a Document Properties change saved with an edit to a control bound to the core
-  properties writes the dialog's value over the control's (the properties are written after the
-  save).
+- Open: a plain control whose node has a value shows it: the first text run takes it in its own
+  formatting, the other text runs go, and `w:showingPlcHdr` is dropped. A line break in the
+  value (LF, CRLF or CR) becomes `w:br` only in a `w:multiLine` control; Word runs the lines of
+  any other control together. Any other control keeps its cached text; a control over an empty
+  node keeps its placeholder.
+- Save: a control is the same control at open and on save by its identity: its `w:id`, else its
+  `w:tag`, `w:xpath` and `w:storeItemID`, with the occurrence of that identity in the document.
+  Only a control whose text differs from its text at open is touched; every other control, and
+  every store, is left byte for byte. The changed controls of one node write their text into it
+  and keep their binding when all of them were plain at open and are plain now, none lies in a
+  tracked insertion, deletion or move, none is new since the open, all have the same text, and
+  that text has no line break unless the control is multi-line. All controls bound to that node
+  then show the new value when the file is opened again, in GladOffice and in Word. Each save
+  compares with the file as it was opened, so it writes what the document shows then.
+- Fail-safe: any other changed control drops its `w:dataBinding` and keeps its text, and its
+  node keeps its value: an edit across a tracked change (the editor splits a control around
+  one, so its parts are new controls), a control of an unread node or path, a date, list or
+  check box, edits of one node that disagree, and a store the save writes from its other
+  options (the bibliography sources) or that Document Properties writes after the save (the
+  core and extended properties, when the dialog changed them). A pasted copy of a bound
+  control is new, so it keeps its text and drops its binding. An edit that removes the control
+  keeps its text as plain text; typing over the whole value of an inline control keeps the
+  control (`InlineSdtMark`).
+- Not done: a repeating section (`w15:repeatingSection`) is not expanded; check boxes, dates and
+  lists are not written to their node.
 
 Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 
@@ -870,13 +869,21 @@ Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
 - `controls bound to one node keep their binding and value through a deleted neighbour, a format change and a joined paragraph`
 - `a tab, a line break and a no-break hyphen are written as the control shows them`
 - `a bound control that cannot be written faithfully drops its binding and keeps its text`
+- `text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing`
+- `a control whose part the save writes from other options drops its binding`
+- `a tracked change to a bound control drops its binding and leaves the node`
 - `the save reads a binding however it is spelled and writes only the node it names`
 - `typing over the whole value of an inline control keeps the control`
-- `Word's bound-control files keep their bindings and values through edits and a reopen`: a
-  local check beside the hand-written fixtures, on the corpus files `tdf138093B`,
-  `hyperlink-binding-test`, `tdf81507`, `34a-mapped`, `paragraph-sdt` and `complex2005_12rtm`;
-  skipped when the local corpus is absent. An unedited save over the 87 corpus files with
-  bindings writes no store and drops no binding.
+- `Word's bound-control files keep their bindings and values through edits and a reopen` and
+  `an unedited save, and one that bolds everything, of each corpus file with bindings writes no store and drops no binding`:
+  local checks beside the hand-written fixtures, on the corpus files `tdf138093B`,
+  `hyperlink-binding-test`, `tdf81507`, `34a-mapped`, `paragraph-sdt` and `complex2005_12rtm`,
+  and on the 87 corpus files with bindings; skipped when the local corpus is absent. The save
+  pass writes no store in any of them. Unedited, every binding stays. Bolded, the editor rebuilds
+  every paragraph and loses some controls before the pass runs (a date, cover-page parts: 9
+  files, TODO.md), so the pass is held to the part the editor hands it: it keeps every binding
+  there but two, where the editor changed the control's text (a crafted check box whose text is
+  not its glyph, `text-bind-parity`; a control split around a tracked change, `34b-tracked`).
 
 ## Harness results
 

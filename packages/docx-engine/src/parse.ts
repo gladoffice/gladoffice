@@ -346,13 +346,16 @@ export interface ParseOptions {
   documentPass?: DocumentPass
 }
 
-/** `write` is given on save only: the parts it writes replace the package's own. */
+/** `base` and `write` are given on save only. `base` is the main part as the parse read it,
+ * after the open pass; a part `write` takes replaces the package's own, and it refuses (false)
+ * a part the save writes from its other options. */
 export type DocumentPass = (
   xml: string,
   pkg: {
     read(path: string): Promise<string | undefined>
     names: string[]
-    write?(path: string, xml: string): void
+    base?: string
+    write?(path: string, xml: string): boolean
   },
 ) => Promise<string>
 

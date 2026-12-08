@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Data-bound content controls (w:sdtPr/w:dataBinding): on open a control shows its bound node's
-// value, as Word does; on save an edited control writes its text into the node. Controls are
-// never matched with what they were at open (docs/spec/docs-word-fidelity.md, 16).
+// value, as Word does; on save a control whose text changed since the open writes it into the
+// node, or drops its binding (docs/spec/docs-word-fidelity.md, 16).
 import type { DocumentPass } from '@gladoffice/docx-engine'
 import {
   children,
@@ -33,7 +33,7 @@ const UNSAFE_CONTENT =
 
 const RUN = /<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g
 // a run's text, tab and breaks; a paragraph's own tab stops are cut out before this is used
-const TEXT = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:(tab|br|cr|noBreakHyphen|softHyphen)\b[^>]*\/>/g
+const TEXT = /<w:t(\s[^>]*)?>([^<]*)<\/w:t>|<w:(tab|br|cr|noBreakHyphen|softHyphen)\b[^>]*\/>/g
 const CHAR: Record<string, string> = {
   tab: '\t',
   br: '\n',
@@ -41,6 +41,9 @@ const CHAR: Record<string, string> = {
   noBreakHyphen: String.fromCharCode(0x2011),
   softHyphen: String.fromCharCode(0xad),
 }
+const SDT =
+  /<w:sdtPr\s*>((?:(?!<\/w:sdtPr\s*>)[\s\S])*)<\/w:sdtPr\s*>(\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr\s*>[\s\S]*?<\/w:sdtEndPr\s*>)?\s*)<w:sdtContent\s*>/g
+const REVISION = /<(\/?)w:(?:ins|del|moveFrom|moveTo)\b[^>]*?(\/?)>/g
 
 type Pkg = Parameters<DocumentPass>[1]
 interface Store {
@@ -48,79 +51,78 @@ interface Store {
   xml: string
   tree?: ReturnType<typeof parse> | false
 }
+// `key` is the same control at open and on save; `plain`: the node can take its text as it is
 interface Control {
+  key: string
   at: number
   from: number
   to: number
   shell: string
   binding: string
-  store: Store
-  node: El
-  value: string
+  text: string
+  plain: boolean
   multi: boolean
+  revised: boolean
+  store?: Store
+  node?: El
 }
 
-const safe = (content: string) =>
-  !UNSAFE_CONTENT.test(content) && (content.match(/<w:p[\s>]/g) ?? []).length <= 1
-
-// the value as the control shows it: Word runs the lines of a control that is not multi-line together
-const shown = (c: Control) => c.value.split(/\r\n?|\n/).join(c.multi ? '\n' : '')
-
-async function loadStores(pkg: Pkg): Promise<Map<string, Store>> {
-  const stores = new Map<string, Store>()
+async function loadStores(pkg: Pkg): Promise<Map<string, Store | null>> {
+  const stores = new Map<string, Store | null>()
   const add = async (id: string, path: string) => {
     const xml = await pkg.read(path)
-    if (xml) stores.set(id.toUpperCase(), { path, xml })
+    // two parts with one id: neither is read
+    if (xml) stores.set(id.toUpperCase(), stores.has(id.toUpperCase()) ? null : { path, xml })
   }
   for (const [id, path] of Object.entries(BUILT_IN_STORES)) await add(id, path)
-  // an item names its properties part in its relationships; the file name is the fallback
-  const itemOf = new Map<string, string>()
+  // an item names its properties part in its relationships
   for (const rels of pkg.names.filter((n) => /^customXml\/_rels\/[^/]+\.rels$/i.test(n))) {
-    const target = /Target\s*=\s*["'](?:[^"']*\/)?(itemProps[^"'/]*)["']/i.exec(
+    const rel = /<Relationship\b[^>]*\/customXmlProps["'][^>]*>/.exec(
       (await pkg.read(rels)) ?? '',
-    )?.[1]
-    if (target) itemOf.set(`customXml/${target}`, rels.replace(/_rels\/|\.rels$/gi, ''))
-  }
-  for (const name of pkg.names.filter((n) => /^customXml\/itemProps[^/]*\.xml$/i.test(n))) {
-    const id = /\bds:itemID\s*=\s*["']([^"']+)["']/.exec((await pkg.read(name)) ?? '')?.[1]
-    if (id) await add(id, itemOf.get(name) ?? name.replace(/itemProps/i, 'item'))
+    )?.[0]
+    const target = rel && /\bTarget\s*=\s*["']([^"'/]+)["']/.exec(rel)?.[1]
+    const props = target && (await pkg.read(`customXml/${target}`))
+    const id = props && /\b(?:[\w.-]+:)?itemID\s*=\s*["']([^"']+)["']/.exec(props)?.[1]
+    if (id) await add(id, rels.replace(/_rels\/|\.rels$/gi, ''))
   }
   return stores
 }
 
 const namespaceOf = (el: El) => el.scope.get(/^<(?:([\w.-]+):)?/.exec(el.open)?.[1] ?? '')
+// a parent's children by name, once: one control per row of a long list stays linear
+const picked = new WeakMap<El, Map<string, El[]>>()
 
-/** The element a plain /prefix:name[n]/… path selects, when it holds text only. A step whose
- * prefix w:prefixMappings names matches the namespace too; Word reads a path with unmapped
- * prefixes by local name (`tdf151912`). */
+// Only a plain /prefix:name[n]/… path to a text-only element is read. Word matches an unmapped
+// prefix by local name (`tdf151912`).
 function boundNode(store: El, xpath: string, mappings: string): El | undefined {
   const ns = new Map(
     [...mappings.matchAll(/xmlns:([\w.-]+)\s*=\s*(["'])(.*?)\2/g)].map((m) => [m[1], m[3]]),
   )
-  let nodes: El[] = [store]
-  let node: El | undefined
-  for (const step of xpath.split('/').filter(Boolean)) {
+  const [root, ...steps] = xpath.split('/')
+  if (root !== '' || steps.length === 0) return undefined
+  let node: El | undefined = { kids: [store] } as El
+  for (const step of steps) {
     const m = /^(?:([\w.-]+):)?([\w.-]+)(?:\[(\d+)\])?$/.exec(step)
-    if (!m) return undefined
+    const parent: El | undefined = node
+    if (!m || !parent) return undefined
     const uri = m[1] && ns.get(m[1])
-    node = nodes.filter((n) => localName(n) === m[2] && (!uri || namespaceOf(n) === uri))[
-      Number(m[3] ?? 1) - 1
-    ]
-    if (!node) return undefined
-    nodes = children(node)
+    const byName: Map<string, El[]> = picked.get(parent) ?? new Map()
+    picked.set(parent, byName)
+    const name = `${uri || ''} ${m[2]}`
+    const list: El[] =
+      byName.get(name) ??
+      children(parent).filter((n) => localName(n) === m[2] && (!uri || namespaceOf(n) === uri))
+    byName.set(name, list)
+    node = list[Number(m[3] ?? 1) - 1]
   }
-  return node && nodes.length === 0 ? node : undefined
+  return node && children(node).length === 0 ? node : undefined
 }
 
-// inside a tracked insertion or deletion: the editor splits a control around one
-const inRevision = (xml: string, at: number) =>
-  ['ins', 'del'].some((r) => xml.lastIndexOf(`<w:${r} `, at) > xml.lastIndexOf(`</w:${r}>`, at))
-
-/** End of the w:sdtContent that opens at `from` (nested controls have their own). */
+// nested controls have their own w:sdtContent
 function contentEnd(xml: string, from: number): number {
-  const tag = /<(\/?)w:sdtContent>/g
+  const tag = /<(\/?)w:sdtContent\s*>/g
   tag.lastIndex = from
-  let depth = 0
+  let depth = 1
   for (let m = tag.exec(xml); m; m = tag.exec(xml)) {
     depth += m[1] ? -1 : 1
     if (depth === 0) return m.index
@@ -128,43 +130,74 @@ function contentEnd(xml: string, from: number): number {
   return -1
 }
 
-/** The plain-text bound controls of the main part whose node has a value. An empty node is
- * not read: a control's cached text cannot be told from a value typed over its placeholder. */
-function controls(xml: string, stores: Map<string, Store>): Control[] {
+// as the editor reads it: a w:t without xml:space keeps no spaces at its ends
+const controlText = (content: string) =>
+  [...content.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/g, '').matchAll(TEXT)]
+    .map((t) =>
+      t[3]
+        ? CHAR[t[3]]
+        : /\bxml:space\s*=\s*["']preserve["']/.test(t[1] ?? '')
+          ? decode(t[2]!)
+          : decode(t[2]!).trim(),
+    )
+    .join('')
+
+function controls(xml: string, stores: Map<string, Store | null>): Control[] {
   const out: Control[] = []
-  const sdtPr =
-    /<w:sdtPr>((?:(?!<\/w:sdtPr>)[\s\S])*)<\/w:sdtPr>(\s*(?:<w:sdtEndPr\/>|<w:sdtEndPr>[\s\S]*?<\/w:sdtEndPr>)?\s*)<w:sdtContent>/g
-  for (let m = sdtPr.exec(xml); m; m = sdtPr.exec(xml)) {
-    const binding = /<w:dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/w:dataBinding>)/.exec(m[1])?.[0]
-    if (!binding || NOT_PLAIN.test(m[1])) continue
-    const attr = (name: string) =>
-      new RegExp(`\\bw:${name}\\s*=\\s*(["'])(.*?)\\1`).exec(binding)?.[2] ?? ''
-    const store = stores.get(attr('storeItemID').toUpperCase())
+  const seen = new Map<string, number>()
+  const sdt = new RegExp(SDT)
+  const revision = new RegExp(REVISION)
+  let depth = 0
+  let scanned = 0
+  for (let m = sdt.exec(xml); m; m = sdt.exec(xml)) {
+    const binding = /<w:dataBinding\b[^>]*?(?:\/>|>[\s\S]*?<\/w:dataBinding\s*>)/.exec(m[1])?.[0]
+    const from = m.index + m[0].length
+    const to = contentEnd(xml, from)
+    if (!binding || to < 0) continue
+    // the tracked insertions and deletions the control sits in
+    revision.lastIndex = scanned
+    for (let r = revision.exec(xml); r && r.index < m.index; r = revision.exec(xml)) {
+      if (!r[2]) depth += r[1] ? -1 : 1
+      scanned = revision.lastIndex
+    }
+    const attr = (source: string, name: string) =>
+      new RegExp(`\\bw:${name}\\s*=\\s*(["'])(.*?)\\1`).exec(source)?.[2] ?? ''
+    const store = stores.get(attr(binding, 'storeItemID').toUpperCase()) ?? undefined
     // a store is parsed on first use; textOf drops CDATA, so a store holding some is not read
     if (store) store.tree ??= (!store.xml.includes('<![CDATA[') && parse(store.xml)) || false
     const node = store?.tree
-      ? boundNode(store.tree.root, attr('xpath'), decode(attr('prefixMappings')))
+      ? boundNode(store.tree.root, attr(binding, 'xpath'), decode(attr(binding, 'prefixMappings')))
       : undefined
-    const to = contentEnd(xml, sdtPr.lastIndex - '<w:sdtContent>'.length)
-    const value = node && textOf(node)
-    if (!store || !node || !value || to < 0) continue
-    const multi = /<w:text\b[^>]*\bw:multiLine\s*=\s*["'](?:1|true|on)["']/.test(m[1])
+    const id = /<w:id\b[^>]*>/.exec(m[1])?.[0]
+    const tag = /<w:tag\b[^>]*>/.exec(m[1])?.[0] ?? ''
+    const name = id
+      ? `id ${attr(id, 'val')}`
+      : ['tag', attr(tag, 'val'), attr(binding, 'xpath'), attr(binding, 'storeItemID')].join(' ')
+    const n = seen.get(name) ?? 0
+    seen.set(name, n + 1)
+    const content = xml.slice(from, to)
     out.push({
+      key: `${name} ${n}`,
       at: m.index,
-      from: sdtPr.lastIndex,
+      from,
       to,
       shell: m[0],
       binding,
+      text: controlText(content),
+      plain:
+        !NOT_PLAIN.test(m[1]) &&
+        !UNSAFE_CONTENT.test(content) &&
+        (content.match(/<w:p[\s>]/g) ?? []).length <= 1,
+      multi: /<w:text\b[^>]*\bw:multiLine\s*=\s*["'](?:1|true|on)["']/.test(m[1]),
+      revised: depth > 0,
       store,
       node,
-      value,
-      multi,
     })
   }
   return out
 }
 
-/** `edits` are [from, to, text], in any order and not overlapping. */
+// edits do not overlap
 function splice(xml: string, edits: [number, number, string][]): string {
   let out = ''
   let at = 0
@@ -175,21 +208,15 @@ function splice(xml: string, edits: [number, number, string][]): string {
   return out + xml.slice(at)
 }
 
-/** The text of a control's content, as the save writes it to the node. */
-const controlText = (content: string) =>
-  [...content.replace(/<w:pPr>[\s\S]*?<\/w:pPr>/g, '').matchAll(TEXT)]
-    .map((t) => (t[2] ? CHAR[t[2]] : decode(t[1]!)))
-    .join('')
-
-/** The first text run takes the value (in its own formatting); the other text runs go. */
-function refreshedContent(content: string, c: Control): string | undefined {
-  if (!safe(content)) return
+// The first text run takes the value in its own formatting; the other text runs go. Word runs
+// the lines of a control that is not multi-line together.
+function refreshedContent(content: string, value: string, multi: boolean): string | undefined {
   const runs = [...content.matchAll(RUN)].filter((r) => r[0].match(TEXT))
-  if (runs.length === 0 || controlText(content) === shown(c)) return
-  const text = c.value
-    .split(/\r\n?|\n/)
+  const lines = value.split(/\r\n?|\n/)
+  if (runs.length === 0 || controlText(content) === lines.join(multi ? '\n' : '')) return
+  const text = lines
     .map((line) => `<w:t xml:space="preserve">${escapeText(line)}</w:t>`)
-    .join(c.multi ? '<w:br/>' : '')
+    .join(multi ? '<w:br/>' : '')
   return splice(
     content,
     runs.map((run, i) => {
@@ -200,50 +227,58 @@ function refreshedContent(content: string, c: Control): string | undefined {
   )
 }
 
+// An empty node is not read: the control shows its placeholder, and text typed over it is
+// written on save.
 export const refreshDataBindings: DocumentPass = async (xml, pkg) => {
   if (!xml.includes('<w:dataBinding')) return xml
   const edits = controls(xml, await loadStores(pkg)).flatMap((c): [number, number, string][] => {
-    const content = refreshedContent(xml.slice(c.from, c.to), c)
+    const value = c.plain && c.node && textOf(c.node)
+    const content = value ? refreshedContent(xml.slice(c.from, c.to), value, c.multi) : undefined
     // the value replaces the placeholder text, so the control no longer shows it
-    const shell = c.shell.replace(/<w:showingPlcHdr\/>/, '')
+    const shell = c.shell.replace(/<w:showingPlcHdr\s*\/>/, '')
     return content === undefined ? [] : [[c.at, c.to, shell + content]]
   })
   return splice(xml, edits)
 }
 
 export const writeDataBindings: DocumentPass = async (xml, pkg) => {
-  if (!xml.includes('<w:dataBinding')) return xml
+  if (!xml.includes('<w:dataBinding') || !pkg.base) return xml
+  const stores = await loadStores(pkg)
+  const opened = new Map(controls(pkg.base, stores).map((c) => [c.key, c]))
+  const byNode = new Map<El | string, Control[]>()
+  for (const c of controls(xml, stores)) {
+    if (opened.get(c.key)?.text === c.text) continue
+    const group = c.node ?? c.key
+    byNode.set(group, [...(byNode.get(group) ?? []), c])
+  }
   const unbound: Control[] = []
-  const edited = new Map<El, { texts: Set<string>; controls: Control[] }>()
-  const tracked = new Set<El>()
-  for (const c of controls(xml, await loadStores(pkg))) {
-    const content = xml.slice(c.from, c.to)
-    const text = controlText(content)
-    if (text === shown(c)) continue
-    if (inRevision(xml, c.at)) {
-      tracked.add(c.node)
-      unbound.push(c)
-    } else if (!safe(content) || (!c.multi && text.includes('\n'))) unbound.push(c)
-    else if (text !== '') {
-      const edit = edited.get(c.node) ?? { texts: new Set<string>(), controls: [] }
-      edit.texts.add(text)
-      edit.controls.push(c)
-      edited.set(c.node, edit)
-    }
-  }
-  const written = new Set<Store>()
-  for (const [node, edit] of edited) {
-    // controls of one node edited to different texts, or a part of one in a tracked change:
-    // none of them is the value
-    if (edit.texts.size > 1 || tracked.has(node)) unbound.push(...edit.controls)
+  const written = new Map<Store, Control[]>()
+  for (const [node, edited] of byNode) {
+    const text = edited[0]!.text
+    // a part of a control in a tracked change, a control new since the open (the editor splits
+    // a control around a tracked change), or two edits of one node that disagree: none of them
+    // is the value
+    const writable = edited.every(
+      (c) =>
+        opened.get(c.key)?.plain &&
+        c.plain &&
+        !c.revised &&
+        c.text === text &&
+        (c.multi || !text.includes('\n')),
+    )
+    if (!writable || typeof node === 'string') unbound.push(...edited)
     else {
-      node.kids = [escapeText([...edit.texts][0]!)]
+      node.kids = [escapeText(text)]
       touch(node)
-      written.add(edit.controls[0]!.store)
+      const store = edited[0]!.store!
+      written.set(store, [...(written.get(store) ?? []), ...edited])
     }
   }
-  for (const { path, tree } of written)
-    if (tree) pkg.write?.(path, tree.head + serialize(tree.root))
+  for (const [store, edited] of written) {
+    const { root } = store.tree as { root: El }
+    const out = store.xml.slice(0, root.s) + serialize(root) + store.xml.slice(root.e)
+    if (!pkg.write?.(store.path, out)) unbound.push(...edited)
+  }
   return splice(
     xml,
     unbound.map((c) => {

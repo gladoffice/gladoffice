@@ -1685,7 +1685,12 @@ export async function saveDocx(
     newDocumentXml = await options.documentPass(newDocumentXml, {
       read: async (path) => passParts.get(path) ?? zip.file(path)?.async('string'),
       names: Object.keys(zip.files),
-      write: (path, xml) => passParts.set(path, xml),
+      base: documentXml,
+      // a part another option writes is not the pass's
+      write: (path, xml) =>
+        path !== sourcesPart?.path &&
+        options.partXml?.[path] === undefined &&
+        !!passParts.set(path, xml),
     })
 
   // every ref-less body sectPr picks up the new header/footer references

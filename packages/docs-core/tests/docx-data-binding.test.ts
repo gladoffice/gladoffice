@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Data-bound content controls (docs/spec/docs-word-fidelity.md, 16).
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
@@ -18,6 +18,9 @@ const NB_HYPHEN = String.fromCharCode(0x2011)
 const STORE_ID = '{11111111-2222-3333-4444-555555555555}'
 const CORE_ID = '{6C3C8BC8-F283-45AE-878A-BAB7291924A1}'
 
+const RELS = (target: string) =>
+  `<Relationships><Relationship Id="rId1" Target="${target}" ` +
+  'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps"/></Relationships>'
 const customParts = (itemXml: string) => [
   { path: 'customXml/item1.xml', xml: itemXml, contentType: 'application/xml' },
   {
@@ -27,8 +30,23 @@ const customParts = (itemXml: string) => [
       'xmlns:ds="http://schemas.openxmlformats.org/officeDocument/2006/customXml"/>',
     contentType: 'application/vnd.openxmlformats-officedocument.customXmlProperties+xml',
   },
+  {
+    path: 'customXml/_rels/item1.xml.rels',
+    xml: RELS('itemProps1.xml'),
+    contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+  },
 ]
 const store = (body: string) => customParts(`<ns0:root xmlns:ns0="urn:x">${body}</ns0:root>`)
+/** a package for the passes alone; `written` collects what the save writes */
+const pkgOf = (parts: { path: string; xml: string }[], written: string[] | Map<string, string>) => {
+  const files = Object.fromEntries(parts.map((p) => [p.path, p.xml]))
+  return {
+    names: Object.keys(files),
+    read: async (name: string) => files[name],
+    write: (name: string, xml: string) =>
+      Array.isArray(written) ? !!written.push(name) : !!written.set(name, xml),
+  }
+}
 
 const bound = (xpath: string, content: string, type = '<w:text/>', id = '') =>
   `<w:sdt><w:sdtPr>${id}<w:showingPlcHdr/>` +
@@ -230,75 +248,128 @@ describe('data-bound content controls', () => {
       bodyXml:
         `<w:p>${bound(path('a'), run('x'))}</w:p>` +
         `<w:p>${bound(path('b'), run('x'))}${run(' ')}${bound(path('b'), run('x'))}</w:p>` +
-        `<w:p>${bound(path('c'), run('x'))}</w:p>`,
-      extraParts: store('<ns0:a>Ann</ns0:a><ns0:b>Bo</ns0:b><ns0:c>Cy</ns0:c>'),
+        `<w:p>${bound(path('c'), run('x'))}</w:p>` +
+        `<w:p>${bound(path('d'), run('x'))}${run(' ')}${bound(path('d'), run('x'))}</w:p>`,
+      extraParts: store('<ns0:a>Ann</ns0:a><ns0:b>Bo</ns0:b><ns0:c>Cy</ns0:c><ns0:d>Dee</ns0:d>'),
     })
     const { parsed, editor } = await open(bytes)
-    // a line break in a single-line control; one node's controls edited to different texts
+    // a line break in a single-line control; one node's controls edited to different texts,
+    // and to a line break and a text
     editor.view.dispatch(editor.state.tr.insertText('\n', find(editor, 'Ann').from + 1))
     editor.view.dispatch(editor.state.tr.insertText('2', find(editor, 'Bo', 1).to - 1))
     editor.view.dispatch(editor.state.tr.insertText('1', find(editor, 'Bo', 0).to - 1))
+    editor.view.dispatch(editor.state.tr.insertText('\n', find(editor, 'Dee').from + 1))
+    editor.view.dispatch(editor.state.tr.insertText('X', find(editor, 'Dee').from + 1))
     const saved = await save(parsed, editor)
     expect(saved.bindings).toBe(1)
-    expect(saved.part('customXml/item1.xml')).toContain('<ns0:a>Ann</ns0:a><ns0:b>Bo</ns0:b>')
-    expect(textOf(await parseDocx(saved.bytes))).toBe('A\nnn|B1o B2o|Cy')
-    // a tracked deletion, as the editor writes it: the control is split around the w:del
-    const written: string[] = []
-    const pkg = {
-      names: ['customXml/item1.xml', 'customXml/itemProps1.xml'],
-      read: async (name: string) =>
-        Object.fromEntries(store('<ns0:a>Ann</ns0:a>').map((p) => [p.path, p.xml]))[name],
-      write: (name: string) => void written.push(name),
+    expect(saved.part('customXml/item1.xml')).toContain(
+      '<ns0:a>Ann</ns0:a><ns0:b>Bo</ns0:b><ns0:c>Cy</ns0:c><ns0:d>Dee</ns0:d>',
+    )
+    expect(textOf(await parseDocx(saved.bytes))).toBe('A\nnn|B1o B2o|Cy|D\nee DXee')
+  })
+
+  it('text typed over an empty node placeholder is written; formatting next to a nested or space-padded control writes nothing', async () => {
+    const bytes = await buildDocx({
+      bodyXml:
+        `<w:p>${bound(path('e'), run('Click here'))}</w:p>` +
+        `<w:p>${bound(path('full'), run('Ann ') + bound(path('last'), run('Lee')))}${run(' more')}</w:p>` +
+        `<w:p>${run('pad')}${bound(path('pad'), '<w:r><w:t> Ann </w:t></w:r>')}</w:p>`,
+      extraParts: store(
+        '<ns0:e/><ns0:full>Ann Lee</ns0:full><ns0:last>Lee</ns0:last><ns0:pad> Ann </ns0:pad>',
+      ),
+    })
+    const { parsed, editor } = await open(bytes)
+    type(editor, find(editor, 'Click here'), 'Bob')
+    for (const text of ['more', 'pad']) {
+      const at = find(editor, text)
+      editor.view.dispatch(
+        editor.state.tr.addMark(at.from, at.to, editor.schema.marks.bold!.create()),
+      )
     }
-    const deleted = '<w:r><w:delText>n</w:delText></w:r>'
+    const saved = await save(parsed, editor)
+    expect(saved.part('customXml/item1.xml')).toContain(
+      '<ns0:e>Bob</ns0:e><ns0:full>Ann Lee</ns0:full><ns0:last>Lee</ns0:last><ns0:pad> Ann </ns0:pad>',
+    )
+    expect(textOf(await parseDocx(saved.bytes))).toBe('Bob|Ann Lee more|pad Ann ')
+  })
+
+  it('a control whose part the save writes from other options drops its binding', async () => {
+    const parts = store('<ns0:name>Ann</ns0:name>')
+    const xml = (text: string) => `<w:p>${bound(path('name'), run(text))}</w:p>`
+    const pkg = { ...pkgOf(parts, []), base: xml('Ann'), write: () => false }
+    expect(await writeDataBindings(xml('Bob'), pkg)).not.toContain('w:dataBinding')
+    expect(await writeDataBindings(xml('Ann'), pkg)).toBe(xml('Ann'))
+  })
+
+  it('a tracked change to a bound control drops its binding and leaves the node', async () => {
+    const written: string[] = []
+    const base = `<w:p>${bound(path('a'), run('AA'))}${bound(path('b'), run('Bo'))}</w:p>`
+    const pkg = { ...pkgOf(store('<ns0:a>AA</ns0:a><ns0:b>Bo</ns0:b>'), written), base }
+    // as the editor writes them: a control split around a tracked insertion or deletion, and
+    // an edit inside a w:ins after a paragraph mark's own (empty) revision
+    const ins = (inner: string) => `<w:ins w:id="1" w:author="x">${inner}</w:ins>`
+    const insert =
+      `<w:p><w:pPr><w:rPr><w:ins w:id="2" w:author="x"/></w:rPr></w:pPr>${bound(path('a'), run('A'))}` +
+      `${ins(bound(path('a'), run('AA')))}${bound(path('a'), run('A'))}` +
+      `${ins(bound(path('b'), run('Bob')))}</w:p>`
+    expect(await writeDataBindings(insert, pkg)).not.toContain('w:dataBinding')
+    const deleted = '<w:r><w:delText>A</w:delText></w:r>'
     const tracked =
-      `<w:p>${bound(path('a'), run('An'))}<w:del w:id="1" w:author="x">` +
-      `${bound(path('a'), deleted)}</w:del></w:p>`
-    expect(await writeDataBindings(tracked, pkg)).not.toContain('w:dataBinding')
-    expect(await writeDataBindings(bound(path('a'), run('Ann')), pkg)).toContain('w:dataBinding')
+      `<w:p>${bound(path('a'), run('A'))}<w:del w:id="1" w:author="x">` +
+      `${bound(path('a'), deleted)}</w:del>${bound(path('b'), run('Bo'))}</w:p>`
+    const out = await writeDataBindings(tracked, pkg)
+    expect(out.match(/<w:dataBinding\b/g)).toHaveLength(1)
+    expect(out).toContain(`w:xpath="${path('b')}"`)
+    expect(await writeDataBindings(base, pkg)).toBe(base)
     expect(written).toEqual([])
   })
 
   it('the save reads a binding however it is spelled and writes only the node it names', async () => {
     const written = new Map<string, string>()
-    const parts: Record<string, string> = {
-      'customXml/item1.xml':
-        '<a:r xmlns:a="urn:a" xmlns:b="urn:b"><a:v>one</a:v><b:v>two</b:v></a:r>',
-      // the relationship, not the file name, pairs item1 with itemProps2
-      'customXml/itemProps2.xml': `<ds:datastoreItem ds:itemID="${STORE_ID}" xmlns:ds="urn:ds"/>`,
-      'customXml/_rels/item1.xml.rels':
-        '<Relationships><Relationship Target="itemProps2.xml"/></Relationships>',
-      'customXml/item2.xml': '<a:r xmlns:a="urn:a"><a:v>wrong</a:v></a:r>',
-    }
-    const pkg = {
-      names: Object.keys(parts),
-      read: async (name: string) => parts[name],
-      write: (name: string, xml: string) => void written.set(name, xml),
-    }
-    const control = (binding: string, text: string) =>
-      `<w:p><w:sdt><w:sdtPr>${binding}<w:text/></w:sdtPr><w:sdtContent>${run(text)}</w:sdtContent></w:sdt></w:p>`
-    const xml =
+    const pkg = pkgOf(
+      [
+        {
+          path: 'customXml/item1.xml',
+          xml: '<a:r xmlns:a="urn:a" xmlns:b="urn:b"><a:v>one</a:v><b:v>two</b:v></a:r><?audit v="2"?>',
+        },
+        // the relationship, not the file name, names the properties part
+        {
+          path: 'customXml/metadata.xml',
+          xml: `<cx:datastoreItem cx:itemID="${STORE_ID}" xmlns:cx="urn:ds"/>`,
+        },
+        { path: 'customXml/_rels/item1.xml.rels', xml: RELS('metadata.xml') },
+        { path: 'customXml/item2.xml', xml: '<a:r xmlns:a="urn:a"><a:v>wrong</a:v></a:r>' },
+        {
+          path: 'customXml/itemProps2.xml',
+          xml: `<ds:datastoreItem ds:itemID="${STORE_ID}" xmlns:ds="urn:ds"/>`,
+        },
+      ],
+      written,
+    )
+    const control = (binding: string, text: string, open = '<w:sdtContent>') =>
+      `<w:p><w:sdt><w:sdtPr>${binding}<w:text/></w:sdtPr>${open}${run(text)}</w:sdtContent></w:sdt></w:p>`
+    // single quotes, a prefix that names the namespace; a closed binding element and a path
+    // with `//`, which selects nothing
+    const xml = (one: string, two: string) =>
       control(
-        `<w:dataBinding w:prefixMappings="xmlns:p='urn:b'" w:xpath='/p:r[1]/p:v[1]' w:storeItemID='${STORE_ID}'/>`,
-        'one',
+        `<w:dataBinding w:prefixMappings="xmlns:q='urn:a' xmlns:p='urn:b'" w:xpath='/q:r[1]/p:v[1]' w:storeItemID='${STORE_ID}'/>`,
+        one,
       ) +
       control(
-        `<w:dataBinding w:prefixMappings="xmlns:p='urn:a' xmlns:q='urn:b'" w:xpath="/p:r[1]/q:v[1]" w:storeItemID="${STORE_ID}"></w:dataBinding>`,
-        'two\nlines',
+        `<w:dataBinding w:prefixMappings="xmlns:p='urn:a'" w:xpath="/p:r[1]//p:v[1]" w:storeItemID="${STORE_ID}"></w:dataBinding>`,
+        two,
+        '<w:sdtContent >',
       )
-    // single quotes, a prefix that names a namespace with no such element: nothing is read
-    // there; a closed binding element goes whole when its control cannot be written
-    const out = await writeDataBindings(xml, pkg)
-    expect(out.match(/<w:dataBinding\b/g)).toHaveLength(1)
-    expect(out).not.toContain('</w:dataBinding>')
-    expect(written.size).toBe(0)
-    const edited = await writeDataBindings(
-      xml.replace('>one<', '>uno<').replace('two\nlines', 'deux'),
-      pkg,
-    )
-    expect(edited.match(/<w:dataBinding\b/g)).toHaveLength(2)
+    const base = await refreshDataBindings(xml('cached', 'one'), pkg)
+    expect(base).toBe(xml('two', 'one'))
+    const edited = await writeDataBindings(xml('deux', 'uno'), { ...pkg, base })
+    expect(edited.match(/<w:dataBinding\b/g)).toHaveLength(1)
+    expect(edited).not.toContain('</w:dataBinding>')
     expect([...written]).toEqual([
-      ['customXml/item1.xml', expect.stringContaining('<a:v>one</a:v><b:v>deux</b:v>')],
+      [
+        'customXml/item1.xml',
+        '<a:r xmlns:a="urn:a" xmlns:b="urn:b"><a:v>one</a:v><b:v>deux</b:v></a:r><?audit v="2"?>',
+      ],
     ])
   })
 
@@ -400,4 +471,62 @@ describe.skipIf(!existsSync(corpusFile(FILES.mapped)))('data-bound controls in W
       expect(again.match(/REVIEWED/g)).toHaveLength(1)
     }
   }, 120_000)
+
+  // A bold save rebuilds every paragraph, and the editor loses some controls doing so (dates and
+  // cover-page parts; TODO.md), so the pass is held to what the editor handed it. It drops a
+  // binding only where the editor changed a control's text: a crafted checkbox whose text is not
+  // its glyph, and a control the editor splits around a tracked change.
+  const EDITOR_CHANGED = [
+    'text-bind-parity.docx (bold): 18 -> 17',
+    '34b-tracked.docx (bold): 11 -> 9',
+  ]
+  const count = (xml: string) => xml.match(/<w:dataBinding\b/g)?.length ?? 0
+
+  it('an unedited save, and one that bolds everything, of each corpus file with bindings writes no store and drops no binding', async () => {
+    const names = readdirSync(CORPUS, { recursive: true, encoding: 'utf8' }).filter((name) =>
+      name.endsWith('.docx'),
+    )
+    const changed: string[] = []
+    let bound = 0
+    for (const name of names) {
+      const bytes = new Uint8Array(readFileSync(join(CORPUS, name)))
+      if (!Buffer.from(bytes).includes('customXml')) continue
+      let files: Record<string, Uint8Array> = {}
+      try {
+        files = unzipSync(bytes)
+      } catch {
+        continue
+      }
+      const before = (part: string) => (files[part] ? strFromU8(files[part]) : '')
+      if (!before('word/document.xml').includes('<w:dataBinding')) continue
+      bound++
+      for (const bold of [false, true]) {
+        const { parsed, editor } = await open(bytes)
+        if (bold) {
+          const all = editor.schema.marks.bold!.create()
+          editor.view.dispatch(editor.state.tr.addMark(0, editor.state.doc.content.size, all))
+        }
+        const json = editor.getJSON() as PmNode
+        editor.destroy()
+        const plan = pmDocToSavePlan(json, parsed.blocks, parsed.extras.elements)
+        let handed = 0
+        let passed = 0
+        const written: string[] = []
+        await saveDocx(parsed, plan.saveBlocks, {
+          documentPass: async (xml, pkg) => {
+            handed = count(xml)
+            const out = await writeDataBindings(xml, { ...pkg, write: (p) => !!written.push(p) })
+            passed = count(out)
+            return out
+          },
+        })
+        const expected = bold ? handed : count(parsed.internal.documentXml)
+        const line = `${name.split('/').pop()}${bold ? ' (bold)' : ''}: ${expected} -> ${passed}`
+        if ((passed !== expected && !EDITOR_CHANGED.includes(line)) || written.length > 0)
+          changed.push(`${line} ${written}`)
+      }
+    }
+    expect(bound).toBeGreaterThanOrEqual(87)
+    expect(changed).toEqual([])
+  }, 600_000)
 })
