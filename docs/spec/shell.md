@@ -2809,13 +2809,28 @@ never shows a download bar`.
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
     - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
-      picture whose host closed) have `own` none plus `seed` (the file they started from, for the
+      picture whose host closed, a derived document an editor opens, such as Docs' New Window or
+      a design's generated page) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
       and is an adopt; a rename never changes this. An import report and a newer file keep their
       file as `own` with `saveAsFirst` instead, because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
-      unchanged); the editor's Save stays enabled while the tab is unsaved.
+      unchanged); the editor's Save stays enabled while the tab is unsaved. A linked save
+      reports itself, never the name of a copy an earlier Save As wrote.
+    - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
+      holds unsaved work (the session says so, or its recovery copy differs from its file), and,
+      when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
+      after an edit. The session keeps the tab's own file's id beside the recovery copy's when an
+      editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
+      restored tab keeps its source. Removing a recovery copy compares it with the one this tab
+      wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
+      id stays. Try again after an editor failed to load reopens the tab on the same file and
+      recovery copy and asks nothing: its editor never showed anything that could be lost.
+    - **Captures kept by the host.** A copy's capture is dropped from the editor's host once
+      the copy is written (`capture-dropped`), since no `saved` names it; a recovery capture that
+      answers with the very bytes of a capture the shell still holds never takes over that
+      capture's id.
 
     It closes TODO "Shell save state machine" (all its sub-items: recovery vs own file, seeded vs
     never-saved, the reopen cases now only for adopt, decided-before-capture, storage failure,
@@ -2833,7 +2848,14 @@ imported file keeps the version it overwrites`, `Remove from list keeps an open 
 the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
 to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
-keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+keeper names only a capture its host still keeps`, `a recovery copy does not stop a new picture
+adopting its first file in another format`, `a linked save never reports an older copy's name`,
+    `a copy's capture is let go once the copy is written`, `a background capture never takes over
+an agent capture's id`, `a derived document has no file of its own, so its first Save As adopts
+the file`; in `apps/web/tests/workspace-recovery.test.ts`: `Try again after an editor failed to
+load keeps a restored tab's recovery copy`, `a restored import keeps the file it was imported
+from`; in `apps/web/tests/workspace-git-folder.test.ts`: `a conversion that ends as a copy keeps
+the source tab's pending git edits`; per editor (Docs, Design, Image, Audio,
     Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
 after that save completes`, `a capture reads the committed document before it awaits`, and the
     editor tests listed under the TODO line keep their names.

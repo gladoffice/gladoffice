@@ -49,6 +49,8 @@ export interface SessionTab {
   id: string
   kind: EditorKind
   fileId: string
+  /** the tab's own file, when its recovery copy goes by another id (an import's new id) */
+  ownId?: string
   title: string
   dirty: boolean
   /** the user named the tab (`Tab.renamed`) */
@@ -449,6 +451,7 @@ function saveSession(): Promise<void> {
         id: tab.id,
         kind: tab.kind,
         fileId: tab.docId!,
+        ...(tab.file && tab.file.id !== tab.docId ? { ownId: tab.file.id } : {}),
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
@@ -633,12 +636,13 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       // a tab an older version saved under a renamed kind id (shell.md, Stored data)
       const saved = { ...stored, kind: currentKind(stored.kind) }
       if (!editorKinds.includes(saved.kind)) continue
-      const original = await platform.files.get(saved.fileId)
+      const ownId = saved.ownId ?? saved.fileId
+      const original = await platform.files.get(ownId)
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
       if (!file) continue
       // its handle again, so its path (a git folder's history) is known before a save
-      await platform.files.recall?.(saved.fileId).catch(() => undefined)
+      await platform.files.recall?.(ownId).catch(() => undefined)
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
