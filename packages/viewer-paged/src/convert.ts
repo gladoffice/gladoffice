@@ -40,7 +40,7 @@ export async function pagesPdf(
   onProgress?: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   for (let i = 0; i < doc.pageCount; i++) {
     const page = await doc.raster(i)
     const photo = twoColours(page.data) ? null : await jpeg(page)

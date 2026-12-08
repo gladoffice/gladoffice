@@ -244,9 +244,14 @@ async function emailReader(ext: string, bytes: Uint8Array): Promise<ViewerReader
       throw unknownPart(part, parts)
     },
     async save(part, out, source, ctx, force) {
-      if (part !== undefined && part !== 'attachments') throw unknownPart(part, 'attachments')
-      const { attachmentEntries, extractEntries } = await import('./viewer-save')
-      return extractEntries(attachmentEntries(message.attachments), out, source, ctx, force)
+      const { attachmentEntries, extractEntries, extractEntry } = await import('./viewer-save')
+      const entries = attachmentEntries(message.attachments)
+      if (part === undefined || part === 'attachments')
+        return extractEntries(entries, out, source, ctx, force)
+      // Save attachment: one, by its place in the attachments part from 1 (as in the app)
+      const one = entries[Number(/^attachment:(\d+)$/.exec(part)?.[1]) - 1]
+      if (!one) throw unknownPart(part, 'attachments, attachment:<n>')
+      return extractEntry(one, out, source, ctx, force)
     },
   }
 }

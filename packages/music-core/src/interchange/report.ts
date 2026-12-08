@@ -18,6 +18,18 @@ export interface ImportOptions {
   defaultMix?: boolean
 }
 
+/** The song metadata fields `format` cannot hold, as one note (interchange.md, Song metadata). */
+export function lostMetadata(
+  meta: MusicDoc['meta'],
+  held: readonly string[],
+  format: string,
+): InterchangeNote[] {
+  const lost = Object.keys(meta).filter((f) => f !== 'transcription' && !held.includes(f))
+  return lost.length
+    ? [{ kind: 'dropped', what: `song metadata not represented in ${format}: ${lost.join(', ')}` }]
+    : []
+}
+
 /** The decision behind the harmless-deviation rule (docs/spec/music.md, Classical imports). */
 export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
 

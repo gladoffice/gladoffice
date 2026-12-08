@@ -239,7 +239,9 @@ In right-to-left languages the order mirrors.
     the bar lays out inside the title bar area (`env(titlebar-area-x)`,
     `env(titlebar-area-width)`), leaving the browser's own window buttons their corner,
     its empty parts are `app-region: drag` and its controls `no-drag`, and the
-    `theme-color` is the bar's own background so the browser's buttons sit on it. A
+    `theme-color` is the bar's own background so the browser's buttons sit on it, its shade
+    while a file's tab is active (`the window controls overlay takes the bar's shade while a
+file's tab is active`). A
     `geometrychange` that turns the overlay off returns the normal layout and the brand
     `theme-color` at once.
   - **In a browser tab** none of this applies: no window buttons, no drag region, the bar
@@ -3959,7 +3961,9 @@ design's Choose a template opens the library over the whole window`
 describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`
   (drawn, `e2e/web/unit-gap.spec.ts`);
   `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
-  Artboard per kind, SVG Vector, Image, PDF).
+  SVG Vector, PDF), `artboard: the font size field shows pt in a deck and px in a design`
+  (`packages/artboard/src/components/toolbar/text-format.test.ts`) and `image: the text
+tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the

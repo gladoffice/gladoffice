@@ -23,7 +23,7 @@ import {
 import { trackClef } from '../tracks'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
-import type { InterchangeNote } from './report'
+import { lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
@@ -298,7 +298,12 @@ function barDirections(bar: Bar, bpm: number, rampFrom: number): string {
 }
 
 export function exportScore(doc: MusicDoc): { text: string; report: InterchangeNote[] } {
-  const report: InterchangeNote[] = []
+  const report = lostMetadata(
+    doc.meta,
+    // one <rights>: the license, else the licence text
+    ['title', 'authors', 'license', ...(doc.meta.license ? [] : ['licenseText']), 'source'],
+    'MusicXML',
+  )
   const bars = writtenBars(doc, report)
   materialize(doc, bars)
   // the default lyric version's language, none when it is not known

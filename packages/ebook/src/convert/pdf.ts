@@ -218,7 +218,7 @@ export async function toPdf(
       : packPages(sized, bodyHeight)
     flow.remove()
 
-    const pdf = await PDFDocument.create()
+    const pdf = await PDFDocument.create({ updateMetadata: false })
     pdf.registerFontkit(await text.loadFontkit())
     pdf.setTitle(book.metadata.title)
     if (book.metadata.authors.length) pdf.setAuthor(book.metadata.authors.join(', '))

@@ -448,7 +448,7 @@ export async function pagesToPdf(
       ])
     const { paper } = geometry(request)
     const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
-    const pdf = await PDFDocument.create()
+    const pdf = await PDFDocument.create({ updateMetadata: false })
     pdf.registerFontkit(await text.loadFontkit())
     const pages = Array.from(
       frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],

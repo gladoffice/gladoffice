@@ -249,7 +249,8 @@ shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
       comes back) ends the outside sessions: they take no new call at once, a call already
       dispatched finishes normally (its edits are ordinary undoable steps), then the session
       gets `bye { reason: 'in-app-ai' }`. Send stays disabled until every such call has
-      settled, even if the header's Disconnect ended its session first.
+      settled, even if the header's Disconnect or the client's own `bye` ended its session
+      first.
     - **Outside AI in use.** The assistant is off (`ai.available` is false, so no editor
       offers an AI action), and the gate of the panel's Send (`appAiOpen`, handed to
       `gateProvider`) is closed until this app's AI is in use and no released outside call is

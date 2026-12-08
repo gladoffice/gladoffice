@@ -328,8 +328,10 @@ written; `transcription` goes into none.
   licence text, and `<source>` the source. Import reads a creator without `type` as `author`
   and `poet` as `lyricist` (another type is the role, a name from a growing list), `<rights>`
   as `license` when it is an SPDX expression and as `licenseText` otherwise, and `<source>`.
+  The other fields (description, keywords, language) are reported as lost.
 - **ABC**: `T:` the title as before, and one `C:` line a `composer` author; import reads
-  every `C:` name (a line split at `;`) as a composer.
+  every `C:` name (a line split at `;`) as a composer. The other authors and fields are
+  reported as lost (`musicxml and abc report the metadata they cannot hold as lost`).
 - **MIDI**: the title only, as before; every other field is reported as lost.
 - **Audio** (WAV, MP3, FLAC, Ogg Opus; the editor's export and `music render`): the tags of
   the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by

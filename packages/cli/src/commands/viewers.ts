@@ -40,7 +40,7 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
     summary: "An email's headers, body text and attachment list (no bytes).",
     opens: 'EML, MSG',
     parts: 'headers | body | attachments',
-    out: 'a folder: save every attachment in it',
+    out: 'a folder: save every attachment in it, or with attachment:<n> (from 1) that one to this file',
   },
   {
     tool: 'notebook_read',

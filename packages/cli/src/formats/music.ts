@@ -596,7 +596,7 @@ async function measureTextWithoutCanvas(fontBytes: Uint8Array): Promise<void> {
   ).HTMLCanvasElement
   if (!canvas || canvas.prototype.gladofficeMeasure) return
   const { PDFDocument, StandardFonts } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   const times = {
     regular: pdf.embedStandardFont(StandardFonts.TimesRoman),
     bold: pdf.embedStandardFont(StandardFonts.TimesRomanBold),

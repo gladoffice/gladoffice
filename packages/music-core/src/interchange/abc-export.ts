@@ -31,7 +31,7 @@ import { lengthText, LETTERS } from './abc-keys'
 import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
-import type { InterchangeNote } from './report'
+import { lostMetadata, type InterchangeNote } from './report'
 
 const UNIT = 24 // L:1/8 in ticks
 const BARS_PER_LINE = 4
@@ -195,7 +195,12 @@ function slurPlan(track: Track, doc: MusicDoc, parts: Part[], report: Interchang
 export function exportAbcText(score: MusicDoc): { text: string; report: InterchangeNote[] } {
   // the default lyric version alone (format-ops.md, Lyric versions)
   const doc = defaultLyricsOnly(score)
-  const report: InterchangeNote[] = []
+  const report = lostMetadata(doc.meta, ['title', 'authors'], 'ABC')
+  if (doc.meta.authors?.some((a) => a.role !== 'composer'))
+    report.push({
+      kind: 'dropped',
+      what: 'song authors other than composers are not represented in ABC',
+    })
   if (score.lyrics && Object.keys(score.lyrics.versions).length > 1)
     report.push({ kind: 'dropped', what: 'lyric versions other than the default' })
   const lost = (

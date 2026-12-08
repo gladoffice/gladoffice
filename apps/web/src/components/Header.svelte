@@ -69,7 +69,7 @@
   // the browser's window buttons sit on the theme colour while the overlay is on
   $effect(() => {
     void theme.effective
-    syncThemeColor(titleBar.overlay)
+    syncThemeColor(titleBar.overlay, workspace.active !== 'home')
   })
 
   // The active tab stays in view (docs/spec/shell.md, Tabs): opening or switching to a tab
