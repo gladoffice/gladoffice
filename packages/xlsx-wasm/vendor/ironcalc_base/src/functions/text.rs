@@ -158,9 +158,19 @@ impl<'a> Model<'a> {
             let value = match self.evaluate_node_in_context(&args[0], cell) {
                 CalcResult::Number(f) => f,
                 CalcResult::String(s) => {
+                    // a number written as text is formatted as that number, as in Excel and the
+                    // grid; any other text takes the text section
+                    let value = self.cast_number(&s).ok_or(s.as_str());
+                    if let Some(result) = self.host_text(value, &args[1], cell) {
+                        return result;
+                    }
                     return CalcResult::String(s);
                 }
                 CalcResult::Boolean(b) => {
+                    let text = if b { "TRUE" } else { "FALSE" };
+                    if let Some(result) = self.host_text(Err(text), &args[1], cell) {
+                        return result;
+                    }
                     return CalcResult::Boolean(b);
                 }
                 error @ CalcResult::Error { .. } => return error,
@@ -181,6 +191,9 @@ impl<'a> Model<'a> {
                     }
                 }
             };
+            if let Some(result) = self.host_text(Ok(value), &args[1], cell) {
+                return result;
+            }
             let format_code = match self.get_string(&args[1], cell) {
                 Ok(s) => s,
                 Err(s) => return s,

@@ -1921,6 +1921,12 @@ impl<'a> Model<'a> {
         cells
     }
 
+    /// GladOffice: TEXT formats with the host's formatter from now on (None: IronCalc's own),
+    /// on this thread (functions/gladoffice.rs, `TextFormat`).
+    pub fn set_text_format(format: Option<crate::functions::gladoffice::TextFormat>) {
+        crate::functions::gladoffice::set_text_format(format);
+    }
+
     /// Evaluates the model with a top-down recursive algorithm
     pub fn evaluate(&mut self) {
         // clear all computation artifacts

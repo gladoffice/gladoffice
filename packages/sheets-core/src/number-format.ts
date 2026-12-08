@@ -3,7 +3,7 @@
 import * as numfmt from 'numfmt'
 
 import { chineseNumerals } from '@gladoffice/sheets-core/numfmt-dbnum'
-import { regionFormats } from './region-formats'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /// The number-format rules the Sheets grid and `displayText` share: `numfmt` (the library under
 /// Univer's grid) plus the corrections where Excel shows a value differently. Pure: no Univer,

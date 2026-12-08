@@ -377,3 +377,33 @@ fn scalar_comparisons_and_negation_are_unchanged() {
     assert_eq!(model._get_text("A4"), *"1");
     assert_eq!(model._get_text("A5"), *"-3");
 }
+
+#[test]
+fn text_formats_with_the_host_formatter() {
+    use crate::Model;
+    let mut model = new_empty_model();
+    model._set("B1", "1.5");
+    model._set("B2", "abc");
+    model._set("A1", "=TEXT(B1,\"[h]:mm\")");
+    model._set("A2", "=TEXT(B2,\"@!\")");
+    model._set("A3", "=TEXT(TRUE,\"x\")");
+    model._set("A4", "=TEXT(B1,\"bad\")");
+    model._set("A5", "=TEXT(B1,1/0)");
+    model._set("A6", "=TEXT(\" 1234\",\"x\")");
+    Model::set_text_format(Some(Box::new(|value, code| match (value, code) {
+        (_, "bad") => None,
+        (Ok(number), _) => Some(format!("{number}|{code}")),
+        (Err(text), _) => Some(format!("{text}|{code}")),
+    })));
+    model.evaluate();
+    Model::set_text_format(None);
+    assert_eq!(model._get_text("A1"), *"1.5|[h]:mm");
+    assert_eq!(model._get_text("A2"), *"abc|@!");
+    assert_eq!(model._get_text("A3"), *"TRUE|x");
+    assert_eq!(model._get_text("A6"), *"1234|x");
+    assert_eq!(model._get_text("A4"), *"#VALUE!");
+    assert_eq!(model._get_text("A5"), *"#DIV/0!");
+    model.evaluate();
+    assert_eq!(model._get_text("A2"), *"abc");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+}

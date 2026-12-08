@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
-import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import initXlsxWasm, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import { textFunction } from '@gladoffice/sheets-core/display-text'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -46,7 +47,7 @@ interface RecalcInput {
 export class XlsxEngineClient {
   private engine: XlsxEngine | null = null
   /** recalculation needs an open session; one per file for the client's lifetime */
-  private readonly recalcSessions = new Map<string, string>()
+  private readonly recalcSessions = new Map<string, { id: string; date1904: boolean }>()
 
   private async instance(): Promise<XlsxEngine> {
     await loadEngine()
@@ -134,20 +135,24 @@ export class XlsxEngineClient {
   /** IronCalc recalculation of the file on disk with `edits` applied; returns the requested cells. */
   async recalcCells(input: RecalcInput): Promise<unknown> {
     const engine = await this.instance()
-    let sessionId = this.recalcSessions.get(input.path)
-    if (!sessionId) {
-      const opened = (await this.open(input.path)) as { sessionId: string }
-      sessionId = opened.sessionId
-      this.recalcSessions.set(input.path, sessionId)
+    let session = this.recalcSessions.get(input.path)
+    if (!session) {
+      const opened = (await this.open(input.path)) as { sessionId: string; date1904?: boolean }
+      session = { id: opened.sessionId, date1904: opened.date1904 === true }
+      this.recalcSessions.set(input.path, session)
     }
-    return engine.recalc_cells(sessionId, input.edits, input.reads) as unknown
+    const { date1904 } = session
+    // TEXT as the editor computes it (IronCalc's own formatter misses Excel's elapsed time,
+    // currency and grouping codes); the engine is shared, so per call, with this file's dates
+    set_text_format((value: number | string, code: string) => textFunction(value, code, date1904))
+    return engine.recalc_cells(session.id, input.edits, input.reads) as unknown
   }
 
   stop(): void {
     if (!this.engine) return
-    for (const sessionId of this.recalcSessions.values()) {
+    for (const session of this.recalcSessions.values()) {
       try {
-        this.engine.close(sessionId)
+        this.engine.close(session.id)
       } catch {}
     }
     this.recalcSessions.clear()

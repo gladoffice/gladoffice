@@ -302,3 +302,21 @@ impl Default for XlsxEngine {
         Self::new()
     }
 }
+
+/// TEXT formats with `format(value, code)` (a number or a text; a text back, anything else
+/// #VALUE!) from now on; none: IronCalc's own formatter.
+#[wasm_bindgen]
+pub fn set_text_format(format: Option<js_sys::Function>) {
+    ironcalc_base::Model::set_text_format(format.map(|format| {
+        Box::new(move |value: Result<f64, &str>, code: &str| {
+            let value = match value {
+                Ok(number) => JsValue::from_f64(number),
+                Err(text) => JsValue::from_str(text),
+            };
+            format
+                .call2(&JsValue::NULL, &value, &JsValue::from_str(code))
+                .ok()?
+                .as_string()
+        }) as Box<dyn Fn(Result<f64, &str>, &str) -> Option<String>>
+    }));
+}

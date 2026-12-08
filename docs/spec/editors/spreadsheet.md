@@ -222,8 +222,9 @@ durations display negatives and rounded zero`.
   - IronCalc (the CLI and the recalculation overlay) still answers `#VALUE!` for 3D
     references and for `OFFSET` with a negative height or width, `#REF!` for `INDIRECT`
     of a defined name and for a quoted reference to another workbook (the file's
-    external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and formats
-    `TEXT` and the date functions in the 1900 system in a 1904 workbook; each is in
+    external-link cache is not used, so `IFERROR(…,0)` over it answers 0), and computes
+    the date functions in the 1900 system in a 1904 workbook (`TEXT` in the CLI follows the
+    workbook's system: TEXT below); each is in
     `ironcalc_base`. It lacks `AGGREGATE`, `FORECAST.ETS` and its family, `GETPIVOTDATA`,
     `GROUPBY` and the outside-source functions; a CLI `sheet read` or `sheet apply` that
     recalculates them answers `#NAME?`. The gaps are reported upstream and listed for the
@@ -259,6 +260,22 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     recalculation overlay and `sheet apply` treat as "keep the value the file stores". The
     whole formula is then not computed, even under `IFERROR`/`ISERROR`, and so is every
     formula that reads its result. The cases are named below.
+  - **TEXT (2026-12-08).** IronCalc's own formatter answered `#VALUE!` for elapsed time
+    (`[h]`, `[s]`), `£` and `¥` codes and Apache POI's exponent and fraction codes, and
+    grouped digits wrongly (764 of the TEXT cells of the four TEXT test files of the corpus).
+    The CLI hands the engine the editor's formatter (`set_text_format` of
+    `@gladoffice/xlsx-wasm/engine`, with `textFunction` of
+    `@gladoffice/sheets-core/display-text`, in the workbook's date system), so `sheet read`
+    and `sheet apply` answer TEXT as the grid does, a number written as text formatted as
+    that number, any other text or a logical value by the text section. The editor's engine
+    worker sets the same formatter before each recalculation (the recalculation overlay and
+    the save's formula results), loading it on the first one, so the worker starts as light
+    as before. Without a host formatter IronCalc's own formatter answers. Both
+    engines run one case table taken from the corpus files' cached values
+    (`packages/sheets-core/tests/text-function-cases.json`). Acceptance:
+    `textFunction matches Excel on the shared case table`,
+    `TEXT in the CLI matches Excel on the shared case table`,
+    `text_formats_with_the_host_formatter`.
   - **LET.** A name whose value is a reference, a name or a constant is replaced by it before
     the calculation runs, so a reference stays a reference (`LET(x,E2,ROW(x))` is 2); any
     other value is computed once, where it is first read, and every later read takes that

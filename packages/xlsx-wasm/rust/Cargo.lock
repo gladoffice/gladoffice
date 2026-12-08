@@ -320,6 +320,7 @@ dependencies = [
 name = "gladoffice-xlsx-wasm"
 version = "0.1.0"
 dependencies = [
+ "ironcalc_base",
  "js-sys",
  "serde",
  "serde-wasm-bindgen",

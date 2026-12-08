@@ -16,7 +16,7 @@ import {
   type BaseFunction,
   type FUNCTION_NAMES_DATE,
 } from '@univerjs/engine-formula'
-import { formatCellValue } from '@gladoffice/sheets-core/number-format'
+import { textFunction } from '@gladoffice/sheets-core/display-text'
 import type { UniverRuntime } from './univer-state'
 
 /** A function class of Univer's own. */
@@ -105,8 +105,7 @@ function textExecutor(is1904: () => boolean): BaseFunction {
           const parsed = isRealNum(raw) ? null : getNumfmtParseValueFilter(raw)
           input = isRealNum(raw) ? Number(raw) : typeof parsed?.v === 'number' ? parsed.v : raw
         }
-        if (code === '') return StringValueObject.create('')
-        return StringValueObject.create(formatCellValue(code, input, { date1904: is1904() }))
+        return StringValueObject.create(textFunction(input, code, is1904()))
       })
     }
   })('TEXT')
