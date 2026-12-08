@@ -50,16 +50,18 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The style site and the Help site have their own configs in `e2e/styles-site/`. The style
-  site's tests run on any build (their guard answers our picture and font sites empty); the
-  Help tests need the `--local-assets` Help build, because "a Help page makes no request to
-  another origin" allows only the page's own origin and the production build loads its fonts
-  from font0. Never point `GLADOFFICE_HELP_TEST_URL` at a production build (the :4179 preview):
+  site's tests run on a production or a `--local-assets` build (their guard answers our
+  picture and font sites empty), but a full one: `--no-render` leaves out the live previews
+  that `preview.spec.ts` and the style page's notes test open. The Help tests need the
+  `--local-assets` Help build, because "a Help page makes no request to another origin"
+  allows only the page's own origin and the production build loads its fonts from font0.
+  Never point `GLADOFFICE_HELP_TEST_URL` at a production build (the :4179 preview):
 
   ```bash
-  node apps/styles-site/scripts/build.mjs --no-render
-  bunx playwright test -c e2e/styles-site/playwright.config.ts --project=chromium --workers=1
-  GLADOFFICE_HELP_ALLOW_MISSING=1 node apps/styles-site/scripts/build-help.mjs --local-assets
-  bunx playwright test -c e2e/styles-site/help.config.ts --project=chromium --workers=1
+  flock ../tmp/build.lock bun run build:styles-site
+  flock ../tmp/e2e.lock bunx playwright test -c e2e/styles-site/playwright.config.ts --project=chromium --workers=1
+  GLADOFFICE_HELP_ALLOW_MISSING=1 flock ../tmp/build.lock node apps/styles-site/scripts/build-help.mjs --local-assets
+  flock ../tmp/e2e.lock bunx playwright test -c e2e/styles-site/help.config.ts --project=chromium --workers=1
   ```
 
 - `bun run assets:fetch` hard-links the pictures, fonts and model files of a worktree to one
