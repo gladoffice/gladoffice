@@ -13,6 +13,7 @@ import { uiStore } from '@/app/stores/uiStore';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readMetadata } from '@/engine/pdfium/metadata';
+import { ALL_PERMISSIONS, encryptDocument, PERMISSION } from '@/engine/pdfium/security';
 import { extractPageText } from '@/engine/pdfium/text';
 import { readLinks } from '@/engine/pdfium/links';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
@@ -188,6 +189,28 @@ it('PDF replace pages dialog swaps the current page for the picked file in the s
   const restored = await savedPages();
   expect(restored.map((page) => page.width)).toEqual([595, 842]);
   expect(restored[0]!.text).not.toContain('Hello');
+});
+it('PDF replace pages dialog refuses a source that does not allow copying', async () => {
+  const locked = await PdfDocument.open(await makeFixture('text'));
+  encryptDocument(locked, {
+    userPassword: '',
+    ownerPassword: 'owner',
+    permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+  });
+  const bytes = locked.save();
+  locked.dispose();
+  const before = documentStore.getState().file!.bytes;
+  setPlatform({
+    saveAs,
+    openFiles: vi.fn<Platform['openFiles']>().mockResolvedValue([{ name: 'locked.pdf', bytes }]),
+    openExternal: vi.fn(),
+  });
+  setup(ReplacePagesDialog);
+  click(screen.getByRole('button', { name: 'Browse…' }));
+  await waitFor(() => expect(screen.getByDisplayValue('locked.pdf')).toBeInTheDocument());
+  click(screen.getByRole('button', { name: 'Replace' }));
+  await waitFor(() => expect(uiStore.getState().errorDialog).not.toBeNull());
+  expect(documentStore.getState().file!.bytes).toBe(before);
 });
 it('PDF link dialog validates its URL and writes the chosen link rectangle', async () => {
   const rect = { left: 10, bottom: 10, right: 100, top: 40 };

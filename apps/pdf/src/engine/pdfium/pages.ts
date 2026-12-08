@@ -4,6 +4,7 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
+import { assertCopyAllowed } from './security';
 
 interface Box {
   left: number;
@@ -106,6 +107,20 @@ export async function importPages(
   });
 }
 
+/** Pages of another PDF (Insert pages from file, Replace pages): its copy permission must allow it. */
+export function importFilePages(
+  doc: PdfDocument,
+  source: Uint8Array | PdfDocument,
+  insertIndex: number,
+  indices?: number[],
+  password?: string,
+): Promise<number> {
+  return withSource(source, password, (src) => {
+    assertCopyAllowed(src);
+    return importPages(doc, src, insertIndex, indices);
+  });
+}
+
 /** Insert `count` empty pages of `size` at `index`. */
 export function insertBlankPages(
   doc: PdfDocument,
@@ -134,7 +149,7 @@ export async function replacePages(
   for (const i of targets) assertIndex(doc, i);
   if (targets.length === 0) return;
   const first = targets[0]!;
-  const inserted = await importPages(doc, source, first, sourceIndices, password);
+  const inserted = await importFilePages(doc, source, first, sourceIndices, password);
   // The originals moved down by `inserted`.
   deletePages(
     doc,

@@ -6,9 +6,8 @@
  */
 import { renderPages } from '../engine/convert/pdfToImages';
 import { documentText } from '../engine/convert/text';
-import { PdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
-import { userPermissions } from '../engine/pdfium/security';
+import { assertCopyAllowed } from '../engine/pdfium/security';
 
 export { imagesToPdf, jpegSize, type ImageInput } from '../engine/convert/imagesToPdf';
 export { encodeRgbaAsPng } from '../engine/text/util/externalImageEdit';
@@ -28,12 +27,13 @@ export interface PagePixels {
  */
 export async function openPdfForExport(bytes: Uint8Array, password?: string): Promise<PdfDocument> {
   const doc = await PdfDocument.open(bytes, password);
-  if (userPermissions(doc).copy) return doc;
-  doc.dispose();
-  throw new PdfError(
-    'UNSUPPORTED',
-    "The PDF's permissions do not allow copying its content: the owner password is required",
-  );
+  try {
+    assertCopyAllowed(doc);
+  } catch (err) {
+    doc.dispose();
+    throw err;
+  }
+  return doc;
 }
 
 async function withDocument<T>(

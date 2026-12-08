@@ -9,6 +9,7 @@ import { readDocument } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages } from '@/engine/pdfium/pages';
+import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { edited, pageIndices, type PdfOpDefinition } from './ops';
 import {
   MAX_OUTPUTS,
@@ -44,16 +45,23 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
       if ((input.after as number) > context.pageCount)
         throw new PdfAgentFailure('invalid', `This PDF has ${context.pageCount} pages.`);
       const file = await context.attachment(input.attachment as number, ['pdf']);
-      let count: number;
+      let attached: PdfDocument;
       try {
-        const attached = await PdfDocument.open(file.bytes);
-        count = attached.pageCount;
-        attached.dispose();
+        attached = await PdfDocument.open(file.bytes);
       } catch {
         throw new PdfAgentFailure(
           'invalid',
           `Attachment ${input.attachment as number} is not a PDF that opens without a password.`,
         );
+      }
+      const count = attached.pageCount;
+      try {
+        // checked here too so the model reads why, not the editor's error dialog
+        assertCopyAllowed(attached);
+      } catch (err) {
+        throw new PdfAgentFailure('forbidden', (err as Error).message);
+      } finally {
+        attached.dispose();
       }
       context.guard.assertCurrent();
       const indices = input.pages ? pageIndices(input.pages, count) : undefined;
