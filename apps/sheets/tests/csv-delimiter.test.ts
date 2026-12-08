@@ -22,9 +22,11 @@ function opener(opened: Record<string, unknown>, reopened: Record<string, unknow
     selectWorkbook: async () => opened,
     reopenText,
   }
+  let loaded = (): void => {}
   const openLazyWorkbook = vi.fn(
     async (_file: unknown, opts?: { onInitialRangeLoaded?: () => void }) => {
-      opts?.onInitialRangeLoaded?.()
+      // the first range arrives after the open returns, as on a slow load
+      loaded = () => opts?.onInitialRangeLoaded?.()
       return true
     },
   )
@@ -36,7 +38,16 @@ function opener(opened: Record<string, unknown>, reopened: Record<string, unknow
     openLazyWorkbook,
     setNeedsSave: vi.fn(),
   })
-  return { handleInspectWorkbook, reopenText, openLazyWorkbook }
+  return {
+    handleInspectWorkbook: async () => {
+      await handleInspectWorkbook()
+      // no notice before the grid shows the file: its button could not reopen yet
+      expect(toasts).toEqual([])
+      loaded()
+    },
+    reopenText,
+    openLazyWorkbook,
+  }
 }
 
 it('an ambiguous CSV opens with a notice that reopens it the other way', async () => {

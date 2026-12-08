@@ -650,7 +650,7 @@ last column (XFD) are LET names, not a column range`.
   (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
   lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
-  outside quotes:
+  outside quotes, the lines of a quoted field that spans several counting as one record:
   1. a `sep=` first line names the delimiter;
   2. a tab on at least half of the lines, and on no fewer lines than a comma: tab;
   3. else a semicolon on at least half of the lines, and on no fewer lines than a comma
@@ -666,14 +666,15 @@ last column (XFD) are LET names, not a column range`.
      as before. The result is `{ delimiter, ambiguous, alternative }`; `alternative` is the other
      reading of an ambiguous file. A `.tsv` pins the tab and a JSON table the comma.
 
-  An ambiguous open in the app shows the editor's notice (its toast, shown 20 s like the
+  An ambiguous open in the app shows, once the grid shows the file, the editor's notice (its
+  toast, shown 20 s like the
   `.gladsheet` review notice), with one button that reopens the same file the other way:
   "Opened with commas as decimal marks." with **Open with commas as separators** (a file also
   cut at a sheet's edge says both in that one toast, as an error). The delimiter can
   also be chosen by hand in one small dialog, **Delimiter** (Automatic, Comma, Semicolon, Tab;
   the shared Select): Data › From Text/CSV asks it before the file picker, and **Reopen as…**
   in Data › Get Data (enabled on a tab opened from a CSV or TSV file) asks it, starting at the
-  delimiter the tab opened with (Automatic for one a `sep=` line named), and reopens the file
+  delimiter the tab opened with (Automatic when a `sep=` line named another character), and reopens the file
   that way. Data › From Text/CSV of a `.tsv` file splits at the tab. A reopen replaces the tab's
   content: after an edit it asks first, with the shell's confirm. The CLI takes the same
   choice: `convert --delimiter auto|comma|semicolon|tab` for csv→xlsx (MCP `convert`'s

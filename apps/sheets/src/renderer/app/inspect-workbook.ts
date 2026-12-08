@@ -75,10 +75,17 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
     if (workbookOpeningRef.current) return
     workbookOpeningRef.current = true
     setOpeningWorkbook(true)
+    // the ambiguous CSV's notice waits for the first range: its button reopens, which an open
+    // in progress would refuse
+    let opened = false
+    let whenOpened = (): void => {}
     const finishOpening = (): void => {
       workbookOpeningRef.current = false
       setOpeningWorkbook(false)
       focusSheetGrid()
+      opened = true
+      whenOpened()
+      whenOpened = () => {}
     }
     try {
       if (!window.desktopApi) {
@@ -103,15 +110,18 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       // one button opens it the other way (one toast shows at a time, so they share it)
       const cut = selected.truncatedRows || selected.truncatedColumns ? t('appCsvCut') : ''
       const alternative = selected.delimiterAlternative
-      if (alternative !== undefined)
-        showToast(`${cut} ${t('appCsvOpenedDecimal')}`.trim(), cut ? 'error' : 'info', null, {
-          duration: REVIEW_NOTICE_MS,
-          action: {
-            label: t('appCsvOpenSeparators'),
-            onClick: () => void handleReopenText(alternative),
-          },
-        })
-      else if (cut) showToast(cut, 'error')
+      if (alternative !== undefined) {
+        const notice = () =>
+          showToast(`${cut} ${t('appCsvOpenedDecimal')}`.trim(), cut ? 'error' : 'info', null, {
+            duration: REVIEW_NOTICE_MS,
+            action: {
+              label: t('appCsvOpenSeparators'),
+              onClick: () => void handleReopenText(alternative),
+            },
+          })
+        if (opened) notice()
+        else whenOpened = notice
+      } else if (cut) showToast(cut, 'error')
       // a newer GladOffice's .gladsheet opens read-only until Save As (shell.md); a merged
       // one names what a person should check before saving marks it reviewed
       const notices = [

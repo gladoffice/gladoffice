@@ -71,13 +71,22 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   let semicolonLines = 0
   let commaLines = 0
   let decimalCommas = true
-  // Quote state carries across lines: a quoted field may span line breaks,
-  // and delimiters inside it must never be counted.
+  let records = 0
+  // Quote state carries across lines: a quoted field may span line breaks, its delimiters
+  // never count, and its lines are one record.
   let quoted = false
-  for (const line of lines) {
-    let tabs = 0
-    let semicolons = 0
-    let commas = 0
+  let tabs = 0
+  let semicolons = 0
+  let commas = 0
+  const endRecord = () => {
+    if (commas > 1) decimalCommas = false
+    if (tabs > 0) tabLines += 1
+    if (semicolons > 0) semicolonLines += 1
+    if (commas > 0) commaLines += 1
+    records += 1
+    tabs = semicolons = commas = 0
+  }
+  for (const [at, line] of lines.entries()) {
     for (let index = 0; index < line.length; index += 1) {
       const character = line[index]
       if (character === '"') {
@@ -93,13 +102,9 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
         if (!isDigit(line[index - 1]) || !isDigit(line[index + 1])) decimalCommas = false
       }
     }
-    if (commas > 1) decimalCommas = false
-    if (tabs > 0) tabLines += 1
-    if (semicolons > 0) semicolonLines += 1
-    if (commas > 0) commaLines += 1
+    if (!quoted || at === lines.length - 1) endRecord()
   }
-  const onMostLines = (count: number) =>
-    count > 0 && count * 2 >= lines.length && count >= commaLines
+  const onMostLines = (count: number) => count > 0 && count * 2 >= records && count >= commaLines
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
   if (onMostLines(semicolonLines)) return { delimiter: ';', ambiguous: false }
   // only where the decimal is a comma can the other reading hold numbers; Excel's list

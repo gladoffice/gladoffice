@@ -184,17 +184,18 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         .filter(|line| !line.is_empty())
         .take(20)
         .collect();
-    let (mut tab_lines, mut semicolon_lines, mut comma_lines) = (0, 0, 0);
+    let (mut tab_lines, mut semicolon_lines, mut comma_lines, mut records) = (0, 0, 0, 0);
     let mut decimal_commas = true;
-    // Quote state carries across lines: a quoted field may span line breaks.
+    // Quote state carries across lines: a quoted field may span line breaks, its delimiters
+    // never count, and its lines are one record.
     let mut quoted = false;
-    for line in &lines {
+    let (mut tabs, mut semicolons, mut commas) = (0, 0, 0);
+    for (at, line) in lines.iter().enumerate() {
         let bytes = line.as_bytes();
         let digit = |at: Option<usize>| {
             at.and_then(|at| bytes.get(at))
                 .is_some_and(u8::is_ascii_digit)
         };
-        let (mut tabs, mut semicolons, mut commas) = (0, 0, 0);
         let mut index = 0;
         while index < bytes.len() {
             match bytes[index] {
@@ -213,15 +214,20 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
             }
             index += 1;
         }
+        if quoted && at + 1 < lines.len() {
+            continue;
+        }
         if commas > 1 {
             decimal_commas = false;
         }
         tab_lines += usize::from(tabs > 0);
         semicolon_lines += usize::from(semicolons > 0);
         comma_lines += usize::from(commas > 0);
+        records += 1;
+        (tabs, semicolons, commas) = (0, 0, 0);
     }
     let on_most_lines =
-        |count: usize| count > 0 && count * 2 >= lines.len() && count >= comma_lines;
+        |count: usize| count > 0 && count * 2 >= records && count >= comma_lines;
     if on_most_lines(tab_lines) {
         return CsvDelimiter::plain('\t');
     }
