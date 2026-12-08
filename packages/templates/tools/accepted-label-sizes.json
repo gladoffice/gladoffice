@@ -804,14 +804,14 @@
       "page": 1,
       "size": 17,
       "style": "Montserrat|600|#2f2a33",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (question1: text 49px taller than its box 25px)"
     },
     {
       "template": "doc-borrowing-depot-observatory-t059",
       "page": 2,
       "size": 15,
       "style": "Schibsted Grotesk|800|#1b2733",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: seg0-0 runs into segline1"
     },
     {
       "template": "doc-briar-clear-handoff-case-n020",
@@ -832,147 +832,70 @@
       "page": 2,
       "size": 11,
       "style": "B612|400|#172A2E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-cedarpaw-record-sleeve-g5053",
-      "page": 1,
-      "size": 14,
-      "style": "Source Sans 3|400|#253A3C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: schedule-date-3 meets \" On site \" (schedule-label-3)"
     },
     {
       "template": "doc-city-to-tide-g30186",
       "page": 1,
       "size": 15,
       "style": "B612|400|#F5F3EC",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-city-to-tide-g30186",
-      "page": 2,
-      "size": 15,
-      "style": "B612|400|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-clearpath-cleaning-proposal-n152",
-      "page": 2,
-      "size": 18,
-      "style": "Hanken Grotesk|400|#14284B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-counterkind-kitchen-list-n284",
-      "page": 1,
-      "size": 15,
-      "style": "Source Sans 3|600|#65656A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: quantity-label wraps to 3 lines"
     },
     {
       "template": "doc-counterkind-kitchen-list-n284",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|700|#1C1C1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-counterkind-kitchen-list-n284",
-      "page": 1,
-      "size": 16,
-      "style": "Source Sans 3|400|#65656A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-counterkind-kitchen-list-n284",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#1C1C1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (price-label: text 54px taller than its box 33px)"
     },
     {
       "template": "doc-crate-ladder-hire-o193",
       "page": 1,
       "size": 14,
       "style": "Inter|700|#151515",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: item0 runs into row0"
     },
     {
       "template": "doc-crate-ladder-hire-o193",
       "page": 2,
       "size": 13,
       "style": "Inter|700|#151515",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: td0 \"£12\" breaks between \"1\" and \"2\""
     },
     {
       "template": "doc-crumb-co-ordering-o018",
       "page": 2,
       "size": 16,
       "style": "Hanken Grotesk|700|#14284b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: result-lab0 wraps to 2 lines"
     },
     {
       "template": "doc-curve-eight-apartment-guide-n412",
       "page": 1,
       "size": 15,
       "style": "Open Sans|400|#282A2F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (arrival-label: text 57px taller than its box 34px)"
     },
     {
       "template": "doc-dunmere-refill-market-o100",
       "page": 3,
       "size": 13,
       "style": "Hanken Grotesk|400|#2b2621",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-february-household-budget-n297",
-      "page": 1,
-      "size": 16,
-      "style": "Source Sans 3|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: axis-1 runs into bar-grid-1-3"
     },
     {
       "template": "doc-february-household-budget-n297",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|400|#1C1C1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-february-household-budget-n297",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#4D4D54",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-february-household-budget-n297",
-      "page": 1,
-      "size": 18,
-      "style": "Source Sans 3|400|#1C1C1E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-field-ladle-clear-numbers-n203",
-      "page": 1,
-      "size": 15,
-      "style": "Source Sans 3|700|#3D405B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-fold-one-brand-system-n220",
-      "page": 2,
-      "size": 14,
-      "style": "Source Sans 3|600|#39ff88",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (save-label: text 52px taller than its box 32px)"
     },
     {
       "template": "doc-fuller-winter-cupboard-o028",
       "page": 1,
       "size": 19,
       "style": "Source Sans 3|400|#111418",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: choice0 comes too close to slip-title"
     },
     {
       "template": "doc-hann-shore-notes-g31950",
@@ -982,34 +905,6 @@
       "reason": "would break the layout: breaks-word: people-label \"volunteers\" breaks between \"r\" and \"s\""
     },
     {
-      "template": "doc-hann-shore-notes-g31950",
-      "page": 1,
-      "size": 15,
-      "style": "Spline Sans|700|#123241",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-hann-shore-notes-g31950",
-      "page": 2,
-      "size": 17,
-      "style": "Spline Sans|700|#123241",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-harbour-move-status-o040",
-      "page": 1,
-      "size": 17,
-      "style": "Inter|400|#2F3A44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-harbour-move-status-o040",
-      "page": 1,
-      "size": 17,
-      "style": "Inter|600|#2F3A44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "doc-hillside-grain-review-o001",
       "page": 1,
       "size": 18,
@@ -1017,277 +912,144 @@
       "reason": "would break the layout: label558 comes too close to note558"
     },
     {
-      "template": "doc-iris-vale-red-reference-n193",
-      "page": 1,
-      "size": 16,
-      "style": "Hanken Grotesk|700|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "doc-leaf-kettle-quarterly-o114",
       "page": 1,
       "size": 16,
       "style": "Inter|400|#1e2a44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label0 runs into coral-glow"
     },
     {
       "template": "doc-leith-night-garden-g31573",
       "page": 2,
       "size": 14,
       "style": "Spline Sans|400|#16253B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-lights-back-on-t009",
-      "page": 4,
-      "size": 18,
-      "style": "Source Sans 3|700|#111418",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-local1000-onsen-ryokan-wellness-program-g20120",
-      "page": 1,
-      "size": 19,
-      "style": "Noto Sans JP|500|#F3F6F4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-luanda-reading-room-brief-g6069",
-      "page": 2,
-      "size": 20,
-      "style": "Source Sans 3|700|#25424c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-milano-studio-budget-g6167",
-      "page": 1,
-      "size": 17,
-      "style": "Barlow Condensed|600|#FFF8F2",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-morrow-feedback-summary-n126",
-      "page": 1,
-      "size": 17,
-      "style": "Source Serif 4|600|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: cost-label-0 comes too close to cost-label-1"
     },
     {
       "template": "doc-morrow-growth-report-n001",
       "page": 2,
       "size": 18,
       "style": "Figtree|400|#1a1a1a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-muenchen-cashflow-clarity-g10514",
-      "page": 1,
-      "size": 25,
-      "style": "Inter|400|#1646BA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-muenchen-cashflow-clarity-g10514",
-      "page": 1,
-      "size": 25,
-      "style": "Inter|600|#1646BA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: label1 wraps to 2 lines"
     },
     {
       "template": "doc-night-listening-proposal-g8415",
       "page": 2,
       "size": 14,
       "style": "Noto Sans JP|400|#D9DEE5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-north-voe-harvest-handover-g31072",
-      "page": 2,
-      "size": 17,
-      "style": "Alegreya Sans|400|#164D3A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e7 wraps to 2 lines"
     },
     {
       "template": "doc-patchwork-school-week-t104",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|700|#2A2A2A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: day2 \"Wednesday\" breaks between \"s\" and \"d\""
     },
     {
       "template": "doc-pattern-detectives-g30060",
       "page": 1,
       "size": 10.5,
       "style": "DM Sans|500|#77D4B1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: places-label \"places\" breaks between \"e\" and \"s\""
     },
     {
       "template": "doc-phuket-shadow-story-brief-g8608",
       "page": 1,
       "size": 13,
       "style": "Sarabun|400|#1B3642",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (g8608-brief-field-2: text 51px taller than its box 44px)"
     },
     {
       "template": "doc-rainy-day-reserve-g31195",
       "page": 1,
       "size": 15,
       "style": "Source Sans 3|400|#1C1C1C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (cost-label-1: text 55px taller than the original text 28px)"
     },
     {
       "template": "doc-riverbank-growing-together-o008",
       "page": 3,
       "size": 13,
       "style": "Source Sans 3|600|#3a3a3a",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (total-label: text 55px taller than the original text 28px)"
     },
     {
       "template": "doc-saturday-pot-account-g30317",
       "page": 1,
       "size": 16.5,
       "style": "Source Serif 4|400|#263B43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: tally-label-1 wraps to 2 lines"
     },
     {
       "template": "doc-saturday-pot-account-g30317",
       "page": 2,
       "size": 18,
       "style": "Source Serif 4|400|#263B43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: account-label-3 runs into total-rule"
     },
     {
       "template": "doc-saturday-pot-account-g30317",
       "page": 2,
       "size": 18,
       "style": "Source Serif 4|700|#263B43",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-shore-leave-log-g32080",
-      "page": 1,
-      "size": 15,
-      "style": "Figtree|400|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: account-label-4 runs into total-rule"
     },
     {
       "template": "doc-shorter-linen-loop-t016",
       "page": 2,
       "size": 14,
       "style": "Hanken Grotesk|700|#14284b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (chart-label: text 54px taller than its box 38px)"
     },
     {
       "template": "doc-silk-small-moves-g31321",
       "page": 1,
       "size": 13,
       "style": "Spline Sans|500|#1C1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-silk-small-moves-g31321",
-      "page": 2,
-      "size": 17,
-      "style": "Spline Sans|500|#F3E9D6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-spoke-sprocket-book-a-repair-o163",
-      "page": 1,
-      "size": 16,
-      "style": "Inter|400|#30363c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: qty-note wraps to 3 lines"
     },
     {
       "template": "doc-spoke-team-tune-up-o068",
       "page": 1,
       "size": 14,
       "style": "Open Sans|700|#1e1e1e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: e11 meets \" 08:35 / 10m \" (e15)"
     },
     {
       "template": "doc-sunday-pot-batch-g30565",
       "page": 1,
       "size": 12,
       "style": "B612 Mono|400|#1A1A1A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-tap-tin-garden-t013",
-      "page": 1,
-      "size": 14,
-      "style": "Source Sans 3|700|#2e3a3f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-tap-tin-garden-t013",
-      "page": 2,
-      "size": 14,
-      "style": "Source Sans 3|700|#2e3a3f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-tap-tin-garden-t013",
-      "page": 3,
-      "size": 14,
-      "style": "Source Sans 3|700|#2e3a3f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-tap-tin-garden-t013",
-      "page": 4,
-      "size": 14,
-      "style": "Source Sans 3|700|#2e3a3f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: overlaps-text: quantity-2 meets \" 300 ml + 60 g \" (quantity-3)"
     },
     {
       "template": "doc-vera-room-better-living-n199",
       "page": 1,
       "size": 14,
       "style": "Lato|700|#3A3F44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (fee-head: word 166px wider than box 136px)"
     },
     {
       "template": "doc-vera-room-better-living-n199",
       "page": 1,
       "size": 16,
       "style": "Lato|400|#3A3F44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: materials comes too close to delivery"
     },
     {
       "template": "doc-weekly-hours-board-o169",
       "page": 1,
       "size": 14,
       "style": "Inter|700|#1d1d1d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: totallabel wraps to 2 lines"
     },
     {
       "template": "doc-willow-checked-clear-invoice-n201",
       "page": 1,
       "size": 13,
       "style": "Hanken Grotesk|700|#2E3A46",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-willow-checked-clear-invoice-n201",
-      "page": 1,
-      "size": 15,
-      "style": "Hanken Grotesk|700|#1F6E5A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-willowbank-toner-exam-n174",
-      "page": 1,
-      "size": 13,
-      "style": "Open Sans|600|#0A0A0A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "doc-willowbank-toner-exam-n174",
-      "page": 1,
-      "size": 17,
-      "style": "Open Sans|600|#F2F2EE",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: amount3 \"£120.00\" breaks between \"0\" and \"0\""
     },
     {
       "template": "email-local1000-ecommerce-sale-g20410",
