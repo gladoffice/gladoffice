@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { parseDocx } from '../src/parse'
 import { buildDocx } from './helpers/build-docx'
@@ -151,7 +153,7 @@ describe('VML textbox display extraction', () => {
       }),
     )
     expect(doc.blocks[0].type).toBe('paragraph')
-    expect(doc.blocks[0].runs).toEqual([{ text: '1', instrField: 'PAGE' }])
+    expect(doc.blocks[0].runs).toEqual([{ text: '1', instrField: 'PAGE', fldSimple: '' }])
   })
 })
 

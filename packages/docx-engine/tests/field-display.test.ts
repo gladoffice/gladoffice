@@ -1166,7 +1166,7 @@ describe('TOC entries without TOC styles (PAGEREF behind a right tab)', () => {
     ] as never)
     const xml = await documentXmlOf(saved)
     expect(xml).toMatch(
-      /<w:hyperlink w:anchor="_Toc7">[\s\S]*Chapter 7[\s\S]*PAGEREF _Toc7 \\h [\s\S]*>12<\/w:t>[\s\S]*<w:fldChar w:fldCharType="end"\/><\/w:r><\/w:hyperlink>/,
+      /<w:hyperlink w:anchor="_Toc7">[\s\S]*Chapter 7[\s\S]*<w:fldSimple w:instr=" PAGEREF _Toc7 \\h ">[\s\S]*>12<\/w:t><\/w:r><\/w:fldSimple><\/w:hyperlink>/,
     )
     expect(xml).not.toContain('w:rStyle w:val="Hyperlink"')
   })

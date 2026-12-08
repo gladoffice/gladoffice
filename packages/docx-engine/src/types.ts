@@ -161,9 +161,11 @@ export interface Run {
   zoteroFieldId?: number
   /** Position of this run inside a Zotero field that may span several paragraphs. */
   zoteroFieldPart?: 'single' | 'begin' | 'inside' | 'end'
-  /** A citation field's code as read, from its begin run through its separate run
-   * (citation-fields.ts); written back in place of a code made from `instrField` */
+  /** A citation's or an unmodeled field's code as read, from its begin run through its
+   * separate run (citation-fields.ts); written back in place of a code made from `instrField` */
   fldCodeXml?: string
+  /** read from a w:fldSimple with these other attributes (w:fldLock...), written back as one */
+  fldSimple?: string
   /** Original field-begin run XML (w:fldChar + w:ffData), written back verbatim so form-field
    * definitions survive; when set, the run text is a synthesized glyph (☐/☒), not a cached result */
   fldBeginXml?: string

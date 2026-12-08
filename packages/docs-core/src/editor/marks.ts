@@ -415,8 +415,10 @@ export const InstrFieldMark = Mark.create({
   addAttributes() {
     // beginXml: preserved w:fldChar begin run (form-field ffData) for verbatim write-back
     // fieldId/fieldPart are runtime-only and keep cross-paragraph Zotero fields addressable.
-    // code: a citation field's code as read (EndNote's EN.CITE.DATA record...), written back
-    // as it was; rendered so a copy pasted in the editor keeps it
+    // code: a citation's or an unmodeled field's code as read (EndNote's EN.CITE.DATA
+    // record, an IF's nested fields...), written back as it was; rendered so a copy pasted in
+    // the editor keeps it. simple: read from a w:fldSimple with these other attributes
+    // (w:fldLock...), written back as one
     return {
       instr: { default: '' },
       beginXml: { default: null },
@@ -424,6 +426,8 @@ export const InstrFieldMark = Mark.create({
       fieldId: { default: null, rendered: false },
       fieldPart: { default: null, rendered: false },
       code: { default: null },
+      // written into the file as is, so never taken from pasted HTML
+      simple: { default: null, rendered: false, parseHTML: () => null },
     }
   },
   parseHTML() {

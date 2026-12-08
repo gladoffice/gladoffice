@@ -9,12 +9,15 @@ import {
   bookmarkMarkers,
   generateParagraphXml,
   generateTableModelXml,
+  COMMENT_MARKER_RE,
+  commentKeys,
   inlineRunsXml,
+  lostMarkers,
   mergePPrFormat,
   patchTextboxContents,
   splitXmlChildren,
   type TextboxParaPatch,
-  withBookmarkMarkers,
+  withMarkers,
 } from './generate'
 import {
   NOTE_CONTENT_TYPE,
@@ -1540,6 +1543,12 @@ export async function saveDocx(
 
   const parts: string[] = [...detachedOpaque]
   const keepParaId = paraIdKeeper(documentXml, elements, finalBlocks)
+  // comments some paragraph's runs write (one split by Enter goes with the runs, not twice)
+  const carriedComments = new Set(
+    finalBlocks.flatMap((fb) =>
+      fb.kind === 'generated' ? fb.block.runs.flatMap((r) => r.commentIds ?? []) : [],
+    ),
+  )
   for (let i = 0; i < finalBlocks.length; i++) {
     const fb = finalBlocks[i]
     let xml: string
@@ -1551,12 +1560,14 @@ export async function saveDocx(
       fbDocxIndex = fb.docxIndex
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
-      // the original paragraph's bookmarks keep their ids and places at its ends, so one
-      // that ends in another paragraph stays paired; only a name new to it is written anew
+      // the original paragraph's bookmarks, the comment markers and resultless fields the
+      // rewrite lost keep their ids and places at its ends, so one that ends in another
+      // paragraph stays paired; only a bookmark name new to it is written anew
       const el = fb.docxIndex !== undefined ? elements[fb.docxIndex] : undefined
       const original = el ? documentXml.slice(el.start, el.end) : ''
+      const isPara = /^<w:p[\s>]/.test(original)
       const names = new Set([...(fb.block.bookmarks ?? []), ...(fb.block.hiddenBookmarks ?? [])])
-      const marks = /^<w:p[\s>]/.test(original)
+      const marks = isPara
         ? bookmarkMarkers(original, (n) => names.has(n))
         : { starts: '', ends: '', names: new Set<string>() }
       const fresh = (list?: string[]) => list?.filter((n) => !marks.names.has(n))
@@ -1569,7 +1580,13 @@ export async function saveDocx(
         },
         genCtx,
       )
-      xml = keepParaId(withBookmarkMarkers(xml, marks), fb.docxIndex)
+      const lost = isPara
+        ? lostMarkers(original, commentKeys(xml), carriedComments)
+        : { starts: '', ends: '' }
+      xml = keepParaId(
+        withMarkers(xml, { starts: marks.starts + lost.starts, ends: marks.ends + lost.ends }),
+        fb.docxIndex,
+      )
     } else if (fb.kind === 'table') {
       fbDocxIndex = fb.docxIndex
       xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)
@@ -1684,6 +1701,7 @@ export async function saveDocx(
     )
   }
 
+  newDocumentXml = oneMarkerPerComment(newDocumentXml)
   if (options.comments !== undefined) {
     newDocumentXml = removeDeletedCommentMarkers(
       newDocumentXml,
@@ -2061,6 +2079,34 @@ function xmlTagEnd(xml: string, start: number): number {
     }
   }
   return xml.length
+}
+
+/** a comment's first start and last end and reference: Enter inside its text writes its
+ * markers in both halves */
+function oneMarkerPerComment(xml: string): string {
+  // a text box's VML fallback repeats its markers for readers that take that branch
+  const fallbacks = [...xml.matchAll(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g)]
+  const all = [...xml.matchAll(COMMENT_MARKER_RE)].filter(
+    (m) => !fallbacks.some((f) => m.index > f.index && m.index < f.index + f[0].length),
+  )
+  const keyOf = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`
+  // the first start, the last end and reference of each comment
+  const kept = new Map<string, number>()
+  all.forEach((m, i) => {
+    if (!m[1]?.startsWith('Start') || !kept.has(keyOf(m))) kept.set(keyOf(m), i)
+  })
+  // a range missing one of its ends (paragraphs joined) goes; its reference stays
+  const unpaired = (key: string) =>
+    !key.startsWith('Reference') &&
+    !kept.has(key.replace(/^(Start|End)/, (k) => (k === 'Start' ? 'End' : 'Start')))
+  let out = ''
+  let cursor = 0
+  all.forEach((m, i) => {
+    if (kept.get(keyOf(m)) === i && !unpaired(keyOf(m))) return
+    out += xml.slice(cursor, m.index)
+    cursor = m.index + m[0].length
+  })
+  return cursor ? out + xml.slice(cursor) : xml
 }
 
 function removeDeletedCommentMarkers(xml: string, liveIds: Set<string>): string {
