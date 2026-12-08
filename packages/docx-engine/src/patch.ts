@@ -34,7 +34,12 @@ import {
   stripInkRuns,
 } from './ink'
 import { resolveRelationshipTargetPath } from './parse-package'
-import { assertZipWithinLimits, resolveMainDocumentPath, type ParseExtras } from './parse'
+import {
+  assertZipWithinLimits,
+  resolveMainDocumentPath,
+  type DocumentPass,
+  type ParseExtras,
+} from './parse'
 import { cleanupDocxOwnedResources } from './resource-cleanup'
 import { loadDocxZip } from './zip-load'
 import {
@@ -394,6 +399,8 @@ export type SaveBlock = (
 }
 
 export interface SaveOptions {
+  /** the host's pass over the written main part; the parts it writes are saved too */
+  documentPass?: DocumentPass
   /** save timestamp (ISO), written to docProps/core.xml dcterms:modified; default = now */
   savedAt?: string
   /** Zotero document preferences; written as Word-compatible 255-character custom-property chunks */
@@ -1673,6 +1680,13 @@ export async function saveDocx(
     documentXml.slice(0, bodyContentStart) +
     balanceFieldChars(parts.join('')) +
     documentXml.slice(bodyContentEnd)
+  const passParts = new Map<string, string>()
+  if (options.documentPass)
+    newDocumentXml = await options.documentPass(newDocumentXml, {
+      read: async (path) => passParts.get(path) ?? zip.file(path)?.async('string'),
+      names: Object.keys(zip.files),
+      write: (path, xml) => passParts.set(path, xml),
+    })
 
   // every ref-less body sectPr picks up the new header/footer references
   // (the trailing sectPr already received them above and is skipped by the
@@ -1885,7 +1899,10 @@ export async function saveDocx(
 
   const coreEntry = zip.file(CORE_PROPS_PATH)
   const coreXmlOut = coreEntry
-    ? patchCoreProps(await coreEntry.async('string'), options.savedAt)
+    ? patchCoreProps(
+        passParts.get(CORE_PROPS_PATH) ?? (await coreEntry.async('string')),
+        options.savedAt,
+      )
     : null
 
   const out = new JSZip()
@@ -1929,6 +1946,8 @@ export async function saveDocx(
       out.file(name, customPropertiesXml, { date: entry.date })
     } else if (name === CORE_PROPS_PATH && coreXmlOut !== null) {
       out.file(name, coreXmlOut, { date: entry.date })
+    } else if (passParts.has(name)) {
+      out.file(name, passParts.get(name)!, { date: entry.date })
     } else if (options.partXml && options.partXml[name] !== undefined) {
       out.file(name, options.partXml[name], { date: entry.date })
     } else if (options.partBinary && options.partBinary[name] !== undefined) {

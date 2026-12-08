@@ -4,6 +4,7 @@ import {
   parseDocx,
   setAltChunkHtmlConverter,
   type AltChunkHtmlConverter,
+  type DocumentPass,
 } from '@gladoffice/docx-engine'
 import { defaultPaper } from '@gladoffice/platform/region-settings'
 import { openPass } from './model3d-open'
@@ -114,12 +115,18 @@ export async function parseDocxOffThread(
   return parsed
 }
 
+// the worker loads the pass with the engine; here, on the UI thread, it loads on use
+const documentPass: DocumentPass = async (xml, pkg) =>
+  xml.includes('<w:dataBinding')
+    ? (await import('@gladoffice/docs-core/docx-data-binding')).refreshDataBindings(xml, pkg)
+    : xml
+
 async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
   const paper = defaultPaper()
   const w = getWorker()
   if (!w) {
     parseStats.inline++
-    return parseDocx(bytes, { paper })
+    return parseDocx(bytes, { paper, documentPass })
   }
   const whole = bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
   const owned =
@@ -137,7 +144,7 @@ async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Pr
   // a lost buffer (worker crash) is the one case with nothing to retry on
   if (response.bytes.byteLength === 0) throw new Error(response.error)
   parseStats.inline++
-  return parseDocx(new Uint8Array(response.bytes), { paper })
+  return parseDocx(new Uint8Array(response.bytes), { paper, documentPass })
 }
 if (typeof window !== 'undefined') {
   ;(window as unknown as Record<string, unknown>).__docsParseStats = parseStats

@@ -42,6 +42,10 @@ export async function runDocxBuild(request: DocxBuildRequest): Promise<Uint8Arra
       ...(partBinary ? { partBinary: { ...options.partBinary, ...partBinary } } : {}),
     }
   }
+  if (request.parsed.internal.documentXml.includes('<w:dataBinding')) {
+    const { writeDataBindings } = await import('@gladoffice/docs-core/docx-data-binding')
+    options = { ...options, documentPass: writeDataBindings }
+  }
   const bytes = await saveDocx(request.parsed, request.saveBlocks, options)
   // a field the editor does not model, lost, refuses the save (docs-source-roundtrip.md)
   const { checkFields } = await import('@gladoffice/docs-core/editor/convert/field-check')

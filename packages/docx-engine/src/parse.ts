@@ -342,7 +342,19 @@ export interface ParseOptions {
   expandAltChunks?: boolean
   /** the page size of a section without w:pgSz: the app's default paper, else A4 */
   paper?: ParsedDoc['paper']
+  /** the host's pass over the main part before it is read (the save builds from its result) */
+  documentPass?: DocumentPass
 }
+
+/** `write` is given on save only: the parts it writes replace the package's own. */
+export type DocumentPass = (
+  xml: string,
+  pkg: {
+    read(path: string): Promise<string | undefined>
+    names: string[]
+    write?(path: string, xml: string): void
+  },
+) => Promise<string>
 
 export async function parseDocx(
   bytes: Uint8Array,
@@ -357,7 +369,12 @@ export async function parseDocx(
       throw new Error(`OpenDocument file (${mime}), not OOXML — save as .docx to open`)
     throw new Error('not a docx: missing word/document.xml')
   }
-  const documentXml = await zip.file(docPath)!.async('string')
+  let documentXml = await zip.file(docPath)!.async('string')
+  if (options.documentPass)
+    documentXml = await options.documentPass(documentXml, {
+      read: async (path) => zip.file(path)?.async('string'),
+      names: Object.keys(zip.files),
+    })
 
   const theme = await parseTheme(zip)
   const { styles, docDefaults } = await parseStyles(zip, theme.colors, theme.fonts)

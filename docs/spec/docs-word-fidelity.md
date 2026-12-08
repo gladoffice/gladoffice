@@ -808,6 +808,63 @@ Tests:
 - `apps/docs/tests/pagination-controller.test.ts`:
   `Docs defers width follow-ups while the document tail is still streaming`
 
+## 16. Data-bound content controls
+
+A content control with `w:dataBinding` shows the text of the node it is bound to, in a custom XML
+part (`customXml/itemN.xml`, found by the `ds:itemID` of its `itemPropsN.xml`) or in the core or
+extended properties (their fixed store ids), not the text cached in `w:sdtContent`. Word refreshes
+the control from the node on open and writes the control's text into the node when it saves
+(`paragraph-sdt`: the title "Android Security Final Design Report", where the file caches "This
+is the contents of the SDT."; `34a-mapped`, `tdf81507`, `hyperlink-binding-test`).
+
+Design: one module, `packages/docs-core/src/docx-data-binding.ts`, with an open pass and a save
+pass over the main document part, given to the engine as `documentPass` (`parseDocx` and
+`saveDocx` options; the Docs parse in the worker and inline, the Docs save job and the CLI pass
+it). Both passes read the same controls, by one rule: a plain path (`/prefix:name[n]/…`), a store
+without CDATA, a node with text and no child elements, and a control that is not a date,
+drop-down list, combo box, picture, check box, building block or group. Headers and footers are
+neither refreshed nor written.
+
+- Open: a control whose content is safe to rewrite (one paragraph at most; no field, drawing or
+  object, nested control, note reference, tracked change, comment range or `mc:AlternateContent`)
+  shows the node's value: the first text run takes it in its own formatting, the other text runs
+  go, and `w:showingPlcHdr` is dropped. A line break in the value (LF, CRLF or CR) becomes `w:br`
+  only in a `w:multiLine` control; Word runs the lines of any other control together. Any other
+  control keeps its cached text.
+- Save: a control is never matched with the control it was at open, by position or otherwise.
+  The open pass made every safe control show its node's value, so a control whose text (`w:t`, a
+  run's `w:tab`, `w:br` or `w:cr`, `w:noBreakHyphen` as U+2011, `w:softHyphen` as U+00AD; not
+  deleted text) differs from the value as shown was edited. Its text is written into the node,
+  and every control bound to that node keeps its binding, so all of them show the new value
+  when the file is opened again, in GladOffice and in Word. A control the user did not change
+  equals its node and is left alone, whatever happened around it (a deleted neighbour, a
+  formatting change, a joined paragraph).
+- Fail-safe: when the text cannot be written faithfully, the control drops its `w:dataBinding`
+  and keeps its text, and the node keeps its value. That is when the content is not safe (see
+  Open; a tracked change made in GladOffice is one), when the text has a line break and the
+  control is not multi-line, and when controls bound to one node were edited to different texts.
+  An empty control is left as it is. An edit that removes the control keeps its text as plain
+  text; typing over the whole value of an inline control keeps the control (`InlineSdtMark`).
+- Not done: path prefixes are not resolved through `w:prefixMappings` (local names are
+  compared); stores are paired with their `itemProps` part by file name; check boxes, dates and
+  lists are not written to their node (an edit to one is undone when the file is opened again,
+  as before); a repeating section (`w15:repeatingSection`) is not expanded.
+
+Tests (`packages/docs-core/tests/docx-data-binding.test.ts`):
+
+- `a plain-text control shows the value of its bound custom XML node`
+- `a control bound to the core properties shows the document title`
+- `a bound control keeps its cached text for a date, a field, an empty node or an unread path`
+- `only a multi-line control breaks the bound value into lines, as Word does`
+- `an edited bound control writes its text into the node and keeps its binding`
+- `controls bound to one node keep their binding and value through a deleted neighbour, a format change and a joined paragraph`
+- `a tab, a line break and a no-break hyphen are written as the control shows them`
+- `a bound control that cannot be written faithfully drops its binding and keeps its text`
+- `typing over the whole value of an inline control keeps the control`
+- `Word's bound-control files keep their bindings and values through edits and a reopen` (the
+  corpus files `tdf138093B`, `hyperlink-binding-test`, `tdf81507` and `34a-mapped`; skipped
+  when the local corpus is absent)
+
 ## Harness results
 
 The 500-file sample (`tools/docs-fidelity`, `--sample 500 --seed 1`, Word's own PDFs as the

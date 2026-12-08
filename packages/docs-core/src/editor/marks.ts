@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { Extension, Mark, combineTransactionSteps, getChangedRanges } from '@tiptap/core'
 import type { Mark as PmMark } from '@tiptap/pm/model'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
 import {
@@ -489,6 +489,32 @@ export const InlineSdtMark = Mark.create({
   },
   renderHTML() {
     return ['span', { 'data-inline-sdt': '' }, 0]
+  },
+  // The mark is not inclusive, so text typed over a control's text would land outside it and
+  // the control would go: typing over it, and on from there, stays in the control, as in Word.
+  addProseMirrorPlugins() {
+    const type = this.type
+    return [
+      new Plugin({
+        props: {
+          handleTextInput(view, from, to, text) {
+            const { state } = view
+            const held = from < to ? state.doc.nodeAt(from)?.marks : state.storedMarks
+            const sdt = held && type.isInSet(held)
+            if (!sdt) return false
+            let inside = true
+            state.doc.nodesBetween(from, to, (n) => {
+              if (n.isText && !sdt.isInSet(n.marks)) inside = false
+            })
+            if (!inside) return false
+            const tr = state.tr.replaceWith(from, to, state.schema.text(text, held))
+            tr.setSelection(TextSelection.create(tr.doc, from + text.length)).setStoredMarks(held)
+            view.dispatch(tr.scrollIntoView())
+            return true
+          },
+        },
+      }),
+    ]
   },
 })
 
