@@ -96,6 +96,11 @@ jobs:
       - name: Check native controls
         run: bun run check:native-controls
 
+      # A style-only setValue/setValues in Sheets drops the cell formula
+      # (docs/spec/quality.md, Code).
+      - name: Check Sheets style writes keep formulas
+        run: bun run check:sheets-style-writes
+
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
       - name: Check skill versions
