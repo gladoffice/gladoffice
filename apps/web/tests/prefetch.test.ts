@@ -289,6 +289,7 @@ const allEditors = {
   code: ['assets/code.js'],
   music: ['assets/music.js'],
   design: ['assets/design.js'],
+  audio: ['assets/audio.js'],
 }
 
 const openings = {
@@ -579,8 +580,9 @@ describe('no editor before the first open', () => {
     vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })
     vi.stubGlobal('localStorage', memoryStorage())
     await runIdlePrefetch(true)
+    // Audio too: a fresh install opens a sound file offline (audio.md, Budgets)
     expect([...browser.fetched].sort()).toEqual(
-      ['code', 'design', 'docs', 'music', 'pdf', 'sheets', 'slides'].map(
+      ['audio', 'code', 'design', 'docs', 'music', 'pdf', 'sheets', 'slides'].map(
         (kind) => `${base}assets/${kind}.js`,
       ),
     )

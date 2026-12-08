@@ -495,7 +495,7 @@ export function startIdlePrefetch(installed: boolean, state?: PageState, app?: s
       stopWhenMetered = !metered
       const kinds: EditorKind[] = metered
         ? usedEditors()
-        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music', 'design']
+        : ['docs', 'sheets', 'slides', 'pdf', 'code', 'music', 'design', 'audio']
       for (const kind of kinds) void prefetchEditor(kind, 'all')
     }),
   )

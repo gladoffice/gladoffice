@@ -186,6 +186,12 @@ describe("Audio's effect chunk", () => {
     expect(likely('/repo/apps/audio/src/project.test.ts')).toBe(false)
   })
 
+  it("the Audio editor preloads Save's write guard and the label strip, so both work offline", () => {
+    const likely = (id: string) => audioLikely.some(({ module }) => module.test(id))
+    expect(likely('/repo/packages/platform/src/write-guard.ts')).toBe(true)
+    expect(likely('/repo/apps/audio/src/LabelStrip.svelte')).toBe(true)
+  })
+
   it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
     for (const file of [
       'apps/audio/src/EffectDialog.svelte',

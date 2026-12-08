@@ -2430,7 +2430,8 @@ prefetched for offline use and not part of its opening`).
     minimal-ui or fullscreen, or iOS `navigator.standalone`): the install dialog promises
     that the app opens offline after the first visit, so after the first paint it
     prefetches editors while idle, all their files: every editor on an unmetered
-    connection; on a metered one only the editors this browser used most and last (one
+    connection (Docs, Sheets, Slides, PDF, Code & Text, Music, Design and Audio, so a sound
+    file opens offline in a fresh install); on a metered one only the editors this browser used most and last (one
     or two), and nothing without a history. This is the "Web app · light" choice; "Web
     app · full" adds the converter, OCR and Remove Background files (Install).
   - A connection is metered when the browser says so: Save-Data on
