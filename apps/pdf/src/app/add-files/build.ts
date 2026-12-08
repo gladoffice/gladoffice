@@ -7,7 +7,8 @@
 import { t } from '@/app/i18n.svelte';
 import { A4, LETTER, createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { deletePages, importPages, insertBlankPage } from '@/engine/pdfium/pages';
+import { deletePages, importFilePages, insertBlankPage } from '@/engine/pdfium/pages';
+import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { isPdfError } from '@/engine/errors';
 import { pictureToPdf } from '@/picture-pdf';
 import { getPlatform } from '@/platform';
@@ -76,7 +77,10 @@ function blankSize(
   return size === 'letter' ? LETTER : size === 'a4' || !current ? A4 : current;
 }
 
-/** Read a PDF entry's page count; `locked` when it needs a (different) password. */
+/**
+ * Read a PDF entry's page count; `locked` when it needs a (different) password. A PDF
+ * whose permissions forbid copying is refused here, so the refusal names its file.
+ */
 async function readPageCount(
   bytes: Uint8Array,
   password?: string,
@@ -84,6 +88,7 @@ async function readPageCount(
   try {
     const doc = await PdfDocument.open(bytes, password);
     try {
+      assertCopyAllowed(doc);
       return { pageCount: doc.pageCount, locked: false };
     } finally {
       doc.dispose();
@@ -172,7 +177,7 @@ export async function insertPieces(
     if (piece.type === 'blank') {
       for (let k = 0; k < piece.count; k++) insertBlankPage(doc, index++, piece.size);
     } else {
-      index += await importPages(doc, piece.bytes, index, piece.indices, piece.password);
+      index += await importFilePages(doc, piece.bytes, index, piece.indices, piece.password);
     }
   }
   return index - at;

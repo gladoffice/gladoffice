@@ -223,6 +223,8 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" é grande demais para ser aberto com a memória disponível. Feche outras guias e tente novamente.',
   'dialogs.error.unexpected': 'Não foi possível concluir a operação. Tente novamente.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'Relatar no GitHub',
   'dialogs.error.copied':
     'Um problema do GitHub com os detalhes do erro foi aberto em uma nova guia. Os detalhes também foram copiados, para enviar por e-mail.',

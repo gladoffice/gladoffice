@@ -221,6 +221,8 @@ export default {
   'dialogs.error.outOfMemory':
     '“{name}” كبير جدًا بحيث لا يمكن فتحه بالذاكرة المتاحة. أغلق علامات التبويب الأخرى وحاول مرة أخرى.',
   'dialogs.error.unexpected': 'تعذّر إكمال هذه العملية. حاول مرة أخرى.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'الإبلاغ على GitHub',
   'dialogs.error.copied':
     'فُتحت مشكلة على GitHub تتضمن تفاصيل الخطأ في علامة تبويب جديدة. نُسخت التفاصيل أيضًا لاستخدامها في رسالة بريد إلكتروني.',

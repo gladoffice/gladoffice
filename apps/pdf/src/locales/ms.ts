@@ -223,6 +223,8 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.',
   'dialogs.error.unexpected': 'Ini tidak dapat diselesaikan. Cuba lagi.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'Laporkan di GitHub',
   'dialogs.error.copied':
     'Isu GitHub dengan butiran ralat telah dibuka dalam tab baharu. Butiran juga disalin, untuk e-mel.',
