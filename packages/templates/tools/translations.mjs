@@ -70,6 +70,7 @@ import {
   staleTranslations,
   translationCoverage,
 } from '../scripts/translation-sources.mjs'
+import { isFooterCredit } from '../scripts/footer-credit-core.mjs'
 import { setI18nMembers } from './delivery/jobs-core.mjs'
 import {
   FILMS,
@@ -251,7 +252,7 @@ function makeStaleJob(template, translation, sourceLang, targetLang) {
 export function makeJob(template, sourceLang, targetLang) {
   /** @type {JobItem[]} */
   const items = translationElements(template)
-    .filter(({ el, field }) => field === 'alt' || hasLanguage(el.text))
+    .filter(({ el, field }) => field === 'alt' || (hasLanguage(el.text) && !isFooterCredit(el)))
     .map(({ key, el }) => jobItem(key, el, targetLang))
   // a video template's caption cues with language, after the texts
   for (const { key, cue } of captionCues(template))

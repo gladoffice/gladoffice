@@ -123,6 +123,20 @@ export function insertBefore(text, path, values) {
   return text.slice(0, node.start) + body + sep + text.slice(node.start)
 }
 
+/** the text with `values` put at the end of the non-empty array at `path`, laid out as its items are */
+export function appendTo(text, path, values) {
+  const { node } = locate(text, path)
+  if (node?.type !== 'array' || !node.items.length)
+    throw new Error(`no non-empty array at ${JSON.stringify(path)}`)
+  const last = node.items.at(-1)
+  const multiline = slice(text, node.start, node.end).includes('\n')
+  const indent = lineIndent(text, last.start)
+  const unit = unitOf(text, node)
+  const sep = multiline ? `,\n${indent}` : ', '
+  const body = values.map((v) => sep + format(v, multiline, indent, unit)).join('')
+  return text.slice(0, last.end) + body + text.slice(last.end)
+}
+
 /** the text without the key or item at `path`, its comma and the space before it */
 export function deleteAt(text, path) {
   const { parent, index, node } = locate(text, path)

@@ -813,6 +813,11 @@ Generated pages take from the template: the header and footer bands of the home 
 the active state on no link), the page background and colour scheme of the first inner page,
 and the role styles (Role styles, below).
 
+Every website template's footer holds a "Made with GladOffice" text linking to
+`https://gladoffice.com/` (owner decision, 2026-12-08; template-semantics.md, Footer credit). It is
+ordinary content: the user edits or deletes it, and no save, export or generated page adds it
+back (a generated page copies the home page's footer as it is).
+
 ### Switches, generated pages and conversion
 
 - **Off by default.** Many users want a landing page only. The document option

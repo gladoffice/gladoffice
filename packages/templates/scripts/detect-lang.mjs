@@ -7,6 +7,7 @@
  * (packages/artboard/src/template-rules/detect-lang.mjs), re-exported here.
  */
 import { detectLanguage, documentLanguage } from '../../artboard/src/template-rules/detect-lang.mjs'
+import { isFooterCredit } from './footer-credit-core.mjs'
 
 export { detectLanguage, documentLanguage }
 
@@ -17,8 +18,9 @@ export function templateText(template) {
   const out = []
   const visit = (els) => {
     for (const el of els) {
-      if (el.type === 'text') out.push(el.text)
-      else if (el.type === 'group') visit(el.children)
+      if (el.type === 'text') {
+        if (!isFooterCredit(el)) out.push(el.text)
+      } else if (el.type === 'group') visit(el.children)
     }
   }
   for (const p of template.pages) visit(p.elements)

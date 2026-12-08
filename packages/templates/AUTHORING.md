@@ -535,6 +535,10 @@ A website template is a small site: **3–4 pages that scroll** and link to each
   `nav-link-about` …), identical geometry, fonts and colors. Only the active link changes, and
   only through its nav state (below).
 - Every nav link carries a `link` to its page; the logo links home. Footer may repeat the links.
+- **The footer ends with the credit** "Made with GladOffice", linking to `https://gladoffice.com/`
+  (owner decision, 2026-12-08; template-semantics.md, Footer credit): add it with
+  `node tools/footer-credit.mjs insert <id> --write`, then `node tools/settle-geometry.mjs <id> --write`.
+  Never translate it in a job; the phrase is translated once for all templates.
 - **First-view entrances end within 1.5 s; each entrance lasts at least 300 ms** (owner,
   2026-11-27; docs/spec/motion/camera-and-web.md, 6.1). The elements that start in the first
   1440 × 900 view play their entrances with the page: the last one must end within 1500 ms
