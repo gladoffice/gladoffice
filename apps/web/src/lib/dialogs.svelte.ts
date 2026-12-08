@@ -8,7 +8,7 @@ export type CloseAnswer = 'cancel' | 'discard' | 'save'
 /** The shell dialogs; their components show whichever request is pending. */
 export const dialogs = $state<{
   /** `kind`: the tab's kind, whose colour fills the primary button */
-  close?: { name: string; kind?: string; answer(value: CloseAnswer): void }
+  close?: { name: string; kind?: string; discard: boolean; answer(value: CloseAnswer): void }
   saveReady?: { name: string; kind?: string; start(): void; cancel(): void }
   confirm?: {
     title?: string
@@ -174,10 +174,15 @@ export function askSaveFormat(
   })
 }
 
-export function askClose(name: string, kind?: string): Promise<CloseAnswer> {
+export function askClose(
+  name: string,
+  kind: string | undefined,
+  { discard }: { discard: boolean },
+): Promise<CloseAnswer> {
   return new Promise((resolve) => {
     dialogs.close = {
       name,
+      discard,
       ...(kind ? { kind } : {}),
       answer(value) {
         closeDialog('close')

@@ -185,6 +185,8 @@ export class Tab {
    * report): it has no own `file`, so its first Save asks where, starting from this one.
    */
   seed?: OfficeFile
+  /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
+  seedIsRecovery = false
   frame?: HTMLIFrameElement
   channel?: MessagePort
   autosaveTimer?: number
@@ -569,7 +571,10 @@ function restoredTab(
   saved: SessionTab,
 ): Tab {
   const tab = createTab(kind, (original ?? recovery)!, saved, false)
-  if (!original) tab.seedFromFile()
+  if (!original) {
+    tab.seedFromFile()
+    tab.seedIsRecovery = true
+  }
   // a file of its own, not only a recovery copy (shell.md, Save as type)
   else tab.named = true
   if (recovery) restoredFrom(tab, recovery)

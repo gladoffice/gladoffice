@@ -123,7 +123,7 @@
     <p id="close-message">{dialogs.close ? t('closeMessage', { name: dialogs.close.name }) : ''}</p>
     <div class="gladoffice-dialog-actions">
       <button value="cancel">{t('cancel')}</button>
-      <button value="discard">{t('discard')}</button>
+      {#if dialogs.close?.discard}<button value="discard">{t('discard')}</button>{/if}
       <button value="save" class="gladoffice-dialog-primary">{t('save')}</button>
     </div>
   </form>
