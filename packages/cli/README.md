@@ -331,7 +331,8 @@ minor only with `--out`), `apply --out x.gladaudio [--folder]` makes one from a 
 keeping the imported files' own bytes, `check` adds the project reader's warnings, and
 `render` writes the mix with the project's title, artist, album, date and comment as tags.
 `join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
-`audio pack <folder> <file.gladaudio>` turn one form into the other, the same bytes back.
+`audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
+the other, the same bytes back.
 
 #### Music with Claude Code or Codex
 

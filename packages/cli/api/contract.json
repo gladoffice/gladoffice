@@ -125,7 +125,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -632,6 +632,18 @@
     "unsupported": 1
   },
   "http_deltas": {
+    "audio_pack": {
+      "folder": {
+        "required": true,
+        "type": "string"
+      },
+      "force": {
+        "type": "boolean"
+      },
+      "out": {
+        "type": "string"
+      }
+    },
     "audio_render": {
       "bitrate": {
         "maximum": 9007199254740991,
@@ -29478,6 +29490,25 @@
         }
       }
     },
+    "audio_pack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "folder": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "audio_read": {
       "annotations": {
         "openWorldHint": false,
@@ -29526,6 +29557,22 @@
           "type": "boolean"
         },
         "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "audio_unpack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "folder": {
           "required": true,
           "type": "string"
         }

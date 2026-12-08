@@ -541,7 +541,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   gets one in the session's scratch folder when the client leaves it out, with the
   extension the tool writes (`merge` keeps the template's name, `music_render` and
   `audio_render` take `format`'s extension, WAV by default; `music_create`,
-  `music_library_open`, `svg_create`, `design_create`, `model3d_create` their own type).
+  `music_library_open`, `svg_create`, `design_create`, `model3d_create` their own type,
+  `audio_pack` the folder's name as a `.gladaudio`).
   Every parameter that names a file takes an http(s) URL instead: `file`, convert's
   `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
