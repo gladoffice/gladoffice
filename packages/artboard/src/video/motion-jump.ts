@@ -31,7 +31,8 @@ function seen(f: FilmFrame, j: number, width: number, height: number): boolean {
   const y0 = Math.max(0, f.clip[j * 4 + 1]!, Math.min(...ys))
   const x1 = Math.min(width, f.clip[j * 4 + 2]!, Math.max(...xs))
   const y1 = Math.min(height, f.clip[j * 4 + 3]!, Math.max(...ys))
-  return x1 > x0 && y1 > y0
+  // a horizontal or vertical line has a box with no height or width
+  return x1 >= x0 && y1 >= y0
 }
 
 /**

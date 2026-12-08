@@ -920,6 +920,12 @@ describe('jumps', () => {
     expect(found[0]!.at).toBe(1100)
   })
 
+  it('a horizontal line, a box with no height, still jumps', () => {
+    const scene = restart('x', 0, 400)
+    scene.elements[0] = { ...scene.elements[0]!, height: 0 }
+    expect(of(doc([scene, endCard()]), 'jump')).toHaveLength(1)
+  })
+
   it('a sudden change of width alone at a seam warns as a jump', () => {
     expect(of(doc([restart('sx', 1, 2), endCard()]), 'jump')).toHaveLength(1)
   })
