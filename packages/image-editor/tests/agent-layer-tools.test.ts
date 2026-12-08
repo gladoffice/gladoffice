@@ -45,6 +45,8 @@ describe('layer tools', () => {
     const read = readImage(doc, 'layers')
     expect(read).toContain('#1 * "red", pixels, locked, box [4, 4, 10, 8]')
     expect(read).toContain('#0 "Background", pixels, box [0, 0, 40, 30]')
+    // the dock's context read scans no pixels for the boxes
+    expect(readImage(doc, undefined, { boxes: false })).not.toContain('box [')
     expect(await refused(doc, [{ op: 'fill', color: '#00ff00' }])).toMatch(/locked: unlock/)
     // unlocked first, so the same op may change the opacity
     await ok(doc, [{ op: 'setLayer', layer: 1, locked: false, opacity: 50 }])

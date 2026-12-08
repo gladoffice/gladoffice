@@ -55,6 +55,17 @@ describe('models on the command line', () => {
       )
       expect(alpha(out, 2, 2)).toBe(0)
       expect(alpha(out, 48, 32)).toBe(255)
+      // selectSubject selects the disc, not its ground: a fill paints only the subject
+      const filled = join(dir, 'filled.png')
+      const fill = opsFile(dir, [{ op: 'selectSubject' }, { op: 'fill', color: '#00ff00' }])
+      const s = await cli(['image', 'apply', path, '--ops', fill, '--out', filled], dir)
+      expect(s.code, s.stdout + s.stderr).toBe(0)
+      const p = PNG.sync.read(readFileSync(filled))
+      const rgb = (x: number, y: number) => [
+        ...p.data.subarray((y * 96 + x) * 4, (y * 96 + x) * 4 + 3),
+      ]
+      expect(rgb(48, 32)).toEqual([0, 255, 0])
+      expect(rgb(2, 2)).toEqual([235, 235, 235])
     },
     120_000,
   )

@@ -10,11 +10,18 @@ import { createPictureAgentSurface } from '../src/agent/surface'
 import { rectMask } from '../src/selection'
 import { solid } from './harness'
 
-const engine = vi.hoisted(() => ({ langs: [] as string[] }))
+const engine = vi.hoisted(() => ({ langs: [] as string[], recognized: () => {} }))
 vi.mock('../src/ocr/engine', () => ({
-  recognize: async (_p: unknown, langs: string[]) => {
+  recognize: async (
+    _p: unknown,
+    langs: string[],
+    _signal: AbortSignal,
+    progress: (share: number) => void,
+  ) => {
     engine.langs = langs
-    return pass([word('Hallo', 0, 0, 0)])
+    for (const share of [0.25, 0.27, 1]) progress(share)
+    engine.recognized()
+    return pass([word('Hallo', 0, 0, 0), word('Welt', 0, 1, 0)])
   },
 }))
 
@@ -105,9 +112,8 @@ describe('recognizeText', () => {
     ).toMatchObject({ failure: { op: 'recognizeText' } })
   })
 
-  it("the Image tab's surface reads in the chosen language and English, else the interface language's", async () => {
-    const doc = picture()
-    const surface = createPictureAgentSurface({
+  const tab = (doc: PictureDoc) =>
+    createPictureAgentSurface({
       doc: () => doc,
       colors: () => ({ foreground: '#000000', background: '#ffffff' }),
       readsPictures: () => false,
@@ -115,6 +121,10 @@ describe('recognizeText', () => {
       undo: () => doc.undo(),
       lang: () => 'fr',
     })
+
+  it("the Image tab's surface reads in the chosen language and English, else the interface language's", async () => {
+    const doc = picture()
+    const surface = tab(doc)
     await surface.beginRun({ runId: 'r1', attachmentIds: [] })
     const apply = (ops: unknown[]) =>
       surface.execute({
@@ -126,5 +136,32 @@ describe('recognizeText', () => {
     expect(engine.langs).toEqual(['jpn', 'eng'])
     await apply([{ op: 'recognizeText' }])
     expect(engine.langs).toEqual(['fra', 'eng'])
+  })
+
+  it('reports each tenth of a stage to keep the call alive, and a Stop between the lines rolls back', async () => {
+    const doc = picture()
+    const surface = tab(doc)
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    const reports: unknown[] = []
+    engine.recognized = () => void surface.endRun({ runId: 'r1' })
+    const stopped = await surface.execute(
+      {
+        runId: 'r1',
+        call: {
+          id: 'c',
+          name: 'image_apply',
+          input: { ops: [{ op: 'recognizeText', addLayers: true }] },
+        },
+      } as never,
+      { onProgress: (p) => reports.push(p) },
+    )
+    engine.recognized = () => {}
+    expect(reports).toEqual([
+      { done: 2, total: 10 },
+      { done: 10, total: 10 },
+    ])
+    expect(stopped.ok).toBe(false)
+    expect(doc.layers.length).toBe(1)
+    expect(doc.history.size).toBe(0)
   })
 })

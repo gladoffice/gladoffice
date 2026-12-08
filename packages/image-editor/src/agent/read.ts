@@ -20,11 +20,13 @@ interface ReadOptions {
   name?(key: Key): string
   /** the foreground and background colours, when there are some (the app) */
   colors?: { foreground: string; background: string }
+  /** false leaves out the layers' content boxes, which scan every pixel (the dock's context read) */
+  boxes?: boolean
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
 
-function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
+function layerLine(doc: PictureDoc, layer: Layer, i: number, boxes: boolean): string {
   const parts = [`#${i}${i === doc.active ? ' *' : ''} ${JSON.stringify(layer.name)}`]
   if (layer.kind === 'group') parts.push(`group (${layer.blend ?? 'passThrough'})`)
   else if (layer.kind === 'adjustment')
@@ -49,7 +51,7 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
     const group = doc.layers.findIndex((l) => l.id === layer.parent)
     if (group >= 0) parts.push(`in #${group}`)
   }
-  if (!layer.kind) {
+  if (boxes && !layer.kind) {
     // the content box, so that alignLayer, fitCanvas and crop can be measured
     const box = layer.pixels.width ? contentBox(layer.pixels) : null
     parts.push(box ? `box [${box.join(', ')}]` : 'empty')
@@ -57,11 +59,11 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
   return parts.join(', ')
 }
 
-function layersText(doc: PictureDoc): string {
-  const lines = doc.layers.map((layer, i) => `  ${layerLine(doc, layer, i)}`).reverse()
+function layersText(doc: PictureDoc, boxes = true): string {
+  const lines = doc.layers.map((layer, i) => `  ${layerLine(doc, layer, i, boxes)}`).reverse()
   const target = doc.target === 'mask' ? ' (painting on its mask)' : ''
   return [
-    `layers, top first (#0 is the bottom; * the active one${target}; box [x0, y0, x1, y1] round its opaque pixels):`,
+    `layers, top first (#0 is the bottom; * the active one${target}${boxes ? '; box [x0, y0, x1, y1] round its opaque pixels' : ''}):`,
     ...lines,
   ].join('\n')
 }
@@ -226,7 +228,7 @@ export function readImage(
     head,
     // the picture's Info (agent/info.ts), as data
     ...(doc.info ? [`Info: ${JSON.stringify(doc.info)}`] : []),
-    layersText(doc),
+    layersText(doc, options.boxes),
     ...(frames ? [frames] : []),
     selectionText(doc),
     historyText(doc, name),
