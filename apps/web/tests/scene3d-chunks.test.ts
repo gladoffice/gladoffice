@@ -23,6 +23,8 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
     for (const id of [
       '/r/packages/scene3d-core/src/doc/doc.ts',
       '/r/packages/scene3d-core/src/doc/nodes.ts',
+      // its own chunk and this one imported each other (build 35)
+      '/r/packages/scene3d-core/src/doc/usage.ts',
       '/r/packages/scene3d-core/src/anim/model.ts',
     ])
       expect(scene3dChunk(id), id).toBe('three')
