@@ -155,8 +155,19 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
   await documentStore.getState().openBytes({ name: 'locked.pdf', bytes }, 'user');
   surface = createPdfAgentSurface();
   const context = await surface.inspect({});
-  expect(context.ok && context.value.manifest.tools).toEqual([]);
+  // pdf_security_read needs no permission (docs/spec/pdf-agent.md); the guide covers only it
+  expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toEqual([
+    'guide',
+    'pdf_security_read',
+  ]);
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
+  const file = await execute('guide', { topic: 'file' });
+  expect(file.ok && file.value.output).toContain('pdf_security_read');
+  expect(file.ok && file.value.output).not.toContain('pdf_metadata_set');
+  expect(await execute('guide', { topic: 'pages' })).toMatchObject({
+    ok: true,
+    value: { isError: true },
+  });
   expect(await execute('pdf_metadata_set', { title: 'Forbidden' })).toMatchObject({
     ok: false,
   });
