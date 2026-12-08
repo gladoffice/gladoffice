@@ -715,14 +715,16 @@ have no website footer and get none.
   `node tools/footer-credit.mjs fill <phrases.json> --write` then writes the phrase of the
   template's own language into the template and each translation's into its file, with its
   source hash and a font where the credit's own cannot draw it.
+- **Exceptions:** pages without a `footer` band get none; the hydrology symposium's fixed
+  footer has no room without moving its folio (`NO_ROOM` in the test).
 - **New templates:** `node tools/footer-credit.mjs insert <id> --write`, then
   `tools/settle-geometry.mjs <id> --write`; it lists the footers it cannot place (a row or
   fixed-height band without room) for placement by hand.
 
 Acceptance (`packages/templates/src/footer-credit.test.ts`): `every website footer has exactly
-one credit linking to gladoffice.com`, `the export makes the credit an outside link in a new
-tab`, `the credit is never a translation job item or stale`, `fill writes the delivered phrase
-into the template and its translations`.
+one credit linking to gladoffice.com`, `the credit is never a translation job item or stale`,
+`fill writes the delivered phrase into the template and its translations`; in
+`footer-credit-export.test.ts`, `the export makes the credit an outside link in a new tab`.
 
 ## JSON Schema
 
