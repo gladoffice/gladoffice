@@ -370,7 +370,11 @@ describe('3D editor usability', () => {
     const well = () => host.querySelector<HTMLButtonElement>('.s3-props .color-well')!
     expect(well().style.background).toBe('rgb(32, 32, 32)')
     well().click()
-    flushSync()
+    // the palette loads lazily after the click
+    await vi.waitFor(() => {
+      flushSync()
+      expect(host.querySelector('.gcp-auto')).not.toBeNull()
+    })
     host.querySelector<HTMLButtonElement>('.gcp-auto')!.click()
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'scene', background: null }])
@@ -378,7 +382,10 @@ describe('3D editor usability', () => {
     expect(well().style.background).toBe('')
     expect(well().closest('.s3-color')!.classList.contains('s3-color-auto')).toBe(true)
     well().click()
-    flushSync()
+    await vi.waitFor(() => {
+      flushSync()
+      expect(host.querySelector('.gcp-auto')).not.toBeNull()
+    })
     // the picker marks "Follow the theme", not a white swatch
     expect(host.querySelector('.gcp-auto')!.getAttribute('aria-pressed')).toBe('true')
   })
