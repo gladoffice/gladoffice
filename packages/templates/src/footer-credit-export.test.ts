@@ -9,7 +9,10 @@ import { CREDIT_URL } from '../scripts/footer-credit-core.mjs'
 
 it('the export makes the credit an outside link in a new tab', () => {
   const template = JSON.parse(
-    readFileSync(new URL('../templates/website-a-book-to-find-your-way-g10442.json', import.meta.url), 'utf8'),
+    readFileSync(
+      new URL('../templates/website-a-book-to-find-your-way-g10442.json', import.meta.url),
+      'utf8',
+    ),
   ) as Template
   const box = document.createElement('div')
   box.innerHTML = renderPageMarkup(docFromTemplate(template), 0, () => null)

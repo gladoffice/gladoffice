@@ -84,12 +84,16 @@ const r2 = (n) => Math.round(n * 100) / 100
 export function creditFor(band, families) {
   if (band?.type !== 'group') return { reason: 'no footer band' }
   const al = band.autoLayout
-  if (al?.direction !== 'column') return { reason: al ? `${al.direction} layout` : 'no auto layout' }
+  if (al?.direction !== 'column')
+    return { reason: al ? `${al.direction} layout` : 'no auto layout' }
   const model = smallPrint(band)
   if (!model) return { reason: 'no text in the footer' }
   const pad = { t: 0, r: 0, b: 0, l: 0, ...al.padding }
   const flow = band.children.filter((el) => !el.layout?.absolute)
-  const bottom = Math.max(pad.t, ...flow.map((el) => el.y + el.height + (el.layout?.margin?.b ?? 0)))
+  const bottom = Math.max(
+    pad.t,
+    ...flow.map((el) => el.y + el.height + (el.layout?.margin?.b ?? 0)),
+  )
   const gap = flow.length ? (al.gap ?? 0) : 0
   const margin = Math.max(0, SPACE - gap)
   const lineHeight = model.lineHeight ?? 1.2
@@ -252,7 +256,9 @@ function main(argv) {
     }
     console.error(`${credits} credit(s) filled${write ? '' : ' (dry run)'}`)
   } else {
-    console.error('usage: footer-credit.mjs insert [ids…] [--write] | fill <phrases.json> [--write]')
+    console.error(
+      'usage: footer-credit.mjs insert [ids…] [--write] | fill <phrases.json> [--write]',
+    )
     process.exit(2)
   }
 }

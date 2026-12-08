@@ -31,14 +31,47 @@ const site = (text = 'Le Petit Four, boulangerie de quartier') => ({
     {
       id: 'home',
       elements: [
-        { id: 'hello', type: 'text', role: 'title', text, x: 0, y: 0, width: 600, height: 60, fontSize: 48, fontFamily: 'Inter', color: '#111111' },
         {
-          id: 'foot', type: 'group', role: 'section', section: 'footer',
-          x: 0, y: 900, width: 1440, height: 120,
+          id: 'hello',
+          type: 'text',
+          role: 'title',
+          text,
+          x: 0,
+          y: 0,
+          width: 600,
+          height: 60,
+          fontSize: 48,
+          fontFamily: 'Inter',
+          color: '#111111',
+        },
+        {
+          id: 'foot',
+          type: 'group',
+          role: 'section',
+          section: 'footer',
+          x: 0,
+          y: 900,
+          width: 1440,
+          height: 120,
           autoLayout: { direction: 'column', gap: 8, padding: { t: 40, r: 80, b: 40, l: 80 } },
           layout: { width: 'fill', height: 'hug' },
           children: [
-            { id: 'legal', type: 'text', role: 'legal', text: '© 2026 Le Petit Four', x: 80, y: 40, width: 400, height: 17, fontSize: 14, fontFamily: 'Inter', fontWeight: 300, color: '#555555', align: 'center', lineHeight: 1.2 },
+            {
+              id: 'legal',
+              type: 'text',
+              role: 'legal',
+              text: '© 2026 Le Petit Four',
+              x: 80,
+              y: 40,
+              width: 400,
+              height: 17,
+              fontSize: 14,
+              fontFamily: 'Inter',
+              fontWeight: 300,
+              color: '#555555',
+              align: 'center',
+              lineHeight: 1.2,
+            },
           ],
         },
       ],
@@ -69,9 +102,21 @@ describe('footer credit', () => {
     const template = JSON.parse(text)
     const credit = template.pages[0].elements[1].children.at(-1)
     expect(isFooterCredit(credit)).toBe(true)
-    expect(credit).toMatchObject({ text: CREDIT_TEXT, fontSize: 14, fontWeight: 300, color: '#555555', align: 'center' })
-    expect(makeJob(template, 'fr', 'en')?.items.map((i: { key: string }) => i.key)).toEqual(['home/hello', 'home/legal'])
-    expect(staleItems(template, { texts: {}, source: {} }).map((i) => i.key)).toEqual(['home/hello', 'home/legal'])
+    expect(credit).toMatchObject({
+      text: CREDIT_TEXT,
+      fontSize: 14,
+      fontWeight: 300,
+      color: '#555555',
+      align: 'center',
+    })
+    expect(makeJob(template, 'fr', 'en')?.items.map((i: { key: string }) => i.key)).toEqual([
+      'home/hello',
+      'home/legal',
+    ])
+    expect(staleItems(template, { texts: {}, source: {} }).map((i) => i.key)).toEqual([
+      'home/hello',
+      'home/legal',
+    ])
     // a second run adds nothing
     expect(insertCredits(text, readFamilies()).inserted).toBe(0)
   })
@@ -85,7 +130,10 @@ describe('footer credit', () => {
       writeFileSync(join(root, 'templates', 'website-credit-fixture.json'), text)
       writeFileSync(
         join(root, 'translations', 'en', 'website-credit-fixture.json'),
-        JSON.stringify({ texts: { 'home/hello': 'The Little Oven' }, source: { 'home/hello': 'x' } }),
+        JSON.stringify({
+          texts: { 'home/hello': 'The Little Oven' },
+          source: { 'home/hello': 'x' },
+        }),
       )
       const phrases = { en: CREDIT_TEXT, fr: 'Fait avec GladOffice', ja: 'GladOffice で作成' }
       const out = fillCredits('website-credit-fixture', phrases, readFamilies(), root)
