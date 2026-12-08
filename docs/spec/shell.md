@@ -2804,7 +2804,9 @@ never shows a download bar`.
       the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
       and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
       timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
-      written (the write decides it; a failed store of the record only warns),
+      written (the write decides it; a failed store of the record only warns, and if the save
+      asked where, the tab's next Save asks again, since after a reload the stored record still
+      names the file it came from),
       `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
       to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
       `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
@@ -2812,7 +2814,7 @@ never shows a download bar`.
       picture whose host closed) have `own` none plus `seed` (the file they started from, for the
       dialog's folder and name and the Save as type preselection), so their first Save asks where
       and is an adopt; a rename never changes this. An import report and a newer file keep their
-      file as `own` with `saveAsFirst` instead, because features that act on the document's file
+      file as `own` with `saveAsFirst` instead (the session keeps it across a reload), because features that act on the document's file
       (Inspect document, versions and Restore, Remove from list) must work for these tabs.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
       unchanged); the editor's Save stays enabled while the tab is unsaved.
@@ -2830,10 +2832,11 @@ adopt is decided before the editor is asked`, `a recovery copy never becomes the
 As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`,
     `Inspect document › Remove on an imported PowerPoint removes the notes`, `the first save of an
 imported file keeps the version it overwrites`, `Remove from list keeps an open deck's versions`, `a rename
-the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
-to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
+the file cannot follow never makes a media Save As adopt a flattened copy`, `a linked tab whose
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
-keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+keeper names only a capture its host still keeps`; across a reload
+    (`apps/web/tests/workspace-recovery.test.ts`): `a newer file's tab still asks where after a
+reload`, `a failed Save As record never lets Save write the source`; per editor (Docs, Design, Image, Audio,
     Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
 after that save completes`, `a capture reads the committed document before it awaits`, and the
     editor tests listed under the TODO line keep their names.

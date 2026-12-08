@@ -55,6 +55,8 @@ export interface SessionTab {
   renamed?: boolean
   /** Restore reopened it on a version (`Tab.restoredFrom`): its Save still asks first */
   restoredFrom?: string
+  /** its next Save asks where (`Tab.saveAsFirst`): a newer file's tab opens its recovery copy */
+  saveAsFirst?: boolean
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -453,6 +455,7 @@ function saveSession(): Promise<void> {
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
         ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
+        ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
       })),
     active: workspace.active,
   }
