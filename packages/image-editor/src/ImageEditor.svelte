@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untilAborted } from '@gladoffice/platform/worker-task'
-  import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
+  import type { FrontSignal } from '@gladoffice/platform/front'
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -168,16 +168,20 @@
     return () => observer.disconnect()
   })
 
+  // the outline moves only in front (docs/spec/shell.md, Background tabs rest); the signal is
+  // read here without `whileFront`, whose module stays out of this first open
+  let inFront = $state(true)
   $effect(() => {
-    if (!ed.selectionVersion || !doc.selection) return
-    // the outline moves only in front (docs/spec/shell.md, Background tabs rest)
-    return whileFront(front, () => {
-      const timer = setInterval(() => {
-        ed.antsOffset = (ed.antsOffset + 1) % 8
-        draw(ed)
-      }, 120)
-      return () => clearInterval(timer)
-    })
+    inFront = front?.front ?? true
+    return front?.watch((now) => (inFront = now))
+  })
+  $effect(() => {
+    if (!ed.selectionVersion || !doc.selection || !inFront) return
+    const timer = setInterval(() => {
+      ed.antsOffset = (ed.antsOffset + 1) % 8
+      draw(ed)
+    }, 120)
+    return () => clearInterval(timer)
   })
   $effect(() => {
     void ed.view

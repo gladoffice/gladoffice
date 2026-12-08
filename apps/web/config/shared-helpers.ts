@@ -10,10 +10,7 @@
  * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
  * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
  * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
- * that does not load it otherwise (854 ms of 810, build 24). The front signal (`front`, about
- * 0.3 KB; shell.md, Background tabs rest) too: the shell makes one per tab, and left to
- * Rollup its import brought a 70 KB shell chunk into Image's and SVG's first opens (992 ms of
- * 866, 1,383 of 1,270). Each has no
+ * that does not load it otherwise (854 ms of 810, build 24). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -24,7 +21,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes|front))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -33,10 +30,14 @@ export const sharedHelpers =
  * load the rule already, and the shell loads the error only when an open fails. Left to
  * Rollup, the error joined a 48 KB shell chunk that the SVG editor's first open then loaded
  * (1,351 ms of 1,270), and in the `svelte` chunk it put the image editor's first open over
- * its budget (862 ms of 860). Neither module imports more than the other.
+ * its budget (862 ms of 860). Neither module imports more than the other. The tabs' front
+ * signal (`@gladoffice/platform/front`, about 0.3 KB; shell.md, Background tabs rest) joins
+ * them: SVG's playback opens with it, and Image's first open reads the signal without it; left
+ * to Rollup it brought the 70 KB shell chunk into SVG's first open (1,383 ms of 1,270), in the
+ * `svelte` chunk it put Image's and Code's over their budgets.
  */
 export const formatVersion =
-  /\/packages\/(?:gladformat\/src\/version|platform\/src\/newer-format)\.ts$/
+  /\/packages\/(?:gladformat\/src\/version|platform\/src\/(?:newer-format|front))\.ts$/
 
 /**
  * The reuse helpers that the editors' openings share, each well under 1 KB: markup escaping

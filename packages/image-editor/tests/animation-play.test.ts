@@ -221,6 +221,7 @@ describe('animation playback', () => {
 
     // behind: the outline stops, and the frame shown stays
     front.set(false)
+    flushSync()
     expect(outline.size).toBe(0)
     await vi.advanceTimersByTimeAsync(1000)
     flushSync()
@@ -228,6 +229,7 @@ describe('animation playback', () => {
 
     // in front again: the outline moves, and the frame it rested on gives way to the next
     front.set(true)
+    flushSync()
     expect(outline.size).toBe(1)
     await vi.advanceTimersByTimeAsync(delayOf(framesOf(doc.layers)[0]!))
     flushSync()
