@@ -272,10 +272,10 @@ export async function csvToXlsxBufferForOpen(
  * `;`/tab table must not collapse just because its first line is a title).
  * A `sep=` line is Excel's own declaration and skips the guard.
  */
-export function resolveImportDelimiter(csvText: string, decimalComma = false): string {
+export function resolveImportDelimiter(csvText: string): string {
   const declared = splitSepDeclaration(csvText).delimiter
   if (declared !== undefined) return declared
-  const sniffed = sniffDelimiter(csvText, decimalComma)
+  const sniffed = sniffDelimiter(csvText)
   if (sniffed === ',') return sniffed
   const sniffedRows = parseCsv(csvText, sniffed)
   if (sniffedRows.length === 0 || sniffedRows[0]!.length !== 1) return sniffed

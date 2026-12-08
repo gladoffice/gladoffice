@@ -109,10 +109,10 @@ type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
  */
 export function csvImportValues(
   text: string,
-  { isNumericCell, parseCsv, resolveImportDelimiter }: CsvModule,
+  { isNumericCell, parseCsv, sniffDelimiter }: CsvModule,
   date1904: boolean,
 ): ICellData[][] | null {
-  const rows = parseCsv(text, resolveImportDelimiter(text, regionFormats().decimal === ','))
+  const rows = parseCsv(text, sniffDelimiter(text, regionFormats().decimal === ','))
   const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
   if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
   return rows.map((row) =>
