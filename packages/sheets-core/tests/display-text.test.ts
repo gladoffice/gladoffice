@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { displayText, formatKind } from '../src/display-text'
+import { displayText, formatKind, textFunction } from '../src/display-text'
 
 describe('displayText', () => {
   it('formats like the grid and shifts only calendar dates in 1904 workbooks', () => {
@@ -26,6 +28,24 @@ describe('displayText', () => {
     const custom = '_(* #,##0.0000_);_(* \\(#,##0.0000\\);_(* "-"??_);"This is the value: "@'
     expect(displayText('abc', custom, false)).toBe('This is the value: abc')
     expect(displayText('abc', '0.00', false)).toBe('abc')
+  })
+})
+
+describe('textFunction', () => {
+  // the CLI's engine runs the same table (packages/cli/tests/xlsx-text-function.test.ts)
+  const cases = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'text-function-cases.json'), 'utf8'),
+  ) as { code: string; value: number; expected: string }[]
+
+  it('matches Excel on the shared case table', () => {
+    expect(cases.map((c) => textFunction(c.value, c.code, false))).toEqual(
+      cases.map((c) => c.expected),
+    )
+  })
+
+  it('answers an empty code with an empty text and applies a text section to text', () => {
+    expect(textFunction(12.3, '', false)).toBe('')
+    expect(textFunction('abc', '"<"@">"', false)).toBe('<abc>')
   })
 })
 

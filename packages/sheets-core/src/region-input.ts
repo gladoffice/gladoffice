@@ -3,7 +3,7 @@
 // (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). The engine's
 // CSV reader (`CsvRegion`,apps/sheets/native/xlsx-engine/src/csv_import.rs) keeps the same
 // rules. en-US is left to the grid's and the engine's own readers.
-import { regionFormats, type RegionFormats } from './region-formats'
+import { regionFormats, type RegionFormats } from '@gladoffice/sheets-core/region-formats'
 
 /** a value as Excel keeps it: a number and the format the text implies */
 export interface RegionValue {

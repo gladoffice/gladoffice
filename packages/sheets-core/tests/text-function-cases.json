@@ -1,0 +1,92 @@
+[
+  { "code": "|#,e-#|", "value": 123456.789, "expected": "|1e5|", "source": "0ed1e8300600 A2" },
+  { "code": "|#|e-|#|", "value": 123456.789, "expected": "|1|e|5|", "source": "0ed1e8300600 A6" },
+  {
+    "code": "|#.#|e-|#|",
+    "value": 123456.789,
+    "expected": "|1.2|e|5|",
+    "source": "0ed1e8300600 A7"
+  },
+  {
+    "code": "|####.####|e-|#|",
+    "value": 123456.789,
+    "expected": "|12.3457|e|4|",
+    "source": "0ed1e8300600 A8"
+  },
+  {
+    "code": "|#######.####|e-|#|",
+    "value": 123456.789,
+    "expected": "|123456.789|e|0|",
+    "source": "0ed1e8300600 A9"
+  },
+  { "code": "0.00", "value": 12.344, "expected": "12.34", "source": "a11d437ee538 A2" },
+  { "code": "0.0", "value": 12.344, "expected": "12.3", "source": "a11d437ee538 A3" },
+  { "code": "000.00", "value": 12.3, "expected": "012.30", "source": "a11d437ee538 A4" },
+  { "code": "£000.00", "value": 12.3, "expected": "£012.30", "source": "a11d437ee538 A5" },
+  { "code": "###.##", "value": 12.3, "expected": "12.3", "source": "a11d437ee538 A6" },
+  { "code": "$###.##", "value": 12.3, "expected": "$12.3", "source": "a11d437ee538 A8" },
+  { "code": "$#.#", "value": 12.34, "expected": "$12.3", "source": "a11d437ee538 A9" },
+  { "code": "$###.00", "value": 12.3, "expected": "$12.30", "source": "a11d437ee538 A10" },
+  { "code": "$###.##", "value": -12.3, "expected": "-$12.3", "source": "a11d437ee538 A13" },
+  {
+    "code": "¥#.00\" after\"",
+    "value": 12.3,
+    "expected": "¥12.30 after",
+    "source": "a11d437ee538 A18"
+  },
+  {
+    "code": "\"before \"¥#.00",
+    "value": 12.3,
+    "expected": "before ¥12.30",
+    "source": "a11d437ee538 A19"
+  },
+  {
+    "code": "\"before \"¥#.00",
+    "value": -12.3,
+    "expected": "-before ¥12.30",
+    "source": "a11d437ee538 A22"
+  },
+  { "code": "#,###", "value": 1234567, "expected": "1,234,567", "source": "a11d437ee538 A24" },
+  { "code": "#,##", "value": 1234567, "expected": "1,234,567", "source": "a11d437ee538 A25" },
+  { "code": "#,#", "value": 1234567, "expected": "1,234,567", "source": "a11d437ee538 A26" },
+  { "code": ",#", "value": 1234567, "expected": ",1234567", "source": "a11d437ee538 A27" },
+  { "code": "#,##.#", "value": 1234567, "expected": "1,234,567.", "source": "a11d437ee538 A28" },
+  { "code": "0,000", "value": 1234567, "expected": "1,234,567", "source": "a11d437ee538 A29" },
+  { "code": "0,00", "value": 1234567, "expected": "1,234,567", "source": "a11d437ee538 A30" },
+  { "code": "0.00%", "value": 0.0123, "expected": "1.23%", "source": "a11d437ee538 A99" },
+  { "code": "|#\\:#/#|", "value": 23.75, "expected": "|23:3/4|", "source": "a11d437ee538 A120" },
+  {
+    "code": "|#-#-#\\:#/#|",
+    "value": 23.75,
+    "expected": "|-2-3:3/4|",
+    "source": "a11d437ee538 A127"
+  },
+  {
+    "code": "|#\\:#=/=#|",
+    "value": 23.75,
+    "expected": "|23:3=/=4|",
+    "source": "a11d437ee538 A134"
+  },
+  {
+    "code": "|#\\:#=/=?|",
+    "value": 23.75,
+    "expected": "|23:3=/=4|",
+    "source": "a11d437ee538 A139"
+  },
+  {
+    "code": "[h]:m:s.000",
+    "value": 3.14159,
+    "expected": "75:23:53.376",
+    "source": "c3e574f09885 A2"
+  },
+  { "code": "[m]:s.000", "value": 3.14159, "expected": "4523:53.376", "source": "c3e574f09885 A3" },
+  { "code": "[s].000", "value": 3.14159, "expected": "271433.376", "source": "c3e574f09885 A4" },
+  {
+    "code": "[hh]:mm:ss.0",
+    "value": 3.14159,
+    "expected": "75:23:53.4",
+    "source": "c3e574f09885 A5"
+  },
+  { "code": "[mm]:ss.0", "value": 3.14159, "expected": "4523:53.4", "source": "c3e574f09885 A6" },
+  { "code": "[ss].000", "value": 3.14159, "expected": "271433.376", "source": "c3e574f09885 A7" }
+]

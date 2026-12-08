@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: Apache-2.0
+// The CLI's TEXT answers as the editor's (docs/spec/editors/spreadsheet.md, TEXT): the engine
+// formats with sheets-core's formatter, on the case table the editor's test runs too.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { XlsxEngineClient } from '../src/formats/xlsx-engine'
+import { tempDir } from './helpers'
+
+const cases = JSON.parse(
+  readFileSync(join(__dirname, '../../sheets-core/tests/text-function-cases.json'), 'utf8'),
+) as { code: string; value: number; expected: string }[]
+
+describe('TEXT in the CLI', () => {
+  it('matches Excel on the shared case table', async () => {
+    const path = join(tempDir(), 'text.xlsx')
+    writeFileSync(path, await blankXlsxBuffer('S'))
+    const client = new XlsxEngineClient()
+    try {
+      const edits = cases.map(({ code, value }, row) => ({
+        sheet: 'S',
+        row,
+        column: 0,
+        input: `=TEXT(${value},"${code.replaceAll('"', '""')}")`,
+      }))
+      const range = { startRow: 0, endRow: cases.length - 1, startColumn: 0, endColumn: 0 }
+      const result = (await client.recalcCells({
+        path,
+        edits,
+        reads: [{ sheet: 'S', range }],
+      })) as {
+        cells: { row: number; formatted: string }[]
+      }
+      const answers = result.cells.map((cell) => cell.formatted)
+      expect(answers).toEqual(cases.map((c) => c.expected))
+    } finally {
+      client.stop()
+    }
+  })
+})

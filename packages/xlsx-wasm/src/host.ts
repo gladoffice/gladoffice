@@ -127,7 +127,7 @@ export function serveEngine(
                 )
               : command === 'readRange'
                 ? boxTexts(call(command, ...values))
-                : call(command, ...values)
+                : await call(command, ...values)
         const out = resultBytes(result)
         if (keep !== undefined && out.length === 1) archives.set(keep, out[0]!.slice())
         // a buffer the worker still holds as an archive is copied, never detached

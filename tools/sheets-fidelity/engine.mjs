@@ -20,8 +20,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import init, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
-import { displayText } from '@gladoffice/sheets-core/display-text'
+import init, { set_text_format, XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
+import { displayText, textFunction } from '@gladoffice/sheets-core/display-text'
 import { compareFormula, functionsOf, summarizeFormulas } from './score.mjs'
 import { buildEditorBundle } from './univer.mjs'
 
@@ -438,6 +438,8 @@ async function stages() {
   }
   const answers = new Map()
   const key = (sheet, row, column) => `${sheet}\u0000${row}\u0000${column}`
+  // as the CLI does (packages/cli/src/formats/xlsx-engine.ts)
+  set_text_format((value, code) => textFunction(value, code, date1904))
   let recalcFailed = false
   if (toCompare.length) {
     try {

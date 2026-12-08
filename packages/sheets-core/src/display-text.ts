@@ -25,6 +25,11 @@ export function displayText(
   return formatCellValue(format || 'General', value, { date1904 })
 }
 
+/** TEXT(value, code) as the editor computes it; the CLI's engine formats TEXT with it too. */
+export function textFunction(value: number | string, code: string, date1904: boolean): string {
+  return code === '' ? '' : formatCellValue(code, value, { date1904 })
+}
+
 /** The kind of a number-format pattern (`date`, `percent`, `currency`, `number`, `general`, `text`…), `error` when `numfmt` cannot parse it. */
 export function formatKind(pattern: string): string {
   try {

@@ -151,6 +151,43 @@ pub(crate) fn text_units(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
+/// TEXT's formatter when the host brings its own (the CLI brings the editor's, so both answer
+/// alike; docs/spec/editors/spreadsheet.md, TEXT): the value (a number, or a text) and the
+/// format code give the text, None #VALUE!. Without one, IronCalc's own formats.
+pub type TextFormat = Box<dyn Fn(Result<f64, &str>, &str) -> Option<String>>;
+
+thread_local! {
+    static TEXT_FORMAT: RefCell<Option<TextFormat>> = const { RefCell::new(None) };
+}
+
+pub(crate) fn set_text_format(format: Option<TextFormat>) {
+    TEXT_FORMAT.with(|slot| *slot.borrow_mut() = format);
+}
+
+impl Model<'_> {
+    /// TEXT of `value` under the code `code` evaluates to, by the host's formatter; None when
+    /// there is none.
+    pub(crate) fn host_text(
+        &mut self,
+        value: Result<f64, &str>,
+        code: &Node,
+        cell: CellReferenceIndex,
+    ) -> Option<CalcResult> {
+        if TEXT_FORMAT.with(|slot| slot.borrow().is_none()) {
+            return None;
+        }
+        let code = match self.get_string(code, cell) {
+            Ok(code) => code,
+            Err(error) => return Some(error),
+        };
+        let text = TEXT_FORMAT.with(|slot| slot.borrow().as_ref().and_then(|f| f(value, &code)));
+        Some(match text {
+            Some(text) => CalcResult::String(text),
+            None => CalcResult::new_error(Error::VALUE, cell, "Invalid format code".to_string()),
+        })
+    }
+}
+
 /// A finite non-zero number as mantissa in [1, 2) (sign kept) and binary exponent.
 fn split_binary(value: f64) -> (f64, i32) {
     // a subnormal is scaled into the normal range first
