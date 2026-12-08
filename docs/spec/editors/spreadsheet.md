@@ -646,12 +646,22 @@ last column (XFD) are LET names, not a column range`.
   through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
   date system workbook).
 
+  The edit journal keeps what these reads give: a text value stays text after the window
+  reloads, in fallback recalculation and on Save (`007`, `1.5`), and an Undo that takes a
+  format off a cell takes it off the saved cell too (the file's own format applies again).
+
   Not region-dependent: formulas, copied text and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
   `the editor shows a number with the Region's decimal separator`,
-  `Data From Text/CSV reads by the Region`; (Rust,
+  `Data From Text/CSV reads by the Region`; (`apps/sheets/tests/edit-journal.test.ts`)
+  `keeps a text 1.5 text in recalculation`, `keeps rich text text in recalculation`,
+  `leaves no date format on Save after a typed date is undone`, `leaves no date format on Save
+after an undo removes it with remove.numfmt`, `leaves no pending edit after an undo removes a
+format-only edit`;
+  (`apps/sheets/tests/journal-overlay.test.ts`) `keeps a text 007 text after a reload and on
+Save`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
   `region_csv_does_not_split_at_a_decimal_comma`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region

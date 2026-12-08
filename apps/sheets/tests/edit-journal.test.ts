@@ -23,6 +23,7 @@ import {
   recordPageSetup,
   recordProtectedRangesChange,
   recordSetNumfmt,
+  recordRemoveNumfmt,
   recordSetRangeValues,
   recordThemeColors,
   recordThemeFonts,
@@ -299,6 +300,66 @@ describe('recordSetRangeValues cell types', () => {
     expect(at(1, 1)).toEqual({ found: true, value: 1, formula: null })
     expect(at(1, 2)).toEqual({ found: true, value: '1', formula: null })
     expect(toSaveEdits(journal).map((entry) => entry.value)).toEqual([true, false, 1, '1'])
+  })
+
+  it('keeps a text 1.5 text in recalculation', () => {
+    const journal = createEditJournal()
+    const [entry] = recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: '1.5', t: CellValueType.STRING } },
+    })
+    expect(toRecalcUserInput(entry!)).toBe("'1.5")
+  })
+
+  it('leaves no date format on Save after a typed date is undone', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42438, t: CellValueType.NUMBER, s: { n: { pattern: 'd.m.yyyy' } } } },
+    })
+    // Univer's undo of the entry: the old cell, with keys it lacked set to null
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42, t: CellValueType.NUMBER, f: null, si: null, p: null, s: { n: null } } },
+    })
+    const [edit] = toSaveEdits(journal)
+    expect(edit?.value).toBe(42)
+    expect(edit?.style?.numberFormat).toBeUndefined()
+  })
+
+  it('leaves no date format on Save after an undo removes it with remove.numfmt', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42438, t: CellValueType.NUMBER, s: { bl: 1, n: { pattern: 'm/d/yyyy' } } } },
+    })
+    recordSetRangeValues(journal, 'sheet-2', { 0: { 0: { v: 42, s: { bl: 1 } } } })
+    recordRemoveNumfmt(journal, 'sheet-2', {
+      ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
+    })
+    const [edit] = toSaveEdits(journal)
+    expect(edit?.style).toEqual({ bold: true })
+  })
+
+  it('leaves no pending edit after an undo removes a format-only edit', () => {
+    const journal = createEditJournal()
+    recordSetNumfmt(journal, 'sheet-2', {
+      refMap: { a: { pattern: 'm/d/yyyy' } },
+      values: { a: { ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }] } },
+    })
+    expect(journalSize(journal)).toBe(1)
+    recordRemoveNumfmt(journal, 'sheet-2', {
+      ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
+    })
+    expect(journalSize(journal)).toBe(0)
+  })
+
+  it('keeps rich text text in recalculation', () => {
+    const journal = createEditJournal()
+    const [entry] = recordSetRangeValues(journal, 'sheet-2', {
+      0: {
+        0: {
+          p: { body: { dataStream: '1.5\r\n', textRuns: [{ st: 0, ed: 1, ts: { bl: 1 } }] } },
+        },
+      },
+    })
+    expect(toRecalcUserInput(entry!)).toBe("'1.5")
   })
 })
 

@@ -50,6 +50,7 @@ import {
   type StructuralJournalOp,
   shiftVisualForStructuralOp,
   recordSetNumfmt,
+  recordRemoveNumfmt,
   recordSetRangeValues,
 } from '../edit-journal'
 import {
@@ -59,6 +60,7 @@ import {
   AXIS_ATTR_MUTATIONS,
   SET_RANGE_VALUES_MUTATION,
   SET_NUMFMT_MUTATION,
+  REMOVE_NUMFMT_MUTATION,
   SHEET_LIFECYCLE_MUTATIONS,
   REORDER_RANGE_MUTATION,
   FILTER_MUTATIONS,
@@ -158,6 +160,7 @@ export function installJournalListener(deps: JournalListenerDeps) {
     if (
       event.id !== SET_RANGE_VALUES_MUTATION &&
       event.id !== SET_NUMFMT_MUTATION &&
+      event.id !== REMOVE_NUMFMT_MUTATION &&
       !rowColumn &&
       !merge &&
       !axisAttr &&
@@ -569,12 +572,14 @@ export function installJournalListener(deps: JournalListenerDeps) {
     const recorded =
       event.id === SET_NUMFMT_MUTATION
         ? recordSetNumfmt(state.editJournal, params.subUnitId, params)
-        : recordSetRangeValues(
-            state.editJournal,
-            params.subUnitId,
-            params.cellValue,
-            sharedFormulaResolverFor(runtime, params.subUnitId),
-          )
+        : event.id === REMOVE_NUMFMT_MUTATION
+          ? recordRemoveNumfmt(state.editJournal, params.subUnitId, params)
+          : recordSetRangeValues(
+              state.editJournal,
+              params.subUnitId,
+              params.cellValue,
+              sharedFormulaResolverFor(runtime, params.subUnitId),
+            )
     if (recorded.length === 0) return
     setPendingEdits(journalSize(state.editJournal))
     const contentEdited = recorded.some((entry) => entry.hasValue || entry.formula !== undefined)
