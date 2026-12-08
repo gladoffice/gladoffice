@@ -1,9 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/editors/spreadsheet.md, Region formats, CSV delimiter
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { fallbackFileApis } from './helpers'
-import { cell, openSheet } from './sheets-helpers'
+import { openSheet } from './sheets-helpers'
+
+// the raw value: the grid's getValue gives a Region's display text (`1,5`)
+const cell = (frame: FrameLocator, ref: string) =>
+  frame.locator('body').evaluate((_, at) => {
+    const debug = (
+      window as Window & {
+        __gladofficeDebug?: {
+          univerAPI?: {
+            getActiveWorkbook(): {
+              getActiveSheet(): { getRange(range: string): { getRawValue(): unknown } }
+            }
+          }
+        }
+      }
+    ).__gladofficeDebug
+    return debug?.univerAPI?.getActiveWorkbook().getActiveSheet().getRange(at).getRawValue()
+  }, ref)
 
 test('an ambiguous CSV reopens the other way from its notice', async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'DE'))
