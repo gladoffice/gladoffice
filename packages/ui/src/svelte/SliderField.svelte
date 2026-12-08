@@ -75,7 +75,8 @@
   const round = (n: number): number => Number(n.toFixed(decimals))
   const shown = $derived(String(round(value)))
   const clamp = (n: number): number => Math.min(max, Math.max(min, n))
-  /** the value before typing set it live: an unreadable commit (`40em`) goes back to it */
+  /** the value before typing set it live (NaN: a mixed one, which no single value restores):
+   *  an unreadable commit (`40em`) goes back to it */
   let before: number | undefined
 
   /** the number typed in the field (with a unit, converted to the field's), or null for an
@@ -94,7 +95,7 @@
     // field never rewrites what is being typed
     const n = parseUnitValue(event.currentTarget.value, unit)
     if (n !== null && n === round(n) && n >= min && n <= max) {
-      before ??= value
+      before ??= mixed ? NaN : value
       set(n)
     }
   }
@@ -103,7 +104,7 @@
     if (n !== null) {
       set(clamp(n))
       onchange?.(value)
-    } else if (before !== undefined) set(before)
+    } else if (before !== undefined && !Number.isNaN(before)) set(before)
     before = undefined
     event.currentTarget.value = mixed ? '' : shown
   }

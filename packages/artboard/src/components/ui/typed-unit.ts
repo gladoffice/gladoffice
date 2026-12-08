@@ -25,8 +25,8 @@ export function typedUnit(unit: Unit | '') {
       } else input.value = shown = String(value)
     }
     const key = (event: KeyboardEvent): void => {
-      if (event.key === 'Enter') return read(event)
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+      if (event.key === 'Enter' && !event.isComposing) return read(event)
+      if (event.isComposing || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
       event.preventDefault()
       const step = bound('step', 1) * (event.key === 'ArrowUp' ? 1 : -1)
       const base = parseUnitValue(input.value, unit) ?? 0
