@@ -20,6 +20,7 @@ import {
   ottavaSchema,
   wordsSchema,
   rehearsalSchema,
+  referenceFields,
 } from '../file'
 import {
   ARTICULATIONS,
@@ -943,6 +944,38 @@ export const OP_SCHEMAS = {
     })
     .describe(
       'Double or halve every note value of the notes tracks (rests, chords, grace notes, tuplets) in the whole song or a bar range; time signature and tempo stay, the music is re-barred and later bars move',
+    ),
+  setReference: z
+    .strictObject({
+      op: z.literal('setReference'),
+      name: referenceFields.name.optional(),
+      hash: referenceFields.hash.optional(),
+      size: referenceFields.size.optional(),
+      offsetMs: referenceFields.offsetMs.optional(),
+      volume: referenceFields.volume.optional(),
+      muted: referenceFields.muted.optional().describe('true: playback leaves it out'),
+    })
+    .describe(
+      "The song's reference recording, described (its sound stays on the device or is given to music render --reference): the first setReference needs name, hash (SHA-256 of the file) and size; then any field it names changes",
+    ),
+  clearReference: z
+    .strictObject({ op: z.literal('clearReference') })
+    .describe('Remove the reference recording from the song'),
+  detectTempo: z
+    .strictObject({
+      op: z.literal('detectTempo'),
+      file: z
+        .string()
+        .trim()
+        .min(1)
+        .max(1024)
+        .optional()
+        .describe(
+          "path of a local WAV or FLAC file (required on the command line and MCP); in the editor's AI panel leave it out to hear the song's reference recording",
+        ),
+    })
+    .describe(
+      "Send alone: hear a recording's tempo (its first 3 minutes) and write it as the song tempo (setGlobal bpm)",
     ),
 } as const
 

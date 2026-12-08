@@ -73,6 +73,8 @@ heading and its acceptance test names; the anchors below keep old links to this 
     - <a id="shell"></a>[Shell](music/editor.md#shell)
 - [Music: hum to score](music/hum.md)
   - <a id="hum-to-score"></a>[Analysis](music/hum.md#analysis)
+- [Music: reference audio](music/reference.md): one recording per song to listen to while
+  writing and aligning the score; the file keeps its description, the device its bytes
 - [Music: command line, performance, release and acceptance](music/cli-and-acceptance.md)
   - <a id="command-line-and-mcp-phase-2"></a>[Command line and MCP (phase 2)](music/cli-and-acceptance.md#command-line-and-mcp-phase-2)
   - <a id="performance-measured"></a>[Performance (measured)](music/cli-and-acceptance.md#performance-measured)

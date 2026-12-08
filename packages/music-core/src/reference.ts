@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The song's reference recording (docs/spec/music/reference.md): the file describes it and
+ * never holds it; an export aligns it to bar 1 and mixes it. DOM-free, so the editor and the
+ * command line write the same samples.
+ */
+import type { StereoBuffer } from './synth/render'
+
+export interface MusicReference {
+  name: string
+  /** SHA-256 of the file's bytes, lowercase hex: how the device finds them again */
+  hash: string
+  size: number
+  /** where bar 1 starts in the recording, ms (negative: before the recording starts) */
+  offsetMs: number
+  volume: number
+  muted: boolean
+}
+
+export const REFERENCE_HASH = /^[0-9a-f]{64}$/
+export const MAX_REFERENCE_OFFSET_MS = 3_600_000
+export const MAX_REFERENCE_VOLUME = 2
+export const REFERENCE_MIXES = ['score', 'both', 'reference'] as const
+export type ReferenceMix = (typeof REFERENCE_MIXES)[number]
+
+/** The decoded recording: one or more channels at one rate. */
+export interface ReferenceAudio {
+  channels: Float32Array[]
+  sampleRate: number
+}
+
+/**
+ * Each channel from sample `offset` (negative: that many samples of silence first), exactly
+ * `length` samples long, silence past the recording's end.
+ */
+export function alignReference(
+  channels: Float32Array[],
+  offset: number,
+  length: number,
+): Float32Array[] {
+  return channels.map((channel) => {
+    const out = new Float32Array(length)
+    const from = Math.max(0, offset)
+    const to = Math.max(from, Math.min(channel.length, offset + length))
+    out.set(channel.subarray(from, to), from - offset)
+    return out
+  })
+}
+
+/** Linear resampling: a reference only needs to be heard in time, not mastered. */
+function resample(channel: Float32Array, ratio: number): Float32Array {
+  const out = new Float32Array(Math.floor(channel.length * ratio))
+  for (let i = 0; i < out.length; i++) {
+    const x = i / ratio
+    const k = Math.floor(x)
+    const a = channel[k] ?? 0
+    out[i] = a + ((channel[k + 1] ?? a) - a) * (x - k)
+  }
+  return out
+}
+
+/**
+ * The export's audio for `mix`: the score as it is, the score plus the recording at its
+ * volume, or the recording alone at its own level. `from` is the score time, in seconds, of
+ * the buffer's first sample (a render from `--start`). The recording starts at bar 1
+ * whatever `offsetMs` says and is exactly as long as the score's buffer.
+ */
+export function mixReference(
+  score: StereoBuffer,
+  audio: ReferenceAudio,
+  reference: Pick<MusicReference, 'offsetMs' | 'volume'>,
+  mix: ReferenceMix,
+  from = 0,
+): StereoBuffer {
+  if (mix === 'score') return score
+  const rate = score.sampleRate
+  const channels =
+    audio.sampleRate === rate
+      ? audio.channels
+      : audio.channels.map((c) => resample(c, rate / audio.sampleRate))
+  const offset = Math.round((reference.offsetMs / 1000 + from) * rate)
+  const [left = new Float32Array(score.left.length), right = left.slice()] = alignReference(
+    channels.slice(0, 2),
+    offset,
+    score.left.length,
+  )
+  if (mix === 'reference') return { left, right, sampleRate: rate }
+  const gain = reference.volume
+  const add = (a: Float32Array, b: Float32Array) => a.map((x, i) => x + b[i]! * gain)
+  return { left: add(score.left, left), right: add(score.right, right), sampleRate: rate }
+}

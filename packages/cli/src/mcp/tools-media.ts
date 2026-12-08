@@ -30,7 +30,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       'Edit a .gladmusic score with a batch of ops, listed in guide("music"): read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'detail.check counts the checker findings. importScore requires a new out path. ' +
-      'transcribeAudio, sent alone, writes a hummed or sung melody from a WAV or FLAC file at a bar.',
+      'transcribeAudio, sent alone, writes a hummed or sung melody from a WAV or FLAC file at a bar; detectTempo, sent alone, writes the tempo heard in one.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
@@ -194,6 +194,17 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         key: 'tail',
         kind: 'boolean',
         description: "without end: keep the release and reverb tail after the score's end",
+      },
+      {
+        key: 'reference',
+        description:
+          "audio: path of the song's reference recording (WAV or FLAC), at its offset and volume",
+      },
+      {
+        key: 'mix',
+        choices: ['score', 'both', 'reference'],
+        description:
+          'with reference: the score alone, both (default) or the recording alone, aligned to bar 1 and as long as the score',
       },
       'force',
     ],

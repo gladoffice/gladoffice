@@ -80,7 +80,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics`, and none otherwise |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics` or a `reference`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
 | `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
@@ -89,6 +89,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
 | `tracks`   | 1 to 64 tracks (below) |
 | `master`   | `reverb` (`decay` seconds, `preDelayMs`, `damping` 0 to 1, `wet`), `driveDb`, `gainDb`, `limiter` (boolean), optional `compression` (0 off to 2; 1 when absent) |
+| `reference` | optional (2.1): the song's reference recording, described but never held: `name` (1 to 255 characters), `hash` (SHA-256 of its bytes, 64 lowercase hex digits), `size` (bytes), `offsetMs` (where bar 1 starts in it, −3600000 to 3600000), `volume` (0 to 2), `muted` (boolean); all six are written. The bytes stay on the device that added them ([reference.md](../spec/music/reference.md)) |
 | `sections` | 1 to 64 sections (below), in the order the score shows them |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
 
@@ -585,11 +586,12 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 `schema` is the major version and the optional `minor` the minor one; this version is 2.1.
 Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
 instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
-the common metadata in `meta` with music's `transcription` (The song's metadata); a 2.0
+the common metadata in `meta` with music's `transcription` (The song's metadata) and the
+reference recording's description (`reference`); a 2.0
 reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
 released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
 always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
-the song: `"minor": 1` when the song has `lyrics` or a track keeps its sound, and no `minor`
+the song: `"minor": 1` when the song has `lyrics` or a `reference` or a track keeps its sound, and no `minor`
 (2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
 - A file of a **newer major** version (`"schema": 3`) is refused with the `newer_format`

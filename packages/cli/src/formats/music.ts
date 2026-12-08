@@ -18,9 +18,12 @@ import {
   PRESET_NAMES,
   renderScore,
   soundTags,
+  mixReference,
   type Issue,
   type IssueCode,
   type MusicDoc,
+  type ReferenceAudio,
+  type ReferenceMix,
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
@@ -146,6 +149,7 @@ const MUSIC_GUIDE_INTRO = [
   'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric[en]=Twin- for a syllable of lyric version en, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; setSectionMix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
+  "A reference recording to write or align a score against (one per song, never stored in the file): setReference sets where bar 1 starts in it (offsetMs), its volume and mute; detectTempo, sent alone with the recording, writes the tempo heard in it; `music render --reference take.wav --mix both|reference` mixes it in, or writes it alone aligned to bar 1 and as long as the score.",
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
@@ -411,6 +415,8 @@ interface RenderOptions {
   end?: number
   /** without `end`: keep the release and reverb tail after the score's end */
   tail?: boolean
+  /** the reference recording and what of it to write (docs/spec/music/reference.md, Export) */
+  reference?: { audio: ReferenceAudio; mix: ReferenceMix }
 }
 
 /** seconds a render without `end` fades out over at the score's end (cli-and-acceptance.md, Film timing) */
@@ -427,7 +433,7 @@ export async function renderMusic(
   const arrangement = arrange(doc)
   const scoreEnd = secondsAt(arrangement, arrangement.totalBeats)
   const atEnd = options.end === undefined && !options.tail
-  const buffer = renderScore(doc, {
+  let buffer = renderScore(doc, {
     ...(options.start !== undefined ? { from: options.start } : {}),
     ...(options.end !== undefined ? { to: options.end } : atEnd ? { to: scoreEnd } : {}),
   })
@@ -441,6 +447,14 @@ export async function renderMusic(
       for (let i = 0, k = ch.length - fade; i < fade; i++, k++)
         ch[k] = ch[k]! * ((fade - i - 1) / fade)
   }
+  if (options.reference)
+    buffer = mixReference(
+      buffer,
+      options.reference.audio,
+      doc.reference ?? { offsetMs: 0, volume: 1 },
+      options.reference.mix,
+      options.start,
+    )
   let peak = 0
   let sum = 0
   for (const ch of [buffer.left, buffer.right])

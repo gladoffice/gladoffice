@@ -17,6 +17,7 @@ import {
   MAX_LYRIC_VERSIONS,
 } from './lyric-versions'
 import { PRESET_NAMES, TRACK_CLEFS } from './model'
+import { MAX_REFERENCE_OFFSET_MS, MAX_REFERENCE_VOLUME, REFERENCE_HASH } from './reference'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 
 const object = (
@@ -195,12 +196,28 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
           },
           ['reverb', 'driveDb', 'gainDb', 'limiter'],
         ),
+        reference: {
+          ...object({
+            name: { type: 'string', minLength: 1, maxLength: 255 },
+            hash: { type: 'string', pattern: REFERENCE_HASH.source },
+            size: { type: 'integer', minimum: 0 },
+            offsetMs: {
+              type: 'number',
+              minimum: -MAX_REFERENCE_OFFSET_MS,
+              maximum: MAX_REFERENCE_OFFSET_MS,
+            },
+            volume: { type: 'number', minimum: 0, maximum: MAX_REFERENCE_VOLUME },
+            muted: { type: 'boolean' },
+          }),
+          description:
+            'the reference recording, described: its bytes stay on the device (docs/spec/music/reference.md)',
+        },
         sections: { type: 'array', minItems: 1, maxItems: MAX_SECTIONS, items: section },
         extensions,
       },
       ['format', 'schema', 'meta', 'global', 'seed', 'form', 'tracks', 'master', 'sections'],
     ),
-    // a kept instrument sound and lyrics are version 2.1: such a file says "minor": 1 or more
+    // a kept instrument sound, lyrics and a reference are version 2.1: such a file says "minor": 1 or more
     if: {
       anyOf: [
         {
@@ -224,6 +241,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
           required: ['tracks'],
         },
         { properties: { lyrics: true }, required: ['lyrics'] },
+        { properties: { reference: true }, required: ['reference'] },
       ],
     },
     then: {

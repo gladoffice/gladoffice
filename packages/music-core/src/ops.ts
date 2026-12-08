@@ -14,7 +14,7 @@ import type { ImportResult } from './interchange/report'
 import { clone, type MusicDoc } from './model'
 import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
-import { musicOpCatalogBody, parseOp } from './ops/catalog'
+import { musicOpCatalogBody, parseOp, rejected } from './ops/catalog'
 import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
@@ -47,14 +47,20 @@ function scoreOpens(doc: MusicDoc): void {
 }
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
-export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
+export {
+  audioTranscribeOp,
+  musicOpCatalogBody,
+  scoreImportFile,
+  tempoDetectOp,
+  usageOf,
+} from './ops/catalog'
 export { parseDuration, describeDuration, nudgePitch, chordNote } from './ops/helpers'
 
 // ── applying ──────────────────────────────────────────────────────────
 
 function applyOne(
   doc: MusicDoc,
-  op: Exclude<MusicOp, { op: 'importScore' | 'transcribeAudio' }>,
+  op: Exclude<MusicOp, { op: 'importScore' | 'transcribeAudio' | 'detectTempo' }>,
 ): string {
   switch (op.op) {
     case 'setBarNotes':
@@ -113,6 +119,18 @@ function applyOne(
       if (!stretchRhythm)
         throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
       return stretchRhythm(doc, op)
+    case 'setReference': {
+      const { op: _op, ...fields } = op
+      const { name, hash, size } = { ...doc.reference, ...fields }
+      if (name === undefined || hash === undefined || size === undefined)
+        throw rejected('the song has no reference yet: give its name, hash and size', op.op)
+      doc.reference = { offsetMs: 0, volume: 1, muted: false, ...doc.reference, ...fields, name, hash, size }
+      return 'reference recording'
+    }
+    case 'clearReference':
+      if (!doc.reference) throw rejected('the song has no reference recording', op.op)
+      delete doc.reference
+      return 'reference recording removed'
   }
 }
 
@@ -194,8 +212,8 @@ function runOps(
           stretches,
         }
       }
-      if (op.op === 'transcribeAudio')
-        throw new OpError('Send transcribeAudio alone with an audio file.', 'op_rejected')
+      if (op.op === 'transcribeAudio' || op.op === 'detectTempo')
+        throw new OpError(`Send ${op.op} alone with an audio file.`, 'op_rejected')
       const sigs = barSigs(copy)
       const tracks = copy.tracks.map((t) => t.id)
       summary.push(applyOne(copy, op))

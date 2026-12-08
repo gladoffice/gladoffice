@@ -38,6 +38,10 @@ export function scoreText(doc: MusicDoc, only?: string): string {
       return `- ${t.id} "${t.name}" (${role}): ${t.instrument.preset} ${JSON.stringify(params)}; ${mix}${t.pattern ? `; pattern ${writePattern(t.pattern)}` : ''}${t.clef ? `; clef ${t.clef}` : ''}`
     }),
     `Master: ${JSON.stringify(doc.master)}`,
+    // docs/spec/music/reference.md
+    doc.reference
+      ? `Reference: ${doc.reference.name}, bar 1 at ${doc.reference.offsetMs} ms, volume ${doc.reference.volume}${doc.reference.muted ? ', muted' : ''}`
+      : 'Reference: none',
   ]
   const notes = doc.tracks.filter((t) => t.kind === 'notes')
   const section = (s: Section) => {
