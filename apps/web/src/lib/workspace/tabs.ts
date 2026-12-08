@@ -50,6 +50,8 @@ type CloseOptions = {
   discard?: boolean
   carried?: boolean
   keepRecovery?: boolean
+  noDiscard?: boolean
+  linkedAsked?: boolean
   canClose?: () => boolean
 }
 
@@ -57,7 +59,8 @@ let closing = false
 /**
  * Close a tab; `discard` drops unsaved changes without asking (an AI told to discard them);
  * `carried`: they go on in the tab that reopens in its place, so closing asks nothing of them;
- * `keepRecovery`: that tab opens this one's recovery copy, which stays.
+ * `keepRecovery`: that tab opens this one's recovery copy, which stays; `noDiscard`: the
+ * question offers only Save or Cancel; `linkedAsked`: the linked tabs' question was answered.
  * Return the closed tab's foreground status, or undefined if it stayed open.
  */
 export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<boolean | undefined> {
@@ -76,7 +79,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
   const unsavedLinks = workspace.tabs.filter(
     (other) => other.link?.hostId === tab.id && other.dirty,
   )
-  if (unsavedLinks.length && !options.discard) {
+  if (unsavedLinks.length && !options.discard && !options.linkedAsked) {
     closing = true
     const close = await (
       await linkedTabs()
@@ -90,7 +93,9 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
     closing = true
     const answer = options.discard
       ? 'discard'
-      : await askClose(tab.title, tab.kind).finally(() => (closing = false))
+      : await askClose(tab.title, tab.kind, { discard: !options.noDiscard }).finally(
+          () => (closing = false),
+        )
     closing = false
     if (answer === 'cancel' || options.canClose?.() === false) return
     if (answer === 'save') {
@@ -195,7 +200,11 @@ export async function reopenTab(
   const file = from ?? tab.file ?? tab.seed
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
-  const wasActive = await closeTab(tab, options)
+  // a restored never-saved tab has no start to reopen: a Discard would reopen the restored text
+  const wasActive = await closeTab(tab, {
+    ...options,
+    noDiscard: !from && !tab.file && tab.seedIsRecovery,
+  })
   if (wasActive === undefined) return
   const shown = workspace.active
   // a Save in the close question may have given it a file; the stored copy is the latest
@@ -209,6 +218,7 @@ export async function reopenTab(
   // a seeded tab stays seeded, and unsaved if its document exists in no file
   if (!from && !own) {
     next.seedFromFile()
+    next.seedIsRecovery = tab.seedIsRecovery
     if (tab.savedRev < 0) next.dirty = true
   }
   next.reopenedOnSave = saved

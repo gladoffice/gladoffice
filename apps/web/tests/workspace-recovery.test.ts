@@ -1006,6 +1006,25 @@ it('an unsaved new document comes back after a crash', async () => {
   expect(restored.dirty).toBe(true)
 })
 
+it('Open with on a restored never-saved tab offers no Discard', async () => {
+  await workspace.restoreSession('home')
+  const tab = workspace.createTab('code')
+  const context = await mount(tab, () => officeFile('new-note', 'Untitled.md', 'restored'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await loadShell()
+  await workspace.restoreSession('home')
+  const dialogs = await import('../src/lib/dialogs.svelte')
+  vi.mocked(dialogs.askClose).mockResolvedValueOnce('cancel')
+  await workspace.reopenIn(workspace.workspace.tabs[0]!, 'docs')
+  expect(dialogs.askClose).toHaveBeenCalledWith(expect.anything(), 'code', { discard: false })
+  // closing it outright drops the work for good, so Discard means what it says there
+  vi.mocked(dialogs.askClose).mockClear()
+  await workspace.closeTab(workspace.workspace.tabs[0]!)
+  expect(dialogs.askClose).toHaveBeenCalledWith(expect.anything(), 'code', { discard: true })
+})
+
 it('a recovery copy that cannot be written is reported once and the tab stays unsaved', async () => {
   let content = 'v0'
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)

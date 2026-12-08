@@ -540,7 +540,14 @@ export async function saveTab(
     // leaves the tab as it was: still unsaved, and its next Save asks where, since the platform
     // already binds the tab's id to the file written
     const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
-    if (copy || (reopens && tab.editRev !== rev)) {
+    // a host whose linked tabs are unsaved asks before it reopens; Cancel leaves it as it was
+    // (shell.md, Linked tabs)
+    const unsavedLinks = reopens
+      ? workspace.tabs.filter((other) => other.link?.hostId === tab.id && other.dirty)
+      : []
+    const stays =
+      unsavedLinks.length > 0 && !(await (await linkedTabs()).confirmCloseHost(tab, unsavedLinks))
+    if (copy || stays || (reopens && tab.editRev !== rev)) {
       tab.saveAsFirst ||= !copy
       // the converted file is written, and the tab stays on its own file (a viewer's; an export
       // format's, such as an icon too small to hold the picture: docs/spec/image-editor.md, ICO
@@ -602,7 +609,7 @@ export async function saveTab(
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
-    if (reopen) void reopenTab(tab, tab.kind, reopen, true)
+    if (reopen) void reopenTab(tab, tab.kind, reopen, true, { linkedAsked: true })
     else returnFocus(tab)
   }
 }

@@ -2835,6 +2835,10 @@ never shows a download bar`.
     - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
       unchanged); the editor's Save stays enabled while the tab is unsaved. A linked save
       reports itself, never the name of a copy an earlier Save As wrote.
+      An adopt that reopens a host whose linked tabs have unsaved changes asks the host's close
+      question once the file is written; Cancel keeps the tab on what it had (no file of its
+      own, unsaved, its next Save asking where), and the written file is a copy (owner
+      decision, 2026-12-08).
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
@@ -2844,6 +2848,9 @@ never shows a download bar`.
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
       id stays. Try again after an editor failed to load reopens the tab on the same file and
       recovery copy and asks nothing: its editor never showed anything that could be lost.
+      A restored tab that was never saved has no start point left (its seed is its recovery
+      copy), so Open with asks only Save or Cancel, never Discard: a Discard would reopen the
+      very text it claims to drop (owner decision, 2026-12-08).
     - **Captures kept by the host.** A copy's capture is dropped from the editor's host once
       the copy is written (`capture-dropped`), since no `saved` names it; a recovery capture that
       answers with the very bytes of a capture the shell still holds never takes over that
@@ -2866,10 +2873,12 @@ the file cannot follow never makes a media Save As adopt a flattened copy`, `a l
 host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
 keeper names only a capture its host still keeps`, `a recovery copy does not stop a new picture
 adopting its first file in another format`, `a linked save never reports an older copy's name`,
+    `a cross-format Save As cancelled at a linked host's question keeps the tab on its own file`,
     `a copy's capture is let go once the copy is written`, `a background capture never takes over
 an agent capture's id`, `a derived document has no file of its own, so its first Save As adopts
 the file`; in `apps/web/tests/workspace-recovery.test.ts`: `Try again after an editor failed to
-load keeps a restored tab's recovery copy`, `a restored import keeps the file it was imported
+load keeps a restored tab's recovery copy`, `Open with on a restored never-saved tab offers no
+Discard`, `a restored import keeps the file it was imported
 from`; across a reload (same file): `a newer file's tab still asks where after a reload`, `a
 failed Save As record never lets Save write the source`; in
     `apps/web/tests/workspace-git-folder.test.ts`: `a conversion that ends as a copy keeps

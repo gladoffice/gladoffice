@@ -476,6 +476,28 @@ it("a linked save never reports an older copy's name", async () => {
   expect(tab.savedCopy).toBeUndefined()
 })
 
+it("a cross-format Save As cancelled at a linked host's question keeps the tab on its own file", async () => {
+  const host = await mounted(undefined)
+  const picture = await mounted(file('picture', 'photo.png', [2]), {
+    kind: 'image',
+    formats: pictureFormats,
+  })
+  picture.tab.link = { hostId: host.tab.id, linkId: 'p1', label: 'photo.png' }
+  picture.editor.edit()
+  host.editor.edit()
+  const dialogs = await import('../src/lib/dialogs.svelte')
+  vi.mocked(dialogs.askConfirm).mockResolvedValueOnce(false)
+  expect(await workspace.saveTab(host.tab, true, { format: 'odt' })).toBe(true)
+  expect(dialogs.askConfirm).toHaveBeenCalledOnce()
+  expect(workspace.workspace.tabs).toContain(host.tab)
+  expect([host.tab.file, host.tab.dirty, host.tab.closed]).toEqual([undefined, true, false])
+  expect(host.tab.savedCopy).toBeDefined()
+  // Close anyway: the host reopens on the file, asked once
+  expect(await workspace.saveTab(host.tab, true, { format: 'odt' })).toBe(true)
+  await vi.waitFor(() => expect(host.tab.closed).toBe(true))
+  expect(dialogs.askConfirm).toHaveBeenCalledTimes(2)
+})
+
 it("a copy's capture is let go once the copy is written", async () => {
   const { tab, editor } = await mounted(file('report', 'Report.docx'))
   editor.edit()
