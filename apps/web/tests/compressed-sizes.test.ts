@@ -101,14 +101,18 @@ describe('compressed sizes', () => {
           `import{a}from"./FileMenu-${h.menu}.js";export default a\n`,
         ],
         index2: [`index-${h.index2}.js`, 'export default 2\n'],
-        // two wrappers equal but for the hashes they name: only a later round parts them
+        // two chains of wrappers equal but for the hashes they name: only later rounds part them
+        outer1: [`outer-${h.outer1}.js`, `export*from"./middle-${h.middle1}.js"\n`],
+        outer2: [`outer-${h.outer2}.js`, `export*from"./middle-${h.middle2}.js"\n`],
+        middle1: [`middle-${h.middle1}.js`, `export*from"./wrap-${h.wrap1}.js"\n`],
+        middle2: [`middle-${h.middle2}.js`, `export*from"./wrap-${h.wrap2}.js"\n`],
         wrap1: [`wrap-${h.wrap1}.js`, `export*from"./locale-${h.locale1}.js"\n`],
         wrap2: [`wrap-${h.wrap2}.js`, `export*from"./locale-${h.locale2}.js"\n`],
         locale1: [`locale-${h.locale1}.js`, 'export default "one"\n'],
         locale2: [`locale-${h.locale2}.js`, 'export default "two"\n'],
         main: [
           `main-${h.main}.js`,
-          `import{a}from"./FileMenu-${h.menu}.js";import"./wrap-${h.wrap1}.js";const deps=["assets/Select-${h.selectJs}.js","assets/Select-${h.selectCss}.css","assets/index-${h.index1}.js","assets/index-${h.index2}.js"];new URL("pdf.worker.min-${h.worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
+          `import{a}from"./FileMenu-${h.menu}.js";import"./outer-${h.outer1}.js";const deps=["assets/Select-${h.selectJs}.js","assets/Select-${h.selectCss}.css","assets/index-${h.index1}.js","assets/index-${h.index2}.js"];new URL("pdf.worker.min-${h.worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
             'const value = a(deps);\n'.repeat(50),
         ],
       }
@@ -141,13 +145,17 @@ describe('compressed sizes', () => {
         worker: 'CLrFZWeq',
         index1: 'Ab3_x9Qe',
         index2: 'Zq0-77Lm',
+        outer1: 'Caaaaaa3',
+        outer2: 'Dzzzzzz4',
+        middle1: 'Baaaaaa5',
+        middle2: 'Czzzzzz6',
         wrap1: 'Aaaaaaa1',
         wrap2: 'Zzzzzzz2',
         locale1: 'Bk3jJ3hH',
         locale2: 'Cr5tT6yY',
         main: 'Mn4kPq2R',
       }
-      // other hashes, and the two wrappers' and the two locales' names sort the other way
+      // other hashes, and each pair of names sort the other way
       const two = {
         menu: 'q-_Z0aa1',
         selectJs: 'xYzzy123',
@@ -155,6 +163,10 @@ describe('compressed sizes', () => {
         worker: '_-_-_-_-',
         index1: 'P0o9I8u7',
         index2: 'Kk2jJ3hH',
+        outer1: 'Dyyyyyy3',
+        outer2: 'Cbbbbbb4',
+        middle1: 'Cyyyyyy5',
+        middle2: 'Bbbbbbb6',
         wrap1: 'Zyyyyyy1',
         wrap2: 'Abbbbbb2',
         locale1: 'Dq0-77Lm',

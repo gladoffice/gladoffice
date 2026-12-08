@@ -903,9 +903,12 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `measures two bundles that differ only in chunk hashes at the same size`. Each hash gets
   its own stand-in, 8 random-looking characters derived from its file's name without the
   hash (where several files share that name, also from the file's content with the hashes
-  replaced by one placeholder), because one placeholder repeated 834 times compressed build
+  replaced, first by one placeholder, then in rounds by the previous round's stand-ins until
+  no more files part, so chains of wrappers around different chunks part too), and about 3
+  in 4 start with B, C or D, as Rollup's do; one placeholder repeated 834 times compressed build
   36's editor-preload.json to half its served size:
-  `measures editor-preload.json within 2% of its served size`. The first-open
+  `measures editor-preload.json within 2% of its served size` (it runs when
+  `GLADOFFICE_SIZES_DIST` names a build's output folder). The first-open
   time model reads the same sizes, so hash jitter never decides a time budget either
   (`the time model takes the hash-normalised Brotli sizes of the build report`).
   They are measured only: no `.br` or `.gz`

@@ -85,7 +85,8 @@ export function hashStandIns(folder: string, paths: readonly string[]): Map<stri
   const sha = (text: string) => createHash('sha256').update(text).digest('base64url')
   // Files that share a name are told apart by their content with the hashes replaced: first
   // by one placeholder, then by the previous round's stand-ins, so two `index-` wrappers of
-  // different chunks part too, until a round tells no more files apart.
+  // different chunks part too, until a round tells no more files apart. Files still equal
+  // share a stand-in between rounds, so no order-dependent number parts them early.
   let standIns = new Map(named.map(({ hash }) => [hash, 'xxxxxxxx']))
   let distinct = 0
   for (let round = 0; ; round++) {
@@ -99,20 +100,22 @@ export function hashStandIns(folder: string, paths: readonly string[]): Map<stri
       return { hash, key: `${name} ${sha(content)}` }
     })
     keys.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-    const next = new Map<string, string>()
+    const count = new Set(keys.map(({ key }) => key)).size
+    if (count > distinct && round < 8) {
+      standIns = new Map(keys.map(({ hash, key }) => [hash, standIn(key)]).reverse())
+      distinct = count
+      continue
+    }
+    const numbered = new Map<string, string>()
     let previous = ''
     let same = 0
     for (const { hash, key } of keys) {
-      // still equal keys are the same code: Rollup gives such files one hash, so this
-      // numbering only meets files the rounds have not parted yet
+      // the equal keys left are interchangeable files: numbered so each keeps its own stand-in
       same = key === previous ? same + 1 : 0
       previous = key
-      if (!next.has(hash)) next.set(hash, standIn(`${key} ${same}`))
+      if (!numbered.has(hash)) numbered.set(hash, standIn(`${key} ${same}`))
     }
-    const count = new Set(keys.map(({ key }) => key)).size
-    if (count <= distinct || round === 8) return next
-    standIns = next
-    distinct = count
+    return numbered
   }
 }
 
