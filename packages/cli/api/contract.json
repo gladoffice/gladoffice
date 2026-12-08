@@ -25173,8 +25173,18 @@
           "id": {
             "type": "string"
           },
+          "mix": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
           "oneBone": {
             "type": "boolean"
+          },
+          "softness": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
           },
           "target": {
             "type": "string"
@@ -28135,7 +28145,9 @@
               "strokeColor",
               "strokeWidth",
               "pathD",
-              "dashOffset"
+              "dashOffset",
+              "ikMix",
+              "ikBend"
             ],
             "required": true
           },
@@ -28234,7 +28246,9 @@
               "strokeColor",
               "strokeWidth",
               "pathD",
-              "dashOffset"
+              "dashOffset",
+              "ikMix",
+              "ikBend"
             ],
             "required": true
           },
@@ -28270,7 +28284,9 @@
               "strokeColor",
               "strokeWidth",
               "pathD",
-              "dashOffset"
+              "dashOffset",
+              "ikMix",
+              "ikBend"
             ],
             "required": true
           }
@@ -28462,6 +28478,25 @@
         },
         "group": "shapes"
       },
+      "setIk": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "mix": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "softness": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "bones"
+      },
       "setKeys": {
         "fields": {
           "bone": {
@@ -28537,7 +28572,9 @@
               "strokeColor",
               "strokeWidth",
               "pathD",
-              "dashOffset"
+              "dashOffset",
+              "ikMix",
+              "ikBend"
             ],
             "required": true
           }

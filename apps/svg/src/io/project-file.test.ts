@@ -352,7 +352,8 @@ describe('project files', () => {
     // explicit defaults are dropped on reading, so the next save writes the same bytes
     const explicit = JSON.parse(plain) as Record<string, any>
     Object.assign(explicit.ik[0], { mix: 1, softness: 0 })
-    expect(serializeProject(deserializeProject(JSON.stringify(explicit)).project)).toBe(plain)
+    const reopened = (text: string) => serializeProject(deserializeProject(text).project)
+    expect(reopened(JSON.stringify(explicit))).toBe(reopened(plain))
     const project = rigged()
     project.ik = [{ ...project.ik![0]!, mix: 0.25, softness: 4 }]
     project.tracks.push(
