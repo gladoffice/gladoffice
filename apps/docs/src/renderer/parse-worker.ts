@@ -23,7 +23,7 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
         post({ altChunk, html })
       }),
   )
-  const parse = async (id: number, bytes: ArrayBuffer, paper: 'A4' | 'Letter') => {
+  const parse = async (id: number, bytes: ArrayBuffer, paper: { w: number; h: number }) => {
     try {
       const parsed = await parseDocx(new Uint8Array(bytes), { paper })
       // the model keeps the source bytes for save patching and the embedded font

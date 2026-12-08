@@ -2374,8 +2374,8 @@ export interface ParsedDoc {
   evenAndOddHeaders?: boolean
   /** settings.xml w:mirrorMargins: left/right margins are inside/outside on facing pages */
   mirrorMargins?: boolean
-  /** the page size of a section without w:pgSz, as the parse was given it (A4 when unset) */
-  paper?: 'A4' | 'Letter'
+  /** the page size of a section without w:pgSz in portrait twips, as the parse was given it (A4 when unset) */
+  paper?: { w: number; h: number }
   /** settings.xml w:gutterAtTop: section gutters widen the top margin, not the left */
   gutterAtTop?: boolean
   /** settings.xml compatSetting compatibilityMode (0 when absent; >=15 = Word 2013+ layout) */

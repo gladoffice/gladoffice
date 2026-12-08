@@ -340,8 +340,8 @@ export interface ParseExtras {
 export interface ParseOptions {
   /** expand w:altChunk parts into display blocks (off inside the chunk's own parse) */
   expandAltChunks?: boolean
-  /** the page size of a section without w:pgSz: the app's Region paper, else A4 */
-  paper?: 'A4' | 'Letter'
+  /** the page size of a section without w:pgSz: the app's default paper, else A4 */
+  paper?: ParsedDoc['paper']
 }
 
 export async function parseDocx(
@@ -625,7 +625,7 @@ export async function parseDocx(
     evenAndOddHeaders,
     ...(mirrorMargins ? { mirrorMargins } : {}),
     ...(gutterAtTop ? { gutterAtTop } : {}),
-    ...(options.paper === 'Letter' ? { paper: options.paper } : {}),
+    ...(options.paper ? { paper: options.paper } : {}),
     compatibilityMode,
     ...layoutSettings,
     headerFirst: hfPartInfo(headerFirst),

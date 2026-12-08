@@ -2,7 +2,14 @@
 // docs/spec/shell.md, Settings › Region (owner decision, 2026-12-07)
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { learnSystemRegion, paperForRegion, region, REGION_KEY } from '../src/region'
-import { chooseRegion, regionCodes } from '../src/region-settings'
+import {
+  chooseDefaultPaper,
+  chooseRegion,
+  DEFAULT_PAPER_KEY,
+  defaultPaper,
+  PAPER_SIZES,
+  regionCodes,
+} from '../src/region-settings'
 
 let stored: Map<string, string>
 const browser = (languages: string[], uiLang = 'en') => {
@@ -75,4 +82,22 @@ it('Letter regions print on Letter and the rest on A4', () => {
     expect(paperForRegion(code)).toBe('Letter')
   for (const code of ['GB', 'DE', 'CN', 'JP', 'AU', 'IN', 'BR'])
     expect(paperForRegion(code)).toBe('A4')
+})
+
+it('Region default follows the region', () => {
+  browser(['en-US'])
+  expect(defaultPaper().key).toBe('letter')
+  stored.set(REGION_KEY, 'DE')
+  expect(defaultPaper()).toMatchObject({ key: 'a4', w: 11906, h: 16838 })
+  stored.set(DEFAULT_PAPER_KEY, 'tabloid-xl')
+  expect(defaultPaper().key).toBe('a4')
+  chooseDefaultPaper('legal')
+  expect(stored.get(DEFAULT_PAPER_KEY)).toBe('legal')
+  expect(defaultPaper()).toMatchObject({ key: 'legal', w: 12240, h: 20160 })
+  chooseDefaultPaper('')
+  expect(stored.has(DEFAULT_PAPER_KEY)).toBe(false)
+  expect(defaultPaper().key).toBe('a4')
+  expect(PAPER_SIZES.map((paper) => paper.key)).toEqual(
+    expect.arrayContaining(['a4', 'letter', 'legal', 'a5', 'b5', 'executive']),
+  )
 })

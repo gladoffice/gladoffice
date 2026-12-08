@@ -5,17 +5,17 @@ import {
   setAltChunkHtmlConverter,
   type AltChunkHtmlConverter,
 } from '@gladoffice/docx-engine'
-import { paperForRegion, region } from '@gladoffice/platform/region'
+import { defaultPaper } from '@gladoffice/platform/region-settings'
 import { openPass } from './model3d-open'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
 /**
- * page to worker: a parse, with the Region's paper for a section without a size (the worker
+ * page to worker: a parse, with the default paper for a section without a size (the worker
  * cannot read the setting), or the docx the page made from an altChunk's HTML
  */
 export type ParseWorkerRequest =
-  | { id: number; bytes: ArrayBuffer; paper: 'A4' | 'Letter' }
+  | { id: number; bytes: ArrayBuffer; paper: { w: number; h: number } }
   | { altChunk: number; docx: ArrayBuffer | null }
 
 /** worker to page: a parse result, or an altChunk's HTML for the page to convert */
@@ -115,7 +115,7 @@ export async function parseDocxOffThread(
 }
 
 async function parseBytes(bytes: Uint8Array, options: ParseOffThreadOptions): Promise<Parsed> {
-  const paper = paperForRegion(region())
+  const paper = defaultPaper()
   const w = getWorker()
   if (!w) {
     parseStats.inline++

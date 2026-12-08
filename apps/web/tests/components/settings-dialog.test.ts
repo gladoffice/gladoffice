@@ -206,6 +206,32 @@ it('Region lists named regions and stores only a change from the default', async
   }
 })
 
+// docs/spec/shell.md, Settings › Region
+it('Default paper (Docs) starts with Region default and stores only a chosen size', async () => {
+  await open()
+  const select = document.getElementById('settings-paper') as HTMLButtonElement
+  expect(document.getElementById(select.getAttribute('aria-labelledby')!)?.textContent).toBe(
+    'Default paper (Docs)',
+  )
+  expect(select.value).toBe('')
+  select.click()
+  flushSync()
+  const rows = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+  expect(rows.slice(0, 3).map((row) => row.textContent?.trim())).toEqual([
+    'Region default',
+    'Letter',
+    'Legal',
+  ])
+  rows.find((row) => row.dataset.value === 'a5')!.click()
+  flushSync()
+  expect(localStorage.getItem('gladoffice.docs.defaultPaper')).toBe('a5')
+  select.click()
+  flushSync()
+  document.querySelector<HTMLElement>('[role="option"][data-value=""]')!.click()
+  flushSync()
+  expect(localStorage.getItem('gladoffice.docs.defaultPaper')).toBeNull()
+})
+
 // docs/spec/shell.md, Icon hover motion
 it('the Motion choice shown follows an import or another tab while the dialog is open', async () => {
   followMotionLevel()
