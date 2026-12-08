@@ -24,6 +24,7 @@ import {
   libraryAgentTools,
   pdfOutput,
   shortcutListOnUse,
+  codeDiffOnUse,
   svgLikely,
   svgOnUse,
   websiteOnUse,
@@ -810,13 +811,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
-    onUseAfterOpen: [
-      shortcutListOnUse,
-      {
-        module: /\/apps\/code\/src\/DiffView\.svelte$/,
-        why: 'the diff view of Compare with current and Compare with file on disk (editors/code-text.md, Compare), the `code-diff` chunk',
-      },
-    ],
+    onUseAfterOpen: [shortcutListOnUse, codeDiffOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',
