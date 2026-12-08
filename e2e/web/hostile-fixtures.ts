@@ -15,6 +15,7 @@ import {
   type ParsedEmbed,
 } from '../../packages/artboard/src/embed/embed'
 import { gladJsonEntries } from '../../packages/artboard/src/export/glad-codec'
+import { createMedia } from '../../packages/artboard/src/media/media'
 import type { ArtboardDocument, CanvasElement } from '../../packages/artboard/src/types'
 import { GLAD_MIME } from './glad-file'
 import { repoRoot } from './helpers'
@@ -865,20 +866,25 @@ export function hostileGlad(kind: 'design' | 'site', media = false): HostileFile
   ]
   if (media)
     elements.push(
-      {
-        ...createImage({ id: 'remote-video', x: 480, y: 100, width: 300, height: 170 }),
-        type: 'media',
+      createMedia({
         kind: 'video',
         src: u('video-src.mp4', true),
         mimeType: 'video/mp4',
-      } as unknown as CanvasElement,
-      {
-        ...createImage({ id: 'remote-audio', x: 480, y: 300, width: 300, height: 60 }),
-        type: 'media',
+        poster: u('video-poster.png'),
+        x: 480,
+        y: 100,
+        width: 300,
+        height: 170,
+      }),
+      createMedia({
         kind: 'audio',
         src: u('audio-src.mp3'),
         mimeType: 'audio/mpeg',
-      } as unknown as CanvasElement,
+        x: 480,
+        y: 300,
+        width: 300,
+        height: 60,
+      }),
     )
   page.elements = elements
   doc.fonts = {

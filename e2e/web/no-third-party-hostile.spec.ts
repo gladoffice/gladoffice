@@ -106,7 +106,7 @@ class Recorder {
 
   private note(request: import('@playwright/test').Request) {
     if (this.asked.has(request.url())) return
-    let from = ''
+    let from: string
     try {
       from = request.serviceWorker()?.url() ?? request.frame().url()
     } catch {
@@ -143,7 +143,8 @@ test.beforeEach(async ({ context, page, baseURL }) => {
 })
 
 // a test that timed out still says what it saw
-test.afterEach(async ({}, testInfo) => {
+test.afterEach(async () => {
+  const testInfo = test.info()
   if (testInfo.status !== 'passed' && !testInfo.annotations.some((a) => a.type === 'steps'))
     await report(testInfo, { run: `ended ${testInfo.status}` })
 })
@@ -233,10 +234,15 @@ async function scroll(page: Page) {
 async function properties(frame: Frame): Promise<string> {
   const page = frame.page()
   if (!(await menuItem(frame, /propert|^info/i))) return 'not offered'
-  const dialog = frame.locator(DIALOGS).or(page.locator(DIALOGS)).first()
-  await expect(dialog).toBeVisible({ timeout: 30_000 })
+  // the dialog is the editor frame's own or the shell's; `or` cannot join two frames
+  const shown = () =>
+    Promise.all(
+      [frame.locator(DIALOGS), page.locator(DIALOGS)].map((l) => l.first().isVisible()),
+    ).then((v) => v.some(Boolean))
+  await expect.poll(shown, { timeout: 30_000 }).toBe(true)
   await page.waitForTimeout(1500)
   await page.keyboard.press('Escape')
+  await expect.poll(shown, { timeout: 10_000 }).toBe(false)
   return 'shown'
 }
 
@@ -315,7 +321,15 @@ async function step(
   try {
     steps[name] = (await run()) || 'done'
   } catch (error) {
-    steps[name] = `failed: ${String((error as Error).message).split('\n')[0]}`
+    // the first line and what the click waited for, or what covered its target
+    // Playwright colours its messages
+    const lines = String((error as Error).message)
+      .split('\u001b')
+      .map((part, i) => (i ? part.replace(/^\[\d+m/, '') : part))
+      .join('')
+      .split('\n')
+    const why = lines.filter((l) => /waiting for (locator|getBy)|intercepts/.test(l)).slice(0, 2)
+    steps[name] = `failed: ${[lines[0], ...why.map((l) => l.trim())].join(' | ')}`
   }
 }
 
@@ -346,6 +360,14 @@ async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
     .getAttribute('data-editor-kind')
     .catch(() => '?')}`
   await settle(page)
+  // a notice on open (an XFA form, a conversion report) is read and closed
+  const notice = [frame.locator(DIALOGS), page.locator(DIALOGS)]
+  for (const dialog of notice)
+    if (await dialog.first().isVisible()) {
+      steps.notice = (await dialog.first().innerText()).replace(/\s+/g, ' ').slice(0, 120)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0, { timeout: 10_000 })
+    }
   await step(steps, 'scroll', () => scroll(page))
   for (const [name, run] of Object.entries(c.views ?? {})) {
     await step(steps, name, () => run({ page, frame, testInfo }))
@@ -378,8 +400,11 @@ async function expectClean(testInfo: TestInfo, steps: Record<string, string>) {
 // --------------------------------------------------------------- the editors' own views
 
 const ribbonButton = (frame: Frame, tab: string, name: string) => async () => {
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: tab, exact: true }).click()
-  await frame.locator('.ribbon-body').getByRole('button', { name, exact: true }).click()
+  const button = frame.locator('.ribbon-body').getByRole('button', { name, exact: true })
+  // a click on the tab already open collapses the ribbon (Ribbon.svelte)
+  if (!(await button.isVisible()))
+    await frame.locator('.ribbon-tabs').getByRole('tab', { name: tab, exact: true }).click()
+  await button.click()
 }
 
 const docsViews: Case['views'] = {
@@ -409,7 +434,8 @@ const slidesViews: Case['views'] = {
     await expect(frame.locator('[data-notes-resize]')).toBeVisible()
   },
   'outline view': async ({ frame }) => {
-    const outline = frame.getByRole('button', { name: 'Outline view' })
+    // its name turns to Normal once the outline shows
+    const outline = frame.locator('button:has([data-outline-toggle])')
     if (!(await outline.count())) return 'not offered'
     await outline.first().click()
     await frame.page().waitForTimeout(1000)
@@ -477,7 +503,13 @@ const cases: Case[] = [
           .locator('[data-editor-strip="markdown"]')
           .getByRole('button', { name: 'Edit as a document' })
           .click()
-        const docs = await editorFrame(page)
+        // Docs refuses Markdown that holds raw HTML (markdown-files.ts): failing safe is the outcome
+        const refused = page.getByText(/unsupported-html/).first()
+        const docs = await Promise.race([
+          editorFrame(page),
+          refused.waitFor({ timeout: 180_000 }).then(() => null),
+        ])
+        if (!docs) return 'refused by Docs (raw HTML)'
         await page.waitForTimeout(3000)
         await scroll(page)
         return `docs: ${await exportOne(docs, test.info())}`
@@ -630,10 +662,17 @@ for (const p of pastes)
     await page.locator(p.card).first().click()
     const frame = await editorFrame(page)
     await settle(page)
-    await frame.locator(p.target).first().click()
+    // a corner: an empty design's centre holds the Choose a template hint
+    await frame
+      .locator(p.target)
+      .first()
+      .click({ position: { x: 20, y: 20 } })
     await step(steps, 'paste', async () => {
       await pasteInto(page, hostilePasteHtml(`paste-${p.title.toLowerCase()}`))
-      await expect(frame.getByText('Pasted before').first()).toBeAttached({ timeout: 15_000 })
+      // Design takes the table alone from mixed HTML
+      await expect(frame.getByText(/Pasted before|^cell$/).first()).toBeAttached({
+        timeout: 15_000,
+      })
     })
     await settle(page)
     await step(steps, 'scroll', () => scroll(page))
