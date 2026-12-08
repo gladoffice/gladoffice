@@ -998,6 +998,7 @@ it('a failed Save As record never lets Save write the source', async () => {
   context.onDirty(true)
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect([elsewhere, disk]).toEqual(['v1', 'v0'])
+  expect(tab.saveAsFirst).toBe(true)
   pickers = {}
   expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
   expect(disk).toBe('v0')
