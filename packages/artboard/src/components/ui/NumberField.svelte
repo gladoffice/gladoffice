@@ -1,25 +1,36 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
+<!-- The artboard's compact number field: a hint before it, the shared UnitField inside, its
+     unit drawn in the field (docs/spec/shell.md, UI consistency › Units inside number fields;
+     a typed `12pt` converts to the field's unit). -->
 <script lang="ts">
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
+  import { formatUnitValue, parseUnitValue, type Unit } from '@gladoffice/ui/units'
+
   let {
     value,
     onCommit,
     min = -99999,
     max = 99999,
     step = 1,
-    suffix,
+    unit,
     width = 64,
     label,
     ariaLabel,
     blurOnEnter = false,
     command,
+    parse,
   }: {
     value: number
     onCommit: (v: number) => void
     min?: number
     max?: number
     step?: number
-    suffix?: string
+    /** the unit inside the field (px, pt, °, °/s, %, s, ms, ×); none for a plain count or a
+     *  3D scene's own units (a bare number only) */
+    unit?: Unit
+    /** the width of the number, px (the unit adds its own room) */
     width?: number
+    /** the hint before the field */
     label?: string
     /** the field's name when its visible name is elsewhere (a row heading) */
     ariaLabel?: string
@@ -28,47 +39,50 @@
     blurOnEnter?: boolean
     /** the coverage id, as `data-command` (docs/testing/coverage.md) */
     command?: string
+    /** reads typed text in the field's unit where it differs from the plain conversion (a
+     *  deck's `24px` is 24 deck px, 12 pt); null for text it cannot read */
+    parse?: (text: string) => number | null
   } = $props()
 
-  /** what the user is typing; null shows the value */
-  let text = $state<string | null>(null)
+  const fieldUnit = $derived(unit ?? '')
 
-  const commit = (raw: string) => {
-    const v = parseFloat(raw)
-    if (!Number.isNaN(v)) onCommit(Math.max(min, Math.min(max, v)))
-    text = null
+  /** Before the field reads typed text (Enter, a step, leaving it), `parse`'s reading
+   *  replaces it, so the shared field commits that value. */
+  function reread(event: Event): void {
+    const input = event.target
+    if (!parse || !(input instanceof HTMLInputElement)) return
+    if (event instanceof KeyboardEvent && !['Enter', 'ArrowUp', 'ArrowDown'].includes(event.key))
+      return
+    const own = parse(input.value)
+    if (own === null || own === parseUnitValue(input.value, fieldUnit)) return
+    input.value = formatUnitValue(own, 6)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
   }
 </script>
 
-<label class="number-field">
+<label class="number-field" onkeydowncapture={reread} onblurcapture={reread}>
   {#if label}<span class="hint">{label}</span>{/if}
-  <input
-    type="text"
-    inputmode="decimal"
-    aria-label={ariaLabel}
-    data-command={command}
-    value={text ?? String(Math.round(value * 100) / 100)}
-    style:width="{width}px"
-    oninput={(e) => (text = e.currentTarget.value)}
-    onblur={(e) => commit(e.currentTarget.value)}
-    onkeydown={(e) => {
-      if (e.key === 'Enter') {
-        // leaving commits (onblur)
-        if (blurOnEnter) e.currentTarget.blur()
-        else commit(e.currentTarget.value)
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        onCommit(Math.min(max, value + step))
-      }
-      if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        onCommit(Math.max(min, value - step))
-      }
+  <!-- no unit: the box draws none and a typed unit is refused -->
+  <UnitField
+    {value}
+    unit={fieldUnit}
+    {min}
+    {max}
+    {step}
+    label={ariaLabel}
+    {blurOnEnter}
+    attrs={{
+      'data-command': command,
+      // inline, not in this component's stylesheet, which is in Slides' first-open CSS
+      // (quality.md, Budgets); the unit's room (UnitBox's --unit-room, set only with a
+      // unit) comes on top of the number's width
+      style: `width:calc(${width}px + var(--unit-room, -10px) + 10px);background:transparent;text-align:right;font-weight:500;outline:none`,
     }}
     class="value"
+    onCommit={(v) => {
+      if (v !== null) onCommit(v)
+    }}
   />
-  {#if suffix}<span class="hint">{suffix}</span>{/if}
 </label>
 
 <style>
@@ -94,12 +108,5 @@
 
   .hint {
     color: var(--color-ink-400);
-  }
-
-  .value {
-    background-color: transparent;
-    text-align: right;
-    font-weight: 500;
-    outline-style: none;
   }
 </style>

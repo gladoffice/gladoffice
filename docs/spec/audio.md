@@ -319,7 +319,8 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.
 - **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and
-  MCP, below; gladaudio.md, Interop).
+  MCP, below; gladaudio.md, Interop). Acceptance: `packages/cli/tests/audio.test.ts`:
+  `audio_unpack and audio_pack give the same project bytes back`.
 
 Acceptance: `apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and
 labels and saves them back`, `Save As a sound file from a project writes the mix and the tab
@@ -848,7 +849,7 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `audio_apply reports the measured normalization peak separately from mix loudness`.
 
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
-  FLAC, MP3), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
+  FLAC, MP3), `audio_pack` and `audio_unpack` (a `.gladaudio` folder into a file and back), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
   file (MP3, M4A/AAC, Ogg Vorbis, Opus, the sound of an MP4 or WebM) is decoded by the
   editor's own `decodeAudio` (`@gladoffice/audio/decode`: the browser's `decodeAudioData`
   at the rate the header names, the MP3 gapless trim) on the CLI's design page in the local

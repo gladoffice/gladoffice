@@ -15,7 +15,7 @@ const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'u
 const parts = new Map(
   [
     ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
-      /(\w+): lazyPart\(\(\) => import\('(\.{1,2}\/[\w/-]+(?:\.svelte)?)'\)\)/g,
+      /(\w+): lazyPart\(\(\) => import\('((?:\.{1,2}|@gladoffice)\/[\w/-]+(?:\.svelte)?)'\)\)/g,
     ),
   ].map((match) => [match[1]!, match[2]!]),
 )
@@ -148,8 +148,9 @@ it('visiting the Layout or References tab loads none of their dialogs', () => {
 it('each dialog loads as the very component it was before', async () => {
   for (const [key, part] of Object.entries(docsDialogs)) {
     const path = parts.get(key)!
-    // the registry's own specifier, resolved from the registry's folder
-    const module = (await import(/* @vite-ignore */ `../src/web-svelte/${path}`)) as {
+    // the registry's own specifier, resolved from the registry's folder (a package's as it is)
+    const specifier = path.startsWith('@') ? path : `../src/web-svelte/${path}`
+    const module = (await import(/* @vite-ignore */ specifier)) as {
       default: unknown
     }
     expect(await part.load(), key).toBe(module.default)

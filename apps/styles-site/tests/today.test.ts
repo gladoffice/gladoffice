@@ -408,7 +408,7 @@ describe("today's style on form fields", () => {
     expect(css).toContain('--field-bg: var(--surface);')
     expect(css).toContain('--field-fg: var(--text-primary);')
     const rule = css.match(
-      /:root\[data-today\] :is\(\.search input, \.browse-search input, \.browse-select, \.calendar select\) \{([^}]*)\}/,
+      /:root\[data-today\] :is\(\.search input, \.browse-search input, \.browse-select\) \{([^}]*)\}/,
     )
     expect(rule, 'the fields rule').not.toBeNull()
     expect(rule![1]).toContain('background: var(--field-bg);')

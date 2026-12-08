@@ -1846,10 +1846,20 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   the sets, and `apply --web` (then `tools/settle-geometry.mjs --write` for a website) writes them once the
   owner approves; the validator does not warn about them yet. Acceptance (`scripts/label-sizes-core.test.mjs`):
   `websites and mobile apps use the web scale: 14 and 13 px, whatever the page size`.
-  The validator prints `label-size` as a warning for templates created from 2026-12-05
-  (`scripts/label-sizes-core.mjs`, `labelSizeNotes`); `node tools/label-sizes.mjs scan --ids <id>` shows each
-  set and the size it can take. Acceptance (`scripts/label-sizes-core.test.mjs`): `the validator warns about
-a small label beside its value, for new templates only`.
+  A text with the role `label` or `stat-label` pairs with any larger short number beside it; any other
+  small text only with one 1.8× its size. `node tools/label-sizes.mjs floor --out DIR [--ids <id>]` raises
+  each set to the floor and its values (with every value of their style on the page) to 1.4× it, draws the
+  page before and after, and puts back every set whose page then shows a new overlap, overflow, wrap or
+  break inside a number or word, or comes closer than half its font size to a neighbour; boxes are never
+  moved or resized beyond the grown text. A set whose translation then no longer fits
+  (`tools/translations.mjs check`) is put back too (`floor --put-back FILE`, run on the templates as they
+  were). The validator prints `label-size` as a warning for every set under the floor
+  (`scripts/label-sizes-core.mjs`, `labelSizeNotes`) unless `tools/accepted-label-sizes.json` lists it
+  (template, page, label size and style, reason); `floor` keeps that list, adds the sets it puts back and
+  drops the ones it raises, so it only shrinks. Acceptance (`scripts/label-sizes-core.test.mjs`): `the
+validator warns about a small label beside its value unless the accepted list names it`, `the floor pass:
+labels at the floor, values at 1.4 times it, one cluster per shared value style`, `a set that fits only
+under the floor is B: apply never leaves a label under 28 px`.
 - **Negative letterSpacing is valid and helps.** Big display lines look better at `-0.02`, and because
   the estimate scales by `(1 + letterSpacing)`, negative tracking also _relaxes_ the overflow check.
   Never give script/handwriting fonts positive tracking.

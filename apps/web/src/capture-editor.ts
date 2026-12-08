@@ -31,10 +31,20 @@ export function captureEditor(
  * gets its own array again (docs/spec/quality.md, Saves and opens off the page).
  */
 export function createCaptureKeeper() {
+  // only the last Save capture asked, and only until the shell drops it: a late answer to one
+  // the shell gave up on never replaces it (docs/spec/shell.md, Save state)
+  let asked: string | undefined
   let kept: { requestId: string; bytes: Uint8Array } | undefined
   return {
+    ask(requestId: string, background: boolean | undefined): void {
+      if (!background) asked = requestId
+    },
+    drop(requestId: string): void {
+      if (asked === requestId) asked = undefined
+      if (kept?.requestId === requestId) kept = undefined
+    },
     keep(requestId: string, background: boolean | undefined, file: OfficeFile): void {
-      if (!background) kept = { requestId, bytes: file.bytes }
+      if (!background && requestId === asked) kept = { requestId, bytes: file.bytes }
     },
     /** the saved file with its bytes; undefined for a capture this host no longer keeps */
     savedFile(message: Extract<ShellToEditor, { type: 'saved' }>): OfficeFile | undefined {

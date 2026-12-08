@@ -47,6 +47,7 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
   const svg = await editor(page, 'svg')
   await selectLayers(svg, 'dot')
 
+  // SVG Vector's number fields are number inputs with the unit as a suffix (no UnitBox, TODO Beta)
   const blur = svg.getByRole('spinbutton', { name: 'Blur', exact: true })
   // a number field sends its value on Enter or when it is left
   await blur.fill('3')
@@ -112,7 +113,8 @@ test('a blend mode chosen in Effects draws on the canvas and is saved', async ({
   await openFile(page, path)
   const svg = await editor(page, 'svg')
   await selectLayers(svg, 'dot')
-  await svg.getByRole('combobox', { name: 'Blend mode' }).selectOption('multiply')
+  await svg.getByRole('combobox', { name: 'Blend mode' }).click()
+  await svg.locator('[role="option"][data-value="multiply"]').click()
   const shape = svg.locator(
     '.artboard [data-node-id="dot"] ellipse, .artboard [data-node-id="dot"] circle',
   )

@@ -8,6 +8,7 @@ import { isRegionKey } from '@gladoffice/ui/region-keys'
 import {
   isBrowserLimit,
   platform,
+  setDialogHost,
   type EditorContext,
   type EditorHandle,
   type EditorKind,
@@ -175,6 +176,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   if (typeof sessionId !== 'string' || !sessionId.length || sessionId.length > 256) return
   port = event.ports[0]
   files = createEditorFileBridge({ kind: message.kind, send })
+  const asks = files
+  setDialogHost({
+    confirm: (text) => asks.ask(text),
+    alert: async (text) => void (await asks.ask(text, true)),
+  })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
   /** the shell said the file is edited in another window: library items are refused */
@@ -229,7 +235,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       agentEndpoint.receive(data)
     )
       return
-    if (data.type === 'serialize') {
+    if (data.type === 'capture-dropped') captures.drop(data.requestId)
+    else if (data.type === 'serialize') {
+      captures.ask(data.requestId, data.background)
       if (data.background) {
         const active = document.activeElement
         let editing: boolean | undefined
@@ -286,7 +294,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', { detail: { file, clean: data.clean } }),
       )
-      handle?.saved?.(file)
+      handle?.saved?.(file, data.rev)
     } else if (data.type === 'saving') {
       // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
       // on the tab)
@@ -424,6 +432,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
+      onEdit: (rev: number) => send({ type: 'edit', rev }),
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

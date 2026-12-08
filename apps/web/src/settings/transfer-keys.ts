@@ -27,6 +27,7 @@ export const LOCAL_KEYS: Record<Exclude<Category, 'ai' | 'updates'>, readonly Ke
     'gladoffice.home.descriptions',
     'gladoffice.ui.userName',
     'gladoffice.ui.region',
+    'gladoffice.docs.defaultPaper',
     'gladoffice.ui.motion',
     'gladoffice.gitFolder.askNote',
   ],

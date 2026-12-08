@@ -512,8 +512,8 @@ export interface BlankDocxOptions {
    * Word/our renderer then substitute per script when CJK text appears.
    */
   eastAsiaFont?: string
-  /** Page size of the single section; defaults to A4. */
-  paperSize?: BlankPaperSize
+  /** Page size of the single section, by name or in portrait twips; defaults to A4. */
+  paperSize?: BlankPaperSize | { w: number; h: number }
 }
 
 /** Build a minimal valid .docx: one empty paragraph, portrait page, standard styles. */
@@ -549,7 +549,8 @@ export async function buildBlankDocx(options?: BlankDocxOptions): Promise<Uint8A
   zip.file('word/styles.xml', stylesXml(options?.eastAsiaFont))
   zip.file('word/numbering.xml', NUMBERING_XML)
 
-  const paper = PAPER_TWIPS[options?.paperSize ?? 'A4']
+  const size = options?.paperSize ?? 'A4'
+  const paper = typeof size === 'string' ? PAPER_TWIPS[size] : size
   const sectPr =
     `<w:sectPr><w:pgSz w:w="${paper.w}" w:h="${paper.h}"/>` +
     '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +

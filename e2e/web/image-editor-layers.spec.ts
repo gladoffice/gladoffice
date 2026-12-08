@@ -3,7 +3,8 @@
 // model): a layer with a mask from the selection and a blend mode, put into a group, saves as
 // PSD and opens again with its group, mask and blend mode, looking the same.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import { pickColor } from './color-field'
+import { editor, fallbackFileApis, openFile, pickMenu, saveDownload } from './helpers'
 
 test.setTimeout(180_000)
 
@@ -27,9 +28,7 @@ async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number
 
 /** sets the foreground colour; the editor's keys work again once the colour input lets go of the focus */
 async function foreground(root: Locator, hex: string) {
-  const input = root.locator('[data-pe-foreground]')
-  await input.fill(hex)
-  await input.evaluate((node) => (node as HTMLInputElement).blur())
+  await pickColor(root.locator('[data-pe-foreground]'), hex)
 }
 
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
@@ -61,7 +60,8 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await root.locator('[data-pe-add-mask]').click()
   await expect(root.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await page.keyboard.press('Control+d')
-  await root.locator('[data-pe-blend]').selectOption('multiply')
+  await pickMenu(root.locator('[data-pe-layers-head]'), 'multiply')
+  await root.locator('[data-pe-blend]').blur()
   await page.keyboard.press('Control+g')
   await expect(root.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   // inside the mask the red multiplies the white; outside it the layer is hidden
@@ -84,7 +84,7 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await expect(opened.locator('[data-pe-layer-kind="group"]')).toHaveCount(1)
   await expect(opened.locator('[data-pe-mask-thumb]')).toHaveCount(1)
   await opened.locator('[data-pe-layer-kind="pixels"]').first().locator('.pe-layer-name').click()
-  await expect(opened.locator('[data-pe-blend]')).toHaveValue('multiply')
+  await expect(opened.locator('[data-pe-blend]')).toHaveAttribute('value', 'multiply')
   await expect.poll(() => colourAt(again, 0.38, 0.5)).toEqual(inside)
   await expect.poll(() => colourAt(again, 0.62, 0.5)).toEqual(outside)
 })

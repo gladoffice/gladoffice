@@ -765,7 +765,8 @@ path inside the repository`.
   3 % is set. The bundle regroup (owner, 2026-11-28) re-set them lower-only by the same rule
   from its build, where that lowered them: Docs 5,560 (measured 5,401 ms), Slides and Design
   6,970 (6,771 ms), Audio 810 (796 ms); every other kind kept its budget, as its measured value
-  plus 3 % would have raised it. A change that pushes an editor over its time budget is trimmed, merged or
+  plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
+  Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -1215,6 +1216,7 @@ preview worker, within its gzip budget`.
   default heap. Acceptance (`tools/tests/check-duplicates.test.mjs`):
   `splits jscpd's figures into code and CSS`, `fails only past a limit and names it`,
   `lists the largest clones first`.
+- **Sheets style writes keep formulas** (owner, 2026-12-08: a review finding a tool can decide becomes a check). `bun run check:sheets-style-writes` (`tools/check-sheets-style-writes.mjs`, in CI and `test:affected`) refuses, in `apps/sheets/src` (Svelte markup expressions included), a Univer `setValue` whose argument has `s` as its only key and a `setValues` holding such a cell: the write rewrites the cell and Univer drops its formula (found twice on 2026-12-08). Style goes through the facade's style setters or `setRangeStyleKey`; the script's `ALLOWED` list holds the known sites with a reason and only shrinks. Acceptance (`tools/tests/check-sheets-style-writes.test.mjs`): `refuses setValue and setValues cells that carry only a style`, `allows writes that carry a value or formula, and style setters`, `the tree passes`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig

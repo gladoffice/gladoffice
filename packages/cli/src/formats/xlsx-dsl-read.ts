@@ -317,7 +317,7 @@ export function buildSheetPlan(
 }
 
 /** Which sides of a cell lie on its range's outer edge ('outline' borders draw only those). */
-export interface RangeEdges {
+interface RangeEdges {
   Top: boolean
   Bottom: boolean
   Left: boolean

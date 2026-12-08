@@ -13,6 +13,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { mountEditor } from '../src/index'
+import { CODE_SHORTCUT_ROWS, SHOWN } from '../src/shortcut-rows'
 
 // the adapter the editor's quick access loads, kept for the test
 let adapter: CommandSearchSource | undefined
@@ -70,6 +71,7 @@ afterEach(() => document.body.replaceChildren())
 
 /** what Run may click (docs/spec/command-search.md, Run), for the owner's review */
 const DIRECT: string[] = [
+  'shortcuts.list',
   'toolbar.checkSpelling',
   'toolbar.find',
   'toolbar.preview',
@@ -176,6 +178,29 @@ describe('Code & Text command search', () => {
     expect(wrap.getAttribute('aria-pressed')).toBe('false')
     handle.dispose()
   })
+
+  it('code: the Keyboard shortcuts list’s keys are commands', async () => {
+    const { field, handle } = await open()
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    const commands = await adapter!.commands()
+    const byId = new Map(commands.map((command) => [command.id, command]))
+    expect(byId.get('shortcuts.list')?.name).toBe('Keyboard shortcuts')
+    for (const row of CODE_SHORTCUT_ROWS) {
+      const command = byId.get(`shortcut.${row.id}`)
+      if (SHOWN.has(row.id)) {
+        expect(command, row.id).toBeUndefined()
+        continue
+      }
+      expect(command?.place, row.id).toBe('shortcut')
+      expect(command?.shortcut, row.id).toBeTruthy()
+    }
+    expect(byId.get('shortcut.moveLine')).toMatchObject({
+      name: 'Move the line up or down',
+      shortcut: 'Alt+↑, Alt+↓',
+    })
+    handle.dispose()
+  }, 30000)
 
   it('code: the commands Run can activate', async () => {
     const { field, handle } = await open()

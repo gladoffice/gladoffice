@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Code & Text's command search adapter (docs/spec/command-search.md), loaded on use: the
 // shared `domSource` reads the toolbar and the status bar as drawn and the syntax menu from
-// its model; here only CodeMirror's Go to line, a key with no button.
-import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
+// its model; the Keyboard shortcuts list gives CodeMirror's keys that have no button.
+import { normalizeLang } from '@gladoffice/i18n'
 import type { MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import { domSource } from '@gladoffice/ui/command-search'
+import { tableCommands } from '@gladoffice/ui/shortcut-table'
+import { CODE_SHORTCUT_ROWS, ROW_ENGLISH, rowLabel, SHOWN } from './shortcut-rows'
 import { en, type CodeStrings } from './strings'
 
 interface CodeSearchContext {
@@ -26,14 +28,12 @@ export const source = (ctx: CodeSearchContext) =>
       },
     ],
     dictionaries: () => [[ctx.strings(), en]],
-    more: () => [
-      {
-        id: 'shortcut.gotoLine',
-        name: ctx.strings().goToLine,
-        path: [],
-        // CodeMirror's searchKeymap: Mod-Alt-g
-        shortcut: platformShortcuts('⌥⌘G', normalizeLang(ctx.lang())),
-        place: 'shortcut',
-      },
-    ],
+    more: () =>
+      tableCommands(
+        CODE_SHORTCUT_ROWS,
+        SHOWN,
+        (key) => rowLabel(ctx.strings(), key),
+        { ...en, ...ROW_ENGLISH },
+        normalizeLang(ctx.lang()),
+      ),
   })

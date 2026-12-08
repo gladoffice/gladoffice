@@ -7,19 +7,20 @@
  * weight, colour) that plays the label role grows to one size, or none does, so a row of
  * cards never differs from card to card.
  *
- * A text plays the label role when it is small and has the role `label` or `stat-label`, or
- * has a value beside it (a short number of at least 1.8 times its size, in the same row or
- * stacked). `scanTemplate(t)` builds the sets by geometry (no fonts); `finishSet` adds the
- * measured text widths and picks the size: the largest whole px up to the proposal that every
- * member fits (room, no new overlap, no wrap, the value at least 1.4 times the new size). A set
- * is
- *   A  when such a size exists, at least 1.15 times the current one, and at least two of its
- *      members have a value beside them
+ * A text plays the label role when it is small and has the role `label` or `stat-label` (its
+ * value: any larger short number beside it), or has a value beside it (a short number of at
+ * least 1.8 times its size, in the same row or stacked). `scanTemplate(t)` builds the sets by
+ * geometry (no fonts); `finishSet` adds the measured text widths and picks the size: the
+ * largest whole px up to the proposal that every member fits (room, no new overlap, no wrap,
+ * the value at least 1.4 times the new size). A set is
+ *   A  when such a size exists, at least the page's floor and 1.15 times the current one, and
+ *      at least two of its members have a value beside them
  *   B  when it has a value beside a member but no such size, or fewer than two paired members
  *   C  every other small text (left alone; `scanTemplate` says why)
  * `applyProposals` writes the sizes into a copy of the template, for before/after renders;
  * `proposalEdits` are the same values as edits of the file text (tools/label-sizes.mjs apply).
- * `labelSizeNotes` is the template validator's warning for new templates.
+ * `floorPlan` is the floor pass: labels at the floor, values grown to 1.4 times it.
+ * `labelSizeNotes` is the template validator's warning.
  * Text widths come from the caller (tools/label-sizes.mjs measures them with the artboard's
  * own measurer and the hosted faces), so this module is pure and unit-testable.
  *
@@ -68,9 +69,17 @@ export const proposedSize = (t, size) =>
   t.category in WEB_MIN_LABEL
     ? WEB_MIN_LABEL[t.category]
     : Math.round(Math.max(smallThreshold(t), GROW * size))
-/** the smallest size worth taking for a label of `size` px, whole px (on the web: the threshold) */
+/**
+ * the smallest size worth taking for a label of `size` px, whole px: the threshold, and on a
+ * page also 1.15 times the size (a set that cannot reach the floor stays out of `apply`)
+ */
 const minimumSize = (t, size) =>
-  t.category in WEB_MIN_LABEL ? WEB_MIN_LABEL[t.category] : Math.ceil(MIN_GROW * size - 1e-9)
+  t.category in WEB_MIN_LABEL
+    ? WEB_MIN_LABEL[t.category]
+    : Math.max(Math.round(smallThreshold(t)), Math.ceil(MIN_GROW * size - 1e-9))
+
+/** texts of one style: one font, size, weight and colour */
+const styleKey = (el) => [el.fontFamily, el.fontSize, el.fontWeight, el.color].join('|')
 
 const count = (s, re) => (s.match(re) ?? []).length
 
@@ -209,14 +218,16 @@ function between(leaves, rect, pair, skip) {
 }
 
 /**
- * The value this label belongs to: the nearest text of `VALUE_RATIO` times its size or more
- * that is short and numeric, in the same row (centres within half the larger height, nothing
- * between) or stacked (50 % horizontal overlap, a vertical gap under 1.5 value heights).
+ * The value this label belongs to: the nearest text that is short and numeric and `ratio`
+ * times its size or more (a text that says it is a label: any larger one), in the same row
+ * (centres within half the larger height, nothing between) or stacked (50 % horizontal
+ * overlap, a vertical gap under 1.5 value heights).
  */
-function partnerOf(label, values, leaves) {
+function partnerOf(label, values, leaves, ratio) {
   let best
   for (const v of values) {
-    if (v.el.fontSize < VALUE_RATIO * label.el.fontSize) continue
+    if (ratio ? v.el.fontSize < ratio * label.el.fontSize : v.el.fontSize <= label.el.fontSize)
+      continue
     const skip = new Set([label, v])
     const pair = union(label, v)
     const hGap = Math.max(v.x - (label.x + label.w), label.x - (v.x + v.w))
@@ -314,9 +325,10 @@ function collisions(m, box, leaves, members, grown) {
 /**
  * The geometry half of the scan for one template: `sets` (the label sets with at least one
  * member that has a value beside it; widths still unmeasured) and `small` (every other small
- * text with the reason it was left alone).
+ * text with the reason it was left alone). `known` (`<page index>#<id>`) are texts to take as
+ * labels whatever their role (tools/label-sizes.mjs floor --since: the labels an earlier pass grew).
  */
-export function scanTemplate(t) {
+export function scanTemplate(t, { known } = /** @type {{ known?: Set<string> }} */ ({})) {
   // a size is whole px: 21 meets the 21.16 of an A4 page, as a label set at it is where a set settles
   const limit = Math.round(smallThreshold(t))
   const sets = []
@@ -335,19 +347,19 @@ export function scanTemplate(t) {
         leave(pi, l, never)
         continue
       }
-      const explicit = LABEL_ROLE.has(l.el.role)
+      const explicit = LABEL_ROLE.has(l.el.role) || !!known?.has(`${pi}#${l.el.id}`)
       const soft = explicit ? undefined : notLabelLike(l)
       if (soft) {
         leave(pi, l, soft)
         continue
       }
-      const partner = partnerOf(l, values, leaves)
+      const partner = partnerOf(l, values, leaves, explicit ? undefined : VALUE_RATIO)
       if (!partner && !explicit) {
         leave(pi, l, 'no value beside it')
         continue
       }
       const { el } = l
-      const key = [el.fontFamily, el.fontSize, el.fontWeight, el.color].join('|')
+      const key = styleKey(el)
       byStyle.set(key, [...(byStyle.get(key) ?? []), { l, partner }])
     }
     for (const group of byStyle.values()) {
@@ -379,6 +391,8 @@ export function scanTemplate(t) {
             text: partner.value.el.text,
             size: partner.value.el.fontSize,
             kind: partner.kind,
+            path: partner.value.path,
+            style: styleKey(partner.value.el),
             box: { x: partner.value.x, y: partner.value.y, w: partner.value.w, h: partner.value.h },
           },
           leaf: l,
@@ -488,30 +502,29 @@ export function classifyTemplate(t, widthOf) {
  * says (inside the member's group).
  */
 export function proposalEdits(sets) {
-  const edits = []
-  for (const set of sets)
-    for (const m of set.members) {
-      const at = ['pages', set.page, 'elements']
-      m.path.forEach((i, n) => {
-        at.push(i)
-        if (n < m.path.length - 1) at.push('children')
-      })
-      edits.push(
-        { path: [...at, 'fontSize'], value: set.shown },
-        { path: [...at, 'height'], value: Math.round(m.grown.h) },
-        { path: [...at, 'y'], value: Math.round(m.grown.y - m.origin.y) },
-      )
-    }
-  return edits
+  return sets.flatMap((set) =>
+    set.members.flatMap((m) => sizeEdits(set.page, m, set.shown, m.grown)),
+  )
 }
 
-/**
- * A copy of the template with the sets' sizes written in (proposalEdits); for before/after
- * renders, never saved: tools/label-sizes.mjs apply writes the same edits into the files.
- */
-export function applyProposals(t, sets) {
+/** a text's font size, and its box's height and y (inside its group), as edits */
+function sizeEdits(page, item, size, box) {
+  const at = ['pages', page, 'elements']
+  item.path.forEach((i, n) => {
+    at.push(i)
+    if (n < item.path.length - 1) at.push('children')
+  })
+  return [
+    { path: [...at, 'fontSize'], value: size },
+    { path: [...at, 'height'], value: Math.round(box.h) },
+    { path: [...at, 'y'], value: Math.round(box.y - item.origin.y) },
+  ]
+}
+
+/** a copy of the template with `edits` (`[{ path, value }]`) written in */
+export function withEdits(t, edits) {
   const copy = JSON.parse(JSON.stringify(t))
-  for (const { path, value } of proposalEdits(sets)) {
+  for (const { path, value } of edits) {
     let node = copy
     for (const key of path.slice(0, -1)) node = node[key]
     node[path[path.length - 1]] = value
@@ -519,20 +532,110 @@ export function applyProposals(t, sets) {
   return copy
 }
 
-/** templates created from this time on are checked by the validator (earlier ones are not) */
-export const LABEL_SIZE_FROM = '2026-12-05T00:00:00Z'
+/**
+ * A copy of the template with the sets' sizes written in (proposalEdits); for before/after
+ * renders, never saved: tools/label-sizes.mjs apply writes the same edits into the files.
+ */
+export const applyProposals = (t, sets) => withEdits(t, proposalEdits(sets))
+
+/**
+ * The floor pass (TASTE.md, Labels beside a value; owner decision 2026-12-07): every label of a
+ * set at the page's floor, and every value beside one at least 1.4 times that, whole px. A value
+ * grows with every short text of its style on the page ("3,5 Zimmer" or "Difficile" beside
+ * "98 m²"), so a row of figures keeps one size; sets whose values share a style are one
+ * cluster, kept or dropped together (tools/label-sizes.mjs floor renders each and drops the
+ * ones that break the page). A cluster whose value is itself a label of another set (of
+ * `allSets`, every set of the template when `sets` is a part) has a `conflict` and is not raised. Returns `[{ page, size, valueSize, conflict, labels, values,
+ * edits }]`, `labels` and `values` as `{ id, text, was }` (a label also with its set's `style`).
+ */
+export function floorPlan(t, sets, allSets = sets) {
+  const size = Math.round(smallThreshold(t))
+  const valueSize = Math.ceil(VALUE_OVER_LABEL * size - 1e-9)
+  const clusters = []
+  for (const pi of new Set(sets.map((s) => s.page))) {
+    const parts = []
+    for (const set of sets.filter((s) => s.page === pi)) {
+      const styles = new Set(
+        set.members.filter((m) => m.partner?.size < valueSize).map((m) => m.partner.style),
+      )
+      const joined = parts.filter((p) => [...styles].some((k) => p.styles.has(k)))
+      const part = {
+        sets: [set, ...joined.flatMap((p) => p.sets)],
+        styles: new Set([...styles, ...joined.flatMap((p) => [...p.styles])]),
+      }
+      parts.splice(0, parts.length, ...parts.filter((p) => !joined.includes(p)), part)
+    }
+    // a text that is a label of one set is never a value of another
+    const labelIds = new Set(
+      allSets.filter((s) => s.page === pi).flatMap((s) => s.members.map((m) => m.id)),
+    )
+    const texts = flatten(t.pages[pi]).filter(
+      (l) => l.el.type === 'text' && !l.rot && !l.skip && !labelIds.has(l.el.id),
+    )
+    for (const { sets: mine, styles } of parts) {
+      const members = mine.flatMap((s) => s.members.map((m) => ({ ...m, style: setStyle(s) })))
+      const edits = members.flatMap((m) => sizeEdits(pi, m, size, grownBox(m, size)))
+      // a short text of a value's style is one of the figures; a sentence of it is not
+      const values = texts.filter(
+        (v) =>
+          styles.has(styleKey(v.el)) &&
+          (isValueText(v.el.text) ||
+            (!/\n/.test(v.el.text) && [...v.el.text].length <= 2 * VALUE_CHARS)),
+      )
+      // every value of a style grows the same way, so a row stays on one line: away from a
+      // label stacked on one of them, else about its centre
+      const anchor = new Map()
+      for (const m of members)
+        if (m.partner?.kind === 'stack' && !anchor.has(m.partner.style))
+          anchor.set(m.partner.style, m.box.y < m.partner.box.y ? 'top' : 'bottom')
+      for (const v of values) {
+        const box = { x: v.x, y: v.y, w: v.w, h: (v.h * valueSize) / v.el.fontSize }
+        const how = anchor.get(styleKey(v.el))
+        if (!how) box.y = v.y + v.h / 2 - box.h / 2
+        else if (how === 'bottom') box.y = v.y + v.h - box.h
+        edits.push(...sizeEdits(pi, { path: v.path, origin: { y: v.gy } }, valueSize, box))
+      }
+      const torn = members.find((m) => labelIds.has(m.partner?.id) && m.partner.size < valueSize)
+      clusters.push({
+        page: pi,
+        size,
+        valueSize,
+        // its value is a label of another set: both rules cannot hold
+        conflict: torn && `the value of ${torn.id} is a label itself (${torn.partner.id})`,
+        labels: members.map((m) => ({ id: m.id, text: m.text, was: m.size, style: m.style })),
+        values: values.map((v) => ({ id: v.el.id, text: v.el.text, was: v.el.fontSize })),
+        edits,
+      })
+    }
+  }
+  return clusters
+}
+
 /** web text has its own scale (AUTHORING.md, Web type scale) */
 const WEB_CATEGORIES = new Set(['website', 'mobile-app'])
 
+/** a label set's style but its size: font, weight and colour */
+export const setStyle = (set) => [set.family, set.weight, set.color].join('|')
+
+/** whether `accepted` (tools/accepted-label-sizes.json) lists the set: template, page, size, style */
+const isAccepted = (accepted, t, set) =>
+  accepted.some(
+    (a) =>
+      a.template === t.id &&
+      a.page === set.page + 1 &&
+      a.size === set.size &&
+      a.style === setStyle(set),
+  )
+
 /**
- * The template validator's warnings for the labels of a new template (`created` from
- * LABEL_SIZE_FROM, never a website or mobile app): one `label-size` line for each set of
- * same-style labels that has a value beside it and is smaller than 28 px scaled to the page.
- * A warning, never an error: the geometry decides, no text is measured. The rule is in TASTE.md
- * (Type, Labels beside a value).
+ * The template validator's warnings for the labels of a template (never a website or mobile
+ * app): one `label-size` line for each set of same-style labels that has a value beside it and
+ * is smaller than 28 px scaled to the page, unless `accepted` lists it. A warning, never an
+ * error: the geometry decides, no text is measured. The rule is in TASTE.md (Type, Labels
+ * beside a value).
  */
-export function labelSizeNotes(t) {
-  if (WEB_CATEGORIES.has(t.category) || !(t.created >= LABEL_SIZE_FROM)) return []
+export function labelSizeNotes(t, accepted = []) {
+  if (WEB_CATEGORIES.has(t.category)) return []
   if (!Array.isArray(t.pages) || !(t.width > 0) || !(t.height > 0)) return []
   const need = Math.round(smallThreshold(t))
   let sets
@@ -543,7 +646,7 @@ export function labelSizeNotes(t) {
     return []
   }
   return sets
-    .filter((set) => set.members.some((m) => m.partner))
+    .filter((set) => set.members.some((m) => m.partner) && !isAccepted(accepted, t, set))
     .map((set) => {
       const sizes = [...new Set(set.members.filter((m) => m.partner).map((m) => m.partner.size))]
       const ids = set.members.map((m) => m.id)
@@ -553,7 +656,7 @@ export function labelSizeNotes(t) {
         `label-size: page ${set.page + 1}: ${ids.length} label${ids.length === 1 ? '' : 's'} at ${set.size} px (${shown}) ` +
         `beside a value of ${sizes.join(', ')} px; a label beside its value is at least ${need} px ` +
         `(28 × the short side / 1080) and the value at least 1.4 times the label, and labels of one ` +
-        `style share one size (node tools/label-sizes.mjs scan --ids ${t.id})`
+        `style share one size (node tools/label-sizes.mjs floor --out ../tmp/labels --ids ${t.id})`
       )
     })
 }

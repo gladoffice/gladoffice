@@ -177,7 +177,7 @@ fn skeleton() -> Vec<u8> {
         (
             "xl/styles.xml",
             format!(
-                r#"<styleSheet xmlns="{main}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#
+                r#"<styleSheet xmlns="{main}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#
             ),
         ),
         (
@@ -223,7 +223,15 @@ fn a_csv_session_reads_like_its_own_package() {
     let csv = "Item,Qty,Note\n\"A, large\",007,\"two\nlines\"\nB,42,_x0041_ \u{1}\r\n\n,-0,1e3\nC,.5,=SUM(B2:B3)\n,,\n";
     let mut sessions = WorkbookSessions::new();
     let opened = sessions
-        .open_csv(csv.as_bytes(), skeleton(), "data.xlsx", None, "en", None)
+        .open_csv(
+            csv.as_bytes(),
+            skeleton(),
+            "data.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .unwrap();
     assert_eq!(
         (opened.truncated_rows, opened.truncated_columns),
@@ -265,7 +273,15 @@ fn a_csv_session_reads_like_its_own_package() {
 
     // an empty CSV opens as an empty sheet
     let empty = sessions
-        .open_csv(b"\r\n\r\n", skeleton(), "empty.xlsx", None, "en", None)
+        .open_csv(
+            b"\r\n\r\n",
+            skeleton(),
+            "empty.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .unwrap();
     let sheet = &empty.metadata.sheets[0];
     assert_eq!((sheet.row_count, sheet.column_count), (1, 1));
@@ -291,6 +307,7 @@ fn a_csv_session_reads_like_its_own_package() {
             Some('\t'),
             "en",
             None,
+            None,
         )
         .unwrap();
     assert_eq!(pinned.metadata.sheets[0].column_count, 2);
@@ -303,7 +320,15 @@ fn a_csv_field_past_excels_cell_limit_is_kept_whole() {
     let csv = format!("{long}\n");
     let mut sessions = WorkbookSessions::new();
     let opened = sessions
-        .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
+        .open_csv(
+            csv.as_bytes(),
+            skeleton(),
+            "long.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .unwrap();
     let sheet = &opened.metadata.sheets[0];
     let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
@@ -322,7 +347,15 @@ fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
     csv.push_str("\n\n");
     let mut sessions = WorkbookSessions::new();
     let opened = sessions
-        .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
+        .open_csv(
+            csv.as_bytes(),
+            skeleton(),
+            "long.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .unwrap();
     assert_eq!(
         (opened.truncated_rows, opened.truncated_columns),
@@ -349,7 +382,15 @@ fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
 
     let wide = format!("{}x\n1\n", ",".repeat(MAX_CSV_COLUMNS));
     let opened = sessions
-        .open_csv(wide.as_bytes(), skeleton(), "wide.xlsx", None, "en", None)
+        .open_csv(
+            wide.as_bytes(),
+            skeleton(),
+            "wide.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .unwrap();
     assert_eq!((opened.truncated_rows, opened.truncated_columns), (0, true));
     assert_eq!(opened.metadata.sheets[0].column_count, 1);
@@ -362,6 +403,7 @@ fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
             "padded.xlsx",
             None,
             "en",
+            None,
             None,
         )
         .unwrap();
@@ -379,6 +421,7 @@ fn csv_input_is_utf8_within_the_limits() {
                 "bad.xlsx",
                 None,
                 "en",
+                None,
                 None
             )
             .is_err()
@@ -387,12 +430,130 @@ fn csv_input_is_utf8_within_the_limits() {
     let row = format!("{}\n", "1,".repeat(10_000));
     let csv = row.repeat(csv_import::MAX_CSV_CELLS / 10_000 + 1);
     let refused = sessions
-        .open_csv(csv.as_bytes(), skeleton(), "many.xlsx", None, "en", None)
+        .open_csv(
+            csv.as_bytes(),
+            skeleton(),
+            "many.xlsx",
+            None,
+            "en",
+            None,
+            None,
+        )
         .err()
         .map(|error| error.to_string());
     assert!(refused.is_some_and(|message| message.contains("cells")));
     // a refused CSV leaves no session behind
     assert!(sessions.sessions.is_empty());
+}
+
+/// Each cell of a CSV opened in Germany (and of the package it saves) as its value and style.
+fn german_cells(csv: &str) -> Vec<(serde_json::Value, serde_json::Value)> {
+    let region = csv_import::CsvRegion::new(",.", Some("d.m.yyyy")).unwrap();
+    let mut sessions = WorkbookSessions::new();
+    let opened = sessions
+        .open_csv(
+            csv.as_bytes(),
+            skeleton(),
+            "de.xlsx",
+            None,
+            "en",
+            None,
+            Some(&region),
+        )
+        .unwrap();
+    let sheet = &opened.metadata.sheets[0];
+    let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
+    let reopened = sessions
+        .open_bytes(opened.bytes.to_vec(), "de.xlsx", "en", None)
+        .unwrap();
+    assert_eq!(
+        direct,
+        read_all(
+            &mut sessions,
+            &reopened.session_id,
+            reopened.metadata_sheet()
+        )
+    );
+    let json: serde_json::Value = serde_json::from_str(&direct).unwrap();
+    json["cells"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|cell| (cell["value"].clone(), cell["styleIndex"].clone()))
+        .collect()
+}
+
+#[test]
+fn region_csv_reads_numbers_and_dates_and_keeps_the_rest_text() {
+    use serde_json::json;
+    let cells = german_cells(
+        "Datum;ID;Preis;IP;Code;Menge;Notiz;Wert\n09.03.2016;123456789012345678;1,5;192.168.1.1;007;1.234;\"1,5\";1.5\n",
+    );
+    let values: Vec<_> = cells[8..].iter().map(|(value, _)| value.clone()).collect();
+    assert_eq!(
+        values,
+        [
+            json!(42438.0),
+            json!("123456789012345678"),
+            json!(1.5),
+            json!("192.168.1.1"),
+            json!("007"),
+            json!(1234.0),
+            json!(1.5),
+            json!("1.5"),
+        ]
+    );
+    // the date takes the short date style; the rest the default one
+    assert_eq!(cells[8].1, json!(1));
+    assert_eq!(cells[10].1, json!(0));
+
+    let region = |marks, date| csv_import::CsvRegion::new(marks, Some(date)).unwrap();
+    let germany = region(",.", "d.m.yyyy");
+    for (field, value) in [
+        ("-1.234,5", Some(-1234.5)),
+        (",5", Some(0.5)),
+        ("1,25E-3", Some(0.00125)),
+        ("2016-03-09", Some(42438.0)),
+        ("9.3.16", Some(42438.0)),
+        ("1.1.1900", Some(1.0)),
+        ("31.2.2016", None),
+        ("9.3", None),
+        ("1,5%", None),
+        ("+49", None),
+        ("", None),
+    ] {
+        assert_eq!(germany.value(field).map(|(v, _)| v), value, "{field}");
+    }
+    let france = region(",\u{202f}", "dd/mm/yyyy");
+    assert_eq!(france.value("1 234,5").map(|(v, _)| v), Some(1234.5));
+    let mexico = region(".,", "dd/mm/yyyy");
+    assert_eq!(mexico.value("1,234.5").map(|(v, _)| v), Some(1234.5));
+    assert_eq!(mexico.value("9/3/2016").map(|(v, _)| v), Some(42438.0));
+    let japan = region(".,", "yyyy/m/d");
+    assert_eq!(japan.value("16/3/9"), None);
+    let kyrgyzstan = region(",\u{a0}", "yyyy-dd-mm");
+    assert_eq!(
+        kyrgyzstan.value("2016-09-03").map(|(v, _)| v),
+        Some(42438.0)
+    );
+}
+
+#[test]
+fn region_csv_does_not_split_at_a_decimal_comma() {
+    let cells = german_cells("Netto;Brutto\n1,50;1,79\n2,50;2,98\n");
+    assert_eq!(cells.len(), 6);
+    assert_eq!(cells[2].0, serde_json::json!(1.5));
+    // a comma between words still delimits; the quoted decimal Save as CSV writes is read
+    let cells = german_cells("Name,Note,Preis\nAda,paid; receipt sent,\"1,5\"\nBob,pending,2\n");
+    assert_eq!(cells.len(), 9);
+    assert_eq!(cells[5].0, serde_json::json!(1.5));
+    // a single column of decimals stays one column
+    let cells = german_cells("Preis\n1,50\n2,75\n");
+    assert_eq!(cells.len(), 3);
+    assert_eq!(cells[2].0, serde_json::json!(2.75));
+    // a `sep=` line still names the delimiter
+    let cells = german_cells("sep=|\nName|Preis\nApfel|1,50\n");
+    assert_eq!(cells[3].0, serde_json::json!(1.5));
 }
 
 impl WorkbookMetadata {

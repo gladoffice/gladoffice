@@ -112,7 +112,7 @@ for (const format of ['xls', 'ods'] as const)
     expect(errors).toEqual([])
   })
 
-test('Save As xls writes an Excel 97 file that reopens', async ({ page }, info) => {
+test('Save As xls writes an Excel 97 copy that opens on its own', async ({ page }, info) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await dropFixture(page, 'ods')
@@ -121,9 +121,8 @@ test('Save As xls writes an Excel 97 file that reopens', async ({ page }, info) 
   expect(saved.download.suggestedFilename()).toBe('styled-workbook.xls')
   expect([...saved.bytes.subarray(0, 8)]).toEqual(OLE2)
   await expect(chooser).toBeHidden()
-  // the tab reopens on the saved file, which converts again and stays an xls
-  await expectStyled(await sheets(page))
-  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+  // a copy: the tab keeps its ods (docs/spec/shell.md, Save as type)
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).not.toHaveText(
     'styled-workbook.xls',
   )
   // and the saved file opens on its own

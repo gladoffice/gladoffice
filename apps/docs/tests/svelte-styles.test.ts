@@ -316,6 +316,24 @@ it('Docs Svelte Styles creates and modifies definitions without losing untouched
   expect(ui.editor.isActive('docParagraph')).toBe(true)
 })
 
+it('docs: the Style dialog size and spacing fields show pt and take typed units', async () => {
+  const ui = setup(true)
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  for (const key of ['appFontSizeLabel', 'appSpaceBefore', 'appSpaceAfter'] as const) {
+    const field = ui.field(key) as HTMLInputElement
+    const unit = document.getElementById(field.getAttribute('aria-describedby')!)
+    expect(unit?.textContent).toBe('pt')
+  }
+  await ui.fill('ribbonStyleDialogName', 'Sized')
+  await ui.fill('appFontSizeLabel', '16px')
+  await ui.fill('appSpaceAfter', '12')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({ styleId: 'Sized' })
+  expect(JSON.stringify(ui.upsert.mock.lastCall?.[0])).toContain('"sizeHalfPoints":24')
+})
+
 it('Docs Svelte Styles validates loaded and pending names and ids', async () => {
   const ui = setup(true)
   ui.props.pending = { Newstyle: { styleId: 'Newstyle', name: 'Reserved' } }

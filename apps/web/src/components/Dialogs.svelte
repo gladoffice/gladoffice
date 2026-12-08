@@ -13,13 +13,19 @@
   let closeDialog = $state<HTMLDialogElement>()
   let saveDialog = $state<HTMLDialogElement>()
   let confirmDialog = $state<HTMLDialogElement>()
+  let confirmPrimary = $state<HTMLButtonElement>()
   let formatDialog = $state<HTMLDialogElement>()
   let bridgeDialog = $state<HTMLDialogElement>()
 
   // Escape closes without a value: it answers Cancel, never the previous answer
   $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
   $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
-  $effect(() => void showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' }))
+  // an untitled question stands for the browser's confirm, whose OK takes Enter, also when it
+  // replaces a question the dialog still shows
+  $effect(() => {
+    showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' })
+    if (dialogs.confirm && !dialogs.confirm.title) confirmPrimary?.focus()
+  })
   $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
   // Deny; closed unanswered when every client waiting for it left
   $effect(() => void showModalWhen(bridgeDialog, dialogs.bridge, { cancel: 'deny', close: true }))
@@ -159,7 +165,7 @@
 <dialog
   id="confirm-dialog"
   class="shell-dialog gladoffice-dialog"
-  aria-labelledby="confirm-title"
+  aria-labelledby={dialogs.confirm?.title ? 'confirm-title' : 'confirm-message'}
   aria-describedby="confirm-message"
   bind:this={confirmDialog}
   onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
@@ -192,11 +198,11 @@
         /></label
       >
     {:else}
-      <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+      <p id="confirm-message" class="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     {/if}
     <div class="gladoffice-dialog-actions">
-      <button value="cancel">{t('cancel')}</button>
-      <button value="confirm" class="gladoffice-dialog-primary"
+      {#if !dialogs.confirm?.alone}<button value="cancel">{t('cancel')}</button>{/if}
+      <button value="confirm" class="gladoffice-dialog-primary" bind:this={confirmPrimary}
         >{dialogs.confirm?.confirm ?? ''}</button
       >
     </div>
@@ -295,6 +301,10 @@
     margin: var(--space-4) 0;
     font-size: 13px;
     color: var(--text-secondary);
+  }
+  /* an editor's message may hold lines (Music's interchange report) */
+  .confirm-message {
+    white-space: pre-line;
   }
   .save-format-fonts {
     margin-top: var(--space-4);

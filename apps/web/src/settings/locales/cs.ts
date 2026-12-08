@@ -53,4 +53,6 @@ export default {
     'GladOffice se připojí k ciscobinary.openh264.org a stáhne kodér H.264 od společnosti Cisco (asi 0.6 MB) pro export MP4. Odešle pouze název a verzi aplikace.',
   settingsOpenH264Download: 'Stáhnout',
   settingsRegion: 'Region',
+  settingsDefaultPaper: 'Default paper (Docs)',
+  settingsDefaultPaperRegion: 'Region default',
 } satisfies Record<keyof typeof en, string>

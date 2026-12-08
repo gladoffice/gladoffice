@@ -148,22 +148,15 @@ data-* 28 kinds, title 15, id 8, bind:this 4, style 3, autocomplete 3, name 1, m
 | A value set on the element from code                                          | `packages/ai-web/src/panel.ts` (`acpAgentSelect.value = acpChosen`; three selects built in an HTML string)                                                                                                                                                                                                                                                                                                                                                                                                                                            | Mount each with `createComponentProps` and set `props.value` (as the provider menu there does).                                                                                                                                                                                                                                                                            |
 | A query for the element by tag                                                | `apps/svg/src/trace/TraceDialog.svelte` (`querySelector('select')?.focus()`), `apps/music/src/LyricVersions.svelte`                                                                                                                                                                                                                                                                                                                                                                                                                                   | `querySelector('[role="combobox"]')`, or a `bind:this` and `focus()`. Lists that already match `button` (`apps/scene3d/src/render/RenderDialog.svelte`, `apps/scene3d/src/video/VideoDialog.svelte`, `apps/pdf/src/web-svelte/PageToolsDialog.svelte`, `packages/artboard/src/components/video/ClipMenu.svelte`) find the trigger already; check the order is still right. |
 | Key handlers that let a select keep its keys (`closest('input, select')`)     | `packages/image-editor/src/formats/Quality.svelte`, `packages/image-editor/src/adjust/Buttons.svelte`, `packages/image-editor/src/batch/BatchDialog.svelte`, `packages/ebook/src/EbookViewer.svelte`, `packages/artboard/src/components/fly-through/FlyThroughMode.svelte`, `apps/audio/src/AudioEditor.svelte`, `apps/scene3d/src/Scene3dEditor.svelte`, `apps/scene3d/src/timeline/model.svelte.ts`, `apps/music/src/MusicEditor.svelte`, `apps/docs/src/renderer/ribbon-focus.ts`, `apps/pdf/src/engine/text/util/dom.ts` (`tagName === 'SELECT'`) | Use `isEditableTarget` (`@gladoffice/ui/editable-target`), which counts the shared Select's `[role="combobox"]` trigger as a select, or add `[role="combobox"], [role="listbox"]` to the selector. The open list's rows are inside `[role="listbox"]`: Escape and Enter there belong to the list.                                                                          |
-| `multiple` or `size` (a listbox)                                              | `apps/pdf/src/app/components/stage/FormFillControl.svelte` (PDF list fields: `selectedOptions`, `option.selected`)                                                                                                                                                                                                                                                                                                                                                                                                                                    | Not a Select: see Listboxes below. Its combo field above it is a plain Select.                                                                                                                                                                                                                                                                                             |
-| A select that is document content                                             | `packages/artboard/src/components/canvas/FormBody.svelte` (a design's form field drawn on the canvas, written as a native `<select>` in the exported site)                                                                                                                                                                                                                                                                                                                                                                                            | Do not convert: the owner decides (pending since 2026-12-06) whether the canvas keeps the native select the export ships (a document-content exemption in the check) or shows the Select's look on the canvas only. It stays in the pending list until then.                                                                                                               |
 
 Tests: 94 `selectOption` calls in 51 E2E specs and the unit tests that change a select's value
 through the DOM follow the test recipes above.
 
-### Listboxes
+### Document content
 
-A `<select multiple>` or `<select size>` shows several rows and may hold several choices; the
-check counts it as the kind `listbox`, apart from `select`. The only one is the PDF list
-field (`FormFillControl.svelte`). The plan: a shared `ListBox` in `packages/ui`
-(`role="listbox"`, `aria-multiselectable`, value `string[]`; arrows move, Space toggles,
-Shift extends, Ctrl or ⌘ adds, Home and End; `input` and `change` as the Select fires them,
-the trigger's `value` being the first choice and a `values` array on the event's target),
-with its own parity table against a native multiple select, then the PDF field moves to it.
-Until then the file stays in the pending list with `listbox: 1`.
+The PDF combo and list fields (`FormFillControl.svelte`) and a design's form select on the
+canvas (`FormBody.svelte`) stay native for good: they are on the check's `NATIVE` list (owner
+decision, 2026-12-07; docs/spec/shell.md, The check).
 
 ## Dates
 
@@ -191,10 +184,15 @@ language's order), and writes it back in the language's form. No time, month or 
 
 A native `<input type="color">` becomes the shared `ColorDropdown` (a well that opens the
 Word-style palette with "More colours") or, inside a panel that already shows swatches,
-`ColorPicker`; both are in `@gladoffice/ui/svelte`. Pass the editor's palette labels as props
-(see the Docs and Sheets ribbons). `ColorPicker` itself still uses a native colour input for
-"More colours": the shared `HsvPicker` is the replacement there (one change in
-`packages/ui`, then every editor follows).
+`ColorPicker`; both are in `@gladoffice/ui/svelte`. "More colours" (`MoreColors.svelte`, also
+in Docs' own ribbon palette, with an Apply button there) opens the shared `HsvPicker` and
+`HexField` in the panel; both the palette and the square load on first use. The palette's strings default to the picker's own table
+(`packages/ui/src/strings-color-picker.ts`), so a field needs only its `label`. A field whose
+native input used `oninput` (live) passes `onPick`; one that used only `onchange` (one undo
+step) adds `live={false}`, which holds "More colours" in the well and picks once when the
+palette closes. Without a `popClass` the palette places itself in the window (`dropdownOf`).
+A `data-*` attribute goes onto the well. Never wrap the field in a `<label>`: a press inside
+the panel would reach the well.
 
 ## Browser dialogs
 

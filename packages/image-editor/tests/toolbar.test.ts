@@ -12,6 +12,7 @@ import { BUILTIN, defineTool, GROUPS, railGroups, VIEW_GROUPS } from '../src/too
 import options from '../src/editor/OptionsBar.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import { select } from '../src/packs/select'
+import { pickColor, railWells, wellColor } from './color-field'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
@@ -231,16 +232,16 @@ describe('tool rail', () => {
 
   it('X swaps and D resets the foreground and background colours', async () => {
     const { $ } = mountEditor()
-    const fg = $<HTMLInputElement>('[data-pe-foreground]')!
-    const bg = $<HTMLInputElement>('[data-pe-background]')!
-    expect([fg.value, bg.value]).toEqual(['#000000', '#ffffff'])
-    await fireEvent.input(fg, { target: { value: '#ff0000' } })
+    const { fg, bg } = await railWells($)
+    const colours = () => [wellColor(fg), wellColor(bg)]
+    expect(colours()).toEqual(['#000000', '#ffffff'])
+    await pickColor(fg, '#ff0000')
     await press('x')
-    expect([fg.value, bg.value]).toEqual(['#ffffff', '#ff0000'])
+    expect(colours()).toEqual(['#ffffff', '#ff0000'])
     await fireEvent.click($('[data-pe-swap]')!)
-    expect([fg.value, bg.value]).toEqual(['#ff0000', '#ffffff'])
+    expect(colours()).toEqual(['#ff0000', '#ffffff'])
     await press('d')
-    expect([fg.value, bg.value]).toEqual(['#000000', '#ffffff'])
+    expect(colours()).toEqual(['#000000', '#ffffff'])
   })
 
   it('the rail has no Hand or Zoom; the tooltips name the letter and Shift+letter', async () => {

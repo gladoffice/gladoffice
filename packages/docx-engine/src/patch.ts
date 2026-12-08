@@ -6,6 +6,7 @@ import { assignParaIds, paraIdKeeper } from './para-id'
 import { loadSha256Hex } from './sha256-hex'
 import {
   applyImageWrap,
+  bookmarkMarkers,
   generateParagraphXml,
   generateTableModelXml,
   inlineRunsXml,
@@ -13,6 +14,7 @@ import {
   patchTextboxContents,
   splitXmlChildren,
   type TextboxParaPatch,
+  withBookmarkMarkers,
 } from './generate'
 import {
   NOTE_CONTENT_TYPE,
@@ -1031,12 +1033,12 @@ export async function saveDocx(
     : (options.trailingSectPr ?? trailingSectPr)
   const sectAttr = (tag: RegExp, key: string): number | null => {
     const el = tag.exec(savedSectPr)?.[0]
-    const v = el ? new RegExp(`\\sw:${key}="(-?\\d+)"`).exec(el)?.[1] : undefined
+    const v = el ? new RegExp(`\\sw:${key}=["'](-?\\d+)["']`).exec(el)?.[1] : undefined
     return v ? parseInt(v, 10) : null
   }
-  // a section without w:pgSz is drawn at the default page, so the watermark fits that one
-  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w') ?? DEFAULT_SECTION.pageWidth
-  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h') ?? DEFAULT_SECTION.pageHeight
+  // a section without w:pgSz is drawn on the parse's paper, so the watermark fits that one
+  const pgW = sectAttr(/<w:pgSz\b[^>]*>/, 'w') ?? parsed.paper?.w ?? DEFAULT_SECTION.pageWidth
+  const pgH = sectAttr(/<w:pgSz\b[^>]*>/, 'h') ?? parsed.paper?.h ?? DEFAULT_SECTION.pageHeight
   const marginBoxPt =
     pgW && pgH
       ? {
@@ -1549,8 +1551,25 @@ export async function saveDocx(
       fbDocxIndex = fb.docxIndex
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
-      xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
-      xml = keepParaId(xml, fb.docxIndex)
+      // the original paragraph's bookmarks keep their ids and places at its ends, so one
+      // that ends in another paragraph stays paired; only a name new to it is written anew
+      const el = fb.docxIndex !== undefined ? elements[fb.docxIndex] : undefined
+      const original = el ? documentXml.slice(el.start, el.end) : ''
+      const names = new Set([...(fb.block.bookmarks ?? []), ...(fb.block.hiddenBookmarks ?? [])])
+      const marks = /^<w:p[\s>]/.test(original)
+        ? bookmarkMarkers(original, (n) => names.has(n))
+        : { starts: '', ends: '', names: new Set<string>() }
+      const fresh = (list?: string[]) => list?.filter((n) => !marks.names.has(n))
+      xml = generateParagraphXml(
+        {
+          ...fb.block,
+          bookmarks: fresh(fb.block.bookmarks),
+          hiddenBookmarks: fresh(fb.block.hiddenBookmarks),
+          runs: embedInlinePictures(fb.block.runs),
+        },
+        genCtx,
+      )
+      xml = keepParaId(withBookmarkMarkers(xml, marks), fb.docxIndex)
     } else if (fb.kind === 'table') {
       fbDocxIndex = fb.docxIndex
       xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)

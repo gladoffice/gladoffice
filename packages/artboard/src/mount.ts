@@ -9,6 +9,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
 import type {
+  EditorCapture,
   EditorContext,
   EditorHandle,
   FontSubstitution,
@@ -62,6 +63,7 @@ import {
   playsAsVideo,
   pptxSaveFormats,
   pptxType,
+  writableFormats,
   type ConvertedFormat,
 } from './export/formats'
 import { inlineTemplateImages } from './utils/inlineImages'
@@ -125,8 +127,6 @@ const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
 /** How long a PowerPoint import runs before it shows the slide it is on. */
 const SLIDES_AFTER_MS = 250
-/** How long the mount waits for the converter's answers before listing the formats. */
-const PROBE_MS = 5_000
 
 export type Theme = 'light' | 'dark'
 export type HostCommand = 'save' | 'save-as' | 'open'
@@ -369,25 +369,6 @@ async function openDrawing(
   }
 }
 
-/** The converted formats the converter can write here, asked once, at most PROBE_MS. */
-async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {
-  const probe = context.canConvertFromPptx
-  if (!probe) return []
-  const writable: ConvertedFormat[] = []
-  await Promise.race([
-    Promise.all(
-      (['ppt', 'odp'] as const).map((format) =>
-        probe(format).then(
-          (yes) => void (yes && writable.push(format)),
-          () => {},
-        ),
-      ),
-    ),
-    new Promise((resolve) => setTimeout(resolve, PROBE_MS)),
-  ])
-  return (['ppt', 'odp'] as const).filter((format) => writable.includes(format))
-}
-
 /** A deck's .pptx bytes as .ppt or .odp; each step of the converter keeps the save alive. */
 async function convertDeck(
   context: ArtboardEditorContext,
@@ -538,8 +519,11 @@ export async function mountEditor(
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
-  let lastDirty: boolean | null = null
   let lastEdit: number | null = null
+  let lastDirty = false
+  // the design's revision for the shell: one more each time its edit stamp moves, an undo and a
+  // redo included (docs/spec/shell.md, Save state)
+  let rev = 0
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
   const config: EditorConfig = {
@@ -622,8 +606,18 @@ export async function mountEditor(
         : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
-      if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))
+      const opening = lastEdit === null
+      // a change with no stamp of its own (a clip that arrives late, a font choice) counts
+      // when it makes the document unsaved
+      const unsaved = dirty && !lastDirty
+      lastDirty = dirty
+      if (stamp === lastEdit && !unsaved) return
       lastEdit = stamp
+      // the document as it opened is revision 0, unless it opened unsaved
+      if (opening && !dirty) return
+      rev += 1
+      if (context.onEdit) context.onEdit(rev)
+      else context.onDirty(true)
     },
   }
   editor.setDesignService(context.design ?? null)
@@ -684,24 +678,26 @@ export async function mountEditor(
   /** the edit stamp of the last user save's capture, until the host confirms the write */
   let pending: number | null = null
   /**
-   * After the document stamped `captured` was serialized: an edit made meanwhile is
-   * reported again, because the host counts reports and would otherwise take the tab for
-   * saved. A user save is marked saved only when the host confirms the write (`saved`);
-   * a recovery capture saves nothing. Display-only changes (no stamp) are not edits.
+   * After the document stamped `captured` was serialized: a user save is marked saved only
+   * when the host confirms the write (`saved`) and nothing changed meanwhile; a recovery
+   * capture saves nothing.
    */
   const settle = (captured: number, background: boolean) => {
-    if (editor.doc.updatedAt !== captured) {
-      pending = null
-      context.onDirty((lastDirty = true))
-    } else if (!background) pending = captured
+    if (editor.doc.updatedAt !== captured) pending = null
+    else if (!background) pending = captured
   }
   return {
     playback: (command) => sound.playback(command),
-    async save(options): Promise<OfficeFile> {
+    async save(options): Promise<EditorCapture> {
       // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
-      if (options?.fonts)
-        (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
+      if (options?.fonts) {
+        ;(await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
+        // its revision is counted before the capture reads one
+        flushSync()
+      }
+      // the stamp, the revision and the document below are read in one synchronous step
       const captured = editor.doc.updatedAt
+      const capturedRev = rev
       const background = !!options?.background
       // a user save brings page 1's title, which the shell suggests while the document is
       // untitled (docs/spec/shell.md, First save suggests the first page's title)
@@ -729,6 +725,7 @@ export async function mountEditor(
             bytes: written,
             mimeType: CONVERTED_TYPES[format],
             lastModified: Date.now(),
+            rev: capturedRev,
           }
         }
         settle(captured, background)
@@ -743,6 +740,7 @@ export async function mountEditor(
           bytes: kept,
           mimeType: pptxType(name),
           lastModified: Date.now(),
+          rev: capturedRev,
           ...titled,
         }
       }
@@ -754,6 +752,7 @@ export async function mountEditor(
         bytes,
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
+        rev: capturedRev,
         ...titled,
       }
     },

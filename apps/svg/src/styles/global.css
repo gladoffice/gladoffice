@@ -407,7 +407,8 @@
   width: 100%;
   height: 27px;
   padding-block: 0;
-  padding-inline: 7px 19px;
+  /* room for the unit at the end, px the widest (shell.md, Units inside number fields) */
+  padding-inline: 7px 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -503,7 +504,6 @@
 }
 
 .gladoffice-svg .wide-property-field input,
-.gladoffice-svg .wide-property-field select,
 .gladoffice-svg .wide-property-field textarea,
 .gladoffice-svg .gradient-vector-grid input,
 .gladoffice-svg .gradient-stop-controls input {
@@ -1588,7 +1588,6 @@
 
 .gladoffice-svg .property-field input,
 .gladoffice-svg .wide-property-field input,
-.gladoffice-svg .wide-property-field select,
 .gladoffice-svg .wide-property-field textarea,
 .gladoffice-svg .gradient-vector-grid input,
 .gladoffice-svg .gradient-stop-controls input {
@@ -2648,13 +2647,8 @@
   flex: 1;
 }
 
-.gladoffice-svg .export-video-background input[type='color'] {
-  width: 30px;
+.gladoffice-svg .export-video-background .color-well {
   height: var(--control-height);
-  padding: 2px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--hover);
 }
 
 .gladoffice-svg .export-file-meta {
@@ -3130,7 +3124,6 @@
   :is(
     .property-field input,
     .wide-property-field input,
-    .wide-property-field select,
     .wide-property-field .gladoffice-select > button,
     .wide-property-field textarea,
     .gradient-vector-grid input,
@@ -3153,7 +3146,6 @@
   :is(
     .property-field input,
     .wide-property-field input,
-    .wide-property-field select,
     .wide-property-field .gladoffice-select > button,
     .gradient-vector-grid input,
     .gradient-stop-controls input,

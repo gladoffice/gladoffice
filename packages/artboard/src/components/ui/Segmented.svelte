@@ -5,12 +5,15 @@
     value,
     onChange,
     disabled = false,
+    picker = false,
   }: {
     /** `command`: the option's coverage id, as `data-command` (docs/testing/coverage.md) */
     options: { value: T; label: string; title?: string; command?: string }[]
     value: T
     onChange: (v: T) => void
     disabled?: boolean
+    /** a value of the document chosen in place: command search shows it, never runs it */
+    picker?: boolean
   } = $props()
 </script>
 
@@ -21,6 +24,7 @@
       title={o.title}
       data-command={o.command}
       data-value={o.command ? String(o.value) : undefined}
+      data-picker={picker || undefined}
       aria-pressed={value === o.value}
       {disabled}
       onclick={() => onChange(o.value)}

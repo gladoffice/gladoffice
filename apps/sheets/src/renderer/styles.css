@@ -816,14 +816,14 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 
 /* font family / size dropdowns share the slides ribbon's fixed widths
    (.rb-font-name 178px / .rb-font-size 68px) instead of sizing to the
-   longest option */
+   longest option; the size box is 8px wider for the pt inside it */
 .select-like.font-name {
   width: 178px;
   min-width: 0;
 }
 
 .select-like.font-size {
-  width: 68px;
+  width: 76px;
   min-width: 0;
 }
 
@@ -1058,17 +1058,9 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 .sheets-color-pop-portal {
   position: fixed;
   z-index: 960;
-}
-
-/* plain color-well trigger (dialog / task-pane color pickers); the current
-   color is painted as an inline background on the button */
-.color-well {
-  width: 48px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
-  cursor: pointer;
+  /* More Colors' square makes it taller than a short window */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
 }
 
 /* invisible trigger stretched over the host tool (old cover-select markup) */
@@ -1546,11 +1538,6 @@ button.check-item:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-
-.zoom-dialog .zoom-custom input[type='number'] {
-  width: 64px;
-  margin-left: 6px;
 }
 
 .sheet-main {

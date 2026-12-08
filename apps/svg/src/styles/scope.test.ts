@@ -107,8 +107,13 @@ describe('editor styles', () => {
     const code = Object.values(sources).join('\n')
     // classes built from a value: is-tool-<tool>, ui-icon-<icon>, is-drop-<place>, is-<tone>
     const built = /^(is-tool-|ui-icon-|is-drop-|is-(info|warning|error)$)/
-    // the shared File button and Quick access, which the blanket button rule leaves alone
-    const shared = new Set(['gladoffice-file-menu-trigger', 'gladoffice-quick-access-button'])
+    // the shared File button and Quick access, which the blanket button rule leaves alone, and
+    // the shared colour field's well, which Export's background row sizes to its Select
+    const shared = new Set([
+      'gladoffice-file-menu-trigger',
+      'gladoffice-quick-access-button',
+      'color-well',
+    ])
     const classes = new Set(
       [...globalCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)]
         .map((match) => match[1]!)

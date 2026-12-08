@@ -24,8 +24,6 @@
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
-  import FontField from './FontField.svelte'
-  import EffectsSection from './EffectsSection.svelte'
   import { takesMarkers } from '../../model/markers'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
@@ -75,8 +73,20 @@
       max: SKEW_LIMIT,
       suffix: '°',
     },
-    { name: 'scaleX', labelKey: 'props.scaleX', step: 0.01, animationProperty: 'scaleX' },
-    { name: 'scaleY', labelKey: 'props.scaleY', step: 0.01, animationProperty: 'scaleY' },
+    {
+      name: 'scaleX',
+      labelKey: 'props.scaleX',
+      step: 0.01,
+      suffix: '×',
+      animationProperty: 'scaleX',
+    },
+    {
+      name: 'scaleY',
+      labelKey: 'props.scaleY',
+      step: 0.01,
+      suffix: '×',
+      animationProperty: 'scaleY',
+    },
   ]
 
   const OPACITY_FIELD: FieldDefinition = {
@@ -455,6 +465,12 @@
     </section>
   </div>
 {:else}
+  <!-- Effects, the font field and the dropdowns load with the layer-kind parts (lazy-parts.ts,
+       handleKit): out of the first open (quality.md, Budgets) -->
+  {@const kit = handleKit.need(() => {})}
+  {@const EffectsSection = kit?.EffectsSection}
+  {@const FontField = kit?.FontField}
+  {@const LazySelect = kit?.LazySelect}
   <div class="properties-panel">
     <div class="selection-summary">
       <span class="selection-type-icon"
@@ -707,36 +723,40 @@
                 )}
             />
           </div>
-          <label class="wide-property-field">
-            <span>{t('props.cap')}</span>
-            <select
+          <div class="wide-property-field">
+            <span id="{uid}-cap">{t('props.cap')}</span>
+            <LazySelect
+              labelledby="{uid}-cap"
               value={stroke.cap}
+              options={[
+                { value: 'butt', label: t('props.cap.butt') },
+                { value: 'round', label: t('props.cap.round') },
+                { value: 'square', label: t('props.cap.square') },
+              ]}
               onchange={(event) =>
                 changeStroke(
                   (current) => ({ ...current, cap: event.currentTarget.value as Stroke['cap'] }),
                   'Set stroke cap',
                 )}
-            >
-              <option value="butt">{t('props.cap.butt')}</option><option value="round"
-                >{t('props.cap.round')}</option
-              ><option value="square">{t('props.cap.square')}</option>
-            </select>
-          </label>
-          <label class="wide-property-field">
-            <span>{t('props.join')}</span>
-            <select
+            />
+          </div>
+          <div class="wide-property-field">
+            <span id="{uid}-join">{t('props.join')}</span>
+            <LazySelect
+              labelledby="{uid}-join"
               value={stroke.join}
+              options={[
+                { value: 'miter', label: t('props.join.miter') },
+                { value: 'round', label: t('props.join.round') },
+                { value: 'bevel', label: t('props.join.bevel') },
+              ]}
               onchange={(event) =>
                 changeStroke(
                   (current) => ({ ...current, join: event.currentTarget.value as Stroke['join'] }),
                   'Set stroke join',
                 )}
-            >
-              <option value="miter">{t('props.join.miter')}</option><option value="round"
-                >{t('props.join.round')}</option
-              ><option value="bevel">{t('props.join.bevel')}</option>
-            </select>
-          </label>
+            />
+          </div>
           <label class="wide-property-field">
             <span>{t('props.dash')}</span>
             <input
@@ -770,25 +790,24 @@
 
     {#if bones.length > 0}
       <section class="property-section">
-        <label class="wide-property-field">
-          <span>{t('bones.attachField')}</span>
-          <select
+        <div class="wide-property-field">
+          <span aria-hidden="true">{t('bones.attachField')}</span>
+          <LazySelect
             aria-label={t('bones.attachField')}
             value={attachedBone ?? MIXED_BONE}
+            options={[
+              ...(attachedBone === null
+                ? [{ value: MIXED_BONE, label: t('props.mixed'), disabled: true }]
+                : []),
+              { value: '', label: t('bones.none') },
+              ...bones.map((entry) => ({ value: entry.bone.id, label: indentedName(entry) })),
+            ]}
             onchange={(event) => {
               const value = event.currentTarget.value
               if (value !== MIXED_BONE) setNodesBone(editor, selectedIds, value || null)
             }}
-          >
-            {#if attachedBone === null}
-              <option value={MIXED_BONE} disabled>{t('props.mixed')}</option>
-            {/if}
-            <option value="">{t('bones.none')}</option>
-            {#each bones as entry (entry.bone.id)}
-              <option value={entry.bone.id}>{indentedName(entry)}</option>
-            {/each}
-          </select>
-        </label>
+          />
+        </div>
       </section>
     {/if}
 
@@ -873,21 +892,25 @@
               executePatch({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
           />
         </div>
-        <label class="wide-property-field">
-          <span>{t('props.weight')}</span>
-          <select
+        <div class="wide-property-field">
+          <span id="{uid}-weight">{t('props.weight')}</span>
+          <LazySelect
+            labelledby="{uid}-weight"
             value={String(fontWeight)}
+            options={[
+              ...(fontWeight === ''
+                ? [{ value: '', label: t('props.mixed'), disabled: true }]
+                : []),
+              { value: '400', label: t('props.weight.regular') },
+              { value: '700', label: t('props.weight.bold') },
+              ...(fontWeight !== '' && fontWeight !== 400 && fontWeight !== 700
+                ? [{ value: String(fontWeight), label: String(fontWeight) }]
+                : []),
+            ]}
             onchange={(event) =>
               executePatch({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
-          >
-            {#if fontWeight === ''}<option value="" disabled>{t('props.mixed')}</option>{/if}
-            <option value="400">{t('props.weight.regular')}</option>
-            <option value="700">{t('props.weight.bold')}</option>
-            {#if fontWeight !== '' && fontWeight !== 400 && fontWeight !== 700}
-              <option value={String(fontWeight)}>{fontWeight}</option>
-            {/if}
-          </select>
-        </label>
+          />
+        </div>
         <div class="wide-property-field">
           <span id="{uid}-alignment">{t('props.alignment')}</span>
           <div class="segmented-control" role="group" aria-labelledby="{uid}-alignment">

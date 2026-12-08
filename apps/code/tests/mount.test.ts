@@ -31,7 +31,7 @@ describe('Code & Text editor', () => {
     const original = file('notes.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00]))
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
-    expect(await handle.save()).toBe(original)
+    expect(await handle.save()).toMatchObject({ bytes: original.bytes, rev: 0 })
     handle.dispose()
   })
 
@@ -49,19 +49,39 @@ describe('Code & Text editor', () => {
     handle.dispose()
   })
 
-  it('an edit made while a save writes keeps the tab unsaved', async () => {
-    // the shell hears every edit, also one made while the text is already unsaved
-    const ctx = context(file('notes.txt', new TextEncoder().encode('one')))
+  it('an edit made while a save writes is in the next save, after that save completes', async () => {
+    // every change is a revision the shell hears (docs/spec/shell.md, Save state)
+    const ctx = { ...context(file('notes.txt', new TextEncoder().encode('one'))), onEdit: vi.fn() }
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, ctx)
     const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
     editor.dispatch({ changes: { from: 0, insert: 'a' } })
     flushSync()
-    await handle.save()
-    vi.mocked(ctx.onDirty).mockClear()
+    const writing = await handle.save()
     editor.dispatch({ changes: { from: 0, insert: 'b' } })
     flushSync()
-    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    expect(ctx.onEdit).toHaveBeenLastCalledWith(2)
+    handle.saved?.(writing, writing.rev)
+    const next = await handle.save()
+    expect(next.rev).toBe(2)
+    expect(new TextDecoder().decode(next.bytes)).toBe('baone')
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
+  it('a capture reads the committed document before it awaits', async () => {
+    const ctx = { ...context(file('notes.txt', new TextEncoder().encode('one'))), onEdit: vi.fn() }
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, ctx)
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    editor.dispatch({ changes: { from: 0, insert: 'a' } })
+    flushSync()
+    const capturing = handle.save()
+    editor.dispatch({ changes: { from: 0, insert: 'b' } })
+    flushSync()
+    const capture = await capturing
+    expect(capture.rev).toBe(1)
+    expect(new TextDecoder().decode(capture.bytes)).toBe('aone')
     handle.dispose()
   })
 
@@ -189,7 +209,7 @@ describe('Code & Text editor', () => {
     flushSync()
     const written = { ...(await handle.save()), lastModified: 2 }
     handle.saved?.(written)
-    expect(await handle.save()).toBe(written)
+    expect((await handle.save()).bytes).toBe(written.bytes)
     handle.dispose()
   })
 

@@ -27,6 +27,7 @@ import Design from '../src/web-svelte/Design.svelte'
 import Layout from '../src/web-svelte/Layout.svelte'
 import Palette from '../src/web-svelte/RibbonColorPalette.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import { pickMoreColor } from './helpers/more-colors'
 import { pickOption } from './helpers/select'
 vi.mock('react', () => {
   throw new Error('Svelte Design and Layout must not load React')
@@ -156,7 +157,7 @@ function key(target: EventTarget, value: string) {
   )
 }
 
-it('Svelte Design retains every theme, font, palette and page-background option', () => {
+it('Svelte Design retains every theme, font, palette and page-background option', async () => {
   const view = design()
   for (const [index, preset] of THEME_PRESETS.entries()) {
     menu(view.target, 'theme')
@@ -202,11 +203,7 @@ it('Svelte Design retains every theme, font, palette and page-background option'
   click(view.target.querySelector('.gcp-auto')!)
   expect(view.props.onPageColor).toHaveBeenLastCalledWith(null)
   menu(view.target, 'pagecolor')
-  const color = view.target.querySelector<HTMLInputElement>('input[type="color"]')!
-  flushSync(() => {
-    color.value = '#123abc'
-    color.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  await pickMoreColor(view.target, '#123abc')
   expect(view.props.onPageColor).toHaveBeenLastCalledWith('123ABC')
 })
 
@@ -479,6 +476,24 @@ it('Svelte Layout fields preserve captured selections, units and isolated Undo',
   blur(spacing)
   expect(editor.state.doc.child(1).attrs.spaceBefore).toBe(240)
   expect(editor.state.doc.child(0).attrs.spaceBefore).toBeNull()
+})
+
+it('docs: space before/after shows pt and the indents their length unit, inside the fields', () => {
+  setMeasurementUnit('cm')
+  const editor = makeEditor()
+  editor.commands.setTextSelection(2)
+  const view = layout(editor)
+  const unitOf = (field: HTMLInputElement) =>
+    field.ownerDocument.getElementById(field.getAttribute('aria-describedby')!)?.textContent
+  const before = input(view.target, translate('en', 'ribbonSpaceBefore'))
+  expect(unitOf(before)).toBe('pt')
+  expect(unitOf(input(view.target, translate('en', 'ribbonSpaceAfter')))).toBe('pt')
+  expect(unitOf(input(view.target, 'Indent Left'))).toBe('cm')
+  expect(view.target.querySelector('.layout-unit')).toBeNull()
+  type(before, '16px')
+  blur(before)
+  expect(editor.state.doc.child(0).attrs.spaceBefore).toBe(240)
+  expect(before.value).toBe('12')
 })
 
 it('Svelte Layout writes an explicit zero indent and spacing instead of inheriting', () => {

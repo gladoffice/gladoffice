@@ -1287,7 +1287,7 @@ export const fr = {
   appColWidth: 'Largeur de colonne',
   appAutoFitRowHeight: 'Ajuster la hauteur de ligne',
   appAutoFitColWidth: 'Ajuster la largeur de colonne',
-  appRowHeightLabel: 'Hauteur de ligne (points)',
+  appRowHeightLabel: 'Hauteur de ligne',
   appColWidthLabel: 'Largeur de colonne (caractères)',
   appDeleteRow: 'Supprimer la ligne',
   appInsertCol: 'Insérer une colonne',

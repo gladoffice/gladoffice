@@ -31,11 +31,13 @@ it('the layers header row has the blend select without a label and the opacity f
   // above the list, under the title
   expect(head.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(head.previousElementSibling?.tagName).toBe('H3')
-  const blend = head.querySelector<HTMLSelectElement>('select[data-pe-blend]')!
+  const blend = head.querySelector<HTMLElement>('[role="combobox"][data-pe-blend]')!
   expect(blend.closest('label')).toBeNull()
   expect(blend.getAttribute('aria-label')).toBe('Blend mode')
   const field = head.querySelector<HTMLInputElement>('[data-pe-opacity-field]')!
-  expect(field.type).toBe('number')
+  // a text field that takes a value with its unit, the % inside it
+  expect(field.type).toBe('text')
+  expect(document.getElementById(field.getAttribute('aria-describedby')!)?.textContent).toBe('%')
   expect(field.value).toBe('100')
   expect(head.querySelector(`label[for="${field.id}"]`)?.textContent).toBe('Opacity')
   expect(head.querySelector('.gladoffice-slider-arrow')).not.toBeNull()

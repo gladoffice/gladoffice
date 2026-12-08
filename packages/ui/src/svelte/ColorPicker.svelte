@@ -3,7 +3,9 @@
      moved from the Sheets chrome (@gladoffice/ui/svelte/ColorPicker.svelte); labels and
      palette come in as props. -->
 <!-- Automatic/None, theme colours with their tint and shade grid, standard colours
-     and a "More Colors…" native picker. The caller owns open state and anchoring. -->
+     and "More Colors…", which opens the suite's colour square and hex field in the panel
+     (no native picker: WebKitGTK opens a separate GTK dialog for one). The caller owns open
+     state and anchoring. -->
 <script lang="ts">
   import {
     STANDARD_COLORS,
@@ -13,6 +15,7 @@
     swatchGridMove,
     type ColorSwatch,
   } from '../color-palette'
+  import MoreColors from './MoreColors.svelte'
 
   let {
     value,
@@ -36,7 +39,7 @@
     themeColors: string
     /** section title and grid name of the standard colours */
     standardColors: string
-    /** label of the native-picker row; omitted hides it */
+    /** label of the More Colors row; omitted hides it */
     moreColors?: string | undefined
     /** top row (hex without #); defaults to the Office theme */
     themeSwatches?: readonly ColorSwatch[] | undefined
@@ -46,7 +49,8 @@
     standardSwatches?: readonly ColorSwatch[] | undefined
     /** a swatch emits "#RRGGBB" (upper case); the automatic entry emits null */
     onPick: (hex: string | null) => void
-    /** live input from the native picker (it stays open, so the panel must too) */
+    /** live input from More Colors (#rrggbb), which keeps the panel open; without it each
+     *  change is a pick */
     onMoreInput?: (hex: string) => void
   } = $props()
 
@@ -130,35 +134,10 @@
     {@render gridRow(themeShades.length + 1)}
   </div>
   {#if moreColors}
-    <label class="gcp-more">
-      <span class="gcp-more-icon">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.2"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 12.98a4.98 4.98 0 1 1 4.98-4.98c0 2.44-1.74 2.49-2.74 2.49-.8 0-1.25.5-1.25 1.25 0 .7-.45 1.25-1 1.25Z"
-          />
-          <circle cx="8.83" cy="4.93" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="11.07" cy="6.71" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="6.09" cy="5.51" r="0.71" fill="currentColor" stroke="none" />
-          <circle cx="4.93" cy="8.25" r="0.71" fill="currentColor" stroke="none" />
-        </svg>
-      </span>
-      {moreColors}
-      <input
-        type="color"
-        value={(current ?? '#4472C4').toLowerCase()}
-        oninput={(event) => onMoreInput?.(event.currentTarget.value)}
-        onchange={(event) => {
-          if (!onMoreInput) onPick(normalizeSwatchHex(event.currentTarget.value))
-        }}
-      />
-    </label>
+    <MoreColors
+      label={moreColors}
+      color={current}
+      onInput={(hex) => (onMoreInput ? onMoreInput(hex) : onPick(normalizeSwatchHex(hex)))}
+    />
   {/if}
 </div>

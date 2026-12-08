@@ -88,7 +88,11 @@ export const SETS = [
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
   { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
-  { en: 'apps/code/src/strings.ts', dir: 'apps/code/src/i18n' },
+  {
+    en: 'apps/code/src/strings.ts',
+    dir: 'apps/code/src/i18n',
+    moreEn: ['apps/code/src/shortcut-rows.ts'],
+  },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   // the Optimized SVG options panel, loaded with it (svg-editor.md, Optimized SVG)
@@ -378,6 +382,14 @@ function parseJson(path) {
 
 const parse = (path) => (path.endsWith('.json') ? parseJson(path) : parseTs(path))
 
+/** A set's English: its file, then `moreEn`, keys whose English loads elsewhere (Code's shortcut rows). */
+const englishOf = (set) => {
+  const out = parse(join(ROOT, set.en))
+  for (const file of set.moreEn ?? [])
+    for (const [key, entry] of parse(join(ROOT, file))) out.set(key, entry)
+  return out
+}
+
 function allowed(allow, dir, key, english, lang) {
   for (const id of [`${dir}|${key}`, `*|${english}`]) {
     const rule = allow[id]
@@ -394,7 +406,7 @@ export function scan() {
   const untranslated = []
   const problems = []
   for (const set of SETS) {
-    const english = parse(join(ROOT, set.en))
+    const english = englishOf(set)
     for (const lang of TARGETS) {
       const file = fileOf(set, lang)
       if (!existsSync(join(ROOT, file))) {
@@ -445,7 +457,8 @@ export function dictionaries() {
       const file = join(ROOT, fileOf(set, lang))
       if (existsSync(file)) langs.set(lang, values(file))
     }
-    return { dir: set.dir, english: values(join(ROOT, set.en)), langs }
+    const english = new Map([...englishOf(set)].map(([key, { value }]) => [key, value]))
+    return { dir: set.dir, english, langs }
   })
   return {
     sets,
@@ -505,7 +518,7 @@ function writeBatches(dir) {
   /** @type {Map<string, Record<string, unknown>[]>} */
   const rows = new Map(TARGETS.map((l) => [l, []]))
   for (const u of untranslated) {
-    if (!englishBySet.has(u.set.en)) englishBySet.set(u.set.en, parse(join(ROOT, u.set.en)))
+    if (!englishBySet.has(u.set.en)) englishBySet.set(u.set.en, englishOf(u.set))
     const english = englishBySet.get(u.set.en)
     const id = `${u.set.dir}|${u.key}`
     if (!context.has(id)) {
@@ -577,7 +590,7 @@ function apply(paths) {
       // a language's first translations of a set with `newFile`: start the file from English
       const set = SETS.find((one) => e.file === fileOf(one, batch.lang))
       if (set?.newFile && !existsSync(join(ROOT, e.file)))
-        writeFileSync(join(ROOT, e.file), newFileText(set, parse(join(ROOT, set.en))))
+        writeFileSync(join(ROOT, e.file), newFileText(set, englishOf(set)))
     }
   }
   for (const [file, changes] of edits) {

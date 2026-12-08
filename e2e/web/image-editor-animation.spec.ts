@@ -5,6 +5,7 @@
 import { deflateSync, crc32 } from 'node:zlib'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pickColor } from './color-field'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.setTimeout(180_000)
@@ -33,9 +34,7 @@ async function colourAt(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> 
 
 /** sets the foreground colour; the editor's keys work again once the colour input lets go of the focus */
 async function foreground(root: Locator, hex: string) {
-  const input = root.locator('[data-pe-foreground]')
-  await input.fill(hex)
-  await input.evaluate((node) => (node as HTMLInputElement).blur())
+  await pickColor(root.locator('[data-pe-foreground]'), hex)
 }
 
 const frames = (root: Locator) => root.locator('.pe-frame-thumb')

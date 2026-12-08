@@ -125,7 +125,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio>|--out <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -634,6 +634,18 @@
     "unsupported": 1
   },
   "http_deltas": {
+    "audio_pack": {
+      "folder": {
+        "required": true,
+        "type": "string"
+      },
+      "force": {
+        "type": "boolean"
+      },
+      "out": {
+        "type": "string"
+      }
+    },
     "audio_render": {
       "bitrate": {
         "maximum": 9007199254740991,
@@ -2708,20 +2720,60 @@
           "effect": {
             "enum": [
               "fade",
+              "rise",
               "fly-up",
               "fly-down",
               "fly-left",
               "fly-right",
               "zoom",
+              "scale-in",
               "wipe",
+              "diagonal-wipe",
+              "iris",
+              "blinds",
+              "drop",
+              "squash-pop",
+              "card-flip",
+              "focus-in",
+              "blur-in",
+              "colour-in",
+              "torn-reveal",
+              "polaroid",
+              "film-develop",
+              "spotlight",
+              "light-sweep",
+              "shape-morph",
+              "draw-on",
+              "route-draw",
               "typewriter",
+              "text-rise",
+              "text-blur",
+              "text-pop",
+              "word-swap",
+              "text-stream",
+              "track-in",
+              "decode",
+              "chalk-write",
+              "neon-on",
+              "highlighter",
+              "underline-draw",
               "count-up",
+              "odometer",
+              "flip-board",
+              "chart-grow",
+              "progress-fill",
+              "bar-race",
+              "chart-focus",
               "pulse",
+              "keyframes",
               "spin",
               "grow",
               "teeter",
-              "disappear",
+              "wiggle",
+              "sheen",
+              "confetti",
               "fade-out",
+              "disappear",
               "fly-out-down",
               "fly-out-up",
               "fly-out-left",
@@ -2729,23 +2781,122 @@
               "wipe-out",
               "zoom-out",
               "shrink-turn",
+              "float",
+              "rotate-loop",
+              "heartbeat",
+              "line-boil",
+              "ken-burns",
+              "fall-loop",
+              "twinkle",
+              "breeze",
+              "stop-motion",
+              "stamp",
+              "tape",
+              "cutout-drop",
+              "ink-roll",
+              "brush-reveal",
+              "hatch-in",
+              "scribble-in",
+              "ink-bleed",
+              "plate-register",
+              "layer-stack",
+              "fold-up",
+              "grid-slide",
+              "grid-push",
+              "parts-reveal",
+              "fan-reveal",
+              "blueprint-build",
+              "glass-focus",
+              "block-slam",
+              "window-drag",
+              "popup-slam",
+              "wordart-bounce",
+              "caption-slam",
+              "shake",
+              "glow-up",
+              "crash-zoom",
+              "annotate",
+              "tier-drop",
+              "chat-pop",
+              "danmaku",
+              "deep-fry",
+              "blink",
+              "rainbow-cycle",
+              "glitter",
+              "stuck-progress",
+              "hourglass",
+              "fireworks",
+              "cursor-trail",
+              "scroll-parallax",
+              "hover-lift",
+              "hover-zoom",
+              "hover-fill",
+              "hover-underline",
+              "scroll-scrub",
+              "pin-scrub",
+              "sticky-stack",
+              "h-scroll",
+              "fixed-backdrop",
+              "scroll-theme",
+              "scroll-fade",
+              "scroll-value",
+              "marquee",
+              "hover-tilt",
+              "tap-press",
+              "axis-lens",
+              "carve",
+              "drip",
+              "build-up",
+              "film-burn",
+              "radial-stagger",
+              "deal",
+              "explode",
+              "callout-draw",
+              "inscribe",
+              "row-build",
+              "skew-settle",
+              "slider-reveal",
+              "pendulum",
+              "neon-strike",
+              "letters-converge",
+              "axis-morph",
+              "needle-sweep",
+              "ripple-ring",
+              "quake",
+              "infinite-zoom",
+              "mesh-drift",
+              "fire-flicker",
+              "lamp-flicker",
+              "shader-bg",
+              "turntable-3d",
+              "stitch",
+              "weave",
+              "pull-print",
+              "cut-unfold",
+              "fold-unfold",
+              "tile-flip",
+              "lead-light",
+              "paint-fill",
+              "pattern-grow",
+              "backlight",
+              "halftone-develop",
+              "dab-in",
+              "spray-in",
+              "pixel-resolve",
+              "key-block",
+              "iso-build",
+              "scroll-unroll",
+              "glitch-in",
+              "crt-on",
+              "smear-in",
+              "stomp",
+              "path",
               "play",
               "pause",
-              "stop",
-              "path",
-              "text-rise",
-              "text-blur",
-              "text-pop",
-              "word-swap",
-              "text-stream",
-              "chart-grow",
-              "chart-focus",
-              "keyframes",
-              "draw-on"
+              "stop"
             ],
             "required": true,
-            "type": "string",
-            "unit": "bars"
+            "type": "string"
           },
           "id": {
             "required": true,
@@ -2874,7 +3025,10 @@
           "trigger": {
             "enum": [
               "auto",
-              "click"
+              "click",
+              "loop",
+              "hover",
+              "scroll"
             ],
             "type": "string"
           }
@@ -3027,6 +3181,17 @@
       },
       "addChart": {
         "fields": {
+          "axisTitles": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "barRadius": {
             "anyOf": [
               {
@@ -3142,6 +3307,16 @@
             "required": true,
             "unit": "0-based"
           },
+          "palette": {
+            "enum": [
+              "office",
+              "blue",
+              "warm",
+              "cool",
+              "mono"
+            ],
+            "type": "string"
+          },
           "series": {
             "items": {
               "properties": {
@@ -3151,6 +3326,29 @@
                 "name": {
                   "required": true,
                   "type": "string"
+                },
+                "plot": {
+                  "enum": [
+                    "column",
+                    "line"
+                  ],
+                  "type": "string"
+                },
+                "pointColors": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "secondary": {
+                  "type": "boolean"
                 },
                 "values": {
                   "items": {
@@ -3168,6 +3366,9 @@
             "minItems": 1,
             "required": true,
             "type": "array"
+          },
+          "threeD": {
+            "type": "boolean"
           },
           "title": {
             "type": [
@@ -4520,6 +4721,66 @@
         },
         "group": "document"
       },
+      "addSmartArt": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "layout": {
+            "enum": [
+              "vertical-list",
+              "basic-process",
+              "basic-cycle",
+              "org-chart",
+              "basic-pyramid",
+              "basic-matrix",
+              "basic-venn"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "elements"
+      },
       "addTable": {
         "fields": {
           "cells": {
@@ -4826,6 +5087,23 @@
         },
         "group": "flyThrough"
       },
+      "autoAnimate": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "group": "animation"
+      },
       "bulkCreate": {
         "fields": {
           "page": {
@@ -5000,6 +5278,23 @@
         },
         "group": "arrange"
       },
+      "duplicateElement": {
+        "fields": {
+          "dx": {
+            "type": "number",
+            "unit": "px"
+          },
+          "dy": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "elements"
+      },
       "editMasters": {
         "fields": {
           "ops": {
@@ -5123,6 +5418,16 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "rtl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "spaceAfter": {
             "anyOf": [
@@ -5654,20 +5959,60 @@
           "effect": {
             "enum": [
               "fade",
+              "rise",
               "fly-up",
               "fly-down",
               "fly-left",
               "fly-right",
               "zoom",
+              "scale-in",
               "wipe",
+              "diagonal-wipe",
+              "iris",
+              "blinds",
+              "drop",
+              "squash-pop",
+              "card-flip",
+              "focus-in",
+              "blur-in",
+              "colour-in",
+              "torn-reveal",
+              "polaroid",
+              "film-develop",
+              "spotlight",
+              "light-sweep",
+              "shape-morph",
+              "draw-on",
+              "route-draw",
               "typewriter",
+              "text-rise",
+              "text-blur",
+              "text-pop",
+              "word-swap",
+              "text-stream",
+              "track-in",
+              "decode",
+              "chalk-write",
+              "neon-on",
+              "highlighter",
+              "underline-draw",
               "count-up",
+              "odometer",
+              "flip-board",
+              "chart-grow",
+              "progress-fill",
+              "bar-race",
+              "chart-focus",
               "pulse",
+              "keyframes",
               "spin",
               "grow",
               "teeter",
-              "disappear",
+              "wiggle",
+              "sheen",
+              "confetti",
               "fade-out",
+              "disappear",
               "fly-out-down",
               "fly-out-up",
               "fly-out-left",
@@ -5675,22 +6020,121 @@
               "wipe-out",
               "zoom-out",
               "shrink-turn",
+              "float",
+              "rotate-loop",
+              "heartbeat",
+              "line-boil",
+              "ken-burns",
+              "fall-loop",
+              "twinkle",
+              "breeze",
+              "stop-motion",
+              "stamp",
+              "tape",
+              "cutout-drop",
+              "ink-roll",
+              "brush-reveal",
+              "hatch-in",
+              "scribble-in",
+              "ink-bleed",
+              "plate-register",
+              "layer-stack",
+              "fold-up",
+              "grid-slide",
+              "grid-push",
+              "parts-reveal",
+              "fan-reveal",
+              "blueprint-build",
+              "glass-focus",
+              "block-slam",
+              "window-drag",
+              "popup-slam",
+              "wordart-bounce",
+              "caption-slam",
+              "shake",
+              "glow-up",
+              "crash-zoom",
+              "annotate",
+              "tier-drop",
+              "chat-pop",
+              "danmaku",
+              "deep-fry",
+              "blink",
+              "rainbow-cycle",
+              "glitter",
+              "stuck-progress",
+              "hourglass",
+              "fireworks",
+              "cursor-trail",
+              "scroll-parallax",
+              "hover-lift",
+              "hover-zoom",
+              "hover-fill",
+              "hover-underline",
+              "scroll-scrub",
+              "pin-scrub",
+              "sticky-stack",
+              "h-scroll",
+              "fixed-backdrop",
+              "scroll-theme",
+              "scroll-fade",
+              "scroll-value",
+              "marquee",
+              "hover-tilt",
+              "tap-press",
+              "axis-lens",
+              "carve",
+              "drip",
+              "build-up",
+              "film-burn",
+              "radial-stagger",
+              "deal",
+              "explode",
+              "callout-draw",
+              "inscribe",
+              "row-build",
+              "skew-settle",
+              "slider-reveal",
+              "pendulum",
+              "neon-strike",
+              "letters-converge",
+              "axis-morph",
+              "needle-sweep",
+              "ripple-ring",
+              "quake",
+              "infinite-zoom",
+              "mesh-drift",
+              "fire-flicker",
+              "lamp-flicker",
+              "shader-bg",
+              "turntable-3d",
+              "stitch",
+              "weave",
+              "pull-print",
+              "cut-unfold",
+              "fold-unfold",
+              "tile-flip",
+              "lead-light",
+              "paint-fill",
+              "pattern-grow",
+              "backlight",
+              "halftone-develop",
+              "dab-in",
+              "spray-in",
+              "pixel-resolve",
+              "key-block",
+              "iso-build",
+              "scroll-unroll",
+              "glitch-in",
+              "crt-on",
+              "smear-in",
+              "stomp",
+              "path",
               "play",
               "pause",
-              "stop",
-              "path",
-              "text-rise",
-              "text-blur",
-              "text-pop",
-              "word-swap",
-              "text-stream",
-              "chart-grow",
-              "chart-focus",
-              "keyframes",
-              "draw-on"
+              "stop"
             ],
-            "type": "string",
-            "unit": "bars"
+            "type": "string"
           },
           "id": {
             "required": true,
@@ -5826,7 +6270,10 @@
           "trigger": {
             "enum": [
               "auto",
-              "click"
+              "click",
+              "loop",
+              "hover",
+              "scroll"
             ],
             "type": "string"
           }
@@ -6112,6 +6559,60 @@
           },
           "reset": {
             "type": "boolean"
+          },
+          "texture": {
+            "properties": {
+              "blend": {
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "overlay"
+                ],
+                "type": "string"
+              },
+              "colors": {
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "contrast": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "paper",
+                  "fibre",
+                  "concrete",
+                  "linen",
+                  "wood",
+                  "metal",
+                  "noise",
+                  "terrazzo",
+                  "halftone",
+                  "riso"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "opacity": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scale": {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
+              "seed": {
+                "maximum": 9999,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
           }
         },
         "group": "pages"
@@ -6217,6 +6718,62 @@
           }
         },
         "group": "layout"
+      },
+      "setCamera": {
+        "fields": {
+          "amount": {
+            "maximum": 0.1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "direction": {
+            "enum": [
+              "right",
+              "left",
+              "up",
+              "down"
+            ],
+            "type": "string"
+          },
+          "duration": {
+            "maximum": 120000,
+            "minimum": 0,
+            "type": "number",
+            "unit": "ms"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "enum": [
+                  "drift",
+                  "push-in",
+                  "pull-out",
+                  "depth-parallax"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          }
+        },
+        "group": "animation"
       },
       "setCaption": {
         "fields": {
@@ -6370,6 +6927,17 @@
       },
       "setChartData": {
         "fields": {
+          "axisTitles": {
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "barRadius": {
             "anyOf": [
               {
@@ -6470,6 +7038,16 @@
               }
             ]
           },
+          "palette": {
+            "enum": [
+              "office",
+              "blue",
+              "warm",
+              "cool",
+              "mono"
+            ],
+            "type": "string"
+          },
           "series": {
             "items": {
               "properties": {
@@ -6479,6 +7057,29 @@
                 "name": {
                   "required": true,
                   "type": "string"
+                },
+                "plot": {
+                  "enum": [
+                    "column",
+                    "line"
+                  ],
+                  "type": "string"
+                },
+                "pointColors": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "secondary": {
+                  "type": "boolean"
                 },
                 "values": {
                   "items": {
@@ -6501,6 +7102,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "threeD": {
+            "type": "boolean"
           },
           "title": {
             "type": [
@@ -7980,8 +8584,61 @@
               {
                 "type": "null"
               }
-            ],
-            "required": true
+            ]
+          },
+          "texture": {
+            "properties": {
+              "blend": {
+                "enum": [
+                  "normal",
+                  "multiply",
+                  "overlay"
+                ],
+                "type": "string"
+              },
+              "colors": {
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "contrast": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "kind": {
+                "enum": [
+                  "paper",
+                  "fibre",
+                  "concrete",
+                  "linen",
+                  "wood",
+                  "metal",
+                  "noise",
+                  "terrazzo",
+                  "halftone",
+                  "riso"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "opacity": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scale": {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
+              "seed": {
+                "maximum": 9999,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "type": "object"
           }
         },
         "group": "format"
@@ -9036,6 +9693,9 @@
                   "minimum": 0,
                   "type": "integer"
                 },
+                "rtl": {
+                  "type": "boolean"
+                },
                 "runs": {
                   "items": {
                     "properties": {
@@ -9068,6 +9728,12 @@
                         "minimum": 1,
                         "type": "number"
                       },
+                      "highlight": {
+                        "type": "string"
+                      },
+                      "href": {
+                        "type": "string"
+                      },
                       "italic": {
                         "type": "boolean"
                       },
@@ -9081,6 +9747,15 @@
                       },
                       "text": {
                         "required": true,
+                        "type": "string"
+                      },
+                      "textTransform": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase",
+                          "capitalize"
+                        ],
                         "type": "string"
                       },
                       "underline": {
@@ -9516,6 +10191,9 @@
                   "minimum": 0,
                   "type": "integer"
                 },
+                "rtl": {
+                  "type": "boolean"
+                },
                 "runs": {
                   "items": {
                     "properties": {
@@ -9548,6 +10226,12 @@
                         "minimum": 1,
                         "type": "number"
                       },
+                      "highlight": {
+                        "type": "string"
+                      },
+                      "href": {
+                        "type": "string"
+                      },
                       "italic": {
                         "type": "boolean"
                       },
@@ -9561,6 +10245,15 @@
                       },
                       "text": {
                         "required": true,
+                        "type": "string"
+                      },
+                      "textTransform": {
+                        "enum": [
+                          "none",
+                          "uppercase",
+                          "lowercase",
+                          "capitalize"
+                        ],
                         "type": "string"
                       },
                       "underline": {
@@ -9709,15 +10402,43 @@
               "none",
               "fade",
               "push",
-              "zoom",
               "wipe",
               "split",
+              "zoom",
               "circle",
               "cover",
               "uncover",
               "dissolve",
               "random",
-              "morph"
+              "morph",
+              "parallax-push",
+              "zoom-through",
+              "page-curl",
+              "curtains",
+              "ripple",
+              "gallery",
+              "conveyor",
+              "cube",
+              "press",
+              "pop-up-page",
+              "brush-wipe",
+              "ink-wipe",
+              "torn-paper",
+              "plate-slide",
+              "eraser-wipe",
+              "grid-push",
+              "seam",
+              "shutter",
+              "pixel-dissolve",
+              "scroll-roll",
+              "whip-pan",
+              "shared-axis",
+              "container-transform",
+              "fade-through",
+              "film-burn",
+              "checkerboard",
+              "blinds-tr",
+              "newsflash"
             ],
             "required": true,
             "type": "string"
@@ -9735,6 +10456,9 @@
             ],
             "required": true,
             "unit": "0-based"
+          },
+          "params": {
+            "type": "object"
           },
           "sound": {
             "anyOf": [
@@ -9851,6 +10575,73 @@
           }
         },
         "group": "animation"
+      },
+      "setWordArt": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "style": {
+            "maximum": 11,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "in"
+          },
+          "warp": {
+            "anyOf": [
+              {
+                "enum": [
+                  "textArchUp",
+                  "textArchDown",
+                  "textCircle",
+                  "textButton",
+                  "textPlain",
+                  "textStop",
+                  "textTriangle",
+                  "textTriangleInverted",
+                  "textChevron",
+                  "textChevronInverted",
+                  "textRingInside",
+                  "textRingOutside",
+                  "textArchUpPour",
+                  "textArchDownPour",
+                  "textCirclePour",
+                  "textButtonPour",
+                  "textCurveUp",
+                  "textCurveDown",
+                  "textCanUp",
+                  "textCanDown",
+                  "textWave1",
+                  "textWave2",
+                  "textDoubleWave1",
+                  "textWave4",
+                  "textInflate",
+                  "textDeflate",
+                  "textInflateBottom",
+                  "textDeflateBottom",
+                  "textInflateTop",
+                  "textDeflateTop",
+                  "textDeflateInflate",
+                  "textDeflateInflateDeflate",
+                  "textFadeRight",
+                  "textFadeLeft",
+                  "textFadeUp",
+                  "textFadeDown",
+                  "textSlantUp",
+                  "textSlantDown",
+                  "textCascadeUp",
+                  "textCascadeDown"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "group": "text"
       },
       "splitElement": {
         "fields": {
@@ -29013,6 +29804,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/effects"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/design/fly-through-recipes"
     },
     {
@@ -29181,6 +29976,25 @@
         }
       }
     },
+    "audio_pack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "folder": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "audio_read": {
       "annotations": {
         "openWorldHint": false,
@@ -29229,6 +30043,22 @@
           "type": "boolean"
         },
         "out": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "audio_unpack": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "folder": {
           "required": true,
           "type": "string"
         }

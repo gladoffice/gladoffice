@@ -177,7 +177,7 @@
   <div class="section">
     {t('WordArt')}
   </div>
-  <WordArtGallery onPick={addWordArt} />
+  <WordArtGallery onPick={addWordArt} commands />
 
   <div class="section">
     {t('Font combinations')}

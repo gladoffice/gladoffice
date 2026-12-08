@@ -516,7 +516,8 @@ describe('workspace control', () => {
   })
 
   it('control saves through the shell flow with the chosen format and reports a closed prompt', async () => {
-    const { host } = setup()
+    const own = info('a')
+    const { host } = setup([own, info('b')])
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
     const signal = new AbortController().signal
     expect(value(await dock.call('document_save', {}, { signal, ...allow }))).toEqual({
@@ -527,11 +528,16 @@ describe('workspace control', () => {
     expect(host.save).toHaveBeenCalledWith('a', { saveAs: false, signal })
     await dock.call('document_save_as', { tabId: 'b', format: 'odt' })
     expect(host.save).toHaveBeenLastCalledWith('b', { saveAs: true, format: 'odt' })
-    // the conversation's own tab: the same format only (another one reopens the tab)
+    // the conversation's own tab with a file of its own: another format is a copy
+    await dock.call('document_save_as', { format: 'odt' })
+    expect(host.save).toHaveBeenLastCalledWith('a', { saveAs: true, format: 'odt' })
+    // with no file of its own yet, another format reopens the tab and would end the conversation
+    own.named = false
     expect(await dock.call('document_save_as', { format: 'odt' })).toMatchObject({
       ok: false,
       code: 'forbidden',
     })
+    own.named = true
     await dock.call('document_save_as', { format: 'docx' })
     expect(host.save).toHaveBeenLastCalledWith('a', { saveAs: true, format: 'docx' })
     expect(await dock.call('document_save_as', { format: 'xlsx' })).toEqual({

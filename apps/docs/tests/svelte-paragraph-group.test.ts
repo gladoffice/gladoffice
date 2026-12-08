@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
+import { pickMoreColor } from './helpers/more-colors'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { LANGS } from '@gladoffice/i18n'
@@ -237,9 +238,7 @@ it('Docs Paragraph shading and every border choice preserve unrelated attributes
   await v.click('ribbonNoColor')
   expect(owner.getAttributes('docParagraph').shadingFill).toBeNull()
   await v.menu('shading')
-  const color = v.target.querySelector<HTMLInputElement>('input[type=color]')!
-  color.value = '#123456'
-  color.dispatchEvent(new Event('change', { bubbles: true }))
+  await pickMoreColor(v.target, '#123456')
   await tick()
   expect(owner.getAttributes('docParagraph').shadingFill).toBe('123456')
   for (const [key, borders] of [

@@ -1595,7 +1595,7 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "apps/web/tests/workspace-save-as.test.ts › a cross-format Save As reopens the tab on the saved file",
+        "apps/web/tests/workspace-save-as.test.ts › a cross-format Save As writes a copy and the tab stays on its own file",
         "apps/web/tests/workspace-save-as.test.ts › a Save As in an export format writes the file and leaves the tab as it was",
         "e2e/web/docs-save-as-formats.spec.ts › after Save As the focus is back in the document"
       ],

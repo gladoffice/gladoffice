@@ -2,6 +2,7 @@
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
+  import type ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { hasFlyout, VIEW_GROUPS, type RailGroup } from '../tools/registry'
@@ -11,6 +12,15 @@
 
   /** the grouped tool rail and the colours (docs/spec/image-editor.md, Tool rail) */
   let { ed }: { ed: EditorState } = $props()
+
+  // the colour fields load after the first open (image-editor.md, Budgets); until then each
+  // swatch shows its colour
+  let ColorField: typeof ColorDropdown | null = $state.raw(null)
+  $effect(() => {
+    void import('@gladoffice/ui/svelte/ColorDropdown.svelte').then(
+      (module) => (ColorField = module.default),
+    )
+  })
 
   /** Hand and Zoom are in the status bar's zoom group (Tool rail) */
   const groups = $derived(ed.rail.filter((g) => !VIEW_GROUPS.includes(g.group.id)))
@@ -65,28 +75,38 @@
   <div class="pe-colors">
     <span
       class="pe-swatch pe-swatch-bg"
-      style:background={ed.colors.background}
       title={ed.t('backgroundColor')}
-      ><input
-        type="color"
-        bind:value={ed.colors.background}
-        aria-label={ed.t('backgroundColor')}
-        data-pe-background
-        data-command="image.colors.background"
-      /></span
+      style:background={ColorField ? undefined : ed.colors.background}
     >
+      {#if ColorField}
+        <ColorField
+          label={ed.t('backgroundColor')}
+          value={ed.colors.background}
+          onPick={(hex) => {
+            if (hex) ed.colors.background = hex
+          }}
+          command="image.colors.background"
+          data-pe-background=""
+        />
+      {/if}
+    </span>
     <span
       class="pe-swatch pe-swatch-fg"
-      style:background={ed.colors.foreground}
       title={ed.t('foreground')}
-      ><input
-        type="color"
-        bind:value={ed.colors.foreground}
-        aria-label={ed.t('foreground')}
-        data-pe-foreground
-        data-command="image.colors.foreground"
-      /></span
+      style:background={ColorField ? undefined : ed.colors.foreground}
     >
+      {#if ColorField}
+        <ColorField
+          label={ed.t('foreground')}
+          value={ed.colors.foreground}
+          onPick={(hex) => {
+            if (hex) ed.colors.foreground = hex
+          }}
+          command="image.colors.foreground"
+          data-pe-foreground=""
+        />
+      {/if}
+    </span>
     <button
       type="button"
       class="pe-swap"
@@ -165,17 +185,14 @@
     position: absolute;
     width: 24px;
     height: 24px;
-    border: 1px solid var(--border-strong);
-    border-radius: 3px;
-    cursor: pointer;
   }
-  .pe-swatch input {
-    position: absolute;
-    inset: 0;
+  .pe-swatch :global(.menu-select),
+  .pe-swatch :global(.color-well) {
     width: 100%;
     height: 100%;
-    opacity: 0;
-    cursor: pointer;
+  }
+  .pe-swatch :global(.color-well) {
+    border-radius: 3px;
   }
   .pe-swatch-fg {
     top: 0;

@@ -4,6 +4,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { THEME_COLORS, THEME_COLOR_SHADES, STANDARD_COLORS } from '@gladoffice/ui/color-palette'
+  import type MoreColorsRow from '@gladoffice/ui/svelte/MoreColors.svelte'
   import { COLOR_NAME_KEYS, type RibbonColorPaletteProps } from '../renderer/ribbon-color-model'
   let {
     current,
@@ -13,6 +14,13 @@
     lang,
   }: RibbonColorPaletteProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
+  // the More Colors row loads on the first open of a palette, not with the ribbon
+  let MoreColors: typeof MoreColorsRow | null = $state.raw(null)
+  $effect(() => {
+    void import('@gladoffice/ui/svelte/MoreColors.svelte').then(
+      (module) => (MoreColors = module.default),
+    )
+  })
   const rows = $derived([
     THEME_COLORS.map((color) => ({ hex: color.hex, label: t(COLOR_NAME_KEYS[color.hex]) })),
     ...THEME_COLOR_SHADES.map((row, r) =>
@@ -105,38 +113,13 @@
   <div class="gcp-standard-row" role="grid" aria-label={t('ribbonStandardColors')}>
     {@render gridRow(rows.length - 1)}
   </div>
-  <label class="gcp-more"
-    ><span class="gcp-more-icon"
-      ><svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.2"
-        aria-hidden="true"
-        ><path
-          d="M8 12.98a4.98 4.98 0 1 1 4.98-4.98c0 2.44-1.74 2.49-2.74 2.49-.8 0-1.25.5-1.25 1.25 0 .7-.45 1.25-1 1.25Z"
-        /><circle cx="8.83" cy="4.93" r="0.71" fill="currentColor" stroke="none" /><circle
-          cx="11.07"
-          cy="6.71"
-          r="0.71"
-          fill="currentColor"
-          stroke="none"
-        /><circle cx="6.09" cy="5.51" r="0.71" fill="currentColor" stroke="none" /><circle
-          cx="4.93"
-          cy="8.25"
-          r="0.71"
-          fill="currentColor"
-          stroke="none"
-        /></svg
-      ></span
-    >
-    {t('ribbonMoreColors')}<input
-      type="color"
+  {#if MoreColors}
+    <MoreColors
+      label={t('ribbonMoreColors')}
+      color={selected ? `#${selected}` : null}
       disabled={!canEdit}
-      value={`#${selected ?? '4472C4'}`.toLowerCase()}
-      onchange={(event) => pick(event.currentTarget.value.slice(1).toUpperCase())}
+      apply={t('ribbonApply')}
+      onInput={(hex) => pick(hex.slice(1).toUpperCase())}
     />
-  </label>
+  {/if}
 </div>

@@ -76,6 +76,11 @@
   height: 30px;
 }
 
+.zoom-dialog .zoom-dialog-percent .gladoffice-unit-box {
+  width: auto;
+  margin-top: 0;
+}
+
 .table-dialog-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -184,4 +189,34 @@
     outline: 1px dashed var(--border-strong);
     outline-offset: -1px;
   }
+}
+
+/* ---- a field with its unit drawn inside (UnitBox, docs/spec/shell.md) ---- */
+/* in a dialog it fills its label like a plain field */
+.modal .gladoffice-unit-box {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.modal .gladoffice-unit-box > input {
+  margin-top: 0;
+}
+
+.para-num .gladoffice-unit-box {
+  flex: 1;
+  margin-top: 0;
+}
+
+.modal .font-kern .gladoffice-unit-box {
+  width: 80px;
+  margin-top: 0;
+}
+
+/* the dialogs' own field padding outweighs UnitBox's: keep the unit's room (--unit-room) */
+.list-dialog
+  .fld
+  .gladoffice-unit-box-on
+  > input:not([type='checkbox']):not([type='radio']):not([type='color']),
+.gs-form .fld .gladoffice-unit-box-on > input {
+  padding-inline-end: calc(var(--unit-room, 1em) + 10px);
 }

@@ -162,7 +162,11 @@ from one button, in one place, with one look:
   Docs, Sheets and PDF, and SVG's zoom bar. It carries `data-shortcuts-button`. Where no key
   opens the list (Sheets and PDF: `?` is typed text in a cell or a form field, and Excel and
   Acrobat give the list no key), the tooltip is the name alone. PDF's status bar is 28 px
-  high, so there the button takes the bar's own 20 px icon-button size.
+  high, so there the button takes the bar's own 20 px icon-button size. Audio has its zoom
+  group in the toolbar, so there the button is the toolbar's, in its button size, before Zoom
+  out (and a More menu row when the group folds), and `?` on the editor opens the list. Code &
+  Text has no zoom: the button is the status bar's last control, 20 px as PDF's, with no key
+  (`?` is typed text).
 - **The list** is `@gladoffice/ui/svelte/ShortcutsDialog.svelte`, the design editor's
   layout: a modal `<dialog>` in the shared dialog frame titled "Keyboard shortcuts", the
   groups in two columns (one on a phone), each group's name small and upper-case, each row
@@ -192,8 +196,17 @@ from one button, in one place, with one look:
   the editor" with F6 and Ctrl+F6 (⌃F6 on a Mac), the shell's key between the top bar and the
   open editor (`REGION_KEYS`, `@gladoffice/ui/region-keys`; accessibility.md, No trap). It is
   in the editor's own strings, beside its Search commands row.
-- Editors with no shortcuts list (Audio, Code & Text, the 3D editor, the viewers) get no
-  button until the owner decides.
+- **Code & Text and Audio** (owner decision, 2026-12-07) have the list too, so their
+  shortcut-only keys are commands in command search (command-search.md). Each keeps one flat
+  key table (`apps/code/src/shortcut-rows.ts`, `apps/audio/src/shortcut-rows.ts`; keys in Mac
+  notation, a row's `mac` keys where a Mac binds others, as CodeMirror's Redo, Select line and
+  Tab focus mode), shown in the dialog's two columns and listed by command search through
+  `@gladoffice/ui/shortcut-table`. Code & Text lists a choice of CodeMirror's keys (Find next
+  and previous, the line and cursor keys, indent, comment, matching bracket, Tab focus mode),
+  Audio every key its editor handles (docs/spec/audio.md, Keys). The names are in each editor's
+  own dictionary. Not on Help's keyboard pages yet (no `shortcut-list` module): a later change.
+- Editors with no shortcuts list (the 3D editor, the viewers) get no button until the owner
+  decides.
 - **The same list for Help** (owner decision, 2026-12-01; help-site.md, Guide pages). Each
   editor with a list exports `shortcutList(lang)` from a `shortcut-list` module of its package
   (`@gladoffice/pdf/shortcut-list`, `@gladoffice/artboard/shortcut-list` with the document
@@ -218,7 +231,10 @@ before Zoom out` (Sheets and PDF: `… and opens the list`; Design, Website & Ap
 Video: `Present follows the shortcuts button and is the last control before Zoom out`); (`apps/sheets/tests/shortcut-rows.test.ts`)
 `every Sheets shortcut row is a key Sheets binds`, `the Sheets list shows the browser's or the
 app's sheet keys`; (`apps/pdf/tests/app/shortcut-rows.test.ts`) `every PDF shortcut row is a key
-the PDF editor handles`.
+the PDF editor handles`; (`apps/code/tests/shortcut-rows.test.ts`) `every Code & Text shortcut
+row is a key the editor binds`, `the shortcuts button is the status bar’s last control and opens
+the list`; (`apps/audio/tests/shortcut-rows.test.ts`) `every Audio shortcut row is a key the
+editor handles`, `the shortcuts button is the last control before Zoom out and opens the list`.
 
 Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−, Ctrl+0,
 Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code`, `zoom keys: a field keeps them, a button

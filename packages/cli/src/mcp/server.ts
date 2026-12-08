@@ -267,6 +267,13 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
       'every field, easing and param of the keyframes effect (params.kf), what shows before a step and what at counts from',
   },
   {
+    uri: 'gladoffice://guide/design/effects',
+    name: 'Animation catalogue',
+    argv: ['guide', 'design', 'effects'],
+    description:
+      'every animation effect, trigger, page transition and camera move the Animate panel offers, by group, with the documents and parameters each takes',
+  },
+  {
     uri: 'gladoffice://guide/design/video-explainer',
     name: 'Video explainer recipe',
     argv: ['guide', 'design', 'video-explainer'],

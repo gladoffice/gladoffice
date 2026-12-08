@@ -47,6 +47,7 @@
 {#await motion then m}
   <m.MotionPicker
     mode="camera"
+    command="panel.animate.camera"
     {rows}
     value={camera?.move}
     sample={(r) => m.cameraSample(r)}
@@ -54,6 +55,7 @@
   />
   {#if camera && camRow}
     <m.MotionParams
+      command="panel.animate.camera"
       row={camRow}
       params={{
         ...(camera.amount !== undefined ? { amount: camera.amount } : {}),

@@ -180,8 +180,8 @@ it('Svelte paper size preserves orientation, validates limits and applies scope'
     onClose: vi.fn(),
     lang: 'en',
   })
-  expect(input(target, 'Width').value).toBe('11"')
-  expect(input(target, 'Height').value).toBe('8.5"')
+  expect(input(target, 'Width').value).toBe('11')
+  expect(input(target, 'Height').value).toBe('8.5')
   const scope = target.querySelector<HTMLButtonElement>('[role="combobox"]')!
   expect(scope.value).toBe('section')
   const ok = target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
@@ -263,22 +263,20 @@ it('Svelte page setup only dismisses a backdrop press outside the dialog', () =>
 it('Svelte length fields keep drafts and exact twips across live unit changes', () => {
   setMeasurementUnit('cm')
   const commit = vi.fn()
-  const view = render(LengthInput, { value: 1080, onCommit: commit, lang: 'en' } as ComponentProps<
+  const view = render(LengthInput, { value: 1080, onCommit: commit } as ComponentProps<
     typeof LengthInput
   >)
   const field = view.target.querySelector('input')!
-  expect(field.value).toBe('1.91 cm')
+  expect(field.value).toBe('1.91')
   field.focus()
   flushSync(() => setMeasurementUnit('pt'))
-  expect(field.value).toBe('1.91 cm')
+  expect(field.value).toBe('1.91')
   key(field, 'Enter')
   expect(commit).not.toHaveBeenCalled()
-  expect(field.value).toBe('54 pt')
+  expect(field.value).toBe('54')
+  expect(view.target.querySelector('.gladoffice-unit')!.textContent).toBe('pt')
   type(field, '2.')
-  flushSync(() => {
-    view.props.lang = 'fr'
-    setMeasurementUnit('in')
-  })
+  flushSync(() => setMeasurementUnit('in'))
   expect(field.value).toBe('2.')
   type(field, '0.7 in')
   key(field, 'Enter')
@@ -296,18 +294,17 @@ it('Svelte length fields retain partial input, revert invalid text and commit em
     max: 2880,
     live: true,
     allowEmpty: true,
-    lang: 'en',
   })
   const field = view.target.querySelector('input')!
   type(field, '-')
   expect(field.value).toBe('-')
   expect(commit).not.toHaveBeenCalled()
   key(field, 'Enter')
-  expect(field.value).toBe('0"')
+  expect(field.value).toBe('0')
   type(field, '99 in')
   expect(commit).toHaveBeenLastCalledWith(2880)
   key(field, 'Enter')
-  expect(field.value).toBe('2"')
+  expect(field.value).toBe('2')
   type(field, '-3 in')
   key(field, 'ArrowUp')
   expect(commit).toHaveBeenLastCalledWith(-720)

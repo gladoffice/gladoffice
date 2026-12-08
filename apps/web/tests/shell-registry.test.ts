@@ -140,6 +140,16 @@ it('editor-preload.json keeps Record melody and Transpose for a first offline us
     ).toBe(true)
 })
 
+it("editor-preload.json keeps Code & Text's and Audio's shortcuts lists on use, not while idle", () => {
+  const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
+    (rules ?? []).some(({ module }) => module.test(id))
+  for (const kind of ['code', 'audio'] as const) {
+    const id = `/repo/apps/${kind}/src/ShortcutsList.svelte`
+    expect(matches(kindBuild[kind].onUseAfterOpen, id), kind).toBe(true)
+    expect(matches(kindBuild[kind].likelyAfterOpen, id), kind).toBe(false)
+  }
+})
+
 it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {
   const matches = (rules: readonly { module: RegExp }[] | undefined, id: string) =>
     (rules ?? []).some(({ module }) => module.test(id))
@@ -172,6 +182,21 @@ it("editor-preload.json lists the website parts for design and not for slides, a
   )
   // and so does the Bones panel with the motion library (svg-asset-library.md, 10)
   expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/library/motion.ts')).toBe(true)
+  // a first offline colour pick finds the palette and the More Colors square cached
+  for (const kind of [
+    'docs',
+    'sheets',
+    'slides',
+    'design',
+    'pdf',
+    'image',
+    'svg',
+    'scene3d',
+  ] as const)
+    for (const id of ['svelte/ColorPicker.svelte', 'svelte/MoreColorsPanel.svelte'])
+      expect(matches(kindBuild[kind].onUseAfterOpen, `/repo/packages/ui/src/${id}`), kind).toBe(
+        true,
+      )
 })
 
 it('Docs runs as an island: its editor-wide state is one per tab', () => {

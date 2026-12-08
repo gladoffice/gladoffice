@@ -121,8 +121,13 @@ Code & Text (`apps/code`):
   a BOM saves as UTF-8 (no BOM) unless the user picks its original encoding under _Save
   with encoding_. UTF-8 and UTF-16 files with a BOM keep theirs. An unedited file whose
   save encoding was not changed still goes back byte for byte.
-- When the chosen save encoding cannot hold a character, Save writes UTF-8 and the status
-  line says so ("Some characters do not exist in {encoding}; saved as UTF-8").
+- When the chosen save encoding cannot hold a character, Save is refused and writes nothing
+  (coordinator decision, 2026-12-07: a file is never rewritten in another encoding unasked):
+  the save fails with "Not saved: some characters do not exist in {encoding}. Choose another
+  encoding under Save with encoding." (`notInEncoding`), the status line shows the same, and
+  the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
+  never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
+  in another encoding.
 - **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
   line ends so); choosing the other converts every line ending, counts as an edit and is
   what Save writes. A new file is LF.
@@ -141,6 +146,7 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 
 - `a GBK file opens readable and saves as UTF-8 by default`
 - `Save with encoding keeps the original encoding on request`
+- `a Save in an encoding that cannot hold a character is refused and writes nothing`
 - `Reopen with encoding reads the bytes again and is disabled after an edit`
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
@@ -366,7 +372,8 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   types, XML comments and processing instructions, cue numbers, settings and tags), so it
   is an export format (`SaveFormat.export`): the copy is written and the tab stays on its
   file, name, format, unsaved state and undo history. Only JSON to YAML, where YAML holds
-  every JSON value, reopens the tab on the saved file, as for other editors. The file's
+  every JSON value, is no export format: it follows shell.md, Save as type (a copy too,
+  unless the tab has no file of its own yet, which then reopens on the saved file). The file's
   own format is never an export format. Acceptance: `only JSON to YAML is a lossless
 conversion; every other one writes a copy`.
 - `.srt` and `.vtt` open in Code & Text (viewers.md, More formats; this package adds the
@@ -388,7 +395,7 @@ the text around them is escaped`, `SRT to WebVTT and back keep basic tags and wr
 - `only JSON to YAML is a lossless conversion; every other one writes a copy`
 - `the YAML and TOML libraries load only on a conversion`
 
-E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as YAML and reopens as YAML`,
+E2E (`e2e/web/code-convert.spec.ts`): `a JSON file saves as a YAML copy that opens as YAML`,
 `an SRT file saves as VTT`, `a JSON file saved as CSV writes a copy and the tab keeps
 its JSON`.
 

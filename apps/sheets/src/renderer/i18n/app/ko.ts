@@ -1243,7 +1243,7 @@ export const ko = {
   appColWidth: '열 너비',
   appAutoFitRowHeight: '행 높이 자동 맞춤',
   appAutoFitColWidth: '열 너비 자동 맞춤',
-  appRowHeightLabel: '행 높이(포인트)',
+  appRowHeightLabel: '행 높이',
   appColWidthLabel: '열 너비(문자)',
   appDeleteRow: '행 삭제',
   appInsertCol: '열 삽입',

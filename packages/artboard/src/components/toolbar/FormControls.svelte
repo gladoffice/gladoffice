@@ -181,7 +181,7 @@
   command="toolbar.form.Font size"
   value={el.fontSize}
   min={1}
-  suffix="px"
+  unit="px"
   width={40}
   onCommit={(fontSize) => set({ fontSize })}
 />
@@ -220,7 +220,6 @@
     command="toolbar.form.Line width"
     value={el.strokeWidth}
     min={0}
-    suffix="px"
     width={32}
     onCommit={(strokeWidth) => set({ strokeWidth })}
   />
@@ -229,7 +228,6 @@
     command="toolbar.form.Radius"
     value={el.radius}
     min={0}
-    suffix="px"
     width={32}
     onCommit={(radius) => set({ radius })}
   />

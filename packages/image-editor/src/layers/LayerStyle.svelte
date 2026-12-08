@@ -4,6 +4,7 @@
      OK is one undo step. -->
 <script lang="ts">
   import Buttons from '../adjust/Buttons.svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { AdjustSession } from '../adjust/registry'
@@ -35,28 +36,28 @@
     session.cancel()
   }
 
-  type Slider = { key: string; label: Key; min: number; max: number }
-  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100 }
+  type Slider = { key: string; label: Key; min: number; max: number; unit: '%' | '°' | 'px' }
+  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100, unit: '%' }
   const SECTIONS: { name: EffectName; title: Key; sliders: Slider[] }[] = [
     {
       name: 'dropShadow',
       title: 'dropShadow',
       sliders: [
         OPACITY,
-        { key: 'angle', label: 'angle', min: -180, max: 180 },
-        { key: 'distance', label: 'distance', min: 0, max: 200 },
-        { key: 'size', label: 'size', min: 0, max: 100 },
+        { key: 'angle', label: 'angle', min: -180, max: 180, unit: '°' },
+        { key: 'distance', label: 'distance', min: 0, max: 200, unit: 'px' },
+        { key: 'size', label: 'size', min: 0, max: 100, unit: 'px' },
       ],
     },
     {
       name: 'stroke',
       title: 'stroke',
-      sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY],
+      sliders: [{ key: 'size', label: 'size', min: 1, max: 50, unit: 'px' }, OPACITY],
     },
     {
       name: 'outerGlow',
       title: 'outerGlow',
-      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }],
+      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100, unit: 'px' }],
     },
     { name: 'colorOverlay', title: 'colorOverlay', sliders: [OPACITY] },
   ]
@@ -85,14 +86,17 @@
         ></legend
       >
       {#if values[section.name].on}
-        <label class="pe-adjust-slider"
-          ><span>{ctx.t('effectColor')}</span>
-          <input
-            type="color"
-            bind:value={values[section.name].color}
+        <div class="pe-adjust-slider">
+          <span>{ctx.t('effectColor')}</span>
+          <ColorDropdown
+            label={ctx.t('effectColor')}
+            value={values[section.name].color}
+            onPick={(hex) => {
+              if (hex) values[section.name].color = hex
+            }}
             data-pe-style-color={section.name}
-          /></label
-        >
+          />
+        </div>
         {#if section.name === 'stroke'}
           <div class="pe-adjust-slider pe-field">
             <span id="{uid}-position">{ctx.t('strokePosition')}</span>
@@ -108,12 +112,13 @@
             />
           </div>
         {/if}
-        {#each section.sliders as { key, label, min, max } (key)}
+        {#each section.sliders as { key, label, min, max, unit } (key)}
           <SliderField
             class="pe-adjust-slider"
             label={ctx.t(label)}
             {min}
             {max}
+            {unit}
             bind:value={
               () => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)
             }
@@ -141,8 +146,5 @@
   }
   .pe-adjust-slider span:first-child {
     flex: 1;
-  }
-  .pe-adjust-slider input[type='color'] {
-    cursor: pointer;
   }
 </style>

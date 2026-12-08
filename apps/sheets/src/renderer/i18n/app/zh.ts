@@ -1163,7 +1163,7 @@ export const zh = {
   appColWidth: '列宽',
   appAutoFitRowHeight: '自动调整行高',
   appAutoFitColWidth: '自动调整列宽',
-  appRowHeightLabel: '行高（磅）',
+  appRowHeightLabel: '行高',
   appColWidthLabel: '列宽（字符）',
   appDeleteRow: '删除行',
   appInsertCol: '插入列',

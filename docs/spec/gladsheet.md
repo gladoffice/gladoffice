@@ -241,7 +241,7 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   `readGladsheetInfo` from the file it opened or last saved (roles, license, source, every
   language), and a save passes the Info chosen in the session as the encoder's `info`.
 - **Save As.** Save as type lists "GladOffice Spreadsheet (.gladsheet)" always (full
-  fidelity: the tab reopens on the saved file) and, where folders can be written,
+  fidelity, not an export format; from another format a copy, shell.md › Save as type) and, where folders can be written,
   "GladOffice Spreadsheet Folder (.gladsheet)", exactly as `.gladdoc`'s folder form
   ([gladdoc.md](gladdoc.md), Folder form, in detail; the shared platform package folders,
   which open the folder of every package media type in `FOLDER_PACKAGES`,
@@ -336,8 +336,8 @@ The Excel corpus sweep is a tool, `packages/gladsheet/tools/excel-corpus.ts` (re
 Format page: `docs/format/gladsheet.md`'s examples open with the real reader and its tables
 match the code.
 
-Sheets and shell: `a .gladsheet opens in Sheets`, `Save As .gladsheet reopens the tab on the
-saved file`, `saving a .gladsheet carries the row ids of the opened file`, `opening a merged
+Sheets and shell: `a .gladsheet opens in Sheets`, `Save As .gladsheet writes a file that opens
+and saves with its ids`, `Save As .gladsheet writes a copy that opens on its own`, `saving a .gladsheet carries the row ids of the opened file`, `opening a merged
 .gladsheet shows the review notice` (`apps/sheets/tests/gladsheet-bridge.test.ts`, with
 `a .gladsheet the check refuses does not open, named with its file and line` and `names at
 most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),

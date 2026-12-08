@@ -105,7 +105,7 @@ test('Docs View and status bar share zoom presets, custom percent and fit modes'
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(percent).toHaveText('200%')
   await button('Zoom').click()
-  await dialog.getByRole('spinbutton').fill('135')
+  await dialog.getByRole('textbox').fill('135')
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(percent).toHaveText('135%')
   await statusButton('Zoom Out').click()
@@ -113,7 +113,7 @@ test('Docs View and status bar share zoom presets, custom percent and fit modes'
   await statusButton('Zoom In').click()
   await expect(percent).toHaveText('135%')
   await button('Zoom').click()
-  await dialog.getByRole('spinbutton').fill('400')
+  await dialog.getByRole('textbox').fill('400')
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(percent).toHaveText('135%')
   // the status bar's percentage is edited in place

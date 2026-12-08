@@ -10,7 +10,7 @@ export default defineFilter({
   name: 'motionBlur',
   defaults: () => ({ angle: 0, blurDistance: 10 }),
   fields: [
-    { key: 'angle', kind: 'range', min: -180, max: 180 },
+    { key: 'angle', kind: 'range', min: -180, max: 180, unit: '°' },
     { key: 'blurDistance', kind: 'range', min: 1, max: 200, px: true },
   ],
   render: (values) => (src, dst, progress) => {
@@ -34,7 +34,10 @@ export default defineFilter({
         let b = 0
         let al = 0
         for (const [dx, dy] of offsets) {
-          const i = (Math.min(height - 1, Math.max(0, y + dy)) * width + Math.min(width - 1, Math.max(0, x + dx))) * 4
+          const i =
+            (Math.min(height - 1, Math.max(0, y + dy)) * width +
+              Math.min(width - 1, Math.max(0, x + dx))) *
+            4
           const w = s[i + 3]!
           r += s[i]! * w
           g += s[i + 1]! * w

@@ -4,13 +4,30 @@
 // `data-command`), its name (a translation key), its panel, and when it is drawn. Nothing is
 // mounted to read them; the open panel is read as drawn. `commands.test.ts` checks that every
 // `data-command` in the panels' markup is here or is a library item, so the list cannot drift.
+import {
+  CATEGORY_TRIGGERS,
+  triggerLabel,
+  type MotionCategory,
+} from '../../animation/motion-category'
 import { CHART_TYPES } from '../../chart/data'
 import { CHART_TYPE_UI } from '../../chart/types-ui'
+import { SHAPES } from '../../data/shapes'
 import { resolveKind } from '../../export/html/kind'
+import { t } from '../../i18n'
+import { offersModel3d } from '../../model3d/host'
 import { SMARTART_LAYOUTS } from '../../smartart/smartart'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
-import { HIGHLIGHTER_WIDTHS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
+import { WORDART } from '../../text/wordArt'
+import { DESIGN_ITEMS, SCHEME_ROLES, type ElementAnimation } from '../../types'
+import { HIGHLIGHTER_WIDTHS, PEN_COLORS, PEN_WIDTHS, penWidthName } from '../../utils/ink'
 import { isVideo } from '../../video/model'
+import { POLICIES } from './animate/policies'
+import { ITEM_LABELS, ROLE_LABELS } from './design-labels'
+
+/** what the panels know from the editor's host: the document's motion category (its template's) */
+export interface PanelContext {
+  motion: MotionCategory
+}
 
 interface PanelCommand {
   /** the control's `data-command` */
@@ -19,10 +36,10 @@ interface PanelCommand {
    * its name, a translation key (a video's may differ: scenes for pages), or the name itself
    * where it is made of two (a pen width: "Thickness 4 px")
    */
-  label: string | (() => string)
+  label: string | ((context: PanelContext) => string)
   panel: PanelId
   /** drawn only when this holds (the document's kind, nothing selected) */
-  when?: () => boolean
+  when?: (context: PanelContext) => boolean
   /**
    * drawn only in some states the list does not follow (a catalogue loaded, a choice made):
    * showing it opens the panel, and it may then be "not available here right now"
@@ -55,6 +72,11 @@ const TEXT_PRESETS = [
   ['subheading', 'Add a subheading'],
   ['body', 'Add a little body text'],
 ] as const
+/** the starts the Animate panel offers a selection's effect (more than one: a choice) */
+const offersTrigger = (trigger: ElementAnimation['trigger'], { motion }: PanelContext) =>
+  !nothingSelected() &&
+  CATEGORY_TRIGGERS[motion].length > 1 &&
+  CATEGORY_TRIGGERS[motion].includes(trigger)
 
 export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Design
@@ -75,6 +97,32 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     panel: 'design',
   },
   { id: 'panel.design.Change layout', label: 'Change layout', panel: 'design' },
+  ...DESIGN_ITEMS.map((item) => ({
+    id: `panel.design.item.${item}`,
+    label: ITEM_LABELS[item],
+    panel: 'design' as const,
+  })),
+  // an open item's
+  { id: 'panel.design.Show more', label: 'Show more', panel: 'design', stateful: true },
+  // Light and dark, where the document's colours are worked out
+  ...(['light', 'dark'] as const).map((set) => ({
+    id: `panel.design.scheme.${set}`,
+    label: set === 'light' ? 'Light|color scheme' : 'Dark|color scheme',
+    panel: 'design' as const,
+    stateful: true as const,
+  })),
+  ...SCHEME_ROLES.map((role) => ({
+    id: `panel.design.colour.${role}`,
+    label: ROLE_LABELS[role],
+    panel: 'design' as const,
+    stateful: true as const,
+  })),
+  {
+    id: 'panel.design.Use these colors',
+    label: 'Use these colors',
+    panel: 'design',
+    stateful: true,
+  },
   // Elements
   { id: 'panel.elements.Image library', label: 'Image library', panel: 'elements', stateful: true },
   {
@@ -119,6 +167,20 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   { id: 'panel.elements.Insert light field', label: 'Insert light field', panel: 'elements' },
+  {
+    id: 'panel.elements.Insert 3D model',
+    label: 'Insert 3D model',
+    panel: 'elements',
+    when: () => offersModel3d(editor.doc),
+  },
+  {
+    // the host's model library
+    id: 'panel.elements.From the model library',
+    label: 'From the model library',
+    panel: 'elements',
+    when: () => offersModel3d(editor.doc),
+    stateful: true,
+  },
   ...SMARTART_LAYOUTS.map((layout) => ({
     id: `panel.elements.smartart.${layout.id}`,
     label: layout.label,
@@ -149,6 +211,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     stateful: true,
   },
   { id: 'panel.icons.Add a QR code', label: 'Add a QR code', panel: 'elements' },
+  ...SHAPES.filter((shape) => !shape.hidden).map((shape) => ({
+    id: `panel.elements.shape.${shape.id}`,
+    label: shape.name,
+    panel: 'elements' as const,
+  })),
   // Text
   ...TEXT_PRESETS.map(([id, label]) => ({
     id: `panel.text.preset.${id}`,
@@ -157,6 +224,11 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   })),
   { id: 'panel.text.Slide number', label: 'Slide number', panel: 'text', when: notVideo },
   { id: 'panel.text.header-footer', label: 'Header & Footer…', panel: 'text', when: notVideo },
+  ...WORDART.map((_, i) => ({
+    id: `panel.text.wordart.${i}`,
+    label: () => `${t('WordArt')} ${i + 1}`,
+    panel: 'text' as const,
+  })),
   // Uploads
   { id: 'panel.uploads.Upload', label: 'Upload images, video or audio', panel: 'uploads' },
   {
@@ -173,6 +245,13 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   ...[...PEN_WIDTHS, ...HIGHLIGHTER_WIDTHS].map((width) => ({
     id: `panel.draw.width.${width}`,
     label: () => penWidthName(width),
+    panel: 'draw' as const,
+    stateful: true as const,
+  })),
+  // the colours of the pen taken up
+  ...PEN_COLORS.map(({ name }) => ({
+    id: `panel.draw.color.${name}`,
+    label: name,
     panel: 'draw' as const,
     stateful: true as const,
   })),
@@ -205,7 +284,7 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   { id: 'panel.animate.transition.Sound', label: 'Sound', panel: 'animate', stateful: true },
   {
     id: 'panel.animate.Advance after (seconds)',
-    label: 'Advance after (seconds)',
+    label: 'Advance after',
     panel: 'animate',
     when: () => nothingSelected() && notVideo(),
   },
@@ -222,9 +301,47 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
     when: nothingSelected,
   },
   { id: 'panel.animate.camera.none', label: 'None', panel: 'animate', stateful: true },
+  {
+    id: 'panel.animate.transition.Search',
+    label: 'Search transitions',
+    panel: 'animate',
+    when: nothingSelected,
+    stateful: true,
+  },
+  // Animation for viewers, where the document animates at all
+  ...POLICIES.map(({ value, label }) => ({
+    id: `panel.animate.policy.${value}`,
+    label,
+    panel: 'animate' as const,
+    when: nothingSelected,
+    stateful: true as const,
+  })),
   // with something selected, its effects
   { id: 'panel.animate.Add animation', label: 'Add animation', panel: 'animate', stateful: true },
   { id: 'panel.animate.Change effect', label: 'Change effect', panel: 'animate', stateful: true },
+  { id: 'panel.animate.effect.Search', label: 'Search effects', panel: 'animate', stateful: true },
+  // the starts the effect offers, and a text's sequence; an effect's own parameters
+  // (`panel.animate.effect.param.<key>`, motion/MotionParams.svelte) differ by effect and are
+  // read only as drawn
+  ...(['auto', 'click', 'loop', 'hover', 'scroll'] as const).map((trigger) => ({
+    id: `panel.animate.trigger.${trigger}`,
+    label: ({ motion }: PanelContext) => triggerLabel(trigger, motion),
+    panel: 'animate' as const,
+    when: (context: PanelContext) => offersTrigger(trigger, context),
+    stateful: true as const,
+  })),
+  {
+    id: 'panel.animate.sequence.one',
+    label: 'As one object',
+    panel: 'animate',
+    stateful: true,
+  },
+  {
+    id: 'panel.animate.sequence.paragraph',
+    label: 'By paragraph',
+    panel: 'animate',
+    stateful: true,
+  },
   { id: 'panel.animate.effect.Duration', label: 'Duration', panel: 'animate', stateful: true },
   { id: 'panel.animate.effect.Delay', label: 'Delay', panel: 'animate', stateful: true },
   { id: 'panel.animate.effect.Sound', label: 'Sound', panel: 'animate', stateful: true },

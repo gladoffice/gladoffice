@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Saving onto the original: comparing elements and patching changed ones in place (save.ts).
-import type { ArtboardDocument, CanvasElement, GroupElement } from '@gladoffice/artboard/model'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  GroupElement,
+  TextElement,
+} from '@gladoffice/artboard/model'
 import {
   cleanupSupersededSlideResources,
   cNvPrIdsInXml,
   deleteElement,
   elementSpid,
   escapeXmlAttr,
+  escapeXmlText,
+  unescapeXml,
   groupChildSlices,
   patchedElementXml,
   patchElementXfrm,
@@ -68,6 +75,76 @@ export const fromFrame = (el: CanvasElement, xml: string, spids: number[] | unde
 
 export const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
+
+const runTexts = (el: TextElement): string[][] =>
+  el.paragraphs?.map((p) => p.runs.map((r) => r.text)) ?? el.text.split('\n').map((t) => [t])
+
+const untyped = (el: TextElement) => ({
+  ...el,
+  text: '',
+  paragraphs: el.paragraphs?.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, text: '' })) })),
+})
+
+/**
+ * The original XML `xml` of text element `was` with only the text typed into `el`, and the
+ * shape's runs (paragraph `k`, run `j`) that changed: each gets its new `a:t`, and everything
+ * else keeps its bytes, what the model
+ * does not hold included (letters filled with a picture, effects, the shape id its animation
+ * names). Null when `el` changed in more than its runs' text, or the shape's runs are not the
+ * model's one for one (a break, a field, runs the import joined): the shape is written again
+ * (docs/spec/pptx-mapping.md, Saving onto the original).
+ */
+export function typedTextXml(xml: string, el: CanvasElement, was: CanvasElement) {
+  if (el.type !== 'text' || was.type !== 'text' || !same(untyped(el), untyped(was))) return null
+  const before = runTexts(was)
+  const after = runTexts(el)
+  const body = /<p:txBody\b[\s\S]*<\/p:txBody>/.exec(xml)
+  if (!body || body[0].lastIndexOf('<p:txBody') > 0) return null
+  if (/<a:(?:br|fld)\b|<mc:AlternateContent\b/.test(body[0])) return null
+  const paras = [...body[0].matchAll(/<a:p\b[^>]*?(?:\/>|>[\s\S]*?<\/a:p>)/g)]
+  if (paras.length !== before.length || after.length !== before.length) return null
+  let out = ''
+  let done = 0
+  const typed: { k: number; j: number; old: string; text: string }[] = []
+  for (const [k, para] of paras.entries()) {
+    const runs = [...para[0].matchAll(/<a:r[\s>][\s\S]*?<\/a:r>/g)].map((r) => {
+      const t = /<a:t(?:\s[^>]*)?(?:\/>|>([^<]*)<\/a:t>)/.exec(r[0])
+      if (!t) return null
+      const at = body.index + para.index + r.index + t.index
+      return { text: unescapeXml(t[1] ?? ''), at, end: at + t[0].length }
+    })
+    // the import joins runs that look alike: the shape's runs must still spell the text
+    if (runs.some((r) => !r) || runs.map((r) => r!.text).join('') !== before[k]!.join(''))
+      return null
+    const changed = before[k]!.flatMap((t, j) => (t === after[k]![j] ? [] : [j]))
+    if (!changed.length) continue
+    if (changed.length !== 1) return null
+    const old = before[k]![changed[0]!]!
+    const now = after[k]![changed[0]!]!
+    const from = before[k]!.slice(0, changed[0]).join('').length
+    // the stretch typing replaced in the model's run, between what old and new share
+    let p = 0
+    while (p < old.length && p < now.length && old[p] === now[p]) p++
+    let s = 0
+    while (s < old.length - p && s < now.length - p && old.at(-1 - s) === now.at(-1 - s)) s++
+    // it goes into the shape's run that holds it, inside the model's run
+    const [lo, hi] = [from + p, from + old.length - s]
+    let a = 0
+    const j = runs.findIndex((r) => {
+      const b = a + r!.text.length
+      const hit = a <= lo && hi <= b && from <= a && b <= from + old.length
+      if (!hit) a = b
+      return hit
+    })
+    if (j < 0) return null
+    const run = runs[j]!
+    const text = run.text.slice(0, lo - a) + now.slice(p, now.length - s) + run.text.slice(hi - a)
+    out += xml.slice(done, run.at) + `<a:t>${escapeXmlText(text)}</a:t>`
+    done = run.end
+    typed.push({ k, j, old: run.text, text })
+  }
+  return done ? { xml: out + xml.slice(done), typed } : null
+}
 
 export const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
 

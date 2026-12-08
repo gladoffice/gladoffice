@@ -682,8 +682,9 @@ body {
   width: 128px;
 }
 
+/* room for the pt drawn inside (UnitBox) */
 .rb-font-size {
-  width: 44px;
+  width: 56px;
 }
 
 /* hide the native number spinner: the grow/shrink font buttons next to the
@@ -1710,18 +1711,14 @@ th.cell-rev-del {
   color: var(--text-dim);
 }
 
+/* room for the unit drawn inside (UnitBox) */
 .layout-num input {
-  width: 56px;
+  width: 64px;
   height: 24px;
   border: 1px solid var(--border-strong);
   border-radius: 3px;
   padding: 0 4px;
   font-size: 12px;
-}
-
-.layout-unit {
-  color: var(--text-dim);
-  font-size: 11px;
 }
 
 /* ---- Review: word count ---- */
@@ -8630,11 +8627,6 @@ ruby.doc-ruby rt {
   margin: 0;
 }
 
-.font-color-input {
-  padding: 2px !important;
-  cursor: pointer;
-}
-
 .modal.font-dialog {
   width: 520px;
 }
@@ -8685,11 +8677,6 @@ ruby.doc-ruby rt {
 
 .font-kern .font-check {
   padding-bottom: 0;
-}
-
-.font-kern input[type='number'] {
-  width: 72px;
-  margin-top: 0;
 }
 
 .font-preview {
@@ -8748,11 +8735,6 @@ ruby.doc-ruby rt {
 
 .para-num input {
   margin-top: 0 !important;
-}
-
-.para-unit {
-  color: var(--text-dim);
-  font-size: 12px;
 }
 
 .len-input {
@@ -9411,15 +9393,6 @@ tr > .page-gap-cut {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-
-.list-dialog-color input[type='color'] {
-  width: 32px;
-  height: 24px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: none;
 }
 
 .list-dialog-link {

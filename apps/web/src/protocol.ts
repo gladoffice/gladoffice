@@ -84,12 +84,21 @@ export type ShellToEditor =
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }
-  | { type: 'saved'; file: OfficeFile; clean: boolean }
+  | { type: 'saved'; file: OfficeFile; clean: boolean; rev?: number }
   /**
    * The file a Save wrote from the editor's capture `capture` (its `serialize` request id):
-   * the bytes stay with the editor's host, which hands its own back (`savedFile`)
+   * the bytes stay with the editor's host, which hands its own back (`savedFile`); `rev` is
+   * the revision that capture held
    */
-  | { type: 'saved'; file: Omit<OfficeFile, 'bytes'>; capture: string; clean: boolean }
+  | {
+      type: 'saved'
+      file: Omit<OfficeFile, 'bytes'>
+      capture: string
+      clean: boolean
+      rev?: number
+    }
+  /** the shell stopped waiting for this capture (a timeout): its host keeps nothing of it */
+  | { type: 'capture-dropped'; requestId: string }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)
@@ -102,6 +111,8 @@ export type ShellToEditor =
       outcome: 'saved' | 'canceled' | 'failed'
       message?: string
     }
+  /** the shell's answer to an editor's `confirm` */
+  | { type: 'confirmed'; requestId: string; yes: boolean }
   /** a linked tab's Save, for the link `linkId` the editor opened (shell.md, Linked tabs) */
   | { type: 'linked-save'; requestId: string; linkId: string; file: OfficeFile }
   /** Undo in the notice after a linked tab's save: the editor's own Undo */
@@ -183,6 +194,8 @@ export type EditorToShell =
    * shell says so (docs/spec/quality.md, Bug reports) */
   | { type: 'error-details-copied'; copied: boolean; url: string }
   | { type: 'dirty'; dirty: boolean }
+  /** `EditorContext.onEdit` (docs/spec/shell.md, Save state) */
+  | { type: 'edit'; rev: number }
   /** `named`: the document has just taken a real name (`EditorContext.onTitle`) */
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
@@ -227,6 +240,8 @@ export type EditorToShell =
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
+  /** the platform's `dialogs` in a frame: the shell's own dialog (`alone`: an alert) */
+  | { type: 'confirm'; requestId: string; message: string; alone?: boolean }
   /**
    * a blank document of a kind, or an unsaved one the editor derived (`file`); `untitled`: it
    * keeps the "Untitled …" of its kind, not the file's name (a template's New file)

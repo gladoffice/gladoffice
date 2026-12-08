@@ -29,10 +29,11 @@
   }: { space: SpaceFlyThrough; target: FlyThroughTarget; stop: string | undefined } = $props()
 
   const heading = $props.id()
+  /** latitude and longitude in degrees; the altitude in the scene's own units (no symbol) */
   const FIELDS = [
-    ['lat', 'Latitude|3D space', -90, 90, 0.01],
-    ['lon', 'Longitude|3D space', -180, 180, 0.01],
-    ['alt', 'Altitude|3D space', 0, 1e7, 1],
+    ['lat', 'Latitude|3D space', -90, 90, 0.01, '°'],
+    ['lon', 'Longitude|3D space', -180, 180, 0.01, '°'],
+    ['alt', 'Altitude|3D space', 0, 1e7, 1, undefined],
   ] as const
   const earth = $derived(space.objects?.find(({ body }) => body === 'earth'))
   const globe = $derived(stop ? space.stops?.[stop]?.globe : undefined)
@@ -98,7 +99,7 @@
         {/each}
       </ul>
     {/if}
-    {#each FIELDS as [key, label, min, max, step] (key)}
+    {#each FIELDS as [key, label, min, max, step, unit] (key)}
       {@const value = globe?.[key] ?? (key === 'alt' ? defaultAltitude : 0)}
       <NumberField
         label={t(label)}
@@ -106,7 +107,8 @@
         {min}
         {max}
         {step}
-        width={84}
+        {unit}
+        width={unit ? 64 : 84}
         blurOnEnter
         onCommit={(next) => {
           if (next !== Math.round(value * 100) / 100) setCoordinate(key, next)

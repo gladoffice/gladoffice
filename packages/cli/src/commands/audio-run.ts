@@ -85,7 +85,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'render':
       return render(file, args, ctx)
     case 'pack':
-      return (await import('./audio-pack')).pack(file, args.positionals[2], args, ctx)
+      return (await import('./audio-pack')).pack(
+        file,
+        args.positionals[2] ?? flagString(args, 'out'),
+        args,
+        ctx,
+      )
     case 'unpack':
       return (await import('./audio-pack')).unpack(file, args.positionals[2], ctx)
     default:

@@ -2738,13 +2738,14 @@ with a permissive licence); load everything on use.
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  stays within 99,300 B Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
   owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
   the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,
   key and command ids, 2026-11-21; 94.75 KiB until the owner round of 2026-11-23, owner: "the
   layers header, lock, thumbnails, Move auto-select, selection-in-history and the healing icons
-  are needed at first open"); `tools/check-web-build.mjs` checks both, and every final report gives both
+  are needed at first open"; 96 KiB until the shared Select of the Layers blend mode, which is on
+  the open screen, coordinator 2026-12-07, with the time budget 860 → 866 ms, measured on build 35); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.
@@ -3489,9 +3490,8 @@ slider moves, as before. The format
 Quality dialog and Batch convert keep their own slider. Acceptance
 (`tests/slider-fields.test.ts`): `every slider of the editor's dialogs is a slider field`.
 **Layers** (owner decision, 2026-11-23, like Photoshop and Photopea): under the Layers
-title and above the list, the header holds the blend-mode select (still the native select: the
-shared Select's code does not fit the first open's budget yet; no visible label; its name is
-Blend mode) on its own full-width
+title and above the list, the header holds the blend-mode select (the shared `LazySelect`, its
+`Select` loaded while idle; no visible label; its name is Blend mode) on its own full-width
 row, and under it the layer opacity: the Opacity label and a slider field
 (0–100 %, `data-pe-opacity-field`); typing a value or releasing the slider sets the
 active layer's opacity as one undo step (one step a drag, not one a pixel). The column is

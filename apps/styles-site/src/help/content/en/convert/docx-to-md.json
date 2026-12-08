@@ -27,7 +27,7 @@
       "title": "Read the notes",
       "text": "After saving, a notice lists what Markdown could not hold. The Markdown file is a copy; the tab stays on your Word document.",
       "src": [
-        "docs/spec/docs-format-entry.md (EditorCapture.notices, cross-format Save As reopens the tab)",
+        "docs/spec/docs-format-entry.md (EditorCapture.notices, a cross-format Save As writes a copy)",
         "apps/docs/src/web/save-as.ts docsSaveFormats (txt, md and html are export: a copy)",
         "docs/spec/shell.md › Save as type (A lossy Save As writes a copy)"
       ]

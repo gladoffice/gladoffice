@@ -16,7 +16,7 @@
     step = 1,
     min,
     max,
-    suffix,
+    suffix = 'px',
     fieldKey,
     keyframe,
     disabled,
@@ -29,6 +29,8 @@
     step?: number
     min?: number
     max?: number
+    /** the unit inside the field, px unless another (docs/spec/shell.md, Units inside number
+     *  fields) */
     suffix?: string
     fieldKey: string
     keyframe?: KeyframeControl

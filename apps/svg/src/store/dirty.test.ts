@@ -65,17 +65,18 @@ describe('document dirty state', () => {
     expect(editor.document.isDirty()).toBe(true)
   })
 
-  it('reports every change that leaves it dirty, and the return to clean once', () => {
-    // an edit made while a save writes must reach the shell (docs/spec/shell.md, Saving)
-    const reports: boolean[] = []
-    editor.document.onDirty = (dirty) => reports.push(dirty)
+  it('an undo back to the saved state while a save writes keeps the tab unsaved', () => {
+    // every change is a new revision, an undo too, and a save is none (docs/spec/shell.md,
+    // Save state)
+    const reports: number[] = []
+    editor.document.onEdit = (edits) => reports.push(edits)
     editor.document.execute(renameCommand('First'))
     editor.document.execute(renameCommand('Second'))
     editor.document.undo()
     editor.document.undo()
     editor.document.markSaved()
 
-    expect(reports).toEqual([true, true, true, false])
+    expect(reports).toEqual([1, 2, 3, 4])
   })
 
   it('treats undoing past the saved revision as dirty again', () => {

@@ -55,7 +55,7 @@ export interface ControlTabInfo {
   kind: EditorKind
   title: string
   dirty: boolean
-  /** Opened from or saved to a file (not a new, never-saved document). */
+  /** Has a file of its own (not a new document, nor a seeded copy): another format is a copy. */
   named: boolean
   /** The editor has started. */
   ready: boolean
@@ -597,9 +597,11 @@ export function createWorkspaceControl(
     async document_save_as(input, signal) {
       const target = tab(input.tabId)
       const format = saveFormat(target, input.format)
-      // another format reopens the tab on the saved file, which would end this conversation
+      // another format reopens a tab with no file of its own yet on the saved file, which would
+      // end this conversation; a tab with its own file writes a copy (shell.md, Save as type)
       if (
         target.id === own &&
+        !target.named &&
         format &&
         input.deliver !== 'bytes' &&
         format !== (target.format ?? target.saveFormats[0])

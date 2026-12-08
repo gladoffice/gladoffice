@@ -4,6 +4,7 @@ import JSZip from 'jszip'
 import { afterEach, expect, it, vi } from 'vitest'
 import { readSections } from '@gladoffice/docx-engine'
 import { REGION_KEY } from '@gladoffice/platform/region'
+import { DEFAULT_PAPER_KEY } from '@gladoffice/platform/region-settings'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blankDocxBytes } from '../src/renderer/file-load'
 import { parseDocxOffThread, type ParseWorkerRequest } from '../src/renderer/parse-off-thread'
@@ -50,8 +51,33 @@ it("a new document and a file without a page size take the Region's paper, in th
   const stats = (window as unknown as { __docsParseStats: { worker: number } }).__docsParseStats
   const before = stats.worker
   const parsed = await parseDocxOffThread(bytes)
-  expect(sent.some((msg) => 'paper' in msg && msg.paper === 'Letter')).toBe(true)
+  expect(sent.some((msg) => 'paper' in msg && msg.paper.w === 12240)).toBe(true)
   // the worker parsed it, not the page after a failure
   expect(stats.worker).toBe(before + 1)
   expect(readSections(parsed)[0].settings.pageWidth).toBe(12240)
+})
+
+const withoutPageSize = async () => {
+  const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: '<w:p/>' }))
+  const xml = await zip.file('word/document.xml')!.async('string')
+  zip.file('word/document.xml', xml.replace(/<w:pgSz[^>]*\/>/, ''))
+  return zip.generateAsync({ type: 'uint8array' })
+}
+
+it('a chosen default paper wins for a new document and a section without a size', async () => {
+  localStorage.setItem(REGION_KEY, 'US')
+  localStorage.setItem(DEFAULT_PAPER_KEY, 'a5')
+  expect(await pgSz(await blankDocxBytes())).toContain('<w:pgSz w:w="8391" w:h="11906"/>')
+  // a fresh module, with no worker the test before left: the page parses it
+  vi.stubGlobal('Worker', undefined)
+  vi.resetModules()
+  const inline = await import('../src/renderer/parse-off-thread')
+  const [section] = readSections(await inline.parseDocxOffThread(await withoutPageSize()))
+  expect([section.settings.pageWidth, section.settings.pageHeight]).toEqual([8391, 11906])
+})
+
+it('a section with a size keeps it', async () => {
+  localStorage.setItem(DEFAULT_PAPER_KEY, 'legal')
+  const parsed = await parseDocxOffThread(await buildDocx({ bodyXml: '<w:p/>' }))
+  expect(readSections(parsed)[0].settings.pageWidth).toBe(11906)
 })

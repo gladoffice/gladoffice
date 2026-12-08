@@ -6,6 +6,7 @@
   import type { EffectContext, ParamValue } from '../../../animation/registry'
   import { t } from '../../../i18n'
   import Segmented from '../../ui/Segmented.svelte'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
@@ -20,6 +21,7 @@
     params,
     defaults: given,
     split,
+    command,
     onChange,
   }: {
     row: CatalogueRow
@@ -27,6 +29,11 @@
     defaults?: Record<string, ParamValue>
     /** the step's split (ElementAnimation.split) */
     split?: EffectContext['split']
+    /**
+     * the start of its controls' command ids, as `data-command` (`<command>.param.<key>`, a
+     * choice's options `<command>.param.<key>.<value>`)
+     */
+    command?: string
     onChange: (key: string, value: ParamValue | undefined) => void
   } = $props()
 
@@ -45,6 +52,7 @@
   /** the value being dragged, shown before it is committed */
   let dragging = $state<{ key: string; value: number } | null>(null)
   const HEX = /^#[0-9a-f]{6}$/i
+  const idOf = (p: ParamSpec) => command && `${command}.param.${p.key}`
 </script>
 
 <div class="motion-params" data-motion-params={row.id}>
@@ -59,6 +67,8 @@
         </span>
         <input
           type="range"
+          aria-label={t(p.label)}
+          data-command={idOf(p)}
           class="range artboard-range"
           min={p.min}
           max={p.max}
@@ -72,17 +82,24 @@
         />
       </label>
     {:else if p.control === 'choice'}
-      <div class="param" data-param={p.key}>
+      <!-- a group named as the parameter: its options' path in command search -->
+      <div class="param" data-param={p.key} role="group" aria-label={t(p.label)}>
         <span class="param-label">{t(p.label)}</span>
         {#if p.options.length <= 3}
           <Segmented
             value={String(v)}
             onChange={(o) => commit(p, o)}
-            options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
+            picker
+            options={p.options.map((o) => ({
+              value: o.value,
+              label: t(o.label),
+              command: idOf(p) && `${idOf(p)}.${o.value}`,
+            }))}
           />
         {:else}
           <Select
             aria-label={t(p.label)}
+            data-command={idOf(p)}
             value={String(v)}
             options={p.options.map((o) => ({ value: o.value, label: t(o.label) }))}
             onchange={(e) => commit(p, e.currentTarget.value)}
@@ -94,26 +111,31 @@
         <span>{t(p.label)}</span>
         <input
           type="checkbox"
+          data-command={idOf(p)}
           class="check"
           checked={v === true}
           onchange={(e) => commit(p, e.currentTarget.checked)}
         />
       </label>
     {:else if p.control === 'color'}
-      <label class="inline-param" data-param={p.key}>
+      <div class="inline-param" data-param={p.key}>
         <span>{t(p.label)}</span>
-        <input
-          type="color"
-          class="colour"
+        <ColorDropdown
+          label={t(p.label)}
+          command={idOf(p)}
           value={typeof v === 'string' && HEX.test(v) ? v : '#000000'}
-          onchange={(e) => commit(p, e.currentTarget.value)}
+          live={false}
+          onPick={(hex) => {
+            if (hex) commit(p, hex)
+          }}
         />
-      </label>
+      </div>
     {:else}
       <label class="stacked" data-param={p.key}>
         <span class="param-label">{t(p.label)}</span>
         <input
           type="text"
+          data-command={idOf(p)}
           class="select"
           placeholder={p.placeholder}
           maxlength={p.max}
@@ -189,15 +211,5 @@
 
   .check {
     accent-color: var(--color-brand-600);
-  }
-
-  .colour {
-    height: 1.5rem;
-    width: 2.5rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
   }
 </style>

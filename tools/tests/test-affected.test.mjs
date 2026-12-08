@@ -83,8 +83,18 @@ test('planChecks adds the theme check for CSS, zh-TW for dictionaries, and skips
   // own code may bring a native control back (shell.md, UI consistency)
   assert.ok(plan.commands.includes('bun run check:native-controls'))
   assert.ok(!plan.commands.some((c) => c.includes('no-tests')))
+  assert.ok(!plan.commands.includes('bun run check:sheets-style-writes'))
   // ui is not named by any spec here, so only its direct E2E would show: none
   assert.deepEqual(plan.e2e, [])
+})
+
+test('planChecks runs the Sheets style-write check for Sheets source', () => {
+  const plan = planChecks({
+    changed: ['apps/sheets/src/renderer/univer-sync/load.ts'],
+    workspaces,
+    e2eImports,
+  })
+  assert.ok(plan.commands.includes('bun run check:sheets-style-writes'))
 })
 
 test('planChecks maps tools to their tests, changed specs and helpers to their specs, root files to a full run', () => {

@@ -287,7 +287,7 @@ function zoomDialog(initial = 135) {
   const component = mount(Zoom, { target, props })
   disposers.push(() => unmount(component))
   flushSync()
-  const percent = target.querySelector<HTMLInputElement>('input[type=number]')!
+  const percent = target.querySelector<HTMLInputElement>('.zoom-dialog-percent input')!
   const button = (key: 'ribbonOk' | 'ribbonCancel') =>
     [...target.querySelectorAll<HTMLButtonElement>('button')].find(
       (button) => button.textContent?.trim() === translate(props.lang, key),
@@ -303,6 +303,7 @@ it.each([
   ['-1', 10],
   ['', 135],
   ['125.6', 126],
+  ['150 %', 150],
 ])('Docs Svelte Zoom clamps custom percent %s', async (value, expected) => {
   const ui = zoomDialog()
   ui.input(value)
@@ -310,6 +311,12 @@ it.each([
   ui.button('ribbonOk').click()
   expect(ui.apply).toHaveBeenCalledWith(expected)
   expect(ui.close).toHaveBeenCalledOnce()
+})
+it('docs: the zoom percent field shows its unit inside', () => {
+  const ui = zoomDialog()
+  const unit = document.getElementById(ui.percent.getAttribute('aria-describedby')!)
+  expect(unit?.textContent).toBe('%')
+  expect(ui.percent.value).toBe('135')
 })
 it('Docs Svelte Zoom preserves drafts, fit modes, limits and modal focus', async () => {
   const ui = zoomDialog()

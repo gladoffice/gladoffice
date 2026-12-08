@@ -341,11 +341,11 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 - **Saving** runs `saveTab`, the same flow as the Save button: a file with a known
   location is written back, a new or Save As target opens the save picker (a download
   where the browser has none), and `format` is a Save As format id (the tab's
-  `saveFormats`) chosen without the type dialog. Saving in another format reopens the
-  tab on the saved file, as Save As does, unless the format cannot hold the whole
-  document and is written as a copy (shell.md, Save as type). The dock cannot do that to its own tab
-  (`forbidden`): the reopened tab would end its conversation; it exports a converted
-  copy instead, or the user saves with File › Save As. A browser opens a save picker only right
+  `saveFormats`) chosen without the type dialog. Saving in another format writes a copy
+  and the tab keeps its own file, as Save As does; only a tab with no file of its own yet
+  (`named` false) is reopened on the saved file (shell.md, Save as type). The dock cannot
+  reopen its own tab that way (`forbidden`): the reopened tab would end its conversation; it
+  exports a converted copy instead, or the user saves with File › Save As. A browser opens a save picker only right
   after a user click, which a tool call is not: the shell then shows its "ready to
   save" prompt (`askSaveGesture`) and the call waits until the user clicks Continue
   (`saved: true`) or closes it (`saved: false`, not an error). Stop closes the prompt.

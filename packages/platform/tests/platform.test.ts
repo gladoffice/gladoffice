@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { copyOfficeFile, createPlatform, SavePersistenceError } from '../src/platform'
+import {
+  copyOfficeFile,
+  createPlatform,
+  SavePersistenceError,
+  setDialogHost,
+} from '../src/platform'
 import {
   isPlatformCancellation,
   PlatformCancelledError,
@@ -623,6 +628,8 @@ describe('browser platform', () => {
     expect(saved.bytes).toEqual(new Uint8Array(bytes))
     expect(saved.lastModified).toBe(123)
     expect(platform.files.lastSaveResult(saved.id)?.method).toBe('file-system')
+    // read once: every copy a Save As writes has its own id, so a kept result would pile up
+    expect(platform.files.lastSaveResult(saved.id)).toBeUndefined()
   })
 
   it('Save As retargets the handle and then ordinary Save reuses it', async () => {
@@ -827,6 +834,23 @@ describe('browser platform', () => {
     const platform = createPlatform({ confirm: () => false, alert: vi.fn() })
     expect(await platform.dialogs.confirm('Discard?')).toBe(false)
     await platform.dialogs.alert('Information')
+  })
+
+  it('asks the registered dialog host, never the browser', async () => {
+    const confirm = vi.fn(async () => true)
+    const alert = vi.fn()
+    vi.stubGlobal('window', { confirm: vi.fn(), alert: vi.fn() })
+    setDialogHost({ confirm, alert })
+    try {
+      const platform = createPlatform({ storage: new MemoryStorage() })
+      expect(await platform.dialogs.confirm('Discard?')).toBe(true)
+      await platform.dialogs.alert('Information')
+      expect(confirm).toHaveBeenCalledWith('Discard?')
+      expect(alert).toHaveBeenCalledWith('Information')
+    } finally {
+      setDialogHost({})
+      vi.unstubAllGlobals()
+    }
   })
 })
 

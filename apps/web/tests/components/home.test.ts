@@ -31,6 +31,12 @@ vi.mock('@gladoffice/templates', () => ({
   },
 }))
 
+// The recent sort (a LazySelect) queues its Select's idle load; the idle work tested here is Home's.
+vi.mock('@gladoffice/ui/svelte/lazy-select', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  loadSelectWhenIdle: () => {},
+}))
+
 // with 3D on: the 3D card is tested here, its absence in home-3d-off.test.ts
 vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,

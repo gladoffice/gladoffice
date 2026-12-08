@@ -64,6 +64,9 @@ it('Fade in and Fade out are seconds stored as ms; 0 removes the fade', async ()
   const { view, clip, q } = open()
   const fadeIn = q<HTMLInputElement>('[data-clip-fade-in]')
   const fadeOut = q<HTMLInputElement>('[data-clip-fade-out]')
+  // seconds, shown inside each field (docs/spec/shell.md, Units inside number fields)
+  for (const input of [fadeIn, fadeOut])
+    expect(document.getElementById(input.getAttribute('aria-describedby')!)!.textContent).toBe('s')
   fadeIn.value = '1.5'
   await fireEvent.change(fadeIn)
   fadeOut.value = '0.4'

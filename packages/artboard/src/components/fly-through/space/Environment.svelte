@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { formatColor, parseColor } from '@gladoffice/ui/color'
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { t } from '../../../i18n'
   import {
     setFlyThrough,
@@ -96,14 +97,17 @@
     />
   </label>
   {#if fog}
-    <label>
+    <div class="field">
       <span>{t('Fog colour|3D space')}</span>
-      <input
-        type="color"
+      <ColorDropdown
+        label={t('Fog colour|3D space')}
         value={fogColor ? formatColor({ ...fogColor, a: 1 }) : DEFAULT_FOG_COLOR}
-        onchange={(e) => setEnvironment('fog', { ...fog, color: e.currentTarget.value })}
+        live={false}
+        onPick={(hex) => {
+          if (hex) setEnvironment('fog', { ...fog, color: hex })
+        }}
       />
-    </label>
+    </div>
   {/if}
   <div class="field">
     <span id="{heading}-clouds">{t('Clouds|3D space')}</span>

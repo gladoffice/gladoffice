@@ -67,7 +67,7 @@
             min={0.3}
             max={6}
             step={0.1}
-            suffix="s"
+            unit="s"
             ariaLabel={t('Duration')}
             command="fly-through.transition.duration"
             onCommit={(v) =>

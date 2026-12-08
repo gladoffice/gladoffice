@@ -7,6 +7,7 @@ import { editor } from '../store/editorStore.svelte'
 import { luminance } from '../utils/color'
 import { createDocument } from '../utils/factory'
 import type { LightFieldElement } from '../types-lightfield'
+import { pickColour } from '../../tests/color'
 import { createLightField } from './insert'
 import { colorsOf, FIELD_PRESETS, presetOf } from './presets'
 
@@ -32,10 +33,7 @@ it('a preset, a colour, speed and brightness are each one undo step', async () =
   await fireEvent.click(bar.getByRole('button', { name: 'Vortex' }))
   expect(presetOf(field())).toBe('vortex')
   const vortex = field()
-  const first = bar.getByLabelText('First color')
-  await fireEvent.input(first, { target: { value: '#ff0000' } })
-  expect(field()).toEqual(vortex)
-  await fireEvent.change(first)
+  await pickColour(bar.getByLabelText('First color'), 'Red')
   expect(colorsOf(field())).toEqual(['#ff0000', '#6c9cff'])
   const red = field()
   async function drag(label: string, middle: number, end: number) {
@@ -60,8 +58,8 @@ it('a preset, a colour, speed and brightness are each one undo step', async () =
   await drag('Brightness', 150, 100)
   expect(field()).not.toHaveProperty('speed')
   expect(field()).not.toHaveProperty('exposure')
-  await fireEvent.change(bar.getByLabelText('Second color'), { target: { value: '#225588' } })
-  expect(colorsOf(field())).toEqual(['#f0a868', '#225588'])
+  await pickColour(bar.getByLabelText('Second color'), 'Dark Blue')
+  expect(colorsOf(field())).toEqual(['#f0a868', '#002060'])
   bar.unmount()
 })
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 // the modules alone, not the platform's entry, whose 9 KB chunk the SVG editor's first open
 // does not need (apps/web/config/shared-helpers.ts, platformBasics)
 import { isPlatformCancellation } from '@gladoffice/platform/errors'
@@ -107,7 +107,7 @@ export async function mountEditor(
     editor.document.replaceProject(createBlankProject(), true)
     enterMode(editor, 'design')
   }
-  editor.document.onDirty = (dirty) => context.onDirty(dirty)
+  editor.document.onEdit = (rev) => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
 
   const app = mount(App, {
     target: container,
@@ -133,9 +133,11 @@ export async function mountEditor(
   let captured: { bytes: Uint8Array; revision: number } | null = null
 
   return {
-    async save(options?: { background?: boolean }): Promise<OfficeFile> {
+    async save(options?: { background?: boolean }): Promise<EditorCapture> {
+      // the drawing and its revision in one synchronous step (docs/spec/shell.md, Save state)
+      const rev = editor.document.edits
       // An unedited file goes back byte for byte.
-      if (original && !editor.document.isDirty()) return original
+      if (original && !editor.document.isDirty()) return { ...original, rev }
       const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
       // A recovery capture is no save: it must not replace the receipt of a pending one.
       if (!options?.background) {
@@ -149,6 +151,7 @@ export async function mountEditor(
         bytes,
         mimeType: SVG_MIME,
         lastModified: Date.now(),
+        rev,
       }
     },
     saved(file: OfficeFile) {
@@ -212,7 +215,7 @@ export async function mountEditor(
     },
     dispose() {
       agent?.dispose()
-      editor.document.onDirty = null
+      editor.document.onEdit = null
       void unmount(app)
     },
   }

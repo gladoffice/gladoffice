@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
+import { pickMoreColor } from './helpers/more-colors'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
@@ -9,6 +10,7 @@ import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import FontGroup from '../src/web-svelte/FontGroup.svelte'
+import { docsDialogs } from '../src/web-svelte/docs-dialogs'
 import type { FontGroupProps } from '../src/web-svelte/font-group-props'
 import { createFontStepper } from '../src/renderer/font-step'
 import { stepFontSize } from '../src/renderer/font-sizes'
@@ -236,6 +238,33 @@ it('normalizes mixed sizes with typed, named and half-point values', async () =>
   await type(view.size(), 'invalid')
   key(view.size(), 'Enter')
   expect(attrs(editor).sizeHalfPoints).toBe(27)
+})
+it('docs: the font size field shows its unit', async () => {
+  const editor = editorWith([{ sizeHalfPoints: 21 }])
+  const view = ui({ editor, lang: 'zh' })
+  // the unit box arrives just after the first paint (docs-dialogs.ts)
+  await docsDialogs.unitBox.load()
+  flushSync()
+  const unit = view.target.querySelector<HTMLElement>('.gladoffice-unit')!
+  expect(unit.textContent).toBe('pt')
+  expect(view.size().getAttribute('aria-describedby')).toBe(unit.id)
+  // the box shows the number; the list keeps the named sizes
+  expect(view.size().value).toBe('10.5')
+  await view.click('ribbonFontSizeTip', '.rb-combo-caret')
+  const names = [...view.target.querySelectorAll('.rb-font-size-menu button')].map(
+    (button) => button.textContent,
+  )
+  expect(names).toContain('五号')
+  view.size().focus()
+  await type(view.size(), '12 pt')
+  key(view.size(), 'Enter')
+  expect(attrs(editor).sizeHalfPoints).toBe(24)
+  await type(view.size(), '五号')
+  key(view.size(), 'Enter')
+  expect(attrs(editor).sizeHalfPoints).toBe(21)
+  await type(view.size(), '14磅')
+  key(view.size(), 'Enter')
+  expect(attrs(editor).sizeHalfPoints).toBe(28)
 })
 it('keeps inactive selection visible only while a combobox owns focus', async () => {
   const view = ui()
@@ -535,9 +564,7 @@ it('commits theme and custom colors through the shared palette and reports remem
   expect(attrs(view.props.editor).color).toBe('156082')
   expect(onPenColorChange).toHaveBeenLastCalledWith('156082')
   await view.click('ribbonFontColor', '.rb-color-caret')
-  const input = view.target.querySelector<HTMLInputElement>('input[type="color"]')!
-  input.value = '#aabbcc'
-  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await pickMoreColor(view.target, '#aabbcc')
   await tick()
   expect(attrs(view.props.editor).color).toBe('AABBCC')
   expect(onPenColorChange).toHaveBeenLastCalledWith('AABBCC')

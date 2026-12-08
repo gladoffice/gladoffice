@@ -1,61 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '../i18n'
 
-/**
- * PowerPoint's Pattern fill gallery (docs/spec/parity/slides-replacement.md, row 245): its
- * 48 patterns in its order. `horz`, `vert`, `cross`, `dnDiag`, `upDiag` and `diagCross`
- * open, draw and save too; PowerPoint does not offer them.
- */
-export const PATTERNS = [
-  'pct5',
-  'pct10',
-  'pct20',
-  'pct25',
-  'pct30',
-  'pct40',
-  'pct50',
-  'pct60',
-  'pct70',
-  'pct75',
-  'pct80',
-  'pct90',
-  'ltDnDiag',
-  'ltUpDiag',
-  'dkDnDiag',
-  'dkUpDiag',
-  'wdDnDiag',
-  'wdUpDiag',
-  'ltVert',
-  'ltHorz',
-  'narVert',
-  'narHorz',
-  'dkVert',
-  'dkHorz',
-  'dashDnDiag',
-  'dashUpDiag',
-  'dashHorz',
-  'dashVert',
-  'smConfetti',
-  'lgConfetti',
-  'zigZag',
-  'wave',
-  'diagBrick',
-  'horzBrick',
-  'weave',
-  'plaid',
-  'divot',
-  'dotGrid',
-  'dotDmnd',
-  'shingle',
-  'trellis',
-  'sphere',
-  'smGrid',
-  'lgGrid',
-  'smCheck',
-  'lgCheck',
-  'openDmnd',
-  'solidDmnd',
-] as const
+export { PATTERNS } from './pattern-presets'
 
 const NAMES: Record<string, string> = {
   ltDnDiag: 'Light downward diagonal',

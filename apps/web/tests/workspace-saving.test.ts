@@ -189,6 +189,7 @@ it("a Save's saved message names the capture instead of sending its bytes", asyn
     type: 'saved',
     file: { id: 'report', name: 'Saved.docx', mimeType: 'application/docx', lastModified: 1 },
     capture: expect.any(String),
+    rev: expect.any(Number),
     clean: true,
   })
 })
@@ -222,7 +223,7 @@ it("an outside tool's save of a capture hands the editor that capture's own byte
   const captured = await capturing
   const stored: OfficeFile = { ...source, id: 'outside', bytes: bytes.slice() }
   f.files.fromFile.mockResolvedValueOnce(stored)
-  await workspace.markTabSaved(tab, captured, tab.generation)
+  await workspace.markTabSaved(tab, captured, tab.editRev)
   expect(saved).toHaveBeenCalledOnce()
   expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
@@ -233,6 +234,6 @@ it("an outside tool's save still sends its bytes", async () => {
   const send = vi.spyOn(tab, 'send')
   const stored: OfficeFile = { ...source, id: 'outside', bytes: new Uint8Array([9]) }
   f.files.fromFile.mockResolvedValueOnce(stored)
-  await workspace.markTabSaved(tab, stored, tab.generation)
+  await workspace.markTabSaved(tab, stored, tab.editRev)
   expect(send).toHaveBeenCalledWith({ type: 'saved', file: stored, clean: true })
 })

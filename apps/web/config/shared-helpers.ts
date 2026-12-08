@@ -229,6 +229,16 @@ export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
 export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
 
 /**
+ * The unit inside number fields (docs/spec/shell.md, Units inside number fields): the box with
+ * its stylesheet as text, the number field with a unit and the unit parser, as ONE chunk.
+ * Sheets, PDF, Slides and Design open with all three, which Rollup cut into three chunks, each
+ * a request and a name in editor-preload.json, which every first open reads (quality.md,
+ * Budgets); Docs loads it just after its first paint.
+ */
+export const unitFields =
+  /\/packages\/ui\/src\/(?:units\.ts|unit-box\.css\?inline|svelte\/(?:UnitBox|UnitField)\.svelte)$/
+
+/**
  * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
  * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
  * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a
@@ -434,6 +444,16 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  */
 export const audioEffectParts =
   /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+
+/**
+ * Code & Text's and Audio's Keyboard shortcuts lists (editors.md, Keyboard shortcuts button):
+ * each list with its key table, which the editor's command search reads too, and the shared
+ * table helper (`@gladoffice/ui/shortcut-table`), ONE chunk, `shortcut-table`, on first use
+ * (kindBuild `onUseAfterOpen`, `shortcutListOnUse`), in no first open. Both editors' lists are
+ * about 1 KB Brotli together: one request instead of a list and a shared table chunk each.
+ */
+export const shortcutTables =
+  /\/(?:apps\/(?:code|audio)\/src\/(?:ShortcutsList\.svelte|shortcut-rows\.ts)|packages\/ui\/src\/shortcut-table\.ts)(?:\?|$)/
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document

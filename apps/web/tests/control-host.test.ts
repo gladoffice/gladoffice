@@ -130,7 +130,10 @@ it('the shell control saves in the chosen format without the type dialog', async
     ...phases,
     saveAs: true,
     extensions: ['md'],
+    startFrom: source.id,
   })
+  // the copy is named, the tab stays on its own file (docs/spec/shell.md, Save state)
+  expect(tab.title).toBe('Report.docx')
 })
 
 it('a live Save As names the Info fields the file could not hold, through the real save flow', async () => {
@@ -467,8 +470,7 @@ it('the shell control marks a tab saved from delivered bytes and keeps later edi
     ok: true
     value: { revision: string }
   }
-  tab.dirty = true
-  tab.generation += 1
+  tab.editRev += 1
   expect(
     await control.call('document_mark_saved', {
       tabId: tab.id,

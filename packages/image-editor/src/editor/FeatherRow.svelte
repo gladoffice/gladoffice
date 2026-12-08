@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { feather as featherMask } from '../selection-shapes'
   import { captureSelection } from './commands'
   import { setSelection } from './select'
@@ -35,13 +36,15 @@
       feather()
     }}><span class="gladoffice-menu-label">{ed.t('feather')}</span></button
   >
-  <input
-    type="number"
-    min="1"
-    max="200"
-    bind:value={ed.featherRadius}
+  <UnitField
+    unit="px"
+    min={1}
+    max={200}
+    value={ed.featherRadius}
+    oninput={(n) => (ed.featherRadius = n)}
+    onCommit={(n) => n !== null && (ed.featherRadius = n)}
     class="pe-number"
-    aria-label={ed.t('feather')}
+    label={ed.t('feather')}
   />
 </div>
 

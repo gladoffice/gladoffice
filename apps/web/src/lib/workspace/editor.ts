@@ -51,6 +51,7 @@ import { captureEditor, createCaptureKeeper } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
+import { askConfirm } from '../dialogs.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
 import { errorDetails } from '@gladoffice/platform/error-report'
@@ -110,23 +111,23 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'error-details-copied') {
     errorDetailsCopied(data.copied, data.url)
   } else if (data.type === 'capture-ready') {
-    if (tab.dirty || !tab.file) {
+    if (unsavedEdit(tab) || !tab.docId) {
       clearTimeout(tab.autosaveTimer)
-      autosaveWhenIdle(tab, () => tab.dirty || !tab.file)
+      autosaveWhenIdle(tab, () => unsavedEdit(tab) || !tab.docId)
     }
-  } else if (data.type === 'dirty') {
+  } else if (data.type === 'dirty' || data.type === 'edit') {
     // a tab whose file failed to open has nothing to save
     if (typeof tab.failure === 'string') return
-    // Serialization can cause legacy renderers to emit a clean notification.
-    // Only an explicit successful shell save clears the shell's dirty state.
-    if (data.dirty) {
-      tab.dirty = true
+    // a legacy editor's clean report (after a capture, an undo) changes nothing: only a save
+    // the shell made marks a revision saved (docs/spec/shell.md, Save state)
+    const rev = data.type === 'edit' ? data.rev : data.dirty ? tab.editRev + 1 : tab.editRev
+    if (rev > tab.editRev) {
+      tab.editRev = rev
       tab.untouched = false
-      tab.generation += 1
+      // an edit is input, even from a frame whose keys the shell cannot see
+      noteInput()
     }
     clearTimeout(tab.autosaveTimer)
-    // an edit is input, even from a frame whose keys the shell cannot see
-    if (data.dirty) noteInput()
     // a report with no edit since the last copy (a restored tab's first) asks for none
     if (unsavedEdit(tab)) autosaveWhenIdle(tab, () => unsavedEdit(tab))
   } else if (data.type === 'title') {
@@ -175,6 +176,11 @@ function receive(tab: Tab, data: EditorToShell): void {
     fontEmbeddingAnswer(tab, data.requestId, data.state)
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
+  } else if (data.type === 'confirm') {
+    const { requestId, message, alone } = data
+    void askConfirm({ message, confirm: t('ok'), ...(alone ? { alone } : {}) }).then((yes) =>
+      tab.send({ type: 'confirmed', requestId, yes }),
+    )
   } else if (data.type === 'dropped-files') {
     void acceptDroppedFiles(data.files)
   } else if (data.type === 'new-document') {
@@ -195,7 +201,7 @@ function receive(tab: Tab, data: EditorToShell): void {
         created.named = false
         created.fromFile = false
         created.openedAs = undefined
-        created.saveAsFirst = true
+        created.seedFromFile()
       }
     }
     // an item that could not go in, opening late: the refused items' rule (libraries.md, 3)
@@ -208,7 +214,7 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'save-formats') {
     tab.saveFormats = saveFormatList(data.formats, platform.files.canSaveFolders?.() ?? false)
   } else if (data.type === 'composition-notes') {
-    const id = tab.file?.id ?? ''
+    const id = tab.opens?.id ?? ''
     notifyComposition(compositionNames.get(id) ?? tab.title, data.notes)
     compositionNames.delete(id)
   } else if (data.type === 'import-report') {
@@ -309,13 +315,13 @@ function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOption
  */
 async function armFirstRecovery(tab: Tab): Promise<void> {
   if (isViewer(tab.kind)) return
-  const stored =
-    !tab.dirty && !!tab.file && !!(await platform.files.get(tab.file.id).catch(() => undefined))
+  const id = tab.docId
+  const stored = !tab.dirty && !!id && !!(await platform.files.get(id).catch(() => undefined))
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
-  if (stored || tab.closed || tab.generation === tab.copiedGeneration) return
+  if (stored || tab.closed || tab.editRev === tab.copiedRev) return
   clearTimeout(tab.autosaveTimer)
   tab.autosaveTimer = window.setTimeout(
-    () => autosaveWhenIdle(tab, () => tab.generation !== tab.copiedGeneration),
+    () => autosaveWhenIdle(tab, () => tab.editRev !== tab.copiedRev),
     1800,
   )
 }
@@ -401,14 +407,14 @@ function initialize(tab: Tab, port: MessagePort): void {
       type: 'initialize',
       agentSessionId: tab.agentSessionId,
       kind: tab.kind,
-      file: tab.file,
+      file: tab.opens,
       theme: theme.effective,
       lang: currentLang(),
-      ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
+      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
+      ...(tab.template && tab.templateLang && !tab.opens ? { templateLang: tab.templateLang } : {}),
       // a template's tab: the blank's name is the document's (shell.md, Names never come…)
-      ...(tab.blank && !tab.file ? { blank: tab.blank } : {}),
-      ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
+      ...(tab.blank && !tab.opens ? { blank: tab.blank } : {}),
+      ...(tab.sources?.length && !tab.opens ? { sources: tab.sources } : {}),
       ai: ai.available,
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
@@ -481,7 +487,9 @@ export async function mountInPage(
       if (message.type === 'front') return front.set(message.front)
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
+      else if (message.type === 'capture-dropped') captures.drop(message.requestId)
       else if (message.type === 'serialize') {
+        captures.ask(message.requestId, message.background)
         void (async () => {
           try {
             if (!handle) throw new Error(t('editorNotReady'))
@@ -505,7 +513,7 @@ export async function mountInPage(
           )
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
-        if (file) handle?.saved?.(file)
+        if (file) handle?.saved?.(file, message.rev)
       }
       // an item a library chose for this tab (docs/spec/libraries.md, 5): its insert runs only
       // while the tab is writable (its file not edited in another window), else it is refused
@@ -553,14 +561,15 @@ export async function mountInPage(
     handle = await mountEditor(container, {
       agentSessionId: sessionId,
       agentHost: agentMount.host,
-      file: tab.file,
-      ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
+      file: tab.opens,
+      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
+      ...(tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),
       front: front.signal,
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
+      onEdit: (rev) => receiveMounted({ type: 'edit', rev }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),

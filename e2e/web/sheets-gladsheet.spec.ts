@@ -11,14 +11,7 @@ import {
   packGladsheet,
   unpackGladsheet,
 } from '@gladoffice/gladsheet'
-import {
-  closeActive,
-  editor,
-  fallbackFileApis,
-  fileMenuItem,
-  menuEntries,
-  saveDownload,
-} from './helpers'
+import { closeActive, fallbackFileApis, fileMenuItem, menuEntries, saveDownload } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -31,7 +24,12 @@ const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
 function sheetOf(bytes: Uint8Array) {
   const files = unpackGladsheet(bytes)
   const path = [...files.keys()].find((name) => /^sheets\/[^/]+\.gst$/.test(name))!
-  return { files, path, sid: path.slice('sheets/'.length, -'.gst'.length), text: decode(files.get(path)!) }
+  return {
+    files,
+    path,
+    sid: path.slice('sheets/'.length, -'.gst'.length),
+    text: decode(files.get(path)!),
+  }
 }
 /** the row ids of a sheet's text, in order (`row <id>`) */
 const rowIds = (text: string) => [...text.matchAll(/^row (\S+)/gm)].map((match) => match[1]!)
@@ -43,7 +41,7 @@ async function editA1(page: Page, frame: FrameLocator, value: string) {
   await expect.poll(() => cell(frame, 'A1')).toBe(value)
 }
 
-/** a CSV saved as .gladsheet: the tab reopens on it (a full-fidelity format) */
+/** a CSV saved as .gladsheet: a copy, the tab keeps its CSV (docs/spec/shell.md, Save as type) */
 async function savedAsGladsheet(page: Page, info: TestInfo) {
   const path = info.outputPath('Values.csv')
   await writeFile(path, 'name,count\nold,2\nnew,3\n')
@@ -53,16 +51,16 @@ async function savedAsGladsheet(page: Page, info: TestInfo) {
   return saved
 }
 
-test('Save As .gladsheet reopens the tab on the saved file', async ({ page }, info) => {
+test('Save As .gladsheet writes a copy that opens on its own', async ({ page }, info) => {
   const saved = await savedAsGladsheet(page, info)
   expect(isGladsheetZip(saved.bytes)).toBe(true)
   expect(checkGladsheet(unpackGladsheet(saved.bytes))).toEqual([])
   // the Excel package it holds has the workbook's values
   expect(gladsheetToXlsx(unpackGladsheet(saved.bytes)).byteLength).toBeGreaterThan(0)
   expect(sheetOf(saved.bytes).text).toContain('old')
-  // not a copy: the tab now edits the saved file
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Values.csv')
+  const reopened = await openSheet(page, saved.path)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Values.gladsheet')
-  const reopened = await editor(page, 'sheets')
   await expect.poll(() => cell(reopened, 'A2')).toBe('old')
 })
 
@@ -119,8 +117,14 @@ test('opening a merged .gladsheet shows the review notice', async ({ page }, inf
   // two branches each inserted rows of the sheet: two move marks (gladsheet.md, Layout marks)
   const { files, sid, text } = sheetOf(saved.bytes)
   const [, second, third] = rowIds(text)
-  files.set(`marks/${sid}/aaaaaa.txt`, new TextEncoder().encode(`move after start\nrows ${second}\n`))
-  files.set(`marks/${sid}/bbbbbb.txt`, new TextEncoder().encode(`move after start\nrows ${third}\n`))
+  files.set(
+    `marks/${sid}/aaaaaa.txt`,
+    new TextEncoder().encode(`move after start\nrows ${second}\n`),
+  )
+  files.set(
+    `marks/${sid}/bbbbbb.txt`,
+    new TextEncoder().encode(`move after start\nrows ${third}\n`),
+  )
   expect(checkGladsheet(files).some((issue) => issue.severity === 'review')).toBe(true)
   const path = info.outputPath('Merged.gladsheet')
   await writeFile(path, packGladsheet(files))

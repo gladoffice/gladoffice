@@ -85,8 +85,13 @@ const hex = (rgb: string) =>
 /** opens the colour well `label` of section `title` and picks the first standard colour */
 async function pickColor(title: string, label: string): Promise<string> {
   button(label, section(title))!.click()
-  flushSync()
-  const swatch = host.querySelector<HTMLButtonElement>('.gcp-standard-row .gcp-swatch')!
+  // the palette loads lazily after the click
+  const swatch = await vi.waitFor(() => {
+    flushSync()
+    const found = host.querySelector<HTMLButtonElement>('.gcp-standard-row .gcp-swatch')
+    expect(found).not.toBeNull()
+    return found!
+  })
   const picked = hex(swatch.style.background)
   swatch.click()
   await settle()

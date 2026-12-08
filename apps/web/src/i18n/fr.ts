@@ -189,6 +189,7 @@ export default {
   closeMessage:
     '« {name} » contient des modifications qui n’ont pas été enregistrées dans un fichier.',
   cancel: 'Annuler',
+  ok: 'OK',
   discard: 'Ignorer les modifications',
   save: 'Enregistrer',
   saveReadyTitle: 'Votre fichier est prêt',
@@ -437,17 +438,17 @@ export default {
   agentDockOpen: 'Ouvrir l’assistant IA',
   agentDockClose: 'Fermer l’assistant IA',
   aiPanelTitle: 'AI',
-  aiKeyTab: 'AI provider and key settings',
-  aiReadyTitle: 'The AI assistant is ready',
+  aiKeyTab: 'Paramètres du fournisseur d’IA et de la clé d’API',
+  aiReadyTitle: 'L’assistant IA est prêt',
   aiReadyMessage:
-    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
-  aiReadyGo: 'Go to AI assistant',
-  aiInUse: 'AI in use',
-  aiInUseApp: "This app's AI",
-  aiInUseOutside: 'Outside AI',
+    'Félicitations ! Vous pouvez maintenant interroger l’assistant IA sur cette page, lui demander où trouver une commande ou le laisser faire le travail.',
+  aiReadyGo: 'Accéder à l’assistant IA',
+  aiInUse: 'IA utilisée',
+  aiInUseApp: 'IA de cette application',
+  aiInUseOutside: 'IA externe',
   agentDockLoadFailed: 'Impossible de charger l’assistant IA : {error}',
-  agentAnnotate: 'Annotate',
-  agentAnnotateHint: 'Mark up this page for the AI',
+  agentAnnotate: 'Annoter',
+  agentAnnotateHint: 'Annoter cette page pour l’IA',
   agentLaunchFailed: 'L’assistant IA n’a pas pu lancer cette action. Réessayez.',
   agentNewChat: 'Nouvelle conversation',
   bridgeAskTitle: 'Autoriser une IA externe ?',
@@ -575,9 +576,8 @@ export default {
   installClearAllUnsaved:
     'Certains onglets ouverts contiennent des modifications non enregistrées. Enregistrez-les ou fermez-les d’abord.',
   installClearAllConfirm: 'Effacer toutes les données',
-  // TODO TR38 (Dot): translate
   appClearAllKeyRemains:
-    'The AI key could not be removed from the system keychain, so nothing was cleared. Remove the GladOffice entry in your keychain app, then clear all data again.',
+    'Impossible de supprimer la clé d’IA du trousseau du système. Aucune donnée n’a été effacée. Supprimez l’entrée GladOffice dans l’application qui gère votre trousseau, puis réessayez d’effacer toutes les données.',
   installClearAllFailed: 'Certaines données n’ont pas pu être effacées : {reason}',
   installUninstall: 'Comment désinstaller',
   installUninstallIntro:

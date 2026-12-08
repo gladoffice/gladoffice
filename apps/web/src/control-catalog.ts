@@ -335,7 +335,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'document_save_as',
     effect: 'edit',
     description:
-      "Save the tab to a new place the user picks, optionally in another of the tab's Save As formats (tabs_list saveFormats). Saving in another format reopens the tab on the saved file, unless the format cannot hold the whole document: then a copy is written and the tab stays.",
+      "Save the tab to a new place the user picks, optionally in another of the tab's Save As formats (tabs_list saveFormats). Saving in another format writes a copy and the tab keeps its own file; only a tab with no file of its own yet (named false) is reopened on the saved file.",
     properties: {
       tabId,
       format: id('A Save As format id of the tab, such as docx, odt, md or pdf.'),

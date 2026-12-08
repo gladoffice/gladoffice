@@ -54,6 +54,11 @@ workbook's formula map on every write, so a cell-by-cell overlay of a 50,000-row
 froze the tab for over ten minutes and failed the step; one write per window keeps the
 whole fill at about 20 seconds with the page responsive
 (`installs a window of journaled cells in one write, not one per cell`).
+A reloaded window (scrolling back, or after inserting or deleting rows or columns)
+lays a session style over a file formula as a style-only write that Univer's formula
+controllers skip: the formula and its cached value stay (tests: "a reloaded window
+keeps a styled file formula"). A plain style write used to drop the formula, and the
+cell went blank.
 
 ## Edits and undo
 

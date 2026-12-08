@@ -75,8 +75,8 @@ function sameSize(a: number, b: number): boolean {
   return Math.round(a * 2) === Math.round(b * 2)
 }
 
-/** What the size box shows: the CJK name when the size has one in this UI, else the number */
-export function fontSizeLabel(pt: number, lang: Lang): string {
+/** The list entry a size picks in this UI: its CJK name when it has one, else the number */
+export function fontSizeOptionName(pt: number, lang: Lang): string {
   return namedFontSizes(lang).find((n) => sameSize(n.pt, pt))?.name ?? String(pt)
 }
 
@@ -84,7 +84,9 @@ function clampFontSize(pt: number): number {
   return Math.min(FONT_SIZE_MAX_PT, Math.max(FONT_SIZE_MIN_PT, Math.round(pt * 2) / 2))
 }
 
-/** Typed text \u2192 points: a CJK size name, or a number rounded to half points; null when unusable */
+/** Typed text \u2192 points: a CJK size name, or a number, with pt or \u78c5 or none, rounded to
+ * half points; null when unusable. Not the shared unit parser: this field is in Docs' first
+ * open, which that parser's word list does not fit (quality.md, Budgets). */
 export function parseFontSize(text: string, lang: Lang): number | null {
   const raw = text.trim().normalize('NFKC')
   if (!raw) return null

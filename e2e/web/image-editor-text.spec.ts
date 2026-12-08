@@ -2,6 +2,7 @@
 // The image editor's text pack (docs/spec/image-editor.md, Full image editor → Text):
 // a vertical text with a stroke and a shadow, typed in the on-canvas box, becomes a layer.
 import { expect, test, type Locator } from '@playwright/test'
+import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -55,7 +56,7 @@ test('vertical text with a stroke and a shadow becomes a layer', async ({ page }
   await options.locator('[data-pe-text-orientation]').click()
   await options.locator('[role="option"][data-value="vertical"]').click()
   await options.locator('[data-pe-text-stroke]').fill('4')
-  await options.getByLabel('Stroke color').fill('#ff0000')
+  await pickColor(options.getByLabel('Stroke color'), '#ff0000')
   await options.locator('[data-pe-text-shadow]').check()
   await expect(options.locator('[data-pe-text-shadow-x]')).toBeVisible()
 
@@ -158,7 +159,7 @@ test('selected words take their own colour and size and undo brings the text bac
     getSelection()!.setBaseAndExtent(first, 4, last, last.data.length)
   })
   const options = root.locator('[data-pe-options]')
-  await options.locator('[data-pe-text-color]').fill('#ff0000')
+  await pickColor(options.locator('[data-pe-text-color]'), '#ff0000')
   const size = options.locator('[data-pe-font-size]')
   await size.fill('96')
   await size.press('Enter')

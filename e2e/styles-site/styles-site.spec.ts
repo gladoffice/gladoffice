@@ -1631,14 +1631,17 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   // the title's month and year are its own lists: the keyboard reaches and changes the month
   const monthPick = page.getByRole('combobox', { name: 'Month' })
   await monthPick.focus()
-  await expect(monthPick).toHaveValue('3')
-  await monthPick.selectOption('4')
+  await expect(monthPick).toHaveAttribute('value', '3')
+  await monthPick.press('ArrowDown')
+  await expect(page.locator('[role="option"][data-value="3"]')).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
   await expect(page.locator('.calendar-live')).toHaveText('May 2026')
   await expect(page.locator('.calendar-heading')).toHaveAccessibleName('May 2026')
   await page.getByRole('button', { name: 'Previous month' }).click()
   await expect(page.locator('.calendar-live')).toHaveText('April 2026')
   // the year opens on the year shown
-  await expect(page.getByRole('combobox', { name: 'Year' })).toHaveValue('2026')
+  await expect(page.getByRole('combobox', { name: 'Year' })).toHaveAttribute('value', '2026')
   // the weekday heads centred over their columns
   expect(
     await page
@@ -1716,7 +1719,7 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   // the next month, the year select and This month, which keeps the choice
   await page.getByRole('button', { name: 'Next month' }).click()
   await expect(page.locator('.calendar-live')).toHaveText('May 2026')
-  await page.locator('#calendar-year').selectOption('1950')
+  await choose(page.locator('#calendar-year'), '1950')
   await expect(page.locator('.calendar-live')).toHaveText('May 1950')
   await page.getByRole('button', { name: 'This month', exact: true }).click()
   await expect(page.locator('.calendar-live')).toHaveText('April 2026')

@@ -3,6 +3,7 @@
      the anchor; OK cuts or extends the canvas about the anchor as one undo step. Loaded when
      the command is first chosen. -->
 <script lang="ts">
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { MAX_SIDE } from '../doc'
   import type { Key } from '../i18n'
   import DialogHeader from '../DialogHeader.svelte'
@@ -30,11 +31,6 @@
   ]
 
   const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(n)))
-  /** a number typed in a field (an empty or half-typed field changes nothing) */
-  function typed(e: Event & { currentTarget: HTMLInputElement }, set: (n: number) => void) {
-    const n = e.currentTarget.valueAsNumber
-    if (Number.isFinite(n) && n > 0) set(side(n))
-  }
 
   export function ok() {
     const w = width
@@ -63,27 +59,29 @@
   <div class="pe-size-body">
     <label
       ><span>{ctx.t('width')}</span>
-      <input
-        type="number"
+      <UnitField
+        unit="px"
         class="pe-number"
-        min="1"
+        min={1}
         max={MAX_SIDE}
         value={width}
-        oninput={(e) => typed(e, (n) => (width = n))}
-        data-pe-canvas-width
-      /> px</label
+        oninput={(n) => (width = side(n))}
+        onCommit={(n) => n !== null && (width = side(n))}
+        attrs={{ 'data-pe-canvas-width': '' }}
+      /></label
     >
     <label
       ><span>{ctx.t('height')}</span>
-      <input
-        type="number"
+      <UnitField
+        unit="px"
         class="pe-number"
-        min="1"
+        min={1}
         max={MAX_SIDE}
         value={height}
-        oninput={(e) => typed(e, (n) => (height = n))}
-        data-pe-canvas-height
-      /> px</label
+        oninput={(n) => (height = side(n))}
+        onCommit={(n) => n !== null && (height = side(n))}
+        attrs={{ 'data-pe-canvas-height': '' }}
+      /></label
     >
     <div class="pe-anchor-row">
       <span id="pe-anchor-label">{ctx.t('anchor')}</span>

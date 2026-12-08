@@ -18,6 +18,16 @@ it('inputs, text areas and selects take typed text', () => {
   expect(isEditableTarget(root.querySelector('option'))).toBe(true)
 })
 
+it("the colour field's well and its palette keep their keys, as the colour input did", () => {
+  const root = html(
+    '<button class="color-well"></button><div class="gcp-palette"><button class="gcp-swatch"></button></div><button class="color-tool"></button>',
+  )
+  expect(isEditableTarget(root.querySelector('.color-well'))).toBe(true)
+  expect(isEditableTarget(root.querySelector('.gcp-swatch'))).toBe(true)
+  // a ribbon's split colour tool is a command button
+  expect(isEditableTarget(root.querySelector('.color-tool'))).toBe(false)
+})
+
 it('a contenteditable host, its children and their text nodes take typed text', () => {
   const root = html(
     '<div contenteditable="true"><p><b>bold</b></p></div><div contenteditable>x</div>',

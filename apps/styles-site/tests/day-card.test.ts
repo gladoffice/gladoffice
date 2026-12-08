@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Calendar from '../src/components/Calendar.svelte'
+import { pick } from './select-helpers'
 import en from '../src/i18n/en'
 import { cardDay, dayRows, occasionsOn, showMonth, type CalendarData } from '../src/lib/day-card'
 import { occasion } from '../src/lib/occasion.svelte'
@@ -322,7 +323,7 @@ describe('the calendar page', () => {
     // the header: previous, the title, next, then This month
     const bar = document.querySelector('.calendar-bar')!
     expect(
-      [...bar.querySelectorAll('button, h2')].map((el) => el.className.split(' ').at(-1)),
+      [...bar.querySelectorAll(':scope > button, h2')].map((el) => el.className.split(' ').at(-1)),
     ).toEqual(['calendar-previous', 'calendar-heading', 'calendar-next', 'calendar-this-month'])
     // a chosen occasion: both change actions in the row of Template in use, after its name
     await fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
@@ -356,7 +357,7 @@ describe('the calendar page', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
     await fireEvent.click(screen.getByRole('button', { name: 'Halloween' }))
     await waitFor(() => expect(occasion.current?.id).toBe('halloween'))
-    await fireEvent.change(document.querySelector('#calendar-year')!, { target: { value: '1950' } })
+    await pick(document.querySelector<HTMLElement>('#calendar-year')!, '1950')
     expect(heading()).toBe('October 1950')
     await fireEvent.click(screen.getByRole('button', { name: 'This month' }))
     expect(heading()).toBe('November 2026')

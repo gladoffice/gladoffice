@@ -8,6 +8,7 @@ import {
   notifySubEditorState,
 } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
+import { platform } from '@gladoffice/platform'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { testHost } from './helpers/docs-host'
@@ -298,12 +299,12 @@ it('Docs root shortcuts preserve composing text and alignment', async () => {
 })
 it('Docs proofreading refuses read mode before confirmation or an AI preset', async () => {
   const { controller, key } = await ui(true)
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const confirm = vi.spyOn(platform.dialogs, 'confirm').mockResolvedValue(false)
   const launch = vi.fn(() => true)
   controller.setAgentLauncher(launch)
   const retained = controller.runAiProofread
   controller.setReadMode(true)
-  retained()
+  void retained()
   flushSync()
   key('F7', 'F7')
   expect(confirm).not.toHaveBeenCalled()
@@ -314,6 +315,7 @@ it('Docs proofreading refuses read mode before confirmation or an AI preset', as
   expect(confirm).not.toHaveBeenCalled()
   key('F7', 'F7')
   expect(confirm).toHaveBeenCalledOnce()
+  await Promise.resolve()
   expect(launch).not.toHaveBeenCalled()
 })
 it('Docs split view links never navigate the editor frame', async () => {

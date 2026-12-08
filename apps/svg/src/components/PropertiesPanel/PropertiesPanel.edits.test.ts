@@ -11,6 +11,7 @@ import { createEllipse, createForeign, createPath, createText } from '../../mode
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
+import { pickOption } from './select-testing'
 
 // the Rectangle and Ellipse section loads on first use (lazy-parts.ts): here at once
 beforeAll(loadLazyParts)
@@ -167,20 +168,14 @@ describe('Properties edits', () => {
     expect(color()).toMatch(/0\.5\)$/)
   })
 
-  it('stroke width, dash offset, cap, join and dash, then Remove stroke', () => {
+  it('stroke width, dash offset, cap, join and dash, then Remove stroke', async () => {
     const { view, number, type, node, undo } = setup()
     view.getByRole('button', { name: 'Add stroke' }).click()
     flushSync()
     type(number('Width'), '4')
     type(number('Offset'), '2')
-    const select = (label: string) =>
-      [...view.container.querySelectorAll('label')]
-        .find((l) => l.querySelector('span')?.textContent === label)!
-        .querySelector('select')!
-    select('Cap').value = 'round'
-    fireEvent.change(select('Cap'))
-    select('Join').value = 'bevel'
-    fireEvent.change(select('Join'))
+    await pickOption(() => view.getByRole('combobox', { name: 'Cap' }), 'round')
+    await pickOption(() => view.getByRole('combobox', { name: 'Join' }), 'bevel')
     const dash = view.getByPlaceholderText('e.g. 8 4') as HTMLInputElement
     dash.value = '8, 4 x -1'
     fireEvent.input(dash)

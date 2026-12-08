@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: Apache-2.0
+// The cell editor shows and reads numbers and dates as the Region writes them
+// (docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files). Univer's
+// own editor (sheets-numfmt-ui) shows and reads en-US text only.
+import { CellValueType, isTextFormat, numfmt, type ICellData } from '@univerjs/core'
+import { AFTER_CELL_EDIT, BEFORE_CELL_EDIT, SheetInterceptorService } from '@univerjs/sheets'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { regionValue } from '@gladoffice/sheets-core/region-input'
+import type { UniverRuntime } from './univer-state'
+
+type Cell = ICellData | null | undefined
+
+const EN_NUMBER = /^-?\d*\.?\d+(?:e[+-]?\d+)?%?$/i
+const DAYS_1904 = 1462
+
+/** The editor's text of a number (or the percent Univer shows) with the Region's decimal. */
+export function regionEditorCell(cell: Cell): Cell {
+  const { locale, decimal } = regionFormats()
+  if (locale === 'en-US' || !cell || cell.f || cell.si) return cell
+  const number = cell.t === CellValueType.NUMBER || (typeof cell.v === 'number' && !cell.t)
+  if (!number) return cell
+  const text = String(cell.v)
+  return EN_NUMBER.test(text) ? { ...cell, v: text.replace('.', decimal) } : cell
+}
+
+/** The typed cell as the Region reads it; the cell itself in en-US, for formulas and text. */
+export function regionTypedCell(cell: Cell, pattern: string | undefined, date1904: boolean): Cell {
+  if (regionFormats().locale === 'en-US' || !cell || cell.f || cell.si) return cell
+  const typed = cell.p?.body?.dataStream?.replace(/\r\n$/, '') ?? cell.v
+  if (cell.t === CellValueType.FORCE_STRING || isTextFormat(pattern)) return cell
+  if (typeof typed !== 'string' || typed.startsWith('=')) return cell
+  const text = typed.trim()
+  const read = regionValue(text, true)
+  // Univer would read it as en-US (`1.5`, `3/9/2016`): it stays text
+  if (!read)
+    return /\d/.test(text) && /[.,/]/.test(text) ? { ...cell, t: CellValueType.FORCE_STRING } : cell
+  const isDate = read.z !== undefined && numfmt.isDateFormat(read.z)
+  const { p: _, ...rest } = cell
+  const value: ICellData = {
+    ...rest,
+    v: isDate && date1904 ? read.v - DAYS_1904 : read.v,
+    t: CellValueType.NUMBER,
+  }
+  // as Univer does: a format only where the cell has none or one of another kind
+  const keep =
+    !read.z ||
+    (pattern !== undefined &&
+      numfmt.getFormatInfo(pattern).type === numfmt.getFormatInfo(read.z).type)
+  return keep ? value : { ...value, s: { n: { pattern: read.z! } } }
+}
+
+/** Shows and reads the edited cell by the Region, around Univer's own reading. */
+export function installRegionTyping(
+  runtime: UniverRuntime,
+  date1904: () => boolean,
+): { dispose(): void } {
+  const service = (runtime.univer as unknown as { __getInjector(): { get<T>(token: unknown): T } })
+    .__getInjector()
+    .get<SheetInterceptorService>(SheetInterceptorService)
+  // Univer's own handlers take priority 0, its last one -1 ends the chain: shown after
+  // sheets-numfmt-ui chose the raw number, read before it reads en-US
+  const shown = service.writeCellInterceptor.intercept(BEFORE_CELL_EDIT, {
+    priority: -0.5,
+    handler: (value, _context, next) => next(regionEditorCell(value as Cell) as typeof value),
+  })
+  const read = service.writeCellInterceptor.intercept(AFTER_CELL_EDIT, {
+    priority: 10,
+    handler: (value, context, next) => {
+      const pattern = context.worksheet.getComposedCellStyle(context.row, context.col)?.n?.pattern
+      return next(regionTypedCell(value as Cell, pattern, date1904()) as typeof value)
+    },
+  })
+  return {
+    dispose() {
+      shown()
+      read()
+    },
+  }
+}

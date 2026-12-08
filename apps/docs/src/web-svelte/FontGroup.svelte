@@ -12,7 +12,8 @@
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { homeCommandDefinitions } from '../renderer/home-commands'
   import { closeMenuOnEscape, focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
-  import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
+  import { docsDialogs } from './docs-dialogs'
+  import { fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import {
     documentFonts,
     fontCandidates,
@@ -28,6 +29,7 @@
 
   let props: FontGroupProps = $props()
   const t: TFunc = (key, params) => translate(props.lang, key, params)
+  const UnitBox = $derived(docsDialogs.unitBox.component)
   const highlights = [
     'yellow',
     'green',
@@ -445,23 +447,28 @@
       </div>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="rb-split-wrap" onpointerdown={markComboPress}>
-        <input
-          class="rb-select rb-font-size"
-          type="text"
-          inputmode="decimal"
-          disabled={!writable}
-          value={sizeDraft ??
-            (props.fs.fontSizeMixed ? '' : fontSizeLabel(props.fs.fontSizePt, props.lang))}
-          aria-label={t('ribbonFontSizeTip')}
-          data-tip={t('ribbonFontSizeTip')}
-          data-command="home.fontSize"
-          oninput={(event) => {
-            if (begin()) sizeDraft = event.currentTarget.value
-          }}
-          onkeydown={sizeKey}
-          onfocus={comboFocus}
-          onblur={() => comboBlur('fontSize')}
-        />
+        {#snippet sizeField(unitId: string | undefined)}
+          <input
+            class="rb-select rb-font-size"
+            type="text"
+            inputmode="decimal"
+            disabled={!writable}
+            value={sizeDraft ?? (props.fs.fontSizeMixed ? '' : String(props.fs.fontSizePt))}
+            aria-label={t('ribbonFontSizeTip')}
+            aria-describedby={unitId}
+            data-tip={t('ribbonFontSizeTip')}
+            data-command="home.fontSize"
+            oninput={(event) => {
+              if (begin()) sizeDraft = event.currentTarget.value
+            }}
+            onkeydown={sizeKey}
+            onfocus={comboFocus}
+            onblur={() => comboBlur('fontSize')}
+          />
+        {/snippet}
+        <!-- the unit box comes just after the first paint, so it is not in Docs' first open -->
+        {#if docsDialogs.unitBox.need() && UnitBox}<UnitBox unit="pt" children={sizeField} />
+        {:else}{@render sizeField(undefined)}{/if}
         <button
           type="button"
           class="rb-caret rb-combo-caret"

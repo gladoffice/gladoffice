@@ -120,8 +120,9 @@ describe('ribbon font and size combos', () => {
     key(sizeBox(), 'Enter')
     expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(28)
     render()
-    // the test UI language is zh: 14pt reads as its CJK size name
-    expect(sizeBox().value).toBe('\u56db\u53f7')
+    // the test UI language is zh: the box shows the number (its unit drawn beside it); only
+    // the list names the CJK sizes
+    expect(sizeBox().value).toBe('14')
     flushSync(() => sizeBox().focus())
     type(sizeBox(), '\u5c0f\u56db')
     key(sizeBox(), 'Enter')

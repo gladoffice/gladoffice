@@ -58,8 +58,10 @@ import {
   onDesktopOpen,
   onWindowCloseRequested,
   platform,
+  setDialogHost,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
+import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import {
@@ -144,6 +146,11 @@ setTimeout(() => {
   void import('./library-search').then((module) => module.provideLibrarySearch())
   void import('./icon-motion')
 }, 500)
+// an editor's question or message is the shell's own dialog, in every mode (shell.md, UI consistency)
+setDialogHost({
+  confirm: (message) => askConfirm({ message, confirm: t('ok') }),
+  alert: async (message) => void (await askConfirm({ message, confirm: t('ok'), alone: true })),
+})
 // the desktop app's endpoint: the bridge loads on the app's first mail
 if (platform.app === 'desktop')
   void listenForDesktopBridge(desktopBridgeChannel(), (channel) =>
@@ -158,7 +165,9 @@ registerServiceWorker(
       {
         label: () => t('reload'),
         run: () => {
-          if (confirmReload()) void prepareReload().then(apply)
+          void confirmReload().then(async (yes) => {
+            if (yes) await prepareReload().then(apply)
+          })
         },
       },
       { key: 'new-release' },
@@ -232,7 +241,9 @@ const onStaleChunk = staleChunkHandler({
       {
         label: () => t('reload'),
         run: () => {
-          if (confirmReload()) reloadForNewRelease()
+          void confirmReload().then((yes) => {
+            if (yes) reloadForNewRelease()
+          })
         },
       },
       { key: 'new-release' },

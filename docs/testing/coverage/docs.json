@@ -872,7 +872,7 @@
       "surface": "file",
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
-        "e2e/web/docs-save-as-formats.spec.ts › docx saves as dotx with the template content type and reopens",
+        "e2e/web/docs-save-as-formats.spec.ts › docx saves as dotx with the template content type and keeps its tab",
         "apps/docs/tests/docs-save-as.test.ts › Docs encodes a plain docx as a template without touching its parts"
       ],
       "status": "covered"
@@ -894,8 +894,8 @@
       "surface": "file",
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
-        "apps/docs/tests/native-web-entry.test.ts › Save As .gladdoc reopens the tab on the saved file",
-        "e2e/web/docs-save-as-formats.spec.ts › docx saves as .gladdoc and the tab reopens on it; a .gladdoc opens and saves with its ids"
+        "apps/docs/tests/native-web-entry.test.ts › Save As .gladdoc writes a file that opens with the edit",
+        "e2e/web/docs-save-as-formats.spec.ts › docx saves as a .gladdoc copy; a .gladdoc opens and saves with its ids"
       ],
       "status": "covered"
     },
@@ -905,7 +905,7 @@
       "surface": "file",
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
-        "e2e/web/docs-converter.spec.ts › through the converter and reopens with its text",
+        "e2e/web/docs-converter.spec.ts › through the converter and the copy opens with its text",
         "apps/docs/tests/docs-save-as.test.ts › Docs converter targets convert the current DOCX without macros"
       ],
       "status": "covered",
@@ -917,7 +917,7 @@
       "surface": "file",
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
-        "e2e/web/docs-converter.spec.ts › through the converter and reopens with its text",
+        "e2e/web/docs-converter.spec.ts › through the converter and the copy opens with its text",
         "apps/docs/tests/docs-save-as.test.ts › Docs converter targets convert the current DOCX without macros"
       ],
       "status": "covered",
@@ -929,7 +929,7 @@
       "surface": "file",
       "defined": "apps/docs/src/web/save-as.ts:35",
       "tests": [
-        "e2e/web/docs-converter.spec.ts › through the converter and reopens with its text",
+        "e2e/web/docs-converter.spec.ts › through the converter and the copy opens with its text",
         "apps/docs/tests/docs-save-as.test.ts › Docs converter targets convert the current DOCX without macros"
       ],
       "status": "covered",

@@ -24,6 +24,7 @@ import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
+import { askConfirmAnswer } from '../dialogs.svelte'
 import { refreshRecent } from './recent'
 import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
@@ -124,23 +125,25 @@ export async function openFile(
   try {
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
-      const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))
+      const recover = await askConfirmAnswer({
+        message: t('newerRecovery', { name: file.name }),
+        confirm: t('restore'),
+      })
       if (recover) {
+        // the file stays the tab's own; the editor shows the copy (shell.md, Save state)
         const restored = createTab(
           kind,
-          recovery!,
-          {
-            id: crypto.randomUUID(),
-            kind,
-            fileId: file.id,
-            title: recovery!.name,
-            dirty: true,
-          },
+          file,
+          { id: crypto.randomUUID(), kind, fileId: file.id, title: file.name, dirty: true },
           show,
         )
         restoredFrom(restored, recovery!)
+        // the file it opened is its own; the recovery copy only holds its edits
+        restored.named = true
         return restored
       }
+      // a question a newer one replaced was never answered: nothing opens and the copy stays
+      if (recover === undefined) return
       // declined: the copy goes, unless another window has replaced it meanwhile
       await platform.autosave.remove(file.id, recovery)
     }
@@ -148,7 +151,7 @@ export async function openFile(
     if (chosen) tab.chosen = true
     if (template) {
       tab.named = false
-      tab.saveAsFirst = true
+      tab.seedFromFile()
     }
     // a composition is a video before the editor has imported it (its tile and colour)
     if (compositionNames.has(file.id)) tab.docKind = 'video'

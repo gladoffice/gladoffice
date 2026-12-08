@@ -87,6 +87,25 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
+/** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
+export const colorWells: AfterOpenRule = {
+  module: /\/packages\/ui\/src\/svelte\/ColorDropdown\.svelte$/,
+  why: "the tool rail's foreground and background colour fields",
+}
+
+/** the shared colour field's palette and More Colors square, loaded on its first open */
+export const colorField: AfterOpenRule = {
+  module:
+    /\/packages\/ui\/src\/(?:svelte\/(?:ColorPicker|MoreColors|MoreColorsPanel)\.svelte|strings-color-picker\.ts)$/,
+  why: "the colour field's palette, its More Colors row and square, loaded on first use",
+}
+
+export const libraryAgentTools: AfterOpenRule = {
+  module:
+    /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+  why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
@@ -97,6 +116,7 @@ export const artboardOnUse: AfterOpenRule[] = [
       /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
   },
+  colorField,
 ]
 
 // Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
@@ -126,12 +146,13 @@ export const pdfOutput: AfterOpenRule[] = [
 export const svgLikely: AfterOpenRule[] = [
   {
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
-    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
+    why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section, Properties' Effects, font field and dropdowns",
   },
   {
     module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
     why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
   },
+  lazySelect('Properties: stroke cap and join, bone, font weight, blend mode'),
 ]
 
 /** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
@@ -152,7 +173,18 @@ export const svgOnUse: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
     why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open, with its thumbnails and a gallery shape's yellow handles (svg-editor.md)",
   },
+  colorField,
 ]
+
+/**
+ * Code & Text's and Audio's Keyboard shortcuts list, loaded on first use and kept in the
+ * offline copy (`onUseAfterOpen`; editors.md, Keyboard shortcuts button): the `shortcut-table`
+ * chunk (config/shared-helpers.ts)
+ */
+export const shortcutListOnUse: AfterOpenRule = {
+  module: /\/apps\/(?:code|audio)\/src\/ShortcutsList\.svelte$/,
+  why: 'the Keyboard shortcuts list (its button and, in Audio, `?`), so a first offline use finds it',
+}
 
 /** Audio's lazy parts very likely needed soon (`likelyAfterOpen`; audio.md, Budgets) */
 export const audioLikely: AfterOpenRule[] = [

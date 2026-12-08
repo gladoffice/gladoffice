@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { blobToDataUrl as dataUrl } from '@gladoffice/platform/base64'
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
@@ -350,54 +351,74 @@
         </div>
         <div class="options-grid">
           <label class="option-field">
-            <span class="option-label">{t('Start (s)')}</span>
-            <input
-              class="num artboard-number"
-              type="number"
-              min="0"
-              step="0.1"
-              data-music-start
-              value={+options.start.toFixed(1)}
-              onchange={(e) => set('start', +e.currentTarget.value)}
-            />
+            <span class="option-label">{t('Start')}</span>
+            <UnitBox unit="s">
+              {#snippet children(unitId)}
+                <input
+                  class="num artboard-number"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  data-music-start
+                  aria-describedby={unitId}
+                  value={+options.start.toFixed(1)}
+                  onchange={(e) => set('start', +e.currentTarget.value)}
+                />
+              {/snippet}
+            </UnitBox>
           </label>
           <label class="option-field">
-            <span class="option-label">{t('End (s)')}</span>
-            <input
-              class="num artboard-number"
-              type="number"
-              min="0"
-              step="0.1"
-              data-music-end
-              value={+options.end.toFixed(1)}
-              onchange={(e) => set('end', +e.currentTarget.value)}
-            />
+            <span class="option-label">{t('End')}</span>
+            <UnitBox unit="s">
+              {#snippet children(unitId)}
+                <input
+                  class="num artboard-number"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  data-music-end
+                  aria-describedby={unitId}
+                  value={+options.end.toFixed(1)}
+                  onchange={(e) => set('end', +e.currentTarget.value)}
+                />
+              {/snippet}
+            </UnitBox>
           </label>
           <label class="option-field">
-            <span class="option-label">{t('Fade in (s)')}</span>
-            <input
-              class="num artboard-number"
-              type="number"
-              min="0"
-              max={MAX_FADE}
-              step="0.5"
-              data-music-fade-in
-              value={options.fadeIn}
-              onchange={(e) => set('fadeIn', +e.currentTarget.value)}
-            />
+            <span class="option-label">{t('Fade in')}</span>
+            <UnitBox unit="s">
+              {#snippet children(unitId)}
+                <input
+                  class="num artboard-number"
+                  type="number"
+                  min="0"
+                  max={MAX_FADE}
+                  step="0.5"
+                  data-music-fade-in
+                  aria-describedby={unitId}
+                  value={options.fadeIn}
+                  onchange={(e) => set('fadeIn', +e.currentTarget.value)}
+                />
+              {/snippet}
+            </UnitBox>
           </label>
           <label class="option-field">
-            <span class="option-label">{t('Fade out (s)')}</span>
-            <input
-              class="num artboard-number"
-              type="number"
-              min="0"
-              max={MAX_FADE}
-              step="0.5"
-              data-music-fade-out
-              value={options.fadeOut}
-              onchange={(e) => set('fadeOut', +e.currentTarget.value)}
-            />
+            <span class="option-label">{t('Fade out')}</span>
+            <UnitBox unit="s">
+              {#snippet children(unitId)}
+                <input
+                  class="num artboard-number"
+                  type="number"
+                  min="0"
+                  max={MAX_FADE}
+                  step="0.5"
+                  data-music-fade-out
+                  aria-describedby={unitId}
+                  value={options.fadeOut}
+                  onchange={(e) => set('fadeOut', +e.currentTarget.value)}
+                />
+              {/snippet}
+            </UnitBox>
           </label>
           <label class="line">
             <span class="option-label">{t('Volume')}</span>

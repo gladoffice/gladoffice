@@ -39,7 +39,7 @@ test('the layers header row sets the opacity in one undo step', async ({ page })
   const { root, canvas, history } = await blackLayer(page)
   const head = root.locator('[data-pe-layers-head]')
   // the blend select has a name but no label and its own row; the opacity field is below it
-  const blend = head.locator('select[data-pe-blend]')
+  const blend = head.locator('[role="combobox"][data-pe-blend]')
   await expect(blend).toHaveAttribute('aria-label', 'Blend mode')
   await expect(head.locator('label')).toHaveText(['Opacity'])
   const field = head.locator('[data-pe-opacity-field]')
@@ -47,7 +47,7 @@ test('the layers header row sets the opacity in one undo step', async ({ page })
   const before = await history.getByRole('button').count()
 
   // the unit sits inside the field's box, after the number
-  const unit = head.locator('.gladoffice-slider-unit')
+  const unit = head.locator('.gladoffice-unit')
   await expect(unit).toHaveText('%')
   const fieldBox = (await field.boundingBox())!
   const unitBox = (await unit.boundingBox())!

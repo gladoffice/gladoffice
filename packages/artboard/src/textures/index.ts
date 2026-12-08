@@ -27,7 +27,11 @@ export const textureBase = (fill: Fill | undefined): string =>
   fill === undefined || isGradient(fill) ? '#ffffff' : /^none$/i.test(fill) ? 'transparent' : fill
 
 /** a texture of `kind` over `base`, keeping the other settings of `from` */
-export function textureSpec(kind: TextureKind, base: string, from?: TextureSpec): TextureSpec {
+export function textureSpec(
+  kind: TextureKind,
+  base: string,
+  from?: Partial<TextureSpec>,
+): TextureSpec {
   return {
     seed: 1,
     scale: 1,

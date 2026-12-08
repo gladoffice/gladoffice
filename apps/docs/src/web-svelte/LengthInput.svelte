@@ -1,8 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
+<!-- A length in twips, shown as a number in the measurement-unit preference with the unit
+     drawn inside the field (docs/spec/shell.md, Units inside number fields); a typed value
+     with a unit (`1 in`, `36pt`, a localized unit word) converts. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import type { Lang } from '@gladoffice/i18n'
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { parseUnitValue } from '@gladoffice/ui/units'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
 
@@ -21,7 +25,6 @@
     onEnter,
     onFocus,
     onBlur,
-    lang,
     command,
   }: {
     value: number | null
@@ -38,15 +41,20 @@
     onEnter?: (event: KeyboardEvent) => void
     onFocus?: (event: FocusEvent) => void
     onBlur?: (event: FocusEvent) => void
-    lang: Lang
     /** the field's command id (`data-command`), by which command search finds it */
     command?: string
   } = $props()
-  const measure = createLengthMeasurement(() => lang)
+  const measure = createLengthMeasurement()
+  /** twips from a typed `2.54`, `1 in`, `36pt`, a localized unit word…; null when unreadable
+   *  (here, not in the measurement the ruler uses, so the unit words stay out of first open) */
+  const parse = (text: string): number | null => {
+    const typed = parseUnitValue(text, measure.unit)
+    return typed === null ? null : measure.fromUnit(typed)
+  }
   let input: HTMLInputElement
   let committed = untrack(() => value)
-  let shown = untrack(() => (value === null ? '' : measure.format(value)))
-  const text = $derived(value === null ? '' : measure.format(value))
+  let shown = untrack(() => (value === null ? '' : measure.number(value)))
+  const text = $derived(value === null ? '' : measure.number(value))
 
   $effect(() => {
     committed = value
@@ -71,10 +79,10 @@
     return Math.min(max ?? Infinity, Math.max(min, twips))
   }
   function isShown(raw: string) {
-    return raw === shown || raw === (committed === null ? '' : measure.format(committed))
+    return raw === shown || raw === (committed === null ? '' : measure.number(committed))
   }
   function format(next: number | null) {
-    shown = next === null ? '' : measure.format(next)
+    shown = next === null ? '' : measure.number(next)
     input.value = shown
   }
   function commit() {
@@ -88,7 +96,7 @@
       format(null)
       return
     }
-    const parsed = raw === '' ? null : measure.parse(raw)
+    const parsed = raw === '' ? null : parse(raw)
     if (parsed === null) {
       format(committed)
       return
@@ -103,7 +111,7 @@
     if (isShown(raw)) return
     if (raw === '' && allowEmpty) emit(null)
     else if (raw !== '') {
-      const parsed = measure.parse(raw)
+      const parsed = parse(raw)
       if (parsed !== null) emit(clamp(parsed))
     }
   }
@@ -116,7 +124,7 @@
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       const raw = input.value.trim()
-      const base = isShown(raw) ? (committed ?? 0) : (measure.parse(raw) ?? committed ?? 0)
+      const base = isShown(raw) ? (committed ?? 0) : (parse(raw) ?? committed ?? 0)
       const step = measure.fromUnit(UNIT_STEP[measure.unit]) * (event.key === 'ArrowUp' ? 1 : -1)
       const next = clamp(Math.round((base + step) / Math.abs(step)) * Math.abs(step))
       format(next)
@@ -125,22 +133,28 @@
   }
 </script>
 
-<input
-  bind:this={input}
-  type="text"
-  inputmode="decimal"
-  class={className ? `len-input ${className}` : 'len-input'}
-  value={untrack(() => shown)}
-  {placeholder}
-  {disabled}
-  aria-label={ariaLabel}
-  data-command={command}
-  data-unit={measure.unit}
-  oninput={handleInput}
-  onkeydown={keydown}
-  onfocus={onFocus}
-  onfocusout={(event) => {
-    if (!disabled) commit()
-    onBlur?.(event)
-  }}
-/>
+<UnitBox unit={measure.unit} class="len-box">
+  {#snippet children(unitId)}
+    <input
+      bind:this={input}
+      type="text"
+      inputmode="decimal"
+      autocomplete="off"
+      class={className ? `len-input ${className}` : 'len-input'}
+      value={untrack(() => shown)}
+      {placeholder}
+      {disabled}
+      aria-label={ariaLabel}
+      aria-describedby={unitId}
+      data-command={command}
+      data-unit={measure.unit}
+      oninput={handleInput}
+      onkeydown={keydown}
+      onfocus={onFocus}
+      onfocusout={(event) => {
+        if (!disabled) commit()
+        onBlur?.(event)
+      }}
+    />
+  {/snippet}
+</UnitBox>

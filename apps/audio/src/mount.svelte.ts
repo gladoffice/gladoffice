@@ -293,15 +293,29 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
+  // the project's revision for the shell: one more on every change of its state, an undo and a
+  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
+  let rev = converted ? 1 : 0
+  let current = doc.state
+  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
   const controller = new AudioController(
     doc,
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
-      // the tab stays unsaved until a save, even when undo comes back to the saved sound
-      // (the shell keeps a tab dirty once told), so Save says the same
+      // the tab stays unsaved until a save, even when undo comes back to the saved sound, as
+      // the shell's does
       props.unsaved ||= doc.dirty || converted
-      context.onDirty(props.unsaved)
+      const now = doc.state
+      if (
+        now.tracks === current.tracks &&
+        now.labels === current.labels &&
+        now.meta === current.meta
+      )
+        return
+      current = now
+      rev += 1
+      tell()
     },
     () => sound.update(),
     pickFile,
@@ -371,7 +385,7 @@ export async function mountEditor(
     )
   const app = mount(AudioEditor, { target: container, props })
   context.onTitle(name)
-  if (converted) context.onDirty(true)
+  if (converted) tell()
   // a project of a newer minor: read-only until Save As, with the shell's newer-minor strip
   if (info?.newer) {
     context.onSaveAsFirst?.()
@@ -498,7 +512,10 @@ export async function mountEditor(
   }
 
   return {
-    async save(options) {
+    async save(options): Promise<EditorCapture> {
+      // the revision before any await: the bytes are mixed from this state or a later one, so
+      // the shell never takes the file for more than it holds (docs/spec/shell.md, Save state)
+      const captured = rev
       const chosen = FORMATS.find((f) => f.id === options?.format)
       // a sound edit of a file whose encoding this editor does not write: never another
       // encoding under its name, so Save is Save As (One save rule)
@@ -528,13 +545,15 @@ export async function mountEditor(
         // holds (diskMeta, read back), so every Save says what the file lacks (review r12)
         const lacking = onDisk ? tags().unheld(doc.meta, diskMeta) : []
         const note = options?.background ? '' : droppedNote(lacking)
-        return lacking.length
-          ? { ...original, infoDropped: lacking, ...(note ? { notices: [note] } : {}) }
-          : original
+        return {
+          ...original,
+          rev: captured,
+          ...(lacking.length ? { infoDropped: lacking, ...(note ? { notices: [note] } : {}) } : {}),
+        }
       }
       // a newer project is never written over: a recovery copy is the file itself, a user's
       // save is a Save As (onSaveAsFirst) and writes this version's project
-      if (original && info?.newer && options?.background) return original
+      if (original && info?.newer && options?.background) return { ...original, rev: captured }
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
       if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
@@ -570,6 +589,7 @@ export async function mountEditor(
         bytes,
         mimeType,
         lastModified: Date.now(),
+        rev: captured,
         ...(dropped.length ? { infoDropped: [...new Set(dropped)] } : {}),
       }
       // a project keeps every track and label: nothing is left out (Project file)
@@ -644,7 +664,6 @@ export async function mountEditor(
         doc.infoCheck = undefined
       }
       props.unsaved = doc.dirty || adoptedUnknown
-      if (props.unsaved) context.onDirty(true)
       props.title = name
       context.onTitle(name)
     },

@@ -91,6 +91,7 @@
     label={ed.t('tolerance')}
     min={0}
     max={100}
+    unit="%"
     bind:value={ed.tolerance}
     fieldClass="pe-number"
     fieldAttrs={{ 'data-pe-tolerance': '' }}

@@ -260,7 +260,6 @@
               placeholder={t('ribbonAuto')}
               ariaLabel={t('ribbonRowHeight')}
               command="table-layout.ribbonRowHeight"
-              {lang}
               onFocus={focusField}
               onBlur={() => blurField('height')}
               onCommit={(value) => size('height', value)}
@@ -276,7 +275,6 @@
               placeholder={t('ribbonAuto')}
               ariaLabel={t('ribbonColumnWidth')}
               command="table-layout.ribbonColumnWidth"
-              {lang}
               onFocus={focusField}
               onBlur={() => blurField('width')}
               onCommit={(value) => size('width', value)}

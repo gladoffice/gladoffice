@@ -91,6 +91,17 @@ function aliased(change, next) {
   return false
 }
 
+// The snapshot reads a unit from description words, so an enum's unit is a word that named
+// something else ("chart-grow (bars rise)"); an enum's values bind a caller, not that word.
+function enumUnit(change, prev) {
+  if (!change.path.endsWith('.unit')) return false
+  const field = change.path
+    .split('.')
+    .slice(0, -1)
+    .reduce((node, key) => node?.[key], prev)
+  return Array.isArray(field?.enum)
+}
+
 /** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */
 const BOUNDS = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
 
@@ -111,7 +122,7 @@ export function classify(prev, next) {
       kind =
         leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)
           ? 'additive'
-          : aliased(change, next)
+          : aliased(change, next) || enumUnit(change, prev)
             ? 'neutral'
             : 'breaking'
     else if (change.kind === 'added') {

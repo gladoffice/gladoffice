@@ -27,10 +27,12 @@ import {
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
+  shortcutTables,
   soundTags,
   mp4Helpers,
   menuSelect,
   synthPrng,
+  unitFields,
   uiShapes,
   upscaleParts,
   imageOnUse,
@@ -62,6 +64,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the renamed-kinds table, and apart from it the shared MenuSelect (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   if (menuSelect.test(path)) return 'menu-select'
+  // the unit box, the number field with a unit and the unit parser (config/shared-helpers.ts)
+  if (unitFields.test(path)) return 'unit-field'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
   // the render tool's catalog entry with the export settings (config/shared-helpers.ts)
@@ -97,6 +101,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageOnUse.test(path)) return 'long-actions'
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
+  // Code & Text's and Audio's Keyboard shortcuts lists, on first use (config/shared-helpers.ts)
+  if (shortcutTables.test(path)) return 'shortcut-table'
   // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
   if (audioModelParts.test(path)) return 'peaks'
   // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)

@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { applyChartStyle, changeChartType, CHART_TYPES, createChart } from '../chart/data'
+import {
+  applyChartStyle,
+  changeChartType,
+  CHART_PALETTES,
+  CHART_TYPES,
+  createChart,
+  has3D,
+  setAxisTitle,
+  setChartPalette,
+} from '../chart/data'
 import { setParagraphs, setPlainText } from '../text/runs'
 import {
   CHART_MARKERS,
   CHART_STYLE_RANGES,
   type ArtboardDocument,
   type ChartElement,
+  type ChartPalette,
   type ChartType,
   type TableElement,
   type TableStyleId,
@@ -51,9 +61,17 @@ const series = z
       .object({
         name: z.string(),
         values: z
-          .array(z.number().nullable().describe('a value in the data\'s own units, any'))
+          .array(z.number().nullable().describe("a value in the data's own units, any"))
           .describe('one per category; null for a blank'),
         color: color.optional(),
+        pointColors: z
+          .array(color.nullable())
+          .optional()
+          .describe(
+            'Color single values: one per category (pie wedges, single bars); null: the series colour',
+          ),
+        plot: z.enum(['column', 'line']).optional().describe('combo charts: columns or a line'),
+        secondary: z.boolean().optional().describe('combo charts: on the secondary value axis'),
       })
       .strict(),
   )
@@ -64,6 +82,16 @@ const chartOptions = {
   dataLabels: z.boolean().optional(),
   gridlines: z.boolean().optional(),
   grouping: z.enum(['clustered', 'stacked', 'percent']).optional().describe('column and bar only'),
+  threeD: z.boolean().optional().describe('3-D: clustered column or bar charts and pies'),
+  axisTitles: z
+    .object({ category: z.string().optional(), value: z.string().optional() })
+    .strict()
+    .optional()
+    .describe('Chart elements › Axis titles; "" removes one'),
+  palette: z
+    .enum(Object.keys(CHART_PALETTES) as [ChartPalette, ...ChartPalette[]])
+    .optional()
+    .describe('Chart colors: recolours every series (their own colours go)'),
   // the style fields (docs/spec/editors.md, Charts › Style fields); null removes one
   lineWidth: z
     .number()
@@ -215,11 +243,12 @@ function chartData(
   if (op.type !== undefined) changeChartType(data, op.type)
   if (op.categories !== undefined) data.categories = op.categories
   if (op.series !== undefined) data.series = op.series
-  for (const s of data.series)
+  for (const s of data.series) {
     if (s.values.length !== data.categories.length)
       throw new OpError(
         `series "${s.name}" has ${s.values.length} values for ${data.categories.length} categories`,
       )
+  }
   if (op.title === null) delete data.title
   else if (op.title !== undefined) data.title = op.title
   if (op.legend !== undefined) data.legend = op.legend
@@ -231,6 +260,13 @@ function chartData(
     data.grouping = op.grouping
   }
   if (op.style !== undefined) applyChartStyle(data, op.style)
+  if (op.palette !== undefined) setChartPalette(data, op.palette)
+  for (const [axis, title] of Object.entries(op.axisTitles ?? {}))
+    setAxisTitle(data, axis as 'category' | 'value', title)
+  if (op.threeD && !has3D(data))
+    throw new OpError('threeD is for clustered column and bar charts and pies')
+  if (op.threeD) data.threeD = true
+  else if (op.threeD === false || !has3D(data)) delete data.threeD
   for (const key of CHART_STYLE_FIELDS) {
     const value = op[key]
     if (value === null) delete data[key]
@@ -239,7 +275,7 @@ function chartData(
 }
 
 /** the box of a new element: what the op gives, else `size` centred on the page */
-function placed(
+export function placed(
   doc: ArtboardDocument,
   pageAt: number,
   op: { x?: number; y?: number; width?: number; height?: number },

@@ -16,9 +16,13 @@ import {
   artboardOnUse,
   artboardWorkers,
   audioLikely,
+  colorField,
+  colorWells,
   docsWorkers,
   lazySelect,
+  libraryAgentTools,
   pdfOutput,
+  shortcutListOnUse,
   svgLikely,
   svgOnUse,
   websiteOnUse,
@@ -663,6 +667,10 @@ export const kindBuild = {
         why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
       },
       lazySelect("Find's Go To, the Markdown block style"),
+      {
+        module: /\/packages\/ui\/src\/svelte\/UnitBox\.svelte$/,
+        why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
+      },
     ],
     onUseAfterOpen: [
       {
@@ -696,11 +704,8 @@ export const kindBuild = {
         module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
         why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
       },
-      {
-        module:
-          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
-        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert_picture names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
-      },
+      libraryAgentTools,
+      colorField,
     ],
     workersOnUse: docsWorkers,
   },
@@ -737,6 +742,7 @@ export const kindBuild = {
           /\/apps\/sheets\/src\/renderer\/shape-draw\.ts$|\/packages\/ui\/src\/shape-library\.ts$/,
         why: 'Insert > Shapes: the gallery and the draw mode with their preset geometry',
       },
+      colorField,
     ],
   },
   // Slides is the artboard editor on a deck (docs/spec/editors.md)
@@ -771,11 +777,7 @@ export const kindBuild = {
       lazySelect('the ribbon font size, line width and opacity'),
     ],
     onUseAfterOpen: [
-      {
-        module:
-          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
-        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset a pdf_image_insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF), so a first offline call finds them",
-      },
+      libraryAgentTools,
       {
         module: /\/apps\/pdf\/src\/app\/components\/dialogs\/SignDialog\.svelte$/,
         why: 'the Sign and Certify dialog with its Select (shell.md, Selects are our own), out of the first open but there offline',
@@ -785,6 +787,7 @@ export const kindBuild = {
           /\/apps\/pdf\/src\/(?:app\/components\/dialogs\/(?:Bates|Batch|Measure|Compare|Crop|HeaderFooter|PageNumbers|Watermark|Background|ToImages|Print)Dialog|app\/components\/dialogs\/PageToolsHost|app\/add-files\/AddFilesDialog|web-svelte\/CjkRegionMenu)\.svelte$/,
         why: 'the dialogs with a Select (shell.md, Selects are our own), out of the first open but there offline',
       },
+      colorField,
     ],
   },
   design: {
@@ -808,6 +811,7 @@ export const kindBuild = {
     mount: 'page',
     firstOpenMs: 1650,
     likelyAfterOpen: [],
+    onUseAfterOpen: [shortcutListOnUse],
   },
   music: {
     source: '/apps/music/src/index.ts',
@@ -859,13 +863,16 @@ export const kindBuild = {
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
-    firstOpenMs: 860,
+    firstOpenMs: 866, // 860 → 866 on build 35: blend-mode LazySelect, its CSS, caret (pictures.mjs)
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
         why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
+      colorWells,
+      lazySelect("the Layers header's blend mode"),
     ],
+    onUseAfterOpen: [colorField],
   },
   // the SVG editor (svg-editor.md, Shell)
   svg: {
@@ -882,6 +889,7 @@ export const kindBuild = {
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
     likelyAfterOpen: audioLikely,
+    onUseAfterOpen: [shortcutListOnUse],
     workersOnUse: [
       {
         // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
@@ -969,6 +977,7 @@ export const kindBuild = {
     source: '/apps/scene3d/src/index.ts',
     mount: 'page',
     likelyAfterOpen: [lazySelect('Properties: camera kind')],
+    onUseAfterOpen: [colorField],
     ownCode:
       /apps\/scene3d\/src\/|packages\/scene3d-core\/src\/(?:doc|recipe|render|anim|agent|mesh)\/|packages\/model-library\/|node_modules\/three-(?:bvh-csg|mesh-bvh)\//,
     firstOpenBrotli: 200 * 1024,

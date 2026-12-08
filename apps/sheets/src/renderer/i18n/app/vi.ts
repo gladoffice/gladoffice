@@ -1214,7 +1214,7 @@ export const vi = {
   appColWidth: 'Độ rộng cột',
   appAutoFitRowHeight: 'Tự động chỉnh chiều cao hàng',
   appAutoFitColWidth: 'Tự động chỉnh độ rộng cột',
-  appRowHeightLabel: 'Chiều cao hàng (pt)',
+  appRowHeightLabel: 'Chiều cao hàng',
   appColWidthLabel: 'Độ rộng cột (ký tự)',
   appDeleteRow: 'Xóa hàng',
   appInsertCol: 'Chèn cột',

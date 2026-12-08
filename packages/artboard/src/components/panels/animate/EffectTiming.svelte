@@ -50,7 +50,7 @@
       width={48}
       label={t('Duration')}
       command="panel.animate.effect.Duration"
-      suffix="ms"
+      unit="ms"
       min={1}
       max={20000}
       step={100}
@@ -62,7 +62,7 @@
     width={48}
     label={t('Delay')}
     command="panel.animate.effect.Delay"
-    suffix="ms"
+    unit="ms"
     min={0}
     max={10000}
     step={100}
@@ -76,6 +76,7 @@
 {#if paramRow?.params?.length}
   {#await motion then m}
     <m.MotionParams
+      command="panel.animate.effect"
       row={paramRow}
       params={turn ?? anim.params}
       defaults={turn ? TURN_DEFAULTS : undefined}

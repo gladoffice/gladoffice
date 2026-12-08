@@ -730,8 +730,9 @@ repeats an app, format or conversion page and links to them instead.
   only the page's frame words are Help strings. The Spreadsheet page lists a browser tab's
   keys and names the desktop app's where they differ; the Website & App page is a website's
   list; the Document page lists the AI commands too, each marked "needs AI set up"
-  (`shortcutsNeedsAi`; owner decision, 2026-12-01). Code & Text, Audio and the viewers have
-  no list and no page. JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
+  (`shortcutsNeedsAi`; owner decision, 2026-12-01). The viewers have no list and no page;
+  Code & Text and Audio have a Keyboard shortcuts button (2026-12-07) but no Help page yet
+  (coordinator, 2026-12-08; their pages wait for the owner, TODO.md). JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
   sitemap) in the languages whose Help strings and editor names are delivered: all 21.
 - **Translations.** Guides go to Dot as whole pages, as the other Help pages did; a
   translated guide is the same JSON without `src`. Until a language's guides arrive, its
@@ -752,6 +753,8 @@ Acceptance (`apps/styles-site/tests/help-guides.test.ts`):
 - `the Document shortcuts page marks the AI commands as needing AI set up`
 - `the untranslated listing names every English Help page without a translation`
   (`tools/tests/i18n-untranslated.test.mjs`)
+- `every guide opens in English and German with its headings and no broken Help link`
+  (`e2e/styles-site/help.spec.ts`)
 
 ## Languages
 

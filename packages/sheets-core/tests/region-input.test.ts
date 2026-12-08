@@ -1,36 +1,83 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/editors/spreadsheet.md, Region formats: typed values and CSV files
+// docs/spec/editors/spreadsheet.md, Region formats, Typed values and CSV files
 import { afterEach, expect, it } from 'vitest'
-import { useRegionFormats } from '../src/region-formats'
-import { regionCsv, regionInput } from '../src/region-input'
+import { displayText } from '../src/display-text'
+import { regionFormats, useRegionFormats } from '../src/region-formats'
+import { regionValue } from '../src/region-input'
 
 afterEach(() => useRegionFormats(undefined))
 
-it('typed numbers and dates are read as the region writes them', () => {
+it('the region reads numbers and dates as it writes them', () => {
   useRegionFormats('DE')
-  expect(regionInput('1,5')).toEqual({ v: 1.5 })
-  expect(regionInput('1.234,5')).toEqual({ v: 1234.5, z: '#,##0.00' })
-  // a date in the region's order takes its short date, which Save writes as format 14
-  expect(regionInput('9.3.2016')).toEqual({ v: 42438, z: 'd.m.yyyy' })
-  expect(regionInput('09.03.2016')).toEqual({ v: 42438, z: 'd.m.yyyy' })
-  expect(regionInput('14:30')).toMatchObject({ z: 'hh:mm' })
-  for (const text of ['Apfel', '=1+1', '007']) expect(regionInput(text)).toBeNull()
+  expect(regionValue('1,5')).toEqual({ v: 1.5 })
+  expect(regionValue('-1,56')).toEqual({ v: -1.56 })
+  expect(regionValue(',5')).toEqual({ v: 0.5 })
+  expect(regionValue('1.234,5')).toEqual({ v: 1234.5, z: '#,##0.00' })
+  expect(regionValue('1.234')).toEqual({ v: 1234, z: '#,##0' })
+  expect(regionValue('1,25E-3')).toEqual({ v: 0.00125, z: '0.00E+00' })
+  expect(regionValue('9.3.2016')).toEqual({ v: 42438, z: 'd.m.yyyy' })
+  expect(regionValue('09.03.16')).toEqual({ v: 42438, z: 'd.m.yyyy' })
+  expect(regionValue('2016-03-09')).toEqual({ v: 42438, z: 'd.m.yyyy' })
+  // Excel's serials count 29 February 1900
+  expect(regionValue('1.1.1900')).toEqual({ v: 1, z: 'd.m.yyyy' })
+  const notRead = [
+    '192.168.1.1',
+    '1.5',
+    '1.23',
+    '123456789012345678',
+    '007',
+    '+49',
+    'Apfel',
+    '31.2.2016',
+    '9.3.1899',
+    '1,5%',
+    '1,5e309',
+    '9.3',
+    '',
+    '-',
+  ]
+  for (const text of notRead) expect(regionValue(text), text).toBeNull()
+  // long numbers with a decimal part are numbers still, as in Excel
+  expect(regionValue('1234567890123456,5')?.v).toBeCloseTo(1234567890123456.5, -1)
+
+  // typing also reads a percent and a date without its year
+  expect(regionValue('1,5%', true)).toEqual({ v: 0.015, z: '0.00%' })
+  expect(regionValue('9.3.', true)).toMatchObject({ z: 'd-mmm' })
+
   useRegionFormats('FR')
-  expect(regionInput('1 234,5')).toMatchObject({ v: 1234.5 })
+  expect(regionValue('1 234,5')).toMatchObject({ v: 1234.5 })
+  expect(regionValue('1 234,5')).toMatchObject({ v: 1234.5 })
+  useRegionFormats('CH')
+  expect(regionValue("1'234.5")).toMatchObject({ v: 1234.5 })
+  expect(regionValue('1’234.5')).toMatchObject({ v: 1234.5 })
   useRegionFormats('GB')
-  expect(regionInput('9/3/2016')).toEqual({ v: 42438, z: 'dd/mm/yyyy' })
-})
-
-it('en-US leaves typing to the grid', () => {
-  expect(regionInput('3/9/2016')).toBeNull()
-  expect(regionInput('1,5')).toBeNull()
-})
-
-it("a CSV file's numbers are read as the region writes them", () => {
-  useRegionFormats('DE')
-  expect(regionCsv('Ware;Preis;Code\r\nApfel;1,5;007\r\nBirne;"1.234,50";+49\r\n', ';')).toBe(
-    'Ware;Preis;Code\r\nApfel;1.5;007\r\nBirne;1234.5;+49\r\n',
+  expect(regionValue('9/3/2016')).toEqual({ v: 42438, z: 'dd/mm/yyyy' })
+  const thisYear = regionValue('9/3', true)
+  expect(thisYear && displayText(thisYear.v, 'yyyy-mm-dd', false)).toBe(
+    `${new Date().getFullYear()}-03-09`,
   )
-  useRegionFormats(undefined)
-  expect(regionCsv('a;1,5\r\n', ';')).toBe('a;1,5\r\n')
+  useRegionFormats('NZ')
+  expect(regionValue('3/4/2026')?.v).toBe(regionValue('2026-04-03')?.v)
+  useRegionFormats('JP')
+  expect(regionValue('2016/3/9')).toMatchObject({ v: 42438 })
+  expect(regionValue('16/3/9')).toBeNull()
+  useRegionFormats('KG')
+  // its short date is `yyyy-dd-mm`
+  expect(regionValue(displayText(42438, regionFormats().shortDate, false))).toMatchObject({
+    v: 42438,
+  })
+})
+
+it('Mexico reads a decimal point', () => {
+  useRegionFormats('MX')
+  expect(regionFormats()).toMatchObject({ locale: 'es-MX', decimal: '.', group: ',' })
+  expect(regionValue('1.5')).toEqual({ v: 1.5 })
+  expect(regionValue('1,234.50')).toEqual({ v: 1234.5, z: '#,##0.00' })
+  expect(regionValue('1,5')).toBeNull()
+  expect(displayText(1234.5, '#,##0.00', false)).toBe('1,234.50')
+  expect(regionValue('9/3/2016')).toMatchObject({ v: 42438 })
+})
+
+it('en-US reads nothing', () => {
+  for (const text of ['1.5', '3/9/2016', '1,5']) expect(regionValue(text, true)).toBeNull()
 })

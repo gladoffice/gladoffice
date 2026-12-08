@@ -4,7 +4,7 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import type { EditorCapture, EditorContext, EditorHandle, SaveFormat } from '@gladoffice/platform'
 import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -113,6 +113,11 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
+  // the picture's revision for the shell: one more on every move of its history, an undo and a
+  // redo included (docs/spec/shell.md, Save state); a converted file is a change from the file
+  let rev = converted ? 1 : 0
+  let at = doc.savePoint().revision
+  const tell = () => (context.onEdit ? context.onEdit(rev) : context.onDirty(true))
   const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
@@ -149,7 +154,13 @@ export async function mountEditor(
     },
     onChange() {
       props.unsaved = doc.dirty || converted
-      context.onDirty(props.unsaved)
+      // a new revision only when the history moves (an edit, an undo, a redo), never for a
+      // change no saved byte holds (docs/spec/shell.md, Save state)
+      const now = doc.savePoint().revision
+      if (now === at) return
+      at = now
+      rev += 1
+      tell()
     },
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
@@ -274,7 +285,7 @@ export async function mountEditor(
   }
   if (agent) void loadStrings(context.lang)
   context.onTitle(name)
-  if (converted) context.onDirty(true)
+  if (converted) tell()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []
@@ -317,10 +328,11 @@ export async function mountEditor(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
-  ): Promise<OfficeFile> {
+  ): Promise<EditorCapture> {
     const editor = props.editor
     editor?.context().hold('save')
     let bytes: Uint8Array
+    const captured = rev
     try {
       const point = doc.savePoint()
       const blob = await (
@@ -353,6 +365,7 @@ export async function mountEditor(
       bytes,
       mimeType: type,
       lastModified: Date.now(),
+      rev: captured,
     }
   }
 
@@ -369,7 +382,8 @@ export async function mountEditor(
       if (busy()) return
       clearInterval(waiting)
       waiting = undefined
-      if (props.unsaved) context.onDirty(true)
+      // the same revision again: the shell asks for the recovery copy it deferred
+      if (props.unsaved) tell()
     }, 500)
   }
 
@@ -428,7 +442,7 @@ export async function mountEditor(
         // in another format (an export, shell.md › Save as type) never calls
         if (original && !doc.dirty && !converted && !format) {
           written.set(original.bytes, doc.savePoint())
-          return original
+          return { ...original, rev }
         }
         return capture(type, named(name), picked)
       }

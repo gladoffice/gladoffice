@@ -214,8 +214,8 @@ test('with unsaved changes a gone chunk shows the reload notice and does not rel
   await expect(notice(page)).toBeVisible()
   expect(loads.count).toBe(0)
   // Reload asks first, keeps the recovery copy and reloads into the new release
-  page.once('dialog', (dialog) => void dialog.accept())
   await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
+  await page.locator('#confirm-dialog button[value="confirm"]').click()
   await expect.poll(() => loads.count).toBe(1)
   const frame = await presentAfterReload(page)
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()

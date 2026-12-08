@@ -36,7 +36,7 @@ describe('design guide fields', () => {
           expect([entry.op, listed.get(entry.op)]).toEqual([entry.op, own])
         }
         // an evaluation reported setModel3dCamera's fields here (2026-11-13; a misread)
-        expect(listed.get('setImageFill')).toEqual(['id', 'picture'])
+        expect(listed.get('setImageFill')).toEqual(['id', 'picture', 'texture'])
       } finally {
         if (video) dropVideoOps()
       }

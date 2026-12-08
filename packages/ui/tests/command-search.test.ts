@@ -440,6 +440,23 @@ it(
   },
 )
 
+it('Shift+Enter on a row listed before the field has taken the focus runs it', async () => {
+  // the rows can arrive before the frame the field waits for (a slow machine, a held frame)
+  const held: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    held.push(callback)
+    return held.length
+  })
+  const view = editor()
+  view.button.click()
+  await until(() => expect(view.rows().length).toBeGreaterThan(0))
+  view.type('bold')
+  keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+  for (const callback of held.splice(0)) callback(0)
+  vi.restoreAllMocks()
+  await until(() => expect(view.ran.bold).toHaveBeenCalledOnce())
+})
+
 it(
   'Run is offered only where a click on the control acts and it is enabled; Shift+Enter shows the others',
   { timeout: 30_000 },

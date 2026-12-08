@@ -59,13 +59,14 @@ describe('a section without w:pgSz', () => {
   })
 
   it('opens as Letter when the parse is given Letter, and a stated size stays', async () => {
+    const paper = { w: 12240, h: 15840 }
     for (const strip of [/<w:pgSz[^>]*\/>/, /<w:sectPr>[\s\S]*<\/w:sectPr>/]) {
-      const parsed = await parseDocx(await withoutPageSize(strip), { paper: 'Letter' })
+      const parsed = await parseDocx(await withoutPageSize(strip), { paper })
       const [section] = readSections(parsed)
       expect([section.settings.pageWidth, section.settings.pageHeight]).toEqual([12240, 15840])
       expect(readSectionSettings(parsed).pageHeight).toBe(15840)
     }
-    const stated = await parseDocx(await buildDocx({ bodyXml: P('a') }), { paper: 'Letter' })
+    const stated = await parseDocx(await buildDocx({ bodyXml: P('a') }), { paper })
     expect(readSectionSettings(stated).pageWidth).toBe(11906)
   })
 })

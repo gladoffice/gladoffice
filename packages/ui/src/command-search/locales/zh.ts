@@ -12,5 +12,5 @@ export default {
   runCommand: '运行命令',
   quickAccess: '快捷访问',
   saveAsType: '另存为{format}',
-  topBar: 'Top bar',
+  topBar: '顶栏',
 } satisfies Record<keyof typeof en, string>

@@ -28,6 +28,7 @@ function context(file?: OfficeFile): EditorContext {
     lang: 'en',
     platform: {} as EditorContext['platform'],
     onDirty: vi.fn(),
+    onEdit: vi.fn(),
     onTitle: vi.fn(),
     onSaveAsFirst: vi.fn(),
     onImportReport: vi.fn(),
@@ -94,7 +95,8 @@ describe('SVG editor', () => {
     expect((await savedProject(tab)).rootIds).toHaveLength(2)
 
     await deleteTopLayer(tab)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    expect(tab.context.onEdit).toHaveBeenLastCalledWith(1)
+    expect(tab.context.onDirty).not.toHaveBeenCalled()
     const saved = await tab.handle.save()
     expect(saved).toMatchObject({
       id: 'drawing.svg',
@@ -109,9 +111,9 @@ describe('SVG editor', () => {
     expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
 
     // the shell wrote it: clean again, and the next save is the file on disk
-    tab.handle.saved?.(saved)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
-    expect(await tab.handle.save()).toBe(saved)
+    expect(saved).toMatchObject({ rev: 1 })
+    tab.handle.saved?.(saved, 1)
+    expect((await tab.handle.save()).bytes).toBe(saved.bytes)
     tab.handle.dispose()
   })
 
@@ -146,12 +148,12 @@ describe('SVG editor', () => {
     // its copyright comment included (Codex r15 P2.3)
     const file = svgFile(SOURCE.replace('<rect', '<!-- © Ana Löw 2026 --><rect'))
     const tab = await open(file)
-    expect(await tab.handle.save()).toBe(file)
-    // an edit undone is no edit
+    expect((await tab.handle.save()).bytes).toBe(file.bytes)
+    // an edit undone holds the file's bytes, at a later revision
     await deleteTopLayer(tab)
     undo(tab)
     const again = await tab.handle.save()
-    expect(again).toBe(file)
+    expect(again).toMatchObject({ bytes: file.bytes, rev: 2 })
     expect(new TextDecoder().decode(again.bytes)).toContain('© Ana Löw 2026')
     tab.handle.dispose()
   })
@@ -168,7 +170,7 @@ describe('SVG editor', () => {
     // the key goes to the focused field, as a keyboard sends it
     let dirtyWhenAsked: unknown
     vi.mocked(tab.context.request!).mockImplementationOnce(() => {
-      dirtyWhenAsked = vi.mocked(tab.context.onDirty).mock.lastCall?.[0]
+      dirtyWhenAsked = vi.mocked(tab.context.onEdit!).mock.lastCall?.[0] === 1
     })
     width!.dispatchEvent(
       new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
@@ -181,7 +183,7 @@ describe('SVG editor', () => {
     const saved = await tab.handle.save()
     expect(saved).not.toBe(file)
     expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(77)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    expect(saved).toMatchObject({ rev: 1 })
     // a recovery capture never takes the field from the user
     width!.focus()
     await tab.handle.save({ background: true })
@@ -198,13 +200,13 @@ describe('SVG editor', () => {
     width.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
     // an AI's save or a recovery capture: the draft is not part of the document
-    expect(await tab.handle.save({ background: true })).toBe(file)
-    expect(await tab.handle.save()).toBe(file)
+    expect((await tab.handle.save({ background: true })).bytes).toBe(file.bytes)
+    expect((await tab.handle.save()).bytes).toBe(file.bytes)
     expect(document.activeElement).toBe(width)
     // leaving the field afterwards sends it
     width.blur()
     flushSync()
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    expect(tab.context.onEdit).toHaveBeenLastCalledWith(1)
     const saved = await tab.handle.save()
     expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(88)
     tab.handle.dispose()
@@ -306,24 +308,39 @@ describe('SVG editor', () => {
     // typed while the shell writes, then captured for recovery
     await deleteTopLayer(tab)
     await tab.handle.save({ background: true })
-    tab.handle.saved?.(saving)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    tab.handle.saved?.(saving, 1)
+    expect((await tab.handle.save()).bytes).not.toBe(saving.bytes)
     // undoing the later edit returns to what is on disk
     undo(tab)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
-    expect(await tab.handle.save()).toBe(saving)
+    expect(await tab.handle.save()).toMatchObject({ bytes: saving.bytes, rev: 3 })
     tab.handle.dispose()
   })
 
-  it('an edit made while a save writes keeps the tab unsaved', async () => {
-    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
-    // one made while the drawing is already unsaved (docs/spec/shell.md, Saving)
+  it('an edit made while a save writes is in the next save, after that save completes', async () => {
+    // every change is a revision the shell hears, an undo too (docs/spec/shell.md, Save state)
     const tab = await open(svgFile(SOURCE))
     await deleteTopLayer(tab)
-    await tab.handle.save()
-    vi.mocked(tab.context.onDirty).mockClear()
+    const writing = await tab.handle.save()
     await deleteTopLayer(tab)
-    expect(tab.context.onDirty).toHaveBeenCalledWith(true)
+    expect(tab.context.onEdit).toHaveBeenLastCalledWith(2)
+    tab.handle.saved?.(writing, writing.rev)
+    const next = await tab.handle.save()
+    expect(next.rev).toBe(2)
+    expect((await savedProject(tab)).rootIds).toHaveLength(0)
+    tab.handle.dispose()
+  })
+
+  it('a capture reads the committed document before it awaits', async () => {
+    const tab = await open(svgFile(SOURCE))
+    await deleteTopLayer(tab)
+    const capturing = tab.handle.save()
+    // an undo right after the capture was asked is in neither its bytes nor its revision
+    undo(tab)
+    const capture = await capturing
+    expect(capture.rev).toBe(1)
+    expect(
+      readSvgFile(new TextDecoder().decode(capture.bytes), 'drawing.svg').project.rootIds,
+    ).toHaveLength(1)
     tab.handle.dispose()
   })
 
@@ -334,7 +351,7 @@ describe('SVG editor', () => {
     await deleteTopLayer(first)
     expect((await savedProject(first)).rootIds).toHaveLength(1)
     expect((await savedProject(second)).rootIds).toHaveLength(2)
-    expect(second.context.onDirty).not.toHaveBeenCalled()
+    expect(second.context.onEdit).not.toHaveBeenCalled()
 
     await deleteTopLayer(second)
     await deleteTopLayer(second)
@@ -344,7 +361,7 @@ describe('SVG editor', () => {
     undo(first)
     expect((await savedProject(first)).rootIds).toHaveLength(2)
     expect((await savedProject(second)).rootIds).toHaveLength(0)
-    expect(await first.handle.save()).toBe(first.context.file)
+    expect((await first.handle.save()).bytes).toBe(first.context.file!.bytes)
 
     undo(second)
     expect((await savedProject(second)).rootIds).toHaveLength(1)

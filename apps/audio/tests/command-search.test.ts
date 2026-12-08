@@ -13,6 +13,7 @@ import {
   expectRanksFirst,
   type GuardException,
 } from '../../../packages/ui/tests/command-guard'
+import { AUDIO_SHORTCUT_ROWS, SHOWN } from '../src/shortcut-rows'
 import { open, ramp, setup, soundFile, ui } from './harness'
 
 setup()
@@ -65,6 +66,7 @@ const DIRECT: string[] = [
   'effect.tempo',
   'effect.toMono',
   'insert.speech',
+  'shortcuts.list',
   'toolbar.addLabel',
   'toolbar.addTrack',
   'toolbar.copy',
@@ -203,6 +205,26 @@ describe('Audio command search', () => {
     ).toBe('true')
     expect(ui.host.querySelector('[role="dialog"]:not(.gladoffice-command-search)')).toBeNull()
   })
+
+  it('audio: the Keyboard shortcuts list’s keys are commands', async () => {
+    press(await openSearch(), 'Escape')
+    const commands = await adapter!.commands()
+    const byId = new Map(commands.map((command) => [command.id, command]))
+    expect(byId.get('shortcuts.list')?.name).toBe('Keyboard shortcuts')
+    for (const row of AUDIO_SHORTCUT_ROWS) {
+      const command = byId.get(`shortcut.${row.id}`)
+      if (SHOWN.has(row.id)) {
+        expect(command, row.id).toBeUndefined()
+        continue
+      }
+      expect(command?.place, row.id).toBe('shortcut')
+      expect(command?.shortcut, row.id).toBeTruthy()
+    }
+    // the keys that were shortcut-only (command-search.md, Known gaps)
+    expect(byId.get('shortcut.trackEdges')).toMatchObject({ shortcut: 'Home, End' })
+    expect(byId.get('shortcut.moveCursor')).toMatchObject({ shortcut: '←, →' })
+    expect(byId.get('shortcut.cursorOnly')).toMatchObject({ shortcut: 'Esc' })
+  }, 60000)
 
   it('audio: the commands Run can activate', async () => {
     press(await openSearch(), 'Escape')

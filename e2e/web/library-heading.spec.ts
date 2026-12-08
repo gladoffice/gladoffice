@@ -31,7 +31,8 @@ test('the library mode list is the shared menu, as in the shell', async ({ page 
   await language(page, 'en')
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#/settings')
-  const shellSelect = page.locator('.gladoffice-select [role="combobox"]').first()
+  // in the dialog: Home's recent sort behind it is a Select too
+  const shellSelect = page.locator('#settings-dialog .gladoffice-select [role="combobox"]').first()
   await shellSelect.click()
   const shared = await menuLook(page.locator('.menu-select-drop').first())
   await page.keyboard.press('Escape')

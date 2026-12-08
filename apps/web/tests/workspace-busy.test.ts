@@ -143,7 +143,7 @@ it('an in-page editor hears that its file exists nowhere yet', async () => {
   await workspace.mountInPage(saved, document.createElement('div'), load)
   expect(contexts[0]!.unsaved).toBeFalsy()
   const copy = workspace.createTab('music', { ...file, id: 'copy' })
-  copy.saveAsFirst = true
+  copy.seedFromFile()
   await workspace.mountInPage(copy, document.createElement('div'), load)
   expect(contexts[1]!.unsaved).toBe(true)
 })

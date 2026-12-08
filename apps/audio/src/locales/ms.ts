@@ -162,4 +162,15 @@ export default {
   infoNotWritten: 'Maklumat tidak dapat ditulis ke dalam fail ini: {reason}',
   infoDropped:
     'Format ini tidak dapat menyimpan {fields}, jadi fail disimpan tanpa medan tersebut.',
+  shortcuts: 'Keyboard shortcuts',
+  scPlayPause: 'Play or pause',
+  scMoveCursor: 'Move the cursor',
+  scTrackEdges: 'Go to the start or end of the track',
+  scExtend: 'Extend the selection',
+  scCursorOnly: 'Leave only the cursor',
+  scSelectAll: 'Select all',
+  scUndo: 'Undo',
+  scRedo: 'Redo',
+  searchCommands: 'Search commands',
+  regions: 'Move between the top bar and the editor',
 } satisfies Record<keyof typeof en, string>

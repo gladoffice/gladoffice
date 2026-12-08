@@ -92,6 +92,21 @@ describe('gladoffice design: video', () => {
     expect(human.stdout).toContain('scene 1: from 3s, 5s')
   })
 
+  it("the CLI takes the video guide's whip-pan, a loop and a camera move from the Animate catalogue", async () => {
+    const { file } = await newVideo(tempDir())
+    const r = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'dot' } },
+      { op: 'addAnimation', id: 'dot', effect: 'float' },
+      { op: 'setTransition', page: 0, effect: 'whip-pan', duration: 200 },
+      { op: 'setCamera', page: 0, move: 'push-in' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const page = (await readGladFile(file)).pages[0]!
+    expect(page.transition).toMatchObject({ effect: 'whip-pan' })
+    expect(page.camera).toEqual({ move: 'push-in' })
+    expect(page.elements[0]!.animation).toMatchObject({ effect: 'float', trigger: 'loop' })
+  })
+
   it('an op with an unknown sound id is rejected with the list', async () => {
     const { file } = await newVideo(tempDir())
     const r = await apply(file, [{ op: 'addAudioClip', sound: 'chimes' }])

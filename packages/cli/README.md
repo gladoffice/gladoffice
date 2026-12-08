@@ -42,7 +42,7 @@ gladoffice convert letter.dotm letter.docx                  # create a Word docu
 gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
-gladoffice convert book.xlsx --to csv --region DE           # dates and numbers as Germany writes them
+gladoffice convert preise.csv --to xlsx --region DE         # read 1,5 and 9.3.2016 as Germany writes them
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
 gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
@@ -331,7 +331,8 @@ minor only with `--out`), `apply --out x.gladaudio [--folder]` makes one from a 
 keeping the imported files' own bytes, `check` adds the project reader's warnings, and
 `render` writes the mix with the project's title, artist, album, date and comment as tags.
 `join` and `addTrack` take a project as its mix. `audio unpack <file.gladaudio> <folder>` and
-`audio pack <folder> <file.gladaudio>` turn one form into the other, the same bytes back.
+`audio pack <folder> <file.gladaudio>` (MCP `audio_unpack`, `audio_pack`) turn one form into
+the other, the same bytes back.
 
 #### Music with Claude Code or Codex
 

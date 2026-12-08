@@ -2,6 +2,7 @@
 // The image editor's Filter menu (docs/spec/image-editor.md, More adjustments and
 // filters): a Gaussian blur previews on the canvas, OK makes one step, and undo takes it back.
 import { expect, test, type Locator } from '@playwright/test'
+import { expectWellColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -14,7 +15,8 @@ test.beforeEach(async ({ page }) => {
 async function centre(canvas: Locator): Promise<number> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[0]!
+    return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1)
+      .data[0]!
   })
 }
 
@@ -71,14 +73,16 @@ test('photo filter from the Image menu previews, applies and undoes', async ({ p
   const blue = () =>
     canvas.evaluate((node) => {
       const c = node as HTMLCanvasElement
-      return c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[2]!
+      return c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[2]!
     })
   await expect.poll(blue).toBe(255)
   await root.locator('[data-pe-image-menu]').click()
   await root.locator('[data-pe-adjustments]').hover()
   await root.locator('[data-pe-command-photoFilter]').click()
   const dialog = root.locator('[data-pe-dialog]')
-  await expect(dialog.locator('[data-pe-color="color"]')).toHaveValue('#ec8a00')
+  await expectWellColor(dialog.locator('[data-pe-color="color"]'), '#ec8a00')
   await dialog.locator('[data-pe-slider="density"]').fill('100')
   // previewed: the white turns warm (less blue)
   await expect.poll(blue).toBeLessThan(200)

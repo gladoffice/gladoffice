@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument, Page } from '../types'
+import { ACTION_NOTES, ACTION_OP_SCHEMAS, applyActionOp } from './action-ops'
 import { COMMENT_NOTES, COMMENT_OP_SCHEMAS, applyCommentOp } from './comment-ops'
 import type { OpContext, OpRecord } from './op-common'
 import { PARAGRAPH_NOTES, PARAGRAPH_OP_SCHEMAS, applyParagraphOp } from './paragraph-ops'
@@ -13,6 +14,7 @@ import { TABLE_SIZE_NOTES, TABLE_SIZE_OP_SCHEMAS, applyTableSizeOp } from './tab
  */
 
 export const MORE_OP_SCHEMAS = {
+  ...ACTION_OP_SCHEMAS,
   ...COMMENT_OP_SCHEMAS,
   ...PICTURE_OP_SCHEMAS,
   ...PARAGRAPH_OP_SCHEMAS,
@@ -35,8 +37,8 @@ export const MORE_GROUPS: { name: string; summary: string; ops: MoreOpName[] }[]
   },
   {
     name: 'text',
-    summary: 'paragraph spacing and levels',
-    ops: Object.keys(PARAGRAPH_OP_SCHEMAS) as MoreOpName[],
+    summary: 'paragraph spacing, levels and direction, WordArt',
+    ops: [...(Object.keys(PARAGRAPH_OP_SCHEMAS) as MoreOpName[]), 'setWordArt'],
   },
 ]
 export const MORE_TABLE_OPS = Object.keys(TABLE_SIZE_OP_SCHEMAS) as MoreOpName[]
@@ -45,7 +47,7 @@ export const MORE_TABLE_OPS = Object.keys(TABLE_SIZE_OP_SCHEMAS) as MoreOpName[]
 export const MORE_NOTES: Record<string, string[]> = {
   comments: COMMENT_NOTES,
   pictures: PICTURE_NOTES,
-  text: PARAGRAPH_NOTES,
+  text: [...PARAGRAPH_NOTES, ...ACTION_NOTES],
 }
 export { TABLE_SIZE_NOTES }
 
@@ -54,6 +56,7 @@ export function applyMoreOp(
   op: { op: string } & Record<string, unknown>,
   context: OpContext,
 ): OpRecord {
+  if (op.op in ACTION_OP_SCHEMAS) return applyActionOp(doc, op as never)
   if (op.op in COMMENT_OP_SCHEMAS) return applyCommentOp(doc, op as never)
   if (op.op in PICTURE_OP_SCHEMAS) return applyPictureOp(doc, op as never, context)
   if (op.op in PARAGRAPH_OP_SCHEMAS) return applyParagraphOp(doc, op as never)

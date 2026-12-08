@@ -24,9 +24,10 @@ vi.mock('@gladoffice/platform', async (original) => ({
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
-let confirmAnswer = true
+let confirmAnswer: boolean | undefined = true
 vi.mock('../src/lib/dialogs.svelte', () => ({
   askConfirm: vi.fn(async () => confirmAnswer),
+  askConfirmAnswer: vi.fn(async () => confirmAnswer),
   askClose: vi.fn(async () => 'discard'),
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
@@ -435,7 +436,7 @@ it('closing a clean window preserves another window recovery', async () => {
   await workspace.closeTab(tab)
   expect(text(await otherWindow.autosave.get('report'))).toBe('B unsaved changes')
   await reload([{ id: 'other', kind: 'docs', fileId: 'report', dirty: true }])
-  expect(text(workspace.workspace.tabs[0]!.file)).toBe('B unsaved changes')
+  expect(text(workspace.workspace.tabs[0]!.opens)).toBe('B unsaved changes')
   expect(workspace.workspace.tabs[0]!.dirty).toBe(true)
 })
 
@@ -496,25 +497,52 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
   await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
   const tab = workspace.workspace.tabs[0]!
+  // its file exists: the file is its own, not the recovery copy (shell.md, Save as type)
+  expect(tab.named).toBe(true)
   await mount(tab, () => officeFile('report', 'Report.docx', 'recovered work, saved'))
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(await platform.autosave.get('report')).toBeUndefined()
 })
 
 it('a declined recovery copy is not restored after a reload', async () => {
-  const declined = vi.fn(async () => false)
-  const { createPlatform } = await import('@gladoffice/platform/platform')
-  platform = createPlatform({ storage, pickers: () => ({}), confirm: declined })
-  f.platform = platform
-  await loadShell()
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
-  await workspace.openFile((await platform.files.get('report'))!)
-  expect(declined).toHaveBeenCalled()
+  confirmAnswer = false
+  try {
+    await workspace.openFile((await platform.files.get('report'))!)
+  } finally {
+    confirmAnswer = true
+  }
   const tab = workspace.workspace.tabs[0]!
   expect(text(tab.file)).toBe('v0')
   await reload([{ id: tab.id, kind: 'docs', fileId: 'report', dirty: false }])
   expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
   expect(workspace.workspace.tabs[0]!.dirty).toBe(false)
+})
+
+it('a recovery copy accepted when its file opens keeps that file as the tab’s own', async () => {
+  const { createPlatform } = await import('@gladoffice/platform/platform')
+  platform = createPlatform({ storage, pickers: () => ({}), confirm: vi.fn(async () => true) })
+  f.platform = platform
+  await loadShell()
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
+  const tab = (await workspace.openFile((await platform.files.get('report'))!))!
+  // the editor shows the copy; the file stays the tab's own (shell.md, Save state)
+  expect(text(tab.file)).toBe('v0')
+  expect(text(tab.recoveryFile)).toBe('recovered work')
+  expect(tab.dirty).toBe(true)
+  expect(tab.named).toBe(true)
+})
+
+it('a recovery question a newer question replaced keeps the copy', async () => {
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'unanswered work'))
+  confirmAnswer = undefined
+  try {
+    await workspace.openFile((await platform.files.get('report'))!)
+  } finally {
+    confirmAnswer = true
+  }
+  expect(workspace.workspace.tabs).toHaveLength(0)
+  expect(text(await platform.autosave.get('report'))).toBe('unanswered work')
 })
 
 it('two different files with the same name, time and size open in two tabs', async () => {
@@ -558,6 +586,13 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
     'Untitled.md',
   ])
   expect(workspace.workspace.tabs.every((tab) => tab.dirty)).toBe(true)
+  // a copy of a file that exists keeps that file as its own; one of a new document has none,
+  // so its first Save As in another format takes the written file (shell.md, Save as type)
+  expect(workspace.workspace.tabs.map((tab) => [tab.title, tab.named]).sort()).toEqual([
+    ['Report.docx', true],
+    ['Untitled.md', false],
+    ['Untitled.md', false],
+  ])
 
   // Discard removes them, except one another window rewrote since the offer (the next
   // start has no tabs: the session the restored tabs saved is set aside)
@@ -868,7 +903,8 @@ it('an unsaved new document comes back after a crash', async () => {
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
-  expect(text(restored.file)).toBe('first line\nsecond line')
+  expect(text(restored.opens)).toBe('first line\nsecond line')
+  expect(restored.file).toBeUndefined()
   expect(restored.dirty).toBe(true)
 })
 

@@ -418,14 +418,14 @@ async function produce(
       detail: { title },
     }
   }
-  if (from === 'csv') {
-    const sheet = sheetNameFromStem(basename(input, extname(input)))
-    return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
-  }
-  if (to === 'csv') {
+  if (from === 'csv' || to === 'csv') {
     // one MCP server runs many conversions: the region lasts for this one
     useRegionFormats(regionFlag(args))
     try {
+      if (from === 'csv') {
+        const sheet = sheetNameFromStem(basename(input, extname(input)))
+        return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
+      }
       const { csv, warnings, ...detail } = await sheetToCsv(input, {
         sheet: flagString(args, 'sheet'),
       })

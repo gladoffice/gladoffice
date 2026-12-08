@@ -5,6 +5,8 @@
   import { formActions, pageFields, formStore } from '@/app/forms/formActions';
   import { hexToRgb, rgbToHex } from '@/app/annotations/annotationActions';
   import { t } from '@/web-svelte/reactive';
+  import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
 
   const document = documentStore;
   const form = formStore;
@@ -164,40 +166,34 @@
     {#if isText || isChoice}
       <label class="prop">
         <span class="key">{t('dialogs.text.size')}</span>
-        {#key `s${f.name}${f.fontSize}`}
-          <input
-            type="number"
-            min={0}
-            max={72}
-            class="number-input"
-            defaultValue={f.fontSize ?? 0}
-            data-command="field-props.fontSize"
-            onblur={(e) =>
-              Number(e.currentTarget.value) !== (f.fontSize ?? 0) &&
-              update({ fontSize: Number(e.currentTarget.value) })}
-          />
-        {/key}
-      </label>
-      <label class="prop">
-        <span class="key">{t('dialogs.text.color')}</span>
-        <input
-          type="color"
-          value={rgbToHex(f.textColor ?? null) ?? '#000000'}
-          oninput={(e) => update({ textColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.textColor"
-          class="color-input"
+        <UnitField
+          value={f.fontSize ?? 0}
+          unit="pt"
+          min={0}
+          max={72}
+          class="unit-input"
+          attrs={{ 'data-command': 'field-props.fontSize' }}
+          onCommit={(n) => n !== null && n !== (f.fontSize ?? 0) && update({ fontSize: n })}
         />
       </label>
+      <div class="prop">
+        <span class="key">{t('dialogs.text.color')}</span>
+        <ColorDropdown
+          label={t('dialogs.text.color')}
+          value={rgbToHex(f.textColor ?? null) ?? '#000000'}
+          onPick={(hex) => hex && update({ textColor: hexToRgb(hex) })}
+          command="field-props.textColor"
+        />
+      </div>
     {/if}
-    <label class="prop">
+    <div class="prop">
       <span class="key">{t('forms.border')}</span>
       <span class="swatches">
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('forms.border')}
           value={rgbToHex(f.borderColor) ?? '#000000'}
-          oninput={(e) => update({ borderColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.border"
-          class="color-input"
+          onPick={(hex) => hex && update({ borderColor: hexToRgb(hex) })}
+          command="field-props.border"
         />
         {#if f.borderColor}
           <button type="button" class="clear" onclick={() => update({ borderColor: null })}
@@ -206,16 +202,15 @@
           </button>
         {/if}
       </span>
-    </label>
-    <label class="prop">
+    </div>
+    <div class="prop">
       <span class="key">{t('forms.background')}</span>
       <span class="swatches">
-        <input
-          type="color"
+        <ColorDropdown
+          label={t('forms.background')}
           value={rgbToHex(f.backgroundColor) ?? '#ffffff'}
-          oninput={(e) => update({ backgroundColor: hexToRgb(e.currentTarget.value) })}
-          data-command="field-props.background"
-          class="color-input"
+          onPick={(hex) => hex && update({ backgroundColor: hexToRgb(hex) })}
+          command="field-props.background"
         />
         {#if f.backgroundColor}
           <button type="button" class="clear" onclick={() => update({ backgroundColor: null })}
@@ -224,7 +219,7 @@
           </button>
         {/if}
       </span>
-    </label><button
+    </div><button
       type="button"
       class="field-delete"
       data-testid="field-delete"
@@ -305,7 +300,8 @@
     font-size: 12px;
   }
 
-  .number-input {
+  .number-input,
+  .prop :global(.unit-input) {
     height: 1.5rem;
     width: 4rem;
     border-radius: 0.25rem;
@@ -317,9 +313,9 @@
     font-size: 12px;
   }
 
-  .color-input {
-    height: 1.5rem;
-    width: 2.5rem;
+  /* a UnitField's input (a child component's): room for the unit */
+  .prop :global(.unit-input) {
+    width: 5rem;
   }
 
   .swatches {

@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { flushSync, mount, unmount, tick } from 'svelte'
+import { pickMoreColor, typeMoreColor } from './helpers/more-colors'
 import { LANGS, type Lang } from '@gladoffice/i18n'
 import {
   buildShapeParagraphXml,
@@ -20,6 +21,14 @@ import { WRAP_OPTIONS } from '../src/renderer/wrap-options'
 import { createShapeTabActions, type ShapeTabProps } from '../src/renderer/shape-tab-actions'
 import ShapeTab from '../src/web-svelte/ShapeFormatTab.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+
+// More Colors loads its square asynchronously, and while a test waits ProseMirror measures the
+// selection, which jsdom's Range cannot
+Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] })
+Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+  configurable: true,
+  value: () => new DOMRect(),
+})
 
 vi.mock('react', () => {
   throw new Error('Svelte Shape Format must not load React')
@@ -115,15 +124,10 @@ function key(el: HTMLElement, key: string) {
     el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
   )
 }
-function color(host: HTMLElement, label: string, hex: string | null) {
+async function color(host: HTMLElement, label: string, hex: string | null) {
   click(button(host, label))
   if (hex === null) click(host.querySelector('.gcp-auto')!)
-  else
-    flushSync(() => {
-      const input = host.querySelector<HTMLInputElement>('input[type="color"]')!
-      input.value = `#${hex}`
-      input.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+  else await pickMoreColor(host, `#${hex}`)
 }
 function subEditor() {
   const sub = new Editor({
@@ -140,16 +144,16 @@ function subEditor() {
   })
   return sub
 }
-it('shape fill and outline preserve geometry text sibling boxes and other nodes', () => {
+it('shape fill and outline preserve geometry text sibling boxes and other nodes', async () => {
   const { host, editor } = render()
   const before = structuredClone(editor.getJSON())
-  color(host, 'Shape Fill', 'FF0000')
-  color(host, 'Shape Outline', '00FF00')
+  await color(host, 'Shape Fill', 'FF0000')
+  await color(host, 'Shape Outline', '00FF00')
   expect(box(editor)).toEqual({ ...initialBox(), fill: 'FF0000', borderColor: '00FF00' })
   expect(box(editor, 0, 1)).toEqual(before.content![0].attrs!.textboxes[1])
   expect(editor.state.doc.child(1).toJSON()).toEqual(before.content![1])
-  color(host, 'Shape Fill', null)
-  color(host, 'Shape Outline', null)
+  await color(host, 'Shape Fill', null)
+  await color(host, 'Shape Outline', null)
   expect(box(editor)).not.toHaveProperty('fill')
   expect(box(editor)).not.toHaveProperty('borderColor')
   for (let i = 0; i < 4; i++) expect(editor.commands.undo()).toBe(true)
@@ -157,7 +161,7 @@ it('shape fill and outline preserve geometry text sibling boxes and other nodes'
   for (let i = 0; i < 4; i++) expect(editor.commands.redo()).toBe(true)
   expect(box(editor).widthPx).toBe(189)
 })
-it('shape object text controls apply marks color and alignment with isolated undo', () => {
+it('shape object text controls apply marks color and alignment with isolated undo', async () => {
   const { host, editor } = render()
   const before = editor.getJSON()
   for (const [mark, label] of [
@@ -169,9 +173,9 @@ it('shape object text controls apply marks color and alignment with isolated und
     expect(runs(editor).every((run) => run[mark] === true)).toBe(true)
     expect(button(host, translate('en', label)).getAttribute('aria-pressed')).toBe('true')
   }
-  color(host, 'Font Color', 'FF0000')
+  await color(host, 'Font Color', 'FF0000')
   expect(runs(editor).every((run) => run.color === 'FF0000')).toBe(true)
-  color(host, 'Font Color', null)
+  await color(host, 'Font Color', null)
   expect(runs(editor).every((run) => !('color' in run))).toBe(true)
   for (const [align, label] of [
     ['left', 'ribbonAlignLeftTip'],
@@ -187,7 +191,7 @@ it('shape object text controls apply marks color and alignment with isolated und
   for (let i = 0; i < 10; i++) expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(before)
 })
-it('shape controls route text formatting into the active textbox selection', () => {
+it('shape controls route text formatting into the active textbox selection', async () => {
   const { host, editor, refresh } = render()
   const sub = subEditor()
   const before = editor.getJSON()
@@ -200,7 +204,7 @@ it('shape controls route text formatting into the active textbox selection', () 
     sub.state.doc.firstChild!.firstChild!.marks.some((mark) => mark.type.name === 'bold'),
   ).toBe(true)
   expect(sub.state.doc.firstChild!.lastChild!.marks).toHaveLength(0)
-  color(host, 'Font Color', 'FF0000')
+  await color(host, 'Font Color', 'FF0000')
   expect(
     sub.state.doc.firstChild!.firstChild!.marks.find((mark) => mark.type.name === 'docTextStyle')
       ?.attrs.color,
@@ -239,7 +243,7 @@ it('shape wrapping preserves six modes and stacking preserves all four commands'
   })
   expect(box(editor, 0, 1)).toEqual({ ...initialBox(), paras: [{ runs: [{ text: 'sibling' }] }] })
 })
-it('line shapes hide fill and readonly textbox models hide text controls', () => {
+it('line shapes hide fill and readonly textbox models hide text controls', async () => {
   const { host, editor } = render()
   flushSync(() =>
     editor.commands.updateAttributes('docProtected', {
@@ -249,7 +253,7 @@ it('line shapes hide fill and readonly textbox models hide text controls', () =>
   expect(button(host, 'Shape Fill')).toBeUndefined()
   expect(button(host, 'Shape Outline')).toBeTruthy()
   expect(button(host, translate('en', 'ribbonBoldTip'))).toBeUndefined()
-  color(host, 'Shape Outline', 'FF0000')
+  await color(host, 'Shape Outline', 'FF0000')
   expect(box(editor).borderColor).toBe('FF0000')
 })
 it.each([
@@ -265,7 +269,7 @@ it.each([
 ] as const)('captured shape palette rejects stale %s', async (reason) => {
   const { host, editor, props, dispose, actions } = render()
   click(button(host, 'Shape Fill'))
-  const input = host.querySelector<HTMLInputElement>('input[type="color"]')!
+  const apply = await typeMoreColor(host, '#ff0000')
   const captured = actions.capture()
   if (reason === 'selection') flushSync(() => editor.commands.setNodeSelection(1))
   if (reason === 'document')
@@ -290,10 +294,7 @@ it.each([
     await dispose()
     actions.dispose()
   }
-  flushSync(() => {
-    input.value = '#ff0000'
-    input.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  flushSync(() => apply.click())
   expect(actions.style('fill', 'FF0000', captured)).toBe(false)
   if (!editor.isDestroyed) expect(box(editor).fill).toBe('4472C4')
 })
@@ -367,10 +368,10 @@ it('shape formatting and arrangement survive DOCX save and reopen', async () => 
   editor.commands.setNodeSelection(0)
   editor.commands.updateAttributes('docProtected', { textboxes: [initialBox()] })
   const { host } = render(editor)
-  color(host, 'Shape Fill', 'FF0000')
-  color(host, 'Shape Outline', '00FF00')
+  await color(host, 'Shape Fill', 'FF0000')
+  await color(host, 'Shape Outline', '00FF00')
   click(button(host, translate('en', 'ribbonBoldTip')))
-  color(host, 'Font Color', '0000FF')
+  await color(host, 'Font Color', '0000FF')
   click(button(host, translate('en', 'ribbonAlignRightTip')))
   click(button(host, translate('en', 'appBringToFront')))
   const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
@@ -415,15 +416,14 @@ it.each(['permission', 'editable', 'destroy', 'dispose'] as const)(
     if (!editor.isDestroyed) expect(editor.getJSON()).toEqual(before)
   },
 )
-it('dismissed native color choices and pending keyboard focus cannot revive palettes', async () => {
+it('dismissed custom color choices and pending keyboard focus cannot revive palettes', async () => {
   const { host, editor, dispose } = render()
   const fill = button(host, 'Shape Fill')
   click(fill)
-  const oldInput = host.querySelector<HTMLInputElement>('input[type="color"]')!
+  const oldApply = await typeMoreColor(host, '#ff0000')
   key(fill, 'Escape')
   click(fill)
-  oldInput.value = '#ff0000'
-  oldInput.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync(() => oldApply.click())
   expect(box(editor).fill).toBe('4472C4')
   key(fill, 'Escape')
   key(fill, 'ArrowDown')

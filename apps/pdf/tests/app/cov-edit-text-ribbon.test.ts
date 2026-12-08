@@ -3,11 +3,10 @@
 // runs, Undo restores them, and the saved PDF carries the change.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent } from '@testing-library/dom';
 import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { command, pickOption } from './helpers/commands';
+import { command, pickColor, pickOption } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 import { currentDocumentBytes, editorStore, enterEditMode } from '@/app/editor/editorSession';
@@ -161,13 +160,13 @@ describe('PDF Edit tab: Font group', () => {
   it('Fill recolours the selected run, Undo restores it, the saved PDF keeps the colour', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id);
-    const fill = command<HTMLInputElement>('ribbon.edit.font.fill');
-    flushSync(() => fireEvent.input(fill, { target: { value: '#ff0000' } }));
+    const fill = command('ribbon.edit.font.fill');
+    await pickColor(fill, 'Red');
     expect(runWith(FOX).fill).toEqual({ r: 255, g: 0, b: 0, a: 255 });
     expect(runWith(PACK).fill).toEqual({ r: 0, g: 0, b: 0, a: 255 });
     await undo();
     expect(runWith(FOX).fill).toEqual({ r: 0, g: 0, b: 0, a: 255 });
-    flushSync(() => fireEvent.input(fill, { target: { value: '#ff0000' } }));
+    await pickColor(fill, 'Red');
     const out = await saved();
     expect(out.runs.find((r) => r.text.includes('quick brown fox'))!.fill).toEqual({
       r: 255,
@@ -180,20 +179,20 @@ describe('PDF Edit tab: Font group', () => {
   it('Outline strokes the selected run, Undo removes it, the saved PDF keeps the outline', async () => {
     await openInEditor(SUBSET);
     select(runWith(FOX).id);
-    const outline = command<HTMLInputElement>('ribbon.edit.font.outline');
-    flushSync(() => fireEvent.input(outline, { target: { value: '#0000ff' } }));
+    const outline = command('ribbon.edit.font.outline');
+    await pickColor(outline, 'Blue');
     let run = runWith(FOX);
     expect(run.renderMode).toBe(2);
-    expect(run.stroke).toEqual({ r: 0, g: 0, b: 255, a: 255 });
+    expect(run.stroke).toEqual({ r: 0, g: 112, b: 192, a: 255 });
     expect(run.strokeWidth).toBe(0.5);
     await undo();
     run = runWith(FOX);
     expect(run.renderMode).toBeUndefined();
     expect(run.stroke).toBeUndefined();
-    flushSync(() => fireEvent.input(outline, { target: { value: '#0000ff' } }));
+    await pickColor(outline, 'Blue');
     const reread = (await saved()).runs.find((r) => r.text.includes('quick brown fox'))!;
     expect(reread.renderMode).toBe(2);
-    expect(reread.stroke).toEqual({ r: 0, g: 0, b: 255, a: 255 });
+    expect(reread.stroke).toEqual({ r: 0, g: 112, b: 192, a: 255 });
   });
 });
 

@@ -2765,6 +2765,78 @@ never shows a download bar`.
     - `lets plain text take another extension`
 
     Exports follow the same rule without the plain-text exception (below).
+
+  - **Save state** (owner-approved design, 2026-12-07; TODO.md: Shell save state machine).
+    One small model replaces the flags (`dirty`, `generation`, `saveAsFirst` read as "never had
+    a file", `reopenedOnSave`, the recovery file in `tab.file`). Until every editor reports
+    `onEdit`, a legacy `onDirty(true)` counts as one revision and a legacy capture holds the
+    revision reported before it was asked; `saveAsFirst` remains for a file the tab keeps as `own` but
+    must not save over unasked (a rename the file cannot follow, an import report, a newer file). The model follows, after its two exceptions to "another
+    format is a copy" (kept from the earlier rules, coordinator decision 2026-12-07); a loss
+    warning's choice of another format (`saveAsFormat`) is judged by the same rules once the
+    capture answers:
+    - **Exception: the editor's own project** (`SaveFormat.project`, Audio's project) is an own target from
+      any format (Save as type, below; owner decision, 2026-12-02). Reason: the project holds the
+      whole document (every track, label and setting), so it loses nothing; leaving the tab on
+      the WAV it opened would make the next Save flatten the work the user just kept.
+    - **Exception: a change of form only** (a package's ZIP file and its folder) is a copy in a git folder
+      and otherwise an own target that editors other than Image, Audio and Music reopen on.
+      Reason: both forms hold the same document in the same format, so nothing is lost and the
+      tab follows the form the user chose; in a git folder the tracked form is the one versions
+      are made of, so the other form is a copy that makes no version (git-folder.md, Opening).
+    - **Revisions.** The editor numbers its document: `rev` starts at 0 and grows by one on every
+      change the user or an agent makes, an undo and a redo included, never back. It reports
+      `onEdit(rev)` (replacing `onDirty`; a clean report no longer exists). The tab keeps
+      `editRev` (last reported), `savedRev` (what its own file holds) and `copiedRev` (what its
+      recovery copy holds). **Unsaved is `editRev > savedRev`**, nothing else; an undo back to
+      the saved text is still unsaved until a Save, as in Audio today.
+    - **Captures.** A capture answers `{ bytes, rev, captureId }`. The editor reads the
+      committed document and its `rev` in one synchronous step before any await (never a live
+      preview, an open dialog's or tool's state, or a mesh in edit), then encodes from that
+      snapshot. A late answer to a capture the shell stopped waiting for (timeout, closed host)
+      is dropped by its `captureId`; it never replaces kept bytes or answers a later `saved`.
+    - **The tab's file.** `own`: the tab's file (id, handle, name, format, form) or none. A
+      recovery copy is a separate record (`recovery`, with `copiedRev`) and is never assigned to
+      `own`; Open with, rename, Save As and Discard read `own` only.
+    - **Phases.** `idle` → `choosing` (type dialog, picker) → `writing` → `idle`. Before the
+      editor is asked, the shell decides the target once: **own** (Save, or Save As in the same
+      format), **copy** (another format while `own` exists, an export format, a viewer: a new id,
+      the tab unchanged), or **adopt** (another format while `own` is none: Image, Audio, Music
+      and Audio's project take it in place; other editors reopen on it). Cancel, a failure or a
+      timeout returns to `idle` with nothing changed. Success: `own` becomes the destination as
+      written (the write decides it; a failed store of the record only warns),
+      `savedRev = max(savedRev, capture.rev)`, and the editor gets `saved({ rev, captureId })`
+      to mark exactly that step of its history saved. Recovery captures wait in `choosing` and
+      `writing`; a recovery copy is removed only if `copiedRev <= savedRev`.
+    - **Seeded tabs** (a template, a library piece, a duplicate, a version preview, a linked
+      picture whose host closed) have `own` none plus `seed` (the file they started from, for the
+      dialog's folder and name and the Save as type preselection), so their first Save asks where
+      and is an adopt; a rename never changes this. An import report and a newer file keep their
+      file as `own` with `saveAsFirst` instead, because features that act on the document's file
+      (Inspect document, versions and Restore, Remove from list) must work for these tabs.
+    - **Linked tabs**: a host that closes during `writing` fails the save (`idle`, `savedRev`
+      unchanged); the editor's Save stays enabled while the tab is unsaved.
+
+    It closes TODO "Shell save state machine" (all its sub-items: recovery vs own file, seeded vs
+    never-saved, the reopen cases now only for adopt, decided-before-capture, storage failure,
+    the capture keeper, and the editor items through the revision rule: 3D's saved step, undo
+    during a write, a capture read before its await, previews kept out of captures, Code & Text's
+    encoding choice as a change) and TODO "SVG save during a slow save". Acceptance (shell,
+    `apps/web/tests/save-state.test.ts`): `unsaved is only an edit revision past the saved one`,
+    `an edit made while a save writes keeps the tab unsaved`, `an undo back to the saved state
+while a save writes keeps the tab unsaved`, `a save marks saved only the revision its capture
+holds`, `a late answer to a capture the shell gave up on is dropped`, `the target own, copy or
+adopt is decided before the editor is asked`, `a recovery copy never becomes the file a Save
+As or Open with reads`, `a seeded tab's first Save asks where and adopts the file`,
+    `Inspect document › Remove on an imported PowerPoint removes the notes`, `the first save of an
+imported file keeps the version it overwrites`, `Remove from list keeps an open deck's versions`, `a rename
+the file cannot follow never makes a media Save As adopt a flattened copy`, `a Save As written
+to disk whose storage failed never sends the next Save to the other file`, `a linked tab whose
+host closes while it encodes neither waits forever nor clears its own dirty flag`, `the capture
+keeper names only a capture its host still keeps`; per editor (Docs, Design, Image, Audio,
+    Music, Code & Text, SVG Vector, 3D): `an edit made while a save writes is in the next save,
+after that save completes`, `a capture reads the committed document before it awaits`, and the
+    editor tests listed under the TODO line keep their names.
 - **Version history.** Every save of a tab's own file keeps a local version of it, and
   File › Version history… lists, previews, restores and, in Docs and PDF, compares them
   ([version-history.md](version-history.md)).
@@ -2780,8 +2852,17 @@ never shows a download bar`.
   An editor may also select another advertised format in its loss warning
   (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
-  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
-  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
+  writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
+  state and undo history, unless the tab has no file of its own yet (never saved, or seeded
+  with a file it never saved; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
+  Image, Audio and Music without reopening, every other editor (which writes one format per
+  document) reopened on it in the same place. A package's other form (its ZIP file or its
+  folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
+  reopens the tab on the written form. An AI's Save As that writes a copy answers with the
+  copy's name and method, not the tab's (`the shell control saves in the chosen format without
+the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
+copy and the tab stays on its own file`, `a never-saved document's cross-format Save As reopens
+the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
@@ -2844,23 +2925,24 @@ picture's first Save As in another format takes the written file as the tab's ow
   format: Save As in one writes the copy, and the tab stays on its workbook (its file,
   name, format, unsaved state and undo history), a never-saved workbook included, which
   stays unsaved and untitled rather than taking the copy's name. The full-fidelity types
-  (xlsx, xlsm, xls, ods) still reopen the tab on the saved file, and so does the loss
-  warning's **Save as .xlsx**. Acceptance: `a Sheets Save As in a text type writes a copy
+  (xlsx, xlsm, xls, ods) and the loss warning's **Save as .xlsx** follow the rule above: a
+  copy, unless the workbook has no file of its own yet. Acceptance: `a Sheets Save As in a text type writes a copy
 and the tab keeps its workbook`, `a never-saved workbook saved as CSV stays an unsaved
 workbook`. **A lossy Save As writes a copy** (owner decision, 2026-11-13): one rule now
   holds for every editor: a Save As to a format that cannot hold the whole document writes
   a copy and never replaces the tab. In Docs the text types txt, md and html are export
   formats unless they are the tab's own format (a file opened as Markdown, text or HTML
-  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf still reopen the tab
+  still saves in place); docx, docm, dotx, dotm, doc, odt and rtf follow the rule above
   ([docs-format-entry.md](docs-format-entry.md)). In Code & Text every conversion is an
   export format except JSON to YAML, which holds every JSON value
   ([conversions.md](conversions.md), 5). The tab keeps its file, name, format, unsaved
   state and undo history, a never-saved tab included, which stays unsaved. Acceptance:
   `a Docs Save As in a text type writes a copy and the tab keeps its document`,
   `a Code & Text lossy conversion writes a copy and the tab keeps its file`
-  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a save in another format
-  than the tab's reopens the tab on the saved file in the same place
-  (docs/spec/docs-format-entry.md). The reopened tab edits the file its editor just
+  (`apps/web/tests/workspace-save-as.test.ts`). In the other editors a tab with no file of its
+  own yet is reopened on the file a save in another format wrote, in the same place
+  (docs/spec/docs-format-entry.md); an edit made while it was written keeps the tab as it was,
+  unsaved, instead. The reopened tab edits the file its editor just
   wrote, where the user picked it: its next Save writes there without asking, also in
   Slides, whose import report otherwise makes an opened file's first save ask where
   (PowerPoint files, below). Acceptance: `a tab reopened after a cross-format Save As
@@ -3360,6 +3442,13 @@ keep their own controls in the top bar.
     (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
     picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
     and a score PDF takes its locale's paper.
+  - **Default paper (Docs)** (owner decision, 2026-12-07), under the Region Select: the
+    shared Select of **Region default** (the default, nothing stored), then the Docs Size
+    gallery's papers (`PAPER_SIZES`: Letter, Legal, Executive, A3, A4, A5, B4 and B5 (JIS),
+    Tabloid, Statement, the envelopes; `gladoffice.docs.defaultPaper` = the paper's key).
+    A chosen paper takes the Region's place for a new Docs document and a Word section
+    without a page size (`defaultPaper()`); the score PDF, Design, Slides, the PDF editor
+    and the CLI keep their rules.
   - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
     region-dependent built-in formats are shown, and typed numbers, dates and CSV files
     are read, with the region's date formats and decimal and group separators, from `Intl`
@@ -3368,9 +3457,11 @@ keep their own controls in the top bar.
 
   Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
 then the browser's languages, then the interface language`, `a stored region wins and an
-unknown one is ignored`, `Letter regions print on Letter and the rest on A4`;
+unknown one is ignored`, `Letter regions print on Letter and the rest on A4`, `Region
+default follows the region`;
   (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
-stores only a change from the default`.
+stores only a change from the default`, `Default paper (Docs) starts with Region default and
+stores only a chosen size`.
 
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
@@ -3823,6 +3914,46 @@ design's Choose a template opens the library over the whole window`
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
+- **Units inside number fields** (owner decisions, 2026-12-05, revised 2026-12-07: the
+  2026-12-07 rule supersedes "every numeric field"). A field shows its unit for an angle
+  (°), a percentage (%), a time (s, ms), a multiplier (×, a line height of 1.25), a length in
+  a dialog or a property panel (pt, cm, mm, in, px) and the font size everywhere (pt in
+  Docs, Sheets and Slides, px in Design, Website & App, Video, SVG Vector and Image, so it
+  always says which). It shows none for a plain length in a narrow toolbar (a line width, a
+  corner radius, a border width, Image's options bar sizes) and for the position and size
+  fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
+  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
+  lengths keep their unit, which follows the measurement-unit preference. The unit is
+  written inside the field at its end (the right in left-to-right languages) in
+  `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It
+  is the field's accessible description (`aria-describedby` on the unit). A letter unit
+  keeps a space's width from the number (12 px, 2.5 cm, 300 ms) and °, % and × sit against
+  it (90°, 50%, 1.5×), in the field (the room `UnitBox` keeps before the unit) and wherever a
+  value is written with its unit in text. The symbols are the same in every UI language and
+  are never translated: pt, px, cm, mm, in, pi, em, °, %, s, ms, × (a label that only
+  repeated the unit, such as "Size (pt)", drops it). Typing a
+  value with a unit converts it to the field's unit, with or without a space: `16px`,
+  `12 px`, `0.5cm`, `12pt`, `12` with the Chinese point word, `1in`, `2,5 cm`,
+  and the localized unit words a user may type (Chinese, Japanese, Korean, Russian, Hebrew,
+  Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
+  cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
+  parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
+  lighter form: Docs' ribbon font size takes a number with pt or the Chinese point word and draws its unit with
+  the box loaded just after the first paint; SVG Vector's Properties and timeline stay number
+  fields with the unit written at their end (`property-suffix`), px unless another; typed
+  units there are Beta. Each editor keeps its
+  domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
+  SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
+  pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
+  Docs' length fields follow its measurement-unit preference. One helper parses, converts
+  and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
+  number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
+  box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
+  `a typed value with a unit converts to the field unit`, `localized unit words convert`,
+  `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
+describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`;
+  `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
+  Artboard per kind, SVG Vector, Image, PDF).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
@@ -3896,10 +4027,10 @@ its list when the focus moves to another field of its shadow root (AI settings)`
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
 the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
 modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
-and takes no focus once the user has gone on to another field`. Where even `LazySelect` does not fit
-  a budget the field stays native until the owner decides (2026-12-06: the Home recent sort,
-  initial JavaScript; the image editor's Layers blend mode and the SVG editor's Properties and
-  Effects fields, first open; tools/native-controls-pending.json). Its props, binding and events are
+and takes no focus once the user has gone on to another field`. The Home recent sort, the image
+  editor's Layers blend mode and the SVG editor's Properties and Effects fields are `LazySelect`s
+  too (2026-12-07); where one breaks a budget, other opening code moves to a later tier, never a
+  raise (AGENTS.md, pitfall 9). Its props, binding and events are
   `Select`'s (the parity table runs on it too; `LazySelect › opens the list of a click given
 before Select was in, with focus on the field`). A list is not virtualised until a
   measured list needs it. Tests: the parity table `Select parity with a native select`
@@ -3961,9 +4092,24 @@ order`, `calendar › reads a date typed as digits only, in the language's order
 a month's grid has every day once in any time zone`.
 - **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
   native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
-  the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
+  the shared `ColorDropdown` or `ColorPicker`. A colour field is `ColorDropdown`'s well: its
+  palette's More Colors opens our own colour square and hex field in the panel; a field with a
+  live preview picks as the colour moves, one without (`live={false}`) shows it in the well and
+  picks once when the palette closes, one undo step, as the native input's `change` did; the
+  palette's strings are its own, every language in `packages/ui/src/strings-color-picker.ts`.
+  A palette that closes on every pick (Docs' ribbon palette) gets an Apply button under the
+  square, and the colour waits for it. The palette loads on the field's first open, and the
+  square on More Colors' first press, so a field costs only its well when an editor opens.
+  Tests: `ColorPicker keyboard grid › More Colors opens our own colour square and hex field,
+never a native picker`, `ColorDropdown colour field › without live, More Colors shows in the well
+and picks once when the palette closes`. `alert`, `window.confirm` and `window.prompt` are
   an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
-  are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
+  are the shared toast or notice and questions the shell's confirm dialog. An editor asks through
+  the platform's `dialogs` (`confirm`, and `alert` with only an OK button), which the shell backs
+  with that dialog (`setDialogHost`); an editor frame sends the question to the shell (`confirm`,
+  answered by `confirmed`), so the browser's dialog is never reached, in the desktop app either.
+  Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
+a frame's question is the shell's dialog: the answer comes back, a closed frame says no`. File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
@@ -3987,7 +4133,12 @@ a month's grid has every day once in any time zone`.
   only one then; `none` on the repository's first push, when nothing is compared) fails, each
   kind on its own. With no merge base (a shallow clone, no `next`) the check fails and says
   how to fetch it, never comparing the list with itself; a merge base without the list means
-  the change brings it. It is empty before Alpha. Tests: `check-native-controls › a
+  the change brings it. It is empty before Alpha. Document content stays native for good, in
+  the check's own `NATIVE` list with its reason (owner decision, 2026-12-07): the PDF's combo
+  and list form fields (they lie transparent over the page picture and show their text only
+  while focused) and a design's form select on the canvas (the exported site writes it
+  native). Tests: `check-native-controls › document content on the native list stays native,
+one control more fails`, `check-native-controls › a
 native select, date input or colour input fails`, `check-native-controls › a Svelte
 expression with > in the tag does not hide its type`, `check-native-controls › a control
 built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
