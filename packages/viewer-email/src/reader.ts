@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The message as the agent reads it (docs/spec/viewers.md, AI): its headers, its body as
- * text and its attachments by name, type and size, never their bytes. DOM-free but for a
+ * text and its attachments by name, type and size, never their bytes; an attachment is
+ * saved as a file, as Save attachment does. DOM-free but for a
  * message with only an HTML body, whose text the browser takes out. Loaded with the first
  * agent call.
  */
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import type { Message } from './message'
+import { attachmentFile, type Message } from './message'
 
 const PARTS = ['headers', 'body', 'attachments']
+/** Save attachment: `<n>` is its place in the attachments part, from 1 */
+const SAVES = ['attachment:<n>']
 
 export function emailReader(message: Message): ViewerReader {
   const headers = {
@@ -27,7 +30,17 @@ export function emailReader(message: Message): ViewerReader {
         date: message.date,
         attachments: message.attachments.length,
         parts: PARTS,
+        ...(message.attachments.length ? { saves: SAVES } : {}),
       }
+    },
+    async save(part) {
+      const n = Number(/^attachment:(\d+)$/.exec(part)?.[1])
+      const attachment = message.attachments[n - 1]
+      if (!attachment)
+        throw new Error(
+          `Unknown part "${part}"; save attachment:<n>, n from 1 to ${message.attachments.length}.`,
+        )
+      return { file: attachmentFile(message, attachment) }
     },
     async read({ part = 'body' }) {
       if (part === 'headers') return { data: headers }

@@ -154,6 +154,10 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'shape-path'
+  // The Design editor's strings for another editor (svg-editor.md, Basic shapes) stay in the
+  // chunk of their first user, Audio's sound names, as one chunk before they were shared.
+  if (/\/packages\/artboard\/src\/(?:i18n\/strings-in|sound\/label-names)\.ts$/.test(path))
+    return 'label-names'
   // The canvas's right-click layer menu joins the Layers panel's chunk, which shows it too.
   if (
     /\/apps\/svg\/src\/components\/LayersPanel\/(?:LayersPanel|LayerContextMenu)\.svelte(?:\?|$)/.test(
@@ -357,7 +361,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
  * (`renderer/html-export.ts`); the inline save's chart patcher; and the code of the AI's list,
- * tab-stop and row-height ops with the list marker overlay they share with the list dialogs
+ * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
  * `editor/list-formats.ts` the define dialogs share, Word's multilevel list library
  * `renderer/multilevel-library.ts` of the Multilevel List gallery, the list dialogs' numbering
@@ -368,7 +372,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -456,3 +460,10 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  */
 export const soundTags =
   /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/
+
+/**
+ * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner
+ * every MP4 writer runs (`mp4-times.ts`, about 0.5 KB, which Rollup left in a chunk of its
+ * own); one request on export, never in a first open.
+ */
+export const mp4Helpers = /\/packages\/audio-core\/src\/encoders\/(?:aac-choice|mp4-times)\.ts$/

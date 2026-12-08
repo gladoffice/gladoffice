@@ -260,7 +260,7 @@ export const pl = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Prześlij obraz…',
   ribbonPictureImageLibrary: 'Biblioteka obrazów…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'Biblioteka zasobów SVG…',
   ribbonChart: 'Wykres',
   ribbonChartTip: 'Wstaw wykres (kolumnowy, liniowy lub kołowy)',
   ribbonShapes: 'Kształty',

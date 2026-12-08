@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import JSZip from 'jszip'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
@@ -8,7 +8,10 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { evaluateIf, formatFieldDate, formatSeqNumber } from '@gladoffice/docs-core/ai/field-ops'
+
+beforeAll(() => loadMoreOps())
 
 interface JsonNode {
   type: string

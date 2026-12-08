@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { textTools } from '@gladoffice/code/agent/tools'
+import { TEXT_RENDER } from '@gladoffice/code/agent/render'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { audioTools } from '@gladoffice/audio/agent/surface'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
@@ -13,15 +14,19 @@ import { pictureSearchTool } from '@gladoffice/platform/library-search-tools'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { IN_APP_TOOLS } from '../src/surface'
 
-/** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
+/**
+ * The Sheets assistant's tool names, read from its source (its module needs the app's window
+ * types): the workbook tools and the dock's own (create_document, merge_attached_workbooks).
+ */
 export function sheetsAppTools(): string[] {
-  const source = readFileSync(
-    join(__dirname, '../../../apps/sheets/src/renderer/ai/tools/definitions.ts'),
-    'utf8',
-  )
+  const ai = join(__dirname, '../../../apps/sheets/src/renderer/ai')
+  const source = readFileSync(join(ai, 'tools/definitions.ts'), 'utf8')
   const list = source.slice(source.indexOf('export const WORKBOOK_TOOLS'))
   const names = [...list.matchAll(/^ {4}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
-  if (!names.includes('get_workbook_context')) throw new Error('the Sheets tool list moved')
+  const dock = readFileSync(join(ai, 'shared-agent.ts'), 'utf8')
+  names.push(...[...dock.matchAll(/^ {2}name: '([a-z_]+)'/gm)].map((m) => m[1]!))
+  if (!names.includes('get_workbook_context') || !names.includes('create_document'))
+    throw new Error('the Sheets tool list moved')
   return names
 }
 
@@ -64,7 +69,7 @@ export function appToolNames(): string[] {
       ...IN_APP_TOOLS,
       ...DOCS_APP_TOOLS.map((t) => t.name),
       ...sheetsAppTools(),
-      ...textTools().map((t) => t.tool.name),
+      ...[...textTools(), TEXT_RENDER].map((t) => t.tool.name),
       ...musicTools().map((t) => t.tool.name),
       ...audioTools().map((t) => t.tool.name),
       ...Object.values(artboardTools())

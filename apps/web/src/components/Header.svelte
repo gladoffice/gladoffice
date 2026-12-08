@@ -382,7 +382,7 @@
             >{/if}{#if playbackShare(tab.playback) !== undefined}<span
               class="tab-progress"
               aria-hidden="true"
-              style:inline-size="{playbackShare(tab.playback)! * 100}%"
+              style:transform="scaleX({playbackShare(tab.playback)})"
             ></span>{/if}<span
             class="tab-close"
             aria-hidden="true"

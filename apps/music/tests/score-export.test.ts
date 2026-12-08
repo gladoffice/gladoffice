@@ -12,6 +12,7 @@ import { pdfToText } from '@gladoffice/file-parse'
 import { parseMusicFile } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { drawScore, exportScore, paperFor, writtenSystems } from '../src/score-export'
+import { REGION_KEY } from '@gladoffice/platform/region'
 import { systemHeight } from '../src/notation'
 import { en } from '../src/strings'
 
@@ -228,6 +229,16 @@ it('music score PDF uses Letter where the locale does and A4 elsewhere', async (
   const a4 = await size('fr-FR')
   expect(a4.width).toBeCloseTo(595.28, 1)
   expect(a4.height).toBeCloseTo(841.89, 1)
+  // the app gives no locale: Settings › Region decides (shell.md, Settings › Region)
+  const { locale: _, ...app } = options()
+  const width = async (region: string) => {
+    localStorage.setItem(REGION_KEY, region)
+    const page = (await PDFDocument.load(await exportScore(doc(), 'pdf', app))).getPage(0)
+    localStorage.removeItem(REGION_KEY)
+    return page.getSize().width
+  }
+  expect(await width('DE')).toBeCloseTo(595.28, 1)
+  expect(await width('CA')).toBe(612)
 })
 
 it('music score PDF opens in pdf.js with its title in the text layer', async () => {

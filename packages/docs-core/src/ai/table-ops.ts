@@ -45,7 +45,7 @@ export interface TableOpHelpers {
   checkHex(value: unknown, where: string, field: string): string | null
 }
 
-interface CellRange {
+export interface CellRange {
   row: number
   col: number
   rowEnd?: number
@@ -138,7 +138,7 @@ function checkPosition(op: Op, where: string): string | null {
   return `${where}: position must be "before" or "after"`
 }
 
-function checkRange(value: unknown, where: string, key: string): string | null {
+export function checkRange(value: unknown, where: string, key: string): string | null {
   if (!value || typeof value !== 'object')
     return `${where}: ${key} must be { row, col, rowEnd?, colEnd? }`
   const r = value as Record<string, unknown>
@@ -159,7 +159,7 @@ function checkRange(value: unknown, where: string, key: string): string | null {
   return null
 }
 
-function rectOf(range: CellRange | undefined, map: TableMap, op: string): Rect {
+export function rectOf(range: CellRange | undefined, map: TableMap, op: string): Rect {
   if (!range) return { left: 0, top: 0, right: map.width, bottom: map.height }
   const top = range.row
   const left = range.col
@@ -998,7 +998,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
 }
 
 /** a cell margin in twips (0 allowed), NaN when invalid */
-function parseMargin(value: unknown): number {
+export function parseMargin(value: unknown): number {
   if (value === 0) return 0
   return parseTableLength(value) ?? Number.NaN
 }

@@ -20,6 +20,7 @@ import {
   columnLabel,
   formatAddress,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { areasOverlap } from '@gladoffice/xlsx-gateway/domain/pivot-layout'
 import { removeDuplicateRows } from '../remove-duplicates'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
@@ -404,7 +405,9 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     applyAiConditionalFormat(sheetById(op.sheetId), op)
   } else if (op.op === 'clear_conditional_formats') {
     const target = sheetById(op.sheetId)
+    const area = op.range === undefined ? null : parseRange(op.range)
     for (const rule of target.getConditionalFormattingRules()) {
+      if (area && !rule.ranges.some((range) => areasOverlap(range, area))) continue
       if (rule.cfId) {
         target.deleteConditionalFormattingRule(rule.cfId)
         run.markApplied()

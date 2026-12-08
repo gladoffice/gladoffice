@@ -483,6 +483,32 @@ describe('editing several layers at once', () => {
     expect(node('b').stroke).toBeNull()
   })
 
+  it('tabbing out of Dash edits nothing', () => {
+    const solid = { ...DEFAULT_STROKE, width: 4, paint: { kind: 'solid', color: '#ff0000' } }
+    const { editor, view, node } = setup([
+      { ...createRect({ id: 'a' }), stroke: { ...solid, dash: [8, 4] } as Stroke },
+      { ...createRect({ id: 'b' }), stroke: { ...solid, dash: [2, 2] } as Stroke },
+    ])
+    const dash = view.getByLabelText('Dash') as HTMLInputElement
+    fireEvent.focus(dash)
+    fireEvent.blur(dash)
+    flushSync()
+    expect([node('a').stroke?.dash, node('b').stroke?.dash]).toEqual([
+      [8, 4],
+      [2, 2],
+    ])
+    expect(editor.document.canUndo()).toBe(false)
+    fireEvent.focus(dash)
+    dash.value = '6 3'
+    fireEvent.input(dash)
+    fireEvent.blur(dash)
+    flushSync()
+    expect([node('a').stroke?.dash, node('b').stroke?.dash]).toEqual([
+      [6, 3],
+      [6, 3],
+    ])
+  })
+
   it('adding a stroke leaves a layer that has one alone', () => {
     const stroke = {
       ...DEFAULT_STROKE,

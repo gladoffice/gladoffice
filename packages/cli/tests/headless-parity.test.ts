@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Reverse parity (docs/spec/agent-editors.md, Headless parity): every tool and op of the Docs,
 // Sheets, Image, Slides (pptx) and PDF assistants, and every target of the conversion table,
-// runs without the app, or is on headless-parity.json with its reason. The gap list only
-// shrinks: a gap that closes must leave it, and `max` comes down with it. The PDF assistant's
-// own names are checked in apps/pdf/tests/app/headless-parity.test.ts.
+// runs without the app, or is on headless-parity.json with its reason; so does the other
+// direction (every headless op is the assistant's, or an `appGaps` entry), and a UI command no
+// AI surface offers is a `notOffered` entry naming its coverage id. The lists only shrink: a
+// gap that closes must leave, and `max` comes down with it. The PDF assistant's own names are
+// checked in apps/pdf/tests/app/headless-parity.test.ts.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,11 +13,16 @@ import { describe, expect, it, vi } from 'vitest'
 import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { REFERENCE_TOOLS } from '@gladoffice/docs-core/ai/reference-tools'
 import { imageOps } from '@gladoffice/image-editor/agent'
+import { needsPictures } from '@gladoffice/artboard/agent/picture-ops'
 import { conversions } from '@gladoffice/platform/conversions'
-import { camelCase, type GuideDomain } from '@gladoffice/platform/op-catalog'
+import { camelCase, snakeCase, type GuideDomain } from '@gladoffice/platform/op-catalog'
 import { allRoutes } from '../src/commands/convert'
+import { GUIDE_DOMAINS } from '../src/commands/guide'
 import { DATA_EXPORTS } from '../src/exports/data-routes'
 import { loadCatalog } from '../src/commands/guide-run'
+import { docsToolName } from '../src/formats/docx-catalog'
+import { DOC_INFO_OP } from '../src/formats/doc-info'
+import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { TOOLS } from '../src/mcp/tools'
 import { imageAppTools, sheetsAppTools, slidesAppTools } from './app-tool-names'
 
@@ -32,6 +39,10 @@ interface Parity {
   same: Record<string, string>
   /** `<domain>:<in-app name>` (`convert:<kind>:<target>`) → why it is not headless yet */
   gaps: Record<string, string>
+  /** `<domain>:<headless op>` the in-app assistant lacks → why */
+  appGaps: Record<string, string>
+  /** `<coverage area>:<command id>` (`<prefix>*` for a group) offered by no AI surface → why */
+  notOffered: Record<string, string>
 }
 const parity = JSON.parse(
   readFileSync(join(import.meta.dirname, 'headless-parity.json'), 'utf8'),
@@ -45,7 +56,21 @@ const parity = JSON.parse(
  * recognizeText, new for the agent and offered through the live connection (owner correction
  * 2026-12-07: OCR is offered to AI).
  */
-const OWNER_ADDED = ['inspect:pdf', 'clean:pdf', 'slides:restyle_design', 'image:recognizeText']
+const OWNER_ADDED = [
+  'inspect:pdf',
+  'clean:pdf',
+  'slides:restyle_design',
+  // listed when the guard began reading the CLI's refused ops, the Sheets dock's own tools and
+  // a kind's own format as a target (ai-parity audit 2026-12-07, Guard holes 3 to 5)
+  'design:addEquation',
+  'design:setEquation',
+  'design:removeBackground',
+  'convert:ebook:epub',
+  'convert:video:mp4',
+  'convert:model:glb',
+  'convert:scene3d:glb',
+  'image:recognizeText',
+]
 
 const DOMAINS = ['docs', 'sheets', 'image', 'slides', 'pdf'] as const
 type Domain = (typeof DOMAINS)[number]
@@ -128,16 +153,77 @@ function wrongTwins(same: Record<string, string>): string[] {
 
 /** the in-app names per domain; the PDF assistant's are checked in apps/pdf */
 async function inApp(): Promise<Record<Exclude<Domain, 'pdf'>, string[]>> {
-  const sheets = await loadCatalog('sheets')
   return {
     docs: [...DOCS_APP_TOOLS, ...REFERENCE_TOOLS].map((tool) => tool.name),
-    // the workbook tools and every op of propose_operations (refused ones included)
-    sheets: [...sheetsAppTools(), ...sheets.ops.map((entry) => entry.op)],
+    // the workbook tools and every op propose_operations takes: the workbook DSL's, and the
+    // Info op the dock runs itself (shared-agent.ts)
+    sheets: [
+      ...sheetsAppTools(),
+      ...workbookOperationSchema.options.map((option) => camelCase(option.shape.op.value)),
+      DOC_INFO_OP,
+    ],
     // the assistant's tools and every op of its image_apply
     image: [...imageAppTools(), ...imageOps().map((def) => def.op)],
     // a deck's design ops are design_apply's, under the stricter catalog parity
     slides: slidesAppTools(),
   }
+}
+
+/**
+ * `<domain>:<op>` of every op a domain's apply refuses (`available: false`, "needs the app"),
+ * in every guide domain: the catalog keeps the name, so the name checks above pass it
+ */
+async function refusedOps(): Promise<string[]> {
+  const out: string[] = []
+  for (const domain of GUIDE_DOMAINS) {
+    const catalog = await loadCatalog(domain)
+    for (const entry of catalog.ops)
+      // a design's equations and cut-outs are drawn by the app before the batch runs
+      // (picture-ops.ts); the CLI's apply refuses them though its catalogue lists them
+      if (entry.available === false || (domain === 'design' && needsPictures([entry])))
+        out.push(`${domain}:${entry.op}`)
+  }
+  return out
+}
+
+/**
+ * `<domain>:<op>` of every headless op the domain's in-app assistant lacks (the CLI → agent
+ * direction); Slides edits a .pptx as a design, compared by the catalog parity instead
+ */
+async function headlessOnly(): Promise<string[]> {
+  const names = await inApp()
+  // apply_ops names its ops in its description: the block ops plus importDesignMd and setDocumentInfo
+  const applyOps = DOCS_APP_TOOLS.find((tool) => tool.name === 'apply_ops')?.description ?? ''
+  const docsOps = /one atomic transaction[^:]*: ([^.]+)\. /.exec(applyOps)?.[1]?.split(', ')
+  if (!docsOps?.includes('setDocumentInfo')) throw new Error("apply_ops' op list moved")
+  const out: string[] = []
+  for (const domain of ['docs', 'sheets', 'image'] as const) {
+    const app = new Set([...names[domain], ...(domain === 'docs' ? docsOps : [])])
+    const has = (name: string) =>
+      app.has(name) || app.has(camelCase(name)) || app.has(snakeCase(name))
+    for (const entry of (await loadCatalog(domain)).ops) {
+      const name = domain === 'docs' ? docsToolName(entry.op) : entry.op
+      if (entry.available !== false && !has(name)) out.push(`${domain}:${entry.op}`)
+    }
+  }
+  return out
+}
+
+/** every command id of a coverage area (docs/testing/coverage/<area>.json) */
+function coverageIds(area: string): string[] {
+  const file = join(import.meta.dirname, '../../../docs/testing/coverage', `${area}.json`)
+  const map = JSON.parse(readFileSync(file, 'utf8')) as { commands: { id: string }[] }
+  return map.commands.map((c) => c.id)
+}
+
+/** `notOffered` keys that name no coverage command (`<prefix>*` names at least one) */
+function unknownCommands(keys: string[]): string[] {
+  return keys.filter((key) => {
+    const at = key.indexOf(':')
+    const [area, id] = [key.slice(0, at), key.slice(at + 1)]
+    const ids = coverageIds(area)
+    return id.endsWith('*') ? !ids.some((c) => c.startsWith(id.slice(0, -1))) : !ids.includes(id)
+  })
 }
 
 /**
@@ -159,7 +245,9 @@ function conversionGaps(): string[] {
       .filter(({ id, ext }) => {
         const owned = id !== ext && targets.some((t) => t.id === ext && t.ext === ext)
         const name = owned ? id : ext
-        return ext !== opens[0] && !own(opens).some((from) => routed(kind, from, name))
+        // a target in the kind's own format converts the other formats it opens (FB2 → EPUB)
+        const sources = own(opens).filter((from) => from !== ext)
+        return sources.length > 0 && !sources.some((from) => routed(kind, from, name))
       })
       .map(({ id }) => `convert:${kind}:${id}`),
   )
@@ -213,6 +301,31 @@ describe('headless parity', () => {
     expect(closed).toEqual([])
   })
 
+  it('every op an apply refuses is a listed gap, and every listed one is still refused', async () => {
+    const refused = await refusedOps()
+    expect(refused.filter((key) => !parity.gaps[key] && !parity.same[key])).toEqual([])
+    // the domains the name checks above do not walk: their gaps are refused ops only
+    const others = GUIDE_DOMAINS.filter((d) => !(DOMAINS as readonly string[]).includes(d))
+    const listed = Object.keys(parity.gaps).filter((key) =>
+      others.some((d) => key.startsWith(`${d}:`)),
+    )
+    expect(listed.filter((key) => !refused.includes(key))).toEqual([])
+  })
+
+  it('every headless op is in the in-app assistant or a listed app gap', async () => {
+    const only = await headlessOnly()
+    expect(only.filter((key) => !parity.appGaps[key])).toEqual([])
+    // an op the assistant gained leaves the list
+    expect(Object.keys(parity.appGaps).filter((key) => !only.includes(key))).toEqual([])
+  })
+
+  it('every command no AI surface offers names a command of the coverage map', () => {
+    expect(unknownCommands(Object.keys(parity.notOffered))).toEqual([])
+    expect(unknownCommands(['docs:insert.shape', 'docs:living.*', 'artboard:living.*'])).toEqual([
+      'docs:living.*',
+    ])
+  })
+
   it("a twin is one of the domain's own tools or a shared one", () => {
     expect(wrongTwins({ 'slides:read_notes': 'docs_read' })).toEqual([
       'slides:read_notes → docs_read',
@@ -237,7 +350,8 @@ describe('headless parity', () => {
   })
 
   it('the gap list only shrinks', () => {
-    expect(Object.values(parity.gaps).every((reason) => reason.trim().length > 0)).toBe(true)
+    const reasons = [parity.gaps, parity.appGaps, parity.notOffered].flatMap(Object.values)
+    expect(reasons.every((reason) => reason.trim().length > 0)).toBe(true)
     expect(Object.keys(parity.gaps).length).toBe(parity.max)
     // no gap the baseline does not have: a new gap needs the owner's reason, not a higher max
     const before = baseline()
@@ -251,5 +365,9 @@ describe('headless parity', () => {
         (key) => !(key in before!.gaps) && !OWNER_ADDED.includes(key),
       ),
     ).toEqual([])
+    // the two later lists: a base without one is the change that adds it
+    for (const list of ['appGaps', 'notOffered'] as const)
+      if (before![list])
+        expect(Object.keys(parity[list]).filter((key) => !(key in before![list]))).toEqual([])
   })
 })

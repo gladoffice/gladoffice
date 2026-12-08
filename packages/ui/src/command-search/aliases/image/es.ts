@@ -152,4 +152,6 @@ export default {
   'image.key.groupLayers': 'carpeta de capas, agrupar capas, crear grupo',
   'image.key.ungroupLayers': 'desagrupar capas, separar grupo, extraer de carpeta',
   'image.key.nudge': 'desplazar con flechas, mover un píxel, ajuste fino de posición',
+  'image.image.upscale':
+    'ampliar imagen, aumentar resolución, mejorar nitidez, ampliar con IA, superresolución, reducir desenfoque, reducir pixelación',
 }

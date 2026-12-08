@@ -11,7 +11,11 @@ export const REPLACE_PICTURE_TOOL: AgentToolDef = {
   inputSchema: {
     type: 'object',
     properties: {
-      blockIndex: { type: 'integer', description: 'block index of the picture (an image block)' },
+      blockIndex: {
+        type: 'integer',
+        minimum: 0,
+        description: 'block index of the picture (an image block)',
+      },
       url: { type: 'string', description: 'the new image (png/jpg/gif)' },
     },
     required: ['blockIndex', 'url'],
@@ -25,7 +29,11 @@ export const CROP_PICTURE_TOOL: AgentToolDef = {
   inputSchema: {
     type: 'object',
     properties: {
-      blockIndex: { type: 'integer', description: 'block index of the picture (an image block)' },
+      blockIndex: {
+        type: 'integer',
+        minimum: 0,
+        description: 'block index of the picture (an image block)',
+      },
       left: { type: 'number', description: 'fraction of the width to cut from the left (0-1)' },
       top: { type: 'number', description: 'fraction of the height to cut from the top (0-1)' },
       right: { type: 'number', description: 'fraction of the width to cut from the right (0-1)' },

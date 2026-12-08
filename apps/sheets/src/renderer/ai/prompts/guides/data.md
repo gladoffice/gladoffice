@@ -37,6 +37,8 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 
 `{op:"clearConditionalFormats", sheetId}` — clears **all** conditional formatting rules on the sheet (including ones that came with the file); confirm with the user before doing this.
 
+`{op:"clearConditionalFormats", sheetId, range}` — deletes every rule that touches the range, each with all its ranges; the other rules stay. It cannot edit one rule: tell the user which rules it deletes before using it.
+
 ## Data validation
 
 `{op:"setDataValidation", sheetId, range, validation}` — validation discriminated by kind:

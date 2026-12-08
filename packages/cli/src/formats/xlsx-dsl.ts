@@ -548,10 +548,13 @@ export async function runWorkbookDsl(
       )
     }
   }
-  assertPayloadsFollowShifts(ops, PAYLOAD_OPS, sheetNameOf)
+  // a ranged clear names the rules it removes by their final addresses
+  const rangedClear = (op: { op: string; range?: unknown }) =>
+    op.op === 'clearConditionalFormats' && op.range !== undefined
+  assertPayloadsFollowShifts(ops, (op) => PAYLOAD_OPS.has(op.op) || rangedClear(op), sheetNameOf)
   assertDuplicateSourceUntouched(
     ops,
-    (op) => !STRUCTURAL.has(op.op) && !TAB_ONLY.has(op.op),
+    (op) => (!STRUCTURAL.has(op.op) && !TAB_ONLY.has(op.op)) || rangedClear(op),
     sheetNameOf,
   )
 
@@ -567,13 +570,25 @@ export async function runWorkbookDsl(
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue
     const sheetName = namesById.get(change.sheetId) ?? change.sheetId
-    const style = patchToStyleEdit(change.format)
     const bounds = shiftBounds(parseRange(change.range), shiftsAfter(ops, position, change.sheetId))
     if (!bounds) continue
+    const borderType = change.format.border?.type
+    const edgesOnly = borderType !== undefined && borderType !== 'all' && borderType !== 'none'
+    const whole = patchToStyleEdit(change.format)
     for (const address of rangeAddresses(bounds)) {
       const { row, column } = parseAddress(address)
+      const style = edgesOnly
+        ? patchToStyleEdit(change.format, {
+            Top: row === bounds.startRow,
+            Bottom: row === bounds.endRow,
+            Left: column === bounds.startColumn,
+            Right: column === bounds.endColumn,
+          })
+        : whole
       const k = `${sheetName}|${row}|${column}`
       const existing = edits.get(k)
+      // an outline or one side leaves the cells inside the range alone
+      if (!existing && Object.keys(style).length === 0) continue
       edits.set(
         k,
         existing

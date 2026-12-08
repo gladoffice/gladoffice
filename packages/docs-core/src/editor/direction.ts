@@ -77,7 +77,10 @@ export function alignAttrFor(
  * swaps: align stores the visual value, so the swap preserves the logical
  * (start/end) alignment, matching Word's behavior when toggling direction.
  */
-function dirFlipAttrs(attrs: Record<string, unknown>, bidi: boolean): Record<string, unknown> {
+export function dirFlipAttrs(
+  attrs: Record<string, unknown>,
+  bidi: boolean,
+): Record<string, unknown> {
   let align = attrs.align as string | null
   if (align === 'left') align = 'right'
   else if (align === 'right') align = 'left'

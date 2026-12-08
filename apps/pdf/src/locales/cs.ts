@@ -495,7 +495,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'Nahrát obrázek…',
   'edit.image.imageLibrary': 'Knihovna obrázků…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'Knihovna grafiky SVG…',
   'edit.image.replace': 'Nahradit',
   'edit.image.extract': 'Extrahovat',
   'edit.image.rotateCw': 'Otočit doprava',

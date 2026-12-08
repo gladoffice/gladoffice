@@ -82,6 +82,10 @@ whole fill at about 20 seconds with the page responsive
   Formulas inside the deleted span go with it and do not count.
 - `formatRange` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
+- `formatRange` and `setHyperlink` change only the style, as the ribbon does: a formula
+  cell keeps its formula in the grid and in the saved file (test: "assistant format ops
+  keep formulas", "set_hyperlink keeps the formula"). They used to rewrite each cell with
+  its value.
 - Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
   its data from is refused before it applies (AI ops and the grid's own row/column
   commands alike, from the pivot definitions loaded at open): the save cannot
@@ -441,6 +445,60 @@ thresholds that survive a later batch`, `sheet apply refuses an icon set with th
 number of thresholds`.
 - E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
 and survives Save As`.
+
+### Format Cells parity
+
+Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens
+existing ops. The dock and `sheet apply` (CLI, MCP) set what Format Cells and the ribbon set;
+the older forms stay valid.
+
+- **formatRange.border** gains `type: "outline"` (only the outer edges of the range, the
+  dialog's Outline preset; inner edges unchanged) and `style` (`thin` default, `medium`,
+  `thick`, `double`, `hair`, `dashed`, `dotted`, the dialog's line styles). The ribbon's
+  Thick Box Border is `outline` with `medium`. The editor draws it with the ribbon's
+  `setBorder`; the CLI writes each edge cell's sides.
+- **formatRange.horizontalAlign** gains `justify` and `distributed`, **verticalAlign**
+  `distributed`, and **justifyLastLine** (Excel's Justify distributed, only together with
+  `horizontalAlign: "distributed"`), as the ribbon's raw style values (`distributed-align.ts`).
+  Center Across Selection is not offered: no editor command sets it (the grid only shows it
+  from a file).
+- **formatRange.locked / hidden** set the cell's protection (`<protection locked hidden>`).
+  The editor journals them as Format Cells › Protection does, and the AI's change takes an
+  undo step of its own; at most 10,000 cells per op, as in the dialog, checked by the DSL
+  before anything applies (dock, CLI and MCP alike).
+- **formatRange.underlineStyle** `"single"` or `"double"` sets the underline in that style
+  (`<u val="double"/>`, the ribbon's double underline); `underline` stays a boolean, so the
+  API change is additive, and `underlineStyle` with `underline: false` or `null` is refused.
+  `underline: true` is single, also over a double underline set earlier in the batch.
+- **clearConditionalFormats** takes an optional `range`: it removes only the rules that touch
+  the range, each with all its ranges (the editor deletes them from the grid; the CLI drops
+  their `<conditionalFormatting>` sections and refuses a section with an x14 extension, as a
+  full rewrite does). It is a delete, not an edit: the guides offer no recipe for editing one
+  rule (Codex review r2: the reader does not return every rule's fields, so rules cleared
+  alongside could not be restored). Like the other rule payloads, a ranged clear must follow
+  any row or column shift of its sheet in the batch, and it cannot share a batch with
+  `duplicateSheet` of its sheet (the copy is cloned from the file).
+- Switch Row/Column is not offered as an op: `editChart.seriesData` repoints the series
+  (Codex review r1: a cache-only transpose lost unsaved series edits and categories past 24).
+
+Acceptance (test names):
+
+- `apps/sheets/tests/shared-agent-format-cells.test.ts › formatRange draws an outline in the
+chosen line style and leaves the inside alone`, `formatRange sets justify, distributed and a
+double underline and keeps formulas`, `formatRange refuses cell protection over 10,000 cells
+before anything changes`, `formatRange records cell protection for the save and its undo
+takes it back`.
+- `apps/sheets/tests/editor-ops-data.test.ts › clear_conditional_formats with a range removes
+only the rules touching it`.
+- `packages/cli/tests/xlsx-format-cells.test.ts › sheet apply draws an outline in the chosen
+line style and keeps the inside free`, `sheet apply keeps the old border form: all edges,
+thin`, `sheet apply writes alignment variants and cell protection`, `sheet apply refuses
+justifyLastLine without distributed alignment`, `sheet apply writes a double underline and
+the boolean still means single`, `sheet apply lets a later boolean underline in the batch turn
+a double one single`, `sheet apply refuses cell protection over more than 10,000 cells`.
+- `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
+formats touching a range`, `sheet apply drops a rule of the same batch that a later ranged
+clear touches`, `sheet apply refuses a ranged clear before duplicateSheet of the same sheet`.
 
 ## CSV output
 

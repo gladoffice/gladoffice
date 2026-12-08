@@ -33,9 +33,17 @@ export const layerMenu = lazyPart(() => import('./components/LayersPanel/LayerCo
 /** Properties of the selected bone, in the Bones panel's chunk (svg-bones.md, Editing). */
 export const boneSection = lazyPart(() => import('./components/PropertiesPanel/BoneSection.svelte'))
 
+/**
+ * The box a text layer is typed in on the canvas, shown while one is edited; fetched ahead
+ * while the editor is idle (`likelyAfterOpen`).
+ */
+export const textEditBox = lazyPart(() => import('./components/CanvasStage/TextEditBox.svelte'))
+
 /** Every part above, loaded (the tests that use them at once). */
 export function loadLazyParts(): Promise<unknown> {
   return Promise.all(
-    [handleKit, shapesGallery, adjustHandles, layerMenu, boneSection].map((part) => part.load()),
+    [handleKit, shapesGallery, adjustHandles, layerMenu, boneSection, textEditBox].map((part) =>
+      part.load(),
+    ),
   )
 }

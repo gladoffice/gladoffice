@@ -139,4 +139,6 @@ export default {
   'image.key.groupLayers': 'レイヤーをグループ化, フォルダーにまとめる, レイヤーをまとめる',
   'image.key.ungroupLayers': 'レイヤーのグループを解除, フォルダーから出す, グループ解除',
   'image.key.nudge': '矢印キーで移動, 少し動かす, 微調整',
+  'image.image.upscale':
+    'AI拡大, 超解像, 高解像度化, 画質向上, 画像をくっきり, 写真の高画質化, シャープ化, ぼけ補正',
 }

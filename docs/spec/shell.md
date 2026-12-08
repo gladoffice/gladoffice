@@ -732,7 +732,11 @@ music without switching tabs`.
     puts every tab behind. A new tab opened in the background starts behind.
     Behind, an editor stops what only the eye needs: its rendering and animation loops,
     re-layout driven by resize or intersection observers, live previews, meters and idle
-    prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
+    prefetch; in front again it resumes and draws what changed meanwhile. In front and idle,
+    an editor draws on change only: Sheets' grid and cell editors ask for no frames until
+    something on them changes; while a song plays, Music places its score cursor ten times a
+    second and the compositor glides it between places, and a tab's progress line moves the
+    same way (2026-12-07). It keeps what
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music and Audio keep sounding while the score
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
@@ -2699,7 +2703,8 @@ saves`, `a late mounted report never clears an editor failure message`.
     `<progress max="100">` drawn with theme tokens, so its role and value come from the
     element; captioned "Downloading the Spreadsheet editor… 45%" in the current language
     and number format) that grows as the bytes arrive, counted against the sizes the
-    build recorded. The bar appears only once a download has run
+    build recorded (in whole KiB, rounded up: every first open reads the list, and
+    byte counts made it longer). The bar appears only once a download has run
     for 300 ms and, at its pace since its first bytes, has more than a second to go
     (with no bytes yet, after a second), so an editor read from the browser's caches
     shows nothing extra, even when the service worker takes a few hundred
@@ -3311,8 +3316,8 @@ keep their own controls in the top bar.
   closing returns to the address it was opened over. Opening the address (a cold load, an
   edited address, Back or Forward) shows it over Home, and closing it then leaves Home's
   address. Any other address closes it.
-- **Sections**, in this order (owner decision, 2026-11-25): Home, Links, Comments, Motion,
-  Back up.
+- **Sections**, in this order (owner decisions, 2026-11-25 and 2026-12-07): Home, Links,
+  Comments, Region, Motion, Back up.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
@@ -3337,6 +3342,36 @@ keep their own controls in the top bar.
   name, then the PDF annotation author's name, in that order. The Comments
   panel's name box edits the same name, and an open editor follows a change made elsewhere
   (the `storage` event). Names already in documents and exported files stay as they were.
+- **Region** (owner decision, 2026-12-07): the shared Select, named by the section's
+  heading, of every region `Intl.DisplayNames` names (the two-letter codes, less groupings
+  such as EU and UN), each by its name in the interface language and sorted by it, so we
+  translate no region name (`gladoffice.ui.region` = the code; `@gladoffice/platform/region`).
+  By default nothing is stored and the region follows the system: in the desktop app the
+  operating system's regional format (the `system_region` command, read at startup:
+  Windows' user locale, macOS's current locale, on Linux `LC_ALL`, `LC_TIME` or `LANG`;
+  kept in `gladoffice.desktop.systemRegion`, never exported), else the first of the
+  browser's languages that names a region (`de-DE` → DE), else the interface language's
+  main region (`de` → DE, `en` → US). Choosing the default region stores nothing. Editors
+  read the region when they need it (`region()`), so a change applies to what is made or
+  opened next. The region brings:
+  - **the default paper**: Letter in the Letter regions (US, CA, MX, PH, LR, MM, PR, CL,
+    CO, VE, GT, CR, PA, DO), A4 elsewhere (`paperForRegion`), for a new Docs document, a
+    Word section without a page size (docs-word-fidelity.md, 4) and a score PDF
+    (music/interchange.md, Score PDF and image). Design, Slides and the PDF editor's
+    picture pages keep their own paper choices. The CLI has no Region: Word files stay A4
+    and a score PDF takes its locale's paper.
+  - **dates and numbers in Sheets** (editors/spreadsheet.md, Region formats): Excel's
+    region-dependent built-in formats are shown, and typed numbers, dates and CSV files
+    are read, with the region's date formats and decimal and group separators, from `Intl`
+    for the region's main language (`de-CH`, `en-US`), the Gregorian calendar and Latin
+    digits.
+
+  Acceptance (`packages/platform/tests/region.test.ts`): `the region follows the system,
+then the browser's languages, then the interface language`, `a stored region wins and an
+unknown one is ignored`, `Letter regions print on Letter and the rest on A4`;
+  (`apps/web/tests/components/settings-dialog.test.ts`) `Region lists named regions and
+stores only a change from the default`.
+
 - **Motion** (owner decisions, 2026-11-20; a dropdown in place of radio buttons on
   2026-11-25): **Follow the system** (the default, nothing stored), **Full motion**,
   **Reduced motion** or **No motion**: the shared Select (UI consistency: Selects are our
@@ -3354,7 +3389,7 @@ keep their own controls in the top bar.
 "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
 "stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
     **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
-    name, Motion), **home** (the Home layout: card and section order and what is hidden, and
+    name, Region, Motion), **home** (the Home layout: card and section order and what is hidden, and
     the recent files' sort), **appearance** (theme and interface language), **ocr** (the
     text recognition language), **editors** (every editor's own preferences: Docs, Sheets,
     PDF, Design and Slides, Video, SVG, Music, Ebook; the 3D timeline's height lasts a tab
@@ -3404,8 +3439,8 @@ document reaches this one`; (`packages/artboard/src/components/panels/CommentsPa
 `the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
 `the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `settings sections are Home, Links, Comments, Motion,
-Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
+Home and applies each change at once`, `settings sections are Home, Links, Comments, Region,
+Motion, Back up`, `the desktop app has no Links section`, `Name on comments and Motion are stored at
 once and Follow the system stores nothing`, `motion is a select with the same choices`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card
@@ -3741,6 +3776,17 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   (Image, Audio, Music, Code & Text, the viewers) follows the SVG editor's top toolbar.
   All three share the tokens of `packages/ui/src/tokens.css`, the File row and the rules
   below.
+- **Editor dialogs over the whole window** (owner report, 2026-12-07). A full-size dialog
+  an editor opens in its frame (the template library, Template library in the editor in
+  editors/design.md) shows as the shell's own dialogs do: centred on the editor's frame (a
+  frame's dialog reaches no further), its frame's backdrop dimming the editor, and the
+  shell dimming everything else, the top bar included, which takes no clicks meanwhile; F6
+  stays in an editor's open modal dialog instead of leaving for the top bar. Going Back to
+  Home with it open leaves Home undimmed (`wholeWindow` in `@gladoffice/ui/modal` marks the frame `data-editor-modal`;
+  `apps/web/src/panels.css`). Acceptance: `marks the frame of a whole-window dialog while
+it shows, so the page around it dims` (`packages/ui/tests/modal.test.ts`), `an empty
+design's Choose a template opens the library over the whole window`
+  (`e2e/web/editor-template-library.spec.ts`).
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
   `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
   first). Form controls take `font: inherit`, so none falls back to the browser's Arial.
@@ -4486,7 +4532,7 @@ Home's recent files offer the same choice: a right click on a recent file whose 
 more than one editor opens, or the context-menu key or Shift+F10 on it, opens a menu in the
 tab menu's look with **Open with <editor>** for each editor, the default first. Choosing
 one remembers it for the format and opens the file there; a file already open in a tab
-reopens in that tab's place. A recent file of a one-editor format keeps the browser's
+reopens in that tab's place and comes to the front. A recent file of a one-editor format keeps the browser's
 own context menu. The file picker (Open…) is the platform's own dialog: the editor is
 chosen afterwards, through Open with or the strip.
 

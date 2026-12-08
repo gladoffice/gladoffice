@@ -134,6 +134,8 @@ export type AppCommand =
   | 'app_storage'
   | 'clear_web_cache'
   | 'clear_app_data'
+  // the operating system's regional format (shell.md, Settings › Region)
+  | 'system_region'
 
 export function appCommand<T = void>(
   command: AppCommand,

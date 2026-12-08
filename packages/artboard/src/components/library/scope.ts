@@ -122,6 +122,9 @@ export function editorLibrary(
     ...(library.loadSearchResources
       ? { loadSearchResources: ownOnly(library.loadSearchResources, {}) }
       : {}),
+    ...(library.loadTranslatedTags
+      ? { loadTranslatedTags: ownOnly(library.loadTranslatedTags, {}) }
+      : {}),
     ...(library.loadNames ? { loadNames: withoutOwnNames(library.loadNames) } : {}),
   }
 }

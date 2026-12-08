@@ -2740,10 +2740,16 @@ a film ignores texts the film never shows together`.
     id, text element id and the elements it may cover (`with`), the languages it holds
     for and one line of reason. `check` drops those elements from that text's collisions
     in those languages; a collision with any other element, or in another language, is
-    still reported. Templates are never changed only to satisfy the check, and the check
-    gets no heuristic for these cases. Acceptance (`src/translation-fit.test.ts`): `an
-accepted overlap is skipped and an unlisted one still fails`, `accepted overlaps name
-existing templates and elements`.
+    still reported. The language `source` stands for the template's own text: the
+    text-breaks scan and repair (`tools/text-breaks.mjs`, `tools/text-fix.mjs`) skip an
+    overlap listed for it, whichever of the two texts is named first (a ghost numeral behind
+    its heading, stacked photo cards, an accent copy of a wordmark). Templates are never
+    changed only to satisfy the check, and the check gets no heuristic for these cases.
+    Acceptance (`src/translation-fit.test.ts`): `an accepted overlap is skipped and an
+unlisted one still fails`, `the text-breaks scan skips the overlaps accepted for the source
+text`, `accepted overlaps name existing templates and elements`
+    (`scripts/text-breaks-core.test.mjs`): `a pair the design accepts is left out, whichever
+way it is listed; other pairs stay`.
     Exported CTA copies report their original element's key too. Acceptance:
     `exported CTA copies report their source text`.
     Every auto-layout page is checked, including pages whose text stays unchanged

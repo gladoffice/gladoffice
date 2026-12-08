@@ -465,7 +465,7 @@ it('writes category catalogues, search data and the picture index in either buil
     ['site', writeTemplateSite],
   ] as const) {
     const out = join(root, name)
-    expect(write(pkg, out)).toBe(TEMPLATE_SHARDS + 5 + Number(name === 'site'))
+    expect(write(pkg, out)).toBe(TEMPLATE_SHARDS + 6 + Number(name === 'site'))
     expect(JSON.parse(readFileSync(join(out, 'catalog/poster.json'), 'utf8'))).toEqual([poster])
     expect(
       JSON.parse(readFileSync(join(out, 'search/poster.json'), 'utf8')).extras['poster-a'].x,

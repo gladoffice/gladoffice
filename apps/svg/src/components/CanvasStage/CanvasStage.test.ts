@@ -2,7 +2,8 @@
 // The canvas stage: text in place, focus and the artboard background (docs/spec/svg-editor.md).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../../lazy-parts'
 import { NO_BACKGROUND } from '../../model/background'
 import { createBlankProject, createRect, createText } from '../../model/factories'
 import { forAll, SetNodePropsCommand } from '../../store/commands'
@@ -10,6 +11,8 @@ import { Editor, editorContext } from '../../store/editor.svelte'
 import { AddNodeCommand, RemoveNodesCommand } from '../../store/structure-commands'
 import { editorCss } from '../../styles/testing'
 import CanvasStage from './CanvasStage.svelte'
+
+beforeAll(() => loadLazyParts())
 
 afterEach(() => {
   document.body.replaceChildren()

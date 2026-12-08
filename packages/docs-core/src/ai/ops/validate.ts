@@ -33,7 +33,25 @@ export const PARA_KEYS = [
   'shadingFill',
   'borders',
   'dropCap',
+  'direction',
+  'lineExact',
+  'lineAtLeast',
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+  'outlineLevel',
 ] as const
+/** the Paragraph dialog's Line and Page Breaks checkboxes: null = the style's value */
+export const PARA_FLAG_KEYS = [
+  'keepNext',
+  'keepLines',
+  'widowControl',
+  'suppressLineNumbers',
+] as const
+/** Word's line-height bounds for exact and at-least spacing, in twips (1 pt to 1584 pt) */
+export const LINE_TWIPS_MIN = 20
+export const LINE_TWIPS_MAX = 31680
 /** paragraph lengths: twips, or a string with a unit (docs-core lengths.ts) */
 export const PARA_LENGTH_KEYS = [
   'indentLeft',
@@ -204,6 +222,31 @@ export function validateParagraphFields(op: Op, where: string): string | null {
   }
   if (op.lineSpacing !== undefined && !isPositiveOrNull(op.lineSpacing))
     return `${where}: lineSpacing must be a multiple of single spacing above 0, or null`
+  const lineFields = (['lineSpacing', 'lineExact', 'lineAtLeast'] as const).filter(
+    (k) => op[k] !== undefined,
+  )
+  if (lineFields.length > 1)
+    return `${where}: give one of lineSpacing, lineExact and lineAtLeast, not ${lineFields.join(' and ')}`
+  for (const k of ['lineExact', 'lineAtLeast'] as const) {
+    if (op[k] === undefined) continue
+    const twips = parseTwips(op[k])
+    if (twips === undefined || twips < LINE_TWIPS_MIN || twips > LINE_TWIPS_MAX)
+      return `${where}: ${k} must be a line height from 1pt to 1584pt: twips (a number) or a length such as "18pt" (lineSpacing null goes back to single)`
+  }
+  if (op.direction !== undefined && op.direction !== 'ltr' && op.direction !== 'rtl')
+    return `${where}: direction must be "ltr" or "rtl"`
+  for (const k of PARA_FLAG_KEYS)
+    if (op[k] !== undefined && op[k] !== null && typeof op[k] !== 'boolean')
+      return `${where}: ${k} must be a boolean, or null for the style's value`
+  if (
+    op.outlineLevel !== undefined &&
+    !(
+      Number.isInteger(op.outlineLevel) &&
+      Number(op.outlineLevel) >= 0 &&
+      Number(op.outlineLevel) <= 9
+    )
+  )
+    return `${where}: outlineLevel must be an integer from 0 (body text) to 9`
   for (const k of PARA_LENGTH_KEYS) {
     if (op[k] === undefined || op[k] === null) continue
     const twips = parseTwips(op[k])

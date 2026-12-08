@@ -835,9 +835,9 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   `editor-preload.json` also lists the files an editor's opening waits for
   (`opening`: its prefetch list without the parts Sheets imports on first use and the
   likely parts, such as the font subsetter Docs loads on its first PDF export). Its
-  `sizes` map covers the opening files, in decoded bytes, for the shell's download
+  `sizes` map covers the opening files, in decoded KiB rounded up, for the shell's download
   progress (docs/spec/shell.md, Opening). `tools/check-web-build.mjs` checks that all
-  listed files exist and that `the preload list records exactly the opening files' sizes`.
+  listed files exist and that `the preload list records the opening files' sizes in KiB`.
 - **The build configuration.** `apps/web/vite.config.ts` only composes: the plugin list
   (its order is part of the build), the aliases, the defines, the worker plugins and the
   Rollup options. What a build is, read once from the environment, is
@@ -1663,9 +1663,10 @@ posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
     lives in `catalog/<category>.json`, with the names in Traditional Chinese, Spanish,
     Japanese and Korean in `catalog/<category>.<lang>.json` (the reader's language
     only); descriptions, excerpts and facets live in
-    `search/<category>.json` (the text: the tag filter reads its translated tags, and it
+    `search/<category>.json` (the text: the build copies its translated tags into
+    `search/<category>.tags.json` for the tag filter, and it
     makes the files below). The template-site build (`writeTemplateFiles`) combines the
-    catalogue and search JSON into two output files per category,
+    catalogue and search JSON into two index files per category,
     `search/<category>.idx` and `search/<category>.cjk` (gzipped by us, since the host
     compresses text types only; the format and the fallback to the text are in
     editors/design.md, Templates › search index › Prebuilt; a search fetches the `.idx` of

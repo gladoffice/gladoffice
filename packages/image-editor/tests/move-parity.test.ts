@@ -113,6 +113,10 @@ describe('Move: drags', () => {
     await drag($('[data-pe-canvas]')!, [16, 6], [21, 12], { shiftKey: true })
     expect(at(doc.layer.pixels, 20, 10)).toEqual(RED)
     expect(at(doc.layer.pixels, 14, 4)[3]).toBe(0)
+    // 2 right and 1 up: on the diagonal in whole pixels, 2 and 2, never 2 and 1
+    await drag($('[data-pe-canvas]')!, [20, 10], [22, 9], { shiftKey: true })
+    expect(at(doc.layer.pixels, 22, 8)).toEqual(RED)
+    expect(at(doc.layer.pixels, 22, 14)[3]).toBe(0)
   })
 
   it('Alt-drag moves a duplicate of the layer in one undo step', async () => {

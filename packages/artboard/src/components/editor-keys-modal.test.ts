@@ -3,7 +3,7 @@
 // (docs/spec/editors/design.md, Template library in the editor): every window or document
 // keydown, keyup, paste, copy and cut handler of the editor goes through the one guard,
 // `inModal` (@gladoffice/ui/modal), or is listed here with the reason it needs none.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
@@ -53,5 +53,64 @@ it('every editor key and clipboard handler on window or document skips a modal d
     .filter((file) => LISTENER.test(readFileSync(file, 'utf8')))
     .map((file) => relative(src, file).split('\\').join('/'))
     .filter((file) => !EXEMPT[file] && !readFileSync(join(src, file), 'utf8').includes('inModal('))
+  expect(unguarded).toEqual([])
+})
+
+/** a named handler: `addEventListener('keydown', name` or `onkeydown={name}` on window or document */
+const NAMED =
+  /(?:\b(?:window|document|win)\.addEventListener\(\s*['"](?:keydown|keyup|paste|copy|cut)['"],\s*|<svelte:(?:window|document)[^>]*\bon(?:keydown|keyup|paste|copy|cut)=\{)([A-Za-z_$][\w$]*)\s*[,)}]/g
+
+/** a handler's text: its definition, up to the next one at its indentation, here or in the module it comes from */
+function handlerText(file: string, name: string): string | undefined {
+  const text = readFileSync(file, 'utf8')
+  const def = new RegExp(
+    `^([ \\t]*)(?:export\\s+)?(?:async\\s+)?(?:function\\s+${name}\\b|(?:const|let)\\s+${name}\\s*=)`,
+    'm',
+  ).exec(text)
+  if (def) {
+    const rest = text.slice(def.index + def[0].length)
+    const next = new RegExp(
+      `^${def[1]}(?:export\\s+)?(?:async\\s+)?(?:function|const|let)\\b|^</script>`,
+      'm',
+    ).exec(rest)
+    return rest.slice(0, next?.index)
+  }
+  const from = new RegExp(
+    `import\\s*\\{[^}]*\\b${name}\\b[^}]*\\}\\s*from\\s*['"](\\.[^'"]+)['"]`,
+  ).exec(text)?.[1]
+  if (!from) return undefined
+  const base = join(dirname(file), from)
+  const target = [base, `${base}.ts`, `${base}/index.ts`].find(
+    (path) => /\.(ts|svelte)$/.test(path) && existsSync(path),
+  )
+  return target && handlerText(target, name)
+}
+
+/** `file: handler` → why it needs no guard */
+const EXEMPT_HANDLERS: Record<string, string> = {
+  // a key let go must end what it held, or the state sticks after the dialog
+  'components/canvas/CanvasViewport.svelte: up': 'Space let go ends the pan',
+  'components/shortcuts.ts: onKeyUp': 'an arrow let go ends the nudge',
+}
+
+/** the handler checks inModal, itself or in a function of its file it calls */
+function guarded(file: string, name: string): boolean {
+  const own = handlerText(file, name)
+  if (!own) return false
+  if (own.includes('inModal(')) return true
+  return [...own.matchAll(/\b([A-Za-z_$][\w$]*)\(/g)].some(
+    ([, called]) => called !== name && !!handlerText(file, called!)?.includes('inModal('),
+  )
+}
+
+it('each named key and clipboard handler checks inModal itself, also one defined in another module', () => {
+  const unguarded: string[] = []
+  for (const file of files(join(src, 'components'))) {
+    const at = relative(src, file).split('\\').join('/')
+    if (EXEMPT[at]) continue
+    for (const [, name] of readFileSync(file, 'utf8').matchAll(NAMED))
+      if (!EXEMPT_HANDLERS[`${at}: ${name}`] && !guarded(file, name!))
+        unguarded.push(`${at}: ${name}`)
+  }
   expect(unguarded).toEqual([])
 })

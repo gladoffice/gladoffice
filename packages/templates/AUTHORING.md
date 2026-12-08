@@ -276,7 +276,10 @@ scalloped-edge, leaf, sun, check, x-mark, quote-mark, gear, puzzle, house, crown
 Caps: none|arrow|triangle|circle|square|bar. strokeWidth ≥ 1. The segment runs horizontally
 through the box center; use `rotation` to angle it. Optional: `strokeCompound`
 ("dbl"|"thickThin"|"thinThick"|"tri", a double or triple rule, as on shapes), and a drawn
-line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn lines).
+line kind, `strokeKind` with `strokeParams` (Lines, edges and depth › Drawn lines). A dash is
+`strokeStyle` `dashed`, `dotted` or `dash-dot`; `strokeDash` is the exact pattern and always
+an object, `{ "preset": "dash", "values": [4, 3] }` (lengths in stroke widths), never a bare word
+(`"strokeDash": "dash"` crashed the canvas; the validator now rejects it).
 
 ### image (pictures — users replace them with their own)
 
@@ -1834,6 +1837,19 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   or `≈ 0.69 × fontSize × charCount` (CJK). The `0.65×`/`1.05×` figures in the text section are a
   _comfort margin_ that also leaves room for the font's real metrics — prefer them, but if you're tight,
   the 1.45 slack is your real ceiling. Always size against the LONGEST line (count spaces).
+- **Labels beside a value.** A label next to the figure it names (a `stat-label` or `label` beside or under a
+  `stat`) is at least 28 px scaled to the page (28 × min(width, height) / 1080), and the value is at least
+  1.4× the label. Labels of one style on a page (font, size, weight, colour) are one set and share one size:
+  never grow one card's label and leave its neighbours. Websites and mobile apps use the Web type scale:
+  a label beside a value is at least 14 px on a website and 13 px in an app (CSS px, never scaled to
+  the page), the value 1.4× it; `node tools/label-sizes.mjs scan --category website,mobile-app` counts
+  the sets, and `apply --web` (then `tools/settle-geometry.mjs --write` for a website) writes them once the
+  owner approves; the validator does not warn about them yet. Acceptance (`scripts/label-sizes-core.test.mjs`):
+  `websites and mobile apps use the web scale: 14 and 13 px, whatever the page size`.
+  The validator prints `label-size` as a warning for templates created from 2026-12-05
+  (`scripts/label-sizes-core.mjs`, `labelSizeNotes`); `node tools/label-sizes.mjs scan --ids <id>` shows each
+  set and the size it can take. Acceptance (`scripts/label-sizes-core.test.mjs`): `the validator warns about
+a small label beside its value, for new templates only`.
 - **Negative letterSpacing is valid and helps.** Big display lines look better at `-0.02`, and because
   the estimate scales by `(1 + letterSpacing)`, negative tracking also _relaxes_ the overflow check.
   Never give script/handwriting fonts positive tracking.

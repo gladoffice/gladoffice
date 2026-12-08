@@ -24,12 +24,15 @@ test('an exported canvas website follows the scroll', async ({ page, context }, 
     site.on('pageerror', (e) => errors.push(e.message))
     await site.setViewportSize({ width, height })
     await site.goto(base)
-    const first = site.locator(
-      '.gladoffice-fly-through-backdrop .gladoffice-canvas [data-board="0"]',
-    )
+    // a board of shape "none" draws no card (fly-through/canvas/paint.ts): this site's board 0
+    // is one, so the first board drawn is followed; only board 0 is at rest at the top
+    const first = site
+      .locator('.gladoffice-fly-through-backdrop .gladoffice-canvas [data-board]')
+      .first()
     await expect(first, `${width} px`).toBeAttached({ timeout: 30_000 })
     const rest = await first.evaluate((el) => (el as HTMLElement).style.transform)
-    expect(rest, `${width} px: the first board fills the viewport`).toBe(AT_REST)
+    if ((await first.getAttribute('data-board')) === '0')
+      expect(rest, `${width} px: the first board fills the viewport`).toBe(AT_REST)
     await site.evaluate(() => window.scrollTo(0, innerHeight * 1.5))
     await expect
       .poll(() => first.evaluate((el) => (el as HTMLElement).style.transform), {

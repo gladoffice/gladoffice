@@ -265,7 +265,7 @@ export const zh = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: '上传图片…',
   ribbonPictureImageLibrary: '图片库…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'SVG素材库…',
   ribbonChart: '图表',
   ribbonChartTip: '插入图表（柱形图、折线图或饼图）',
   ribbonShapes: '形状',

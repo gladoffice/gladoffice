@@ -8,6 +8,10 @@ const css = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../src/music.css'),
   'utf8',
 )
+const cursorCss = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), '../src/cursor.css'),
+  'utf8',
+)
 const tokens = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/ui/src/tokens.css'),
   'utf8',
@@ -23,8 +27,8 @@ it('music feedback overlays use shared light and dark tokens while paper stays f
     'issue',
     'chord-hover',
   ]) {
-    expect(css).not.toMatch(new RegExp(`--music-${name}:`))
-    expect(css).toContain(`var(--music-${name})`)
+    expect(css + cursorCss).not.toMatch(new RegExp(`--music-${name}:`))
+    expect(css + cursorCss).toContain(`var(--music-${name})`)
     // Light, explicit dark and system-dark each supply feedback colours.
     expect(tokens.match(new RegExp(`--music-${name}:`, 'g'))).toHaveLength(3)
   }
@@ -42,11 +46,15 @@ function rule(selector: string, source = css): string {
 }
 
 it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', () => {
-  const desktop: [string, RegExp][] = [
+  const trackControls = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/track-controls.css'),
+    'utf8',
+  )
+  const desktop: [string, RegExp, string?][] = [
     ['.music-bar-number', /height: 24px[\s\S]*font: 11px/],
     ['.music-chord', /min-width: 24px[\s\S]*min-height: 24px/],
     ['.music-track-name', /min-height: 24px/],
-    ['.music-toggle', /width: 28px[\s\S]*height: 28px/],
+    ['.music-toggle', /width: 28px[\s\S]*height: 28px/, trackControls],
     ['.music-step', /height: 24px/],
     ['.music-chip-button', /min-height: 28px/],
     ['.music-chip button', /min-width: 24px[\s\S]*min-height: 24px/],
@@ -54,9 +62,10 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     ['.music-disclosure', /min-height: 28px/],
     [".music-field input[type='range']", /height: 24px/],
     ['.music-scrubber', /height: 24px/],
-    ['.music-cursor-handle', /width: 24px/],
   ]
-  for (const [selector, size] of desktop) expect(rule(selector), selector).toMatch(size)
+  for (const [selector, size, source] of desktop)
+    expect(rule(selector, source), selector).toMatch(size)
+  expect(rule('.music-cursor-handle', cursorCss)).toMatch(/width: 24px/)
   // every select, field and slider (the Transpose popover's included) is the shared form
   // control: the root opts in and no local rule draws a select of its own
   const editor = readFileSync(
@@ -143,4 +152,22 @@ it("a pressed toolbar button's label reaches 4.5:1 on its kind fill in both them
 it('a looped bar number keeps its own colour; the loop band alone shows the loop', () => {
   expect(css).not.toMatch(/\.music-bar-number\.looped\s*\{[^}]*color:/)
   expect(css).toMatch(/\.music-loop-band\s*\{[^}]*background: var\(--music-loop\)/)
+})
+
+it('the playing cursor moves on its own layer: a transform, never left', () => {
+  for (const selector of ['.music-cursor', '.music-cursor-handle'])
+    expect(rule(selector, cursorCss), selector).toMatch(/left: 0;[\s\S]*will-change: transform/)
+  const view = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/ScoreView.svelte'),
+    'utf8',
+  )
+  const marks = view.slice(view.indexOf("class={['music-cursor'"), view.indexOf('=> grabCursor('))
+  expect(marks.match(/style:transform="translateX\(\{cursor\.x\}px\)"/g)).toHaveLength(2)
+  expect(marks).not.toContain('style:left')
+  // playing, it glides between placements as long as their interval
+  const glide = Number(/const GLIDE = ([\d.]+)/.exec(view)?.[1])
+  expect(rule('.music-cursor.gliding,\n.music-cursor-handle.gliding', cursorCss)).toContain(
+    `transition: transform ${glide * 1000}ms linear`,
+  )
+  expect(marks).toContain('{ grabbed: !!grab, gliding }')
 })

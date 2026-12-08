@@ -14,6 +14,7 @@ import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
 import { lightFieldErrors, mediaErrors, model3dErrors } from './embedded-rules.mjs'
+import { strokeFieldErrors } from './stroke-rules.mjs'
 import {
   filmProblems,
   keyframesExtrasProblem,
@@ -283,7 +284,6 @@ export const DESIGN_ITEMS = [
   'photos',
   'motion',
 ]
-const COMPOUNDS = new Set(['dbl', 'thickThin', 'thinThick', 'tri'])
 const ELEMENT_ROLE_SET = new Set(ELEMENT_ROLES)
 const ALL_PAGE_ROLES = new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES])
 /** the page roles of each kind of document; a design may use any */
@@ -346,8 +346,7 @@ function checkStyleFields(errors, el, where, cat) {
     )
   )
     errors.push(`${where}: strokeParams needs wobble, pressure, grain, taper and segment, each 0–1`)
-  if (el.strokeCompound !== undefined && !COMPOUNDS.has(el.strokeCompound))
-    errors.push(`${where}: bad strokeCompound`)
+  strokeFieldErrors(errors, el, where)
   checkCustom(errors, el.custom, where, cat)
   // a document's image remembers its library picture; a template names it in `src`
   for (const key of ['picture', 'pictureOrigin']) {
@@ -1032,6 +1031,7 @@ function checkElement(errors, el, W, H, path, cat) {
             if (cell?.borders && typeof cell.borders === 'object')
               for (const border of Object.values(cell.borders)) {
                 checkColor(errors, border?.color, `${where} cell border`)
+                strokeFieldErrors(errors, border ?? {}, `${where} cell border`)
                 if (!Number.isFinite(border?.width))
                   errors.push(`${where}: cell border width must be a finite number`)
               }

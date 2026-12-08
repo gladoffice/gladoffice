@@ -2,11 +2,13 @@
 // Modified by GladOffice.
 import {
   IUndoRedoService,
+  type ICommandService,
   BooleanNumber,
-  type ICellData,
   BorderStyleTypes,
+  HorizontalAlign,
   type IStyleData,
 } from '@univerjs/core'
+import { HT_DISTRIBUTED, HT_DISTRIBUTED_LAST, VT_DISTRIBUTED } from '../distributed-align'
 import type { CellFormatPatch, StyleColorInput } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { parseAddress, columnIndex } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { resolveStyleColor, normalizeStyleColor } from '@gladoffice/xlsx-gateway/domain/style-color'
@@ -17,6 +19,8 @@ import type {
 import type { WorkbookFile } from '../../shared/desktop-api'
 import type { EditJournal } from '../edit-journal'
 import { setSystemShortDate, DEFAULT_SHORT_DATE } from '@gladoffice/xlsx-gateway/shared/short-date'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import { SheetsNumfmtCellContentController } from '@univerjs/sheets-numfmt'
 import { setWorkbookMdw, getWorkbookMdw } from '../app-constants'
 import { excelRowPitchPx } from '../autofit-line-pitch'
 import { EXCEL_DIGIT_PER_PT, fontAvailable } from '../numfmt-fix'
@@ -26,6 +30,7 @@ import {
   journalSuppression,
   type UniverWorksheet,
   BORDER_COMMAND_TYPES,
+  BORDER_LINE_STYLE_TYPES,
 } from '../univer-state'
 import { toUniverStyle } from './style-map'
 
@@ -173,6 +178,27 @@ export function nextSessionTableName(journal: EditJournal): string {
   return `Table${index}`
 }
 
+/**
+ * Sets one raw style key on the range through Univer's set-style command: only the style
+ * changes, as with the facade's own style setters. FRange.setValue({ s }) would rewrite
+ * each cell and drop its formula. The facade keeps its command service protected.
+ */
+export function setRangeStyleKey(
+  range: ReturnType<UniverWorksheet['getRange']>,
+  type: string,
+  value: unknown,
+): void {
+  ;(range as unknown as { _commandService: ICommandService })._commandService.syncExecuteCommand(
+    'sheet.command.set-style',
+    {
+      unitId: range.getUnitId(),
+      subUnitId: range.getSheetId(),
+      range: range.getRange(),
+      style: { type, value },
+    },
+  )
+}
+
 /// Shared by demo replay and lazy Apply: pushes one format patch through the
 /// same facade setters the ribbon uses. null (or a missing field in demo
 /// CellFormatState) clears back to the default.
@@ -183,19 +209,27 @@ export function applyFormatPatchToRange(
   const patch = format as CellFormatPatch
   if (patch.bold !== undefined) range.setFontWeight(patch.bold ? 'bold' : null)
   if (patch.italic !== undefined) range.setFontStyle(patch.italic ? 'italic' : null)
-  if (patch.underline !== undefined) range.setFontLine(patch.underline ? 'underline' : null)
-  if (patch.strikethrough !== undefined) {
-    // setFontLine would overwrite the underline key; patch st directly.
-    range.setValue({
-      s: { st: patch.strikethrough ? { s: BooleanNumber.TRUE } : null },
-    } as unknown as ICellData)
+  if (patch.underlineStyle !== undefined) {
+    // as the ribbon: double is ul type 10, which the journal saves as <u val="double"/>
+    setRangeStyleKey(
+      range,
+      'ul',
+      patch.underlineStyle === 'double'
+        ? { s: BooleanNumber.TRUE, t: 10 }
+        : { s: BooleanNumber.TRUE },
+    )
+  } else if (patch.underline !== undefined) {
+    range.setFontLine(patch.underline ? 'underline' : null)
   }
+  // setFontLine would overwrite the underline key; patch st directly.
+  if (patch.strikethrough !== undefined)
+    setRangeStyleKey(range, 'st', patch.strikethrough ? { s: BooleanNumber.TRUE } : null)
   if (patch.fontFamily !== undefined) {
-    if (patch.fontFamily === null) range.setValue({ s: { ff: null } } as unknown as ICellData)
+    if (patch.fontFamily === null) setRangeStyleKey(range, 'ff', null)
     else range.setFontFamily(patch.fontFamily)
   }
   if (patch.fontSize !== undefined) {
-    if (patch.fontSize === null) range.setValue({ s: { fs: null } } as unknown as ICellData)
+    if (patch.fontSize === null) setRangeStyleKey(range, 'fs', null)
     else range.setFontSize(patch.fontSize)
   }
   if (patch.fontColor !== undefined) range.setFontColor(displayColor(patch.fontColor))
@@ -214,19 +248,31 @@ export function applyFormatPatchToRange(
   if (patch.horizontalAlign !== undefined) {
     // The facade takes 'left' | 'center' | 'normal', and 'normal' is RIGHT (it throws
     // on 'right'); no alignment clears the key, as the other null patches do.
-    if (patch.horizontalAlign === null) range.setValue({ s: { ht: null } } as unknown as ICellData)
+    // justify and distributed are raw ht values, as the ribbon sets them
+    const raw =
+      patch.horizontalAlign === null
+        ? null
+        : patch.horizontalAlign === 'justify'
+          ? HorizontalAlign.JUSTIFIED
+          : patch.horizontalAlign === 'distributed'
+            ? patch.justifyLastLine
+              ? HT_DISTRIBUTED_LAST
+              : HT_DISTRIBUTED
+            : undefined
+    if (raw !== undefined) setRangeStyleKey(range, 'ht', raw)
     else
       range.setHorizontalAlignment(
-        patch.horizontalAlign === 'right' ? 'normal' : patch.horizontalAlign,
+        patch.horizontalAlign === 'right' ? 'normal' : (patch.horizontalAlign as 'left' | 'center'),
       )
   }
   if (patch.verticalAlign !== undefined) {
-    if (patch.verticalAlign === null) range.setValue({ s: { vt: null } } as unknown as ICellData)
+    if (patch.verticalAlign === null || patch.verticalAlign === 'distributed')
+      setRangeStyleKey(range, 'vt', patch.verticalAlign && VT_DISTRIBUTED)
     else
       range.setVerticalAlignment(patch.verticalAlign === 'center' ? 'middle' : patch.verticalAlign)
   }
   if (patch.wrapText !== undefined) {
-    if (patch.wrapText === null) range.setValue({ s: { tb: null } } as unknown as ICellData)
+    if (patch.wrapText === null) setRangeStyleKey(range, 'tb', null)
     else range.setWrap(patch.wrapText)
   }
   if (patch.textRotation !== undefined) {
@@ -236,19 +282,20 @@ export function applyFormatPatchToRange(
         : patch.textRotation === 'vertical'
           ? { v: BooleanNumber.TRUE }
           : { a: patch.textRotation }
-    range.setValue({ s: { tr: rotation } } as unknown as ICellData)
+    setRangeStyleKey(range, 'tr', rotation)
   }
-  if (patch.indent !== undefined) {
-    // Indent renders as left padding (INDENT_STEP_PX per step); the journal
-    // converts the padding back to OOXML indent steps on save.
-    range.setValue({
-      s: { pd: patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null },
-    } as unknown as ICellData)
-  }
+  // Indent renders as left padding (INDENT_STEP_PX per step); the journal
+  // converts the padding back to OOXML indent steps on save.
+  if (patch.indent !== undefined)
+    setRangeStyleKey(range, 'pd', patch.indent ? { l: patch.indent * INDENT_STEP_PX } : null)
   if (patch.border !== undefined && patch.border !== null) {
-    const type = BORDER_COMMAND_TYPES[patch.border.type]
+    const type = BORDER_COMMAND_TYPES[patch.border.type === 'outline' ? 'outer' : patch.border.type]
     if (type) {
-      range.setBorder(type, BorderStyleTypes.THIN, displayColor(patch.border.color ?? '#000000')!)
+      range.setBorder(
+        type,
+        BORDER_LINE_STYLE_TYPES[patch.border.style ?? 'thin'] ?? BorderStyleTypes.THIN,
+        displayColor(patch.border.color ?? '#000000')!,
+      )
     }
   }
 }
@@ -286,6 +333,12 @@ export function loadWorkbookSkeleton(runtime: UniverRuntime | null, file: Workbo
   clearUnitUndoHistory(runtime, `file-${file.sha256}`)
   setWorkbookMdw(measureNormalFontMdw(file))
   setSystemShortDate(file.shortDateFormat ?? DEFAULT_SHORT_DATE)
+  // Univer formats with "en" unless told: the Region's separators and names, as ours
+  // (spreadsheet.md, Region formats)
+  ;(runtime.univer as unknown as { __getInjector(): { get<T>(token: unknown): T } })
+    .__getInjector()
+    .get<{ setNumfmtLocal(locale: string): void }>(SheetsNumfmtCellContentController)
+    .setNumfmtLocal(regionFormats().locale)
   const created = runtime.univerAPI.createWorkbook({
     id: `file-${file.sha256}`,
     name: file.name,

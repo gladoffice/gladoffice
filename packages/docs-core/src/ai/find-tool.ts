@@ -35,7 +35,7 @@ export const FIND_TEXT_TOOL: AgentToolDef = {
       wholeWord: { type: 'boolean', description: 'only whole words; default false' },
       maxResults: {
         type: 'integer',
-        description: `how many matches to list (default 50, at most ${RESULTS_LIST_CAP}); the total is always counted`,
+        description: `number of matches to list (default 50, at most ${RESULTS_LIST_CAP}); the total is always counted`,
       },
     },
     required: ['query'],

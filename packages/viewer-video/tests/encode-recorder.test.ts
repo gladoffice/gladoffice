@@ -148,6 +148,14 @@ test('the recorder tells Opus sound when the part ends with the video', async ()
     })
     return Promise.resolve()
   })
+  // Chromium's recording: moov > mvhd (version 0) with the clock in its two times
+  const moov = Buffer.alloc(28)
+  moov.writeUInt32BE(28, 0)
+  moov.write('moov', 4)
+  moov.writeUInt32BE(20, 8)
+  moov.write('mvhd', 12)
+  moov.writeUInt32BE(0xe5000000, 20)
+  moov.writeUInt32BE(0xe5000001, 24)
   vi.stubGlobal(
     'MediaRecorder',
     class {
@@ -155,7 +163,7 @@ test('the recorder tells Opus sound when the part ends with the video', async ()
       onstop: (() => void) | null = null
       start() {}
       stop() {
-        this.ondataavailable?.({ data: new Blob([new Uint8Array([1])]) })
+        this.ondataavailable?.({ data: new Blob([moov]) })
         this.onstop?.()
       }
     },
@@ -168,4 +176,6 @@ test('the recorder tells Opus sound when the part ends with the video', async ()
     { start: 0, end: 5 },
   )
   expect(out.notices).toEqual([{ key: 'opusSound', params: {} }])
+  // no export time (video.md, 4, No export time in the MP4)
+  expect(Buffer.from(out.bytes).readBigUInt64BE(20)).toBe(0n)
 })

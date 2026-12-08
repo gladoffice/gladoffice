@@ -4,13 +4,33 @@
 // as an editor's search reads its controls. Part of the workspace control's host; the command
 // search's code loads on the first call, in its own chunk.
 import type { FoundControl, ShownControl } from '@gladoffice/platform'
-import { en } from '../i18n/en'
+import { format } from '@gladoffice/i18n'
+import { en, type ShellKey, type ShellStrings } from '../i18n/en'
 import { currentLang, shownStrings } from '../i18n/runtime.svelte'
 
 /** The header's controls: each one's stable `id` is its command id. */
 const HEADER = '.shell-bar'
 const BY_ID = `${HEADER} :is(button, a, summary)[id]:not([role="tab"], [role^="menuitem"])`
 const BAR_MENU = 'bar-menu-button'
+
+/**
+ * Home's create cards are named by a formatted string (`createCardName`), which no single
+ * key holds: each card's name in `strings`, by its `action_` key
+ */
+function cardNames(strings: ShellStrings): Record<string, string> {
+  const s = (key: string) => strings[key as ShellKey] ?? en[key as ShellKey]
+  const names: Record<string, string> = {}
+  for (const key of Object.keys(en)) {
+    const kind = /^action_(.+)$/.exec(key)?.[1]
+    if (kind && s(`label_${kind}`))
+      names[key] = format(s('createCardName'), {
+        name: s(`label_${kind}`),
+        description: s(`description_${kind}`),
+        action: s(key),
+      })
+  }
+  return names
+}
 
 async function search() {
   const [{ domSource, isShown }, assistant] = await Promise.all([
@@ -25,7 +45,10 @@ async function search() {
       byId: BY_ID,
       // an editor drawn in the page and the dock are not the shell's controls
       skip: '.editor-panel *, #agent-dock *',
-      dictionaries: () => [[shownStrings(), en]],
+      dictionaries: () => [
+        [shownStrings(), en],
+        [cardNames(shownStrings()), cardNames(en)],
+      ],
       // on a phone the bar's buttons are rows of its Menu, carrying the buttons' ids
       menuRows: () => {
         const menu = document.getElementById(BAR_MENU)

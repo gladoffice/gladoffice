@@ -10,6 +10,8 @@ dialog.gallery-dialog {
   max-width: none;
   height: min(1000px, calc(100vh - 48px));
   max-height: calc(100dvh - 32px);
+  /* centred in the top layer: an editor's reset zeroes the browser's own auto margin */
+  margin: auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -18,6 +20,9 @@ dialog.gallery-dialog {
   color: var(--text);
   overflow-y: auto;
   overflow-wrap: anywhere;
+  /* what the close button takes from the body's end padding, plus a gap: the frame's
+     heading row keeps it clear (GalleryFrame's .title-row) */
+  --gallery-dialog-close-room: calc(12px + 28px + 8px - 20px);
 }
 dialog.gallery-dialog[open] {
   display: flex;

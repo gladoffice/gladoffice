@@ -497,7 +497,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': '画像をアップロード…',
   'edit.image.imageLibrary': '画像ライブラリ…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'SVG素材ライブラリ…',
   'edit.image.replace': '置換',
   'edit.image.extract': '抽出',
   'edit.image.rotateCw': '右に回転',

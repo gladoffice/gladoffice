@@ -8,6 +8,8 @@ export interface AiDesignAccess {
   themes(): ReadonlyArray<{ name: string; fonts: ThemeFonts; colors: ThemeColors }>
   fontPresets(): ReadonlyArray<{ name: string; fonts: ThemeFonts }>
   colorPresets(): ReadonlyArray<{ name: string; colors: ThemeColors }>
+  /** a host whose presets load on use: a promise until they have, then null */
+  presetsReady?(): Promise<void> | null
   /** the Design tab's setters; only given fields change */
   set(patch: { pageColor?: string | null; fonts?: ThemeFonts; colors?: ThemeColors }): void
   /**

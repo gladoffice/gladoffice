@@ -535,6 +535,21 @@ are not imported: PX-E15-059 and PX-E15-060 (the generating tool refused them), 
 PX-E17-092 and PX-E17-096 (an approval hold with no retry) and PX-E17-046 (three candidates left a milky lid or headspace
 on a dark ground).
 
+Dot's 2026-12-06 PX-RD2 delivery (the redo package RD2 of the asset gap plan; all 8 briefed pictures, no SVG drawing) added
+seven native-alpha cut-outs and replaced one, generated for GladOffice with OpenAI's built-in image generator and dedicated
+to CC0-1.0: the five pictures that the earlier deliveries lacked and that the owner released on 2026-12-06 (a layered trifle in
+a footed glass bowl, a yoghurt parfait glass, a stack of folded crepes with a lemon wedge, a small embroidery hoop with a
+stitched leaf wreath and a felt needle case), PX-E17-036 (a glass jar of gummy bears, left out of the PX-E17 import for haze)
+and PX-E17-046 (a footed jar of wrapped boiled sweets), both redone with real alpha in the empty glass, and PX-E17-069 (an
+affogato in a clear glass), which replaces the picture of the PX-E17 import that showed a faint grey mist in the empty top of
+the glass on a dark ground. Each manifest record keeps the sidecar's `medium` and the sidecar's tags (the meta tags of the
+brief are not kept). The import measured baked haze on every picture (largest share of pale half-transparent pixels 0.051
+percent of the canvas, largest blob 192 pixels, far under the limit of 5 percent and 30,000 pixels) and looked at all 8 on a
+light and a dark ground at native size, the clear glass of the five glass pieces included; none was left out. The delivered
+PNGs carry only image chunks (one also a background-colour and a chromaticity chunk; no C2PA, EXIF, XMP or text chunk); the
+WebPs are encoded from their pixels, so no provenance record travels with them. PX-E15-059 and PX-E15-060 were cancelled by the
+owner on 2026-12-06 and are not made.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
@@ -606,11 +621,15 @@ the two corner decorations now span 878 to 897 of the 1,000 units (they spanned 
 padding rule, and the Great Sphinx and Easter Island icons that Dot had left out of SVG-J51 came with it. The
 SVG-STYLEPILOT1 delivery (the pilot of the `isometric` and `hand-drawn` styles, 2026-12-04; Dot,
 GPT-6.2 Astra xhigh, original artwork dedicated to CC0-1.0) added 16 more, none rejected: eight
-isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The library
-includes 315 drawings from the G series, 3,401 from the H series, 4,570 from the J series
-(3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1) and 16 from the style pilot, and
-preserves the accepted SVGs byte for byte, except for the changes named above (the pilot's 16
-went in unchanged).
+isometric drawings, four hand-drawn illustrations and four hand-drawn decorations. The
+SVG-STYLES1 delivery (the first full batch of the two styles, 2026-12-06; Dot, GPT-6.2 Astra xhigh,
+original artwork dedicated to CC0-1.0) added 239 of its 240 drawings: 119 `isometric` (34 buildings, 48 objects,
+16 vehicles, 11 nature blocks and 10 symbols) and 120 `hand-drawn` (40 objects, 30 nature, 30 symbols, 8 animals,
+6 buildings and 6 vehicles). `nature-swamp-block-isometric` was not imported: its two dead trees read as
+cacti or cross-shaped poles. The library includes 315 drawings from the G series, 3,401 from the H series,
+4,570 from the J series (3,116 of waves 1 and 2, 1,450 of wave 3, 4 of the redo RD1), 16 from the style pilot
+and 239 from SVG-STYLES1, and preserves the accepted SVGs byte for byte, except for the changes named
+above (the pilot's 16 and the 239 of SVG-STYLES1 went in unchanged).
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
 GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures

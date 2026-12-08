@@ -673,6 +673,23 @@ describe('tracked-deleted list paragraphs do not consume a number', () => {
     expect(doc.blocks[1].paraMarkDel).toMatchObject({ author: 'r' })
     expect(doc.blocks[1].list).toMatchObject({ numId: '1', ilvl: 0 })
   })
+
+  it('a paragraph mark moved away reads as a removed mark, a mark moved here does not', async () => {
+    const mark = (kind: string) =>
+      `<w:rPr><w:${kind} w:id="1" w:author="r" w:date="2020-01-01T00:00:00Z"/></w:rPr>`
+    const li = (text: string, kind: string) =>
+      `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>${mark(kind)}</w:pPr>` +
+      `<w:${kind} w:id="2" w:author="r"><w:r><w:t>${text}</w:t></w:r></w:${kind}></w:p>`
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: li('away', 'moveFrom') + li('here', 'moveTo'),
+        numberingXml: MULTILEVEL_NUMBERING,
+      }),
+    )
+    expect(doc.blocks[0].paraMarkDel).toMatchObject({ author: 'r', id: '1' })
+    expect(doc.blocks[0].rawPPr).toContain('<w:moveFrom w:id="1"')
+    expect(doc.blocks[1].paraMarkDel).toBeUndefined()
+  })
 })
 
 describe('w:isLgl', () => {

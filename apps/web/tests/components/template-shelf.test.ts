@@ -189,6 +189,44 @@ it.each(['on', 'off'])("See all counts the gallery's templates with Video %s", a
   )
 })
 
+it('the gallery closes back to where it was opened after Back and Forward', async () => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+  const { ui } = await import('../../src/lib/ui.svelte')
+  history.replaceState({ opener: 1 }, '', '#/home')
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(TemplateShelf, { target })
+  ;(await within(target).findByRole('link', { name: /^See all / })).click()
+  flushSync()
+  await vi.waitFor(() => expect(location.hash).toMatch(/^#\/templates/))
+  const dialog = target.querySelector<HTMLDialogElement>('#template-gallery')!
+  history.back()
+  await vi.waitFor(() => expect(dialog.open).toBe(false), { timeout: 8000 })
+  history.forward()
+  await vi.waitFor(() => expect(location.hash).toMatch(/^#\/templates/))
+  // the app's router hands the address back to the gallery, as on Forward
+  ui.templateLink = { params: '' }
+  flushSync()
+  await vi.waitFor(() => expect(dialog.open).toBe(true))
+  dialog.close()
+  await vi.waitFor(() => expect(history.state).toEqual({ opener: 1 }))
+  expect(location.hash).toBe('#/home')
+})
+
 it("each Home category chip is a link to its category's address", async () => {
   vi.stubGlobal(
     'IntersectionObserver',

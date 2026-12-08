@@ -63,6 +63,13 @@ export const SHAPES = [
     { temperament: { boldness: -1, maturity: 1, sweetness: -1 } },
   ),
   opt<ShapeValues>(
+    'soft-large-faint',
+    'Very soft, faint shadow',
+    // soft-utility-ui's definition asks for a 2–6 % card shadow; no suits, so only its
+    // override picks it and no other style's shadow moves
+    { radius: 0.16, mask: 'rounded-rect', shadow: sh(0, 6, 24, 0.05) },
+  ),
+  opt<ShapeValues>(
     'pill',
     'Pill',
     // pill controls; cards no longer stadiums

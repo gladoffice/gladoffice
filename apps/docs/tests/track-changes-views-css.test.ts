@@ -31,6 +31,12 @@ it('the final views hide deleted paragraphs and show inserted ones as plain text
   expect(declsFor('.doc-block-del')).toMatch(/line-through/)
 })
 
+it('a paragraph with moved text is styled by its runs only, in every view', () => {
+  // redline-move: Simple Markup hid "baseline" with the "move it" that moved away
+  const sheets = css + readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')
+  expect(sheets.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/\.has-move-(?:from|to)\b[^{}]*\{/)
+})
+
 it('a paragraph whose mark is deleted runs on into the next one in the final views', () => {
   const joined = declsFor(
     '.rev-display-simple :is(p, h1, h2, h3, h4, h5, h6).doc-para-mark-del:not(.doc-para-del-collapse) + :is(p, h1, h2, h3, h4, h5, h6)',

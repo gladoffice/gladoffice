@@ -89,6 +89,8 @@ export const OFFICE_FAMILY: Readonly<Record<string, 'docx' | 'xlsx' | 'pptx'>> =
   xltx: 'xlsx',
   pptm: 'pptx',
   potx: 'pptx',
+  potm: 'pptx',
+  ppsm: 'pptx',
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
@@ -138,6 +140,11 @@ export const convertCommand: CommandDef = {
       name: 'sheet',
       value: 'name',
       description: 'xlsx→csv: the sheet (default: active)',
+    },
+    {
+      name: 'region',
+      value: 'XX',
+      description: 'xlsx→csv: dates and numbers as region XX shows them, e.g. DE (default: US)',
     },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {

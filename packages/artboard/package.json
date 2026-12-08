@@ -13,6 +13,7 @@
     ".": "./src/index.ts",
     "./mount": "./src/mount.ts",
     "./shortcut-list": "./src/shortcut-list.ts",
+    "./strings-in": "./src/i18n/strings-in.ts",
     "./island": "./src/island.ts",
     "./model": "./src/model.ts",
     "./capabilities": "./src/host/capabilities.ts",

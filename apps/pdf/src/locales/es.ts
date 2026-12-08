@@ -499,7 +499,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'Subir imagen…',
   'edit.image.imageLibrary': 'Biblioteca de imágenes…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'Biblioteca de recursos SVG…',
   'edit.image.replace': 'Reemplazar',
   'edit.image.extract': 'Extraer',
   'edit.image.rotateCw': 'Girar a la derecha',

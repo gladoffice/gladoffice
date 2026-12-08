@@ -5,6 +5,8 @@
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
 import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
+import { parseRange } from '../domain/cell-address'
+import { areasOverlap } from '../domain/pivot-layout'
 
 export class CfEditError extends Error {}
 
@@ -90,6 +92,8 @@ interface PreservedBlock {
 export interface CfApplyOptions {
   /** keep every existing section and add the rules after them (headless callers without the full rule set) */
   readonly append?: boolean | undefined
+  /** append mode: sections touching one of these areas go away first, with all their ranges */
+  readonly remove?: readonly CfCellArea[] | undefined
 }
 
 export function applyCfRules(
@@ -98,7 +102,12 @@ export function applyCfRules(
   dxfs: DxfSink,
   options: CfApplyOptions = {},
 ): string {
-  if (options.append) return appendCfRules(worksheetXml, rules, dxfs)
+  if (options.append) {
+    const kept = options.remove?.length
+      ? removeCfSections(worksheetXml, options.remove)
+      : worksheetXml
+    return appendCfRules(kept, rules, dxfs)
+  }
   // Blocks whose cfRule carries an extLst are the base half of an x14
   // extension (linked via x14:id) — kept verbatim and guarded below. The
   // x14 part in the worksheet extLst is never rewritten.
@@ -186,6 +195,31 @@ function appendCfRules(xml: string, rules: readonly CfWireRule[], dxfs: DxfSink)
   for (const block of xml.matchAll(CF_BLOCK_RE)) end = block.index + block[0].length
   if (end !== -1) return xml.slice(0, end) + body + xml.slice(end)
   return insertBeforeTail(xml, body)
+}
+
+function removeCfSections(xml: string, remove: readonly CfCellArea[]): string {
+  return xml.replace(CF_BLOCK_RE, (block) => {
+    const sqref = /\bsqref="([^"]*)"/.exec(block)?.[1] ?? ''
+    const touched = sqref
+      .split(/\s+/)
+      .filter(Boolean)
+      .some((part) => {
+        const area = sqrefArea(part)
+        return area !== null && remove.some((other) => areasOverlap(area, other))
+      })
+    if (!touched) return block
+    if (/<extLst\b/.test(block)) throw new CfEditError(linkedMessage(block))
+    return ''
+  })
+}
+
+/** null for the forms parseRange does not read (whole rows or columns): such a section stays. */
+function sqrefArea(part: string): CfCellArea | null {
+  try {
+    return parseRange(part)
+  } catch {
+    return null
+  }
 }
 
 function insertBeforeTail(xml: string, body: string): string {

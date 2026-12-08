@@ -23,9 +23,9 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
         post({ altChunk, html })
       }),
   )
-  const parse = async (id: number, bytes: ArrayBuffer) => {
+  const parse = async (id: number, bytes: ArrayBuffer, paper: 'A4' | 'Letter') => {
     try {
-      const parsed = await parseDocx(new Uint8Array(bytes))
+      const parsed = await parseDocx(new Uint8Array(bytes), { paper })
       // the model keeps the source bytes for save patching and the embedded font
       // faces: move those buffers back instead of copying them
       const buffers = new Set<ArrayBuffer>([parsed.internal.originalBytes.buffer as ArrayBuffer])
@@ -42,7 +42,7 @@ export function createParseWorkerHandler(post: Post): (request: ParseWorkerReque
       conversions.delete(request.altChunk)
       return
     }
-    void parse(request.id, request.bytes)
+    void parse(request.id, request.bytes, request.paper)
   }
 }
 

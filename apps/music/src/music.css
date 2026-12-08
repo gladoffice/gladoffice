@@ -462,34 +462,6 @@
   border: 1px dashed var(--music-issue);
   pointer-events: none;
 }
-.music-cursor {
-  position: absolute;
-  width: 2px;
-  background: var(--music-cursor);
-  pointer-events: none;
-}
-.music-cursor-handle {
-  position: absolute;
-  width: 24px;
-  margin-left: -12px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-.music-cursor-handle.grabbed {
-  cursor: grabbing;
-}
-.music-seek-hint {
-  position: fixed;
-  z-index: 10;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  pointer-events: none;
-}
 .music-loading {
   padding: var(--space-6);
   text-align: center;
@@ -669,20 +641,6 @@
   margin-bottom: var(--space-1);
   color: var(--text-secondary);
   font-size: var(--text-sm);
-}
-.music-toggle {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: 600 11px var(--font-ui);
-}
-.music-toggle[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--music-on-accent);
 }
 .music-field {
   display: grid;

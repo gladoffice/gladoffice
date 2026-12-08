@@ -20,7 +20,9 @@ export interface HumNote {
 const SPLIT = 0.75 // semitones away from the note's recent median …
 const SPLIT_FRAMES = 4 // … for 40 ms
 const CENTER_FRAMES = 25 // the median of the note's last 250 ms
-const GLIDE_FRAMES = 15 // a pitch piece under 150 ms joins a neighbour
+// a pitch piece under 200 ms joins a neighbour, under half an eighth when the metronome's tempo
+// is known, so fast legato eighths stay notes (owner decisions 2026-12-07, hum.md step 4)
+const GLIDE_SECONDS = 0.2
 const VIBRATO_HALF = 8 // frames each side: a 170 ms window, one cycle of a 6 Hz vibrato
 const DIP_DB = 4
 const DIP_FRAMES = 15 // the fall before and the rise after a dip come within 150 ms
@@ -136,13 +138,13 @@ function piecePitch(m: Float64Array, a: number, b: number): number {
 }
 
 /** Fold short pitch pieces (glides, scoops) into the touching neighbour nearest in pitch. */
-function foldGlides(m: Float64Array, pieces: Piece[]): Piece[] {
+function foldGlides(m: Float64Array, pieces: Piece[], glide: number): Piece[] {
   const list = [...pieces]
   for (;;) {
     let pick = -1
     for (let i = 0; i < list.length; i++) {
       const p = list[i]!
-      if (p.b - p.a >= GLIDE_FRAMES) continue
+      if (p.b - p.a >= glide) continue
       const prev = !p.fresh && list[i - 1]?.b === p.a
       const next = list[i + 1] && !list[i + 1]!.fresh && list[i + 1]!.a === p.b
       if ((prev || next) && (pick < 0 || p.b - p.a < list[pick]!.b - list[pick]!.a)) pick = i
@@ -164,7 +166,8 @@ function foldGlides(m: Float64Array, pieces: Piece[]): Piece[] {
   }
 }
 
-export function segmentNotes(track: PitchTrack): HumNote[] {
+/** `bpm`: the metronome's tempo, when one played. */
+export function segmentNotes(track: PitchTrack, bpm?: number): HumNote[] {
   const n = track.f0.length
   const raw = new Float64Array(n).fill(NaN)
   for (let i = 0; i < n; i++) if (track.f0[i]! > 0) raw[i] = midiOf(track.f0[i]!)
@@ -189,7 +192,8 @@ export function segmentNotes(track: PitchTrack): HumNote[] {
     i = j
   }
   const notes: (HumNote & { fresh: boolean })[] = []
-  for (const { a, b, fresh } of foldGlides(m, pieces)) {
+  const glide = Math.min(GLIDE_SECONDS, bpm ? 60 / bpm / 4 : Infinity) / track.hop
+  for (const { a, b, fresh } of foldGlides(m, pieces, glide)) {
     if (b - a < MIN_FRAMES) continue
     const pitch = piecePitch(m, a, b)
     const midi = Math.round(pitch)

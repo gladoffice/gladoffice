@@ -130,4 +130,5 @@ export default {
     'website-instellingen, paginatitel, beschrijving, deelafbeelding, favicon, taal, seo',
   'panel.status.fly-through':
     'podiummodus, doorlopend podium, camerabeweging, scène achter de dia’s, 3d-objecten, platformspel',
+  'export.astro': 'Astro, statische website, websiteproject, webontwikkeling',
 }

@@ -53,3 +53,19 @@ test('the attachment list has names and sizes, never bytes', async () => {
   expect(data).toEqual([{ name: 'q3.xlsx', type: 'application/vnd.ms-excel', size: 1234 }])
   expect(JSON.stringify(data)).not.toMatch(/bytes|"0":/)
 })
+
+test('the reader saves an attachment by its place in the list, as Save attachment does', async () => {
+  const reader = emailReader(message())
+  expect(await reader.info()).toMatchObject({ saves: ['attachment:<n>'] })
+  const { file } = await reader.save!('attachment:1')
+  expect(file).toMatchObject({
+    name: 'q3.xlsx',
+    mimeType: 'application/vnd.ms-excel',
+    lastModified: Date.parse('2026-11-10T08:30:00Z'),
+  })
+  expect(file.bytes.byteLength).toBe(1234)
+  await expect(reader.save!('attachment:2')).rejects.toThrow(/from 1 to 1/)
+  await expect(reader.save!('attachment:0')).rejects.toThrow(/attachment:<n>/)
+  // the inline pictures of an HTML body are not attachments
+  expect(await emailReader(message({ attachments: [] })).info()).not.toHaveProperty('saves')
+})

@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // The package surface the CLI and the Docs UIs rely on: open a docx into the
 // Tiptap schema, apply a catalog op, and plan the save.
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { executeOps, opNames } from '../src/ai/ops'
 import { getLang, setModuleLang, t } from '../src/i18n/locale'
+import { loadMoreOps } from '../src/ai/more-op-catalog'
+
+beforeAll(() => loadMoreOps())
 
 describe('docs-core', () => {
   it('opens a blank docx, applies a catalog op and plans the save', async () => {

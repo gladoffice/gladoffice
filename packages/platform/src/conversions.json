@@ -168,13 +168,13 @@
     {
       "kind": "slides",
       "category": "slides",
-      "opens": ["pptx", "pptm", "ppsx", "ppt", "potx", "odp", "key"],
+      "opens": ["pptx", "pptm", "ppsx", "ppt", "potx", "potm", "ppsm", "odp", "key"],
       "targets": [
         {
           "id": "pptx",
           "ext": "pptx",
           "via": "save",
-          "from": ["pptx", "pptm", "ppt", "potx", "odp", "key"]
+          "from": ["pptx", "pptm", "ppt", "potx", "potm", "ppsm", "odp", "key"]
         },
         {
           "id": "ppt",
@@ -194,7 +194,7 @@
           "id": "pptm",
           "ext": "pptm",
           "via": "save",
-          "from": ["pptm"]
+          "from": ["pptm", "potm", "ppsm"]
         },
         {
           "id": "ppsx",

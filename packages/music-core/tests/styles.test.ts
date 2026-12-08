@@ -107,4 +107,77 @@ describe('accompaniment styles', () => {
       failure: { index: 0 },
     })
   })
+
+  it("a style for one section writes that section's overrides and none silences it", () => {
+    const start = applied(newScore('Song'), [{ op: 'addSection', name: 'B' }])
+    const a = start.sections[0]!.id
+    // a bar of A plays its own kick: a style keeps it, none removes it
+    const kick = track(start, 'kick').pattern
+    const doc = applied(start, [
+      { op: 'setTrackPattern', track: 'kick', section: a, bar: 1, pattern: kick },
+    ])
+    const rock = applied(doc, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }])
+    // the defaults and section B are untouched
+    expect(rock.tracks).toEqual(doc.tracks)
+    expect(rock.sections[1]).toEqual(doc.sections[1])
+    // A's overrides are the whole-song style's patterns
+    const whole = applied(doc, accompanimentStyleOps(doc, 'rock'))
+    const inA = rock.sections[0]!.patterns!
+    for (const id of ['arp', 'bass', 'kick', 'snare', 'hat'])
+      expect(inA[id]).toEqual(track(whole, id).pattern)
+    expect(inA.pad).toBeUndefined()
+    expect(rock.sections[0]!.bars[0]!.patterns).toEqual({ kick })
+    // none silences every auto track in A, keeping the tracks
+    const none = applied(rock, [{ op: 'setAccompanimentStyle', style: 'none', section: a }])
+    expect(none.tracks).toEqual(doc.tracks)
+    const autos = doc.tracks.filter((t) => t.kind === 'auto').map((t) => t.id)
+    expect(none.sections[0]!.patterns).toEqual(Object.fromEntries(autos.map((id) => [id, null])))
+    expect(none.sections[1]).toEqual(doc.sections[1])
+    expect(none.sections[0]!.bars[0]!.patterns).toBeUndefined()
+    // a style that changes none of the band (a pad alone) is refused: no empty undo step
+    const padOnly = applied(
+      doc,
+      ['arp', 'bass', 'kick', 'snare', 'hat'].map((id) => ({ op: 'deleteTrack', track: id })),
+    )
+    expect(
+      applyMusicOps(padOnly, [{ op: 'setAccompanimentStyle', style: 'rock', section: a }]),
+    ).toMatchObject({ failure: { reason: 'op_rejected' } })
+    // a style for A again lifts the silence, the pad inheriting
+    const pop = applied(none, [{ op: 'setAccompanimentStyle', style: 'pop', section: a }])
+    expect(pop.sections[0]!.patterns!.pad).toBeUndefined()
+    expect(pop.sections[0]!.patterns!.bass).toEqual(track(doc, 'bass').pattern)
+    expect(
+      applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'pop', section: 'zz' }]),
+    ).toMatchObject({ failure: { index: 0 } })
+  })
+
+  it('setAccompanimentStyle none deletes every auto track and keeps the notes and chords', () => {
+    const start = newScore('Song')
+    const doc = applied(start, [
+      { op: 'setGlobal', timeSig: [6, 8] },
+      { op: 'setChord', section: start.sections[0]!.id, bar: 1, symbol: 'Am' },
+    ])
+    const none = applyMusicOps(doc, [{ op: 'setAccompanimentStyle', style: 'none' }])
+    if ('failure' in none) throw new Error(JSON.stringify(none.failure))
+    expect(none.doc.tracks.map((t) => t.kind)).toEqual(
+      doc.tracks.filter((t) => t.kind === 'notes').map(() => 'notes'),
+    )
+    expect(none.doc.sections).toEqual(doc.sections)
+    expect(none.summary[0]).toMatch(/no accompaniment/i)
+    // nothing left to remove, or nothing but the band: refused
+    expect(applyMusicOps(none.doc, [{ op: 'setAccompanimentStyle', style: 'none' }])).toMatchObject(
+      { failure: { reason: 'op_rejected' } },
+    )
+    const bandOnly = { ...doc, tracks: doc.tracks.filter((t) => t.kind === 'auto') }
+    // with a section, a band of auto tracks alone is fine: nothing is deleted
+    expect(
+      'doc' in
+        applyMusicOps(bandOnly, [
+          { op: 'setAccompanimentStyle', style: 'none', section: doc.sections[0]!.id },
+        ]),
+    ).toBe(true)
+    expect(applyMusicOps(bandOnly, [{ op: 'setAccompanimentStyle', style: 'none' }])).toMatchObject(
+      { failure: { reason: 'op_rejected' } },
+    )
+  })
 })

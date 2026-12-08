@@ -167,6 +167,9 @@ to refresh selected families again; `--plan` lists the requested faces without w
 assets. A selected refresh preserves all other families and the selected families'
 hosted weights and scripts. Obsolete font files are removed after each successful family
 refresh.
+Besides the templates' families, the fetcher keeps the editor's defaults, the authoring
+families and `STYLE_FAMILIES`, the faces the style library pairs before any template uses
+them (BIZ UDGothic, terminal-session's fixed-width Japanese, 2026-12-07).
 A family the manifest does not have yet gets a slug on the open font site,
 `font1-<slug>` since 2026-11-19 (`newFontSlug`; architecture.md, Fonts site): `font0` keeps
 its families and takes no new one. A family already hosted keeps its folder.

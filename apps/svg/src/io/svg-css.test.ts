@@ -112,11 +112,12 @@ describe('resolveMatchedStyle', () => {
       #card { stroke-width: 9 }
     `)
     const style = resolveMatchedStyle(element('<rect id="card" class="cls-1"/>'), rules)
-    expect(style).toEqual({ fill: '#333333', stroke: '#444444', 'stroke-width': '4' })
+    expect(style.declarations).toEqual({ fill: '#333333', stroke: '#444444', 'stroke-width': '4' })
+    expect([...style.important]).toEqual(['stroke-width'])
   })
 
   it('returns an empty object when nothing matches', () => {
     const { rules } = parseStyleSheet('.other { fill: red }')
-    expect(resolveMatchedStyle(element('<rect/>'), rules)).toEqual({})
+    expect(resolveMatchedStyle(element('<rect/>'), rules).declarations).toEqual({})
   })
 })

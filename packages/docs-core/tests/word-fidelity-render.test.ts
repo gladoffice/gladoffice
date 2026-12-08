@@ -160,3 +160,32 @@ it('a whole-paragraph revision and a deleted paragraph mark are marked for the M
     paras.map((p) => p.className.match(/doc-block-\w+|doc-para-mark-del/g)?.join(' ') ?? ''),
   ).toEqual(['', 'doc-block-del', 'doc-para-mark-del', '', 'doc-block-ins'])
 })
+
+it('a text box with tracked changes shows its text in the box editor', () => {
+  // Comment042: a tracked format change (w:rPrChange) left both text boxes empty
+  const rev = { author: 'A', id: '3' }
+  const dom = render([
+    {
+      type: 'passthrough',
+      label: 'Text box',
+      docxIndex: 0,
+      textboxes: [
+        {
+          paras: [
+            {
+              runs: [
+                { text: 'On the Insert ', ins: rev },
+                { text: 'tab', bold: true, ins: rev, rPrChange: { author: 'A', id: '4' } },
+              ],
+            },
+          ],
+          txbxIndex: 0,
+          widthPx: 200,
+          heightPx: 60,
+          floating: true,
+        },
+      ],
+    } as unknown as Block,
+  ])
+  expect(dom.querySelector('.doc-textbox-editor')?.textContent).toBe('On the Insert tab')
+})

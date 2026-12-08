@@ -105,6 +105,15 @@ export async function saveAsZip(
   return zipOf(archive.entries)
 }
 
+/** one entry as a file of its own name (Extract of one file) */
+export async function entryFile(entry: Entry): Promise<OfficeFile> {
+  const name = safePath(entry.path).pop() ?? 'file'
+  return officeFile(name, await entry.read(), entry.modified?.getTime())
+}
+
+/** the archive's name without its archive extensions (`pack.tar.gz` → `pack`) */
+export const stem = (name: string) => name.replace(/(\.tar)?\.(zip|7z|tar|gz|tgz)$/i, '') || name
+
 /** a file for the shell to save or open */
 export function officeFile(name: string, bytes: Uint8Array, lastModified = Date.now()): OfficeFile {
   return {

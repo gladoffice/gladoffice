@@ -53,6 +53,7 @@
     "allow-app-storage",
     "allow-clear-web-cache",
     "allow-clear-app-data",
+    "allow-system-region",
     "allow-agent-probe",
     "allow-agent-start",
     "allow-agent-send",

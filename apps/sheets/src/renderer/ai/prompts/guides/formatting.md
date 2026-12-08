@@ -5,16 +5,19 @@
 `{op:"formatRange", sheetId, range:"A1:C1", format:{…}}` — format needs at least one field; a field value of **null clears that property**:
 
 - `bold` / `italic` / `underline` / `strikethrough`: boolean or null
+- `underlineStyle`: "single" | "double" — sets the underline in that style (not with underline false or null)
 - `fontFamily`: font name (e.g. "Calibri", "微软雅黑") or null
 - `fontSize`: point size (1–409) or null
 - `fontColor` / `fillColor`: 6-digit hex ("#RRGGBB") or null
 - `numberFormat`: Excel format string (e.g. "0.00%", "#,##0.00", "yyyy-mm-dd") or null (restores General)
-- `horizontalAlign`: "left" | "center" | "right" or null
-- `verticalAlign`: "top" | "center" | "bottom" or null
+- `horizontalAlign`: "left" | "center" | "right" | "justify" | "distributed" or null
+- `justifyLastLine`: boolean, Excel's "Justify distributed"; only together with `horizontalAlign: "distributed"`
+- `verticalAlign`: "top" | "center" | "bottom" | "distributed" or null
 - `wrapText`: boolean or null (word wrap)
 - `textRotation`: integer from -90 to 90 (positive = counterclockwise) or "vertical" (stacked vertical text) or null
 - `indent`: indent level 0–250 (0 clears), rendered on screen as left padding and written into the file
-- `border`: {type:"all"|"top"|"bottom"|"left"|"right"|"none", color?:"#RRGGBB"} — **per-cell edge** semantics (every cell in the range gets that edge); "none" clears all borders
+- `border`: {type:"all"|"outline"|"top"|"bottom"|"left"|"right"|"none", color?:"#RRGGBB", style?:"thin"|"medium"|"thick"|"double"|"hair"|"dashed"|"dotted"} — "all" gives every cell in the range all four edges; "top"/"bottom"/"left"/"right" draw that edge of the whole range only (bottom: below its last row); "outline" draws only the range's outer edges (a box); "none" clears all borders; style defaults to thin (Excel's Thick Box Border is outline + medium)
+- `locked` / `hidden`: boolean, the cell's protection (Format Cells › Protection): unlocked cells stay editable and hidden cells hide their formula once the sheet is protected (`protectSheet`)
 
 One operation per range (range-level, up to 200,000 cells — formatting a whole data column of a large file is fine); when you need to "reuse the format from somewhere", read the current state with read_formats first.
 

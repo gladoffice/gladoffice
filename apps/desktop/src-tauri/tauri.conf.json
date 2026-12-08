@@ -188,6 +188,20 @@
         "rank": "Alternate"
       },
       {
+        "ext": ["potm"],
+        "name": "PowerPoint macro-enabled template (GladOffice)",
+        "mimeType": "application/vnd.ms-powerpoint.template.macroEnabled.12",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["ppsm"],
+        "name": "PowerPoint macro-enabled show (GladOffice)",
+        "mimeType": "application/vnd.ms-powerpoint.slideshow.macroEnabled.12",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
         "ext": ["pdf"],
         "name": "PDF document (GladOffice)",
         "mimeType": "application/pdf",

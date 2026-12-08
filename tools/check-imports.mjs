@@ -177,6 +177,8 @@ export const ARTBOARD_LAYERS = {
     './export-fonts',
     // the Keyboard shortcuts list for Help's keyboard pages (editors.md, Keyboard shortcuts button)
     './shortcut-list',
+    // the Design editor's strings for another editor (svg-editor.md, Basic shapes)
+    './strings-in',
     './template-search',
     './style-service',
     './style-previews',

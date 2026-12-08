@@ -25,7 +25,7 @@ describe('authored libraries', () => {
     expect(ids('shapes')).toEqual(SHAPES.map((o) => o.id))
     expect(ids('photos')).toEqual(PHOTOS.map((o) => o.id))
     expect(LINES).toHaveLength(53)
-    expect(SHAPES).toHaveLength(30)
+    expect(SHAPES).toHaveLength(31)
     expect(PHOTOS).toHaveLength(30)
   })
 

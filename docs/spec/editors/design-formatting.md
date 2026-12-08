@@ -449,6 +449,16 @@ style replaces the fill, outline and shadow`.
   (`dbl`, `thickThin`, `thinThick`, `tri`; single when absent).
 - **The Border popover** (shape toolbar): colour or gradient, width, dash, and
   PowerPoint's Compound type, Cap type and Join type.
+- **Dash lengths:** `strokeDash?: { preset, values }` on shapes and lines is PowerPoint's
+  dash, `values` in stroke widths (`dash` is `[4, 3]`); it wins over `strokeStyle`. The
+  renderers read `values`, so the file reader (`gladoffice-file.ts`) keeps only that form: a
+  preset's name alone (`"dash"`) reads as the preset's object, an unknown name as `dash`, and
+  anything else that is not `{ preset, values }` with non-negative lengths is dropped, so a
+  file never crashes the canvas. The template validator rejects the same values as an error.
+  Acceptance: `a dash named by a string reads as the object form, a user file never crashes
+the canvas`, `a well-formed dash stays as written; anything else is dropped`
+  (`export/gladoffice-file.test.ts`), `a dash is an object with a preset and lengths, never a
+bare word` (`packages/templates/src/roles-validate.test.ts`).
 - **Drawing:** a gradient outline paints the stroke with the gradient; caps and joins are
   SVG's; a compound line is the stroke cut into PowerPoint's bands by a mask (double: two
   thirds, triple: three fifths; thick-thin and thin-thick draw as double, approx).

@@ -40,6 +40,8 @@ import { dedicatedFor } from '../exports/dedicated'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { isRegion } from '@gladoffice/platform/region'
+import { useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
 import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
@@ -162,6 +164,14 @@ const KEEPS_MACROS: Readonly<Record<string, string>> = {
   xltm: 'gladsheet',
   gladdoc: 'docm',
   gladsheet: 'xlsm',
+}
+
+/** `--region XX` (spreadsheet.md, Region formats); none means en-US */
+function regionFlag(args: ParsedArgs): string | undefined {
+  const code = flagString(args, 'region')?.toUpperCase()
+  if (code !== undefined && !isRegion(code))
+    throw new CliError(EXIT.usage, `--region ${code}: not a two-letter region such as DE`)
+  return code
 }
 
 /** the sources `convert` writes PDF from: `.docx and .xlsx` */
@@ -413,12 +423,18 @@ async function produce(
     return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
   }
   if (to === 'csv') {
-    const { csv, warnings, ...detail } = await sheetToCsv(input, {
-      sheet: flagString(args, 'sheet'),
-    })
-    for (const warning of warnings ?? []) ctx.warn(warning)
-    // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
-    return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
+    // one MCP server runs many conversions: the region lasts for this one
+    useRegionFormats(regionFlag(args))
+    try {
+      const { csv, warnings, ...detail } = await sheetToCsv(input, {
+        sheet: flagString(args, 'sheet'),
+      })
+      for (const warning of warnings ?? []) ctx.warn(warning)
+      // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
+      return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
+    } finally {
+      useRegionFormats(undefined)
+    }
   }
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))

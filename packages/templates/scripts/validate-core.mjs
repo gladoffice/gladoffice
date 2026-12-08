@@ -25,6 +25,7 @@ import { readUses } from './use-names.mjs'
 import { paletteGaps } from '../tools/import-delivery-core.mjs'
 import { createdProblem } from '../tools/lib/created.mjs'
 import { cameraProblems } from '../tools/lib/level-cameras.mjs'
+import { labelSizeNotes } from './label-sizes-core.mjs'
 import { claudeNameProblem } from '../../../tools/author-names.mjs'
 import { FIGURE_PENDING } from '../tools/lib/figure-pending.mjs'
 import {
@@ -321,6 +322,8 @@ export function validateTemplate(t, fname, cat, notes = []) {
     ...pages.warnings.filter((w) => !NOTE_CODES.has(w.code)).map(({ message }) => message),
   )
   notes.push(...pages.warnings.filter((w) => NOTE_CODES.has(w.code)).map(({ message }) => message))
+  // a label beside its value is big enough (TASTE.md, Type); a warning, for new templates only
+  notes.push(...labelSizeNotes(t))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))

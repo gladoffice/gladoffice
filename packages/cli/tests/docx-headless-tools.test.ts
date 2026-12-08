@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Docs assistant's find_text, insert_break, set_design and replace_picture as docs apply
+// ops (docs/spec/agent-editors.md, Headless parity): the in-app tools' own code.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+// the first test also loads the Docs modules, which takes long on a busy machine
+const T = 120_000
+const PNG_2X2 =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg=='
+const PNG_2X3 =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAADZSiLoAAAAEElEQVR4nGNgYGBgYPj//z8ABf4C/tP4tTUAAAAASUVORK5CYII='
+
+async function docxFrom(dir: string, markdown: string): Promise<string> {
+  const md = join(dir, 'd.md')
+  writeFileSync(md, markdown)
+  const docx = join(dir, 'd.docx')
+  expect((await run(['create', '--type', 'docx', '--from', md, '--out', docx])).code).toBe(0)
+  return docx
+}
+
+async function apply(dir: string, docx: string, ops: unknown[], ...flags: string[]) {
+  const path = join(dir, 'ops.json')
+  writeFileSync(path, JSON.stringify(ops))
+  return run(['docs', 'apply', docx, '--ops', path, '--json', ...flags])
+}
+
+const part = (docx: string, name: string) =>
+  strFromU8(unzipSync(new Uint8Array(readFileSync(docx)))[name]!)
+
+describe('docs apply runs the assistant tools headless', () => {
+  it(
+    'findText lists matches and writes nothing back',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Tidal output rises.\n\nThe tide turns.\n')
+      const before = readFileSync(docx)
+      const r = await apply(dir, docx, [
+        { op: 'findText', query: '<tid*>', mode: 'wildcard', matchCase: false },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const output = r.json().detail.results[0].output as string
+      expect(output).toMatch(/^2 matches:/)
+      expect(output).toContain('block 0')
+      expect(output).toContain('block 1')
+      expect(readFileSync(docx).equals(before)).toBe(true)
+    },
+    T,
+  )
+
+  it(
+    'insertBreak and setDesign write a page break, the page color and the theme',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'First part. Second part.\n')
+      const r = await apply(dir, docx, [
+        { op: 'insertBreak', blockIndex: 0, kind: 'page', afterText: 'First part.' },
+        { op: 'setDesign', pageColor: '#FFF2CC', theme: 'Facet' },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      // a page break splits the paragraph: the text after it starts on a new page
+      expect(part(docx, 'word/document.xml')).toMatch(
+        /First part\.<\/w:t>[\s\S]*?<w:pageBreakBefore\/>[\s\S]*? Second part\./,
+      )
+      expect(part(docx, 'word/document.xml')).toMatch(/<w:background w:color="FFF2CC"/)
+      expect(part(docx, 'word/theme/theme1.xml')).toContain('Trebuchet MS')
+      const unknown = await apply(dir, docx, [{ op: 'setDesign', theme: 'Nope' }])
+      expect(unknown.code).not.toBe(0)
+      expect(unknown.stdout + unknown.stderr).toContain('Facet')
+    },
+    T,
+  )
+
+  it(
+    'replacePicture swaps the bytes of a picture and keeps its width',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      expect(
+        (await apply(dir, docx, [{ op: 'insertPicture', url: PNG_2X2, width: '200px' }])).code,
+      ).toBe(0)
+      const r = await apply(dir, docx, [{ op: 'replacePicture', blockIndex: 1, url: PNG_2X3 }])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.results[0].output).toContain('now 200x300px')
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).filter((name) => name.startsWith('word/media/'))
+      const newBytes = Buffer.from(PNG_2X3.split(',')[1]!, 'base64')
+      expect(media.some((name) => Buffer.from(files[name]!).equals(newBytes))).toBe(true)
+      // 200 x 300 px in EMU
+      expect(part(docx, 'word/document.xml')).toContain('cx="1905000" cy="2857500"')
+      const notPicture = await apply(dir, docx, [
+        { op: 'replacePicture', blockIndex: 0, url: PNG_2X3 },
+      ])
+      expect(notPicture.code).not.toBe(0)
+      expect(notPicture.stdout + notPicture.stderr).toContain('is not a picture')
+    },
+    T,
+  )
+
+  it(
+    'replacePicture takes no web address, and an unreadable path rejects only that op',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url: PNG_2X2 }])).code).toBe(0)
+      const web = await apply(dir, docx, [
+        { op: 'replacePicture', blockIndex: 1, url: 'https://example.com/a.png' },
+      ])
+      expect(web.code).not.toBe(0)
+      expect(web.stdout + web.stderr).toContain('local path or a data: URL')
+      // a folder exists but cannot be read as a file
+      const unreadable = await apply(
+        dir,
+        docx,
+        [
+          { op: 'replacePicture', blockIndex: 1, url: dir },
+          { op: 'setDesign', pageColor: '#FFF2CC' },
+        ],
+        '--mode',
+        'best-effort',
+      )
+      expect(unreadable.stdout + unreadable.stderr).toContain('cannot read')
+      expect(part(docx, 'word/document.xml')).toMatch(/<w:background w:color="FFF2CC"/)
+    },
+    T,
+  )
+
+  it(
+    'editComment rewrites a comment and resolveComment reopens a thread',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Tidal output rises.\n')
+      const added = await apply(dir, docx, [
+        { op: 'addComment', blockIndex: 0, comment: 'Check the figure.' },
+      ])
+      expect(added.code, added.stdout).toBe(0)
+      const comments = async () =>
+        (await run(['docs', 'read', docx, '--comments', '--json'])).json().detail.comments as {
+          id: string
+          text: string
+          done?: boolean
+        }[]
+      const [first] = await comments()
+      const r = await apply(dir, docx, [
+        { op: 'editComment', id: first!.id, text: 'Check the 2024 figure.' },
+        { op: 'resolveComment', id: first!.id },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      expect((await comments())[0]).toMatchObject({ text: 'Check the 2024 figure.', done: true })
+      const reopened = await apply(dir, docx, [
+        { op: 'resolveComment', id: first!.id, reopen: true },
+      ])
+      expect(reopened.code, reopened.stdout).toBe(0)
+      expect((await comments())[0]!.done).toBeFalsy()
+      const missing = await apply(dir, docx, [{ op: 'editComment', id: '99', text: 'x' }])
+      expect(missing.code).not.toBe(0)
+    },
+    T,
+  )
+})

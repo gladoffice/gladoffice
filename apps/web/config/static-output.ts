@@ -193,7 +193,8 @@ export function staticOutput(): Plugin {
       // would double the deployed file count (config/compressed-sizes.ts)
       const sizes = (await compressedSizes(files.filter(sizedFile))).map((entry) => ({
         ...entry,
-        file: relative(outDir, entry.file),
+        // the bundle's and the preload list's `/` on Windows too
+        file: relative(outDir, entry.file).replaceAll('\\', '/'),
       }))
       const initialJavaScript = sizes.filter(
         (entry) => initialAssets.includes(entry.file) && entry.file.endsWith('.js'),

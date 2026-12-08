@@ -53,6 +53,7 @@ import { readOfflineMode } from './install-offer'
 import { resumesFullDownload } from './install'
 import { listenForUpdates, runUpdateCommand } from './lib/desktop-updates'
 import {
+  appCommand,
   desktopBridgeChannel,
   onDesktopOpen,
   onWindowCloseRequested,
@@ -312,6 +313,15 @@ void restoreSession(
 })
 
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
+// the default Region follows the system's regional format (shell.md, Settings › Region)
+if (platform.app === 'desktop')
+  void Promise.all([
+    appCommand<string | null>('system_region'),
+    import('@gladoffice/platform/region'),
+  ]).then(
+    ([locale, regions]) => regions.learnSystemRegion(locale),
+    () => undefined,
+  )
 // any close of the window waits for a git version a save is still making (git-folder.md, Saving)
 if (platform.app === 'desktop' && platform.gitFolder)
   void onWindowCloseRequested(() =>

@@ -148,4 +148,6 @@ export default {
   'image.key.groupLayers': 'agrupar camadas, pasta de camadas, grupo de camadas',
   'image.key.ungroupLayers': 'desagrupar camadas, separar grupo de camadas, tirar camadas da pasta',
   'image.key.nudge': 'mover com setas, deslocar pelo teclado',
+  'image.image.upscale':
+    'ampliar com IA, melhorar imagem, aumentar resolução, super-resolução, aumentar nitidez, imagem em HD, tirar desfoque, reduzir pixelização',
 }

@@ -340,6 +340,8 @@ export interface ParseExtras {
 export interface ParseOptions {
   /** expand w:altChunk parts into display blocks (off inside the chunk's own parse) */
   expandAltChunks?: boolean
+  /** the page size of a section without w:pgSz: the app's Region paper, else A4 */
+  paper?: 'A4' | 'Letter'
 }
 
 export async function parseDocx(
@@ -415,7 +417,10 @@ export async function parseDocx(
     if (i === -1) i = sectSlices.length - 1
     let settings = sectCache.get(i)
     if (!settings) {
-      settings = sectionSettingsFromXml(i >= 0 ? sectSlices[i][0] : '', { gutterAtTop })
+      settings = sectionSettingsFromXml(i >= 0 ? sectSlices[i][0] : '', {
+        gutterAtTop,
+        paper: options.paper,
+      })
       sectCache.set(i, settings)
     }
     return settings
@@ -620,6 +625,7 @@ export async function parseDocx(
     evenAndOddHeaders,
     ...(mirrorMargins ? { mirrorMargins } : {}),
     ...(gutterAtTop ? { gutterAtTop } : {}),
+    ...(options.paper === 'Letter' ? { paper: options.paper } : {}),
     compatibilityMode,
     ...layoutSettings,
     headerFirst: hfPartInfo(headerFirst),
@@ -2125,11 +2131,12 @@ function buildTextParagraph(
     }
   }
 
-  // --- deleted paragraph mark (w:pPr/w:rPr/w:del) ---
+  // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
+  // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
   let paraMarkDel: Block['paraMarkDel']
   {
     const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
-    const delEl = pRPr ? findChild(pRPr, 'w:del') : undefined
+    const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
     if (delEl) {
       const a = attrsOf(delEl)
       paraMarkDel = { author: a['w:author'] ?? '' }

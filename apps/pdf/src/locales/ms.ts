@@ -499,7 +499,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'Muat naik imej…',
   'edit.image.imageLibrary': 'Pustaka imej…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'Pustaka aset SVG…',
   'edit.image.replace': 'Ganti',
   'edit.image.extract': 'Ekstrak',
   'edit.image.rotateCw': 'Putar ke kanan',

@@ -44,7 +44,6 @@ import {
   runStepHangingIndent,
   runSetHeadingLevel,
   runSetOutlineLevel,
-  runFindReplace,
   runSetMatchedFont,
   runSetLink,
   runChangeCase,
@@ -138,7 +137,13 @@ export interface OpContext {
    * elsewhere mid-run cannot retarget the op. from/to (PM positions) keep a
    * partial selection character-precise; without them the block range is used.
    */
-  selection?: { startIndex: number; endIndex: number; from?: number; to?: number } | null
+  selection?: {
+    startIndex: number
+    endIndex: number
+    from?: number
+    to?: number
+    cells?: boolean
+  } | null
   /** who issues the batch: the model (default) or the app's own UI (ribbon, shortcuts, dialogs) */
   source?: 'ai' | 'ui'
   /** flag changed blocks with the yellow AI highlight (default: only for source 'ai') */
@@ -184,6 +189,8 @@ export interface ExecuteOutcome {
 export interface SelRange {
   from: number
   to: number
+  /** several table cells are selected: from and to hold only the first cell */
+  cells?: boolean
 }
 
 export interface RunEnv {
@@ -356,7 +363,7 @@ register({
 register({
   name: 'setParagraphFormat',
   signature:
-    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
+    '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null, direction?: "ltr"|"rtl", lineExact?, lineAtLeast?: twips(>0)|"18pt", keepNext?, keepLines?, widowControl?, suppressLineNumbers?: boolean|null, outlineLevel?: n(0-9 level) }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple, lineExact / lineAtLeast a fixed or minimum line height (one of the three); direction rtl = right-to-left paragraph (Arabic, Hebrew), left/right alignment swaps sides as the ribbon does; keepNext = keep with next, keepLines = keep lines together, null = the style\'s value; outlineLevel 1-9 makes a body paragraph an outline level for the navigation pane and table of contents without a heading style, 0 = body text (a styled heading\'s level is setHeadingLevel); indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
   // defineStyle's spelling of the same field
@@ -382,26 +389,6 @@ register({
     return null
   },
   apply: runSetHeadingLevel,
-})
-
-register({
-  name: 'findReplace',
-  signature:
-    '{ op: "findReplace", find, replace, matchCase?, target? }  // plain-text find & replace within one paragraph (table cells included), also across bold/italic runs (no cross-paragraph matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document',
-  keys: ['find', 'replace', 'matchCase'],
-  target: 'optional',
-  validate(op, where) {
-    const shape = validateShape(op, this, where)
-    if (shape) return shape
-    if (typeof op.find !== 'string' || op.find === '') return `${where}: find must not be empty`
-    if (typeof op.replace !== 'string')
-      return `${where}: replace must be a string (empty deletes the match)`
-    if (op.matchCase !== undefined && typeof op.matchCase !== 'boolean') {
-      return `${where}: matchCase must be a boolean`
-    }
-    return null
-  },
-  apply: runFindReplace,
 })
 
 register({
@@ -686,6 +673,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
   const tr = editor.state.tr
   const schema = editor.schema
   const selection = frozenSelectionRange(editor, ctx.selection) ?? editor.state.selection
+  const cells = ctx.selection ? ctx.selection.cells : editor.state.selection.ranges.length > 1
   const results: OpResult[] = []
   const reports: string[] = []
   try {
@@ -694,6 +682,7 @@ export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}):
       const sel: SelRange = {
         from: tr.mapping.map(selection.from),
         to: tr.mapping.map(selection.to),
+        cells,
       }
       const before = tr.doc
       const resolved = withIdIndexes(op, tr.doc, ctx.paraIdOf)

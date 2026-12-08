@@ -12,6 +12,7 @@ import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/ba
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { pageEditors } from '../page-editors'
+import { fromTemplate } from '../templates'
 import { PDF_PICTURE_START } from '../convert-plan'
 import type { targetsFor } from '@gladoffice/platform/conversions'
 import {
@@ -224,14 +225,15 @@ async function convertOne(
     return { bytes: pdf, mimeType: 'application/pdf' }
   }
   const pageEditor = pageEditors[kind]
+  // an Office template opens as the new document File › Open makes of it
   const editor: HiddenEditor = await openHidden(
-    {
+    await fromTemplate({
       id: crypto.randomUUID(),
       name: file.name,
       bytes,
       mimeType: file.type,
       lastModified: file.lastModified,
-    },
+    }),
     kind,
     {
       lang: currentLang(),

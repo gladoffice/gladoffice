@@ -108,6 +108,15 @@ describe('excelNumberText', () => {
     expect(formatCellValue('h "a/p" a/p', 0.75)).toBe('6 a/p p')
   })
 
+  it('reads a lowercase e+ or e- as an exponent in a number pattern (NumberFormatTests.xlsx)', () => {
+    expect(formatCellValue('#,##0.00e+00', 3.14159)).toBe('3.14e+00')
+    expect(formatCellValue('|0.0|e-|0|', 123456.789)).toBe('|1.2|e|5|')
+    expect(formatCellValue('0.00E+00', 31234.5)).toBe('3.12E+04')
+    expect(formatCellValue('e-m-d', 45440)).toBe('2024-5-28')
+    // the grid shows excelNumberText's correction over Univer's own text
+    expect(excelNumberText('0.00e+00', 1234)).toBe('1.23e+03')
+  })
+
   it('applies the 1904 shift before the corrections', () => {
     expect(formatCellValue('[$-411]ggge', 45440 - 1462, { date1904: true })).toBe('令和6')
   })

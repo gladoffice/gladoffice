@@ -128,6 +128,10 @@ export const svgLikely: AfterOpenRule[] = [
     module: /\/apps\/svg\/src\/(?:hooks\/handles-kit|model\/shape-handles)\.ts$/,
     why: "the parts only some layers or the Node tool need: a rectangle's or an ellipse's handles and Properties section, the Node tool's points and Properties › Path, markers, an HTML layer's section",
   },
+  {
+    module: /\/apps\/svg\/src\/components\/CanvasStage\/TextEditBox\.svelte$/,
+    why: 'the box a text layer is typed in on the canvas (lazy-parts.ts, textEditBox)',
+  },
 ]
 
 /** the SVG editor's parts loaded on first use, kept in its offline copy (`onUseAfterOpen`) */
@@ -165,5 +169,9 @@ export const audioLikely: AfterOpenRule[] = [
     module:
       /\/(?:apps\/audio\/src\/(?:decode|recorder)|packages\/audio-core\/src\/source-keep)\.ts$/,
     why: "the decoder with the WAV reader and the header sniffers, the recorder and an import's kept source: what opening a sound file, Import, Join and Record need first, so they also work offline; a WAV's cue-point reader comes with `sound-tags` (audio.md, Budgets)",
+  },
+  {
+    module: /\/(?:apps\/audio\/src\/project|packages\/audio-core\/src\/flac)\.ts$/,
+    why: "the `.gladaudio` project reader and writer with its ZIP reader, and the FLAC encoder a save of an edited clip's source needs: opening or saving a project offline (audio.md, Budgets)",
   },
 ]

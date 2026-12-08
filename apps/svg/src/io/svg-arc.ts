@@ -50,30 +50,36 @@ export function arcAttributes(node: PartialEllipse, offset: Vec2): Record<string
 
 /** CSS px (user units) in one of each physical unit. */
 export const PX: Record<string, number> = {
+  px: 1,
   in: 96,
   cm: 96 / 2.54,
   mm: 96 / 25.4,
   pt: 96 / 72,
   pc: 16,
 }
-/** px in a font unit at the initial font size (16 px): a corner radius rarely has one. */
-const FONT_PX: Record<string, number> = { em: 16, rem: 16, ex: 8 }
+const LENGTH = /^([-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?)(%|[a-z]*)$/i
 
 /**
- * A length such as a `<rect>`'s `rx` or `ry` in user units: a percentage is of the
- * viewport's width (`horizontal`) or height, as SVG resolves it; a physical or font unit
- * is converted; `parse` reads the number.
+ * A length such as a `<rect>`'s `rx` or a `stroke-width` in user units, NaN when it is no
+ * CSS length: a percentage is of the viewport's width, height or normalised diagonal
+ * (`sqrt((w² + h²) / 2)`), as SVG resolves it; a physical or font unit is converted, `em`
+ * and `ex` at `fontSize` (the initial 16 px where none is given: a corner radius rarely has one).
  */
 export function viewportLength(
   value: string,
-  viewport: { width: number; height: number },
-  horizontal: boolean,
-  parse: (value: string) => number,
+  viewport: { width: number; height: number; fontSize?: number },
+  axis: 'x' | 'y' | 'diagonal',
 ): number {
-  const amount = parse(value)
-  const unit = /(%|[a-z]+)$/i.exec(value.trim())?.[1]?.toLowerCase() ?? ''
-  if (unit === '%') return (amount / 100) * (horizontal ? viewport.width : viewport.height)
-  return amount * (PX[unit] ?? FONT_PX[unit] ?? 1)
+  const match = LENGTH.exec(value.trim())
+  if (!match) return Number.NaN
+  const unit = match[2]!.toLowerCase()
+  const { width, height, fontSize = 16 } = viewport
+  const percent =
+    axis === 'x' ? width : axis === 'y' ? height : Math.sqrt((width ** 2 + height ** 2) / 2)
+  const font: Record<string, number> = { em: fontSize, ex: fontSize / 2, rem: 16 }
+  const scale =
+    unit === '%' ? percent / 100 : unit === '' ? 1 : (PX[unit] ?? font[unit] ?? Number.NaN)
+  return Number(match[1]) * scale
 }
 
 /** `rx` unless 0, and `ry` only where it differs from `rx` (an absent `ry` equals it). */

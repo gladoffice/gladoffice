@@ -997,9 +997,9 @@ the bars' natural widths as on screen.
   so neither file needs the music font. Characters Bravura lacks (a tempo's "= 96") and
   all other text stay text. Invisible hit areas (opacity 0) are not drawn.
 - **PDF** (`pdf-lib`, the repository's PDF writer, with `@gladoffice/pdf-text`'s fontkit):
-  vector pages, A4, or Letter where the locale's region uses it (US, Canada, Mexico,
-  the Philippines, Chile, Colombia, Venezuela and Puerto Rico; `Intl.Locale` maximised
-  from the browser's language). Margins 15 mm. Page 1 opens with the title (centred)
+  vector pages on the paper of Settings › Region in the app (shell.md, Settings › Region:
+  Letter in the Letter regions, A4 elsewhere); the CLI takes the region of its locale
+  (`Intl.Locale` maximised). Margins 15 mm. Page 1 opens with the title (centred)
   and the composer (right) when set; systems never split across pages; each page
   number is centred at the foot. Text is real PDF text in subset Source Serif 4
   (`sfntBytes`, served from our font folder) with the GladOffice script fallback for

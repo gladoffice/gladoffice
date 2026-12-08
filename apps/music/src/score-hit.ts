@@ -1,10 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 // Hit-testing on a drawn bar of the score (ScoreView.svelte): staves, ticks, staff steps
 // and the edited voice's events.
-import { rests, timeVoice, type VoiceNo } from '@gladoffice/music-core'
+import { rests, timeVoice, type Arrangement, type VoiceNo } from '@gladoffice/music-core'
 import type { Address } from './controller.svelte'
-import { tickAtX } from './layout'
+import { cursorX, tickAtX } from './layout'
+import { playbackAt } from './loop'
 import type { DrawnBar, DrawnEvent, DrawnStaff } from './notation'
+
+/** Where the play cursor stands at `seconds`, or null outside the drawn bars. */
+export function cursorAt(
+  drawn: readonly (DrawnBar[] | undefined)[],
+  arrangement: Arrangement,
+  seconds: number,
+) {
+  const position = playbackAt(arrangement, seconds)
+  const at = position?.bar
+  if (!at) return null
+  // repeats are written once: the cursor stands on the written bar of the current pass
+  for (const [system, bars] of drawn.entries()) {
+    const bar = bars?.find((b) => b.section === at.section.id && b.bar === at.bar)
+    if (!bar) continue
+    const top = first(bar).top
+    const bottom = bar.staves.at(-1)!.bottom
+    const x = cursorX(bar, position.tick, bar.ticks)
+    return { system, x, top: top - 14, height: bottom - top + 28 }
+  }
+  return null
+}
+
+type Cursor = ReturnType<typeof cursorAt>
+/** A playing cursor glides forward on its system; a loop's wrap, a seek back or a new system jumps. */
+export const glides = (from: Cursor, to: Cursor) =>
+  !!from && !!to && to.system === from.system && to.x >= from.x
 
 /** The staff a y falls on: the nearest one. */
 export function staffAt(bar: DrawnBar, y: number): DrawnStaff {

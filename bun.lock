@@ -218,6 +218,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
         "@vexflow-fonts/bravura": "1.0.2",
+        "lucide": "^1.48.0",
         "mediabunny": "1.61.6",
         "pdf-lib": "^1.17.1",
         "svelte": "^5.57.2",
@@ -282,6 +283,7 @@
       "name": "@gladoffice/scene3d",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/audio-core": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/model-library": "*",
         "@gladoffice/platform": "*",
@@ -295,6 +297,7 @@
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
         "jsdom": "^30.1.2",
+        "mediabunny": "1.61.6",
         "svelte-check": "^4.7.6",
         "typescript": "~6.0.3",
         "vite": "^7.3.1",

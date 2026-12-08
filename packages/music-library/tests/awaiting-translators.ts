@@ -6,7 +6,7 @@
  */
 export const AWAITING_TRANSLATORS = {
   /** piece ids without names and descriptions in zh, fr, es, ja and ko */
-  pieces: ['classical-hill-happy-birthday'],
+  pieces: [],
   /** composer ids (composers/composers.json) without names in the 19 translated languages */
-  composers: ['hill'],
+  composers: [],
 } as const

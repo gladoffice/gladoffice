@@ -152,4 +152,6 @@ export default {
   'image.key.groupLayers': 'grupuj warstwy, folder warstw, nowa grupa warstw',
   'image.key.ungroupLayers': 'rozgrupuj warstwy, rozwiąż grupę warstw, wyjmij warstwy z grupy',
   'image.key.nudge': 'przesuń strzałkami, przesuń o piksel, przesuń zaznaczenie o krok',
+  'image.image.upscale':
+    'powiększ obraz, popraw jakość obrazu, powiększanie AI, zwiększ rozdzielczość, superrozdzielczość, wyostrz obraz, usuń rozmycie, usuń pikselizację, obraz HD',
 }

@@ -126,4 +126,5 @@ export default {
     'website-einstellungen, seitentitel, beschreibung, vorschaubild, favicon, sprache, seo',
   'panel.status.fly-through':
     'bühnenmodus, durchgehende bühne, kamerafahrt, szene hinter den folien, 3d-objekte, jump ’n’ run',
+  'export.astro': 'Astro, statische website, webprojekt, quellcode',
 }

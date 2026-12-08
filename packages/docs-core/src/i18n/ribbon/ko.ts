@@ -267,7 +267,7 @@ export const ko = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: '이미지 업로드…',
   ribbonPictureImageLibrary: '이미지 라이브러리…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'SVG 에셋 라이브러리…',
   ribbonChart: '차트',
   ribbonChartTip: '차트 삽입(세로 막대형, 꺾은선형 또는 원형)',
   ribbonShapes: '도형',

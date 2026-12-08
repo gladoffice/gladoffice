@@ -137,4 +137,6 @@ export default {
   'image.key.groupLayers': 'nhóm lớp, thư mục lớp, tạo nhóm lớp',
   'image.key.ungroupLayers': 'bỏ nhóm lớp, tách các lớp, đưa lớp ra khỏi nhóm',
   'image.key.nudge': 'di chuyển bằng phím mũi tên, dịch từng điểm ảnh, dịch một bước',
+  'image.image.upscale':
+    'tăng độ phân giải, làm nét ảnh, phóng to ảnh, tăng chất lượng ảnh, khử mờ, ảnh bị vỡ, upscale bằng AI, ảnh hd',
 }

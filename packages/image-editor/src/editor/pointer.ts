@@ -316,12 +316,13 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
 }
 
-/** the drag's offset; Shift keeps it horizontal, vertical or at 45° (the nearest of the eight directions) */
+/** the drag's offset in whole pixels (half would resample them soft); Shift keeps it horizontal, vertical or at 45°, in whole steps */
 function dragOffset(dx: number, dy: number, shift: boolean): [number, number] {
-  if (!shift || (!dx && !dy)) return [dx, dy]
+  if (!shift || (!dx && !dy)) return [Math.round(dx), Math.round(dy)]
   const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4)
-  const d = dx * Math.cos(a) + dy * Math.sin(a)
-  return [Math.round(d * Math.cos(a) * 1e6) / 1e6, Math.round(d * Math.sin(a) * 1e6) / 1e6]
+  const [ux, uy] = [Math.round(Math.cos(a)), Math.round(Math.sin(a))]
+  const k = Math.round((dx * ux + dy * uy) / (ux * ux + uy * uy))
+  return [k * ux, k * uy]
 }
 
 /** an Alt-drag's first move: the layer is duplicated and the drag goes on with the copy, its move joining the duplicate's step */

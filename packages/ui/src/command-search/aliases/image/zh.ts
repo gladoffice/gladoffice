@@ -133,4 +133,6 @@ export default {
   'image.key.groupLayers': '编组图层，新建图层组，图层文件夹',
   'image.key.ungroupLayers': '取消图层编组，解散图层组',
   'image.key.nudge': '用方向键微移，微调位置',
+  'image.image.upscale':
+    'AI放大, 超分辨率, 提高分辨率, 照片变清晰, 画质增强, 高清修复, 去模糊, 去像素化',
 }

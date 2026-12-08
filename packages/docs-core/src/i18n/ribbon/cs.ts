@@ -259,7 +259,7 @@ export const cs = {
   // English until translated (docs/spec/docs-insert-ui.md, Picture)
   ribbonPictureUpload: 'Nahrát obrázek…',
   ribbonPictureImageLibrary: 'Knihovna obrázků…',
-  ribbonPictureSvgLibrary: 'SVG library…',
+  ribbonPictureSvgLibrary: 'Knihovna grafiky SVG…',
   ribbonChart: 'Graf',
   ribbonChartTip: 'Vložit graf (sloupcový, spojnicový nebo výsečový)',
   ribbonShapes: 'Tvary',

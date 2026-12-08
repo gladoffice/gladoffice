@@ -3,7 +3,7 @@
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import {
@@ -13,6 +13,9 @@ import {
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
+
+beforeAll(() => loadMoreOps())
 
 // Word writes a Symbol-font glyph as its own <w:sym> run; regenerating the
 // paragraph from the editor used to flatten both into w:t text (the

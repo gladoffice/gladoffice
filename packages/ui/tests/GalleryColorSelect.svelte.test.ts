@@ -72,7 +72,7 @@ it('the colour filter shows Any color, then a swatch and a name for each colour'
   if (host) await unmount(host)
   document.body.replaceChildren()
   const de = open('de')
-  expect(de.trigger.getAttribute('aria-label')).toBe('Farbe: Any color')
+  expect(de.trigger.getAttribute('aria-label')).toBe('Farbe: Beliebige Farbe')
 })
 
 it("the closed colour filter shows the chosen colour's swatch and name", () => {

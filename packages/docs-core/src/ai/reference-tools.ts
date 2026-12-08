@@ -3,12 +3,14 @@
 import type { Editor } from '@tiptap/core'
 import type { Block, SourceInfo } from '@gladoffice/docx-engine'
 import type { AgentToolDef, ToolExecution } from '@gladoffice/platform'
-import { t } from '../i18n/locale'
+import { getLang, t } from '../i18n/locale'
 import {
   addReferenceSource,
   createReferenceSource,
   insertReferenceCitation,
+  insertReferenceIndexMark,
   insertReferencesBibliography,
+  insertReferencesIndex,
   SOURCE_TYPES,
   updateReferencesToc,
 } from '../editor/references'
@@ -66,6 +68,22 @@ export const REFERENCE_TOOLS = [
     description: 'Insert the bibliography for all current sources at the selection.',
     inputSchema: noFields,
   },
+  {
+    name: 'mark_index_entry',
+    description:
+      'Mark an index entry (Word XE field) for a term at the selection, like References › Mark Entry; insert_index lists the marked terms.',
+    inputSchema: {
+      ...noFields,
+      properties: { term: { ...text, description: 'the index entry text' } },
+      required: ['term'],
+    },
+  },
+  {
+    name: 'insert_index',
+    description:
+      'Insert the index of every marked term, sorted, at the selection, like References › Insert Index. Page numbers are left for Word, which updates the field when it opens the file.',
+    inputSchema: noFields,
+  },
 ] as const satisfies readonly AgentToolDef[]
 
 /** the open file's blocks (update_toc finds the existing field in their XML) and its sources */
@@ -76,7 +94,7 @@ export interface ReferenceStores {
   setSourcesDirty(value: boolean): void
 }
 
-/** `at` places insert_citation and insert_bibliography (a document position); else the selection */
+/** `at` places the insertions (a document position); else the selection */
 export function executeReferenceTool(
   editor: Editor,
   tool: (typeof REFERENCE_TOOLS)[number],
@@ -141,6 +159,18 @@ export function executeReferenceTool(
       return error
         ? fail(t(error))
         : { output: 'Inserted bibliography.', summary: t('ribbonBibliography') }
+    }
+    case 'mark_index_entry': {
+      const term = String(input.term ?? '')
+      if (!term.trim()) return fail('term must be the entry text.')
+      insertReferenceIndexMark(editor, term, at ?? editor.state.selection.to)
+      return { output: `Marked the index entry "${term.trim()}".`, summary: t('ribbonMarkEntry') }
+    }
+    case 'insert_index': {
+      const error = insertReferencesIndex(editor, t, getLang(), at)
+      return error
+        ? fail(t(error))
+        : { output: 'Inserted the index.', summary: t('ribbonInsertIndex') }
     }
     case 'update_toc': {
       const error = updateReferencesToc(editor, file.doc?.parsed.blocks ?? [], t, headingPages)

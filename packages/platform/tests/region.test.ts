@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/shell.md, Settings › Region (owner decision, 2026-12-07)
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { learnSystemRegion, paperForRegion, region, REGION_KEY } from '../src/region'
+import { chooseRegion, regionCodes } from '../src/region-settings'
+
+let stored: Map<string, string>
+const browser = (languages: string[], uiLang = 'en') => {
+  vi.stubGlobal('navigator', { languages })
+  vi.stubGlobal('document', { documentElement: { lang: uiLang, dataset: {} } })
+}
+
+beforeEach(() => {
+  stored = new Map()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => stored.get(key) ?? null,
+    setItem: (key: string, value: string) => void stored.set(key, value),
+    removeItem: (key: string) => void stored.delete(key),
+  })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+it("the region follows the system, then the browser's languages, then the interface language", () => {
+  browser(['en', 'de-DE', 'fr-FR'])
+  expect(region()).toBe('DE')
+  browser(['de', 'fr'], 'de')
+  expect(region()).toBe('DE')
+  browser([], 'en')
+  expect(region()).toBe('US')
+  browser([], 'zh-TW')
+  expect(region()).toBe('TW')
+  // the desktop app's regional format: English Windows with German formats
+  learnSystemRegion('de_DE.UTF-8')
+  browser(['en-US'])
+  expect(region()).toBe('DE')
+  learnSystemRegion('en-GB')
+  expect(region()).toBe('GB')
+  // macOS: English with the region set apart
+  learnSystemRegion('en_US@rg=chzzzz')
+  expect(region()).toBe('CH')
+  learnSystemRegion(null)
+  expect(region()).toBe('US')
+})
+
+it('a stored region wins and an unknown one is ignored', () => {
+  browser(['en-US'])
+  stored.set(REGION_KEY, 'CH')
+  expect(region()).toBe('CH')
+  for (const unknown of ['EU', 'ZZ', 'xx', 'Germany']) {
+    stored.set(REGION_KEY, unknown)
+    expect(region()).toBe('US')
+  }
+  stored.delete(REGION_KEY)
+  // storage that refuses a choice keeps it for the visit, over an older saved one (shell.md,
+  // Settings)
+  let saved: string | null = 'CA'
+  vi.stubGlobal('localStorage', {
+    getItem: () => saved,
+    setItem: () => {
+      throw new Error('blocked')
+    },
+    removeItem: () => void (saved = null),
+  })
+  chooseRegion('DE')
+  expect(region()).toBe('DE')
+  chooseRegion('US')
+  expect(region()).toBe('US')
+  expect(regionCodes()).toContain('DE')
+  expect(regionCodes()).not.toContain('UN')
+  expect(regionCodes().length).toBeGreaterThan(240)
+})
+
+it('Letter regions print on Letter and the rest on A4', () => {
+  for (const code of ['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'PR'])
+    expect(paperForRegion(code)).toBe('Letter')
+  for (const code of ['GB', 'DE', 'CN', 'JP', 'AU', 'IN', 'BR'])
+    expect(paperForRegion(code)).toBe('A4')
+})

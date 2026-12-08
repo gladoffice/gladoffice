@@ -133,4 +133,5 @@ export default {
     'ajustes del sitio, título y descripción, imagen al compartir, favicon, idioma, seo',
   'panel.status.fly-through':
     'escenario continuo, modo escenario, fondo de diapositivas, objetos 3D, movimiento de cámara, camino en perspectiva, juego de plataformas',
+  'export.astro': 'Astro, sitio estático, proyecto web, código fuente',
 }

@@ -13,9 +13,12 @@ import {
 } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
-/// loadWorkbookSkeleton clears the unit's undo history through the injector.
+/// loadWorkbookSkeleton clears the unit's undo history and sets the Region's locale through the
+/// injector.
 const undoStub = {
-  __getInjector: () => ({ get: () => ({ clearUndoRedo: () => undefined }) }),
+  __getInjector: () => ({
+    get: () => ({ clearUndoRedo: () => undefined, setNumfmtLocal: () => undefined }),
+  }),
 }
 
 /// Shape the eviction path writes per cell (clearContent/clearFormat would

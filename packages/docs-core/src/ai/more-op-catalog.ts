@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The list, tab-stop and row-height ops in the op catalog (docs/spec/docs-shared-agent.md,
- * List numbering, Laziness and budget): their names and keys from Docs' first open, for the
- * op list and the field checks. Their signatures, guide recipes, checks and changes
- * (`./more-ops`: list-ops, tab-ops, table-row-ops) load on use: `executeTool` calls
+ * The list, tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops in the op catalog
+ * (docs/spec/docs-shared-agent.md, List numbering, Laziness and budget): their names and keys
+ * from Docs' first open, for the op list and the field checks. Their signatures, guide
+ * recipes, checks and changes (`./more-ops`: list-ops, tab-ops, table-row-ops, cover-op,
+ * arrange-op) load on use: `executeTool` calls
  * `loadMoreOps` before an `apply_ops` call that holds one, as for the 3D ops
  * (model3d-op-catalog.ts), and the guide loads them before it answers.
  */
 import type { Op, OpDef } from './ops'
 
 /** what the catalog lists of an op before its code loads */
-type MoreOpInfo = Pick<OpDef, 'name' | 'keys' | 'target'>
+type MoreOpInfo = Pick<OpDef, 'name' | 'keys' | 'target'> & { signature?: string }
 
 /** an op's checks and changes; `this` in validate is its catalog entry */
 export interface MoreOpRun {
@@ -51,6 +52,39 @@ export const MORE_OP_INFO = {
     keys: ['height', 'rule', 'rows'],
     target: 'required',
   },
+  deleteTableCells: {
+    name: 'deleteTableCells',
+    keys: ['range', 'shift'],
+    target: 'required',
+  },
+  setTableProperties: {
+    name: 'setTableProperties',
+    keys: ['align', 'cellMargins', 'allowRowBreak'],
+    target: 'required',
+  },
+  setCoverPage: {
+    name: 'setCoverPage',
+    keys: ['preset', 'subtitle', 'title', 'author'],
+    target: 'none',
+  },
+  arrangeObject: {
+    name: 'arrangeObject',
+    keys: ['order'],
+    target: 'required',
+  },
+  deleteBookmark: {
+    name: 'deleteBookmark',
+    keys: ['name'],
+    target: 'none',
+  },
+  // the agent's most used op: the model reads its signature before its code has loaded
+  findReplace: {
+    name: 'findReplace',
+    keys: ['find', 'replace', 'matchCase', 'wholeWord', 'mode'],
+    target: 'optional',
+    signature:
+      '{ op: "findReplace", find, replace, matchCase?, wholeWord?, mode?: "literal"|"wildcard"|"regex", target? }  // find & replace within one paragraph (table cells included), also across bold/italic runs (no cross-paragraph matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document. Without mode and wholeWord, find and replace are plain text. With either, they follow the Replace dialog as find_text does: wholeWord = only whole words; mode wildcard = Word wildcards (? any character, * any run, @ one or more, [a-c], < word start, > word end, {n,m}, (…) groups) with \\1-\\9 in replace; mode regex = JavaScript regular expression with $1-$9 or $& in replace; ^t (tab) and ^& (the found text) work in every mode; matchCase defaults to true',
+  },
 } satisfies Record<string, MoreOpInfo>
 
 let loaded: typeof import('./more-ops') | null = null
@@ -73,7 +107,7 @@ export function moreOpDefs(): OpDef[] {
   return Object.values(MORE_OP_INFO).map((info: MoreOpInfo) => ({
     ...info,
     get signature() {
-      return loaded?.MORE_OP_SIGNATURES[info.name] ?? `{ op: "${info.name}", … }`
+      return loaded?.MORE_OP_SIGNATURES[info.name] ?? info.signature ?? `{ op: "${info.name}", … }`
     },
     validate: (op, where) =>
       loaded

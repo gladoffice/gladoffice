@@ -183,6 +183,7 @@ describe('Properties edits', () => {
     fireEvent.change(select('Join'))
     const dash = view.getByPlaceholderText('e.g. 8 4') as HTMLInputElement
     dash.value = '8, 4 x -1'
+    fireEvent.input(dash)
     fireEvent.blur(dash)
     flushSync()
     expect(node().stroke).toMatchObject({

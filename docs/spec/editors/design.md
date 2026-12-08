@@ -175,7 +175,16 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   data URL in its `<img>` (where it runs no script) and is never a file of the folder: as
   `assets/n.svg`, opened by its address, it would run its own script in the site's
   origin. The README.md writes the document's names and text with `<`, `>` and `&` as
-  entities, so a code host that shows it as Markdown shows them as text. The single file
+  entities, so a code host that shows it as Markdown shows them as text. **Credit link**
+  (owner, 2026-12-07): every README an export writes (this README, the Astro project's
+  README and its `DESIGN.md`, the Remotion project's README) names GladOffice as a link to
+  `https://gladoffice.com/`: `[GladOffice](https://gladoffice.com/)` in Markdown,
+  `GladOffice (https://gladoffice.com/)` in plain text. The exported pages and their CSS
+  (which the single file inlines) carry no credit beyond
+  `<meta name="generator" content="GladOffice">`. Acceptance: `tokens.css and README describe
+colors, fonts and pages` (`html.test.ts`), `an Astro project has package.json with astro
+pinned, a static config, a layout and a page per page file` (`astro.test.ts`), `a video
+exports a Remotion project with its files` (`remotion/write.test.ts`). The single file
   carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
   large files. It reuses Present's inlining, while keeping live embeds as exports do.
   Multiple website, app or design pages become sections of one HTML document, with
@@ -219,7 +228,10 @@ it`. A template applied to a document with content keeps the content when the
     (`TemplateGallery` and its preview, `@gladoffice/artboard/gallery`), in a full-size
     overlay over the editor (`packages/artboard/src/components/library/`, a lazy part:
     it loads on first use, `onUseAfterOpen`, never in first open). The overlay is the
-    editor's own (no address of its own; Escape or Close returns to the editor); the
+    editor's own (no address of its own; Escape or Close returns to the editor), and every
+    way in (the rail, Slides' Choose a template pill, an empty page's Choose a template)
+    shows it over the whole window, centred, like File › New from template's (shell.md,
+    Editor dialogs over the whole window); the
     gallery's rail and the preview's facts (size, style, use, author, tags) filter it in
     place. The library is scoped to the editor's kinds exactly as the panel was
     (`editorLibrary`, `components/library/scope.ts`), in every language:
@@ -467,7 +479,13 @@ names file of another language adds nothing` (`packages/artboard/src/gallery/cat
         `search/<category>.idx` (words without CJK) and `search/<category>.cjk` (CJK words)
         into the build output, `dist-tmpl/` or `dist/templates/`. These files live only in
         the built site. Generating all 64 takes 10–20 s on one core (10 s idle, 22 s under load). The gallery's tag
-        filter continues to read the search text's `t`. Each holds what `Stager` makes
+        filter reads the search text's `t` lists from a third file per category,
+        `search/<category>.tags.json` (template id → its translated tags, plain JSON the
+        host compresses; 1.27 MB Brotli for All against the text's 4.0 MB), through
+        `loadTranslatedTags`, and from the search text where that file is missing (a
+        checkout, an older template site). Acceptance: `the tag filter reads each
+category's translated tags from its tags file, the search text only without one`
+        (`packages/templates/src/search-index.test.ts`). The `.idx` and `.cjk` each hold what `Stager` makes
         (`StagedWords`, `StagedCjk`: each word's postings, (document, field, count)
         triples in the order `Stager` meets them, the words in the order they first occur,
         every document's field lengths), with documents numbered by their place among the

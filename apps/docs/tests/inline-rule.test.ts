@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
@@ -18,11 +18,14 @@ import JSZip from 'jszip'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ParsedDocFull, StyleInfo } from '@gladoffice/docx-engine'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (s: string) => s }
+
+beforeAll(() => loadMoreOps())
 
 const HR_XML =
   '<w:pict><v:rect style="width:0;height:1.5pt" o:hr="t" fillcolor="#a0a0a0"/></w:pict>'

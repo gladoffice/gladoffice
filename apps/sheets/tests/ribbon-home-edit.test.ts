@@ -3,7 +3,13 @@
 // Home tab edits through the real dispatcher on a real workbook (parity-workbook.ts):
 // Clear, Fill, Italic, Borders, Increase/Decrease Font Size and AutoSum. Each test checks
 // the model (and, where it is a format, the saved file) and that Undo restores the state.
-import { BorderStyleTypes, CommandType, ICommandService } from '@univerjs/core'
+import {
+  BorderStyleTypes,
+  CommandType,
+  ICommandService,
+  InterceptorEffectEnum,
+} from '@univerjs/core'
+import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { parityWorkbook } from './parity-workbook'
@@ -343,6 +349,24 @@ describe('Home › AutoSum', () => {
     await run(b, `autofn:${fn}`)
     expect(b.sheet.getRange('A4').getFormula()).toBe(`=${fn}(A1:A3)`)
     await vi.waitFor(() => expect(b.sheet.getRange('A4').getValue()).toBe(result))
+  })
+
+  it('Alt+= sums decimals the grid shows with a decimal comma', async () => {
+    const b = boot({ 0: { 0: { v: 1.5 } }, 1: { 0: { v: 2 } } }, true)
+    // the grid shows numbers as text in the Region (numfmt-fix.ts): `1,5` in Germany
+    b.univer
+      .__getInjector()
+      .get(SheetInterceptorService)
+      .intercept(INTERCEPTOR_POINT.CELL_CONTENT, {
+        effect: InterceptorEffectEnum.Value,
+        handler: (cell, _location, next) =>
+          next(
+            typeof cell?.v === 'number' ? { ...cell, v: String(cell.v).replace('.', ',') } : cell,
+          ),
+      })
+    b.select('A3')
+    await run(b, 'autofn:SUM')
+    expect(b.sheet.getRange('A3').getFormula()).toBe('=SUM(A1:A2)')
   })
 
   it('a one-row selection asks for more cells and writes nothing', async () => {

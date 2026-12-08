@@ -4,12 +4,29 @@
 import type { OfficeFile } from '@gladoffice/platform'
 
 const OOXML = 'application/vnd.openxmlformats-officedocument'
-const TEMPLATES: Record<string, { ext: string; from: string; to: string; mimeType: string }> = {
+type Template = { ext: string; from: string; to: string; mimeType: string; plain?: string }
+const TEMPLATES: Record<string, Template> = {
   potx: {
     ext: 'pptx',
     from: `${OOXML}.presentationml.template.main+xml`,
     to: `${OOXML}.presentationml.presentation.main+xml`,
     mimeType: `${OOXML}.presentationml.presentation`,
+  },
+  // a macro show or template opens as a new .pptm, its macros kept (conversions.md, 11); one
+  // without a VBA project opens as its `plain` kin
+  potm: {
+    ext: 'pptm',
+    from: 'application/vnd.ms-powerpoint.template.macroEnabled.main+xml',
+    to: 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+    mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+    plain: 'potx',
+  },
+  ppsm: {
+    ext: 'pptm',
+    from: 'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml',
+    to: 'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
+    mimeType: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',
+    plain: 'potx',
   },
   xltx: {
     ext: 'xlsx',
@@ -22,6 +39,7 @@ const TEMPLATES: Record<string, { ext: string; from: string; to: string; mimeTyp
     from: 'application/vnd.ms-excel.template.macroEnabled.main+xml',
     to: 'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
     mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+    plain: 'xltx',
   },
 }
 
@@ -37,14 +55,16 @@ export async function fromTemplate(file: OfficeFile): Promise<OfficeFile> {
   // the engines' zip bomb limits, before anything is inflated in memory
   await assertZipInflatesWithinLimits(file.bytes)
   const parts = unzipSync(file.bytes)
+  const vba = Object.keys(parts).some((path) => path.endsWith('vbaProject.bin'))
+  const made = template.plain && !vba ? TEMPLATES[template.plain]! : template
   const types = parts['[Content_Types].xml']
   if (types)
-    parts['[Content_Types].xml'] = strToU8(strFromU8(types).split(template.from).join(template.to))
+    parts['[Content_Types].xml'] = strToU8(strFromU8(types).split(template.from).join(made.to))
   return {
     id: crypto.randomUUID(),
-    name: `${file.name.replace(/\.[^.]+$/, '')}.${template.ext}`,
+    name: `${file.name.replace(/\.[^.]+$/, '')}.${made.ext}`,
     bytes: zipSync(parts),
-    mimeType: template.mimeType,
+    mimeType: made.mimeType,
     lastModified: Date.now(),
   }
 }

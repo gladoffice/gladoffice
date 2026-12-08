@@ -488,7 +488,7 @@ export default {
   // English until translated (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'העלאת תמונה…',
   'edit.image.imageLibrary': 'ספריית תמונות…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'ספריית משאבי SVG…',
   'edit.image.replace': 'החלפה',
   'edit.image.extract': 'חילוץ',
   'edit.image.rotateCw': 'סיבוב ימינה',

@@ -240,9 +240,7 @@ export const en = {
   song: 'Song',
   kindNotes: 'Notes',
   mute: 'Mute',
-  muteShort: 'M',
   solo: 'Solo',
-  soloShort: 'S',
   instrument: 'Instrument',
   gain: 'Level',
   pan: 'Pan',
@@ -266,6 +264,9 @@ export const en = {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Waltz',
+  style_none: 'No accompaniment',
+  // the new-song card's heading (docs/spec/music/editor.md, New song)
+  newSong: 'New song',
   // the phone listen layout's switch to editing (docs/spec/music.md, Phone listen layout)
   editScore: 'Edit',
   reverb: 'Reverb',

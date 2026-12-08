@@ -86,6 +86,16 @@ describe('watermark spec', () => {
       return zip.file(name)!.async('string')
     }
 
+    it('fits a picture to the A4 page a section without w:pgSz opens as', async () => {
+      const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: BODY }))
+      const body = await zip.file('word/document.xml')!.async('string')
+      zip.file('word/document.xml', body.replace(/<w:pgSz[^>]*\/>/, ''))
+      const doc = await parseDocx(await zip.generateAsync({ type: 'uint8array' }))
+      const saved = await saveDocx(doc, originalOrder(doc), { watermark: { image } })
+      // the preview fits it to the A4 margin box (docs-word-fidelity.md 4), not Letter's 468pt
+      expect(await headerXml(saved)).toContain('width:451.3pt;height:225.65pt;')
+    })
+
     it('writes a picture frame in the Watermarks sdt with its media part and header relationship', async () => {
       const doc = await parseDocx(await buildDocx({ bodyXml: BODY }))
       const saved = await saveDocx(doc, originalOrder(doc), { watermark: { image } })

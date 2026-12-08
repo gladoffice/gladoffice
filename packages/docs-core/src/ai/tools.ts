@@ -77,8 +77,10 @@ export interface AiCommentsAccess {
   list(): CommentInfo[]
   /** false when the parent thread or its anchor no longer exists */
   reply(parentId: string, text: string): boolean
-  /** false when the thread does not exist */
-  resolve(id: string): boolean
+  /** false when the thread does not exist; `done` false reopens it */
+  resolve(id: string, done?: boolean): boolean
+  /** the comment's new text; false when the id does not exist */
+  edit?(id: string, text: string): boolean
   /** new thread anchored to the range; the new comment's id, null when the range holds no text */
   add?(range: { from: number; to: number }, text: string, meta: CommentAuthorMeta): string | null
   /** the comment and its replies, anchors included; false when the id does not exist */
@@ -182,11 +184,13 @@ export function executeTool(
     })
   }
   // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets), and so
-  // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering)
+  // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering) and the
+  // Design tab's presets
   const model3d = needsModel3dOps(call.input.ops)
   const more = needsMoreOps(call.input.ops)
-  if (call.name === 'apply_ops' && (model3d || more))
-    return Promise.all([model3d && loadModel3dOps(), more && loadMoreOps()]).then(() =>
+  const presets = call.name === 'set_design' ? extras?.design?.presetsReady?.() : null
+  if ((call.name === 'apply_ops' && (model3d || more)) || presets)
+    return Promise.all([model3d && loadModel3dOps(), more && loadMoreOps(), presets]).then(() =>
       executeTool(
         editor,
         call,

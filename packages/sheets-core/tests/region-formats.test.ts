@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet.md, Region formats (owner decision, 2026-12-07)
+import { afterEach, expect, it } from 'vitest'
+import { displayText } from '../src/display-text'
+import { regionFormats, useRegionFormats } from '../src/region-formats'
+
+afterEach(() => useRegionFormats(undefined))
+const show = (value: number, format: string) => displayText(value, format, false)
+
+// 2016-03-09 14:24:00
+const SERIAL = 42438.6
+
+it('a region brings its long date, time and separators', () => {
+  useRegionFormats('DE')
+  expect(regionFormats()).toEqual({
+    locale: 'de-DE',
+    shortDate: 'd.m.yyyy',
+    longDate: 'dddd, d. mmmm yyyy',
+    time: 'hh:mm:ss',
+    decimal: ',',
+    group: '.',
+  })
+  expect(show(SERIAL, '[$-F800]dddd, mmmm dd, yyyy')).toBe('Mittwoch, 9. März 2016')
+  expect(show(SERIAL, '[$-F400]h:mm:ss AM/PM')).toBe('14:24:00')
+  expect(show(1234567.891, '#,##0.00')).toBe('1.234.567,89')
+  expect(show(0.5, '0.0%')).toBe('50,0%')
+  expect(show(SERIAL, 'mmmm')).toBe('März')
+
+  useRegionFormats('JP')
+  expect(regionFormats().longDate).toBe('yyyy"年"m"月"d"日"dddd')
+  expect(show(SERIAL, '[$-F800]')).toBe('2016年3月9日水曜日')
+
+  useRegionFormats('CH')
+  expect(regionFormats().locale).toBe('de-CH')
+  expect(show(1234.5, '#,##0.00')).toBe("1'234.50")
+})
+
+it('en-US stays the default', () => {
+  expect(regionFormats()).toEqual({
+    locale: 'en-US',
+    shortDate: 'm/d/yyyy',
+    longDate: 'dddd, mmmm d, yyyy',
+    time: 'h:mm:ss AM/PM',
+    decimal: '.',
+    group: ',',
+  })
+  expect(show(SERIAL, '[$-F800]dddd, mmmm dd, yyyy')).toBe('Wednesday, March 9, 2016')
+  expect(show(1234567.891, '#,##0.00')).toBe('1,234,567.89')
+  useRegionFormats('US')
+  expect(regionFormats().locale).toBe('en-US')
+})

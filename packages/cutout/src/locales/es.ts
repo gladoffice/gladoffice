@@ -20,7 +20,7 @@ export default {
   apply: 'Aplicar',
   cancel: 'Cancelar',
   close: 'Cerrar',
-  upscaleTitle: 'Smart Upscale & Enhance',
+  upscaleTitle: 'Ampliación y mejora inteligentes',
   upscaleScale: 'Modo',
   upscale2x: 'Ampliar 2×',
   upscale4x: 'Ampliar 4×',
@@ -35,10 +35,11 @@ export default {
   upscalePreviewing: 'Creando la vista previa…',
   upscaleWorking: 'Ampliando… {done} de {total}',
   upscaleFailed: 'La ampliación no funciona en este dispositivo.',
-  upscaleProgress: 'Upscaling… {done} of {total}, about {time} left',
-  upscaleEstimate: 'About {time} on this device',
-  upscaleDownloadFailed: 'The model could not be downloaded. Check the connection and try again.',
-  retry: 'Try again',
+  upscaleProgress: 'Ampliando… {done} de {total}, tiempo restante: aprox. {time}',
+  upscaleEstimate: 'Aproximadamente {time} en este dispositivo',
+  upscaleDownloadFailed:
+    'No se pudo descargar el modelo. Comprueba la conexión y vuelve a intentarlo.',
+  retry: 'Reintentar',
   upscaleCloseStops:
-    'Smart Upscale & Enhance is still running. Closing the tab stops it, and the picture is not changed.',
+    'La operación «Ampliación y mejora inteligentes» sigue en curso. Si cierras la pestaña, se detendrá y la imagen no cambiará.',
 } satisfies Record<keyof typeof en, string>

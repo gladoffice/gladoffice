@@ -88,23 +88,28 @@
   // characters XML cannot hold (pasted from a PDF, say) are dropped: no file can store them
   const w = writableText
   function info(): DocInfo {
+    // an unedited field keeps keywords that hold a comma
+    const keywords = (
+      text.keywords === openedKeywords || keywordsError ? opened.keywords : keywordList
+    )
+      ?.map(w)
+      .filter(Boolean)
+    // a license of spaces only is none (a strict reader refuses it)
+    const license = licenseError ? opened.license : text.license.trim()
+    const language = languageError ? opened.language : tags
     return {
       ...opened,
       title: w(text.title),
       description: w(text.description),
-      // an unedited field keeps keywords that hold a comma
-      keywords: (text.keywords === openedKeywords || keywordsError ? opened.keywords : keywordList)
-        ?.map(w)
-        .filter(Boolean),
+      ...(keywords ? { keywords } : {}),
       authors: authors
         .map((a) => ({ name: w(a.name), role: a.role }))
         .filter((a) => a.name)
         .map((a) => (a.role === 'author' ? { name: a.name } : { name: a.name, role: a.role })),
-      // a license of spaces only is none (a strict reader refuses it)
-      license: licenseError ? opened.license : text.license.trim(),
+      ...(license === undefined ? {} : { license }),
       licenseText: w(text.licenseText),
       source: w(text.source),
-      language: languageError ? opened.language : tags,
+      ...(language ? { language } : {}),
       ...(office
         ? { subject: w(text.subject), category: w(text.category), company: w(text.company) }
         : {}),

@@ -247,12 +247,12 @@ export function evaluateIf(args: string): string | undefined {
   return hit ? yes : no
 }
 
-interface BookmarkHit {
+export interface BookmarkHit {
   node: PmNode
   pos: number
 }
 
-function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
+export function bookmarkNames(node: PmNode, attr: 'bookmarks' | 'hiddenBookmarks'): string[] {
   const value = node.attrs?.[attr]
   return Array.isArray(value) ? (value as string[]) : []
 }
@@ -273,7 +273,7 @@ function findBookmark(doc: PmNode, name: string): BookmarkHit | null {
   return hit
 }
 
-function userBookmarks(doc: PmNode): string[] {
+export function userBookmarks(doc: PmNode): string[] {
   const names: string[] = []
   doc.descendants((node) => {
     names.push(...bookmarkNames(node, 'bookmarks'))

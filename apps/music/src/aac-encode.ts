@@ -6,6 +6,7 @@
  */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { resampleStereo } from '@gladoffice/audio-core/encoders/resample-stereo'
+import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 
 /**
  * the bitrate the bundled encoder is registered at (`AAC_BITRATE` of
@@ -94,5 +95,6 @@ export async function encodeM4a(
   }
   await output.finalize()
   if (!target.buffer) throw new Error('The M4A writer returned no file. Choose WAV instead.')
-  return new Uint8Array(target.buffer)
+  // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+  return unstampMp4(new Uint8Array(target.buffer))
 }

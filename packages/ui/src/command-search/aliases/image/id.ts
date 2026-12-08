@@ -154,4 +154,6 @@ export default {
   'image.key.ungroupLayers':
     'pisahkan grup lapisan, keluarkan lapisan dari folder, urai grup lapisan',
   'image.key.nudge': 'geser dengan panah, pindah satu langkah, geser sedikit',
+  'image.image.upscale':
+    'tingkatkan resolusi, pertajam gambar, perbesar foto, jernihkan gambar, foto buram, foto pecah, upscale AI, gambar hd',
 }

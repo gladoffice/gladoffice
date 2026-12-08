@@ -18,6 +18,8 @@ const PLAIN = {
   'application/vnd.ms-word.document.macroEnabled.main+xml': `${OOXML}wordprocessingml.document.main+xml`,
   'application/vnd.ms-word.template.macroEnabledTemplate.main+xml': `${OOXML}wordprocessingml.template.main+xml`,
   'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml': `${OOXML}presentationml.presentation.main+xml`,
+  'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml': `${OOXML}presentationml.slideshow.main+xml`,
+  'application/vnd.ms-powerpoint.template.macroEnabled.main+xml': `${OOXML}presentationml.template.main+xml`,
 }
 
 /** each plain template's main content type and the document's it makes */
@@ -34,6 +36,8 @@ const TEMPLATE_DOCUMENT = {
     'application/vnd.ms-word.document.macroEnabled.main+xml',
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
     'application/vnd.ms-excel.sheet.macroEnabled.main+xml',
+  'application/vnd.ms-powerpoint.template.macroEnabled.main+xml':
+    'application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml',
 }
 
 /** `PLAIN`, with every template mapped to the document, workbook or deck it makes */
@@ -44,6 +48,11 @@ const AS_DOCUMENT = {
     PLAIN['application/vnd.ms-word.document.macroEnabled.main+xml'],
   'application/vnd.ms-excel.template.macroEnabled.main+xml':
     PLAIN['application/vnd.ms-excel.sheet.macroEnabled.main+xml'],
+  // a show converts as the deck it shows (conversions.md, 11)
+  'application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml':
+    PLAIN['application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml'],
+  'application/vnd.ms-powerpoint.template.macroEnabled.main+xml':
+    PLAIN['application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml'],
 }
 
 const encoder = new TextEncoder()

@@ -742,7 +742,10 @@ changed since the save.
   or an unknown id is refused naming the field. `audio_read` lists them (`labels`: `id`,
   `from`, `to`, `text`). `audio apply` writes a WAV with its labels; `audio render --labels`
   (MCP `labels: true`) writes one file per range label in the format asked, named after
-  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it).
+  `--out` with the label ("song.flac" → "song 01 Intro.flac" beside it). The in-app agent and
+  a live bridge run Export label ranges as `document_export` with format `labels` (the
+  editor's `exportFormats` lists it, as `zip`, once a range label exists): the same ZIP as
+  the menu item, delivered like any export.
 
 Acceptance: `packages/audio-core/tests/labels.test.ts`: `label ops add, move, rename and remove
 labels as one undo step each batch`, `labels round-trip through a WAV as cue points with texts
@@ -750,7 +753,7 @@ and range lengths`, `each range label becomes a part of the mix named by its pla
 `apps/audio/tests/labels.test.ts`: `Add label names the selection and Enter keeps the text
 typed; a click selects its range`, `a WAV opens with its labels and saves them back; another
 format says it leaves them out`, `Export label ranges writes a ZIP of one WAV per range
-label`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
+label`, `the agent's export offers labels once a range label exists and writes the same ZIP`; `packages/cli/tests/audio.test.ts`: `audio_apply adds labels a WAV keeps, and
 audio_render writes a file per label range`; E2E (`e2e/web/audio-effects-more.spec.ts`): `a
 label added at the selection is renamed, saved in the WAV and exported as a range`.
 
@@ -1079,9 +1082,13 @@ chunk of its own) stays out of the first open as well: an empty document never n
 opened file loads it beside the tag reader, and Import, Join and a recording before they
 decode; the editor fetches it while idle after its opening (`likelyAfterOpen`), with what
 those first uses also load (the recorder, an import's kept source; a WAV's cue-point reader
-is in `sound-tags`), so the installed app's offline copy holds them. The `.gladaudio`
-project reader is not in that list yet: its dozen files in every editor's preload list put
-the SVG editor's first open over its budget (TODO.md). A failed load fails the opening with
+is in `sound-tags`), so the installed app's offline copy holds them. So does the
+`.gladaudio` project reader and writer (`project.ts` with its ZIP reader) with the FLAC
+encoder a save of an edited clip's source needs, fetched the same way, so a project never
+opened online opens and saves offline (`apps/web/tests/shared-helpers.test.ts`:
+`the Audio editor preloads the project reader after its opening, so a project opens
+offline`); to make room in every editor's first open, the preload list records its sizes
+in KiB (architecture.md, Build and hosting). A failed load fails the opening with
 the shell's Try again, or says why in the toolbar for an Import. Record
 loads the decoder before it asks for the microphone, so a take is never lost to a decoder
 that cannot load, and a Cancel while the decoder loads reads and decodes nothing

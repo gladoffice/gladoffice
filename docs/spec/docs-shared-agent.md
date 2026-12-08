@@ -115,6 +115,52 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   writes the theme colours, fonts and heading sizes to the same document stores, so it is
   one undo step and Undo run reverts it. Only the file's tokens are read.
 - `setParagraphFormat.dropCap {type: drop|margin, lines?}|null`: Insert › Drop Cap.
+- Outside the app (headless parity DO4, DO5, 2026-12-07): `find_text`, `insert_break`,
+  `set_design` and `replace_picture` are `docs apply` ops of the guide's `content` group
+  (`findText`, `insertBreak`, `setDesign`, `replacePicture`) with the same fields. The
+  first three run the in-app tool through `executeTool`; `setDesign` takes the presets
+  from `editor/theme-presets.ts`, which the Design tab also uses, and the file's page
+  color and theme parts are written on save. `replacePicture` reads its `url` from a
+  local path or a `data:` URL only (no web address: AGENTS.md, no third-party requests at
+  runtime), rejects only itself when the file cannot be read, and writes
+  `replacedPictureAttrs`. A batch of only `findText` writes no file back. `crop_picture`
+  stays in the app: its raster crop needs a JPEG codec the command line has only through
+  a local Chrome. Acceptance (`packages/cli/tests/docx-headless-tools.test.ts`):
+  `findText lists matches and writes nothing back`,
+  `insertBreak and setDesign write a page break, the page color and the theme`,
+  `replacePicture swaps the bytes of a picture and keeps its width`.
+- Paragraph format (setParagraphFormat, 2026-12-07): the Paragraph dialog and the
+  direction buttons. `direction: ltr|rtl` flips each paragraph as Home › Left-to-Right /
+  Right-to-Left does (`dirFlipAttrs`, `editor/direction.ts`: a left or right alignment
+  swaps sides, so the logical start and end stay). `lineExact` and `lineAtLeast` (a line
+  height from 1 pt to 1584 pt, twips or a length) are the dialog's Exactly and At least;
+  one of them or `lineSpacing` per op, and `lineSpacing` (a multiple, `null` = single)
+  clears an exact or at-least rule as the dialog does. `keepNext`, `keepLines`,
+  `widowControl` and `suppressLineNumbers` are the Line and Page Breaks checkboxes, `null`
+  back to the style's value. `outlineLevel` 1-9 makes a body paragraph an outline-only
+  heading at that level, and 0 turns it back into body text (`setOutlineLevel`, as the
+  dialog's Outline level; a heading with a heading style keeps its style's level).
+  Acceptance (`packages/docs-core/tests/paragraph-format-op.test.ts`):
+  `setParagraphFormat direction flips a paragraph to RTL and back, keeping its logical alignment`,
+  `setParagraphFormat sets exact and at-least line spacing, and a multiple clears the rule`,
+  `setParagraphFormat sets the pagination flags and the outline level like the Paragraph dialog`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply writes direction, exact line spacing, pagination flags and outline level`.
+- Find and replace (findReplace, 2026-12-07): the Replace dialog's options. Without
+  `mode` and `wholeWord` the op stays plain text, as before. With either it runs the
+  Find panel's engine that `find_text` uses (`compileFind`, `findInTextblock` and
+  `expandReplacement`, `editor/find.ts`), paragraph by paragraph: `wholeWord`, `mode`
+  `literal` (Word's `^` codes), `wildcard` (Word wildcards, `\1` in the replacement) or
+  `regex` (`$1`, `$&`). `matchCase` keeps the op's default, true. A pattern that does
+  not compile is refused with the engine's reason, and so is `^p` in the replacement
+  (a paragraph mark: the op edits within one paragraph). The replacement takes the
+  formatting of the run the match starts in; tracked deletions are skipped.
+  Acceptance (`packages/docs-core/tests/find-replace-op.test.ts`):
+  `findReplace wholeWord replaces only whole words`,
+  `findReplace runs Word wildcards and regular expressions with their groups`,
+  `findReplace without a mode stays literal, and a bad pattern or a paragraph mark is refused`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply findReplace takes whole words and regular expressions`.
 
 - Lists (apply_ops, 2026-12-01; see List numbering below). Levels are 0-based (0 = the
   top level), as `docs read` shows `list.level`:
@@ -149,13 +195,74 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   Properties › Row › Specify height (`setRowProps`, the patch the dialog writes): `height`
   is twips or a length, `null` back to automatic; `rule` is `atLeast` (default) or
   `exact`; `rows` defaults to every row.
+- `setTableProperties {target, align?, cellMargins?, allowRowBreak?}` (apply_ops,
+  2026-12-07): Table Properties › Table's alignment (`left`, `center`, `right`: `tblAlign`)
+  and Options › default cell margins (`cellMar`, sides not given keep theirs, from Word's
+  0 / 108 / 0 / 108 twips), and Row › Allow row to break across pages for every row
+  (`setRowProps {cantSplit}`), the attrs the dialog writes. Text wrapping around a table
+  measures the rendered table and is not offered; the dialog has no preferred width or
+  indent field. Acceptance (`packages/docs-core/tests/table-properties-op.test.ts`):
+  `setTableProperties sets the alignment, the default cell margins and row breaking like the dialog`,
+  `setTableProperties refuses unknown values and an empty change`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply setTableProperties and deleteTableCells write the table dialogs`.
+- `deleteTableCells {target, range, shift}` (apply_ops, 2026-12-07): Delete Cells › Shift
+  cells left (`left`: the row ends short, as Word writes `w:gridAfter`) or Shift cells up
+  (`up`: empty cells fill the bottom), the dialog's `deleteCells` on the cells of `range`
+  (as `mergeTableCells` addresses them). Like the dialog it shifts only in a table without
+  merged cells; the refusal names `deleteTableRow` and `deleteTableColumn`. Insert Cells
+  is `insertTableRow` / `insertTableColumn`, as the dialog inserts whole rows or columns.
+  Acceptance (`packages/docs-core/tests/table-properties-op.test.ts`):
+  `deleteTableCells shifts the cells left or up like Delete Cells`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply setTableProperties and deleteTableCells write the table dialogs`.
+- Comments (2026-12-07): `edit_comment {id, text}` is the comments pane's Edit (a comment
+  or a reply gets new text; author, anchor and replies stay) and `resolve_comment {id,
+reopen?}` with `reopen: true` its Reopen, through the host's comments store
+  (`editComment`, `resolveComment(ctx, id, done)` in the app; the open file's comments in
+  the CLI, as `editComment` and `resolveComment` ops). Acceptance
+  (`packages/docs-core/tests/comment-edit-tools.test.ts`):
+  `edit_comment rewrites a comment and resolve_comment reopen opens the thread again`;
+  (`packages/cli/tests/docx-headless-tools.test.ts`):
+  `editComment rewrites a comment and resolveComment reopens a thread`.
+- `deleteBookmark {name}` (apply_ops, 2026-12-07): Insert › Bookmark › Delete: the name
+  leaves its paragraph's `bookmarks`, as the dialog removes it; a REF or PAGEREF field
+  that points at it keeps its last text, as in Word. An unknown name is refused with the
+  document's bookmarks. Acceptance (`packages/docs-core/tests/bookmark-delete-op.test.ts`):
+  `deleteBookmark removes a bookmark and names the others when the name is unknown`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply deleteBookmark removes the bookmark from the saved file`.
+- `arrangeObject {target, order}` (apply_ops, 2026-12-07): Arrange › Bring to Front
+  (`front`), Bring Forward (`forward`), Send Backward (`backward`) and Send to Back
+  (`back`) on the targeted pictures and text boxes, the ranks the ribbon and the context
+  menu write (`zOrderAttrs`, `editor/floating-z-order.ts`): front and back are
+  document-wide, an inline picture becomes a float in front of the text. A target without
+  a picture or text box is refused. Acceptance (`packages/docs-core/tests/arrange-op.test.ts`):
+  `arrangeObject brings a picture to the front and sends a text box to the back`,
+  `arrangeObject refuses a target without pictures or text boxes and an unknown order`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply arrangeObject stacks floating pictures in the saved file`.
+- `setCoverPage {preset, title?, subtitle?, author?}` (apply_ops, 2026-12-07): Insert ›
+  Cover Page with one of the gallery's 12 presets by id (`COVER_PRESETS`,
+  `editor/cover-pages.ts`), at the start of the document and replacing an earlier gallery
+  cover, as the gallery does (`setCoverPageTr`, shared with it); `title`, `subtitle` and
+  `author` replace the preset's placeholder text where it has that line. `preset: null` is
+  Remove Current Cover Page; without a gallery cover it is refused. Acceptance
+  (`packages/docs-core/tests/cover-page-op.test.ts`):
+  `setCoverPage inserts a gallery cover with the given texts, replaces it and removes it`,
+  `setCoverPage refuses an unknown preset and a removal without a cover`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`):
+  `docs apply setCoverPage writes a gallery cover and removes it`.
 
 The References tools use the ribbon commands on the staged document. `update_toc`
 refreshes the first existing table of contents with the current headings and page
 numbers. `list_sources` pages through the citation menu's tags and titles.
 `add_source` returns the new source tag. `insert_citation` takes that tag and
 `insert_bibliography` inserts the current source list at the captured selection.
-Both insertions follow the end of the captured selection and preserve its text.
+The ribbon's index is there too: `mark_index_entry {term}` (Mark Entry, an XE field) and
+`insert_index` (Insert Index, the marked terms sorted in the UI language; an error when
+none is marked). All four insertions follow the end of the captured selection and
+preserve its text.
 References edits join the current run. Undo run and one Redo cover its sources and body
 even when the editor prunes older history. Source tags retain whole Unicode characters.
 
@@ -167,15 +274,18 @@ Acceptance in `apps/docs/tests/shared-agent-stores.test.ts`:
 - `Undo run and one Redo restore references across history pruning`
 - `a generated source tag can be cited after reopening the document`
 
+and in `packages/docs-core/tests/reference-index-tools.test.ts`:
+`mark_index_entry marks terms and insert_index lists them sorted`,
+`mark_index_entry needs a term and insert_index needs marked terms`.
+
 Outside the app (CLI parity DO2, 2026-12-06) the same tools are `docs apply` ops in the
 guide's `references` group: `updateToc`, `listSources`, `addSource`, `insertCitation
-{tag, blockIndex, afterText?}` and `insertBibliography {afterBlockIndex?}` run
+{tag, blockIndex, afterText?}`, `insertBibliography {afterBlockIndex?}`, `markIndexEntry
+{term, blockIndex, afterText?}` and `insertIndex {afterBlockIndex?}` run
 `executeReferenceTool` (docs-core `ai/reference-tools.ts`, with the ribbon commands in
-`editor/references.ts`); a block position takes the place of the selection (a citation
-goes after `afterText`, else at the block end; the bibliography after the block, else at
-the document end). The ribbon's index is there too: `markIndexEntry {term, blockIndex,
-afterText?}` (Mark Entry, an XE field) and `insertIndex {afterBlockIndex?}` (Insert Index,
-the marked terms sorted). The CLI lays out no pages: `updateToc` and `insertIndex` leave
+`editor/references.ts`); a block position takes the place of the selection (a citation or
+an index entry goes after `afterText`, else at the block end; the bibliography and the
+index after the block, else at the document end). The CLI lays out no pages: `updateToc` and `insertIndex` leave
 the page numbers empty in fields marked dirty, which Word fills when it opens the file.
 New sources are saved in the file's `b:Sources` part. `listSources` answers the tags as
 stored, and a batch of only `listSources` writes no file back.
@@ -221,10 +331,12 @@ copy, which also holds the new list ids `setList` and inserted lists take; its s
 the definitions some list item uses.
 
 Laziness and budget (2026-12-01, follow-up): none of this is in Docs' first open beyond
-the names. `ai/more-op-catalog.ts` lists the six ops' names and keys (the op list and the
+the names. `ai/more-op-catalog.ts` lists the ops' names and keys (the op list and the
 field checks read them at once). Their signatures, guide recipes, checks and changes
-(`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops) load when an `apply_ops` call holds
-one of them, as the 3D ops do, and before the guide tool answers; the ops guide is built
+(`ai/more-ops.ts`: list-ops, tab-ops, table-row-ops, and since 2026-12-07 setCoverPage with
+the cover gallery, arrangeObject and deleteBookmark) load when an `apply_ops` call holds
+one of them, as the 3D ops do, and before the guide tool answers; the Design tab's theme
+presets that `set_design` names load before its first call (`AiDesignAccess.presetsReady`); the ops guide is built
 on each read (`opsGuide()`), and the command line loads them with its other modules. The
 overlay module loads when the pending numbering is not empty, or the editor shows
 something other than the file's own definitions; the define dialogs' number styles

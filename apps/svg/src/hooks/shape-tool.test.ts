@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Basic shapes tool on the canvas: the flyout, drawing, resizing and the yellow handles
 // (docs/spec/svg-editor.md, Basic shapes).
+import { artboardStringsIn } from '@gladoffice/artboard/strings-in'
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -71,6 +72,31 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     fireEvent.keyDown(document.querySelector('.shapes-flyout')!, { key: 'Escape' })
     flushSync()
     expect(document.querySelector('.shapes-flyout')).toBeNull()
+  })
+
+  it("the flyout's shape and group names are the Design editor's translations", async () => {
+    const app = mountApp()
+    await app.editor.setLang('de')
+    const de = await artboardStringsIn('de')
+    expect(de('Rectangles')).not.toBe('Rectangles')
+    const names = () => ({
+      group: document.querySelector('.shapes-flyout-group')?.textContent,
+      shape: document.querySelector('.shapes-flyout [data-shape="rect"]')?.getAttribute('title'),
+    })
+    document.querySelector<HTMLButtonElement>('[data-command="svg.tool.shapes"]')!.click()
+    await vi.waitFor(
+      () => {
+        flushSync()
+        expect(names()).toEqual({ group: de('Rectangles'), shape: de('Rectangle') })
+      },
+      { timeout: 20_000 },
+    )
+    // a switch of language while it is open follows live
+    await app.editor.setLang('en')
+    await vi.waitFor(() => {
+      flushSync()
+      expect(names()).toEqual({ group: 'Rectangles', shape: 'Rectangle' })
+    })
   })
 
   it('a drag draws the shape at the dragged size and shift keeps a dragged shape square', async () => {
@@ -174,6 +200,42 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(moved.transform).toEqual(arrow.transform)
     app.key({ key: 'z', ctrlKey: true })
     expect(app.project().nodes[arrow.id]).toEqual(arrow)
+  })
+
+  it('a press beside a yellow handle moves it without a jump, and a middle press leaves it', async () => {
+    const app = mountApp()
+    await pick(app, 'arrow-right')
+    app.drag([
+      [100, 100],
+      [300, 200],
+    ])
+    const arrow = added(app) as ShapeNode
+    await adjustHandle(app)
+    // the head's handle, which moves along the arrow
+    const name = 'adj2'
+    const handle = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!
+    const target = app.viewport.querySelector(`.canvas-hit[data-adjust="${name}"]`)!
+    // 8 px beside the diamond, along the arrow (inside its target, outside the diamond)
+    const x = Number(handle.getAttribute('x')) + Number(handle.getAttribute('width')) / 2 + 8
+    const y = Number(handle.getAttribute('y')) + Number(handle.getAttribute('height')) / 2
+    fireEvent.pointerDown(target, { pointerId: 1, button: 1, clientX: x, clientY: y })
+    fireEvent.pointerMove(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
+    fireEvent.pointerUp(target, { pointerId: 1, button: 1, clientX: x - 30, clientY: y })
+    flushSync()
+    expect(app.project().nodes[arrow.id]).toEqual(arrow)
+    // pressed 8 px off the diamond, a move of 10 px moves the diamond by 10 px; a second
+    // finger on the shaft's handle meanwhile takes nothing over
+    const before = [Number(handle.getAttribute('x')), Number(handle.getAttribute('y'))]
+    const shaft = app.viewport.querySelector('.canvas-hit[data-adjust="adj1"]')!
+    fireEvent.pointerDown(target, { pointerId: 2, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerDown(shaft, { pointerId: 3, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerMove(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
+    fireEvent.pointerUp(shaft, { pointerId: 3, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerUp(target, { pointerId: 2, button: 0, clientX: x - 10, clientY: y })
+    flushSync()
+    const moved = app.viewport.querySelector(`.shape-adjust-handle[data-adjust="${name}"]`)!
+    expect(Number(moved.getAttribute('x'))).toBeCloseTo(before[0]! - 10, 0)
+    expect(Number(moved.getAttribute('y'))).toBeCloseTo(before[1]!, 0)
   })
 
   it('in Animate mode a yellow handle drag keeps the outline with the handle', async () => {
