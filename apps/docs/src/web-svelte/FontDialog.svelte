@@ -26,6 +26,7 @@
   import Dropdown from './DialogDropdown.svelte'
   import FontField from './FontField.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
+  import { parseUnitValue } from '@gladoffice/ui/units'
 
   let {
     editor,
@@ -285,7 +286,7 @@
             ariaLabel={t('appFontSizeLabel')}
             {disabled}
             onPick={(value) => {
-              const points = parseFontSize(value, lang)
+              const points = parseFontSize(value, lang, parseUnitValue)
               if (points !== null) {
                 size = points
                 touch('size')

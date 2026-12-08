@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { typedUnit } from '../../ui/typed-unit'
   import { transitionRow, transitionsFor, type MotionCategory } from '../../../animation/catalogue'
   import { setTransition, setTransitionParam, transitionToAll } from '../../../animation/effects'
   import { TRANSITIONS } from '../../../animation/effects/transitions'
@@ -126,7 +127,9 @@
     <UnitBox unit="s">
       {#snippet children(unitId)}
         <input
-          type="number"
+          type="text"
+          inputmode="decimal"
+          {@attach typedUnit('s')}
           min="0"
           step="0.5"
           data-command="panel.animate.Advance after (seconds)"

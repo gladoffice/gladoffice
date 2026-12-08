@@ -13,6 +13,7 @@
   import ClipWave from './ClipWave.svelte'
   import LaneLabel from './LaneLabel.svelte'
   import SpeedField from './SpeedField.svelte'
+  import { typedUnit } from '../ui/typed-unit'
   import { drag } from './drag'
   import { boxPick, clipWidth, EDGES_MIN, nearView, type View } from './lane-pick'
   import { timeline } from './state.svelte'
@@ -378,9 +379,11 @@
                 <UnitBox unit="s">
                   {#snippet children(unitId)}
                     <input
-                      type="number"
+                      type="text"
+                      inputmode="decimal"
                       min="0"
                       step="0.1"
+                      {@attach typedUnit('s')}
                       value={seconds(clip.fadeIn)}
                       class="fade artboard-number"
                       aria-describedby={unitId}
@@ -397,9 +400,11 @@
                 <UnitBox unit="s">
                   {#snippet children(unitId)}
                     <input
-                      type="number"
+                      type="text"
+                      inputmode="decimal"
                       min="0"
                       step="0.1"
+                      {@attach typedUnit('s')}
                       value={seconds(clip.fadeOut)}
                       class="fade artboard-number"
                       aria-describedby={unitId}
@@ -455,7 +460,9 @@
                         <UnitBox unit={f.unit}>
                           {#snippet children(unitId)}
                             <input
-                              type="number"
+                              type="text"
+                              inputmode="decimal"
+                              {@attach typedUnit(f.unit)}
                               min={f.range[0]}
                               max={f.range[1]}
                               step={f.key === 'amount' ? 1 : 10}
@@ -715,7 +722,7 @@
     background: color-mix(in srgb, var(--color-brand-500) 45%, transparent);
   }
   /* the popover's controls: fields 28 px, the slider 24 px, a checkbox's row 28 px */
-  .pop input[type='number'] {
+  .pop .artboard-number {
     height: 28px;
   }
   .pop input[type='range'] {

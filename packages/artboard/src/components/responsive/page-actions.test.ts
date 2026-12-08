@@ -7,9 +7,10 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { CanvasElement, GroupElement } from '../../types'
 import { editor, findElement } from '../../store/editorStore.svelte'
-import { createDocument, createText } from '../../utils/factory'
+import { createDocument, createShape, createText } from '../../utils/factory'
 import { convertPage } from '../../layout/convert'
 import { setAutoLayout } from './ops'
+import { cornerRadiusOf } from './frame'
 import {
   MAX_PREVIEW,
   MAX_PREVIEW_HEIGHT,
@@ -145,6 +146,43 @@ describe('Add auto layout', () => {
       expect((findElement(editor.page, 'g') as GroupElement).autoLayout).toBeUndefined()
     },
   )
+
+  it("a layout frame's Radius in the toolbar shows no unit (docs/spec/shell.md, Units inside number fields)", async () => {
+    const ground = createShape({
+      id: 'bg',
+      shapeId: 'rect',
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 130,
+      layout: { absolute: true },
+    })
+    const frame = { ...stack(), children: [ground, ...stack().children] }
+    load([
+      {
+        ...frame,
+        autoLayout: {
+          direction: 'column',
+          gap: 0,
+          align: 'start',
+          justify: 'start',
+          padding: { t: 0, r: 0, b: 0, l: 0 },
+        },
+      },
+    ])
+    render(FrameControls, { group: findElement(editor.page, 'g') as GroupElement })
+    const radius = document.querySelector<HTMLInputElement>(
+      '[data-command="responsive.frame.Radius"]',
+    )!
+    expect(radius.value).toBe('0')
+    expect(radius.getAttribute('aria-describedby')).toBeNull()
+    // a typed length still converts to px
+    radius.value = '9pt'
+    await fireEvent.input(radius)
+    await fireEvent.keyDown(radius, { key: 'Enter' })
+    const bg = (findElement(editor.page, 'g') as GroupElement).children[0]!
+    expect(cornerRadiusOf(bg as never)).toBe(12)
+  })
 
   it('is offered only at the design width', () => {
     load([stack()])

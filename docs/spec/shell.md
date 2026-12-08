@@ -3921,8 +3921,8 @@ design's Choose a template opens the library over the whole window`
   Docs, Sheets and Slides, px in Design, Website & App, Video, SVG Vector and Image, so it
   always says which). It shows none for a plain length in a narrow toolbar (a line width, a
   corner radius, a border width, Image's options bar sizes) and for the position and size
-  fields of a canvas that is px only (X, Y, W and H in Design, Website & App and Video; a
-  video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
+  fields of a canvas that is px only (X, Y, W and H in Design, Website & App, Video and SVG
+  Vector; a video keyframe's X and Y); a deck's X, Y, W and H keep px beside its pt text. Docs' ribbon
   lengths keep their unit, which follows the measurement-unit preference. The unit is
   written inside the field at its end (the right in left-to-right languages) in
   `--text-secondary`; it takes no pointer, is not selectable and typing never changes it. It
@@ -3938,10 +3938,15 @@ design's Choose a template opens the library over the whole window`
   Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
   cannot convert (`em` into a pt field) leaves the value as it was. Where the shared box and
   parser do not fit an editor's first-open budget (quality.md, Budgets), the field keeps a
-  lighter form: Docs' ribbon font size takes a number with pt or the Chinese point word and draws its unit with
-  the box loaded just after the first paint; SVG Vector's Properties and timeline stay number
-  fields with the unit written at their end (`property-suffix`), px unless another; typed
-  units there are Beta. Each editor keeps its
+  lighter form: Docs' ribbon font size draws its unit with the box loaded just after the first
+  paint and reads another unit than pt with the parser loaded with the first key; SVG
+  Vector's Properties and colour picker keep their own field with the unit written at its end
+  (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
+  the parser when a field takes the focus, so a commit never waits for it; its timeline fields
+  stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
+  without %, never another unit. A slider field whose typing ends unreadable (`12em`) goes back
+  to its value from before the typing; a field whose change rewrites the file (PDF annotation
+  opacity) applies once the typing or the drag is done. Each editor keeps its
   domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
   SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
@@ -3951,7 +3956,8 @@ design's Choose a template opens the library over the whole window`
   box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
   `a typed value with a unit converts to the field unit`, `localized unit words convert`,
   `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
-describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`;
+describes it`, `a letter unit keeps a space from the number; °, % and × sit against it`
+  (drawn, `e2e/web/unit-gap.spec.ts`);
   `artboard: a design's X, Y, W and H show no unit, a deck's show px`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
   Artboard per kind, SVG Vector, Image, PDF).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the

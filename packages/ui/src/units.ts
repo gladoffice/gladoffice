@@ -8,10 +8,19 @@
 
 /** A field's unit, as shown inside it. */
 export type Unit =
-  'pt' | 'px' | 'cm' | 'mm' | 'in' | 'pi' | 'em' | '°' | '°/s' | '%' | 's' | 'ms' | '×'
+  'pt' | 'px' | 'cm' | 'mm' | 'm' | 'in' | 'ft' | 'pi' | 'em' | '°' | '°/s' | '%' | 's' | 'ms' | '×'
 
-/** Lengths per inch (CSS: 96 px, 72 pt to the inch). */
-const PER_INCH: Partial<Record<Unit, number>> = { in: 1, cm: 2.54, mm: 25.4, pt: 72, pi: 6, px: 96 }
+/** Lengths per inch (CSS: 96 px, 72 pt to the inch); m and ft for PDF Measure's scale. */
+const PER_INCH: Partial<Record<Unit, number>> = {
+  in: 1,
+  cm: 2.54,
+  mm: 25.4,
+  m: 0.0254,
+  ft: 1 / 12,
+  pt: 72,
+  pi: 6,
+  px: 96,
+}
 /** Times per second. */
 const PER_SECOND: Partial<Record<Unit, number>> = { s: 1, ms: 1000 }
 
@@ -57,6 +66,18 @@ const WORDS: Record<string, Unit> = {
   مم: 'mm',
   मिमी: 'mm',
   'มม.': 'mm',
+  m: 'm',
+  米: 'm',
+  メートル: 'm',
+  미터: 'm',
+  м: 'm',
+  ft: 'ft',
+  foot: 'ft',
+  feet: 'ft',
+  英尺: 'ft',
+  フィート: 'ft',
+  피트: 'ft',
+  фут: 'ft',
   in: 'in',
   inch: 'in',
   inches: 'in',

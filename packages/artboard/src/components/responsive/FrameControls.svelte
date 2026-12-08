@@ -20,6 +20,7 @@
   import { borderOf, cornerRadiusOf, groundOf, setBorder, setCornerRadius } from './frame'
   import { editGround, keepsItsGroup, removeAutoLayout, toggleAutoLayout } from './actions'
   import { preview } from './preview.svelte'
+  import { parseBoxLength } from '../../utils/fontSteps'
 
   let { group }: { group: GroupElement } = $props()
 
@@ -67,7 +68,7 @@
         value={radius}
         min={0}
         max={500}
-        unit="px"
+        parse={(text) => parseBoxLength(text, false)}
         width={28}
         onCommit={(v) => editGround(group.id, (g) => setCornerRadius(g, v))}
       />
