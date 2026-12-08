@@ -1598,48 +1598,6 @@
       "reason": "would break the layout: the fr translation would not fit (yards-label: text 79px taller than its box 68px)"
     },
     {
-      "template": "photo-collage-local1000-corporate-business-geometric-op-g20125",
-      "page": 1,
-      "size": 23,
-      "style": "PT Sans|700|#f3f4ee",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "photo-collage-local1000-finance-investing-streetwear-graffiti-g20127",
-      "page": 1,
-      "size": 22,
-      "style": "Source Sans 3|500|#25383E",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "photo-collage-local1000-kissaten-showa-cafe-g20478",
-      "page": 1,
-      "size": 26,
-      "style": "Noto Sans JP|600|#A53544",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "photo-collage-local1000-product-launch-art-nouveau-g20473",
-      "page": 1,
-      "size": 25,
-      "style": "Noto Sans SC|500|#2b6d58",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "photo-collage-local1000-sustainability-eco-aurora-gradient-g20743",
-      "page": 1,
-      "size": 17,
-      "style": "Roboto|700|#37744B",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "photo-collage-slow-sunday-market-g30947",
-      "page": 1,
-      "size": 23,
-      "style": "Spline Sans|400|#30382D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "planner-banquet-prep-g5000",
       "page": 1,
       "size": 17,
