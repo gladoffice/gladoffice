@@ -82,6 +82,14 @@ describe('Code & Text compare', () => {
     expect(result.file.lines.join('\n') + '\n').toBe(after)
   })
 
+  it('textDiff of a long append to a large file is one small hunk', () => {
+    const rows = Array.from({ length: 50_000 }, (_, i) => `row ${i}`)
+    const added = Array.from({ length: 2_500 }, (_, i) => `new ${i}`)
+    const diff = textDiff(rows.join('\n'), [...rows, ...added].join('\n'))
+    expect(diff.split('\n')[2]).toBe('@@ -49998,3 +49998,2503 @@')
+    expect(diff.length).toBeLessThan(40_000)
+  })
+
   it('textDiff of equal texts is empty', () => {
     expect(textDiff('a\nb\n', 'a\r\nb\r\n')).toBe('')
     expect(textDiff('', '')).toBe('')
@@ -115,6 +123,12 @@ describe('Code & Text compare', () => {
     expect(left!.textContent).toBe('zero')
     expect(right!.textContent).toBe('onetwo')
     expect(diff.textContent).toMatch(/Version of/)
+    // a version from before a save as UTF-8, in a legacy encoding, reads as at opening
+    diff.querySelector<HTMLButtonElement>('[data-command="diff.close"]')!.click()
+    flushSync()
+    handle.compareWith!({ ...file(''), bytes: new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x0a]) })
+    const legacy = await pane(host)
+    await vi.waitFor(() => expect(legacy.querySelector('.cm-content')!.textContent).toBe('café'))
     handle.dispose()
   })
 

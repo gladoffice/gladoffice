@@ -46,6 +46,7 @@
 
   let host: HTMLDivElement
   let close: HTMLButtonElement
+  let root: HTMLDivElement
 
   onMount(() => {
     const extensions = [
@@ -60,35 +61,34 @@
       language,
     ]
     const collapseUnchanged = {}
-    close.focus()
     // one column where the preview stacks too (code.css)
-    if (matchMedia('(max-width: 720px)').matches) {
-      const view = new EditorView({
-        parent: host,
-        doc: after,
-        extensions: [
-          ...extensions,
-          unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
-        ],
-      })
-      return () => view.destroy()
+    const view = matchMedia('(max-width: 720px)').matches
+      ? new EditorView({
+          parent: host,
+          doc: after,
+          extensions: [
+            ...extensions,
+            unifiedMergeView({ original: before, mergeControls: false, collapseUnchanged }),
+          ],
+        })
+      : new MergeView({
+          parent: host,
+          a: { doc: before, extensions },
+          b: { doc: after, extensions },
+          collapseUnchanged,
+        })
+    // Escape closes while focus is in the pane, never another tab's
+    const escape = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    root.addEventListener('keydown', escape)
+    close.focus()
+    return () => {
+      root.removeEventListener('keydown', escape)
+      view.destroy()
     }
-    const view = new MergeView({
-      parent: host,
-      a: { doc: before, extensions },
-      b: { doc: after, extensions },
-      collapseUnchanged,
-    })
-    return () => view.destroy()
   })
 </script>
 
-<div
-  class="code-diff"
-  role="region"
-  aria-label={`${beforeLabel} → ${afterLabel}`}
-  onkeydown={(event) => event.key === 'Escape' && onClose()}
->
+<div class="code-diff" role="region" aria-label={`${beforeLabel} → ${afterLabel}`} bind:this={root}>
   <div class="code-diff-bar gladoffice-form">
     <span>{beforeLabel}</span>
     <span>{afterLabel}</span>

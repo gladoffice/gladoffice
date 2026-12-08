@@ -43,31 +43,32 @@ test('Version history compares a version with the open text', async ({ page }, t
 })
 
 test('File › Compare with file on disk shows the edits since the save', async ({ page }) => {
-  // a picked file with a handle whose content the test changes as another program would
+  // the picker hands a real handle (the origin private file system, which IndexedDB can keep),
+  // whose file the test then changes as another program would
+  const writeDisk = (text: string) =>
+    page.evaluate(async (text) => {
+      const root = await navigator.storage.getDirectory()
+      const writable = await (
+        await root.getFileHandle('notes.txt', { create: true })
+      ).createWritable()
+      await writable.write(text)
+      await writable.close()
+    }, text)
   await page.addInitScript(() => {
-    const w = window as Window & { __disk?: string }
-    w.__disk = 'alpha\nbeta\n'
-    const handle = {
-      kind: 'file',
-      name: 'notes.txt',
-      getFile: async () => new File([w.__disk!], 'notes.txt', { type: 'text/plain' }),
-      createWritable: async () => ({
-        write: async (data: Uint8Array) => (w.__disk = new TextDecoder().decode(data)),
-        close: async () => {},
-      }),
-      queryPermission: async () => 'granted',
-    }
     Object.defineProperty(window, 'showOpenFilePicker', {
       configurable: true,
-      value: async () => [handle],
+      value: async () => [
+        await (await navigator.storage.getDirectory()).getFileHandle('notes.txt'),
+      ],
     })
   })
   await page.goto('/')
+  await writeDisk('alpha\nbeta\n')
   await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
   const code = await editor(page, 'code')
   await expect(code.locator('.cm-content')).toContainText('beta')
   await typeAtEnd(page, 'gamma')
-  await page.evaluate(() => ((window as Window & { __disk?: string }).__disk = 'alpha\nBETA\n'))
+  await writeDisk('alpha\nBETA\n')
 
   await fileMenuItem(page, /^Compare with file on disk…/)
   const diff = code.locator('.code-diff')

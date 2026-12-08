@@ -123,9 +123,15 @@ export async function mountEditor(
   const keepsOriginal = () =>
     !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
   const diskReader = () => original && context.platform.files?.diskReader?.(original.id)
-  // a version or the file on disk, read as the editor reads its file
-  const textOf = (bytes: Uint8Array) =>
-    decodeText(bytes)?.text ?? decodeTextAs(bytes, read.encoding).text
+  // a version or the file on disk, read as the editor reads its file: in its legacy encoding,
+  // or, when it is no longer in the one the file has now (saved as UTF-8 since), detected
+  // as at opening
+  const textOf = async (bytes: Uint8Array) =>
+    decodeText(bytes)?.text ??
+    (isUnicodeEncoding(read.encoding)
+      ? (await legacyText()).decodeText(bytes, LEGACY_ENCODING_BY_LANG[context.lang])?.text
+      : undefined) ??
+    decodeTextAs(bytes, read.encoding).text
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -202,7 +208,7 @@ export async function mountEditor(
       props.failure = null
       try {
         props.diff = {
-          before: textOf(await read()),
+          before: await textOf(await read()),
           after: text,
           beforeLabel: translate(props.strings, 'diffDisk'),
         }
@@ -407,11 +413,13 @@ export async function mountEditor(
         dateStyle: 'medium',
         timeStyle: 'short',
       }).format(file.lastModified)
-      props.diff = {
-        before: textOf(file.bytes),
-        after: text,
-        beforeLabel: translate(props.strings, 'diffVersion', { time }),
-      }
+      void textOf(file.bytes).then((before) => {
+        props.diff = {
+          before,
+          after: text,
+          beforeLabel: translate(props.strings, 'diffVersion', { time }),
+        }
+      })
     },
     // A new document's tab named with an extension (a rename, or document_new's name):
     // the syntax and the first Save follow it (docs/spec/editors/code-text.md, Naming a new document).

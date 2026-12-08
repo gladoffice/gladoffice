@@ -61,7 +61,19 @@ export function textDiff(
   after: string,
   names: { before: string; after: string } = { before: 'a', after: 'b' },
 ): string {
-  const rows = editScript(linesOf(before), linesOf(after))
+  const a = linesOf(before)
+  const b = linesOf(after)
+  // the shared ends stay out of Myers, so a long append or a change in a large file stays small
+  let head = 0
+  while (head < a.length && head < b.length && a[head] === b[head]) head++
+  let tail = 0
+  while (tail < a.length - head && tail < b.length - head && a.at(-1 - tail) === b.at(-1 - tail))
+    tail++
+  const rows: Row[] = [
+    ...a.slice(0, head).map((t): Row => [' ', t]),
+    ...editScript(a.slice(head, a.length - tail), b.slice(head, b.length - tail)),
+    ...a.slice(a.length - tail).map((t): Row => [' ', t]),
+  ]
   const changed = rows.flatMap(([kind], i) => (kind === ' ' ? [] : [i]))
   if (!changed.length) return ''
   const out = [`--- ${names.before}`, `+++ ${names.after}`]

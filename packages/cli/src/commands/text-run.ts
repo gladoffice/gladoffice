@@ -101,7 +101,10 @@ function diff(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
       reason: 'missing_argument',
     })
   const [older, newer] = [resolveInput(from, ctx), resolveInput(file, ctx)]
-  const lines = (path: string) => decodeText(readInput(path), path).lines.join('\n')
+  const lines = (path: string) => {
+    const text = decodeText(readInput(path), path)
+    return text.lines.join('\n') + (text.finalNewline ? '\n' : '')
+  }
   const patch = textDiff(lines(older), lines(newer), {
     before: basename(older),
     after: basename(newer),
