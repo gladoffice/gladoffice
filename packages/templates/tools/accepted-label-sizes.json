@@ -1325,18 +1325,11 @@
       "reason": "would break the layout: price-label wraps to 2 lines"
     },
     {
-      "template": "letterhead-deccan-sky-school-g31063",
-      "page": 1,
-      "size": 12,
-      "style": "Spline Sans|400|#E9DDC4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "letterhead-long-table-winter-g30357",
       "page": 1,
       "size": 12,
       "style": "Karla|500|#5D693C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (letter-reference: text 57px taller than its box 28px)"
     },
     {
       "template": "letterhead-mesa-menuda-play-g31203",
@@ -1350,21 +1343,7 @@
       "page": 1,
       "size": 13,
       "style": "Cabin|500|#193A32",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "letterhead-porto-field-notebook-g30637",
-      "page": 1,
-      "size": 18,
-      "style": "IBM Plex Sans|400|#F4EBD9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "letterhead-three-stages-brussels-letter-g8390",
-      "page": 1,
-      "size": 15,
-      "style": "Source Sans 3|600|#050708",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: balance-label comes too close to balance-value"
     },
     {
       "template": "menu-driftwood-market-brunch-g11080",
