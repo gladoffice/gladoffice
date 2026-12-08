@@ -5,15 +5,17 @@
   import { normalizeLang } from '@gladoffice/i18n'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import { tableGroups } from '@gladoffice/ui/shortcut-table'
-  import { CODE_SHORTCUT_ROWS } from './shortcut-rows'
+  import { CODE_SHORTCUT_ROWS, rowLabel } from './shortcut-rows'
   // a type import only: the shared shortcut-table chunk (Audio's list too) importing ./strings
   // would cut Code's strings out of its first-open index chunk (build 35, Code 1653 ms of 1650)
-  import type { CodeKey } from './strings'
+  import type { CodeStrings } from './strings'
 
-  let { lang, t, onClose }: { lang: string; t: (key: CodeKey) => string; onClose: () => void } =
+  let { lang, strings, onClose }: { lang: string; strings: CodeStrings; onClose: () => void } =
     $props()
 
-  const groups = $derived(tableGroups(CODE_SHORTCUT_ROWS, t, normalizeLang(lang)))
+  const groups = $derived(
+    tableGroups(CODE_SHORTCUT_ROWS, (key) => rowLabel(strings, key), normalizeLang(lang)),
+  )
 </script>
 
-<ShortcutsDialog title={t('shortcuts')} closeLabel={t('searchClose')} {groups} {onClose} />
+<ShortcutsDialog title={strings.shortcuts} closeLabel={strings.searchClose} {groups} {onClose} />

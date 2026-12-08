@@ -30,8 +30,9 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
 // coordinator, 2026-12-07 (with the time budget 860 → 866 ms, AGENTS.md pitfall 9): the
 // owner-mandated shared Select for the Layers blend mode, which is on the open screen, from
 // chore/native-controls-left: LazySelect 2,114 B + its CSS 320 B + caret 166 B (96 KiB →
-// 99,038 B; measured on build 35)
-export const PICTURE_FIRST_OPEN_BROTLI = 99_038
+// 99,100 B; two build 35 builds measured 99,038 and 99,085 B with no image source change
+// between them: Brotli jitter from the chunk hashes)
+export const PICTURE_FIRST_OPEN_BROTLI = 99_100
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

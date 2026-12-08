@@ -2,12 +2,14 @@
 // Code & Text's Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button): its
 // button ends the status bar and opens the shared list, and every row is a key the editor binds.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { flushSync } from 'svelte'
+import { flushSync, mount, unmount } from 'svelte'
 import { EditorView, runScopeHandlers } from '@codemirror/view'
 import type { EditorContext } from '@gladoffice/platform'
 import { keyEvent } from '../../../packages/ui/tests/key-event'
 import { mountEditor } from '../src/index'
-import { CODE_SHORTCUT_ROWS } from '../src/shortcut-rows'
+import { CODE_SHORTCUT_ROWS, rowLabel } from '../src/shortcut-rows'
+import ShortcutsList from '../src/ShortcutsList.svelte'
+import { en } from '../src/strings'
 
 /** the shell's keys, bound outside the editor (command-search.md, Keys; accessibility.md, No trap) */
 const SHELL = new Set(['searchCommands', 'regions'])
@@ -97,9 +99,30 @@ describe('Code & Text Keyboard shortcuts list', () => {
     const rows = [...dialog.querySelectorAll<HTMLElement>('[data-shortcut-row]')]
     expect(rows.map((row) => row.dataset.shortcutRow)).toEqual(CODE_SHORTCUT_ROWS.map((r) => r.id))
     expect(dialog.querySelector('[data-shortcut-row="moveLine"]')!.textContent).toContain('Alt+↑')
+    // the rows' English loads with the list, not with the editor (shortcut-rows.ts)
+    expect(dialog.querySelector('[data-shortcut-row="moveLine"]')!.textContent).toContain(
+      'Move the line up or down',
+    )
     dialog.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
     handle.dispose()
   }, 30000)
+
+  it('the shortcut list shows its labels in English and in the dictionary’s language', async () => {
+    const { default: de } = await import('../src/i18n/de')
+    const german = { ...de, scMoveLine: 'Zeile nach oben oder unten verschieben' }
+    expect(rowLabel(en, 'scMoveLine')).toBe('Move the line up or down')
+    expect(rowLabel(en, 'shortcuts')).toBe('Keyboard shortcuts')
+    expect(rowLabel(german, 'scMoveLine')).toBe('Zeile nach oben oder unten verschieben')
+    const host = document.body.appendChild(document.createElement('div'))
+    const list = mount(ShortcutsList, {
+      target: host,
+      props: { lang: 'de', strings: german, onClose: () => {} },
+    })
+    flushSync()
+    const row = host.ownerDocument.querySelector('[data-shortcut-row="moveLine"]')!
+    expect(row.textContent).toContain('Zeile nach oben oder unten verschieben')
+    unmount(list)
+  })
 })

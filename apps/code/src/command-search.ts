@@ -6,8 +6,8 @@ import { normalizeLang } from '@gladoffice/i18n'
 import type { MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import { domSource } from '@gladoffice/ui/command-search'
 import { tableCommands } from '@gladoffice/ui/shortcut-table'
-import { CODE_SHORTCUT_ROWS, SHOWN } from './shortcut-rows'
-import { en, translate, type CodeStrings } from './strings'
+import { CODE_SHORTCUT_ROWS, ROW_ENGLISH, rowLabel, SHOWN } from './shortcut-rows'
+import { en, type CodeStrings } from './strings'
 
 interface CodeSearchContext {
   root: () => HTMLElement | undefined
@@ -32,8 +32,8 @@ export const source = (ctx: CodeSearchContext) =>
       tableCommands(
         CODE_SHORTCUT_ROWS,
         SHOWN,
-        (key) => translate(ctx.strings(), key),
-        en,
+        (key) => rowLabel(ctx.strings(), key),
+        { ...en, ...ROW_ENGLISH },
         normalizeLang(ctx.lang()),
       ),
   })

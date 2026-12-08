@@ -707,11 +707,7 @@
 </div>
 {#if shortcutsOpen}
   {#await import('./ShortcutsList.svelte') then { default: ShortcutsList }}
-    <ShortcutsList
-      {lang}
-      t={(key) => translate(strings, key)}
-      onClose={() => (shortcutsOpen = false)}
-    />
+    <ShortcutsList {lang} {strings} onClose={() => (shortcutsOpen = false)} />
   {/await}
 {/if}
 

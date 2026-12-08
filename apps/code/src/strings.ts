@@ -3,7 +3,7 @@ import { format, type Params } from '@gladoffice/i18n'
 import { lazyStrings } from '@gladoffice/i18n/lazy-strings'
 
 // English defines the key set; translations live in ./i18n/<lang>.ts and load on demand.
-export const en = {
+export const english = {
   wrap: 'Wrap lines',
   preview: 'Preview',
   find: 'Find',
@@ -69,25 +69,11 @@ export const en = {
   convertXmlName: '“{name}” cannot be an XML name.',
   // the Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button)
   shortcuts: 'Keyboard shortcuts',
-  scFindNext: 'Find next',
-  scFindPrevious: 'Find previous',
-  scSelectNext: 'Select the next match',
-  scSelectMatches: 'Select every match',
-  scUndo: 'Undo',
-  scRedo: 'Redo',
-  scSelectAll: 'Select all',
-  scSelectLine: 'Select the line',
-  scMoveLine: 'Move the line up or down',
-  scCopyLine: 'Copy the line up or down',
-  scDeleteLine: 'Delete the line',
-  scAddCursor: 'Add a cursor above or below',
-  scIndent: 'Indent or outdent',
-  scComment: 'Comment or uncomment',
-  scBracket: 'Go to the matching bracket',
-  scTabFocus: 'Let Tab move the focus instead of indenting',
-  searchCommands: 'Search commands',
-  regions: 'Move between the top bar and the editor',
 }
+// The list's row labels are keys too, but their English is in shortcut-rows.ts, which loads with
+// the list and the command search: here it would be in Code's first open (build 35 budget).
+// English text for those keys at run time comes from `rowLabel` there, never from `en`.
+export const en = english as typeof english & typeof import('./shortcut-rows').ROW_ENGLISH
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>
 
