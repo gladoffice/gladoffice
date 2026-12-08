@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 94,
+  "max": 93,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -52,7 +52,6 @@
     "convert:audio:gladaudio": "audio_apply"
   },
   "gaps": {
-    "docs:crop_picture": "Beta: picture crop is an in-app tool only (DO4)",
     "sheets:find_cells": "Beta: sheet_read filters by cell kind, not by text",
     "sheets:trace_precedents": "Beta: sheet_read returns the formulas to trace",
     "sheets:trace_dependents": "Beta: sheet_read returns the formulas to trace",

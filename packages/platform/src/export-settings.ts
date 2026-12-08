@@ -29,6 +29,8 @@ export interface ExportSettings {
   toc?: boolean
   /** a document's PDF: bookmarks (the PDF's outline) from the headings */
   bookmarks?: boolean
+  /** sound: MP3 or Ogg Opus kbit/s, one of the Save As dialog's rates (an agent's export) */
+  bitrate?: number
 }
 
 /** the choices and start values of each group: the batch's defaults and the editors' */

@@ -138,6 +138,22 @@ describe('gladoffice live', () => {
     const sound = await run(['live', 'export', 't1', 'flac', flac, '--json'], { env: app.env })
     expect(sound.code, sound.stdout).toBe(0)
     expect(JSON.stringify(sound.json())).toContain('"infoDropped":["keywords"]')
+    // the export dialog's options, and File › Open with
+    const again = join(app.env.GLADOFFICE_HOME!, 'Take 2.flac')
+    const options = ['--options', '{"bitrate":128}']
+    expect(
+      (await run(['live', 'export', 't1', 'flac', again, ...options], { env: app.env })).code,
+    ).toBe(0)
+    expect(app.calls.at(-1)!.input).toEqual({
+      tabId: 't1',
+      format: 'flac',
+      options: { bitrate: 128 },
+      deliver: 'bytes',
+    })
+    expect((await run(['live', 'open', file, '--editor', 'code'], { env: app.env })).code).toBe(0)
+    expect(app.calls.at(-1)).toMatchObject({ tool: 'file_open', input: { editor: 'code' } })
+    const wrong = await run(['live', 'open', file, '--options', '{}', '--json'], { env: app.env })
+    expect(wrong.json()).toMatchObject({ code: 'invalid_argument' })
   })
 
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {
@@ -270,7 +286,12 @@ describe('MCP live tools', () => {
       expect(Object.keys(save.properties).sort()).toEqual(['path', 'tabId'])
       expect(save.required).toEqual(['path'])
       const open = tools.get('live_file_open')!.inputSchema as any
-      expect(Object.keys(open.properties).sort()).toEqual(['activate', 'path', 'recentId'])
+      expect(Object.keys(open.properties).sort()).toEqual([
+        'activate',
+        'editor',
+        'path',
+        'recentId',
+      ])
 
       // save with the active tab pinned first
       const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
@@ -288,6 +309,16 @@ describe('MCP live tools', () => {
         revision: 'rev-1',
         path: realpathSync(out),
       })
+      // the export dialog's options and File › Open with reach the app
+      const pdf = join(app.env.GLADOFFICE_HOME!, 'Saved.pdf')
+      const exported = await client.callTool({
+        name: 'live_document_export',
+        arguments: { tabId: 't1', format: 'pdf', path: pdf, options: { bookmarks: false } },
+      })
+      expect(exported.isError, JSON.stringify(exported.content)).toBeFalsy()
+      expect(app.calls.at(-1)!.input).toMatchObject({ options: { bookmarks: false } })
+      await client.callTool({ name: 'live_file_open', arguments: { path: out, editor: 'code' } })
+      expect(app.calls.at(-1)).toMatchObject({ tool: 'file_open', input: { editor: 'code' } })
 
       const refused = await client.callTool({
         name: 'live_tab_execute',

@@ -31,6 +31,7 @@ import {
   type FormatId,
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
+import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
@@ -459,6 +460,9 @@ export async function mountEditor(
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
   const bitrateOf = (id: FormatId) => bitrates[id] ?? BITRATES[id]?.start
+  /** a batch's or an agent's chosen rate when the format offers it (conversions.md 10.3) */
+  const kbpsFor = (id: FormatId, given: number | undefined) =>
+    given !== undefined && BITRATES[id]?.choices.includes(given) ? given : bitrateOf(id)
 
   /** Save As MP3 or Ogg Opus: the bitrate, asked in a dialog loaded on use; null on Cancel */
   const askBitrate = async (id: FormatId, onProgress?: () => void) =>
@@ -486,15 +490,19 @@ export async function mountEditor(
   }
 
   /** the mix in a Save As format, or the label ranges, for the agent's export (written nowhere) */
-  async function exportAs(id: string): Promise<EditorCapture> {
+  async function exportAs(
+    id: string,
+    options?: { settings?: ExportSettings },
+  ): Promise<EditorCapture> {
     if (id === LABELS.id) {
       const { file, dropped } = await labelsFile()
       return dropped.length ? { ...file, infoDropped: [...new Set(dropped)] } : file
     }
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
-    // never a dialog for the agent: the last bitrate chosen, else the default
-    const { bytes, dropped } = await bytesFor(chosen.id, bitrateOf(chosen.id), true, {
+    // never a dialog for the agent: its given bitrate, else the last one chosen, else the default
+    const kbps = kbpsFor(chosen.id, options?.settings?.bitrate)
+    const { bytes, dropped } = await bytesFor(chosen.id, kbps, true, {
       chosen: true,
     })
     const note = droppedNote(dropped)
@@ -561,12 +569,7 @@ export async function mountEditor(
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps
       }
-      // a batch's chosen rate when the format offers it (conversions.md 10.3)
-      const given = options?.settings?.bitrate
-      const kbps =
-        given !== undefined && BITRATES[savingFormat]?.choices.includes(given)
-          ? given
-          : bitrateOf(savingFormat)
+      const kbps = kbpsFor(savingFormat, options?.settings?.bitrate)
       // a recovery copy is written quietly, with no status
       // only Save (no format chosen) may keep the file's own bytes
       const {

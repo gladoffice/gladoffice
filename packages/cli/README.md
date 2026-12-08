@@ -578,6 +578,8 @@ gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
+gladoffice live export t2 mp3 ~/Talk.mp3 --options '{"bitrate":128}'
+gladoffice live open ~/Notes.md --editor docs           # File › Open with
 gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page-id 1234
 gladoffice bridge-host                                  # started by the browser, not by you
 ```

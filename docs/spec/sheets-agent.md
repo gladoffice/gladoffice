@@ -460,6 +460,37 @@ number of thresholds`.
 - E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
 and survives Save As`.
 
+### Data validation
+
+Ships in Alpha (headless parity S12, 2026-12-08); it widens `setDataValidation` (the dock,
+`sheet apply` and MCP) to what the Data Validation panel and Excel's dialog set, and the
+older kinds stay valid.
+
+- **Kinds**: `list` and `listRef` (with `showDropdown`, default true), `number`
+  (`integer` for whole numbers), `date` (ISO dates) and `textLength`, each
+  `{operator, value, value2?}` with Excel's eight operators (`value2` only and always with
+  `between` and `notBetween`, and not below `value`), `checkbox`, `formula`, `any` (an input
+  message alone), and the older `numberBetween` and `dateBetween`.
+- **Every kind** takes the dialog's other tabs: `ignoreBlank` (default true), `inputTitle`
+  and `inputMessage` (shown while the cell is selected), and the error alert `errorStyle`
+  (`stop` default, `warning`, `information`), `errorTitle` and `errorMessage`, at Excel's
+  lengths (32 for a title, 255 for a message).
+- One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
+  into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
+  it (`xlsx-dv.ts`), so the two write the same file. The dock keeps Univer's own list and
+  range-reference forms for `list` and `listRef`, which its dropdown reads. A date is
+  written as its serial number.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
+Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
+message and the error alert`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
+operators, text length, input message and error alert`.
+- `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
+null removes it from grid and save with undo`.
+
 ### Format Cells parity
 
 Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens

@@ -6,7 +6,7 @@
  * (its sounds are not decoded); a broken one is refused and nothing is written.
  */
 import { existsSync, statSync } from 'node:fs'
-import { basename } from 'node:path'
+import { basename, join } from 'node:path'
 import { readProject, type ProjectEntries } from '@gladoffice/audio-core/project'
 import { packPackage } from '@gladoffice/platform/package-folder'
 import { flagBool, type ParsedArgs } from '../args'
@@ -99,10 +99,16 @@ export async function unpack(
       undefined,
       { reason: 'output_exists', suggestion: 'choose a new folder' },
     )
-  await writePackageFolder(output, entries)
+  const { written } = await writePackageFolder(output, entries)
   return {
     summary: `${update ? 'updated' : 'unpacked into'} ${basename(output)} (${tracks} track(s))`,
     outputPath: output,
-    detail: { entries: entries.size, tracks, updated: update },
+    // as paths: an HTTP client gets a download link for each (mcp/remote.ts, attachOutputs)
+    detail: {
+      entries: entries.size,
+      tracks,
+      updated: update,
+      files: written.map((name) => join(output, ...name.split('/'))),
+    },
   }
 }

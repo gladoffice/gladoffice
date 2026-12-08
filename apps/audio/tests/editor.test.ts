@@ -715,6 +715,9 @@ describe('audio editor', () => {
     encodeMp3.mockClear()
     await handle!.save({ format: 'mp3', agent: true, settings: { bitrate: 7 } })
     expect(encodeMp3.mock.calls.at(-1)).toContain(192)
+    // the agent's export takes it too (document_export's options)
+    await handle!.exportAs!('mp3', { settings: { bitrate: 256 } })
+    expect(encodeMp3.mock.calls.at(-1)).toContain(256)
   })
 
   it('a save says how many muted tracks were left out of the file', async () => {

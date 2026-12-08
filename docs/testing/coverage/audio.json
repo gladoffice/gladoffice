@@ -1046,7 +1046,9 @@
       "surface": "dialog",
       "defined": "apps/audio/src/BitrateDialog.svelte",
       "tests": [
-        "apps/audio/tests/editor.test.ts › Save As MP3 and Opus asks the bitrate, 192 and 160 kbit/s at first"
+        "apps/audio/tests/editor.test.ts › Save As MP3 and Opus asks the bitrate, 192 and 160 kbit/s at first",
+        "apps/audio/tests/editor.test.ts › Save As MP3 takes the given bitrate",
+        "apps/web/tests/control-host.test.ts › the shell control exports through the editor's own export with progress, as a file or bytes"
       ],
       "status": "covered",
       "manual": true

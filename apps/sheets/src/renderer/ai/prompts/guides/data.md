@@ -43,12 +43,16 @@ format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. H
 
 `{op:"setDataValidation", sheetId, range, validation}` — validation discriminated by kind:
 
-- `{kind:"list", values:["Yes","No"]}` — dropdown list (≤100 items)
-- `{kind:"listRef", range:"H1:H20"}` — dropdown options taken from a cell range's values
-- `{kind:"numberBetween", min, max}`
-- `{kind:"dateBetween", start:"2026-01-01", end:"2026-12-31"}` — ISO dates
+- `{kind:"list", values:["Yes","No"], showDropdown?}` — dropdown list (≤100 items)
+- `{kind:"listRef", range:"H1:H20", showDropdown?}` — dropdown options taken from a cell range's values
+- `{kind:"number", integer?, operator, value, value2?}` — operator `between`, `notBetween`, `equal`, `notEqual`, `greaterThan`, `greaterThanOrEqual`, `lessThan`, `lessThanOrEqual`; value2 only and always with between / notBetween; `integer:true` = whole numbers
+- `{kind:"date", operator, value:"2026-01-01", value2?}` — ISO dates
+- `{kind:"textLength", operator, value, value2?}` — the number of characters
+- `{kind:"numberBetween", min, max}`, `{kind:"dateBetween", start, end}` — shorthands for between
 - `{kind:"checkbox"}`
 - `{kind:"formula", formula:"=LEN(A1)<=10"}`
+- `{kind:"any"}` — any value, for an input message alone
+- Every kind also takes the dialog's other tabs: `ignoreBlank` (default true), `inputTitle`, `inputMessage` (shown while the cell is selected), `errorStyle` `stop` (default, refuses), `warning` or `information` (let the entry in), `errorTitle`, `errorMessage`
 - `validation:null` — clears validation rules on the range
 
 ## Notes

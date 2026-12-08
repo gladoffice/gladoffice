@@ -8,6 +8,7 @@
   "exports": {
     "./op-catalog": "./src/op-catalog.ts",
     "./cf-scale-rules": "./src/cf-scale-rules.ts",
+    "./data-validation": "./src/data-validation.ts",
     "./outline-subtotal": "./src/outline-subtotal.ts",
     "./chart-axes": "./src/chart-axes.ts",
     "./chart-series": "./src/chart-series.ts",

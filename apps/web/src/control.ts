@@ -140,8 +140,11 @@ export interface WorkspaceControlHost {
     name?: string
     activate: boolean
   }): Promise<string>
-  /** Open a recent file (or show its tab); undefined when there is no such file. */
-  open(recentId: string, activate: boolean): Promise<string | undefined>
+  /**
+   * Open a recent file (or show its tab); undefined when there is no such file. `editor`:
+   * one of the file's Open with choices, else a `ControlError`.
+   */
+  open(recentId: string, activate: boolean, editor?: string): Promise<string | undefined>
   /** Settles once the tab's editor has started: undefined, or why it could not. */
   started(tabId: string, signal?: AbortSignal): Promise<string | undefined>
   recent(): Promise<ControlRecentFile[]>
@@ -197,6 +200,7 @@ export interface WorkspaceControlHost {
   openBytes(
     file: { name: string; bytes: Uint8Array<ArrayBuffer>; path?: string },
     activate: boolean,
+    editor?: string,
   ): Promise<string>
   /** The shell's export path (picker or download); false when the user closed it. */
   exportFile(file: OfficeFile, signal?: AbortSignal): Promise<boolean>
@@ -559,11 +563,12 @@ export function createWorkspaceControl(
     },
     async file_open(input, signal) {
       const activate = bridge && input.activate !== false
+      const editor = input.editor as string | undefined
       const bytes = input.name !== undefined || input.bytesBase64 !== undefined
       if ((input.recentId !== undefined) === bytes)
         throw new ControlError('invalid', 'Give either recentId, or name and bytesBase64.')
       if (!bytes) {
-        const id = await host.open(input.recentId as string, activate)
+        const id = await host.open(input.recentId as string, activate, editor)
         if (!id) throw new ControlError('stale', 'There is no recent file with this id.')
         return started(id, signal)
       }
@@ -576,7 +581,10 @@ export function createWorkspaceControl(
       if (decoded.byteLength > MAX_FILE_BYTES)
         throw new ControlError('unsupported', 'The file is larger than 64 MiB.')
       const path = bridge && typeof input.path === 'string' ? { path: input.path } : {}
-      return started(await host.openBytes({ name, bytes: decoded, ...path }, activate), signal)
+      return started(
+        await host.openBytes({ name, bytes: decoded, ...path }, activate, editor),
+        signal,
+      )
     },
     async document_version_history(input, signal, _onProgress, confirm) {
       const target = tab(input.tabId)
@@ -629,10 +637,16 @@ export function createWorkspaceControl(
             ? `This tab exports as ${formats.map((format) => format.id).join(', ')}.`
             : 'This tab has no export formats.',
         )
+      const settings = input.options
+      if (settings !== undefined && chosen.via !== 'export')
+        throw new ControlError('invalid', `${chosen.id} is a conversion and takes no options.`)
       const { infoDropped, ...file }: OfficeFile & { infoDropped?: string[]; notices?: string[] } =
         chosen.via === 'export'
           ? unwrap(
-              await editor(target).exportAs({ format: chosen.id }, progressOptions(onProgress)),
+              await editor(target).exportAs(
+                { format: chosen.id, ...(settings ? { settings } : {}) },
+                progressOptions(onProgress),
+              ),
             )
           : await host.capture(target.id, chosen.id)
       delete file.notices

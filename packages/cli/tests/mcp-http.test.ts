@@ -8,6 +8,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { writeWav } from '@gladoffice/audio-core/wav'
 import { defaultRegistry } from '../src/cli'
 import { fetchToFile, FileStore, safeName } from '../src/mcp/files'
 import { startHttp, type HttpHandle } from '../src/mcp/http'
@@ -191,6 +192,23 @@ describe('gladoffice mcp --http', () => {
     expect(r.isError, r.text).toBe(false)
     const detail = r.json().detail as { files: string[]; file_urls: string[] }
     expect(detail.file_urls).toHaveLength(2)
+    for (const link of detail.file_urls) expect((await fetch(link, { headers })).status).toBe(200)
+  })
+
+  it('hands back every file an audio project unpack writes', async () => {
+    const tone = new Float32Array(4800).map((_, i) => 0.2 * Math.sin(i / 10))
+    const wav = await upload('tone.wav', Buffer.from(writeWav([tone], 48000)))
+    const made = await call('audio_apply', {
+      file: wav,
+      ops: [{ op: 'addLabel', text: 'A', at: 0 }],
+      out: 'tone.gladaudio',
+    })
+    expect(made.isError, made.text).toBe(false)
+    const r = await call('audio_unpack', { file: made.json().output_url, folder: 'tone-folder' })
+    expect(r.isError, r.text).toBe(false)
+    const detail = r.json().detail as { files: string[]; file_urls: string[] }
+    expect(detail.files.map((f) => f.split(/[\\/]/).pop())).toContain('mimetype')
+    expect(detail.file_urls).toHaveLength(detail.files.length)
     for (const link of detail.file_urls) expect((await fetch(link, { headers })).status).toBe(200)
   })
 

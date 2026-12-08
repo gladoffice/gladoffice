@@ -515,6 +515,18 @@ describe('extended operations', () => {
         },
       ]),
     ).toThrow(/start/)
+    const dv = (validation: unknown) =>
+      expandToPrimitiveOps([
+        { op: 'set_data_validation', sheetId: 's', range: 'A1', validation: validation as never },
+      ])
+    expect(() => dv({ kind: 'number', operator: 'between', value: 1 })).toThrow(/value2/)
+    expect(() => dv({ kind: 'textLength', operator: 'notBetween', value: 9, value2: 2 })).toThrow(
+      /value ≤ value2/,
+    )
+    expect(() =>
+      dv({ kind: 'date', operator: 'equal', value: '2026-01-01', value2: '2026-02-01' }),
+    ).toThrow(/value2/)
+    expect(() => dv({ kind: 'any', errorStyle: 'stop', inputMessage: 'x' })).not.toThrow()
   })
 
   it('classifies new layout ops as content-compatible and sheet ops as structural', () => {

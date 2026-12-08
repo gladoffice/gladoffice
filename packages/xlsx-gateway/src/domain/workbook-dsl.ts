@@ -730,19 +730,21 @@ const cfIconThresholdSchema = cfThresholdSchema.extend({
   gte: z.boolean().optional(),
 })
 
+const comparisonSchema = z.enum([
+  'greaterThan',
+  'greaterThanOrEqual',
+  'lessThan',
+  'lessThanOrEqual',
+  'equal',
+  'notEqual',
+  'between',
+  'notBetween',
+])
+
 const cfRuleSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('number'),
-    operator: z.enum([
-      'greaterThan',
-      'greaterThanOrEqual',
-      'lessThan',
-      'lessThanOrEqual',
-      'equal',
-      'notEqual',
-      'between',
-      'notBetween',
-    ]),
+    operator: comparisonSchema,
     value: z.number().finite(),
     /** required for between / notBetween */
     value2: z.number().finite().optional(),
@@ -827,32 +829,83 @@ const clearConditionalFormatsSchema = z.object({
   range: cellRangeSchema.optional().describe('default: every rule of the sheet'),
 })
 
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+
+// The Data Validation dialog's Input Message and Error Alert tabs; titles and messages at
+// Excel's lengths (docs/spec/sheets-agent.md, Data validation).
+const dvOptions = {
+  ignoreBlank: z.boolean().optional().describe('default true: an empty cell passes'),
+  inputTitle: z.string().max(32).optional(),
+  inputMessage: z.string().max(255).optional().describe('shown while the cell is selected'),
+  errorStyle: z
+    .enum(['stop', 'warning', 'information'])
+    .optional()
+    .describe('default stop: refuses a wrong entry; warning and information let it in'),
+  errorTitle: z.string().max(32).optional(),
+  errorMessage: z.string().max(255).optional(),
+}
+
 export const dvRuleSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('list'),
     values: z.array(z.string().min(1).max(255)).min(1).max(100),
+    showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
+    ...dvOptions,
   }),
   z.object({
     kind: z.literal('listRef'),
     /** range whose cell values form the dropdown options */
     range: cellRangeSchema,
+    showDropdown: z.boolean().optional().describe('default true: the in-cell dropdown'),
+    ...dvOptions,
   }),
   z.object({
     kind: z.literal('numberBetween'),
     min: z.number().finite(),
     max: z.number().finite(),
+    ...dvOptions,
   }),
   z.object({
     kind: z.literal('dateBetween'),
     /** ISO dates, e.g. "2026-01-31" */
-    start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    start: isoDateSchema,
+    end: isoDateSchema,
+    ...dvOptions,
   }),
-  z.object({ kind: z.literal('checkbox') }),
+  z.object({
+    kind: z.literal('number'),
+    integer: z.boolean().optional().describe('whole numbers only'),
+    operator: comparisonSchema,
+    value: z.number().finite(),
+    value2: z.number().finite().optional().describe('only and always with between / notBetween'),
+    ...dvOptions,
+  }),
+  z.object({
+    kind: z.literal('date'),
+    operator: comparisonSchema,
+    value: isoDateSchema,
+    value2: isoDateSchema.optional().describe('only and always with between / notBetween'),
+    ...dvOptions,
+  }),
+  z.object({
+    kind: z.literal('textLength'),
+    operator: comparisonSchema,
+    value: z.number().int().min(0),
+    value2: z
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe('only and always with between / notBetween'),
+    ...dvOptions,
+  }),
+  z.object({ kind: z.literal('checkbox'), ...dvOptions }),
   z.object({
     kind: z.literal('formula'),
     formula: z.string().startsWith('=').max(8192),
+    ...dvOptions,
   }),
+  z.object({ kind: z.literal('any').describe('any value: the input message only'), ...dvOptions }),
 ])
 
 // validation: null clears any rule on the range.
@@ -2507,6 +2560,15 @@ export function expandToPrimitiveOps(
       if (rule?.kind === 'dateBetween' && rule.start > rule.end) {
         throw new Error('set_data_validation dateBetween needs start ≤ end.')
       }
+      if (rule && 'operator' in rule) {
+        const range = rule.operator === 'between' || rule.operator === 'notBetween'
+        if (range !== (rule.value2 !== undefined))
+          throw new Error(
+            `set_data_validation ${rule.kind}: value2 goes with between and notBetween only, and they need it.`,
+          )
+        if (range && rule.value > rule.value2!)
+          throw new Error(`set_data_validation ${rule.kind} needs value ≤ value2.`)
+      }
       expanded.push(operation)
     } else if (operation.op === 'set_page_setup') {
       const { op: _op, sheetId: _sheetId, ...settings } = operation
@@ -2904,10 +2966,16 @@ function dvRuleLabel(rule: DvRule): string {
       return `number between ${rule.min} and ${rule.max}`
     case 'dateBetween':
       return `date between ${rule.start} and ${rule.end}`
+    case 'number':
+    case 'date':
+    case 'textLength':
+      return `${rule.kind === 'number' && rule.integer ? 'whole number' : rule.kind} ${rule.operator} ${rule.value}${rule.value2 === undefined ? '' : ` and ${rule.value2}`}`
     case 'checkbox':
       return 'checkbox'
     case 'formula':
       return `custom ${rule.formula}`
+    case 'any':
+      return 'any value'
   }
 }
 
