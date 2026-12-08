@@ -4002,7 +4002,7 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
-  prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
+  prompt to my own AI tool (connected to GladOffice through MCP)", since shortened, made it wider than a phone).
   Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
   suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
   ribbons and the Convert and Save As format menus use directly. `Select` behaves as a bound
