@@ -25,7 +25,6 @@ import { cycleKeys, motionAt, type CycleKey } from '@gladoffice/artboard/rig'
 import { MOTIONS, RIGS, type Motion, type PoseValues, type Rig } from './index'
 import {
   addLocal,
-  blendAngle,
   blendLocal,
   blendWeight,
   lerp,
@@ -383,7 +382,8 @@ export function applyMotion(
     : start + motion.duration
   const step = 1000 / (project.fps > 0 ? project.fps : 30)
   const times: number[] = []
-  for (let t = start; t < end - 1e-6; t += step) times.push(t)
+  // each time from the start, not summed: a sum drifts below a key it should reach
+  for (let k = 0; start + k * step < end - 1e-6; k += 1) times.push(start + k * step)
   times.push(end)
 
   const additive = blend.additive === true
@@ -528,8 +528,8 @@ export function applyMotion(
     )
   const ik = (project.ik ?? []).map((constraint) => {
     if (constraint.boneIds.length < 2 || !chains.includes(constraint)) return constraint
-    // the bend holds for the whole document, so a part-weight motion must not change it
-    if (additive || (blend.weight ?? 1) < 1 || !takes(constraint) || keyedTarget(constraint))
+    // the bend holds for the whole document: only a motion in full from its start changes it
+    if (additive || weight.at(start) < 1 || !takes(constraint) || keyedTarget(constraint))
       return constraint
     let votes = 0
     for (const frame of frames) {
@@ -604,8 +604,8 @@ export function applyMotion(
       return !turned.includes(id) && !!chain && !written.includes(chain) && under(chain)
     }),
   )
-  // A ball or wheel on the root turns by the travel over its radius (the pivot-to-tip length),
-  // and stops where a motion that does not travel keys the root.
+  // A ball or wheel on the root turns by the root's travel over its radius (the pivot-to-tip
+  // length), as written: it slows and stops with the root.
   const rolling = rootX
     ? Object.keys(c.bones).filter(
         (id) =>
@@ -663,7 +663,7 @@ export function applyMotion(
       const local = parent ? applyMatrix(invertMatrix(world.get(parent)!) ?? IDENTITY, tip) : tip
       pose[constraint.targetId] = { ...pose[constraint.targetId], x: local.x, y: local.y }
     }
-    return { pose, world, baseWorld, w }
+    return { pose, world, baseWorld }
   }
 
   // Samples per bone; children of a chain keep the world angle forward kinematics gave them.
@@ -677,7 +677,7 @@ export function applyMotion(
   const angled = [...turned, ...planted]
   frames.forEach((frame, i) => {
     if (i < offset || i >= offset + times.length) return
-    const { pose: patch, world, baseWorld, w } = compose(i)
+    const { pose: patch, world, baseWorld } = compose(i)
     const solved = boneWorldMatrices(solvedProject, poseAt(solvedProject, null, patch))
     for (const id of angled) {
       const parent = c.bones[id].parentId
@@ -689,10 +689,10 @@ export function applyMotion(
       push(id, frame.time, patch[id].x, patch[id].y, nearTurn(rotation, patch[id].rotation))
     }
     for (const id of rolling) {
-      const roll = ((speed * (frame.time - start)) / c.bones[id].length) * (180 / Math.PI)
-      // whole turns count here: a straight blend, not the shorter way round
-      const rotation = lerp(patch[id].rotation, rollFrom[id].rotation + roll, w)
-      push(id, frame.time, patch[id].x, patch[id].y, rotation)
+      const roll = (patch[c.root!].x - rollFrom[c.root!].x) / c.bones[id].length
+      const rotation = rollFrom[id].rotation + roll * (180 / Math.PI)
+      // whole turns count: no nearTurn, which would take a fast wheel the shorter way back
+      samples.set(id, [...(samples.get(id) ?? []), { timeMs: frame.time, ...patch[id], rotation }])
     }
     for (const id of new Set([...targets, ...lifted, ...shifted, ...(rootX ? [c.root!] : [])]))
       if (!angled.includes(id)) push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation)
@@ -727,9 +727,9 @@ export function applyMotion(
     const index = tracks.findIndex((track) => isTrackOf(track, { boneId }, property))
     const old =
       index >= 0 ? tracks[index].keyframes.filter((k) => k.time < start || k.time > end) : []
-    // the keys after the motion play on as they did: its last key eases as the old one there
-    const easing = index >= 0 ? tracks[index].keyframes.filter((k) => k.time <= end).at(-1) : null
-    if (easing && keyframes.length) keyframes[keyframes.length - 1].easing = easing.easing
+    // a key the motion ends inside of that holds still holds after it
+    const held = index >= 0 ? tracks[index].keyframes.filter((k) => k.time <= end).at(-1) : null
+    if (held?.easing.kind === 'hold' && keyframes.length) keyframes.at(-1)!.easing = held.easing
     const track = {
       ...(index >= 0 ? tracks[index] : newTrack(newId(), { boneId }, property)),
       keyframes: [...old, ...keyframes].sort((a, b) => a.time - b.time),

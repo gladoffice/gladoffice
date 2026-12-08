@@ -312,6 +312,23 @@ describe('motion blending', () => {
     for (const t of [0, 500, 1500])
       for (const [id, m] of worlds(person, t))
         expect(distance(worlds(none, t).get(id)!, m), `${id} at ${t}`).toBeLessThan(0.5)
+    // nor does a crossfade before it ends
+    const faded = applied(person, 'wave', 1000, { mask: ['forearm-r'], crossfade: 400 })
+    for (const t of [0, 1000])
+      for (const [id, m] of worlds(person, t))
+        expect(distance(worlds(faded, t).get(id)!, m), `${id} at ${t}`).toBeLessThan(0.5)
+    // a root lowered by earlier keys is written halfway back to the setup at half weight
+    const lowered = {
+      ...newTrack('root-y', { boneId: 'root' }, 'y'),
+      keyframes: [0, 3000].map((time, i) => ({
+        id: `r${i}`,
+        time,
+        value: person.bones!.root.y + 150,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const raised = applied({ ...person, tracks: [lowered] }, 'wave', 0, { weight: 0.5 })
+    expect(poseAt(raised, 1500).root.y).toBeCloseTo(person.bones!.root.y + 75, 0)
     // a ball on the root rolls by the root's travel at half weight, and stops when the root does
     const ball = open(
       PERSON.replace(
@@ -333,6 +350,10 @@ describe('motion blending', () => {
     const stood = applied(applied(ball, 'walk'), 'wave', 1000)
     const roll = poseAt(stood, 1000)['x-ball'].rotation
     for (const t of [1500, 2500]) expect(poseAt(stood, t)['x-ball'].rotation).toBeCloseTo(roll, 0)
+    // with a crossfade it slows to a stop with the root, never turning back
+    const slowed = applied(applied(ball, 'walk'), 'wave', 1000, { crossfade: 300 })
+    const turns = frames(slowed).map((t) => poseAt(slowed, t)['x-ball'].rotation)
+    for (let i = 1; i < turns.length; i += 1) expect(turns[i]).toBeGreaterThan(turns[i - 1] - 0.1)
   })
 
   it('applyMotion op: applies, blends and refuses what it cannot do', () => {

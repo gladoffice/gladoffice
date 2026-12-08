@@ -1125,9 +1125,11 @@ document opened from an asset (section 11):
   the crossfade, or at the start without one. The `x` and `y` tracks of the motion's bones
   that earlier keys moved are written too (at the setup unless this motion lifts the bone),
   so walk, then wave, then sit stays where the walk stopped and does not bob. A ball or wheel
-  rolls on from the angle it had at the start, and one with keys stops where a motion that does
-  not travel keys the root. The motion's last key on a track takes the easing of the earlier
-  key it replaces there, so the keys after it play on as they did (a held key still holds).
+  rolls on from the angle it had at the start by the root's travel as written (whole turns
+  count), so it slows and stops with the root, and one with keys stops where a motion that
+  does not travel keys the root. Keys before and after the motion's span ease into and out of
+  its first and last keys as their easing says; a held key the motion ends inside of still
+  holds after it.
 
 **Blending** (owner, 2026-12-02; from the comparison of 2D bone editors, item 1). Three
 options of the agent's `applyMotion` op (the SVG op catalog, group `bones`; CLI `svg apply`,
@@ -1153,7 +1155,7 @@ frame before the motion is written (its tracks sampled, IK solved).
   arc between the two angles; positions, lifts and a leg's IK target (artboard px) go in a
   straight line, so a foot moves straight from where the base plants it to where the motion
   does. Any other limb's target follows the tip of its blended bones, so a hand swings on its
-  arm's arc. A ball's or wheel's roll goes in a straight line too (whole turns count). A
+  arm's arc. A
   once motion that ends before the document does also blends back to the base over its last
   N ms (the keys after it play on). N is at most half the motion's span.
 - **`additive: true`**: the motion's offsets from its rest pose (the setup pose: its rotations
@@ -1167,9 +1169,9 @@ frame before the motion is written (its tracks sampled, IK solved).
   a crossfade, at full); in an additive layer, the factor on its offsets.
 - The motion's own planted feet and the body's drop are worked out on the motion alone, as
   above, before it is blended. The IK bend flip (above) is applied only to limbs a replace
-  takes at full weight and only when nothing keys the limb's target yet: earlier keys were
-  solved with the bend it has, and a flip would change them too (the bend holds for the whole
-  document, so a part-weight motion leaves it). A pixel asset's clips take no blending
+  takes in full from its start (weight 1, no crossfade) and only when nothing keys the limb's
+  target yet: earlier keys were solved with the bend it has, and a flip would change them too
+  (the bend holds for the whole document). A pixel asset's clips take no blending
   option.
 
 ## 11. Opening an asset in the SVG Vector editor

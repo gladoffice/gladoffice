@@ -62,7 +62,7 @@ export function blendWeight(blend: MotionBlend, start: number, end: number, hand
 }
 
 /** The angle `w` of the way from `a` to `b`, the shorter way round. */
-export function blendAngle(a: number, b: number, w: number): number {
+function blendAngle(a: number, b: number, w: number): number {
   if (w >= 1) return b
   if (w <= 0) return a
   const d = b - a - 360 * Math.round((b - a) / 360)

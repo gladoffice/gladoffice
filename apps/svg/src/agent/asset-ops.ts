@@ -61,7 +61,7 @@ export const ASSET_APPLY = {
       throw notFound(`no mask "${mask}" (the rig's masks: ${masks.join(', ')})`, mask, masks)
     for (const id of typeof mask === 'string' ? [] : (mask ?? []))
       if (!Object.hasOwn(rig.bones, id) || !Object.hasOwn(project.bones ?? {}, id))
-        throw notFound(`"${id}" is not a bone of the rig`, id, Object.keys(rig.bones))
+        throw notFound(`"${id}" is not a bone of the rig`, id, Object.keys(project.bones ?? {}))
     return ApplyMotionCommand(motion, at, blend).apply(project)
   },
   setSwatch(project: Project, op: Fields): Project {
