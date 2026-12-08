@@ -438,6 +438,16 @@ describe('.glad text runs', () => {
     expect(h.path).toBeUndefined()
   })
 
+  it('a hand-drawn fill keeps a key it does not define; a malformed one is dropped', () => {
+    const doc = createDocument({ name: 'sketch', width: 100, height: 100 })
+    const noted = createShape({ fillSketch: { style: 'dots', note: 'proof' } as never })
+    const bad = createShape({ fillSketch: { style: 'scribble' } as never })
+    doc.pages[0].elements.push(noted, bad)
+    const [n, x] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    expect(n.fillSketch).toEqual({ style: 'dots', note: 'proof' })
+    expect(x.fillSketch).toBeUndefined()
+  })
+
   it('a .glad file keeps a known mask and drops an unknown one', () => {
     const doc = createDocument({ name: 'masks', width: 100, height: 100 })
     const known = { ...createImage({ src: '' }), mask: 'blob-1' }

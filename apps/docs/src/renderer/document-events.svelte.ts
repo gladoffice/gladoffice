@@ -194,7 +194,9 @@ export function createDocumentEvents(
               tocTitle: tocLine.dataset.tocTitle ?? '',
             }
           : null
-      setCtxMenu({ x, y, seq: ++panels.ctxSeq, pos, imageSrc, link })
+      // the menu answers the document and selection of this right-click, even when its code
+      // arrives later (ContextMenuPanel.svelte)
+      setCtxMenu({ x, y, seq: ++panels.ctxSeq, pos, imageSrc, link, state: editor?.state })
     }
   })
 

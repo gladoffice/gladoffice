@@ -147,6 +147,19 @@ describe('CSV and TSV previews', () => {
     expect(html).toContain('<td>&lt;b&gt;hi&lt;/b&gt;</td>')
     expect(html).toContain("script-src 'none'")
   })
+
+  it('a wide CSV preview stops at the cell budget, not only at the row limit', () => {
+    expect(parseDelimited('a,b,c\n1,2,3\n4,5,6\n7,8,9', false, Infinity, 7)).toEqual([
+      ['a', 'b', 'c'],
+      ['1', '2', '3'],
+      ['4'],
+    ])
+    const row = Array.from({ length: 1000 }, (_, i) => `c${i}`).join(',')
+    const wide = Array.from({ length: 1000 }, () => row).join('\n')
+    const html = previewDocument('table', wide)
+    expect(html.split('<td>').length - 1).toBeLessThanOrEqual(100_000)
+    expect(html).toContain('<th>c999</th>')
+  })
 })
 
 describe('the Markdown preview off the page', () => {

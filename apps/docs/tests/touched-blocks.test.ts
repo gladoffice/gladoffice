@@ -116,6 +116,29 @@ describe('touchedTopLevelBlocks', () => {
     trAbove.insertText('X', 2)
     expect(touchedTopLevelBlocks(trAbove)).toBeNull()
   })
+
+  it('computes once per transaction and shares the result between plugins', () => {
+    const state = stateOf(['first', 'second', 'third'])
+    const tr = state.tr.insertText('X', 2)
+    const first = touchedTopLevelBlocks(tr)
+    expect(touchedTopLevelBlocks(tr)).toBe(first)
+    // a step added afterwards is seen
+    tr.insertText('Y', blockOffset(tr.doc, 2) + 1)
+    expect(touchedTopLevelBlocks(tr)).not.toBe(first)
+  })
+
+  it('does not visit every block of a long document for a one-block edit', () => {
+    const state = stateOf(Array.from({ length: 2000 }, (_, i) => `paragraph ${i}`))
+    const tr = state.tr.insertText('X', 2)
+    let visited = 0
+    const forEach = tr.doc.forEach.bind(tr.doc)
+    tr.doc.forEach = (f) => forEach((node, offset, index) => (visited++, f(node, offset, index)))
+    const contentForEach = tr.doc.content.forEach.bind(tr.doc.content)
+    tr.doc.content.forEach = (f) =>
+      contentForEach((node, offset, index) => (visited++, f(node, offset, index)))
+    expect([...touchedTopLevelBlocks(tr)!]).toEqual([0])
+    expect(visited).toBeLessThan(10)
+  })
 })
 
 describe('appendsAtEnd', () => {

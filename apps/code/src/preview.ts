@@ -72,12 +72,21 @@ export const markdownSource = (text: string): string => text.replace(frontMatter
 
 /** the most rows a table preview shows (the editor holds the rest) */
 const TABLE_PREVIEW_ROWS = 2000
+/** the most cells it shows: a wide file stops sooner (1,000 columns: 100 rows) */
+const TABLE_PREVIEW_CELLS = 100_000
 
 /**
  * Rows of a CSV (commas, or semicolons when the first line has more of them) or TSV
  * (tabs): quoted fields may hold the delimiter, doubled quotes and line breaks.
+ * Parsing stops after `limit` rows or `cellLimit` cells; the row that reaches the cell
+ * limit is cut there.
  */
-export function parseDelimited(text: string, tsv = false, limit = Infinity): string[][] {
+export function parseDelimited(
+  text: string,
+  tsv = false,
+  limit = Infinity,
+  cellLimit = Infinity,
+): string[][] {
   const first = text.slice(0, text.search(/\r?\n|$/))
   const delimiter = tsv
     ? '\t'
@@ -88,6 +97,10 @@ export function parseDelimited(text: string, tsv = false, limit = Infinity): str
   let row: string[] = []
   let field = ''
   let quoted = false
+  let cells = 0
+  const push = () => {
+    if (cells + row.length < cellLimit) row.push(field)
+  }
   for (let i = text.charCodeAt(0) === 0xfeff ? 1 : 0; i < text.length; i++) {
     const c = text[i]!
     if (quoted) {
@@ -98,26 +111,27 @@ export function parseDelimited(text: string, tsv = false, limit = Infinity): str
       else field += c
     } else if (c === '"' && field === '') quoted = true
     else if (c === delimiter) {
-      row.push(field)
+      push()
       field = ''
     } else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++
-      row.push(field)
+      push()
       rows.push(row)
-      if (rows.length >= limit) return rows
+      cells += row.length
+      if (rows.length >= limit || cells >= cellLimit) return rows
       row = []
       field = ''
     } else field += c
   }
   if (field !== '' || row.length) {
-    row.push(field)
+    push()
     rows.push(row)
   }
   return rows
 }
 
 function tableDocument(text: string, tsv: boolean): string {
-  const rows = parseDelimited(text, tsv, TABLE_PREVIEW_ROWS)
+  const rows = parseDelimited(text, tsv, TABLE_PREVIEW_ROWS, TABLE_PREVIEW_CELLS)
   const cells = (row: string[], tag: string) =>
     `<tr>${row.map((c) => `<${tag}>${escapeMarkup(c)}</${tag}>`).join('')}</tr>`
   const [first, ...body] = rows

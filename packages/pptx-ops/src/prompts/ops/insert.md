@@ -239,13 +239,13 @@ Common mistakes
 
 Inserts a SmartArt-style diagram built from grouped shapes.
 
-Pick the layout from what the content is: levels of a hierarchy (needs, tiers) → `pyramid`; reporting lines → `hierarchy`; a journey, steps or events in time → `process` (numbered nodes); a loop → `cycle`; overlapping groups → `venn`; two axes → `matrix`; parallel points → `list`. No layout draws a funnel (filtering, conversion: a bar chart sorted from the largest stage down, each bar with its count), a balance (a trade-off: two columns with the same rows) or an anatomy (the object's picture in the middle, a line from each label to its part). Put the numbers and formulas in the node text, not in a separate list; no decorative mascots or clip art in an explanatory diagram.
+Pick the layout from what the content is: levels of a hierarchy (needs, tiers) → `pyramid`; reporting lines → `hierarchy`; a journey, steps or events in time → `process` (numbered nodes); a loop → `cycle`; two to four overlapping groups → `venn` (more is refused); two axes → `matrix`; parallel points → `list`. No layout draws a funnel (filtering, conversion: a bar chart sorted from the largest stage down, each bar with its count), a balance (a trade-off: two columns with the same rows) or an anatomy (the object's picture in the middle, a line from each label to its part). Put the numbers and formulas in the node text, not in a separate list; no decorative mascots or clip art in an explanatory diagram.
 
-| Field  | Type                                                                                     | Notes                     |
-| ------ | ---------------------------------------------------------------------------------------- | ------------------------- |
-| layout | `"list"` / `"process"` / `"cycle"` / `"hierarchy"` / `"pyramid"` / `"matrix"` / `"venn"` |                           |
-| items  | string[]                                                                                 | 1..8 node texts, in order |
-| offset | `{x, y, cx, cy}` EMU                                                                     |                           |
+| Field  | Type                                                                                     | Notes                                    |
+| ------ | ---------------------------------------------------------------------------------------- | ---------------------------------------- |
+| layout | `"list"` / `"process"` / `"cycle"` / `"hierarchy"` / `"pyramid"` / `"matrix"` / `"venn"` |                                          |
+| items  | string[]                                                                                 | 1..8 node texts, in order (`venn`: 2..4) |
+| offset | `{x, y, cx, cy}` EMU                                                                     |                                          |
 
 ```json
 {

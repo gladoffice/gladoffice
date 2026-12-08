@@ -2401,6 +2401,12 @@ not part of its opening`, `tools/tests/check-web-build.test.mjs`).
 ZIP checks offline, not the synthesizer's instruments`,
       `apps/web/tests/editor-preload.test.ts`; E2E `a compressed MusicXML file opens for the
 first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
+      Docs keeps the OOXML repair its save worker imports on every Save, so a first offline
+      save finds it (`a first offline DOCX save finds the save worker's own lazy chunks in
+the offline copy`, same file).
+    - Design and Website & App run in the Slides editor and share its opening, but an open
+      design's on-use parts are its own (`the idle preload fetches an open design's own
+on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -2432,7 +2438,8 @@ prefetched for offline use and not part of its opening`).
     minimal-ui or fullscreen, or iOS `navigator.standalone`): the install dialog promises
     that the app opens offline after the first visit, so after the first paint it
     prefetches editors while idle, all their files: every editor on an unmetered
-    connection; on a metered one only the editors this browser used most and last (one
+    connection (every kind editor-preload.json lists, the viewers included: `the installed
+app's offline copy holds every editor the build lists`); on a metered one only the editors this browser used most and last (one
     or two), and nothing without a history. This is the "Web app · light" choice; "Web
     app · full" adds the converter, OCR and Remove Background files (Install).
   - A connection is metered when the browser says so: Save-Data on

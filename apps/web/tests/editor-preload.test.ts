@@ -110,7 +110,7 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })
 
-it("a new Docs file made offline finds the .docx build Worker's field check", async () => {
+it("a new Docs file made offline finds the .docx build Worker's lazy parts (field check, OOXML repair)", async () => {
   vi.resetModules()
   const { editorSources } = await import('../config/build-env')
   const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
@@ -120,21 +120,26 @@ it("a new Docs file made offline finds the .docx build Worker's field check", as
     (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
   const docs = bundle['assets/docs.js'] as OutputChunk
   docs.code = 'new URL("docx-build.worker-D.js",import.meta.url)'
-  asset('assets/docx-build.worker-D.js', 'import("./field-check-F.js")')
+  asset('assets/docx-build.worker-D.js', 'import("./field-check-F.js");import("./repair-R.js")')
   asset('assets/field-check-F.js', '')
+  asset('assets/repair-R.js', '')
   Object.assign(workerImportGraph, {
-    'worker:assets/docx-build.worker-D.js': ['assets/field-check-F.js'],
+    'worker:assets/docx-build.worker-D.js': ['assets/field-check-F.js', 'assets/repair-R.js'],
     'worker:assets/field-check-F.js': [],
+    'worker:assets/repair-R.js': [],
   })
   Object.assign(workerModuleGraph, {
     'worker:assets/field-check-F.js': ['packages/docs-core/src/editor/convert/field-check.ts'],
+    'worker:assets/repair-R.js': ['packages/ooxml-repair/src/index.ts'],
   })
   const fail = (message: string): never => {
     throw new Error(message)
   }
   const preload = editorPreload(bundle, chunks, [], fail)
   const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
-  expect(preload.editorAssets.docs).toContain('assets/field-check-F.js')
-  expect(lists.onUse!.docs).toContain('assets/field-check-F.js')
-  expect(lists.opening!.docs).not.toContain('assets/field-check-F.js')
+  for (const file of ['assets/field-check-F.js', 'assets/repair-R.js']) {
+    expect(preload.editorAssets.docs, file).toContain(file)
+    expect(lists.onUse!.docs, file).toContain(file)
+    expect(lists.opening!.docs, file).not.toContain(file)
+  }
 })

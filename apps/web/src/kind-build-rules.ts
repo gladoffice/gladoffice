@@ -87,11 +87,15 @@ export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
 ]
 
-/** the .docx build worker's own lazy part (`workerPartsOnUse`) */
+/** the .docx build worker's own lazy parts (`workerPartsOnUse`) */
 export const docsWorkerParts: AfterOpenRule[] = [
   {
     module: /\/packages\/docs-core\/src\/editor\/convert\/field-check\.ts$/,
     why: 'the field check the .docx build loads with every Save and recovery copy (docx-build-jobs.ts), so a new document made offline keeps its recovery copy',
+  },
+  {
+    module: /\/packages\/ooxml-repair\/src\//,
+    why: 'the OOXML repair and document-info writer the save worker imports on every Save (docx-build-jobs.ts), so a first offline save finds them',
   },
 ]
 

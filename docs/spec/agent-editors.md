@@ -1180,13 +1180,17 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     grail, each one line in layout frames with its tablet and phone changes
     (`agent/page-structures.ts`). Three worked op sequences are the layout group's examples:
     a fixed sidebar (`setAutoLayout`), pricing (`setSizing`) and a holy grail
-    (`setBreakpoint`); the guide completeness test runs them on a blank website, and
-    `agent/page-structures.test.ts` checks the result: "the layout guide names every page
-    structure, independent of style", "the worked sequences are the layout examples and
-    name only design ops", "a fixed sidebar: a row of a fixed sidebar and a main area that
-    fills; a menu at tablet", "pricing: equal plan columns; at phone a column with the
-    recommended plan first", "holy grail: header, a row of navigation, main and aside,
-    footer; the aside hides at tablet".
+    (`setBreakpoint`). Each starts with `makePageResponsive` (a blank page has no auto
+    layout and would export at its fixed width, without its breakpoints), and the fixed
+    sidebar's items are links (its tablet menu lists the links inside it). The guide
+    completeness test runs them on a blank website, and `agent/page-structures.test.ts`
+    checks the result: "the layout guide names every page structure, independent of
+    style", "the worked sequences are the layout examples and name only design ops", "a
+    fixed sidebar: a row of a fixed sidebar and a main area that fills; a menu at tablet",
+    "pricing: equal plan columns; at phone a column with the recommended plan first", "holy
+    grail: header, a row of navigation, main and aside, footer; the aside hides at tablet",
+    "each worked sequence exports a page that reflows at its breakpoints", "the fixed
+    sidebar exports its menu at tablet: its items are links".
 
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and
     corners, as the Design panel's Import DESIGN.md…; stylepick.md 8.1); in the app it is

@@ -51,19 +51,23 @@
   // Dialogs load when they first open (editors.md, Docs, First open).
   const ContextMenu = $derived(docsDialogs.contextMenu.component)
   // A right-click whose menu is still loading is dropped by the next pointer or key press, so
-  // a late menu never pops up after the user moved on; a newer right-click replaces it.
+  // a late menu never pops up after the user moved on; a newer right-click replaces it. A
+  // click in the shell (the AI dock's composer) reaches this frame only as its blur.
   $effect(() => {
     const pending = vm.ctxMenu
     if (!pending || ContextMenu) return
     const page = vm.editor.view.dom.ownerDocument
+    const frame = page.defaultView
     const drop = () => {
       if (vm.ctxMenu?.seq === pending.seq) vm.setCtxMenu(null)
     }
     page.addEventListener('pointerdown', drop, true)
     page.addEventListener('keydown', drop, true)
+    frame?.addEventListener('blur', drop)
     return () => {
       page.removeEventListener('pointerdown', drop, true)
       page.removeEventListener('keydown', drop, true)
+      frame?.removeEventListener('blur', drop)
     }
   })
   const Shortcuts = $derived(docsDialogs.shortcuts.component)

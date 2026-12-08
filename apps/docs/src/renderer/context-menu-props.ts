@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
+import type { EditorState } from '@tiptap/pm/state'
 import type { FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import type { TableDialogKind } from './table-dialog-values'
 
@@ -15,6 +16,11 @@ export interface ContextMenuState {
   pos?: number | null
   /** hyperlink under the pointer as rendered (a TOC line counts: Word treats its entries as links) */
   link?: { href: string; toc?: boolean; tocTitle?: string } | null
+  /**
+   * the editor's state at the right-click: a menu whose code arrives later acts only while
+   * the document and selection are still these (the state at its mount without it)
+   */
+  state?: EditorState
 }
 
 export interface EditorContextMenuProps {

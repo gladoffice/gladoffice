@@ -48,6 +48,32 @@ describe('screentip keyboard and ARIA', () => {
     expect(button.hasAttribute('aria-describedby')).toBe(false)
   })
 
+  it('a tip whose text is still loading shows once its text arrives, while the pointer stays', async () => {
+    // the Docs right-click Synonyms: its tooltip comes with the AI mark (ai.md, The AI mark)
+    button.setAttribute('data-tip', '')
+    button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    vi.advanceTimersByTime(500)
+    expect(tip()?.style.visibility ?? 'hidden').toBe('hidden')
+    button.setAttribute('data-tip', 'Uses your AI provider')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tip()?.style.visibility).toBe('visible')
+    expect(tip()?.textContent).toContain('Uses your AI provider')
+    // a tip that empties while shown hides
+    button.setAttribute('data-tip', '')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tip()?.style.visibility).toBe('hidden')
+  })
+
+  it('a loading tip the pointer left never shows', async () => {
+    button.setAttribute('data-tip', '')
+    button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    vi.advanceTimersByTime(500)
+    document.body.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    button.setAttribute('data-tip', 'Uses your AI provider')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(tip()?.style.visibility ?? 'hidden').toBe('hidden')
+  })
+
   it('still shows on hover', () => {
     button.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
     vi.advanceTimersByTime(500)

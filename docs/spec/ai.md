@@ -428,7 +428,10 @@ summary or a heading`, `long help texts open from a ? toggle after their field`.
     again when the held width goes. Its tooltip loads from the selected language's dictionary
     (English until it arrives); a dictionary is fetched once per page too, and one that cannot
     load leaves English until the next page load, again without a reload; the Docs right-click items keep their
-    `data-tip` attribute meanwhile and fill it when the mark arrives.
+    `data-tip` attribute meanwhile and fill it when the mark arrives; a ScreenTip whose
+    delay ran out while its text was empty shows when the text arrives, if the pointer is
+    still there (`a tip whose text is still loading shows once its text arrives, while the
+pointer stays`, `packages/ui/tests/screentip-a11y.test.ts`).
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
     (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI on a

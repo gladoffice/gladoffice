@@ -325,7 +325,14 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
       : el.fillSketch
         ? 'none'
         : paint(defs, el.fill)
-  const shades = /^(transparent|none)$/i.test(fillPaint)
+  // shaded faces and the bevel follow the shape's own fill, as on the canvas (ShapeBody): a
+  // hand-drawn fill keeps them though its outline is painted 'none'
+  const filled =
+    !!el.fillImage ||
+    !!el.fillPattern ||
+    typeof el.fill !== 'string' ||
+    !/^(transparent|none)$/i.test(el.fill)
+  const shades = !filled
     ? ''
     : (geometry.shades ?? [])
         .map(
@@ -349,7 +356,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
   const own = outline !== d && stroke && !share ? `<path d="${outline}" fill="none"${stroke}/>` : ''
   // PowerPoint's top bevel, approximated: a lit band inside the edge
   let bevel = ''
-  if (el.bevel && !/^(transparent|none)$/i.test(fillPaint)) {
+  if (el.bevel && filled) {
     const clip = defs.id()
     const light = defs.id()
     defs.add(
@@ -919,7 +926,12 @@ export async function exportSvg(
     fontScope?: FontEmbedScope
   } = {},
 ): Promise<Blob> {
-  const ready = await inlineBlobImages(drawableDocument(doc, t('Needs a newer GladOffice')))
+  // a shader background as at rest on the canvas: its gradient and still frame, which win
+  // over a hand-drawn fill (docs/spec/motion.md, 9.14)
+  const { withShaderStills } = await import('../animation/shader-still')
+  const ready = await inlineBlobImages(
+    withShaderStills(drawableDocument(doc, t('Needs a newer GladOffice'))),
+  )
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
   const missing = new Set<string>()
   // each SVG stands alone: it carries the font files its own text needs

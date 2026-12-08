@@ -202,4 +202,25 @@ describe('executor rejections', () => {
     })
     expect(r.failures ?? []).toEqual([])
   })
+
+  it('refuses a venn of more than four groups instead of dropping the rest', async () => {
+    const fresh = await openPptx(await createBlankPptx())
+    const venn = (n: number) =>
+      runTxn(fresh, {
+        dryRun: true,
+        ops: [
+          {
+            op: 'addSmartArt',
+            target: { slide: 0 },
+            offset: { x: 0, y: 0, cx: 4572000, cy: 4572000 },
+            layout: 'venn',
+            items: ['A', 'B', 'C', 'D', 'E'].slice(0, n),
+          },
+        ],
+      })
+    expect(venn(4).failures ?? []).toEqual([])
+    const r = venn(5)
+    expect(r.applied).toBe(false)
+    expect(r.failures![0]!.error).toMatch(/venn.*2-4/)
+  })
 })
