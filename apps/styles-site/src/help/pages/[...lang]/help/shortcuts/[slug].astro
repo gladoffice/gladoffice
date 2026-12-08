@@ -60,7 +60,7 @@ const caps = (keys: readonly string[]) =>
     <div class="hero-text">
       <h1>{h1}</h1>
       <p class="lead">{fill(s.shortcutsLead, { app: name })}</p>
-      <p class="batch-line" set:html={html(fill(s.shortcutsOpenButton, { app: name }), lang, id)} />
+      <p class="batch-line" set:html={html(fill(app === 'audio' ? s.shortcutsOpenToolbar : s.shortcutsOpenButton, { app: name }), lang, id)} />
     </div>
   </div>
   <GladLine lang={lang} />

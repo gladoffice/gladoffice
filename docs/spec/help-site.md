@@ -731,7 +731,9 @@ repeats an app, format or conversion page and links to them instead.
   keys and names the desktop app's where they differ; the Website & App page is a website's
   list; the Document page lists the AI commands too, each marked "needs AI set up"
   (`shortcutsNeedsAi`; owner decision, 2026-12-01). Code & Text (`/help/shortcuts/text`) and
-  Audio list their key tables (`shortcut-rows.ts`) as one group (owner decision, 2026-12-08).
+  Audio list their key tables (`shortcut-rows.ts`) as one group (owner decision, 2026-12-08);
+  the Audio page says its button is in the toolbar (`shortcutsOpenToolbar`), the others the
+  bottom bar (`shortcutsOpenButton`).
   The viewers have no list and no page. JSON-LD: `TechArticle`. A page is translated (canonical, hreflang,
   sitemap) in the languages whose Help strings and editor names are delivered: all 21.
 - **Translations.** Guides go to Dot as whole pages, as the other Help pages did; a

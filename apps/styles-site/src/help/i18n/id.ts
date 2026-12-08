@@ -144,4 +144,7 @@ export default {
   shortcutsInApp: 'Di aplikasi desktop: {keys}',
   shortcutsNeedsAi: 'perlu menyiapkan AI',
   shortcutsByApp: 'Pintasan keyboard per aplikasi',
+  // English until translated (Dot; help/kb-code-audio)
+  shortcutsOpenToolbar:
+    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
 } satisfies Record<keyof typeof en, string>

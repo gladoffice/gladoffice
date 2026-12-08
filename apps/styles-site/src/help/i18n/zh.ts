@@ -135,4 +135,7 @@ export default {
   shortcutsInApp: '桌面应用：{keys}',
   shortcutsNeedsAi: '需要设置AI',
   shortcutsByApp: '各应用的快捷键',
+  // English until translated (Dot; help/kb-code-audio)
+  shortcutsOpenToolbar:
+    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
 } satisfies Record<keyof typeof en, string>

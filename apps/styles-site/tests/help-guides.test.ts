@@ -237,6 +237,11 @@ describe('keyboard pages', () => {
       for (const row of shortcuts[app]!.en!.flatMap((g) => g.rows))
         expect(row.win.length + row.mac.length, app).toBeGreaterThan(0)
     }
+    // each page has its own editor's list
+    const labels = (app: string) =>
+      shortcuts[app]!.en!.flatMap((g) => g.rows.map((r) => (r as { label?: string }).label))
+    expect(labels('text')).toContain('Find next')
+    expect(labels('audio')).toContain('Play or pause')
   })
 
   it("a shortcuts page names its rows in the page's language, from the app's dictionary", async () => {

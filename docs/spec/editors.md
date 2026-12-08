@@ -204,7 +204,8 @@ from one button, in one place, with one look:
   `@gladoffice/ui/shortcut-table`. Code & Text lists a choice of CodeMirror's keys (Find next
   and previous, the line and cursor keys, indent, comment, matching bracket, Tab focus mode),
   Audio every key its editor handles (docs/spec/audio.md, Keys). The names are in each editor's
-  own dictionary. Not on Help's keyboard pages yet (no `shortcut-list` module): a later change.
+  own dictionary. Help's keyboard pages list them too (`@gladoffice/code/shortcut-list`,
+  `@gladoffice/audio/shortcut-list`; owner decision, 2026-12-08).
 - Editors with no shortcuts list (the 3D editor, the viewers) get no button until the owner
   decides.
 - **The same list for Help** (owner decision, 2026-12-01; help-site.md, Guide pages). Each
