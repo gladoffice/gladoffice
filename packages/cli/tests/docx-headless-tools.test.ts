@@ -47,6 +47,12 @@ describe('docs apply runs the assistant tools headless', () => {
       expect(output).toContain('block 0')
       expect(output).toContain('block 1')
       expect(readFileSync(docx).equals(before)).toBe(true)
+      // the quoted text is the document's, never reworded for the command line
+      const other = tempDir()
+      const quoted = await docxFrom(other, 'Run read_notes daily.\n')
+      const named = await apply(other, quoted, [{ op: 'findText', query: 'daily' }])
+      expect(named.code, named.stdout).toBe(0)
+      expect(named.json().detail.results[0].output).toContain('read_notes')
     },
     T,
   )

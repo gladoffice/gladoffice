@@ -21,7 +21,7 @@ import {
   fieldAround,
   fieldSpanName,
 } from './docx-access'
-import { docsCatalog, docsToolName, opNames } from './docx-catalog'
+import { docsCatalog, docsToolName, opNames, READING_OPS } from './docx-catalog'
 import { REFERENCE_OPS, runReferenceOp } from './docx-references'
 import { DOC_INFO_OP, docInfoError } from './doc-info'
 
@@ -216,7 +216,13 @@ export async function applyDocOps(
         rejected(executorError(exec.output, op))
       else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
         noops.push({ index, op: name, output: executorError(exec.output, op) })
-      else results.push({ index, op: name, output: batchIndexOutput(exec.output, index) })
+      else
+        results.push({
+          index,
+          op: name,
+          // a reading quotes the document, which no tool-name wording may change
+          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index),
+        })
     }
     // results only gets this op when it applied
     const last = results[results.length - 1]
