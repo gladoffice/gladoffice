@@ -170,18 +170,20 @@
 
   // the outline moves only in front (docs/spec/shell.md, Background tabs rest); the signal is
   // read here without `whileFront`, whose module stays out of this first open
-  let inFront = $state(true)
   $effect(() => {
-    inFront = front?.front ?? true
-    return front?.watch((now) => (inFront = now))
-  })
-  $effect(() => {
-    if (!ed.selectionVersion || !doc.selection || !inFront) return
-    const timer = setInterval(() => {
-      ed.antsOffset = (ed.antsOffset + 1) % 8
-      draw(ed)
-    }, 120)
-    return () => clearInterval(timer)
+    if (!ed.selectionVersion || !doc.selection) return
+    let timer: ReturnType<typeof setInterval> | undefined
+    const run = (now = true) => {
+      clearInterval(timer)
+      if (now)
+        timer = setInterval(() => {
+          ed.antsOffset = (ed.antsOffset + 1) % 8
+          draw(ed)
+        }, 120)
+    }
+    run(front?.front)
+    const unwatch = front?.watch(run)
+    return () => (unwatch?.(), run(false))
   })
   $effect(() => {
     void ed.view
