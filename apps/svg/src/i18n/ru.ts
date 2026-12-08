@@ -662,6 +662,14 @@ export default {
   'bones.ikHint': 'IK: перетащите кисть, и рука последует за ней',
   'bones.oneBoneHint': 'Одна кость: поворачивается только сама кость, чтобы указывать на цель',
   'bones.flipBendHint': 'Перевернуть изгиб: локоть или колено сгибается в другую сторону',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Кость',
   'bones.none': 'Нет',
   'bones.attachTo': 'Привязать к кости',

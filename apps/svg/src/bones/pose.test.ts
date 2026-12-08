@@ -7,7 +7,17 @@ import {
   multiplyMatrices,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import { boneWorldMatrices, ikBoneIds, partMatrices, partMatrix, poseAt, setupPose } from './pose'
+import {
+  boneWorldMatrices,
+  fkPoseAt,
+  ikBoneIds,
+  ikChainBoneIds,
+  ikSettingsAt,
+  partMatrices,
+  partMatrix,
+  poseAt,
+  setupPose,
+} from './pose'
 import { bone, boneTrack, expectPoint, group, makeProject, rect, rotateAbout } from './testing'
 import type { IkConstraint } from './types'
 
@@ -153,5 +163,83 @@ describe('bones pose', () => {
     const free = { ...project, ik: [] }
     expect(ikBoneIds(free).size).toBe(0)
     expect(poseAt(free, 1000).thigh.rotation).toBe(45)
+  })
+
+  describe('IK mix and keyed settings', () => {
+    const leg: IkConstraint = {
+      id: 'leg',
+      name: 'leg',
+      boneIds: ['thigh', 'shin'],
+      targetId: 'foot',
+      bend: 1,
+    }
+    const bones = [
+      bone('thigh', null, 100, 100, 0, 50),
+      bone('shin', 'thigh', 50, 0, 0, 50),
+      bone('foot', null, 100, 180),
+    ]
+    const thighKeys = boneTrack('thigh', 'rotation', [
+      [0, 0],
+      [1000, 40],
+    ])
+
+    it('mix 0 is the FK pose, mix 1 the IK pose, and between blends the joint angles the short way', () => {
+      const at = (mix: number) => poseAt(makeProject({ bones, ik: [{ ...leg, mix }] }), null)
+      const solved = poseAt(makeProject({ bones, ik: [leg] }), null)
+      expect(at(0).thigh.rotation).toBe(0)
+      expect(at(0).shin.rotation).toBe(0)
+      expect(at(1)).toEqual(solved)
+      const half = at(0.5)
+      expect(half.thigh.rotation).toBeCloseTo(solved.thigh.rotation / 2, 9)
+      expect(half.shin.rotation).toBeCloseTo(solved.shin.rotation / 2, 9)
+      expect(Math.abs(solved.thigh.rotation)).toBeLessThan(180)
+    })
+
+    it("with mix below 1 or keyed the chain's rotation tracks are the FK pose", () => {
+      const mixed = makeProject({ bones, tracks: [thighKeys], ik: [{ ...leg, mix: 0 }] })
+      expect(ikBoneIds(mixed).size).toBe(0)
+      expect(ikChainBoneIds(mixed)).toEqual(new Set(['thigh', 'shin']))
+      expect(poseAt(mixed, 1000).thigh.rotation).toBe(40)
+      expect(fkPoseAt(mixed, 1000).thigh.rotation).toBe(40)
+
+      const keyed = makeProject({
+        bones,
+        tracks: [thighKeys, boneTrack('shin', 'ikMix', [[0, 1]])],
+        ik: [leg],
+      })
+      expect(ikBoneIds(keyed).size).toBe(0)
+      expect(fkPoseAt(keyed, 1000).thigh.rotation).toBe(40)
+    })
+
+    it('keyed mix and bend drive the constraint over time; bend holds until the next key', () => {
+      const project = makeProject({
+        bones,
+        tracks: [
+          boneTrack('shin', 'ikMix', [
+            [0, 1],
+            [1000, 0],
+          ]),
+          boneTrack('shin', 'ikBend', [
+            [200, 1],
+            [600, -1],
+          ]),
+        ],
+        ik: [{ ...leg, mix: 0.2 }],
+      })
+      const constraint = project.ik![0]
+      expect(ikSettingsAt(project, constraint, null)).toEqual({ mix: 0.2, softness: 0, bend: 1 })
+      expect(ikSettingsAt(project, constraint, 0)).toEqual({ mix: 1, softness: 0, bend: 1 })
+      expect(ikSettingsAt(project, constraint, 500).mix).toBeCloseTo(0.5, 9)
+      expect(ikSettingsAt(project, constraint, 599).bend).toBe(1)
+      expect(ikSettingsAt(project, constraint, 600).bend).toBe(-1)
+      expect(ikSettingsAt(project, constraint, 1000)).toEqual({ mix: 0, softness: 0, bend: -1 })
+      // at 0 the solved pose; at 1000 the setup (FK) pose
+      expect(poseAt(project, 0).thigh.rotation).not.toBeCloseTo(0, 3)
+      expect(poseAt(project, 1000).thigh.rotation).toBe(0)
+      // the bend key flips the knee
+      const flipped = poseAt(project, 700)
+      const unflipped = poseAt({ ...project, tracks: [project.tracks[0]!] }, 700)
+      expect(Math.sign(flipped.shin.rotation)).toBe(-Math.sign(unflipped.shin.rotation))
+    })
   })
 })

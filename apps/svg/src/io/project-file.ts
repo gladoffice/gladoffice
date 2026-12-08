@@ -84,8 +84,11 @@ const ANIMATABLE_PROPERTIES = new Set([
   'strokeWidth',
   'pathD',
   'dashOffset',
+  'ikMix',
+  'ikBend',
 ])
 const BONE_PROPERTIES = new Set(['x', 'y', 'rotation'])
+const IK_PROPERTIES = new Set(['ikMix', 'ikBend'])
 const EASING_PRESETS = new Set([
   'easeInQuad',
   'easeOutQuad',
@@ -665,7 +668,11 @@ function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
       (entry.boneIds.length === 1 || entry.boneIds.length === 2) &&
       entry.boneIds.every((id) => typeof id === 'string') &&
       typeof entry.targetId === 'string' &&
-      (entry.bend === 1 || entry.bend === -1)
+      (entry.bend === 1 || entry.bend === -1) &&
+      (entry.mix === undefined ||
+        (typeof entry.mix === 'number' && entry.mix >= 0 && entry.mix <= 1)) &&
+      (entry.softness === undefined ||
+        (typeof entry.softness === 'number' && entry.softness >= 0 && entry.softness < Infinity))
     if (!valid) {
       warnings.legacy.push(`Ignored malformed IK constraint ${index}.`)
       warnings.messages.push({ key: 'bones.load.malformedIkConstraint', vars: { index } })
@@ -678,6 +685,8 @@ function readIk(value: unknown, warnings: WarningList): IkConstraint[] {
         boneIds: [...(entry.boneIds as string[])] as IkConstraint['boneIds'],
         targetId: entry.targetId as BoneId,
         bend: entry.bend as 1 | -1,
+        ...(entry.mix === undefined ? {} : { mix: entry.mix as number }),
+        ...(entry.softness === undefined ? {} : { softness: entry.softness as number }),
       },
     ]
   })
@@ -747,7 +756,8 @@ function readAsset(value: unknown): AssetInfo | undefined {
 /**
  * Bone references that cannot be followed are dropped: unknown parents become roots, a
  * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
- * tracks of unknown bones (or of properties a bone does not have) go, and so do IK
+ * tracks of unknown bones (or of properties a bone does not have, `ikMix` and `ikBend` off
+ * the last bone of a kept chain) go, and so do IK
  * constraints that name an unknown bone or reuse a bone of another constraint.
  */
 function validateBones(project: Project): Project {
@@ -782,12 +792,16 @@ function validateBones(project: Project): Project {
     return true
   })
   const order = (project.boneOrder ?? []).filter((id) => bones[id])
+  // ikMix and ikBend key a constraint on its chain's last bone, never a node
+  const ikEnds = new Set(ik.map((constraint) => constraint.boneIds.at(-1)))
   return {
     ...project,
-    tracks: project.tracks.filter(
-      (track) =>
-        track.boneId === undefined ||
-        (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property)),
+    tracks: project.tracks.filter((track) =>
+      track.boneId === undefined
+        ? !IK_PROPERTIES.has(track.property)
+        : bones[track.boneId] !== undefined &&
+          (BONE_PROPERTIES.has(track.property) ||
+            (IK_PROPERTIES.has(track.property) && ikEnds.has(track.boneId))),
     ),
     ...(project.bones === undefined ? {} : { bones }),
     ...(project.boneOrder === undefined ? {} : { boneOrder: [...new Set(order)] }),

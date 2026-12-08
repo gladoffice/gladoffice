@@ -18,6 +18,8 @@ import {
   boneWorldMatrices,
   drawnMatrix,
   IDENTITY,
+  IK_PROPERTIES,
+  ikKeyBoneId,
   isBoneDescendant,
   isIdentityMatrix,
   nodeChain,
@@ -219,15 +221,32 @@ function removeBoneOnly(project: BoneProject, boneId: BoneId): BoneProject {
         ? { ...item, parentId, ...localFor(parentWorld, world.get(id)!, item.rotation) }
         : item
   }
-  return shiftTracks(project, {
-    ...project,
-    bones: nextBones,
-    boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
-    tracks: project.tracks.filter((track) => track.boneId !== boneId),
-    ik: (project.ik ?? []).filter(
-      (constraint) => constraint.targetId !== boneId && !constraint.boneIds.includes(boneId),
+  return shiftTracks(
+    project,
+    withoutIk(
+      {
+        ...project,
+        bones: nextBones,
+        boneOrder: (project.boneOrder ?? []).filter((id) => id !== boneId),
+        tracks: project.tracks.filter((track) => track.boneId !== boneId),
+      },
+      (constraint) => constraint.targetId === boneId || constraint.boneIds.includes(boneId),
     ),
-  })
+  )
+}
+
+/** `project` without the constraints `gone` picks and the tracks that key their mix and bend. */
+function withoutIk(project: BoneProject, gone: (constraint: IkConstraint) => boolean) {
+  const removed = (project.ik ?? []).filter(gone)
+  if (removed.length === 0) return project
+  const keyBones = new Set(removed.map(ikKeyBoneId))
+  return {
+    ...project,
+    ik: (project.ik ?? []).filter((constraint) => !gone(constraint)),
+    tracks: project.tracks.filter(
+      (track) => !(keyBones.has(track.boneId!) && IK_PROPERTIES.has(track.property)),
+    ),
+  }
 }
 
 /** Moves a bone under `parentId` (null: a root) keeping its world place; refuses its own descendant. */
@@ -518,7 +537,14 @@ export function detachNodes(
  */
 export function addIk(
   project: BoneProject,
-  options: { id: string; targetId: BoneId; boneId: BoneId; oneBone?: boolean },
+  options: {
+    id: string
+    targetId: BoneId
+    boneId: BoneId
+    oneBone?: boolean
+    mix?: number
+    softness?: number
+  },
 ): BoneProject {
   const bones = project.bones ?? {}
   const bone = bones[options.boneId]
@@ -546,7 +572,7 @@ export function addIk(
     rotation: 0,
     length: 0,
   }
-  return {
+  const next = {
     ...project,
     bones: { ...bones, [target.id]: target },
     boneOrder: [...(project.boneOrder ?? []), target.id],
@@ -555,22 +581,41 @@ export function addIk(
       { id: options.id, name: `${bone.name} IK`, boneIds, targetId: target.id, bend },
     ],
   }
+  return setIk(next, options.id, { mix: options.mix, softness: options.softness })
 }
 
-/** Removes a constraint; its target bone stays. */
+/** Removes a constraint and its mix and bend keys; its target bone stays. */
 export function removeIk(project: BoneProject, ikId: string): BoneProject {
+  return withoutIk(project, (constraint) => constraint.id === ikId)
+}
+
+/**
+ * Sets a constraint's own mix (clamped to 0–1), softness (at least 0, two bones only) and
+ * bend; defaults are left out, as files write them (svg-bones.md, Model).
+ */
+export function setIk(
+  project: BoneProject,
+  ikId: string,
+  settings: { mix?: number; softness?: number; bend?: 1 | -1 },
+): BoneProject {
   const ik = project.ik ?? []
-  if (!ik.some((constraint) => constraint.id === ikId)) return project
-  return { ...project, ik: ik.filter((constraint) => constraint.id !== ikId) }
+  const old = ik.find((constraint) => constraint.id === ikId)
+  if (!old) return project
+  const { mix: _mix, softness: _softness, ...rest } = old
+  const mix = Math.min(1, Math.max(0, settings.mix ?? old.mix ?? 1))
+  const softness = old.boneIds.length === 2 ? (settings.softness ?? old.softness ?? 0) : 0
+  const next: IkConstraint = {
+    ...rest,
+    bend: settings.bend ?? old.bend,
+    ...(mix < 1 ? { mix } : {}),
+    ...(softness > 0 ? { softness } : {}),
+  }
+  if (next.bend === old.bend && next.mix === old.mix && next.softness === old.softness)
+    return project
+  return { ...project, ik: ik.map((constraint) => (constraint === old ? next : constraint)) }
 }
 
 export function flipIkBend(project: BoneProject, ikId: string): BoneProject {
-  const ik = project.ik ?? []
-  if (!ik.some((constraint) => constraint.id === ikId)) return project
-  return {
-    ...project,
-    ik: ik.map((constraint) =>
-      constraint.id === ikId ? { ...constraint, bend: constraint.bend === 1 ? -1 : 1 } : constraint,
-    ),
-  }
+  const constraint = project.ik?.find((item) => item.id === ikId)
+  return constraint ? setIk(project, ikId, { bend: constraint.bend === 1 ? -1 : 1 }) : project
 }

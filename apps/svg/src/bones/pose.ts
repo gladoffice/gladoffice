@@ -13,7 +13,7 @@ import type { Matrix } from '../model/geometry'
 import type { NodeId } from '../model/types'
 import { versionCache } from '../model/version-cache'
 import { sampleTrack } from '../engine/sample'
-import { solveOneBone, solveTwoBone } from './ik'
+import { mixRotation, solveOneBone, solveTwoBone } from './ik'
 import type { BoneId, BoneLocal, BoneProject, IkConstraint, Pose, PosePatch } from './types'
 
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
@@ -82,8 +82,65 @@ export function validIk(project: BoneProject): IkConstraint[] {
   })
 }
 
-/** The bones whose rotation is driven by IK. */
+/** The track properties that key a constraint, on its chain's last bone (svg-bones.md, Model). */
+export const IK_PROPERTIES: ReadonlySet<string> = new Set(['ikMix', 'ikBend'])
+
+export function ikKeyBoneId(constraint: IkConstraint): BoneId {
+  return constraint.boneIds[constraint.boneIds.length - 1]!
+}
+
+function ikTrack(project: BoneProject, constraint: IkConstraint, property: 'ikMix' | 'ikBend') {
+  const boneId = ikKeyBoneId(constraint)
+  return project.tracks.find(
+    (track) => track.boneId === boneId && track.property === property && track.keyframes.length,
+  )
+}
+
+export interface IkSettings {
+  mix: number
+  softness: number
+  bend: 1 | -1
+}
+
+/**
+ * A constraint's mix, softness and bend at `timeMs` (`null`: its own values, Design mode).
+ * Keyed values win; the bend holds the last key at or before the time, else the first key.
+ */
+export function ikSettingsAt(
+  project: BoneProject,
+  constraint: IkConstraint,
+  timeMs: number | null,
+): IkSettings {
+  let mix = constraint.mix ?? 1
+  let bend = constraint.bend
+  if (timeMs !== null) {
+    const mixKeys = ikTrack(project, constraint, 'ikMix')
+    const keyedMix = mixKeys && sampleTrack(mixKeys, timeMs)
+    if (typeof keyedMix === 'number' && Number.isFinite(keyedMix)) mix = keyedMix
+    const bendKeys = [...(ikTrack(project, constraint, 'ikBend')?.keyframes ?? [])].sort(
+      (a, b) => a.time - b.time,
+    )
+    const held = bendKeys.filter((key) => key.time <= timeMs).at(-1) ?? bendKeys[0]
+    if (typeof held?.value === 'number' && held.value !== 0) bend = held.value < 0 ? -1 : 1
+  }
+  return {
+    mix: Math.min(1, Math.max(0, mix)),
+    softness: constraint.boneIds.length === 2 ? Math.max(0, constraint.softness ?? 0) : 0,
+    bend,
+  }
+}
+
+/** The bones whose rotation IK drives alone (mix 1, not keyed): their rotation tracks are ignored. */
 export function ikBoneIds(project: BoneProject): Set<BoneId> {
+  return new Set(
+    validIk(project)
+      .filter((constraint) => (constraint.mix ?? 1) >= 1 && !ikTrack(project, constraint, 'ikMix'))
+      .flatMap((constraint) => constraint.boneIds),
+  )
+}
+
+/** Every bone of a solvable chain, at any mix: the exports bake their rotations. */
+export function ikChainBoneIds(project: BoneProject): Set<BoneId> {
   return new Set(validIk(project).flatMap((constraint) => constraint.boneIds))
 }
 
@@ -120,10 +177,12 @@ export function boneWorldMatrices(project: BoneProject, pose: Pose): Map<BoneId,
   return result
 }
 
-function solveIk(project: BoneProject, pose: Pose): Pose {
+function solveIk(project: BoneProject, pose: Pose, timeMs: number | null): Pose {
   const bones = project.bones ?? {}
   let solved = pose
   for (const constraint of validIk(project)) {
+    const { mix, softness, bend } = ikSettingsAt(project, constraint, timeMs)
+    if (mix <= 0) continue
     const world = boneWorldMatrices(project, solved)
     const targetWorld = world.get(constraint.targetId)!
     const target = { x: targetWorld.e, y: targetWorld.f }
@@ -134,7 +193,10 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
     if (secondId === undefined) {
       solved = {
         ...solved,
-        [firstId]: { ...first, rotation: solveOneBone(parentWorld, first, target) },
+        [firstId]: {
+          ...first,
+          rotation: mixRotation(first.rotation, solveOneBone(parentWorld, first, target), mix),
+        },
       }
       continue
     }
@@ -145,12 +207,13 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
       second,
       bones[secondId].length,
       target,
-      constraint.bend,
+      bend,
+      softness,
     )
     solved = {
       ...solved,
-      [firstId]: { ...first, rotation: rotations.a },
-      [secondId]: { ...second, rotation: rotations.b },
+      [firstId]: { ...first, rotation: mixRotation(first.rotation, rotations.a, mix) },
+      [secondId]: { ...second, rotation: mixRotation(second.rotation, rotations.b, mix) },
     }
   }
   return solved
@@ -162,6 +225,11 @@ function solveIk(project: BoneProject, pose: Pose): Pose {
  * solved from the targets' setup places (Design mode, svg-bones.md, Editing).
  */
 export function poseAt(project: BoneProject, timeMs: number | null, patch?: PosePatch): Pose {
+  return solveIk(project, fkPoseAt(project, timeMs, patch), timeMs)
+}
+
+/** `poseAt` before the IK constraints: the FK pose a constraint's mix blends with. */
+export function fkPoseAt(project: BoneProject, timeMs: number | null, patch?: PosePatch): Pose {
   const bones = project.bones ?? {}
   const driven = ikBoneIds(project)
   const pose = setupPose(project)
@@ -179,7 +247,7 @@ export function poseAt(project: BoneProject, timeMs: number | null, patch?: Pose
   for (const [id, values] of Object.entries(patch ?? {})) {
     if (pose[id]) pose[id] = { ...pose[id], ...values }
   }
-  return solveIk(project, pose)
+  return pose
 }
 
 /** sampled poses of the latest document version (the project object; an edit makes a new one) */

@@ -60,6 +60,10 @@ interface IkConstraint {
   targetId: BoneId
   /** which way a two-bone chain bends */
   bend: 1 | -1
+  /** 0–1: how much of the solved pose is used over the FK pose; absent means 1 */
+  mix?: number
+  /** px, at least 0: a two-bone limb eases out over this distance near full reach; absent means 0 */
+  softness?: number
 }
 interface Project {
   bones?: Record<BoneId, Bone>
@@ -72,11 +76,12 @@ interface BaseNode {
 } // the bone a part is attached to
 interface AnimTrack {
   boneId?: BoneId
-} // a bone track: `nodeId` is '' and unused
+} // a bone track: `nodeId` is '' and unused; `ikMix` and `ikBend` key IK (below)
 ```
 
 - The values in `bones` are the **setup pose**. Bone tracks animate `x`, `y` and `rotation`
-  only (the existing `AnimatableProperty` names), with the same keyframes and easing as
+  (the existing `AnimatableProperty` names; the last bone of an IK chain also keys the
+  constraint's `ikMix` and `ikBend`, IK below), with the same keyframes and easing as
   node tracks. Rotation interpolates as a plain number, so 350° to 370° turns 20° and
   several turns are possible.
 - A bone's local matrix is `translate(x, y) · rotate(rotation)`; its world matrix is its
@@ -115,8 +120,36 @@ interface AnimTrack {
     `[|l1 − l2|, l1 + l2]`; the law of cosines gives both angles; `bend` chooses the
     elbow's side. A target out of reach leaves the limb straight, pointing at it. Zero
     lengths never divide by zero (the pose is left as sampled).
-  - Rotation tracks of a bone inside an IK chain are ignored while the constraint exists
-    (the timeline shows them greyed).
+  - **Softness and mix** (owner approval 2026-12-02 15:45: IK softness and mix moved into
+    Alpha, the interface included; the mix and keying rules are item 2 of the DragonBones
+    notes of that day, ideas only, no code taken):
+  - **Softness** `s` (two bones only): with `m = l1 + l2`, a target distance `d` above
+    `m − s` is eased before the clamp: `d' = m − s + s·(1 − (1 − u)²)` with
+    `u = (d − (m − s)) / 2s`, and `d' = m` from `d ≥ m + s`. The limb is fully straight
+    only when the target is `s` beyond its reach, and the solved distance changes without a
+    kink in speed as the target crosses into and out of reach, so the limb eases out instead
+    of snapping straight. Softness 0 (or absent) is the hard clamp above; a one-bone chain
+    has none.
+  - **Mix** `k` (0–1): each chain bone's rotation is `fk + k·(ik − fk)`, where `fk` is its
+    rotation before the constraint (setup pose, rotation tracks, a preview) and `ik` the
+    solved one, the turn nearest `fk`, so the blend is of joint angles along the shorter
+    arc, never of positions, and the limb keeps its lengths. Mix 0 is the FK pose, mix 1 the
+    solved pose.
+  - Rotation tracks of a bone inside an IK chain are ignored while the constraint's mix is
+    1 and has no keys (the timeline shows them greyed); otherwise they are the FK pose the
+    mix blends with, keyed and shown as usual.
+  - **Keyed mix and bend:** `ikMix` and `ikBend` are bone tracks of the chain's **last**
+    bone (a bone is in at most one constraint, so it names the constraint); a keyed value
+    wins over the constraint's own, so a hand can be pinned to a wall and let go. `ikMix`
+    interpolates with each key's easing like any number, then is clamped to 0–1; `ikBend`
+    holds each key's sign until the next key, and before the first key it is the first
+    key's. Design mode uses the constraint's own values. Softness is not keyed. Removing a
+    constraint, or a bone of it, removes these tracks.
+  - `mix` and `softness` are written only when they differ from their defaults, so a file
+    without them saves the same bytes as before. The reader treats a mix outside 0–1 or a
+    negative or non-finite softness as a malformed constraint (dropped with its warning, as
+    a bad `bend`), and drops an `ikMix` or `ikBend` track on a node or on a bone that ends
+    no constraint. The fields and the two track properties are additive (`version` stays 1).
   - A constraint that cannot be solved is skipped: a missing bone, a chain whose second
     bone is not a child of the first, a target inside the chain or under it. A bone is in
     at most one constraint.
@@ -190,6 +223,21 @@ interface AnimTrack {
   Removing a constraint keeps its target bone. The IK controls explain themselves in
   tooltips: the IK heading and Add IK "IK: drag the hand and the arm follows", One bone
   and Flip bend say what they do.
+- **Mix and Softness:** with a bone of a constraint selected, Properties › IK shows, under
+  the constraint's name and Flip bend, number fields like the bone's own: **Mix** in
+  percent (0–100 %, default 100) and, for a two-bone chain, **Softness** in px (at least 0,
+  default 0). One drag or one typed value is one undo step. Design mode sets the
+  constraint's own values. In Animate mode Mix shows the value at the playhead and has the
+  keyframe button; an edit keys it at the playhead when it has keys or auto-key is on (a new
+  track after 0 also keys the value before the edit at 0, as for bones), else it sets the
+  constraint's own value. **Flip bend** (here and in the Bones panel) follows the same rule
+  for `ikBend`. Softness sets the constraint's own value in both modes. With a mix below 1
+  or keyed, the Rotation field of a chain bone shows and keys its FK rotation. The keyed
+  settings are timeline rows of the chain's last bone, "IK mix" and "IK bend". Tooltips: Mix
+  "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the
+  target"; Softness "The limb eases out over this distance before it is fully straight,
+  instead of snapping straight". They are part of the Properties panel's bone section,
+  which loads when a bone is first selected.
 - **Properties of a bone:** name, X, Y, Rotation, Length (full words, never cut); in
   Animate mode X, Y and rotation have the keyframe button like a shape's properties.
 - **Timeline:** bone tracks are rows like node tracks, labelled with the bone's name and
@@ -307,7 +355,7 @@ All exports use `bones/pose.ts`; none ships a runtime.
   Each bone class carries that bone's local transform (`translate` then `rotate`) as a
   static style when the bone never moves, else as one `@keyframes` rule shared by every
   part on that chain, with the track's own easing per segment (`transform-box: view-box;
-transform-origin: 0 0`). Bones driven by IK have their solved rotations baked, one
+transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rotations baked, one
   keyframe per frame at the project's fps, dropping keys a linear interpolation reproduces
   closely enough that every attached part stays within 0.2 px of where the editor draws it
   at every frame (`PART_ERROR`, owner decision 2026-12-02, replacing a fixed 0.05° per bone,
@@ -466,6 +514,13 @@ save or export is ever refused because of them.
   keys it names, and there is no `Try:` when the bone has no such track (review
   2026-12-04). `setKeys` of the rotation of a bone in an IK chain is applied
   and warned (`ik_ignores_keys`) with `Try:` keying the chain's target.
+- **IK settings for agents:** `addIk` takes `mix` (0–1) and `softness` (px, two bones);
+  `setIk {id, mix?, softness?}` changes the constraint's own values; `setKeys` on the
+  chain's last bone keys `ikMix` (0–1) and `ikBend` (1 or −1), and on any other bone they
+  are refused with a `Try:` naming that bone. `svg_read` lists a constraint's `mix` and
+  `softness` when set. The `ik_ignores_keys` warnings of `addIk` and `setKeys` are given
+  only while the mix is 1 and not keyed. The same ops serve the in-app assistant, the CLI
+  (`svg apply`) and MCP (`svg_apply`).
 - **Batches:** a batch whose later op fails changes nothing, bone ops included: no bone,
   key, attachment or constraint of its earlier ops stays, in the app (no undo step) or in the
   CLI's strict mode (the file's bytes are kept).
@@ -505,8 +560,8 @@ sessions per rig, `GLADOFFICE_BONES_FUZZ=long` many long ones.
 
 ## Limits of this version
 
-No mesh deformation or weights, no bone scale or shear, no IK mix, stretch or chains
-longer than two bones, no constraints other than IK, no skins, no events, no importer for
+No mesh deformation or weights, no bone scale or shear, no IK stretch, no keyed IK
+softness, no IK chains longer than two bones, no constraints other than IK, no skins, no events, no importer for
 other skeleton formats.
 
 ## Acceptance
@@ -521,6 +576,18 @@ components they cover; E2E `e2e/web/svg-bones.spec.ts`:
 - `two-bone IK straightens toward a target out of reach and never returns NaN`
 - `one-bone IK points at the target`
 - `an IK chain ignores its bones' rotation tracks`
+- `softness keeps a two-bone limb bent at full reach and straight at reach plus softness`
+- `softness is continuous across the reach boundary`
+- `mix 0 is the FK pose, mix 1 the IK pose, and between blends the joint angles the short way`
+- `with mix below 1 or keyed the chain's rotation tracks are the FK pose`
+- `keyed mix and bend drive the constraint over time; bend holds until the next key`
+- `removing a constraint or its bone removes its ikMix and ikBend tracks`
+- `IK mix and softness survive save and reopen and are written only when set`
+- `a malformed IK mix or softness drops the constraint; IK tracks on a node or a bone ending no chain are dropped`
+- `a mixed chain is baked as the sampler poses it`
+- `the IK section edits Mix and Softness, one undo step per edit`
+- `in Animate mode Mix and Flip bend key the constraint at the playhead`
+- `addIk and setIk take mix and softness; setKeys keys ikMix and ikBend on the chain's last bone`
 - `the bone tool makes a root bone, a child at the tip and a zero-length bone`
 - `a zero-length bone shows as a cross at once`
 - `a bone's tip wins over the selection handles while bones show`

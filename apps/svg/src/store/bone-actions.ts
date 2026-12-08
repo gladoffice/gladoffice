@@ -4,7 +4,14 @@
 // (or previews) values at the playhead.
 import { boneTip } from '../bones/edit'
 import type { BoneView } from '../bones/edit'
-import { boneWorldMatrices, IDENTITY, setupPose, validIk } from '../bones/pose'
+import {
+  boneWorldMatrices,
+  IDENTITY,
+  ikKeyBoneId,
+  ikSettingsAt,
+  setupPose,
+  validIk,
+} from '../bones/pose'
 import type { BoneLocal, Pose } from '../bones/types'
 import { applyMatrix, invertMatrix } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
@@ -18,8 +25,10 @@ import {
   RemoveBoneCommand,
   SetBonePoseCommand,
   SetBoneSetupCommand,
+  SetIkCommand,
 } from './bone-commands'
 import type { Editor } from './editor.svelte'
+import { isTrackOf, SetKeyframeCommand } from './track-commands'
 
 /** A Bone-tool drag that starts this close (screen pixels) to the selected bone's tip starts at the tip. */
 export const BONE_TIP_SNAP_PX = 8
@@ -186,6 +195,47 @@ export function addIkToBone(
   return editor.document.project.ik?.some((constraint) => constraint.id === command.ikId)
     ? { ikId: command.ikId, targetId: command.targetId }
     : null
+}
+
+/**
+ * Properties › IK Mix and Flip bend (svg-bones.md, Editing): Design mode sets the
+ * constraint's own value; Animate mode keys it at the playhead when it has keys or auto-key
+ * is on (a new track after 0 also keys the value before the edit at 0), else sets its own.
+ */
+export function setIkSetting(
+  editor: Editor,
+  ikId: string,
+  property: 'ikMix' | 'ikBend',
+  value: number,
+  mergeKey?: string,
+): void {
+  const project = editor.document.project
+  const constraint = project.ik?.find((item) => item.id === ikId)
+  if (!constraint) return
+  const target = { boneId: ikKeyBoneId(constraint) }
+  const keyed = project.tracks.some(
+    (track) => isTrackOf(track, target, property) && track.keyframes.length > 0,
+  )
+  if (editor.mode.mode === 'design' || (!keyed && !editor.timeline.autoKey)) {
+    const own = property === 'ikMix' ? { mix: value } : { bend: value < 0 ? (-1 as const) : 1 }
+    editor.document.execute(SetIkCommand(ikId, own, mergeKey))
+    return
+  }
+  const time = editor.playback.currentTime
+  const shown = ikSettingsAt(project, constraint, time)
+  const keys = [
+    ...(keyed || time === 0
+      ? []
+      : [SetKeyframeCommand(target, property, 0, property === 'ikMix' ? shown.mix : shown.bend)]),
+    SetKeyframeCommand(target, property, time, value),
+  ]
+  editor.document.execute({
+    label: 'Set keyframe',
+    ...(mergeKey ? { mergeKey } : {}),
+    apply: (current) => keys.reduce((next, key) => key.apply(next), current),
+    invert: (before) => before,
+  })
+  editor.timeline.revealBone(target.boneId)
 }
 
 /**

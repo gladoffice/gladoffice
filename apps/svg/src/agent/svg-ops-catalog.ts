@@ -185,12 +185,16 @@ const PROPERTIES: AnimatableProperty[] = [
   'strokeWidth',
   'pathD',
   'dashOffset',
+  'ikMix',
+  'ikBend',
 ]
 export const BONE_PROPERTIES: AnimatableProperty[] = ['x', 'y', 'rotation']
 const property: JsonSchema = {
   enum: PROPERTIES,
-  description: 'a bone takes x, y and rotation only',
+  description: 'a bone takes x, y and rotation; an IK chain’s last bone also ikMix, ikBend',
 }
+const ikMix = unit('IK over FK')
+const ikSoftness = size('ease-out near full reach')
 const target: Record<string, JsonSchema> = {
   node: ref('the animated layer (or give bone)'),
   bone: ref('the animated bone (or give node)'),
@@ -742,9 +746,17 @@ export const OPS = {
       id: newId,
       target: { ...newId, description: 'the new target bone’s id (made when left out)' },
       oneBone: bool('true: the bone alone aims at the target'),
+      mix: ikMix,
+      softness: ikSoftness,
     },
     required: ['bone'],
     examples: ['{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}'],
+  },
+  setIk: {
+    group: 'bones',
+    note: 'Set an IK’s own mix or softness',
+    fields: { id: ref('IK constraint'), mix: ikMix, softness: ikSoftness },
+    required: ['id'],
   },
   removeIk: {
     group: 'bones',

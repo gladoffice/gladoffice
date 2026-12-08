@@ -635,6 +635,14 @@ export default {
   'bones.ikHint': 'IK: ลากมือแล้วแขนจะเคลื่อนตาม',
   'bones.oneBoneHint': 'กระดูกชิ้นเดียว: มีเพียงกระดูกชิ้นนั้นที่หมุนไปชี้ที่เป้าหมาย',
   'bones.flipBendHint': 'สลับทิศทางการงอ: ศอกหรือเข่างอไปอีกทาง',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'กระดูก',
   'bones.none': 'ไม่มี',
   'bones.attachTo': 'ยึดกับกระดูก',

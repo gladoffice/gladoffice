@@ -41,6 +41,7 @@ const HOW_TO: Record<string, string[]> = {
   bones: [
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
     'How to animate a limb with IK: {"op":"addIk","bone":"shin","id":"legIk","target":"foot"} adds the IK constraint legIk to the shin (its parent, the thigh, joins the chain) and makes the target bone foot at the ankle. The id names the constraint (for removeIk and flipBend); the target is a bone: key its x and y with setKeys {"bone":"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
+    'Pin a limb, then let go: key ikMix (0–1) or ikBend (1 or -1, held) on the chain’s last bone.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],
   document: [

@@ -193,6 +193,32 @@ describe('bones bake', () => {
     expect(largestPartError(project, fps, durationMs)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
   })
 
+  it('a mixed chain is baked as the sampler poses it', () => {
+    const base = leg()
+    const project = withParts(
+      {
+        ...base,
+        // half IK, half the thigh's own rotation keys; the mix keyed to let go at the end
+        ik: [{ ...base.ik![0]!, mix: 0.5 }],
+        tracks: [
+          ...base.tracks,
+          boneTrack('shin', 'ikMix', [
+            [0, 1],
+            [1000, 0],
+          ]),
+        ],
+      },
+      { thighPart: 'thigh', shinPart: 'shin' },
+    )
+    for (const id of ['thigh', 'shin'])
+      expect(boneAnimation(project, id, { fps: 30, durationMs: 1000 }).kind).toBe('baked')
+    const thigh = boneAnimation(project, 'thigh', { fps: 30, durationMs: 1000 })
+    if (thigh.kind !== 'baked') throw new Error('not baked')
+    // at the end the mix is 0: the thigh's own key (45°)
+    expect(thigh.samples.at(-1)!.rotation).toBeCloseTo(45, 6)
+    expect(largestPartError(project, 30, 1000)).toBeLessThanOrEqual(PART_ERROR + 1e-9)
+  })
+
   it('a deep chain of IK-driven bones keeps every part within the part error at every frame, in both animated exports', () => {
     // three two-bone IK limbs end to end (six baked bones, 100 px each), each target eased
     const bones: Bone[] = [bone('root', null, 100, 300)]

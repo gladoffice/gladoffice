@@ -641,6 +641,14 @@ export default {
   'bones.ikHint': 'IK: اسحب اليد وسيتبعها الذراع',
   'bones.oneBoneHint': 'عظمة واحدة: تدور العظمة وحدها لتشير إلى الهدف',
   'bones.flipBendHint': 'عكس الانحناء: ينثني المرفق أو الركبة في الاتجاه الآخر',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'العظمة',
   'bones.none': 'بلا',
   'bones.attachTo': 'ربط بالعظمة',

@@ -318,6 +318,8 @@ export const en = {
   'timeline.property.strokeWidth': 'Stroke width',
   'timeline.property.pathD': 'Path data',
   'timeline.property.dashOffset': 'Dash offset',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
 
   'easing.editor': 'Easing editor',
   'easing.custom': 'Custom easing',
@@ -701,6 +703,12 @@ export const en = {
   'bones.ikHint': 'IK: drag the hand and the arm follows',
   'bones.oneBoneHint': 'One bone: the bone alone turns to point at the target',
   'bones.flipBendHint': 'Flip bend: the elbow or knee bends the other way',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
   'bones.attachField': 'Bone',
   'bones.none': 'None',
   'bones.attachTo': 'Attach to bone',

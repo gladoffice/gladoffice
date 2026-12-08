@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ikBoneIds, setupPose } from '../../bones/pose'
-  import type { AnimatableProperty, Bone } from '../../model/types'
-  import { addIkToBone, editBone } from '../../store/bone-actions'
-  import { FlipIkBendCommand, RenameBoneCommand } from '../../store/bone-commands'
+  import { fkPoseAt, ikBoneIds, ikKeyBoneId, ikSettingsAt, setupPose } from '../../bones/pose'
+  import type { Bone } from '../../model/types'
+  import { addIkToBone, editBone, setIkSetting } from '../../store/bone-actions'
+  import { RenameBoneCommand, SetIkCommand } from '../../store/bone-commands'
   import { getEditor } from '../../store/editor.svelte'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import Icon from '../Icon.svelte'
@@ -21,38 +21,45 @@
   const project = $derived(editor.document.project)
   const design = $derived(editor.mode.mode === 'design')
   const currentTime = $derived(editor.playback.currentTime)
-  // Design mode shows the setup pose; Animate mode the pose at the playhead.
+  const constraint = $derived(project.ik?.find((item) => item.boneIds.includes(bone.id)) ?? null)
+  const isTarget = $derived(project.ik?.some((item) => item.targetId === bone.id) ?? false)
+  const driven = $derived(ikBoneIds(project).has(bone.id))
+  // Design mode shows the setup pose; Animate mode the pose at the playhead, the FK pose for
+  // a chain the IK drives only in part (its rotation is what the mix blends with).
   const local = $derived(
-    (design ? setupPose(project) : editor.displayedPose)[bone.id] ?? {
+    (design
+      ? setupPose(project)
+      : constraint && !driven
+        ? fkPoseAt(project, currentTime, editor.posePatch)
+        : editor.displayedPose)[bone.id] ?? {
       x: bone.x,
       y: bone.y,
       rotation: bone.rotation,
     },
   )
-  const constraint = $derived(project.ik?.find((item) => item.boneIds.includes(bone.id)) ?? null)
-  const isTarget = $derived(project.ik?.some((item) => item.targetId === bone.id) ?? false)
-  const driven = $derived(ikBoneIds(project).has(bone.id))
+  const settings = $derived(
+    constraint ? ikSettingsAt(project, constraint, design ? null : currentTime) : null,
+  )
   let oneBone = $state(false)
 
   function rounded(value: number): number {
     return Number(value.toFixed(3))
   }
 
-  function boneTrack(property: AnimatableProperty) {
-    return project.tracks.find((track) => track.boneId === bone.id && track.property === property)
-  }
-
-  function keyframe(property: 'x' | 'y' | 'rotation'): KeyframeControl {
-    const track = boneTrack(property)
+  // the IK mix is keyed on the chain's last bone (svg-bones.md, Model)
+  function keyframe(property: 'x' | 'y' | 'rotation' | 'ikMix'): KeyframeControl {
+    const boneId = property === 'ikMix' && constraint ? ikKeyBoneId(constraint) : bone.id
+    const track = project.tracks.find(
+      (item) => item.boneId === boneId && item.property === property,
+    )
     return {
       active: track?.keyframes.some((key) => Math.abs(key.time - currentTime) < 1e-6) ?? false,
       animated: (track?.keyframes.length ?? 0) > 0,
       property,
       onSet: () => {
-        editor.document.execute(
-          SetKeyframeCommand({ boneId: bone.id }, property, currentTime, local[property]),
-        )
-        editor.timeline.revealBone(bone.id)
+        const value = property === 'ikMix' ? (settings?.mix ?? 1) : local[property]
+        editor.document.execute(SetKeyframeCommand({ boneId }, property, currentTime, value))
+        editor.timeline.revealBone(boneId)
       },
     }
   }
@@ -132,9 +139,34 @@
           type="button"
           title={t('bones.flipBendHint')}
           disabled={constraint.boneIds.length < 2}
-          onclick={() => editor.document.execute(FlipIkBendCommand(constraint.id))}
+          onclick={() => setIkSetting(editor, constraint.id, 'ikBend', -(settings?.bend ?? 1))}
           >{t('bones.flipBend')}</button
         >
+      </div>
+      <div class="property-grid property-grid-single transform-rows">
+        <NumericProperty
+          fieldKey="ik-mix"
+          label={t('bones.ikMix')}
+          title={t('bones.ikMixHint')}
+          value={rounded((settings?.mix ?? 1) * 100)}
+          min={0}
+          max={100}
+          suffix="%"
+          keyframe={design ? undefined : keyframe('ikMix')}
+          onChange={(value, mergeKey) =>
+            setIkSetting(editor, constraint.id, 'ikMix', value / 100, mergeKey)}
+        />
+        {#if constraint.boneIds.length === 2}
+          <NumericProperty
+            fieldKey="ik-softness"
+            label={t('bones.ikSoftness')}
+            title={t('bones.ikSoftnessHint')}
+            value={rounded(constraint.softness ?? 0)}
+            min={0}
+            onChange={(value, mergeKey) =>
+              editor.document.execute(SetIkCommand(constraint.id, { softness: value }, mergeKey))}
+          />
+        {/if}
       </div>
     {:else}
       <div class="bone-ik-actions">

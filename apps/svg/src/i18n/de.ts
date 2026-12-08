@@ -679,6 +679,14 @@ export default {
   'bones.ikHint': 'IK: Die Hand ziehen, der Arm folgt',
   'bones.oneBoneHint': 'Ein Knochen: Nur dieser Knochen dreht sich zum Ziel',
   'bones.flipBendHint': 'Beugung umkehren: Ellbogen oder Knie beugen sich in die andere Richtung',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Knochen',
   'bones.none': 'Keine',
   'bones.attachTo': 'An Knochen anhängen',

@@ -654,6 +654,14 @@ export default {
   'bones.ikHint': 'IK: 손을 드래그하면 팔이 따라옵니다',
   'bones.oneBoneHint': '본 1개: 이 본만 회전하여 타깃을 향합니다',
   'bones.flipBendHint': '굽힘 방향 반전: 팔꿈치나 무릎이 반대 방향으로 굽혀집니다',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': '본',
   'bones.none': '없음',
   'bones.attachTo': '본에 연결',

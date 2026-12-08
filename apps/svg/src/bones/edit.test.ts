@@ -16,6 +16,7 @@ import {
   renameBone,
   reparentBone,
   setBoneSetup,
+  setIk,
 } from './edit'
 import { boneWorldMatrices, poseAt, setupPose } from './pose'
 import { bone, boneTrack, expectPoint, group, makeProject, rect, rotateAbout } from './testing'
@@ -234,6 +235,51 @@ describe('bones edit', () => {
     expect(one.ik![0].boneIds).toEqual(['shin'])
     const root = addIk(plain, { id: 'aim', targetId: 'target', boneId: 'thigh' })
     expect(root.ik![0].boneIds).toEqual(['thigh'])
+  })
+
+  it('addIk and setIk take mix and softness, written only when set', () => {
+    const plain = makeProject({
+      bones: [bone('thigh', null, 100, 100, 60, 50), bone('shin', 'thigh', 50, 0, 50, 40)],
+    })
+    const soft = addIk(plain, {
+      id: 'ik',
+      targetId: 'target',
+      boneId: 'shin',
+      mix: 0.5,
+      softness: 6,
+    })
+    expect(soft.ik![0]).toMatchObject({ mix: 0.5, softness: 6 })
+    const plainIk = addIk(plain, { id: 'ik', targetId: 'target', boneId: 'shin', mix: 1 })
+    expect('mix' in plainIk.ik![0] || 'softness' in plainIk.ik![0]).toBe(false)
+
+    const reset = setIk(soft, 'ik', { mix: 1, softness: 0 })
+    expect(reset.ik![0]).toEqual(plainIk.ik![0])
+    expect(setIk(soft, 'ik', { mix: 0.5 })).toBe(soft)
+    expect(setIk(soft, 'missing', { mix: 0 })).toBe(soft)
+    // out of range is clamped
+    expect(setIk(soft, 'ik', { mix: 3, softness: -2 }).ik![0]).toEqual(plainIk.ik![0])
+    expect(setIk(soft, 'ik', { bend: -1 }).ik![0].bend).toBe(-1)
+  })
+
+  it('removing a constraint or its bone removes its ikMix and ikBend tracks', () => {
+    const tracks = [
+      boneTrack('shin', 'ikMix', [[0, 0.5]]),
+      boneTrack('shin', 'ikBend', [[0, -1]]),
+      boneTrack('shin', 'x', [[0, 50]]),
+    ]
+    const project = makeProject({
+      bones: [
+        bone('thigh', null, 100, 100, 60, 50),
+        bone('shin', 'thigh', 50, 0, 50, 40),
+        bone('target', null, 0, 0),
+      ],
+      tracks,
+      ik: [{ id: 'ik', name: 'ik', boneIds: ['thigh', 'shin'], targetId: 'target', bend: 1 }],
+    })
+    const properties = (next: BoneProject) => next.tracks.map((track) => track.property)
+    expect(properties(removeIk(project, 'ik'))).toEqual(['x'])
+    expect(properties(removeBone(project, 'target'))).toEqual(['x'])
+    expect(properties(removeBone(project, 'thigh'))).toEqual(['x'])
   })
 
   it('attaching at the playhead keeps a part in an animated group where it is shown', () => {

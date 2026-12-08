@@ -671,6 +671,14 @@ export default {
   'bones.ikHint': 'IK: seret tangan dan lengan akan mengikut',
   'bones.oneBoneHint': 'Satu tulang: hanya tulang itu berputar menghala ke sasaran',
   'bones.flipBendHint': 'Songsangkan lenturan: siku atau lutut melentur ke arah yang bertentangan',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Tulang',
   'bones.none': 'Tiada',
   'bones.attachTo': 'Lekatkan pada tulang',
