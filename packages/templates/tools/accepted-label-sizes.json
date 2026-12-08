@@ -1724,6 +1724,13 @@
       "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
+      "template": "email-local1000-product-launch-y2k-chrome-g20684",
+      "page": 1,
+      "size": 15,
+      "style": "DM Sans|500|#263D51",
+      "reason": "would break the layout: the es translation would wrap to one more line (spec3-lab: \"SUDOR Y LA LLUVIA\", 3 lines in its 143 px box)"
+    },
+    {
       "template": "email-local1000-re-engagement-neo-brutalist-g20406",
       "page": 1,
       "size": 12,
@@ -4081,6 +4088,13 @@
       "size": 26,
       "style": "Barlow|500|#1a1a1a",
       "reason": "made before the rule (2026-12-05); not tried yet"
+    },
+    {
+      "template": "presentation-four-faces-chili-oil-g30807",
+      "page": 3,
+      "size": 27,
+      "style": "Outfit|700|#C8202F",
+      "reason": "would break the layout: the fr translation would wrap to one more line (\"FEU 4 · PICOTEMENT 2\", 326 px in its 320 px box)"
     },
     {
       "template": "presentation-four-faces-chili-oil-g30807",

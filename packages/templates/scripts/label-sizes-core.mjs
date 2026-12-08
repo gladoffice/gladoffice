@@ -544,11 +544,11 @@ export const applyProposals = (t, sets) => withEdits(t, proposalEdits(sets))
  * grows with every short text of its style on the page ("3,5 Zimmer" or "Difficile" beside
  * "98 m²"), so a row of figures keeps one size; sets whose values share a style are one
  * cluster, kept or dropped together (tools/label-sizes.mjs floor renders each and drops the
- * ones that break the page). A cluster whose value is itself a label of another set has a
- * `conflict` and is not raised. Returns `[{ page, size, valueSize, conflict, labels, values,
+ * ones that break the page). A cluster whose value is itself a label of another set (of
+ * `allSets`, every set of the template when `sets` is a part) has a `conflict` and is not raised. Returns `[{ page, size, valueSize, conflict, labels, values,
  * edits }]`, `labels` and `values` as `{ id, text, was }` (a label also with its set's `style`).
  */
-export function floorPlan(t, sets) {
+export function floorPlan(t, sets, allSets = sets) {
   const size = Math.round(smallThreshold(t))
   const valueSize = Math.ceil(VALUE_OVER_LABEL * size - 1e-9)
   const clusters = []
@@ -567,7 +567,7 @@ export function floorPlan(t, sets) {
     }
     // a text that is a label of one set is never a value of another
     const labelIds = new Set(
-      parts.flatMap((p) => p.sets.flatMap((s) => s.members.map((m) => m.id))),
+      allSets.filter((s) => s.page === pi).flatMap((s) => s.members.map((m) => m.id)),
     )
     const texts = flatten(t.pages[pi]).filter(
       (l) => l.el.type === 'text' && !l.rot && !l.skip && !labelIds.has(l.el.id),

@@ -644,11 +644,21 @@ async function floor() {
     if (APART.has(t.category)) continue
     const known = since ? grownSince(t, since) : undefined
     if (known && !known.size) continue
-    const sets = scanTemplate(t, { known }).sets.filter(
-      (s) => !known || s.members.some((m) => known.has(`${s.page}#${m.id}`)),
-    )
-    if (sets.length) plans.push({ t, clusters: floorPlan(t, sets) })
+    const all = scanTemplate(t, { known }).sets
+    const sets = all.filter((s) => !known || s.members.some((m) => known.has(`${s.page}#${m.id}`)))
+    if (sets.length) plans.push({ t, clusters: floorPlan(t, sets, all) })
   }
+  // a set put back before stays put back (its reason kept) until its entry is taken off the list
+  const listed = existsSync(ACCEPTED_FILE)
+    ? JSON.parse(readFileSync(ACCEPTED_FILE, 'utf8')).labels.filter((e) => e.reason !== NOT_TRIED)
+    : []
+  const listedWhy = (t, c) =>
+    listed.find(
+      (e) =>
+        e.template === t.id &&
+        e.page === c.page + 1 &&
+        c.labels.some((l) => l.was === e.size && l.style === e.style),
+    )?.reason
   const dropped = []
   const drop = (t, c, why) =>
     dropped.push({ template: t.id, page: c.page + 1, why, labels: c.labels, values: c.values })
@@ -662,7 +672,7 @@ async function floor() {
           p.page === c.page + 1 &&
           c.labels.some((l) => l.id === p.label),
       )
-      const why = c.conflict ?? hit?.why
+      const why = c.conflict ?? hit?.why ?? listedWhy(plan.t, c)
       if (why) drop(plan.t, c, why)
       return !why
     })
@@ -801,7 +811,9 @@ function writeAccepted(raised, dropped) {
     )
   const gone = new Set(entries(raised, () => '').map(key))
   const byKey = new Map(old.labels.filter((e) => !gone.has(key(e))).map((e) => [key(e), e]))
-  for (const e of entries(dropped, (c) => `would break the layout: ${c.why}`)) byKey.set(key(e), e)
+  const BREAKS = 'would break the layout: '
+  for (const e of entries(dropped, (c) => (c.why.startsWith(BREAKS) ? c.why : BREAKS + c.why)))
+    byKey.set(key(e), e)
   if (rest.includes('--baseline'))
     for (const id of templateIds()) {
       const t = readTemplate(id)
