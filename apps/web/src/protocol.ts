@@ -305,6 +305,8 @@ export type EditorToShell =
   | { type: 'import-report'; summary: ImportSummary }
   /** the opened file is never saved over: the first Save is a Save As (EditorContext.onSaveAsFirst) */
   | { type: 'save-as-first' }
+  /** the editor edits a new copy of the opened file (EditorContext.onOpenedAsCopy) */
+  | { type: 'opened-as-copy' }
   /** the fonts the opened file draws in another face (fonts.md, Font substitution notice) */
   | { type: 'font-report'; fonts: FontSubstitution[] }
   /** what a HyperFrames composition's import left out (video.md, 5) */

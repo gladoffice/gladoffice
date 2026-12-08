@@ -156,6 +156,25 @@ it('a never-saved document’s cross-format Save As reopens the tab on the saved
   expect(workspace.workspace.active).toBe(reopened.id)
 })
 
+it('a file opened as a new copy in another format is not the tab’s own: its cross-format Save As reopens the tab', async () => {
+  // Sheets edits an .xlsb as a new .xlsx copy; the .xlsb is never written
+  const binary: OfficeFile = { ...source, id: 'binary', name: 'Report.xlsb', mimeType: '' }
+  const tab = workspace.createTab('docs', binary)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      context.onTitle('Report.docx')
+      context.onOpenedAsCopy?.()
+      return { save, saveFormats: () => formats, dispose: vi.fn() }
+    },
+  }))
+  expect(tab.file).toBeUndefined()
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(save).toHaveBeenCalledWith(expect.not.objectContaining({ copy: true }))
+  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+  expect(workspace.workspace.tabs.some((other) => other.file?.name === 'Report.md')).toBe(true)
+})
+
 it('the notes a cross-format capture carries are shown once the file is written', async () => {
   const tab = await mounted()
   save.mockImplementationOnce(async () => ({

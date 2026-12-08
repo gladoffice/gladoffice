@@ -215,6 +215,12 @@ export interface EditorContext {
    */
   onSaveAsFirst?(): void
   /**
+   * The editor opened the file as a new copy in another format (Sheets' `.xlsx` of an
+   * `.xlsb`): the opened file is not the tab's own, so a Save As in any format takes the
+   * written file (docs/spec/shell.md, Save as type).
+   */
+  onOpenedAsCopy?(): void
+  /**
    * The opened file was made with a newer GladOffice (a higher major) and the editor opened
    * what it reads of it read-only (an SVG's drawing, a 3D scene's geometry): the shell shows
    * the newer-file notice and makes the first Save a Save As (docs/spec/shell.md, A file of

@@ -2853,8 +2853,10 @@ after that save completes`, `a capture reads the committed document before it aw
   (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
   A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
   writes a copy, under its own new id, and the tab keeps its own file, name, format, unsaved
-  state and undo history, unless the tab has no file of its own yet (never saved, or seeded
-  with a file it never saved; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
+  state and undo history, unless the tab has no file of its own yet (never saved, seeded
+  with a file it never saved, or opened by an editor as a new copy in another format, such as
+  Sheets' `.xlsx` of an `.xlsb`, which says so with `EditorContext.onOpenedAsCopy` and leaves
+  the opened file the tab's seed; Saving › Save state: copy or adopt). Such a tab takes the written file as its own:
   Image, Audio and Music without reopening, every other editor (which writes one format per
   document) reopened on it in the same place. A package's other form (its ZIP file or its
   folder, gladdoc.md › Folder form) is not another format: outside a git folder it still
@@ -2862,7 +2864,8 @@ after that save completes`, `a capture reads the committed document before it aw
   copy's name and method, not the tab's (`the shell control saves in the chosen format without
 the type dialog`, `apps/web/tests/control-host.test.ts`). Acceptance: `a cross-format Save As writes a
 copy and the tab stays on its own file`, `a never-saved document's cross-format Save As reopens
-the tab on the saved file` (`apps/web/tests/workspace-save-as.test.ts`).
+the tab on the saved file`, `a file opened as a new copy in another format is not the tab's own:
+its cross-format Save As reopens the tab` (`apps/web/tests/workspace-save-as.test.ts`).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
