@@ -1201,79 +1201,58 @@
     {
       "template": "infographic-budget-breakdown-pie",
       "page": 1,
-      "size": 16,
-      "style": "DM Sans|600|#5b7066",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-budget-breakdown-pie",
-      "page": 1,
       "size": 18,
       "style": "DM Sans|600|#0f3d2e",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: leg2-name runs into leg1-rule"
     },
     {
       "template": "infographic-ledger-receipt-map-g13118",
       "page": 1,
       "size": 13,
       "style": "Public Sans|600|#F0DFB3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-local1000-budget-breakdown-pie-g20519",
-      "page": 1,
-      "size": 19,
-      "style": "Nunito Sans|700|#E1E8E1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: e349 \"Tools\" breaks between \"l\" and \"s\""
     },
     {
       "template": "infographic-local1000-first-vote-ink-mark-g20020",
       "page": 1,
       "size": 18,
       "style": "Source Sans 3|700|#F5F3E9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-local1000-five-steps-side-hustle-g20195",
-      "page": 1,
-      "size": 14,
-      "style": "IBM Plex Mono|400|#E0894A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: unit-1 comes too close to cap-1"
     },
     {
       "template": "infographic-local1000-korean-skincare-routine-g20643",
       "page": 1,
       "size": 22,
       "style": "Outfit|400|#FAF5E9",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: step-ko-8 runs into dot-8"
     },
     {
       "template": "infographic-local1000-marathon-training-plan-g20016",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|600|#CBE0C6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: week-label \"Semana\" breaks between \"n\" and \"a\""
     },
     {
       "template": "infographic-local1000-marathon-training-plan-g20016",
       "page": 1,
       "size": 16.5,
       "style": "Source Sans 3|400|#F0F6DF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: week-label \"Semana\" breaks between \"n\" and \"a\""
     },
     {
       "template": "infographic-local1000-reading-habit-tracker-g20017",
       "page": 1,
       "size": 16,
       "style": "Noto Sans KR|400|#E9B8B1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: footer-handle \"@chaekdam.club\" breaks between \"l\" and \"u\""
     },
     {
       "template": "infographic-local1000-saas-uptime-sli-slo-g20652",
       "page": 1,
       "size": 20,
       "style": "JetBrains Mono|600|#171B22",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: slo-metric runs into slo-icon"
     },
     {
       "template": "infographic-local1000-specialty-coffee-brew-g20641",
@@ -1281,20 +1260,6 @@
       "size": 15,
       "style": "Source Sans 3|600|#EFE3C7",
       "reason": "would break the layout: the es translation would not fit (stat3-lbl: text 77px taller than its box 70px)"
-    },
-    {
-      "template": "infographic-local1000-statistics-report-art-nouveau-g20642",
-      "page": 1,
-      "size": 17,
-      "style": "Jost|500|#353E35",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-local1000-statistics-report-bauhaus-geometric-g20769",
-      "page": 1,
-      "size": 14,
-      "style": "Inter|700|#242729",
-      "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
       "template": "infographic-local1000-statistics-report-bauhaus-geometric-g20769",
@@ -1308,42 +1273,14 @@
       "page": 1,
       "size": 22,
       "style": "Figtree|400|#e6e8de",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-local1000-tech-meetup-night-g20372",
-      "page": 1,
-      "size": 25,
-      "style": "Figtree|400|#e6e8de",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: stat1-label comes too close to stat1-num"
     },
     {
       "template": "infographic-local1000-yunnan-coffee-chain-g20187",
       "page": 1,
       "size": 13,
       "style": "Noto Sans SC|400|#244943",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-local1000-yunnan-coffee-chain-g20187",
-      "page": 1,
-      "size": 18,
-      "style": "Noto Sans SC|400|#244943",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-lupita-pastor-kitchen-g11263",
-      "page": 1,
-      "size": 19,
-      "style": "Lato|400|#334F46",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-olive-harvest-piece-map-g9181",
-      "page": 1,
-      "size": 32,
-      "style": "Work Sans|400|#e3e8df",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (card-d-temp: text 52px taller than its box 33px)"
     },
     {
       "template": "infographic-recipe-visual-steps",
@@ -1357,49 +1294,14 @@
       "page": 1,
       "size": 19,
       "style": "Source Sans 3|400|#326693",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-statistics-report-bauhaus-geometric-g682",
-      "page": 1,
-      "size": 17,
-      "style": "Be Vietnam Pro|700|#ffffff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-statistics-report-bauhaus-geometric-g682",
-      "page": 1,
-      "size": 20,
-      "style": "Inter|600|#f7d2cf",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-statistics-report-bauhaus-geometric-g682",
-      "page": 1,
-      "size": 20,
-      "style": "Inter|600|#cdd9ef",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-statistics-report-bauhaus-geometric-g682",
-      "page": 1,
-      "size": 20,
-      "style": "Inter|600|#5a4a0c",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "infographic-usuage-kitsune-udon-kitchen-zine-g7303",
-      "page": 1,
-      "size": 20,
-      "style": "Noto Sans JP|400|#293c34",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: e62 comes too close to e65"
     },
     {
       "template": "infographic-yunnan-coffee-chain-g1956",
       "page": 1,
       "size": 12,
       "style": "Noto Sans SC|500|#62432f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: sec3-label runs into card-alt"
     },
     {
       "template": "infographic-yunnan-coffee-chain-g1956",
