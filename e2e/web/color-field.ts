@@ -11,7 +11,12 @@ export async function pickColor(well: Locator, hex: string): Promise<void> {
   await field.locator('.gcp-hex').fill(hex)
   await well.click()
   await expect(field.locator('.gcp-palette')).toHaveCount(0)
-  await well.evaluate((node) => (node as HTMLElement).blur())
+  // Chromium leaves the caret in the well after blur(), and a Ctrl+C, X or V with the focus
+  // on the page targets the caret's element: the well, a typing place the editors leave alone
+  await well.evaluate((node) => {
+    ;(node as HTMLElement).blur()
+    node.ownerDocument.getSelection()?.removeAllRanges()
+  })
 }
 
 /** the well shows `hex` (#rrggbb) */

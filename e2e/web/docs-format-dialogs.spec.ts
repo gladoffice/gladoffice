@@ -70,7 +70,8 @@ test('Docs Font dialog applies both tabs and saves character formatting', async 
   await pick(dialog, 'Size', '14')
   await dialog.getByRole('checkbox', { name: 'Small caps', exact: true }).check()
   await dialog.getByRole('tab', { name: 'Advanced', exact: true }).click()
-  await dialog.getByRole('textbox', { name: 'Scale', exact: true }).fill('150')
+  // the Scale field has a list of presets (a datalist), so it is a combobox
+  await dialog.getByRole('combobox', { name: 'Scale', exact: true }).fill('150')
   await pick(dialog, 'Spacing', 'expanded')
   await dialog.getByRole('textbox', { name: 'By', exact: true }).first().fill('2')
   await pick(dialog, 'Position', 'raised')

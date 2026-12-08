@@ -56,7 +56,7 @@ test('vertical text with a stroke and a shadow becomes a layer', async ({ page }
   await options.locator('[data-pe-text-orientation]').click()
   await options.locator('[role="option"][data-value="vertical"]').click()
   await options.locator('[data-pe-text-stroke]').fill('4')
-  await options.getByLabel('Stroke color').fill('#ff0000')
+  await pickColor(options.getByLabel('Stroke color'), '#ff0000')
   await options.locator('[data-pe-text-shadow]').check()
   await expect(options.locator('[data-pe-text-shadow-x]')).toBeVisible()
 
