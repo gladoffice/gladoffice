@@ -420,6 +420,68 @@ describe('image command', () => {
     ])
   })
 
+  it('a PSD saved in place keeps its text layers as type layers, moved and scaled down', async () => {
+    const dir = tempDir()
+    const style = {
+      font: 'Noto Sans',
+      size: 20,
+      bold: false,
+      italic: false,
+      underline: false,
+      color: '#112233',
+    }
+    const runs = [
+      { text: 'one ', style },
+      { text: 'two', style: { ...style, bold: true, color: '#ff0000' } },
+    ]
+    /** a PSD `width` px wide: paper, and the text with its lettering at `x` */
+    const textPsd = (name: string, width: number, x: number) => {
+      const paper = solid(width, 30, [255, 255, 255, 255])
+      const ink = solid(width, 30, [0, 0, 0, 0])
+      for (let y = 6; y < 20; y++)
+        for (let i = x; i < x + 26; i++) ink.data.set([17, 34, 51, 255], (y * width + i) * 4)
+      const text = {
+        spec: {
+          x,
+          y: 5,
+          value: 'one two',
+          ...style,
+          runs,
+          box: { extra: { vertical: false }, css: '' },
+        },
+        box: [x, 6, x + 26, 20] as [number, number, number, number],
+      }
+      const path = join(dir, name)
+      const layers = [
+        { name: 'Paper', visible: true, opacity: 1, pixels: paper },
+        { name: 'one two', visible: true, opacity: 1, pixels: ink, text },
+      ]
+      writeFileSync(path, encodePsd(layers, width, 30, paper))
+      return path
+    }
+    const apply = async (path: string, list: object[]) => {
+      const ops = join(dir, 'ops.json')
+      writeFileSync(ops, JSON.stringify(list))
+      const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      return decodePsd(new Uint8Array(readFileSync(path))).layers
+    }
+    const path = textPsd('text.psd', 40, 4)
+    const back = await apply(path, [{ op: 'setLayer', layer: 0, opacity: 50 }])
+    expect(back[0]!.opacity).toBeCloseTo(0.5, 2)
+    expect(back[1]!.text?.spec).toMatchObject({ value: 'one two', x: 4, runs })
+    // a moved text is saved where its lettering went
+    const moved = await apply(path, [{ op: 'move', layer: 1, dx: 6 }])
+    expect(moved[1]!.text?.spec).toMatchObject({ value: 'one two', x: 10 })
+    // a PSD scaled down as it opens scales its texts with it
+    const wide = await apply(textPsd('wide.psd', 8192, 6000), [
+      { op: 'setLayer', layer: 0, opacity: 50 },
+    ])
+    expect(wide[0]!.pixels.width).toBe(4096)
+    expect(wide[1]!.text!.spec.size).toBe(10)
+    expect(wide[1]!.text!.spec.x).toBeCloseTo(3000, -1)
+  })
+
   it('image apply copies a layer, deletes a selection and adds a star shape layer to a PSD', async () => {
     const dir = tempDir()
     const path = png(dir)

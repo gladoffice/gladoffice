@@ -2,7 +2,7 @@
 // Text and shape layers' sources scaled with their picture (docs/spec/image-editor.md, Image
 // size… and Layer model › Shape layers): a resize by the same factor on both sides keeps them,
 // so the next edit draws them at their new size. Pure; a PSD scaled down as it opens uses the
-// text's too (src/codec.ts).
+// text's too (fit-editor.ts).
 import type { ShapeGeometry, ShapeSource } from '../shape/model'
 import type { Affine } from '../text/affine'
 import type { TextSource } from '../text/commit'

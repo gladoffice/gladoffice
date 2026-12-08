@@ -4,18 +4,26 @@
 // (TIFF, TGA, layered files) and the CLI, so the resampler stays out of the editor's first open.
 import { MAX_SIDE } from '../doc'
 import type { Pixels } from '../pixels'
+import type { TextSource } from '../text/commit'
 import { resizePixels } from './resize'
+import { scaleSource } from './scale-sources'
 
 /** `p` scaled down to at most MAX_SIDE on the longer side */
 export function fitToEditor(p: Pixels): Pixels {
   const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
   if (k === 1) return p
   // to exactly the rounded size: no transparent margin when rounding changes the aspect
-  return resizePixels(p, Math.max(1, Math.round(p.width * k)), Math.max(1, Math.round(p.height * k)))
+  return resizePixels(
+    p,
+    Math.max(1, Math.round(p.width * k)),
+    Math.max(1, Math.round(p.height * k)),
+  )
 }
 
-/** a layered file's layers (and masks) scaled down together to at most MAX_SIDE, and its new size */
-export function fitLayersToEditor<L extends { pixels: Pixels; mask?: { pixels: Pixels } }>(
+/** a layered file's layers (masks and texts) scaled down together to at most MAX_SIDE, and its new size */
+export function fitLayersToEditor<
+  L extends { pixels: Pixels; mask?: { pixels: Pixels }; text?: TextSource },
+>(
   width: number,
   height: number,
   layers: readonly L[],
@@ -28,7 +36,12 @@ export function fitLayersToEditor<L extends { pixels: Pixels; mask?: { pixels: P
     width: w,
     height: h,
     layers: layers.map((l) => {
-      const fitted = { ...l, pixels: fit(l.pixels), ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}) }
+      const fitted = {
+        ...l,
+        pixels: fit(l.pixels),
+        ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
+        ...(k < 1 && l.text ? { text: scaleSource(l.text, w / width) } : {}),
+      }
       // a shape's geometry is not scaled with it: a scaled-down shape layer opens as pixels
       if (k < 1) delete (fitted as { shape?: unknown }).shape
       return fitted

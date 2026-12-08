@@ -12,9 +12,6 @@ import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from 
 import { contentBox } from '../transform'
 import type { Affine } from '../text/affine'
 
-// a PSD scaled down as it opens scales its texts as a uniform resize does (src/codec.ts)
-export { scaleSource } from '../size/scale-sources'
-
 /** the anchor's distance below the box's top, in the first line's largest size: the CSS baseline of a font with ascent 0.8 and descent 0.2 */
 const ANCHOR = (LINE - 1) / 2 + 0.8
 
@@ -48,9 +45,12 @@ function hex(color: TextStyle['fillColor']): string | undefined {
     : undefined
 }
 
-/** a text source as ag-psd's type-layer data */
-export function textToPsd(source: TextSource): LayerTextData {
+/** a text source as ag-psd's type-layer data, at the place its lettering in `pixels` has moved to */
+export function textToPsd(source: TextSource, pixels: Pixels): LayerTextData {
   const { spec } = source
+  // a Move keeps the source where it was drawn (text/commit.ts, moved)
+  const now = contentBox(pixels) ?? source.box
+  const [dx, dy] = [now[0] - source.box[0], now[1] - source.box[1]]
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
   const base = baseStyle(spec)
@@ -75,7 +75,14 @@ export function textToPsd(source: TextSource): LayerTextData {
   const [a, b, c, d, e, f] = source.transform ?? [1, 0, 0, 1, 0, 0]
   return {
     text: spec.value.replace(/\n/g, '\r'),
-    transform: [a, b, c, d, a * anchor[0] + c * anchor[1] + e, b * anchor[0] + d * anchor[1] + f],
+    transform: [
+      a,
+      b,
+      c,
+      d,
+      a * anchor[0] + c * anchor[1] + e + dx,
+      b * anchor[0] + d * anchor[1] + f + dy,
+    ],
     orientation: extra.vertical ? 'vertical' : 'horizontal',
     style: styleOf(base),
     styleRuns: runs.map((r) => ({ length: r.text.length, style: styleOf(r.style) })),

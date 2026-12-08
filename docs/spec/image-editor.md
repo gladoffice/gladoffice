@@ -3237,7 +3237,8 @@ missing box or ends and an empty shape`, `the guide lists the layer extras and s
 - `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
   `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
-  `a PSD keeps its active layer, so the next batch changes the same layer`
+  `a PSD keeps its active layer, so the next batch changes the same layer`,
+  `a PSD saved in place keeps its text layers as type layers, moved and scaled down`
   (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
   `image apply answers unavailable for the frames ops: the command line opens and saves no animation`
