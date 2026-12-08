@@ -712,6 +712,12 @@ export const kindBuild = {
       colorField,
     ],
     workersOnUse: docsWorkers,
+    workerPartsOnUse: [
+      {
+        module: /\/packages\/ooxml-repair\/src\//,
+        why: 'the OOXML repair and document-info writer the save worker imports on every Save (docx-build-jobs.ts), so a first offline save finds them',
+      },
+    ],
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',

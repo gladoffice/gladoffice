@@ -109,3 +109,32 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   expect(offline).not.toContain('assets/piano-P.js')
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })
+
+it("a first offline DOCX save finds the save worker's own lazy chunks in the offline copy", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const asset = (fileName: string, source: string) =>
+    (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
+  // the save worker imports its OOXML repair on every save (docx-build-jobs.ts)
+  const docs = bundle['assets/docs.js'] as OutputChunk
+  docs.code = 'new URL("docx-build.worker-D.js",import.meta.url)'
+  asset('assets/docx-build.worker-D.js', 'import("./repair-R.js")')
+  asset('assets/repair-R.js', '')
+  Object.assign(workerImportGraph, {
+    'worker:assets/docx-build.worker-D.js': ['assets/repair-R.js'],
+    'worker:assets/repair-R.js': [],
+  })
+  Object.assign(workerModuleGraph, {
+    'worker:assets/repair-R.js': ['packages/ooxml-repair/src/index.ts'],
+  })
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  expect(preload.editorAssets.docs).toContain('assets/repair-R.js')
+  expect(lists.opening!.docs).not.toContain('assets/repair-R.js')
+})
