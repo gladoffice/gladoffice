@@ -504,6 +504,69 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
   expect(await platform.autosave.get('report')).toBeUndefined()
 })
 
+it.each([
+  ['a session reload', false],
+  ['opening its file', true],
+] as const)(
+  'a restored recovery copy no save check passed is saved as a new file, never over its own (%s)',
+  async (_name, opening) => {
+    await platform.autosave.put({
+      ...officeFile('report', 'Report.docx', 'unchecked work'),
+      saveAsFirst: true,
+    })
+    // the save picker gives a new file
+    let copy = ''
+    const showSaveFilePicker = vi.fn(async () => ({
+      name: 'Copy.docx',
+      kind: 'file',
+      getFile: async () => new File([copy], 'Copy.docx'),
+      createWritable: async () => ({
+        write: async (bytes: Uint8Array) => void (copy = new TextDecoder().decode(bytes)),
+        close: async () => {},
+      }),
+    }))
+    const { createPlatform } = await import('@gladoffice/platform/platform')
+    platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker }) as never,
+      confirm: vi.fn(async () => true),
+    })
+    f.platform = platform
+    if (opening) {
+      await loadShell()
+      await workspace.openFile((await platform.files.get('report'))!)
+    } else await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+    const tab = workspace.workspace.tabs[0]!
+    expect(text(tab.file)).toBe('v0')
+    // an unedited Docs capture is the copy it opened, mark included
+    await mount(tab, () => ({
+      ...officeFile('report', 'Report.docx', 'unchecked work'),
+      saveAsFirst: true,
+    }))
+    // the copy's edits go to the picked file, unmarked; the original keeps its bytes
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(showSaveFilePicker).toHaveBeenCalledOnce()
+    expect(copy).toBe('unchecked work')
+    expect(tab.file?.name).toBe('Copy.docx')
+    expect(tab.file?.saveAsFirst).toBeUndefined()
+    expect(disk).toBe('v0')
+  },
+)
+
+it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
+  await platform.autosave.put({
+    ...officeFile('report', 'Report.docx', 'unchecked work'),
+    saveAsFirst: true,
+  })
+  await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+  const tab = workspace.workspace.tabs[0]!
+  // an undo back to the copy it opened: the editor's clean capture is that copy, unmarked
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'unchecked work'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect((await platform.autosave.get('report'))?.saveAsFirst).toBe(true)
+})
+
 it('a declined recovery copy is not restored after a reload', async () => {
   await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
   confirmAnswer = false

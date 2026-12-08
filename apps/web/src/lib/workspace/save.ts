@@ -148,6 +148,7 @@ export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown)
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
+  if (recovery.saveAsFirst) tab.saveAsFirst = true
 }
 
 /** @public tests reach it through `typeof import()` */
@@ -189,8 +190,10 @@ export function autosaveWhenIdle(tab: Tab, wanted: () => boolean): void {
 
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
-    const file = await serialize(tab, true)
+    const captured = await serialize(tab, true)
     if (tab.closed) return
+    // a tab that never saves over its file unasked stays so when restored from this copy
+    const file = tab.saveAsFirst ? { ...captured, saveAsFirst: true as const } : captured
     await platform.autosave.put(file)
     // a separate record: never the tab's own file (docs/spec/shell.md, Save state)
     tab.recoveryFile = file
@@ -473,6 +476,8 @@ export async function saveTab(
       saveAsFormat,
       firstTitle,
       infoDropped,
+      // a file the user saved is checked, whatever recovery copy the editor opened
+      saveAsFirst: _checked,
       ...file
     } = (await serialize(tab, false, format?.id, options.agent, fonts, decided)) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)

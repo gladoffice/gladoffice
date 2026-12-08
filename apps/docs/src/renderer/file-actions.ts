@@ -358,7 +358,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
-  options: { embedFonts?: boolean } = {},
+  options: { embedFonts?: boolean; recovery?: boolean } = {},
 ): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
@@ -458,6 +458,7 @@ export async function buildDocBytes(
     pmJson,
     chartPatches: plan.chartPatches,
     docInfo: ctx.docInfo,
+    recovery: options.recovery,
   })
   if (options.embedFonts === false) return bytes
   const chosen = ctx.fontEmbedding ?? null

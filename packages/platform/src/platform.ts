@@ -94,6 +94,7 @@ export function copyOfficeFile(file: OfficeFile): OfficeFile {
     mimeType: file.mimeType || mimeTypeForName(file.name),
     lastModified: file.lastModified,
     ...(file.form === 'folder' ? { form: 'folder' as const } : {}),
+    ...(file.saveAsFirst === true ? { saveAsFirst: true as const } : {}),
   }
 }
 
