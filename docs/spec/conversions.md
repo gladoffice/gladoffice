@@ -113,7 +113,8 @@ Code & Text (`apps/code`):
   opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
   in the chosen encoding; disabled once the text is edited or for a new file) and _Save
-  with encoding_ (the encoding the next Save writes). The label shows the read encoding,
+  with encoding_ (the encoding the next Save writes; Reopen with encoding keeps an encoding
+  chosen there, and choosing the original back is a change like any other). The label shows the read encoding,
   and "GBK → UTF-8" when Save writes another one (the short name: the part before a
   parenthesis). The agent surface reports the file as read and, when it differs, the
   encoding Save writes.
@@ -148,6 +149,8 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `Save with encoding keeps the original encoding on request`
 - `a Save in an encoding that cannot hold a character is refused and writes nothing`
 - `Reopen with encoding reads the bytes again and is disabled after an edit`
+- `Reopen with encoding keeps a chosen save encoding`
+- `an encoding chosen back to the original while a save writes is the next save's`
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
 
