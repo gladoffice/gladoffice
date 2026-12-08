@@ -897,10 +897,15 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
   the budgets in `tools/check-web-build.mjs` read. Gzip and Brotli are measured with every
   content hash of an emitted file name (the 8 characters after the last `-` of each file
-  under `assets/`) replaced by one placeholder where a file refers to it, since identical
-  source gets new hashes in every build and those bytes alone moved a chunk's Brotli size by
-  about ±60 B; a size budget then moves with code only:
-  `measures two bundles that differ only in chunk hashes at the same size`. The first-open
+  under `assets/`) replaced where a file refers to it, since identical source gets new hashes
+  in every build and those bytes alone moved a chunk's Brotli size by about ±60 B; a size
+  budget then moves with code only:
+  `measures two bundles that differ only in chunk hashes at the same size`. Each hash gets
+  its own stand-in, 8 random-looking characters derived from its file's name without the
+  hash (where several files share that name, also from the file's content with the hashes
+  replaced by one placeholder), because one placeholder repeated 834 times compressed build
+  36's editor-preload.json to half its served size:
+  `measures editor-preload.json within 2% of its served size`. The first-open
   time model reads the same sizes, so hash jitter never decides a time budget either
   (`the time model takes the hash-normalised Brotli sizes of the build report`).
   They are measured only: no `.br` or `.gz`

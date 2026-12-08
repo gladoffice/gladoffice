@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The compressed sizes in gladoffice-build.json (docs/spec/architecture.md, Compressed sizes).
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import {
-  chunkHashes,
   compressedSizes,
+  hashStandIns,
   mapLimited,
   sizedFile,
   sizeJobs,
@@ -85,27 +85,88 @@ describe('compressed sizes', () => {
   })
 
   it('measures two bundles that differ only in chunk hashes at the same size', async () => {
-    const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
+    const folders: string[] = []
+    // one build: its output paths, the stand-ins and every file's sizes
+    const build = async (hashes: string[]) => {
+      const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
+      folders.push(folder)
+      mkdirSync(join(folder, 'assets'))
+      const [menu, selectJs, selectCss, worker, index1, index2, main] = hashes
+      const files: Record<string, string> = {
+        [`FileMenu-${menu}.js`]: 'export const a = (deps) => deps.length\n',
+        [`Select-${selectJs}.js`]: 'export const select = 1\n',
+        [`Select-${selectCss}.css`]: '.select { color: red }\n',
+        [`pdf.worker.min-${worker}.mjs`]: 'onmessage = () => {}\n',
+        [`index-${index1}.js`]: `import{a}from"./FileMenu-${menu}.js";export default a\n`,
+        [`index-${index2}.js`]: 'export default 2\n',
+        [`main-${main}.js`]:
+          `import{a}from"./FileMenu-${menu}.js";const deps=["assets/Select-${selectJs}.js","assets/Select-${selectCss}.css","assets/index-${index1}.js","assets/index-${index2}.js"];new URL("pdf.worker.min-${worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
+          'const value = a(deps);\n'.repeat(50),
+      }
+      for (const [name, text] of Object.entries(files))
+        writeFileSync(join(folder, 'assets', name), text)
+      const paths = Object.keys(files).map((name) => join('assets', name))
+      const standIns = hashStandIns(folder, paths)
+      const sized = paths.filter(sizedFile).map((path) => join(folder, path))
+      const sizes = await compressedSizes(sized, 2, standIns)
+      return { standIns, sizes: sizes.map(({ raw, gzip, brotli }) => ({ raw, gzip, brotli })) }
+    }
     try {
-      const bundle = (hashes: string[]) =>
-        `import{a}from"./FileMenu-${hashes[0]}.js";const deps=["assets/Select-${hashes[1]}.js","assets/Select-${hashes[2]}.css"];new URL("pdf.worker.min-${hashes[3]}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];${'const value = a(deps);\n'.repeat(50)}`
-      const one = ['B8OomkYz', 'Dvvsgt9o', 'DdDOG6BJ', 'CLrFZWeq']
-      const two = ['q-_Z0aa1', 'xYzzy123', 'A1b2C3d4', '_-_-_-_-']
-      const first = join(folder, 'first.js')
-      const second = join(folder, 'second.js')
-      writeFileSync(first, bundle(one))
-      writeFileSync(second, bundle(two))
-      const hashes = chunkHashes(
-        [...one, ...two].map((hash, n) => `assets${n % 2 ? '/' : '\\'}name-${hash}.js`),
+      const one = [
+        'B8OomkYz',
+        'Dvvsgt9o',
+        'DdDOG6BJ',
+        'CLrFZWeq',
+        'Ab3_x9Qe',
+        'Zq0-77Lm',
+        'Mn4kPq2R',
+      ]
+      const two = [
+        'q-_Z0aa1',
+        'xYzzy123',
+        'A1b2C3d4',
+        '_-_-_-_-',
+        'P0o9I8u7',
+        'Kk2jJ3hH',
+        'Rr5tT6yY',
+      ]
+      const first = await build(one)
+      // same input twice: identical sizes
+      expect((await build(one)).sizes).toEqual(first.sizes)
+      // only the hashes change: identical sizes and stand-ins
+      const second = await build(two)
+      expect(second.sizes).toEqual(first.sizes)
+      expect(two.map((hash) => second.standIns.get(hash))).toEqual(
+        one.map((hash) => first.standIns.get(hash)),
       )
-      expect(hashes).toEqual([...one, ...two])
-      const [a, b] = await compressedSizes([first, second], 2, hashes)
-      expect(b.brotli).toBe(a.brotli)
-      expect(b.gzip).toBe(a.gzip)
+      // every hash has its own stand-in, the two `index-` files included
+      const standIns = one.map((hash) => first.standIns.get(hash)!)
+      expect(new Set(standIns).size).toBe(one.length)
+      for (const standIn of standIns) expect(standIn).toMatch(/^[A-Za-z0-9_-]{8}$/)
       // only the emitted hashes change: `currency-eur-fill.svg` keeps its name
-      expect(a.brotli).toBe(brotli(Buffer.from(bundle(Array(4).fill('xxxxxxxx')))))
+      const main = readFileSync(join(folders[0], 'assets', `main-${one[6]}.js`), 'latin1')
+      const measured = one.reduce((text, hash, n) => text.replaceAll(hash, standIns[n]), main)
+      expect(first.sizes.at(-1)!.brotli).toBe(brotli(Buffer.from(measured, 'latin1')))
+      expect(measured).toContain('currency-eur-fill.svg')
     } finally {
-      rmSync(folder, { recursive: true, force: true })
+      for (const folder of folders) rmSync(folder, { recursive: true, force: true })
     }
   })
+
+  // A real build's output folder (GLADOFFICE_SIZES_DIST, for example apps/web/dist): the
+  // preload list names every chunk, so a placeholder repeated per name measured half of it.
+  const dist = process.env.GLADOFFICE_SIZES_DIST
+  it.skipIf(!dist)(
+    'measures editor-preload.json within 2% of its served size',
+    async () => {
+      const paths = readdirSync(join(dist!, 'assets'), { recursive: true, encoding: 'utf8' }).map(
+        (path) => join('assets', path),
+      )
+      const file = join(dist!, 'editor-preload.json')
+      const [size] = await compressedSizes([file], 1, hashStandIns(dist!, paths))
+      const served = brotli(readFileSync(file))
+      expect(Math.abs(size.brotli - served) / served).toBeLessThan(0.02)
+    },
+    120_000,
+  )
 })
