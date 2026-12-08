@@ -139,4 +139,7 @@ export default {
   shortcutsInApp: 'डेस्कटॉप ऐप में: {keys}',
   shortcutsNeedsAi: 'पहले AI सेट अप करें',
   shortcutsByApp: 'ऐप के अनुसार कीबोर्ड शॉर्टकट',
+  // English until translated (Dot; help/kb-code-audio)
+  shortcutsOpenToolbar:
+    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
 } satisfies Record<keyof typeof en, string>

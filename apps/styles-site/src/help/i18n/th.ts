@@ -137,4 +137,7 @@ export default {
   shortcutsInApp: 'ในแอปเดสก์ท็อป: {keys}',
   shortcutsNeedsAi: 'ต้องตั้งค่า AI ก่อน',
   shortcutsByApp: 'แป้นพิมพ์ลัดแยกตามแอป',
+  // English until translated (Dot; help/kb-code-audio)
+  shortcutsOpenToolbar:
+    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
 } satisfies Record<keyof typeof en, string>

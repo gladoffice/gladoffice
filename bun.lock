@@ -387,6 +387,8 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/audio": "*",
+        "@gladoffice/code": "*",
         "@gladoffice/docs": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",

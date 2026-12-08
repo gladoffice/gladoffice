@@ -13,6 +13,8 @@ import { shortcutList as artboard } from '@gladoffice/artboard/shortcut-list'
 import { shortcutList as image } from '@gladoffice/image-editor/shortcut-list'
 import { shortcutList as svg } from '@gladoffice/svg/shortcut-list'
 import { shortcutList as music } from '@gladoffice/music/shortcut-list'
+import { shortcutList as text } from '@gladoffice/code/shortcut-list'
+import { shortcutList as audio } from '@gladoffice/audio/shortcut-list'
 import type { ListGroup, ShortcutApp } from '../src/help/lib/shortcuts'
 import { SITE_LANGS } from '../src/lib/types'
 
@@ -26,7 +28,9 @@ const LISTS: Record<ShortcutApp, (lang: Lang) => Promise<ListGroup[]>> = {
   movie: (lang) => artboard(lang, 'video'),
   image,
   svg,
+  text,
   music,
+  audio,
 }
 
 const out: {

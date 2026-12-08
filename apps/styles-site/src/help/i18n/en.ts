@@ -140,6 +140,9 @@ export default {
   shortcutsLead: 'The keys {app} lists in its own Keyboard shortcuts list, by group.',
   shortcutsOpenButton:
     'In {app}, the **Keyboard shortcuts** button in the bottom bar shows this list.',
+  /** Audio's button is in its toolbar (editors.md, Keyboard shortcuts button) */
+  shortcutsOpenToolbar:
+    'In {app}, the **Keyboard shortcuts** button in the toolbar, before Zoom out, shows this list. In a narrow window it is in the toolbar’s **More** menu.',
   shortcutsColAction: 'Action',
   shortcutsColWin: 'Windows and Linux',
   shortcutsColMac: 'Mac',
