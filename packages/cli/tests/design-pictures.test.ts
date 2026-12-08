@@ -77,7 +77,10 @@ describe.skipIf(!pictureLibrary())('design pictures', () => {
         expect(hits.length, query).toBeGreaterThan(0)
         for (const h of hits)
           expect(
-            records[h.id]!.keywords!.some((k) => (keywords as readonly string[]).includes(k)),
+            // a word of a tag: TR38's lexicon also reads "tetera" as "copper kettle" and the like
+            records[h.id]!.keywords!.some((k) =>
+              k.split(/\s+/).some((word) => (keywords as readonly string[]).includes(word)),
+            ),
             query,
           ).toBe(true)
       }
