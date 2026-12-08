@@ -174,7 +174,8 @@ impl CsvDelimiter {
 /// `decimal_comma`: the region's decimal is a comma.
 fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
     let (text, declared) = split_sep_declaration(input);
-    if let Some(delimiter) = declared {
+    // a declared semicolon still looks for comma decimals
+    if let Some(delimiter) = declared.filter(|delimiter| *delimiter != ';') {
         return CsvDelimiter::plain(delimiter);
     }
     let end = text
@@ -227,16 +228,20 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         records += 1;
         (tabs, semicolons, commas) = (0, 0, 0);
     }
-    let on_most_lines =
-        |count: usize| count > 0 && count * 2 >= records && count >= comma_lines;
+    let on_most_lines = |count: usize| count > 0 && count * 2 >= records && count >= comma_lines;
+    // a point region reads `1,5;2,25` as text: the open offers comma decimals
+    let semicolon = CsvDelimiter {
+        comma_decimals: !decimal_comma && comma_lines > 0 && digit_commas,
+        ..CsvDelimiter::plain(';')
+    };
+    if declared.is_some() {
+        return semicolon;
+    }
     if on_most_lines(tab_lines) {
         return CsvDelimiter::plain('\t');
     }
     if on_most_lines(semicolon_lines) {
-        return CsvDelimiter {
-            comma_decimals: !decimal_comma && comma_lines > 0 && digit_commas,
-            ..CsvDelimiter::plain(';')
-        };
+        return semicolon;
     }
     // only where the decimal is a comma can the other reading hold numbers; Excel's list
     // separator there keeps one column of decimals
@@ -257,9 +262,7 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
 pub(crate) fn resolve(text: &str, decimal_comma: bool) -> CsvDelimiter {
     let sniffed = sniff(text, decimal_comma);
     let delimiter = sniffed.delimiter;
-    if sniffed.alternative.is_some()
-        || delimiter == ','
-        || split_sep_declaration(text).1.is_some()
+    if sniffed.alternative.is_some() || delimiter == ',' || split_sep_declaration(text).1.is_some()
     {
         return sniffed;
     }

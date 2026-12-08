@@ -167,6 +167,13 @@
     "commaDecimals": true
   },
   {
+    "name": "en-US: a sep=; line still finds comma decimals",
+    "text": "sep=;\n1,5;2,25\n",
+    "decimalComma": false,
+    "delimiter": ";",
+    "commaDecimals": true
+  },
+  {
     "name": "Germany: semicolons and comma decimals are its own",
     "text": "a;b\n1,5;2,25\n",
     "decimalComma": true,

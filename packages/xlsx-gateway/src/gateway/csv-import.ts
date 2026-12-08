@@ -72,7 +72,8 @@ const isDigit = (character: string | undefined): boolean =>
 /// delimiter), as the engine's `sniff` in csv_import.rs; the shared case table keeps them in step.
 function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   const { text, delimiter } = splitSepDeclaration(input)
-  if (delimiter !== undefined) return { delimiter, ambiguous: false }
+  // a declared semicolon still looks for comma decimals
+  if (delimiter !== undefined && delimiter !== ';') return { delimiter, ambiguous: false }
   const lines = text
     .slice(0, 64 * 1024)
     // a lone CR ends a row too, as in parseCsv
@@ -118,12 +119,12 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
     if (!quoted || at === lines.length - 1) endRecord()
   }
   const onMostLines = (count: number) => count > 0 && count * 2 >= records && count >= commaLines
+  // a point region reads `1,5;2,25` as text: the open offers comma decimals
+  const offer = !decimalComma && commaLines > 0 && digitCommas
+  const semicolon = { delimiter: ';', ambiguous: false, ...(offer ? { commaDecimals: true } : {}) }
+  if (delimiter !== undefined) return semicolon
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
-  if (onMostLines(semicolonLines)) {
-    // a point region reads `1,5;2,25` as text: the open offers comma decimals
-    const offer = !decimalComma && commaLines > 0 && digitCommas
-    return { delimiter: ';', ambiguous: false, ...(offer ? { commaDecimals: true } : {}) }
-  }
+  if (onMostLines(semicolonLines)) return semicolon
   // only where the decimal is a comma can the other reading hold numbers; Excel's list
   // separator there keeps one column of decimals
   if (decimalComma && commaLines > 0 && digitCommas && !manyCommas)
