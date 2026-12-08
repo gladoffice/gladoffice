@@ -3990,7 +3990,7 @@ describes it`, `a letter unit keeps a space from the number; °, % and × sit ag
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
   `group`); a list opened by a pointer scrolls to the chosen row, the focus staying on the
   trigger (`Select › a list opened by a pointer scrolls to the chosen row (the Calendar year
-  list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
   letters opens it at the first match and jumps to the next match while open (each opening
   starts a new search), arrows, Home,
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
@@ -4113,8 +4113,8 @@ and picks once when the palette closes`. `alert`, `window.confirm` and `window.p
   shown closes, so two MusicXML imports with reports show both.
   Tests: `platform › asks the registered dialog host, never the browser`, `editor-file-bridge ›
 a frame's question is the shell's dialog: the answer comes back, a closed frame says no`,
-`an editor's message waits for the dialog shown, so two reports show one after the other`
-(`apps/web/tests/save-gesture.test.ts`). File inputs stay
+  `an editor's message waits for the dialog shown, so two reports show one after the other`
+  (`apps/web/tests/save-gesture.test.ts`). File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
@@ -4472,7 +4472,7 @@ tab and there is no assistant tab`, `a passing key: check marks, the ready modal
 assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music
 and a viewer`, `a kept conversation sends nothing after a failed replacement key, then sends
 with the next passing key`, `the first request after a reload carries the remembered key`,
-`a Home run's tab_activate brings Docs forward and the run answers in Home's conversation`.
+    `a Home run's tab_activate brings Docs forward and the run answers in Home's conversation`.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
   the editor area (mirrored in right-to-left languages); the editor keeps the rest of
   the width. At phone width (650px and narrower) it is a bottom sheet over the editor,
