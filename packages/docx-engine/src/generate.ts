@@ -13,6 +13,8 @@ import type {
   TableCell,
   TableModel,
 } from './types'
+import { CITATION_FIELD_RE } from './citation-fields'
+import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
@@ -91,6 +93,16 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
         tag.replace(/cx="\d+"/, `cx="${cx}"`).replace(/cy="\d+"/, `cy="${cy}"`)
       out = out.replace(/<wp:extent[^>]*\/?>/, resize)
       out = out.replace(/<a:ext[^>]*\/>/, resize)
+      // a VML-only picture keeps its size in its shape's style
+      const pt = (px: number) => `${Math.round(px * 75) / 100}pt`
+      if (!/<wp:extent\b/.test(out))
+        out = out.replace(
+          /(<v:shape\b[^>]*\bstyle=")([^"]*)/,
+          (_whole, head, style: string) =>
+            `${head}${style
+              .replace(/(^|;)\s*width:[^;]*/, `$1width:${pt(patch.widthPx!)}`)
+              .replace(/(^|;)\s*height:[^;]*/, `$1height:${pt(patch.heightPx!)}`)}`,
+        )
     }
   }
   // Word lays the drawing out against the unrotated wp:extent plus
@@ -601,7 +613,7 @@ function xmlSegments(
  * stays paired. A start whose name `keep` refuses goes, with its end here.
  */
 export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = () => true) {
-  const own = pXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')
+  const own = pXml.replace(TEXTBOX_RE, '')
   const dropped = new Set<string>()
   const names = new Set<string>()
   let starts = ''
@@ -621,11 +633,82 @@ export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = 
   return { starts, ends, names }
 }
 
-/** a paragraph with `starts` after its properties and `ends` at its end */
-export function withBookmarkMarkers(
-  pXml: string,
-  { starts, ends }: { starts: string; ends: string },
+const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
+// a reference is a run of its own: only its properties beside it, never past its run's end
+export const COMMENT_MARKER_RE =
+  /<w:commentRange(Start|End)\b[^>]*?(?:\/>|>\s*<\/w:commentRange(?:Start|End)>)|<w:r\b[^>]*>\s*(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?\s*<w:comment(Reference)\b[^>]*\/>\s*<\/w:r>/g
+const FIELD_TOKEN_RE =
+  /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
+// what the reader turns into a run or a link whatever its result (extractRuns); it drops
+// any other field whose result shows nothing
+const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
+const SHOWN_RE = /<w:t\b[^>]*>[^<]|<w:(?:tab|br|cr|sym|noBreakHyphen|softHyphen|ptab)\b/
+const WRAPPER_RE =
+  /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|moveFrom|moveTo)(?=[\s>/])[^>]*?(\/?)>/g
+const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
+
+/** `kind:id` of every comment marker of `xml` */
+export const commentKeys = (xml: string) =>
+  new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
+
+/** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
+ * result shows nothing, not inside or across a revision or link (not ours to move) */
+function droppedFields(xml: string) {
+  const wrappers = [...xml.matchAll(WRAPPER_RE)]
+  const openAt = (at: number) =>
+    wrappers.reduce((n, w) => n + (w.index >= at || w[2] ? 0 : w[1] ? -1 : 1), 0)
+  let out = ''
+  let depth = 0
+  let start = 0
+  let instr = ''
+  for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
+    if (!m[1]) {
+      if (depth === 1) instr += decodeEntities(m[2] ?? '')
+    } else if (m[1] === 'begin') {
+      if (depth++ > 0) continue
+      start = Math.max(xml.lastIndexOf('<w:r>', m.index), xml.lastIndexOf('<w:r ', m.index))
+      instr = ''
+    } else if (m[1] === 'end' && depth > 0 && --depth === 0) {
+      const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
+      const modeled =
+        MODELED_FIELD_RE.test(instr) ||
+        convertibleHyperlink(instr) !== null ||
+        SIMPLE_INLINE_FIELD_RE.test(instr) ||
+        CITATION_FIELD_RE.test(instr)
+      const span = xml.slice(start, end)
+      if (start >= 0 && !modeled && !SHOWN_RE.test(span) && !openAt(start) && !openAt(end))
+        out += span
+    }
+  }
+  return out
+}
+
+/**
+ * What a rewrite of an original paragraph (`original`) does not write of it: the markers of
+ * a comment no run of the model holds (`carried`: a range over paragraphs or cells, or around
+ * no text) and not written (`written`, commentKeys), and the fields the reader drops. The
+ * starts go after the rewrite's properties, the ends at its end (withMarkers).
+ */
+export function lostMarkers(
+  original: string,
+  written: ReadonlySet<string>,
+  carried: ReadonlySet<string>,
 ) {
+  if (!/<w:comment|<w:fldChar/.test(original)) return { starts: '', ends: '' }
+  const own = original.replace(TEXTBOX_RE, '')
+  let starts = ''
+  let ends = ''
+  for (const m of own.matchAll(COMMENT_MARKER_RE)) {
+    const id = idOf(m[0])
+    if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
+    if (m[1] === 'Start') starts += m[0]
+    else ends += m[0]
+  }
+  return { starts, ends: droppedFields(own) + ends }
+}
+
+/** a paragraph with `starts` after its properties and `ends` at its end */
+export function withMarkers(pXml: string, { starts, ends }: { starts: string; ends: string }) {
   if (!starts && !ends) return pXml
   // Word's empty paragraph
   if (/^<w:p\b[^>]*\/>$/.test(pXml)) pXml = `${pXml.slice(0, -2)}></w:p>`
@@ -659,12 +742,12 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   const tcPr = first(tcXml, 'w:tcPr')
   const segs = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length)
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
-  // bookmark markers between the cell's paragraphs (Word puts a start there) open the
-  // paragraph after them; those after the last paragraph end it
+  // bookmark and comment markers between the cell's paragraphs (Word puts a start there)
+  // open the paragraph after them; those after the last paragraph end it
   const markersIn = (from: number, to: number) =>
     tcXml
       .slice(from, to)
-      .match(/<w:bookmark(?:Start|End)\b[^>]*\/>/g)
+      .match(/<w:(?:bookmark|commentRange)(?:Start|End)\b[^>]*\/>/g)
       ?.join('') ?? ''
   const lead = segs.map((s, i) => markersIn(i ? segs[i - 1]!.end : openTag.length, s.start))
   const tail = markersIn(segs.at(-1)?.end ?? openTag.length, tcXml.length)
@@ -716,11 +799,40 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       .join('')
   }
   const aligned = paras.length === originals.length
-  // a rewritten paragraph keeps its own bookmarks; with paragraphs added or removed, the
-  // first one keeps those of every original not kept as it was
+  const written = paras.map((entry, i) => {
+    if (entry === null) return originals[i] ?? ''
+    if (typeof entry === 'string') {
+      const keep = i === 0 ? drawingRuns : ''
+      return entry === ''
+        ? `<w:p>${firstPPr}${keep}</w:p>`
+        : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`
+    }
+    const template = originals[Math.min(i, originals.length - 1)] ?? ''
+    const emitted = runsXml(entry.runs, null)
+    const emittedMedia = new Set(mediaRIds(emitted))
+    const keep = aligned
+      ? carriedRunsOf(template, emittedMedia)
+      : i === 0
+        ? originals.map((p) => carriedRunsOf(p, emittedMedia)).join('')
+        : ''
+    return `<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`
+  })
+  const writtenKeys = commentKeys(written.join(''))
+  const carried = new Set(
+    paras.flatMap((entry) =>
+      entry && typeof entry === 'object' ? entry.runs.flatMap((r) => r.commentIds ?? []) : [],
+    ),
+  )
+  // a rewritten paragraph keeps its own bookmarks and what the rewrite lost; with paragraphs
+  // added or removed, the first one keeps those of every original not kept as it was
   const marks = originals.map((p, i) => {
-    const own = paras[i] === null ? { starts: '', ends: '' } : bookmarkMarkers(p)
-    return { starts: lead[i] + own.starts, ends: own.ends + (i === segs.length - 1 ? tail : '') }
+    if (paras[i] === null) return { starts: lead[i]!, ends: i === segs.length - 1 ? tail : '' }
+    const own = bookmarkMarkers(p)
+    const lost = lostMarkers(p, writtenKeys, carried)
+    return {
+      starts: lead[i] + own.starts + lost.starts,
+      ends: own.ends + lost.ends + (i === segs.length - 1 ? tail : ''),
+    }
   })
   const marksOf = (i: number) =>
     aligned
@@ -728,29 +840,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       : i === 0
         ? { starts: marks.map((m) => m.starts).join(''), ends: marks.map((m) => m.ends).join('') }
         : { starts: '', ends: '' }
-  const body = paras
-    .map((entry, i) => {
-      if (entry === null) return withBookmarkMarkers(originals[i] ?? '', marksOf(i))
-      if (typeof entry === 'string') {
-        const keep = i === 0 ? drawingRuns : ''
-        return withBookmarkMarkers(
-          entry === ''
-            ? `<w:p>${firstPPr}${keep}</w:p>`
-            : `<w:p>${firstPPr}<w:r>${rPr}${cellRunContentXml(entry)}</w:r>${keep}</w:p>`,
-          marksOf(i),
-        )
-      }
-      const template = originals[Math.min(i, originals.length - 1)] ?? ''
-      const emitted = runsXml(entry.runs, null)
-      const emittedMedia = new Set(mediaRIds(emitted))
-      const keep = aligned
-        ? carriedRunsOf(template, emittedMedia)
-        : i === 0
-          ? originals.map((p) => carriedRunsOf(p, emittedMedia)).join('')
-          : ''
-      return withBookmarkMarkers(`<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`, marksOf(i))
-    })
-    .join('')
+  const body = written.map((p, i) => withMarkers(p, marksOf(i))).join('')
   return openTag + tcPr + body + '</w:tc>'
 }
 
@@ -2694,7 +2784,23 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
-function runsXml(runs: Run[], allocate: ((href: string) => string) | null): string {
+function runsXml(input: Run[], allocate: ((href: string) => string) | null): string {
+  // a field whose result was split (part of it formatted) is one complex field, as a citation's
+  // parts, its code before the first run (parts may sit in different revisions or links)
+  const sameField = (a: Run | undefined, b: Run) =>
+    !!a &&
+    !a.zoteroFieldPart &&
+    a.fldCodeXml === b.fldCodeXml &&
+    a.fldSimple === b.fldSimple &&
+    a.instrField === b.instrField
+  const runs = input.map((run, i): Run => {
+    if ((!run.fldCodeXml && run.fldSimple === undefined) || run.zoteroFieldPart) return run
+    const prev = sameField(input[i - 1], run)
+    const next = sameField(input[i + 1], run)
+    if (!prev && !next) return run
+    const part = !prev ? 'begin' : !next ? 'end' : 'inside'
+    return { ...run, fldSimple: undefined, zoteroFieldPart: part }
+  })
   // comment ranges: re-emit start/end/reference markers around the first..last
   // run each id covers, so editing a commented paragraph keeps its comments
   const firstOf = new Map<string, number>()
@@ -2954,6 +3060,16 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       `<w:r><w:instrText xml:space="preserve"> ${escapeXmlText(run.instrField)} </w:instrText></w:r>` +
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     const endXml = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    if (run.fldSimple !== undefined) {
+      return (
+        `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${run.fldDirty ? ' w:dirty="true"' : ''}${run.fldSimple}>` +
+        generateRunXml(
+          { ...run, instrField: undefined, fldDirty: undefined, fldSimple: undefined },
+          insideLink,
+        ) +
+        '</w:fldSimple>'
+      )
+    }
     // a citation's code goes back as it was read (citation-fields.ts)
     const codeXml = run.fldCodeXml ?? '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' + instrXml
     if (run.zoteroFieldPart && run.zoteroFieldPart !== 'single') {

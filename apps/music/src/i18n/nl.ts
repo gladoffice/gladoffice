@@ -181,8 +181,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossanova',
   style_waltz: 'Wals',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Zonder begeleiding',
+  newSong: 'Nieuw nummer',
   editScore: 'Bewerken',
   reverb: 'Galm',
   reverbDecay: 'Uitsterftijd',
@@ -240,6 +240,9 @@ export default {
   recordMelody: 'Melodie opnemen',
   recordMelodyTooltip:
     'Neurie of zing een melodie op het ritme van de metronoom om de noten vanaf de geselecteerde maat te noteren',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Pianotoetsenbord',

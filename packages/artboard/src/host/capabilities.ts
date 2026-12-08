@@ -93,6 +93,8 @@ export interface SvgAsset {
   url: string
   /** a library asset's style (svg-asset-library.md, 4) */
   style?: string
+  /** its category, the picker's (gallery-frame.md, The SVG assets picker) */
+  category?: string
   /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
   pack?: string
   /** a library asset (not a sample) */
@@ -156,6 +158,19 @@ export interface ImageEditorModule {
    * finds no background
    */
   removePictureBackground(src: string | Blob): Promise<{ blob: Blob; transparent: number } | null>
+  /** an animated PNG, GIF or WebP's whole frames; null for a still picture */
+  pictureFrames(src: string): Promise<PictureFrames | null>
+}
+
+/** An animated picture's frames, each the whole picture, as the image editor reads them. */
+export interface PictureFrames {
+  /** 0: forever */
+  plays: number
+  frames: {
+    pixels: { width: number; height: number; data: Uint8ClampedArray }
+    /** ms */
+    delay: number
+  }[]
 }
 
 /** Each capability's loader: a literal `import()` in the host, so bundlers keep it lazy. */

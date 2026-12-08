@@ -196,10 +196,26 @@ export function encodeText(
 
 const reverseTables = new Map<LegacyEncodingName, Map<number, number>>()
 
+// GB18030's four-byte forms count up from 81 30 81 30: index i is the bytes
+// 0x81 + i / 12600, 0x30 + i / 1260 % 10, 0x81 + i / 10 % 126, 0x30 + i % 10. The BMP
+// takes indexes 0 to 39419 (FOUR_BYTE_BMP), U+10000 and up run from 189000 in order.
+const FOUR_BYTE_BMP = 39420
+const FOUR_BYTE_ABOVE_BMP = 189000
+const FOUR_BYTE = 0x10000
+
+function fourBytes(index: number): number[] {
+  return [
+    0x81 + Math.floor(index / 12600),
+    0x30 + (Math.floor(index / 1260) % 10),
+    0x81 + (Math.floor(index / 10) % 126),
+    0x30 + (index % 10),
+  ]
+}
+
 /**
  * Code point → bytes (one byte, or lead << 8 | trail) for a legacy encoding, built
- * once by decoding every single byte and every lead/trail pair. GB18030's four-byte
- * forms are left out: such a character counts as one the encoding cannot hold.
+ * once by decoding every single byte and every lead/trail pair; for GB18030 also every
+ * four-byte form of the BMP, stored as FOUR_BYTE + its index.
  */
 function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
   const cached = reverseTables.get(encoding)
@@ -227,13 +243,20 @@ function reverseTable(encoding: LegacyEncodingName): Map<number, number> {
       }
     }
   }
+  if (encoding === 'gb18030') {
+    // every index below FOUR_BYTE_BMP is a character, U+FFFD itself included
+    for (let index = 0; index < FOUR_BYTE_BMP; index++) {
+      const code = decoder.decode(new Uint8Array(fourBytes(index))).codePointAt(0)!
+      if (!table.has(code)) table.set(code, FOUR_BYTE + index)
+    }
+  }
   reverseTables.set(encoding, table)
   return table
 }
 
 function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | null {
   let table: Map<number, number> | undefined
-  const out = new Uint8Array(text.length * 2)
+  const out = new Uint8Array(text.length * (encoding === 'gb18030' ? 4 : 2))
   let length = 0
   for (const character of text) {
     const code = character.codePointAt(0)!
@@ -241,9 +264,17 @@ function encodeLegacy(text: string, encoding: LegacyEncodingName): Uint8Array | 
       out[length++] = code
       continue
     }
+    if (code >= 0x10000 && encoding === 'gb18030') {
+      for (const byte of fourBytes(FOUR_BYTE_ABOVE_BMP + code - 0x10000)) out[length++] = byte
+      continue
+    }
     table ??= reverseTable(encoding)
     const value = table.get(code)
     if (value === undefined) return null
+    if (value >= FOUR_BYTE) {
+      for (const byte of fourBytes(value - FOUR_BYTE)) out[length++] = byte
+      continue
+    }
     if (value > 0xff) out[length++] = value >> 8
     out[length++] = value & 0xff
   }

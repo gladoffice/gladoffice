@@ -90,6 +90,7 @@ import {
   boolProp,
   childrenOf,
   childrenThroughSdt,
+  escapeXmlAttr,
   findChild,
   findChildren,
   nameOf,
@@ -2134,8 +2135,11 @@ function buildTextParagraph(
   // --- deleted paragraph mark (w:pPr/w:rPr/w:del); a mark moved away leaves
   // its old place like a deleted one (rawPPr keeps the w:moveFrom for save) ---
   let paraMarkDel: Block['paraMarkDel']
+  let paraMarkIns: Block['paraMarkIns']
   {
     const pRPr = pPr ? findChild(pPr, 'w:rPr') : undefined
+    // an inserted or moved-here mark: the paragraph did not exist before (Original view)
+    if (pRPr && (findChild(pRPr, 'w:ins') ?? findChild(pRPr, 'w:moveTo'))) paraMarkIns = true
     const delEl = pRPr ? (findChild(pRPr, 'w:del') ?? findChild(pRPr, 'w:moveFrom')) : undefined
     if (delEl) {
       const a = attrsOf(delEl)
@@ -2155,6 +2159,7 @@ function buildTextParagraph(
     ...(moveRevision ? { moveRevision } : {}),
     ...(pPrChangeInfo ? { pPrChangeInfo } : {}),
     ...(paraMarkDel ? { paraMarkDel } : {}),
+    ...(paraMarkIns ? { paraMarkIns } : {}),
   }
   if (listRef) {
     const kind = listKindOf(ctx, listRef.numId, listRef.ilvl)
@@ -3956,6 +3961,7 @@ function extractRuns(
   let fieldDirty = false
   // the runs of the open field's code, begin through separate (a citation keeps them as read)
   let fieldCode: string[] | null = null
+  let fieldRevs = new Set<RevCtx | undefined>()
   const eqField = (instr: string) => (/^\s*EQ\b/i.test(instr) ? eqFieldToOmml(instr) : null)
   // formatting of the field result: the first cached run, else the field code's rPr
   const resultFormat = (): Partial<Run> => {
@@ -4043,6 +4049,7 @@ function extractRuns(
           fieldBeginRun = node
           fieldDirty = /^(?:true|1)$/.test(String(attrsOf(fldChar)['w:dirty'] ?? ''))
           fieldCode = [serializeXNode(node)]
+          fieldRevs = new Set([rev])
         }
       } else if (type === 'separate') {
         if (fieldDepth === 1) fieldSeparated = true
@@ -4108,7 +4115,24 @@ function extractRuns(
             const ffData = findChild(findChild(fieldBeginRun ?? {}, 'w:fldChar') ?? {}, 'w:ffData')
             const list = findChild(ffData ?? {}, 'w:ddList')
             const text = list ? dropdownResultOf(list) : undefined
-            pushRun({ ...resultFormat(), text: text ?? fieldCached }, rev)
+            // the code as read (its list in w:ffData); Word writes a dropdown without a result
+            const code = !fieldCode
+              ? null
+              : fieldSeparated
+                ? fieldCode
+                : [
+                    ...(fieldCode ?? []).slice(0, -1),
+                    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+                  ]
+            pushRun(
+              {
+                ...resultFormat(),
+                text: text ?? fieldCached,
+                instrField: fieldInstr.trim(),
+                ...(code ? { fldCodeXml: code.join('') } : {}),
+              },
+              rev,
+            )
           } else if (ZOTERO_INLINE_FIELD_RE.test(fieldInstr)) {
             if (zoteroField) pushZoteroCachedRuns(zoteroField.part, rev)
             else pushZoteroCachedRuns('single', rev)
@@ -4127,13 +4151,25 @@ function extractRuns(
           } else if (eqField(fieldInstr)) {
             const eq = eqField(fieldInstr)!
             pushRun({ ...resultFormat(), text: eq.text, math: { omml: eq.omml } }, rev)
-          } else if (fieldCachedRuns.length > 0) {
-            // any other field (HYPERLINK with switches, MERGEFIELD mail-merge
-            // labels...): the cached result is still the visible text — keep it
-            // as plain runs. Body paragraphs with these fields stay on the
-            // passthrough path (onlyXeFields rejects them), so this only feeds
-            // display-only contexts such as table cells and textbox content.
+          } else if (fieldRevs.size > 1) {
+            // a tracked change in its result: plain runs, the field goes (the guard refuses)
             for (const cached of fieldCachedRuns) pushRun(cached, rev)
+          } else if (fieldCached !== '') {
+            // any other field (MERGEFIELD, SEQ, a formula, IF with fields nested in its
+            // code...): its result in the first result run's format, its code kept as read.
+            // Body paragraphs with these fields stay on the passthrough path (onlyXeFields
+            // rejects them), so this feeds table cells and text boxes; a field without a
+            // result is kept by the writer (lostMarkers)
+            pushRun(
+              {
+                ...resultFormat(),
+                text: fieldCached,
+                instrField: fieldInstr.trim(),
+                ...(fieldCode ? { fldCodeXml: fieldCode.join('') } : {}),
+                ...(link ? { link } : {}),
+              },
+              rev,
+            )
           }
           fieldInstr = ''
           fieldSeparated = false
@@ -4167,6 +4203,7 @@ function extractRuns(
         if (cached) {
           fieldCached += cached.text
           fieldCachedRuns.push(cached)
+          fieldRevs.add(rev)
         }
       }
       return
@@ -4255,21 +4292,25 @@ function extractRuns(
       } else if (run) pushRun(run, rev)
     }
   }
-  // w:fldSimple carrying an instruction the complex-field path folds (XE,
-  // REF, simple inline fields) becomes the same run, so the paragraph stays
-  // editable and the field survives regeneration; other instructions keep
-  // their cached result as plain runs
+  // w:fldSimple becomes the run the complex-field path makes (XE, REF) or one field run
+  // written back as a w:fldSimple, so the field survives regeneration
   const foldSimpleField = (node: XNode, link: Run['link'] | undefined, rev?: RevCtx) => {
     const instr = String(attrsOf(node)['w:instr'] ?? '')
     const xe = XE_INSTR_RE.exec(instr)
     const ref = REF_INSTR_RE.exec(instr)
-    if (!xe && !ref && !SIMPLE_INLINE_FIELD_RE.test(instr) && !STYLEREF_INSTR_RE.test(instr)) {
-      walk(childrenOf(node), link, rev)
-      return
-    }
     const first = runs.length
     walk(childrenOf(node), link, rev)
     const cached = runs.splice(first)
+    const modeled = xe || ref || SIMPLE_INLINE_FIELD_RE.test(instr) || STYLEREF_INSTR_RE.test(instr)
+    // a result one text run cannot hold (INCLUDEPICTURE's picture, a tracked change) stays as read
+    if (
+      !instr.trim() ||
+      (!modeled &&
+        cached.some((r) => r.image || r.math || r.ins !== rev?.ins || r.del !== rev?.del))
+    ) {
+      runs.push(...cached)
+      return
+    }
     const text = cached.map((r) => r.text).join('')
     const format = cached[0]
       ? Object.fromEntries(Object.entries(cached[0]).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)))
@@ -4295,6 +4336,11 @@ function extractRuns(
           ...format,
           text: text || ' ',
           instrField: instr.trim(),
+          // its other attributes (w:fldLock...) as read
+          fldSimple: Object.entries(attrsOf(node))
+            .filter(([k]) => k !== 'w:instr' && k !== 'w:dirty')
+            .map(([k, v]) => ` ${k}="${escapeXmlAttr(v)}"`)
+            .join(''),
           ...(dirty ? { fldDirty: true } : {}),
           ...(link ? { link } : {}),
         },
@@ -4409,6 +4455,8 @@ function extractRuns(
         // Skip only inside an enclosing complex field's instruction phase.
         if (fieldDepth === 0) foldSimpleField(node, link, rev)
         else if (fieldSeparated) walk(childrenOf(node), link, rev)
+        // nested in a field's instruction, it belongs to the code kept as read
+        else fieldCode?.push(serializeXNode(node))
       } else if (name === 'w:br') {
         // Word honors a <w:br> sitting outside any <w:r> (direct child of w:p / w:ins)
         pushRun({ text: breakCharOf(attrsOf(node)) }, rev)

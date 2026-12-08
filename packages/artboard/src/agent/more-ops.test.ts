@@ -227,6 +227,7 @@ describe('picture ops', () => {
       imageEditor: async () => ({
         openImageEditor: async () => null,
         removePictureBackground: cut,
+        pictureFrames: async () => null,
       }),
     })
     const { output, undo } = await run([{ op: 'removeBackground', id: 'img' }])

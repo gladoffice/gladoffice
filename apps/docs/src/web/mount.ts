@@ -415,11 +415,16 @@ export async function mountEditor(
     // the document's revision for the shell: one more on every unsaved report (an edit, an
     // undo, a setting), none for a clean one (docs/spec/shell.md, Save state)
     let rev = 0
+    // Markdown is unsaved while it differs from the file, so an edit back to the opened text
+    // reads clean; it is still a change the recovery copy must take (shell.md, Save state)
+    let markdownUnsaved = false
     const reportDirty = (dirty: boolean) => {
       if (disposed || loading) return
       const unsaved = untrack(() => (markdown ? markdown.dirty : dirty))
+      const backToFile = markdownUnsaved && !unsaved
+      markdownUnsaved = !!markdown && unsaved
       if (!context.onEdit) context.onDirty(unsaved)
-      else if (unsaved) context.onEdit((rev += 1))
+      else if (unsaved || backToFile) context.onEdit((rev += 1))
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -506,7 +511,7 @@ export async function mountEditor(
         if (disposed) return
         if (!context.openNew) throw new Error('Opening a derived document is not available.')
         await enqueue(async () => {
-          const file = await captureCurrent(true, true)
+          const file = await captureCurrent('copy', true)
           if (disposed) return
           context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
         })
@@ -634,6 +639,7 @@ export async function mountEditor(
         if (!controller.adoptSavedFile(file, { clean, receipt: capture.receipt })) return
         captures.clear()
         session.adoptSaved(file)
+        markdownUnsaved = false
         // the saved file was written by this version
         newerGladdoc = false
         lastTitle = file.name
@@ -682,11 +688,12 @@ export async function mountEditor(
       convert,
     }
     async function captureCurrent(
-      background = false,
+      purpose: 'save' | 'copy' | 'recovery' = 'save',
       preserveName = false,
       format?: string,
       keepAlive?: () => void,
     ): Promise<EditorCapture> {
+      const background = purpose !== 'save'
       const notReady = nothingToSave()
       if (notReady) throw notReady
       if (disposed) throw closedError()
@@ -733,7 +740,7 @@ export async function mountEditor(
         }
       }
       const owner = controller.doc?.parsed
-      const result = await controller.serializeDocument()
+      const result = await controller.serializeDocument({ recovery: purpose === 'recovery' })
       let bytes = result.bytes
       if (isDocsLegacy(sourceFormat)) {
         const converted = await convert(
@@ -765,6 +772,9 @@ export async function mountEditor(
         bytes,
         preserveName || session.file ? session.name : result.name,
       )
+      // the field guard skipped this copy: restored, it never replaces the file unasked
+      // (docs-source-roundtrip.md, Every field written once)
+      if (purpose === 'recovery') return { ...file, saveAsFirst: true }
       return background
         ? file
         : remember(file, {
@@ -865,7 +875,7 @@ export async function mountEditor(
           // the snapshot taken later holds at least this revision (shell.md, Save state)
           const captured = rev
           const capture = await captureCurrent(
-            options?.background,
+            options?.background ? 'recovery' : 'save',
             false,
             options?.format,
             options?.onProgress,

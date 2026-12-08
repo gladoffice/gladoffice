@@ -329,7 +329,7 @@ describe('workspace control', () => {
       expect(Object.keys(saving.inputSchema.properties as object)).not.toContain('deliver')
     }
     const open = docked.find((tool) => tool.name === 'file_open')!
-    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId', 'editor'])
     expect(await dock.call('file_open', { name: 'a.txt', bytesBase64: 'QQ==' })).toMatchObject({
       ok: false,
       code: 'forbidden',
@@ -444,7 +444,9 @@ describe('workspace control', () => {
       tabId: 'opened',
       title: 'Report.docx',
     })
-    expect(host.open).toHaveBeenCalledWith('r1', false)
+    expect(host.open).toHaveBeenCalledWith('r1', false, undefined)
+    await dock.call('file_open', { recentId: 'r1', editor: 'code' })
+    expect(host.open).toHaveBeenLastCalledWith('r1', false, 'code')
     expect(await dock.call('file_open', { recentId: 'gone' })).toMatchObject({
       ok: false,
       code: 'stale',
@@ -716,6 +718,7 @@ describe('workspace control', () => {
     expect(host.openBytes).toHaveBeenLastCalledWith(
       { name: 'Empty.txt', bytes: new Uint8Array() },
       false,
+      undefined,
     )
     const refused = [
       await bridge.call('file_open', {}),
@@ -981,6 +984,26 @@ describe('workspace control', () => {
     const dock = createWorkspaceControl(withHook, { caller: 'dock', tabId: 'b' })
     await dock.call('tab_execute', { tabId: 'b', tool: 'append', input: {} })
     expect(outsideEdit).toHaveBeenCalledTimes(1)
+  })
+
+  it("a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses", async () => {
+    // docs/spec/agent-connector.md, live tools; packages/cli/tests/headless-parity.json
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const calls = [
+      { tool: 'image_apply', input: { ops: [{ op: 'recognizeText', addLayers: true }] } },
+      { tool: 'image_apply', input: { ops: [{ op: 'removeBackground' }] } },
+      { tool: 'pdf_ocr', input: { pages: [1], languages: ['deu'] } },
+      { tool: 'pdf_image_cutout', input: { page: 1, imageIndex: 0, value: 30 } },
+    ]
+    for (const { tool, input } of calls)
+      expect(await bridge.call('tab_execute', { tabId: 'b', tool, input })).toMatchObject({
+        ok: true,
+      })
+    const seen = vi
+      .mocked(surfaces.get('b')!.execute)
+      .mock.calls.map(([{ call }]) => ({ tool: call.name, input: call.input }))
+    expect(seen).toEqual(calls)
   })
 
   it('a bridge caller gets compact JPEG pictures unless it asks for full ones', async () => {
@@ -1429,7 +1452,7 @@ describe('where is X (docs/spec/command-search.md, The assistant asks where)', (
     )
     // the dock's limits: no bridge-only properties
     const open = home.listTools().tools.find((tool) => tool.name === 'file_open')!
-    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId', 'editor'])
     expect(await home.call('document_save', {})).toMatchObject({
       ok: false,
       code: 'forbidden',

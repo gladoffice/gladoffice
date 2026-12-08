@@ -19,7 +19,7 @@
     },
     {
       "title": "Elige dónde guardarlo",
-      "text": "La pestaña pasa a editar el nuevo `.docx`."
+      "text": "El nuevo archivo `.docx` es una copia: la pestaña sigue mostrando tu `.doc`. Abre el `.docx` para seguir editándolo."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Las macros no se conservan porque DOCX no puede contenerlas. Guarda como Documento de Word habilitado para macros (.docm) si necesitas un tipo de archivo que las admita."
     },
     {
-      "text": "El historial de deshacer termina al guardar como, porque la pestaña vuelve a abrirse con el nuevo archivo."
+      "text": "La pestaña del `.doc` conserva su historial de deshacer. El `.docx` se abre sin historial propio."
     }
   ],
   "sections": [

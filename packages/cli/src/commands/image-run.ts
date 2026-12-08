@@ -4,9 +4,9 @@
  * editor's own read and ops on a picture file, everything local. The file formats are
  * formats/image-file.ts: JPEG, WebP, BMP and AVIF go through the local browser's decoder
  * and JPEG and lossy WebP out through the app's canvas encoder there
- * (formats/image-browser.ts). Ops that need the app's browser or a model are refused,
- * naming the live tab that can run them, and so are the frames ops: the command line opens
- * and saves no animation.
+ * (formats/image-browser.ts). The cut-out model runs here (`@gladoffice/cutout/node`); ops
+ * that need the app's browser or another model are refused, naming the live tab that can run
+ * them, and so are the frames ops: the command line opens and saves no animation.
  */
 import { existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -40,7 +40,8 @@ import {
   WRITES,
 } from '../formats/image-file'
 import { pictureBrowser } from '../formats/image-browser'
-import { pictureLibrary } from '../resources'
+import type { Pixels } from '@gladoffice/image-editor/pixels'
+import { cutoutModelDir, pictureLibrary } from '../resources'
 
 const VERBS = ['read', 'apply']
 /** image read's sections: the editor's own, and the preview alone */
@@ -220,10 +221,11 @@ async function apply(
         suggestion: 'write a PNG (--out <file>.png), or leave setDocumentInfo out of the batch',
       },
     )
-  const [
-    { applyImageOps, imageOps, needText, inProcessFill },
-    { imageOpCatalog, CUTOUT_GUIDANCE },
-  ] = await Promise.all([import('@gladoffice/image-editor/agent'), import('../formats/image')])
+  const [{ applyImageOps, imageOps, needText, inProcessFill, subject }, { imageOpCatalog }] =
+    await Promise.all([import('@gladoffice/image-editor/agent'), import('../formats/image')])
+  // the cut-out model in this process, opened on its first op (docs/spec/image-editor.md, AI → CLI and MCP)
+  const modelDir = cutoutModelDir()
+  const find = modelDir ? (await import('@gladoffice/cutout/node')).nodeSubject(modelDir) : null
   // the ops the app runs but the command line cannot (the frames ops: no animation is opened
   // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
   const modelOps = new Set(
@@ -258,10 +260,7 @@ async function apply(
                 index,
                 op: names[index]!,
                 code: 'unavailable',
-                message:
-                  names[index] === 'removeBackground'
-                    ? CUTOUT_GUIDANCE
-                    : `${names[index]}: ${refusedOps.get(names[index]!)}`,
+                message: `${names[index]}: ${refusedOps.get(names[index]!)}`,
                 needs: modelOps.has(names[index]!) ? 'model' : 'app',
                 run_in: 'live_tab_execute',
               },
@@ -273,6 +272,7 @@ async function apply(
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
+            ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),
             library: async (name) => {
               const path = libraryPicturePath(name) ?? resolveInput(name, ctx)
               const { doc } = await loadPicture(path, browser, ctx)
@@ -281,12 +281,7 @@ async function apply(
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        (f) =>
-          f.code === 'unavailable'
-            ? f.op === 'removeBackground'
-              ? CUTOUT_GUIDANCE
-              : APP_ONLY
-            : suggestion(f),
+        (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail = {
@@ -306,12 +301,19 @@ async function apply(
       detail,
       ...warned,
     })
+  // a batch of only pickColor reads: the file stays as it is (an animated GIF keeps its frames)
+  if (
+    out === undefined &&
+    ran.length &&
+    ran.every((op) => (op as { op?: unknown }).op === 'pickColor')
+  )
+    return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  // a batch that only sets the Info of a PNG rewrites its text chunks, never its pixels, so
+  // a batch that only sets the Info of a PNG (and reads colours) rewrites its text chunks, never its pixels, so
   // an animated PNG or a larger one than the editor opens keeps every other byte; a
   // conversion, a pixel op that applied or --colors encodes the picture
   const infoOnly =
@@ -319,7 +321,7 @@ async function apply(
     target === 'png' &&
     flags.colors === undefined &&
     ran.length > 0 &&
-    ran.every((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
+    ran.every((op) => [INFO_OP, 'pickColor'].includes((op as { op?: string } | null)?.op ?? ''))
   await writeChecked(
     output,
     infoOnly

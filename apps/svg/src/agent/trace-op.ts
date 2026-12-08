@@ -7,7 +7,8 @@
  * (`insertTrace`).
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { DEFAULTS, type TraceRequest, type TraceResult } from '@gladoffice/trace-wasm'
+import { DEFAULTS, type Rgb, type TraceRequest, type TraceResult } from '@gladoffice/trace-wasm'
+import { parseHexColor } from '@gladoffice/ui/color'
 import type { Project } from '../model/types'
 import type { insertTrace } from '../trace/insert'
 
@@ -19,6 +20,43 @@ export type Traced = { result: TraceResult; insert: typeof insertTrace } | { err
 
 /** the outer group's name: Trace image's (trace.groupName in English) */
 const GROUP_NAME = 'Traced image'
+
+/** the dialog's settings an op names (already checked against its schema) */
+const SETTINGS = [
+  'colors',
+  'mode',
+  'detail',
+  'smoothness',
+  'corners',
+  'layers',
+  'ignoreBackground',
+  'draw',
+  'perfectShapes',
+  'gradients',
+  'quality',
+] as const
+
+/** null when the palette is malformed: the op is not traced and its schema check rejects it */
+function traceRequest(op: Record<string, unknown>): TraceRequest | null {
+  const given = Object.fromEntries(SETTINGS.filter((key) => key in op).map((key) => [key, op[key]]))
+  const palette = op.palette as { colors?: unknown; strict?: boolean } | undefined
+  const parsed = Array.isArray(palette?.colors)
+    ? palette.colors.map((color) => (typeof color === 'string' ? parseHexColor(color) : null))
+    : []
+  if (palette && (!parsed.length || parsed.some((rgb) => !rgb))) return null
+  return {
+    preset: (op.preset ?? 'auto') as TraceRequest['preset'],
+    ...given,
+    ...(palette
+      ? {
+          palette: {
+            colors: parsed.map((rgb) => [rgb!.r, rgb!.g, rgb!.b] as Rgb),
+            strict: palette.strict === true,
+          },
+        }
+      : {}),
+  }
+}
 
 /** the trace of each traceImage op of `ops` (canonical, not yet checked), by its index */
 export async function traceBatch(
@@ -46,10 +84,8 @@ export async function traceBatch(
       traced.set(index, { error: 'traceImage cannot run here' })
       continue
     }
-    const request = {
-      preset: (op.preset ?? 'auto') as TraceRequest['preset'],
-      ...(typeof op.colors === 'number' ? { colors: op.colors } : {}),
-    }
+    const request = traceRequest(op)
+    if (!request) continue
     try {
       traced.set(index, { result: await tracer(node.href, request), insert })
     } catch (error) {
@@ -73,7 +109,7 @@ export function traceImageOp(
   const image = String(op.image)
   const inserted = traced.insert(project, image, traced.result, {
     keepOriginal: op.keepOriginal === true,
-    decimals: DEFAULTS.decimals,
+    decimals: (op.decimals as number | undefined) ?? DEFAULTS.decimals,
     name: GROUP_NAME,
   })
   if (!inserted) throw new OpError(`${image} was removed earlier in this batch`, 'target_not_found')

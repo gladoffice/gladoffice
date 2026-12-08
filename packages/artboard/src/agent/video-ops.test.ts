@@ -127,8 +127,9 @@ describe('video ops', () => {
       loop: true,
       volume: 0.4,
       duck: false,
-      // a loop fills the video from its start (4 + 6 s when it was added)
-      duration: 8000,
+      // a loop fills the video from its start (4 + 6 s when it was added), and follows the
+      // scene addPage adds after it, op by op as in the editor
+      duration: 13000,
     })
     expect(doc.pages).toHaveLength(3)
     // one batch is one undo step

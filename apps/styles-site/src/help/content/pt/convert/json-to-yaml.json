@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "A aba passa a mostrar o novo arquivo YAML."
+      "text": "O arquivo YAML é uma cópia: a aba continua no seu arquivo JSON. Abra o arquivo YAML para editá-lo."
     }
   ],
   "kept": [

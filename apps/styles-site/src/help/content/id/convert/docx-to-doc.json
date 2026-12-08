@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Pada kali pertama, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Tab lalu mengedit `.doc`, dan Simpan terus menulis DOC."
+      "text": "Saat pertama kali digunakan, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Berkas `.doc` adalah salinan. Tab tetap menampilkan `.docx` Anda."
     }
   ],
   "kept": [

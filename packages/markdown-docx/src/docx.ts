@@ -10,6 +10,7 @@ import {
   generateTableModelXml,
   mathParagraphXml,
   parseDocx,
+  readSectionSettings,
   saveDocx,
 } from '@gladoffice/docx-engine'
 import { latexToOmml } from '@gladoffice/math-latex/parse'
@@ -17,6 +18,7 @@ import type {
   GeneratedBlock,
   NewImage,
   ParaFormat,
+  ParsedDoc,
   Run,
   SaveBlock,
   SaveOptions,
@@ -113,6 +115,8 @@ interface WalkContext {
   pendingImages: Array<{ index: number; src: string; alt: string }>
   /** diagram fences, drawn after the walk; each keeps its code block if it cannot be */
   pendingDiagrams: Array<{ index: number; lang: DiagramLang; source: string }>
+  /** the section's text width (twips): a table's columns share it */
+  textWidth: number
 }
 
 function mergeFormat(base: ParaFormat | undefined, extra: ParaFormat): ParaFormat {
@@ -226,7 +230,7 @@ function tableParagraphs(cell: JSONContent): TableParagraph[] {
   return paras.length > 0 ? paras : [{ runs: [] }]
 }
 
-function mapTable(node: JSONContent): TableModel {
+function mapTable(node: JSONContent, textWidth: number): TableModel {
   const rows: TableCell[][] = []
   for (const row of node.content ?? []) {
     if (row.type !== 'tableRow') continue
@@ -235,16 +239,28 @@ function mapTable(node: JSONContent): TableModel {
       if (cell.type !== 'tableCell' && cell.type !== 'tableHeader') continue
       const isHeader = cell.type === 'tableHeader'
       const rich = tableParagraphs(cell)
+      // the engine's limit, so the widths below count the columns it writes
+      const span = Math.min(Math.floor(Number(cell.attrs?.colspan)) || 1, 1000)
       cells.push({
         paras: rich.map((p) => p.runs.map((r) => r.text).join('')),
         richParas: rich,
-        ...(Number(cell.attrs?.colspan) > 1 ? { colSpan: Number(cell.attrs?.colspan) } : {}),
+        ...(span > 1 ? { colSpan: span } : {}),
         ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
       })
     }
     if (cells.length > 0) rows.push(cells)
   }
-  return { rows }
+  // the engine's own default grid is US Letter's 9,360 twips, wider than A4's text
+  const columns = rows.reduce(
+    (most, row) =>
+      Math.max(
+        most,
+        row.reduce((n, cell) => n + (cell.colSpan ?? 1), 0),
+      ),
+    1,
+  )
+  const width = Math.floor(textWidth / columns)
+  return { rows, colWidthsTwips: Array.from({ length: columns }, () => width) }
 }
 
 function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void {
@@ -310,7 +326,7 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
       })
       break
     case 'table':
-      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(node)) })
+      ctx.blocks.push({ kind: 'xml', xml: generateTableModelXml(mapTable(node, ctx.textWidth)) })
       break
     case 'blockMath': {
       const latex = String(node.attrs?.latex ?? '')
@@ -334,18 +350,24 @@ function walkBlock(ctx: WalkContext, node: JSONContent, base?: ParaFormat): void
   }
 }
 
-/** Map a ProseMirror document to docx-engine SaveBlocks (pure except image loading) */
+/**
+ * Map a ProseMirror document to docx-engine SaveBlocks for `into`, the parsed document
+ * they will be saved into (pure except image loading).
+ */
 export async function mapDocToSaveBlocks(
   doc: JSONContent,
+  into: ParsedDoc,
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
 ): Promise<DocxMapping> {
+  const section = readSectionSettings(into)
   const ctx: WalkContext = {
     blocks: [],
     restartNums: [],
     nextOrderedNumId: 100,
     pendingImages: [],
     pendingDiagrams: [],
+    textWidth: section.pageWidth - section.marginLeft - section.marginRight,
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
 
@@ -378,7 +400,7 @@ export async function exportDocxBytes(
   loadImage: ImageLoader,
   drawDiagram?: DiagramRenderer,
 ): Promise<Uint8Array> {
-  const mapping = await mapDocToSaveBlocks(doc, loadImage, drawDiagram)
   const parsed = await parseDocx(await buildBlankDocx())
+  const mapping = await mapDocToSaveBlocks(doc, parsed, loadImage, drawDiagram)
   return saveDocx(parsed, mapping.blocks, mapping.options)
 }

@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan berkas baru",
-      "text": "Pilih lokasi penyimpanan. Tab dibuka kembali pada `.xlsx`, dan penyimpanan berikutnya mempertahankan format tersebut."
+      "text": "Pilih lokasi penyimpanan. Berkas `.xlsx` adalah salinan. Tab tetap menampilkan `.xls` Anda. Buka `.xlsx` untuk melanjutkan pengeditan di sana."
     }
   ],
   "kept": [

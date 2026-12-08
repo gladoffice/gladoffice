@@ -71,14 +71,19 @@ export interface CropRect {
   b: number
 }
 
+/** The kept part in whole pixels, as the app's canvas and the CLI's codecs both cut it. */
+export function cropBox(crop: CropRect, width: number, height: number) {
+  return {
+    sx: Math.round(crop.l * width),
+    sy: Math.round(crop.t * height),
+    sw: Math.max(1, Math.round((crop.r - crop.l) * width)),
+    sh: Math.max(1, Math.round((crop.b - crop.t) * height)),
+  }
+}
+
 /** The Crop dialog's raster crop: the kept part of `image` re-encoded (JPEG stays JPEG, others PNG). */
 export function cropImageDataUrl(image: HTMLImageElement, crop: CropRect, sourceDataUrl: string) {
-  const width = image.naturalWidth
-  const height = image.naturalHeight
-  const sx = Math.round(crop.l * width)
-  const sy = Math.round(crop.t * height)
-  const sw = Math.max(1, Math.round((crop.r - crop.l) * width))
-  const sh = Math.max(1, Math.round((crop.b - crop.t) * height))
+  const { sx, sy, sw, sh } = cropBox(crop, image.naturalWidth, image.naturalHeight)
   const canvas = document.createElement('canvas')
   canvas.width = sw
   canvas.height = sh

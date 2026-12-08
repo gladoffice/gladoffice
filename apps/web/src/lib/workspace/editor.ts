@@ -192,8 +192,12 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (isViewer(kind) && !(data.file && kindForFile(data.file))) return
     const make = (show: boolean) => {
       const created = createTab(kind, data.file, undefined, show)
-      // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
-      if (data.file && !isViewer(kind)) created.dirty = true
+      // A derived copy exists nowhere yet: closing it asks to save, and its first save asks
+      // where and adopts the file (a viewer never edits it).
+      if (data.file && !isViewer(kind)) {
+        created.dirty = true
+        created.seedFromFile()
+      }
       // a template's New file: "Untitled …" of its kind, as a new document from Home
       // (shell.md, Names never come from a template); its first save asks where
       if (data.file && data.untitled) {
@@ -201,7 +205,6 @@ function receive(tab: Tab, data: EditorToShell): void {
         created.named = false
         created.fromFile = false
         created.openedAs = undefined
-        created.seedFromFile()
       }
     }
     // an item that could not go in, opening late: the refused items' rule (libraries.md, 3)
@@ -226,6 +229,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a newer GladOffice's file opens read-only: never saved over, as an import report;
     // a tab reopened after a Save As holds the copy the user just picked
     if (tab.file && !tab.reopenedOnSave) keepNewerFile(tab)
+  } else if (data.type === 'opened-as-copy') {
+    // the opened file is only the copy's source: the tab has no file of its own yet, as a
+    // seeded one (shell.md, Save as type)
+    tab.seedFromFile()
   } else if (data.type === 'newer-format') {
     // a newer major opened read-only, what this version reads of it (an SVG's drawing, a 3D
     // scene's geometry): the strip says so, and the file is never saved over
@@ -583,6 +590,7 @@ export async function mountInPage(
       onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       onFontReport: (fonts) => receiveMounted({ type: 'font-report', fonts }),
       onSaveAsFirst: () => receiveMounted({ type: 'save-as-first' }),
+      onOpenedAsCopy: () => receiveMounted({ type: 'opened-as-copy' }),
       onNewerFormat: (newer) => receiveMounted({ type: 'newer-format', newer }),
       onCompositionNotes: (notes) => receiveMounted({ type: 'composition-notes', notes }),
       request: (command) => receiveMounted({ type: 'command', command }),

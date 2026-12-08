@@ -46,8 +46,6 @@ interface CompressedSize {
   raw: number
   gzip: number
   brotli: number
-  /** the Brotli size of the file as served, hashes and all: what a transfer-time model needs */
-  brotliServed: number
 }
 
 /** the content hashes in the names of Vite's output files: every file under `assets/` in `paths`, relative to the output folder */
@@ -73,12 +71,10 @@ parentPort.on('message', (file) => {
       ? text.replace(/-([A-Za-z0-9_-]{8})(?=\\.\\w)/g, (name, hash) => (hashes.has(hash) ? '-xxxxxxxx' : name))
       : text
     const measured = normal === text ? bytes : Buffer.from(normal, 'latin1')
-    const size = brotli(measured)
     parentPort.postMessage({
       raw: bytes.length,
       gzip: gzipSync(measured, { level: 9 }).length,
-      brotli: size,
-      brotliServed: measured === bytes ? size : brotli(bytes),
+      brotli: brotli(measured),
     })
   } catch (error) {
     parentPort.postMessage({ error: String((error && error.stack) || error) })
@@ -119,8 +115,8 @@ export async function compressedSizes(
         worker.postMessage(file)
       })
       idle.push(worker)
-      const { raw, gzip, brotli, brotliServed } = sizes
-      results[index] = { file, raw, gzip, brotli, brotliServed }
+      const { raw, gzip, brotli } = sizes
+      results[index] = { file, raw, gzip, brotli }
     })
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()))

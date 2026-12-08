@@ -153,6 +153,61 @@ describe('encodings and line endings in Code & Text', () => {
     second.handle.dispose()
   })
 
+  it('a recovery copy keeps the chosen save encoding after a reload', async () => {
+    const first = await open(file('cities.txt', gbk()))
+    first.editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    first.choose('encoding', 'save', 'gb18030')
+    const recovery = await first.handle.save({ background: true })
+    first.handle.dispose()
+    // the reload mounts the recovery copy (shell.md, Save state)
+    const { handle, editor, picker } = await open(recovery, 'ja')
+    expect(editor.state.doc.toString()).toBe(`新${chinese}`)
+    expect(picker('encoding').textContent?.trim()).toBe('GBK')
+    editor.dispatch({ changes: { from: 0, insert: '旧' } })
+    flushSync()
+    const saved = await handle.save()
+    expect([...saved.bytes]).toEqual([...encodeText(`旧新${chinese}`, 'gb18030', false)!])
+    handle.dispose()
+    // a clean reload restores the saved file itself: it keeps the encoding too
+    const again = await open(saved, 'ja')
+    again.editor.dispatch({ changes: { from: 0, insert: '再' } })
+    flushSync()
+    expect([...(await again.handle.save()).bytes]).toEqual([
+      ...encodeText(`再旧新${chinese}`, 'gb18030', false)!,
+    ])
+    again.handle.dispose()
+  })
+
+  it('an unedited file saved with a chosen encoding keeps it after a reload', async () => {
+    const first = await open(file('cities.txt', gbk()))
+    first.choose('encoding', 'save', 'gb18030')
+    const saved = await first.handle.save()
+    first.handle.dispose()
+    const { handle, editor } = await open(saved, 'ja')
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    expect([...(await handle.save()).bytes]).toEqual([
+      ...encodeText(`新${chinese}`, 'gb18030', false)!,
+    ])
+    handle.dispose()
+  })
+
+  it("a file's own charset parameter is not a save encoding the user chose", async () => {
+    const western = 'Café\n'
+    const { handle, editor } = await open(
+      {
+        ...file('notes.txt', encodeText(western, 'windows-1252', false)!),
+        mimeType: 'text/plain;charset=windows-1252',
+      },
+      'en',
+    )
+    editor.dispatch({ changes: { from: 0, insert: 'é' } })
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(`é${western}`)
+    handle.dispose()
+  })
+
   it("an encoding chosen while a save writes is the next save's", async () => {
     const { handle, editor, choose } = await open(file('cities.txt', gbk()))
     editor.dispatch({ changes: { from: 0, insert: '新' } })
@@ -164,6 +219,27 @@ describe('encodings and line endings in Code & Text', () => {
     expect([...(await handle.save()).bytes]).toEqual([
       ...encodeText(`新${chinese}`, 'gb18030', false)!,
     ])
+    handle.dispose()
+  })
+
+  it("an encoding chosen back to the original while a save writes is the next save's", async () => {
+    const { handle, choose, ctx } = await open(file('plain.txt', new TextEncoder().encode('abc\n')))
+    ctx.onEdit = vi.fn()
+    choose('encoding', 'save', 'utf-16le')
+    const writing = await handle.save()
+    choose('encoding', 'save', 'utf-8')
+    expect(ctx.onEdit).toHaveBeenLastCalledWith(writing.rev! + 1)
+    handle.saved?.(writing, writing.rev)
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('abc\n')
+    handle.dispose()
+  })
+
+  it('Reopen with encoding keeps a chosen save encoding', async () => {
+    const { handle, choose } = await open(file('plain.txt', new TextEncoder().encode('abc\n')))
+    choose('encoding', 'save', 'utf-16le')
+    choose('encoding', 'reopen', 'utf-8')
+    expect([...(await handle.save()).bytes]).toEqual([...encodeText('abc\n', 'utf-16le', true)!])
     handle.dispose()
   })
 })

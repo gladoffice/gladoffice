@@ -19,7 +19,7 @@
     },
     {
       "title": "Continuez dans le classeur",
-      "text": "L’onglet se rouvre sur le `.xlsx` : les mises en forme et formules ajoutées désormais sont conservées."
+      "text": "Le fichier `.xlsx` est une copie : l’onglet reste sur le `.tsv`. Ouvrez le `.xlsx` pour y ajouter des mises en forme et des formules qui seront conservées."
     }
   ],
   "kept": [

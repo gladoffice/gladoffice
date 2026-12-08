@@ -125,6 +125,20 @@ const PROPERTY_KINDS: Record<string, number[] | null> = {
   ],
   opacity: null,
   fontSize: [ANNOT.FREETEXT],
+  // the kinds the page lets the user drag, and those with resize handles (AnnotLayer.svelte)
+  translate: [
+    ANNOT.SQUARE,
+    ANNOT.CIRCLE,
+    ANNOT.FREETEXT,
+    ANNOT.STAMP,
+    ANNOT.TEXT,
+    ANNOT.INK,
+    ANNOT.LINE,
+    ANNOT.POLYGON,
+    ANNOT.POLYLINE,
+  ],
+  rect: [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.FREETEXT, ANNOT.STAMP],
+  contents: null,
 };
 
 /** The text-markup spec the markup tools create from a native character range. */
@@ -149,6 +163,16 @@ export function markupSpec(
     ...(input.note ? { contents: input.note as string } : {}),
   };
 }
+
+/** The geometry fields each pdf_shape_add shape takes, in schema order. */
+const SHAPE_FIELDS: Record<string, string[]> = {
+  rectangle: ['rect'],
+  ellipse: ['rect'],
+  line: ['start', 'end'],
+  arrow: ['start', 'end'],
+  polygon: ['points'],
+  polyline: ['points'],
+};
 
 function shapeStyle(input: Record<string, unknown>, style: AnnotStyle) {
   return {
@@ -206,32 +230,49 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_shape_add',
-      'Draw a rectangle, ellipse, line or arrow annotation on a page. A rectangle or ellipse takes rect, a line or arrow start and end, in native PDF points.',
+      'Draw a rectangle, ellipse, line, arrow, polygon or polyline annotation on a page. A rectangle or ellipse takes rect, a line or arrow start and end, a polygon (at least 3) or polyline (at least 2) points, in native PDF points.',
       {
         page: schema.page,
-        shape: { type: 'string', enum: ['rectangle', 'ellipse', 'line', 'arrow'] },
+        shape: {
+          type: 'string',
+          enum: ['rectangle', 'ellipse', 'line', 'arrow', 'polygon', 'polyline'],
+        },
         rect: schema.rect,
         start: point,
         end: point,
+        points: { type: 'array', items: point, minItems: 2, maxItems: 500 },
         color: { ...schema.color, description: 'Stroke colour, #rrggbb.' },
-        fill: { ...schema.color, description: 'Fill colour for a rectangle or ellipse.' },
+        fill: {
+          ...schema.color,
+          description: 'Fill colour for a rectangle, ellipse or polygon.',
+        },
         width: { type: 'number', minimum: 0, maximum: 72, description: 'Stroke width in points.' },
         note: markupNote,
       },
-      ['rect', 'start', 'end', 'color', 'fill', 'width', 'note'],
+      ['rect', 'start', 'end', 'points', 'color', 'fill', 'width', 'note'],
     ),
     needs: ['annotate'],
     prepare(input, { pageCount, style }) {
       const index = pageIndex(input.page, pageCount);
-      const line = input.shape === 'line' || input.shape === 'arrow';
-      if (line ? !input.start || !input.end || input.rect : !input.rect || input.start || input.end)
-        throw new PdfAgentFailure(
-          'invalid',
-          line
-            ? 'A line or arrow takes start and end only.'
-            : 'A rectangle or ellipse takes rect only.',
-        );
+      const kind = input.shape as string;
+      const fields = SHAPE_FIELDS[kind]!;
+      const given = ['rect', 'start', 'end', 'points'].filter((key) => input[key] !== undefined);
+      if (given.join() !== fields.join())
+        throw new PdfAgentFailure('invalid', `A ${kind} takes ${fields.join(' and ')} only.`);
       const base = shapeStyle(input, style);
+      if (kind === 'polygon' || kind === 'polyline') {
+        const vertices = (input.points as { x: number; y: number }[]).map((p) => ({ ...p }));
+        if (kind === 'polygon' && vertices.length < 3)
+          throw new PdfAgentFailure('invalid', 'A polygon takes at least 3 points.');
+        const spec: AnnotationSpec = {
+          subtype: kind === 'polygon' ? ANNOT.POLYGON : ANNOT.POLYLINE,
+          vertices,
+          ...base,
+          ...(kind === 'polyline' ? { interiorColor: null } : {}),
+        };
+        return { edit: create(index, spec), done: `Added the ${kind}.` };
+      }
+      const line = kind === 'line' || kind === 'arrow';
       const spec: AnnotationSpec = line
         ? {
             subtype: ANNOT.LINE,
@@ -252,31 +293,46 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_textbox_add',
-      'Add a text box (FreeText annotation) with the given text in a rectangle of native PDF points. It sits on top of the page; use pdf_text_insert to add text to the page content itself.',
+      'Add a text box (FreeText annotation) with the given text in a rectangle of native PDF points. pointTo makes it a callout whose line points from the box to that point, as the Callout tool draws. It sits on top of the page; use pdf_text_insert to add text to the page content itself.',
       {
         page: schema.page,
         rect: schema.rect,
         text: schema.text(),
         fontSize: { type: 'number', minimum: 4, maximum: 144, description: 'points' },
         textColor: schema.color,
+        pointTo: point,
       },
-      ['fontSize', 'textColor'],
+      ['fontSize', 'textColor', 'pointTo'],
     ),
     needs: ['annotate'],
     prepare(input, { pageCount, style }) {
       const index = pageIndex(input.page, pageCount);
+      const rect = validRect(input.rect as Rect);
+      const middle = (rect.bottom + rect.top) / 2;
+      const callout = input.pointTo
+        ? {
+            // the Callout tool's line: from the point, a knee 20 pt left of the box, to its middle
+            callout: [
+              { ...(input.pointTo as { x: number; y: number }) },
+              { x: rect.left - 20, y: middle },
+              { x: rect.left, y: middle },
+            ],
+            color: hexColor(style.strokeColor),
+            strokeWidth: Math.max(1, style.strokeWidth),
+          }
+        : { strokeWidth: 0 };
       return {
         edit: create(index, {
           subtype: ANNOT.FREETEXT,
-          rect: validRect(input.rect as Rect),
+          rect,
           fontSize: (input.fontSize as number | undefined) ?? style.fontSize,
           textColor: hexColor((input.textColor as string | undefined) ?? style.textColor),
           interiorColor: null,
-          strokeWidth: 0,
           opacity: style.opacity,
           contents: input.text as string,
+          ...callout,
         }),
-        done: 'Added the text box.',
+        done: input.pointTo ? 'Added the callout.' : 'Added the text box.',
       };
     },
   },
@@ -364,7 +420,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_annotation_update',
-      'Change an annotation. One named, unlocked annotation, as its properties panel does: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes). Names come from pdf_notes_list.',
+      'Change an annotation. One named, unlocked annotation, as its properties panel and the page do: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes); contents, the text of a note, text box or comment; translate moves it by dx, dy points (not text markup or links); rect gives a rectangle, ellipse, text box or stamp a new rectangle in native PDF points. Give translate or rect, not both. Names and rectangles come from pdf_notes_list.',
       {
         page: schema.page,
         name: schema.text(512),
@@ -374,8 +430,29 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
         width: { type: 'number', minimum: 0, maximum: 40, description: 'points' },
         opacity: { type: 'number', minimum: 5, maximum: 100, description: 'percent' },
         fontSize: { type: 'number', minimum: 4, maximum: 120, description: 'points' },
+        contents: { ...contents, description: 'The new text.' },
+        translate: {
+          type: 'object',
+          properties: {
+            dx: { type: 'number', minimum: -14400, maximum: 14400, description: 'points right' },
+            dy: { type: 'number', minimum: -14400, maximum: 14400, description: 'points up' },
+          },
+          required: ['dx', 'dy'],
+          additionalProperties: false,
+        },
+        rect: schema.rect,
       },
-      ['color', 'fill', 'clearFill', 'width', 'opacity', 'fontSize'],
+      [
+        'color',
+        'fill',
+        'clearFill',
+        'width',
+        'opacity',
+        'fontSize',
+        'contents',
+        'translate',
+        'rect',
+      ],
     ),
     needs: ['annotate'],
     prepare(input, { doc, pageCount }) {
@@ -389,6 +466,12 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
       }
       if (input.fill !== undefined && input.clearFill)
         throw new PdfAgentFailure('invalid', 'Give fill or clearFill, not both.');
+      if (input.translate !== undefined && input.rect !== undefined)
+        throw new PdfAgentFailure('invalid', 'Give translate or rect, not both.');
+      if (input.contents !== undefined) patch.contents = input.contents as string;
+      if (input.translate !== undefined)
+        patch.translate = { ...(input.translate as { dx: number; dy: number }) };
+      if (input.rect !== undefined) patch.rect = validRect(input.rect as Rect);
       if (input.color !== undefined) patch.color = hexColor(input.color as string);
       if (input.fill !== undefined) patch.interiorColor = hexColor(input.fill as string);
       if (input.clearFill) patch.interiorColor = null;

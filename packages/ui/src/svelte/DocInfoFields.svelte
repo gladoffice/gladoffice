@@ -85,8 +85,12 @@
       (!isSpdxExpression(text.license) || text.license.trim().length > METADATA_LIMITS.text),
   )
 
-  // characters XML cannot hold (pasted from a PDF, say) are dropped: no file can store them
-  const w = writableText
+  // characters XML cannot hold (pasted from a PDF, say) are dropped: no file can store them;
+  // a value of spaces only is none, or every format would write an empty title or byline
+  const w = (s: string) => {
+    const v = writableText(s)
+    return v.trim() ? v : ''
+  }
   function info(): DocInfo {
     // an unedited field keeps keywords that hold a comma
     const keywords = (

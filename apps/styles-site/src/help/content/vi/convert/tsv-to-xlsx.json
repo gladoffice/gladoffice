@@ -19,7 +19,7 @@
     },
     {
       "title": "Tiếp tục trong sổ làm việc",
-      "text": "Thẻ mở lại ở `.xlsx`, nên định dạng và công thức bạn thêm từ lúc này được giữ lại."
+      "text": "Tệp `.xlsx` là bản sao. Thẻ vẫn hiển thị tệp `.tsv`. Mở `.xlsx` để giữ được định dạng và công thức bạn thêm vào."
     }
   ],
   "kept": [

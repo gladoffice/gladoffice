@@ -186,7 +186,7 @@ export default {
   closeTitle: '변경 내용을 저장할까요?',
   closeMessage: '“{name}”에 파일로 저장되지 않은 변경 내용이 있습니다.',
   cancel: '취소',
-  ok: 'OK',
+  ok: '확인',
   discard: '변경 내용 버리기',
   save: '저장',
   saveReadyTitle: '파일이 준비되었습니다',

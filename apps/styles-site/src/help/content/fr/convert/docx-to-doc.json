@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "La première fois, le convertisseur télécharge environ 35 MB et affiche sa progression. L’onglet modifie ensuite le `.doc`, et Enregistrer continue d’écrire du DOC."
+      "text": "À la première utilisation, le convertisseur télécharge environ 35 MB et affiche sa progression. Le fichier `.doc` est une copie : l’onglet reste sur votre `.docx`."
     }
   ],
   "kept": [

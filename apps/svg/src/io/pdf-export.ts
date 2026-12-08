@@ -63,7 +63,7 @@ export async function exportPdf(
   const posed = displayProjectAt(project, options.timeMs ?? 0, undefined, {
     setupPose: options.setupPose,
   })
-  const pdf = await lib.PDFDocument.create()
+  const pdf = await lib.PDFDocument.create({ updateMetadata: false })
   pdf.setTitle(project.name || 'Untitled SVG')
   pdf.setCreator('GladOffice')
   pdf.setProducer('GladOffice')

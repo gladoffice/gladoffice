@@ -184,8 +184,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa Nova',
   style_waltz: 'Walzer',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Keine Begleitung',
+  newSong: 'Neuer Song',
   editScore: 'Bearbeiten',
   reverb: 'Hall',
   reverbDecay: 'Nachhallzeit',
@@ -243,6 +243,9 @@ export default {
   recordMelody: 'Melodie aufnehmen',
   recordMelodyTooltip:
     'Eine Melodie zum Metronom summen oder singen und ab dem ausgewählten Takt als Noten eintragen',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klaviatur',

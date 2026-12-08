@@ -83,7 +83,7 @@ export function cut(s: string, max: number): string {
   const c = s.charCodeAt(max - 1)
   return s.slice(0, c >= 0xd800 && c <= 0xdbff ? max - 1 : max)
 }
-const SPDX_OPERATORS = new Set(['AND', 'OR', 'WITH', 'and', 'or', 'with'])
+const SPDX_OPERATORS = new Set(['AND', 'OR', 'WITH'])
 
 /** Whether `s` is an SPDX license expression by its syntax (no list of identifiers). */
 export function isSpdxExpression(s: string): boolean {

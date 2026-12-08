@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Thẻ sau đó hiển thị YAML mới."
+      "text": "Tệp YAML là bản sao. Thẻ vẫn hiển thị tệp JSON của bạn. Mở tệp YAML để chỉnh sửa."
     }
   ],
   "kept": [

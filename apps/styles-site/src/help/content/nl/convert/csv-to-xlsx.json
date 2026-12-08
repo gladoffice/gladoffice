@@ -19,7 +19,7 @@
     },
     {
       "title": "Sla de werkmap op",
-      "text": "Kies waar je het opslaat. Het tabblad opent opnieuw op de nieuwe `.xlsx` en latere opslagacties gaan daarheen."
+      "text": "Kies waar je het bestand wilt opslaan. Het nieuwe `.xlsx`-bestand is een kopie: het CSV-bestand blijft open in het tabblad en met Opslaan sla je nog steeds het CSV-bestand op. Open het `.xlsx`-bestand om verder te werken in de werkmap."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Als je een CSV opslaat die nu meer bevat",
       "paragraphs": [
-        "Als je een `.csv` bewerkt en op Opslaan drukt, schrijft de app opnieuw CSV. Heeft het blad formules, opmaak of meer bladen, dan vraagt een dialoogvenster eerst: **Opslaan als CSV** bewaart alleen de waarden, **Opslaan als .xlsx** bewaart een werkmap en opent het tabblad daarop opnieuw.",
+        "Bewerk je een `.csv`-bestand en klik je op Opslaan, dan slaat de app het opnieuw op als CSV. Als er formules, opmaak of extra werkbladen zijn, verschijnt er eerst een dialoogvenster: **Opslaan als CSV** bewaart alleen de waarden; **Opslaan als .xlsx** slaat een kopie op als werkmap en het CSV-bestand blijft open in het tabblad.",
         "Wil je altijd CSV, vink dan **Niet opnieuw vragen** in dat dialoogvenster aan."
       ]
     }

@@ -175,8 +175,8 @@ export default {
   style_disco: '디스코',
   style_bossa: '보사노바',
   style_waltz: '왈츠',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: '반주 없음',
+  newSong: '새 곡',
   editScore: '편집',
   reverb: '리버브',
   reverbDecay: '디케이',
@@ -233,6 +233,9 @@ export default {
   recordMelody: '멜로디 녹음',
   recordMelodyTooltip:
     '메트로놈에 맞춰 멜로디를 흥얼거리거나 노래하면 선택한 마디에 음표가 입력됩니다.',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '피아노 건반',

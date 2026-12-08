@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Docs assistant's find_text, insert_break, set_design and replace_picture as docs apply
+// The Docs assistant's find_text, insert_break, set_design, replace_picture and crop_picture as docs apply
 // ops (docs/spec/agent-editors.md, Headless parity): the in-app tools' own code.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
+import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -47,6 +48,12 @@ describe('docs apply runs the assistant tools headless', () => {
       expect(output).toContain('block 0')
       expect(output).toContain('block 1')
       expect(readFileSync(docx).equals(before)).toBe(true)
+      // the quoted text is the document's, never reworded for the command line
+      const other = tempDir()
+      const quoted = await docxFrom(other, 'Run read_notes daily.\n')
+      const named = await apply(other, quoted, [{ op: 'findText', query: 'daily' }])
+      expect(named.code, named.stdout).toBe(0)
+      expect(named.json().detail.results[0].output).toContain('read_notes')
     },
     T,
   )
@@ -96,6 +103,31 @@ describe('docs apply runs the assistant tools headless', () => {
       ])
       expect(notPicture.code).not.toBe(0)
       expect(notPicture.stdout + notPicture.stderr).toContain('is not a picture')
+    },
+    T,
+  )
+
+  it(
+    'cropPicture cuts the picture as the Crop dialog does and keeps its width',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'Intro.\n')
+      // 4 x 2: the left half red, the right half blue
+      const png = new PNG({ width: 4, height: 2 })
+      for (let i = 0; i < 8; i++)
+        png.data.set(i % 4 < 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)
+      const url = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+      expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
+      const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.results[0].output).toContain('now 200x200px')
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+      const kept = media.map((name) => PNG.sync.read(Buffer.from(files[name]!)))
+      expect(kept.map((p) => [p.width, p.height])).toEqual([[2, 2]])
+      expect([...kept[0]!.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
+      const nothing = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1 }])
+      expect(nothing.stdout + nothing.stderr).toContain('give at least one side to cut')
     },
     T,
   )

@@ -19,7 +19,7 @@
     },
     {
       "title": "Arbeitsmappe speichern",
-      "text": "Wählen Sie den Speicherort. Der Tab öffnet die neue `.xlsx`; spätere Speichervorgänge schreiben dorthin."
+      "text": "Wählen Sie den Speicherort. Die neue `.xlsx`-Datei ist eine Kopie. Im Tab bleibt die CSV-Datei geöffnet. Mit „Speichern“ schreiben Sie Änderungen weiterhin in die CSV-Datei. Öffnen Sie die `.xlsx`-Datei, um in der Arbeitsmappe weiterzuarbeiten."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Wenn Sie eine CSV-Datei mit zusätzlichen Inhalten speichern",
       "paragraphs": [
-        "Wenn Sie eine `.csv` bearbeiten und auf Speichern klicken, schreibt die App wieder CSV. Enthält das Blatt Formeln, Formatierungen oder weitere Blätter, fragt ein Dialog: **Als CSV speichern** erhält nur die Werte; **Als .xlsx speichern** speichert eine Arbeitsmappe und öffnet sie im Tab.",
+        "Wenn Sie eine `.csv`-Datei bearbeiten und auf „Speichern“ klicken, speichert die App sie wieder im CSV-Format. Enthält das Blatt Formeln oder Formatierungen oder gibt es weitere Blätter, fragt die App zuerst nach: **Als CSV speichern** behält nur die Werte bei, **Als .xlsx speichern** speichert eine Kopie als Arbeitsmappe. Im Tab bleibt die CSV-Datei geöffnet.",
         "Wenn Sie immer CSV möchten, aktivieren Sie **Nicht erneut fragen** in diesem Dialog."
       ]
     }

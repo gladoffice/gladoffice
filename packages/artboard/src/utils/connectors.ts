@@ -84,18 +84,40 @@ export function nearestSite(
 }
 
 /**
- * Moves every glued connector end on `page` to its site (in place, on an immer draft or
- * a plain page). An end whose element is gone comes unglued and stays where it was.
+ * The glued connectors of `now` that may need routing after a change from `was` (both plain
+ * pages; immer keeps an unchanged element the same object): a connector that changed itself,
+ * or whose end's element changed or is gone. Typing in one label routes only its own lines.
  */
-export function routeConnectors(page: Page): void {
-  for (const el of page.elements) {
+export function connectorsToRoute(was: Page | undefined, now: Page): Set<string> {
+  const out = new Set<string>()
+  const before = new Map(was?.elements.map((e) => [e.id, e]))
+  const after = new Map(now.elements.map((e) => [e.id, e]))
+  const moved = (id: string) => !before.has(id) || before.get(id) !== after.get(id)
+  for (const el of now.elements) {
     if (el.type !== 'line' || !el.connector) continue
+    const { start, end } = el.connector
+    if (!start && !end) continue
+    if (moved(el.id) || (start && moved(start.id)) || (end && moved(end.id))) out.add(el.id)
+  }
+  return out
+}
+
+/**
+ * Moves every glued connector end on `page` (or only the connectors in `only`) to its site
+ * (in place, on an immer draft or a plain page). An end whose element is gone comes unglued
+ * and stays where it was.
+ */
+export function routeConnectors(page: Page, only?: ReadonlySet<string>): void {
+  let byId: Map<string, CanvasElement> | undefined
+  for (const el of page.elements) {
+    if (el.type !== 'line' || !el.connector || (only && !only.has(el.id))) continue
     const c = el.connector
     if (!c.start && !c.end) continue
     let { start, end } = connectorEnds(el)
+    // glued to top-level elements (a group's children move with the group), found by id
+    byId ??= new Map(page.elements.map((e) => [e.id, e]))
     const glued = (end_: Connector['start']): Point | null => {
-      // glued to top-level elements (a group's children move with the group)
-      const target = end_ ? page.elements.find((e) => e.id === end_.id) : undefined
+      const target = end_ ? byId!.get(end_.id) : undefined
       if (!target) return null
       const sites = connectionSites(target)
       return sites[end_!.site % sites.length]!

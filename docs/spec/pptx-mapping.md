@@ -230,7 +230,7 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 | `line`, `straightConnector1` | `LineElement` (A/types.ts:219): the segment runs horizontally through the box centre and is rotated; a glued one is a `connector` of kind `straight` | (a). The endpoints are the box corners `(x,y)` and `(x+w,y+h)`, swapped by `flipH`/`flipV` and rotated by `rot`. Keep the centre; `width = hypot(w,h)`; `rotation = atan2(dy,dx)`; `height = max(24, 4 × strokeWidth)`, the artboard's line box, which leaves room for the arrowheads.                                                        |
 | Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                                                                     | (a) `triangle`, `arrow`, `stealth` and `diamond` keep their type; `oval`→`circle`. Imported end dimensions are kept in `startCapSize`/`endCapSize` as stroke-width multiples.                                                                                                                                                                 |
 | Bent and curved connectors   | `LineElement.connector { kind: "elbow" \| "curved", vertical?, flipH?, flipV? }` (A/utils/connectors.ts): drawn between the box corners              | (a) for `bentConnector3`/`curvedConnector3`; a connector turned 90° or 270° is `vertical`. `bentConnector2/4/5` and `curvedConnector2/4/5` draw as the three-segment form, approx. Export writes `p:cxnSp` with `bentConnector3`/`curvedConnector3`, the flips and, for `vertical`, the page box turned back about its centre with `rot` 90°. |
-| Connection sites             | `connector.start`/`end { id, site }`: glued ends follow the element (`routeConnectors` after every edit)                                             | (a) on import when our site (the middle of the top, left, bottom or right side, PowerPoint's order for a rectangle) is where PowerPoint drew the end; otherwise info, and the end is not glued. Export writes `a:stCxn`/`a:endCxn` to elements written on the same slide.                                                                     |
+| Connection sites             | `connector.start`/`end { id, site }`: glued ends follow the element (`routeConnectors` after an edit of the connector or an element it joins)        | (a) on import when our site (the middle of the top, left, bottom or right side, PowerPoint's order for a rectangle) is where PowerPoint drew the end; otherwise info, and the end is not glued. Export writes `a:stCxn`/`a:endCxn` to elements written on the same slide.                                                                     |
 
 The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
 compound outlines. Import retains each preset's dash lengths and arrow-end type and
@@ -447,6 +447,18 @@ marker indents from its `marL` and `indent`, not from where the layout put its t
 centred label stays centred in the whole box (2026-11-06). Acceptance: `SmartArt child
 bullets are markers, saved as PowerPoint bullets`.
 
+A diagram without a stored drawing (an empty one, as some writers leave it) is laid out from
+its data. A point filled with a picture (`dgm:spPr` `a:blipFill`) keeps that picture: its
+`r:embed` is read against the data part's own relationships (in either the transitional or
+the Strict relationship namespace) and never against the slide's, so the node shows it and an
+edited diagram saved as its shapes writes it. Acceptance: `a SmartArt node filled with a
+picture keeps its picture when the edited diagram saves as its shapes`, `a point picture
+the data part has no relationship for is not taken from the slide`. A picture written into a package that already
+holds the same bytes shares that part, whichever of `.jpg` and `.jpeg` each spells (the part
+keeps its name and the content types stay as they were), so the picture keeps its part name
+too (`a JPEG written as .jpg reuses the same picture stored as .jpeg, content types
+untouched`).
+
 ### Animations
 
 Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimation[]`
@@ -541,9 +553,9 @@ layout`.
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
-  text is one group; a table is one table; a chart is one picture). Each child of a
-  top-level PowerPoint group also gets the spid it has in that group (`children`); a
-  child a save wrote again maps to the shapes it became.
+  text is one group; a table is one table; a chart is one picture). Each element in a
+  top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
+  (`children`); a child a save wrote again maps to the shapes it became.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -569,15 +581,19 @@ layout`.
      background graphics were hidden) are
      written as the slide's own shapes, and the slide gets `showMasterSp="0"` so the
      layout's do not show as well. A deck saved with no slides has no slide to insert
-     after, so it exports afresh (`exportPptx`, which also returns a source map); its
-     theme comes along from the model. Acceptance: `a new slide is saved on its layout,
+     after, so it gets a blank slide on its first layout (`seedSlide`) that the save then
+     removes: the masters, layouts and a `.pptm`'s VBA project keep their bytes. Only a
+     package with no layout exports afresh (`exportPptx`, which also returns a source
+     map). Unedited, such a deck saves as it was: the blank page the editor shows for it
+     is not a slide of the file (`an unedited deck with no slides saves unchanged`).
+     Acceptance: `a new slide is saved on its layout,
 not on the layout of the slide before it`, `a slide duplicated after a slide on another
 layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
 keeps its own master graphics, save after save`, `a duplicated slide with hidden
 background graphics keeps them hidden`, `New Slide leaves the master and layout graphics
 to them, on a layout in use or not`, `a deck with no slides saves with the slides added to
-it`.
+it`, `a macro-enabled deck with no slides keeps its VBA project when slides are added`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed
      (`deleteElement`); changed and new ones are written as in Export and moved back to
@@ -620,7 +636,12 @@ children, only its frame changes`). Any other change to a group keeps the group 
      relationships go when nothing else uses them. Children are matched by id: a removed
      child's shapes go from the group (with what only they used and their timing); an
      added child is written like a changed one and goes in right after the child before
-     it. A flipped group keeps its flip: the import mirrors its children, so the save
+     it. A changed nested group that keeps its place in its group (in a group not
+     resized, with its link unchanged; not turned in a group scaled unevenly) is saved the
+     same way, inside its group: it keeps its XML and its unchanged children, and only its
+     changed children are written again, in its own child space, and its children keep
+     their animations (`a changed child of a nested group keeps the nested group and its
+other children`, `a child of a nested group keeps its animation when a sibling is changed`). A flipped group keeps its flip: the import mirrors its children, so the save
      mirrors them back before it compares or writes them (a child moved right is moved
      left in a group flipped horizontally). The group's own properties are written on
      the group: its name on its `p:cNvPr`, its link as the `a:hlinkClick` there, its

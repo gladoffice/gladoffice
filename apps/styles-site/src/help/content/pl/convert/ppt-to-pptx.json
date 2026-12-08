@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Wybierz folder i nazwę kończącą się na `.pptx`. Karta zacznie edytować nowy plik, a kolejne zapisy zachowają format PPTX."
+      "text": "Wybierz folder i nazwę z rozszerzeniem `.pptx`. Plik PPTX jest kopią. Na karcie pozostaje otwarty plik PPT. Aby kontynuować edycję kopii, otwórz plik PPTX."
     }
   ],
   "kept": [

@@ -6,6 +6,7 @@ import test from 'node:test'
 import {
   FIRST_OPEN_MS,
   REFERENCE_PROFILE,
+  firstOpenModels,
   firstOpenTimeErrors,
   manifestGraph,
   modelFirstOpen,
@@ -126,6 +127,18 @@ test('the model: round trips, the bytes on the wire and the JavaScript to parse'
   const deeper = modelFirstOpen([...files, 'assets/b.js'], chain, sizeOf, files)
   assert.equal(deeper.depth, 3)
   assert.equal(deeper.ms, wider.ms + 150)
+})
+
+test('the time model takes the hash-normalised Brotli sizes of the build report', () => {
+  const report = {
+    sizes: [
+      { file: 'editor-preload.json', raw: 40_000, gzip: 6_000, brotli: 4_800 },
+      { file: 'assets/editor.js', raw: 400_000, gzip: 120_000, brotli: 100_000 },
+    ],
+  }
+  const models = firstOpenModels({ opening: { docs: ['assets/editor.js'] } }, graph, report)
+  assert.equal(models.docs.transfer, 104_800)
+  assert.equal(models.docs.js, 400_000)
 })
 
 test('each editor first open stays within its time budget', () => {

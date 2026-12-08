@@ -9,6 +9,7 @@
 import { didYouMean } from '@gladoffice/platform/op-catalog'
 import { orderedBoneIds, poseAt, validIk } from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
+import { motionsFor } from '../library/motion'
 import { isPartialEllipse } from '../model/arc'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
 import type { KeyframeValue, NodeId, Paint, Project, SceneNode, Stroke } from '../model/types'
@@ -364,6 +365,10 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     }
     out.bones = order.filter((id) => !bones[bones[id]!.parentId ?? '']).map(boneOut)
   }
+  // what applyMotion and setSwatch take, from an opened library asset
+  const motions = motionsFor(project)
+  if (motions.length) out.motions = motions.map((entry) => entry.id)
+  if (project.swatches?.length) out.swatches = project.swatches
   if (project.ik?.length)
     out.ik = project.ik.map((constraint) => ({
       id: constraint.id,

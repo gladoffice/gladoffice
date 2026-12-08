@@ -9,14 +9,13 @@
   import NumberField from '../ui/NumberField.svelte'
   import Popover from '../ui/Popover.svelte'
   import Switch from '../ui/Switch.svelte'
-  import { setAutofit } from '../canvas/textResize'
+  import { autofitOf, setAutofit, type Autofit } from '../canvas/textResize'
   import { resolveKind } from '../../export/html/kind'
   import { parseTextLength, textLengthPx, textLengthShown, textUnit } from '../../utils/fontSteps'
 
   /** PowerPoint's Format Shape › Text Options › Text Box (docs/spec/editors.md) */
   let { els, ids }: { els: TextElement[]; ids: string[] } = $props()
 
-  type Autofit = 'none' | 'shrink' | 'resize'
   const AUTOFIT: { value: Autofit; label: string }[] = [
     { value: 'none', label: 'Do not Autofit' },
     { value: 'shrink', label: 'Shrink text on overflow' },
@@ -24,9 +23,7 @@
   ]
 
   const tx = $derived(els[0]!)
-  const autofit = $derived<Autofit>(
-    tx.autofit === 'shrink' ? 'shrink' : tx.autoHeight === false ? 'none' : 'resize',
-  )
+  const autofit = $derived(autofitOf(tx))
 
   const update = (fn: (el: TextElement) => void) =>
     editor.updateElements(ids, (el) => {

@@ -4,6 +4,7 @@
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { t } from '../../i18n'
   import { RATE_MAX, RATE_MIN, SPEEDS } from '../../video/media-clip'
+  import { typedUnit } from '../ui/typed-unit'
 
   /**
    * A clip's Speed (docs/spec/video.md, 4 and 11): the usual speeds in a menu and the exact
@@ -33,7 +34,9 @@
   <UnitBox unit="×">
     {#snippet children(unitId)}
       <input
-        type="number"
+        type="text"
+        inputmode="decimal"
+        {@attach typedUnit('×')}
         min={RATE_MIN}
         max={RATE_MAX}
         step="0.05"

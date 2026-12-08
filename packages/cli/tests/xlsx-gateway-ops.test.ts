@@ -225,6 +225,62 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(sheet).not.toMatch(/hidden="1"/)
   })
 
+  it('writes the Data Validation dialog: operators, text length, input message and error alert', async () => {
+    const out = await book(tempDir())
+    const r = await apply(out, [
+      {
+        op: 'setDataValidation',
+        range: 'A2:A4',
+        validation: {
+          kind: 'textLength',
+          operator: 'lessThanOrEqual',
+          value: 8,
+          ignoreBlank: false,
+          inputTitle: 'Region',
+          inputMessage: 'At most 8 letters',
+          errorStyle: 'warning',
+          errorTitle: 'Too long',
+          errorMessage: 'Shorten the name',
+        },
+      },
+      {
+        op: 'setDataValidation',
+        range: 'B2:B4',
+        validation: { kind: 'number', integer: true, operator: 'greaterThan', value: 0 },
+      },
+      {
+        op: 'setDataValidation',
+        range: 'C2:C4',
+        validation: {
+          kind: 'date',
+          operator: 'between',
+          value: '2026-01-01',
+          value2: '2026-12-31',
+        },
+      },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const sheet = (await parts(out)).get('xl/worksheets/sheet1.xml')!
+    expect(sheet).toContain(
+      '<dataValidation type="textLength" operator="lessThanOrEqual" showInputMessage="1" showErrorMessage="1" errorStyle="warning" errorTitle="Too long" error="Shorten the name" promptTitle="Region" prompt="At most 8 letters" sqref="A2:A4"><formula1>8</formula1></dataValidation>',
+    )
+    expect(sheet).toMatch(
+      /<dataValidation type="whole" operator="greaterThan" allowBlank="1"[^>]*sqref="B2:B4"><formula1>0<\/formula1>/,
+    )
+    expect(sheet).toMatch(
+      /<dataValidation type="date" allowBlank="1"[^>]*sqref="C2:C4"><formula1>46023<\/formula1><formula2>46387<\/formula2>/,
+    )
+    const open = await apply(out, [
+      {
+        op: 'setDataValidation',
+        range: 'B2:B4',
+        validation: { kind: 'number', operator: 'between', value: 10 },
+      },
+    ])
+    expect(open.code).not.toBe(0)
+    expect(open.stdout + open.stderr).toContain('value2')
+  })
+
   it('writes conditional formats and data validation, adding to the rules a sheet already has', async () => {
     const dir = tempDir()
     const out = await book(dir)

@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { SheetOperation } from '@gladoffice/sheets-core/op-catalog'
 import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
+import { dvRuleModel } from '@gladoffice/sheets-core/data-validation'
 import {
   absRangeRef,
   seriesDataEdit,
@@ -55,7 +56,6 @@ import {
   chartAddFromVisual,
   copyName,
   cfWireRule,
-  dvWireRule,
   editedCells,
   filteredRows,
   frame,
@@ -422,7 +422,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
             )
           }
         } else {
-          draft.rules.push({ ranges: [bounds], rule: dvWireRule(op.validation) })
+          draft.rules.push({ ranges: [bounds], rule: dvRuleModel(op.validation) })
         }
         dv.set(sheet, draft)
         break

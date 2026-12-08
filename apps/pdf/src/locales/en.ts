@@ -222,6 +222,8 @@ export const en = {
   'dialogs.error.outOfMemory':
     '"{name}" is too large to open with the memory available. Close other tabs and try again.',
   'dialogs.error.unexpected': 'This could not be completed. Try again.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'Report on GitHub',
   'dialogs.error.copied':
     'A GitHub issue with the error details opened in a new tab. The details are also copied, for an email.',

@@ -32,6 +32,14 @@ export default {
   humNothing:
     'No se detectó ninguna melodía. Canta o tararea un poco más fuerte, una nota a la vez.',
   humFailed: 'No se pudo grabar la melodía: {reason}',
+  humFileTitle: 'Melody from audio file',
+  humFileNote:
+    'Works best for a single voice or instrument; a full mix with accompaniment gives poor results.',
+  humFileTooLarge: '{name} is larger than 16 MiB.',
+  humFileTooLong: '{name} is longer than 3 minutes. Choose a shorter recording of one melody line.',
+  humFileUndecodable: 'This browser cannot read {name}. Convert it to WAV or FLAC and try again.',
+  humFileNothing: 'No melody was heard in {name}.',
+  humFileFailed: '{name} could not be transcribed: {reason}',
   noteValues: 'Duración de las notas',
   noteValuesDouble: 'Doblar duración',
   noteValuesHalve: 'Reducir a la mitad',

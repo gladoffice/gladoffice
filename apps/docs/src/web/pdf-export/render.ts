@@ -61,7 +61,7 @@ export async function renderSheets(
   const check = () => {
     if (!isCurrent()) throw new PdfExportCancelled()
   }
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   pdf.registerFontkit(await loadFontkit())
   const { prepared, load, subset, fontCss } = await pictureFonts(sheets, documentFamilies)
   check()

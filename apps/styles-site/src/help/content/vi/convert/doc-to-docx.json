@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Thẻ giờ chỉnh sửa `.docx` mới."
+      "text": "Tệp `.docx` mới là bản sao. Thẻ vẫn hiển thị tệp `.doc` của bạn. Mở `.docx` để tiếp tục chỉnh sửa bản sao."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Macro không được chuyển theo vì DOCX không chứa được. Lưu dưới dạng Tài liệu Word có macro (.docm) nếu cần loại tệp hỗ trợ."
     },
     {
-      "text": "Lịch sử hoàn tác kết thúc ở Lưu dưới dạng vì thẻ mở lại trên tệp mới."
+      "text": "Thẻ `.doc` vẫn giữ lịch sử hoàn tác. Khi mở tệp `.docx`, tệp này chưa có lịch sử hoàn tác riêng."
     }
   ],
   "sections": [

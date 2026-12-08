@@ -180,8 +180,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Valčík',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Bez doprovodu',
+  newSong: 'Nová skladba',
   editScore: 'Upravit',
   reverb: 'Dozvuk',
   reverbDecay: 'Doba dozvuku',
@@ -238,6 +238,9 @@ export default {
   recordMelody: 'Nahrát melodii',
   recordMelodyTooltip:
     'Zabroukejte nebo zazpívejte melodii v rytmu metronomu. Noty se zapíšou od vybraného taktu',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klavírní klávesnice',

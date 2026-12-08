@@ -5,7 +5,8 @@
   import { t } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { COMPRESS_PRESETS as PRESETS, compressPdf } from '@/app/document/compress-action';
+  import { compressPdf } from '@/app/document/compress-action';
+  import { COMPRESS_PRESETS as PRESETS } from '@/app/document/compress-presets';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
   function fmtSize(n: number): string {

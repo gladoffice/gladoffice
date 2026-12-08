@@ -340,8 +340,13 @@ export function createPageBridge(options: PageBridgeOptions): PageBridge {
         return void call(key, msg)
       case 'cancel':
         return sessions.get(key)?.calls.get(msg.id)?.abort()
-      case 'bye':
-        return end(sessions.get(key))
+      case 'bye': {
+        // its running calls count until they settle, as at Disconnect: one may still bring
+        // its tab forward
+        const session = sessions.get(key)
+        if (session) letGo(session, 'bye')
+        return end(session)
+      }
       case 'open_check': {
         // answered without a welcome: it names only the tabs holding that path
         const pageId = msg.pageId ?? 'page'

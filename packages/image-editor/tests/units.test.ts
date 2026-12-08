@@ -46,7 +46,7 @@ const PLAIN_NUMBERS: Record<string, number> = {
 }
 
 describe('units inside number fields', () => {
-  it("image: the text tool's font size shows px", async () => {
+  it('image: the font size field shows its unit', async () => {
     const { $ } = mountEditor()
     await press('t')
     await waitFor(() => expect($('[data-pe-font-size]')).not.toBeNull(), { timeout: 5000 })

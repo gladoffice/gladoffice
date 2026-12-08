@@ -15,7 +15,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
-import { bundle, packOrder, packPackages, publishedManifest } from '../pack-packages.mjs'
+import {
+  bundle,
+  copyDeclarations,
+  packOrder,
+  packPackages,
+  publishedManifest,
+} from '../pack-packages.mjs'
 
 const files = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -110,6 +116,28 @@ it('bundles a dependency the monorepo patches, so the packed package keeps the p
   assert.ok(
     modules.some((path) => readFileSync(path, 'utf8').includes('invalid stored block lengths')),
   )
+})
+
+it('a hand-written .d.mts module declaration is packed as the .d.ts its manifest names', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'pack-decl-'))
+  try {
+    const src = join(tmp, 'src')
+    mkdirSync(join(src, 'sub'), { recursive: true })
+    writeFileSync(join(src, 'mod.d.mts'), 'export type A = 1\n')
+    writeFileSync(join(src, 'sub', 'ambient.d.ts'), 'declare module "x"\n')
+    copyDeclarations(src, join(tmp, 'dist'))
+    assert.ok(existsSync(join(tmp, 'dist', 'mod.d.ts')))
+    assert.ok(existsSync(join(tmp, 'dist', 'sub', 'ambient.d.ts')))
+    assert.ok(!existsSync(join(tmp, 'dist', 'mod.d.mts')))
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+  // platform's picture-mediums.mjs export: its types are that copied file
+  const exp = publishedManifest('platform').exports['./picture-mediums.mjs']
+  assert.deepEqual(exp, {
+    types: './dist/picture-mediums.d.ts',
+    import: './dist/picture-mediums.js',
+  })
 })
 
 describe('pack-packages manifests', () => {

@@ -267,8 +267,11 @@ export function createDocumentLifecycle(
       }
     }
   }
-  /** `embedFonts: false`: the bytes before the fonts are embedded (the font list's input) */
-  async function serializeDocument(options?: { embedFonts?: boolean }) {
+  /**
+   * `embedFonts: false`: the bytes before the fonts are embedded (the font list's input);
+   * `recovery`: the recovery copy, which the field guard never refuses
+   */
+  async function serializeDocument(options?: { embedFonts?: boolean; recovery?: boolean }) {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))

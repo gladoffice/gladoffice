@@ -11,14 +11,15 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 // editors.md (Docs, First open): dialogs load when they first open.
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
-// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions)
-const parts = new Map(
-  [
-    ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
-      /(\w+): lazyPart\(\(\) => import\('((?:\.{1,2}|@gladoffice)\/[\w/-]+(?:\.svelte)?)'\)\)/g,
-    ),
-  ].map((match) => [match[1]!, match[2]!]),
-)
+// each registry key with the module it loads (a Svelte dialog, or the list dialogs' actions),
+// and the export it takes when not the default (the ribbon's unit parser)
+const registry = [
+  ...source('../src/web-svelte/docs-dialogs.ts').matchAll(
+    /(\w+): lazyPart\(\(\) =>\s*import\('((?:\.{1,2}|@gladoffice)\/[\w/-]+(?:\.svelte)?)'\)(?:\.then\(\(\w+\) => \(\{ default: \w+\.(\w+) \}\)\))?,?\s*\)/g,
+  ),
+]
+const parts = new Map(registry.map((match) => [match[1]!, match[2]!]))
+const named = new Map(registry.map((match) => [match[1]!, match[3] ?? 'default']))
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -150,11 +151,11 @@ it('each dialog loads as the very component it was before', async () => {
     const path = parts.get(key)!
     // the registry's own specifier, resolved from the registry's folder (a package's as it is)
     const specifier = path.startsWith('@') ? path : `../src/web-svelte/${path}`
-    const module = (await import(/* @vite-ignore */ specifier)) as {
-      default: unknown
-    }
-    expect(await part.load(), key).toBe(module.default)
-    expect(part.component, key).toBe(module.default)
+    const module = (await import(/* @vite-ignore */ specifier)) as Record<string, unknown>
+    const loaded = module[named.get(key)!]
+    expect(loaded, key).toBeDefined()
+    expect(await part.load(), key).toBe(loaded)
+    expect(part.component, key).toBe(loaded)
   }
 })
 
@@ -208,6 +209,53 @@ it('a right-click while the menu loads drops the pending menu when the user move
   await part.load()
   flushSync()
   expect(menu(target)).toBeNull()
+}, 60_000)
+
+it('a menu that arrives after an edit replaced the selection acts on nothing', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  menuFetch(async () => (await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  const editor = controller.editor
+  editor.commands.insertContent('hello world')
+  editor.commands.setTextSelection({ from: 1, to: 6 })
+  // the menu key on the selection: the menu answers this selection
+  const page = target.querySelector('.doc-page')!
+  controller.onDocContextMenu({
+    target: page,
+    clientX: 0,
+    clientY: 0,
+    shiftKey: false,
+    preventDefault() {},
+  } as unknown as Parameters<DocumentController['onDocContextMenu']>[0])
+  flushSync()
+  expect(controller.ctxMenu).not.toBeNull()
+  // an AI edit in flight replaces the selection before the menu's code arrives
+  editor.commands.insertContent('replaced')
+  editor.commands.setTextSelection({ from: 1, to: 9 })
+  arrive()
+  await vi.waitFor(() => expect(menu(target)).not.toBeNull(), { timeout: 15_000 })
+  const cut = target.querySelector<HTMLButtonElement>('[data-menu-id="cut"]')!
+  expect(cut.disabled).toBe(true)
+}, 60_000)
+
+it('a pending menu is dropped when the editor frame loses focus to the shell', async () => {
+  let arrive!: () => void
+  const fetched = new Promise<void>((resolve) => (arrive = resolve))
+  const part = menuFetch(async () => (await fetched, menuModule()))
+  const { target, controller } = await openDocs()
+  rightClick(controller, 1)
+  flushSync()
+  // the user clicks the AI dock's composer in the shell: the frame sees only its blur
+  controller.editor.view.dom.ownerDocument.defaultView!.dispatchEvent(new Event('blur'))
+  flushSync()
+  expect(controller.ctxMenu).toBeNull()
+  const before = document.activeElement
+  arrive()
+  await part.load()
+  flushSync()
+  expect(menu(target)).toBeNull()
+  expect(document.activeElement).toBe(before)
 }, 60_000)
 
 it('a newer right-click while the menu loads shows only its own menu, fetched once', async () => {

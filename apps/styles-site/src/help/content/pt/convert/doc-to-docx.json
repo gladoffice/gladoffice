@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "A aba passa a editar o novo `.docx`."
+      "text": "O novo arquivo `.docx` é uma cópia: a aba continua no seu `.doc`. Abra o `.docx` para continuar editando a cópia."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "As macros não são preservadas, pois um DOCX não pode contê-las. Salve como Documento Habilitado para Macro do Word (.docm) se precisar de um tipo de arquivo que as aceite."
     },
     {
-      "text": "O histórico de desfazer termina no Salvar Como, pois a aba reabre no novo arquivo."
+      "text": "A aba do `.doc` mantém o histórico de desfazer; o `.docx` abre sem histórico."
     }
   ],
   "sections": [

@@ -47,8 +47,8 @@ icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
 - **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
-  CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
-  fields, semicolon CSV).
+  CSV and TSV show a table (the first 2,000 rows and at most 100,000 cells, so a wide file
+  shows fewer rows; the first row as the header; quoted fields, semicolon CSV).
   Previews run in a sandboxed iframe on the content origin, whose page runs no script but
   its own and requests nothing from another origin (Remote content, below;
   [architecture.md](../architecture.md), Outside content). SVG is sanitised before display. Markdown front matter is
@@ -201,7 +201,9 @@ document renamed with an extension keeps that name`.
 fallback`, `diagrams stay code with a warning when no browser is found`.
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
-  - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
+  - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math;
+    `a wide CSV preview stops at the cell budget, not only at the row limit`, `scans a long
+price list in linear time`.
   - Unit (`apps/code/tests/mount.test.ts`): `an edit typed while a save is written is
 kept by the next save`, `a save that matches the text leaves the file unedited`,
     `an untitled file keeps one id across captures`.

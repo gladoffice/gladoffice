@@ -20,14 +20,16 @@ export function startTitleBar(root = document.documentElement): void {
 let brandColor: string | undefined
 /**
  * The browser draws its window buttons on the `theme-color`: the bar's own background while
- * the overlay is on, the brand colour (index.html) otherwise. Call again after a theme change.
+ * the overlay is on (`shaded`: a file's tab is active, topbar.css), the brand colour
+ * (index.html) otherwise. Call again after a theme change.
  */
-export function syncThemeColor(overlay: boolean): void {
+export function syncThemeColor(overlay: boolean, shaded = false): void {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
   if (!meta) return
   brandColor ??= meta.content
+  const token = shaded ? '--tab-strip-bg' : '--chrome-bg'
   const bar = overlay
-    ? getComputedStyle(document.documentElement).getPropertyValue('--chrome-bg').trim()
+    ? getComputedStyle(document.documentElement).getPropertyValue(token).trim()
     : ''
   meta.content = bar || brandColor
 }

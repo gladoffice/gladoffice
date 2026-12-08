@@ -240,6 +240,19 @@ export async function bundle(pkg, pkgDir, entries, distDir) {
   return bundled
 }
 
+/**
+ * Hand-written declaration files are not emitted by tsc: copied into `distDir`. An ambient
+ * `.d.ts` keeps its name; a module's `.d.mts` (beside its `.mjs`) becomes `.d.ts`, the name
+ * the manifest's `types` gives it beside the bundled `.js`.
+ */
+export function copyDeclarations(src, distDir) {
+  for (const path of listFiles(src).filter((p) => /\.d\.m?ts$/.test(p))) {
+    const to = join(distDir, relative(src, path)).replace(/\.d\.mts$/, '.d.ts')
+    mkdirSync(dirname(to), { recursive: true })
+    copyFileSync(path, to)
+  }
+}
+
 /** tsc writes the declarations; workspace dependencies resolve to their packed .d.ts files */
 function declarations(dir, pkgDir, distDir, out) {
   const paths = {}
@@ -286,13 +299,7 @@ function declarations(dir, pkgDir, distDir, out) {
   )
   if (tsc.status !== 0)
     throw new Error(`${SCOPE}${dir}: declarations failed\n${tsc.stdout}${tsc.stderr}`)
-  // hand-written declaration files (ambient modules) are not emitted by tsc: copy them
-  const src = join(pkgDir, 'src')
-  for (const path of listFiles(src).filter((p) => p.endsWith('.d.ts'))) {
-    const to = join(distDir, relative(src, path))
-    mkdirSync(dirname(to), { recursive: true })
-    copyFileSync(path, to)
-  }
+  copyDeclarations(join(pkgDir, 'src'), distDir)
   // relative imports get the file extension Node's own resolution (`node16`, `nodenext`) needs
   for (const path of listFiles(distDir).filter((p) => p.endsWith('.d.ts'))) {
     const code = readFileSync(path, 'utf8')

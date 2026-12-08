@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih tempat simpanan",
-      "text": "Pada kali pertama, penukar memuat turun kira-kira 35 MB dan menunjukkan kemajuannya. Tab kemudian menyunting `.odt` baharu dan Simpan mengekalkan format itu."
+      "text": "Pada kali pertama digunakan, penukar memuat turun kira-kira 35 MB dan menunjukkan kemajuannya. Fail `.odt` ialah salinan. Tab masih memaparkan `.docx` anda. Buka `.odt` untuk meneruskan suntingan pada salinan itu."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Makro dalam DOCM tidak ditulis ke ODT."
     },
     {
-      "text": "Sejarah buat asal dan perbualan AI tab berakhir pada Simpan Sebagai kerana tab dibuka semula pada fail baharu."
+      "text": "Tab `.docx` mengekalkan sejarah buat asal dan perbualan AI. Apabila `.odt` dibuka, fail itu belum mempunyai sejarah atau perbualannya sendiri."
     }
   ],
   "sections": [

@@ -174,8 +174,8 @@ export default {
   style_disco: 'ديسكو',
   style_bossa: 'بوسا نوفا',
   style_waltz: 'فالس',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'بلا مصاحبة',
+  newSong: 'أغنية جديدة',
   editScore: 'تحرير',
   reverb: 'الصدى',
   reverbDecay: 'الاضمحلال',
@@ -231,6 +231,9 @@ export default {
   countInTwo: 'عدّ تمهيدي لميزانين',
   recordMelody: 'تسجيل اللحن',
   recordMelodyTooltip: 'دندن لحنًا أو غنّه على إيقاع المترونوم لتدوينه عند المازورة المحددة',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'لوحة مفاتيح البيانو',

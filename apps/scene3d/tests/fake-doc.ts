@@ -122,6 +122,7 @@ export class FakeDoc implements SceneDocLike {
   markSaved(step?: number) {
     this.savedAt = clone(step === undefined ? this.state : this.stepsRead.get(step)!)
   }
+  async settled() {}
   async save() {
     return new TextEncoder().encode(JSON.stringify(this.state))
   }

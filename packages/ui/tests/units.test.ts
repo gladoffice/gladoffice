@@ -53,6 +53,13 @@ it('a unit that cannot convert is refused', () => {
   expect(parseUnitValue('90°/s', '°')).toBeNull()
 })
 
+it('metres and feet convert, as a measuring unit (PDF Measure › Calibrate)', () => {
+  expect(parseUnitValue('12in', 'ft')).toBe(1)
+  expect(parseUnitValue('50 cm', 'm')).toBe(0.5)
+  expect(parseUnitValue('2 feet', 'in')).toBe(24)
+  expect(parseUnitValue('1米', 'cm')).toBe(100)
+})
+
 it('converts between units and formats a value', () => {
   expect(convertUnit(72, 'pt', 'in')).toBe(1)
   expect(convertUnit(96, 'px', 'pt')).toBe(72)

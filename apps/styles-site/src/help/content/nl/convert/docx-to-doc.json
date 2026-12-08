@@ -19,7 +19,7 @@
     },
     {
       "title": "Kies waar je het opslaat",
-      "text": "De eerste keer downloadt de converter ongeveer 35 MB en toont de voortgang. Daarna bewerkt het tabblad de `.doc` en blijft Opslaan DOC schrijven."
+      "text": "De eerste keer downloadt de converter ongeveer 35 MB en toont daarbij de voortgang. Het `.doc`-bestand is een kopie: je `.docx`-bestand blijft open in het tabblad."
     }
   ],
   "kept": [

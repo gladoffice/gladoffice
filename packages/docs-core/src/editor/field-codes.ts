@@ -202,7 +202,9 @@ export function setFieldInstr(
   const { state } = editor
   const markType = state.schema.marks.instrField
   if (!markType) return false
-  const mark = markType.create({ ...range.mark.attrs, instr: next, dirty: true })
+  // a code kept as read holds the old instruction
+  const code = next === range.mark.attrs.instr ? range.mark.attrs.code : null
+  const mark = markType.create({ ...range.mark.attrs, instr: next, dirty: true, code })
   const text = value || state.doc.textBetween(range.from, range.to, '')
   if (!text) return false
   const runMarks = state.doc.nodeAt(range.from)?.marks ?? []

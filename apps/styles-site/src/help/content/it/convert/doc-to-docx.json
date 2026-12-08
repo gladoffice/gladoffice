@@ -19,7 +19,7 @@
     },
     {
       "title": "Scegli dove salvare",
-      "text": "La scheda ora modifica il nuovo `.docx`."
+      "text": "Il nuovo file `.docx` è una copia: la scheda resta sul tuo `.doc`. Apri il file `.docx` per continuare a modificare la copia."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Le macro non vengono trasferite, perché DOCX non può contenerle. Salva come Documento di Word con attivazione macro (.docm) se ti serve un tipo di file che le supporti."
     },
     {
-      "text": "La cronologia Annulla termina con Salva con nome, perché la scheda riapre il nuovo file."
+      "text": "La scheda del `.doc` conserva la cronologia di annullamento; il file `.docx` si apre senza una cronologia propria."
     }
   ],
   "sections": [

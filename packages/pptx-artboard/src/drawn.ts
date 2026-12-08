@@ -124,7 +124,8 @@ export function sketchFillFreeform(el: ShapeElement): { freeform: Freeform; colo
   if (!el.fillSketch || el.fillImage || el.fillPattern) return null
   const s = shapeSketch(el, shapeGeometry(el))
   if (!s) return null
-  const g = simplifyDrawn(s.geometry, FREEFORM_POINTS)
+  // every stroke and dot stays, though a dense fill may stay over the budget
+  const g = simplifyDrawn(s.geometry, FREEFORM_POINTS, true)
   const f = grown(
     el,
     g.layers.map((l) => ({ tone: l.tone, alpha: l.alpha, pieces: l.pieces })),

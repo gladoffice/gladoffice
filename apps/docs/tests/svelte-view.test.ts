@@ -312,6 +312,14 @@ it.each([
   expect(ui.apply).toHaveBeenCalledWith(expected)
   expect(ui.close).toHaveBeenCalledOnce()
 })
+it('Docs Svelte Zoom: ArrowUp and ArrowDown step the percent by 10', async () => {
+  const ui = zoomDialog()
+  for (const key of ['ArrowUp', 'ArrowUp', 'ArrowDown'])
+    flushSync(() => ui.percent.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })))
+  expect(ui.percent.value).toBe('145')
+  ui.button('ribbonOk').click()
+  expect(ui.apply).toHaveBeenCalledWith(145)
+})
 it('docs: the zoom percent field shows its unit inside', () => {
   const ui = zoomDialog()
   const unit = document.getElementById(ui.percent.getAttribute('aria-describedby')!)

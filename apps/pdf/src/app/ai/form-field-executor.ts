@@ -10,7 +10,15 @@ import {
   type FieldSpec,
 } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
-import { edited, opTool, pageIndex, schema, validRect, type PdfOpDefinition } from './ops';
+import {
+  edited,
+  hexColor,
+  opTool,
+  pageIndex,
+  schema,
+  validRect,
+  type PdfOpDefinition,
+} from './ops';
 import { PdfAgentFailure } from './page-executor';
 import { FIELD_TYPES, PDF_FIELDS_FLATTEN_TOOL, PDF_FIELDS_RESET_TOOL } from './form-fill';
 
@@ -33,7 +41,30 @@ const flagProperties = {
   required: { type: 'boolean' },
   readOnly: { type: 'boolean' },
   multiline: { type: 'boolean', description: 'Text fields only.' },
+  password: { type: 'boolean', description: 'Text fields only: the text shows as dots.' },
+  comb: {
+    type: 'boolean',
+    description: 'Text fields only: one character per box, as many boxes as maxLength.',
+  },
+  multiSelect: { type: 'boolean', description: 'List fields only.' },
+  editable: { type: 'boolean', description: 'Dropdowns only: the user may type a value.' },
 };
+/** The field type each flag property suits, as the field properties panel offers them. */
+const FLAG_BITS: [string, number, number | null][] = [
+  ['required', FIELD_FLAG.REQUIRED, null],
+  ['readOnly', FIELD_FLAG.READONLY, null],
+  ['multiline', FIELD_FLAG.MULTILINE, FIELD.TEXTFIELD],
+  ['password', FIELD_FLAG.PASSWORD, FIELD.TEXTFIELD],
+  ['comb', FIELD_FLAG.COMB, FIELD.TEXTFIELD],
+  ['multiSelect', FIELD_FLAG.MULTISELECT, FIELD.LISTBOX],
+  ['editable', FIELD_FLAG.EDIT, FIELD.COMBOBOX],
+];
+const colorOrNone = {
+  type: 'string',
+  pattern: '^(#[0-9a-fA-F]{6}|none)$',
+  description: 'A #rrggbb colour, or none to remove it.',
+};
+const FLAG_KEYS = Object.keys(flagProperties);
 
 function doc() {
   const current = documentStore.getState().doc;
@@ -43,19 +74,17 @@ function doc() {
 
 /** `flags` with the boolean properties of `input` applied. */
 function withFlags(flags: number, input: Record<string, unknown>, type: number): number {
-  const bits: [string, number][] = [
-    ['required', FIELD_FLAG.REQUIRED],
-    ['readOnly', FIELD_FLAG.READONLY],
-    ['multiline', FIELD_FLAG.MULTILINE],
-  ];
-  for (const [key, bit] of bits) {
+  for (const [key, bit, suits] of FLAG_BITS) {
     if (input[key] === undefined) continue;
-    if (key === 'multiline' && type !== FIELD.TEXTFIELD)
-      throw new PdfAgentFailure('invalid', 'Only text fields can be multiline.');
+    if (suits !== null && type !== suits)
+      throw new PdfAgentFailure('invalid', `This kind of field has no ${key} property.`);
     flags = input[key] ? flags | bit : flags & ~bit;
   }
   return flags;
 }
+
+const colorPatch = (value: unknown) =>
+  value === undefined ? undefined : value === 'none' ? null : hexColor(value as string);
 
 /** The field at (`page`, `fieldIndex`) when its name is `name`. */
 function target(input: Record<string, unknown>, pageCount: number) {
@@ -89,18 +118,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
         maxLength: { type: 'integer', minimum: 1, maximum: 10000 },
         ...flagProperties,
       },
-      [
-        'name',
-        'tooltip',
-        'options',
-        'value',
-        'exportValue',
-        'fontSize',
-        'maxLength',
-        'required',
-        'readOnly',
-        'multiline',
-      ],
+      ['name', 'tooltip', 'options', 'value', 'exportValue', 'fontSize', 'maxLength', ...FLAG_KEYS],
     ),
     needs: ['modify', 'annotate'],
     effect: 'source-edit',
@@ -154,7 +172,7 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_field_update',
-      'Change an existing form field. Find it by page, fieldIndex and current name: rename it, set its tooltip, choices, flags, rectangle, font size or length limit. Values are filled with pdf_fields_set.',
+      'Change an existing form field, as its properties panel does. Find it by page, fieldIndex and current name: rename it, set its tooltip, choices, flags, rectangle, font size, length limit, text colour, border or background colour. Values are filled with pdf_fields_set.',
       {
         page: schema.page,
         fieldIndex,
@@ -165,6 +183,9 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
         rect: schema.rect,
         fontSize: { type: 'number', minimum: 0, maximum: 144 },
         maxLength: { type: 'integer', minimum: 1, maximum: 10000 },
+        textColor: schema.color,
+        borderColor: colorOrNone,
+        backgroundColor: colorOrNone,
         ...flagProperties,
       },
       [
@@ -174,9 +195,10 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
         'rect',
         'fontSize',
         'maxLength',
-        'required',
-        'readOnly',
-        'multiline',
+        'textColor',
+        'borderColor',
+        'backgroundColor',
+        ...FLAG_KEYS,
       ],
     ),
     needs: ['modify', 'annotate'],
@@ -190,6 +212,12 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
       if (input.maxLength !== undefined && field.type !== FIELD.TEXTFIELD)
         throw new PdfAgentFailure('invalid', 'Only text fields have a length limit.');
       const flags = withFlags(field.flags, input, field.type);
+      // pdf_fields_list hides only a password field's value: unmasking a filled one would show it
+      if (field.flags & FIELD_FLAG.PASSWORD && !(flags & FIELD_FLAG.PASSWORD) && field.value)
+        throw new PdfAgentFailure(
+          'invalid',
+          'This password field has a value: clear it with pdf_form_fill first.',
+        );
       const patch: FieldPatch = {
         ...(input.newName ? { name: input.newName as string } : {}),
         ...(input.tooltip !== undefined ? { alternateName: input.tooltip as string } : {}),
@@ -197,6 +225,13 @@ export const PDF_FORM_FIELD_OPS: readonly PdfOpDefinition[] = [
         ...(input.rect ? { rect: validRect(input.rect as Rect) } : {}),
         ...(input.fontSize !== undefined ? { fontSize: input.fontSize as number } : {}),
         ...(input.maxLength !== undefined ? { maxLen: input.maxLength as number } : {}),
+        ...(input.textColor !== undefined
+          ? { textColor: hexColor(input.textColor as string) }
+          : {}),
+        ...(input.borderColor !== undefined ? { borderColor: colorPatch(input.borderColor) } : {}),
+        ...(input.backgroundColor !== undefined
+          ? { backgroundColor: colorPatch(input.backgroundColor) }
+          : {}),
         ...(flags !== field.flags ? { flags } : {}),
       };
       return edited(

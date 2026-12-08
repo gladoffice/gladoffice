@@ -17,8 +17,9 @@ import {
   artboardWorkers,
   audioLikely,
   colorField,
-  colorWells,
+  docsWorkerParts,
   docsWorkers,
+  imageLikely,
   lazySelect,
   libraryAgentTools,
   pdfOutput,
@@ -693,16 +694,9 @@ export const kindBuild = {
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
       {
-        module: /\/packages\/docs-core\/src\/ai\/tools\.ts$/,
-        why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
-      },
-      {
-        module: /\/apps\/docs\/src\/renderer\/ai\/agent-surface\.ts$/,
-        why: "the agent's tools, guide and catalogue, loaded with its first call or AI press (docs-shared-agent.md, Browser adapter mount)",
-      },
-      {
-        module: /\/apps\/docs\/src\/renderer\/ai\/render\.ts$/,
-        why: "the agent's render tool, its drawing loaded with the first render (docs-shared-agent.md, Render)",
+        module:
+          /\/apps\/docs\/src\/renderer\/ai\/(?:agent-surface|render)\.ts$|\/packages\/docs-core\/src\/ai\/tools\.ts$/,
+        why: "the agent's tools, guide, catalogue and executors with its first call or AI press, its render tool's drawing with the first render (docs-shared-agent.md, Browser adapter mount, Render)",
       },
       {
         module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
@@ -712,6 +706,7 @@ export const kindBuild = {
       colorField,
     ],
     workersOnUse: docsWorkers,
+    workerPartsOnUse: docsWorkerParts,
   },
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
@@ -868,14 +863,7 @@ export const kindBuild = {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
     firstOpenMs: 866, // 860 → 866 on build 35: blend-mode LazySelect, its CSS, caret (pictures.mjs)
-    likelyAfterOpen: [
-      {
-        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
-        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
-      },
-      colorWells,
-      lazySelect("the Layers header's blend mode"),
-    ],
+    likelyAfterOpen: imageLikely,
     onUseAfterOpen: [colorField],
   },
   // the SVG editor (svg-editor.md, Shell)

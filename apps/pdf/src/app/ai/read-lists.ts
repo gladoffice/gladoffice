@@ -2,11 +2,15 @@
 /**
  * What the PDF assistant's list tools read, without the editor's stores: the in-app tools
  * (pdf_pages_list, pdf_notes_list, pdf_bookmarks_list, pdf_decorations_list,
- * pdf_text_search) and `pdf read` (src/headless) give the same items
- * (docs/spec/pdf-agent.md, Command line and MCP).
+ * pdf_text_search, pdf_links_list, pdf_attachments_list, pdf_security_read) and `pdf read`
+ * (src/headless) give the same items (docs/spec/pdf-agent.md, Command line and MCP).
  */
 import type { PdfDocument } from '../../engine/pdfium/document';
 import { readAnnotations } from '../../engine/pdfium/annots';
+import { listAttachments } from '../../engine/pdfium/attachments';
+import { readLinks } from '../../engine/pdfium/links';
+import { isEncrypted, readPermissions } from '../../engine/pdfium/security';
+import { verifySignatures } from '../../engine/sign/verify';
 import { readBookmarks, type Bookmark } from '../../engine/pdfium/bookmarks';
 import { readDecorationGroups } from '../../engine/pdfium/decoration-groups';
 import { searchPage } from '../../engine/pdfium/textsel';
@@ -80,3 +84,28 @@ function flatten(list: Bookmark[], level = 1, out: FlatBookmark[] = []): FlatBoo
 }
 
 export const listBookmarks = (doc: PdfDocument) => flatten(readBookmarks(doc));
+
+export const listLinks = (doc: PdfDocument, indices: number[]) =>
+  indices.flatMap((index) =>
+    readLinks(doc, index).map(({ index: _annot, pageIndex, ...link }) => ({
+      page: index + 1,
+      ...link,
+      ...(pageIndex !== undefined && pageIndex >= 0 ? { target: pageIndex + 1 } : {}),
+    })),
+  );
+
+export const listFileAttachments = (doc: PdfDocument) =>
+  listAttachments(doc).map(({ index: _index, ...file }) => file);
+
+/** Encryption, permissions and the check of each digital signature of the saved `bytes`. */
+export function readSecurity(doc: PdfDocument, bytes: Uint8Array) {
+  const { raw: _raw, ...permissions } = readPermissions(doc);
+  return {
+    encrypted: isEncrypted(doc),
+    permissions,
+    signatures: verifySignatures(doc, bytes).map((report) => ({
+      ...report,
+      signingTime: report.signingTime?.toISOString(),
+    })),
+  };
+}

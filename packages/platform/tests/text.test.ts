@@ -184,8 +184,17 @@ describe('text files', () => {
     expect(encodeText('한국어', 'windows-1252', false)).toBeNull()
     expect(encodeText('emoji 😀', 'shift_jis', false)).toBeNull()
     expect(encodeText('ΑΒΓ αβγ', 'big5', false)).not.toBeNull()
-    expect(encodeText('😀', 'gb18030', false)).toBeNull()
     expect(encodeText('😀', 'utf-8', false)).toEqual(new TextEncoder().encode('😀'))
+  })
+
+  it('GB18030 writes the characters only its four-byte forms hold', () => {
+    expect([...encodeText('😀', 'gb18030', false)!]).toEqual([0x94, 0x39, 0xfc, 0x36])
+    expect([...encodeText('�', 'gb18030', false)!]).toEqual([0x84, 0x31, 0xa4, 0x37])
+    for (const text of ['À la carte 😀 中文', 'Āā \u{10ffff}']) {
+      const encoded = encodeText(text, 'gb18030', false)
+      expect(encoded, text).not.toBeNull()
+      expect(decodeTextAs(encoded!, 'gb18030').text, text).toBe(text)
+    }
   })
 
   it('decodeTextAs reads the bytes in the named encoding and never fails', () => {

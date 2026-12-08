@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The annotation, signature, decoration, crop and page-tool ops without the editor
+ * The annotation, signature, decoration, bookmark, crop and page-tool ops without the editor
  * (docs/spec/pdf-agent.md, Command line and MCP). They are the in-app ops' own
- * (annotation-ops.ts, decoration-ops.ts, page-file-tools.ts, page-operation-catalog.ts):
+ * (annotation-ops.ts, decoration-ops.ts, file-ops.ts, page-file-tools.ts,
+ * page-operation-catalog.ts):
  * the same check prepares the edit, which runs here on the batch's document. A picture is
  * a `file` path where the app takes a Send attachment; N-up and grid split write files
  * where the app opens tabs.
@@ -19,6 +20,8 @@ import { PICTURE_EXTENSIONS, checkedPicture } from '../app/ai/picture-checks';
 import type { SharedPdfOp } from '../app/ai/ops';
 import { MAX_PAGE_ARGUMENTS, type PdfPageOperation } from '../app/ai/page-operation-catalog';
 import { PDF_PAGES_CROP_OP, applyCrop } from '../app/ai/page-file-tools';
+import { PDF_BOOKMARKS_SET_OP } from '../app/ai/file-ops';
+import { writeBookmarks, type Bookmark } from '../engine/pdfium/bookmarks';
 import { saveDocument } from '../app/document/saveDocument';
 import { FallbackFontError } from '../engine/fonts/fallback';
 import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
@@ -95,6 +98,7 @@ const EXAMPLES: Record<string, string[]> = {
   pdf_annotation_remove: ['{"op":"pdf_annotation_remove","page":2,"name":"note-1"}'],
   pdf_annotation_update: [
     '{"op":"pdf_annotation_update","page":1,"name":"square-1","color":"#1565c0","width":3}',
+    '{"op":"pdf_annotation_update","page":2,"name":"note-1","contents":"Checked","translate":{"dx":0,"dy":-40}}',
   ],
   pdf_link_add: [
     '{"op":"pdf_link_add","page":1,"rect":{"left":72,"bottom":90,"right":220,"top":110},"url":"https://example.com"}',
@@ -168,6 +172,15 @@ const EDIT_OPS: readonly EditOp[] = [
     group: 'decoration',
     apply: decorate,
     examples: ['{"op":"pdf_decoration_remove","groupId":"decoration-1"}'],
+  },
+  {
+    op: PDF_BOOKMARKS_SET_OP as Shared,
+    group: 'document',
+    apply: (state, roots: Bookmark[]) => writeBookmarks(state.doc, roots),
+    examples: [
+      '{"op":"pdf_bookmarks_set","items":[{"title":"Introduction","level":1,"page":1},{"title":"Scope","level":2,"page":2},{"title":"Website","level":1,"uri":"https://example.com"}]}',
+      '{"op":"pdf_bookmarks_set","items":[]}',
+    ],
   },
   {
     op: PDF_PAGES_CROP_OP as Shared,

@@ -54,6 +54,11 @@ export interface OfficeFile {
    * the folder type (docs/spec/gladdoc.md, Folder form). Absent for a file.
    */
   form?: 'folder'
+  /**
+   * A recovery copy no save check passed (Docs' Word field guard): a tab restored from it
+   * never saves over its own file unasked (docs/spec/docs-source-roundtrip.md).
+   */
+  saveAsFirst?: true
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
@@ -214,6 +219,12 @@ export interface EditorContext {
    * read-only; docs/spec/shell.md).
    */
   onSaveAsFirst?(): void
+  /**
+   * The editor opened the file as a new copy in another format (Sheets' `.xlsx` of an
+   * `.xlsb`): the opened file is not the tab's own, so a Save As in another format takes the
+   * written file, an export format's excepted (docs/spec/shell.md, Save as type).
+   */
+  onOpenedAsCopy?(): void
   /**
    * The opened file was made with a newer GladOffice (a higher major) and the editor opened
    * what it reads of it read-only (an SVG's drawing, a 3D scene's geometry): the shell shows

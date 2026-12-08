@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "Na primeira vez, o conversor baixa cerca de 35 MB e mostra o progresso. A aba passa a editar o `.doc`, e Salvar continua gravando em DOC."
+      "text": "Na primeira vez, o conversor baixa cerca de 35 MB e mostra o progresso. O `.doc` é uma cópia: a aba continua no seu `.docx`."
     }
   ],
   "kept": [

@@ -57,6 +57,38 @@ describe('hand-drawn fills in PowerPoint', () => {
     expect(twice.layers[0]!.pieces.length).toBeGreaterThan(once.layers[0]!.pieces.length)
   })
 
+  it('a dense dot fill over the point budget keeps every dot', () => {
+    const el = createShape({
+      id: 'dotty',
+      shapeId: 'rect',
+      width: 400,
+      height: 400,
+      fill: '#335577',
+      fillSketch: { style: 'dots', angle: 0, gap: 8, width: 1.5, roughness: 0 },
+    })
+    const f = sketchFillFreeform(el)!
+    const dots = f.freeform.layers[0]!.pieces
+    expect(dots).toHaveLength(2500)
+    // each dot is still a ring with an inside (simplified, never a line)
+    for (const piece of dots) expect(piece[0]!.length).toBeGreaterThanOrEqual(8)
+  })
+
+  it('a translucent rgb() ink keeps its colour and alpha in PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Ink' })
+    doc.pages[0]!.elements.push(
+      createShape({
+        id: 'pink',
+        width: 200,
+        height: 100,
+        fill: 'rgba(255, 0, 0, 0.5)',
+        fillSketch: { style: 'hachure' },
+      }),
+    )
+    const xml = await slideOf(doc)
+    const fills = /<p:grpSp>[\s\S]*?<p:sp>([\s\S]*?)<\/p:sp>/.exec(xml)![1]!
+    expect(fills).toMatch(/<a:srgbClr val="FF0000"><a:alpha val="50196"\/><\/a:srgbClr>/)
+  })
+
   it('a picture or pattern fill wins over a hand-drawn one; no colour, no freeform', () => {
     const shape = (over: object) =>
       createShape({ id: 's', fill: '#123456', fillSketch: { style: 'hachure' }, ...over })

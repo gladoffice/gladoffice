@@ -223,6 +223,8 @@ export default {
   'dialogs.error.outOfMemory':
     '"{name}" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.',
   'dialogs.error.unexpected': '작업을 완료할 수 없습니다. 다시 시도하세요.',
+  'dialogs.error.copyNotAllowed':
+    '이 PDF의 권한 설정상 소유자 암호 없이는 페이지를 복사할 수 없습니다.',
   'dialogs.error.copyDetails': 'GitHub에 문제 보고',
   'dialogs.error.copied':
     '오류 세부 정보가 담긴 GitHub 이슈가 새 탭에서 열렸습니다. 세부 정보는 이메일용으로도 복사했습니다.',

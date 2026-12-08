@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih lokasi penyimpanan",
-      "text": "Pada kali pertama, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Tab lalu mengedit `.odt` baru, dan Simpan mempertahankan format itu."
+      "text": "Saat pertama kali digunakan, konverter mengunduh sekitar 35 MB dan menampilkan progresnya. Berkas `.odt` adalah salinan. Tab tetap menampilkan `.docx` Anda. Buka `.odt` untuk melanjutkan pengeditan di sana."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Makro dalam DOCM tidak ditulis ke ODT."
     },
     {
-      "text": "Riwayat urungkan dan percakapan AI tab berakhir saat Simpan Sebagai, karena tab dibuka ulang pada berkas baru."
+      "text": "Tab `.docx` mempertahankan riwayat urungkan dan percakapan AI. Saat `.odt` dibuka, keduanya masih kosong."
     }
   ],
   "sections": [

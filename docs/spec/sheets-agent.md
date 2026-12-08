@@ -58,7 +58,9 @@ A reloaded window (scrolling back, or after inserting or deleting rows or column
 lays a session style over a file formula as a style-only write that Univer's formula
 controllers skip: the formula and its cached value stay (tests: "a reloaded window
 keeps a styled file formula"). A plain style write used to drop the formula, and the
-cell went blank.
+cell went blank. The style-only write names a text value's type, so a cached text result
+such as `"007"` stays text (tests: "in Manual calculation a reloaded styled formula keeps
+its text result").
 
 ## Edits and undo
 
@@ -159,8 +161,12 @@ answer "not available headless … use the GladOffice app".
   formats paste writes the styles as a local-only style mutation that Univer's formula
   controllers skip. Its undo is the same mutation from one snapshot per cell: the cell
   styles, then the text runs' formatting put back beside the mutation, never a value, a
-  formula or the rich text itself (`style-replay-undo.ts`). The paste options popup's
-  Format first rolls the ordinary paste back with Univer's whole-cell undo, as Undo would.
+  formula or the rich text itself (`style-replay-undo.ts`). The mutation still marks its
+  cells dirty, so a formula that reads a number format (`=ISDATE(A1)`) recalculates after
+  the paste and its undo. The paste options popup's
+  Format first rolls the ordinary paste back with Univer's whole-cell undo, as Undo would;
+  an agent's formats paste closes the popup, as Univer's own commands do, so that Format
+  never rolls back the agent's step.
   As with every style change, Univer re-reads a cached text result's type (`="00123"`
   shows 123 until recalculated). Transpose swaps the target's size and shifts each formula by
   its own cell's move. A filtered copy cannot transpose or paste formats. Headless, `formats`
@@ -460,6 +466,44 @@ number of thresholds`.
 - E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
 and survives Save As`.
 
+### Data validation
+
+Ships in Alpha (headless parity S12, 2026-12-08); it widens `setDataValidation` (the dock,
+`sheet apply` and MCP) to what the Data Validation panel and Excel's dialog set, and the
+older kinds stay valid.
+
+- **Kinds**: `list` and `listRef` (with `showDropdown`, default true), `number`
+  (`integer` for whole numbers), `date` (ISO dates) and `textLength`, each
+  `{operator, value, value2?}` with Excel's eight operators (`value2` only and always with
+  `between` and `notBetween`, and not below `value`), `checkbox`, `formula`, `any` (an input
+  message alone), and the older `numberBetween` and `dateBetween`.
+- **Every kind** takes the dialog's other tabs: `ignoreBlank` (default true), `inputTitle`
+  and `inputMessage` (shown while the cell is selected), and the error alert `errorStyle`
+  (`stop` default, `warning`, `information`), `errorTitle` and `errorMessage`, at Excel's
+  lengths (32 for a title, 255 for a message).
+- One model, `packages/sheets-core/src/data-validation.ts` (`dvRuleModel`), turns the op
+  into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
+  it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
+  reference as written, as a file's rules are installed; a list value with a comma is
+  refused (`listRef` holds such choices). The rule always carries its error style, Stop
+  too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
+  Information alert, which the file keeps for Excel. A date is written as its serial
+  number in the 1900 date system. The bound, `value2` and calendar-date checks (the
+  shorthands' too) are in the op's schema, so `sheet apply`, which does not expand this
+  op, refuses them as the dock does. Left (TODO): a 1904-dated workbook's dates, reading
+  a file's rule back without its default operator and Stop, `showDropdown: false` in the
+  grid, and the options in `read_sheet_features`.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data
+Validation dialog to the Univer rule the save writes`, `carries ignore blank, the input
+message and the error alert`.
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog:
+operators, text length, input message and error alert`.
+- `apps/sheets/tests/editor-ops-data.test.ts › set_data_validation installs textLength and
+null removes it from grid and save with undo`.
+
 ### Format Cells parity
 
 Ships in Alpha (owner decision, 2026-12-07, AI parity round); no feature switch, it widens
@@ -561,6 +605,8 @@ editable and the shell host can read run attachments.
 - `Univer's Paste Special formats keeps the target's formula through the wrapped hook`
 - `Undo, Redo, Undo of a formats paste keeps per-word bold and italic`
 - `the undo of a formats paste writes no value or formula`
+- `an agent's formats paste closes Univer's paste options, whose Format would undo it`
+- `a pasted number format recalculates the formulas that read it, and so does its undo`
 - `Sheets Paste Special formats keeps the target's formula` (E2E)
 - `the paste options popup's Format keeps the target's formula` (E2E)
 - `transpose turns source rows into target columns`

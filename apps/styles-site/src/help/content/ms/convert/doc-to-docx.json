@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih tempat simpanan",
-      "text": "Tab kini menyunting `.docx` baharu."
+      "text": "Fail `.docx` baharu ialah salinan. Tab masih memaparkan `.doc` anda. Buka `.docx` untuk meneruskan suntingan pada salinan itu."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Makro tidak dipindahkan kerana DOCX tidak boleh memuatkannya. Simpan sebagai Dokumen Word Didayakan Makro (.docm) jika anda memerlukan jenis fail yang boleh."
     },
     {
-      "text": "Sejarah buat asal berakhir pada Simpan Sebagai kerana tab dibuka semula pada fail baharu."
+      "text": "Tab `.doc` mengekalkan sejarah buat asal. Apabila `.docx` dibuka, fail itu belum mempunyai sejarah buat asal sendiri."
     }
   ],
   "sections": [

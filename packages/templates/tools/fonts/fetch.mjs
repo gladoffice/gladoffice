@@ -107,6 +107,8 @@ export const AUTHORING_FAMILIES = {
 export const STYLE_FAMILIES = {
   'BIZ UDGothic': [400, 700],
 }
+/** Fixed-width families Google files as sans; the picker's Mono filter and fallbacks need mono. */
+const MONO_FAMILIES = new Set(['BIZ UDGothic'])
 /**
  * Families hosted with their italics even where no template text is italic yet (since the
  * 2026-10-22 refresh, docs/spec/fonts.md), so a refresh keeps those faces.
@@ -600,7 +602,7 @@ async function main() {
     const cjkScripts = p.cjk ? p.info.s.filter((x) => /^(chinese|japanese|korean)/.test(x)) : []
     manifest.families[p.family] = {
       slug,
-      category: p.info.c,
+      category: MONO_FAMILIES.has(p.family) ? 'mono' : p.info.c,
       popularity: p.info.p,
       weights: p.variable ? p.info.w : p.weights,
       // a whole file covers every script of the family

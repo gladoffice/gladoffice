@@ -3317,7 +3317,9 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone conditional formatting and validation rules can be edited"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone conditional formatting and validation rules can be edited",
+        "packages/sheets-core/tests/data-validation.test.ts › maps every kind of the Data Validation dialog to the Univer rule the save writes",
+        "packages/cli/tests/xlsx-gateway-ops.test.ts › writes the Data Validation dialog: operators, text length, input message and error alert"
       ],
       "status": "covered"
     },

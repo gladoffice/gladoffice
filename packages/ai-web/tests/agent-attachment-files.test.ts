@@ -76,6 +76,19 @@ it('a sound or video file registers and reaches an editor tool as exact bytes', 
   capture.dispose()
 })
 
+it('a dotLottie file registers and reaches an editor tool as exact bytes', async () => {
+  const registry = createAgentAttachmentRegistry('session')
+  const bytes = Uint8Array.of(0x50, 0x4b, 3, 4)
+  const [lottie] = registry.register([new File([bytes], 'animation.lottie')])
+  const capture = registry.capture('session', [lottie!.id])
+  expect(await capture.file(lottie!.id, ['lottie'])).toEqual({
+    ok: true,
+    name: 'animation.lottie',
+    bytes,
+  })
+  capture.dispose()
+})
+
 it('read_attachment says a sound or video file has no text', async () => {
   const registry = createAgentAttachmentRegistry('session')
   const references = registry.register([new File([new Uint8Array(8)], 'voice.wav')])

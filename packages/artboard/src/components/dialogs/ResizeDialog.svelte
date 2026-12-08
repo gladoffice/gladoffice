@@ -14,6 +14,7 @@
   } from '../../data/presets'
   import { resolveKind } from '../../export/html/kind'
   import { resizedCopy } from '../../utils/resize'
+  import { parseBoxLength } from '../../utils/fontSteps'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -45,6 +46,8 @@
   /** Design's dialog is large, the gallery frame's size; Slides and Video keep the small one
    * (presentation.md, Dialog size in a design) */
   const large = $derived(resolveKind(editor.doc) === 'design')
+  /** a typed `1in` is the page's inch: a deck's is 144 px */
+  const parse = (text: string) => parseBoxLength(text, resolveKind(editor.doc) === 'deck')
   const open = $derived(ui.dialog === 'resize')
   const close = () => (ui.dialog = null)
 
@@ -206,6 +209,7 @@
         min={50}
         max={8000}
         unit="px"
+        {parse}
         onCommit={(v) => {
           w = v
           presetId = null
@@ -218,6 +222,7 @@
         min={50}
         max={8000}
         unit="px"
+        {parse}
         onCommit={(v) => {
           h = v
           presetId = null

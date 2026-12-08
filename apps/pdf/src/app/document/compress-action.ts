@@ -3,12 +3,7 @@
 import { compressDocument } from '@/engine/pdfium/compress';
 import { encodeJpegInBrowser } from './jpegEncoder';
 import { runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
-
-export const COMPRESS_PRESETS = {
-  high: { maxDpi: 300, jpegQuality: 90 },
-  medium: { maxDpi: 150, jpegQuality: 75 },
-  low: { maxDpi: 96, jpegQuality: 55 },
-} as const;
+import { COMPRESS_PRESETS } from './compress-presets';
 
 export function compressPdf(
   preset: keyof typeof COMPRESS_PRESETS,

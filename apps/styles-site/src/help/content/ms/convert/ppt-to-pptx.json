@@ -19,7 +19,7 @@
     },
     {
       "title": "Pilih tempat simpanan",
-      "text": "Pilih folder dan nama yang berakhir dengan `.pptx`. Tab kemudian menyunting fail baharu, dan simpanan seterusnya mengekalkan PPTX."
+      "text": "Pilih folder dan nama fail yang berakhir dengan `.pptx`. Fail PPTX ialah salinan. Tab masih memaparkan PPT anda. Buka PPTX untuk meneruskan suntingan pada salinan itu."
     }
   ],
   "kept": [

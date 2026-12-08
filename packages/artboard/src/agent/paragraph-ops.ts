@@ -37,8 +37,8 @@ export const PARAGRAPH_OP_SCHEMAS = {
 type ParagraphOp = z.infer<typeof PARAGRAPH_OP_SCHEMAS.formatParagraphs>
 
 export const PARAGRAPH_NOTES = [
-  'setRichText paragraphs take align, spaceBefore, spaceAfter, level and rtl too; runs take baseline (super, sub) for superscript and subscript, textTransform, highlight (a colour behind the run) and href (a link: page:<page id>, show:next, https://…), so design read paragraphs can be written back as they are.',
-  'Text direction: formatParagraphs rtl true (right to left) or null (left to right). Text box autofit (updateElement): none, shrink (Shrink text on overflow: the box keeps its height and the text draws smaller) or resize (the box grows with its text).',
+  'setRichText paragraphs take align, spaceBefore, spaceAfter, level, rtl and an imported marker too; runs take baseline (super, sub) for superscript and subscript, textTransform, highlight (a colour behind the run) and href (a link: page:<page id>, show:next, https://…), so design read paragraphs can be written back as they are.',
+  'Text direction: formatParagraphs rtl true (right to left) or null (left to right). Text box autofit (updateElement): none, shrink (Shrink text on overflow: the box keeps its height and the text draws smaller) or resize (the box grows with its text; design read leaves it out).',
   'Bullets and numbering are fields of the box (updateElement listStyle, bulletChar, bulletColor, bulletSize, numberStyle, numberStart); each paragraph level nests them.',
 ]
 

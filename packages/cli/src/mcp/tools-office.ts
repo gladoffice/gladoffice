@@ -312,7 +312,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'pdf',
     verb: 'apply',
     description:
-      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Fill and flatten form fields (pdf_read lists them), merge another PDF, rotate, delete, reorder, extract and split pages.',
+      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Groups: forms (fill, reset, flatten; pdf_read lists the fields), pages (rotate, delete, insert, duplicate, reorder, resize, N-up), page-files (merge another PDF, extract, split, crop), markup (highlights, shapes, text boxes, stamps, notes, links; change, move or remove annotations), signature (a signature picture), decoration (watermarks, headers and footers, page numbers, Bates, backgrounds), document (Info, bookmarks, compress), redaction.',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       {

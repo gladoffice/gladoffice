@@ -19,7 +19,7 @@
     },
     {
       "title": "Den Speicherort wählen",
-      "text": "Wählen Sie einen Ordner und einen Namen mit der Endung `.pptx`. Der Tab bearbeitet anschließend die neue Datei, und spätere Speichervorgänge behalten PPTX bei."
+      "text": "Wählen Sie einen Ordner und einen Namen mit der Endung `.pptx`. Die PPTX-Datei ist eine Kopie. Im Tab bleibt Ihre PPT-Datei geöffnet. Öffnen Sie die PPTX-Datei, um sie weiterzubearbeiten."
     }
   ],
   "kept": [

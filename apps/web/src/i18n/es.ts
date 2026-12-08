@@ -188,7 +188,7 @@ export default {
   closeTitle: '¿Guardar los cambios?',
   closeMessage: '«{name}» tiene cambios que no se han guardado en un archivo.',
   cancel: 'Cancelar',
-  ok: 'OK',
+  ok: 'Aceptar',
   discard: 'Descartar cambios',
   save: 'Guardar',
   saveReadyTitle: 'Tu archivo está listo',

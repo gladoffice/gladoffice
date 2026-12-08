@@ -19,7 +19,7 @@
     },
     {
       "title": "Wybierz miejsce zapisu",
-      "text": "Karta pokazuje następnie nowy YAML."
+      "text": "Plik YAML jest kopią. Na karcie pozostaje otwarty plik JSON. Aby edytować kopię, otwórz plik YAML."
     }
   ],
   "kept": [

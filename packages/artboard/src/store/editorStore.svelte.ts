@@ -21,7 +21,7 @@ import type {
 } from '../types'
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
-import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
+import { createDocument, createPage, cloneElements, UNTITLED_DESIGN } from '../utils/factory'
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
@@ -43,7 +43,7 @@ import {
   moveSection as moveSectionIn,
   removeSection as removeSectionFrom,
 } from '../sections/sections'
-import { routeConnectors } from '../utils/connectors'
+import { connectorsToRoute, routeConnectors } from '../utils/connectors'
 import {
   redesignDocument,
   resetDesignDocument,
@@ -114,6 +114,7 @@ export interface UpdateOpts {
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
   noHistory?: boolean
+  /** design ops' result: music fitted op by op (agent/settle.ts) */ settled?: boolean
 }
 
 function allIds(page: Page): Set<string> {
@@ -268,12 +269,13 @@ class EditorStore {
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
-    let next = produce(this.doc, (draft) => {
-      fn(draft)
-      // glued connector ends follow the elements they join
-      const page = draft.pages[this.pageIndex]
-      if (page) routeConnectors(page)
-    })
+    let next = produce(this.doc, fn)
+    // glued connector ends follow the elements they join: those of the changed elements only
+    const route =
+      next.pages[this.pageIndex] &&
+      connectorsToRoute(this.doc.pages[this.pageIndex], next.pages[this.pageIndex]!)
+    if (route?.size)
+      next = produce(next, (draft) => routeConnectors(draft.pages[this.pageIndex]!, route))
     // calculated results follow the inputs and formulas in the same step (presentation.md)
     next = keepResults(next, () => this.mapDocument(() => {}, { noHistory: true }))
     // a command that changed nothing makes no undo step and leaves the document saved
@@ -288,9 +290,8 @@ class EditorStore {
     next.pages.forEach((page, index) => {
       if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
     })
-    // a video's music that ended with it follows its new length, in the same step
-    // (docs/spec/video.md, 3, V-N5)
-    if (isVideo(next)) next = followVideoEnd(this.doc, next)
+    // music that ended with the video follows its new length (docs/spec/video.md, 3, V-N5)
+    if (isVideo(next) && !opts.settled) next = followVideoEnd(this.doc, next)
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return
@@ -464,7 +465,10 @@ class EditorStore {
     const amend = (doc: ArtboardDocument) => produce(doc, fn)
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
-    this.doc = amend(this.doc)
+    // a new stamp: the shell counts the change as a revision, also while the document is
+    // already unsaved, so a save written before it never marks it saved (shell.md, Save state)
+    const stamp = Math.max(Date.now(), this.doc.updatedAt + 1)
+    this.doc = produce(amend(this.doc), (draft) => void (draft.updatedAt = stamp))
     this.dirty = true
     return true
   }
@@ -643,7 +647,7 @@ class EditorStore {
    * Replace the document with `next` (made from the current one) in one undo step; parts
    * that are the current document's own objects stay as they are. False when nothing changed.
    */
-  replaceDocument(next: ArtboardDocument): boolean {
+  replaceDocument(next: ArtboardDocument, opts?: UpdateOpts): boolean {
     const current = this.doc
     if (next === current) return false
     this.#mutate((draft) => {
@@ -654,7 +658,7 @@ class EditorStore {
         if (value === undefined) delete target[key]
         else target[key] = value
       }
-    })
+    }, opts)
     return this.doc !== current
   }
 
@@ -885,7 +889,7 @@ class EditorStore {
   }
 
   duplicateSelection() {
-    const copies = this.selectedElements.map((e) => cloneElement(e, 16))
+    const copies = cloneElements(this.selectedElements, 16)
     if (copies.length) this.addElements(renameInputCopies(this.doc, copies))
   }
 
@@ -961,7 +965,7 @@ class EditorStore {
   paste(): boolean {
     if (!clipboard.length) return false
     pasteCount++
-    const copies = clipboard.map((e) => cloneElement(e, 16 * pasteCount))
+    const copies = cloneElements(clipboard, 16 * pasteCount)
     this.addElements(renameInputCopies(this.doc, copies))
     return true
   }
@@ -1211,7 +1215,7 @@ class EditorStore {
         if (mode === 'theme')
           copy.elements = [
             ...((layout ? masterGraphicsFor(d, layout) : undefined) ??
-              here.elements.filter((e) => e.master).map((e) => cloneElement(e))),
+              cloneElements(here.elements.filter((e) => e.master))),
             ...copy.elements.filter((e) => !e.master),
           ]
         return copy

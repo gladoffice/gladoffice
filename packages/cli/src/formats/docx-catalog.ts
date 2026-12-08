@@ -42,6 +42,7 @@ const CONTENT_OPS = [
   'insert_break',
   'set_design',
   'replace_picture',
+  'crop_picture',
 ] as const
 
 type ContentTool = (typeof CONTENT_OPS)[number]
@@ -118,6 +119,8 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
     'Design tab: page color ("#RRGGBB", null = none) and theme presets by English name (theme, or themeFonts / themeColors); an unknown name lists the presets',
   replace_picture:
     'Change Picture: new bytes for the picture block at blockIndex (url = local path or data: URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
+  crop_picture:
+    'Picture › Crop: the cut-away part is removed from the image (a JPEG is cut with the local Chrome, Chromium or Edge); the picture keeps its width, wrapping and position',
 }
 
 /** Worked examples per op (docs/spec/agent-editors.md, Guide completeness), shown in the guide. */

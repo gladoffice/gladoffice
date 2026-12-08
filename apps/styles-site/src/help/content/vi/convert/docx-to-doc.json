@@ -19,7 +19,7 @@
     },
     {
       "title": "Chọn nơi lưu",
-      "text": "Lần đầu, bộ chuyển đổi tải khoảng 35 MB và hiện tiến trình. Sau đó thẻ sửa `.doc`; Lưu tiếp tục ghi DOC."
+      "text": "Lần đầu sử dụng, bộ chuyển đổi tải xuống khoảng 35 MB và hiển thị tiến trình. Tệp `.doc` là bản sao. Thẻ vẫn hiển thị tệp `.docx` của bạn."
     }
   ],
   "kept": [

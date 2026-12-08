@@ -539,9 +539,11 @@ export function addImageMediaAndRel(
   extRaw: string,
 ): { rid: string; mediaPath: string } | null {
   const { archive } = opened
-  const ext = extRaw.toLowerCase()
+  let ext = extRaw.toLowerCase()
   const mime = IMAGE_MIME[ext]
   if (!mime) return null
+  // .jpg and .jpeg are one format: either spelling of the same picture is shared
+  const kind = (e: string) => (e === 'jpeg' ? 'jpg' : e)
 
   // 1) media part: identical bytes already in the package (a logo on every
   // slide, a converter re-embedding one scan twice) share the part; otherwise
@@ -552,8 +554,11 @@ export function addImageMediaAndRel(
     const m = /^ppt\/media\/image(\d+)\./.exec(path)
     if (!m) continue
     maxNum = Math.max(maxNum, Number(m[1]))
-    if (mediaPath === undefined && path.endsWith(`.${ext}`) && sameBytes(existing, bytes)) {
+    const own = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
+    if (mediaPath === undefined && kind(own) === kind(ext) && sameBytes(existing, bytes)) {
       mediaPath = path
+      // the shared part keeps its own extension, whose content type the package has
+      ext = own
     }
   }
   if (mediaPath === undefined) {

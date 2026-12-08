@@ -68,7 +68,7 @@ export async function exportPdf(
   const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
-  const pdf = await PDFDocument.create()
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   pdf.registerFontkit(await text.loadFontkit())
   const fonts = await pdfFonts(indexes.map((i) => doc.pages[i]!))
   opts.onMissingFonts?.(fonts.missing)

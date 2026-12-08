@@ -168,8 +168,8 @@ export default {
   style_disco: '迪斯科',
   style_bossa: '波萨诺瓦',
   style_waltz: '华尔兹',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: '无伴奏',
+  newSong: '新乐曲',
   editScore: '编辑',
   reverb: '混响',
   reverbDecay: '衰减',
@@ -225,6 +225,9 @@ export default {
   countInTwo: '预备2小节',
   recordMelody: '录制旋律',
   recordMelodyTooltip: '跟着节拍器哼唱或唱出旋律，将音符写入所选小节。',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '钢琴键盘',

@@ -19,7 +19,7 @@
     },
     {
       "title": "Vyberte místo uložení",
-      "text": "Poprvé konvertor stáhne asi 35 MB a ukáže průběh. Karta potom upravuje nový `.odt` a Uložit zachovává tento formát."
+      "text": "Při prvním použití konvertor stáhne přibližně 35 MB dat a zobrazí průběh stahování. Soubor `.odt` je kopie. Na kartě zůstane otevřený soubor `.docx`. Chcete-li upravovat kopii, otevřete soubor `.odt`."
     }
   ],
   "kept": [
@@ -44,7 +44,7 @@
       "text": "Makra z DOCM se do ODT nezapisují."
     },
     {
-      "text": "Historie zpět a konverzace s AI na kartě končí při Uložit jako, protože karta znovu otevře nový soubor."
+      "text": "Na kartě se souborem `.docx` zůstane historie pro vrácení změn i konverzace s AI. Soubor `.odt` se otevře bez historie i bez konverzace."
     }
   ],
   "sections": [

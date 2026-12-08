@@ -309,11 +309,14 @@ export async function importPptxWithPictures(
       const engine = ctx.byId.get(node.sourceId)
       const spid = engine ? elementSpid(engine) : null
       from.elements[el.id] = node.decoration ? 'decoration' : spid != null ? [spid] : []
-      if (el.type === 'group' && !node.decoration)
-        for (const c of el.children) {
+      const inGroup = (els: CanvasElement[]) => {
+        for (const c of els) {
           const id = ctx.childSpids?.get(c.id)
           if (id != null) (from.children ??= {})[c.id] = [id]
+          if (c.type === 'group') inGroup(c.children)
         }
+      }
+      if (el.type === 'group' && !node.decoration) inGroup(el.children)
       elements.push(el)
     }
     glueConnectors(ctx, elements)

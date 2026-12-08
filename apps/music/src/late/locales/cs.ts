@@ -31,6 +31,14 @@ export default {
   humNothing:
     'Žádná melodie nebyla rozpoznána. Zazpívejte nebo zabroukejte trochu hlasitěji, tón po tónu.',
   humFailed: 'Melodii se nepodařilo nahrát: {reason}',
+  humFileTitle: 'Melody from audio file',
+  humFileNote:
+    'Works best for a single voice or instrument; a full mix with accompaniment gives poor results.',
+  humFileTooLarge: '{name} is larger than 16 MiB.',
+  humFileTooLong: '{name} is longer than 3 minutes. Choose a shorter recording of one melody line.',
+  humFileUndecodable: 'This browser cannot read {name}. Convert it to WAV or FLAC and try again.',
+  humFileNothing: 'No melody was heard in {name}.',
+  humFileFailed: '{name} could not be transcribed: {reason}',
   noteValues: 'Notové hodnoty',
   noteValuesDouble: 'Zdvojnásobit',
   noteValuesHalve: 'Zkrátit na polovinu',

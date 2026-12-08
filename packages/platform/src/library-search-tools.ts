@@ -42,17 +42,54 @@ export function pictureSearchTool(then: string): AgentToolCapability {
   }
 }
 
+/**
+ * The styles of the four CC0 people sets (svg-asset-library.md, 4. Set styles), which a search
+ * lists first (The AI and the people sets; owner decision, 2026-11-21)
+ */
+export const SVG_ASSET_SET_STYLES = [
+  'humaaans',
+  'open-peeps',
+  'kenney-toon',
+  'kenney-shape',
+] as const
+
+/** The SVG asset library's styles, in the picker's order (svg-asset-library.md, Styles) */
+export const SVG_ASSET_STYLES = [
+  'flat-cut',
+  'mono-line',
+  'rounded-cartoon',
+  'shaded-game',
+  'isometric',
+  'hand-drawn',
+  ...SVG_ASSET_SET_STYLES,
+  'pixel',
+] as const
+
+/** The SVG asset library's categories, in the picker's order (svg-asset-library.md, Categories) */
+export const SVG_ASSET_CATEGORIES = [
+  'people',
+  'animals',
+  'objects',
+  'vehicles',
+  'buildings',
+  'nature',
+  'symbols',
+  'tiles',
+] as const
+
 /** `svg_asset_search` (docs/spec/svg-editor.md, SVG assets, and AI) */
 export const SVG_ASSET_SEARCH_TOOL: AgentToolCapability = {
   tool: {
     name: 'svg_asset_search',
     description:
-      'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word. Each hit: id, name, tags, style, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
+      'Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word, of one style or category if given, as the SVG assets picker filters. Each hit: id, name, tags, style, category, animated (moves in shows, videos and websites, still elsewhere), aspect. Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape). Their hits come first. Old people sets are a fallback: use one only when no new set has a fitting character, profession or style AND the old one matches both; users still find them in the library.',
     inputSchema: {
       type: 'object',
       properties: {
         query: { type: 'string' },
         limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
+        style: { type: 'string', enum: [...SVG_ASSET_STYLES] },
+        category: { type: 'string', enum: [...SVG_ASSET_CATEGORIES] },
       },
       required: ['query'],
     },

@@ -16,6 +16,8 @@ import {
 } from '../app/ai/page-operation-catalog';
 import { MAX_OUTPUTS } from '../app/ai/page-file-tools';
 import { isPdfError } from '../engine/errors';
+import { COMPRESS_PRESETS } from '../app/document/compress-presets';
+import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { ImageSource } from '../engine/pdfium/objects';
@@ -32,6 +34,7 @@ import {
   deletePages,
   extractPages,
   importPages,
+  replacePages,
   rotatePages,
 } from '../engine/pdfium/pages';
 import { reorderPages } from '../engine/pdfdoc/reorder';
@@ -51,6 +54,8 @@ export interface PdfApplyEnv {
   readPicture?(path: string): Promise<ImageSource>;
   /** The PDF's file name, for the `{file}` macro of headers and footers. */
   fileName?: string;
+  /** The JPEG encoder `pdf_compress` re-encodes resampled images with (a local browser's). */
+  encodeJpeg?: JpegEncoder;
 }
 
 /** A PDF an op made beside the edited one: `<name><suffix>.pdf`. */
@@ -94,11 +99,36 @@ function indexes(pages: number[], count: number, what = 'this PDF'): number[] {
   return pages.map((page) => page - 1);
 }
 
+/** The bytes and page count of the PDF an op names by path. */
+async function otherPdf(path: string, env: PdfApplyEnv) {
+  let bytes: Uint8Array;
+  try {
+    bytes = await env.readFile(path);
+  } catch (err) {
+    throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
+  }
+  // its pages are copied out of it: the source must allow copying
+  try {
+    const other = await openPdfForExport(bytes);
+    const count = other.pageCount;
+    other.dispose();
+    return { bytes, count };
+  } catch (err) {
+    throw new Rejected(
+      (err as { code?: string }).code === 'UNSUPPORTED'
+        ? `${path}: ${(err as Error).message}`
+        : `${path} is not a PDF that opens without a password`,
+    );
+  }
+}
+
 export interface PdfApplyState {
   doc: PdfDocument;
   /** whether any op changed the PDF */
   edited: boolean;
   decorationPagesLeft: number;
+  /** the file as it was read; null for a new PDF */
+  input: Uint8Array | null;
 }
 type State = PdfApplyState;
 
@@ -164,6 +194,32 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     state.edited = true;
     return `set the Info (${Object.keys(info).join(', ')})`;
   },
+  async pdf_compress(input, state, env, out) {
+    // as the app, measured against the file as stored: a full rewrite alone may shrink it
+    const before = !state.edited && state.input ? state.input : saveDocument(state.doc);
+    const options = {
+      removeMetadata: input.removeMetadata === true,
+      flattenAnnotations: input.flattenAnnotations === true,
+    };
+    await compressDocument(
+      state.doc,
+      { ...COMPRESS_PRESETS[input.quality as keyof typeof COMPRESS_PRESETS], ...options },
+      env.encodeJpeg,
+    );
+    const after = saveDocument(state.doc).length;
+    // as the Compress command: a result that is not smaller is dropped unless it removes or flattens
+    if (after < before.length || options.removeMetadata || options.flattenAnnotations) {
+      state.edited = true;
+      return `compressed the PDF from ${before.length} to ${after} bytes`;
+    }
+    state.doc.dispose();
+    state.doc = await PdfDocument.open(before, env.password);
+    out.warnings.push({
+      code: 'not_smaller',
+      message: `op ${out.index}: the compressed PDF was not smaller; kept it as it was`,
+    });
+    return `kept the PDF (${before.length} bytes): compressing did not make it smaller`;
+  },
   async pdf_pages_insert_file(input, state, env) {
     const { doc } = state;
     const after = input.after as number;
@@ -176,29 +232,22 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
         },
       );
     const path = input.file as string;
-    let bytes: Uint8Array;
-    try {
-      bytes = await env.readFile(path);
-    } catch (err) {
-      throw new Rejected(`cannot read ${path}: ${(err as Error).message}`);
-    }
-    // its pages are copied out of it: the source must allow copying
-    let count: number;
-    try {
-      const other = await openPdfForExport(bytes);
-      count = other.pageCount;
-      other.dispose();
-    } catch (err) {
-      throw new Rejected(
-        (err as { code?: string }).code === 'UNSUPPORTED'
-          ? `${path}: ${(err as Error).message}`
-          : `${path} is not a PDF that opens without a password`,
-      );
-    }
+    const { bytes, count } = await otherPdf(path, env);
     const picked = input.pages ? indexes(input.pages as number[], count, path) : undefined;
     const inserted = await importPages(doc, bytes, after, picked);
     state.edited = true;
     return `inserted ${plural(inserted, 'page')} of ${path} after page ${after}`;
+  },
+  async pdf_pages_replace(input, state, env) {
+    const targets = indexes(input.pages as number[], state.doc.pageCount);
+    const path = input.file as string;
+    const { bytes, count } = await otherPdf(path, env);
+    const picked = input.sourcePages
+      ? indexes(input.sourcePages as number[], count, path)
+      : undefined;
+    await replacePages(state.doc, targets, bytes, picked);
+    state.edited = true;
+    return `replaced ${plural(targets.length, 'page')} with ${plural(picked?.length ?? count, 'page')} of ${path}`;
   },
   async pdf_pages_extract(input, state, _env, out) {
     const pages = input.pages as number[];
@@ -323,6 +372,7 @@ export async function applyPdfOps(
     doc: await PdfDocument.open(bytes ?? (await createBlankDocument(0)), env.password),
     edited: false,
     decorationPagesLeft: MAX_PAGE_ARGUMENTS,
+    input: bytes,
   };
   const records: string[] = [];
   const out = {

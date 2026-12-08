@@ -9,18 +9,26 @@ import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 export async function hearTake(
   samples: Float32Array,
   sampleRate: number,
-  bpm: number,
-  signal?: AbortSignal,
+  {
+    signal,
+    progress,
+    bpm,
+  }: { signal?: AbortSignal; progress?: (share: number) => void; bpm?: number } = {},
 ): Promise<HumNote[]> {
   if (typeof Worker === 'undefined') {
     const { hearHum } = await import('@gladoffice/music-core/hum-hear')
-    return untilAborted(Promise.resolve(hearHum(samples, sampleRate, undefined, bpm).notes), signal)
+    return untilAborted(Promise.resolve(hearHum(samples, sampleRate, progress, bpm).notes), signal)
   }
   const worker = new Worker(new URL('./hum-worker.ts', import.meta.url), { type: 'module' })
   const answer = await runWorkerTask<{ notes: HumNote[] }>(
     worker,
     { samples, sampleRate, bpm },
-    { signal, transfer: [samples.buffer], failure: 'The melody analysis failed.' },
+    {
+      signal,
+      ...(progress ? { progress } : {}),
+      transfer: [samples.buffer],
+      failure: 'The melody analysis failed.',
+    },
   )
   return answer.notes
 }

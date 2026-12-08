@@ -190,7 +190,7 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
   await next();
   expect(live()[0]!.strokeWidth).toBe(6);
 
-  choose(command<HTMLInputElement>('annot-props.opacity'), '40');
+  choose(command<HTMLInputElement>('annot-props.opacity'), '40', 'change');
   await next();
   expect(live()[0]!.opacity).toBeCloseTo(0.4, 2);
 

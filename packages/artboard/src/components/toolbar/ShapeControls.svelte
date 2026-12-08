@@ -18,6 +18,7 @@
   import { isLayeredKind, LINE_KINDS, lineKindValue, setLineKind, STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
   import { fillToCss, setShapeFill, setShapePattern, setShapeTexture } from '../../utils/fills'
+  import { sketchInk } from '../../utils/sketchFill'
   import { themeOf } from '../../utils/theme'
   import {
     applyShapeLook,
@@ -159,8 +160,11 @@
       ids,
       (el) => {
         if (el.type !== 'shape') return
-        // a hand-drawn fill replaces a pattern or picture fill; the fill stays its colour
+        // a hand-drawn fill replaces a pattern or picture fill; the fill stays its colour,
+        // made solid and visible for each shape on its own (a gradient's first stop, no
+        // colour: the default ink), never another selected shape's
         if (sketch) {
+          if (!el.fillSketch) el.fill = sketchInk(el.fill)
           el.fillSketch = { ...sketch }
           delete el.fillPattern
           delete el.fillImage

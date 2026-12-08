@@ -183,8 +183,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Walc',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Bez akompaniamentu',
+  newSong: 'Nowy utwór',
   editScore: 'Edytuj',
   reverb: 'Pogłos',
   reverbDecay: 'Czas wybrzmiewania',
@@ -241,6 +241,9 @@ export default {
   recordMelody: 'Nagraj melodię',
   recordMelodyTooltip:
     'Zanuć lub zaśpiewaj melodię w rytm metronomu, aby zapisać ją od wybranego taktu',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klawiatura fortepianu',

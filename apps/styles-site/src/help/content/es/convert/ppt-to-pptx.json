@@ -19,7 +19,7 @@
     },
     {
       "title": "Elige dónde guardarlo",
-      "text": "Elige una carpeta y un nombre terminado en `.pptx`. La pestaña pasa a editar el archivo nuevo y los siguientes guardados mantienen PPTX."
+      "text": "Elige una carpeta y un nombre que termine en `.pptx`. El PPTX es una copia: la pestaña sigue mostrando tu PPT. Abre el PPTX para seguir editándolo."
     }
   ],
   "kept": [

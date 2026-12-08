@@ -6,6 +6,7 @@
   import { clipSettings } from '../../video/model'
   import { setMediaClip } from '../../video/ops'
   import SpeedField from './SpeedField.svelte'
+  import { typedUnit } from '../ui/typed-unit'
 
   /**
    * A video's clip settings (docs/spec/video.md, 11): Speed, Mute, Fade in and Fade out,
@@ -52,9 +53,11 @@
     <UnitBox unit="s">
       {#snippet children(unitId)}
         <input
-          type="number"
+          type="text"
+          inputmode="decimal"
           min="0"
           step="0.1"
+          {@attach typedUnit('s')}
           value={seconds(clip.fadeIn)}
           class="fade artboard-number"
           data-clip-fade-in
@@ -69,9 +72,11 @@
     <UnitBox unit="s">
       {#snippet children(unitId)}
         <input
-          type="number"
+          type="text"
+          inputmode="decimal"
           min="0"
           step="0.1"
+          {@attach typedUnit('s')}
           value={seconds(clip.fadeOut)}
           class="fade artboard-number"
           data-clip-fade-out
@@ -124,7 +129,7 @@
   }
 
   /* fields 28 px high (the speed menu: SpeedField), the slider 24 px, a checkbox's row 28 px */
-  .fields input[type='number'] {
+  .fields .artboard-number {
     height: 28px;
   }
   .fields input[type='range'] {

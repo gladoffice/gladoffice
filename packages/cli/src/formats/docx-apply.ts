@@ -21,7 +21,7 @@ import {
   fieldAround,
   fieldSpanName,
 } from './docx-access'
-import { docsCatalog, docsToolName, opNames } from './docx-catalog'
+import { docsCatalog, docsToolName, opNames, READING_OPS } from './docx-catalog'
 import { REFERENCE_OPS, runReferenceOp } from './docx-references'
 import { DOC_INFO_OP, docInfoError } from './doc-info'
 
@@ -163,8 +163,11 @@ export async function applyDocOps(
       const r = await insertImage(doc, op, opts, tool === 'insert_picture')
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
-    } else if (tool === 'replace_picture') {
-      const r = await replacePicture(doc, op, opts)
+    } else if (tool === 'replace_picture' || tool === 'crop_picture') {
+      const r =
+        tool === 'replace_picture'
+          ? await replacePicture(doc, op, opts)
+          : await (await import('./docx-crop')).cropPicture(doc, op, opts)
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === DOC_INFO_OP) {
@@ -216,7 +219,13 @@ export async function applyDocOps(
         rejected(executorError(exec.output, op))
       else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
         noops.push({ index, op: name, output: executorError(exec.output, op) })
-      else results.push({ index, op: name, output: batchIndexOutput(exec.output, index) })
+      else
+        results.push({
+          index,
+          op: name,
+          // a reading quotes the document, which no tool-name wording may change
+          output: READING_OPS.has(name) ? exec.output : batchIndexOutput(exec.output, index),
+        })
     }
     // results only gets this op when it applied
     const last = results[results.length - 1]

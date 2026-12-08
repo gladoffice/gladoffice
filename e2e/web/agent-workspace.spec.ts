@@ -6,29 +6,16 @@ import { expect, test, type FrameLocator } from '@playwright/test'
 import JSZip from 'jszip'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { cell } from './sheets-helpers'
-import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
+import {
+  configureProvider,
+  lastToolResult,
+  mockMessages,
+  textReply,
+  toolReply,
+} from './agent-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
-
-/** The JSON a workspace tool answered, from the last tool result in a request body. */
-function lastToolResult(body: string): Record<string, unknown> {
-  const { messages } = JSON.parse(body) as {
-    messages: { role: string; content: string | { type: string; content?: unknown }[] }[]
-  }
-  for (const message of [...messages].reverse()) {
-    if (typeof message.content === 'string') continue
-    const result = message.content.find((block) => block.type === 'tool_result')
-    if (!result) continue
-    const content = result.content
-    const text =
-      typeof content === 'string'
-        ? content
-        : (content as { text: string }[]).map((part) => part.text).join('')
-    return JSON.parse(text) as Record<string, unknown>
-  }
-  throw new Error('no tool result')
-}
 
 test('the dock creates a document in the background and writes in it', async ({ page }) => {
   await page.goto('/')

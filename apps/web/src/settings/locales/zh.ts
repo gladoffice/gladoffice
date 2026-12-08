@@ -52,7 +52,7 @@ export default {
   settingsOpenH264ConfirmText:
     'GladOffice将连接到ciscobinary.openh264.org，下载Cisco的H.264编码器（约0.6 MB）以导出MP4。除了应用名称和版本，不会发送其他信息。',
   settingsOpenH264Download: '下载',
-  settingsRegion: 'Region',
-  settingsDefaultPaper: 'Default paper (Docs)',
-  settingsDefaultPaperRegion: 'Region default',
+  settingsRegion: '地区',
+  settingsDefaultPaper: '默认纸张大小（文档）',
+  settingsDefaultPaperRegion: '使用地区默认值',
 } satisfies Record<keyof typeof en, string>

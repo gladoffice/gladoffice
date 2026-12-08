@@ -175,8 +175,8 @@ export default {
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
   style_waltz: 'Valse',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Không có phần đệm',
+  newSong: 'Bài hát mới',
   editScore: 'Chỉnh sửa',
   reverb: 'Âm vang',
   reverbDecay: 'Thời gian vang',
@@ -232,6 +232,9 @@ export default {
   countInTwo: 'Đếm vào 2 ô nhịp',
   recordMelody: 'Thu giai điệu',
   recordMelodyTooltip: 'Ngân nga hoặc hát theo máy đếm nhịp để ghi các nốt vào ô nhịp đã chọn',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',

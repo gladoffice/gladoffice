@@ -144,11 +144,14 @@ interface AnimTrack {
     interpolates with each key's easing like any number, then is clamped to 0–1; `ikBend`
     holds each key's sign until the next key, and before the first key it is the first
     key's. Design mode uses the constraint's own values. Softness is not keyed. Removing a
-    constraint, or a bone of it, removes these tracks. A library motion plays its chains at full
-    IK: it sets the constraint's mix back to 1 and, on a chain with these tracks, replaces
-    their keys inside the motion's span with `ikMix` 1 and the motion's bend at its start
-    and end; keys outside the span stay, and between them and those edge keys Mix
-    interpolates and Bend holds as usual (svg-asset-library.md, 10). `redundant_keys`
+    constraint, or a bone of it, removes these tracks. A library motion that replaces a chain
+    in full from its start (not additive, weight 1 at its start, nothing keying the
+    target yet; the same condition as its bend flip) plays it at full IK: it sets the
+    constraint's mix back to 1 and, on a chain with these tracks, replaces their keys inside
+    the motion's span with `ikMix` 1 and the motion's bend at its start and end; keys outside
+    the span stay, and between them and those edge keys Mix interpolates and Bend holds as
+    usual. Any other motion writes no `ikMix` or `ikBend` keys, leaves the chain's mix, bend
+    and their keys unchanged, and solves the limb with them (svg-asset-library.md, 10). `redundant_keys`
     skips `ikBend` (held keys), and motion paths count `ikMix` and `ikBend` keys as motion.
   - `mix` and `softness` are written only when they differ from their defaults, so a file
     without them saves the same bytes as before. The reader treats a mix outside 0–1 or a
@@ -459,6 +462,15 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   `frame / fps` (svg-editor.md, Export); bones need nothing special there.
 - **Lottie import** does not create bones: a parented layer imports inside one group per
   parent, with the parent's transform and tracks; null layers draw nothing.
+
+## Motions for agents (2026-12-07)
+
+An opened rigged asset's motions (the Bones panel's Motion menu, svg-asset-library.md, 10;
+a pixel asset's clips, 15) are `svg_read`'s `motions` (`motionsFor`) and `svg_apply`'s
+`applyMotion {motion, at?}` (`ApplyMotionCommand`), in the app, the CLI and MCP alike
+(svg-editor.md, AI, `bones`); on a rigged asset its `mask`, `crossfade`, `additive` and
+`weight` blend the motion with the keys already there (svg-asset-library.md, 10, Blending). The keys it writes are the menu's, so the checks below read them
+as they read the menu's.
 
 ## Checks for agents (2026-12-02)
 

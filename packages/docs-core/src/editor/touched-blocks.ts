@@ -3,11 +3,26 @@
 import type { Transaction } from '@tiptap/pm/state'
 import { ReplaceStep } from '@tiptap/pm/transform'
 
+type Touched = ReadonlySet<number> | null
+
+/** one result per transaction (and step count): every decoration plugin asks for the same one */
+const memo = new WeakMap<Transaction, { steps: number; touched: Touched }>()
+
 /**
  * Top-level blocks a transaction touched, as offsets in its final document;
  * null when a step replaces so much that recomputing everything is cheaper.
+ * Computed once per transaction from its step maps and shared by every caller;
+ * only the blocks the step ranges reach are visited.
  */
-export function touchedTopLevelBlocks(tr: Transaction): Set<number> | null {
+export function touchedTopLevelBlocks(tr: Transaction): Touched {
+  const hit = memo.get(tr)
+  if (hit && hit.steps === tr.steps.length) return hit.touched
+  const touched = computeTouched(tr)
+  memo.set(tr, { steps: tr.steps.length, touched })
+  return touched
+}
+
+function computeTouched(tr: Transaction): Touched {
   const { doc } = tr
   const maps = tr.mapping.maps
   const ranges: Array<[number, number]> = []
@@ -36,12 +51,22 @@ export function touchedTopLevelBlocks(tr: Transaction): Set<number> | null {
     else unknown = true
   })
   if (unknown) return null
+  const size = doc.content.size
+  const limit = doc.childCount / 2
   const touched = new Set<number>()
-  doc.forEach((node, offset) => {
-    const end = offset + node.nodeSize
-    if (ranges.some(([from, to]) => offset < to && end > from)) touched.add(offset)
-  })
-  return touched.size * 2 > doc.childCount ? null : touched
+  // a block at [offset, end) is touched when offset < to && end > from
+  for (const [rawFrom, to] of ranges) {
+    const from = Math.max(0, Math.min(rawFrom, size))
+    // the block containing `from` (a block boundary rounds to the next block)
+    let { index, offset } = doc.childAfter(from)
+    for (; index < doc.childCount && offset < to; index++) {
+      const end = offset + doc.child(index).nodeSize
+      if (end > from) touched.add(offset)
+      if (touched.size > limit) return null
+      offset = end
+    }
+  }
+  return touched
 }
 
 /** a single insertion at the document end: every existing position survives unchanged */

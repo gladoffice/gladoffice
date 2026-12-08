@@ -19,7 +19,7 @@
     },
     {
       "title": "Kies waar je het opslaat",
-      "text": "Het tabblad bewerkt nu de nieuwe `.docx`."
+      "text": "Het nieuwe `.docx`-bestand is een kopie: je `.doc`-bestand blijft open in het tabblad. Open het `.docx`-bestand om de kopie verder te bewerken."
     }
   ],
   "kept": [
@@ -47,7 +47,7 @@
       "text": "Macro's worden niet overgenomen, omdat DOCX die niet kan bevatten. Sla op als Word-document met macro's (.docm) als je een bestandstype nodig hebt dat dat wel kan."
     },
     {
-      "text": "De geschiedenis voor ongedaan maken eindigt bij Opslaan als, omdat het tabblad opnieuw op het nieuwe bestand wordt geopend."
+      "text": "Het tabblad met het `.doc`-bestand behoudt de geschiedenis voor ongedaan maken; het `.docx`-bestand opent zonder eigen geschiedenis."
     }
   ],
   "sections": [

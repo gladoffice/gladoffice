@@ -2,6 +2,7 @@
 /** Small previews for the Add files list: a PDF's first page, or the picture itself. */
 import { PdfDocument } from '@/engine/pdfium/document';
 import { renderPage } from '@/engine/pdfium/render';
+import { userPermissions } from '@/engine/pdfium/security';
 import { isPdfError } from '@/engine/errors';
 
 interface PdfPreview {
@@ -23,6 +24,8 @@ export async function previewPdf(bytes: Uint8Array, password?: string): Promise<
     throw error;
   }
   try {
+    // a PDF that forbids copying asks for its owner password in its row, as a locked one does
+    if (!userPermissions(doc).copy) return { pageCount: doc.pageCount, locked: true };
     const preview: PdfPreview = { pageCount: doc.pageCount, locked: false };
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');

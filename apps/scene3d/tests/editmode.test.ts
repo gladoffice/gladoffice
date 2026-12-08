@@ -618,6 +618,40 @@ describe('edit mode tools', () => {
     expect(await doc.save()).toEqual(cube)
   })
 
+  it('a save takes the committed mesh, never a live preview', async () => {
+    await open([['c', [0, 0, 0]]])
+    await enter('c')
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    // an edited mesh: a cube still a primitive is written by its parameters
+    key('i')
+    key('Enter')
+    await until(() => kindOf('c') === 'model' && !host.querySelector('.s3-edit-panel'))
+    const committed = triangles(doc.node('c')!)
+    key('e')
+    const previewed = triangles(doc.node('c')!)
+    expect(previewed).toBeGreaterThan(committed)
+    const capture = await handle!.save()
+    const saved = await SceneDoc.open(capture.bytes, 'scene.glb')
+    expect(triangles(saved.root)).toBe(committed)
+    // the panel and its preview stay
+    expect(host.querySelector('.s3-edit-panel')).not.toBeNull()
+    expect(triangles(doc.node('c')!)).toBe(previewed)
+  })
+
+  it("a capture waits for an agent's queued operation before it reads the revision", async () => {
+    await open([['c', [0, 0, 0]]])
+    // an agent's operation, still building when Save is pressed
+    const building = doc.apply([
+      { op: 'add', id: 'd', node: { kind: 'primitive', shape: 'box', position: [2, 0, 0] } },
+    ])
+    const capture = await handle!.save()
+    await building
+    const saved = await SceneDoc.open(capture.bytes, 'scene.glb')
+    expect(saved.describe()).toHaveLength(2)
+    expect(capture.rev).toBe(1)
+  })
+
   it('a mesh deleted under a preview and brought back by Undo saves its next edit', async () => {
     // Codex r15 P1: a command that removes or replaces the mesh drops the preview first, as
     // Undo does; a stale override would make the save write the pre-preview geometry

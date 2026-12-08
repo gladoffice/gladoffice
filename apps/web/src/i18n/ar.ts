@@ -186,7 +186,7 @@ export default {
   closeTitle: 'هل تريد حفظ التغييرات؟',
   closeMessage: 'يحتوي «{name}» على تغييرات لم تُحفظ في ملف.',
   cancel: 'إلغاء',
-  ok: 'OK',
+  ok: 'موافق',
   discard: 'تجاهل التغييرات',
   save: 'حفظ',
   saveReadyTitle: 'ملفك جاهز',

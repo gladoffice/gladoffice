@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva la cartella di lavoro",
-      "text": "Scegli dove salvare. La scheda riapre il nuovo `.xlsx` e i salvataggi successivi vanno lì."
+      "text": "Scegli dove salvare. Il nuovo file `.xlsx` è una copia: la scheda resta sul CSV e il comando Salva continua a scrivere su quel file. Apri il file `.xlsx` per proseguire nella cartella di lavoro."
     }
   ],
   "kept": [
@@ -54,7 +54,7 @@
     {
       "h2": "Quando salvi un CSV che ora contiene altro",
       "paragraphs": [
-        "Se modifichi un `.csv` e premi Salva, l'app scrive di nuovo CSV. Quando il foglio contiene formule, formattazione o altri fogli, una finestra chiede prima: **Salva come CSV** conserva solo i valori, **Salva in .xlsx** salva una cartella di lavoro e la riapre nella scheda.",
+        "Se modifichi un file `.csv` e premi Salva, l’app salva di nuovo in formato CSV. Se ci sono formule, formattazione o altri fogli, una finestra di dialogo chiede quale formato usare: **Salva come CSV** conserva solo i valori; **Salva in .xlsx** salva una copia come cartella di lavoro e la scheda resta sul CSV.",
         "Se vuoi sempre CSV, seleziona **Non chiedere più** in quella finestra."
       ]
     }

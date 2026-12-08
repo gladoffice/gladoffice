@@ -173,8 +173,8 @@ export default {
   style_disco: 'דיסקו',
   style_bossa: 'בוסה נובה',
   style_waltz: 'ואלס',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'ללא ליווי',
+  newSong: 'שיר חדש',
   editScore: 'עריכה',
   reverb: 'הדהוד',
   reverbDecay: 'דעיכה',
@@ -230,6 +230,9 @@ export default {
   countInTwo: 'ספירה של 2 תיבות',
   recordMelody: 'הקלטת מנגינה',
   recordMelodyTooltip: 'זמזמו או שירו מנגינה בקצב המטרונום כדי לרשום אותה בתיבה שנבחרה',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'מקלדת פסנתר',

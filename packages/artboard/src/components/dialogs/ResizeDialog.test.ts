@@ -80,3 +80,17 @@ it('the Design resize dialog is large, Slides and Video keep the small one', asy
     document.body.replaceChildren()
   }
 })
+
+it("a deck's size typed in inches is the deck's inch, 144 px", async () => {
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const })
+  ui.dialog = 'resize'
+  const view = render(ResizeDialog)
+  await settled()
+  const width = document.querySelector<HTMLInputElement>('[data-command="dialog.resize.W"]')!
+  width.value = '10in'
+  await fireEvent.input(width)
+  await fireEvent.keyDown(width, { key: 'Enter' })
+  await settled()
+  expect(width.value).toBe('1440')
+  view.unmount()
+})

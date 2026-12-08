@@ -5,6 +5,11 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
+import { Editor } from '@tiptap/core'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const css = readFileSync(join(here, '../src/renderer/styles-track-changes.css'), 'utf8')
@@ -31,10 +36,54 @@ it('the final views hide deleted paragraphs and show inserted ones as plain text
   expect(declsFor('.doc-block-del')).toMatch(/line-through/)
 })
 
-it('a paragraph with moved text is styled by its runs only, in every view', () => {
+it('a paragraph with moved text is styled by its runs only, in every view', async () => {
   // redline-move: Simple Markup hid "baseline" with the "move it" that moved away
-  const sheets = css + readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')
-  expect(sheets.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/\.has-move-(?:from|to)\b[^{}]*\{/)
+  const sheets = (css + readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')).replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  )
+  // the selectors of every rule that hides what it matches
+  const hiding = [...sheets.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+    .filter((m) => /(?:^|;)\s*display:\s*none/.test(m[2]))
+    .flatMap((m) => m[1].split(/,(?![^(]*\))/).map((s) => s.trim()))
+    .filter((s) => s && !s.startsWith('@') && !/::?(?:before|after|marker)/.test(s))
+  const by = 'w:author="A"'
+  const parsed = await parseDocx(
+    await buildDocx({
+      bodyXml:
+        '<w:p><w:r><w:t xml:space="preserve">Keep </w:t></w:r>' +
+        `<w:moveFrom w:id="1" ${by}><w:r><w:t>move it</w:t></w:r></w:moveFrom>` +
+        '<w:r><w:t xml:space="preserve"> baseline </w:t></w:r>' +
+        `<w:moveTo w:id="2" ${by}><w:r><w:t>move it</w:t></w:r></w:moveTo></w:p>`,
+    }),
+  )
+  const frame = document.body.appendChild(document.createElement('div'))
+  const editor = new Editor({
+    element: frame.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  const shown = (view: string) => {
+    frame.className = `rev-display-${view}`
+    const hidden = (node: Node | null): boolean =>
+      !!node &&
+      node !== frame &&
+      ((node instanceof Element && hiding.some((s) => node.matches(s))) || hidden(node.parentNode))
+    const walker = document.createTreeWalker(editor.view.dom, NodeFilter.SHOW_TEXT)
+    let text = ''
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if (!hidden(node.parentNode)) text += node.textContent
+    return text.replace(/\s+/g, ' ').trim()
+  }
+  try {
+    expect(shown('all')).toBe('Keep move it baseline move it')
+    expect(shown('simple')).toBe('Keep baseline move it')
+    expect(shown('none')).toBe('Keep baseline move it')
+    expect(shown('original')).toBe('Keep move it baseline')
+  } finally {
+    editor.destroy()
+    frame.remove()
+  }
 })
 
 it('a paragraph whose mark is deleted runs on into the next one in the final views', () => {

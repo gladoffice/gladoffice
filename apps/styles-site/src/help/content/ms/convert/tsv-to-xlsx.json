@@ -19,7 +19,7 @@
     },
     {
       "title": "Teruskan dalam buku kerja",
-      "text": "Tab dibuka semula pada `.xlsx`, jadi pemformatan dan formula yang anda tambah mulai sekarang dikekalkan."
+      "text": "Fail `.xlsx` ialah salinan. Tab masih memaparkan `.tsv`. Buka `.xlsx` supaya pemformatan dan formula yang anda tambah dapat dikekalkan."
     }
   ],
   "kept": [

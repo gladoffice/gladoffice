@@ -19,7 +19,7 @@
     },
     {
       "title": "Escolha onde salvar",
-      "text": "Escolha uma pasta e um nome terminado em `.pptx`. A aba passa a editar o novo arquivo, e salvamentos posteriores o mantêm como PPTX."
+      "text": "Escolha uma pasta e um nome que termine em `.pptx`. O PPTX é uma cópia: a aba continua no seu PPT. Abra o PPTX para continuar editando a cópia."
     }
   ],
   "kept": [

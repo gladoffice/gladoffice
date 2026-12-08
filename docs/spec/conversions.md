@@ -104,7 +104,10 @@ Save As's own-extension rule) take UTF-8 and UTF-16 with a BOM only.
 - `decodeTextAs(bytes, encoding)` reads the bytes in a named encoding (never fatal).
 - `encodeText(text, encoding, bom)` writes every encoding. The legacy ones go through a
   reverse table built once per encoding from `TextDecoder` (no encoder library); it
-  returns `null` when the text has a character the encoding cannot hold.
+  returns `null` when the text has a character the encoding cannot hold. GB18030 also
+  writes its four-byte forms: those of the BMP come into the same table, those above it
+  (emoji) are computed, so every character the browser's GB18030 decoder reads fits in it (a
+  few private-use code points the decoder maps elsewhere do not).
 - Only `TextDecoder` and `TextEncoder`; no tables are shipped.
 
 Code & Text (`apps/code`):
@@ -113,7 +116,8 @@ Code & Text (`apps/code`):
   opens a small menu, keyboard reachable, `aria-haspopup="menu"`).
 - **Encoding picker.** Two groups: _Reopen with encoding_ (reads the file's bytes again
   in the chosen encoding; disabled once the text is edited or for a new file) and _Save
-  with encoding_ (the encoding the next Save writes). The label shows the read encoding,
+  with encoding_ (the encoding the next Save writes; Reopen with encoding keeps an encoding
+  chosen there, and choosing the original back is a change like any other). The label shows the read encoding,
   and "GBK → UTF-8" when Save writes another one (the short name: the part before a
   parenthesis). The agent surface reports the file as read and, when it differs, the
   encoding Save writes.
@@ -128,6 +132,10 @@ Code & Text (`apps/code`):
   the tab stays unsaved. A background recovery capture is declined meanwhile (retried later,
   never shown as an error): a UTF-8 recovery copy would let a restored tab save over the file
   in another encoding.
+- A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
+  it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
+  reload reads it in that encoding and keeps it as the save encoding, so the next Save does
+  not fall back to UTF-8. A file's own `charset` parameter is not such a choice.
 - **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
   line ends so); choosing the other converts every line ending, counts as an edit and is
   what Save writes. A new file is LF.
@@ -141,6 +149,7 @@ Acceptance (`packages/platform/tests/text.test.ts`):
 - `binary bytes are still refused`
 - `a legacy encoding writes back the bytes it read`
 - `a character the encoding cannot hold makes encodeText return null`
+- `GB18030 writes the characters only its four-byte forms hold`
 
 Acceptance (`apps/code/tests/encoding.test.ts`):
 
@@ -148,8 +157,12 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `Save with encoding keeps the original encoding on request`
 - `a Save in an encoding that cannot hold a character is refused and writes nothing`
 - `Reopen with encoding reads the bytes again and is disabled after an edit`
+- `Reopen with encoding keeps a chosen save encoding`
+- `an encoding chosen back to the original while a save writes is the next save's`
 - `the line-ending picker converts CRLF to LF and back`
 - `an unedited file is saved byte for byte`
+- `a recovery copy keeps the chosen save encoding after a reload`
+- `a file's own charset parameter is not a save encoding the user chose`
 
 Acceptance (`apps/sheets/tests/csv-import.test.ts`, existing tests keep passing):
 `CSV import detects legacy encodings through the platform's detector`.

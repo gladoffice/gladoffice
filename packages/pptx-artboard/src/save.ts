@@ -14,6 +14,7 @@ import {
   elementSpid,
   listSlideLayouts,
   openPptx,
+  reparseDeck,
   savePptx,
   setSlideAdvanceTime,
   setSlideHidden,
@@ -59,6 +60,7 @@ import {
   placeholderSlots,
   rebindConnectors,
   relinkLayout,
+  seedSlide,
   writeMasters,
   writeNewPage,
   writeSlideSize,
@@ -84,12 +86,18 @@ export async function savePptxOnto(
 ): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
-  const opened = await openPptx(base.bytes)
+  let opened = await openPptx(base.bytes)
+  // a deck saved with no slides has none to insert new ones after; without a layout to seed
+  // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor
+  // shows for it is not a slide of the file
+  if (!opened.deck.slides.length) {
+    if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
+    if (!seedSlide(opened)) return exportPptx(doc, options)
+    opened = reparseDeck(opened)
+  }
   // a PowerPoint 365 3D model keeps its own frame; its code loads only for a deck with a
   // GLB part (scene3d-embed.md, Budgets)
   await loadModel3dFrames(opened)
-  // a deck saved with no slides has none to insert new ones after: export afresh
-  if (!opened.deck.slides.length) return exportPptx(doc, options)
   const layouts = new Set(listSlideLayouts(opened.archive).map((l) => l.path))
   arrangeSlides(opened, doc, base, layouts)
   // the slide size is the document's, whether or not any page changed with it
@@ -223,12 +231,15 @@ export async function savePptxOnto(
         notice.push({ page: index, kind: 'image-source', element: el.name ?? el.id })
       }
     }
+    const keepIds = (els: CanvasElement[]) => {
+      for (const c of els) {
+        const ids = from.children?.[c.id]
+        if (ids) children[c.id] = ids
+        if (c.type === 'group') keepIds(c.children)
+      }
+    }
     for (const el of page.elements)
-      if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id))
-        for (const c of el.children) {
-          const ids = from.children?.[c.id]
-          if (ids) children[c.id] = ids
-        }
+      if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
     if (Object.keys(children).length) entry.children = children
     // master graphics that are not the new layout's are the slide's own from now on
     const decorationsChanged =
@@ -327,17 +338,17 @@ export async function savePptxOnto(
           (!!page.camera && !same(e.depth, oldById.get(e.id)?.depth)),
       )
     if (replaced || animationsChanged) {
+      // a kept group's children keep their own animations, in nested groups too
+      const inKept = (els: CanvasElement[]): ReturnType<typeof animatedOf> =>
+        els.flatMap((c) => {
+          const spid = children[c.id]?.[0]
+          const own = spid != null ? animatedOf(spid, c) : []
+          return c.type === 'group' ? own.concat(inKept(c.children)) : own
+        })
       const animated = page.elements.flatMap((e) => {
         const spids = map[e.id]
         const own = Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
-        // a kept group's children keep their own animations
-        if (e.type !== 'group' || !kept.has(e.id)) return own
-        return own.concat(
-          e.children.flatMap((c) => {
-            const spid = children[c.id]?.[0]
-            return spid != null ? animatedOf(spid, c) : []
-          }),
-        )
+        return e.type === 'group' && kept.has(e.id) ? own.concat(inKept(e.children)) : own
       })
       const targets = page.elements.flatMap((e) =>
         (Array.isArray(map[e.id]) ? (map[e.id] as (number | null)[]) : []).flatMap((spid) =>

@@ -56,6 +56,26 @@ describe('svg assets', () => {
     T,
   )
 
+  it(
+    "svg assets keeps the hits of one style or category, as the picker's filters do",
+    async () => {
+      const dir = tempDir()
+      const ids = async (...flags: string[]) => {
+        const r = await cli(['svg', 'assets', 'cat', ...flags], dir)
+        expect(r.code, r.stdout).toBe(0)
+        return (r.json().detail.assets as { id: string; category: string }[]).map((h) => h.id)
+      }
+      expect(await ids('--category', 'animals')).toContain(CAT)
+      expect(await ids('--style', 'flat-cut', '--category', 'animals')).toContain(CAT)
+      expect(await ids('--category', 'people')).not.toContain(CAT)
+      expect(await ids('--style', 'pixel')).not.toContain(CAT)
+      const wrong = await cli(['svg', 'assets', 'cat', '--style', 'oil'], dir)
+      expect(wrong.json()).toMatchObject({ code: 'invalid_argument' })
+      expect(wrong.json().message).toContain('flat-cut')
+    },
+    T,
+  )
+
   it('svg assets without the library answers unavailable', async () => {
     const dir = tempDir()
     for (const argv of [

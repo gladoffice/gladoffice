@@ -333,12 +333,16 @@ line weights below. Name the object on that individual unfilled shape with
   Size limit 40 KB. Do: build every object from boxes on the three axes, keep the same light on
   every face. Don't: a vanishing point, a fourth tone, a face shaded with a gradient.
   Checker (`isometric`, errors): `iso-faces`, a swatch drawn in more than three colours;
-  `iso-angle`, a drawing that mixes the 30° and the 2:1 axes, or whose straight edges
-  (path, polygon, polyline, rect and line edges at least 12 units long; curves are not
-  measured) are more than 20 % off the axes, by length: an edge is on an axis when its
-  direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable or a ramp may be off the
-  axes, a whole drawing may not. Warnings: `iso-angle` over 5 % off the axes, or no straight
-  edge on the 30° axes at all. `view` and `rig` outside the rule above are `style` errors.
+  `iso-angle`, a drawing whose straight edges (path, polygon, polyline, rect and line edges at
+  least 12 units long; curves are not measured) are more than 40 % off the axes, by length: an
+  edge is on an axis when its direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable
+  or a ramp may be off the axes, a whole drawing may not. `iso-angle` is also an error when the
+  drawing mixes the 30° and the 2:1 axes, that is, when the shorter of the two families is more
+  than 10 % of the sloped edge length (draw in one family; the 10 % only forgives rounding).
+  Warnings: `iso-angle` over 20 % off the axes, or no straight edge on the 30° axes at all.
+  `view` and `rig` outside the rule above are `style` errors. These are the checker's values
+  (`tools/svg-assets/lib/styles.mjs`), under which the owner approved the SVG-STYLEPILOT1
+  drawings (2026-12-06).
 - **`hand-drawn` — hand-drawn (owner, 2026-12-03).** The look of a felt pen or a brush on
   paper: irregular lines with a slight wobble, made as stroked paths with round caps and round
   joins or as filled paths (a brush stroke that swells and thins), loose flat colour patches
@@ -571,6 +575,9 @@ front view.
     joint is outline the checker counts toward the ring (section 9).
 - Left and right limbs have the same lengths within 12 %; pivots of a pair coincide in a
   side view within 40 units (the far hip and shoulder may sit a little behind).
+- **Masks** (the rig file's `masks`, for blending motions, section 10): `upperBody` is
+  `spine`, `chest`, `neck`, `head` and both arms' three bones; `lowerBody` is `root`, `hips`
+  and both legs' three bones.
 
 ### quadruped-v1
 
@@ -597,6 +604,8 @@ Side view facing right; the right legs (`-r`) are the near legs.
   on `body`, `head` and every leg bone. Optional bones (`jaw`, ears, tail) are used by a
   motion when present and skipped when not. `tail-2` needs `tail-1`.
 - IK: each leg `[upper, lower]` with a target at the paw's pivot.
+- **Masks** (section 10): `upperBody` is `neck`, `head`, `jaw`, the ears and the tail (what
+  does not carry the weight); `lowerBody` is `root`, `body` and the twelve leg bones.
 - The standard poses assume the hind knee (between `upper-hind` and `lower-hind`) points
   forward and the front elbow back. A drawing whose hind leg bends the other way (the
   cartoon convention of the trotting dog, `tools/svg-assets/tests/fixtures/
@@ -1105,9 +1114,13 @@ document opened from an asset (section 11):
   IK chain are ignored). A bone hanging from the end of a chain (a foot, a hand) is keyed
   so it keeps the world angle forward kinematics gave it. When the motion bends a limb the
   other way from its constraint (a wave in the front view), the constraint's bend is
-  flipped in the same step. The chain plays at full IK: its mix goes back to 1, and a keyed
-  Mix or Bend (`ikMix`, `ikBend`) gets keys of 1 and the motion's bend at the span's start
-  and end in place of its keys inside the span (svg-bones.md, Model).
+  flipped in the same step, and the chain plays at full IK: its mix goes back to 1, and a
+  keyed Mix or Bend (`ikMix`, `ikBend`) gets keys of 1 and the motion's bend at the span's
+  start and end in place of its keys inside the span. Both happen under one condition, the
+  flip's in Blending below (a replace that takes the limb in full from its start, nothing
+  keying its target yet); any other motion (additive, partial weight, a crossfade) writes no
+  Mix or Bend keys and leaves the chain's mix, bend and their keys as they are, and its limb
+  is solved with them, so the written keys play as they were made (svg-bones.md, Model).
 - Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
   lifted bones (and of the bone the legs hang from when it comes down), `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
@@ -1117,6 +1130,60 @@ document opened from an asset (section 11):
   longer keeps a rotation key per frame; found by the `redundant_keys` check,
   svg-bones.md). Linear easing between the kept keys.
 - The whole application is **one undo step**.
+- **Earlier motions:** a motion that does not travel stands where the character is: when
+  the root has an `x` track, the root is keyed at the base's position (below) at the end of
+  the crossfade, or at the start without one. The `x` and `y` tracks of the motion's bones
+  that earlier keys moved are written too (at the setup unless this motion lifts the bone),
+  so walk, then wave, then sit stays where the walk stopped and does not bob. A ball or wheel
+  turns as the base turns it plus the travel the written root adds to the base's (whole turns
+  count), so it slows and stops with the root, and one with keys stops where a motion that
+  does not travel keys the root. The root's rotation is never written: it plays as the base
+  has it, and the body is worked out on it. Keys before and after the motion's span ease into and out of
+  its first and last keys as their easing says; a held key the motion ends inside of still
+  holds after it.
+
+**Blending** (owner, 2026-12-02; from the comparison of 2D bone editors, item 1). Three
+options of the agent's `applyMotion` op (the SVG op catalog, group `bones`; CLI `svg apply`,
+MCP `svg_apply`); no new interface, the Motion menu applies a motion as above. Each is baked
+into ordinary keyframes at the document's fps, so the file, the sampler and every export are
+unchanged and nothing blends at run time. The **base** is what the document plays at each
+frame before the motion is written (its tracks sampled, IK solved).
+
+- **`mask`**: the motion writes only some bones: a group the rig file names under `masks`
+  (`upperBody`, `lowerBody`; section 6) or a list of bone ids. An IK limb counts as one:
+  naming either of its bones takes the limb and its target. Every other track keeps its keys.
+  A wave on the upper body over a walk leaves the root, the hips, the legs, the feet and their
+  targets exactly as the walk keyed them, so the walk's planted feet still do not slide. A
+  leg the mask takes without the root moves from its hip where the body stands (the motion's
+  travel and drop left out), so a walk on one leg keeps the foot within reach.
+- **Limbs outside the motion's bones**: a leg (a limb whose last bone carries a foot or paw
+  that a motion of the rig plants) keeps its target's keys, so its foot stays where the base
+  puts it and the IK bends the leg to the moved body. Any other limb (an arm) is re-keyed
+  only when a bone it hangs from is written: its bones keep their base angles and its target
+  follows its tip, so it hangs from the moved body as it did before.
+- **`crossfade`** (ms): over the first N ms after the start the result goes from the base to
+  the motion, its weight eased from 0 to 1 (smoothstep). Each bone's rotation goes straight
+  between the two angles as their tracks hold them (each continuous; a shorter way chosen per
+  frame would flip sides where the two are 180° apart); positions, lifts and a leg's IK target
+  (artboard px) go in a straight line too, so a foot moves straight from where the base plants
+  it to where the motion does. Any other limb's target follows the tip of its blended bones,
+  so a hand swings on its arm's arc. A once motion that ends before the document does also blends back to the base over its last
+  N ms (the keys after it play on). N is at most half the motion's span.
+- **`additive: true`**: the motion's offsets from its rest pose (the setup pose: its rotations
+  and lifts as the library writes them; never its travel) are added to the base, times
+  `weight`. Only bones the motion moves get keys (a rotation, `x` or `y` track each). A leg
+  keeps its target's keys unless the motion moves the leg's own bones, when the target moves
+  by the motion's tip offset from rest; any other limb takes its base angles plus the
+  motion's offsets, on the body as moved. Breathing (`idle`) or nodding (`talk`) over a walk
+  keeps the walk's feet planted.
+- **`weight`** (0 to 1, default 1): in a replace, how far from the base to the motion (with
+  a crossfade, at full); in an additive layer, the factor on its offsets.
+- The motion's own planted feet and the body's drop are worked out on the motion alone, as
+  above, before it is blended. The IK bend flip (above) is applied only to limbs a replace
+  takes in full from its start (weight 1, no crossfade) and only when nothing keys the limb's
+  target yet: earlier keys were solved with the bend it has, and a flip would change them too
+  (the bend holds for the whole document). A pixel asset's clips take no blending
+  option.
 
 ## 11. Opening an asset in the SVG Vector editor
 
@@ -2123,6 +2190,20 @@ The motion library (`apps/svg/src/library/motion.test.ts`,
 - `applying a motion is one undo step at the playhead`
 - `the Motion menu applies a motion at the playhead in one undo step`
 - `offers no Motion menu without a standard rig`
+
+Blending (`apps/svg/src/library/motion-blend.test.ts`):
+
+- `the rig files name upperBody and lowerBody masks of their own bones`
+- `a motion after a walk stands where the walk stopped and does not bob`
+- `an upper-body wave over a walk leaves the feet, legs, hips and root exactly as they were`
+- `a lower-body walk under a wave keeps the wave and carries the arms along`
+- `a crossfade starts at the base, ends at the motion and never flips a bone between frames`
+- `a once motion with a crossfade blends back to the base before its end`
+- `an additive idle over a walk adds its offsets times the weight and keeps the feet planted`
+- `an additive idle on a walking dog keeps its paws planted`
+- `the exported bone animation of a blended result matches the sampler`
+- `a blend keeps what plays after it, a one-leg mask on the body and a wheel on the travel`
+- `applyMotion op: applies, blends and refuses what it cannot do`
 
 Later in this line (each with its tests): the swatch panel (`changing a swatch recolours every use in one undo step`),
 native insert (`an asset inserts as one group per bone group`).

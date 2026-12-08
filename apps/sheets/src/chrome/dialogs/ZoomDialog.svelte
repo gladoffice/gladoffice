@@ -93,6 +93,14 @@
                 custom = event.currentTarget.value
                 error = false
               }}
+              onkeydown={(event) => {
+                if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+                event.preventDefault()
+                const base = parseUnitValue(custom, '%') ?? zoom
+                custom = String(clampZoomPercent(base + (event.key === 'ArrowUp' ? 10 : -10)))
+                choice = 'custom'
+                error = false
+              }}
             />
           {/snippet}
         </UnitBox>

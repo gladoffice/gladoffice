@@ -19,7 +19,7 @@
     },
     {
       "title": "Choisissez l’emplacement",
-      "text": "L’onglet affiche ensuite le nouveau YAML."
+      "text": "Le fichier YAML est une copie : l’onglet reste sur votre fichier JSON. Ouvrez le fichier YAML pour le modifier."
     }
   ],
   "kept": [

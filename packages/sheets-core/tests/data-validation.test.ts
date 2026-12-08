@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { dvRuleModel } from '../src/data-validation'
+
+describe('dvRuleModel', () => {
+  it('maps every kind of the Data Validation dialog to the Univer rule the save writes', () => {
+    expect(dvRuleModel({ kind: 'number', integer: true, operator: 'lessThan', value: 5 })).toEqual({
+      type: 'whole',
+      operator: 'lessThan',
+      formula1: '5',
+      allowBlank: true,
+      showErrorMessage: true,
+      errorStyle: 1,
+    })
+    expect(
+      dvRuleModel({ kind: 'textLength', operator: 'between', value: 2, value2: 10 }),
+    ).toMatchObject({ type: 'textLength', operator: 'between', formula1: '2', formula2: '10' })
+    expect(
+      dvRuleModel({ kind: 'date', operator: 'greaterThanOrEqual', value: '2026-01-01' }),
+    ).toMatchObject({ type: 'date', operator: 'greaterThanOrEqual', formula1: '2026-01-01' })
+    expect(dvRuleModel({ kind: 'any', inputMessage: 'Type a code' })).toMatchObject({
+      type: 'any',
+      showInputMessage: true,
+      prompt: 'Type a code',
+    })
+    expect(dvRuleModel({ kind: 'list', values: ['a', 'b'], showDropdown: false })).toMatchObject({
+      type: 'list',
+      formula1: 'a,b',
+      showDropDown: false,
+    })
+  })
+
+  it('carries ignore blank, the input message and the error alert', () => {
+    expect(
+      dvRuleModel({
+        kind: 'checkbox',
+        ignoreBlank: false,
+        inputTitle: 'Done?',
+        inputMessage: 'Tick when shipped',
+        errorStyle: 'warning',
+        errorTitle: 'Not a tick',
+        errorMessage: 'Use the box',
+      }),
+    ).toEqual({
+      type: 'checkbox',
+      allowBlank: false,
+      showErrorMessage: true,
+      showInputMessage: true,
+      promptTitle: 'Done?',
+      prompt: 'Tick when shipped',
+      errorStyle: 2,
+      errorTitle: 'Not a tick',
+      error: 'Use the box',
+    })
+    expect(
+      dvRuleModel({ kind: 'formula', formula: '=A1>0', errorStyle: 'information' }),
+    ).toMatchObject({
+      errorStyle: 0,
+    })
+  })
+})

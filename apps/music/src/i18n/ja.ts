@@ -179,8 +179,8 @@ export default {
   style_disco: 'ディスコ',
   style_bossa: 'ボサノバ',
   style_waltz: 'ワルツ',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: '伴奏なし',
+  newSong: '新しい曲',
   editScore: '編集',
   reverb: 'リバーブ',
   reverbDecay: 'ディケイ',
@@ -237,6 +237,9 @@ export default {
   recordMelody: 'メロディを録音',
   recordMelodyTooltip:
     'メトロノームに合わせて鼻歌や歌でメロディを録音し、選択した小節に音符を書き込みます。',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',

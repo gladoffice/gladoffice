@@ -289,6 +289,7 @@ const allEditors = {
   code: ['assets/code.js'],
   music: ['assets/music.js'],
   design: ['assets/design.js'],
+  audio: ['assets/audio.js'],
 }
 
 const openings = {
@@ -454,6 +455,22 @@ describe('no editor before the first open', () => {
     expect(browser.fetched).toEqual([`${base}assets/pdf.js`])
   })
 
+  it("the idle preload fetches an open design's own on-use parts, not Slides'", async () => {
+    const browser = installBrowser(openings, openings, undefined, undefined, undefined, {
+      slides: ['assets/slides-only.js'],
+      design: ['assets/post-details.js'],
+    })
+    const tab = await startTab()
+    // Website & App and Design run in the artboard editor but have parts of their own
+    tab.open.push('design')
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(browser.fetched).toEqual(
+      ['post-details', 'docs', 'pdf'].map((name) => `${base}assets/${name}.js`),
+    )
+  })
+
   it('the idle preload fetches the on-use parts of open editors first', async () => {
     const browser = installBrowser(openings, openings, undefined, undefined, undefined, {
       docs: ['assets/docs-insert.js'],
@@ -579,10 +596,32 @@ describe('no editor before the first open', () => {
     vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })
     vi.stubGlobal('localStorage', memoryStorage())
     await runIdlePrefetch(true)
+    // Audio too: a fresh install opens a sound file offline (audio.md, Budgets)
     expect([...browser.fetched].sort()).toEqual(
-      ['code', 'design', 'docs', 'music', 'pdf', 'sheets', 'slides'].map(
+      ['audio', 'code', 'design', 'docs', 'music', 'pdf', 'sheets', 'slides'].map(
         (kind) => `${base}assets/${kind}.js`,
       ),
+    )
+  })
+
+  it("the installed app's offline copy holds every editor the build lists", async () => {
+    // the build lists each enabled kind (shell-registry.ts through editor-preload.json): Image,
+    // Audio, SVG and the viewers open offline as the Office editors do
+    const listed = {
+      ...allEditors,
+      image: ['assets/image.js'],
+      audio: ['assets/audio.js'],
+      svg: ['assets/svg.js'],
+      ebook: ['assets/ebook.js'],
+    }
+    const browser = installBrowser(listed)
+    vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })
+    vi.stubGlobal('localStorage', memoryStorage())
+    await runIdlePrefetch(true)
+    expect([...browser.fetched].sort()).toEqual(
+      Object.keys(listed)
+        .sort()
+        .map((kind) => `${base}assets/${kind}.js`),
     )
   })
 

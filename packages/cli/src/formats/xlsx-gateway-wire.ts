@@ -17,7 +17,6 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { CfWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type { ChartAdd, DrawingAnchor } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
-import type { DvWireRule } from '@gladoffice/xlsx-gateway/gateway/xlsx-dv'
 import type { SheetStructuralOps } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { assertAllowed, type PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
@@ -161,38 +160,6 @@ export function cfWireRule(rule: CfRule, bounds: RangeBounds): CfWireRule {
       })
     case 'formula':
       return highlight({ subType: 'formula', value: rule.formula })
-  }
-}
-
-type DvRule = NonNullable<Extract<WorkbookOperation, { op: 'set_data_validation' }>['validation']>
-
-export function dvWireRule(rule: DvRule): DvWireRule['rule'] {
-  const common = { allowBlank: true, showErrorMessage: true }
-  switch (rule.kind) {
-    case 'list':
-      return { ...common, type: 'list', formula1: rule.values.join(','), showDropDown: true }
-    case 'listRef':
-      return { ...common, type: 'list', formula1: `=${rule.range}`, showDropDown: true }
-    case 'numberBetween':
-      return {
-        ...common,
-        type: 'decimal',
-        operator: 'between',
-        formula1: String(rule.min),
-        formula2: String(rule.max),
-      }
-    case 'dateBetween':
-      return {
-        ...common,
-        type: 'date',
-        operator: 'between',
-        formula1: rule.start,
-        formula2: rule.end,
-      }
-    case 'checkbox':
-      return { ...common, type: 'checkbox' }
-    case 'formula':
-      return { ...common, type: 'custom', formula1: rule.formula }
   }
 }
 

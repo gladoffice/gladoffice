@@ -18,14 +18,29 @@ const parserOptions = {
   jPath: false,
 } as const
 
-export const xmlParser = new XMLParser(parserOptions)
+/**
+ * fast-xml-parser gives up on a numeric reference whose digits run past its scan limit
+ * and keeps it as text; leading zeros are valid XML (`&#00000…65;` is `A`), so they are
+ * dropped before parsing.
+ */
+class XmlParser extends XMLParser {
+  override parse(xml: string | Uint8Array) {
+    const text =
+      typeof xml === 'string' && xml.includes('&#')
+        ? xml.replace(/&#(x?)0{2,}([0-9a-fA-F]+;)/g, '&#$1$2')
+        : xml
+    return super.parse(text)
+  }
+}
+
+export const xmlParser = new XmlParser(parserOptions)
 
 /**
  * Table XML only: deep nesting is legitimate there (POI stress files nest 5000 table
  * levels, far past the default 100-tag cap). fxp parses iteratively, but callers must
  * cap their own recursion when walking the result.
  */
-export const deepXmlParser = new XMLParser({ ...parserOptions, maxNestedTags: 100_000 })
+export const deepXmlParser = new XmlParser({ ...parserOptions, maxNestedTags: 100_000 })
 
 export function nameOf(node: XNode): string | undefined {
   return Object.keys(node).find((k) => k !== ':@' && k !== '#text')

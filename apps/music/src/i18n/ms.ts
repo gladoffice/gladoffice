@@ -177,8 +177,8 @@ export default {
   style_disco: 'Disko',
   style_bossa: 'Bossa nova',
   style_waltz: 'Waltz',
-  style_none: 'No accompaniment',
-  newSong: 'New song',
+  style_none: 'Tanpa iringan',
+  newSong: 'Lagu baharu',
   editScore: 'Sunting',
   reverb: 'Reverb',
   reverbDecay: 'Susutan',
@@ -235,6 +235,9 @@ export default {
   recordMelody: 'Rakam melodi',
   recordMelodyTooltip:
     'Senandungkan atau nyanyikan melodi mengikut rentak metronom untuk menulis not pada bar yang dipilih',
+  melodyFromFile: 'Melody from audio file…',
+  melodyFromFileTooltip:
+    'Write the melody of a recording (WAV, MP3, M4A, Ogg, FLAC) at the selected bar',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Papan kekunci piano',
