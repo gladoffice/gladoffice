@@ -96,13 +96,23 @@ export function remapCtaBar(page: Page, ids: Map<string, string>): void {
 }
 
 /**
- * effects synced to an element that got a new id follow it (`ids`: old id → new id), in
- * place; a sync to an element outside `ids` stays (docs/spec/motion.md, 9.7 Sync)
+ * effects synced or linked to an element that got a new id follow it (`ids`: old id → new
+ * id), in place; one outside `ids` stays (docs/spec/motion.md, 9.7 Sync;
+ * custom-motion-extras.md, 12.10)
  */
 export function remapSync(els: CanvasElement[], ids: Map<string, string>): void {
   visit(els, (el) => {
-    for (const a of [el.animation, ...(el.animations ?? [])])
+    for (const a of [el.animation, ...(el.animations ?? [])]) {
       if (a?.sync !== undefined && ids.has(a.sync)) a.sync = ids.get(a.sync)
+      const link = a?.params?.link
+      // `{ field: { from: "id.field", … } }` as JSON text (animation/effects/keyframes-link.ts)
+      if (typeof link === 'string' && link.includes('"from"'))
+        a!.params!.link = link.replace(
+          /("from"\s*:\s*")([^"]*)(\.[A-Za-z]+")/g,
+          (all, head: string, id: string, tail: string) =>
+            ids.has(id) ? head + ids.get(id) + tail : all,
+        )
+    }
   })
 }
 

@@ -34,8 +34,14 @@ export function resizeTextBox(
   }
 }
 
+export type Autofit = 'none' | 'shrink' | 'resize'
+
+/** the Autofit option a text box has (`setAutofit` sets it) */
+export const autofitOf = (el: TextElement): Autofit =>
+  el.autofit === 'shrink' ? 'shrink' : el.autoHeight === false ? 'none' : 'resize'
+
 /** Text box options › Autofit: do not autofit, shrink text on overflow, or resize the box */
-export function setAutofit(el: TextElement, value: 'none' | 'shrink' | 'resize') {
+export function setAutofit(el: TextElement, value: Autofit) {
   if (value === 'resize') return fitHeightToText(el)
   el.autoHeight = false
   if (value === 'shrink') el.autofit = 'shrink'

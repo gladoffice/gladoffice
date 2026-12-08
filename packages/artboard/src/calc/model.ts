@@ -69,7 +69,10 @@ export function numberInputs(doc: Pick<ArtboardDocument, 'pages'>): NumberInput[
 }
 
 /** `input1`, `input2`, … : the first name no number input of the document has */
-export function freeInputName(doc: Pick<ArtboardDocument, 'pages'>, taken: Iterable<string> = []): string {
+export function freeInputName(
+  doc: Pick<ArtboardDocument, 'pages'>,
+  taken: Iterable<string> = [],
+): string {
   const used = new Set(taken)
   for (const page of doc.pages)
     forEachElement(page, (el) => {
@@ -80,17 +83,29 @@ export function freeInputName(doc: Pick<ArtboardDocument, 'pages'>, taken: Itera
   return `input${n}`
 }
 
-/** copies (duplicated or pasted): each number input takes the next free name; radios keep theirs */
+/**
+ * copies (duplicated or pasted): each number input takes the next free name, and the copied
+ * results read the copied inputs; radios keep theirs
+ */
 export function renameInputCopies<T extends CanvasElement>(
   doc: Pick<ArtboardDocument, 'pages'>,
   els: T[],
 ): T[] {
-  const taken: string[] = []
+  const names = new Map<string, string>()
   const rename = (el: CanvasElement) => {
-    if (isNumberInput(el)) taken.push((el.fieldName = freeInputName(doc, taken)))
-    else if (el.type === 'group') el.children.forEach(rename)
+    if (isNumberInput(el)) {
+      const name = freeInputName(doc, names.values())
+      names.set(el.fieldName, name)
+      el.fieldName = name
+    } else if (el.type === 'group') el.children.forEach(rename)
+  }
+  const reread = (el: CanvasElement) => {
+    if (isResult(el))
+      el.calc.formula = el.calc.formula.replace(/\b[A-Za-z_]\w*\b/g, (w) => names.get(w) ?? w)
+    else if (el.type === 'group') el.children.forEach(reread)
   }
   els.forEach(rename)
+  if (names.size) els.forEach(reread)
   return els
 }
 
@@ -113,7 +128,10 @@ export function inputNameProblem(
 }
 
 /** a number from an input's text: empty or unreadable counts as 0; clamped to min and max */
-export function inputValue(el: Pick<FormControlElement, 'min' | 'max'>, text: string | number): number {
+export function inputValue(
+  el: Pick<FormControlElement, 'min' | 'max'>,
+  text: string | number,
+): number {
   let v = typeof text === 'number' ? text : Number(text.trim() === '' ? 0 : text)
   if (!Number.isFinite(v)) v = 0
   if (el.min !== undefined && v < el.min) v = el.min
@@ -170,5 +188,10 @@ export function cleanCalc(raw: unknown): TextCalc | null {
       ? Math.max(0, Math.min(MAX_DECIMALS, Math.trunc(c.decimals)))
       : 2
   const text = (v: unknown) => (typeof v === 'string' ? v.slice(0, 40) : '')
-  return { formula: c.formula.slice(0, 200), decimals, prefix: text(c.prefix), suffix: text(c.suffix) }
+  return {
+    formula: c.formula.slice(0, 200),
+    decimals,
+    prefix: text(c.prefix),
+    suffix: text(c.suffix),
+  }
 }

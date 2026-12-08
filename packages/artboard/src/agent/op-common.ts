@@ -98,6 +98,13 @@ const textRun = z
       .describe('a link on the run: page:<page id>, show:next…, https://…, mailto:, tel:'),
   })
   .strict()
+/** an embedded picture: a data URL, nothing a document could fetch */
+const pictureSrc = z
+  .string()
+  .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i)
+  .describe(
+    'an embedded picture: a data:image/… URL; in the app also "attachment:<index>", a picture the user attached',
+  )
 /** a paragraph's own properties (absent: the box's), as the paragraph controls set them */
 export const paragraphFields = {
   align: z.enum(['left', 'center', 'right', 'justify']),
@@ -116,20 +123,25 @@ export const paragraphs = z
         spaceAfter: paragraphFields.spaceAfter.optional(),
         level: paragraphFields.level.optional(),
         rtl: paragraphFields.rtl.optional(),
+        marker: textRun
+          .extend({
+            x: z.number(),
+            indent: z.number(),
+            width: z.number(),
+            height: z.number(),
+            image: pictureSrc.optional(),
+            numType: z.string().max(40).optional(),
+            startAt: z.number().int().optional(),
+            soft: z.boolean().optional(),
+          })
+          .optional()
+          .describe('an imported list marker, as design read gives it: send it back unchanged'),
       })
       .strict(),
   )
   .min(1)
   .describe(
     'paragraphs of runs; styles override the text box base style and paragraphs join with \\n',
-  )
-
-/** an embedded picture: a data URL, nothing a document could fetch */
-const pictureSrc = z
-  .string()
-  .regex(/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i)
-  .describe(
-    'an embedded picture: a data:image/… URL; in the app also "attachment:<index>", a picture the user attached',
   )
 
 /** a picture fill (a shape) or background picture (a page) */
