@@ -587,6 +587,27 @@ describe('saving new slides onto the original', () => {
     if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
   })
 
+  it('an unedited deck with no slides saves unchanged', async () => {
+    const zip = fixture()
+    for (const name of Object.keys(zip)) if (name.startsWith('ppt/slides/')) delete zip[name]
+    edit(zip, 'ppt/presentation.xml', (xml) =>
+      xml.replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, ''),
+    )
+    edit(zip, '[Content_Types].xml', (xml) =>
+      xml.replace(/<Override PartName="\/ppt\/slides\/[^>]*>/g, ''),
+    )
+    edit(zip, 'ppt/_rels/presentation.xml.rels', (xml) =>
+      xml.replace(/<Relationship [^>]*relationships\/slide"[^>]*>/g, ''),
+    )
+    const original = zipSync(zip)
+    const { doc, base } = await load(original)
+    // the blank page the editor shows for it is not a slide of the file
+    expect(doc.pages).toHaveLength(1)
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.bytes).toEqual(original)
+    expect(saved.source).toEqual(base.source)
+  })
+
   it('a macro-enabled deck with no slides keeps its VBA project when slides are added', async () => {
     const zip = fixture()
     const VBA = 'http://schemas.microsoft.com/office/2006/relationships/vbaProject'
