@@ -88,8 +88,10 @@ export async function savePptxOnto(
   const notice: ExportNotice[] = []
   let opened = await openPptx(base.bytes)
   // a deck saved with no slides has none to insert new ones after; without a layout to seed
-  // one on, it exports afresh
+  // one on, it exports afresh. Unedited, it stays as it was: the blank page the editor
+  // shows for it is not a slide of the file
   if (!opened.deck.slides.length) {
+    if (same(doc, base.snapshot)) return { bytes: base.bytes, notice, source: base.source }
     if (!seedSlide(opened)) return exportPptx(doc, options)
     opened = reparseDeck(opened)
   }
@@ -229,12 +231,15 @@ export async function savePptxOnto(
         notice.push({ page: index, kind: 'image-source', element: el.name ?? el.id })
       }
     }
+    const keepIds = (els: CanvasElement[]) => {
+      for (const c of els) {
+        const ids = from.children?.[c.id]
+        if (ids) children[c.id] = ids
+        if (c.type === 'group') keepIds(c.children)
+      }
+    }
     for (const el of page.elements)
-      if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id))
-        for (const c of el.children) {
-          const ids = from.children?.[c.id]
-          if (ids) children[c.id] = ids
-        }
+      if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
     if (Object.keys(children).length) entry.children = children
     // master graphics that are not the new layout's are the slide's own from now on
     const decorationsChanged =

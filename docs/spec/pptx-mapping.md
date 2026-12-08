@@ -553,9 +553,9 @@ layout`.
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
   engine element, or `decoration` for master and layout shapes. One engine element is one top-level artboard element (a shape with
-  text is one group; a table is one table; a chart is one picture). Each child of a
-  top-level PowerPoint group also gets the spid it has in that group (`children`); a
-  child a save wrote again maps to the shapes it became.
+  text is one group; a table is one table; a chart is one picture). Each element in a
+  top-level PowerPoint group, in nested groups too, also gets the spid it has in its group
+  (`children`); a child a save wrote again maps to the shapes it became.
 - **Snapshot.** The editor keeps the document as loaded (after the store normalised it)
   and compares pages and top-level elements with a canonical deep equality (key order
   and undefined keys do not matter), so an edit that is undone counts as unchanged.
@@ -584,7 +584,9 @@ layout`.
      after, so it gets a blank slide on its first layout (`seedSlide`) that the save then
      removes: the masters, layouts and a `.pptm`'s VBA project keep their bytes. Only a
      package with no layout exports afresh (`exportPptx`, which also returns a source
-     map). Acceptance: `a new slide is saved on its layout,
+     map). Unedited, such a deck saves as it was: the blank page the editor shows for it
+     is not a slide of the file (`an unedited deck with no slides saves unchanged`).
+     Acceptance: `a new slide is saved on its layout,
 not on the layout of the slide before it`, `a slide duplicated after a slide on another
 layout leaves that layout its own graphics`, `a duplicated slide leaves master
 graphics to the master, save after save`, `a slide pasted with Keep Source Formatting
@@ -634,7 +636,11 @@ children, only its frame changes`). Any other change to a group keeps the group 
      relationships go when nothing else uses them. Children are matched by id: a removed
      child's shapes go from the group (with what only they used and their timing); an
      added child is written like a changed one and goes in right after the child before
-     it. A flipped group keeps its flip: the import mirrors its children, so the save
+     it. A changed nested group that keeps its place in its group (in a group not
+     resized, with its link unchanged) is saved the same way, inside its group: it keeps
+     its XML and its unchanged children, and only its changed children are written again,
+     in its own child space (`a changed child of a nested group keeps the nested group and
+its other children`). A flipped group keeps its flip: the import mirrors its children, so the save
      mirrors them back before it compares or writes them (a child moved right is moved
      left in a group flipped horizontally). The group's own properties are written on
      the group: its name on its `p:cNvPr`, its link as the `a:hlinkClick` there, its
