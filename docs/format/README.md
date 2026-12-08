@@ -90,7 +90,7 @@ puts it.
   and carriage return, or a lone surrogate) is malformed. A tolerant reader cuts a string
   over its limit at a whole character, never between the halves of a surrogate pair.
 - **`license`** is checked as SPDX syntax only: identifiers (letters, digits, `.`, `-`, `+`,
-  `:`) joined by `AND`, `OR`, `WITH` and parentheses. GladOffice ships no list of
+  `:`) joined by `AND`, `OR`, `WITH` (upper case only) and parentheses. GladOffice ships no list of
   identifiers, so a well-formed identifier it does not know is kept.
 - **`language`** tags are checked as BCP 47 syntax (letters, then `-` and up to 8 letters or
   digits a part), never against a registry.

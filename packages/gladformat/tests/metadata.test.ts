@@ -109,7 +109,7 @@ describe('common metadata', () => {
       'DocumentRef-x:LicenseRef-y',
     ])
       expect(isSpdxExpression(ok), ok).toBe(true)
-    for (const bad of ['', 'MIT OR', '(MIT', 'MIT)', 'MIT Apache-2.0', 'AND MIT', 'Public domain'])
+    for (const bad of ['', 'MIT OR', '(MIT', 'MIT)', 'MIT Apache-2.0', 'AND MIT', 'Public domain', 'MIT or Apache-2.0'])
       expect(isSpdxExpression(bad), bad).toBe(false)
     expect(problems({ language: ['en', 'zh-Hant-TW', 'x-klingon', 'not a tag'] }).out).toEqual([
       'language[3]',
