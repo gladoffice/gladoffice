@@ -527,6 +527,7 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.renamed = !!saved?.renamed
+  tab.saveAsFirst = !!saved?.saveAsFirst
   tab.template = template
   tab.templateLang = template ? templateLang : undefined
   // a new deck, however it was started, is named as its tab (docs/spec/editors.md)

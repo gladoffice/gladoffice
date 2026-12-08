@@ -501,6 +501,7 @@ export async function saveTab(
     releaseVersions = git?.holdVersions()
     // written to disk though its record was not stored: the write decides the tab's file
     let unrecorded: SavePersistenceError | undefined
+    const asksWhere = saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
       // still on its default name suggests its first page's title (First save suggests…)
@@ -513,7 +514,7 @@ export async function saveTab(
             }
           : written,
       {
-        saveAs: saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat,
+        saveAs: asksWhere,
         ...(target ? { extensions: target.extensions } : {}),
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
@@ -553,7 +554,9 @@ export async function saveTab(
       void refreshRecent()
       return true
     }
-    tab.saveAsFirst = false
+    // an unrecorded destination keeps the id whose stored handle still names the source, so
+    // after a reload a plain Save would write the source: the next Save asks where again
+    tab.saveAsFirst = !!unrecorded && asksWhere
     tab.seed = undefined
     // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
     // the project's ZIP into the host as the linked part (shell.md, Linked tabs)

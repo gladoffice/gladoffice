@@ -12,7 +12,6 @@ import {
   type EditorSaveOptions,
   type OfficeFile,
   type SaveFormat,
-  SavePersistenceError,
 } from '@gladoffice/platform'
 import { createCaptureKeeper } from '../src/capture-editor'
 
@@ -297,26 +296,6 @@ it('a rename the file cannot follow never makes a media Save As adopt a flattene
   expect(await workspace.saveTab(tab, true, { format: 'jpeg' })).toBe(true)
   expect(editor.asked.at(-1)).toMatchObject({ copy: true })
   expect(tab.file).toMatchObject({ id: 'photo', name: 'Holiday.png' })
-})
-
-it('a Save As written to disk whose storage failed never sends the next Save to the other file', async () => {
-  const { tab, editor } = await mounted(file('report', 'Report.docx'))
-  editor.edit()
-  const written = { ...file('elsewhere', 'Final.docx'), bytes: new Uint8Array([1]) }
-  f.files.save.mockRejectedValueOnce(
-    new SavePersistenceError(
-      { file: written, method: 'file-system', persistedLocally: false },
-      new Error('quota'),
-    ),
-  )
-  expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(f.notify).toHaveBeenCalledWith(expect.any(Function), true)
-  expect(tab.file?.id).toBe('elsewhere')
-  expect(tab.dirty).toBe(false)
-  editor.edit()
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(f.files.save.mock.calls[1]![0]).toMatchObject({ id: 'elsewhere' })
-  expect(f.files.save.mock.calls[1]![1]).toMatchObject({ saveAs: false })
 })
 
 it('a linked tab whose host closes while it encodes neither waits forever nor clears its own dirty flag', async () => {

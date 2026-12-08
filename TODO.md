@@ -73,7 +73,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - `a conversion that ends as a copy keeps the source tab's pending git edits`
   - `a media Save As in another format is decided a copy before the editor is asked` (an open Image dialog cancelled for a copy)
   - `an agent's Save As that writes a copy reports the copy's name and method` (covered by `the shell control saves in the chosen format without the type dialog`, `apps/web/tests/control-host.test.ts`)
-  - `a Save As written to disk whose storage failed never sends the next Save to the other file`
+  - `a failed Save As record never lets Save write the source` (`apps/web/tests/workspace-recovery.test.ts`, fix/save-reload-safety: the next Save asks where, across a reload too)
   - `a linked tab whose host closes while it encodes neither waits forever nor clears its own dirty flag` (and its editor keeps Save enabled while the tab is unsaved)
   - `the capture keeper names only a capture its host still keeps` (a timed-out Save's late answer replacing the kept bytes and swallowing the next `saved`, or keeping an obsolete full file until the next Save)
   - Editor save bytes (Codex r10–r16 on fix/upscale-followups; each fails on fix/b39-integration; the branch's fixes, and its per-editor change counter, were withdrawn in r16–r17 because reworking each editor's byte logic around a counter caused new regressions, so each is designed with the state machine, test-first, in the editor's own save logic):

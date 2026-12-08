@@ -84,6 +84,8 @@ let storage: MemoryStorage
 let platform: Platform
 let disk: string
 let duringWrite: (() => void) | undefined
+/** the browser's pickers a test offers: none by default */
+let pickers: object
 let workspace: typeof import('../src/lib/workspace.svelte')
 /** every shell this file loaded: the tabs one of them left open are closed after its test */
 const loaded: (typeof import('../src/lib/workspace.svelte'))[] = []
@@ -142,6 +144,7 @@ beforeEach(async () => {
   storage = new MemoryStorage()
   disk = 'v0'
   duringWrite = undefined
+  pickers = {}
   const handle = {
     name: 'Report.docx',
     kind: 'file',
@@ -160,7 +163,7 @@ beforeEach(async () => {
     { store: 'handles', key: 'report', value: { id: 'report', handle } },
   ])
   const { createPlatform } = await import('@gladoffice/platform/platform')
-  platform = createPlatform({ storage, pickers: () => ({}) })
+  platform = createPlatform({ storage, pickers: () => pickers })
   f.platform = platform
   workspace = await import('../src/lib/workspace.svelte')
   loaded.push(workspace)
@@ -1034,4 +1037,64 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
     await workspace.restoreSession('home')
     expect(notified()).toContain(safari ? 'restored safariKeepsCopies' : 'restored')
   }
+})
+
+/** Reload on the session the shell saved, edit its one restored tab and Save: where it goes. */
+async function reloadAndSave(content: string) {
+  await workspace.prepareReload()
+  await loadShell()
+  await workspace.restoreSession('home')
+  const restored = workspace.workspace.tabs[0]!
+  const context = await mount(restored, () => officeFile('report', 'Report.docx', content))
+  context.onDirty(true)
+  // the browser's download is not the question here, only whether the Save asks where
+  const save = vi.spyOn(platform.files, 'save').mockImplementation(async (file) => file)
+  expect(await workspace.saveTab(restored)).toBe(true)
+  return save.mock.calls[0]![1]
+}
+
+it("a newer file's tab still asks where after a reload", async () => {
+  await workspace.restoreSession('home')
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'v1'))
+  context.onSaveAsFirst!()
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
+  expect(disk).toBe('v0')
+})
+
+it('a failed Save As record never lets Save write the source', async () => {
+  // the shell tells a failed record by its error class: the platform must come from the module
+  // the shell imports, which a reset in an earlier test may have left apart from a fresh one
+  const { createPlatform } = await import('@gladoffice/platform')
+  platform = createPlatform({ storage, pickers: () => pickers })
+  f.platform = platform
+  await workspace.restoreSession('home')
+  let elsewhere = ''
+  pickers = {
+    showSaveFilePicker: async () => ({
+      name: 'Final.docx',
+      kind: 'file',
+      getFile: async () => new File([elsewhere], 'Final.docx'),
+      createWritable: async () => ({
+        write: async (bytes: Uint8Array) => (elsewhere = new TextDecoder().decode(bytes)),
+        close: async () => {},
+      }),
+    }),
+  }
+  const write = storage.write.bind(storage)
+  vi.spyOn(storage, 'write').mockImplementation(async (mutations) => {
+    if (mutations.some((m) => m.store === 'handles' && !m.delete)) throw new Error('quota')
+    return write(mutations)
+  })
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'v1'))
+  context.onDirty(true)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect([elsewhere, disk]).toEqual(['v1', 'v0'])
+  expect(tab.saveAsFirst).toBe(true)
+  pickers = {}
+  expect(await reloadAndSave('v2')).toMatchObject({ saveAs: true })
+  expect(disk).toBe('v0')
 })
