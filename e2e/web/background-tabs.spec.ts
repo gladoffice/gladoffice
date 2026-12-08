@@ -179,8 +179,9 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   await goHome(page)
   const left = await seconds()
   expect(await frameRate(page)).toBeLessThanOrEqual(home.frames + 2)
-  await goTo(page, movie)
+  // read while still behind: the clock moved on there
   expect(await seconds()).toBeGreaterThan(left + 2)
+  await goTo(page, movie)
   expect(await frameRate(page, 2)).toBeGreaterThan(home.frames + 20)
   await video
     .locator('[data-video-timeline]')

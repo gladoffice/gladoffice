@@ -58,9 +58,11 @@ it("a scene played into sounds its transition, though the playhead's step lands 
   flushSync()
   expect(played).toEqual(['coin'])
 
-  // a playhead put in a scene (not played into) sounds from where it stands
-  timeline.pause()
-  timeline.seek(2070)
+  // a seek into a scene while playing (the tab's slider) sounds from where it lands
+  timeline.seek(1000)
+  timeline.play()
+  flushSync()
+  timeline.seek(2500)
   timeline.play()
   flushSync()
   expect(played).toEqual(['coin'])

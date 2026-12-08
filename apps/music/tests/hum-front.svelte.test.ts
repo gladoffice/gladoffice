@@ -115,6 +115,9 @@ it('a take that reaches its limit behind its tab is handed over there', async ()
     ended = true
     vi.advanceTimersByTime(1000)
     expect(stop).toHaveBeenCalledTimes(1)
+    // its samples go on to transcription: the dialog leaves the take for its result
+    flushSync()
+    expect(document.querySelector('.music-hum-stop')).toBeNull()
   } finally {
     vi.useRealTimers()
     unmount(app)

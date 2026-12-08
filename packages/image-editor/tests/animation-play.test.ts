@@ -176,6 +176,17 @@ describe('animation playback', () => {
     await waitFor(() => expect(command(root, 'pause')).not.toBeNull())
     expect(shown(root)).toBe(1)
     unmount()
+
+    // in front only for a moment, before the picture was shown: it stays still behind
+    const brief = createFront(false)
+    const again = mountEditor({ doc: opened(), front: brief.signal })
+    await strip(again.root)
+    brief.set(true)
+    brief.set(false)
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    flushSync()
+    expect(command(again.root, 'play')).not.toBeNull()
+    again.unmount()
   })
 
   it('playback and the selection outline rest behind the tab and go on in front', async () => {

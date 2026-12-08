@@ -451,6 +451,9 @@ describe('no editor before the first open', () => {
     release()
     await vi.advanceTimersByTimeAsync(2000)
     await vi.waitFor(() => expect(browser.fetched).toContain(`${base}assets/code-print.js`))
+    // and the idle preload goes on to its last file
+    await vi.advanceTimersByTimeAsync(2000)
+    await vi.waitFor(() => expect(browser.fetched).toContain(`${base}assets/docs-5.js`))
   })
 
   it('the idle preload runs on an unmetered connection only', async () => {

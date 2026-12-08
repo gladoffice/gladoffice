@@ -88,7 +88,8 @@ export class Animator {
             })
           : Promise.resolve()
       void shown.then(nextPaint).then(() => {
-        if (model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
+        const behind = front?.front === false
+        if (!behind && model.isAnimation(ed.doc.layers) && !this.playing) void this.play()
       })
     }
   }
