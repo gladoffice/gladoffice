@@ -100,6 +100,12 @@ export const colorField: AfterOpenRule = {
   why: "the colour field's palette, its More Colors row and square, loaded on first use",
 }
 
+export const libraryAgentTools: AfterOpenRule = {
+  module:
+    /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+  why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
+}
+
 /**
  * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
  * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)

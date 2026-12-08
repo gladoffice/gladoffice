@@ -224,6 +224,7 @@ describe('audio editor', () => {
       'Record',
       'Add track',
       'Import audio',
+      'Keyboard shortcuts',
       'Zoom out',
       'Zoom in',
       'Zoom to fit',
