@@ -105,7 +105,7 @@ describe('the colour picker', () => {
     })
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
-    const angle = view.getByRole('textbox', { name: 'Angle' }) as HTMLInputElement
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
     expect(angle.value).toBe('0')
     expect(view.queryByText(/From X|To Y/)).toBeNull()
     const presets = view.getByRole('group', { name: 'Angle presets' })
@@ -152,14 +152,14 @@ describe('the colour picker', () => {
     })
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
-    const angle = view.getByRole('textbox', { name: 'Angle' }) as HTMLInputElement
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
     angle.focus()
     angle.value = '180'
     fireEvent.input(angle)
     // the popover blurs the field before closing: Firefox would remove it with no blur
     fireEvent.pointerDown(document.body)
     flushSync()
-    expect(view.queryByRole('textbox', { name: 'Angle' })).toBeNull()
+    expect(view.queryByRole('spinbutton', { name: 'Angle' })).toBeNull()
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 
@@ -200,19 +200,11 @@ describe('the colour picker', () => {
     expect(view.getByRole('button', { name: 'Edit Fill' }).textContent).toContain('Radial gradient')
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
-    expect(view.queryByRole('textbox', { name: 'Angle' })).toBeNull()
+    expect(view.queryByRole('spinbutton', { name: 'Angle' })).toBeNull()
     // the stop ramp and stop controls of the linear gradient
     expect(view.getByRole('button', { name: 'Select gradient stop 2' })).toBeTruthy()
-    expect(view.getByRole('textbox', { name: 'Stop' })).toBeTruthy()
-    const field = (name: string) => view.getByRole('textbox', { name }) as HTMLInputElement
-    const unit = (name: string) =>
-      document.getElementById(field(name).getAttribute('aria-describedby') ?? '')?.textContent
-    expect([unit('Stop'), unit('Center X'), unit('Center Y'), unit('Radius')]).toEqual([
-      '%',
-      'px',
-      'px',
-      'px',
-    ])
+    expect(view.getByRole('spinbutton', { name: 'Stop' })).toBeTruthy()
+    const field = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
     expect([field('Center X').value, field('Center Y').value, field('Radius').value]).toEqual([
       '40',
       '20',

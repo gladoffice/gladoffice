@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* UnitBox's look (docs/spec/shell.md, UI consistency › Units inside number fields), put into
+   a document when a box is drawn there (styles-once.ts): the box is in several editors' first
+   opens, where a stylesheet file of its own would count against their first-open budgets.
+   Each class is doubled to keep the weight a scoped Svelte rule had. */
+.gladoffice-unit-box.gladoffice-unit-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+/* the field's text ends before the unit; a press on the unit lands in the field's end.
+   The repeated class outranks most of an editor's own field padding (a dialog's
+   `.grid input:not([type='checkbox']):not([type='radio'])`). */
+.gladoffice-unit-box-on.gladoffice-unit-box-on.gladoffice-unit-box-on > input {
+  padding-inline-end: calc(var(--unit-room, 1em) + 10px);
+}
+.gladoffice-unit.gladoffice-unit {
+  position: absolute;
+  inset-inline-end: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

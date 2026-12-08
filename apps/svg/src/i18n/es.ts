@@ -263,6 +263,7 @@ export default {
   'timeline.currentTimeDuration': 'Tiempo actual y duración',
   'timeline.duration': 'Duración',
   'timeline.frameRate': 'Velocidad de fotogramas',
+  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Ajuste a fotogramas activado',
   'timeline.snapHint': 'El ajuste a fotogramas está activado; mantén pulsada Alt para omitirlo',

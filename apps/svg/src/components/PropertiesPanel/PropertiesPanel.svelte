@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import type { Unit } from '@gladoffice/ui/units'
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
@@ -47,7 +46,7 @@
     step: number
     min?: number
     max?: number
-    unit: Unit
+    suffix?: string
     animationProperty?: AnimatableProperty
   }
 
@@ -55,15 +54,15 @@
   const SKEW_LIMIT = 89
 
   const TRANSFORM_FIELDS: FieldDefinition[] = [
-    { name: 'x', labelKey: 'props.x', step: 1, unit: 'px', animationProperty: 'x' },
-    { name: 'y', labelKey: 'props.y', step: 1, unit: 'px', animationProperty: 'y' },
-    { name: 'width', labelKey: 'props.widthShort', step: 1, unit: 'px', min: 0.01 },
-    { name: 'height', labelKey: 'props.heightShort', step: 1, unit: 'px', min: 0.01 },
+    { name: 'x', labelKey: 'props.x', step: 1, animationProperty: 'x' },
+    { name: 'y', labelKey: 'props.y', step: 1, animationProperty: 'y' },
+    { name: 'width', labelKey: 'props.widthShort', step: 1, min: 0.01 },
+    { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
     {
       name: 'rotation',
       labelKey: 'props.rotation',
       step: 1,
-      unit: '°',
+      suffix: '°',
       animationProperty: 'rotation',
     },
     {
@@ -72,20 +71,20 @@
       step: 1,
       min: -SKEW_LIMIT,
       max: SKEW_LIMIT,
-      unit: '°',
+      suffix: '°',
     },
     {
       name: 'scaleX',
       labelKey: 'props.scaleX',
       step: 0.01,
-      unit: '×',
+      suffix: '×',
       animationProperty: 'scaleX',
     },
     {
       name: 'scaleY',
       labelKey: 'props.scaleY',
       step: 0.01,
-      unit: '×',
+      suffix: '×',
       animationProperty: 'scaleY',
     },
   ]
@@ -95,7 +94,7 @@
     labelKey: 'props.opacity',
     step: 1,
     min: 0,
-    unit: '%',
+    suffix: '%',
     animationProperty: 'opacity',
   }
 
@@ -392,7 +391,7 @@
     min={definition.min}
     max={definition.max}
     step={definition.step}
-    unit={definition.unit}
+    suffix={definition.suffix}
     keyframe={definition.animationProperty
       ? keyframeControl(definition.animationProperty)
       : undefined}
@@ -406,7 +405,6 @@
     fieldKey={`anchor-${axis}`}
     {value}
     step={1}
-    unit="px"
     placeholder={value === '' ? t('props.mixed') : undefined}
     onChange={(nextValue, mergeKey) => changeAnchor(axis, nextValue, mergeKey)}
   />
@@ -613,7 +611,7 @@
           min={OPACITY_FIELD.min}
           max={100}
           step={OPACITY_FIELD.step}
-          unit={OPACITY_FIELD.unit}
+          suffix={OPACITY_FIELD.suffix}
           keyframe={keyframeControl('opacity')}
           onChange={(value, mergeKey) => changeField('opacity', value, mergeKey)}
         />

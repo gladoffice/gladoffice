@@ -259,6 +259,7 @@ export default {
   'timeline.currentTimeDuration': '현재 시간 및 길이',
   'timeline.duration': '길이',
   'timeline.frameRate': '프레임 속도',
+  'timeline.secondsShort': '초',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': '프레임에 스냅 켜짐',
   'timeline.snapHint': '프레임에 스냅이 켜져 있습니다. Alt 키를 누르고 있으면 무시됩니다',

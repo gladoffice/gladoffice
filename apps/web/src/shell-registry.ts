@@ -667,6 +667,10 @@ export const kindBuild = {
         why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
       },
       lazySelect("Find's Go To, the Markdown block style"),
+      {
+        module: /\/packages\/ui\/src\/svelte\/UnitBox\.svelte$/,
+        why: "the pt inside the Home tab's font size (FontGroup.svelte), drawn once it is in",
+      },
     ],
     onUseAfterOpen: [
       {

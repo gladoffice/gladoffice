@@ -229,6 +229,16 @@ export const shellEditorShared = /\/apps\/web\/src\/renamed-kinds\.ts$/
 export const menuSelect = /\/packages\/ui\/src\/svelte\/(?:MenuSelect\.svelte|menu\.ts)$/
 
 /**
+ * The unit inside number fields (docs/spec/shell.md, Units inside number fields): the box with
+ * its stylesheet as text, the number field with a unit and the unit parser, as ONE chunk.
+ * Sheets, PDF, Slides and Design open with all three, which Rollup cut into three chunks, each
+ * a request and a name in editor-preload.json, which every first open reads (quality.md,
+ * Budgets); Docs loads it just after its first paint.
+ */
+export const unitFields =
+  /\/packages\/ui\/src\/(?:units\.ts|unit-box\.css\?inline|svelte\/(?:UnitBox|UnitField)\.svelte)$/
+
+/**
  * The agent op catalogue and its op-alias normalizer (`@gladoffice/platform/op-catalog`, which
  * re-exports `op-alias.ts`; docs/spec/agent-editors.md, Op aliases) as one chunk: an editor
  * that imports only `normalizeOps` made Rollup cut the normalizer (about 0.6 KB Brotli) into a

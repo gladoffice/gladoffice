@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import type { Unit } from '@gladoffice/ui/units'
   import { getEditor } from '../../store/editor.svelte'
 
   import NumberInput from '../NumberInput.svelte'
@@ -17,7 +16,7 @@
     step = 1,
     min,
     max,
-    unit = 'px',
+    suffix = 'px',
     fieldKey,
     keyframe,
     disabled,
@@ -30,15 +29,16 @@
     step?: number
     min?: number
     max?: number
-    /** shown inside the field; a typed value with another unit converts to it */
-    unit?: Unit
+    /** the unit inside the field, px unless another (docs/spec/shell.md, Units inside number
+     *  fields) */
+    suffix?: string
     fieldKey: string
     keyframe?: KeyframeControl
     disabled?: boolean
   } = $props()
 </script>
 
-<!-- the number field is the shared form control, its unit inside (shell.md, UI consistency) -->
+<!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
 <div
   class={[
     'property-field',
@@ -48,18 +48,19 @@
   ]}
 >
   <span>{label}</span>
-  <NumberInput
-    aria-label={label}
-    {value}
-    {fieldKey}
-    {onChange}
-    {onCommit}
-    {unit}
-    {min}
-    {max}
-    {step}
-    {disabled}
-    placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-  />
+  <span class="property-input-wrap"
+    ><NumberInput
+      aria-label={label}
+      {value}
+      {fieldKey}
+      {onChange}
+      {onCommit}
+      {min}
+      {max}
+      {step}
+      {disabled}
+      placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
+    />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span
+  >
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}
 </div>

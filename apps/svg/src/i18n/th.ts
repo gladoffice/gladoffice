@@ -258,6 +258,7 @@ export default {
   'timeline.currentTimeDuration': 'เวลาปัจจุบันและระยะเวลา',
   'timeline.duration': 'ระยะเวลา',
   'timeline.frameRate': 'อัตราเฟรม',
+  'timeline.secondsShort': 'วิ',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'ยึดติดเฟรมเปิดอยู่',
   'timeline.snapHint': 'การยึดติดเฟรมเปิดอยู่ กด Alt ค้างไว้เพื่อข้าม',

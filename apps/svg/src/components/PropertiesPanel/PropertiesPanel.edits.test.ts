@@ -27,7 +27,7 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
   editor.selection.select([node.id])
   const view = render(PropertiesPanel, { context: editorContext(editor) })
   flushSync()
-  const number = (name: string) => view.getByRole('textbox', { name }) as HTMLInputElement
+  const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
   const type = (input: HTMLInputElement | HTMLTextAreaElement, value: string) => {
     fireEvent.focus(input)
     input.value = value
@@ -58,7 +58,7 @@ describe('Properties edits', () => {
     type(number('Scale X'), '2')
     type(number('Scale Y'), '0.5')
     expect(node().transform).toMatchObject({ rotation: 45, skewX: 10, scaleX: 2, scaleY: 0.5 })
-    type(view.getByRole('textbox', { name: 'Anchor X' }) as HTMLInputElement, '5')
+    type(view.getByRole('spinbutton', { name: 'Anchor X' }) as HTMLInputElement, '5')
     expect(node().transform.anchorX).toBe(5)
     undo()
     expect(node().transform.anchorX).not.toBe(5)
@@ -107,7 +107,7 @@ describe('Properties edits', () => {
     view.getByRole('button', { name: '+ Stop' }).click()
     flushSync()
     expect(gradient().stops.map((stop) => stop.offset)).toEqual([0, 0.5, 1])
-    const offset = view.getByRole('textbox', { name: 'Stop' }) as HTMLInputElement
+    const offset = view.getByRole('spinbutton', { name: 'Stop' }) as HTMLInputElement
     fireEvent.focus(offset)
     offset.value = '30'
     fireEvent.input(offset)

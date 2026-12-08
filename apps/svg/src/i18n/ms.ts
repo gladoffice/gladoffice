@@ -261,6 +261,7 @@ export default {
   'timeline.currentTimeDuration': 'Masa semasa dan tempoh',
   'timeline.duration': 'Tempoh',
   'timeline.frameRate': 'Kadar bingkai',
+  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Lekap pada bingkai dihidupkan',
   'timeline.snapHint': 'Lekap pada bingkai dihidupkan; tahan Alt untuk memintas',

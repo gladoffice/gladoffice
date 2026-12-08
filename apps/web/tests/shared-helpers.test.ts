@@ -263,6 +263,17 @@ describe('the shapes chunk', () => {
     expect(sharedHelpers.test('/repo/packages/ui/src/shape-clip.ts')).toBe(false)
   })
 
+  it('the unit box, the number field with a unit and the unit parser are one chunk', () => {
+    for (const file of [
+      'packages/ui/src/units.ts',
+      'packages/ui/src/unit-box.css?inline',
+      'packages/ui/src/svelte/UnitBox.svelte',
+      'packages/ui/src/svelte/UnitField.svelte',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('unit-field')
+    expect(sharedLibraryChunk('/repo/packages/ui/src/svelte/SliderField.svelte')).toBeUndefined()
+  })
+
   it('the shape path builders join the preset geometry, which Docs opens with, never the shapes chunk', () => {
     expect(shapeGeometry.test('/repo/packages/ui/src/shape-paths.ts')).toBe(true)
     expect(shapeGeometry.test('/repo/packages/pptx-render/src/preset-geometry.ts')).toBe(true)
