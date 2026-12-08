@@ -217,7 +217,8 @@ export function setIkSetting(
     (track) => isTrackOf(track, target, property) && track.keyframes.length > 0,
   )
   if (editor.mode.mode === 'design' || (!keyed && !editor.timeline.autoKey)) {
-    const own = property === 'ikMix' ? { mix: value } : { bend: value < 0 ? (-1 as const) : 1 }
+    const bend: 1 | -1 = value < 0 ? -1 : 1
+    const own = property === 'ikMix' ? { mix: value } : { bend }
     editor.document.execute(SetIkCommand(ikId, own, mergeKey))
     return
   }
