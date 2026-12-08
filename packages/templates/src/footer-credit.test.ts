@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { readFamilies } from '../scripts/build-translations.mjs'
 import { isFooterCredit } from '../scripts/footer-credit-core.mjs'
 import { staleItems } from '../scripts/translation-sources.mjs'
+import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
 import { makeJob, translationFromJob } from '../tools/translations.mjs'
 import {
   CREDIT_TEXT,
@@ -102,6 +103,12 @@ describe('footer credit', () => {
       }
     expect(wrong).toEqual([])
     expect(credits).toBeGreaterThan(8000)
+  })
+
+  it('an inserted credit passes the template validator', () => {
+    const { text } = insertCredits(JSON.stringify(site(), null, 2), readFamilies())
+    const errors = validateDocument(JSON.parse(text), loadCatalog()).errors
+    expect(errors.filter((e: string) => e.includes('footer-credit'))).toEqual([])
   })
 
   it('the credit is never a translation job item or stale', () => {

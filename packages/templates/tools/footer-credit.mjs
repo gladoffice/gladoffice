@@ -166,7 +166,9 @@ export function creditFor(band, families, model = band && smallPrint(band)) {
   Object.assign(credit, {
     autoHeight: true,
     link: { url: CREDIT_URL },
-    animations: [{ effect: 'hover-underline', duration: 160, delay: 0, trigger: 'hover' }],
+    animations: [
+      { effect: 'hover-underline', duration: 160, delay: 0, trigger: 'hover', order: 0 },
+    ],
     layout: { width: 'fill', height: 'hug', margin: { t: margin, r, b: below, l } },
   })
   const phone = model.responsive?.phone?.fontSize
