@@ -61,9 +61,6 @@ export function parseBoxLength(text: string, deck: boolean): number | null {
   return pt === null ? null : pt * 2
 }
 
-/** What the size field shows: points in a deck (2 px each), px in a design. */
-export const fontSizeShown = textLengthShown
-
 /** A typed size as px: a deck's points to the nearest half point (docs/spec/editors.md). */
 export function fontSizeTyped(value: number, deck: boolean): number {
   return clamp(deck ? Math.round(value * 2) : value)

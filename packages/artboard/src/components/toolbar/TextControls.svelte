@@ -55,7 +55,6 @@
     FONT_PX_MAX,
     FONT_PX_MIN,
     FONT_SIZE_LIST,
-    fontSizeShown,
     fontSizeTyped,
     parseTextLength,
     textLengthPx,
@@ -175,9 +174,9 @@
     label=""
     ariaLabel={t('Font size')}
     command="toolbar.text.Font size value"
-    value={fontSizeShown(sizePx, deck)}
-    min={fontSizeShown(FONT_PX_MIN, deck)}
-    max={fontSizeShown(FONT_PX_MAX, deck)}
+    value={textLengthShown(sizePx, deck)}
+    min={textLengthShown(FONT_PX_MIN, deck)}
+    max={textLengthShown(FONT_PX_MAX, deck)}
     unit={textUnit(deck)}
     parse={(text) => parseTextLength(text, deck)}
     width={28}
@@ -197,8 +196,8 @@
             <button
               type="button"
               data-font-size={pt}
-              aria-pressed={fontSizeShown(sizePx, true) === pt}
-              class="size {fontSizeShown(sizePx, true) === pt ? 'picked' : 'unpicked'}"
+              aria-pressed={textLengthShown(sizePx, true) === pt}
+              class="size {textLengthShown(sizePx, true) === pt ? 'picked' : 'unpicked'}"
               onclick={() => {
                 setSize(pt)
                 close()

@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   FONT_SIZE_LIST,
-  fontSizeShown,
   fontSizeTyped,
   parseBoxLength,
   parseTextLength,
@@ -43,9 +42,9 @@ describe('font steps', () => {
 
   it("a deck's size field shows points and accepts half points", () => {
     // shown: points in a deck (2 px each), px in a design
-    expect(fontSizeShown(36, true)).toBe(18)
-    expect(fontSizeShown(21, true)).toBe(10.5)
-    expect(fontSizeShown(36, false)).toBe(36)
+    expect(textLengthShown(36, true)).toBe(18)
+    expect(textLengthShown(21, true)).toBe(10.5)
+    expect(textLengthShown(36, false)).toBe(36)
     // typed: to the nearest half point, stored as px
     expect(fontSizeTyped(10.5, true)).toBe(21)
     expect(fontSizeTyped(10.3, true)).toBe(21)
