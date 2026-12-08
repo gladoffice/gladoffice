@@ -263,9 +263,13 @@ its channels averaged into one. The limits are the command line's: a file over 1
 the browser cannot decode (convert it to WAV or FLAC). A 16 MiB file at a low bit rate may
 hold hours (a two-hour voice recording in 12 kbit/s Opus decodes to about 440 MB at 16 kHz),
 so before decoding, a media element reads the length the file's headers state (Codex review,
-2026-12-08): a stated length over the limit is refused unread by the decoder. A file that
-states none (a recording made in a browser, an answer not given within 5 s) is left to the
-decoded length. Closing the dialog while the file is read never starts the decoder. The samples are then heard in Record melody's Worker
+2026-12-08): a stated length over 30 minutes is refused unread by the decoder. It is not
+held to 3 minutes, since a VBR MP3 without a Xing header can be estimated several times too
+long (Codex review r2); the decoded length is exact. A file that states no length (a
+recording made in a browser, an answer not given within 5 s) is left to the decoded length:
+such a file at a very low bit rate (90 minutes of 16 kbit/s Opus in WebM) can still make the
+browser's decoder hold about 1 GB before the refusal, a limit of decoding in the browser
+accepted for Alpha (owner request: whatever the browser decodes). Closing the dialog while the file is read never starts the decoder. The samples are then heard in Record melody's Worker
 (`hearTake`). The decoder and the dialog load with Record melody's chunk on first use;
 Music's first open holds only the button, its check inline.
 

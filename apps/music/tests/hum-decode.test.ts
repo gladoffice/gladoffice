@@ -101,6 +101,9 @@ it('decodeHumFile refuses a decoded length over the limit', async () => {
   // a recording that states no length (a stream) is left to the decoder
   fakeDecoder([new Float32Array(4)], Infinity)
   await expect(decodeHumFile(bytes, 'take.webm')).resolves.toBeTruthy()
+  // a VBR MP3 whose headers overstate a two-minute song is decoded and taken
+  fakeDecoder([new Float32Array(120 * HUM_FILE_RATE)], 412)
+  await expect(decodeHumFile(bytes, 'song.mp3')).resolves.toBeTruthy()
 })
 
 it('decodeHumFile says when the browser cannot decode a file', async () => {
