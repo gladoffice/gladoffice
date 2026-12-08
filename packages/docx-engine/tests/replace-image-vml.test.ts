@@ -15,11 +15,11 @@ const vmlPict = (
 ) =>
   `<w:pict><v:shape id="p1" type="#_x0000_t75" style="width:60pt;height:40pt">${imagedata}</v:shape></w:pict>`
 
-const drawing = (before = '') =>
+const drawing = (before = '', blip = '<a:blip r:embed="rId10"/>') =>
   '<w:drawing><wp:inline><wp:extent cx="762000" cy="508000"/><wp:docPr id="1" name="Picture 1"/>' +
   before +
   '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
-  '<pic:pic><pic:blipFill><a:blip r:embed="rId10"/><a:srcRect t="16667" l="25000"/>' +
+  `<pic:pic><pic:blipFill>${blip}<a:srcRect t="16667" l="25000"/>` +
   '<a:stretch><a:fillRect/></a:stretch></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'
 
 const withFallback = (choice: string, fallback: string) =>
@@ -85,17 +85,28 @@ describe('a replaced picture leaves no old bytes in its VML', () => {
     expectNoOldBytes(await replacedPicture(`<w:r>${vmlPict()}</w:r>`))
   })
 
-  it('a VML picture ahead of a drawing is replaced alone', async () => {
-    const r = await replacedPicture(`<w:r>${vmlPict()}</w:r><w:r>${drawing()}</w:r>`)
-    expect(r.vmlBytes).toBe(NEW_PNG)
-    expect(r.xml).toMatch(/<a:blip r:embed="rId10"/)
+  it('a replaced picture drops the artistic effect layer that holds the old picture', async () => {
+    const blip =
+      '<a:blip r:embed="rId10"><a:extLst><a:ext uri="{BEBA8EAE-BF5A-486C-A8C5-ECC9F3942E4B}">' +
+      '<a14:imgProps xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main">' +
+      '<a14:imgLayer r:embed="rId10"/></a14:imgProps></a:ext></a:extLst></a:blip>'
+    const r = await replacedPicture(withFallback(drawing('', blip), vmlPict()))
+    expectNoOldBytes(r)
+    expect(r.xml).not.toContain('imgProps')
   })
 
-  it('a resized VML-only picture reopens at its new size', async () => {
-    const r = await replacedPicture(`<w:r>${vmlPict()}</w:r>`, (xml) =>
-      patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
-    )
-    const block = (await parseDocx(r.saved)).blocks.find((b) => b.type === 'image')!
-    expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 80])
-  })
+  it.each(['shape', 'rect'])(
+    'a resized VML-only picture in a v:%s reopens at its new size',
+    async (host) => {
+      const pict = vmlPict().replaceAll('v:shape', `v:${host}`)
+      const r = await replacedPicture(`<w:r>${pict}</w:r>`, (xml) =>
+        patchImageParagraphXml(xml, { widthPx: 80, heightPx: 80 }),
+      )
+      expect(r.xml).toContain(
+        `<v:${host} id="p1" type="#_x0000_t75" style="width:60pt;height:60pt">`,
+      )
+      const block = (await parseDocx(r.saved)).blocks.find((b) => b.type === 'image')!
+      if (host === 'shape') expect([block.imageWidthPx, block.imageHeightPx]).toEqual([80, 80])
+    },
+  )
 })

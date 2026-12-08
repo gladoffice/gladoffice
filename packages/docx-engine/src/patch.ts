@@ -2818,10 +2818,7 @@ function maxBookmarkId(documentXml: string): number {
  */
 function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
   const blip = /<a:blip\b[^>]*\/?>/.exec(xml)
-  // the paragraph's first picture is the one the editor opened (parse.ts): a VML
-  // picture ahead of any drawing is replaced alone
-  const vml = VML_PICTURE.exec(xml)
-  if (!blip || (vml && vml.index < blip.index)) return retargetVmlImage(xml, 0, xml.length, rId)
+  if (!blip) return retargetVmlImage(xml, 0, xml.length, rId)
   // the mc:Fallback beside the drawing, in the same run, holds the same picture as VML
   const runEnd = xml.indexOf('</w:r>', blip.index)
   xml = retargetVmlImage(xml, blip.index, runEnd < 0 ? xml.length : runEnd, rId)
@@ -2841,6 +2838,8 @@ function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
       // The replacement is always raster and Word prefers a leftover Office-2016
       // <asvg:svgBlip> extension over the retargeted r:embed — drop the extension
       .replace(/<a:ext\b[^>]*>\s*<\w+:svgBlip\b[\s\S]*?<\/a:ext>/, '')
+      // Word's artistic effects keep the old picture in their image layer
+      .replace(/<a:ext\b[^>]*>\s*<\w+:imgProps\b[\s\S]*?<\/a:ext>/, '')
       .replace(/<a:extLst>\s*<\/a:extLst>/, '')
       // a replacement with an SVG puts a new svgBlip on the re-pointed blip (extLst comes last)
       .replace(
