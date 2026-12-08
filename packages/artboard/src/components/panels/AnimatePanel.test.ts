@@ -37,8 +37,11 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   viewport.className = 'artboard-viewport'
   const node = viewport.appendChild(document.createElement('div'))
   node.dataset.elId = 'a'
-  // the shared Select's look is put in once per document and stays, as meant
-  const styles = () => document.querySelectorAll('style:not([data-gladoffice-menu-select])').length
+  // the shared Select's and unit box's looks are put in once per document and stay, as meant
+  const styles = () =>
+    document.querySelectorAll(
+      'style:not([data-gladoffice-menu-select]):not([data-gladoffice-unit-box])',
+    ).length
   const before = styles()
   const runs = recordAnimations()
 
