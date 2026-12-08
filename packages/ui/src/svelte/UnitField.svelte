@@ -3,8 +3,7 @@
      number fields). The value is in `unit`; a typed value with a unit (`16px`, `0.5cm`, `12磅`)
      converts to it. Enter or leaving the field commits a readable value, clamped to the range
      (an unreadable one goes back to the value); Escape goes back to the value; ArrowUp and
-     ArrowDown step it. `oninput` follows readable values live while typing, and gets the value
-     from before the typing back when the edit ends unreadable (`12em`) or with Escape. -->
+     ArrowDown step it. `oninput` follows readable values live while typing. -->
 <script lang="ts">
   import { formatUnitValue, parseUnitValue, type Unit } from '../units'
   import UnitBox from './UnitBox.svelte'
@@ -77,26 +76,16 @@
     if (field && text === null) field.value = shown
   })
 
-  /** the value before this edit sent its first live value; undefined while none was sent */
-  let before: number | null | undefined
-
-  /** a live field goes back to the value it had before the typing */
-  function revert(): void {
-    const sent = before
-    before = undefined
-    if (sent === null && allowEmpty) onCommit(null)
-    else if (sent != null) oninput?.(sent)
-  }
-
   function commit(): void {
-    const raw = text?.trim()
+    const raw = text
     text = null
-    if (raw === undefined || raw === shown) return void (before = undefined)
-    const n = raw === '' ? null : parseUnitValue(raw, unit)
-    if (raw === '' && allowEmpty) onCommit(null)
-    else if (n !== null) onCommit(clamp(n))
-    else return revert()
-    before = undefined
+    if (raw === null || raw.trim() === shown) return
+    if (raw.trim() === '') {
+      if (allowEmpty) onCommit(null)
+      return
+    }
+    const n = parseUnitValue(raw, unit)
+    if (n !== null) onCommit(clamp(n))
   }
   function keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
     if (disabled || event.isComposing) return
@@ -109,13 +98,11 @@
       event.preventDefault()
       event.stopPropagation()
       text = null
-      revert()
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       const base = (text === null ? null : parseUnitValue(text, unit)) ?? value ?? 0
       const next = clamp(Number((base + (event.key === 'ArrowUp' ? step : -step)).toFixed(6)))
       text = null
-      before = undefined
       onCommit(next)
     }
   }
@@ -136,10 +123,7 @@
       oninput={(event) => {
         text = event.currentTarget.value
         const n = parseUnitValue(text, unit)
-        if (oninput && n !== null && n >= min && n <= max) {
-          if (before === undefined) before = value
-          oninput(n)
-        }
+        if (oninput && n !== null && n >= min && n <= max) oninput(n)
       }}
       onkeydown={keydown}
       onblur={commit}

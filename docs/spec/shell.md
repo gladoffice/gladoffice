@@ -3944,10 +3944,9 @@ design's Choose a template opens the library over the whole window`
   (`property-suffix`, px unless another; X, Y, W and H convert px without writing it) and load
   the parser when a field takes the focus, so a commit never waits for it; its timeline fields
   stay number fields that take a bare number (typed units there are Beta); the status bar's zoom field keeps its % while edited and takes a number with or
-  without %, never another unit. A field with a live preview (a UnitField's `oninput`) goes
-  back to its value from before the typing when the edit ends unreadable (`12em`) or with
-  Escape; a field whose change rewrites the file (PDF annotation opacity) applies once the
-  typing or the drag is done. Each editor keeps its
+  without %, never another unit. A slider field whose typing ends unreadable (`12em`) goes back
+  to its value from before the typing; a field whose change rewrites the file (PDF annotation
+  opacity) applies once the typing or the drag is done. Each editor keeps its
   domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
   SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).

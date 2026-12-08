@@ -87,29 +87,6 @@ it('an unreadable value or Escape goes back; the range clamps; arrows step', () 
   expect(onCommit).toHaveBeenLastCalledWith(13)
 })
 
-it('a live field typed to a refused value or Escape goes back to the value before typing', () => {
-  const oninput = vi.fn()
-  const { field, onCommit } = render({ value: 10, unit: 'px', oninput })
-  for (const text of ['1', '12', '12e', '12em']) type(field, text)
-  expect(oninput).toHaveBeenLastCalledWith(12)
-  key(field, 'Enter')
-  expect(onCommit).not.toHaveBeenCalled()
-  expect(oninput).toHaveBeenLastCalledWith(10)
-  type(field, '15')
-  key(field, 'Escape')
-  expect(oninput).toHaveBeenLastCalledWith(10)
-  // nothing sent live, nothing to undo
-  oninput.mockClear()
-  type(field, 'abc')
-  key(field, 'Escape')
-  expect(oninput).not.toHaveBeenCalled()
-  // an empty field (an inherited value) goes back to empty
-  const empty = render({ value: null, allowEmpty: true, oninput })
-  type(empty.field, '12')
-  key(empty.field, 'Escape')
-  expect(empty.onCommit).toHaveBeenLastCalledWith(null)
-})
-
 it('a refused value typed and committed in one task still goes back', () => {
   const { field, onCommit } = render()
   field.value = 'abc'

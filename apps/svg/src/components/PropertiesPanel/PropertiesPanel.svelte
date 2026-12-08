@@ -407,6 +407,8 @@
   <NumberInput
     aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
     fieldKey={`anchor-${axis}`}
+    unit="px"
+    showUnit={false}
     {value}
     step={1}
     placeholder={value === '' ? t('props.mixed') : undefined}

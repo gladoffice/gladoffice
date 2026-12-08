@@ -23,21 +23,6 @@ afterEach(() => {
 })
 
 describe('Image size', () => {
-  it('a percent typed and dropped with Escape changes no side', async () => {
-    const doc = new PictureDoc(40, 20, solid(40, 20, [200, 0, 0, 255]))
-    const { $ } = mountEditor({ doc, packs: [size] })
-    await clickMenu($, 'image')
-    await fireEvent.click($('[data-pe-command-imageSize]')!)
-    await waitFor(() => expect($('[data-pe-size-width]')).not.toBeNull(), { timeout: 10_000 })
-    await fireEvent.click($('[data-pe-size-keep]')!)
-    await fireEvent.input($('[data-pe-size-width]')!, { target: { value: '80' } })
-    const percent = $<HTMLInputElement>('[data-pe-size-percent]')!
-    await fireEvent.input(percent, { target: { value: '150' } })
-    await fireEvent.keyDown(percent, { key: 'Escape' })
-    await fireEvent.click($('[data-pe-size-ok]')!)
-    expect([doc.width, doc.height]).toEqual([80, 20])
-  })
-
   it('image size resizes every layer and keeps proportions', async () => {
     const doc = new PictureDoc(40, 20, solid(40, 20, [200, 0, 0, 255]))
     // a second layer: its left half blue, its right half transparent
