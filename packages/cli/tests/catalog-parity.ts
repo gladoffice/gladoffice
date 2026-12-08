@@ -50,7 +50,7 @@ const MCP_ONLY = {
   ],
   model3d: ['model3d_create'],
   svg: ['svg_create'],
-  audio: ['audio_render'],
+  audio: ['audio_render', 'audio_pack', 'audio_unpack'],
 }
 const IN_APP_ONLY = {
   design: [
