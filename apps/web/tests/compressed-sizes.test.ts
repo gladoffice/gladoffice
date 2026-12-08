@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The compressed sizes in gladoffice-build.json (docs/spec/architecture.md, Compressed sizes).
 import { describe, expect, it } from 'vitest'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
 import {
-  chunkHashes,
   compressedSizes,
+  hashStandIns,
   mapLimited,
   sizedFile,
   sizeJobs,
@@ -85,27 +85,135 @@ describe('compressed sizes', () => {
   })
 
   it('measures two bundles that differ only in chunk hashes at the same size', async () => {
-    const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
+    const folders: string[] = []
+    // one build from its hashes: the stand-ins and each file's sizes, by file
+    const build = async (h: Record<string, string>) => {
+      const folder = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
+      folders.push(folder)
+      mkdirSync(join(folder, 'assets'))
+      const files: Record<string, [string, string]> = {
+        menu: [`FileMenu-${h.menu}.js`, 'export const a = (deps) => deps.length\n'],
+        selectJs: [`Select-${h.selectJs}.js`, 'export const select = 1\n'],
+        selectCss: [`Select-${h.selectCss}.css`, '.select { color: red }\n'],
+        worker: [`pdf.worker.min-${h.worker}.mjs`, 'onmessage = () => {}\n'],
+        index1: [
+          `index-${h.index1}.js`,
+          `import{a}from"./FileMenu-${h.menu}.js";export default a\n`,
+        ],
+        index2: [`index-${h.index2}.js`, 'export default 2\n'],
+        // two chains of wrappers equal but for the hashes they name: only later rounds part them
+        outer1: [`outer-${h.outer1}.js`, `export*from"./middle-${h.middle1}.js"\n`],
+        outer2: [`outer-${h.outer2}.js`, `export*from"./middle-${h.middle2}.js"\n`],
+        middle1: [`middle-${h.middle1}.js`, `export*from"./wrap-${h.wrap1}.js"\n`],
+        middle2: [`middle-${h.middle2}.js`, `export*from"./wrap-${h.wrap2}.js"\n`],
+        wrap1: [`wrap-${h.wrap1}.js`, `export*from"./locale-${h.locale1}.js"\n`],
+        wrap2: [`wrap-${h.wrap2}.js`, `export*from"./locale-${h.locale2}.js"\n`],
+        locale1: [`locale-${h.locale1}.js`, 'export default "one"\n'],
+        locale2: [`locale-${h.locale2}.js`, 'export default "two"\n'],
+        main: [
+          `main-${h.main}.js`,
+          `import{a}from"./FileMenu-${h.menu}.js";import"./outer-${h.outer1}.js";const deps=["assets/Select-${h.selectJs}.js","assets/Select-${h.selectCss}.css","assets/index-${h.index1}.js","assets/index-${h.index2}.js"];new URL("pdf.worker.min-${h.worker}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];` +
+            'const value = a(deps);\n'.repeat(50),
+        ],
+      }
+      for (const [name, text] of Object.values(files))
+        writeFileSync(join(folder, 'assets', name), text)
+      // the preload list names every chunk once
+      const names = Object.values(files).map(([name]) => `assets/${name}`)
+      writeFileSync(join(folder, 'editor-preload.json'), JSON.stringify({ files: names }))
+      // in the hashed names' order, as a build lists them
+      const standIns = hashStandIns(folder, names.map((name) => join(...name.split('/'))).sort())
+      const roles = [...Object.keys(files), 'preload']
+      const paths = [
+        ...Object.values(files).map(([name]) => join(folder, 'assets', name)),
+        join(folder, 'editor-preload.json'),
+      ]
+      const sizes = await compressedSizes(paths, 2, standIns)
+      return {
+        folder,
+        standIns,
+        sizes: Object.fromEntries(
+          sizes.map(({ raw, gzip, brotli }, n) => [roles[n], { raw, gzip, brotli }]),
+        ),
+      }
+    }
     try {
-      const bundle = (hashes: string[]) =>
-        `import{a}from"./FileMenu-${hashes[0]}.js";const deps=["assets/Select-${hashes[1]}.js","assets/Select-${hashes[2]}.css"];new URL("pdf.worker.min-${hashes[3]}.mjs",import.meta.url);const icons=["currency-btc-fill.svg","currency-eur-fill.svg"];${'const value = a(deps);\n'.repeat(50)}`
-      const one = ['B8OomkYz', 'Dvvsgt9o', 'DdDOG6BJ', 'CLrFZWeq']
-      const two = ['q-_Z0aa1', 'xYzzy123', 'A1b2C3d4', '_-_-_-_-']
-      const first = join(folder, 'first.js')
-      const second = join(folder, 'second.js')
-      writeFileSync(first, bundle(one))
-      writeFileSync(second, bundle(two))
-      const hashes = chunkHashes(
-        [...one, ...two].map((hash, n) => `assets${n % 2 ? '/' : '\\'}name-${hash}.js`),
+      const one = {
+        menu: 'B8OomkYz',
+        selectJs: 'Dvvsgt9o',
+        selectCss: 'DdDOG6BJ',
+        worker: 'CLrFZWeq',
+        index1: 'Ab3_x9Qe',
+        index2: 'Zq0-77Lm',
+        outer1: 'Caaaaaa3',
+        outer2: 'Dzzzzzz4',
+        middle1: 'Baaaaaa5',
+        middle2: 'Czzzzzz6',
+        wrap1: 'Aaaaaaa1',
+        wrap2: 'Zzzzzzz2',
+        locale1: 'Bk3jJ3hH',
+        locale2: 'Cr5tT6yY',
+        main: 'Mn4kPq2R',
+      }
+      // other hashes, and each pair of names sort the other way
+      const two = {
+        menu: 'q-_Z0aa1',
+        selectJs: 'xYzzy123',
+        selectCss: 'A1b2C3d4',
+        worker: '_-_-_-_-',
+        index1: 'P0o9I8u7',
+        index2: 'Kk2jJ3hH',
+        outer1: 'Dyyyyyy3',
+        outer2: 'Cbbbbbb4',
+        middle1: 'Cyyyyyy5',
+        middle2: 'Bbbbbbb6',
+        wrap1: 'Zyyyyyy1',
+        wrap2: 'Abbbbbb2',
+        locale1: 'Dq0-77Lm',
+        locale2: 'A9xYzzy1',
+        main: 'Rr5tT6yY',
+      }
+      const first = await build(one)
+      // same input twice: identical sizes
+      expect((await build(one)).sizes).toEqual(first.sizes)
+      // only the hashes change: identical sizes and stand-ins
+      const second = await build(two)
+      expect(second.sizes).toEqual(first.sizes)
+      const roles = Object.keys(one) as (keyof typeof one)[]
+      expect(roles.map((role) => second.standIns.get(two[role]))).toEqual(
+        roles.map((role) => first.standIns.get(one[role])),
       )
-      expect(hashes).toEqual([...one, ...two])
-      const [a, b] = await compressedSizes([first, second], 2, hashes)
-      expect(b.brotli).toBe(a.brotli)
-      expect(b.gzip).toBe(a.gzip)
+      // every hash has its own stand-in, the files that share a name included
+      const standIns = roles.map((role) => first.standIns.get(one[role])!)
+      expect(new Set(standIns).size).toBe(roles.length)
+      for (const standIn of standIns) expect(standIn).toMatch(/^[A-Za-z0-9_-]{8}$/)
       // only the emitted hashes change: `currency-eur-fill.svg` keeps its name
-      expect(a.brotli).toBe(brotli(Buffer.from(bundle(Array(4).fill('xxxxxxxx')))))
+      const main = readFileSync(join(first.folder, 'assets', `main-${one.main}.js`), 'latin1')
+      const measured = roles.reduce(
+        (text, role, n) => text.replaceAll(one[role], standIns[n]),
+        main,
+      )
+      expect(first.sizes.main.brotli).toBe(brotli(Buffer.from(measured, 'latin1')))
+      expect(measured).toContain('currency-eur-fill.svg')
     } finally {
-      rmSync(folder, { recursive: true, force: true })
+      for (const folder of folders) rmSync(folder, { recursive: true, force: true })
     }
   })
+
+  // A real build's output folder (GLADOFFICE_SIZES_DIST, for example apps/web/dist): the
+  // preload list names every chunk, so a placeholder repeated per name measured half of it.
+  const dist = process.env.GLADOFFICE_SIZES_DIST
+  it.skipIf(!dist)(
+    'measures editor-preload.json within 2% of its served size',
+    async () => {
+      const paths = readdirSync(join(dist!, 'assets'), { recursive: true, encoding: 'utf8' }).map(
+        (path) => join('assets', path),
+      )
+      const file = join(dist!, 'editor-preload.json')
+      const [size] = await compressedSizes([file], 1, hashStandIns(dist!, paths))
+      const served = brotli(readFileSync(file))
+      expect(Math.abs(size.brotli - served) / served).toBeLessThan(0.02)
+    },
+    120_000,
+  )
 })

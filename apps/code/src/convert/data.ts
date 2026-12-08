@@ -8,7 +8,7 @@ import { ConvertError } from './error'
 import { srtToVtt, vttToSrt } from '@gladoffice/platform/subtitles'
 import { valueToXml, xmlToValue } from './xml'
 
-export { convertReason } from '../strings'
+export { convertReason } from './strings'
 
 const DELIMITERS: Partial<Record<string, ',' | '\t'>> = { csv: ',', tsv: '\t' }
 

@@ -246,5 +246,17 @@ describe('Save As in Code & Text', () => {
     expect(data).not.toMatch(/^import .* from '(yaml|smol-toml)'/m)
     expect(data).toContain("import('yaml')")
     expect(data).toContain("import('smol-toml')")
+    // the reasons' English and wording load with the conversion, not in Code's first open
+    expect(source('strings.ts')).not.toMatch(/CSV needs|convertReason/)
+  })
+
+  it('a conversion error reads in the dictionary’s language, else English', async () => {
+    const { convertReason } = await import('../src/convert/data')
+    const { ConvertError } = await import('../src/convert/error')
+    const { default: de } = await import('../src/i18n/de')
+    const error = new ConvertError('xmlName', { name: '1a' })
+    expect(convertReason(error)).toBe('“1a” cannot be an XML name.')
+    expect(convertReason(error, { ...de, convertXmlName: 'X {name}' })).toBe('X 1a')
+    expect(convertReason(new Error('bad line 2'))).toBe('bad line 2')
   })
 })

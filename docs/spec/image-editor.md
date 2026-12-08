@@ -2742,8 +2742,9 @@ with a permissive licence); load everything on use.
 - The whole editor with every module loaded may reach 264 KiB Brotli (260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
   assistant is used), and the first open
-  stays within 97,500 B Brotli, measured with chunk hashes normalised (architecture.md,
-  Compressed sizes; 97,380 B on two clean builds, 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
+  stays within 99,300 B Brotli, measured with a stable stand-in for each chunk hash (architecture.md,
+  Compressed sizes; 99,027 B on build 36; 97,500 B for a day on sizes measured with one placeholder
+  for every hash, which under-counts, so 99,300 B is a measurement correction, owner 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
   owner's Settings button and AI rotate, 2026-11-20, 93.75 KiB until the shared toast tokens and
   the lazy Patch loader stub, owner OK 2026-11-20, applied 2026-11-21; 94 KiB until command search's button,

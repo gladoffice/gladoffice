@@ -37,7 +37,11 @@ export const IMAGE_EDITOR_BROTLI = 264 * 1024
 // (apps/web/config/compressed-sizes.ts), which lowers every size and ends the ±60 B swing
 // between builds; two clean builds of the same code both measured 97,380 B, so the cap is
 // that plus a small margin and holds no room for build noise
-export const PICTURE_FIRST_OPEN_BROTLI = 97_500
+// owner, 2026-12-08: a measurement correction, not growth. The 97,500 B cap was set on sizes
+// measured with one placeholder for every hash, which compresses better than real hashes; with
+// a stable random-looking stand-in per hash the same build 36 code measures 99,027 B, so the
+// cap is back at the earlier approved 99,300 B
+export const PICTURE_FIRST_OPEN_BROTLI = 99_300
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

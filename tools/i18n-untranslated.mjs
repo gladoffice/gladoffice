@@ -91,7 +91,7 @@ export const SETS = [
   {
     en: 'apps/code/src/strings.ts',
     dir: 'apps/code/src/i18n',
-    moreEn: ['apps/code/src/shortcut-rows.ts'],
+    moreEn: ['apps/code/src/shortcut-rows.ts', 'apps/code/src/convert/strings.ts'],
   },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
