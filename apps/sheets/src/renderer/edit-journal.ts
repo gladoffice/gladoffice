@@ -47,6 +47,7 @@ export {
 export {
   recordSetRangeValues,
   recordSetNumfmt,
+  recordRemoveNumfmt,
   recordNeutralStyleRange,
   plainCellValue,
   journalEntriesInRange,

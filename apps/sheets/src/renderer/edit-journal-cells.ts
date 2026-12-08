@@ -89,6 +89,34 @@ export function recordSetNumfmt(
   return recorded
 }
 
+/// Ingests a `sheet.mutation.remove.numfmt` payload (`{ranges}`), which an undo also sends.
+export function recordRemoveNumfmt(
+  journal: EditJournal,
+  sheetId: string,
+  params: unknown,
+): JournalEntry[] {
+  const ranges = (params as { ranges?: unknown } | null)?.ranges
+  const entries = journal.cells.get(sheetId)
+  if (!Array.isArray(ranges) || !entries) return []
+  const recorded: JournalEntry[] = []
+  for (const range of ranges as CellRange[]) {
+    for (const entry of journalEntriesInRange(journal, sheetId, range)) {
+      if (entry.style?.numberFormat === undefined) continue
+      const { numberFormat: _, ...style } = entry.style
+      const next = { ...entry, style }
+      entries.set(`${entry.row}:${entry.column}`, next)
+      recorded.push(next)
+    }
+  }
+  return recorded
+}
+
+function withoutNumberFormat(style: WorkbookStyleEdit | undefined): WorkbookStyleEdit | undefined {
+  if (style?.numberFormat === undefined) return style
+  const { numberFormat: _, ...rest } = style
+  return rest
+}
+
 /// Guards the numfmt range expansion: a malformed huge range must not spin.
 function isBoundedIndex(value: unknown): boolean {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 1_048_576
@@ -194,6 +222,8 @@ function mergeCellIntoEntry(
     styleReset = true
     style = undefined
   }
+  // Univer's undo of a format the cell lacked: the file's own format applies again
+  if ((data.s as { n?: unknown } | undefined)?.n === null) style = withoutNumberFormat(style)
 
   let hasValue = previous?.hasValue ?? false
   let value: JournalEntry['value'] = previous?.value ?? null
@@ -437,7 +467,9 @@ export function toRecalcUserInput(entry: JournalEntry): string {
   if (value === null) return ''
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE'
   if (typeof value === 'number') return String(value)
-  return entry.text || value.startsWith('=') || value.startsWith("'") ? `'${value}` : value
+  return entry.text || entry.rich || value.startsWith('=') || value.startsWith("'")
+    ? `'${value}`
+    : value
 }
 
 export function toSaveEdits(journal: EditJournal): WorkbookCellEdit[] {

@@ -35,8 +35,10 @@ describe('applyJournalOverlay', () => {
     const sheet = f.workbook.getSheetBySheetId('data')!
     const journal = createEditJournal()
     recordSetRangeValues(journal, 'data', { 1: { 1: { v: '007', t: CellValueType.FORCE_STRING } } })
+    recordSetRangeValues(journal, 'data', { 1: { 1: { s: { bl: 1 } } } })
     applyJournalOverlay(sheet, journal, { startRow: 0, endRow: 9, startColumn: 0, endColumn: 5 })
     expect(sheet.getRange('B2').getValue()).toBe('007')
+    expect(sheet.getRange('B2').getCellStyleData()?.bl).toBe(1)
     expect(toSaveEdits(journal)[0]?.value).toBe('007')
   })
 

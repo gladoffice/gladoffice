@@ -23,6 +23,7 @@ import {
   recordPageSetup,
   recordProtectedRangesChange,
   recordSetNumfmt,
+  recordRemoveNumfmt,
   recordSetRangeValues,
   recordThemeColors,
   recordThemeFonts,
@@ -320,7 +321,32 @@ describe('recordSetRangeValues cell types', () => {
     })
     const [edit] = toSaveEdits(journal)
     expect(edit?.value).toBe(42)
-    expect(edit?.style?.numberFormat ?? 'General').toBe('General')
+    expect(edit?.style?.numberFormat).toBeUndefined()
+  })
+
+  it('leaves no date format on Save after an undo removes it with remove.numfmt', () => {
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, 'sheet-2', {
+      0: { 0: { v: 42438, t: CellValueType.NUMBER, s: { bl: 1, n: { pattern: 'm/d/yyyy' } } } },
+    })
+    recordSetRangeValues(journal, 'sheet-2', { 0: { 0: { v: 42, s: { bl: 1 } } } })
+    recordRemoveNumfmt(journal, 'sheet-2', {
+      ranges: [{ startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }],
+    })
+    const [edit] = toSaveEdits(journal)
+    expect(edit?.style).toEqual({ bold: true })
+  })
+
+  it('keeps rich text text in recalculation', () => {
+    const journal = createEditJournal()
+    const [entry] = recordSetRangeValues(journal, 'sheet-2', {
+      0: {
+        0: {
+          p: { body: { dataStream: '1.5\r\n', textRuns: [{ st: 0, ed: 1, ts: { bl: 1 } }] } },
+        },
+      },
+    })
+    expect(toRecalcUserInput(entry!)).toBe("'1.5")
   })
 })
 

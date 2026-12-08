@@ -445,8 +445,8 @@ describe('ensureLazyRangeLoaded', () => {
       // current selection).
       { row: 100, column: 0, data: EVICTED_CELL },
       { row: 0, column: 5, data: {} },
-      { row: 0, column: 5, data: { v: 'Owner' } },
-      { row: 1, column: 5, data: { v: 'example' } },
+      { row: 0, column: 5, data: { v: 'Owner', p: null } },
+      { row: 1, column: 5, data: { v: 'example', p: null } },
     ])
   })
 })

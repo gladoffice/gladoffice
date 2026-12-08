@@ -398,8 +398,10 @@ export function applyJournalOverlay(
       } else if (typeof entry.value === 'string' && entry.value.includes('\n')) {
         contents.set(row, column, { p: toRichTextDocument(entry.value, [], baseFont()) })
       } else {
-        const t = entry.text ? { t: CellValueType.STRING } : {}
-        contents.set(row, column, { v: entry.value, ...t })
+        // only a forced string stays text through the style write below; p: a file's
+        // rich text would otherwise keep showing
+        const t = entry.text ? { t: CellValueType.FORCE_STRING } : {}
+        contents.set(row, column, { v: entry.value, p: null, ...t })
       }
     }
     if (entry.styleReset) resetsAfter.set(row, column, { s: null } as unknown as ICellData)
