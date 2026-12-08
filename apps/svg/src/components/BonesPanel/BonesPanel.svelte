@@ -1,11 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { isBoneDescendant, validIk } from '../../bones/pose'
+  import { ikSettingsAt, isBoneDescendant, validIk } from '../../bones/pose'
   import type { BoneId } from '../../model/types'
-  import { deleteBone } from '../../store/bone-actions'
+  import { deleteBone, setIkSetting } from '../../store/bone-actions'
   import {
-    FlipIkBendCommand,
     RemoveIkCommand,
     RenameBoneCommand,
     ReparentBoneCommand,
@@ -32,6 +31,8 @@
   const constraints = $derived(project.ik ?? [])
   const motions = $derived(motionsFor(project))
   const targetIds = $derived(new Set(validIk(project).map((constraint) => constraint.targetId)))
+  // the bend shown: the constraint's own in Design mode, the keyed one at the playhead in Animate
+  const bendTime = $derived(editor.mode.mode === 'design' ? null : editor.playback.currentTime)
   let renaming = $state<{ id: BoneId; value: string } | null>(null)
   let draggedId = $state<BoneId | null>(null)
   let dropId = $state<BoneId | null>(null)
@@ -259,18 +260,19 @@
       <h2 id="bones-ik-heading">{t('bones.ikHeading')}</h2>
       <ul>
         {#each constraints as constraint (constraint.id)}
+          {@const bend = ikSettingsAt(project, constraint, bendTime).bend}
           <li class="bones-ik-row">
             <span class="layer-name" title={constraint.boneIds.map(boneName).join(' › ')}
               >{constraint.name}</span
             >
             <button
-              class={['layer-toggle', constraint.bend < 0 && 'is-on']}
+              class={['layer-toggle', bend < 0 && 'is-on']}
               type="button"
               aria-label={t('bones.flipBendNamed', { name: constraint.name })}
-              aria-pressed={constraint.bend < 0}
+              aria-pressed={bend < 0}
               title={t('bones.flipBendHint')}
               disabled={constraint.boneIds.length < 2}
-              onclick={() => editor.document.execute(FlipIkBendCommand(constraint.id))}
+              onclick={() => setIkSetting(editor, constraint.id, 'ikBend', -bend)}
               ><Icon name="loop" /></button
             >
             <button

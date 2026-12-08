@@ -346,6 +346,51 @@ describe('project files', () => {
     expect(restored.project).toEqual(project)
   })
 
+  it('IK mix and softness survive save and reopen and are written only when set', () => {
+    const plain = serializeProject(rigged())
+    expect(plain).not.toMatch(/"mix"|"softness"|ikMix|ikBend/)
+    // explicit defaults are dropped on reading, so the next save writes the same bytes
+    const explicit = JSON.parse(plain) as Record<string, any>
+    Object.assign(explicit.ik[0], { mix: 1, softness: 0 })
+    const reopened = (text: string) => serializeProject(deserializeProject(text).project)
+    expect(reopened(JSON.stringify(explicit))).toBe(reopened(plain))
+    const project = rigged()
+    project.ik = [{ ...project.ik![0]!, mix: 0.25, softness: 4 }]
+    project.tracks.push(
+      boneTrack('knee', 'ikMix', [
+        [0, 1],
+        [500, 0],
+      ]),
+      boneTrack('knee', 'ikBend', [[0, 1]]),
+    )
+    const restored = deserializeProject(serializeProject(project))
+    expect(restored.warnings).toEqual([])
+    expect(restored.project).toEqual(project)
+  })
+
+  it('a malformed IK mix or softness drops the constraint; IK tracks on a node or a bone ending no chain are dropped', () => {
+    for (const bad of [{ mix: 1.5 }, { mix: -0.1 }, { softness: -1 }, { mix: 'half' }]) {
+      const value = JSON.parse(serializeProject(rigged())) as Record<string, any>
+      Object.assign(value.ik[0], bad)
+      const { project, warningMessages } = deserializeProject(JSON.stringify(value))
+      expect(project.ik).toEqual([])
+      expect(warningMessages).toContainEqual({
+        key: 'bones.load.malformedIkConstraint',
+        vars: { index: 0 },
+      })
+    }
+    const value = JSON.parse(serializeProject(rigged())) as Record<string, any>
+    value.tracks.push(
+      boneTrack('hip', 'ikMix', [[0, 0]]), // the chain's first bone, not its last
+      { ...boneTrack('free', 'ikBend', [[0, 1]]), boneId: undefined, nodeId: 'free' },
+      boneTrack('knee', 'ikMix', [[0, 0]]),
+    )
+    const { project } = deserializeProject(JSON.stringify(value))
+    expect(
+      project.tracks.map((track) => `${track.boneId ?? track.nodeId} ${track.property}`),
+    ).toEqual(['hip rotation', 'foot x', 'knee ikMix'])
+  })
+
   it('a file without bones saves the same bytes as before', () => {
     const restored = deserializeProject(FILE_WITHOUT_BONES)
     expect(restored.warnings).toEqual([])

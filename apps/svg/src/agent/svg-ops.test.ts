@@ -621,6 +621,70 @@ describe('svg op catalog', () => {
     )
   })
 
+  it("addIk and setIk take mix and softness; setKeys keys ikMix and ikBend on the chain's last bone", () => {
+    const project = run(blank(), [
+      { op: 'addBone', id: 'thigh', from: { x: 100, y: 100 }, to: { x: 100, y: 150 } },
+      {
+        op: 'addBone',
+        id: 'shin',
+        parent: 'thigh',
+        from: { x: 100, y: 150 },
+        to: { x: 100, y: 200 },
+      },
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot', mix: 0.5, softness: 6 },
+    ])
+    expect(project.ik![0]).toMatchObject({ mix: 0.5, softness: 6 })
+    expect(describeSvgObject(project).ik).toEqual([
+      expect.objectContaining({ id: 'legIk', mix: 0.5, softness: 6 }),
+    ])
+    const set = run(project, [{ op: 'setIk', id: 'legIk', mix: 1, softness: 2 }])
+    expect(set.ik![0]!.softness).toBe(2)
+    expect('mix' in set.ik![0]!).toBe(false)
+
+    const keyed = run(project, [
+      {
+        op: 'setKeys',
+        bone: 'shin',
+        property: 'ikMix',
+        keys: [
+          { time: 0, value: 1 },
+          { time: 500, value: 0 },
+        ],
+      },
+      { op: 'setKeys', bone: 'shin', property: 'ikBend', keys: [{ time: 250, value: -1 }] },
+    ])
+    expect(keyed.tracks.map((track) => `${track.boneId} ${track.property}`)).toEqual([
+      'shin ikMix',
+      'shin ikBend',
+    ])
+
+    const cases: [unknown, RegExp][] = [
+      [
+        { op: 'setKeys', bone: 'shin', property: 'ikMix', keys: [{ time: 0, value: 2 }] },
+        /0 and 1/,
+      ],
+      [
+        { op: 'setKeys', bone: 'shin', property: 'ikBend', keys: [{ time: 0, value: 0 }] },
+        /1 or -1/,
+      ],
+      [{ op: 'setIk', id: 'legIk', mix: 1.5 }, /mix/],
+      [{ op: 'setIk', id: 'legIk' }, /give mix or softness/],
+    ]
+    for (const [op, error] of cases) {
+      const result = applySvgOpsWith(project, [op])
+      if (!('failure' in result)) throw new Error(`accepted: ${JSON.stringify(op)}`)
+      expect(result.failure.error).toMatch(error)
+    }
+    // ikMix on a bone that ends no chain names the one that does
+    const wrong = applySvgOpsWith(project, [
+      { op: 'setKeys', bone: 'thigh', property: 'ikMix', keys: [{ time: 0, value: 0 }] },
+    ])
+    if (!('failure' in wrong)) throw new Error('accepted ikMix on thigh')
+    const example = /Try: (\{.*\})$/.exec(wrong.failure.error)
+    expect(example, wrong.failure.error).not.toBeNull()
+    run(project, [JSON.parse(example![1]!)])
+  })
+
   it('bone and key errors end with a copyable op that works', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'box', x: 10, y: 10, width: 20, height: 20 },

@@ -664,6 +664,14 @@ export default {
   'bones.ikHint': 'IK: kéo bàn tay, cánh tay sẽ đi theo',
   'bones.oneBoneHint': 'Một xương: chỉ riêng xương đó xoay để hướng về mục tiêu',
   'bones.flipBendHint': 'Đảo chiều gập: khuỷu tay hoặc đầu gối gập theo hướng ngược lại',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Xương',
   'bones.none': 'Không có',
   'bones.attachTo': 'Gắn vào xương',

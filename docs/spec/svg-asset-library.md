@@ -1114,7 +1114,13 @@ document opened from an asset (section 11):
   IK chain are ignored). A bone hanging from the end of a chain (a foot, a hand) is keyed
   so it keeps the world angle forward kinematics gave it. When the motion bends a limb the
   other way from its constraint (a wave in the front view), the constraint's bend is
-  flipped in the same step.
+  flipped in the same step, and the chain plays at full IK: its mix goes back to 1, and a
+  keyed Mix or Bend (`ikMix`, `ikBend`) gets keys of 1 and the motion's bend at the span's
+  start and end in place of its keys inside the span. Both happen under one condition, the
+  flip's in Blending below (a replace that takes the limb in full from its start, nothing
+  keying its target yet); any other motion (additive, partial weight, a crossfade) writes no
+  Mix or Bend keys and leaves the chain's mix, bend and their keys as they are, and its limb
+  is solved with them, so the written keys play as they were made (svg-bones.md, Model).
 - Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
   lifted bones (and of the bone the legs hang from when it comes down), `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones

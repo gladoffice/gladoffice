@@ -12,7 +12,15 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimTrack, Keyframe, NodeId, Project, Vec2 } from '../model/types'
-import { boneWorldMatrices, IDENTITY, ikBoneIds, isIdentityMatrix, poseAt, setupPose } from './pose'
+import {
+  boneWorldMatrices,
+  IDENTITY,
+  ikBoneIds,
+  ikChainBoneIds,
+  isIdentityMatrix,
+  poseAt,
+  setupPose,
+} from './pose'
 import type { BoneId, BoneLocal, BoneProject, Pose } from './types'
 
 export interface BoneSample extends BoneLocal {
@@ -373,7 +381,7 @@ function bakedSamples(
   const key = `${fps}/${durationMs}`
   const cached = bakeCache.get(project)
   if (cached?.key === key) return cached.samples.get(boneId) ?? []
-  const baked = ikBoneIds(project)
+  const baked = ikChainBoneIds(project)
   const times = frameTimes(fps, durationMs)
   // one frame at a time: only the baked bones' samples are kept
   const full = new Map<BoneId, BoneSample[]>([...baked].map((id) => [id, []]))
@@ -412,7 +420,7 @@ export function boneAnimation(
 ): BoneAnimation {
   const bone = project.bones?.[boneId]
   if (!bone) return { kind: 'static', x: 0, y: 0, rotation: 0 }
-  if (ikBoneIds(project).has(boneId)) {
+  if (ikChainBoneIds(project).has(boneId)) {
     return {
       kind: 'baked',
       samples: bakedSamples(project, boneId, options.fps, options.durationMs),

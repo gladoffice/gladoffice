@@ -376,6 +376,8 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
       bones: constraint.boneIds,
       target: constraint.targetId,
       ...(constraint.boneIds.length === 2 ? { bend: constraint.bend } : {}),
+      ...(constraint.mix === undefined ? {} : { mix: constraint.mix }),
+      ...(constraint.softness === undefined ? {} : { softness: constraint.softness }),
     }))
 
   const tracks = project.tracks

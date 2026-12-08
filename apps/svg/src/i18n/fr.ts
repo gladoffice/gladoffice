@@ -678,6 +678,14 @@ export default {
   'bones.ikHint': 'IK : faites glisser la main, le bras suit',
   'bones.oneBoneHint': 'Un os : seul cet os pivote pour pointer vers la cible',
   'bones.flipBendHint': 'Inverser la flexion : le coude ou le genou plie dans l’autre sens',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Os',
   'bones.none': 'Aucun',
   'bones.attachTo': 'Attacher à l’os',

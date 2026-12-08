@@ -3097,6 +3097,16 @@
       "status": "covered"
     },
     {
+      "id": "ai.svg_apply.setIk",
+      "label": "setIk",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › addIk and setIk take mix and softness; setKeys keys ikMix and ikBend on the chain's last bone"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "ai.svg_apply.removeIk",
       "label": "removeIk",
       "surface": "ai-op",

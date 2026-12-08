@@ -674,6 +674,14 @@ export default {
   'bones.ikHint': 'IK: przeciągnij dłoń, a ramię podąży za nią',
   'bones.oneBoneHint': 'Jedna kość: tylko ta kość obraca się w stronę celu',
   'bones.flipBendHint': 'Odwróć zgięcie: łokieć lub kolano zgina się w drugą stronę',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Kość',
   'bones.none': 'Brak',
   'bones.attachTo': 'Dołącz do kości',

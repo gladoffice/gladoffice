@@ -616,6 +616,14 @@ export default {
   'bones.ikHint': 'IK：拖动手部，手臂随之移动',
   'bones.oneBoneHint': '一根骨骼：仅这根骨骼转动并指向目标',
   'bones.flipBendHint': '翻转弯曲方向：肘部或膝盖朝相反方向弯曲',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': '骨骼',
   'bones.none': '无',
   'bones.attachTo': '附加到骨骼',

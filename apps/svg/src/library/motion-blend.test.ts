@@ -2,6 +2,7 @@
 // docs/spec/svg-asset-library.md, 10 (Motion library: Earlier motions and Blending).
 import { describe, expect, it } from 'vitest'
 import { applySvgOpsWith } from '../agent/svg-ops'
+import { boneAnimation } from '../bones/bake'
 import { boneWorldMatrices, poseAt, setupPose } from '../bones/pose'
 import { exportLottie } from '../io/lottie-export'
 import { readSvgFile } from '../io/svg-file'
@@ -424,5 +425,50 @@ describe('motion blending', () => {
     const clip = motionsFor(coin)[0].id
     expect('failure' in run(coin, [{ op: 'applyMotion', motion: clip }])).toBe(false)
     expect(refused(coin, { motion: clip, crossfade: 100 })).toContain('clips')
+  })
+
+  it('an additive or partial motion leaves keyed Mix and Bend unchanged and the bake plays as the sampler', () => {
+    const person = applied(open(PERSON), 'walk')
+    const arm = person.ik!.find((ik) => ik.id === 'arm-r-ik')!
+    const end = arm.boneIds.at(-1)!
+    const bendTrack = {
+      ...newTrack('bend', { boneId: end }, 'ikBend'),
+      keyframes: [0, 600].map((time, i) => ({
+        id: `b${i}`,
+        time,
+        value: i ? -arm.bend : arm.bend,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const mixTrack = {
+      ...newTrack('mix', { boneId: end }, 'ikMix'),
+      keyframes: [0, 800].map((time, i) => ({
+        id: `m${i}`,
+        time,
+        value: i ? 1 : 0.2,
+        easing: { kind: 'linear' as const },
+      })),
+    }
+    const keyed: Project = { ...person, tracks: [...person.tracks, bendTrack, mixTrack] }
+    for (const blend of [{ additive: true, weight: 0.6 }, { weight: 0.5 }] as MotionBlend[]) {
+      const project = applied(keyed, 'wave', 200, blend)
+      expect(project.ik!.find((ik) => ik.id === arm.id)).toEqual(arm)
+      expect(project.tracks.find((t) => t.boneId === end && t.property === 'ikBend')).toEqual(
+        bendTrack,
+      )
+      expect(project.tracks.filter((t) => t.property === 'ikMix')).toEqual([mixTrack])
+      for (const id of arm.boneIds) {
+        const animation = boneAnimation(project, id, {
+          fps: project.fps,
+          durationMs: project.duration,
+        })
+        if (animation.kind !== 'baked') throw new Error(`${id} is not baked`)
+        for (const sample of animation.samples)
+          expect(
+            Math.abs(turn(sample.rotation - poseAt(project, sample.timeMs)[id].rotation)),
+            `${id} at ${sample.timeMs}`,
+          ).toBeLessThan(0.1)
+      }
+    }
   })
 })

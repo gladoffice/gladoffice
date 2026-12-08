@@ -22,6 +22,7 @@
     fieldKey,
     keyframe,
     disabled,
+    title,
   }: {
     label: string
     value: number | ''
@@ -39,6 +40,7 @@
     fieldKey: string
     keyframe?: KeyframeControl
     disabled?: boolean
+    title?: string
   } = $props()
 </script>
 
@@ -50,6 +52,7 @@
     keyframe && 'is-animatable',
     keyframe?.animated && 'is-animated',
   ]}
+  {title}
 >
   <span>{label}</span>
   <NumberInput

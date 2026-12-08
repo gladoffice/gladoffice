@@ -2,19 +2,7 @@
 // SVG op catalog, part 2 (svg-ops.ts): finding layers, bones and paints, and the pure
 // `project -> project` step of every op (APPLY).
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import {
-  addBone,
-  addIk,
-  attachNodes,
-  detachNodes,
-  flipIkBend,
-  removeBone,
-  removeIk,
-  renameBone,
-  reparentBone,
-  setBoneSetup,
-} from '../bones/edit'
-import { isBoneDescendant, validIk } from '../bones/pose'
+import { ikBoneIds, IK_PROPERTIES, ikKeyBoneId, validIk } from '../bones/pose'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { parsePathData } from '../engine/path'
 import type { AnchorRef } from '../engine/path-edit'
@@ -37,7 +25,6 @@ import { findParentId } from '../model/geometry'
 import type {
   AnimatableProperty,
   BlendMode,
-  BoneId,
   DropShadow,
   Easing,
   EasingPresetName,
@@ -107,9 +94,9 @@ function nodeOf(project: Project, id: string): SceneNode {
     ...(guess ? { did_you_mean: guess } : {}),
   })
 }
-const nodesOf = (project: Project, ids: string[]) => ids.map((id) => nodeOf(project, id))
+export const nodesOf = (project: Project, ids: string[]) => ids.map((id) => nodeOf(project, id))
 
-function boneOf(project: Project, id: string) {
+export function boneOf(project: Project, id: string) {
   const bone = project.bones?.[id]
   if (bone) return bone
   // an IK id given where a bone belongs: name the bone it meant
@@ -126,7 +113,7 @@ function boneOf(project: Project, id: string) {
   })
 }
 
-function ikOf(project: Project, id: string) {
+export function ikOf(project: Project, id: string) {
   const ik = (project.ik ?? []).find((constraint) => constraint.id === id)
   if (ik) return ik
   const guess = didYouMean(
@@ -144,7 +131,7 @@ function groupOf(project: Project, id: string) {
   return node
 }
 
-const usedIds = (project: Project) =>
+export const usedIds = (project: Project) =>
   new Set([
     ...Object.keys(project.nodes),
     ...Object.keys(project.bones ?? {}),
@@ -152,7 +139,12 @@ const usedIds = (project: Project) =>
   ])
 
 /** The id asked for (refused when taken), or the first free `<prefix><n>`. */
-function freshId(project: Project, wanted: unknown, prefix: string, taken = usedIds(project)) {
+export function freshId(
+  project: Project,
+  wanted: unknown,
+  prefix: string,
+  taken = usedIds(project),
+) {
   if (typeof wanted === 'string') {
     if (taken.has(wanted)) throw new OpError(`the id "${wanted}" is already used`)
     return wanted
@@ -248,10 +240,10 @@ export function defined<T extends object>(value: T): Partial<T> {
   ) as Partial<T>
 }
 
-type Fields = Record<string, unknown>
-const n = (op: Fields, key: string) => op[key] as number | undefined
-const s = (op: Fields, key: string) => op[key] as string | undefined
-const ids = (op: Fields) => op.ids as string[]
+export type Fields = Record<string, unknown>
+export const n = (op: Fields, key: string) => op[key] as number | undefined
+export const s = (op: Fields, key: string) => op[key] as string | undefined
+export const ids = (op: Fields) => op.ids as string[]
 
 /** The style and transform fields every add op shares, for a factory. */
 function common(op: Fields, transform: Partial<Transform>) {
@@ -319,7 +311,7 @@ const UPDATE_FIELDS: Record<SceneNode['type'], string[]> = {
 }
 
 /** `Try: {…}`: a correct op for the case an error names, to copy (svg-bones.md, Checks for agents). */
-const tryOp = (op: Record<string, unknown>) => ` Try: ${JSON.stringify(op)}`
+export const tryOp = (op: Record<string, unknown>) => ` Try: ${JSON.stringify(op)}`
 
 /** The key op `op` with `fields` in place of its target and property, for a `Try:` example. */
 function keyOpExample(op: Fields, fields: Record<string, unknown>): Record<string, unknown> {
@@ -365,9 +357,20 @@ function keyTarget(project: Project, op: Fields): TrackTarget {
   if ((node === undefined) === (bone === undefined)) {
     // both: keep the bone when it can take the property; neither: name a layer
     const boneFits =
-      bone !== undefined && BONE_PROPERTIES.includes(op.property as AnimatableProperty)
+      bone !== undefined &&
+      (BONE_PROPERTIES.includes(op.property as AnimatableProperty) ||
+        IK_PROPERTIES.has(op.property as string))
     const target = boneFits ? { bone } : { node: node ?? project.rootIds[0] ?? 'layer' }
     throw new OpError(`give either node or bone (one of them).${tryOp(keyOpExample(op, target))}`)
+  }
+  if (IK_PROPERTIES.has(op.property as string)) {
+    // the keys of a constraint live on its chain's last bone (svg-bones.md, Model)
+    const chain = (project.ik ?? []).find((constraint) => constraint.boneIds.includes(bone!))
+    if (bone === undefined || chain === undefined || ikKeyBoneId(chain) !== bone)
+      throw new OpError(
+        `${String(op.property)} keys an IK constraint on its chain's last bone${bone === undefined ? '' : `; "${bone}" ends no chain`}.${chain ? tryOp(keyOpExample(op, { bone: ikKeyBoneId(chain), property: op.property })) : ''}`,
+      )
+    return { boneId: bone }
   }
   if (bone !== undefined) {
     boneOf(project, bone)
@@ -415,6 +418,10 @@ function keyValue(
   if (property === 'opacity' && (value < 0 || value > 1))
     throw new OpError('opacity keys are between 0 and 1')
   if (property === 'strokeWidth' && value < 0) throw new OpError('strokeWidth keys are 0 or more')
+  if (property === 'ikMix' && (value < 0 || value > 1))
+    throw new OpError('ikMix keys are between 0 and 1')
+  if (property === 'ikBend' && value !== 1 && value !== -1)
+    throw new OpError('ikBend keys are 1 or -1')
   return value
 }
 
@@ -434,7 +441,7 @@ const TRANSFORM_FIELDS = [
   ['ay', 'y'],
 ] as const satisfies readonly (readonly [string, AnimatableProperty])[]
 
-const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>
+export const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>
   project.tracks.find((track) => isTrackOf(track, target, property))
 
 function keyAt(project: Project, target: TrackTarget, property: AnimatableProperty, at: number) {
@@ -452,9 +459,10 @@ function keyAt(project: Project, target: TrackTarget, property: AnimatableProper
 
 // ── the ops ────────────────────────────────────────────────────────────
 
-type Apply = (project: Project, op: Fields, context: Context) => Project
+export type Apply = (project: Project, op: Fields, context: Context) => Project
 
-export const APPLY: Record<SvgOpName, Apply> = {
+/** Every op but the bones group's (svg-ops-bones.ts); svg-ops.ts joins the two. */
+export const APPLY = {
   addRect: (project, op, context) =>
     addNode(project, op, context, (id) =>
       createRect({
@@ -835,7 +843,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     const target = keyTarget(project, op)
     const prop = op.property as AnimatableProperty
     const chain =
-      typeof target !== 'string' && prop === 'rotation'
+      typeof target !== 'string' && prop === 'rotation' && ikBoneIds(project).has(target.boneId)
         ? validIk(project).find((constraint) => constraint.boneIds.includes(target.boneId))
         : undefined
     if (chain) {
@@ -884,102 +892,6 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (!track) throw new OpError(`no ${prop} track to remove`, 'target_not_found')
     return { ...project, tracks: project.tracks.filter((candidate) => candidate !== track) }
   },
-  addBone(project, op, context) {
-    const parent = s(op, 'parent')
-    if (parent !== undefined) boneOf(project, parent)
-    const id = freshId(project, op.id, 'bone')
-    const from = op.from as Vec2
-    const to = (op.to as Vec2 | undefined) ?? from
-    const count = Object.keys(project.bones ?? {}).length
-    context.created.push(id)
-    return addBone(project, {
-      id,
-      name: s(op, 'name') ?? `Bone ${count + 1}`,
-      parentId: parent ?? null,
-      from: { x: from.x, y: from.y },
-      to: { x: to.x, y: to.y },
-    })
-  },
-  setBone(project, op) {
-    const bone = boneOf(project, s(op, 'id')!)
-    let next = project
-    if (op.name !== undefined) next = renameBone(next, bone.id, s(op, 'name')!)
-    const patch = defined({
-      x: n(op, 'x'),
-      y: n(op, 'y'),
-      rotation: n(op, 'rotation'),
-      length: n(op, 'length'),
-    })
-    if (Object.keys(patch).length)
-      next = setBoneSetup(next, bone.id, patch, { carry: op.carry !== false })
-    return next
-  },
-  removeBone(project, op) {
-    const bone = boneOf(project, s(op, 'id')!)
-    return removeBone(project, bone.id)
-  },
-  reparentBone(project, op) {
-    const bone = boneOf(project, s(op, 'id')!)
-    const parent = op.parent as BoneId | null
-    if (parent !== null) {
-      boneOf(project, parent)
-      if (parent === bone.id || isBoneDescendant(project, parent, bone.id))
-        throw new OpError(
-          `"${parent}" is "${bone.id}" or under it; a bone cannot go under itself.${tryOp({ op: 'reparentBone', id: bone.id, parent: null })}`,
-        )
-    }
-    return reparentBone(project, bone.id, parent)
-  },
-  attach(project, op) {
-    nodesOf(project, ids(op))
-    const bone = boneOf(project, s(op, 'bone')!)
-    return attachNodes(project, ids(op), bone.id)
-  },
-  detach(project, op) {
-    nodesOf(project, ids(op))
-    return detachNodes(project, ids(op))
-  },
-  addIk(project, op, context) {
-    const bone = boneOf(project, s(op, 'bone')!)
-    const taken = usedIds(project)
-    const id = freshId(project, op.id, 'ik', taken)
-    taken.add(id)
-    const targetId = freshId(project, op.target, 'target', taken)
-    const next = addIk(project, {
-      id,
-      targetId,
-      boneId: bone.id,
-      ...(op.oneBone === true ? { oneBone: true } : {}),
-    })
-    if (next === project) {
-      const parentId = op.oneBone === true ? null : bone.parentId
-      const existing = (project.ik ?? []).find((constraint) =>
-        constraint.boneIds.some((id) => id === bone.id || id === parentId),
-      )
-      throw new OpError(
-        `"${bone.id}" or its parent already has IK${existing ? ` ("${existing.id}", target "${existing.targetId}": key that target to move the limb)` : ''}; remove that constraint first.${tryOp({ op: 'removeIk', id: existing?.id ?? 'ik' })}`,
-      )
-    }
-    context.created.push(id, targetId)
-    const chain = next.ik!.find((constraint) => constraint.id === id)!.boneIds
-    const ignored = chain.filter(
-      (boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length,
-    )
-    if (ignored.length)
-      context.warnings.push({
-        code: 'ik_ignores_keys',
-        message: `the IK solves ${chain.join(' and ')}, so their rotation keys are ignored while it is on: ${ignored.map((b) => `${b} rotation`).join(', ')} (kept; removeIk brings them back, removeTrack drops them)`,
-      })
-    return next
-  },
-  removeIk(project, op) {
-    return removeIk(project, ikOf(project, s(op, 'id')!).id)
-  },
-  flipBend(project, op) {
-    const ik = ikOf(project, s(op, 'id')!)
-    if (ik.boneIds.length !== 2) throw new OpError('only a two-bone limb has a bend to flip')
-    return flipIkBend(project, ik.id)
-  },
   setArtboard(project, op) {
     if (op.width === undefined && op.height === undefined && op.background === undefined)
       throw new OpError('give width, height or background')
@@ -995,4 +907,4 @@ export const APPLY: Record<SvgOpName, Apply> = {
   setDocumentInfo: (project, op) => setInfo(project, op),
   importLottie: importLottieOp,
   ...ASSET_APPLY,
-}
+} satisfies Partial<Record<SvgOpName, Apply>>

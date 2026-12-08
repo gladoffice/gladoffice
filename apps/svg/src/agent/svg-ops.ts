@@ -22,7 +22,8 @@ import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
 import { SVG_INFO_OP, svgInfoError } from './info-op'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from './svg-ops-catalog'
-import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
+import { type Apply, type Context, type Op, defined, APPLY } from './svg-ops-apply'
+import { BONE_APPLY } from './svg-ops-bones'
 import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 import { traceBatch, type HrefTracer, type Traced } from './trace-op'
 import { lottieBatch, type Imported } from './lottie-op'
@@ -35,6 +36,9 @@ export { newChecks } from './animation-check'
 export { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics }
 
 // ── running a batch ────────────────────────────────────────────────────
+
+// a missing op is a type error here
+const ALL_APPLY: Record<SvgOpName, Apply> = { ...APPLY, ...BONE_APPLY }
 
 /** What one op made, for the result: the ids it created. */
 export interface SvgOpRecord {
@@ -134,7 +138,7 @@ export function applySvgOpsWith(
         created: [],
         warnings: [],
       }
-      next = APPLY[op.op](next, op as never, context)
+      next = ALL_APPLY[op.op](next, op as never, context)
       records.push({
         op: op.op,
         ...(context.created.length ? { created: context.created } : {}),

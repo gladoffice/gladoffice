@@ -14,6 +14,7 @@ import {
   renameBone,
   reparentBone,
   setBoneSetup,
+  setIk,
 } from '../bones/edit'
 import type { BoneView } from '../bones/edit'
 import type { BoneLocal } from '../bones/types'
@@ -129,6 +130,15 @@ export function RemoveIkCommand(ikId: string): Command {
 
 export function FlipIkBendCommand(ikId: string): Command {
   return command('Flip bend', (project) => flipIkBend(project, ikId))
+}
+
+/** A constraint's own mix, softness or bend (Properties › IK). */
+export function SetIkCommand(
+  ikId: string,
+  settings: Parameters<typeof setIk>[2],
+  mergeKey?: string,
+): Command {
+  return command('IK', (project) => setIk(project, ikId, settings), mergeKey)
 }
 
 /**

@@ -32,6 +32,23 @@ export function solveOneBone(parentWorld: Matrix, bone: BoneLocal, target: Vec2)
   return nearest(degrees(Math.atan2(dy, dx)) - matrixAngle(parentWorld), bone.rotation)
 }
 
+/** The target distance eased toward full `reach` over `softness` (svg-bones.md, Softness). */
+export function softDistance(distance: number, reach: number, softness: number): number {
+  if (!(softness > 0)) return distance
+  const start = reach - softness
+  if (distance <= start) return distance
+  if (distance >= reach + softness) return reach
+  const rest = 1 - (distance - start) / (2 * softness)
+  return start + softness * (1 - rest * rest)
+}
+
+/** `fk + mix·(ik − fk)`; `ik` is already the turn nearest `fk`, so this is the short way. */
+export function mixRotation(fk: number, ik: number, mix: number): number {
+  if (mix >= 1) return ik
+  if (mix <= 0) return fk
+  return fk + mix * (ik - fk)
+}
+
 /**
  * Local rotations of a two-bone chain `[a, b]` whose tip (`lengthB` along `b`) reaches for
  * `target`. `l1` is `b`'s offset from `a`'s origin; the offset's angle is compensated.
@@ -44,6 +61,7 @@ export function solveTwoBone(
   lengthB: number,
   target: Vec2,
   bend: 1 | -1,
+  softness = 0,
 ): { a: number; b: number } {
   const l1 = Math.hypot(b.x, b.y)
   const l2 = Math.abs(lengthB)
@@ -58,7 +76,7 @@ export function solveTwoBone(
   // Toward the target, or along the upper segment as it is when the target is on the pivot.
   const base =
     reach < EPSILON ? parentAngle + a.rotation + offsetAngle : degrees(Math.atan2(dy, dx))
-  const distance = clamp(reach, Math.abs(l1 - l2), l1 + l2)
+  const distance = clamp(softDistance(reach, l1 + l2, softness), Math.abs(l1 - l2), l1 + l2)
 
   // Law of cosines: the angle at the pivot and the inner angle at the elbow.
   const atPivot =

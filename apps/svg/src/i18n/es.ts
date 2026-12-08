@@ -669,6 +669,14 @@ export default {
   'bones.ikHint': 'IK: arrastra la mano y el brazo la sigue',
   'bones.oneBoneHint': 'Un hueso: solo el hueso gira para apuntar al objetivo',
   'bones.flipBendHint': 'Invertir flexión: el codo o la rodilla se dobla hacia el otro lado',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Hueso',
   'bones.none': 'Ninguno',
   'bones.attachTo': 'Asociar al hueso',

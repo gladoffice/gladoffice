@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { applyMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { Vec2 } from '../model/types'
-import { solveOneBone, solveTwoBone } from './ik'
+import { mixRotation, softDistance, solveOneBone, solveTwoBone } from './ik'
 import type { BoneLocal } from './types'
 
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
@@ -92,6 +92,54 @@ describe('bones IK', () => {
       b: b.rotation,
     })
     expect(solveTwoBone(parent, a, b, 0, target, 1)).toEqual({ a: a.rotation, b: b.rotation })
+  })
+
+  describe('softness', () => {
+    const pivot = applyMatrix(parent, { x: a.x, y: a.y })
+    // l1 = 50, l2 = 40: full reach 90; the target straight to the right at `distance`
+    const tipAt = (distance: number, softness: number) => {
+      const target = { x: pivot.x + distance, y: pivot.y }
+      const solved = solveTwoBone(parent, a, b, lengthB, target, 1, softness)
+      const tip = limb(
+        parent,
+        { ...a, rotation: solved.a },
+        { ...b, rotation: solved.b },
+        lengthB,
+      ).tip
+      return Math.hypot(tip.x - pivot.x, tip.y - pivot.y)
+    }
+
+    it('softness keeps a two-bone limb bent at full reach and straight at reach plus softness', () => {
+      expect(tipAt(80, 10)).toBeCloseTo(80, 6) // below reach − softness: exact
+      expect(tipAt(90, 10)).toBeLessThan(90 - 1) // at full reach: still bent
+      expect(tipAt(100, 10)).toBeCloseTo(90, 6) // reach + softness: straight
+      expect(tipAt(140, 10)).toBeCloseTo(90, 6)
+      expect(tipAt(90, 0)).toBeCloseTo(90, 6) // no softness: the hard clamp
+      expect(softDistance(95, 90, 10)).toBeCloseTo(80 + 10 * (1 - 0.25 * 0.25), 9)
+    })
+
+    it('softness is continuous across the reach boundary', () => {
+      const h = 1e-4
+      for (const at of [80, 100]) {
+        const slopeBelow = (softDistance(at, 90, 10) - softDistance(at - h, 90, 10)) / h
+        const slopeAbove = (softDistance(at + h, 90, 10) - softDistance(at, 90, 10)) / h
+        expect(Math.abs(softDistance(at + h, 90, 10) - softDistance(at - h, 90, 10))).toBeLessThan(
+          3 * h,
+        )
+        expect(slopeAbove).toBeCloseTo(slopeBelow, 2)
+      }
+      // a softness larger than the reach never returns NaN
+      for (const distance of [0, 5, 90, 300])
+        expect(Number.isFinite(tipAt(distance, 500))).toBe(true)
+    })
+  })
+
+  it('mix blends the joint angles the short way', () => {
+    expect(mixRotation(10, 50, 0)).toBe(10)
+    expect(mixRotation(10, 50, 1)).toBe(50)
+    expect(mixRotation(10, 50, 0.25)).toBe(20)
+    // the solved turn is the one nearest the FK rotation, so the blend never spins
+    expect(mixRotation(170, -170 + 360, 0.5)).toBe(180)
   })
 
   it('one-bone IK points at the target', () => {

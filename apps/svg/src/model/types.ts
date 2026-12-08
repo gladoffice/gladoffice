@@ -230,6 +230,9 @@ export type AnimatableProperty =
   | 'strokeWidth'
   | 'pathD'
   | 'dashOffset'
+  // an IK constraint's keyed mix and bend, on its chain's last bone (svg-bones.md, Model)
+  | 'ikMix'
+  | 'ikBend'
 
 export type EasingPresetName =
   | 'easeInQuad'
@@ -291,6 +294,10 @@ export interface IkConstraint {
   targetId: BoneId
   /** which way a two-bone chain bends */
   bend: 1 | -1
+  /** 0–1: how much of the solved pose is used over the FK pose; absent means 1 */
+  mix?: number
+  /** px: a two-bone limb eases out over this distance near full reach; absent means 0 */
+  softness?: number
 }
 
 /** The attribute that names an element's swatch (docs/spec/svg-asset-library.md, 3). */

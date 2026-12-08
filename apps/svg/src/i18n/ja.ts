@@ -658,6 +658,14 @@ export default {
   'bones.ikHint': 'IK：手をドラッグすると腕がついてきます',
   'bones.oneBoneHint': 'ボーン1本：そのボーンだけが回転してターゲットを向きます',
   'bones.flipBendHint': '曲げ方向を反転：肘または膝が反対方向に曲がります',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'ボーン',
   'bones.none': 'なし',
   'bones.attachTo': 'ボーンにアタッチ',

@@ -633,6 +633,14 @@ export default {
   'bones.ikHint': 'IK: גרור את כף היד והזרוע תלך אחריה',
   'bones.oneBoneHint': 'עצם אחת: רק העצם עצמה מסתובבת כדי להצביע אל היעד',
   'bones.flipBendHint': 'הפוך כיפוף: המרפק או הברך מתכופפים לכיוון השני',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'עצם',
   'bones.none': 'ללא',
   'bones.attachTo': 'צרף לעצם',

@@ -668,6 +668,14 @@ export default {
   'bones.ikHint': 'IK: sleep de hand en de arm volgt',
   'bones.oneBoneHint': 'Eén bot: alleen het bot draait om naar het doel te wijzen',
   'bones.flipBendHint': 'Buiging omkeren: de elleboog of knie buigt de andere kant op',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Bot',
   'bones.none': 'Geen',
   'bones.attachTo': 'Aan bot koppelen',

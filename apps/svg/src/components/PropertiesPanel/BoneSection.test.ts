@@ -163,6 +163,115 @@ describe('bone properties', () => {
   })
 })
 
+describe('IK mix and softness', () => {
+  function withIk(mix?: number): Project {
+    const project = rig([
+      boneTrack('arm', 'rotation', [
+        [0, 0],
+        [1000, 40],
+      ]),
+    ])
+    return {
+      ...project,
+      bones: { ...project.bones, target: bone('target', null, 200, 100) },
+      boneOrder: [...project.boneOrder!, 'target'],
+      ik: [
+        {
+          id: 'ik',
+          name: 'hand IK',
+          boneIds: ['arm', 'hand'],
+          targetId: 'target',
+          bend: 1,
+          ...(mix === undefined ? {} : { mix }),
+        },
+      ],
+    }
+  }
+  const type = (field: HTMLInputElement, values: string[]) => {
+    fireEvent.focus(field)
+    for (const value of values) {
+      field.value = value
+      fireEvent.input(field)
+    }
+    fireEvent.blur(field)
+    flushSync()
+  }
+
+  it('the IK section edits Mix and Softness, one undo step per edit', () => {
+    const { editor, view } = setup(withIk())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const ik = () => editor.document.project.ik![0]!
+    expect(number(view, 'Mix').value).toBe('100')
+    expect(number(view, 'Softness').value).toBe('0')
+    expect(number(view, 'Mix').closest('.property-field')!.getAttribute('title')).toMatch(
+      /^How much the IK pose is used/,
+    )
+    expect(number(view, 'Softness').closest('.property-field')!.getAttribute('title')).toMatch(
+      /eases out/,
+    )
+    type(number(view, 'Mix'), ['8', '80', '40'])
+    expect(ik().mix).toBe(0.4)
+    type(number(view, 'Softness'), ['15'])
+    expect(ik().softness).toBe(15)
+    editor.document.undo()
+    flushSync()
+    expect(ik().softness).toBeUndefined()
+    expect(ik().mix).toBe(0.4)
+    editor.document.undo()
+    flushSync()
+    expect('mix' in ik()).toBe(false)
+    expect(number(view, 'Mix').value).toBe('100')
+  })
+
+  it('in Animate mode Mix and Flip bend key the constraint at the playhead', () => {
+    const { editor, view } = setup(withIk(), 'animate')
+    editor.selection.selectBone('hand')
+    editor.playback.seek(500)
+    flushSync()
+    const track = (property: string) =>
+      editor.document.project.tracks.find(
+        (item) => item.boneId === 'hand' && item.property === property,
+      )
+    type(number(view, 'Mix'), ['30'])
+    // auto-key: the value before the edit at 0, the new one at the playhead
+    expect(track('ikMix')!.keyframes.map((key) => [key.time, key.value])).toEqual([
+      [0, 1],
+      [500, 0.3],
+    ])
+    expect('mix' in editor.document.project.ik![0]!).toBe(false)
+    expect(number(view, 'Mix').value).toBe('30')
+    // a mix below 1: the arm's rotation field shows and keys its own (FK) rotation
+    editor.selection.selectBone('arm')
+    flushSync()
+    expect(number(view, 'Rotation').disabled).toBe(false)
+    expect(number(view, 'Rotation').value).toBe('20')
+    editor.selection.selectBone('hand')
+    flushSync()
+
+    view.getByRole('button', { name: 'Flip bend' }).click()
+    flushSync()
+    expect(track('ikBend')!.keyframes.map((key) => [key.time, key.value])).toEqual([
+      [0, 1],
+      [500, -1],
+    ])
+    expect(editor.document.project.ik![0]!.bend).toBe(1)
+
+    // auto-key off and no track: the constraint's own value
+    editor.timeline.autoKey = false
+    editor.document.undo()
+    editor.document.undo()
+    flushSync()
+    type(number(view, 'Mix'), ['60'])
+    expect(track('ikMix')).toBeUndefined()
+    expect(editor.document.project.ik![0]!.mix).toBe(0.6)
+    // a value out of range is keyed clamped, so the curve keeps its shape (review 2026-12-08)
+    editor.timeline.autoKey = true
+    type(number(view, 'Mix'), ['200'])
+    expect(track('ikMix')!.keyframes.at(-1)!.value).toBe(1)
+  })
+})
+
 describe('the Bone dropdown of parts', () => {
   it('lists None and every bone indented, attaches, detaches and shows a mixed state', async () => {
     const { editor, view } = setup(rig())

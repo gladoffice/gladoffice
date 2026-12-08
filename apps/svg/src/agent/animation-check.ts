@@ -261,6 +261,8 @@ function redundancy(project: Project, list: Frame[]): AnimationCheck[] {
   const times = list.map((frame) => frame.time)
   const out: AnimationCheck[] = []
   for (const track of project.tracks) {
+    // a bend holds each key, so interpolating its values says nothing (svg-bones.md, Model)
+    if (track.property === 'ikBend') continue
     const extra = redundantKeys(track, times)
     if (extra.length === 0) continue
     const at = extra.map((key) => r(key.time))

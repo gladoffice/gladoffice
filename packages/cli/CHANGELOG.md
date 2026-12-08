@@ -33,6 +33,7 @@
 
 ### Added
 
+- `svg apply` IK softness and mix: `addIk` takes `mix` (0–1) and `softness` (px), the new op `setIk` changes them, and `setKeys`, `moveKey`, `removeKeys` and `removeTrack` take `ikMix` and `ikBend` on an IK chain's last bone.
 - SVG `applyMotion` blends with the keys already there on a rigged asset: `mask` (`upperBody`, `lowerBody` or bone ids), `crossfade` (ms) and `additive` with `weight` (0 to 1), baked into ordinary bone keys with planted feet kept (docs/spec/svg-asset-library.md, 10, Blending).
 - `image apply` layer tools, as the Image editor's commands (AI parity, 2026-12-07): `fitCanvas`, `alignLayer {align}`, `flipLayer {direction}`, `editShape`, `rasterizeLayer`, `ungroupLayer`, `selectFromLayer`, `pickColor {point}` (a read: no history step, and a batch of only `pickColor` writes no file back) and `removeColor` (background removal by colour, no model); `setLayer` takes `locked`, and `image read` marks a locked layer and gives each layer's content `box`. A PSD keeps the lock.
 - `image apply` runs `removeBackground` and `selectSubject` without the app: the cut-out model runs in the CLI's own process (it ships in `dist/cutout/`). The new `recognizeText` (Recognize text: the text back, or `addLayers` for a text layer a line) runs in the app; the CLI refuses it, as `pdf apply` refuses `pdf_ocr` and `pdf_image_cutout`, with `unavailable`, `detail.needs: "app"` and `run_in: "live_tab_execute"`.

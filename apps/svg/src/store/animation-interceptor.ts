@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { ikBoneIds, partMatrices, poseAt } from '../bones/pose'
+import { fkPoseAt, ikBoneIds, partMatrices } from '../bones/pose'
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { nodeWithMatrix, nodeWithOverrides, sampledProjectAt } from '../engine/apply'
 import { sampleProject } from '../engine/sample'
@@ -110,7 +110,8 @@ function boneAwareCommand(
   autoKey: boolean,
 ): Command {
   const { boneId } = change
-  const shown = poseAt(project, currentTime)[boneId]
+  // a chain's rotation below full mix is keyed as its FK value, which the mix blends with
+  const shown = fkPoseAt(project, currentTime)[boneId]
   if (!shown) return { label: command.label, apply: (p) => p, invert: (p) => p }
   const driven = ikBoneIds(project).has(boneId)
   const writes: KeyframeWrite[] = []

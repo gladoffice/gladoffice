@@ -661,6 +661,14 @@ export default {
   'bones.ikHint': 'IK: हाथ को ड्रैग करें और बाँह उसके साथ चलेगी',
   'bones.oneBoneHint': 'एक बोन: केवल वही बोन घूमकर लक्ष्य की ओर मुड़ता है',
   'bones.flipBendHint': 'बेंड पलटें: कोहनी या घुटना दूसरी ओर मुड़ता है',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'बोन',
   'bones.none': 'कोई नहीं',
   'bones.attachTo': 'बोन से जोड़ें',

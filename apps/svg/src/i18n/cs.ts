@@ -664,6 +664,14 @@ export default {
   'bones.ikHint': 'IK: táhněte za ruku a paže ji bude následovat',
   'bones.oneBoneHint': 'Jedna kost: otáčí se jen tato kost, aby mířila na cíl',
   'bones.flipBendHint': 'Obrátit ohyb: loket nebo koleno se ohne na opačnou stranu',
+  'bones.ikMix': 'Mix',
+  'bones.ikMixHint':
+    "How much the IK pose is used: 0 % keeps the bones' own rotation, 100 % follows the target",
+  'bones.ikSoftness': 'Softness',
+  'bones.ikSoftnessHint':
+    'The limb eases out over this distance before it is fully straight, instead of snapping straight',
+  'timeline.property.ikMix': 'IK mix',
+  'timeline.property.ikBend': 'IK bend',
   'bones.attachField': 'Kost',
   'bones.none': 'Žádná',
   'bones.attachTo': 'Připojit ke kosti',
