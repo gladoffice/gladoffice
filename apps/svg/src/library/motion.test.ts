@@ -314,9 +314,17 @@ describe('motion library', () => {
         ...person.tracks,
         {
           id: 'mix',
+          nodeId: '',
           boneId: end,
           property: 'ikMix',
           keyframes: [key(0, 1), key(500, 0), key(2500, 0)],
+        },
+        {
+          id: 'bend',
+          nodeId: '',
+          boneId: end,
+          property: 'ikBend',
+          keyframes: [key(0, arm.bend), key(2500, arm.bend)],
         },
       ],
     }
@@ -334,8 +342,20 @@ describe('motion library', () => {
       [motionEnd, 1],
       ...(motionEnd < 2500 ? [[2500, 0]] : []),
     ])
-    const bend = project.tracks.find((t) => t.boneId === end && t.property === 'ikBend')
-    expect(bend).toBeUndefined()
+    // the wave flips this arm's bend in the front view
+    expect(after.bend).toBe(-arm.bend)
+    const bend = project.tracks.find((t) => t.boneId === end && t.property === 'ikBend')!
+    expect(bend.keyframes.map((k) => [k.time, k.value])).toEqual([
+      [0, arm.bend],
+      [at, after.bend],
+      [motionEnd, after.bend],
+      ...(motionEnd < 2500 ? [[2500, arm.bend]] : []),
+    ])
+    // a chain without Mix or Bend keys gets none
+    const leg = project.ik!.find((ik) => ik.id !== arm.id)!
+    expect(
+      project.tracks.some((t) => t.boneId === leg.boneIds.at(-1) && t.property === 'ikMix'),
+    ).toBe(false)
     // the hand follows its keyed target, as the motion was solved
     const target = boneWorldMatrices(project, poseAt(project, at + 300)).get(arm.targetId)!
     const tip = pointAt(project, end, at + 300, true)

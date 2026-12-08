@@ -147,7 +147,8 @@ interface AnimTrack {
     constraint, or a bone of it, removes these tracks. A library motion plays its chains at full
     IK: it sets the constraint's mix back to 1 and, on a chain with these tracks, replaces
     their keys inside the motion's span with `ikMix` 1 and the motion's bend at its start
-    and end; keys outside the span stay (svg-asset-library.md, 10). `redundant_keys`
+    and end; keys outside the span stay, and between them and those edge keys Mix
+    interpolates and Bend holds as usual (svg-asset-library.md, 10). `redundant_keys`
     skips `ikBend` (held keys), and motion paths count `ikMix` and `ikBend` keys as motion.
   - `mix` and `softness` are written only when they differ from their defaults, so a file
     without them saves the same bytes as before. The reader treats a mix outside 0–1 or a
