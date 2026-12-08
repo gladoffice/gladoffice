@@ -95,7 +95,9 @@ export function handleImportCsv(ctx: DataToolsContext, delimiter?: string): void
     void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/gateway/csv-import')])
       .then(([buffer, csv]) => {
         const text = csv.decodeCsvBuffer(new Uint8Array(buffer), LEGACY_ENCODING_BY_LANG[getLang()])
-        importCsvText(ctx, text, csv, delimiter)
+        // a .tsv names its delimiter, as File › Open takes it
+        const tsv = /\.tsv$/i.test(file.name) ? '\t' : undefined
+        importCsvText(ctx, text, csv, delimiter ?? tsv)
       })
       .catch(() => ctx.setMessage(t('appCsvTooLarge')))
   }

@@ -54,7 +54,12 @@ export class XlsxEngineClient {
     return this.engine
   }
 
-  async open(path: string, locale = 'en', shortDateFormat?: string): Promise<unknown> {
+  async open(
+    path: string,
+    locale = 'en',
+    shortDateFormat?: string,
+    delimiter?: string,
+  ): Promise<unknown> {
     const engine = await this.instance()
     let bytes: Uint8Array = readFileSync(path)
     let name = basename(path)
@@ -64,7 +69,8 @@ export class XlsxEngineClient {
     if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const stem = basename(path, extname(path))
       // a sheet read has no warning channel here; convert and create warn `csv_truncated`
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {})
+      const pinned = delimiter ?? (ext === '.tsv' ? '\t' : undefined)
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {}, pinned)
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)

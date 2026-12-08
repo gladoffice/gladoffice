@@ -692,13 +692,12 @@ describe('the office converter', () => {
   // spreadsheet.md, CSV delimiter
   it('a reopen after an edit asks first', async () => {
     const csv = { ...book('Prices.csv'), bytes: new TextEncoder().encode('1,5\n2,25\n') }
-    const { api, metadata, confirm, onDirty } = await mount({ file: csv })
+    const { api, metadata, confirm } = await mount({ file: csv })
     // an unedited tab reopens at once, split where asked
     const reopened = await api.reopenText(',')
     expect(confirm).not.toHaveBeenCalled()
     expect(worker.csv.at(-1)).toMatchObject({ name: 'Prices.csv', delimiter: ',' })
     expect(reopened.sessionId).not.toBe(metadata.sessionId)
-    expect(onDirty).toHaveBeenLastCalledWith(false)
     // after an edit it asks; No keeps the tab as it is
     api.notifyPendingEdits(1)
     const opens = worker.csv.length

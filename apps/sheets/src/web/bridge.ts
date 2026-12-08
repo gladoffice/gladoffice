@@ -591,7 +591,6 @@ export async function createSheetsBridge(
       current = await open({ file, csv: { ...csv, options: { ...csv.options, delimiter } } })
       serializedFile = current.file
       edited = false
-      context.onDirty(false)
       return current.metadata
     },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {

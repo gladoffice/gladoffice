@@ -180,6 +180,8 @@ export async function withSidecar<T>(fn: (client: XlsxEngineClient) => Promise<T
 export async function withOpenWorkbook<T>(
   path: string,
   fn: (client: XlsxEngineClient, wb: OpenedWorkbook) => Promise<T>,
+  /** a .csv's delimiter, pinned (`sheet read --delimiter`) */
+  delimiter?: string,
 ): Promise<T> {
   return withSidecar(async (client) => {
     // builtin formats 14 and 22 in the region's short date (convert --region)
@@ -188,6 +190,7 @@ export async function withOpenWorkbook<T>(
       path,
       'en',
       locale === 'en-US' ? undefined : shortDate,
+      delimiter,
     )) as OpenedWorkbook
     try {
       return await fn(client, wb)

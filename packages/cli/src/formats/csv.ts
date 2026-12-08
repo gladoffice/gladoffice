@@ -16,20 +16,15 @@ interface CsvInfo {
   delimiter: string
 }
 
-let chosenDelimiter: string | undefined
-
 /**
- * `--delimiter auto|comma|semicolon|tab` for the CSVs this command opens (spreadsheet.md, CSV
- * delimiter); set and cleared around the command, as `--region` is.
+ * `--delimiter auto|comma|semicolon|tab` as the delimiter a CSV open pins; none for auto, the
+ * delimiter rule (spreadsheet.md, CSV delimiter).
  */
-export function useCsvDelimiter(choice: string | undefined): void {
-  if (choice === undefined || choice === 'auto') {
-    chosenDelimiter = undefined
-    return
-  }
+export function delimiterFlag(choice: string | undefined): string | undefined {
+  if (choice === undefined || choice === 'auto') return undefined
   if (!Object.hasOwn(DELIMITER_CHOICES, choice))
     throw new CliError(EXIT.usage, `--delimiter ${choice}: auto, comma, semicolon or tab`)
-  chosenDelimiter = DELIMITER_CHOICES[choice as keyof typeof DELIMITER_CHOICES]
+  return DELIMITER_CHOICES[choice as keyof typeof DELIMITER_CHOICES]
 }
 
 export function csvInfo(bytes: Uint8Array): CsvInfo {
@@ -47,18 +42,19 @@ export function csvInfo(bytes: Uint8Array): CsvInfo {
  * A CSV as the one-sheet workbook Sheets opens it as (docs/spec/conversions.md, CSV to a
  * workbook in the CLI): the text decoded as the app decodes it, then the spreadsheet engine's
  * `open_csv` on the blank package (apps/sheets/src/web/bridge.ts), in English. Rows and
- * columns past Excel's limits are not opened and warn `csv_truncated`.
+ * columns past Excel's limits are not opened and warn `csv_truncated`. `delimiter` pins the
+ * split (`--delimiter`, a .tsv); none: the delimiter rule.
  */
 export async function csvToXlsx(
   bytes: Uint8Array,
   sheetName: string,
   warn: (warning: Warning) => void,
+  delimiter?: string,
 ): Promise<Uint8Array> {
   // `convert --region` reads the fields as that region writes them; taken before any await,
-  // as one MCP server runs many conversions (and `--delimiter` likewise)
+  // as one MCP server runs many conversions
   const marks = regionCsvMarks()
   const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
-  const delimiter = chosenDelimiter
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
   try {

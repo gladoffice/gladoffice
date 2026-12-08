@@ -13,7 +13,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
-import { useCsvDelimiter } from '../formats/csv'
+import { delimiterFlag } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -64,13 +64,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
   switch (verb) {
     case 'read':
-      // a .csv's delimiter (spreadsheet.md, CSV delimiter), for this read only
-      useCsvDelimiter(flagString(args, 'delimiter'))
-      try {
-        return await read(file, args, ctx)
-      } finally {
-        useCsvDelimiter(undefined)
-      }
+      return read(file, args, ctx)
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
@@ -142,6 +136,8 @@ async function read(
     maxRows: positiveInt(flagString(args, 'max-rows'), '--max-rows'),
     where,
     stats,
+    // a .csv's delimiter (spreadsheet.md, CSV delimiter)
+    delimiter: delimiterFlag(flagString(args, 'delimiter')),
   }
   // a .gladsheet stores no cached values: the engine calculates them for the read
   const { rows, formulas, info, warnings, ...data } = await withSheetFile(

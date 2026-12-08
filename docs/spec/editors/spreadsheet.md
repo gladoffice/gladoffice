@@ -649,28 +649,32 @@ last column (XFD) are LET names, not a column range`.
   (`packages/xlsx-gateway/tests/fixtures/csv-delimiters.json`): `csvDelimiter`
   (`@gladoffice/xlsx-gateway/gateway/csv-import`; Data › From Text/CSV, the CLI) and the
   engine's `resolve` (`csv_import.rs`; every opened CSV). It looks at the first 20 non-blank
-  lines (of the first 64 Ki characters) and counts only characters outside quotes:
+  lines (of the first 64 Ki characters; a lone CR ends a line too) and counts only characters
+  outside quotes:
   1. a `sep=` first line names the delimiter;
   2. a tab on at least half of the lines, and on no fewer lines than a comma: tab;
   3. else a semicolon on at least half of the lines, and on no fewer lines than a comma
      (`1,50;1,79`, `1,5;2`): semicolon;
   4. else the comma, also where the region's decimal is a comma (`1,2,3` is three columns in
      Germany). One exception: when no line holds more than one comma and every comma sits
-     between two digits (`1,5`, a column of prices with `2` among them), the file is
-     **ambiguous**: where the region's decimal is a comma it opens as one column of decimals
-     (the semicolon, Excel's list separator there), elsewhere it splits at the comma.
+     between two digits (`1,5`, a column of prices with `2` among them), a region whose
+     decimal is a comma finds the file **ambiguous** and opens it as one column of decimals
+     (the semicolon, Excel's list separator there). Elsewhere it splits at the comma and is
+     not ambiguous: the other reading could only hold text there, as the region reads no
+     decimal comma, so en-US is unchanged.
      The prose guard (a one-field first row over ragged rows stays one column) applies after it,
      as before. The result is `{ delimiter, ambiguous, alternative }`; `alternative` is the other
      reading of an ambiguous file. A `.tsv` pins the tab and a JSON table the comma.
 
   An ambiguous open in the app shows the editor's notice (its toast, shown 20 s like the
   `.gladsheet` review notice), with one button that reopens the same file the other way:
-  "Opened with commas as decimal marks." with **Open with commas as separators**, or "Opened
-  with commas as separators." with **Open with commas as decimal marks**. The delimiter can
+  "Opened with commas as decimal marks." with **Open with commas as separators** (a file also
+  cut at a sheet's edge says both in that one toast, as an error). The delimiter can
   also be chosen by hand in one small dialog, **Delimiter** (Automatic, Comma, Semicolon, Tab;
   the shared Select): Data › From Text/CSV asks it before the file picker, and **Reopen as…**
   in Data › Get Data (enabled on a tab opened from a CSV or TSV file) asks it, starting at the
-  delimiter the tab opened with, and reopens the file that way. A reopen replaces the tab's
+  delimiter the tab opened with (Automatic for one a `sep=` line named), and reopens the file
+  that way. Data › From Text/CSV of a `.tsv` file splits at the tab. A reopen replaces the tab's
   content: after an edit it asks first, with the shell's confirm. The CLI takes the same
   choice: `convert --delimiter auto|comma|semicolon|tab` for csv→xlsx (MCP `convert`'s
   `delimiter`) and `sheet --delimiter` for a `.csv` it reads; the in-app agent opens no CSV.

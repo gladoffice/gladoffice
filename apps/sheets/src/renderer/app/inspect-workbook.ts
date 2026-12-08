@@ -99,20 +99,19 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       // Save stays disabled (docs/spec/shell.md, Quick access); an opened file is saved.
       setNeedsSave(false)
       setMessage(t('appOpened', { name: selected.name }))
-      // a CSV larger than a sheet: say what was left out, as Excel does
-      if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
-      // an ambiguous CSV: one button opens it the other way
+      // a CSV larger than a sheet: say what was left out, as Excel does; an ambiguous CSV:
+      // one button opens it the other way (one toast shows at a time, so they share it)
+      const cut = selected.truncatedRows || selected.truncatedColumns ? t('appCsvCut') : ''
       const alternative = selected.delimiterAlternative
-      if (alternative !== undefined) {
-        const separators = alternative === ','
-        showToast(t(separators ? 'appCsvOpenedDecimal' : 'appCsvOpenedSeparators'), 'info', null, {
+      if (alternative !== undefined)
+        showToast(`${cut} ${t('appCsvOpenedDecimal')}`.trim(), cut ? 'error' : 'info', null, {
           duration: REVIEW_NOTICE_MS,
           action: {
-            label: t(separators ? 'appCsvOpenSeparators' : 'appCsvOpenDecimal'),
+            label: t('appCsvOpenSeparators'),
             onClick: () => void handleReopenText(alternative),
           },
         })
-      }
+      else if (cut) showToast(cut, 'error')
       // a newer GladOffice's .gladsheet opens read-only until Save As (shell.md); a merged
       // one names what a person should check before saving marks it reviewed
       const notices = [

@@ -58,13 +58,15 @@ it('an ambiguous CSV opens with a notice that reopens it the other way', async (
   // the file opened the other way is no longer ambiguous: no second notice
   expect(toasts).toHaveLength(1)
 
-  // the reverse: split at the comma, offered as decimals
+  // a file also cut at a sheet's edge says both in the one toast that shows
   toasts.length = 0
-  const reverse = opener({ name: 'Pairs.csv', textDelimiter: ',', delimiterAlternative: ';' }, {})
-  await reverse.handleInspectWorkbook()
+  const cut = { ...opened, truncatedRows: 1 }
+  await opener(cut, reopened).handleInspectWorkbook()
+  expect(toasts).toHaveLength(1)
   expect(toasts[0]).toMatchObject({
-    text: 'Opened with commas as separators.',
-    action: { label: 'Open with commas as decimal marks' },
+    text: expect.stringMatching(/^Only part of this file was opened.* decimal marks\.$/),
+    kind: 'error',
+    action: { label: 'Open with commas as separators' },
   })
   // a plain CSV opens without one
   toasts.length = 0

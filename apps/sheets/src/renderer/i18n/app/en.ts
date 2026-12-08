@@ -493,8 +493,6 @@ export const en = {
   // an ambiguous CSV's notice and its button (spreadsheet.md, CSV delimiter)
   appCsvOpenedDecimal: 'Opened with commas as decimal marks.',
   appCsvOpenSeparators: 'Open with commas as separators',
-  appCsvOpenedSeparators: 'Opened with commas as separators.',
-  appCsvOpenDecimal: 'Open with commas as decimal marks',
   appCsvReopenAsk: 'Open the file again? Your changes since it was opened are lost.',
   // the Delimiter dialog of Data › From Text/CSV and Reopen as…
   appCsvDelimiter: 'Delimiter',

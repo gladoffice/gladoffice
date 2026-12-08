@@ -63,7 +63,8 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   if (delimiter !== undefined) return { delimiter, ambiguous: false }
   const lines = text
     .slice(0, 64 * 1024)
-    .split(/\r?\n/)
+    // a lone CR ends a row too, as in parseCsv
+    .split(/\r\n?|\n/)
     .filter((line) => line !== '')
     .slice(0, 20)
   let tabLines = 0
@@ -101,11 +102,10 @@ function sniff(input: string, decimalComma: boolean): CsvDelimiter {
     count > 0 && count * 2 >= lines.length && count >= commaLines
   if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
   if (onMostLines(semicolonLines)) return { delimiter: ';', ambiguous: false }
-  if (commaLines > 0 && decimalCommas) {
-    // Excel's list separator where the decimal is a comma: one column of decimals
-    const [chosen, alternative] = decimalComma ? [';', ','] : [',', ';']
-    return { delimiter: chosen, ambiguous: true, alternative }
-  }
+  // only where the decimal is a comma can the other reading hold numbers; Excel's list
+  // separator there keeps one column of decimals
+  if (decimalComma && commaLines > 0 && decimalCommas)
+    return { delimiter: ';', ambiguous: true, alternative: ',' }
   return { delimiter: ',', ambiguous: false }
 }
 

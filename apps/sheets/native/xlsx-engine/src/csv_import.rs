@@ -178,9 +178,9 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
         .char_indices()
         .nth(64 * 1024)
         .map_or(text.len(), |(index, _)| index);
+    // a lone CR ends a row too, as in `parse_rows`
     let lines: Vec<&str> = text[..end]
-        .split('\n')
-        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .split(['\n', '\r'])
         .filter(|line| !line.is_empty())
         .take(20)
         .collect();
@@ -228,12 +228,12 @@ fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
     if on_most_lines(semicolon_lines) {
         return CsvDelimiter::plain(';');
     }
-    if comma_lines > 0 && decimal_commas {
-        // Excel's list separator where the decimal is a comma: one column of decimals
-        let (delimiter, alternative) = if decimal_comma { (';', ',') } else { (',', ';') };
+    // only where the decimal is a comma can the other reading hold numbers; Excel's list
+    // separator there keeps one column of decimals
+    if decimal_comma && comma_lines > 0 && decimal_commas {
         return CsvDelimiter {
-            delimiter,
-            alternative: Some(alternative),
+            delimiter: ';',
+            alternative: Some(','),
         };
     }
     CsvDelimiter::plain(',')

@@ -9,7 +9,9 @@
   let { reopen }: { reopen: boolean } = $props()
   const chrome = getChrome()
   const t = $derived(chrome.t)
-  let delimiter = $state(reopen ? (chrome.snapshot.csvDelimiter ?? '') : '')
+  const opened = reopen ? chrome.snapshot.csvDelimiter : null
+  // a `sep=|` file's delimiter is none of the four: Automatic reads its sep= line again
+  let delimiter = $state(opened !== null && [',', ';', '\t'].includes(opened) ? opened : '')
   const title = $derived(t(reopen ? 'appCsvReopenAs' : 'appFromTextCsv'))
 </script>
 

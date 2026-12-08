@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
-import { csvToXlsx, sheetNameFromStem, useCsvDelimiter } from '../formats/csv'
+import { csvToXlsx, delimiterFlag, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, pdfLoadCliError, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
@@ -419,13 +419,14 @@ async function produce(
     }
   }
   if (from === 'csv' || to === 'csv') {
-    // one MCP server runs many conversions: the region and delimiter last for this one
+    // one MCP server runs many conversions: the region lasts for this one
     useRegionFormats(regionFlag(args))
-    useCsvDelimiter(flagString(args, 'delimiter'))
     try {
       if (from === 'csv') {
         const sheet = sheetNameFromStem(basename(input, extname(input)))
-        return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
+        const delimiter = delimiterFlag(flagString(args, 'delimiter'))
+        const bytes = await csvToXlsx(readInput(input), sheet, ctx.warn, delimiter)
+        return { bytes, detail: { sheet } }
       }
       const { csv, warnings, ...detail } = await sheetToCsv(input, {
         sheet: flagString(args, 'sheet'),
@@ -435,7 +436,6 @@ async function produce(
       return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
     } finally {
       useRegionFormats(undefined)
-      useCsvDelimiter(undefined)
     }
   }
   if (from === 'docx' && to === 'html') {

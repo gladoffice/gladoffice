@@ -28,5 +28,5 @@ test('an ambiguous CSV reopens the other way from its notice', async ({ page }, 
   await frame.getByRole('option', { name: 'Semicolon' }).click()
   await dialog.getByRole('button', { name: 'OK' }).click()
   await expect.poll(() => cell(frame, 'A2')).toBe(2.25)
-  expect(await cell(frame, 'B2')).toBeUndefined()
+  expect(await cell(frame, 'B2')).toBeNull()
 })
