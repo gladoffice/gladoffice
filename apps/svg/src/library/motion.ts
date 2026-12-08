@@ -10,12 +10,28 @@ import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { applyMatrix, invertMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { AnimatableProperty, Keyframe, NodeId, Project, Vec2 } from '../model/types'
+import type {
+  AnimatableProperty,
+  IkConstraint,
+  Keyframe,
+  NodeId,
+  Project,
+  Vec2,
+} from '../model/types'
 import type { Command } from '../store/commands'
 import { isTrackOf, newTrack } from '../store/track-commands'
 import { applyClip, clipsFor } from './clips'
 import { cycleKeys, motionAt, type CycleKey } from '@gladoffice/artboard/rig'
 import { MOTIONS, RIGS, type Motion, type PoseValues, type Rig } from './index'
+import {
+  addLocal,
+  blendLocal,
+  blendWeight,
+  lerp,
+  maskedBones,
+  rigFeet,
+  type MotionBlend,
+} from './motion-blend'
 
 export interface MotionEntry {
   id: string
@@ -339,12 +355,15 @@ const REACH = 0.99
  * loop (to the document's end), the whole motion for a once; the document grows to fit. Bones
  * in an IK chain are moved through their targets, keyed at the forward-kinematics tips; a
  * chain the motion bends the other way has its bend flipped. `newId` names new tracks and keys.
+ * `blend` limits it to a mask, crossfades it with the keys already there or adds it to them
+ * as a layer (Blending), baked into the same keys.
  */
 export function applyMotion(
   project: Project,
   motionId: string,
   atMs: number,
   newId: () => string,
+  blend: MotionBlend = {},
 ): Project {
   if (clipsFor(project).length) return applyClip(project, motionId, atMs, newId)
   const asset = project.asset
@@ -363,12 +382,20 @@ export function applyMotion(
     : start + motion.duration
   const step = 1000 / (project.fps > 0 ? project.fps : 30)
   const times: number[] = []
-  for (let t = start; t < end - 1e-6; t += step) times.push(t)
+  // each time from the start, not summed: a sum drifts below a key it should reach
+  for (let k = 0; start + k * step < end - 1e-6; k += 1) times.push(start + k * step)
   times.push(end)
 
-  const speed = motion.travel ? travelSpeed(c, keys, motion, names, feet) : 0
-  const rootStart =
-    c.root && motion.travel ? poseAt(project, start)[c.root].x - c.setup[c.root].x : 0
+  const additive = blend.additive === true
+  const owned = maskedBones(rig, project, blend.mask)
+  const travels = !!motion.travel && !additive
+  const weight = blendWeight(blend, start, end, !motion.loop && end < project.duration)
+  const speed = travels ? travelSpeed(c, keys, motion, names, feet) : 0
+  // a motion starts where the character is: a travel from the start, a stand where the
+  // crossfade ends; an additive layer is offsets from the setup
+  const baseRoot = (time: number) =>
+    c.root ? poseAt(project, time)[c.root].x - c.setup[c.root].x : 0
+  const rootStart = additive ? 0 : baseRoot(travels ? start : start + weight.window)
   const chains = validIk(project)
   const footOf = (boneId: string) => feet.find((foot) => c.bones[foot].parentId === boneId)
   // The bone the legs hang from (hips, body): lowered where a planted leg cannot reach.
@@ -483,24 +510,27 @@ export function applyMotion(
     corrections = plant()
   }
 
-  // IK: each chain's target at its forward-kinematics tip (a planted foot's corrected).
-  const targetsAt = (i: number) => {
-    const frame = frames[i]
-    const targets: Pose = {}
-    for (const constraint of chains) {
-      const tip = tipAt(i, constraint.boneIds[constraint.boneIds.length - 1], corrections)
-      const parent = c.bones[constraint.targetId].parentId
-      const local = parent
-        ? applyMatrix(invertMatrix(frame.world.get(parent)!) ?? IDENTITY, tip)
-        : tip
-      targets[constraint.targetId] = { ...frame.pose[constraint.targetId], x: local.x, y: local.y }
-    }
-    return targets
+  // Which limbs the motion takes, and which are legs (a planted foot or paw below them).
+  const legFeet = rigFeet(asset.rig)
+  const isLeg = (constraint: IkConstraint) => {
+    const last = constraint.boneIds.at(-1)!
+    return Object.keys(c.bones).some((id) => legFeet.has(id) && c.bones[id].parentId === last)
   }
+  const takes = (constraint: IkConstraint) => constraint.boneIds.some((id) => owned.has(id))
+  const moves = (id: string) =>
+    names.includes(id) || names.includes(`${id}.x`) || names.includes(`${id}.y`)
 
-  // A chain the motion bends the other way takes the motion's bend.
+  // A chain the motion bends the other way takes the motion's bend, unless earlier keys move
+  // its target (they were solved with the bend it has).
+  const keyedTarget = (constraint: IkConstraint) =>
+    project.tracks.some(
+      (track) => track.boneId === constraint.targetId && track.keyframes.length > 0,
+    )
   const ik = (project.ik ?? []).map((constraint) => {
     if (constraint.boneIds.length < 2 || !chains.includes(constraint)) return constraint
+    // the bend holds for the whole document: only a motion in full from its start changes it
+    if (additive || weight.at(start) < 1 || !takes(constraint) || keyedTarget(constraint))
+      return constraint
     let votes = 0
     for (const frame of frames) {
       const [a, b] = constraint.boneIds as [string, string]
@@ -519,27 +549,123 @@ export function applyMotion(
   })
   const solvedProject: Project = { ...project, ik }
   const driven = new Set(chains.flatMap((constraint) => constraint.boneIds))
-  const targets = new Set(chains.map((constraint) => constraint.targetId))
   const dropped = carrier && frames.some((frame) => frame.drop > 0) ? [carrier] : []
+  // An earlier motion's lifts and shifts are written over (to the setup) by a replace.
+  const keyed = (id: string, property: AnimatableProperty) =>
+    !additive &&
+    !(id === c.root && property === 'x') &&
+    project.tracks.some(
+      (track) => isTrackOf(track, { boneId: id }, property) && track.keyframes.length,
+    )
   const lifted = new Set(
-    c.rigBones.filter((id) => names.includes(`${id}.y`) || dropped.includes(id)),
+    c.rigBones.filter(
+      (id) =>
+        owned.has(id) && (names.includes(`${id}.y`) || dropped.includes(id) || keyed(id, 'y')),
+    ),
   )
   const shifted = new Set(
     c.rigBones.filter(
-      (id) => names.includes(`${id}.x`) || (dropped.includes(id) && Math.abs(down.x) > 1e-9),
+      (id) =>
+        owned.has(id) &&
+        (names.includes(`${id}.x`) ||
+          (dropped.includes(id) && Math.abs(down.x) > 1e-9) ||
+          keyed(id, 'x')),
     ),
   )
-  const turned = c.rigBones.filter((id) => !driven.has(id) && id !== c.root)
-  // A ball or wheel on the root turns by the travel over its radius (the pivot-to-tip length).
-  const rolling = motion.travel
+  const rootX =
+    !additive &&
+    !!c.root &&
+    owned.has(c.root) &&
+    (travels ||
+      project.tracks.some(
+        (track) => isTrackOf(track, { boneId: c.root! }, 'x') && track.keyframes.length,
+      ))
+  const turned = c.rigBones.filter(
+    (id) => !driven.has(id) && id !== c.root && owned.has(id) && (!additive || names.includes(id)),
+  )
+  // A limb hangs from a written bone: an arm is re-keyed to follow it, a leg keeps its foot.
+  const moved = new Set([...turned, ...lifted, ...shifted, ...(rootX ? [c.root!] : [])])
+  const under = (constraint: IkConstraint) => {
+    for (let id = c.bones[constraint.boneIds[0]].parentId; id; id = c.bones[id]?.parentId ?? null)
+      if (moved.has(id)) return true
+    return false
+  }
+  const written = chains.filter(
+    (constraint) =>
+      (takes(constraint) && (!additive || constraint.boneIds.some(moves))) ||
+      (!isLeg(constraint) && under(constraint)),
+  )
+  const targets = new Set(written.map((constraint) => constraint.targetId))
+  // A foot on a leg that keeps its target keeps its angle when the body above it moves.
+  const planted = new Set(
+    c.rigBones.filter((id) => {
+      const parent = c.bones[id].parentId
+      const chain = chains.find((constraint) => constraint.boneIds.at(-1) === parent)
+      return !turned.includes(id) && !!chain && !written.includes(chain) && under(chain)
+    }),
+  )
+  // A ball or wheel on the root turns by the root's travel over its radius (the pivot-to-tip
+  // length), as written: it slows and stops with the root.
+  const rolling = rootX
     ? Object.keys(c.bones).filter(
         (id) =>
           !c.rigBones.includes(id) &&
           c.bones[id].parentId === c.root &&
           c.bones[id].length > 0 &&
-          ROLLS.test(id),
+          ROLLS.test(id) &&
+          (travels ||
+            project.tracks.some(
+              (track) => isTrackOf(track, { boneId: id }, 'rotation') && track.keyframes.length,
+            )),
       )
     : []
+
+  // Each frame: the base (the keys already there, IK solved) and the motion composed per bone,
+  // then each written limb's target (a leg's in artboard space, any other at its tip).
+  const restTips = new Map(
+    chains.map((constraint) => {
+      const last = constraint.boneIds.at(-1)!
+      return [constraint, applyMatrix(c.world.get(last)!, { x: c.bones[last].length, y: 0 })]
+    }),
+  )
+  const compose = (i: number) => {
+    const frame = frames[i]
+    const w = weight.at(frame.time)
+    const base = poseAt(project, frame.time)
+    const baseWorld = boneWorldMatrices(project, base)
+    const pose: Pose = { ...base }
+    for (const id of c.rigBones)
+      if (owned.has(id))
+        pose[id] = additive
+          ? addLocal(base[id], frame.pose[id], c.setup[id], w)
+          : blendLocal(base[id], frame.pose[id], w)
+    // the root's rotation is never written (turned leaves it out), so it plays as the base's
+    if (c.root) pose[c.root] = { ...pose[c.root], rotation: base[c.root].rotation }
+    const world = boneWorldMatrices(project, pose)
+    for (const constraint of written) {
+      const last = constraint.boneIds.at(-1)!
+      let tip = applyMatrix(world.get(last)!, { x: c.bones[last].length, y: 0 })
+      if (isLeg(constraint) && takes(constraint)) {
+        let motionTip = tipAt(i, last, corrections)
+        // a mask without the root: the leg moves from its hip where the body stands, not with
+        // the motion's travel and drop
+        if (!additive && c.root && !owned.has(c.root)) {
+          const top = constraint.boneIds[0]
+          const [at, from] = [world.get(top)!, frame.world.get(top)!]
+          motionTip = { x: motionTip.x + at.e - from.e, y: motionTip.y + at.f - from.f }
+        }
+        const baseTip = applyMatrix(baseWorld.get(constraint.targetId)!, { x: 0, y: 0 })
+        const rest = restTips.get(constraint)!
+        tip = additive
+          ? { x: baseTip.x + w * (motionTip.x - rest.x), y: baseTip.y + w * (motionTip.y - rest.y) }
+          : { x: lerp(baseTip.x, motionTip.x, w), y: lerp(baseTip.y, motionTip.y, w) }
+      }
+      const parent = c.bones[constraint.targetId].parentId
+      const local = parent ? applyMatrix(invertMatrix(world.get(parent)!) ?? IDENTITY, tip) : tip
+      pose[constraint.targetId] = { ...pose[constraint.targetId], x: local.x, y: local.y }
+    }
+    return { base, pose, world, baseWorld }
+  }
 
   // Samples per bone; children of a chain keep the world angle forward kinematics gave them.
   const samples = new Map<string, BoneSample[]>()
@@ -549,40 +675,40 @@ export function applyMotion(
     list.push({ timeMs: time, x, y, rotation: nearTurn(rotation, previous) })
     samples.set(id, list)
   }
+  const angled = [...turned, ...planted]
   frames.forEach((frame, i) => {
     if (i < offset || i >= offset + times.length) return
-    const patch = { ...frame.pose, ...targetsAt(i) }
+    const { base, pose: patch, world, baseWorld } = compose(i)
     const solved = boneWorldMatrices(solvedProject, poseAt(solvedProject, null, patch))
-    for (const id of turned) {
+    for (const id of angled) {
       const parent = c.bones[id].parentId
+      const goal = (planted.has(id) ? baseWorld : world).get(id)!
       const rotation =
         parent && driven.has(parent)
-          ? degreesOf(frame.world.get(id)!) - degreesOf(solved.get(parent)!)
+          ? degreesOf(goal) - degreesOf(solved.get(parent)!)
           : patch[id].rotation
       push(id, frame.time, patch[id].x, patch[id].y, nearTurn(rotation, patch[id].rotation))
     }
     for (const id of rolling) {
-      const roll = ((speed * (frame.time - start)) / c.bones[id].length) * (180 / Math.PI)
-      push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation + roll)
+      // the base's own turn, plus the travel the written root adds to the base's
+      const roll = (patch[c.root!].x - base[c.root!].x) / c.bones[id].length
+      const rotation = base[id].rotation + roll * (180 / Math.PI)
+      // whole turns count: no nearTurn, which would take a fast wheel the shorter way back
+      samples.set(id, [...(samples.get(id) ?? []), { timeMs: frame.time, ...patch[id], rotation }])
     }
-    for (const id of new Set([
-      ...targets,
-      ...lifted,
-      ...shifted,
-      ...(motion.travel && c.root ? [c.root] : []),
-    ]))
-      if (!turned.includes(id)) push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation)
+    for (const id of new Set([...targets, ...lifted, ...shifted, ...(rootX ? [c.root!] : [])]))
+      if (!angled.includes(id)) push(id, frame.time, patch[id].x, patch[id].y, patch[id].rotation)
   })
 
-  const written: [string, AnimatableProperty][] = []
-  for (const id of [...turned, ...rolling]) written.push([id, 'rotation'])
-  for (const id of lifted) written.push([id, 'y'])
-  for (const id of shifted) written.push([id, 'x'])
-  for (const id of targets) written.push([id, 'x'], [id, 'y'])
-  if (motion.travel && c.root) written.push([c.root, 'x'])
+  const outputs: [string, AnimatableProperty][] = []
+  for (const id of [...angled, ...rolling]) outputs.push([id, 'rotation'])
+  for (const id of lifted) outputs.push([id, 'y'])
+  for (const id of shifted) outputs.push([id, 'x'])
+  for (const id of targets) outputs.push([id, 'x'], [id, 'y'])
+  if (rootX) outputs.push([c.root!, 'x'])
 
   let tracks = project.tracks
-  for (const [boneId, property] of written) {
+  for (const [boneId, property] of outputs) {
     // each track is thinned on its own value: a bone whose y moves keeps no rotation keys
     // for it (the redundant_keys check, svg-bones.md, found every frame kept)
     const key = property as 'x' | 'y' | 'rotation'
@@ -603,6 +729,9 @@ export function applyMotion(
     const index = tracks.findIndex((track) => isTrackOf(track, { boneId }, property))
     const old =
       index >= 0 ? tracks[index].keyframes.filter((k) => k.time < start || k.time > end) : []
+    // a key the motion ends inside of that holds still holds after it
+    const held = index >= 0 ? tracks[index].keyframes.filter((k) => k.time <= end).at(-1) : null
+    if (held?.easing.kind === 'hold' && keyframes.length) keyframes.at(-1)!.easing = held.easing
     const track = {
       ...(index >= 0 ? tracks[index] : newTrack(newId(), { boneId }, property)),
       keyframes: [...old, ...keyframes].sort((a, b) => a.time - b.time),
@@ -618,13 +747,13 @@ export function applyMotion(
  * writes the same keys. It lives here, not with the other bone commands, so the motion
  * library loads with the Bones panel's Motion menu, not at the editor's first open.
  */
-export function ApplyMotionCommand(motionId: string, atMs: number): Command {
+export function ApplyMotionCommand(motionId: string, atMs: number, blend?: MotionBlend): Command {
   const prefix = crypto.randomUUID()
   return {
     label: 'Apply motion',
     apply(project) {
       let count = 0
-      return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`)
+      return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`, blend)
     },
     invert(preApplyProject) {
       return preApplyProject

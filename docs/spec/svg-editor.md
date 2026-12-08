@@ -1596,7 +1596,11 @@ turns about it`), align and distribute (the editor's
     panel's Motion menu does (`ApplyMotionCommand`; svg-asset-library.md, 10 and 15);
     `svg_read` lists the drawing's `motions` (`motionsFor`), and an unknown one is refused
     naming them (2026-12-07, parity audit S1; `applyMotion writes a motion svg_read lists as
-the Motion menu does, and names the drawing's motions when refused`);
+the Motion menu does, and names the drawing's motions when refused`). On a rigged asset it
+    also takes `mask`, `crossfade`, `additive` and `weight` to blend the motion with the keys
+    already there (svg-asset-library.md, 10, Blending; owner, 2026-12-02); the same op and
+    `ApplyMotionCommand` serve the app's AI, the CLI and MCP, and the Motion menu applies a
+    motion without them;
   - `document`: artboard size and background; `importLottie {file}` replaces the drawing
     with a Lottie JSON or dotLottie file, as File › Import Lottie does in a host that cannot
     open a new tab (`importLottieBytes`, the menu's own reading; the drawing keeps its name,

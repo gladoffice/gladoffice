@@ -3147,6 +3147,9 @@
       "tests": [
         "apps/svg/src/agent/asset-ops.test.ts › applyMotion writes a motion svg_read lists as the Motion menu does, and names the drawing's motions when refused",
         "apps/svg/src/agent/asset-ops.test.ts › applyMotion writes a pixel asset's clip",
+        "apps/svg/src/library/motion-blend.test.ts › applyMotion op: applies, blends and refuses what it cannot do",
+        "apps/svg/src/library/motion-blend.test.ts › an upper-body wave over a walk leaves the feet, legs, hips and root exactly as they were",
+        "apps/svg/src/library/motion-blend.test.ts › an additive idle over a walk adds its offsets times the weight and keeps the feet planted",
         "packages/cli/tests/svg.test.ts › svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless"
       ],
       "status": "covered"

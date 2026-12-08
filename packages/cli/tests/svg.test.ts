@@ -303,6 +303,7 @@ describe('svg command', () => {
     })
     const ops = [
       { op: 'applyMotion', motion: 'walk' },
+      { op: 'applyMotion', motion: 'wave', at: 500, mask: 'upperBody', crossfade: 300 },
       { op: 'setSwatch', swatch: 'skin', color: '#7fa0e9' },
     ]
     const r = await cli(['svg', 'apply', person, '--ops', writeOps(dir, ops)], dir)
@@ -473,8 +474,9 @@ describe('svg command', () => {
     // the raw JSON Schema form was about 37 KB; 24,000 until rectangle radii and ellipse arcs
     // (shape handles) and addShape with the gallery's ids (Basic shapes) met in build 26:
     // 25,375 together; 27,280 with the parity ops (applyMotion, setSwatch, importLottie,
-    // transform's anchor, the Trace image dialog's settings; 2026-12-07)
-    expect(total).toBeLessThan(27_500)
+    // transform's anchor, the Trace image dialog's settings; 2026-12-07); 27,631 with
+    // applyMotion's blending fields (svg-asset-library.md, 10, Blending)
+    expect(total).toBeLessThan(27_700)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)
