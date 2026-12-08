@@ -464,7 +464,10 @@ class EditorStore {
     const amend = (doc: ArtboardDocument) => produce(doc, fn)
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
-    this.doc = amend(this.doc)
+    // a new stamp: the shell counts the change as a revision, also while the document is
+    // already unsaved, so a save written before it never marks it saved (shell.md, Save state)
+    const stamp = Math.max(Date.now(), this.doc.updatedAt + 1)
+    this.doc = produce(amend(this.doc), (draft) => void (draft.updatedAt = stamp))
     this.dirty = true
     return true
   }
