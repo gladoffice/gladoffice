@@ -3,10 +3,12 @@
 // view it leaves (docs/spec/svg-editor.md, Tools and Editing; docs/testing/coverage/svg.json).
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { loadLazyParts } from '../lazy-parts'
 import type { SceneNode } from '../model/types'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
+beforeAll(() => loadLazyParts())
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()
