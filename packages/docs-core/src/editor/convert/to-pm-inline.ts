@@ -167,6 +167,7 @@ function runMarks(run: Run): PmMark[] {
         fieldId,
         fieldPart: run.zoteroFieldPart ?? null,
         ...(run.fldCodeXml ? { code: run.fldCodeXml } : {}),
+        ...(run.fldSimple ? { simple: true } : {}),
       },
     })
   }

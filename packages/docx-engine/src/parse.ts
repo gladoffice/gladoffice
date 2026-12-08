@@ -4128,12 +4128,21 @@ function extractRuns(
             const eq = eqField(fieldInstr)!
             pushRun({ ...resultFormat(), text: eq.text, math: { omml: eq.omml } }, rev)
           } else if (fieldCachedRuns.length > 0) {
-            // any other field (HYPERLINK with switches, MERGEFIELD mail-merge
-            // labels...): the cached result is still the visible text — keep it
-            // as plain runs. Body paragraphs with these fields stay on the
-            // passthrough path (onlyXeFields rejects them), so this only feeds
-            // display-only contexts such as table cells and textbox content.
-            for (const cached of fieldCachedRuns) pushRun(cached, rev)
+            // any other field (MERGEFIELD, SEQ, a formula, IF with fields nested in its
+            // code...): its result in the first result run's format, its code kept as read.
+            // Body paragraphs with these fields stay on the passthrough path (onlyXeFields
+            // rejects them), so this feeds table cells and text boxes; a field without a
+            // result is kept by the writer (lostMarkers)
+            pushRun(
+              {
+                ...resultFormat(),
+                text: fieldCached,
+                instrField: fieldInstr.trim(),
+                ...(fieldCode ? { fldCodeXml: fieldCode.join('') } : {}),
+                ...(link ? { link } : {}),
+              },
+              rev,
+            )
           }
           fieldInstr = ''
           fieldSeparated = false
@@ -4255,21 +4264,21 @@ function extractRuns(
       } else if (run) pushRun(run, rev)
     }
   }
-  // w:fldSimple carrying an instruction the complex-field path folds (XE,
-  // REF, simple inline fields) becomes the same run, so the paragraph stays
-  // editable and the field survives regeneration; other instructions keep
-  // their cached result as plain runs
+  // w:fldSimple becomes the run the complex-field path makes (XE, REF) or one field run
+  // written back as a w:fldSimple, so the field survives regeneration
   const foldSimpleField = (node: XNode, link: Run['link'] | undefined, rev?: RevCtx) => {
     const instr = String(attrsOf(node)['w:instr'] ?? '')
     const xe = XE_INSTR_RE.exec(instr)
     const ref = REF_INSTR_RE.exec(instr)
-    if (!xe && !ref && !SIMPLE_INLINE_FIELD_RE.test(instr) && !STYLEREF_INSTR_RE.test(instr)) {
-      walk(childrenOf(node), link, rev)
-      return
-    }
     const first = runs.length
     walk(childrenOf(node), link, rev)
     const cached = runs.splice(first)
+    const modeled = xe || ref || SIMPLE_INLINE_FIELD_RE.test(instr) || STYLEREF_INSTR_RE.test(instr)
+    // a result one text run cannot hold (INCLUDEPICTURE's picture) stays as read
+    if (!instr.trim() || (!modeled && cached.some((r) => r.image || r.math))) {
+      runs.push(...cached)
+      return
+    }
     const text = cached.map((r) => r.text).join('')
     const format = cached[0]
       ? Object.fromEntries(Object.entries(cached[0]).filter(([k]) => !RESULT_FORMAT_SKIP.has(k)))
@@ -4295,6 +4304,7 @@ function extractRuns(
           ...format,
           text: text || ' ',
           instrField: instr.trim(),
+          fldSimple: true,
           ...(dirty ? { fldDirty: true } : {}),
           ...(link ? { link } : {}),
         },

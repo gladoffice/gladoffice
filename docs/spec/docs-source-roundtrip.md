@@ -199,6 +199,32 @@ engine.
   - `typing into a table cell keeps a bookmark that ends after its paragraph`
   - `typing into a table cell keeps the bookmarks in its row`
   - `a bookmark removed from a paragraph is not written back`
+- **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
+  lost, so the field guard refused the save). A field in a table cell or text box that the
+  editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
+  form fields) is read as one field run: its result in the first result run's format, its
+  code (begin through separate) kept as read and written back, as a citation's is. A
+  `w:fldSimple` is written back as a `w:fldSimple`. A rewritten paragraph or cell paragraph
+  also keeps, with their ids, the comment markers of comments no run holds (a range over
+  paragraphs or cells, a range around no text) and the fields without a result it does not
+  write: starts after its properties, ends and fields at its end, as bookmarks; comment
+  markers between a cell's paragraphs are kept as bookmark markers are. A comment the user
+  deleted loses its markers at save (`removeDeletedCommentMarkers`). Limits until Beta's strict writer: a
+  comment range kept this way covers the whole paragraph; a field without a result moves to
+  the end of its paragraph; a field's result runs after the first take its format; a
+  comment the user keeps after deleting all its text stays at that paragraph.
+  Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
+  - `typing into a table cell keeps a formula field`
+  - `typing into a table cell keeps an IF field and the field nested in it`
+  - `typing into a table cell keeps a mail-merge field without a result`
+  - `typing into a table cell keeps a simple field the editor does not model`
+  - `typing into a paragraph keeps a simple field as a simple field`
+  - `typing into a commented paragraph keeps the comment around its text`
+  - `typing into the first paragraph of a comment over two paragraphs leaves it paired`
+  - `typing into the last paragraph of a comment over two paragraphs leaves it paired`
+  - `typing into a paragraph keeps a comment whose range holds no text`
+  - `typing into a table cell keeps a comment that starts in it and ends in another cell`
+  - `Enter in a commented paragraph writes the comment once`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
   so `docProps/core.xml` stays as it was. A save that changes the document updates
   `dcterms:modified` to the save time and adds one to `cp:revision`, as Word does;
@@ -218,13 +244,13 @@ engine.
 
 ## Every field written once
 
-The Alpha Word save checks the writer's output and does not change the writer (owner
-decision, 2026-12-07: the checker-only field guard; simplified after review round 3). After
-the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the corpus round
-trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`) counts the
-fields the editor does not model, part by part, in the file as opened and in the bytes
-written. The written bytes
-are next's, byte for byte. Keywords are read case-insensitively (`eq` is EQ).
+The Alpha Word save checks the writer's output (owner decision, 2026-12-07: the
+checker-only field guard; simplified after review round 3); since 2026-12-08 the writer also
+keeps the fields a rewritten paragraph or cell holds (Writer hygiene, Fields and comment ranges
+stay). After the writer, in the app, the CLI (`packages/cli/src/formats/docx.ts`) and the
+corpus round trip, one read-only check (`packages/docs-core/src/editor/convert/field-check.ts`)
+counts the fields the editor does not model, part by part, in the file as opened and in the
+bytes written. Keywords are read case-insensitively (`eq` is EQ).
 
 - **Only fields the editor does not model.** The editor shows and remakes page numbers and
   counts, DATE, TIME, CREATEDATE, SAVEDATE, FILENAME, AUTHOR, PAGEREF, REF, XE, STYLEREF,
@@ -265,8 +291,8 @@ Known limits (accepted, 2026-12-07):
 A refused save writes nothing; the edits stay in the open tab and the message
 (`appDocsFieldLost`) says to undo the change or save a copy in another format (Save As). The
 CLI exits with a conversion error naming the part and the field. Bookmarks and comment ranges
-are not checked here (the corpus counts them). The writer changes that keep fields in place
-are the starting point of Beta's strict writer (TODO.md).
+are not checked here (the corpus counts them). Keeping every marker and field exactly in
+place is Beta's strict writer (TODO.md).
 
 `apps/docs/tests/field-guard.test.ts`:
 

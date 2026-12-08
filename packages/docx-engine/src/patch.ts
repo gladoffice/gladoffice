@@ -10,11 +10,12 @@ import {
   generateParagraphXml,
   generateTableModelXml,
   inlineRunsXml,
+  lostMarkers,
   mergePPrFormat,
   patchTextboxContents,
   splitXmlChildren,
   type TextboxParaPatch,
-  withBookmarkMarkers,
+  withMarkers,
 } from './generate'
 import {
   NOTE_CONTENT_TYPE,
@@ -1540,6 +1541,12 @@ export async function saveDocx(
 
   const parts: string[] = [...detachedOpaque]
   const keepParaId = paraIdKeeper(documentXml, elements, finalBlocks)
+  // comments some paragraph's runs write (one split by Enter goes with the runs, not twice)
+  const carriedComments = new Set(
+    finalBlocks.flatMap((fb) =>
+      fb.kind === 'generated' ? fb.block.runs.flatMap((r) => r.commentIds ?? []) : [],
+    ),
+  )
   for (let i = 0; i < finalBlocks.length; i++) {
     const fb = finalBlocks[i]
     let xml: string
@@ -1551,12 +1558,14 @@ export async function saveDocx(
       fbDocxIndex = fb.docxIndex
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
-      // the original paragraph's bookmarks keep their ids and places at its ends, so one
-      // that ends in another paragraph stays paired; only a name new to it is written anew
+      // the original paragraph's bookmarks, the comment markers and resultless fields the
+      // rewrite lost keep their ids and places at its ends, so one that ends in another
+      // paragraph stays paired; only a bookmark name new to it is written anew
       const el = fb.docxIndex !== undefined ? elements[fb.docxIndex] : undefined
       const original = el ? documentXml.slice(el.start, el.end) : ''
+      const isPara = /^<w:p[\s>]/.test(original)
       const names = new Set([...(fb.block.bookmarks ?? []), ...(fb.block.hiddenBookmarks ?? [])])
-      const marks = /^<w:p[\s>]/.test(original)
+      const marks = isPara
         ? bookmarkMarkers(original, (n) => names.has(n))
         : { starts: '', ends: '', names: new Set<string>() }
       const fresh = (list?: string[]) => list?.filter((n) => !marks.names.has(n))
@@ -1569,7 +1578,11 @@ export async function saveDocx(
         },
         genCtx,
       )
-      xml = keepParaId(withBookmarkMarkers(xml, marks), fb.docxIndex)
+      const lost = isPara ? lostMarkers(original, xml, carriedComments) : { starts: '', ends: '' }
+      xml = keepParaId(
+        withMarkers(xml, { starts: marks.starts + lost.starts, ends: marks.ends + lost.ends }),
+        fb.docxIndex,
+      )
     } else if (fb.kind === 'table') {
       fbDocxIndex = fb.docxIndex
       xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)
