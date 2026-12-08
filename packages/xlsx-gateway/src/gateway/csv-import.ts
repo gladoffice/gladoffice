@@ -14,8 +14,6 @@ import { validateSheetName } from './xlsx-sheets'
 import { decodeText, detectLegacyEncoding } from '@gladoffice/platform/text-legacy'
 import { decodeTextAs } from '@gladoffice/platform/text'
 
-const DELIMITERS = [',', ';', '\t'] as const
-
 /** Excel's sheet bounds; anything past them cannot land in a workbook anyway. */
 export const MAX_CSV_ROWS = 1_048_576
 export const MAX_CSV_COLS = 16_384
@@ -45,58 +43,75 @@ export function splitSepDeclaration(text: string): { text: string; delimiter?: s
   return { text: text.slice(match[0].length), delimiter: match[1]! }
 }
 
-/// Counts delimiter occurrences outside quotes over the first lines and
-/// picks the most frequent one; ties favor the comma. A `sep=` line wins.
-/// `decimalComma`: where the region's decimal is a comma, a comma between two digits is a
-/// decimal, not a delimiter, and ties favour the semicolon, as the engine's `sniff` does
-/// (docs/spec/editors/spreadsheet.md, Region formats).
-export function sniffDelimiter(input: string, decimalComma = false): string {
+/** The CLI's `--delimiter` names; `auto` (none) is the delimiter rule. */
+export const DELIMITER_CHOICES = { comma: ',', semicolon: ';', tab: '\t' } as const
+
+/** What the delimiter rule found; an ambiguous file's other reading is `alternative`. */
+export interface CsvDelimiter {
+  delimiter: string
+  ambiguous: boolean
+  alternative?: string
+}
+
+const isDigit = (character: string | undefined): boolean =>
+  character !== undefined && character >= '0' && character <= '9'
+
+/// The delimiter rule without the prose guard (docs/spec/editors/spreadsheet.md, CSV
+/// delimiter), as the engine's `sniff` in csv_import.rs; the shared case table keeps them in step.
+function sniff(input: string, decimalComma: boolean): CsvDelimiter {
   const { text, delimiter } = splitSepDeclaration(input)
-  if (delimiter !== undefined) return delimiter
-  const sample = text
+  if (delimiter !== undefined) return { delimiter, ambiguous: false }
+  const lines = text
     .slice(0, 64 * 1024)
     .split(/\r?\n/)
+    .filter((line) => line !== '')
     .slice(0, 20)
-  const counts = new Map<string, number>(DELIMITERS.map((d) => [d, 0]))
+  let tabLines = 0
+  let semicolonLines = 0
+  let commaLines = 0
+  let decimalCommas = true
   // Quote state carries across lines: a quoted field may span line breaks,
   // and delimiters inside it must never be counted.
   let quoted = false
-  for (const line of sample) {
+  for (const line of lines) {
+    let tabs = 0
+    let semicolons = 0
+    let commas = 0
     for (let index = 0; index < line.length; index += 1) {
       const character = line[index]
-      if (character === undefined) continue
       if (character === '"') {
         // An escaped quote ("") stays inside the quoted field; only a lone
         // quote toggles quoting, mirroring parseCsv below.
-        if (quoted && line[index + 1] === '"') {
-          index += 1
-        } else {
-          quoted = !quoted
-        }
-      } else if (
-        !quoted &&
-        counts.has(character) &&
-        !(
-          decimalComma &&
-          character === ',' &&
-          /\d/.test(line[index - 1] ?? '') &&
-          /\d/.test(line[index + 1] ?? '')
-        )
-      ) {
-        counts.set(character, (counts.get(character) ?? 0) + 1)
+        if (quoted && line[index + 1] === '"') index += 1
+        else quoted = !quoted
+      } else if (quoted) continue
+      else if (character === '\t') tabs += 1
+      else if (character === ';') semicolons += 1
+      else if (character === ',') {
+        commas += 1
+        if (!isDigit(line[index - 1]) || !isDigit(line[index + 1])) decimalCommas = false
       }
     }
+    if (commas > 1) decimalCommas = false
+    if (tabs > 0) tabLines += 1
+    if (semicolons > 0) semicolonLines += 1
+    if (commas > 0) commaLines += 1
   }
-  let best: string = decimalComma ? ';' : DELIMITERS[0]
-  let bestCount = counts.get(best) ?? 0
-  for (const delimiter of DELIMITERS) {
-    const count = counts.get(delimiter) ?? 0
-    if (count > bestCount) {
-      best = delimiter
-      bestCount = count
-    }
+  const onMostLines = (count: number) =>
+    count > 0 && count * 2 >= lines.length && count >= commaLines
+  if (onMostLines(tabLines)) return { delimiter: '\t', ambiguous: false }
+  if (onMostLines(semicolonLines)) return { delimiter: ';', ambiguous: false }
+  if (commaLines > 0 && decimalCommas) {
+    // Excel's list separator where the decimal is a comma: one column of decimals
+    const [chosen, alternative] = decimalComma ? [';', ','] : [',', ';']
+    return { delimiter: chosen, ambiguous: true, alternative }
   }
-  return best
+  return { delimiter: ',', ambiguous: false }
+}
+
+/// The delimiter rule before the prose guard; `decimalComma`: the region's decimal is a comma.
+export function sniffDelimiter(input: string, decimalComma = false): string {
+  return sniff(input, decimalComma).delimiter
 }
 
 export function parseCsv(input: string, delimiter = sniffDelimiter(input)): string[][] {
@@ -272,15 +287,28 @@ export async function csvToXlsxBufferForOpen(
  * `;`/tab table must not collapse just because its first line is a title).
  * A `sep=` line is Excel's own declaration and skips the guard.
  */
-export function resolveImportDelimiter(csvText: string): string {
-  const declared = splitSepDeclaration(csvText).delimiter
-  if (declared !== undefined) return declared
-  const sniffed = sniffDelimiter(csvText)
-  if (sniffed === ',') return sniffed
-  const sniffedRows = parseCsv(csvText, sniffed)
+export function resolveImportDelimiter(csvText: string, decimalComma = false): string {
+  return csvDelimiter(csvText, decimalComma).delimiter
+}
+
+/**
+ * The CSV delimiter rule with its prose guard (docs/spec/editors/spreadsheet.md, CSV
+ * delimiter), as the engine's `resolve`: what every CSV reader outside the engine calls.
+ */
+export function csvDelimiter(csvText: string, decimalComma = false): CsvDelimiter {
+  const sniffed = sniff(csvText, decimalComma)
+  const { delimiter } = sniffed
+  if (
+    sniffed.ambiguous ||
+    delimiter === ',' ||
+    splitSepDeclaration(csvText).delimiter !== undefined
+  )
+    return sniffed
+  const sniffedRows = parseCsv(csvText, delimiter)
   if (sniffedRows.length === 0 || sniffedRows[0]!.length !== 1) return sniffed
   if (bodyRowsAgreeOnWidth(sniffedRows.slice(1))) return sniffed
-  if (parseCsv(csvText, ',').every((row) => row.length === 1)) return ','
+  if (parseCsv(csvText, ',').every((row) => row.length === 1))
+    return { delimiter: ',', ambiguous: false }
   return sniffed
 }
 

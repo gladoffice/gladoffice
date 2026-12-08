@@ -64,7 +64,14 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
     runtime.univer.__getInjector().get(ILayoutService).focus()
   }
 
-  async function handleInspectWorkbook(): Promise<void> {
+  /// File › Open's workbook, or the tab's CSV again at another delimiter (Reopen as…, the
+  /// ambiguous CSV's notice; spreadsheet.md, CSV delimiter)
+  const handleInspectWorkbook = (): Promise<void> =>
+    openFrom(() => window.desktopApi.selectWorkbook())
+  const handleReopenText = (delimiter?: string): Promise<void> =>
+    openFrom(async () => (await window.desktopApi.reopenText?.(delimiter)) ?? null)
+
+  async function openFrom(select: () => Promise<WorkbookFile | null>): Promise<void> {
     if (workbookOpeningRef.current) return
     workbookOpeningRef.current = true
     setOpeningWorkbook(true)
@@ -77,7 +84,7 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       if (!window.desktopApi) {
         throw new Error(t('appBridgeUnavailable'))
       }
-      const selected = await window.desktopApi.selectWorkbook()
+      const selected = await select()
       if (!selected) {
         setMessage(t('appOpenCanceled'))
         finishOpening()
@@ -94,6 +101,18 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       setMessage(t('appOpened', { name: selected.name }))
       // a CSV larger than a sheet: say what was left out, as Excel does
       if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
+      // an ambiguous CSV: one button opens it the other way
+      const alternative = selected.delimiterAlternative
+      if (alternative !== undefined) {
+        const separators = alternative === ','
+        showToast(t(separators ? 'appCsvOpenedDecimal' : 'appCsvOpenedSeparators'), 'info', null, {
+          duration: REVIEW_NOTICE_MS,
+          action: {
+            label: t(separators ? 'appCsvOpenSeparators' : 'appCsvOpenDecimal'),
+            onClick: () => void handleReopenText(alternative),
+          },
+        })
+      }
       // a newer GladOffice's .gladsheet opens read-only until Save As (shell.md); a merged
       // one names what a person should check before saving marks it reviewed
       const notices = [
@@ -108,5 +127,5 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       finishOpening()
     }
   }
-  return { focusSheetGrid, handleInspectWorkbook }
+  return { focusSheetGrid, handleInspectWorkbook, handleReopenText }
 }

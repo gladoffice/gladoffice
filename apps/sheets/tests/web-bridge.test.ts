@@ -247,10 +247,11 @@ async function mount({
   const put = vi.fn(async () => {})
   const onDirty = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
+  const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
     {
       file,
-      platform: { autosave: { put }, files: { open } } as never,
+      platform: { autosave: { put }, files: { open }, dialogs: { confirm } } as never,
       lang: 'en',
       onDirty,
       onTitle: vi.fn(),
@@ -287,6 +288,7 @@ async function mount({
     metadata,
     put,
     onDirty,
+    confirm,
     requests,
     splitSave: () => {
       reopen = true
@@ -685,6 +687,30 @@ describe('the office converter', () => {
     expect(await second.api.reopenWorkbook(id)).not.toBeNull()
     expect(worker.csv.length).toBe(opens + 1)
     expect(worker.files).toEqual([])
+  })
+
+  // spreadsheet.md, CSV delimiter
+  it('a reopen after an edit asks first', async () => {
+    const csv = { ...book('Prices.csv'), bytes: new TextEncoder().encode('1,5\n2,25\n') }
+    const { api, metadata, confirm, onDirty } = await mount({ file: csv })
+    // an unedited tab reopens at once, split where asked
+    const reopened = await api.reopenText(',')
+    expect(confirm).not.toHaveBeenCalled()
+    expect(worker.csv.at(-1)).toMatchObject({ name: 'Prices.csv', delimiter: ',' })
+    expect(reopened.sessionId).not.toBe(metadata.sessionId)
+    expect(onDirty).toHaveBeenLastCalledWith(false)
+    // after an edit it asks; No keeps the tab as it is
+    api.notifyPendingEdits(1)
+    const opens = worker.csv.length
+    expect(await api.reopenText(';')).toBeNull()
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(worker.csv.length).toBe(opens)
+    confirm.mockResolvedValueOnce(true)
+    expect(await api.reopenText(undefined)).not.toBeNull()
+    expect(worker.csv.at(-1)).toMatchObject({ delimiter: undefined })
+    // a workbook that did not open from text has nothing to reopen
+    const xlsx = await mount()
+    expect(await xlsx.api.reopenText(',')).toBeNull()
   })
 
   it('a CSV reaches the engine worker as its raw bytes and the page decodes nothing', async () => {

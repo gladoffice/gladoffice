@@ -2,12 +2,13 @@
 // Modified by GladOffice.
 import {
   blankXlsxBuffer,
+  csvDelimiter,
   decodeCsvBuffer,
+  DELIMITER_CHOICES,
   parseCsv,
-  sniffDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
-import type { Warning } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 
 interface CsvInfo {
   rows: number
@@ -15,9 +16,25 @@ interface CsvInfo {
   delimiter: string
 }
 
+let chosenDelimiter: string | undefined
+
+/**
+ * `--delimiter auto|comma|semicolon|tab` for the CSVs this command opens (spreadsheet.md, CSV
+ * delimiter); set and cleared around the command, as `--region` is.
+ */
+export function useCsvDelimiter(choice: string | undefined): void {
+  if (choice === undefined || choice === 'auto') {
+    chosenDelimiter = undefined
+    return
+  }
+  if (!Object.hasOwn(DELIMITER_CHOICES, choice))
+    throw new CliError(EXIT.usage, `--delimiter ${choice}: auto, comma, semicolon or tab`)
+  chosenDelimiter = DELIMITER_CHOICES[choice as keyof typeof DELIMITER_CHOICES]
+}
+
 export function csvInfo(bytes: Uint8Array): CsvInfo {
   const text = decodeCsvBuffer(bytes)
-  const delimiter = sniffDelimiter(text)
+  const { delimiter } = csvDelimiter(text)
   const rows = parseCsv(text, delimiter)
   return {
     rows: rows.length,
@@ -38,9 +55,10 @@ export async function csvToXlsx(
   warn: (warning: Warning) => void,
 ): Promise<Uint8Array> {
   // `convert --region` reads the fields as that region writes them; taken before any await,
-  // as one MCP server runs many conversions
+  // as one MCP server runs many conversions (and `--delimiter` likewise)
   const marks = regionCsvMarks()
   const region = marks === undefined ? undefined : { marks, shortDate: regionFormats().shortDate }
+  const delimiter = chosenDelimiter
   const { XlsxEngineClient } = await import('./xlsx-engine')
   const client = new XlsxEngineClient()
   try {
@@ -49,6 +67,7 @@ export async function csvToXlsx(
       new Uint8Array(await blankXlsxBuffer(sheetName, region !== undefined)),
       `${sheetName}.csv`,
       region,
+      delimiter,
     )
     if (opened.truncatedRows || opened.truncatedColumns)
       warn({

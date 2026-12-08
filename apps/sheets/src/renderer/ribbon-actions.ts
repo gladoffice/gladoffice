@@ -97,6 +97,11 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     ctx.setMessage(command.slice('error:'.length))
     return
   }
+  // From Text/CSV's dialog: the delimiter chosen, none for Automatic
+  if (command.startsWith('import-csv:')) {
+    handleImportCsv(ctx.dataToolsContext(), command.slice('import-csv:'.length) || undefined)
+    return
+  }
   if (command === 'chart-select-data' || command === 'chart-format-pane') {
     const editKey = ctx.selectedVisual
       ? (ctx.selectedVisual.chartPath ?? ctx.selectedVisual.id)
@@ -471,7 +476,8 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       ctx.openDialog({ kind: 'equation' })
       return
     case 'import-csv':
-      handleImportCsv(ctx.dataToolsContext())
+      // the delimiter first; its OK runs `import-csv:<delimiter>` (spreadsheet.md, CSV delimiter)
+      ctx.openDialog({ kind: 'csv-delimiter', reopen: false })
       return
     case 'insert-checkbox': {
       // The DV command gate in App cancels this (with its own message) while

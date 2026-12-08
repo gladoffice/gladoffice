@@ -37,6 +37,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'password',
       'sheet',
       { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },
+      {
+        key: 'delimiter',
+        choices: ['auto', 'comma', 'semicolon', 'tab'],
+        description: 'csv→xlsx',
+      },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {
@@ -336,7 +341,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Cells of one worksheet of an .xlsx (or .gladsheet) as raw values (0.25, date serials) with formulas by A1 address, plus sheet features (panes, filter, charts, tables). Defaults to the active sheet and up to 500x100 cells (the result says when truncated). stats: counts and the sheet list; formats: styling, column widths, row heights; where: only cells of one kind.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
-    options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats'],
+    options: ['sheet', 'range', 'cols', 'max-rows', 'where', 'stats', 'formats', 'delimiter'],
   },
   {
     name: 'sheet_apply',

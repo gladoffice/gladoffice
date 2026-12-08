@@ -27,7 +27,6 @@ pub const MAX_CSV_BYTES: usize = 256 * 1024 * 1024;
 /// Cells held in memory; each costs about a hundred bytes in the index (a
 /// 5,000,000-cell CSV grew the engine's memory to 577 MiB).
 pub const MAX_CSV_CELLS: usize = 10_000_000;
-const DELIMITERS: [char; 3] = [',', ';', '\t'];
 const SHARED_STRINGS: &str = "xl/sharedStrings.xml";
 /// The sheet streams into the package in pieces of about this size.
 const WRITE_BUFFER_BYTES: usize = 256 * 1024;
@@ -41,6 +40,8 @@ pub struct CsvOpen {
     pub truncated_rows: usize,
     /// Some row held data past Excel's last column.
     pub truncated_columns: bool,
+    /// The delimiter the text was split at, and an ambiguous file's other reading.
+    pub delimiter: CsvDelimiter,
 }
 
 impl WorkbookSessions {
@@ -74,11 +75,12 @@ impl WorkbookSessions {
         let session_id = metadata.session_id.clone();
         let filled = self.fill_csv_session(&mut metadata, text, &skeleton, delimiter, region);
         match filled {
-            Ok((bytes, truncated_rows, truncated_columns)) => Ok(CsvOpen {
+            Ok((bytes, truncated_rows, truncated_columns, delimiter)) => Ok(CsvOpen {
                 metadata,
                 bytes,
                 truncated_rows,
                 truncated_columns,
+                delimiter,
             }),
             Err(error) => {
                 let _ = self.close(&session_id);
@@ -94,7 +96,7 @@ impl WorkbookSessions {
         skeleton: &[u8],
         delimiter: Option<char>,
         region: Option<&CsvRegion>,
-    ) -> Result<(Arc<[u8]>, usize, bool), SidecarError> {
+    ) -> Result<(Arc<[u8]>, usize, bool, CsvDelimiter), SidecarError> {
         let session = self
             .sessions
             .get_mut(&metadata.session_id)
@@ -105,8 +107,8 @@ impl WorkbookSessions {
             ));
         }
         let comma_decimal = region.is_some_and(|region| region.decimal == ',');
-        let delimiter = delimiter.unwrap_or_else(|| resolve(text, comma_decimal));
-        let sheet = build_sheet(text, delimiter, region)?;
+        let delimiter = delimiter.map_or_else(|| resolve(text, comma_decimal), CsvDelimiter::plain);
+        let sheet = build_sheet(text, delimiter.delimiter, region)?;
         let (bytes, sheet_xml_bytes) =
             write_package(skeleton, &session.runtimes[0].worksheet_path, &sheet)?;
         let bytes: Arc<[u8]> = bytes.into();
@@ -117,7 +119,12 @@ impl WorkbookSessions {
             target.source_xml_bytes = sheet_xml_bytes;
         }
         session.runtimes[0].index = sheet.index;
-        Ok((bytes, sheet.truncated_rows, sheet.truncated_columns))
+        Ok((
+            bytes,
+            sheet.truncated_rows,
+            sheet.truncated_columns,
+            delimiter,
+        ))
     }
 }
 
@@ -143,82 +150,114 @@ fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
     }
 }
 
-/// Counts delimiter occurrences outside quotes over the first 20 lines (of the first
-/// 64 Ki characters) and picks the most frequent; ties favour the comma, then the
-/// semicolon. A `sep=` line wins.
-#[cfg(test)]
-pub(crate) fn sniff_delimiter(input: &str) -> char {
-    sniff(input, false)
+/// What the delimiter rule found; `alternative` is an ambiguous file's other reading.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CsvDelimiter {
+    pub delimiter: char,
+    pub alternative: Option<char>,
 }
 
-/// `decimal_comma`: where the region's decimal is a comma, a comma between two digits is a
-/// decimal (`1,50;1,79`), not a delimiter, and ties favour the semicolon (Excel's list
-/// separator there), so a single column of `1,50` stays one column.
-fn sniff(input: &str, decimal_comma: bool) -> char {
+impl CsvDelimiter {
+    fn plain(delimiter: char) -> Self {
+        Self {
+            delimiter,
+            alternative: None,
+        }
+    }
+}
+
+/// The delimiter rule without the prose guard (docs/spec/editors/spreadsheet.md, CSV
+/// delimiter), as `sniff` in the TypeScript import; the shared case table keeps them in step.
+/// `decimal_comma`: the region's decimal is a comma.
+fn sniff(input: &str, decimal_comma: bool) -> CsvDelimiter {
     let (text, declared) = split_sep_declaration(input);
     if let Some(delimiter) = declared {
-        return delimiter;
+        return CsvDelimiter::plain(delimiter);
     }
     let end = text
         .char_indices()
         .nth(64 * 1024)
         .map_or(text.len(), |(index, _)| index);
-    let mut counts = [0usize; 3];
+    let lines: Vec<&str> = text[..end]
+        .split('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .filter(|line| !line.is_empty())
+        .take(20)
+        .collect();
+    let (mut tab_lines, mut semicolon_lines, mut comma_lines) = (0, 0, 0);
+    let mut decimal_commas = true;
     // Quote state carries across lines: a quoted field may span line breaks.
     let mut quoted = false;
-    for line in text[..end].split('\n').take(20) {
+    for line in &lines {
         let bytes = line.as_bytes();
-        let mut index = 0;
         let digit = |at: Option<usize>| {
             at.and_then(|at| bytes.get(at))
                 .is_some_and(u8::is_ascii_digit)
         };
+        let (mut tabs, mut semicolons, mut commas) = (0, 0, 0);
+        let mut index = 0;
         while index < bytes.len() {
             match bytes[index] {
                 b'"' if quoted && bytes.get(index + 1) == Some(&b'"') => index += 1,
                 b'"' => quoted = !quoted,
-                b',' if decimal_comma && digit(index.checked_sub(1)) && digit(Some(index + 1)) => {}
-                b',' if !quoted => counts[0] += 1,
-                b';' if !quoted => counts[1] += 1,
-                b'\t' if !quoted => counts[2] += 1,
+                _ if quoted => {}
+                b'\t' => tabs += 1,
+                b';' => semicolons += 1,
+                b',' => {
+                    commas += 1;
+                    if !(digit(index.checked_sub(1)) && digit(Some(index + 1))) {
+                        decimal_commas = false;
+                    }
+                }
                 _ => {}
             }
             index += 1;
         }
-    }
-    let mut best = usize::from(decimal_comma);
-    for (index, count) in counts.iter().enumerate() {
-        if *count > counts[best] {
-            best = index;
+        if commas > 1 {
+            decimal_commas = false;
         }
+        tab_lines += usize::from(tabs > 0);
+        semicolon_lines += usize::from(semicolons > 0);
+        comma_lines += usize::from(commas > 0);
     }
-    DELIMITERS[best]
+    let on_most_lines =
+        |count: usize| count > 0 && count * 2 >= lines.len() && count >= comma_lines;
+    if on_most_lines(tab_lines) {
+        return CsvDelimiter::plain('\t');
+    }
+    if on_most_lines(semicolon_lines) {
+        return CsvDelimiter::plain(';');
+    }
+    if comma_lines > 0 && decimal_commas {
+        // Excel's list separator where the decimal is a comma: one column of decimals
+        let (delimiter, alternative) = if decimal_comma { (';', ',') } else { (',', ';') };
+        return CsvDelimiter {
+            delimiter,
+            alternative: Some(alternative),
+        };
+    }
+    CsvDelimiter::plain(',')
 }
 
-/// The delimiter for an open: the sniffer, guarded against single-column prose whose
-/// notes hold stray semicolons or tabs (`resolveImportDelimiter`): when the sniffed
+/// The delimiter for an open: the rule, guarded against single-column prose whose
+/// notes hold stray semicolons or tabs (`csvDelimiter`): when the sniffed
 /// delimiter opens a one-field first row, the body rows do not share a width, and a
 /// comma parse stays one column throughout, the text keeps one column.
-#[cfg(test)]
-pub(crate) fn resolve_delimiter(text: &str) -> char {
-    resolve(text, false)
-}
-
-fn resolve(text: &str, decimal_comma: bool) -> char {
-    let (_, declared) = split_sep_declaration(text);
-    if let Some(delimiter) = declared {
-        return delimiter;
-    }
+pub(crate) fn resolve(text: &str, decimal_comma: bool) -> CsvDelimiter {
     let sniffed = sniff(text, decimal_comma);
-    if sniffed == ',' {
+    let delimiter = sniffed.delimiter;
+    if sniffed.alternative.is_some()
+        || delimiter == ','
+        || split_sep_declaration(text).1.is_some()
+    {
         return sniffed;
     }
-    let widths = row_widths(text, sniffed);
+    let widths = row_widths(text, delimiter);
     if widths.first() != Some(&1) || body_rows_agree_on_width(&widths[1..]) {
         return sniffed;
     }
     if row_widths(text, ',').iter().all(|width| *width == 1) {
-        return ',';
+        return CsvDelimiter::plain(',');
     }
     sniffed
 }

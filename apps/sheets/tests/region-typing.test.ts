@@ -81,6 +81,20 @@ it('Data From Text/CSV reads by the Region', () => {
     [{ v: 1.5, t: NUMBER }],
     [{ v: 2.25, t: NUMBER }],
   ])
+  // integers split at the comma; a delimiter chosen by hand wins (spreadsheet.md, CSV delimiter)
+  expect(csvImportValues('1,2,3\n', csv, false)).toEqual([
+    [
+      { v: 1, t: NUMBER },
+      { v: 2, t: NUMBER },
+      { v: 3, t: NUMBER },
+    ],
+  ])
+  expect(csvImportValues('1,5\n', csv, false, ',')).toEqual([
+    [
+      { v: 1, t: NUMBER },
+      { v: 5, t: NUMBER },
+    ],
+  ])
 
   useRegionFormats(undefined)
   expect(csvImportValues('1.5,1,5,9.3.2016,007\n', csv, false)).toEqual([

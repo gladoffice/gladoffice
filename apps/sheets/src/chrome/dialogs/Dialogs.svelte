@@ -23,6 +23,11 @@
         <LazyDialog load={() => import('./SortDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'remove-duplicates'}
         <LazyDialog load={() => import('./RemoveDuplicatesDialog.svelte')} props={{}} />
+      {:else if dialog.kind === 'csv-delimiter'}
+        <LazyDialog
+          load={() => import('./CsvDelimiterDialog.svelte')}
+          props={{ reopen: dialog.reopen }}
+        />
       {:else if dialog.kind === 'name-manager'}
         <LazyDialog load={() => import('./NameManagerDialog.svelte')} props={{}} />
       {:else if dialog.kind === 'pivot'}

@@ -323,6 +323,7 @@ const DIRECT: readonly string[] = [
   'ribbon.chart-type-pie',
   'ribbon.consolidate-open',
   'ribbon.copy',
+  'ribbon.csv-reopen-open',
   'ribbon.cut',
   'ribbon.decimal-dec',
   'ribbon.decimal-inc',

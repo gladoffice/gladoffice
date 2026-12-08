@@ -137,6 +137,7 @@
     <button
       class="styles-row as-button"
       aria-label={text(item.label)}
+      disabled={item.disabled?.(c) === true}
       data-tip={text(item.tip)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       data-command={dataCommand(item)}

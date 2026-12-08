@@ -60,6 +60,7 @@ export interface RibbonDispatchDeps {
   readonly setCrossHighlightVisible: Dispatch<SetStateAction<boolean>>
   readonly formulaBarVisible: boolean
   readonly setFormulaBarVisible: Dispatch<SetStateAction<boolean>>
+  readonly reopenText: (delimiter?: string) => void
 }
 
 /// The controller-level ribbon commands (Watch Window, view toggles, calculation) and the
@@ -93,6 +94,7 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
     setCrossHighlightVisible,
     formulaBarVisible,
     setFormulaBarVisible,
+    reopenText,
   } = deps
   /** App-scope refs/state bundle for the extracted ribbon dispatcher (ribbon-actions.ts). */
   function ribbonContext(): RibbonCommandContext {
@@ -145,6 +147,11 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
     }
     if (command === 'toggle-page-break-preview') {
       togglePageBreakPreview()
+      return
+    }
+    // Reopen as…'s delimiter; none: the delimiter rule (spreadsheet.md, CSV delimiter)
+    if (command.startsWith('csv-reopen:')) {
+      reopenText(command.slice('csv-reopen:'.length) || undefined)
       return
     }
     if (command === 'toggle-cross-highlight') {

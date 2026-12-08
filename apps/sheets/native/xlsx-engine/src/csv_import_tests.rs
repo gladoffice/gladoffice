@@ -72,33 +72,39 @@ fn csv_rows_parse_like_the_text_import() {
 }
 
 #[test]
-fn the_delimiter_resolves_like_the_text_import() {
-    use csv_import::{resolve_delimiter, sniff_delimiter};
-    assert_eq!(sniff_delimiter("sep=;\nname;qty\nApple;3\n"), ';');
-    assert_eq!(sniff_delimiter("\u{feff}sep=\t\na\tb\n"), '\t');
-    assert_eq!(sniff_delimiter("a;b;c\n1;2;3"), ';');
-    assert_eq!(sniff_delimiter("a\tb\tc\n1\t2\t3"), '\t');
-    // quoted delimiters never count, also across lines
-    assert_eq!(sniff_delimiter("a,\"; \"\"; \"\"; \"\"; \"\"\",d"), ',');
-    assert_eq!(sniff_delimiter("a,b\n\"x\ny;z;w;v\",q\n"), ',');
-    // `separator,x` is data, not a declaration
-    assert_eq!(sniff_delimiter("separator,x\n1,2\n"), ',');
-
+fn the_delimiter_follows_the_shared_case_table() {
+    // the table `packages/xlsx-gateway/tests/csv-delimiters.test.ts` reads too
+    let table: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+        "../../../../../packages/xlsx-gateway/tests/fixtures/csv-delimiters.json"
+    ))
+    .unwrap();
+    let first = |value: &serde_json::Value| value.as_str().and_then(|text| text.chars().next());
+    for case in &table {
+        let found = csv_import::resolve(
+            case["text"].as_str().unwrap(),
+            case["decimalComma"].as_bool().unwrap(),
+        );
+        let expected = csv_import::CsvDelimiter {
+            delimiter: first(&case["delimiter"]).unwrap(),
+            alternative: first(&case["alternative"]),
+        };
+        assert_eq!(found, expected, "{}", case["name"]);
+    }
     let prose = "sep=;\nnotes\nhello; world\nplain text\n";
-    assert_eq!(resolve_delimiter(prose), ';');
-    assert_eq!(resolve_delimiter(&prose["sep=;\n".len()..]), ',');
-    let notes = "Notes\nhello; world\nfoo; bar; baz\n";
-    assert_eq!(sniff_delimiter(notes), ';');
-    assert_eq!(resolve_delimiter(notes), ',');
-    assert_eq!(resolve_delimiter("a;b;c\n1;2;3"), ';');
-    assert_eq!(resolve_delimiter("a;b\nc"), ';');
-    assert_eq!(resolve_delimiter("Sales 2026\na;b;c\n1;2;3\n4;5;6"), ';');
-    assert_eq!(resolve_delimiter("Report\n\na\tb\n1\t2\n3\t4\n"), '\t');
+    assert_eq!(csv_import::resolve(prose, false).delimiter, ';');
     assert_eq!(
-        resolve_delimiter("Notes\nhello; world\nfoo bar\nbaz qux\nx; y"),
+        csv_import::resolve(&prose["sep=;\n".len()..], false).delimiter,
         ','
     );
-    assert_eq!(resolve_delimiter("Notes\nhello; world; x, y\nfoo;bar"), ';');
+    // `separator,x` is data, not a declaration
+    assert_eq!(
+        csv_import::resolve("separator,x\n1,2\n", false).delimiter,
+        ','
+    );
+    assert_eq!(
+        csv_import::resolve("Notes\nhello; world; x, y\nfoo;bar", false).delimiter,
+        ';'
+    );
 }
 
 #[test]
@@ -547,13 +553,43 @@ fn region_csv_does_not_split_at_a_decimal_comma() {
     let cells = german_cells("Name,Note,Preis\nAda,paid; receipt sent,\"1,5\"\nBob,pending,2\n");
     assert_eq!(cells.len(), 9);
     assert_eq!(cells[5].0, serde_json::json!(1.5));
-    // a single column of decimals stays one column
+    // a single column of decimals stays one column (an ambiguous file)
     let cells = german_cells("Preis\n1,50\n2,75\n");
     assert_eq!(cells.len(), 3);
     assert_eq!(cells[2].0, serde_json::json!(2.75));
     // a `sep=` line still names the delimiter
     let cells = german_cells("sep=|\nName|Preis\nApfel|1,50\n");
     assert_eq!(cells[3].0, serde_json::json!(1.5));
+}
+
+#[test]
+fn region_csv_splits_integers_at_the_comma() {
+    let cells = german_cells("1,2,3\n4,5,6\n");
+    assert_eq!(cells.len(), 6);
+    assert_eq!(cells[5].0, serde_json::json!(6.0));
+    let region = csv_import::CsvRegion::new(",.", Some("d.m.yyyy")).unwrap();
+    let open = |pinned: Option<char>| {
+        WorkbookSessions::new()
+            .open_csv(
+                b"1,5\n2,5\n",
+                skeleton(),
+                "de.xlsx",
+                pinned,
+                "en",
+                None,
+                Some(&region),
+            )
+            .unwrap()
+    };
+    let ambiguous = open(None);
+    assert_eq!(ambiguous.delimiter.delimiter, ';');
+    assert_eq!(ambiguous.delimiter.alternative, Some(','));
+    assert_eq!(ambiguous.metadata.sheets[0].column_count, 1);
+    // the notice's other reading, pinned: two columns, nothing left to offer
+    let reopened = open(Some(','));
+    assert_eq!(reopened.delimiter.delimiter, ',');
+    assert_eq!(reopened.delimiter.alternative, None);
+    assert_eq!(reopened.metadata.sheets[0].column_count, 2);
 }
 
 impl WorkbookMetadata {

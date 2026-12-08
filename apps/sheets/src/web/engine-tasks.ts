@@ -20,6 +20,8 @@ export interface TextOpenOptions {
   charset?: string | undefined
   /** Settings › Region, which this worker cannot read (spreadsheet.md, Region formats) */
   region?: string | undefined
+  /** chosen by hand (Reopen as…, the notice's button); else the delimiter rule finds it */
+  delimiter?: string | undefined
 }
 /** A text file opened as a workbook: the engine's result and the package's SHA-256. */
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
@@ -72,7 +74,9 @@ export const sheetsTasks = {
       new Uint8Array(await blankXlsxBuffer(options.sheet, marks !== undefined)),
       options.name,
       'en',
-      options.kind === 'tsv' ? '\t' : options.kind === 'json' ? ',' : undefined,
+      options.kind === 'json'
+        ? ','
+        : (options.delimiter ?? (options.kind === 'tsv' ? '\t' : undefined)),
       regionFormats().shortDate,
       marks,
     )

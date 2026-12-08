@@ -1,0 +1,156 @@
+[
+  {
+    "name": "a sep= line wins",
+    "text": "sep=;\nname;qty\nApple;3\n",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  {
+    "name": "a sep= tab after a byte-order mark",
+    "text": "﻿sep=\t\na\tb\n",
+    "decimalComma": true,
+    "delimiter": "\t"
+  },
+  {
+    "name": "en-US integers split at the comma",
+    "text": "1,2,3\n4,5,6\n",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "Germany integers split at the comma",
+    "text": "1,2,3\n4,5,6\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "Germany: a column of decimals is ambiguous",
+    "text": "1,5\n2,25\n3\n",
+    "decimalComma": true,
+    "delimiter": ";",
+    "alternative": ","
+  },
+  {
+    "name": "en-US: a column of comma pairs is ambiguous",
+    "text": "1,5\n2,25\n3\n",
+    "decimalComma": false,
+    "delimiter": ",",
+    "alternative": ";"
+  },
+  {
+    "name": "Germany: a titled column of decimals is ambiguous",
+    "text": "Preis\n1,50\n2,75\n",
+    "decimalComma": true,
+    "delimiter": ";",
+    "alternative": ","
+  },
+  {
+    "name": "Germany: decimals between semicolons",
+    "text": "1,5;2\n3,25;4\n",
+    "decimalComma": true,
+    "delimiter": ";"
+  },
+  {
+    "name": "Germany: a semicolon table with decimals",
+    "text": "Netto;Brutto\n1,50;1,79\n2,50;2,98\n",
+    "decimalComma": true,
+    "delimiter": ";"
+  },
+  {
+    "name": "en-US: a semicolon table",
+    "text": "a;b;c\n1;2;3",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  {
+    "name": "a semicolon on half of the lines",
+    "text": "a;b\nc",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  { "name": "a tab table", "text": "a\tb\tc\n1\t2\t3", "decimalComma": false, "delimiter": "\t" },
+  {
+    "name": "a tab table whose fields hold commas",
+    "text": "Entry\tNames\nP1\tBRCA1, RNF3, PPP2R5S\nQ9\tSENP6, SENP7, GCP2\n",
+    "decimalComma": false,
+    "delimiter": "\t"
+  },
+  {
+    "name": "a tab table with decimal commas",
+    "text": "a\tb\n1,5\t2,5\n",
+    "decimalComma": true,
+    "delimiter": "\t"
+  },
+  {
+    "name": "a stray semicolon in a comma table",
+    "text": "a,b\nx; y,z\n",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "Germany: words and a quoted decimal",
+    "text": "Name,Note,Preis\nAda,paid; receipt sent,\"1,5\"\nBob,pending,2\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "quoted semicolons never count",
+    "text": "a,\"; \"\"; \"\"; \"\"; \"\"\",d",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "quoted semicolons across lines never count",
+    "text": "a,b\n\"x\ny;z;w;v\",q\n",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "quoted decimals are not ambiguous",
+    "text": "\"1,5\"\n\"2,5\"\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "a comma between digits beside a word is no decimal",
+    "text": "a,b\n1,2\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "two commas in a line are separators",
+    "text": "1,5\n2,5,7\n",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "text without delimiters",
+    "text": "plain text without delimiters",
+    "decimalComma": true,
+    "delimiter": ","
+  },
+  {
+    "name": "prose with stray semicolons stays one column",
+    "text": "Notes\nhello; world\nfoo; bar; baz\n",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "prose with few semicolons stays one column",
+    "text": "Notes\nhello; world\nfoo bar\nbaz qux\nx; y",
+    "decimalComma": false,
+    "delimiter": ","
+  },
+  {
+    "name": "a title over a semicolon table",
+    "text": "Sales 2026\na;b;c\n1;2;3\n4;5;6",
+    "decimalComma": false,
+    "delimiter": ";"
+  },
+  {
+    "name": "a title and a blank line over a tab table",
+    "text": "Report\n\na\tb\n1\t2\n3\t4\n",
+    "decimalComma": false,
+    "delimiter": "\t"
+  }
+]

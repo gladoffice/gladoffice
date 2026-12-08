@@ -187,6 +187,9 @@ export interface DesktopApi {
   /// Not the merge-source open: a recovered workbook is a normal session, and
   /// a csv/xls is imported as the workbook itself, not as a merge input.
   reopenWorkbook(path: string): Promise<WorkbookFile | null>
+  /// The tab's CSV or TSV again, split at `delimiter` (none: the delimiter rule); after an
+  /// edit it asks first, and null is the answer No (spreadsheet.md, CSV delimiter).
+  reopenText?(delimiter?: string): Promise<WorkbookFile | null>
   /// The sidecar process died: every session id this renderer holds is gone.
   /// A positive crash signal — the main process raises it only for an actual
   /// process death, never for a session it closed or swapped on purpose.

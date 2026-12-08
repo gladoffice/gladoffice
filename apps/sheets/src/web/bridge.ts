@@ -14,6 +14,7 @@ import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
+import { csvBytes } from './csv-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
 import { getLang, t } from '../renderer/i18n/locale'
@@ -202,17 +203,7 @@ export async function workbookMetadata(
   })
 }
 
-/**
- * Export CSV's (and Export TSV's) bytes: UTF-8 with a byte-order mark, so Excel reads the
- * reopened file as UTF-8.
- */
-export function csvBytes(content: string): Uint8Array {
-  const text = new TextEncoder().encode(content)
-  const bytes = new Uint8Array(text.length + 3)
-  bytes.set([0xef, 0xbb, 0xbf])
-  bytes.set(text, 3)
-  return bytes
-}
+export { csvBytes }
 
 /** The text formats that hold the active sheet's values only. */
 type TextFormat = DelimitedFormat | 'json'
@@ -329,6 +320,8 @@ export async function createSheetsBridge(
   let queued = true
   let exporting = false
   let closed = false
+  /** an edit since the tab opened its file, also one saved since: a reopen asks first */
+  let edited = false
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
@@ -375,6 +368,9 @@ export async function createSheetsBridge(
         ...opened.metadata,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
+        ...(csv.options.kind === 'json'
+          ? {}
+          : { textDelimiter: opened.delimiter, delimiterAlternative: opened.alternative }),
       }
     } else {
       // the archive crosses once; the hash is the opened file's, taken from the worker's copy
@@ -587,6 +583,17 @@ export async function createSheetsBridge(
       }
       return reopened.metadata
     },
+    /** Reopen as… and an ambiguous CSV's notice (spreadsheet.md, CSV delimiter) */
+    reopenText: async (delimiter?: string) => {
+      const { csv, file } = current
+      if (!csv || (edited && !(await context.platform.dialogs.confirm(t('appCsvReopenAsk')))))
+        return null
+      current = await open({ file, csv: { ...csv, options: { ...csv.options, delimiter } } })
+      serializedFile = current.file
+      edited = false
+      context.onDirty(false)
+      return current.metadata
+    },
     readWorkbookRange: async (request: Parameters<DesktopApi['readWorkbookRange']>[0]) => {
       const session = sessionFor(request.sessionId)
       const result =
@@ -651,6 +658,7 @@ export async function createSheetsBridge(
       await client.close(id)
     },
     notifyPendingEdits: (count: number) => {
+      edited ||= count > 0
       if (count > 0) context.onDirty(true)
     },
     reportCloseSaveResult: (ok: boolean, reason?: string) => {

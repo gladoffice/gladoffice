@@ -99,7 +99,8 @@ impl XlsxEngine {
     }
     /// A CSV (as UTF-8 text) opened as a one-sheet workbook built on `skeleton`, the
     /// blank package the page makes: `{ metadata, bytes, truncatedRows,
-    /// truncatedColumns }`, where `bytes` is the workbook package behind the session.
+    /// truncatedColumns, delimiter, alternative? }`, where `bytes` is the workbook package
+    /// behind the session.
     /// `region_marks` (the region's decimal and group separator) reads fields as that region
     /// writes them, with `short_date_format` as its date order.
     pub fn open_csv(
@@ -144,6 +145,20 @@ impl XlsxEngine {
             &"truncatedColumns".into(),
             &opened.truncated_columns.into(),
         )?;
+        // the delimiter rule's answer (spreadsheet.md, CSV delimiter): the split, and an
+        // ambiguous file's other reading
+        js_sys::Reflect::set(
+            &result,
+            &"delimiter".into(),
+            &opened.delimiter.delimiter.to_string().into(),
+        )?;
+        if let Some(alternative) = opened.delimiter.alternative {
+            js_sys::Reflect::set(
+                &result,
+                &"alternative".into(),
+                &alternative.to_string().into(),
+            )?;
+        }
         Ok(result.into())
     }
     pub fn read_range(

@@ -38,6 +38,10 @@ export interface CsvOpenResult<T = unknown> {
   truncatedRows: number
   /** some row held data past Excel's last column */
   truncatedColumns: boolean
+  /** the delimiter the text was split at */
+  delimiter: string
+  /** an ambiguous file's other reading (spreadsheet.md, CSV delimiter) */
+  alternative?: string
 }
 export interface XmlSlice {
   start: number

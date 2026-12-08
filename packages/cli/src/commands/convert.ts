@@ -147,6 +147,11 @@ export const convertCommand: CommandDef = {
       description:
         'xlsx→csv, csv→xlsx: dates and numbers as region XX writes them, e.g. DE (default: US)',
     },
+    {
+      name: 'delimiter',
+      value: 'auto|comma|semicolon|tab',
+      description: 'csv→xlsx: where the fields split (default: auto, found as Sheets finds it)',
+    },
     // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
     {
       name: 'scale',

@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet.md, Region formats, CSV delimiter
+import { expect, test } from '@playwright/test'
+import { writeFile } from 'node:fs/promises'
+import { fallbackFileApis } from './helpers'
+import { cell, openSheet } from './sheets-helpers'
+
+test('an ambiguous CSV reopens the other way from its notice', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'DE'))
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const path = info.outputPath('Preise.csv')
+  await writeFile(path, '1,5\n2,25\n')
+  const frame = await openSheet(page, path)
+  // Germany reads one column of decimals and says how
+  await expect.poll(() => cell(frame, 'A1')).toBe(1.5)
+  const notice = frame.locator('.app-toast.has-action')
+  await expect(notice).toContainText('Opened with commas as decimal marks.')
+  await notice.locator('.app-toast-action').click()
+  await expect.poll(() => cell(frame, 'B2')).toBe(25)
+  expect(await cell(frame, 'A2')).toBe(2)
+  // Reopen as… offers the delimiter by hand, starting at the one the tab opened with
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
+  await frame.locator('[data-command="ribbon.csv-reopen-open"]').click()
+  const dialog = frame.locator('[data-command="dialog.csv-delimiter"]')
+  await expect(dialog.getByRole('combobox')).toHaveText('Comma')
+  await dialog.getByRole('combobox').click()
+  await frame.getByRole('option', { name: 'Semicolon' }).click()
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect.poll(() => cell(frame, 'A2')).toBe(2.25)
+  expect(await cell(frame, 'B2')).toBeUndefined()
+})

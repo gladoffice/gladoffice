@@ -77,9 +77,10 @@ export interface DataToolsContext {
 /// undoable; larger files should open as their own workbook instead.
 const CSV_IMPORT_MAX_CELLS = 50_000
 
-/// Data → From Text/CSV: reads a delimited file (encoding and delimiter
-/// sniffed by the shared CSV pipeline) into the active sheet at the selection.
-export function handleImportCsv(ctx: DataToolsContext): void {
+/// Data → From Text/CSV: reads a delimited file (encoding sniffed by the shared CSV pipeline;
+/// the delimiter chosen in its dialog, else found by the delimiter rule) into the active sheet
+/// at the selection.
+export function handleImportCsv(ctx: DataToolsContext, delimiter?: string): void {
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain'
@@ -94,7 +95,7 @@ export function handleImportCsv(ctx: DataToolsContext): void {
     void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/gateway/csv-import')])
       .then(([buffer, csv]) => {
         const text = csv.decodeCsvBuffer(new Uint8Array(buffer), LEGACY_ENCODING_BY_LANG[getLang()])
-        importCsvText(ctx, text, csv)
+        importCsvText(ctx, text, csv, delimiter)
       })
       .catch(() => ctx.setMessage(t('appCsvTooLarge')))
   }
@@ -109,10 +110,11 @@ type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
  */
 export function csvImportValues(
   text: string,
-  { isNumericCell, parseCsv, sniffDelimiter }: CsvModule,
+  { csvDelimiter, isNumericCell, parseCsv }: CsvModule,
   date1904: boolean,
+  delimiter = csvDelimiter(text, regionFormats().decimal === ',').delimiter,
 ): ICellData[][] | null {
-  const rows = parseCsv(text, sniffDelimiter(text, regionFormats().decimal === ','))
+  const rows = parseCsv(text, delimiter)
   const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
   if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
   return rows.map((row) =>
@@ -125,7 +127,12 @@ export function csvImportValues(
   )
 }
 
-function importCsvText(ctx: DataToolsContext, text: string, csv: CsvModule): void {
+function importCsvText(
+  ctx: DataToolsContext,
+  text: string,
+  csv: CsvModule,
+  delimiter: string | undefined,
+): void {
   const runtime = ctx.univerRef.current
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
@@ -134,7 +141,12 @@ function importCsvText(ctx: DataToolsContext, text: string, csv: CsvModule): voi
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
-  const values = csvImportValues(text, csv, ctx.lazyWorkbookRef.current?.file.date1904 === true)
+  const values = csvImportValues(
+    text,
+    csv,
+    ctx.lazyWorkbookRef.current?.file.date1904 === true,
+    delimiter,
+  )
   if (!values) {
     ctx.setMessage(t('appCsvTooLarge'))
     return

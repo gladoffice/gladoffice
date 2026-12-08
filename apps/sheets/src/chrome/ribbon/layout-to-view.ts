@@ -347,9 +347,13 @@ export const DATA: RibbonTab = {
       items: [
         box('row-stack', [
           row('appFromTextCsv', '🗎', 'appFromTextCsvTitle', 'import-csv'),
+          {
+            ...row('appCsvReopenAs', '↻', 'appCsvReopenAsTitle', 'csv-reopen-open'),
+            disabled: (c) => c.s.csvDelimiter === null,
+          },
           row('appMergeWorkbooks', '⧉', 'appMergeWorkbooksTip', 'merge-workbooks'),
-          row('appRefreshAll', '⟳', 'appRefreshAllTitle', 'refresh-all'),
         ]),
+        box('row-stack', [row('appRefreshAll', '⟳', 'appRefreshAllTitle', 'refresh-all')]),
       ],
     },
     {

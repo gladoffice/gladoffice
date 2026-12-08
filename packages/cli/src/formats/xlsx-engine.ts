@@ -72,13 +72,15 @@ export class XlsxEngineClient {
 
   /**
    * CSV text (UTF-8) as a one-sheet workbook on `skeleton` (the blank package), as Sheets
-   * opens a .csv (its delimiter resolved as the text import does); the session is closed again.
+   * opens a .csv (its delimiter given, or resolved as the text import does); the session is
+   * closed again.
    */
   async openCsv(
     csv: Uint8Array,
     skeleton: Uint8Array,
     name: string,
     region?: { marks: string; shortDate: string },
+    delimiter?: string,
   ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
     const engine = await this.instance()
     const opened = engine.open_csv(
@@ -86,7 +88,7 @@ export class XlsxEngineClient {
       skeleton,
       name,
       'en',
-      undefined,
+      delimiter,
       region?.shortDate,
       region?.marks,
     ) as {

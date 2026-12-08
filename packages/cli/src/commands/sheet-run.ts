@@ -13,6 +13,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
+import { useCsvDelimiter } from '../formats/csv'
 import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
@@ -63,7 +64,13 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
   switch (verb) {
     case 'read':
-      return read(file, args, ctx)
+      // a .csv's delimiter (spreadsheet.md, CSV delimiter), for this read only
+      useCsvDelimiter(flagString(args, 'delimiter'))
+      try {
+        return await read(file, args, ctx)
+      } finally {
+        useCsvDelimiter(undefined)
+      }
     case 'apply':
       return apply(file, args, ctx)
     case 'check':
