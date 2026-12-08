@@ -6,8 +6,10 @@
  * Extracted from App.tsx; the App component passes a DataToolsContext built
  * fresh per call so refs and state never go stale.
  */
+import type { ICellData } from '@univerjs/core'
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
@@ -41,6 +43,7 @@ import {
 import { beginUndoBatch } from './undo-batch'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
+import { regionCsvCell } from './region-typing'
 import { inferContinuousRegion } from './table-actions'
 import {
   a1RangeRef,
@@ -98,11 +101,31 @@ export function handleImportCsv(ctx: DataToolsContext): void {
   input.click()
 }
 
-function importCsvText(
-  ctx: DataToolsContext,
+type CsvModule = typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
+
+/**
+ * The file's cells, read by the Region as an opened CSV is (spreadsheet.md, Region formats);
+ * null past the import's cell limit.
+ */
+export function csvImportValues(
   text: string,
-  { isNumericCell, parseCsv }: typeof import('@gladoffice/xlsx-gateway/gateway/csv-import'),
-): void {
+  { isNumericCell, parseCsv, sniffDelimiter }: CsvModule,
+  date1904: boolean,
+): ICellData[][] | null {
+  const rows = parseCsv(text, sniffDelimiter(text, regionFormats().decimal === ','))
+  const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
+  if (rows.length * columns > CSV_IMPORT_MAX_CELLS) return null
+  return rows.map((row) =>
+    Array.from({ length: columns }, (_, index) => {
+      const cell = row[index] ?? ''
+      return (
+        regionCsvCell(cell, date1904) ?? (isNumericCell(cell) ? { v: Number(cell) } : { v: cell })
+      )
+    }),
+  )
+}
+
+function importCsvText(ctx: DataToolsContext, text: string, csv: CsvModule): void {
   const runtime = ctx.univerRef.current
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
@@ -111,33 +134,27 @@ function importCsvText(
     ctx.setMessage(t('appSelectCellFirst'))
     return
   }
-  const rows = parseCsv(text)
-  const columns = rows.reduce((width, row) => Math.max(width, row.length), 0)
-  if (rows.length === 0 || columns === 0) {
-    ctx.setMessage(t('appCsvEmpty'))
-    return
-  }
-  if (rows.length * columns > CSV_IMPORT_MAX_CELLS) {
+  const values = csvImportValues(text, csv, ctx.lazyWorkbookRef.current?.file.date1904 === true)
+  if (!values) {
     ctx.setMessage(t('appCsvTooLarge'))
     return
   }
-  const values = rows.map((row) =>
-    Array.from({ length: columns }, (_, index) => {
-      const cell = row[index] ?? ''
-      return isNumericCell(cell) ? { v: Number(cell) } : { v: cell }
-    }),
-  )
+  const columns = values[0]?.length ?? 0
+  if (columns === 0) {
+    ctx.setMessage(t('appCsvEmpty'))
+    return
+  }
   const row = range.getRow()
   const column = range.getColumn()
   try {
-    worksheet.getRange(row, column, rows.length, columns).setValues(values)
+    worksheet.getRange(row, column, values.length, columns).setValues(values)
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appCsvImportFailed'))
     return
   }
   ctx.setMessage(
     t('appCsvImported', {
-      rows: rows.length,
+      rows: values.length,
       columns,
       cell: `${columnLetter(column)}${row + 1}`,
     }),

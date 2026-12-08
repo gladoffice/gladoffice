@@ -641,13 +641,17 @@ last column (XFD) are LET names, not a column range`.
   `CsvRegion`, the same rules without `%` or a missing year); everything else stays text.
   Dates take format 14 (the CSV
   skeleton's second cell style). `sep=`, the row limit and the cell limit work as before.
-  A JSON table is read as before. Data › From Text/CSV still reads en-US (TODO.md).
+  A JSON table is read as before. Data › From Text/CSV reads the same way into the open
+  sheet: its sniffer (`sniffDelimiter`) takes the same decimal-comma rule, and each field goes
+  through `regionValue`; a date takes the region's short date (1,462 days less in a 1904
+  date system workbook).
 
   Not region-dependent: formulas, copied text and chart labels.
   Acceptance (unit, `packages/sheets-core/tests/region-input.test.ts`): `the region reads
 numbers and dates as it writes them`, `Mexico reads a decimal point`, `en-US reads nothing`;
   (`apps/sheets/tests/region-typing.test.ts`) `a typed value is read as the Region writes it`,
-  `the editor shows a number with the Region's decimal separator`; (Rust,
+  `the editor shows a number with the Region's decimal separator`,
+  `Data From Text/CSV reads by the Region`; (Rust,
   `csv_import_tests.rs`) `region_csv_reads_numbers_and_dates_and_keeps_the_rest_text`,
   `region_csv_does_not_split_at_a_decimal_comma`;
   (`packages/cli/tests/convert-region.test.ts`) `convert --region reads a CSV as that region

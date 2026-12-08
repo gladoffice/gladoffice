@@ -47,7 +47,10 @@ export function splitSepDeclaration(text: string): { text: string; delimiter?: s
 
 /// Counts delimiter occurrences outside quotes over the first lines and
 /// picks the most frequent one; ties favor the comma. A `sep=` line wins.
-export function sniffDelimiter(input: string): string {
+/// `decimalComma`: where the region's decimal is a comma, a comma between two digits is a
+/// decimal, not a delimiter, and ties favour the semicolon, as the engine's `sniff` does
+/// (docs/spec/editors/spreadsheet.md, Region formats).
+export function sniffDelimiter(input: string, decimalComma = false): string {
   const { text, delimiter } = splitSepDeclaration(input)
   if (delimiter !== undefined) return delimiter
   const sample = text
@@ -70,13 +73,22 @@ export function sniffDelimiter(input: string): string {
         } else {
           quoted = !quoted
         }
-      } else if (!quoted && counts.has(character)) {
+      } else if (
+        !quoted &&
+        counts.has(character) &&
+        !(
+          decimalComma &&
+          character === ',' &&
+          /\d/.test(line[index - 1] ?? '') &&
+          /\d/.test(line[index + 1] ?? '')
+        )
+      ) {
         counts.set(character, (counts.get(character) ?? 0) + 1)
       }
     }
   }
-  let best: string = DELIMITERS[0]
-  let bestCount = -1
+  let best: string = decimalComma ? ';' : DELIMITERS[0]
+  let bestCount = counts.get(best) ?? 0
   for (const delimiter of DELIMITERS) {
     const count = counts.get(delimiter) ?? 0
     if (count > bestCount) {
