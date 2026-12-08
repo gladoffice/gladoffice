@@ -331,7 +331,7 @@ describe('Image size and the text and shape sources', () => {
     imageSize(doc, 80, 60)
     const scaled = doc.layers[1]!.text!
     expect(textExtra(scaled.spec.box.extra).strokeWidth).toBe(80)
-    expect(JSON.stringify(textToPsd(scaled))).toContain('"outlineWidth":80')
+    expect(JSON.stringify(textToPsd(scaled, doc.layers[1]!.pixels))).toContain('"outlineWidth":80')
   })
 
   it('Keep proportions: the check rounds as the dialog does (640 × 480, width 338 is 338 × 254, uniform)', async () => {

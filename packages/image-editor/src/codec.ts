@@ -172,11 +172,6 @@ async function layered(
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
       ])
   }
-  // the texts of type layers scale with the picture (src/formats/psd-text.ts)
-  if (w !== width && sized.some((l) => l.text)) {
-    const { scaleSource } = await import('./formats/psd-text')
-    sized = sized.map((l) => (l.text ? { ...l, text: scaleSource(l.text, w / width) } : l))
-  }
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
   return {
