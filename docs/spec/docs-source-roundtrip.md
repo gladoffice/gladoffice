@@ -203,16 +203,22 @@ engine.
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,
   form fields) is read as one field run: its result in the first result run's format, its
-  code (begin through separate) kept as read and written back, as a citation's is. A
-  `w:fldSimple` is written back as a `w:fldSimple`. A rewritten paragraph or cell paragraph
-  also keeps, with their ids, the comment markers of comments no run holds (a range over
-  paragraphs or cells, a range around no text) and the fields without a result it does not
-  write: starts after its properties, ends and fields at its end, as bookmarks; comment
-  markers between a cell's paragraphs are kept as bookmark markers are. A comment the user
-  deleted loses its markers at save (`removeDeletedCommentMarkers`). Limits until Beta's strict writer: a
-  comment range kept this way covers the whole paragraph; a field without a result moves to
-  the end of its paragraph; a field's result runs after the first take its format; a
-  comment the user keeps after deleting all its text stays at that paragraph.
+  code (begin through separate) kept as read and written back, as a citation's is; a result
+  formatted in part is still one field, and Edit Field drops the code as read (the guard then
+  refuses, as for any edited unmodeled field). A `w:fldSimple` (but REF and XE) is written
+  back as a `w:fldSimple` with its other attributes (`w:fldLock`). A rewritten paragraph or
+  cell paragraph also keeps, with their ids, the comment markers of comments no run holds (a
+  range over paragraphs or cells, a range around no text) and the unmodeled fields without a
+  result: starts after its properties, ends and fields at its end, as bookmarks; comment
+  markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
+  start (its first), end and reference (its last) in the saved body, so Enter inside its text
+  writes it once. A comment the user deleted loses its markers at save
+  (`removeDeletedCommentMarkers`). Limits until Beta's strict writer: a comment range kept
+  this way covers the whole paragraph; a field without a result moves to the end of its
+  paragraph, and one inside a tracked change or a link is not kept; a field's result runs
+  after the first take its format; a comment the user keeps after deleting all its text stays
+  at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
+  nested table and a text box paragraph keep neither (the guard refuses where a field goes).
   Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
   - `typing into a table cell keeps a formula field`
   - `typing into a table cell keeps an IF field and the field nested in it`
@@ -225,6 +231,13 @@ engine.
   - `typing into a paragraph keeps a comment whose range holds no text`
   - `typing into a table cell keeps a comment that starts in it and ends in another cell`
   - `Enter in a commented paragraph writes the comment once`
+  - `Enter inside commented text writes the comment once`
+  - `replacing the text before a comment kept by its markers does not bring the text back`
+  - `a formula result formatted in part writes one field`
+  - `an edited instruction drops the code as read`
+  - `a locked simple field keeps its lock`
+  - `typing into a table cell keeps a dropdown form field`
+  - `an index entry deleted from a paragraph is not written back`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
   so `docProps/core.xml` stays as it was. A save that changes the document updates
   `dcterms:modified` to the save time and adds one to `cp:revision`, as Word does;

@@ -90,6 +90,7 @@ import {
   boolProp,
   childrenOf,
   childrenThroughSdt,
+  escapeXmlAttr,
   findChild,
   findChildren,
   nameOf,
@@ -4108,7 +4109,24 @@ function extractRuns(
             const ffData = findChild(findChild(fieldBeginRun ?? {}, 'w:fldChar') ?? {}, 'w:ffData')
             const list = findChild(ffData ?? {}, 'w:ddList')
             const text = list ? dropdownResultOf(list) : undefined
-            pushRun({ ...resultFormat(), text: text ?? fieldCached }, rev)
+            // the code as read (its list in w:ffData); Word writes a dropdown without a result
+            const code = !fieldCode
+              ? null
+              : fieldSeparated
+                ? fieldCode
+                : [
+                    ...(fieldCode ?? []).slice(0, -1),
+                    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+                  ]
+            pushRun(
+              {
+                ...resultFormat(),
+                text: text ?? fieldCached,
+                instrField: fieldInstr.trim(),
+                ...(code ? { fldCodeXml: code.join('') } : {}),
+              },
+              rev,
+            )
           } else if (ZOTERO_INLINE_FIELD_RE.test(fieldInstr)) {
             if (zoteroField) pushZoteroCachedRuns(zoteroField.part, rev)
             else pushZoteroCachedRuns('single', rev)
@@ -4304,7 +4322,11 @@ function extractRuns(
           ...format,
           text: text || ' ',
           instrField: instr.trim(),
-          fldSimple: true,
+          // its other attributes (w:fldLock...) as read
+          fldSimple: Object.entries(attrsOf(node))
+            .filter(([k]) => k !== 'w:instr' && k !== 'w:dirty')
+            .map(([k, v]) => ` ${k}="${escapeXmlAttr(v)}"`)
+            .join(''),
           ...(dirty ? { fldDirty: true } : {}),
           ...(link ? { link } : {}),
         },

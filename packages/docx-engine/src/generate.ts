@@ -13,6 +13,8 @@ import type {
   TableCell,
   TableModel,
 } from './types'
+import { CITATION_FIELD_RE } from './citation-fields'
+import { SIMPLE_INLINE_FIELD_RE } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
@@ -622,69 +624,74 @@ export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = 
 }
 
 const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
-// a reference is a run of its own (Word writes no other content beside it)
-const COMMENT_MARKER_RE =
-  /<w:commentRange(Start|End)\b[^>]*\/>|<w:r\b[^>]*>(?:<w:rPr\b(?:(?!<\/w:rPr>)[\s\S])*<\/w:rPr>)?<w:comment(Reference)\b[^>]*\/><\/w:r>/g
+// a reference is a run of its own: only its properties beside it, never past its run's end
+export const COMMENT_MARKER_RE =
+  /<w:commentRange(Start|End)\b[^>]*\/>|<w:r\b[^>]*>(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?<w:comment(Reference)\b[^>]*\/><\/w:r>/g
 const FIELD_TOKEN_RE =
   /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
+// what the reader turns into a run or a link whatever its result (extractRuns); it drops
+// any other field without a result
+const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|HYPERLINK|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
+const WRAPPER_RE = /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|move\w*)[\s>]/
 const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
 
-/** the outermost complex fields of `xml`, from their begin run to their end run */
-function outerFields(xml: string) {
-  const out: Array<{ xml: string; instr: string }> = []
+/** `kind:id` of every comment marker of `xml` */
+export const commentKeys = (xml: string) =>
+  new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
+
+/** the outermost complex fields of `xml` the reader drops: no result, an unmodeled instruction,
+ * not inside or across a revision or link (those are not ours to move) */
+function droppedFields(xml: string) {
+  let out = ''
   let depth = 0
   let start = 0
   let instr = ''
-  let separated = false
   for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
     if (!m[1]) {
-      if (depth === 1 && !separated) instr += m[2]
+      if (depth === 1) instr += decodeEntities(m[2] ?? '')
     } else if (m[1] === 'begin') {
       if (depth++ > 0) continue
       start = Math.max(xml.lastIndexOf('<w:r>', m.index), xml.lastIndexOf('<w:r ', m.index))
       instr = ''
-      separated = false
-    } else if (m[1] === 'separate') {
-      if (depth === 1) separated = true
-    } else if (depth > 0 && --depth === 0) {
-      const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
-      const key = decodeEntities(instr).replace(/\s+/g, ' ').trim()
-      out.push({ xml: xml.slice(start, end), instr: key })
+    } else if (depth > 0 && m[1] === 'end' && --depth === 0) {
+      const span = xml.slice(start, xml.indexOf('</w:r>', m.index) + '</w:r>'.length)
+      const open = [...xml.slice(0, start).matchAll(new RegExp(WRAPPER_RE, 'g'))].reduce(
+        (n, w) => n + (w[1] ? -1 : 1),
+        0,
+      )
+      const modeled =
+        MODELED_FIELD_RE.test(instr) ||
+        SIMPLE_INLINE_FIELD_RE.test(instr) ||
+        CITATION_FIELD_RE.test(instr)
+      if (start >= 0 && !open && !modeled && !/<w:t[\s>]/.test(span) && !WRAPPER_RE.test(span))
+        out += span
     }
   }
   return out
 }
 
 /**
- * What a rewrite (`written`) of an original paragraph (`original`) does not write of it:
- * the markers of a comment no run of the model holds (`carried`: a range over paragraphs or
- * cells, or around no text) and a field without a result, which the run model cannot hold.
- * The starts go after the rewrite's properties, the ends at its end (withMarkers).
+ * What a rewrite of an original paragraph (`original`) does not write of it: the markers of
+ * a comment no run of the model holds (`carried`: a range over paragraphs or cells, or around
+ * no text) and not written (`written`, commentKeys), and the fields the reader drops. The
+ * starts go after the rewrite's properties, the ends at its end (withMarkers).
  */
-export function lostMarkers(original: string, written: string, carried: ReadonlySet<string>) {
+export function lostMarkers(
+  original: string,
+  written: ReadonlySet<string>,
+  carried: ReadonlySet<string>,
+) {
+  if (!/<w:comment|<w:fldChar/.test(original)) return { starts: '', ends: '' }
   const own = original.replace(TEXTBOX_RE, '')
-  const kept = new Set(
-    [...written.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`),
-  )
   let starts = ''
   let ends = ''
   for (const m of own.matchAll(COMMENT_MARKER_RE)) {
     const id = idOf(m[0])
-    if (carried.has(id) || kept.has(`${m[1] ?? m[2]}:${id}`)) continue
+    if (carried.has(id) || written.has(`${m[1] ?? m[2]}:${id}`)) continue
     if (m[1] === 'Start') starts += m[0]
     else ends += m[0]
   }
-  const instrs = outerFields(written).map((f) => f.instr)
-  let fields = ''
-  for (const f of outerFields(own)) {
-    // a field with a result is the model's; one across a revision or link is not ours to move
-    const wrapped = /<\/?w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|move\w*)\b/
-    if (!f.xml.startsWith('<w:r') || /<w:t[\s>]/.test(f.xml) || wrapped.test(f.xml)) continue
-    const at = instrs.indexOf(f.instr)
-    if (at >= 0) instrs.splice(at, 1)
-    else fields += f.xml
-  }
-  return { starts, ends: fields + ends }
+  return { starts, ends: droppedFields(own) + ends }
 }
 
 /** a paragraph with `starts` after its properties and `ends` at its end */
@@ -797,7 +804,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
         : ''
     return `<w:p>${pPrOf(template)}${emitted}${keep}</w:p>`
   })
-  const cellXml = written.join('')
+  const writtenKeys = commentKeys(written.join(''))
   const carried = new Set(
     paras.flatMap((entry) =>
       entry && typeof entry === 'object' ? entry.runs.flatMap((r) => r.commentIds ?? []) : [],
@@ -808,7 +815,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   const marks = originals.map((p, i) => {
     if (paras[i] === null) return { starts: lead[i]!, ends: i === segs.length - 1 ? tail : '' }
     const own = bookmarkMarkers(p)
-    const lost = lostMarkers(p, cellXml, carried)
+    const lost = lostMarkers(p, writtenKeys, carried)
     return {
       starts: lead[i] + own.starts + lost.starts,
       ends: own.ends + lost.ends + (i === segs.length - 1 ? tail : ''),
@@ -2764,7 +2771,18 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
-function runsXml(runs: Run[], allocate: ((href: string) => string) | null): string {
+function runsXml(input: Run[], allocate: ((href: string) => string) | null): string {
+  // a field whose result was split (part of it formatted) is one field: its code before the
+  // first run, its end after the last, as a citation's parts
+  const sameField = (a: Run | undefined, b: Run) =>
+    !!a && !a.zoteroFieldPart && a.fldCodeXml === b.fldCodeXml && a.instrField === b.instrField
+  const runs = input.map((run, i): Run => {
+    if (!run.fldCodeXml || run.zoteroFieldPart) return run
+    const prev = sameField(input[i - 1], run)
+    const next = sameField(input[i + 1], run)
+    if (!prev && !next) return run
+    return { ...run, zoteroFieldPart: !prev ? 'begin' : !next ? 'end' : 'inside' }
+  })
   // comment ranges: re-emit start/end/reference markers around the first..last
   // run each id covers, so editing a commented paragraph keeps its comments
   const firstOf = new Map<string, number>()
@@ -3024,9 +3042,9 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       `<w:r><w:instrText xml:space="preserve"> ${escapeXmlText(run.instrField)} </w:instrText></w:r>` +
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     const endXml = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
-    if (run.fldSimple) {
+    if (run.fldSimple !== undefined) {
       return (
-        `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${run.fldDirty ? ' w:dirty="true"' : ''}>` +
+        `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${run.fldDirty ? ' w:dirty="true"' : ''}${run.fldSimple}>` +
         generateRunXml(
           { ...run, instrField: undefined, fldDirty: undefined, fldSimple: undefined },
           insideLink,

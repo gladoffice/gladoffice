@@ -9,6 +9,8 @@ import {
   bookmarkMarkers,
   generateParagraphXml,
   generateTableModelXml,
+  COMMENT_MARKER_RE,
+  commentKeys,
   inlineRunsXml,
   lostMarkers,
   mergePPrFormat,
@@ -1578,7 +1580,9 @@ export async function saveDocx(
         },
         genCtx,
       )
-      const lost = isPara ? lostMarkers(original, xml, carriedComments) : { starts: '', ends: '' }
+      const lost = isPara
+        ? lostMarkers(original, commentKeys(xml), carriedComments)
+        : { starts: '', ends: '' }
       xml = keepParaId(
         withMarkers(xml, { starts: marks.starts + lost.starts, ends: marks.ends + lost.ends }),
         fb.docxIndex,
@@ -1697,6 +1701,7 @@ export async function saveDocx(
     )
   }
 
+  newDocumentXml = oneMarkerPerComment(newDocumentXml)
   if (options.comments !== undefined) {
     newDocumentXml = removeDeletedCommentMarkers(
       newDocumentXml,
@@ -2074,6 +2079,25 @@ function xmlTagEnd(xml: string, start: number): number {
     }
   }
   return xml.length
+}
+
+/** a comment's first start and last end and reference: Enter inside its text writes its
+ * markers in both halves */
+function oneMarkerPerComment(xml: string): string {
+  const all = [...xml.matchAll(COMMENT_MARKER_RE)]
+  const keys = all.map((m) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`)
+  if (new Set(keys).size === keys.length) return xml
+  let out = ''
+  let cursor = 0
+  all.forEach((m, i) => {
+    const repeated = keys[i]!.startsWith('Start:')
+      ? keys.indexOf(keys[i]!) < i
+      : keys.lastIndexOf(keys[i]!) > i
+    if (!repeated) return
+    out += xml.slice(cursor, m.index)
+    cursor = m.index + m[0].length
+  })
+  return out + xml.slice(cursor)
 }
 
 function removeDeletedCommentMarkers(xml: string, liveIds: Set<string>): string {

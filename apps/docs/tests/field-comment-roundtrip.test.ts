@@ -34,6 +34,8 @@ const COMMENTS =
   '</w:comments>'
 const withComments = (bodyXml: string) => ({
   bodyXml,
+  extraRels:
+    '<Relationship Id="rIdComments" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/>',
   extraParts: [
     {
       path: 'word/comments.xml',
@@ -184,5 +186,106 @@ describe('comment ranges survive typing', () => {
       ),
     )
     expect(commentMarks(out.xml)).toEqual({ 1: 'ser', 3: 'ser' })
+  })
+
+  it('Enter inside commented text writes the comment once', async () => {
+    const out = saved(
+      await editAndSave(
+        withComments(`<w:p>${run('Hello ')}${cStart(1)}${run('world')}${cEnd(1)}${cRef(1)}</w:p>`),
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'wo'))
+          editor.commands.splitBlock()
+        },
+      ),
+    )
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
+  })
+
+  it('replacing the text before a comment kept by its markers does not bring the text back', async () => {
+    const out = saved(
+      await editAndSave(
+        withComments(
+          `<w:p><w:r><w:rPr/><w:t>OLD</w:t></w:r>${cStart(1)}${cEnd(1)}` +
+            `<w:r><w:rPr><w:b/></w:rPr><w:commentReference w:id="1"/></w:r></w:p>`,
+        ),
+        (editor) => {
+          const at = after(editor, 'OLD', 0)
+          editor.view.dispatch(editor.state.tr.insertText('NEW', at, at + 3))
+        },
+      ),
+    )
+    expect(out.xml).toContain('NEW')
+    expect(out.xml).not.toContain('OLD')
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
+  })
+})
+
+describe('kept fields stay one field', () => {
+  const cellFormula = table([`${run('Total ')}${field('=50*40', run('2000'))}`])
+
+  it('a formula result formatted in part writes one field', async () => {
+    const out = saved(
+      await editAndSave(cellFormula, (editor) => {
+        const at = after(editor, '2000', 0)
+        editor.view.dispatch(
+          editor.state.tr.addMark(at, at + 1, editor.state.schema.marks.bold!.create()),
+        )
+      }),
+    )
+    expect(out.xml.match(/=50\*40/g)).toHaveLength(1)
+    expect(out.xml.match(/fldCharType="end"/g)).toHaveLength(1)
+    expect(out.xml).toMatch(/separate.*<w:b\/>.*2.*000.*fldCharType="end"/)
+  })
+
+  it('an edited instruction drops the code as read', async () => {
+    const { fieldRangeAt, setFieldInstr } = await import('@gladoffice/docs-core/editor/field-codes')
+    const outcome = await editAndSave(cellFormula, (editor) => {
+      const range = fieldRangeAt(editor.state, after(editor, '2000', 1))!
+      setFieldInstr(editor, range, '=100*40', '4000')
+    })
+    // written with the old code, the guard would pass; the formula it no longer holds refuses
+    // (Every field written once: an edited unmodeled field reads as a loss)
+    expect(outcome.refused).toBe('word/document.xml: =50*40')
+  })
+
+  it('a locked simple field keeps its lock', async () => {
+    const out = saved(
+      await editAndSave(
+        table([
+          `${run('Figure ')}<w:fldSimple w:instr=" SEQ Figure " w:fldLock="true">${run('1')}</w:fldSimple>`,
+        ]),
+        typeAt('Figure'),
+      ),
+    )
+    expect(out.xml).toContain('<w:fldSimple w:instr=" SEQ Figure " w:fldLock="true">')
+  })
+
+  it('typing into a table cell keeps a dropdown form field', async () => {
+    const dropdown =
+      '<w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="Dept"/><w:ddList>' +
+      '<w:result w:val="1"/><w:listEntry w:val="Sales"/><w:listEntry w:val="Engineering"/>' +
+      '</w:ddList></w:ffData></w:fldChar></w:r>' +
+      '<w:r><w:instrText xml:space="preserve"> FORMDROPDOWN </w:instrText></w:r>' +
+      '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    const out = saved(await editAndSave(table([`${run('Dept ')}${dropdown}`]), typeAt('Dept')))
+    expect(out.xml).toMatch(/<w:ddList>.*FORMDROPDOWN.*separate.*Engineering.*fldCharType="end"/)
+    expect(out.xml.match(/Engineering/g)).toHaveLength(2)
+  })
+
+  it('an index entry deleted from a paragraph is not written back', async () => {
+    const xe =
+      '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+      '<w:r><w:instrText xml:space="preserve"> XE "Dog" </w:instrText></w:r>' +
+      '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
+    const out = saved(
+      await editAndSave(table([`${run('Dogs')}${xe}${run(' bark')}`]), (editor) => {
+        let at = -1
+        editor.state.doc.descendants((node, pos) => {
+          if (node.type.name === 'docXeMark') at = pos
+        })
+        editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+      }),
+    )
+    expect(out.xml).not.toContain('XE')
   })
 })
