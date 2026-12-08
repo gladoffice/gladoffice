@@ -48,7 +48,7 @@
       "page": 2,
       "size": 15,
       "style": "Nunito Sans|800|#3e4a3d",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-number: price-bench \"$320\" breaks between \"2\" and \"0\""
     },
     {
       "template": "brochure-alder-route-family-n027",
@@ -62,238 +62,133 @@
       "page": 2,
       "size": 18,
       "style": "Open Sans|600|#3B3430",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-bracken-tide-harvest-g31000",
-      "page": 2,
-      "size": 13,
-      "style": "DM Sans|700|#F2EEE6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-bracken-yard-apartments-n264",
-      "page": 1,
-      "size": 18,
-      "style": "Inter|600|#F2F2F0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: fees-label wraps to 2 lines"
     },
     {
       "template": "brochure-bracken-yard-apartments-n264",
       "page": 2,
       "size": 15,
       "style": "Inter|400|#111111",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: breaks-word: studio-kitchen \"Kitchen\" breaks between \"e\" and \"n\""
     },
     {
       "template": "brochure-courant-colour-lab-g30064",
       "page": 1,
       "size": 17,
       "style": "Newsreader|400|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-lagoon-notes-brochure-g8023",
-      "page": 1,
-      "size": 15,
-      "style": "Be Vietnam Pro|500|#DDE9CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-lagoon-notes-brochure-g8023",
-      "page": 2,
-      "size": 15,
-      "style": "Be Vietnam Pro|500|#DDE9CA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (ticket-detail: text 82px taller than its box 78px)"
     },
     {
       "template": "brochure-local1000-andalusian-zellige-riad-stay-g20336",
       "page": 1,
       "size": 13,
       "style": "Public Sans|400|#dce1da",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (back-card-label: text 76px taller than its box 61px)"
     },
     {
       "template": "brochure-local1000-nowruz-persian-travel-trifold-g20350",
       "page": 1,
       "size": 14,
       "style": "Public Sans|700|#355747",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (back-price-label: text 50px taller than its box 39px)"
     },
     {
       "template": "brochure-local1000-realestate-trifold-modern-g20339",
       "page": 1,
       "size": 14,
       "style": "Source Sans 3|400|#e4e9e4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (c1-stat-lbl: text 52px taller than its box 41px)"
     },
     {
       "template": "brochure-local1000-realestate-trifold-modern-g20339",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|600|#e4e9e4",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-local1000-spa-wellness-trifold-g20171",
-      "page": 2,
-      "size": 15,
-      "style": "Source Sans 3|400|#dce4e5",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-local1000-thai-floating-market-trifold-g20335",
-      "page": 2,
-      "size": 16,
-      "style": "Sarabun|400|#184f56",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-local1000-university-program-bifold-g20096",
-      "page": 2,
-      "size": 17,
-      "style": "Source Sans 3|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: c1-f3 comes too close to c1-f4"
     },
     {
       "template": "brochure-make-waves-beadwork-g32203",
       "page": 1,
       "size": 20,
       "style": "B612|400|#142349",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-market-ledger-brochure-g8179",
-      "page": 1,
-      "size": 14,
-      "style": "Noto Sans KR|500|#F8FAF6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-market-ledger-brochure-g8179",
-      "page": 1,
-      "size": 17,
-      "style": "Noto Sans KR|400|#F8FAF6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-market-ledger-brochure-g8179",
-      "page": 2,
-      "size": 14,
-      "style": "Noto Sans KR|500|#F8FAF6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-market-ledger-brochure-g8179",
-      "page": 2,
-      "size": 17,
-      "style": "Noto Sans KR|400|#F8FAF6",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (booking-inclusions: text 90px taller than its box 67px)"
     },
     {
       "template": "brochure-marquee-more-clear-plans-o168",
       "page": 2,
       "size": 17,
       "style": "Inter|400|#1E2A44",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: item-3 leaves blur-blob-1"
     },
     {
       "template": "brochure-morning-margin-walks-g30734",
       "page": 1,
       "size": 16,
       "style": "B612|400|#27241F",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-next-chapter-seaside-g31666",
-      "page": 2,
-      "size": 18,
-      "style": "Source Sans 3|400|#FFF5F8",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: cover-small wraps to 4 lines"
     },
     {
       "template": "brochure-pathfinder-find-next-step-o218",
       "page": 1,
       "size": 18,
       "style": "Work Sans|600|#49463f",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (e6: text 50px taller than its box 25px)"
     },
     {
       "template": "brochure-rest-stop-muscat-guide-g8545",
       "page": 1,
       "size": 16,
       "style": "Noto Sans Arabic|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the en translation would not fit (8545-p1-anchor-label: text 95px taller than its box 85px)"
     },
     {
       "template": "brochure-rest-stop-muscat-guide-g8545",
       "page": 2,
       "size": 16,
       "style": "Noto Sans Arabic|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: 8545-p2-anchor-label wraps to 2 lines"
     },
     {
       "template": "brochure-saltmarsh-slow-stay-o074",
       "page": 1,
       "size": 17,
       "style": "Source Sans 3|700|#2e424b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-term-beyond-familiar-n282",
-      "page": 2,
-      "size": 20,
-      "style": "Source Sans 3|700|#3B3A36",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-the-table-fair-t156",
-      "page": 1,
-      "size": 19,
-      "style": "Source Serif 4|400|#303331",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: checkin runs into info-rule1"
     },
     {
       "template": "brochure-three-stages-brussels-guide-g8389",
       "page": 1,
       "size": 16,
       "style": "Source Sans 3|600|#050708",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: anchor-label wraps to 2 lines"
     },
     {
       "template": "brochure-three-stages-brussels-guide-g8389",
       "page": 2,
       "size": 16,
       "style": "Source Sans 3|600|#050708",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: anchor-label wraps to 2 lines"
     },
     {
       "template": "brochure-veranda-clara-courtyard-g31803",
       "page": 1,
       "size": 15,
       "style": "IBM Plex Sans|500|#1E4436",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (consultation-label: text 53px taller than its box 32px)"
     },
     {
       "template": "brochure-veranda-clara-courtyard-g31803",
       "page": 2,
       "size": 12,
       "style": "IBM Plex Sans|500|#745536",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: process-week-0 comes too close to process-label-0"
     },
     {
       "template": "brochure-veranda-clara-courtyard-g31803",
       "page": 2,
       "size": 13,
       "style": "IBM Plex Sans|400|#1E4436",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "brochure-water-at-seven-g32067",
-      "page": 1,
-      "size": 14,
-      "style": "Hanken Grotesk|600|#30383C",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: project-label wraps to 2 lines"
     },
     {
       "template": "calendar-2027-twenty-four-solar-terms",
