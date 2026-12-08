@@ -693,16 +693,9 @@ export const kindBuild = {
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
       {
-        module: /\/packages\/docs-core\/src\/ai\/tools\.ts$/,
-        why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
-      },
-      {
-        module: /\/apps\/docs\/src\/renderer\/ai\/agent-surface\.ts$/,
-        why: "the agent's tools, guide and catalogue, loaded with its first call or AI press (docs-shared-agent.md, Browser adapter mount)",
-      },
-      {
-        module: /\/apps\/docs\/src\/renderer\/ai\/render\.ts$/,
-        why: "the agent's render tool, its drawing loaded with the first render (docs-shared-agent.md, Render)",
+        module:
+          /\/apps\/docs\/src\/renderer\/ai\/(?:agent-surface|render)\.ts$|\/packages\/docs-core\/src\/ai\/tools\.ts$/,
+        why: "the agent's tools, guide, catalogue and executors with its first call or AI press, its render tool's drawing with the first render (docs-shared-agent.md, Browser adapter mount, Render)",
       },
       {
         module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
