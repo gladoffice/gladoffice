@@ -4145,7 +4145,7 @@ function extractRuns(
           } else if (eqField(fieldInstr)) {
             const eq = eqField(fieldInstr)!
             pushRun({ ...resultFormat(), text: eq.text, math: { omml: eq.omml } }, rev)
-          } else if (fieldCachedRuns.length > 0) {
+          } else if (fieldCached !== '') {
             // any other field (MERGEFIELD, SEQ, a formula, IF with fields nested in its
             // code...): its result in the first result run's format, its code kept as read.
             // Body paragraphs with these fields stay on the passthrough path (onlyXeFields
@@ -4292,8 +4292,12 @@ function extractRuns(
     walk(childrenOf(node), link, rev)
     const cached = runs.splice(first)
     const modeled = xe || ref || SIMPLE_INLINE_FIELD_RE.test(instr) || STYLEREF_INSTR_RE.test(instr)
-    // a result one text run cannot hold (INCLUDEPICTURE's picture) stays as read
-    if (!instr.trim() || (!modeled && cached.some((r) => r.image || r.math))) {
+    // a result one text run cannot hold (INCLUDEPICTURE's picture, a tracked change) stays as read
+    if (
+      !instr.trim() ||
+      (!modeled &&
+        cached.some((r) => r.image || r.math || r.ins !== rev?.ins || r.del !== rev?.del))
+    ) {
       runs.push(...cached)
       return
     }
@@ -4441,6 +4445,8 @@ function extractRuns(
         // Skip only inside an enclosing complex field's instruction phase.
         if (fieldDepth === 0) foldSimpleField(node, link, rev)
         else if (fieldSeparated) walk(childrenOf(node), link, rev)
+        // nested in a field's instruction, it belongs to the code kept as read
+        else fieldCode?.push(serializeXNode(node))
       } else if (name === 'w:br') {
         // Word honors a <w:br> sitting outside any <w:r> (direct child of w:p / w:ins)
         pushRun({ text: breakCharOf(attrsOf(node)) }, rev)

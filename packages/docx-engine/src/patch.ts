@@ -2084,20 +2084,29 @@ function xmlTagEnd(xml: string, start: number): number {
 /** a comment's first start and last end and reference: Enter inside its text writes its
  * markers in both halves */
 function oneMarkerPerComment(xml: string): string {
-  const all = [...xml.matchAll(COMMENT_MARKER_RE)]
-  const keys = all.map((m) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`)
-  if (new Set(keys).size === keys.length) return xml
+  // a text box's VML fallback repeats its markers for readers that take that branch
+  const fallbacks = [...xml.matchAll(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g)]
+  const all = [...xml.matchAll(COMMENT_MARKER_RE)].filter(
+    (m) => !fallbacks.some((f) => m.index > f.index && m.index < f.index + f[0].length),
+  )
+  const keyOf = (m: RegExpMatchArray) => `${m[1] ?? m[2]}:${/\bw:id=(["'])(.*?)\1/.exec(m[0])?.[2]}`
+  // the first start, the last end and reference of each comment
+  const kept = new Map<string, number>()
+  all.forEach((m, i) => {
+    if (!m[1]?.startsWith('Start') || !kept.has(keyOf(m))) kept.set(keyOf(m), i)
+  })
+  // a range missing one of its ends (paragraphs joined) goes; its reference stays
+  const unpaired = (key: string) =>
+    !key.startsWith('Reference') &&
+    !kept.has(key.replace(/^(Start|End)/, (k) => (k === 'Start' ? 'End' : 'Start')))
   let out = ''
   let cursor = 0
   all.forEach((m, i) => {
-    const repeated = keys[i]!.startsWith('Start:')
-      ? keys.indexOf(keys[i]!) < i
-      : keys.lastIndexOf(keys[i]!) > i
-    if (!repeated) return
+    if (kept.get(keyOf(m)) === i && !unpaired(keyOf(m))) return
     out += xml.slice(cursor, m.index)
     cursor = m.index + m[0].length
   })
-  return out + xml.slice(cursor)
+  return cursor ? out + xml.slice(cursor) : xml
 }
 
 function removeDeletedCommentMarkers(xml: string, liveIds: Set<string>): string {

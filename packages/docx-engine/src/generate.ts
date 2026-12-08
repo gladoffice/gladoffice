@@ -14,7 +14,7 @@ import type {
   TableModel,
 } from './types'
 import { CITATION_FIELD_RE } from './citation-fields'
-import { SIMPLE_INLINE_FIELD_RE } from './parse-props'
+import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
@@ -626,45 +626,52 @@ export function bookmarkMarkers(pXml: string, keep: (name: string) => boolean = 
 const TEXTBOX_RE = /<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g
 // a reference is a run of its own: only its properties beside it, never past its run's end
 export const COMMENT_MARKER_RE =
-  /<w:commentRange(Start|End)\b[^>]*\/>|<w:r\b[^>]*>(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?<w:comment(Reference)\b[^>]*\/><\/w:r>/g
+  /<w:commentRange(Start|End)\b[^>]*\/>|<w:r\b[^>]*>\s*(?:<w:rPr\b[^>]*\/>|<w:rPr\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:rPr>)?\s*<w:comment(Reference)\b[^>]*\/>\s*<\/w:r>/g
 const FIELD_TOKEN_RE =
   /<w:fldChar\b[^>]*?\bw:fldCharType=["'](begin|separate|end)["'][^>]*>|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
 // what the reader turns into a run or a link whatever its result (extractRuns); it drops
-// any other field without a result
-const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|HYPERLINK|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
-const WRAPPER_RE = /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|move\w*)[\s>]/
+// any other field whose result shows nothing
+const MODELED_FIELD_RE = /^\s*(?:XE|REF|STYLEREF|FORMCHECKBOX|FORMDROPDOWN|EQ)\b/i
+const SHOWN_RE = /<w:t\b[^>]*>[^<]|<w:(?:tab|br|cr|sym|noBreakHyphen|softHyphen|ptab)\b/
+const WRAPPER_RE =
+  /<(\/?)w:(?:ins|del|hyperlink|smartTag|sdt|customXml|fldSimple|moveFrom|moveTo)[\s>]/g
 const idOf = (xml: string) => /\bw:id=(["'])(.*?)\1/.exec(xml)?.[2] ?? ''
 
 /** `kind:id` of every comment marker of `xml` */
 export const commentKeys = (xml: string) =>
   new Set([...xml.matchAll(COMMENT_MARKER_RE)].map((m) => `${m[1] ?? m[2]}:${idOf(m[0])}`))
 
-/** the outermost complex fields of `xml` the reader drops: no result, an unmodeled instruction,
- * not inside or across a revision or link (those are not ours to move) */
+/** the outermost complex fields of `xml` the reader drops: an unmodeled instruction whose
+ * result shows nothing, not inside or across a revision or link (not ours to move) */
 function droppedFields(xml: string) {
+  const wrappers = [...xml.matchAll(WRAPPER_RE)]
+  const openAt = (at: number) =>
+    wrappers.reduce((n, w) => n + (w.index < at ? (w[1] ? -1 : 1) : 0), 0)
   let out = ''
   let depth = 0
   let start = 0
+  let result = -1
   let instr = ''
   for (const m of xml.matchAll(FIELD_TOKEN_RE)) {
     if (!m[1]) {
-      if (depth === 1) instr += decodeEntities(m[2] ?? '')
+      if (depth === 1 && result < 0) instr += decodeEntities(m[2] ?? '')
     } else if (m[1] === 'begin') {
       if (depth++ > 0) continue
       start = Math.max(xml.lastIndexOf('<w:r>', m.index), xml.lastIndexOf('<w:r ', m.index))
+      result = -1
       instr = ''
-    } else if (depth > 0 && m[1] === 'end' && --depth === 0) {
-      const span = xml.slice(start, xml.indexOf('</w:r>', m.index) + '</w:r>'.length)
-      const open = [...xml.slice(0, start).matchAll(new RegExp(WRAPPER_RE, 'g'))].reduce(
-        (n, w) => n + (w[1] ? -1 : 1),
-        0,
-      )
+    } else if (m[1] === 'separate') {
+      if (depth === 1) result = m.index
+    } else if (depth > 0 && --depth === 0) {
+      const end = xml.indexOf('</w:r>', m.index) + '</w:r>'.length
       const modeled =
         MODELED_FIELD_RE.test(instr) ||
+        convertibleHyperlink(instr) !== null ||
         SIMPLE_INLINE_FIELD_RE.test(instr) ||
         CITATION_FIELD_RE.test(instr)
-      if (start >= 0 && !open && !modeled && !/<w:t[\s>]/.test(span) && !WRAPPER_RE.test(span))
-        out += span
+      const shown = result >= 0 && SHOWN_RE.test(xml.slice(result, m.index))
+      if (start >= 0 && !modeled && !shown && openAt(start) === 0 && openAt(end) === 0)
+        out += xml.slice(start, end)
     }
   }
   return out
@@ -2775,9 +2782,13 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
   // a field whose result was split (part of it formatted) is one field: its code before the
   // first run, its end after the last, as a citation's parts
   const sameField = (a: Run | undefined, b: Run) =>
-    !!a && !a.zoteroFieldPart && a.fldCodeXml === b.fldCodeXml && a.instrField === b.instrField
+    !!a &&
+    !a.zoteroFieldPart &&
+    a.fldCodeXml === b.fldCodeXml &&
+    a.fldSimple === b.fldSimple &&
+    a.instrField === b.instrField
   const runs = input.map((run, i): Run => {
-    if (!run.fldCodeXml || run.zoteroFieldPart) return run
+    if ((!run.fldCodeXml && run.fldSimple === undefined) || run.zoteroFieldPart) return run
     const prev = sameField(input[i - 1], run)
     const next = sameField(input[i + 1], run)
     if (!prev && !next) return run
@@ -3043,13 +3054,16 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
       '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
     const endXml = '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
     if (run.fldSimple !== undefined) {
+      const part = run.zoteroFieldPart
       return (
-        `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${run.fldDirty ? ' w:dirty="true"' : ''}${run.fldSimple}>` +
+        (part === 'inside' || part === 'end'
+          ? ''
+          : `<w:fldSimple w:instr=" ${escapeXmlAttr(run.instrField)} "${run.fldDirty ? ' w:dirty="true"' : ''}${run.fldSimple}>`) +
         generateRunXml(
           { ...run, instrField: undefined, fldDirty: undefined, fldSimple: undefined },
           insideLink,
         ) +
-        '</w:fldSimple>'
+        (part === 'begin' || part === 'inside' ? '' : '</w:fldSimple>')
       )
     }
     // a citation's code goes back as it was read (citation-fields.ts)

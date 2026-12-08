@@ -212,13 +212,17 @@ engine.
   result: starts after its properties, ends and fields at its end, as bookmarks; comment
   markers between a cell's paragraphs are kept as bookmark markers are. A comment has one
   start (its first), end and reference (its last) in the saved body, so Enter inside its text
-  writes it once. A comment the user deleted loses its markers at save
+  writes it once, and a range left without its start or end is not written. A comment the
+  user deleted loses its markers at save
   (`removeDeletedCommentMarkers`). Limits until Beta's strict writer: a comment range kept
   this way covers the whole paragraph; a field without a result moves to the end of its
   paragraph, and one inside a tracked change or a link is not kept; a field's result runs
   after the first take its format; a comment the user keeps after deleting all its text stays
   at that paragraph; a table row written again whole (a paragraph format changed in a cell), a
-  nested table and a text box paragraph keep neither (the guard refuses where a field goes).
+  nested table and a text box paragraph keep neither (the guard refuses where a field goes);
+  joining the paragraphs of a comment over two paragraphs loses its markers; Enter inside a
+  kept field's result writes the field in both paragraphs; two adjacent fields with the same
+  code are written as one (refused); a field cut and pasted loses its code (refused).
   Acceptance (`apps/docs/tests/field-comment-roundtrip.test.ts`):
   - `typing into a table cell keeps a formula field`
   - `typing into a table cell keeps an IF field and the field nested in it`
@@ -238,6 +242,12 @@ engine.
   - `a locked simple field keeps its lock`
   - `typing into a table cell keeps a dropdown form field`
   - `an index entry deleted from a paragraph is not written back`
+  - `a reference Word wrote on its own line is kept`
+  - `joining the paragraphs of a comment over two paragraphs leaves no unpaired marker`
+  - `a simple field result formatted in part writes one field`
+  - `a simple field nested in an IF stays in its code`
+  - `a field without a result after a finished tracked move is kept`
+  - `a field whose result is an empty text is kept`
 - **Document properties.** A save that changes nothing returns the file's own bytes,
   so `docProps/core.xml` stays as it was. A save that changes the document updates
   `dcterms:modified` to the save time and adds one to `cp:revision`, as Word does;

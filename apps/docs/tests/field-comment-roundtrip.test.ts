@@ -218,6 +218,39 @@ describe('comment ranges survive typing', () => {
     expect(out.xml).not.toContain('OLD')
     expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
   })
+
+  it('a reference Word wrote on its own line is kept', async () => {
+    // annotation-formatting.docx: white space between the run's properties and the reference
+    const out = saved(
+      await editAndSave(
+        withComments(
+          `<w:p>${cStart(1)}${run('a')}${cEnd(1)}<w:r>\n<w:rPr><w:b/></w:rPr>\n` +
+            `<w:commentReference w:id="1"/>\n</w:r>${run(' body')}</w:p>`,
+        ),
+        (editor) => {
+          const at = after(editor, 'a', 0)
+          editor.view.dispatch(editor.state.tr.delete(at, at + 1))
+        },
+      ),
+    )
+    expect(commentMarks(out.xml)).toEqual({ 1: 'ser' })
+  })
+
+  it('joining the paragraphs of a comment over two paragraphs leaves no unpaired marker', async () => {
+    const out = saved(
+      await editAndSave(
+        withComments(
+          `<w:p>${cStart(1)}${run('First')}</w:p><w:p>${run('Second')}${cEnd(1)}${cRef(1)}</w:p>`,
+        ),
+        (editor) => {
+          editor.commands.setTextSelection(after(editor, 'Second', 0))
+          editor.commands.joinBackward()
+        },
+      ),
+    )
+    // the second paragraph's end and reference went with it (a limit until the strict writer)
+    expect(commentMarks(out.xml)[1]).toBeUndefined()
+  })
 })
 
 describe('kept fields stay one field', () => {
@@ -270,6 +303,58 @@ describe('kept fields stay one field', () => {
     const out = saved(await editAndSave(table([`${run('Dept ')}${dropdown}`]), typeAt('Dept')))
     expect(out.xml).toMatch(/<w:ddList>.*FORMDROPDOWN.*separate.*Engineering.*fldCharType="end"/)
     expect(out.xml.match(/Engineering/g)).toHaveLength(2)
+  })
+
+  it('a simple field result formatted in part writes one field', async () => {
+    const out = saved(
+      await editAndSave(
+        table([`${run('Figure ')}<w:fldSimple w:instr=" SEQ Figure ">${run('12')}</w:fldSimple>`]),
+        (editor) => {
+          const at = after(editor, '12', 0)
+          editor.view.dispatch(
+            editor.state.tr.addMark(at, at + 1, editor.state.schema.marks.bold!.create()),
+          )
+        },
+      ),
+    )
+    expect(out.xml.match(/<w:fldSimple /g)).toHaveLength(1)
+    expect(out.xml).toMatch(/<w:fldSimple w:instr=" SEQ Figure ">.*<w:b\/>.*1.*2.*<\/w:fldSimple>/)
+  })
+
+  it('a simple field nested in an IF stays in its code', async () => {
+    const out = saved(
+      await editAndSave(
+        table([
+          `${run('Is ')}<w:r><w:fldChar w:fldCharType="begin"/></w:r>` +
+            `<w:r><w:instrText xml:space="preserve"> IF </w:instrText></w:r>` +
+            `<w:fldSimple w:instr=" PAGE ">${run('3')}</w:fldSimple>` +
+            `<w:r><w:instrText xml:space="preserve"> > 2 "yes" "no" </w:instrText></w:r>` +
+            `<w:r><w:fldChar w:fldCharType="separate"/></w:r>${run('yes')}<w:r><w:fldChar w:fldCharType="end"/></w:r>`,
+        ]),
+        typeAt('Is'),
+      ),
+    )
+    expect(out.xml).toMatch(/> IF <.*<w:fldSimple w:instr=" PAGE ">.*&gt; 2 "yes" "no".*yes/)
+  })
+
+  it('a field without a result after a finished tracked move is kept', async () => {
+    const move =
+      '<w:moveToRangeStart w:id="5" w:author="A" w:name="m1"/>' +
+      `<w:moveTo w:id="6" w:author="A">${run('Moved ')}</w:moveTo><w:moveToRangeEnd w:id="5"/>`
+    const out = saved(
+      await editAndSave(table([`${run('Name ')}${move}${mergeNoResult}`]), typeAt('Name')),
+    )
+    expect(out.xml).toContain('MERGEFIELD "Nome"')
+  })
+
+  it('a field whose result is an empty text is kept', async () => {
+    const out = saved(
+      await editAndSave(
+        table([`${run('Name ')}${field('MERGEFIELD Name', '<w:r><w:t></w:t></w:r>')}`]),
+        typeAt('Name'),
+      ),
+    )
+    expect(out.xml.match(/MERGEFIELD Name/g)).toHaveLength(1)
   })
 
   it('an index entry deleted from a paragraph is not written back', async () => {
