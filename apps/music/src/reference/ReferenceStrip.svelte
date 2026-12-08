@@ -33,8 +33,11 @@
 
   // every edit makes a new reference object: only another recording is read again
   const recordingHash = $derived(reference.hash)
+  /** the same file chosen again on this device: its hash stays, its bytes are here now */
+  let reread = $state(0)
   $effect(() => {
     const hash = recordingHash
+    void reread
     peaks = null
     recording(hash).then(
       (buffer) => {
@@ -100,7 +103,10 @@
   /** the recording plays on from this moment, now bar 1, and the score goes to bar 1 */
   function barOne() {
     setOffset((player.position() + reference.offsetMs / 1000) * 1000)
-    offsetPlayed = controller.doc.reference?.offsetMs ?? 0
+    const now = controller.doc.reference!
+    // the seek starts the recording at once: it needs the new offset before the effect runs
+    playback.set(now, listen)
+    offsetPlayed = now.offsetMs
     player.seek(0)
   }
 
@@ -122,6 +128,7 @@
     if (file)
       void run(async () => {
         if (await takeFile(controller, file)) notice = l('refNotSame')
+        else reread++
       })
   }
 

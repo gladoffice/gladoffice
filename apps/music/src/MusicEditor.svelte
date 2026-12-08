@@ -809,7 +809,8 @@
 
   function togglePlay(): void {
     if (player.playing) player.pause()
-    else if (isSilent(controller.doc)) message = { key: 'nothingToPlay' }
+    else if (isSilent(controller.doc) && !controller.doc.reference)
+      message = { key: 'nothingToPlay' }
     else
       void player.play().catch((error) => {
         if (!player.error)

@@ -44,8 +44,9 @@ does not delete them (Undo brings the reference back).
   device" with **Choose file…**. A file with another hash is taken with a notice ("This is not
   the same file as before"); its hash and size are written.
 - Playback mixes the recording at `volume` with the score, scheduled on the score's clock
-  (seek, loop and handover follow it). Mute or Score only silences it; Reference only
-  silences the score.
+  (seek, loop and handover follow it; a loop the recording does not cover from start to end
+  plays without it). Mute or Score only silences it; Reference only silences the score. A
+  song with a reference plays even when its score has no notes yet.
 - The code (strip, decoding, storage, tempo) loads on first use, with a song that has a
   reference or the menu item (the Music kind's `onUseAfterOpen`). The first open holds only
   the menu item and the player's hook.
@@ -89,6 +90,7 @@ MIDI and ABC never include it.
 - `detectTempo hears a steady pulse`
 - `reference store restores the bytes by hash`
 - `reference strip offers Choose file when the bytes are missing`
+- `reference strip reads the same file chosen again`
 - `music render mixes a reference`
 - `music render aligns reference only to the score length`
 - `music detectTempo writes the tempo`

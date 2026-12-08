@@ -262,10 +262,12 @@ export async function mountEditor(
       )
       // the reference recording, when File › Export asks for it (music/reference.md, Export)
       const reference = controller.doc.reference
-      if (reference && player.referenceMix !== 'score')
+      if (reference && player.referenceMix !== 'score') {
         buffer = await (
           await import('./reference/recording')
         ).exportWithReference(reference, buffer, player.referenceMix)
+        signal?.throwIfAborted()
+      }
       if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       else {
         step?.('encoding')

@@ -106,3 +106,26 @@ it('reference strip offers Choose file when the bytes are missing', async () => 
   expect(target.textContent).not.toContain('is not on this device')
   unmount(strip)
 })
+
+it('reference strip reads the same file chosen again', async () => {
+  const bytes = [1, 2, 3]
+  const doc = newScore('Song')
+  doc.reference = {
+    name: 'take.wav',
+    hash: sha256Hex(new Uint8Array(bytes)),
+    size: 3,
+    offsetMs: 0,
+    volume: 1,
+    muted: false,
+  }
+  const controller = new MusicController(doc)
+  const target = document.body.appendChild(document.createElement('div'))
+  const strip = mount(ReferenceStrip, { target, props: { controller, player, lang: 'en' } })
+  await vi.waitFor(() => expect(target.textContent).toContain('is not on this device'))
+  const input = target.querySelector<HTMLInputElement>('input[type=file]')!
+  Object.defineProperty(input, 'files', { value: [file(bytes, 'take.wav')] })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await vi.waitFor(() => expect(target.querySelector('[role="slider"]')).toBeTruthy())
+  expect(target.textContent).not.toContain('not the same file')
+  unmount(strip)
+})

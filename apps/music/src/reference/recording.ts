@@ -106,17 +106,23 @@ export class ReferencePlayback {
   }
 
   start(context: AudioContext, at: number, seconds: number, loop: LoopRange | null): void {
-    if (!this.buffer) return
+    const buffer = this.buffer
+    // a loop the recording does not cover would drift from the score's: it plays without it
+    if (
+      !buffer ||
+      (loop && (loop.start + this.offset < 0 || loop.end + this.offset > buffer.duration))
+    )
+      return
     if (this.gain?.context !== context) {
       this.gain = context.createGain()
       this.gain.connect(context.destination)
     }
     this.gain.gain.value = this.level
     const node = context.createBufferSource()
-    node.buffer = this.buffer
+    node.buffer = buffer
     node.connect(this.gain)
     const from = seconds + this.offset
-    if (loop && loop.start + this.offset >= 0) {
+    if (loop) {
       node.loop = true
       node.loopStart = loop.start + this.offset
       node.loopEnd = loop.end + this.offset

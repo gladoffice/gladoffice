@@ -124,7 +124,7 @@ export class Player {
   /**
    * The reference recording (docs/spec/music/reference.md): what an audio export writes of it
    * (the score only each time the song opens), and its playback, started and stopped with the
-   * clicks once its strip has loaded.
+   * score's own sources once its strip has loaded.
    */
   referenceMix = $state<ReferenceMix>('score')
   follower: {
@@ -454,6 +454,7 @@ export class Player {
   private silence(when?: number): void {
     const playback = this.playback
     this.playback = null
+    this.follower?.stop(when)
     this.stopClicks(when)
     // A handover stops only the current playback at the join. An immediate stop
     // also cancels sources from earlier handovers that have not reached their join.
@@ -542,6 +543,7 @@ export class Player {
     this.watch(playback, node)
     this.at = from / sr
     this.waiting = false
+    this.follower?.start(context, at, from / sr, loop)
     this.startClicks()
     const starters = this.starters
     this.starters = []
@@ -572,6 +574,7 @@ export class Player {
       playback.nodes.splice(playback.nodes.indexOf(node), 1)
       this.release(node)
       if (this.playback !== playback || !last) return
+      this.follower?.stop()
       this.stopClicks()
       const total = playback.track.left.length
       if (playback.end >= total) {
@@ -725,13 +728,6 @@ export class Player {
     clearInterval(this.clickTimer)
     this.clickTimer = undefined
     const playback = this.playback
-    if (playback && this.context)
-      this.follower?.start(
-        this.context,
-        playback.at,
-        playback.from / playback.track.sampleRate,
-        playback.looped ? this.loop : null,
-      )
     if (!this.metronome.on || !playback || !this.context) return
     this.clicksUntil = Math.max(0, this.context.currentTime - playback.at)
     const tick = () => {
@@ -753,7 +749,6 @@ export class Player {
 
   /** Stop the clicks scheduled from `when` on (all of them without it). */
   private stopClicks(when?: number): void {
-    this.follower?.stop(when)
     clearInterval(this.clickTimer)
     this.clickTimer = undefined
     this.clickNodes = this.clickNodes.filter(({ node, when: at }) => {
