@@ -197,7 +197,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       return unavailable() ?? lazy.inspect(request)
     },
     beginRun: (request) => lazy.beginRun(request),
-    execute: (request) => lazy.execute(request),
+    execute: (request, options) => lazy.execute(request, options),
     endRun: (request) => lazy.endRun(request),
     undoRun: (request) => lazy.undoRun(request),
     // the dock asks before a destructive call (docs/spec/ai.md) and checks claims

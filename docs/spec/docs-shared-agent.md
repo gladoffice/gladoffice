@@ -698,7 +698,8 @@ press or queue send, through `lazyAgentSurface` ([agent-editors.md](agent-editor
 Lifecycle). Docs' first open carries only the mount: its launch, queue (Locate included)
 and track ports; the op registry, validators and runners stay in it, since the paragraph
 controls run their edits through them (`runUiOps`). The surface is a chunk of its own, about
-18 KB Brotli, like the other editors' surfaces: nothing else loads at that moment.
+18 KB Brotli, like the other editors' surfaces, with the small shared attachment and
+library-search helpers it imports. Execution passes its call options (progress) through.
 Nothing needs following before the load: a run, a captured selection or a queued batch
 exists only once the surface is in, and the surface takes the editor and document
 generation it finds then. The store history (`installDocsStoreHistory`) is the editor's
