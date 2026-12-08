@@ -674,67 +674,18 @@
       "reason": "would break the layout: breaks-number: date1-10 \"10\" breaks between \"1\" and \"0\""
     },
     {
-      "template": "card-bell-vale-relief-n170",
-      "page": 1,
-      "size": 24,
-      "style": "Work Sans|400|#69655D",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "card-event-ticket-soundwave",
       "page": 1,
       "size": 12,
       "style": "Inter|600|rgba(20,18,43,0.7)",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-event-ticket-soundwave",
-      "page": 1,
-      "size": 14,
-      "style": "Inter|700|rgba(255,255,255,0.5)",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-hollow-hive-labels-o109",
-      "page": 1,
-      "size": 21,
-      "style": "Lato|400|#49372b",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-local1000-finance-investing-scandinavian-calm-g20461",
-      "page": 1,
-      "size": 24,
-      "style": "Sarabun|400|#DCE4E7",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the es translation would not fit (stub-price-note: text 42px taller than its box 24px)"
     },
     {
       "template": "card-local1000-nonprofit-charity-swiss-international-g20833",
       "page": 1,
       "size": 21,
       "style": "Noto Sans KR|400|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-local1000-nonprofit-charity-swiss-international-g20833",
-      "page": 1,
-      "size": 22,
-      "style": "Noto Sans KR|600|#132F69",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-local1000-nonprofit-charity-swiss-international-g20833",
-      "page": 1,
-      "size": 23,
-      "style": "Noto Sans KR|600|#FFFFFF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-local1000-oss-maintainer-thank-you-g20134",
-      "page": 1,
-      "size": 19,
-      "style": "Public Sans|400|#E5EDF1",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the ja translation would not fit (pledge-note: text 69px taller than its box 40px)"
     },
     {
       "template": "card-local1000-product-launch-glassmorphism-g20468",
@@ -744,32 +695,18 @@
       "reason": "would break the layout: spec-3-lbl wraps to 2 lines"
     },
     {
-      "template": "card-local1000-restaurant-food-bauhaus-geometric-g20578",
-      "page": 1,
-      "size": 24,
-      "style": "Nunito|600|#F4E9CF",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
       "template": "card-local1000-tech-startup-botanical-illustrative-g20428",
       "page": 1,
       "size": 19,
       "style": "IBM Plex Sans Arabic|400|#f1ece3",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "card-resto-house-visit-g32954",
-      "page": 2,
-      "size": 24,
-      "style": "Courier Prime|400|#141414",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: spec-b-lbl wraps to 2 lines"
     },
     {
       "template": "card-small-shop-thanks-g33203",
       "page": 2,
       "size": 22,
       "style": "DM Sans|800|#FFF6DA",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: the fr translation would not fit (coupon-label: word 221px wider than box 208px)"
     },
     {
       "template": "certificate-aerocomfort-quilt-score-g13078",
