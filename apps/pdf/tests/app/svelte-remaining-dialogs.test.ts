@@ -14,6 +14,12 @@ import { protectActions, signStore } from '@/app/protect/protectActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { openFile } from '@/app/hooks/fileActions';
 import { PdfDocument } from '@/engine/pdfium/document';
+import {
+  ALL_PERMISSIONS,
+  encryptDocument,
+  isEncrypted,
+  PERMISSION,
+} from '@/engine/pdfium/security';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { createSelfSignedId } from '@/engine/sign';
 import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
@@ -111,6 +117,70 @@ it('PDF Add files dialog inserts blank pages and chosen file pages with undo', a
   expect(documentStore.getState().pages[0]!.width).toBe(842);
   expect(await undoDocumentOp()).toBe(true);
   expect(documentStore.getState().pages).toHaveLength(2);
+});
+
+async function noCopyPdf(): Promise<Uint8Array> {
+  const doc = await PdfDocument.open(await makeFixture('two-pages'));
+  try {
+    encryptDocument(doc, {
+      userPassword: '',
+      ownerPassword: 'owner',
+      permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+    });
+    return doc.save();
+  } finally {
+    doc.dispose();
+  }
+}
+
+function createFromOpenDocument() {
+  const openNew = vi.fn<NonNullable<Platform['openNew']>>().mockReturnValue(true);
+  setPlatform({ openFiles, saveAs, openExternal: vi.fn(), openNew });
+  const close = vi.fn();
+  mounted.push(
+    mount(AddFilesDialog, {
+      target: document.body,
+      props: { onClose: close, payload: { mode: 'create' } },
+    }),
+  );
+  flushSync();
+  return { close, openNew };
+}
+
+it('PDF Add files Create asks for the owner password of an open document that does not allow copying', async () => {
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes: await noCopyPdf() });
+  const before = documentStore.getState().file!.bytes;
+  const { close, openNew } = createFromOpenDocument();
+  await waitFor(() => expect(screen.getByTestId('add-files-password')).toBeInTheDocument());
+  expect(screen.getByText(t('addFiles.passwordNeeded'))).toBeInTheDocument();
+  expect(screen.getByTestId('add-files-submit')).toBeDisabled();
+  const field = screen.getByTestId('add-files-password');
+  flushSync(() => fireEvent.change(field, { target: { value: 'owner' } }));
+  await waitFor(() => expect(screen.getByTestId('add-files-submit')).toBeEnabled());
+  click(screen.getByTestId('add-files-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  expect(openNew).toHaveBeenCalledOnce();
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(isEncrypted(documentStore.getState().doc!)).toBe(true);
+});
+
+it('PDF Add files Create takes the open document with its own security and password', async () => {
+  const bytes = await encryptFixture(await makeFixture('two-pages'), 'reader', 'owner');
+  await documentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
+  const strip = vi.spyOn(PdfDocument.prototype, 'saveWithoutSecurity');
+  const { close, openNew } = createFromOpenDocument();
+  await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
+  click(screen.getByTestId('add-files-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  const made = openNew.mock.calls[0]![0];
+  const doc = await PdfDocument.open(made.bytes);
+  try {
+    expect(doc.pageCount).toBe(2);
+  } finally {
+    doc.dispose();
+  }
+  expect(strip).not.toHaveBeenCalled();
+  expect(isEncrypted(documentStore.getState().doc!)).toBe(true);
 });
 
 it('PDF compare dialog reports real page differences and switches previews', async () => {

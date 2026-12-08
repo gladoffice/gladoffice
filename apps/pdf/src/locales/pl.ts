@@ -224,6 +224,8 @@ export default {
   'dialogs.error.outOfMemory':
     'Plik „{name}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.',
   'dialogs.error.unexpected': 'Nie udało się tego ukończyć. Spróbuj ponownie.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'Zgłoś na GitHub',
   'dialogs.error.copied':
     'W nowej karcie otworzyło się zgłoszenie GitHub ze szczegółami błędu. Szczegóły skopiowano też na potrzeby e-maila.',

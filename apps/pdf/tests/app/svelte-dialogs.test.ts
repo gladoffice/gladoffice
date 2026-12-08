@@ -5,7 +5,7 @@ import { flushSync, mount, unmount, type Component } from 'svelte';
 import { unzipSync } from 'fflate';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { changeLanguage, initI18n } from '@/app/i18n.svelte';
+import { changeLanguage, initI18n, t } from '@/app/i18n.svelte';
 import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -210,6 +210,7 @@ it('PDF replace pages dialog refuses a source that does not allow copying', asyn
   await waitFor(() => expect(screen.getByDisplayValue('locked.pdf')).toBeInTheDocument());
   click(screen.getByRole('button', { name: 'Replace' }));
   await waitFor(() => expect(uiStore.getState().errorDialog).not.toBeNull());
+  expect(uiStore.getState().errorDialog!.message).toBe(t('dialogs.error.copyNotAllowed'));
   expect(documentStore.getState().file!.bytes).toBe(before);
 });
 it('PDF link dialog validates its URL and writes the chosen link rectangle', async () => {

@@ -68,13 +68,19 @@ export function userPermissions(doc: PdfDocument) {
   return { modify, copy, annotate, fillForms };
 }
 
-/** Refuses a PDF whose content may not be copied out (its pages into another PDF, exports). */
-export function assertCopyAllowed(doc: PdfDocument): void {
-  if (!userPermissions(doc).copy)
-    throw new PdfError(
+/** Keeps the code callers already map ('UNSUPPORTED'); the editor recognises the class to say why. */
+export class CopyNotAllowedError extends PdfError {
+  constructor() {
+    super(
       'UNSUPPORTED',
       "The PDF's permissions do not allow copying its content: the owner password is required",
     );
+  }
+}
+
+/** Refuses a PDF whose content may not be copied out (its pages into another PDF, exports). */
+export function assertCopyAllowed(doc: PdfDocument): void {
+  if (!userPermissions(doc).copy) throw new CopyNotAllowedError();
 }
 
 export function canModifyDocument(doc: PdfDocument): boolean {

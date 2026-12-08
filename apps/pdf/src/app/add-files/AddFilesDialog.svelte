@@ -135,11 +135,17 @@
   }
 
   async function addCurrent() {
-    const bytes = await readDocument('addFiles', (doc) => doc.saveWithoutSecurity());
+    // with its own security and password, so its copy permission is checked like any file's
+    const bytes = await readDocument('addFiles', (doc) => doc.save());
     if (!bytes) return;
+    const password = documentStore.getState().password;
     const name = docState.current.file?.name ?? t('addFiles.thisDocument');
     const result = addFiles([], [{ name: name.endsWith('.pdf') ? name : `${name}.pdf`, bytes }]);
-    const entry = { ...(result.entries[0] as FileEntry), current: true };
+    const entry: FileEntry = {
+      ...(result.entries[0] as FileEntry),
+      current: true,
+      ...(password ? { password } : {}),
+    };
     entries = [entry, ...entries];
     void inspect(entry);
   }

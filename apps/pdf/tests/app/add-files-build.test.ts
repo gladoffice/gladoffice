@@ -2,7 +2,7 @@
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
-import { initI18n } from '@/app/i18n.svelte';
+import { initI18n, t } from '@/app/i18n.svelte';
 import { addFilesActions } from '@/app/add-files/actions';
 import { buildPdf, preparePieces } from '@/app/add-files/build';
 import {
@@ -16,7 +16,12 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { isEncrypted } from '@/engine/pdfium/security';
+import {
+  ALL_PERMISSIONS,
+  encryptDocument,
+  isEncrypted,
+  PERMISSION,
+} from '@/engine/pdfium/security';
 import { setPlatform, type Platform } from '@/platform';
 
 beforeAll(() => initI18n());
@@ -112,4 +117,42 @@ it("PDF Insert adds other files' pages to a password-protected document and keep
   expect(isEncrypted(state.doc!)).toBe(true);
   expect(historyStore.getState().past).toHaveLength(1);
   expect(uiStore.getState().busy).toBeNull();
+});
+
+async function noCopyPdf(): Promise<Uint8Array> {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  try {
+    encryptDocument(doc, {
+      userPassword: '',
+      ownerPassword: 'owner',
+      permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+    });
+    return doc.save();
+  } finally {
+    doc.dispose();
+  }
+}
+
+it('PDF add-files build refuses a PDF that does not allow copying, naming it, unless the owner password is given', async () => {
+  setPlatform(platform());
+  const entries = addFiles([], [{ name: 'locked.pdf', bytes: await noCopyPdf() }]).entries;
+  await expect(preparePieces(entries, DEFAULT_OPTIONS)).rejects.toThrow(
+    t('addFiles.error.file', { name: 'locked.pdf', reason: t('dialogs.error.copyNotAllowed') }),
+  );
+  const owner = updateEntry<FileEntry>(entries, entries[0]!.id, { password: 'owner' });
+  expect(await preparePieces(owner, DEFAULT_OPTIONS)).toHaveLength(1);
+});
+
+it('PDF Insert refuses pages of a PDF that does not allow copying and leaves the document as it was', async () => {
+  setPlatform(platform());
+  await documentStore
+    .getState()
+    .openBytes({ name: 'open.pdf', bytes: await makeFixture('two-pages') });
+  const before = documentStore.getState().file!.bytes;
+  const entries = addFiles([], [{ name: 'locked.pdf', bytes: await noCopyPdf() }]).entries;
+  expect(await addFilesActions.insert(entries, DEFAULT_OPTIONS, { at: 'end' })).toBe(false);
+  expect(uiStore.getState().errorDialog?.message).toContain(t('dialogs.error.copyNotAllowed'));
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
+  uiStore.getState().clearError();
 });

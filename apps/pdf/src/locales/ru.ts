@@ -223,6 +223,8 @@ export default {
   'dialogs.error.outOfMemory':
     'Файл «{name}» слишком велик для открытия при доступном объёме памяти. Закройте другие вкладки и повторите попытку.',
   'dialogs.error.unexpected': 'Не удалось выполнить операцию. Повторите попытку.',
+  'dialogs.error.copyNotAllowed':
+    "This PDF's permissions don't allow copying its pages without the owner password.",
   'dialogs.error.copyDetails': 'Сообщить в GitHub',
   'dialogs.error.copied':
     'В новой вкладке открыта задача GitHub со сведениями об ошибке. Сведения также скопированы для письма.',
