@@ -1056,7 +1056,7 @@
       "page": 1,
       "size": 11,
       "style": "Karla|400|#e4e9df",
-      "reason": "made before the rule (2026-12-05); not tried yet"
+      "reason": "would break the layout: card1-stars wraps to 2 lines"
     },
     {
       "template": "email-local1000-product-launch-y2k-chrome-g20684",
@@ -1064,27 +1064,6 @@
       "size": 15,
       "style": "DM Sans|500|#263D51",
       "reason": "would break the layout: the es translation would wrap to one more line (spec3-lab: \"SUDOR Y LA LLUVIA\", 3 lines in its 143 px box)"
-    },
-    {
-      "template": "email-local1000-re-engagement-neo-brutalist-g20406",
-      "page": 1,
-      "size": 12,
-      "style": "Karla|700|#3159a0",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "email-nordlicht-print-track-g13180",
-      "page": 1,
-      "size": 14,
-      "style": "Public Sans|400|#31566A",
-      "reason": "made before the rule (2026-12-05); not tried yet"
-    },
-    {
-      "template": "email-product-launch-y2k-chrome-g775",
-      "page": 1,
-      "size": 14,
-      "style": "Jost|600|#eef3ff",
-      "reason": "made before the rule (2026-12-05); not tried yet"
     },
     {
       "template": "flyer-birdspeed-sunday-ride-g32919",
