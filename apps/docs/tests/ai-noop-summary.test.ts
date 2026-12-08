@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
+
+beforeAll(() => loadMoreOps())
 
 interface JsonNode {
   type: string
