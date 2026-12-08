@@ -352,7 +352,9 @@ export function splitLayers(
       // an SVG editor picture or an animated PNG, GIF or WebP plays on its own clock, in a
       // design as in a video
       const art = artworkOf(el)
-      const artwork = (!!art?.animated && art.sampled) || animated.has(el.id)
+      // a picture moved inside its frame (Ken Burns: parts) is captured, so it stays still
+      const artwork =
+        (!!art?.animated && art.sampled) || (animated.has(el.id) && !partsOf.get(el.id)?.length)
       const lives = el.type === 'image' && living.has(el.id)
       const media =
         (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) ||

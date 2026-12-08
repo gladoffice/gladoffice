@@ -104,6 +104,24 @@ describe('animated pictures in the video export', () => {
         ({ pictureFrames: async () => Promise.reject(new Error('bad')) }) as never,
     })
     expect((await animatedPictures(page)).size).toBe(0)
+    // a see-through or bordered picture (its frames carry neither), or one too big to keep
+    register()
+    const kept = pageOf([
+      picture('a', APNG, { opacity: 0.5 }),
+      picture('b', APNG, { borderWidth: 2, borderColor: '#000000' }),
+    ])
+    expect((await animatedPictures(kept.page)).size).toBe(0)
+    const huge = { width: 4096, height: 4096, data: { length: 4096 * 4096 * 4 } }
+    registerArtboardCapabilities({
+      imageEditor: async () =>
+        ({
+          pictureFrames: async () => ({
+            plays: 0,
+            frames: Array.from({ length: 5 }, () => ({ pixels: huge, delay: 100 })),
+          }),
+        }) as never,
+    })
+    expect((await animatedPictures(page)).size).toBe(0)
     registerArtboardCapabilities({ imageEditor: () => Promise.reject(new Error('not registered')) })
     expect((await animatedPictures(page)).size).toBe(0)
   })

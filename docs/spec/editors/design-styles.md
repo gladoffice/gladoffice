@@ -906,7 +906,10 @@ false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its
   `openArtwork`): its clock starts with its time, else its group's; each frame shows for its
   delay; it loops forever, or plays its file's number of times and holds its last frame; its
   frames are drawn in its box (crop, flips, corners, adjustments) without smoothing when it is
-  pixelated. A picture the decoder cannot read stays a still layer. The CLI's page registers
+  pixelated. A picture the decoder cannot read stays a still layer, and so does one whose
+  clip frame would lose part of its look or cost too much: below full opacity, with a border,
+  moved inside its frame (Ken Burns), or with decoded frames over 256 MB; the plays are the
+  image editor's, at most 100. The CLI's page registers
   no image editor (its script would carry the editor's codecs), so `convert --to mp4` draws
   such a picture still, as it does an SVG editor picture. Acceptance
   (`packages/artboard/src/export/video/animated-picture.test.ts`,
