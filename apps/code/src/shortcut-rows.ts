@@ -22,14 +22,14 @@ export const CODE_SHORTCUT_ROWS: readonly KeyTableRow<CodeKey>[] = [
   { id: 'selectAll', label: 'scSelectAll', keys: ['⌘A'] },
   { id: 'selectLine', label: 'scSelectLine', keys: ['⌥L'], mac: ['⌃L'] },
   { id: 'moveLine', label: 'scMoveLine', keys: ['⌥↑', '⌥↓'] },
-  { id: 'copyLine', label: 'scCopyLine', keys: ['⇧⌥↑', '⇧⌥↓'] },
+  { id: 'copyLine', label: 'scCopyLine', keys: ['⌥⇧↑', '⌥⇧↓'] },
   { id: 'deleteLine', label: 'scDeleteLine', keys: ['⇧⌘K'] },
   { id: 'addCursor', label: 'scAddCursor', keys: ['⌥⌘↑', '⌥⌘↓'] },
   { id: 'indent', label: 'scIndent', keys: ['Tab', '⇧Tab', '⌘]', '⌘['] },
   { id: 'comment', label: 'scComment', keys: ['⌘/'] },
   { id: 'bracket', label: 'scBracket', keys: ['⇧⌘\\'] },
   // docs/spec/accessibility.md, No trap
-  { id: 'tabFocus', label: 'scTabFocus', keys: ['⌃M'], mac: ['⇧⌥M'] },
+  { id: 'tabFocus', label: 'scTabFocus', keys: ['⌃M'], mac: ['⌥⇧M'] },
   // docs/spec/command-search.md, Keys
   { id: 'searchCommands', label: 'searchCommands', keys: [COMMAND_SEARCH_KEYS] },
   // F6: the shell's, between the top bar and the editor (docs/spec/accessibility.md, No trap)
