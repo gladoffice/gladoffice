@@ -25,6 +25,7 @@ import {
   ICommandService,
   IUndoRedoService,
   IUniverInstanceService,
+  ObjectMatrix,
   Tools,
   type ICellData,
   type IDisposable,
@@ -34,6 +35,7 @@ import {
   type Nullable,
   type Workbook,
 } from '@univerjs/core'
+import { IActiveDirtyManagerService } from '@univerjs/engine-formula'
 import type { FRange } from '@univerjs/sheets/facade'
 import { ISheetClipboardService, PREDEFINED_HOOK_NAME_PASTE } from '@univerjs/sheets-ui'
 import type { UniverRuntime } from './univer-state'
@@ -82,6 +84,18 @@ function ensureStyleReplayMutation(runtime: UniverRuntime): void {
             if (body) body.textRuns = Tools.deepClone(textRuns)
           }
         return true
+      },
+    })
+  // onlyLocal also skips the dependents' recalculation, and a number format is an input
+  // (`=ISDATE(A1)`): the replay marks its cells dirty itself, as Univer's numfmt write does
+  const injector = runtime.univer.__getInjector()
+  if (injector.has(IActiveDirtyManagerService))
+    injector.get(IActiveDirtyManagerService).register(STYLE_REPLAY_MUTATION, {
+      commandId: STYLE_REPLAY_MUTATION,
+      getDirtyData: ({ params }) => {
+        const { unitId, subUnitId: sheetId, cellValue } = params as ReplayParams
+        const range = new ObjectMatrix(cellValue).getRealRange()
+        return { dirtyRanges: [{ unitId, sheetId, range }] }
       },
     })
 }
@@ -171,6 +185,10 @@ export function replaceRangeStyles(
   const commands = injector.get(ICommandService)
   for (const mutation of redoMutations) commands.syncExecuteCommand(mutation.id, mutation.params)
   injector.get(IUndoRedoService).pushUndoRedo({ unitID: unitId, undoMutations, redoMutations })
+  // Univer closes its paste options only on its own commands, and their Format first undoes
+  // the newest step, which would now be this one
+  if (injector.has(ISheetClipboardService))
+    injector.get(ISheetClipboardService).disposePasteOptionsCache()
 }
 
 /**
