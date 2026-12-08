@@ -158,6 +158,19 @@ export interface ImageEditorModule {
    * finds no background
    */
   removePictureBackground(src: string | Blob): Promise<{ blob: Blob; transparent: number } | null>
+  /** an animated PNG, GIF or WebP's whole frames; null for a still picture */
+  pictureFrames(src: string): Promise<PictureFrames | null>
+}
+
+/** An animated picture's frames, each the whole picture, as the image editor reads them. */
+export interface PictureFrames {
+  /** 0: forever */
+  plays: number
+  frames: {
+    pixels: { width: number; height: number; data: Uint8ClampedArray }
+    /** ms */
+    delay: number
+  }[]
 }
 
 /** Each capability's loader: a literal `import()` in the host, so bundlers keep it lazy. */

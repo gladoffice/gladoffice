@@ -143,6 +143,23 @@ export async function readSource(src: string): Promise<Blob> {
   return response.blob()
 }
 
+/**
+ * An animated PNG, GIF or WebP's whole frames and its plays (0: forever), for another
+ * editor's video export (docs/spec/editors/design-styles.md, Pixel-art pictures); null for
+ * a still picture, told by its first bytes before anything is decoded.
+ */
+export async function pictureFrames(src: string) {
+  const blob = await readSource(src)
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  if (!animated(bytes) && sniff(bytes) !== 'gif') return null
+  const { layers = [] } = await decode(blob, { bytes })
+  const { delayOf, framesGroup, framesOf } = await import('./animation/frames')
+  const group = framesGroup(layers)
+  if (!group) return null
+  const frames = framesOf(layers).map((f) => ({ pixels: f.pixels, delay: delayOf(f) }))
+  return { plays: group.anim?.loop ?? 0, frames }
+}
+
 /** how long opening a layered file waits for its type layers' fonts */
 const FONT_WAIT_MS = 1500
 
