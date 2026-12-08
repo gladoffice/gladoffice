@@ -2818,16 +2818,13 @@ function maxBookmarkId(documentXml: string): number {
  */
 function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
   const blip = /<a:blip\b[^>]*\/?>/.exec(xml)
-  if (!blip) return retargetVmlImage(xml, 0, xml.length, rId)
-  // the mc:Fallback beside the picture (after its mc:Choice) holds the same picture as VML
-  const acStart = xml.lastIndexOf('<mc:AlternateContent', blip.index)
-  const acEnd = xml.indexOf('</mc:AlternateContent>', blip.index)
-  if (
-    acStart >= 0 &&
-    acEnd > 0 &&
-    !xml.slice(acStart, blip.index).includes('</mc:AlternateContent>')
-  )
-    xml = retargetVmlImage(xml, blip.index, acEnd, rId)
+  // the paragraph's first picture is the one the editor opened (parse.ts): a VML
+  // picture ahead of any drawing is replaced alone
+  const vml = VML_PICTURE.exec(xml)
+  if (!blip || (vml && vml.index < blip.index)) return retargetVmlImage(xml, 0, xml.length, rId)
+  // the mc:Fallback beside the drawing, in the same run, holds the same picture as VML
+  const runEnd = xml.indexOf('</w:r>', blip.index)
+  xml = retargetVmlImage(xml, blip.index, runEnd < 0 ? xml.length : runEnd, rId)
   let tag = blip[0]
   // Word "insert and link" pictures carry both attributes: a surviving r:link
   // would let Word refresh from the old external file, discarding the swap
@@ -2860,14 +2857,16 @@ function retargetImageBlip(xml: string, rId: string, svgRId?: string): string {
   )
 }
 
+const VML_PICTURE = /<v:imagedata\b[^>]*\br:id\s*=\s*["'][^>]*>/
+
 // v:imagedata holds the VML picture's bytes and crop; the first one with an r:id in [from, to)
 function retargetVmlImage(xml: string, from: number, to: number, rId: string): string {
-  const tag = /<v:imagedata\b[^>]*\br:id="[^>]*>/.exec(xml.slice(from, to))
+  const tag = VML_PICTURE.exec(xml.slice(from, to))
   if (!tag) return xml
   const at = from + tag.index
   const next = tag[0]
-    // r:href would let Word reload the old linked file, as r:link on a:blip
-    .replace(/\s(?:r:id|r:href|crop(?:top|bottom|left|right))="[^"]*"/g, '')
+    // r:pict is a second copy of the old picture
+    .replace(/\s(?:r:id|r:pict|crop(?:top|bottom|left|right))\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
     .replace(/^<v:imagedata\b/, `<v:imagedata r:id="${rId}"`)
   return xml.slice(0, at) + next + xml.slice(at + tag[0].length)
 }
