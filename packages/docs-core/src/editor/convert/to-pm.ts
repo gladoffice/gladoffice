@@ -68,6 +68,7 @@ export function blockToPmNode(
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
           sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
+          moveRevision: block.moveRevision ?? null,
           pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
           paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
           blockRevision: block.blockRevision ?? null,

@@ -23,6 +23,7 @@ import {
 } from '../numbering'
 import { symbolFontCovers } from '../../font-check'
 import { darkPageColor } from '../dark-page'
+import { revisionDisplayState } from '../marks'
 import { blockAttrs, type DomSpec } from './block-attrs'
 import type { ListNumberingStorage } from './block-nodes'
 
@@ -338,6 +339,16 @@ export const AnchorLineExtension = Extension.create({
   },
 })
 
+/** a paragraph a tracked move brought here, all its text moved in with it */
+function movedHere(node: PmNode): boolean {
+  if (node.attrs.moveRevision !== 'to' || !node.textContent) return false
+  let moved = true
+  node.descendants((child) => {
+    if (child.isText && !child.marks.some((mark) => mark.type.name === 'ins')) moved = false
+  })
+  return moved
+}
+
 export const ListNumberingExtension = Extension.create<object, ListNumberingStorage>({
   name: 'listNumbering',
   addStorage() {
@@ -349,13 +360,16 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
       if (storage.defs.size === 0) return null
       const refs: ListItemRef[] = []
       const nodes: Array<{ pos: number; node: PmNode }> = []
+      const original = revisionDisplayState.mode === 'original'
       doc.descendants((node, pos) => {
         if (node.type.name === 'docListItem') {
-          const deleted =
-            !!node.attrs.paraMarkDel ||
-            (node.attrs.blockRevision as { kind?: string } | null)?.kind === 'del'
+          const revision = (node.attrs.blockRevision as { kind?: string } | null)?.kind
+          // Original shows the document as if every change were rejected: a deleted or
+          // moved-away item is back in the sequence, an inserted or moved-here one is gone
+          const deleted = !original && (!!node.attrs.paraMarkDel || revision === 'del')
+          const inserted = original && (revision === 'ins' || movedHere(node))
           refs.push({
-            numId: (node.attrs.numId as string | null) ?? null,
+            numId: inserted ? null : ((node.attrs.numId as string | null) ?? null),
             ilvl: Number(node.attrs.ilvl) || 0,
             ...(deleted ? { deleted: true } : {}),
           })
@@ -526,17 +540,24 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
 
     interface CachedMarkers {
       defs: Map<string, NumberingDef>
+      mode: string
       decos: DecorationSet | null
     }
+    const fresh = (doc: PmNode): CachedMarkers => ({
+      defs: storage.defs,
+      mode: revisionDisplayState.mode,
+      decos: compute(doc),
+    })
     const key = new PluginKey<CachedMarkers>('listNumbering')
     return [
       new Plugin<CachedMarkers>({
         key,
         state: {
-          init: (_config, state) => ({ defs: storage.defs, decos: compute(state.doc) }),
+          init: (_config, state) => fresh(state.doc),
           apply(tr, old) {
             // defs is replaced (never mutated) on open/reparse and marker overlay
-            if (old.defs !== storage.defs) return { defs: storage.defs, decos: compute(tr.doc) }
+            if (old.defs !== storage.defs || old.mode !== revisionDisplayState.mode)
+              return fresh(tr.doc)
             if (!tr.docChanged) return old
             // markers depend on the sequence of list items: a local edit that
             // touches no list item (and adds/removes no block) cannot move one
@@ -549,9 +570,9 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
                 (n.type.name === 'docProtected' && !!n.attrs.strayList)
               const hasList = (node: PmNode) => containsNode(node, isListNode)
               if (!touchedNeedsRecompute(tr, touched, mapped, hasList))
-                return { defs: old.defs, decos: mapped }
+                return { ...old, decos: mapped }
             }
-            return { defs: storage.defs, decos: compute(tr.doc) }
+            return fresh(tr.doc)
           },
         },
         props: {

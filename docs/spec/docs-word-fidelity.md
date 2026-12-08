@@ -628,6 +628,13 @@ change were accepted (No Markup likewise; Original as if every change were rejec
   own lines. One whose text is all deleted as well leaves no trace (`RP045`).
 - Approximation: the joined line keeps each part's own run formatting and takes the flow's
   paragraph spacing; Word gives the joined paragraph the properties of the last paragraph mark.
+- List numbers follow the view: in Original a list item whose mark is deleted or moved away
+  counts again, and one inserted or moved here (all its text moved in) has no number
+  (`tdf149711`: Item 1, 2, 3, 4 in Original). A moved text run shows once in every view but
+  All Markup (redline-move).
+- Text boxes and headers draw the view too: in Original a tracked format change (`rPrChange`)
+  shows its previous formatting there as in the body; switching the view redraws every editor
+  that draws it (`setRevisionDisplay`).
 
 Tests:
 
@@ -635,7 +642,11 @@ Tests:
 deleted paragraph mark are marked for the Markup views`
 - `apps/docs/tests/track-changes-views-css.test.ts`: `the final views hide deleted paragraphs
 and show inserted ones as plain text`, `a paragraph whose mark is deleted runs on into the
-next one in the final views`
+next one in the final views`, `a paragraph with moved text is styled by its runs only, in every
+view` (the visible text in each view)
+- `apps/docs/tests/original-view.test.ts`: `Original view numbers a moved list item where it was
+and drops the moved-to marker`, `Original view restores the previous formatting of a tracked
+format change in a text box`
 
 ## 11. Table of contents entries
 
